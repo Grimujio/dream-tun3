@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.234.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：···可恶！难道要我束手无策的看着刘大人这样死去吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "可恶！！"
+    }
+  ]
+}

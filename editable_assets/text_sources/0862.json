@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.57.0.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "村长：最近西方的洞窟中，来了一只妖兽，常在村外袭击村民。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不晓得这残暴的妖兽，何时会进犯村子···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "所以··你们还是快点离开吧！"
+    }
+  ]
+}

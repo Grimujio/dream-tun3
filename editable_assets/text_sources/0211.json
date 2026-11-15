@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.84.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "赵云：我乃赵云。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你就是刘备？久仰大名··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "今天我这条命为刘将军所救，今后愿追随将军，还报这救命之恩。"
+    }
+  ]
+}

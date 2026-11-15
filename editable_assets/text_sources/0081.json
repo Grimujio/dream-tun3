@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.31.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：是啊，那太危险了。"
+    }
+  ]
+}

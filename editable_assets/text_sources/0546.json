@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.207.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "鲁肃：千万不要这么说，真正抱歉的应该是我。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "周瑜就快来了，你们快走吧！"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.45.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：住口！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "自你称帝以来，无辜百姓受害无数，是你挑起不必要的战火。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "今天，我就是奉旨来收拾你的！"
+    }
+  ]
+}

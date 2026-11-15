@@ -1,0 +1,144 @@
+{
+  "schema": 2,
+  "default": "standard",
+  "profiles": {
+    "standard": [
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": true,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": true,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": true,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": true,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "flip_x": false,
+        "flip_y": false,
+        "priority": false,
+        "palette": 2
+      }
+    ]
+  }
+}

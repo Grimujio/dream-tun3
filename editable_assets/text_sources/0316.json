@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.124.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：····一切都是我的错！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "··必须尽快赶往"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "雅雀林"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，救出刘表！"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.109.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你有见过周瑜吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "他不但才智过人，而且还是一位美男子呢！"
+    }
+  ]
+}

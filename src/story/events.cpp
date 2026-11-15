@@ -1,0 +1,39 @@
+#include "tt/world/session.hpp"
+#include <stdexcept>
+namespace tt {
+void WorldSession::startEvent(uint16_t map,unsigned event) {
+    const auto region=std::to_string(map/256),trigger=std::to_string(event);
+    const auto& entries=events.at("entries");
+    if(!entries.contains(region)||!entries.at(region).contains(trigger))throw std::runtime_error("Undefined world event entrance: "+region+"/"+trigger);
+    node=entries.at(region).at(trigger);lastEvent=event;commands=0;eventRunning=eventReady=true;savedCameraSpeed=uint8_t(camera.speed());
+}
+void WorldSession::pollEvent() {
+    if(!eventRunning||!eventReady||authoredScriptWalk||motion.busy()||pendingMotion)return;
+    for(int budget=0;budget<256;++budget){
+        const auto& ins=events.at("nodes").at(node);lastOperation=ins.at("op");const auto& op=lastOperation;unsigned value=ins.value("value",0u);bool immediate=false;
+        if(op=="end"){clearSceneTransients();eventRunning=false;pendingEvent=0;camera.setSpeed(savedCameraSpeed);walkSpeed=2;restoreRetainedParty();return;}
+        if(op=="unsupported"||op=="invalid")throw std::runtime_error("Undefined event "+node+": "+ins.value("reason",std::string()));
+        std::string next=ins.value("next",std::string());
+        if(op=="label"||op=="jump"){node=next;continue;}
+        if(op=="select"){auto key=std::to_string(selector);if(!ins.at("targets").contains(key))throw std::runtime_error("Original selector outside imported authored table");node=ins.at("targets").at(key);++commands;continue;}
+        if(op=="condition"){node=ins.at(campaign.matches(ins.at("when"),roster,inventory)?"yes":"no");++commands;continue;}
+        if(!executeEventAction(ins,value,next)&&!executeSceneAction(ins,immediate))throw std::runtime_error("Unsupported event action "+op+" in "+node);
+        applySceneParticipants(ins);node=next;++commands;if(immediate)continue;return;
+    }
+    throw std::runtime_error("Original event instruction budget exceeded");
+}
+
+bool WorldSession::tryCampaignTrigger(const std::string& on){
+    if(!campaign.enabled())return false;
+    const auto& player=leader().position;
+    int x=player.x/32,y=player.y/32;
+    if(on=="interact"){
+        constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};const auto direction=player.direction&3;
+        x+=dx[direction];y+=dy[direction];
+    }
+    auto entry=campaign.trigger(on,mapId,x,y,roster,inventory);
+    if(entry.empty())return false;
+    node=std::move(entry);commands=0;eventRunning=eventReady=true;savedCameraSpeed=uint8_t(camera.speed());return true;
+}
+
+}

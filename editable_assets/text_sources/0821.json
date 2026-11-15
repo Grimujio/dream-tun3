@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.27.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "陈登：刘大人呀，久仰大名～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这次您到徐州城，我想是为了袁术的事吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不知怎地，老觉得不对劲···"
+    }
+  ]
+}

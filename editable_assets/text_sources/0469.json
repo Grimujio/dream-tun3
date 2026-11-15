@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.179.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：真是替刘表感到悲哀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "原来他所器重的蔡瑁，竟然是只不敢见人的缩头乌龟！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "蔡瑁！即使你投靠了曹操，就能苟且偷生下来吗？"
+    }
+  ]
+}

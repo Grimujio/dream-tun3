@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.171.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孙权：与你们同盟，对抗曹操，这不是问题。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而真正的问题，现在才开始···"
+    }
+  ]
+}

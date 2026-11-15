@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.110.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹昂：哼！刘备，你们总算来了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只要我拿下了你的人头，官位就一定连升好几级吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备呀，真不好意思，就拿你的人头一借吧！"
+    }
+  ]
+}

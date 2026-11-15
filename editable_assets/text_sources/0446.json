@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.171.segment.9",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "周瑜：还不行！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "选在水上交战，固然是个好计策，但是，我国并无如此众多的船只···接下来，就得看贵国的诚意了！"
+    }
+  ]
+}

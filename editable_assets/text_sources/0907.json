@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.78.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "小兰：笨牛也真是的，自从钱被吕布搜走后，就一蹶不振。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "其实，我所喜欢的是他的人，而不是他的钱。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "认识了这么久，还一点都不了解我，真是叫人生气。"
+    }
+  ]
+}

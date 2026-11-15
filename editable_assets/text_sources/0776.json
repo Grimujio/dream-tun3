@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.307.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：哈哈哈～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "张飞呀，真有你的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我之所以有今天的成就，这全是凭大家努力而来的成果。没有了大家，就没有今日的刘备。"
+    }
+  ]
+}

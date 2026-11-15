@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "package": "补给任务",
+  "state": {"领取": 0, "战果": 0, "失败": 0},
+  "characters": {"刘备": 1, "孔明": 4, "姜维": 8},
+  "maps": {"营地": {"map": 262, "visual": 269}, "战场": {"map": 512, "visual": 512}},
+  "items": {"补药": 45},
+  "battles": {"演练": {"kind": 0}},
+  "conditions": {"可以领取": {"all": [{"owned": "刘备"}, {"state": {"name": "领取", "equals": 0}}]}},
+  "dialogues": {
+    "交谈": [
+      {"speaker": "刘备", "text": "刘备：孔明先生，现在该如何是好？"},
+      {"speaker": "姜维", "text": "姜维：维领命。"}
+    ]
+  },
+  "events": {
+    "领取补给": {"steps": [
+      {"name": "检查", "op": "condition", "when": "可以领取", "yes": "交谈", "no": "结束"},
+      {"name": "交谈", "op": "dialogue", "dialogue": "交谈"},
+      {"name": "等待", "op": "wait", "ticks": 3},
+      {"name": "发放", "op": "grant_item", "item": "补药", "success": "登记", "failure": "放不下"},
+      {"name": "登记", "op": "set_variable", "state": "领取", "value": 1, "next": "换场"},
+      {"name": "放不下", "op": "set_variable", "state": "失败", "value": 1, "next": "结束"},
+      {"name": "换场", "op": "scene", "map": "战场"},
+      {"name": "显现", "op": "fade_in"},
+      {"name": "结束", "op": "end"}
+    ]},
+    "演练": {"steps": [
+      {"name": "交战", "op": "battle", "battle": "演练", "victory": "获胜", "defeat": "落败"},
+      {"name": "获胜", "op": "set_variable", "state": "战果", "value": 1, "next": "结束"},
+      {"name": "落败", "op": "set_variable", "state": "战果", "value": 2, "next": "结束"},
+      {"name": "结束", "op": "end"}
+    ]}
+  },
+  "triggers": [
+    {"name": "营地领取", "on": "ready", "map": "营地", "event": "领取补给", "when": "可以领取"},
+    {"name": "演练入口", "on": "interact", "map": "战场", "at": [1, 1], "event": "演练", "when": {"state": {"name": "领取", "equals": 1}}}
+  ]
+}

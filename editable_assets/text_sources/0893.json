@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.70.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道妖兽的传说吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "天下战乱一起，妖兽就会从睡眠中苏醒。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而一旦被妖兽视为是强者，它就会反过来助你一臂之力呢。"
+    }
+  ]
+}

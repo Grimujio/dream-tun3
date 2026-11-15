@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.69.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁绍：好！袁术之仇我就暂时撇在一旁。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你们速至"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "白马关"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "击溃曹军。"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.210.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：走吧！该是平定这乱世的时候了！"
+    }
+  ]
+}

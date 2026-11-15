@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "message.137.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：博望坡地形险恶，就因地形险恶，最适合在此处迎战曹军。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "虽然我方有以寡击众之势，但若施以奇袭之术，情形就不同了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "大人，就由您和关羽，迎战曹军先锋，随后曹主军必会被大人所引。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这时，就是我施计策破曹军之时。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而就在曹军溃散之际，必会向后方遁逃，此时就由我与张飞，截住后方曹军。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而另外，赵云，你过来！"
+    }
+  ]
+}

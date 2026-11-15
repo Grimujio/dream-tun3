@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.233.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：··没有用的！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "··可恶！！"
+    }
+  ]
+}

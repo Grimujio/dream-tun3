@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "message.133.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：没有错，而孔明就在"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "隆中"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "的小村子隐居。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "当务之急，务必请孔明帮助我军共退曹兵。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "事不宜迟，这就前往"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "隆中村"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.75.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "唉～这荆州实在是个富庶的好地方，只可惜···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只可惜刘表病弱，将一切事都交给蔡瑁打点。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而蔡瑁却是个愚庸之人···"
+    }
+  ]
+}

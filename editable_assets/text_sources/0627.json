@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.240.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：谢谢你们大家！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "先生，曹操那边如何了？"
+    }
+  ]
+}

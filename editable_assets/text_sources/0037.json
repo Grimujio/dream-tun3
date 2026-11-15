@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.15.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：好！说得好！"
+    }
+  ]
+}

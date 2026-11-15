@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.73.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "哈哈～哈～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你们想问我这是什么地方吧，哈哈～我才不告诉你这里是新野城呢！"
+    }
+  ]
+}

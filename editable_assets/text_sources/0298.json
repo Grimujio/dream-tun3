@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.112.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：糟糕！升起了一种不祥的预感！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "必须赶回荆州城，一探究竟！"
+    }
+  ]
+}

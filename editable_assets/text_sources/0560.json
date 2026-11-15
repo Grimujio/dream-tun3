@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.212.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：刘备！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈哈～你终于还是追杀来了吗？"
+    }
+  ]
+}

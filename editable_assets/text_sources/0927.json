@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.91.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "郭汜：哈哈哈～你们是过路的旅客吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "真是群命大的家伙，要不是怕吵醒了睡眠中的吕将军，我就···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "在我未改变心意之前，你们快离开吧！"
+    }
+  ]
+}

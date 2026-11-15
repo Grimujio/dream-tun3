@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.227.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：马超，毕竟，曹操才是我们共同的敌人。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "让我们一同来完成你爹的心愿吧！"
+    }
+  ]
+}

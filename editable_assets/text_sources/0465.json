@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.178.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "蔡瑁：哼！你少拿刘表来压我！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "一个死人，是无法奈我何的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "呦～我听说你为了与曹操对抗，与孙权联盟起来了。"
+    }
+  ]
+}

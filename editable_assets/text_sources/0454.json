@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：张飞，你最好收敛起你的脾气，别忘了你的头还在我这里！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我一开始就没说过要乖乖的造船，而是要用借的！"
+    }
+  ]
+}

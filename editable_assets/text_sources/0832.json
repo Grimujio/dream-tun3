@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.34.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你们是外地来的吧！没事儿还是少出门的好。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "隔壁的阿三在城外遇见了袁术军，死得真是惨啊～"
+    }
+  ]
+}

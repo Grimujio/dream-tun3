@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.139.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：哈哈～没有关系。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "若此次作战失利，我孔明愿以项上人头赔罪！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "张飞，你呢？"
+    }
+  ]
+}

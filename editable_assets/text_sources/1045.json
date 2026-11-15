@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "catalog.tables.characters_and_growth.characters.2.name.glyph_ids",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "张飞"
+    }
+  ]
+}

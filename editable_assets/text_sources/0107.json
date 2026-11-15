@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.41.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：刘备将军，曹大人请您至"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "大殿"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "相谈。"
+    }
+  ]
+}

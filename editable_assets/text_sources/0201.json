@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.80.segment.7",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：我在"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "荆州"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "有个叔父，名为刘表，而如今之计，只好投靠叔父了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "袁绍知道这件事之后，必会派重兵前来白马关！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "在那之前，必先离开袁绍境地。"
+    }
+  ]
+}

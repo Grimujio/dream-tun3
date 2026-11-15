@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.3.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "告示板：查　　因黄巾乱贼聚众滋事，侵害民生无数。为早日平叛一干乱贼，本府决议扩大募兵。凡身强体壮，有意军旅者，均可。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "幽州太守　　刘焉"
+    }
+  ]
+}

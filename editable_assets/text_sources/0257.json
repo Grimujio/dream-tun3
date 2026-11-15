@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.101.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：呀！我···我竟然败了···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你们··你们放了我，好吗？"
+    }
+  ]
+}

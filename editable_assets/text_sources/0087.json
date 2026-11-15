@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.32.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：大哥··怎么说我也放心不下你···"
+    }
+  ]
+}

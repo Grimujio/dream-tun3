@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.145.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操逃进了壶芦谷，哈～这下他插翅也难飞了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "现在的曹操，真可说是穷途末路了呀！"
+    }
+  ]
+}

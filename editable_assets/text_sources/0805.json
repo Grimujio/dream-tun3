@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.11.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孙权：军机为上，你们这就到北方的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "赤壁战场"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，拦劫战败的曹军吧！"
+    }
+  ]
+}

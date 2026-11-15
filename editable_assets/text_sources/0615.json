@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.237.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "华佗：这不就是··梦幻花吗！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "想不到这二十年开一次的奇花，竟让你们所遇上···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这真是天意呀！"
+    }
+  ]
+}

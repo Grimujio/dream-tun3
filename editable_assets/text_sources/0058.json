@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.22.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：不会的，娘。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "娘，您一定会好起来的！"
+    }
+  ]
+}

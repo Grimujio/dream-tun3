@@ -1,0 +1,41 @@
+{
+  "version": "18.0.01",
+  "upstream": "https://www.unifoundry.com/unifont/index.html",
+  "archive": {
+    "url": "https://mirrors.kernel.org/gnu/unifont/unifont-18.0.01/unifont-18.0.01.tar.gz",
+    "sha256": "eab60847aac34c8768765cecc7821faf50de2636187b452b9b5fa50a12b00bc3"
+  },
+  "license": "OFL-1.1",
+  "files": {
+    "README": {
+      "archive_member": "unifont-18.0.01/README",
+      "sha256": "0c35716b811d92631b60c92c1ab6a650e5da486f82896c1e87aaef931eb9336a",
+      "bytes": 29677
+    },
+    "COPYING": {
+      "archive_member": "unifont-18.0.01/COPYING",
+      "sha256": "cd2785c2b8e0a01d203560265b2d2d47cdb1401d2707d25918ac5531bcdba947",
+      "bytes": 48441
+    },
+    "OFL-1.1.txt": {
+      "archive_member": "unifont-18.0.01/OFL-1.1.txt",
+      "sha256": "869692af094c57fb7258c57fe26820c759319603321d0ffeb278de3651763ded",
+      "bytes": 4340
+    },
+    "unifont_upper-18.0.01.hex.gz": {
+      "archive_member": "unifont-18.0.01/font/precompiled/unifont_upper-18.0.01.hex",
+      "sha256": "27497b0171fd749fb3372d202475ab4ca77692a77b075f3b6833d7783d26eeb0",
+      "bytes": 685284
+    },
+    "unifont-18.0.01.hex.gz": {
+      "archive_member": "unifont-18.0.01/font/precompiled/unifont-18.0.01.hex",
+      "sha256": "d39b26b425d6659a69c133b33c59db3b7c15c771f27b4c72ea4316352cf0a9f3",
+      "bytes": 944755
+    },
+    "unassigned-codepoints.txt.gz": {
+      "derived_from": "font/*/*-unassigned.hex excluding CSUR",
+      "sha256": "09d9aa29a349d538384998004a5a83bf49b4b149bf9623b5a49c3c86d585d16e",
+      "bytes": 10140
+    }
+  }
+}

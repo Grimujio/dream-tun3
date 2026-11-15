@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.171.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "最近，我常做着一个梦。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "从此，我们百姓的生活，又可像以前一样，活得无忧无虑！"
+    }
+  ]
+}

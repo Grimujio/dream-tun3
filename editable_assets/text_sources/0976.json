@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.125.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "呦～年轻人哪，你的眉宇之间，隐约的游荡着一股黑气。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "年轻人哪，你最近可要小心自己的安全呀！"
+    }
+  ]
+}

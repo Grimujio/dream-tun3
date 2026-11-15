@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.122.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "李傕：刘表现在"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "雅雀林"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "中，要是你到晚了，呵呵～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那刘表，可能就会跟刘琦一样下场呦～"
+    }
+  ]
+}

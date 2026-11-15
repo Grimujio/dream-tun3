@@ -1,0 +1,19 @@
+{
+  "max_frames": 20000,
+  "steps": [
+    {"op": "settle"},
+    {"op": "expect_map", "map": 256},
+    {"op": "talk", "actor": "npc_0100_288_128"},
+    {"op": "enter", "x": 19, "y": 14},
+    {"op": "expect_map", "map": 262},
+    {"op": "talk", "actor": "npc_0106_160_96"},
+    {"op": "walk", "x": 6, "y": 9},
+    {"op": "expect_map", "map": 256},
+    {"op": "interact", "x": 10, "y": 2},
+    {"op": "expect_map", "map": 256},
+    {"op": "enter", "x": 6, "y": 9},
+    {"op": "expect_map", "map": 262},
+    {"op": "expect_owned", "character": 2},
+    {"op": "expect_owned", "character": 3}
+  ]
+}

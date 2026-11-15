@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.80.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：原来如此！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "情形发展成这个样子，若是再回袁绍处，肯定性命不保···"
+    }
+  ]
+}

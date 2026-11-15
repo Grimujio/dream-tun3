@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.116.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "左慈：我不是说过，没事不要再来了吗？难道你又有事了？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈～什么难题都考不倒我左慈的，哈哈～"
+    }
+  ]
+}

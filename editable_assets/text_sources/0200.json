@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.80.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：那该如何是好？"
+    }
+  ]
+}

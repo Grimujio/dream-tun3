@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.171.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "周瑜：虽然与你们同盟了，但若与曹军正面冲突，只怕双方都没有好处···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "素闻孔明军师才智过人，可有妙计可行？"
+    }
+  ]
+}

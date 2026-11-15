@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.243.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：住口，说得好像今日我非死在此处不可似的！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈～我如果不能一统天下，刘备你也不能！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "因为，你就要下地狱去了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈哈～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "动手！！"
+    }
+  ]
+}

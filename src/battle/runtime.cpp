@@ -1,0 +1,325 @@
+#include "tt/original_battle.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace tt {
+OriginalBattle::OriginalBattle(const Content& c):rules(c),view(c){}
+void OriginalBattle::beginPrepared(CombatSetup candidate,ReferenceRandom clock){
+    view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
+    actions={};targets={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;
+    phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;wait=16;
+    inventory=nullptr;reserved={};soundRequests.clear();presentationStage=presentationTicks=0;lastAttackTarget=8;
+    menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
+    for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
+}
+std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,bool allies)const {
+    const unsigned remembered=menuMemory.at(actor).target;
+    if(allies){unsigned id=remembered&&!(remembered&128)?remembered:state.party[actor].id;
+        for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].active&&(state.units[i].id&127)==id)return i;
+        return std::nullopt;
+    }
+    return preferredEnemy(uint8_t(remembered));
+}
+std::optional<unsigned> OriginalBattle::preferredEnemy(uint8_t remembered)const {
+    auto living=[&](unsigned i){return i<8&&state.units[i].active&&state.units[i].hp&&!(state.units[i].flags&64);};
+    if((remembered&128)&&living(4+(remembered&127)))return 4+(remembered&127);
+    unsigned hp=65535;std::optional<unsigned> best;
+    for(unsigned i=0;i<state.clock.enemyCount;++i)if(living(i+4)&&initialEnemyHp[i]<hp){hp=initialEnemyHp[i];best=i+4;}
+    return best;
+}
+std::optional<unsigned> OriginalBattle::resolvePartyTarget(unsigned actor,bool attack){
+    const unsigned old=targets.at(actor);if(old>=8)return std::nullopt;
+    unsigned target=old;
+    if(attack){
+        // 102D70 rechecks even a still-present enemy's KO flag. 16604E only
+        // reselects a single spell/item target after its HP reaches zero.
+        auto selected=preferredEnemy(uint8_t(old>=4?128+old-4:menuMemory[actor].target|128));
+        if(!selected)return std::nullopt;
+        target=*selected;
+    }else if(old>=4&&!state.units[old].hp){
+        auto selected=preferredEnemy(0);if(!selected)return std::nullopt;target=*selected;
+    }
+    targets[actor]=target;
+    if(attack||target!=old)menuMemory[actor].target=uint8_t(128+target-4);
+    return target;
+}
+bool OriginalBattle::moveTarget(unsigned& target,bool allies,uint8_t pressed)const {
+    unsigned old=target,slot=allies?target:target-4;
+    bool forward=allies?(pressed&10)!=0:(pressed&5)==0;
+    for(unsigned i=0;i<4;++i){slot=(slot+(forward?1:3))&3;unsigned at=allies?slot:slot+4;
+        const auto& unit=state.units[at];if(unit.active&&(allies||(unit.hp&&!(unit.flags&64)))){target=at;return target!=old;}}
+    return false;
+}
+std::vector<unsigned> OriginalBattle::living(bool allies) const {
+    std::vector<unsigned> result;unsigned start=allies?0:4,count=allies?state.clock.allyCount:state.clock.enemyCount;
+    for(unsigned slot=start;slot<start+count;++slot)if(state.units[slot].active&&!(state.units[slot].flags&0xc0))result.push_back(slot);
+    return result;
+}
+std::vector<unsigned> OriginalBattle::readyAllies() const {
+    std::vector<unsigned> result;
+    if(phase!=BattlePhase::Running)return result;
+    for(unsigned i=0;i<state.clock.allyCount;++i)if((state.clock.readyMask&(1u<<i))&&!(state.clock.selectedMask&(1u<<i)))result.push_back(i);
+    std::stable_sort(result.begin(),result.end(),[&](unsigned a,unsigned b){return state.clock.readyRanks[a]<state.clock.readyRanks[b];});
+    return result;
+}
+bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
+    if(phase!=BattlePhase::Running||cmd.actor>=state.clock.allyCount||cmd.action>5)return false;
+    auto& unit=state.units[cmd.actor];if(unit.flags&0xc9)return false;
+    if(cmd.action==3)return false; // Item commands require a concrete bag reservation.
+    if(cmd.action==5&&!rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>())return false;
+    if(cmd.action==0||cmd.action==1||cmd.action==2){if(cmd.target>=8||!state.units[cmd.target].active)return false;}
+    if(cmd.action==1||cmd.action==2){
+        const auto& c=state.party[cmd.actor];
+        if(!cmd.skill||cmd.skill>=rules.data.at("skills").size())return false;
+        if(rules.data.at("skills").at(cmd.skill).at("operation")=="unavailable")return false;
+        if(cmd.action==2){auto moves=rules.specialSkills(c);if(c.recoveryMeter<33||std::find(moves.begin(),moves.end(),cmd.skill)==moves.end())return false;}
+        else if((unit.flags&16)||std::find(c.tactics.begin(),c.tactics.end(),cmd.skill)==c.tactics.end())return false;
+        if(rules.data.at("skills").at(cmd.skill).at("battle_mp_cost").get<unsigned>()>c.mp)return false;
+    }
+    if(deferUntilMenuCloses){
+        if(menuCommand||!(state.clock.readyMask&(1u<<cmd.actor))||(state.clock.selectedMask&(1u<<cmd.actor)))return false;
+        menuCommand=cmd;return true;
+    }
+    if(!state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions))return false;
+    if(cmd.action!=4)unit.flags&=0xdf;
+    unit.skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;return true;
+}
+bool OriginalBattle::commandItem(unsigned actor,unsigned target,unsigned bagSlot,bool deferUntilMenuCloses){
+    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||bagSlot>=inventory->bag.size())return false;
+    auto& unit=state.units[actor];auto& stack=inventory->bag[bagSlot];
+    if((unit.flags&0xc9)||reserved[actor].item||!stack.id||!stack.quantity||stack.id>=inventory->definitions.at("battle_items").size())return false;
+    const auto& definition=inventory->definitions.at("battle_items").at(stack.id);
+    if(definition.at("operation")=="unavailable"||target>=8||!state.units[target].active)return false;
+    bool enemy=definition.at("enemy_target");if(state.units[target].ally==enemy)return false;
+    if(deferUntilMenuCloses){
+        if(menuCommand||!(state.clock.readyMask&(1u<<actor))||(state.clock.selectedMask&(1u<<actor)))return false;
+        menuCommand=BattleCommand{actor,3,target,0};
+    }else if(!state.clock.queueAlly(actor,3,actions))return false;
+    reserved[actor]={bagSlot,stack.id};--stack.quantity; // Keep the identity until all reservations settle.
+    targets[actor]=target;if(!deferUntilMenuCloses)unit.flags&=0xdf;return true;
+}
+void OriginalBattle::finishMenuCommand(){
+    if(!menuCommand)return;
+    const auto cmd=*menuCommand;menuCommand.reset();
+    if(!(state.clock.readyMask&(1u<<cmd.actor))||(state.units[cmd.actor].flags&0xc0)||
+       !state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions)){refundItem(cmd.actor);return;}
+    if(cmd.action!=4)state.units[cmd.actor].flags&=0xdf;
+    state.units[cmd.actor].skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;
+}
+void OriginalBattle::refundItem(unsigned actor){
+    if(actor>=reserved.size()||!reserved[actor].item)return;
+    if(!inventory)throw std::runtime_error("Missing reserved inventory");
+    auto& stack=inventory->bag.at(reserved[actor].slot);
+    if(stack.quantity>=255)throw std::runtime_error("Reserved inventory was mutated during combat");
+    ++stack.quantity;
+    // 100FD4 shifts a BYTE before writing the item's low byte. A high bag
+    // slot can consequently change another queued item's identity; its own
+    // later refund restores the remembered byte rather than rejecting it.
+    auto& destination=inventory->bag.at(reserved[actor].slot&127);
+    destination.id=uint16_t((destination.id&0xff00)|(reserved[actor].item&255));
+    reserved[actor]={};
+}
+void OriginalBattle::refundItems(){
+    for(unsigned i=0;i<4;++i)refundItem(i);
+    if(inventory)for(auto& stack:inventory->bag)if(!stack.quantity)stack.id=0;
+}
+void OriginalBattle::executeItem(unsigned actor){
+    if(!inventory||!reserved[actor].item)throw std::runtime_error("Unreserved battle item");
+    unsigned item=reserved[actor].item;reserved[actor]={};
+    const auto& definition=inventory->definitions.at("battle_items").at(item);
+    const std::string operation=definition.at("operation");bool enemy=definition.at("enemy_target");
+    std::vector<unsigned> selected;
+    if(definition.at("all_targets").get<bool>()){
+        for(unsigned i=enemy?4:0,end=enemy?4+state.clock.enemyCount:state.clock.allyCount;i<end;++i)if(state.units[i].active&&!(state.units[i].flags&0xc0))selected.push_back(i);
+    }else{
+        auto target=resolvePartyTarget(actor,false);if(!target)return;
+        selected={*target};
+    }
+    if(operation=="heal_hp"||operation=="heal_mp"||operation=="heal_both"){
+        pendingItem=PendingItem{item,selected};
+        if(selected.size()==1&&view.itemEffect(state,item,selected.front())){
+            for(auto sound:view.soundRequests)emitSound(sound);
+            view.soundRequests.clear();return;
+        }
+        resolvePendingItem();return;
+    }
+    if(operation=="revive_full"){presentSkill(actor,13,selected,true,random.accumulator,true);return;}
+    if(operation=="skill"||operation=="timed_modifier"){
+        presentSkill(actor,definition.at("skill"),selected,true,random.accumulator);
+    }
+}
+void OriginalBattle::resolvePendingItem(){
+    if(!pendingItem||view.skillEffectActive())return;
+    auto pending=std::move(*pendingItem);pendingItem.reset();
+    const auto& definition=inventory->definitions.at("battle_items").at(pending.identity);
+    const auto operation=definition.at("operation").get<std::string>();const auto amount=definition.at("amount").get<uint16_t>();
+    for(auto target:pending.targets)if(!(state.units[target].flags&64)){
+        if(operation!="heal_mp")change({target,amount,CombatChange::HealHp});
+        if(operation!="heal_hp")change({target,amount,CombatChange::HealMp});
+    }
+}
+void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,uint8_t raster,bool fullRevive){
+    pendingSkill=PendingSkill{actor,skill,selected,fromItem,raster,false,fullRevive};
+    if((!fromItem&&view.summonedSkillEffect(state,skill,selected,actor))||view.skillEffect(state,skill,selected,actor)){
+        pendingSkill->animated=true;for(auto sound:view.soundRequests)emitSound(sound);
+        view.soundRequests.clear();return;
+    }
+    resolvePendingSkill();
+}
+void OriginalBattle::resolvePendingSkill(){
+    if(!pendingSkill||view.skillEffectActive())return;
+    auto pending=std::move(*pendingSkill);pendingSkill.reset();
+    std::vector<unsigned> deadTargets;for(auto target:pending.targets)if(state.units[target].ally&&(state.units[target].flags&64))deadTargets.push_back(target);
+    if(pending.fullRevive){
+        for(auto target:deadTargets){auto& unit=state.units[target];unit.flags&=0xbf;state.clock.disabledMask&=uint8_t(~(1u<<target));
+            view.pose(state,target,"standing");change({target,state.party[target].maxHp,CombatChange::HealHp});change({target,state.party[target].maxMp,CombatChange::HealMp});}
+        return;
+    }
+    auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.animated?random.accumulator:pending.raster,pending.fromItem);
+    for(auto target:deadTargets)if(!(state.units[target].flags&64))view.pose(state,target,"standing");
+    for(const auto& effect:result.changes)change(effect);
+    for(auto target:result.misses)view.popup(state,target,0,5);
+    if(result.escaped){beginOutcome(BattlePhase::Escaped);}
+}
+void OriginalBattle::change(const SpellEvent& event){
+    view.popup(state,event.target,event.amount,unsigned(event.kind)&127);
+    if(event.kind==CombatChange::DamageHp)view.hurt(state,event.target,true);
+    auto& unit=state.units.at(event.target);bool wasDead=bool(unit.flags&64);bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind);
+    if(wasDead&&!dead)view.pose(state,event.target,"idle");
+    if(dead){view.ko(event.target);state.clock.remove(event.target);if(!unit.ally){
+        goldReward=uint16_t(goldReward+rules.enemy(unit.id).at("gold_reward").get<unsigned>());
+        xpReward=uint16_t(xpReward+rules.enemy(unit.id).at("xp_reward").get<unsigned>());unit.active=false;
+    }else refundItem(event.target);}
+}
+void OriginalBattle::execute(unsigned actor){
+    auto& unit=state.units[actor];unsigned action=actions[actor];uint8_t raster=random.accumulator;
+    if(unit.flags&0xc0)return;
+    if(unit.ally&&action==3){executeItem(actor);return;}
+    if(unit.ally&&action==4){unit.flags|=32;view.pose(state,actor,"guard");return;}
+    if(!unit.ally&&action==1)return; // Original enemy action 1 is RTS (10292C).
+    if((unit.ally&&(action==1||action==2))||(!unit.ally&&action==3)){
+        const auto& skill=rules.data.at("skills").at(unit.skill);
+        unsigned cost=skill.at("battle_mp_cost");auto& mp=unit.ally?state.party[actor].mp:unit.mp;
+        if(mp<cost)return;
+        mp=uint16_t(mp-cost);unit.mp=mp;
+        if(unit.ally&&action==2){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
+        const std::string operation=skill.at("operation");
+        bool beneficial=operation=="heal_hp"||operation=="cure_status"||operation=="revive"||operation=="smoke_escape";
+        if(operation=="timed_modifier"){const auto name=skill.at("modifier").get<std::string>();beneficial=name=="attack_boost"||name=="defense_boost"||name=="haste";}
+        std::vector<unsigned> selected;
+        if(skill.at("all_targets_mask_bit").get<bool>()){
+            unsigned begin=(beneficial?unit.ally:!unit.ally)?0:4,count=begin?state.clock.enemyCount:state.clock.allyCount;
+            for(unsigned i=begin;i<begin+count;++i)if(state.units[i].active&&(operation=="revive"||!(state.units[i].flags&0xc0)))selected.push_back(i);
+        }else{
+            if(unit.ally){
+                auto target=resolvePartyTarget(actor,false);if(!target)return;
+                selected={*target};
+            }
+            else{auto options=living(beneficial?unit.ally:!unit.ally);if(options.empty())return;selected={options[rules.draw(random.frame,raster,0,unsigned(options.size()))]};}
+        }
+        if(selected.empty())return;
+        presentSkill(actor,unit.skill,selected,false,raster);
+        return;
+    }
+    if(action!=0)throw std::runtime_error("Unknown combat action");
+    bool confused=bool(unit.flags&8);unsigned target;
+    if(unit.ally&&!confused){auto selected=resolvePartyTarget(actor,true);if(!selected)return;target=*selected;}
+    else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[rules.draw(confused?random.accumulator:random.frame,raster,0,unsigned(options.size()))];}
+    auto& defender=state.units[target];
+    if(unit.ally)rules.partyPower(state.party[actor],unit,random,scratch,raster);
+    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.id).at("level").get<unsigned>(),random,scratch,raster);
+    rules.damage(defender,defender.ally?&state.party[target]:nullptr,random,scratch,raster);
+    lastAttackTarget=target;
+    if(scratch.flags&1){view.hit(state,target,view.normalHitKind(state,actor));change({target,scratch.damage,CombatChange::DamageHp});}
+    else {view.hurt(state,target,false);view.popup(state,target,0,5);}
+}
+void OriginalBattle::finishAction(unsigned actor){
+    auto& unit=state.units[actor];
+    if((unit.flags&4)&&!(unit.flags&64)){
+        if(!--unit.statusTurns){unit.flags&=0xfb;unit.statusFrame=0;}
+        else change({actor,uint16_t(rules.draw(random.frame,random.accumulator,3,21)),CombatChange::DamageHp});
+    }
+    const auto bit=uint8_t(1u<<actor);state.clock.selectedMask&=uint8_t(~bit);state.clock.readyMask&=uint8_t(~bit);state.clock.meters[actor]=0;
+    if(!unit.ally&&unit.active){
+        unsigned level=rules.enemy(unit.id).at("level"),row=0;
+        while(row<10&&level>rules.data.at("enemy_reset_level_thresholds").at(row).get<unsigned>())++row;
+        if(row==10)throw std::runtime_error("Enemy reset level outside table");
+        unsigned roll=rules.draw(random.accumulator,random.accumulator,0,10);
+        unsigned bound=rules.data.at("enemy_reset_rows").at(row).at(roll).get<unsigned>()+1;
+        state.clock.meters[actor]=uint8_t(rules.draw(random.accumulator,random.accumulator,0,bound));
+    }
+    ++actionsCompleted;active.reset();pendingSkill.reset();pendingItem.reset();
+}
+void OriginalBattle::checkOutcome(){
+    if(phase!=BattlePhase::Running)return;
+    if(living(true).empty()){beginOutcome(BattlePhase::Defeat);return;}
+    if(living(false).empty()){
+        beginOutcome(BattlePhase::Victory);
+    }
+}
+void OriginalBattle::emitSound(unsigned sound){
+    if(soundRequests.size()==256)soundRequests.erase(soundRequests.begin());
+    soundRequests.push_back(uint16_t(sound));
+}
+void OriginalBattle::startPresentation(unsigned actor){
+    presentationTicks=0;lastAttackTarget=8;
+    if(actions[actor]==0){presentationStage=10;wait=10;}
+    else if((state.units[actor].ally&&actions[actor]==5)||(!state.units[actor].ally&&actions[actor]==2)){presentationStage=17;wait=10;}
+    else if((state.units[actor].ally&&(actions[actor]>=1&&actions[actor]<=3))||(!state.units[actor].ally&&actions[actor]==3)){presentationStage=11;wait=10;}
+    else {presentationStage=9;wait=10;}
+}
+void OriginalBattle::stepPresentation(unsigned actor){
+    auto& unit=state.units[actor];
+    if(unit.flags&0xc1){refundItem(actor);if(unit.ally)view.offsetX[actor]=view.offsetY[actor]=0;view.flash[actor]=view.flashWhite[actor]=false;view.clearNotice();if(view.busy())return;if(!(unit.flags&64))view.pose(state,actor,"idle");finishAction(actor);checkOutcome();presentationStage=0;return;}
+    auto complete=[&]{finishAction(actor);checkOutcome();presentationStage=0;};
+    switch(presentationStage){
+    case 10:if(wait&&!--wait){presentationStage=unit.ally?1:8;stepPresentation(actor);}break;
+    case 1:{const auto& leap=view.presentation().at("party_leap_y");
+        if(presentationTicks<leap.size()){view.offsetX[actor]-=2;view.offsetY[actor]+=leap.at(presentationTicks++).get<int>();}
+        else presentationStage=2;
+        break;}
+    case 2:view.pose(state,actor,"attack");presentationStage=3;break;
+    case 3:if(view.signals(actor)){emitSound(view.attackSound(state,actor));presentationStage=4;}break;
+    case 4:if(view.signals(actor)){if(view.finishesAttackClip(state,actor)){execute(actor);presentationStage=25;}else {view.pose(state,actor,"idle");execute(actor);presentationStage=5;}}break;
+    case 25:if(view.poseFinished(actor)){view.pose(state,actor,"idle");presentationStage=5;}break;
+    case 5:
+        if(lastAttackTarget>=8||!view.recoiling(lastAttackTarget)){
+            if(unit.flags&64){view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}
+            else {view.pose(state,actor,"retreat");presentationTicks=0;presentationStage=6;}
+        }break;
+    case 6:
+        ++view.offsetX[actor];if(++presentationTicks==28){view.pose(state,actor,"idle");view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}break;
+    case 7:if(!view.busy()){resolvePendingItem();resolvePendingSkill();if(!view.busy())complete();}break;
+    case 8:
+        if(++presentationTicks%4==0)view.flash[actor]=!view.flash[actor];
+        if(presentationTicks==32){view.flash[actor]=false;emitSound(view.attackSound(state,actor));execute(actor);presentationStage=7;}break;
+    case 11:if(wait&&!--wait){view.castNotice(unit.ally&&actions[actor]==3?reserved[actor].item:unit.skill,unit.ally&&actions[actor]==3,!unit.ally);wait=32;presentationStage=12;}break;
+    case 12:if(wait&&!--wait){view.clearNotice();presentationTicks=0;if(unit.ally){view.pose(state,actor,"cast_walk");presentationStage=13;}else {view.flashWhite[actor]=true;presentationStage=16;}}break;
+    case 13:--view.offsetX[actor];if(++presentationTicks==28){view.pose(state,actor,"cast");presentationStage=14;}break;
+    case 14:execute(actor);if(phase!=BattlePhase::Running){view.pose(state,actor,"idle");view.offsetX[actor]=0;complete();}else presentationStage=15;break;
+    case 16:
+        if(presentationTicks<29){if(presentationTicks%4==0)view.flash[actor]=!view.flash[actor];++presentationTicks;}
+        else {view.flash[actor]=view.flashWhite[actor]=false;execute(actor);if(phase!=BattlePhase::Running)complete();else presentationStage=7;}break;
+    case 15:if(!view.busy()){resolvePendingItem();resolvePendingSkill();if(view.busy())break;view.pose(state,actor,"idle");if(phase!=BattlePhase::Running){view.offsetX[actor]=view.offsetY[actor]=0;complete();break;}view.pose(state,actor,"retreat");presentationTicks=0;presentationStage=6;}break;
+    case 9:if(wait&&!--wait){execute(actor);if(phase!=BattlePhase::Running)complete();else presentationStage=7;}break;
+    case 17:case 18:case 19:case 20:case 21:case 22:case 23:case 24:if(stepEscape(actor))complete();break;
+    default:throw std::runtime_error("Unknown action presentation stage");
+    }
+}
+void OriginalBattle::step(uint8_t pressed){
+    if(!error.empty()||phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
+    try{
+        ++elapsed;random.frame=uint8_t(random.frame+1);random.accumulator=uint8_t(random.accumulator+3);
+        if(phase==BattlePhase::Opening){if(!view.stepOpening())phase=BattlePhase::Running;return;}
+        view.step(state,random.accumulator);for(auto sound:view.soundRequests)emitSound(sound);view.soundRequests.clear();
+        if(phase!=BattlePhase::Running){stepOutcome(pressed);return;}
+        for(unsigned i=0;i<state.clock.allyCount;++i)if(reserved[i].item&&((state.units[i].flags&0xc0)||(!(state.clock.selectedMask&(1u<<i))&&(!menuCommand||menuCommand->actor!=i)))){refundItem(i);state.clock.remove(i);if(menuCommand&&menuCommand->actor==i)menuCommand.reset();}
+        state.clock.step(state.units,actions);
+        for(unsigned i=0;i<state.clock.allyCount;++i){auto& c=state.party[i];if(c.recoveryMeter<33&&c.recoveryQueue){--c.recoveryQueue;++c.recoveryMeter;}}
+        rules.chooseEnemyAction(state.clock,state.units,state.party,actions,random.accumulator,random.accumulator);
+        if(!active){if(!view.busy()){checkOutcome();if(phase==BattlePhase::Running){active=state.clock.acquire();if(active)startPresentation(*active);}}}
+        else stepPresentation(*active);
+    }catch(const std::exception& e){error=e.what();}
+}
+
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.200.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：关羽，我说过，再见面时，就是决战之时，今日就算我张辽命丧此处，"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "也不会让你动丞相一根汗毛的！"
+    }
+  ]
+}

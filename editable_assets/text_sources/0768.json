@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.304.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马昭：爹··爹··我··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "爹··救我···救我··我··不想··死～"
+    }
+  ]
+}

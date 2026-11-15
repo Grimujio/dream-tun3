@@ -1,0 +1,309 @@
+{
+  "schema": 2,
+  "name": "narration.312",
+  "shape": "narration",
+  "parts": [
+    {
+      "control": {
+        "op": "rate",
+        "mask": 15
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "十五年后"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "刘备过世"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "其子刘禅继位"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "孔明继承刘备遗志"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "尽心辅佐"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "政局仍算稳定"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "直至孔明过世····"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "end"
+      }
+    }
+  ]
+}

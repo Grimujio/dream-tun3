@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.54.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "前几天也来了一个大叔呦！他和我约定要除掉妖兽呢～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是自从他去了之后，就没有回来···"
+    }
+  ]
+}

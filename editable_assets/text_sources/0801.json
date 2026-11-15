@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.8.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：快至"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "东北的洞窟"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "铲除袁术吧，以免误了军机。"
+    }
+  ]
+}

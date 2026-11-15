@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.206.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：鲁先生，这就是你当初邀我们联盟的阴谋吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而周瑜现在一定为了将死的我，大肆庆祝一番吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "鲁先生，你害得我好苦呀～"
+    }
+  ]
+}

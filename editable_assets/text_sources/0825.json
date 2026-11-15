@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.29.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你见过曹操大人吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我曾见过一次，不过却被他的气势给吓到动弹不得呢～"
+    }
+  ]
+}

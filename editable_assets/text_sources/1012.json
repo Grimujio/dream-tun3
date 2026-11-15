@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.155.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "许仪：是刘备吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "想必你们已经与姜维会过面了吧，结果我可以预知。"
+    }
+  ]
+}

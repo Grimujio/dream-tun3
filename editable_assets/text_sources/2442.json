@@ -1,0 +1,311 @@
+{
+  "schema": 2,
+  "name": "narration.311",
+  "shape": "narration",
+  "parts": [
+    {
+      "control": {
+        "op": "rate",
+        "mask": 15
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "刘备一统北方"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "南方孙权因此失去抗衡的地利"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "三年之后"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "孙权乏力不敌"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "刘备收复天下之愿"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "text": "终得实现"
+    },
+    {
+      "control": {
+        "op": "blank"
+      }
+    },
+    {
+      "control": {
+        "op": "end"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# Local build outputs
+/build/
+/dist/
+/content/
+# Local developer state
+/.codegraph/
+/.workbuddy/
+/.tools/
+**/__pycache__/
+*.pyc
+# Local game state
+/saves/
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12

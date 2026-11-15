@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.112.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：大哥，难不成···"
+    }
+  ]
+}

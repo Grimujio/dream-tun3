@@ -1,0 +1,322 @@
+#include "tt/world/session.hpp"
+#include "tt/world/map_progress.hpp"
+#include <algorithm>
+#include <fstream>
+#include <iostream>
+#include <queue>
+#include <set>
+
+namespace {
+constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
+constexpr uint8_t keys[4]={1,2,4,8};
+int cell(int value){return value/32-(value%32<0?1:0);}
+struct Route {
+    tt::WorldSession world;
+    tt::Json events,progress,inventoryDefinitions,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
+    tt::Json tacticPolicies=tt::Json::array(),tacticCommands=tt::Json::array();
+    unsigned recoveryItem=0;
+    std::optional<unsigned> stopAtBattle;
+    tt::Json recoveryInputs=tt::Json::array();
+    std::set<std::string> observedNodes;
+    unsigned frames=0,limit;
+    bool usedB=false,usedBNavigation=false;
+    std::string leaderRole,lastNode;
+    Route(const tt::Content& content,unsigned maximum):world(content),limit(maximum){
+        tt::ResourceBundle resources(content.root);events=resources.json("original_events.json");progress=resources.json("map_progress.json");
+        inventoryDefinitions=resources.json("original_inventory.json");
+        leaderRole=events.at("party_roles").at(0);world.newGame();
+    }
+    const tt::ScenePosition& position() const {
+        const auto name=world.sceneActors().forRole(leaderRole);
+        if(!name)throw std::runtime_error("Route needs a present leader");
+        return world.sceneActors().actor(*name).position;
+    }
+    unsigned map() const {return world.observe().at("map");}
+    void tick(uint8_t held=0){
+        if(frames>=limit)throw std::runtime_error("Route frame budget exhausted");
+        usedB=usedB||(held&16);usedBNavigation=usedBNavigation||(world.freeToMove()&&(held&16)&&(held&15));
+        const bool wasBattling=world.battling();
+        if(world.battling()){
+            const auto& battle=world.battle();unsigned target=4;
+            while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].flags&64)))++target;
+            if(target<8)for(auto actor:battle.readyAllies()){
+                bool selected=false;
+                for(const auto& policy:tacticPolicies)if(!selected&&battle.state.persistentCharacterIds[actor]==policy.at("character").get<unsigned>()){
+                    const auto& kinds=policy.at("kinds");
+                    if(std::find(kinds.begin(),kinds.end(),tt::Json(battle.state.kind))!=kinds.end()){
+                        const unsigned action=policy.value("action",1u),skill=policy.at("skill"),recipient=policy.at("target")=="self"?actor:target;
+                        selected=world.battleCommand({actor,action,recipient,skill});
+                        tacticCommands.push_back({{"frame",frames},{"actor",actor},{"action",action},{"skill",skill},{"target",recipient},{"accepted",selected}});
+                    }
+                }
+                if(!selected)world.battleCommand({actor,0,target,0});
+            }
+        }
+        world.step(held);++frames;
+        if(!wasBattling&&world.battling()){
+            const auto& state=world.battle().state;
+            const auto& fieldContinuation=events.at("nodes").at(events.at("system_battle").get<std::string>()).at("next");
+            battles.push_back({{"start_frame",frames},{"kind",state.kind},{"choice",state.choice},{"participants",state.persistentCharacterIds},
+                {"source",world.eventNode()==fieldContinuation?"field_encounter":"story"},{"continuation",world.eventNode()}});
+        }
+        if(wasBattling&&!world.battling()){
+            if(battles.empty()||battles.back().contains("end_frame"))throw std::runtime_error("Battle observation lost its opening boundary");
+            auto& entry=battles.back();const auto& battle=world.battle();
+            entry["end_frame"]=frames;entry["outcome"]=battle.outcome==tt::BattlePhase::Victory?"victory":battle.outcome==tt::BattlePhase::Defeat?"defeat":"escaped";
+            entry["gold_reward"]=battle.goldReward;entry["xp_reward"]=battle.xpReward;
+        }
+        if(world.eventNode()!=lastNode){
+            lastNode=world.eventNode();observedNodes.insert(lastNode);
+            const auto state=world.observe();
+            trace.push_back({{"frame",frames},{"scheduler_position",lastNode},{"last_operation",state.at("last_operation")},{"map",state.at("map")}});
+        }
+        if(!world.failure().empty())throw std::runtime_error(world.failure());
+        if(world.finished())throw std::runtime_error("World finished before the requested route completed");
+    }
+    void settle(bool stopAtShop=false){
+        do {
+            while(!world.freeToMove()){
+                if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
+                if(world.interaction().kind==tt::WorldInteractionKind::Shop){if(stopAtShop)return;throw std::runtime_error("Shop needs explicit route inputs");}
+                tick(frames%17==0?64:0);
+            }
+            tick(0); // Releasing a button can itself start the next encounter/event.
+        } while(!world.freeToMove());
+    }
+    std::vector<int> path(int targetX,int targetY) const {
+        const auto& scene=world.map();const auto& at=position();
+        if(targetX<0||targetY<0||targetX>=scene.width||targetY>=scene.height)throw std::runtime_error("Route target outside current map");
+        auto terrain=scene.attributes;const auto state=world.observe();
+        std::set<std::string> flags;for(const auto& flag:state.at("progress_flags"))flags.insert(flag.get<std::string>());
+        tt::applyMapProgress(progress,map(),flags,terrain);
+        std::set<int> occupied;
+        for(const auto& actor:world.sceneActors().snapshot().actors){
+            if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.visibility==tt::SceneActorVisibility::Hidden)continue;
+            for(int y=cell(actor.position.y);y<=cell(actor.position.y)+(actor.position.y%32!=0);++y)
+                for(int x=cell(actor.position.x);x<=cell(actor.position.x)+(actor.position.x%32!=0);++x)
+                    if(x>=0&&y>=0&&x<scene.width&&y<scene.height)occupied.insert(y*scene.width+x);
+        }
+        const int start=cell(at.y)*scene.width+cell(at.x),goal=targetY*scene.width+targetX;
+        std::vector<int> previous(terrain.size(),-1),direction(terrain.size(),-1);std::queue<int> pending;
+        previous.at(start)=start;pending.push(start);
+        while(!pending.empty()&&previous[goal]<0){
+            const int from=pending.front();pending.pop();
+            for(int d=0;d<4;++d){
+                const int x=from%scene.width+dx[d],y=from/scene.width+dy[d];
+                if(x<0||y<0||x>=scene.width||y>=scene.height)continue;
+                const int to=y*scene.width+x;
+                // Avoid incidental event cells. Explicit goals may enter a step trigger.
+                if(previous[to]>=0||occupied.count(to)||terrain[to]>79||(terrain[to]&&to!=goal))continue;
+                previous[to]=from;direction[to]=d;pending.push(to);
+            }
+        }
+        if(previous[goal]<0)throw std::runtime_error("No trigger-free walking path to requested cell");
+        std::vector<int> result;for(int at=goal;at!=start;at=previous[at])result.push_back(direction[at]);
+        std::reverse(result.begin(),result.end());return result;
+    }
+    void walk(int x,int y){
+        settle();const auto origin=map();unsigned blockedFrames=0;
+        std::vector<int> route;size_t step=0;
+        while(cell(position().x)!=x||cell(position().y)!=y){
+            if(step==route.size()){
+                try{route=path(x,y);step=0;}
+                catch(const std::runtime_error& error){
+                    if(std::string(error.what())!="No trigger-free walking path to requested cell"||blockedFrames>=128)throw;
+                    tick(0);++blockedFrames;settle();
+                    if(map()!=origin)return;
+                    continue;
+                }
+            }
+            const int direction=route[step];
+            const int nextX=cell(position().x)+dx[direction],nextY=cell(position().y)+dy[direction];
+            const auto traceBefore=trace.size();
+            tick(keys[direction]);settle();
+            if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
+            if(map()!=origin)return; // The requested event cell caused a real transition.
+            if(nextX==x&&nextY==y&&trace.size()>traceBefore)return; // An explicit trigger may move the party on this map.
+            if(cell(position().x)!=nextX||cell(position().y)!=nextY){
+                if(blockedFrames>=128)throw std::runtime_error("Walking input remained blocked by a moving NPC near "+std::to_string(nextX)+","+std::to_string(nextY));
+                tick(0);++blockedFrames;route.clear();step=0;continue;
+            }
+            ++step;blockedFrames=0;
+            if(recoveryItem){
+                const auto formation=world.party().snapshot().formation;
+                for(size_t seat=0;seat<4;++seat)if(const auto id=formation[seat]){
+                    const auto& c=world.party().character(id);
+                    if(c.hp<c.maxHp&&quantity(recoveryItem))useItem(id,recoveryItem);
+                }
+            }
+        }
+    }
+    void approach(int x,int y,bool confirm,bool stopAtShop=false){
+        settle();
+        std::vector<int> best;int facing=-1;
+        for(int d=0;d<4;++d)try{auto candidate=path(x-dx[d],y-dy[d]);if(facing<0||candidate.size()<best.size()){best=std::move(candidate);facing=d;}}catch(const std::exception&){}
+        if(facing<0)throw std::runtime_error("Target has no reachable interaction side");
+        walk(x-dx[facing],y-dy[facing]);tick(keys[facing]);tick(0);if(confirm)tick(64);settle(stopAtShop);
+    }
+    void talk(const std::string& name,bool stopAtShop=false){
+        settle();const auto actor=world.sceneActors().actor(name);
+        if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.position.conversation.empty())throw std::runtime_error("Target is not a conversational NPC");
+        approach(cell(actor.position.x),cell(actor.position.y),true,stopAtShop);
+    }
+    void tap(uint8_t button){tick(0);tick(button);}
+    unsigned quantity(unsigned item) const {
+        const auto state=world.observe();unsigned result=0;
+        for(const auto& stack:state.at("inventory").at("bag"))if(stack.at(0)==item)result+=stack.at(1).get<unsigned>();return result;
+    }
+    void shop(const tt::Json& input){
+        talk(input.at("actor"),true);
+        if(world.interaction().kind!=tt::WorldInteractionKind::Shop)throw std::runtime_error("Requested NPC did not open a shop");
+        tap(64);
+        for(const auto& purchase:input.at("purchases")){
+            const unsigned item=purchase.at("item"),amount=purchase.at("quantity");
+            if(!amount||amount>255)throw std::runtime_error("Invalid route purchase quantity");
+            const auto& catalog=inventoryDefinitions.at("catalogs").at(world.fieldInteraction().shopState().catalog);
+            const auto found=std::find(catalog.begin(),catalog.end(),tt::Json(item));
+            if(found==catalog.end())throw std::runtime_error("Requested purchase is absent from the actual catalog");
+            const auto row=unsigned(found-catalog.begin());
+            while(world.fieldInteraction().shopState().row!=row)tap(world.fieldInteraction().shopState().row<row?2:1);
+            const unsigned before=quantity(item),gold=world.observe().at("gold"),price=inventoryDefinitions.at("prices").at(item);
+            tap(64);
+            if(world.fieldInteraction().shopState().stage!=tt::ShopStage::Quantity)throw std::runtime_error("Purchase could not select a quantity");
+            for(unsigned i=0;i<amount;++i){tap(8);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}
+            tap(64);
+            if(quantity(item)!=before+amount||world.observe().at("gold").get<unsigned>()!=gold-price*amount)throw std::runtime_error("Purchase did not exchange gold for the requested stock");
+        }
+        tap(16);tap(16);settle();
+    }
+    void equip(const tt::Json& input){
+        settle();const unsigned id=input.at("character"),field=input.at("field"),item=input.at("item"),row=input.value("row",0u);
+        const auto& formation=world.party().snapshot().formation;const auto found=std::find(formation.begin(),formation.end(),id);
+        if(!id||found==formation.end()||found-formation.begin()>=4||field>=6||row>=256)throw std::runtime_error("Invalid route equipment selection");
+        tap(32);tap(2);tap(2);tap(64);
+        for(unsigned i=0;i<unsigned(found-formation.begin());++i)tap(2);
+        tap(64);
+        for(unsigned i=0;i<field;++i)tap(8);
+        tap(64);
+        for(unsigned i=0;i<row;++i)tap(2);
+        tap(64);
+        if(world.party().character(id).equipment.at(field)!=item)throw std::runtime_error("Equipment menu did not equip the requested item");
+        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(16);
+        if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Equipment menu did not close");
+        settle();
+    }
+    void useItem(unsigned id,unsigned item){
+        settle();const auto state=world.observe();const auto& bag=state.at("inventory").at("bag");
+        size_t slot=0;while(slot<bag.size()&&bag[slot][0]!=item)++slot;
+        const auto formation=world.party().snapshot().formation;const auto found=std::find(formation.begin(),formation.end(),id);
+        if(!id||slot==bag.size()||found==formation.end()||found-formation.begin()>=4)throw std::runtime_error("Invalid route field item selection");
+        const unsigned hp=world.party().character(id).hp,stock=quantity(item);const auto begin=frames;
+        tap(32);tap(64);tap(64);
+        for(size_t i=0;i<slot/2;++i)tap(2);
+        if(slot&1)tap(8);
+        tap(64);tap(64);
+        for(size_t i=0;i<size_t(found-formation.begin());++i)tap(2);
+        tap(64);
+        if(quantity(item)+1!=stock||world.party().character(id).hp<=hp)throw std::runtime_error("Field item did not consume stock and restore health");
+        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(16);
+        if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Field item menu did not close");
+        recoveryInputs.push_back({{"frame",begin},{"character",id},{"item",item},{"hp_before",hp},{"hp_after",world.party().character(id).hp},{"frames",frames-begin}});
+        settle();
+    }
+    void run(const tt::Json& plan){
+        for(const auto& instruction:plan.at("steps")){
+            const auto begin=frames;const auto op=instruction.at("op").get<std::string>();
+            if(op=="settle")settle();
+            else if(op=="repeat_until_level"){
+                const auto& members=instruction.at("characters");
+                const unsigned wanted=instruction.at("level"),maximum=instruction.at("max_repeats");
+                if(!members.is_array()||members.empty()||!wanted||!maximum||!instruction.at("steps").is_array()||instruction.at("steps").empty())
+                    throw std::runtime_error("Training needs characters, a target level and bounded ordinary input steps");
+                const auto trained=[&]{
+                    for(const auto& member:members){
+                        const auto id=member.get<unsigned>();
+                        if(!world.party().owns(id))throw std::runtime_error("Training character is not recruited");
+                        if(world.party().character(id).level<wanted)return false;
+                    }
+                    return true;
+                };
+                unsigned repeats=0;
+                while(!trained()){
+                    if(repeats==maximum)throw std::runtime_error("Ordinary training inputs did not reach the requested level");
+                    run({{"steps",instruction.at("steps")}});++repeats;
+                    if(repeats%10==0){
+                        std::cout<<"Training "<<repeats<<" circuits, "<<frames<<" input frames; levels";
+                        for(const auto& member:members)std::cout<<' '<<unsigned(world.party().character(member.get<unsigned>()).level);
+                        std::cout<<std::endl;
+                    }
+                }
+            }
+            else if(op=="walk")walk(instruction.at("x"),instruction.at("y"));
+            else if(op=="talk")talk(instruction.at("actor"));
+            else if(op=="shop")shop(instruction);
+            else if(op=="equip")equip(instruction);
+            else if(op=="battle_tactic"){
+                const auto action=instruction.value("action",1u);
+                if((action!=1&&action!=2)||!instruction.at("kinds").is_array()||(instruction.at("target")!="self"&&instruction.at("target")!="enemy"))throw std::runtime_error("Invalid route tactic policy");
+                tacticPolicies.push_back(instruction);
+            }
+            else if(op=="field_recovery"){
+                recoveryItem=instruction.at("item").get<unsigned>();
+                if(recoveryItem>4)throw std::runtime_error("Route field recovery requires a health restoration item");
+            }
+            else if(op=="stop_at_battle")stopAtBattle=instruction.at("kind").get<unsigned>();
+            else if(op=="expect_battle"){
+                if(!world.battling()||world.battle().state.kind!=instruction.at("kind").get<unsigned>())throw std::runtime_error("Route battle entry assertion failed");
+                if(instruction.contains("participants")&&tt::Json(world.battle().state.persistentCharacterIds)!=instruction.at("participants"))throw std::runtime_error("Route battle participants assertion failed");
+            }
+            else if(op=="enter")approach(instruction.at("x"),instruction.at("y"),false);
+            else if(op=="interact")approach(instruction.at("x"),instruction.at("y"),true);
+            else if(op=="press")for(unsigned i=0;i<instruction.at("frames").get<unsigned>();++i)tick(instruction.at("buttons").get<uint8_t>());
+            else if(op=="expect_map"){if(map()!=instruction.at("map"))throw std::runtime_error("Route map assertion failed");}
+            else if(op=="expect_position"){
+                if(cell(position().x)!=instruction.at("x")||cell(position().y)!=instruction.at("y"))
+                    throw std::runtime_error("Route position assertion failed");
+            }
+            else if(op=="expect_progress"){
+                const auto flags=world.observe().at("progress_flags");
+                if(std::find(flags.begin(),flags.end(),instruction.at("flag"))==flags.end())
+                    throw std::runtime_error("Route progress assertion failed");
+            }
+            else if(op=="expect_owned"){if(!world.party().owns(instruction.at("character").get<unsigned>()))throw std::runtime_error("Route recruitment assertion failed");}
+            else if(op=="expect_full_health"){
+                for(const auto& id:instruction.at("characters")){
+                    const auto& character=world.party().character(id.get<unsigned>());
+                    if(character.hp!=character.maxHp)throw std::runtime_error("Route character health assertion failed");
+                }
+            }
+            else if(op=="expect_scripted_battles"){
+                const auto& expected=instruction.at("battles");
+                if(!expected.is_array())throw std::runtime_error("Route scripted battles must be an array");
+                tt::Json actual=tt::Json::array();
+                // Encounter kinds vary by map; source comes from the declared entry.
+                for(const auto& battle:battles)if(battle.at("source")=="story")
+                    actual.push_back({{"kind",battle.at("kind")},{"outcome",battle.value("outcome",std::string())}});
+                if(actual!=expected)throw std::runtime_error("Route scripted battle assertion failed: expected "+expected.dump()+", observed "+actual.dump());
+            }
+            else throw std::runtime_error("Unknown route input operation");
+            steps.push_back({{"input",instruction},{"frames",frames-begin},{"state",world.observe()}});
+        }
+    }
+    tt::Json report(bool passed,const std::string& error) const {
+        return {{"passed",passed},{"error",error},{"frames",frames},{"steps",steps},{"trace",trace},{"battles",battles},{"tactic_commands",tacticCommands},{"field_recovery_inputs",recoveryInputs},{"observed_scheduler_positions",observedNodes},
+            {"world",world.observe()},{"natural_new_game",true},{"progress_injected",false},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
+            {"active_battle",world.battling()},{"stop_at_battle",stopAtBattle?tt::Json(*stopAtBattle):tt::Json()},
+            {"full_game_verified",false},{"scope","Natural new-game inputs, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
+    }
+};
+}
+int main(int argc,char** argv){try{
+    if(argc!=4)throw std::runtime_error("Usage: tunshi_route content route.json isolated-test-output");
+    const auto output=tt::fs::absolute(tt::fs::u8path(argv[3]));bool isolated=false;
+    for(const auto& part:output)if(part=="test-output")isolated=true;
+    if(!isolated)throw std::runtime_error("Route output must be inside isolated test-output");
+    tt::fs::create_directories(output);const auto plan=tt::readJson(tt::fs::u8path(argv[2]));
+    const tt::Content content(tt::fs::u8path(argv[1]));Route route(content,plan.value("max_frames",100000u));
+    bool passed=true;std::string error;try{route.run(plan);}catch(const std::exception& failure){passed=false;error=failure.what();}
+    auto report=route.report(passed,error);report["content_id"]=tt::ResourceBundle(content.root).identity();report["route_sha256"]=tt::sha256(plan.dump());
+    std::ofstream file(output/"report.json");file<<report.dump(2)<<'\n';if(!file)throw std::runtime_error("Cannot write route report");
+    if(route.world.canSave())route.world.saveFile(output/"checkpoint.json");
+    std::cout<<(passed?"PASS ":"FAIL ")<<route.frames<<" natural input frames: "<<error<<'\n';return passed?0:1;
+}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

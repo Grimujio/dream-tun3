@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.35.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张角：可恶！可恶呀！一定要捉到他，亲手将他撕碎！否则，我的面子要往那里摆～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "追！给我全力追！"
+    }
+  ]
+}

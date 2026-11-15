@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "treasure.party_names.2",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "张飞"
+    }
+  ]
+}

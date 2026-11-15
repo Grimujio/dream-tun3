@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.300.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：·····"
+    }
+  ]
+}

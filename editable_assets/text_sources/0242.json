@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.95.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张济：是刘表军吗？失败了这么多次，还是想取回新野城吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "嗖！你··你不就是刘备吗··！！"
+    }
+  ]
+}

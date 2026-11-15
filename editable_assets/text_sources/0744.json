@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.293.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "马钧：呵呵呵，原来是如此呀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人和那个司马懿，真是判若两人呀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那个司马懿，只是为了取得天下而战。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人就不同了，刘大人是为了整个天下苍生呀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "如此，我怎么可能不帮这个忙呢？"
+    }
+  ]
+}

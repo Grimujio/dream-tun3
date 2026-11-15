@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.76.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "文丑：鼠··鼠辈！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "可恶～我等乃袁绍阵前大将军颜良、文丑！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你这无礼小辈，纳命来吧！！"
+    }
+  ]
+}

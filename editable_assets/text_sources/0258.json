@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.101.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：你认为现在的你，还值得我信任吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你为了贪图貂蝉的美色，就连是你养父的都敢杀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我如果放了你，岂不纵虎归山。"
+    }
+  ]
+}

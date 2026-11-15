@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.308.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：刘大人至今还认为这是一场梦吗？"
+    }
+  ]
+}

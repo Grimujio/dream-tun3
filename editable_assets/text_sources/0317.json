@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.125.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：我还以为是那个笨蛋刘备来了，原来是你呀，蔡瑁！"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.61.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：快呀，大哥，您快走～"
+    }
+  ]
+}

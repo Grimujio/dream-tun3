@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.240.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "华佗：哈哈哈～看到了病人再度恢复健康，我真是太开心了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "也就是如此吧，才让我乐此不疲的救人！"
+    }
+  ]
+}

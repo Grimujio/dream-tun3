@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.112.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：···！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "吕布呢！"
+    }
+  ]
+}

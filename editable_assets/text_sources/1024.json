@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.158.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "再往北方走，就是街亭了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那里，可是通往司马懿势力核心的关卡呢！"
+    }
+  ]
+}

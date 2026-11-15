@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.124.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你们见到马岱了吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我刚刚看到他往绵竹关去了。"
+    }
+  ]
+}

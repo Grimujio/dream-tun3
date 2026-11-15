@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.104.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘表：···咳咳～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备他不是外人哪！他可是我的侄儿。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "再说，他可是立了一桩大功哪！"
+    }
+  ]
+}

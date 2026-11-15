@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：可恶！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那个可恶的周瑜，处处刁难··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不过，孔军师··有办法可以在七天内造得这么多的船吗？"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.187.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "周瑜：···！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不愧是卧龙呀····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是，现在是刮北风的季节，如此，一旦以火攻，只怕会回火伤及我军。该如何是好呢～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这个难题，恐怕孔明军师也没有办法吧？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看来，要浪费这一个妙计了。"
+    }
+  ]
+}

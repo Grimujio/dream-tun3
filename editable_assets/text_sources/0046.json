@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.18.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：我看这么办！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "咱们结拜成兄弟，一起守护汉室血脉！"
+    }
+  ]
+}

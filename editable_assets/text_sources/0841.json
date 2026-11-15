@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.42.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "呀！！吓了我一大跳！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我还以为娘要抓我回去了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "小花怎么还不来呢····"
+    }
+  ]
+}

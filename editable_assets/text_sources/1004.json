@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.149.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道姜维吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "他的神机妙算，为他获得了小诸葛的外号呢～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是，他现在投靠了司马懿了。"
+    }
+  ]
+}

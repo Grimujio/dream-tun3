@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.63.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：现在回去，只会落入曹操手中。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "投靠"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "袁绍"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，才是唯一之策。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "关羽，我一定会救出你的！"
+    }
+  ]
+}

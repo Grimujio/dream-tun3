@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.214.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：马超，这里就交给你了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "千万不要让你爹含冤在黄泉之下呀！"
+    }
+  ]
+}

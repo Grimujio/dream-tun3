@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.208.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：此次能一举击退曹军，全靠军师的妙计。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "总算见识到军师的实力，让我佩服之至～"
+    }
+  ]
+}

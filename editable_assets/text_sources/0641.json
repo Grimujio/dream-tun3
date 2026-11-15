@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.245.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：丞相大人，这谷中的火药··已经··已经···"
+    }
+  ]
+}

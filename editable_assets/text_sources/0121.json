@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.44.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "丞相不是说云如英雄，随时会给人致命的一击吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我怕云也如怕英雄呀！"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+#include "tt/world/session.hpp"
+#include "battle_menu_observation.hpp"
+#include "world_view_fixture.hpp"
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+namespace tt {
+struct WorldScenarioTestAccess {
+    static OriginalBattle& runtime(WorldSession& world){return const_cast<OriginalBattle&>(world.battle());}
+    static void prepare(WorldSession& w,const Json& input,bool controlled=true){
+        w.newGame();w.eventRunning=false;w.eventReady=false;w.fadeMode=0;w.audioRequests.clear();w.inventory.bag={};
+        for(unsigned id:{2u,3u,8u})w.roster.recruit(id);
+        w.combat.beginScripted(512,0,w.roster,input.at("formation").get<std::array<CharacterId,4>>(),{},0,&w.inventory);
+        w.inBattle=true;w.battleInput.reset();auto& battle=runtime(w);
+        while(battle.phase==BattlePhase::Opening)w.combat.step();
+        w.combat.drainSounds();if(!controlled)return;
+        auto& clock=battle.state.clock;clock.disabledMask=255;clock.readyMask=7;clock.selectedMask=0;clock.readyRanks={1,2,3,0};
+        auto& record=battle.state.party[0];record.mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
+        for(unsigned i=0;i<8;++i)w.inventory.bag[i]={uint16_t(i+1),uint8_t(i+1)};
+        w.inventory.bag[253]={1,255};battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
+    }
+    static Json observe(const WorldSession& w){
+        const auto& m=w.battleMenu();auto result=test::menuObservation(w.battle(),w.inventory,
+            Json::array({unsigned(m.stage),m.actor,m.command,m.target,m.skillIndex,m.itemIndex,m.listIds,m.listValues,m.listSlots}),m.list);
+        result["audio"]=w.audioRequests;return result;
+    }
+    static void input(WorldSession& w,const Json& operation){
+        w.audioRequests.clear();if(operation.is_number())w.step(operation.get<uint8_t>());
+        else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].hp=b.state.party[actor].hp=0;b.state.units[actor].flags|=64;}
+    }
+};
+}
+namespace {
+void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
+}
+int main(int argc,char** argv){try{
+    check(argc==3,"Expected content and isolated output");
+    tt::Content content(tt::fs::u8path(argv[1]));
+    const auto output=tt::fs::u8path(argv[2]);tt::fs::create_directories(output);tt::WorldSession world(content);
+    unsigned scenarios=0,renders=0;
+    const auto settle=[&]{
+        for(unsigned frame=0;frame<180;++frame){
+            world.step(0);check(world.failure().empty(),"Battle menu world failure: "+world.failure());
+            if(!world.battle().menuPresentation.busy())return;
+        }
+        throw std::runtime_error("Battle panel transition did not finish");
+    };
+    const auto tap=[&](uint8_t button){world.step(0);world.step(button);settle();};
+    // Constructed input fixtures cover command, skill and item menus in both
+    // clock modes. Old state/pixel snapshots are not architecture acceptance.
+    for(bool halfTime:{false,true})for(unsigned memory:{0u,2u,3u}){
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",memory},{"half_time",halfTime}};
+        tt::WorldScenarioTestAccess::prepare(world,input);settle();
+        const auto permanent=world.party().encode();
+        const auto inventory=tt::WorldScenarioTestAccess::observe(world).at("inventory");
+        const auto mp=world.battle().state.party[0].mp;
+        tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
+        const unsigned command=memory==0?0:memory==2?1:4;
+        check(world.battleMenu().command==command,"Command memory selected wrong action");
+        tap(64);
+        if(command){
+            check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty(),"Skill/item list did not open");
+            const auto& menu=world.battleMenu();
+            check(menu.listIds.size()==menu.listValues.size(),"List quantities/costs lost their entries");
+            if(command==4){
+                check(menu.listSlots.size()==menu.listIds.size(),"Item list lost inventory slots");
+                check(menu.listSlots.back()==253,"Sparse inventory entry was dropped");
+            }
+            tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Target,"List confirm did not select a target");
+            check(world.battleMenu().target<4,"Recovery action did not target allies");
+            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::List,"Target cancel did not return to list");
+            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"List cancel did not return to commands");
+        }else{
+            check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target>=4,"Attack did not target an opponent");
+            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Attack target cancel did not return to commands");
+        }
+        tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Ready,"Command cancel did not return to ready actors");
+        check(world.party().encode()==permanent,"Menu changed permanent records before settlement");
+        check(tt::WorldScenarioTestAccess::observe(world).at("inventory")==inventory,"Cancelled menu consumed inventory");
+        check(world.battle().state.party[0].mp==mp,"Cancelled menu consumed MP");
+        check(world.battle().state.clock.halfTime==halfTime,"Menu lost selected clock mode");
+        const auto image=world.render();check(image.size()==320*224,"Battle menu surface dimensions changed");++renders;
+        ++scenarios;
+    }
+    // Normal clocks and opponents: commands enter through held confirm only.
+    // This is an isolated battle fixture, not a route or injected progress.
+    const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
+    tt::WorldScenarioTestAccess::prepare(world,input,false);
+    const auto formation=world.party().snapshot().formation;
+    for(unsigned frame=0;frame<20000&&world.battling()&&world.failure().empty();++frame)world.step(64);
+    check(world.failure().empty()&&!world.battling()&&world.battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
+    check(world.party().snapshot().formation==formation,"Button-driven battle changed formal formation");
+    world.newGame();check(world.battleMenu().stage==tt::BattleMenuStage::Ready&&world.battleMenu().listIds.empty(),"New game retained battle menu");
+    std::cout<<"PASS "<<scenarios<<" constructed menu/cancel scenarios, "<<renders<<" renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

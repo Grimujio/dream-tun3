@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.133.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "赵云：以我现在的军力，要和曹操抗衡，无疑是螳臂挡车之举。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "该如何是好呢，大人？"
+    }
+  ]
+}

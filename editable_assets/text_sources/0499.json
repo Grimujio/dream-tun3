@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.190.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "左慈：孔明呀！你果然是来了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看来你这小子想通了，竟然帮起刘备来了。"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.32.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：再过去，就是黄巾贼的山寨了！在这里分头行事吧！"
+    }
+  ]
+}

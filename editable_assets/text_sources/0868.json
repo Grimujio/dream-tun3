@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.57.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "村长：你们··你们真的除掉了妖兽！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "可否请问如何称呼？"
+    }
+  ]
+}

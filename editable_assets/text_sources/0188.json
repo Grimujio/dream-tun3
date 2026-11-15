@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.74.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：真是不舒服，功劳全被抢走了。"
+    }
+  ]
+}

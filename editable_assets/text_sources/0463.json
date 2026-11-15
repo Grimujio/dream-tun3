@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.178.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "蔡瑁：谁？！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "原来是你呀，刘备～什么风把你吹来的？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哼～快滚吧！"
+    }
+  ]
+}

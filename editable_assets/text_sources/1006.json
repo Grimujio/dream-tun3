@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.150.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "奇怪呀～真是奇怪！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "姜维是个孝顺、又不好功利的好孩子，怎么会忽然的投靠司马懿呢？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你说奇不奇怪？"
+    }
+  ]
+}

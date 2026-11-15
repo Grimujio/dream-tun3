@@ -1,0 +1,288 @@
+{
+  "mode": "end",
+  "root": [
+    1,
+    48
+  ],
+  "entry": "主线/问话开场/结束",
+  "nodes": {
+    "主线/问话开场/结束": {
+      "op": "end",
+      "source_pc": 0,
+      "source_opcode": 0
+    }
+  },
+  "npc_maps": [
+    {
+      "map_id": 262,
+      "source": 653620,
+      "records": [
+        {
+          "record": 0,
+          "actor_id": 12,
+          "pose_state": 4,
+          "x": 160,
+          "y": 96,
+          "frame_state": 255,
+          "dialogue_group": 16,
+          "raw_hex": "0c0400a00060ff100000000000000000"
+        },
+        {
+          "record": 1,
+          "actor_id": 2,
+          "pose_state": 8,
+          "x": 192,
+          "y": 192,
+          "frame_state": 255,
+          "dialogue_group": 176,
+          "always_visible": true,
+          "authored_name": "问话任务/营地来访者",
+          "authored_visual": 269
+        }
+      ]
+    }
+  ],
+  "npc_groups": [
+    {
+      "group_id": 176,
+      "variants": [
+        {
+          "variant": 0,
+          "segments": [
+            {
+              "tokens": [
+                {
+                  "type": "authored_glyph",
+                  "value": 1435
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 642
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 595
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 104
+                }
+              ],
+              "end_event": 255
+            },
+            {
+              "tokens": [
+                {
+                  "type": "authored_glyph",
+                  "value": 1435
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 642
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 595
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 104
+                }
+              ],
+              "end_event": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "npc_crc32": 4077787007,
+  "font": {
+    "schema": 2,
+    "glyphs": {
+      "98928": [
+        "01F8",
+        "FD08",
+        "0508",
+        "45F8",
+        "4508",
+        "2908",
+        "29F8",
+        "1144",
+        "1148",
+        "2930",
+        "2920",
+        "4510",
+        "4548",
+        "8186",
+        "0100",
+        "0000"
+      ],
+      "95946": [
+        "1010",
+        "0820",
+        "0000",
+        "FFFE",
+        "0000",
+        "0820",
+        "1010",
+        "2008",
+        "4004",
+        "3FF8",
+        "2448",
+        "2448",
+        "2448",
+        "2448",
+        "FFFE",
+        "0000"
+      ],
+      "91026": [
+        "1090",
+        "1090",
+        "1090",
+        "179E",
+        "F890",
+        "1090",
+        "1090",
+        "1B9C",
+        "3090",
+        "D090",
+        "1090",
+        "179E",
+        "1090",
+        "1090",
+        "5090",
+        "2090"
+      ],
+      "88485": [
+        "00FC",
+        "7F00",
+        "0208",
+        "2108",
+        "1110",
+        "1020",
+        "0200",
+        "0200",
+        "FFFE",
+        "0420",
+        "0820",
+        "1E40",
+        "0180",
+        "0660",
+        "1818",
+        "6004"
+      ],
+      "90249": [
+        "00F8",
+        "3F00",
+        "1110",
+        "0920",
+        "0100",
+        "FFFE",
+        "0920",
+        "1110",
+        "2108",
+        "C006",
+        "0100",
+        "0884",
+        "4892",
+        "4812",
+        "87F0",
+        "0000"
+      ],
+      "103661": [
+        "1040",
+        "1040",
+        "3CFC",
+        "2104",
+        "4288",
+        "BC50",
+        "1020",
+        "1040",
+        "FC80",
+        "11FC",
+        "1284",
+        "1084",
+        "1484",
+        "1884",
+        "10FC",
+        "0084"
+      ]
+    },
+    "messages": [],
+    "npcs": []
+  },
+  "campaign": {
+    "schema": 1,
+    "source_rom_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+    "nodes": {
+      "主线/问话开场/结束": {
+        "op": "end",
+        "source_pc": 0,
+        "source_opcode": 0
+      },
+      "问话任务/接受/$end": {
+        "op": "end",
+        "source_pc": 0
+      },
+      "问话任务/接受/补药": {
+        "op": "grant_item",
+        "source_pc": 0,
+        "next": "问话任务/接受/登记",
+        "value": 45,
+        "success": "问话任务/接受/登记",
+        "failure": "问话任务/接受/失败"
+      },
+      "问话任务/接受/登记": {
+        "op": "set_variable",
+        "source_pc": 0,
+        "next": "问话任务/接受/结束",
+        "key": "问话任务/回答",
+        "value": 1
+      },
+      "问话任务/接受/失败": {
+        "op": "set_variable",
+        "source_pc": 0,
+        "next": "问话任务/接受/结束",
+        "key": "问话任务/回答",
+        "value": 3
+      },
+      "问话任务/接受/结束": {
+        "op": "end",
+        "source_pc": 0
+      },
+      "问话任务/拒绝/$end": {
+        "op": "end",
+        "source_pc": 0
+      },
+      "问话任务/拒绝/登记": {
+        "op": "set_variable",
+        "source_pc": 0,
+        "next": "问话任务/拒绝/结束",
+        "key": "问话任务/回答",
+        "value": 2
+      },
+      "问话任务/拒绝/结束": {
+        "op": "end",
+        "source_pc": 0
+      }
+    },
+    "state": {
+      "问话任务/回答": 0
+    },
+    "triggers": [],
+    "text": {
+      "schema": 2,
+      "glyphs": {},
+      "messages": [],
+      "npcs": []
+    },
+    "sources": {
+      "story/campaign.json": "8f152dca594a30c6173d93a073229e73163fb1ddc44cb7f4b214cccb8b67921c",
+      "story/npc.json": "26e5ecbdca5196a5f4b62b5187a803e1a0fe1141af66f5b66fdb1ad46bb2ccb6",
+      "story/mainline.json": "de06b059628c89e784326ee9ffab5a814d5847d1927bbd879c2e9c9669e5421e",
+      "story/bindings.json": "ee6e87f9c9d3192a0f0f1fd543654b6578a93a03aa248800c449ff4b75fc16cc",
+      "text/jiangwei-join.json": "0f508a20af4ee0df656ba5cfd0b63394ffc9025021a8515e088435b8f81902c5"
+    }
+  }
+}

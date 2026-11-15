@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.90.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘表：刘备，你就是刘备吗？咳咳··你来看我了吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "十多年了···那时的你，还是一个小孩儿呢！"
+    }
+  ]
+}

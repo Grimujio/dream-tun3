@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.305.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马懿：哈哈哈～是什么样的自信，让你说出这么大言不惭的话。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "违背了我，你一定会后悔的！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "现在，就让你看看，抛弃了人类的灵魂，拥有伟大力量的我的真正实力吧！"
+    }
+  ]
+}

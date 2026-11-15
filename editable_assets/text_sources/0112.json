@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.43.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：北方伪帝袁术为乱，天子相当震怒。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "据报袁术领兵至"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "东北的洞穴"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "中潜伏，正是歼灭的好时机。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "天子有旨，要烦请您领兵消灭伪帝袁术。"
+    }
+  ]
+}

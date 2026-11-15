@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.87.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你们若想过关，就先尝尝我利刃的滋味吧！"
+    }
+  ]
+}

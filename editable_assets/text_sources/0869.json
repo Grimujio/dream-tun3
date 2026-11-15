@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.57.2.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：吾乃中山靖王之后～刘备！这三位是关羽、张飞及赵云。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我们还需赶路至荆州，就此告辞！"
+    }
+  ]
+}

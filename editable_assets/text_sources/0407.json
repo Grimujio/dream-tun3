@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.156.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：无法可施！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "曹操如果挥军南下，只怕除了荆州外，连南方的吴国都难以幸免呀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "如果我与吴二方的友谊还如此发展的话···"
+    }
+  ]
+}

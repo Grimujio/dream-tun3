@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.79.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "听住在冀州城的朋友说，曹操处心积虑想扩大领地。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "现在为了并吞冀州城，而和袁绍交战中呢！"
+    }
+  ]
+}

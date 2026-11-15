@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.156.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "鲁肃：···！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我有个建议，不如刘大人南下一趟，与敝国同时联手，或可共抗曹军。"
+    }
+  ]
+}

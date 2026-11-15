@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.268.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：你不要这么说。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "让天下人远离痛苦，本来就是我的责任。"
+    }
+  ]
+}

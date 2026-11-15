@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.167.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：哈哈～孙大人还是一点都没变，一点都不拖泥带水。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "自曹操屡次犯我荆州失利之后，在他急心于统治天下的野心下··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "已汇集了强盛的兵力，准备南下举兵！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而这就是我此次来贵国的目的。"
+    }
+  ]
+}

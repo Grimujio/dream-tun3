@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.299.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：张辽你··你为何就这么傻··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "为何就不能跟着我，为天下人效力？"
+    }
+  ]
+}

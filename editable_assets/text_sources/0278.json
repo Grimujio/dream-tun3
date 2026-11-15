@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.105.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：哈哈～张飞呀，你那张嘴什么时候变得这么甜呢？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "难道是怕被某人拿刀剃烂了你的嘴吗？"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.47.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：刘将军此次铲除伪帝袁术，可真立下了大功呀！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "等我禀明天子后，一定重重有赏！"
+    }
+  ]
+}

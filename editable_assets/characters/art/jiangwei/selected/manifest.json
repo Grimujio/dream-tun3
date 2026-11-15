@@ -1,0 +1,33 @@
+{
+  "character": "姜维",
+  "source": "project-local final selected assets",
+  "battle_frames": "native-battle/manifest.json",
+  "battle_actions": "battle/manifest.json",
+  "world_frames": "world/frames",
+  "portrait": "ui/menu-portrait40.png",
+  "effects": "effects/impact-A",
+  "active_frame_names": [
+    "cast_walk_b",
+    "cast_walk_c",
+    "chant-closed",
+    "chant-open",
+    "guard",
+    "hurt_a",
+    "hurt_b",
+    "idle",
+    "ko",
+    "low_sweep",
+    "recover",
+    "retreat_a",
+    "retreat_b",
+    "retreat_c",
+    "rising_cut",
+    "sweep",
+    "victory_a",
+    "victory_b",
+    "windup"
+  ],
+  "excluded_skills": [
+    84
+  ]
+}

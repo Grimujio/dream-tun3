@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.81.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：袁绍的追兵就要到了，不能在此多作停留。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "必须赶往"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "荆州城"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，投靠叔父才是。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.59.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "哎～这里是曹操的境地之内。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而如今发生了一连串的事故，曹军居然不闻不问。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.128.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：呀～我···刘备你··为什么老是··要阻扰我···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "为什么···我···我···"
+    }
+  ]
+}

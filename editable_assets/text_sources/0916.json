@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.87.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "过了南方的长江，就是孙权的领地了。"
+    }
+  ]
+}

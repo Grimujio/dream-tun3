@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "tiles": "effects/17.png",
+  "tile_count": 7,
+  "columns": 16,
+  "layout_width": 4,
+  "layout": [
+    [
+      {
+        "tile": 1280,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1281,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1281,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1280,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      }
+    ],
+    [
+      {
+        "tile": 1282,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1283,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1283,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1282,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      }
+    ],
+    [
+      {
+        "tile": 1284,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1283,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1283,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1284,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      }
+    ],
+    [
+      {
+        "tile": 1285,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1286,
+        "flip_x": false,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1286,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      },
+      {
+        "tile": 1285,
+        "flip_x": true,
+        "flip_y": false,
+        "palette_bank": 0,
+        "foreground": false
+      }
+    ]
+  ]
+}

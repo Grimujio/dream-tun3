@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.69.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：为表示我等诚意，我愿与张飞领兵征讨。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这天下，不能就这样沦入曹操之手。"
+    }
+  ]
+}

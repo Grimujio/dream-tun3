@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.189.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：东南方的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "耸天塔"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "吗？这就立刻行动，寻求"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "左慈"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "先生的帮助。"
+    }
+  ]
+}

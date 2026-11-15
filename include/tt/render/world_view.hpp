@@ -1,0 +1,29 @@
+#pragma once
+#include "tt/render/scene.hpp"
+#include "tt/scene/actors.hpp"
+#include "tt/original_character_resources.hpp"
+#include "tt/render/sprite_bank.hpp"
+
+namespace tt {
+struct WorldViewOptions {
+    int cameraX=0,cameraY=0;
+    unsigned frame=0;
+    int characterPaletteShift=0;
+    std::array<uint16_t,64> palette{};
+    // Empty means no distortion. Otherwise one horizontal offset per screen row.
+    std::vector<int> wave;
+};
+// Map and scene-instance rendering. Does not own gameplay state or recruit actors.
+class WorldView {
+public:
+    explicit WorldView(const Content& content);
+    std::vector<uint32_t> render(const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
+    std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options);
+    void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
+    static std::array<uint16_t,64> palette(const Scene& scene);
+private:
+    OriginalCharacterResources resources;
+    Json npcLayouts;
+    std::map<std::string,SpriteBank> characterImages;
+};
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.item_descriptions.33",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "战斗中攻击力升20%"
+    }
+  ]
+}

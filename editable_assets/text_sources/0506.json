@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.191.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "左慈：呼～真是不简单，竟打得倒这人人敬如鬼神的左慈！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看来，不帮你是不行了。"
+    }
+  ]
+}

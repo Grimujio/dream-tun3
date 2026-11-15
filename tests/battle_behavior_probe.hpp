@@ -1,0 +1,41 @@
+#pragma once
+#include "character_test_records.hpp"
+
+namespace tt::test {
+inline uint32_t battlePixelCrc(const std::vector<uint32_t>& pixels){
+    std::string bytes;bytes.reserve(pixels.size()*4);
+    for(auto pixel:pixels)for(unsigned shift:{0u,8u,16u,24u})bytes.push_back(char(pixel>>shift));
+    return checksum32(bytes);
+}
+inline Json battleState(const OriginalBattle& battle){
+    const auto& state=battle.state;const auto& clock=state.clock;
+    Json units=Json::array();
+    for(const auto& unit:state.units)units.push_back(Json::array({unit.ally,unit.active,unit.id,unit.slot,unit.flags,unit.statusTurns,
+        unit.attackBoost,unit.attackWeaken,unit.defenseBoost,unit.defenseWeaken,unit.haste,unit.slow,unit.type,unit.skill,unit.hp,unit.mp,unit.statusFrame}));
+    return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},{"error",battle.error},
+        {"elapsed",battle.elapsed},{"completed",battle.actionsCompleted},{"gold",battle.goldReward},{"xp",battle.xpReward},
+        {"random",Json::array({battle.random.frame,battle.random.accumulator})},{"sounds",battle.soundRequests},
+        {"party",state.party},{"identities",state.persistentCharacterIds},{"units",units},
+        {"x",state.x},{"y",state.y},{"enemy_art",state.loadEnemyArt},{"kind",state.kind},{"choice",state.choice},{"music",state.music},
+        {"clock",{{"periods",clock.periods},{"delays",clock.delays},{"meters",clock.meters},{"queue",clock.queueRanks},
+            {"ready_ranks",clock.readyRanks},{"ally_count",clock.allyCount},{"enemy_count",clock.enemyCount},{"disabled",clock.disabledMask},
+            {"ready",clock.readyMask},{"selected",clock.selectedMask},{"next_queue",clock.nextQueueRank},{"next_ready",clock.nextReadyRank},
+            {"initialized",clock.initialized},{"half_time",clock.halfTime},{"menu_open",clock.menuOpen}}},
+        {"frames",battle.view.frameIds},{"offset_x",battle.view.offsetX},{"offset_y",battle.view.offsetY},
+        {"flash",battle.view.flash},{"flash_white",battle.view.flashWhite},{"palette",battle.view.colors()},
+        {"party_palette",battle.view.partyColors()},{"view_sounds",battle.view.soundRequests},
+        {"stage",battle.presentationStage},{"ticks",battle.presentationTicks}};
+}
+inline std::vector<BattleCommand> physicalCommands(const OriginalBattle& battle){
+    std::vector<BattleCommand> commands;
+    unsigned target=4;
+    while(target<8 && (!battle.state.units[target].active || !battle.state.units[target].hp || (battle.state.units[target].flags&64)))++target;
+    if(target<8)for(auto actor:battle.readyAllies())commands.push_back({actor,0,target,0});
+    return commands;
+}
+inline std::vector<OriginalCharacter> battleRecords(const OriginalCombatRules& rules,const Json& input){
+    auto records=characterRecords(rules);
+    if(input.contains("level"))for(auto& record:records)record=rules.createCharacter(record.id,input.at("level"));
+    return records;
+}
+}

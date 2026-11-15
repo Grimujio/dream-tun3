@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.57.0.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：天下百姓受苦，我岂能冷眼旁观！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "就算再如何危险，我也要除掉这妖兽。"
+    }
+  ]
+}

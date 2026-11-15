@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.149.1.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道姜维吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "听说他会加入司马懿军，是为了解救他的母亲呢～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "真是难为他了。"
+    }
+  ]
+}

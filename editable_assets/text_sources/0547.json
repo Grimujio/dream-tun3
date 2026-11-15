@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.208.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：大哥，这次到吴国去，还真是如军师所说的，有惊无险呢！"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.44.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：我凡身肉眼，如何识得了英雄；但现在，我已经看到丞相了。"
+    }
+  ]
+}

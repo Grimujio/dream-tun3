@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.264.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "王朗：哎呀，我可是怕得要死呀～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是呀～姜维，你可有考虑过你现在的立场吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "现在的你，可以这么趾高气昂的这么说我吗？"
+    }
+  ]
+}

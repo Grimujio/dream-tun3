@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.20.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "告诉你哦，大～叔！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我爹去讨伐黄巾贼了呦。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈哈～等我长大了，也要去讨伐黄巾贼。"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+"""Stage an existing Windows executable and compiled content; never build or test."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import tempfile
+
+PROJECT = Path(__file__).resolve().parents[1]
+
+
+def plain(path):
+    # Reject Windows junctions and other reparse points as well as symlinks.
+    info = path.lstat()
+    if path.is_symlink() or getattr(info, 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Package input must not be a link/reparse point: ' + str(path))
+    return info
+
+
+def inventory(directory):
+    if not stat.S_ISDIR(plain(directory).st_mode):
+        raise ValueError('Content input must be a directory')
+    result = []
+    for base, dirs, files in os.walk(directory, followlinks=False):
+        for name in dirs:
+            plain(Path(base) / name)
+        for name in files:
+            path = Path(base) / name
+            if not stat.S_ISREG(plain(path).st_mode):
+                raise ValueError('Package input must be a regular file: ' + str(path))
+            result.append(path)
+    return sorted(result)
+
+
+def package(executable, content, destination, runtime_files, revision, runtime_licenses=()):
+    executable = executable.absolute()
+    content = content.absolute()
+    destination = destination.absolute()
+    inputs = [(executable, Path('tunshi_game.exe'))]
+    inputs += [(path, Path('content') / path.relative_to(content)) for path in inventory(content)]
+    inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
+    inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
+    inputs += [(PROJECT / 'third_party/ymfm/LICENSE', Path('licenses/ymfm.txt')),
+               (PROJECT / 'third_party/json.LICENSE.MIT', Path('licenses/nlohmann-json.txt')),
+               (PROJECT / 'third_party/unifont/OFL-1.1.txt', Path('licenses/unifont/OFL-1.1.txt')),
+               (PROJECT / 'third_party/unifont/COPYING', Path('licenses/unifont/COPYING')),
+               (PROJECT / 'README.md', Path('README.md'))]
+    if not (content / 'font_glyphs.json').is_file():
+        raise ValueError('Compiled content is missing font_glyphs.json')
+    # Do not replace any existing output or let an output contain an input.
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Package destination already exists: ' + str(destination))
+    resolved = destination.resolve()
+    for source, _ in inputs:
+        if not stat.S_ISREG(plain(source).st_mode):
+            raise ValueError('Package input must be a regular file: ' + str(source))
+        if source.resolve().is_relative_to(resolved):
+            raise ValueError('Package destination contains an input')
+    if resolved.is_relative_to(content.resolve()):
+        raise ValueError('Package destination must be outside compiled content')
+    for path in runtime_files:
+        if path.suffix.lower() != '.dll':
+            raise ValueError('Runtime additions must be explicitly selected DLL files')
+    names = [target.as_posix().casefold() for _, target in inputs]
+    if len(set(names)) != len(names):
+        raise ValueError('Duplicate package filename (case insensitive)')
+    with executable.open('rb') as stream:
+        header = stream.read(64)
+        if len(header) != 64 or header[:2] != b'MZ':
+            raise ValueError('Expected a Windows executable')
+        pe_offset = int.from_bytes(header[60:64], 'little')
+        if pe_offset < 64 or pe_offset > executable.stat().st_size - 24:
+            raise ValueError('Expected a Windows executable')
+        stream.seek(pe_offset)
+        if stream.read(4) != b'PE\0\0':
+            raise ValueError('Expected a Windows executable')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # This owns only a fresh temporary directory; it never cleans a release tree.
+    with tempfile.TemporaryDirectory(prefix='.tunshi-package-', dir=destination.parent) as temporary:
+        staging = Path(temporary) / 'game'
+        staging.mkdir()
+        records = []
+        for source, target in inputs:
+            output = staging / target
+            output.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, output)
+            data = output.read_bytes()
+            records.append({'path': target.as_posix(), 'bytes': len(data),
+                            'sha256': hashlib.sha256(data).hexdigest()})
+        manifest = {'schema': 1, 'revision_label': revision,
+                    'validation': 'not performed by packaging',
+                    'files': sorted(records, key=lambda row: row['path'])}
+        (staging / 'package-manifest.json').write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        # On Windows rename refuses an existing destination, including a race.
+        os.rename(staging, destination)
+    return destination
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--executable', required=True, type=Path)
+    parser.add_argument('--content', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--runtime-file', action='append', default=[], type=Path)
+    parser.add_argument('--runtime-license', action='append', type=Path, default=[],
+                        help='License notice for an explicitly selected toolchain or runtime')
+    parser.add_argument('--revision', default='', help='Informational label, not build provenance')
+    args = parser.parse_args()
+    try:
+        result = package(args.executable, args.content, args.output, args.runtime_file,
+                         args.revision, args.runtime_license)
+    except (OSError, ValueError) as error:
+        parser.exit(1, str(error) + '\n')
+    print(result)
+
+
+if __name__ == '__main__':
+    main()

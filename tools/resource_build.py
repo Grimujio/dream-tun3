@@ -1,0 +1,357 @@
+"""Unified deterministic resource build, validation and transactional installation."""
+import argparse
+import copy
+import json
+import os
+import re
+import stat
+import shutil
+import tempfile
+import uuid
+from pathlib import Path
+from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_directory
+from editable_assets import compiled_files
+from resource_pipeline import compiled_graphics
+from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
+from pcm_assets import compile_pcm
+
+
+def encode_json(document):
+    return (json.dumps(document,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+
+
+def source_data(source):
+    files,documents={},{}
+    def put(name,value):
+        if name in files or name in documents:raise ValueError(f'Duplicate compiled output: {name}')
+        safe(source,name)
+        if isinstance(value,dict):documents[name]=value
+        else:files[name]=value
+    for name,data in compiled_files(source):put(name if name.startswith('source/') else 'assets/'+name,data)
+    from character_runtime import compile_npc_layouts
+    put('npcs/layouts.json',compile_npc_layouts(source))
+    for name,data,_ in compiled_graphics(source/'graphics'):put(name,data)
+    for name,data in compiled_remaining(source/'remaining'):put(name,data)
+    for name,doc in compiled_documents(source/'documents'):put(name,doc)
+    streams,pcm=compile_pcm(source/'pcm')
+    for name,data in streams.items():put(name,data)
+    put('original_pcm.json',pcm)
+    for name,doc in compiled_scores(source/'scores'):put(name,doc)
+    validate_psg(documents['original_psg.json'])
+    return files,documents
+
+
+def update_file_metadata(value,files,prefix=''):
+    if isinstance(value,dict):
+        if isinstance(value.get('file'),str):
+            name=prefix+value['file']
+            if name in files:
+                if 'bytes' in value:value['bytes']=len(files[name])
+                if 'length' in value:value['length']=len(files[name])
+                if 'sha256' in value:value['sha256']=digest(files[name])
+        for child in value.values():update_file_metadata(child,files,prefix)
+    elif isinstance(value,list):
+        for child in value:update_file_metadata(child,files,prefix)
+
+
+def serialize_resources(files,documents):
+    if set(files)&set(documents):raise ValueError('Binary and JSON resource outputs overlap')
+    # Register score output before resolving manifest SHA fields.
+    for name,doc in documents.items():
+        if name.startswith('assets/audio/') and name!='assets/audio/manifest.json':
+            files[name]=encode_json(doc)
+    for name,doc in documents.items():
+        prefix='assets/audio/' if name=='assets/audio/manifest.json' else ''
+        update_file_metadata(doc,files,prefix)
+        files[name]=encode_json(doc)
+    validate_references(files)
+    return files
+
+
+def build(source):
+    files,documents=source_data(source)
+    from mainline_compiler import compile_mainline
+    mainline_text=compile_mainline(source,documents)
+    files=serialize_resources(files,documents)
+    from opening_assets import compile_opening
+    for name,data in compile_opening(source/'opening').items():
+        if name in files:raise ValueError(f'Duplicate opening output: {name}')
+        files[name]=data
+    from character_packages import compile_packages
+    additions,replacements=compile_packages(source,documents,files)
+    for name,data in additions.items():
+        if name in files:raise ValueError(f'Duplicate compiled character output: {name}')
+        files[name]=data
+    files.update(replacements)
+    if mainline_text:
+        from character_packages import encode
+        font=json.loads(files['font_glyphs.json']);bank=font['glyphs']
+        for identity,rows in mainline_text['glyphs'].items():
+            if identity in bank and bank[identity]!=rows:raise ValueError('Conflicting mainline font glyph: '+identity)
+            bank[identity]=rows
+        files['font_glyphs.json']=encode(font)
+    from mainline_programs import compile_mainline_programs
+    additions,replacements=compile_mainline_programs(source,files)
+    files.update(additions);files.update(replacements)
+    from campaign_compiler import compile_campaign
+    for name,data in compile_campaign(source,files).items():
+        if name in files:raise ValueError(f'Duplicate campaign output: {name}')
+        files[name]=data
+    from unicode_font import license_files
+    files.update(license_files())
+    publish_runtime(files)
+    validate_references(files)
+    return files
+
+
+def publish_runtime(files):
+    """Publish render-ready resources; intermediate source banks never ship."""
+    from character_runtime import normalize_npcs
+    files.update(normalize_npcs(files))
+    art=json.loads(files['original_battle_art.json'])
+    def strings(value):
+        if isinstance(value,dict):
+            for child in value.values():yield from strings(child)
+        elif isinstance(value,list):
+            for child in value:yield from strings(child)
+        elif isinstance(value,str):yield value
+    banks=art.pop('banks')
+    used=set(strings(art))
+    art['banks']={key:value for key,value in banks.items() if key in used}
+    files['original_battle_art.json']=encode_json(art)
+    from resource_pipeline import references
+    required={target for name,data in files.items() if name.endswith('.json')
+              for _,target in references(json.loads(data))}
+    for name in list(files):
+        if name.startswith('source/') or (name.endswith('.bin') and name.startswith(('assets/battle/','assets/interface/')) and name not in required):
+            del files[name]
+
+
+def validate_references(files):
+    from resource_pipeline import references
+    font_files=set()
+    if 'font_glyphs.json' in files:font_files.add('font_glyphs.json')
+    if 'character_packages.json' in files:
+        from character_packages import validate_registry
+        characters=json.loads(files['character_packages.json'])
+        validate_registry(characters,files)
+    if 'story_programs.json' in files:
+        programs=json.loads(files['story_programs.json'])
+        font_files.update(row['font_file'] for row in programs['programs'])
+    for name in font_files:
+        if name not in files:raise ValueError(f'Missing font resource: {name}')
+        pack=json.loads(files[name])
+        if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
+            raise ValueError(f'Invalid font schema: {name}')
+    if 'story_campaign.json' in files:
+        pack=json.loads(files['story_campaign.json'])['font']
+        if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
+            raise ValueError('Invalid campaign font schema')
+    for name,data in files.items():
+        if not name.endswith('.json'):continue
+        doc=json.loads(data)
+        for pointer,target in references(doc):
+            if target not in files:raise ValueError(f'{name}{pointer}: missing {target}')
+    for name,data in files.items():
+        if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
+            doc=json.loads(data)
+            if type(doc.get('schema')) is not int or doc['schema']!=2 or 'source_rom_sha256' in doc:
+                raise ValueError(f'{name}: invalid audio resource schema')
+    manifest=json.loads(files['assets/audio/manifest.json'])
+    commands=set()
+    for index,track in enumerate(manifest['tracks']):
+        if track['command'] in commands:raise ValueError('Duplicate audio command')
+        commands.add(track['command'])
+        target='assets/audio/'+track['file']
+        if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
+        score=json.loads(files[target])
+        if score['command']!=track['command']:raise ValueError('Score command mismatch')
+        for field in ('frames','loop_frame'):
+            if score[field]!=track[field]:raise ValueError(f'{target}: manifest {field} mismatch')
+    if 'pcm_parameters' in manifest:
+        target='assets/audio/'+manifest['pcm_parameters']
+        if target not in files:raise ValueError(f'pcm_parameters: missing {target}')
+        parameters=json.loads(files[target])
+        if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
+            raise ValueError('pcm_parameters: invalid schema or frame rate')
+        scores={track['command']:track for track in manifest['tracks']};seen=set()
+        for track in parameters['tracks']:
+            command=track['command']
+            if type(command) is not int or command not in scores or command in seen or track['frames']!=scores[command]['frames']:
+                raise ValueError('pcm_parameters: duplicate or mismatched track')
+            seen.add(command);previous=0
+            for row in track['writes']:
+                if not isinstance(row,list) or len(row)!=2 or any(type(x) is not int for x in row) or not previous<=row[0]<track['frames'] or not 0<=row[1]<=4:
+                    raise ValueError('pcm_parameters: invalid ordered attenuation write')
+                previous=row[0]
+        if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
+    events=json.loads(files['original_events.json'])
+    nodes=events['nodes']
+    # Source graph stores named node links, not the original CPU addresses.
+    for key,node in nodes.items():
+        for field in ('next','yes','no'):
+            target=node.get(field)
+            if isinstance(target,str) and target and target not in nodes:raise ValueError(f'original_events/nodes/{key}/{field}: missing node {target}')
+
+
+    scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
+    if not scenes:raise ValueError('No compiled scenes')
+    for prefix in sorted(scenes):
+        if not re.fullmatch(r'assets/scenes/[0-9A-F]{4}_[0-9A-F]{4}',prefix):
+            raise ValueError(f'Invalid scene resource directory: {prefix}')
+        prefix+='/'
+        for filename in ('metadata.bin','tiles.bin','palette.bin','blocks.bin','layout.bin','attributes.bin'):
+            if prefix+filename not in files:raise ValueError(f'Missing scene resource: {prefix+filename}')
+        metadata=files[prefix+'metadata.bin']
+        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>4096:
+            raise ValueError(f'Invalid scene dimensions: {prefix}metadata.bin')
+        for filename in ('layout.bin','attributes.bin'):
+            if len(files[prefix+filename])!=metadata[0]*metadata[1]:
+                raise ValueError(f'Scene dimensions differ from {prefix+filename}')
+    for region,entries in events['entries'].items():
+        for trigger,target in entries.items():
+            if target not in nodes:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
+    inventory=json.loads(files['original_inventory.json']);interface=json.loads(files['original_interface.json'])
+    for index,rows in enumerate(inventory['catalogs']):
+        for item in rows:
+            if not 0<=item<len(inventory['prices']) or item>=len(interface['item_names']):raise ValueError(f'catalogs/{index}: missing item definition/name {item}')
+    extras=inventory.get('resource_item_ids',[])
+    if len(set(extras))!=len(extras):raise ValueError('Duplicate registered item ID')
+    for item in extras:
+        if type(item) is not int or not 369<=item<=65535 or item>=len(inventory['types']) or item>=len(inventory['prices']) or item>=len(interface['item_names']):raise ValueError(f'Incomplete registered item {item}')
+
+
+def fingerprint(entries):
+    return digest(json.dumps(entries,sort_keys=True,separators=(',',':')).encode('utf-8'))
+
+
+def build_manifest(files,source):
+    source=source.resolve()
+    inputs={}
+    for path in sorted(source.rglob('*')):
+        if path.is_symlink():raise ValueError(f'Build source contains a link: {path}')
+        if path.is_file():inputs[path.relative_to(source).as_posix()]=digest(path.read_bytes())
+    outputs={name:{'sha256':digest(data),'bytes':len(data)} for name,data in sorted(files.items())}
+    return {'schema':2,'content_id':fingerprint(outputs),'source_id':fingerprint(inputs),
+            'inputs':inputs,'files':outputs}
+
+
+def write_build(files,output,source):
+    manifest=build_manifest(files,source)
+    output.mkdir(parents=True,exist_ok=True)
+    for name,data in sorted(files.items()):
+        p=safe(output,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    return manifest
+
+
+def publish_build(files,output,source):
+    """Expose a complete build only after every resource and its manifest is written."""
+    output=output_directory(real_directory_target(output,'Build output'),source)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    staging=Path(tempfile.mkdtemp(prefix=output.name+'.staging-',dir=output.parent))
+    try:
+        manifest=write_build(files,staging,source)
+        write_json(staging/'build-manifest.json',manifest)
+        if output.exists():output.rmdir()
+        staging.rename(output)
+        return manifest
+    except Exception:
+        checked=real_directory_target(staging,'Build staging')
+        if checked.parent!=output.parent or not checked.name.startswith(output.name+'.staging-'):
+            raise ValueError('Build staging escaped output parent')
+        shutil.rmtree(checked)
+        raise
+
+
+def real_directory_target(path, label):
+    """Inspect the named entry before resolving it: resolve() hides links."""
+    path = Path(path).absolute()
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        info = None
+    if info is not None:
+        reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
+        if stat.S_ISLNK(info.st_mode) or reparse:
+            raise ValueError(f'{label} must not be a symbolic link or junction: {path}')
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError(f'{label} must be a real directory: {path}')
+    return path.resolve()
+
+
+def install(build_dir,target):
+    target=real_directory_target(target, 'Install target');build_dir=build_dir.resolve()
+    for protected in (ROOT/'content',ROOT/'editable_assets',ROOT/'src',ROOT/'include',ROOT/'tools',ROOT/'tests',ROOT/'docs',ROOT/'patches',ROOT.parent/'.git',ROOT.parent/'handoff',build_dir):
+        if target==protected or target.is_relative_to(protected) or protected.is_relative_to(target):raise ValueError('Install target overlaps protected source/build')
+    manifest_bytes=(build_dir/'build-manifest.json').read_bytes()
+    manifest=json.loads(manifest_bytes)
+    if (manifest.get('schema')!=2 or manifest.get('content_id')!=fingerprint(manifest['files'])
+            or manifest.get('source_id')!=fingerprint(manifest['inputs'])
+            or 'build-manifest.json' in manifest['files']):
+        raise ValueError('Invalid build manifest identity')
+    staging=target.parent/(target.name+'.staging-'+uuid.uuid4().hex)
+    backup=target.parent/(target.name+'.backup-'+uuid.uuid4().hex)
+    staging.mkdir(parents=True)
+    for name,entry in manifest['files'].items():
+        data=safe(build_dir,name).read_bytes()
+        if digest(data)!=entry['sha256'] or len(data)!=entry['bytes']:raise ValueError(f'Build modified after verification: {name}')
+        p=safe(staging,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    (staging/'build-manifest.json').write_bytes(manifest_bytes)
+    existed=target.exists()
+    receipt={'schema':1,'target':str(target),'backup':str(backup) if existed else None,'manifest_sha256':digest(manifest_bytes)}
+    receipt_path=target.parent/(target.name+'.install-receipt.json')
+    temporary_receipt=target.parent/(target.name+'.install-receipt.tmp-'+uuid.uuid4().hex)
+    write_json(temporary_receipt,receipt)
+    previous_moved=installed=False
+    try:
+        if existed:
+            target.rename(backup);previous_moved=True
+        staging.rename(target);installed=True
+        os.replace(temporary_receipt,receipt_path)
+    except Exception:
+        if installed:target.rename(staging)
+        if previous_moved:backup.rename(target)
+        raise
+    return receipt_path
+
+
+def rollback(receipt_path):
+    receipt_path=Path(receipt_path).absolute()
+    receipt=read_json(receipt_path);target=real_directory_target(receipt['target'], 'Rollback target')
+    if receipt.get('schema')!=1 or receipt_path.parent.resolve()!=target.parent or receipt_path.name!=target.name+'.install-receipt.json':
+        raise ValueError('Receipt does not belong to the named install target')
+    for protected in (ROOT/'content',ROOT/'editable_assets',ROOT/'src',ROOT/'include',ROOT/'tools',ROOT/'tests',ROOT/'docs',ROOT/'patches',ROOT.parent/'.git',ROOT.parent/'handoff'):
+        if target==protected or target.is_relative_to(protected) or protected.is_relative_to(target):raise ValueError('Rollback overlaps protected source')
+    backup=real_directory_target(receipt['backup'], 'Rollback backup') if receipt['backup'] else None
+    if backup is not None and (backup.parent!=target.parent or not backup.name.startswith(target.name+'.backup-') or not backup.is_dir()):
+        raise ValueError('No valid previous install to restore')
+    if not target.is_dir():raise ValueError('Install target no longer exists')
+    withdrawn=target.parent/(target.name+'.withdrawn-'+uuid.uuid4().hex)
+    target.rename(withdrawn)
+    try:
+        if backup is not None:backup.rename(target)
+    except Exception:
+        withdrawn.rename(target);raise
+    return withdrawn
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('command',choices=['validate','compile','install','rollback'])
+    p.add_argument('--source',type=Path,default=ROOT/'editable_assets');p.add_argument('--output',type=Path)
+    p.add_argument('--build',type=Path);p.add_argument('--target',type=Path);p.add_argument('--receipt',type=Path)
+    args=p.parse_args()
+    if args.command=='install':
+        if args.build is None or args.target is None:p.error('install requires --build and --target')
+        print('Installed, rollback receipt:',install(args.build,args.target));return
+    if args.command=='rollback':
+        if args.receipt is None:p.error('rollback requires --receipt')
+        print('Restored previous content; withdrawn content preserved:',rollback(args.receipt));return
+    files=build(args.source.resolve())
+    if args.command=='compile':
+        if args.output is None:p.error('compile requires --output')
+        publish_build(files,args.output,args.source.resolve())
+    print(f'{args.command}: {len(files)} resources; source-only compilation, no ROM/runtime baseline reads')
+
+
+if __name__=='__main__':main()

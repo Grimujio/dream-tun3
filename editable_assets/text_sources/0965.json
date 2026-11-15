@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "npc.118.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "西南方"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "有个"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "飞燕林"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，最近常有着奇怪的影子奔窜呢！"
+    }
+  ]
+}

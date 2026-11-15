@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "npc.129.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你有到过飞燕林吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那里可是个很容易迷路的地方···要到飞燕林深处的路，好像是···右·右·上·上·左···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "接下来···真是糟糕···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "接着怎么走就忘记了····"
+    }
+  ]
+}

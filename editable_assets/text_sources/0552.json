@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.208.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：刘大人，精彩的还在后头呢，这汉中是块密不透风的谷地。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而刘大人如果此时随后追到，结果又会如何呢？"
+    }
+  ]
+}

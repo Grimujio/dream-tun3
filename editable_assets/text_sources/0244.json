@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.96.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张济：可··可恶，··哼！识相的话，就撤离新野城。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "否则等吕布将军一来，你们谁也不是他的敌手！"
+    }
+  ]
+}

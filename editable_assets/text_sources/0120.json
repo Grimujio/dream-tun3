@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.44.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：这英雄就必须像云一样，平常见之，毫无份量。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "一旦让他得势，就像乌云一样，随时给予人意想不到的雷击！"
+    }
+  ]
+}

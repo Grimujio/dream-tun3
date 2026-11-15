@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "catalog.tables.enemies.enemies.7.name_battle_glyphs",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "杀人犯"
+    }
+  ]
+}

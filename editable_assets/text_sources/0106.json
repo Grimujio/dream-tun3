@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.40.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：对呀！俺怎么就没有想过这件事～"
+    }
+  ]
+}

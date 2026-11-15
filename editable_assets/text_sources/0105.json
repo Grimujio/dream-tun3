@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.40.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：董卓亡后，袁术在北方自立为王，极力声明欲举兵南伐。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这举动，挟持天子的曹操会有何感想？"
+    }
+  ]
+}

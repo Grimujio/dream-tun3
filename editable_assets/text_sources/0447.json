@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.172.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "吴国地处南方，可谓河湖之国···"
+    }
+  ]
+}

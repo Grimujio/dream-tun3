@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.268.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "姜维：我果然没有看错人。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人果然有着王者的风范。"
+    }
+  ]
+}

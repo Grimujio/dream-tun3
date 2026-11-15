@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.275.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "典韦：呀···我···不·可·能··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我··是··万人··斩的··典·韦··～"
+    }
+  ]
+}

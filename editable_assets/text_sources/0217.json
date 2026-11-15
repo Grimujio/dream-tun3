@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.87.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：关羽···你执意要离开曹丞相吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你难道不感念丞相的不杀之恩？"
+    }
+  ]
+}

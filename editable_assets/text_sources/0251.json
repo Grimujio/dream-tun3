@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.100.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：还真是意外，没想到还能再见到你这个狗杂碎！"
+    }
+  ]
+}

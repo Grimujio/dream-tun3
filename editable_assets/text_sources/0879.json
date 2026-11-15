@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.62.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你们知道吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这荆州以南，除了刘表之子～刘琦的江夏城外，已全部被吕布给占据了呢～"
+    }
+  ]
+}

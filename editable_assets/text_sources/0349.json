@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.134.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：先生切勿这么说！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "当今天下战火四起，民不聊生，我的理想，就是结束这个乱世。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "百姓能再回安乐的生活，而要完成这个理想，实需先生的帮助！"
+    }
+  ]
+}

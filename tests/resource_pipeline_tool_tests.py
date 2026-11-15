@@ -1,0 +1,92 @@
+"""Independent resource pipeline regression tests; no runtime or ROM dependency."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import resource_pipeline as pipeline
+from editable_assets import unpack_tiles, write_json
+
+
+class PipelineTests(unittest.TestCase):
+    def test_all_tilemap_flags_roundtrip(self):
+        for word in range(65536):
+            self.assertEqual(pipeline.encode_cell(pipeline.decode_cell(word)), word)
+
+    def test_tilemap_invalid_fields(self):
+        for key, value in [('tile', -1), ('tile', 2048), ('tile', True), ('palette_bank', 4), ('flip_x', 1)]:
+            cell = pipeline.decode_cell(0)
+            cell[key] = value
+            with self.assertRaises(ValueError):
+                pipeline.encode_cell(cell)
+
+    def test_path_escape(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaises(ValueError):
+                pipeline.safe(root, '../outside')
+            self.assertEqual(pipeline.safe(root, 'inside/file'), root / 'inside/file')
+
+    def test_protected_output(self):
+        for output in (pipeline.ROOT / 'content/new', pipeline.ROOT, pipeline.ROOT / 'editable_assets/graphics/new'):
+            with self.assertRaises(ValueError):
+                pipeline.output_directory(output, pipeline.ROOT / 'editable_assets/graphics')
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'keep').write_text('user edits')
+            with self.assertRaises(ValueError):
+                pipeline.output_directory(root, pipeline.ROOT / 'editable_assets/graphics')
+
+    def make_source(self, root):
+        data = bytes(range(32))
+        unpack_tiles(data).save(root / 'tiles.png')
+        entry = {'name': 'assets/test.bin', 'codec': 'packed4bpp', 'source': 'tiles.png',
+                 'tiles': 1, 'columns': 16, 'sha256': pipeline.digest(data)}
+        write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
+        return data, entry
+
+    def test_pixel_edit_reaches_binary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data, entry = self.make_source(root)
+            self.assertEqual(list(pipeline.compiled_graphics(root))[0][1], data)
+            image = pipeline.open_indices(root / 'tiles.png', (128, 8))
+            image.putpixel((0, 0), 15)
+            image.save(root / 'tiles.png')
+            changed = list(pipeline.compiled_graphics(root))[0][1]
+            self.assertEqual(changed[0], 240)
+            self.assertEqual(changed[1:], data[1:])
+            self.assertNotEqual(pipeline.digest(changed), entry['sha256'])
+
+    def test_invalid_image_mode_and_index(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.make_source(root)
+            image = pipeline.open_indices(root / 'tiles.png', (128, 8))
+            image.putpixel((0, 0), 16)
+            image.save(root / 'tiles.png')
+            with self.assertRaises(ValueError):
+                list(pipeline.compiled_graphics(root))
+            image.convert('RGB').save(root / 'tiles.png')
+            with self.assertRaises(ValueError):
+                list(pipeline.compiled_graphics(root))
+
+    def test_duplicate_output_and_unknown_codec(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            _, entry = self.make_source(root)
+            write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry, entry]})
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                list(pipeline.compiled_graphics(root))
+            entry['codec'] = 'unknown'
+            write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
+            with self.assertRaisesRegex(ValueError, 'Unknown codec'):
+                list(pipeline.compiled_graphics(root))
+
+    def test_reference_pointers(self):
+        value = {'a/b': ['assets/missing.bin', {'~file': 'assets/ok.bin'}], 'number': 23}
+        self.assertEqual(list(pipeline.references(value)), [('/a~1b/0', 'assets/missing.bin'), ('/a~1b/1/~0file', 'assets/ok.bin')])
+
+if __name__ == '__main__':
+    unittest.main()

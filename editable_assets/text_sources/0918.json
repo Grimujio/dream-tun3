@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "npc.88.1.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马徽：刘备呀，你也在寻求卧龙～孔明的帮助吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只可惜，他完全没有出仕的意念，是不会帮助任何人的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不过，或许你···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这封介绍信，你拿给"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "诸葛均"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "看后，相信他不会为难你的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "能否邀请到卧龙的帮助，就要看你的机缘了。"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+from source_resource_fixture import source_base,font_independent_story
+import copy,io,json,sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import resource_build as builder
+import resource_codecs as codecs
+import text_sources as text
+from resource_pipeline import read_json,write_json
+
+
+class CompleteResourceTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  source=builder.ROOT/'editable_assets';original=Path.open
+  def guard(path,*args,**kwargs):
+   if path.resolve().is_relative_to(builder.ROOT/'content'):raise AssertionError('Compiler read runtime baseline')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'open',guard):cls.files=source_base(source)
+  cls.source=source
+
+ def test_source_resources_are_complete_and_text_uses_unicode(self):
+  self.assertIn('font_glyphs.json',self.files)
+  self.assertIn('original_events.json',self.files)
+  self.assertIn('assets/scenes/0000_0000/metadata.bin',self.files)
+  font=json.loads(self.files['font_glyphs.json'])
+  self.assertEqual(font['schema'],1)
+  from unicode_font import rows_for
+  for key,rows in font['glyphs'].items():self.assertEqual(rows,rows_for(chr(int(key)-0x10000)))
+
+ def test_playable_build_includes_jiangwei_without_runtime_reads(self):
+  original=Path.open
+  def guard(path,*args,**kwargs):
+   if path.resolve().is_relative_to(builder.ROOT/'content'):raise AssertionError('Compiler read runtime content')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'open',guard):files=builder.build(self.source)
+  for name in ('original_title.png','original_title_start.png','original_title_continue.png','original_opening.gif'):
+   self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
+  for name in ('characters/jiangwei/definition.json','jiangwei_font.json','jiangwei_story.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
+  program=json.loads(files['jiangwei_story.json']);self.assertEqual(program['schema'],4)
+  self.assertEqual(len(program['dialogues']),5)
+  events=json.loads(files['original_events.json'])
+  self.assertEqual(sum(len(node.get('scene_actions',[])) for node in events['nodes'].values()),23)
+  self.assertNotIn('hooks',program)
+  pack=json.loads(files['jiangwei_font.json']);self.assertEqual(set(pack),{'schema','glyphs'})
+  self.assertEqual(pack['schema'],1)
+  self.assertTrue(pack['glyphs'])
+  self.assertEqual(json.loads(files['original_combat.json']),json.loads(self.files['original_combat.json']))
+
+ def test_missing_reference_rejected_with_location(self):
+  files=dict(self.files);del files['assets/credits/staff-tiles.bin']
+  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_references(files)
+
+ def test_audio_requires_current_schema_without_rom_identity(self):
+  for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
+   for changes in ({'schema':1},{'source_rom_sha256':'unused'}):
+    files=dict(self.files);doc=json.loads(files[name]);doc.update(changes);files[name]=builder.encode_json(doc)
+    with self.subTest(name=name,changes=changes),self.assertRaisesRegex(ValueError,'audio resource schema'):
+     builder.validate_references(files)
+
+ def test_pcm_parameter_reference_is_required(self):
+  files=dict(self.files);del files['assets/audio/pcm-parameters.json']
+  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_references(files)
+
+ def test_pcm_parameter_tracks_and_writes_are_validated(self):
+  name='assets/audio/pcm-parameters.json';original=json.loads(self.files[name])
+  for change in ('range','order','duplicate','missing'):
+   files=dict(self.files);doc=copy.deepcopy(original)
+   if change=='range':doc['tracks'][0]['writes'][0][1]=5
+   elif change=='order':doc['tracks'][0]['writes'][1][0]=-1
+   elif change=='duplicate':doc['tracks'].append(doc['tracks'][0])
+   else:doc['tracks'].pop()
+   files[name]=json.dumps(doc).encode()
+   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_references(files)
+
+ def test_unicode_edit_compiles_with_no_manual_glyph_identity(self):
+  with tempfile.TemporaryDirectory() as folder:
+   path=Path(folder)/'stream.json';doc={'schema':2,'name':'test','shape':'tokens','parts':[{'text':'新'}]}
+   write_json(path,doc);compiled=text.compile_text_stream(path,self.source)
+   self.assertEqual(compiled,[{'type':'authored_glyph','value':0x10000+ord('新')}])
+   doc['parts'][0]['text']='\U0010ffff';write_json(path,doc)
+   with self.assertRaisesRegex(ValueError,'unsupported Unicode'):text.compile_text_stream(path,self.source)
+
+ def test_monochrome_edit_preserves_quadrant_layout(self):
+  with tempfile.TemporaryDirectory() as folder:
+   path=Path(folder)/'glyph.png';image=codecs.mono_image(bytes(32));image.putpixel((15,15),1);image.save(path)
+   raw,rows=codecs.mono_bytes(path);self.assertEqual(raw[-1],1);self.assertEqual(sum(raw),1);self.assertEqual(rows[-1],'0001')
+
+ def test_psg_bad_reference_rejected(self):
+  doc=json.loads(self.files['original_psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}
+  with self.assertRaisesRegex(ValueError,'reference'):codecs.validate_psg(doc)
+
+ def test_transactional_install_and_rollback(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);build=root/'build';target=root/'content';target.mkdir();(target/'old.txt').write_text('keep')
+   source=root/'source';source.mkdir();(source/'sample.txt').write_text('input')
+   manifest=builder.write_build({'sample.json':b'{}'},build,source);write_json(build/'build-manifest.json',manifest)
+   receipt=builder.install(build,target);self.assertEqual((target/'sample.json').read_bytes(),b'{}');self.assertFalse((target/'old.txt').exists())
+   withdrawn=builder.rollback(receipt);self.assertEqual((target/'old.txt').read_text(),'keep');self.assertEqual((withdrawn/'sample.json').read_bytes(),b'{}')
+
+ def test_corrupted_build_never_replaces_target(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);build=root/'build';target=root/'content';target.mkdir();(target/'old.txt').write_text('keep')
+   source=root/'source';source.mkdir();(source/'sample.txt').write_text('input')
+   manifest=builder.write_build({'sample.json':b'{}'},build,source);write_json(build/'build-manifest.json',manifest);(build/'sample.json').write_bytes(b'bad')
+   with self.assertRaisesRegex(ValueError,'modified'):builder.install(build,target)
+   self.assertEqual((target/'old.txt').read_text(),'keep')
+
+
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.64.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "华儿：大～叔，就是你了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哪～你快当马给我骑！我爹爹可是水师总督～蔡瑁哦！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "要是你不答应的话···我就告诉爹爹！"
+    }
+  ]
+}

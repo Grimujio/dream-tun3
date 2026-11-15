@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.45.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "我们家小花最近攀上了别人家阿毛了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "他们可是有钱人呐，真结成了亲家，下半辈子就不愁吃穿了。"
+    }
+  ]
+}

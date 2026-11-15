@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.171.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：过奖了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "周瑜呀，其实你也是怕我刘大人就这么头也不回的走了吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "想同盟之心，不只是我们有而已吧？"
+    }
+  ]
+}

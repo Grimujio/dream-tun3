@@ -1,0 +1,115 @@
+#include "tt/core/resource_bundle.hpp"
+#include "tt/original_audio.hpp"
+#include "tt/story/sources.hpp"
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
+template<class Operation> void rejects(Operation operation){
+    bool failed=false;try{operation();}catch(const std::exception&){failed=true;}
+    check(failed,"Invalid resource bundle accepted");
+}
+void write(const tt::fs::path& file,const std::string& data){
+    tt::fs::create_directories(file.parent_path());
+    std::ofstream output(file,std::ios::binary);output.write(data.data(),std::streamsize(data.size()));
+    if(!output)throw std::runtime_error("Cannot write resource fixture");
+}
+void manifest(const tt::fs::path& root,tt::Json files){
+    const tt::Json inputs={{"editable.txt",tt::sha256("authoring input")}};
+    write(root/"build-manifest.json",tt::Json{{"schema",2},{"inputs",inputs},{"files",files},
+        {"source_id",tt::sha256(inputs.dump())},{"content_id",tt::sha256(files.dump())}}.dump());
+}
+tt::Json entry(const std::string& data){return {{"bytes",data.size()},{"sha256",tt::sha256(data)}};}
+}
+
+int main(int argc,char** argv){try{
+    check(argc==3,"Expected compiled content and isolated output");
+    check(tt::sha256("")=="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","Empty SHA256 vector differs");
+    check(tt::sha256("abc")=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","Short SHA256 vector differs");
+    check(tt::sha256(std::string(1000000,'a'))=="cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0","Multi-block SHA256 vector differs");
+    const auto root=tt::fs::u8path(argv[2]);tt::fs::create_directories(root);
+    const std::string data="{\"value\":42}";
+    tt::Json files={{"sample.json",entry(data)}};write(root/"sample.json",data);manifest(root,files);
+    tt::ResourceBundle bundle(root);check(bundle.json("sample.json").at("value")==42,"Declared JSON cannot load");
+    check(bundle.contains("sample.json")&&!bundle.contains("undeclared.json"),"Resource presence did not follow declaration");
+    write(root/"undeclared.json",data);rejects([&]{bundle.json("undeclared.json");});
+    write(root/"sample.json","{\"value\":43}");rejects([&]{bundle.json("sample.json");});
+    write(root/"sample.json",data+" ");rejects([&]{bundle.json("sample.json");});
+    write(root/"sample.json",data);
+    for(const std::string name:{"../escape","/absolute","a/../sample.json","a\\sample.json","drive:sample","a//b"}){
+        manifest(root,{{name,entry(data)}});rejects([&]{tt::ResourceBundle invalid(root);});
+    }
+    manifest(root,files);auto original=tt::readJson(root/"build-manifest.json");
+    for(const auto& field:{"content_id","source_id"}){
+        auto changed=original;changed[field]=std::string(64,'0');write(root/"build-manifest.json",changed.dump());
+        rejects([&]{tt::ResourceBundle invalid(root);});
+    }
+    auto old=original;old["schema"]=1;write(root/"build-manifest.json",old.dump());
+    rejects([&]{tt::ResourceBundle invalid(root);});
+    manifest(root,{{"absent.json",entry(data)}});
+    check(tt::ResourceBundle(root).contains("absent.json"),"Missing declared file silently disabled resource");
+    rejects([&]{tt::ResourceBundle(root).bytes("absent.json");});
+    manifest(root,{{"invalid.json",entry("not json")}});write(root/"invalid.json","not json");
+    rejects([&]{tt::ResourceBundle(root).json("invalid.json");});
+    // Optional modules follow the manifest, independent of loose files on disk.
+    const auto optional=root/"optional";
+    const std::string glyphs=tt::Json{{"schema",1},{"glyphs",tt::Json::object()}}.dump();
+    tt::Json optionalFiles={{"font_glyphs.json",entry(glyphs)}};
+    write(optional/"font_glyphs.json",glyphs);manifest(optional,optionalFiles);
+    write(optional/"story_programs.json","invalid loose registry");
+    write(optional/"story_campaign.json","invalid loose campaign");
+    tt::Content noModules(optional);check(tt::storySources(noModules).empty(),"Loose registry enabled story module");
+    for(const std::string name:{"story_programs.json","story_campaign.json"}){
+        auto declared=optionalFiles;declared[name]=entry("declared but missing");manifest(optional,declared);
+        tt::fs::remove(optional/tt::fs::u8path(name));
+        rejects([&]{tt::Content invalid(optional);});
+        write(optional/tt::fs::u8path(name),"corrupt declared module");
+        rejects([&]{tt::Content invalid(optional);});
+    }
+    // A story registry owns its font references without a character registry gate.
+    const std::string story="{}",font=tt::Json{{"schema",1},{"glyphs",{{"65601",std::vector<std::string>(16,"0000")}}}}.dump();
+    const std::string registry=tt::Json{{"schema",1},{"programs",tt::Json::array({{{"program","fixture"},{"story_file","story.json"},{"font_file","font.json"}}})}}.dump();
+    write(optional/"story.json",story);write(optional/"font.json",font);write(optional/"story_programs.json",registry);
+    optionalFiles["story.json"]=entry(story);optionalFiles["font.json"]=entry(font);optionalFiles["story_programs.json"]=entry(registry);manifest(optional,optionalFiles);
+    tt::Content independent(optional);check(tt::storySources(independent).size()==1&&independent.authoredGlyphs.contains("65601"),"Registry font still depended on character package existence");
+    // Read Python's real compiler output, including binary PCM and non-ASCII
+    // input names, rather than only manifests generated by this test itself.
+    const auto content=tt::fs::u8path(argv[1]);tt::ResourceBundle compiled(content);
+    check(compiled.json("original_pcm.json").at("schema")==2,"Current PCM schema differs");
+    check(compiled.json("original_psg.json").at("schema")==2,"Current PSG schema differs");
+    const auto audio=compiled.json("assets/audio/manifest.json");
+    // An independent audio-only fixture deliberately omits the story graph and
+    // ROM identity. Retain just the compiler-declared audio resource set.
+    const auto audioRoot=root/"audio";tt::Json audioFiles=tt::Json::object();
+    const auto compiledManifest=tt::readJson(content/"build-manifest.json");
+    for(const auto& row:compiledManifest.at("files").items()){
+        const auto& name=row.key();
+        if(name=="original_pcm.json" || name=="original_psg.json" || name.rfind("assets/audio/",0)==0 || name.rfind("assets/pcm/",0)==0){
+            write(audioRoot/tt::fs::u8path(name),compiled.bytes(name));audioFiles[name]=row.value();
+        }
+    }
+    manifest(audioRoot,audioFiles);tt::OriginalAudio standalone(audioRoot);
+    standalone.select(audio.at("tracks").at(0).at("command"));
+    std::vector<int16_t> samples(1470);standalone.render(samples.data(),735);
+    const std::string score="assets/audio/"+audio.at("tracks").at(0).at("file").get<std::string>();
+    for(const std::string name:{std::string("original_pcm.json"),std::string("original_psg.json"),
+            std::string("assets/audio/manifest.json"),std::string("assets/audio/pcm-parameters.json"),score}){
+        const auto originalBytes=compiled.bytes(name);const auto originalEntry=audioFiles.at(name);
+        for(bool oldSchema:{false,true}){
+            auto invalid=tt::Json::parse(originalBytes);
+            if(oldSchema)invalid["schema"]=1;else invalid["source_rom_sha256"]="unused";
+            const auto data=invalid.dump();write(audioRoot/tt::fs::u8path(name),data);
+            audioFiles[name]=entry(data);manifest(audioRoot,audioFiles);
+            rejects([&]{tt::OriginalAudio rejected(audioRoot);rejected.select(audio.at("tracks").at(0).at("command"));});
+        }
+        write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
+    }
+    auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
+    rejects([&]{tt::OriginalAudio invalid(audioRoot);invalid.select(audio.at("tracks").at(0).at("command"));});
+    const auto clip=compiled.json("original_pcm.json").at("samples").at(0).at("file").get<std::string>();
+    auto pcm=compiled.bytes(clip);pcm[0]^=1;write(audioRoot/tt::fs::u8path(clip),pcm);
+    rejects([&]{tt::OriginalAudio invalid(audioRoot);});
+    std::cout<<"PASS SHA256 vectors; declared/modified/missing/unsafe resources; Python manifest identity; standalone audio without story/ROM binding; score and PCM corruption rejection\n";
+}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

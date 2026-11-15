@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "images": {
+    "background": "original_title.png",
+    "start": "original_title_start.png",
+    "continue": "original_title_continue.png",
+    "attract": "original_opening.gif"
+  },
+  "channel_levels": [
+    0,
+    49,
+    87,
+    119,
+    146,
+    174,
+    206,
+    255
+  ],
+  "menu_transition": {
+    "fade_out_frames": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "fade_in_frames": [
+      49,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.104.1.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "真不可思议，居然有人可以降服妖兽！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那个人一定不是普通人。"
+    }
+  ]
+}

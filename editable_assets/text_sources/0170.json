@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.66.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：且慢，且容我说几句，大人再杀不迟。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "就天下来说，曹操手握兵权，处心征讨平叛。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "若是贸然攻来，想必大人也无法与之抗衡吧。"
+    }
+  ]
+}

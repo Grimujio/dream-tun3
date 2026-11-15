@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.181.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "蔡瑁：呀～···可恶··我···黄忠··快··烧毁所有的船··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "即使我··死了··刘备··你也··得··不··到··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈··哈··～"
+    }
+  ]
+}

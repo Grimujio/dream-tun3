@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.48.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：真的吗？曹操那家伙看来是个好人啊！"
+    }
+  ]
+}

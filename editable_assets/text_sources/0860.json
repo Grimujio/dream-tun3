@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.57.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "村长：是外地来的客人哪！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "···很抱歉，不能好好招待你们。请你们快点离开吧，为了你们的安全着想。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.8.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：没错！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看了榜文后，本来高兴着可以效力天下的时机到了，没想到你却泼我一头冷水！"
+    }
+  ]
+}

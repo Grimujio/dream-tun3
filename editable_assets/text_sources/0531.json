@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.202.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：大哥··放走张辽吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "当日我被曹操所捉，若不是张辽力批文武大臣，只怕我此刻已身在黄泉了。"
+    }
+  ]
+}

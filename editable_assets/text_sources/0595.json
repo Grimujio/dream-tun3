@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.229.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹仁：你们终于到这里了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "就到此为止吧，前面等着你们的，是漫长的黄泉路！"
+    }
+  ]
+}

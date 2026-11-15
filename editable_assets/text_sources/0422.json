@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.166.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "鲁肃：禀大人，刘大人已到我东吴，现正在大殿外等候。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.299.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：刘备··这天下··就交给你·了··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "下辈子····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "下辈·子·让我··早点·遇见··你吧····"
+    }
+  ]
+}

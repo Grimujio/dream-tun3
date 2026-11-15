@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.17.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "哎呀！是你呀，刘备～又要卖草鞋了吗？看过"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "告示"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "了没？太守又要征兵对抗黄巾贼了呢！"
+    }
+  ]
+}

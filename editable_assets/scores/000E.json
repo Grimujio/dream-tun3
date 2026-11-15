@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "command": 14,
+  "frames": 3802,
+  "loop_frame": 958,
+  "register_writes": {
+    "sequence_source": "000E.fm.csv"
+  },
+  "psg_writes": [
+    [
+      0,
+      159
+    ],
+    [
+      0,
+      191
+    ],
+    [
+      0,
+      223
+    ],
+    [
+      0,
+      255
+    ],
+    [
+      0,
+      231
+    ]
+  ],
+  "pcm_requests": {
+    "sequence_source": "000E.pcm.csv"
+  },
+  "z80_dac_executed": false
+}

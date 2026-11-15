@@ -1,0 +1,210 @@
+{
+  "scope": "Pre-migration effective definitions from the old registry through the retained compatibility reader",
+  "sha256": "87522a126a5b336c636d544defaf63cb74ef0c76e809d3a6dc211975c4ce36cc",
+  "crc32": 159662425,
+  "bytes": 121052,
+  "identities": [
+    {
+      "battle": 1,
+      "battle_rule": 1,
+      "crc32": 1472478875,
+      "equipment_profile": 1,
+      "excluded": [],
+      "follow_level": false,
+      "id": 1,
+      "minimum_level": 1,
+      "presentation": "original:1",
+      "progression": [
+        {
+          "level_upper_bound": 25,
+          "skill": 79
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 86
+        }
+      ],
+      "storage": 0,
+      "tactic_mask": 1,
+      "world": 1
+    },
+    {
+      "battle": 2,
+      "battle_rule": 2,
+      "crc32": 2868861688,
+      "equipment_profile": 2,
+      "excluded": [],
+      "follow_level": false,
+      "id": 2,
+      "minimum_level": 1,
+      "presentation": "original:2",
+      "progression": [
+        {
+          "level_upper_bound": 24,
+          "skill": 81
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 83
+        }
+      ],
+      "storage": 1,
+      "tactic_mask": 2,
+      "world": 2
+    },
+    {
+      "battle": 3,
+      "battle_rule": 3,
+      "crc32": 2247856917,
+      "equipment_profile": 3,
+      "excluded": [],
+      "follow_level": false,
+      "id": 3,
+      "minimum_level": 1,
+      "presentation": "original:3",
+      "progression": [
+        {
+          "level_upper_bound": 37,
+          "skill": 81
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 85
+        }
+      ],
+      "storage": 2,
+      "tactic_mask": 4,
+      "world": 3
+    },
+    {
+      "battle": 7,
+      "battle_rule": 7,
+      "crc32": 3908149337,
+      "equipment_profile": 4,
+      "excluded": [],
+      "follow_level": false,
+      "id": 4,
+      "minimum_level": 30,
+      "presentation": "original:4",
+      "progression": [
+        {
+          "level_upper_bound": 24,
+          "skill": 82
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 86
+        }
+      ],
+      "storage": 3,
+      "tactic_mask": 8,
+      "world": 4
+    },
+    {
+      "battle": 5,
+      "battle_rule": 5,
+      "crc32": 3654371223,
+      "equipment_profile": 5,
+      "excluded": [],
+      "follow_level": false,
+      "id": 5,
+      "minimum_level": 15,
+      "presentation": "original:5",
+      "progression": [
+        {
+          "level_upper_bound": 14,
+          "skill": 79
+        },
+        {
+          "level_upper_bound": 21,
+          "skill": 84
+        },
+        {
+          "level_upper_bound": 31,
+          "skill": 80
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 86
+        }
+      ],
+      "storage": 4,
+      "tactic_mask": 16,
+      "world": 5
+    },
+    {
+      "battle": 4,
+      "battle_rule": 4,
+      "crc32": 1337341396,
+      "equipment_profile": 6,
+      "excluded": [],
+      "follow_level": false,
+      "id": 6,
+      "minimum_level": 35,
+      "presentation": "original:6",
+      "progression": [
+        {
+          "level_upper_bound": 15,
+          "skill": 79
+        },
+        {
+          "level_upper_bound": 29,
+          "skill": 84
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 83
+        }
+      ],
+      "storage": 5,
+      "tactic_mask": 32,
+      "world": 6
+    },
+    {
+      "battle": 6,
+      "battle_rule": 6,
+      "crc32": 2573022472,
+      "equipment_profile": 7,
+      "excluded": [],
+      "follow_level": false,
+      "id": 7,
+      "minimum_level": 40,
+      "presentation": "original:7",
+      "progression": [
+        {
+          "level_upper_bound": 99,
+          "skill": 79
+        }
+      ],
+      "storage": 6,
+      "tactic_mask": 64,
+      "world": 7
+    },
+    {
+      "battle": 8,
+      "battle_rule": 8,
+      "crc32": 1467801074,
+      "equipment_profile": 5,
+      "excluded": [
+        84
+      ],
+      "follow_level": true,
+      "id": 8,
+      "minimum_level": 40,
+      "presentation": "jiangwei",
+      "progression": [
+        {
+          "level_upper_bound": 59,
+          "skill": 79
+        },
+        {
+          "level_upper_bound": 99,
+          "skill": 83
+        }
+      ],
+      "storage": 7,
+      "tactic_mask": 24,
+      "world": 8
+    }
+  ]
+}

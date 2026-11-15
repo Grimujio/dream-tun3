@@ -1,0 +1,224 @@
+#include "tt/world/session.hpp"
+#include "tt/story/event_schema.hpp"
+#include <iostream>
+#include <stdexcept>
+
+namespace tt {
+struct WorldScenarioTestAccess {
+    static void fresh(WorldSession& w){
+        // Constructed action context, not a route or a modified production resource.
+        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
+    }
+    static std::string action(WorldSession& w,Json input){
+        std::string next=input.value("next",std::string());bool immediate=false;
+        if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
+            throw std::runtime_error("Unknown component action");
+        return next;
+    }
+    static void scene(WorldSession& w,unsigned map,unsigned visual){action(w,{{"op","prepare_scene"},{"map",map},{"visual",visual}});action(w,{{"op","commit_scene"}});w.livePalette=w.targetPalette;}
+    static void effects(WorldSession& w){++w.frame;w.updateEffects();}
+    static auto& pulse(WorldSession& w){return w.palettePulse;}
+    static auto& sequence(WorldSession& w){return w.sceneSequence;}
+    static auto& falling(WorldSession& w){return w.falling;}
+    static bool overlay(const WorldSession& w){return w.screenOverlay;}
+    static bool ready(const WorldSession& w){return w.eventReady;}
+    static unsigned fade(const WorldSession& w){return w.fadeMode;}
+    static int shift(const WorldSession& w){return w.characterPaletteShift;}
+    static unsigned selector(const WorldSession& w){return w.selector;}
+    static bool narration(const WorldSession& w){return w.narration.active;}
+    static bool credits(const WorldSession& w){return w.credits.active;}
+    static bool camera(const WorldSession& w){return w.camera.busy();}
+    static bool moving(const WorldSession& w){return w.motion.busy()||w.reaction.active();}
+    static Json variables(const WorldSession& w){return w.campaign.encode().at("state");}
+    static unsigned quantity(const WorldSession& w,unsigned item){return w.inventory.quantity(item);}
+    static void fullBag(WorldSession& w){for(auto& stack:w.inventory.bag)stack={1,255};}
+    static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2,RecruitmentPlacement::OwnedOnly);w.commitPartyChange(party.snapshot());}
+    static const Json& flags(const WorldSession& w){return w.mapProgress.at("flags");}
+    static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}
+    static std::string conversation(const WorldSession& w,const std::string& group){return w.conversationStages.at(group);}
+    static Json visibleNpcs(const WorldSession& w){Json result=Json::array();for(const auto& actor:w.instances.snapshot().actors)if(actor.reference.kind==SceneActorKind::Npc)result.push_back(actor.name);return result;}
+    static void program(WorldSession& w,const Json& nodes,const std::string& entry){
+        for(const auto& node:nodes)validateEventNodeShape(node);
+        w.events["nodes"].update(nodes);w.node=entry;w.eventRunning=w.eventReady=true;
+    }
+    static void poll(WorldSession& w){w.pollEvent();}
+    static bool running(const WorldSession& w){return w.eventRunning;}
+};
+}
+namespace {
+void check(bool ok,const char* text){if(!ok)throw std::runtime_error(text);}
+template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid event domain action accepted");}
+}
+int main(int argc,char** argv){try{
+    check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::ResourceBundle resources(content.root);
+    tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
+    Access::fresh(world);
+    for(const auto* mode:{"grow","shrink","off"}){Access::action(world,{{"op","field_wave"},{"mode",mode}});check(world.observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
+    const auto wave=world.observe();rejects([&]{Access::action(world,{{"op","field_wave"},{"mode","unknown"}});});check(world.observe()==wave,"Bad wave action changed the world");
+    Access::action(world,{{"op","palette_pulse"},{"enabled",true}});check(Access::pulse(world).enabled,"Palette pulse did not enable");
+    Access::action(world,{{"op","toggle_palette_pulse"}});check(!Access::pulse(world).enabled,"Palette pulse toggle did not disable");
+    Access::action(world,{{"op","palette_pulse"},{"enabled",false}});
+    Access::action(world,{{"op","flash"}});check(world.observe().at("flash")=="queued","Flash did not queue");
+    Access::effects(world);check(world.observe().at("flash")=="visible","Flash did not become visible on update");
+    Access::effects(world);check(world.observe().at("flash")=="off","Flash did not finish");
+    for(const auto* op:{"fade_out","fade_in","fade_white","fade_from_white"}){
+        Access::action(world,{{"op","fade_settings"},{"mask",15},{"rate",1}});Access::action(world,{{"op",op}});
+        check(Access::fade(world)&&!Access::ready(world),"Fade did not hold its event");
+        unsigned ticks=0;while(Access::fade(world)&&ticks++<40)Access::effects(world);
+        check(!Access::fade(world)&&Access::ready(world),"Fade did not complete and release its event");
+    }
+    check(Access::shift(world)==0,"Fade from white did not restore the character palette shift");
+    // Maps are actual declarations used by the corresponding authored effects.
+    Access::scene(world,4355,4358);
+    Access::action(world,{{"op","screen_overlay"},{"enabled",true}});check(Access::overlay(world),"Screen overlay did not enable");
+    Access::action(world,{{"op","toggle_screen_overlay"}});check(!Access::overlay(world),"Screen overlay did not toggle off");
+    const auto scenery=resources.json("original_decorations.json").at("objects").at(0).at("name");
+    Access::action(world,{{"op","scene_object"},{"object",scenery},{"visible",true}});
+    auto visible=world.observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)!=visible.end(),"Named scene object did not become visible");
+    Access::action(world,{{"op","toggle_scene_object"},{"object",scenery}});
+    visible=world.observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)==visible.end(),"Named scene object toggle did not hide it");
+    auto before=world.observe();rejects([&]{Access::action(world,{{"op","scene_object"},{"object","undeclared"},{"visible",true}});});check(world.observe()==before,"Bad scene object changed state");
+    Access::scene(world,1798,1792);
+    Access::action(world,{{"op","scene_sequence"},{"enabled",true},{"phase",28}});
+    check(Access::sequence(world).commands().at(1).at(2)==0x52,"Scene sequence action did not display the requested phase");
+    before=world.observe();rejects([&]{Access::action(world,{{"op","scene_sequence"},{"enabled",true},{"phase",31}});});check(world.observe()==before,"Invalid sequence phase changed state");
+    Access::action(world,{{"op","scene_sequence"},{"enabled",false},{"phase",0}});check(Access::sequence(world).commands().empty(),"Disabled sequence retained commands");
+    Access::scene(world,1800,1792);Access::action(world,{{"op","falling_effect"}});check(Access::falling(world).active,"Falling action did not start");
+    for(unsigned i=0;i<100&&Access::falling(world).active;++i)Access::falling(world).step();check(!Access::falling(world).active,"Falling action never completed");
+    Access::fresh(world);const auto first=Access::flags(world).at(0),second=Access::flags(world).at(1);
+    Access::action(world,{{"op","set_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
+    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x809a}});check(Access::selector(world)==2,"Named progress count did not include both flags");
+    Access::action(world,{{"op","clear_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
+    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x809a}});check(Access::selector(world)==0,"Named progress clear/toggle did not remove flags");
+    before=world.observe();rejects([&]{Access::action(world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x809a}});});check(world.observe()==before,"Duplicate progress count changed state");
+    for(const auto& row:Access::conversations(world).items())if(row.value().at("order").size()>1){
+        const auto& order=row.value().at("order");Access::action(world,{{"op","increment_conversation"},{"group",row.key()}});check(Access::conversation(world,row.key())==order.at(1),"Conversation increment did not use declared order");
+        Access::action(world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world.observe();
+        rejects([&]{Access::action(world,{{"op","increment_conversation"},{"group",row.key()}});});check(world.observe()==before,"Conversation overflow changed state");break;
+    }
+    const auto npcs=Access::visibleNpcs(world);check(!npcs.empty(),"NPC visibility fixture has no declared NPCs");
+    Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",tt::Json::array()}});
+    for(const auto& name:npcs)check(world.sceneActors().actor(name).visibility==tt::SceneActorVisibility::Hidden,"NPC action left a layout actor visible");
+    Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",npcs}});
+    before=world.observe();rejects([&]{Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",{"undeclared"}}});});check(world.observe()==before,"Bad NPC visibility changed state");
+    const auto roles=resources.json("original_events.json").at("party_roles");
+    Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});check(world.observe().at("animation").at("frozen")==true,"Grid animation policy did not freeze");
+    Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",{roles.at(0)}}});check(world.observe().at("animation").at("disabled")==tt::Json::array({roles.at(0)}),"Pixel animation did not use named roles");
+    Access::action(world,{{"op","grid_walk_animation"},{"frozen",false}});Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
+    for(const auto& invalid:tt::Json::array({
+        {{"op","stage_roles"},{"actors",tt::Json::array({{{"actor",roles.at(0)},{"reference",{{"kind","unknown"},{"id",1}}},{"position",{0,0,0}},{"facing",0},{"conversation",""}}})}},
+        {{"op","pixel_walk_animation"},{"disabled_roles",{"undeclared"}}},
+        {{"op","set_hidden_party"},{"hidden_roles",{"undeclared"}}},
+        {{"op","set_progress"},{"flag","undeclared"}}})){
+        before=world.observe();rejects([&]{Access::action(world,invalid);});check(world.observe()==before,"Rejected named-domain declaration changed world state");
+    }
+    Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",{roles.at(0)}}});
+    check(world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).visibility==tt::SceneActorVisibility::Hidden,"Hidden-role policy did not apply to the active named actor");
+    Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",tt::Json::array()}});
+    Access::fresh(world);
+    const auto counter=Access::variables(world).begin().key();
+    Access::action(world,{{"op","set_variable"},{"key",counter},{"value",7}});Access::action(world,{{"op","increment_variable"},{"key",counter},{"value",2}});
+    check(Access::variables(world).at(counter)==9,"Named campaign counter did not set/increment");
+    const auto variables=Access::variables(world);rejects([&]{Access::action(world,{{"op","set_variable"},{"key","undeclared"},{"value",1}});});check(Access::variables(world)==variables,"Unknown variable changed declared counters");
+    const tt::Json program={
+        {"component.condition",{{"op","condition"},{"when",{{"state",{{"name",counter},{"equals",0}}}}},{"yes","component.yes"},{"no","component.no"},{"next","component.done"}}},
+        {"component.yes",{{"op","set_variable"},{"key",counter},{"value",1},{"next","component.done"}}},
+        {"component.no",{{"op","set_variable"},{"key",counter},{"value",2},{"next","component.done"}}},
+        {"component.done",{{"op","end"}}}};
+    for(unsigned start:{0u,1u}){
+        Access::action(world,{{"op","set_variable"},{"key",counter},{"value",start}});Access::program(world,program,"component.condition");
+        for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
+        check(!Access::running(world)&&Access::variables(world).at(counter)==(start?2:1),"Scheduler did not execute the selected condition arm");
+    }
+    auto selection=program;selection.erase("component.condition");
+    selection["component.select"]={{"op","select"},{"targets",{{"0","component.yes"},{"1","component.no"}}}};
+    for(unsigned facing:{0u,1u}){
+        Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",facing*4}});Access::action(world,{{"op","read_facing"}});
+        Access::program(world,selection,"component.select");for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
+        check(!Access::running(world)&&Access::variables(world).at(counter)==(facing?2:1),"Selector did not execute its declared arm");
+    }
+    Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",8}});Access::action(world,{{"op","read_facing"}});
+    Access::program(world,selection,"component.select");const auto selectedState=Access::variables(world);
+    rejects([&]{Access::poll(world);});check(Access::variables(world)==selectedState,"Unknown selector arm changed named state");
+    Access::program(world,{{"component.loop",{{"op","jump"},{"next","component.loop"}}}},"component.loop");
+    const auto loopState=Access::variables(world);rejects([&]{Access::poll(world);});check(Access::variables(world)==loopState,"Instruction budget guard altered named progress");
+    Access::fresh(world);
+    const tt::Json grant={{"op","grant_item"},{"value",1},{"success","awarded"},{"failure","full"}};
+    check(Access::action(world,grant)=="awarded"&&Access::quantity(world,1)==1,"Grant did not follow its success branch");
+    Access::fullBag(world);const auto full=Access::quantity(world,1);
+    check(Access::action(world,grant)=="full"&&Access::quantity(world,1)==full,"Full bag grant changed stock or followed success");
+    Access::fresh(world);const auto profile=Access::conversations(world).begin().value().at("profiles").begin().value();
+    Access::action(world,{{"op","dialogue"},{"profile",profile}});check(world.message().active&&!world.canSave(),"Authored dialogue did not hold its context");
+    for(unsigned i=0;i<2000&&world.message().active;++i)world.step(i%17==0?64:0);
+    check(!world.message().active&&world.failure().empty(),"Authored dialogue did not return cleanly");
+    Access::fresh(world);Access::action(world,{{"op","shop"},{"value",0}});
+    check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
+    auto tap=[&](uint8_t key){world.step(0);world.step(key);};
+    const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("catalogs").at(0).at(0),price=inventory.at("prices").at(item);
+    const auto gold=world.observe().at("gold").get<unsigned>();
+    tap(64);tap(64);tap(8);tap(64);
+    check(Access::quantity(world,item)==1&&world.observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
+    tap(16);tap(16);check(world.interaction().kind==tt::WorldInteractionKind::None&&Access::ready(world),"Shop exit did not release its event");
+    for(const auto* operation:{"reward","treasure"}){
+        Access::fresh(world);auto input=tt::Json{{"op",operation},{"value",0x4003}};if(std::string(operation)=="reward")input["from_backup"]=false;
+        const auto old=world.observe().at("gold").get<unsigned>();Access::action(world,input);
+        check(world.observe().at("gold")==old+inventory.at("cash_rewards").at(3).get<unsigned>(),"Reward action changed its declared cash amount");
+        check(world.fieldInteraction().treasureState().collectWorldTreasure==(std::string(operation)=="treasure"),"Source reward incorrectly collected a map treasure");
+    }
+    Access::fresh(world);Access::action(world,{{"op","remember_formation"}});Access::action(world,{{"op","select_party_tactic"},{"value",0x2001}});
+    check(world.interaction().kind==tt::WorldInteractionKind::TacticRecipient&&world.fieldInteraction().treasureState().fromBackup,"Party tactic selection lost remembered-party context");
+    Access::fresh(world);Access::fixtureMembers(world);Access::action(world,{{"op","set_formation"},{"members",{1,2,0,0,0,0,0,0}}});Access::action(world,{{"op","remember_formation"}});
+    Access::action(world,{{"op","set_formation"},{"members",{2,1,0,0,0,0,0,0}}});Access::action(world,{{"op","restore_formation"}});
+    check(world.party().snapshot().formation[0]==1&&world.party().snapshot().formation[1]==2,"Formation restore did not restore remembered identities");
+    Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",{2}}});
+    check(world.party().snapshot().formation[1]==2,"Assembled formation did not retain its declared member");
+    const auto base=world.sceneActors().encode();
+    const auto at=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    Access::action(world,{{"op","cast_actors"},{"operations",tt::Json::array({{{"op","place_actor"},{"actor","component.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{at.x,at.y,0}}}})}});
+    Access::action(world,{{"op","move_actors"},{"space","pixel"},{"speed",2},{"targets",tt::Json::array({{{"actor","component.cast"},{"position",{at.x+4,at.y,4}}}})}});
+    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(0);
+    check(!Access::moving(world)&&world.sceneActors().actor("component.cast").position.x==at.x+4,"Named actor move did not complete");
+    Access::action(world,{{"op","actor_state"},{"targets",tt::Json::array({{{"actor","component.cast"},{"pose",8}}})}});
+    check(world.sceneActors().actor("component.cast").position.pose==8,"Actor state action lost its pose");
+    Access::action(world,{{"op","actor_reaction"},{"effect","pulse"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});
+    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(0);
+    check(!Access::moving(world),"Named actor reaction did not finish");
+    Access::action(world,{{"op","release_actors"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});Access::action(world,{{"op","release_cast"}});
+    check(world.sceneActors().encode()==base,"Release actions did not restore displaced actors");
+    Access::action(world,{{"op","position_actor"},{"actor","领队"},{"x",at.x+4},{"y",at.y}});
+    check(world.sceneActors().actor(*world.sceneActors().forRole("领队")).position.x==at.x+4,"Position action did not address a named role");
+    const auto camera=world.observe().at("camera");
+    Access::action(world,{{"op","pan_camera"},{"x",camera.at("x").get<int>()/32+1},{"y",camera.at("y").get<int>()/32},{"speed",4},{"asynchronous",true},{"policy","start"}});Access::action(world,{{"op","await_camera"}});
+    check(!Access::ready(world),"Await camera did not attach to the asynchronous operation");
+    for(unsigned i=0;i<100&&Access::camera(world);++i)world.step(0);
+    check(!Access::camera(world)&&Access::ready(world),"Awaited camera did not complete and release");
+    before=world.observe();rejects([&]{Access::action(world,{{"op","undeclared_action"}});});check(world.observe()==before,"Unknown action changed state");
+    Access::fresh(world);const auto origin=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    const int destinationX=origin.x/32+1,destinationY=origin.y/32;
+    before=world.observe();rejects([&]{Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",{1}}});});
+    check(world.observe()==before,"A leader listed as its own follower changed movement state");
+    Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",tt::Json::array()}});
+    check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
+    for(unsigned i=0;i<100&&!world.freeToMove()&&world.failure().empty();++i)world.step(0);
+    const auto& walked=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    check(world.freeToMove()&&world.failure().empty()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
+    world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
+    Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x809a}});
+    check(world.drainSounds()==std::vector<uint16_t>{music.get<uint16_t>(),0x809a},"Music/sound actions did not publish ordered domain requests");
+    Access::fresh(world);const auto partyBeforeBattle=world.party().encode();
+    Access::action(world,{{"op","battle"},{"value",0},{"participants",{1,0,0,0}}});
+    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.persistentCharacterIds[0]==1&&world.party().encode()==partyBeforeBattle,"Explicit battle participants changed the formal roster or lost identity");
+    Access::fresh(world);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
+    Access::action(world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Access::narration(world)&&!Access::ready(world),"Narration did not hold its event");
+    Access::fresh(world);Access::action(world,{{"op","credits"}});check(Access::credits(world)&&!Access::ready(world),"Credits did not hold its event");
+    Access::fresh(world);Access::action(world,{{"op","ending_card"}});check(world.finished()&&Access::credits(world)&&!world.canSave(),"Ending action did not enter its terminal state");
+    Access::fresh(world);world.openLoadRecords();
+    check(world.fieldInteraction().menuState().page==tt::MenuPage::LoadRecords&&world.fieldInteraction().menuState().row==0,"Continue did not directly select the first load slot");
+    auto recordTap=[&](uint8_t key){world.step(0);world.step(key);};
+    recordTap(8);recordTap(4);recordTap(2);recordTap(2);recordTap(64);
+    const auto request=world.takeRecordRequest();
+    check(request&&request->action==tt::RecordAction::Load&&request->slot==2,"Load-only records changed into save mode or required an extra confirmation");
+    check(world.fieldInteraction().menuState().page==tt::MenuPage::LoadRecords,"An unhandled load request lost the load-slot list");
+    recordTap(16);check(world.fieldInteraction().menuState().page==tt::MenuPage::Root,"Load-only cancellation did not leave the slot list in one input");
+    std::cout<<"PASS constructed event domain effects, progress/conversation policies, visibility/animation, load-only records and narration/end states; no natural-route or BIN claim\n";return 0;
+}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

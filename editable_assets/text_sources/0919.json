@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.88.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马徽：把介绍信拿给诸葛均看后，相信他不会为难你的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "能否邀请到卧龙的帮助，就要看你的机缘了。"
+    }
+  ]
+}

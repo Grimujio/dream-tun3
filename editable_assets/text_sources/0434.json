@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.168.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：··是如此吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人啊！看来，我们这趟来是来错了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "曹军这次南征，大约有百万的兵力，若是加上我荆州的军力···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "大约有一百五十万的兵力吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人哪，我们将可以与曹操瓜分这丰腴的江南之地了。"
+    }
+  ]
+}

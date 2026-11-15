@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.138.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操军队就驻扎在北方的继安村。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "要是刘备没有发生意外，现在一定可以打败曹操吧"
+    }
+  ]
+}

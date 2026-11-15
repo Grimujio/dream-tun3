@@ -1,0 +1,41 @@
+#pragma once
+#include "tt/core/content.hpp"
+#include <array>
+#include <optional>
+namespace tt {
+enum class FieldFacing {North,South,West,East};
+enum class FieldBehavior {Wander,Chase,Stationary};
+struct FieldActor {
+    std::string name;
+    uint8_t id=0,bank=0;
+    uint16_t x=0,y=0;
+    FieldFacing facing=FieldFacing::East;
+    FieldBehavior behavior=FieldBehavior::Wander;
+    bool walking=false,active=true;
+};
+struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2,held=0;bool eventRunning=false;const std::vector<uint8_t>* attributes=nullptr;};
+class OriginalField {
+public:
+    Json definitions;
+    std::vector<FieldActor> actors;
+    std::vector<uint8_t> tiles=std::vector<uint8_t>(16384,0);
+    uint16_t rng=0;
+    uint32_t animationFrame=0;
+    bool contact=false;
+    explicit OriginalField(const Content& content);
+    void reset();
+    void load(unsigned map);
+    void step(const FieldContext& context);
+    std::vector<std::array<int,3>> drawCommands(uint16_t cameraX,uint16_t cameraY) const;
+    Json snapshot() const;
+    void restore(const Json& state,unsigned map);
+private:
+    fs::path root;
+    struct MovementRules {unsigned step,chaseDistance,terrainLimit;};
+    static unsigned tickMask(const FieldContext& c,unsigned step);
+    bool pathBlocked(const FieldContext& c,const FieldActor& actor,unsigned terrainLimit) const;
+    void direction(const FieldContext& c,FieldActor& actor,const MovementRules& rules);
+    void move(const FieldContext& c,FieldActor& actor,unsigned step);
+    unsigned frame(uint32_t animationFrame,const FieldActor& actor) const;
+};
+}

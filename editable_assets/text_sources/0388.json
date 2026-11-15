@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.150.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：张飞呀！想走可以，但头～可是必须留下的呦～"
+    }
+  ]
+}

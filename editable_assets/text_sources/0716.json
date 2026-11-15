@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.277.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马懿：哈哈哈～如何，这就是我精心布置的地雷阵。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "怎么，就连神机妙算的孔明，你也束手无策吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈哈～刘备呀，只能到此为止了。接下来，就下地狱去好好的反省吧。"
+    }
+  ]
+}

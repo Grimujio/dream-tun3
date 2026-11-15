@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.138.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "赵云：哈哈～我了解了，我这就行动。"
+    }
+  ]
+}

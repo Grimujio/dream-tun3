@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "documents": [
+    "campaign.json",
+    "original_battle_art.json",
+    "original_combat.json",
+    "original_credits.json",
+    "original_decorations.json",
+    "original_field.json",
+    "original_interface.json",
+    "original_inventory.json",
+    "original_narration.json",
+    "original_psg.json",
+    "assets/audio/pcm-parameters.json"
+  ]
+}

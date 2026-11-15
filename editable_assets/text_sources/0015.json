@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.8.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：呵～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你可想过，这机会多大的代价换来的！"
+    }
+  ]
+}

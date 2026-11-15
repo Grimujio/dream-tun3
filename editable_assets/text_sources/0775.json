@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.307.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：恭喜大哥，哈哈哈～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "每次想到大哥的愿望实现了，俺就感动得想尿湿裤子呢！"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.298.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：哈哈哈～这些日子来，我就好像一个苟延残喘的狗一样。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "之所以如此，便是要用我这双手，亲自为曹丞相报仇！"
+    }
+  ]
+}

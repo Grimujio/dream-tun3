@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：刘大人还记得"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "襄阳城"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "训练水兵的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "蔡瑁"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只要他肯帮忙，一切就没有问题。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而若是他执意不从，必要时···"
+    }
+  ]
+}

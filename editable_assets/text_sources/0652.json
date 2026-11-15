@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.250.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：先生，难道～要让百姓远离无情的战火，只是一个遥不可及的梦想吗？"
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+"""Compile declarative character packages, isolated graphics and presentation references."""
+import copy
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import tempfile
+import re
+
+
+def output_name(name):
+    if not isinstance(name,str) or not name or any(c in name for c in '\\:<>"|?*\x00') or any(ord(c)<32 for c in name):
+        raise ValueError(f'Invalid character output path: {name!r}')
+    path=PurePosixPath(name)
+    if name=='.' or path.is_absolute() or any(part in ('.','..') for part in path.parts) or path.as_posix()!=name:
+        raise ValueError(f'Character output path escapes namespace: {name}')
+    devices={'CON','PRN','AUX','NUL'}|{f'{prefix}{n}' for prefix in ('COM','LPT') for n in range(1,10)}
+    if any(part.endswith(('.', ' ')) or part.split('.')[0].upper() in devices for part in path.parts):
+        raise ValueError(f'Invalid Windows character output path: {name}')
+    return name
+
+
+def source_file(root,name):
+    # Authoring manifests may use ../ to share files inside a declared root.
+    # Outputs are canonical; inputs are resolved and checked against that root.
+    if not isinstance(name,str) or not name or any(c in name for c in '\\:<>"|?*\x00') or any(ord(c)<32 for c in name) or PurePosixPath(name).is_absolute():
+        raise ValueError(f'Invalid character source path: {name!r}')
+    path=(root/name).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        raise ValueError(f'Missing or escaping character source: {name}')
+    return path
+
+
+def read_source(root,name):
+    def unique(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError(f'Duplicate JSON key in {name}: {key}')
+            result[key]=value
+        return result
+    return json.loads(source_file(root,name).read_text(encoding='utf-8'),object_pairs_hook=unique)
+
+
+def encode(document):
+    return (json.dumps(document,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+
+
+def validate_asset_sources(selected,spec):
+    # Admit explicitly declared roots, then verify every file used by the codec.
+    manifest=read_source(selected,'battle/manifest.json')
+    names={'battle/manifest.json'}
+    if not spec.get('native_frames'):
+        names.update('battle/'+row['path'] for row in manifest['frames'].values())
+    names.update(f'world/frames/pose-{pose:02}.png' for pose in range(17))
+    images=set()
+    for name,file in spec['ui_images'].items():
+        if not isinstance(name,str) or name in images:raise ValueError('Invalid UI image role')
+        images.add(name);names.add(file)
+    if images!={'menu','record','shop_first','shop_second'}:raise ValueError('Missing character UI images')
+    names.update(f"{spec['impact_root']}/impact-{n:02}.png" for n in range(1,4))
+    if spec.get('native_frames'):
+        names.add(spec['native_frames'])
+        revision=read_source(selected,spec['native_frames'])
+        parent=PurePosixPath(spec['native_frames']).parent
+        names.update((parent/row['file']).as_posix() for row in revision['frames'].values())
+    return {source_file(selected,name).relative_to(selected.resolve()).as_posix():
+            hashlib.sha256(source_file(selected,name).read_bytes()).hexdigest() for name in sorted(names)}
+
+
+def compile_ui_names(presentations):
+    """Normalize optional plaintext names without changing image ownership."""
+    from unicode_font import register
+    glyphs={}
+    for key,presentation in presentations.items():
+        ui=presentation['ui']
+        if 'name_glyphs' in ui:raise ValueError(f'{key}/ui: write a plaintext name; glyph IDs are generated')
+        if 'name' not in ui:raise ValueError(f'{key}/ui: plaintext name is required')
+        name=ui['name']
+        if not isinstance(name,str) or not 1<=len(name)<=2:raise ValueError(f'{key}/ui/name: character name must fit the two original display cells')
+        ui['name_glyphs']=[register(char,glyphs,f'{key}/ui/name/{i}') for i,char in enumerate(name.ljust(2,'　'))]
+        del ui['name']
+    return glyphs
+
+
+def compile_packages(source,documents,resource_files):
+    manifest=read_source(source,'characters/packages.json')
+    if manifest.get('schema')!=2 or not isinstance(manifest.get('packages'),list):
+        raise ValueError('Invalid character package manifest')
+    roots=[(source/name).resolve() for name in manifest.get('asset_roots',[])]
+    if len(set(roots))!=len(roots):raise ValueError('Duplicate character asset root')
+    additions={};replacements={};keys=set()
+    characters=[];presentations=copy.deepcopy(manifest.get('presentations',{}))
+    source_presentations=set(presentations)
+    used_ids={row['id'] for row in characters};world_ids={row['world_actor_id'] for row in characters}
+    battle_ids={row['battle_actor_id'] for row in characters}
+    shared=list(documents['original_battle_art.json']['party_palette'])
+    shared_data=None
+    dependencies={}
+    occupied={name.casefold() for name in resource_files}
+    def put(name,data):
+        name=output_name(name)
+        if name.casefold() in occupied:
+            raise ValueError(f'Duplicate character output: {name}')
+        occupied.add(name.casefold())
+        additions[name]=data
+    for package in manifest['packages']:
+        key=package['key']
+        if not isinstance(key,str) or not re.fullmatch(r'[a-z][a-z0-9_-]*',key) or key in keys or key in presentations:
+            raise ValueError(f'Duplicate or invalid character package key: {key}')
+        keys.add(key)
+        inputs={}
+        document_inputs=['original_combat.json','original_field.json','original_battle_art.json']
+        if 'story' in package:raise ValueError('Story programs must be declared independently')
+        dependencies[key]={'asset_root':package.get('assets',{}).get('source'), 'files':inputs,
+                           'documents':{name:hashlib.sha256(encode(documents[name])).hexdigest()
+                                        for name in document_inputs}}
+        def read(name):
+            inputs['editable/'+name]=hashlib.sha256(source_file(source,name).read_bytes()).hexdigest()
+            return read_source(source,name)
+        read('characters/packages.json')
+        if package['presentation'] in source_presentations:
+            for area in ('world','battle','ui'):
+                resource=presentations[package['presentation']][area]
+                prefix=f'source/characters/{key}/{area}'
+                if resource.get('format')!='rgba8' or resource.get('file')!=prefix+'.json':
+                    raise ValueError(f'Character {key}/{area} needs a direct RGBA source')
+                authored=f'characters/raster/{key}/{area}'
+                descriptor=read(authored+'.json')
+                if descriptor.get('schema')!=1 or descriptor.get('format')!='rgba8':
+                    raise ValueError(f'Invalid character RGBA descriptor: {authored}')
+                for field,extension in (('pixels','.rgba'),('bindings','.roles')):
+                    path=authored+extension
+                    data=source_file(source,path).read_bytes()
+                    inputs['editable/'+path]=hashlib.sha256(data).hexdigest()
+                    put(prefix+extension,data)
+                    descriptor[field]=prefix+extension
+                put(prefix+'.json',encode(descriptor))
+        codec=package['definition']['codec']
+        if codec!='native-v1':raise ValueError('Unknown character definition codec: '+codec)
+        from character_source import compile_character
+        compiled,progression,excluded=compile_character(read(package['definition']['source']),package,documents['original_combat.json'])
+        for field,seen,maximum in [('id',used_ids,255),('world_actor_id',world_ids,127),
+                                   ('battle_actor_id',battle_ids,127)]:
+            value=package[field]
+            if type(value) is not int or value<1 or value>maximum or value in seen:
+                raise ValueError(f'Invalid or duplicate character {field}: {value}')
+            seen.add(value)
+        recruitment,inventory=package['recruitment'],package['inventory']
+        level=recruitment['minimum_level']
+        if type(level) is not int or not 1<=level<=99 or type(recruitment['follow_active_level']) is not bool:
+            raise ValueError('Invalid character recruitment policy')
+        for field in ('equipment_profile','tactic_compatibility_mask'):
+            value=inventory[field]
+            if type(value) is not int or not 0<=value<=255:raise ValueError('Invalid character inventory policy')
+        definition=package['definition']
+        if compiled.get('actor_id')!=package['id']:
+            raise ValueError(f'Character definition identity/source mismatch: {key}')
+        put(definition['output'],encode(compiled))
+        entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation','recruitment','inventory')}
+        entry['battle_rule_id']=package.get('battle_rule_id',package['id']);entry['definition_file']=definition['output']
+        entry.update(definition_format='character-rules-v2',special_progression=progression,
+            excluded_skills=excluded)
+        characters.append(entry)
+        if 'assets' in package:
+            from character_runtime import authored
+            assets=package['assets'];selected=(source/assets['source']).resolve()
+            if selected not in roots or not selected.is_dir():raise ValueError(f'Undeclared character asset root: {key}')
+            prefix=output_name(assets['output'])
+            if len(PurePosixPath(prefix).parts)!=2 or not prefix.startswith('characters/'):raise ValueError('Invalid character image namespace')
+            inputs.update({'graphics/'+name:digest for name,digest in validate_asset_sources(selected,assets).items()})
+            words=assets['palette_words']
+            if not isinstance(words,list) or not 16<=len(words)<=256 or words[0]!=0 or any(type(w)is not int or w<0 or w&~0xeee for w in words):raise ValueError('Invalid indexed source palette words')
+            if type(assets['frame_base'])is not int or not 1<=assets['frame_base']<=65535:raise ValueError('Invalid character frame base')
+            products,shared=authored(selected,assets,shared)
+            shared_data=encode({'schema':1,'original_count':16,'colors':shared})
+            for name,data in products.items():put(name,data)
+            presentation=copy.deepcopy(package['resources'])
+            if package['presentation'] in presentations:raise ValueError('Duplicate character presentation')
+            for area in ('world','battle','ui'):
+                presentation[area]['format']='rgba8'
+                presentation[area].pop('tiles',None)
+            presentations[package['presentation']]=presentation
+    if any(row['presentation'] not in presentations for row in characters):raise ValueError('Missing character presentation reference')
+    if shared_data is not None:put('assets/shared_party_palette.json',shared_data)
+    # Frame libraries have explicit owners.
+    libraries=set();name_glyphs=compile_ui_names(presentations)
+    for key,presentation in presentations.items():
+        battle=presentation['battle']
+        if battle['format']!='rgba8':raise ValueError('Unsupported battle frame format')
+        if battle['library'] in libraries:raise ValueError('Duplicate battle frame library')
+        libraries.add(battle['library'])
+    if name_glyphs:
+        font=json.loads(replacements.get('font_glyphs.json',resource_files['font_glyphs.json']))
+        bank=font['glyphs']
+        for identity,rows in name_glyphs.items():
+            if identity in bank and bank[identity]!=rows:raise ValueError('Conflicting character-name Unicode bitmap: '+identity)
+            bank[identity]=rows
+        replacements['font_glyphs.json']=encode(font)
+    registry={'schema':2,'characters':characters,'presentations':presentations}
+    registry['source_dependencies']=dependencies
+    from character_runtime import normalize
+    combined={**resource_files,**additions,**replacements}
+    normalized=normalize(registry,combined)
+    for package in manifest['packages']:
+        if 'assets' in package:
+            prefix=package['assets']['output'].rstrip('/')+'/'
+            for name in list(additions):
+                if name.startswith(prefix):del additions[name]
+        additions.pop(package['definition']['output'],None)
+    additions.update(normalized)
+    interface=copy.deepcopy(documents['original_interface.json'])
+    for field in ('portraits','portrait_map','names','record_portraits','record_palette'):
+        interface['menu'].pop(field,None)
+    for field in list(interface['menu']):
+        if field.startswith('record_actor_'):del interface['menu'][field]
+    interface['shop'].pop('portraits',None)
+    replacements['original_interface.json']=encode(interface)
+    battle_art=copy.deepcopy(documents['original_battle_art.json']);battle_art['party']={}
+    replacements['original_battle_art.json']=encode(battle_art)
+    put('character_packages.json',encode(registry))
+    return additions,replacements
+
+
+def validate_registry(registry,files):
+    """Check descriptor references and local frames independently of their owner."""
+    if registry.get('schema')!=2:raise ValueError('Invalid character registry schema')
+    if 'source_rom_sha256' in registry:raise ValueError('Character registry cannot use ROM identity')
+    libraries=set()
+    for key,presentation in registry['presentations'].items():
+        for area in ('world','ui','battle'):
+            resource=presentation[area]
+            if resource['format']!='rgba8':raise ValueError(f'Unknown character {area} format: {key}')
+            if output_name(resource['file']) not in files:raise ValueError(f'Missing character {area} file: {key}')
+            descriptor=json.loads(files[resource['file']])
+            if descriptor.get('schema')!=1 or descriptor.get('format')!='rgba8':raise ValueError('Invalid RGBA sprite descriptor')
+            pixels=files[output_name(descriptor['pixels'])];bindings=files[output_name(descriptor['bindings'])]
+            if len(pixels)%4 or len(bindings)!=len(pixels)//2:raise ValueError('Invalid RGBA sprite asset length')
+            for frame in descriptor['frames'].values():
+                if not frame['parts'] or len(frame['parts'])>80:raise ValueError('Invalid RGBA sprite parts')
+                for part in frame['parts']:
+                    w,h,offset=part['width'],part['height'],part['offset']
+                    if any(type(v) is not int for v in (w,h,offset)) or not 1<=w<=512 or not 1<=h<=512 or not 0<=offset<=len(pixels)//4-w*h:
+                        raise ValueError('RGBA sprite image outside bank')
+            if area=='battle':
+                library=resource['library']
+                if library in libraries:raise ValueError('Duplicate battle frame library')
+                libraries.add(library)
+                clips=[clip for clip in descriptor['clips'].values() if isinstance(clip,dict)]
+                if 'hit' in descriptor:clips.append(descriptor['hit']['animation'])
+                for clip in clips:
+                    if not clip['frames']:raise ValueError('Empty character animation')
+                    for frame,ticks in clip['frames']:
+                        if str(frame) not in descriptor['frames'] or type(ticks) is not int or not 1<=ticks<=255:raise ValueError('Invalid character animation frame/timing')
+                    if any(type(n) is not int or not 0<=n<=len(clip['frames']) for n in clip['signals']):raise ValueError('Invalid character animation signal')
+    for character in registry['characters']:
+        if {'storage_row','rules_metadata'} & character.keys():raise ValueError('Character registry contains legacy binding metadata')
+        if character.get('definition_format')!='character-rules-v2' or 'definition_file' not in character:raise ValueError('Missing unified character definition')
+        if character['presentation'] not in registry['presentations']:raise ValueError('Missing character presentation reference')
+        if 'definition_file' in character and character['definition_file'] not in files:raise ValueError('Missing character definition reference')
+        definition=json.loads(files[character['definition_file']])
+        if (definition.get('schema')!=2 or definition.get('actor_id')!=character['id']
+                or {'storage_row','source_rom_sha256','raw_record_hex','growth_source'} & definition.keys()
+                or 'raw_record_hex' in definition.get('initial',{})):
+            raise ValueError('Invalid native character definition')
+        if 'story_file' in character or 'font_file' in character:raise ValueError('Story programs must use the independent story registry')

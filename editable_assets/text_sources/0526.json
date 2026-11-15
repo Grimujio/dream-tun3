@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.198.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操：张辽····你···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "张辽··千万别死！"
+    }
+  ]
+}

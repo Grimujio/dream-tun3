@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.134.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：是刘备大人呀！真是幸会、幸会～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "还要大人跑这趟，真是不好意思。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我心已如止水，只怕负了大人对我的期望。"
+    }
+  ]
+}

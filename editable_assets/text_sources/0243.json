@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.95.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：哈哈哈，正是咱们三兄弟。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈呀！看你的表情，就活像只被惊吓的老鼠，哈哈～"
+    }
+  ]
+}

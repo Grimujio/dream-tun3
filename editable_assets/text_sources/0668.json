@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.254.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "夏侯渊：来者何人？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哼！是刘备吗？哈哈哈～你会为你这个莽然的行动而后悔的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "司马大人的果决及才智，可不是曹操可比得上的！"
+    }
+  ]
+}

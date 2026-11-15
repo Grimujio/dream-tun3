@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.295.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：这就是磁石了吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "赶快拿这磁石，给马钧做成指北车吧！"
+    }
+  ]
+}

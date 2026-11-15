@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.116.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：蔡瑁，你受伤了！"
+    }
+  ]
+}

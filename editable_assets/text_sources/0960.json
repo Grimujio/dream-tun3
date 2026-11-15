@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.113.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "往北方走，就是"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "襄阳水师"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，所有的船只都停泊在那里呢！"
+    }
+  ]
+}

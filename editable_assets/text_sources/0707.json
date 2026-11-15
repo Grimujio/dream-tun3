@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.270.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "姜维：天水城的典韦，虽然武艺高强，但却是个无谋的大莽夫。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我不在的天水城，典韦想必会固城自守吧。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只要刘大人能激怒他，相信便可夺下天水城。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "···就此告辞。"
+    }
+  ]
+}

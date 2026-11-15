@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.202.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：算了，关羽，就如你所愿吧！曹操已遁逃，就算杀了张辽，也是于事无补··"
+    }
+  ]
+}

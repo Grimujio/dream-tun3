@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.23.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：俺这条老命，任大哥差遣了！"
+    }
+  ]
+}

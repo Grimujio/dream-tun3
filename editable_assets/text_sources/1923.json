@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.item_descriptions.30",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "水计"
+    }
+  ]
+}

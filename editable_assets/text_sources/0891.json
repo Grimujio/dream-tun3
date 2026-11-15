@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.69.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "听说吕布曾被貂蝉耍得服服贴贴。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "真是不好意思，那貂蝉和国色天香的我比起来，还差上一截呢！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我看哪～要制服吕布，非老娘不可了，喔呵呵呵～"
+    }
+  ]
+}

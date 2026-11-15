@@ -1,0 +1,203 @@
+#pragma once
+#include "tt/battle/session.hpp"
+#include "tt/core/resource_bundle.hpp"
+#include "tt/world/dialogue.hpp"
+#include "tt/render/world_view.hpp"
+#include "tt/scene/motion.hpp"
+#include "tt/scene/ensemble.hpp"
+#include "tt/scene/reaction.hpp"
+#include "tt/scene/camera.hpp"
+#include "tt/scene/flash.hpp"
+#include "tt/scene/overlay.hpp"
+#include "tt/original_field.hpp"
+#include "tt/original_wave.hpp"
+#include "tt/original_decorations.hpp"
+#include "tt/original_narration.hpp"
+#include "tt/original_credits.hpp"
+#include "tt/ui/field_interaction.hpp"
+#include "tt/ui/battle_interaction.hpp"
+#include "tt/render/interface_view.hpp"
+#include "tt/story/runtime.hpp"
+#include "tt/story/campaign.hpp"
+
+namespace tt {
+// The roster owns persistent characters. Named scene instances own all active
+// geometry; movement and presentation refer to those instances by name.
+class WorldSession {
+public:
+    explicit WorldSession(const Content& content);
+    WorldSession(const WorldSession&)=delete;
+    WorldSession& operator=(const WorldSession&)=delete;
+    WorldSession(WorldSession&&)=delete;
+    WorldSession& operator=(WorldSession&&)=delete;
+    void newGame();
+    bool canSave() const;
+    Json checkpoint() const;
+    void saveFile(const fs::path& file) const;
+    static std::unique_ptr<WorldSession> fromCheckpoint(const Content& content,const Json& checkpoint);
+    static std::unique_ptr<WorldSession> fromSave(const Content& content,const fs::path& file);
+    void openLoadRecords(){interactions.openLoadRecords();}
+    bool finished() const {return gameOver||completed;}
+    void step(uint8_t held);
+    bool freeToMove() const;
+    const PartyRoster& party() const {return roster;}
+    const SceneActors& sceneActors() const {return instances;}
+    const Scene& map() const {return scene;}
+    const WorldDialogue& message() const {return dialogue;}
+    const OriginalBattle& battle() const {return combat.runtime();}
+    const WorldInteraction& interaction() const {return interactions.current();}
+    const FieldInteraction& fieldInteraction() const {return interactions;}
+    const BattleMenuState& battleMenu() const {return battleInput.state();}
+    std::optional<RecordRequest> takeRecordRequest(){return interactions.takeRecordRequest();}
+    void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
+    void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
+    bool battling() const {return inBattle;}
+    const std::string& failure() const {return error;}
+    const std::string& eventNode() const {return node;}
+    Json observe() const;
+    std::vector<uint32_t> render();
+    std::vector<uint16_t> drainSounds();
+    bool battleCommand(const BattleCommand& command){return combat.command(command);}
+private:
+    friend struct WorldScenarioTestAccess;
+    friend class FieldInteraction;
+    friend class InterfaceView;
+    const Content& content;
+    ResourceBundle resources;
+    OriginalCombatRules rules;
+    PartyRoster roster;
+    SceneActors instances;
+    SceneMotion motion;
+    struct MovementRequest {
+        SceneMotionKind kind=SceneMotionKind::Grid;
+        std::vector<SceneMotionTarget> targets;
+        SceneMotionOptions options;
+        std::vector<std::string> participants;
+    };
+    std::optional<MovementRequest> pendingMotion;
+    std::optional<SceneCastBackup> nativeCastBase;
+    std::set<std::string> nativeCastNames;
+    BattleSession combat;
+    OriginalInventory inventory;
+    OriginalField field;
+    OriginalWave fieldWave;
+    OriginalPalettePulse palettePulse;
+    OriginalDecorations decorations;
+    OriginalFalling falling;
+    OriginalSceneSequence sceneSequence;
+    OriginalNarration narration;
+    OriginalCredits credits;
+    WorldView view;
+    FieldInteraction interactions;
+    BattleInteraction battleInput;
+    InterfaceView interfaceView;
+    Json events;
+    Json npcScenes,npcDialogues,mapProgress;
+    StoryRuntime stories;
+    Campaign campaign;
+    Json battleOutcomes=Json::object();
+    Scene scene;
+    std::optional<std::array<CharacterId,4>> pendingBattleFormation;
+    std::array<CharacterId,PartyRoster::formationCapacity> rememberedFormation{};
+    struct PreparedScene {unsigned map,visual;Scene scene;};
+    std::optional<PreparedScene> preparedScene;
+    std::set<std::string> progressFlags;
+    std::map<std::string,std::string> conversationStages;
+    std::map<unsigned,std::set<std::string>> npcVisibility;
+    std::vector<uint8_t> attributes=std::vector<uint8_t>(4096,0);
+    std::array<uint16_t,64> targetPalette{},livePalette{};
+    WorldDialogue dialogue;
+    unsigned battleDisplay=0;
+    std::string node,error,lastOperation;
+    uint16_t mapId=0,visualId=0,interactionCell=0;
+    uint32_t frame=0,commands=0,gold=0;
+    std::set<std::string> visibleSceneObjects;
+    unsigned transitions=0,lastEvent=0,lastAudio=0;
+    std::string lastMessage;
+    int currentMusic=-1,characterPaletteShift=0;
+    std::vector<uint16_t> audioRequests;
+    uint8_t walkSpeed=2,savedCameraSpeed=2;
+    uint8_t textInk=15;
+    bool freezeWalkAnimation=false;
+    std::map<std::string,SceneActorVisibility> roleVisibility;
+    std::set<std::string> disabledAnimationRoles;
+    uint8_t selector=0,fadeMode=0,fadeStep=0,fadeMask=15,fadeRate=1;
+    uint16_t delay=0,pendingEvent=0;
+    bool eventRunning=false,eventReady=true;
+    bool scriptWalking=false,authoredScriptWalk=false;
+    bool inBattle=false,gameOver=false,completed=false;
+    uint8_t previousInput=0,pressed=0;
+    bool screenOverlay=false;
+    std::set<std::string> scriptWalkActors;
+    int scriptTargetX=0,scriptTargetY=0;
+    SceneReaction reaction;
+    SceneCamera camera;
+    SceneFlash flash;
+    std::optional<SceneOverlay> overlay;
+    std::vector<uint8_t> frameArt,choiceArt,reactionArt;
+    std::vector<uint8_t> readAsset(const std::string& name) const;
+    Scene loadScene(unsigned map,unsigned visual) const;
+    void applyMetadata(const Scene& scene,SceneActors& actors,SceneCamera& camera) const;
+    void loadNpcs(unsigned map);
+    SceneActors planNpcLayout(unsigned map,const SceneActors& actors) const;
+    void updateNpcRoaming();
+    void applyProgress();
+    void applyProgressTo(std::vector<uint8_t>& target,unsigned map,const std::set<std::string>& flags) const;
+    void requestAudio(unsigned command);
+    void updateEffects();
+    void beginSceneOverlay(OverlayKind kind);
+    void startEvent(uint16_t map,unsigned event);
+    void pollEvent();
+    bool executeEventAction(const Json& instruction,unsigned value,std::string& next);
+    bool executeSceneAction(const Json& instruction,bool& immediate);
+    bool tryCampaignTrigger(const std::string& on);
+    void beginDialogueSegment();
+    void startDialogue(const Json& profile,bool fromEvent,const std::string& npcActor={});
+    void beginMessage(const std::string& dialogue,bool choice=false);
+    void dialogueStep();
+    void continueNpcDialogue();
+    void beginScroll(unsigned direction);
+    void updateCamera();
+    void updateMotion();
+    void beginScriptedWalk(const Json& instruction);
+    void updateCameraPan();
+    void updateReactions();
+    void playerInput(uint8_t held);
+    void interact();
+    const SceneActor& leader() const;
+    const SceneActor& actorForRole(const std::string& role) const;
+    std::string formationRole(size_t seat) const;
+    SceneActorVisibility visibilityForRole(const std::string& role) const;
+    std::vector<std::string> partyInstances() const;
+    void placeRoleActor(const std::string& role,SceneActorReference reference,ScenePosition position);
+    void synchronizeFormation(const PartySnapshot& party,SceneActors& scene) const;
+    void queueRoleMovement(const Json& instruction);
+    void queueRoleStep(const Json& instruction);
+    void clearSceneTransients();
+    void stageNativeCast(const Json& operations);
+    void restoreNativeCast();
+    void beginNamedMovement(const Json& instruction);
+    void beginNamedReaction(const Json& instruction);
+    void applyNamedActorState(const Json& instruction);
+    void releaseNamedActors(const Json& instruction);
+    void beginReaction(ReactionKind kind,const std::vector<std::array<int,2>>& positions);
+    void loadStoryPrograms();
+    void applySceneParticipants(const Json& instruction);
+    void restoreRetainedParty();
+    void recruitForEvent(CharacterId id,bool inheritLeader=false);
+    void assembleEventFormation(const Json& members,const Json& retained);
+    void beginBattle(uint16_t argument);
+    void battleStep(uint8_t held);
+    unsigned formalSprite(size_t slot) const;
+    const OriginalCharacter* formalCharacter(size_t seat) const;
+    bool formalRear(size_t seat) const;
+    void commitPartyChange(PartySnapshot candidate);
+    void setEventFormation(const Json& members);
+    void rememberEventFormation();
+    void restoreEventFormation();
+    void prepareEventBattle(const Json& participants);
+    Json saveContentIdentity() const;
+    Json fieldState() const;
+    void restoreField(const Json& field);
+};
+}

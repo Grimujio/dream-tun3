@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.151.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：大哥、二哥···"
+    }
+  ]
+}

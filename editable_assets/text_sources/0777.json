@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.307.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：这是我所应该做的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "能完成大哥的理想，就等于完成我的理想。从此以后，天下的百姓，就可以不必再生活于恐惧之中了。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.194.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：刘大人，我们这就到北方的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "赤壁战场"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，拦劫战败的曹军吧！"
+    }
+  ]
+}

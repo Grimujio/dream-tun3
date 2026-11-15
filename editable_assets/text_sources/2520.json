@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "name": "shop.labels",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "买卖持有数金额购量总价出"
+    },
+    {
+      "empty": true
+    },
+    {
+      "empty": true
+    }
+  ]
+}

@@ -1,0 +1,3349 @@
+{
+  "schema": 2,
+  "groups": {
+    "交谈_关羽黄巾贼哼全是_89eacd04fc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 2,
+              "stream": "0795.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_关羽黄巾贼哼全是_69aeee11e1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 2,
+              "stream": "0796.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_关羽黄巾贼哼全是_c968e3ee0a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 2,
+              "stream": "0797.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_张飞黄巾贼呀哼老_25bd87ac15": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 3,
+              "stream": "0798.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_孔明北方迷幻穴中_adc7dce439": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 4,
+              "stream": "0799.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 4,
+              "stream": "0800.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域10": {
+                  "event": "区域10事件067",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "交谈_曹操快至东北的洞_c70cd94d0e": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 8,
+              "stream": "0801.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_吕布曹军正在朝天_fd783fc9a8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 10,
+              "stream": "0802.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_孙权刘备呀造船之_4746d6959f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 11,
+              "stream": "0803.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 11,
+              "stream": "0804.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 11,
+              "stream": "0805.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_周瑜孔明呀就麻烦_7595be70dc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 12,
+              "stream": "0806.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 12,
+              "stream": "0807.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_刘母咳咳咳咳呢_61efdf3998": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 16,
+              "stream": "0808.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0809.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_哎呀是你呀刘备又_55e2ca93f4": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 17,
+              "stream": "0810.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_那黄巾贼真是作恶_b75dde64e1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 18,
+              "stream": "0811.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_刘备呀你母亲的病_71bc029c6b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 19,
+              "stream": "0812.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 19,
+              "stream": "0813.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_告诉你哦大叔我爹_d6379bea76": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 20,
+              "stream": "0814.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_客官需要点什么_04f20b123b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 21,
+              "stream": "0815.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域01": {
+                  "event": "区域01事件049",
+                  "step": "步骤000"
+                },
+                "区域03": {
+                  "event": "区域03事件019",
+                  "step": "步骤000"
+                },
+                "区域05": {
+                  "event": "区域05事件018",
+                  "step": "步骤000"
+                },
+                "区域06": {
+                  "event": "区域06事件009",
+                  "step": "步骤000"
+                },
+                "区域08": {
+                  "event": "区域08事件008",
+                  "step": "步骤000"
+                },
+                "区域11": {
+                  "event": "区域11事件008",
+                  "step": "步骤000"
+                },
+                "区域12": {
+                  "event": "区域12事件007",
+                  "step": "步骤000"
+                },
+                "区域18": {
+                  "event": "区域18事件009",
+                  "step": "步骤000"
+                },
+                "区域19": {
+                  "event": "区域19事件008",
+                  "step": "步骤000"
+                },
+                "区域20": {
+                  "event": "区域20事件019",
+                  "step": "步骤000"
+                },
+                "区域25": {
+                  "event": "区域25事件007",
+                  "step": "步骤000"
+                },
+                "区域26": {
+                  "event": "区域26事件008",
+                  "step": "步骤000"
+                },
+                "区域27": {
+                  "event": "区域27事件009",
+                  "step": "步骤000"
+                },
+                "区域28": {
+                  "event": "区域28事件007",
+                  "step": "步骤000"
+                },
+                "区域35": {
+                  "event": "区域35事件020",
+                  "step": "步骤000"
+                },
+                "区域36": {
+                  "event": "区域36事件007",
+                  "step": "步骤000"
+                },
+                "区域37": {
+                  "event": "区域37事件007",
+                  "step": "步骤000"
+                },
+                "区域38": {
+                  "event": "区域38事件008",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "交谈_丈夫自从从军后就_1aee166d53": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 22,
+              "stream": "0816.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_客官呀喝了一口这_2a601563f8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 23,
+              "stream": "0817.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呢嗝不要吵了喝够_e9ae4dc93a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 24,
+              "stream": "0818.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_没想到都一把年纪_f1fc85808a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 25,
+              "stream": "0819.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_客官里面请住宿费_20b452dffc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 26,
+              "stream": "0820.json"
+            }
+          ],
+          "finish": {
+            "yes": {
+              "by_region": {
+                "区域01": {
+                  "event": "区域01事件065",
+                  "step": "步骤000"
+                },
+                "区域03": {
+                  "event": "区域03事件065",
+                  "step": "步骤000"
+                },
+                "区域05": {
+                  "event": "区域05事件065",
+                  "step": "步骤000"
+                },
+                "区域06": {
+                  "event": "区域06事件065",
+                  "step": "步骤000"
+                },
+                "区域08": {
+                  "event": "区域08事件067",
+                  "step": "步骤000"
+                },
+                "区域11": {
+                  "event": "区域11事件065",
+                  "step": "步骤000"
+                },
+                "区域12": {
+                  "event": "区域12事件066",
+                  "step": "步骤000"
+                },
+                "区域18": {
+                  "event": "区域18事件065",
+                  "step": "步骤000"
+                },
+                "区域19": {
+                  "event": "区域19事件067",
+                  "step": "步骤000"
+                },
+                "区域20": {
+                  "event": "区域20事件065",
+                  "step": "步骤000"
+                },
+                "区域25": {
+                  "event": "区域25事件065",
+                  "step": "步骤000"
+                },
+                "区域26": {
+                  "event": "区域26事件066",
+                  "step": "步骤000"
+                },
+                "区域27": {
+                  "event": "区域27事件065",
+                  "step": "步骤000"
+                },
+                "区域28": {
+                  "event": "区域28事件065",
+                  "step": "步骤000"
+                },
+                "区域35": {
+                  "event": "区域35事件065",
+                  "step": "步骤000"
+                },
+                "区域36": {
+                  "event": "区域36事件066",
+                  "step": "步骤000"
+                },
+                "区域37": {
+                  "event": "区域37事件065",
+                  "step": "步骤000"
+                },
+                "区域38": {
+                  "event": "区域38事件065",
+                  "step": "步骤000"
+                }
+              }
+            },
+            "no": {
+              "by_region": {
+                "区域01": {
+                  "event": "区域01事件065",
+                  "step": "步骤000"
+                },
+                "区域03": {
+                  "event": "区域03事件065",
+                  "step": "步骤000"
+                },
+                "区域05": {
+                  "event": "区域05事件065",
+                  "step": "步骤000"
+                },
+                "区域06": {
+                  "event": "区域06事件065",
+                  "step": "步骤000"
+                },
+                "区域08": {
+                  "event": "区域08事件067",
+                  "step": "步骤000"
+                },
+                "区域11": {
+                  "event": "区域11事件065",
+                  "step": "步骤000"
+                },
+                "区域12": {
+                  "event": "区域12事件066",
+                  "step": "步骤000"
+                },
+                "区域18": {
+                  "event": "区域18事件065",
+                  "step": "步骤000"
+                },
+                "区域19": {
+                  "event": "区域19事件067",
+                  "step": "步骤000"
+                },
+                "区域20": {
+                  "event": "区域20事件065",
+                  "step": "步骤000"
+                },
+                "区域25": {
+                  "event": "区域25事件065",
+                  "step": "步骤000"
+                },
+                "区域26": {
+                  "event": "区域26事件066",
+                  "step": "步骤000"
+                },
+                "区域27": {
+                  "event": "区域27事件065",
+                  "step": "步骤000"
+                },
+                "区域28": {
+                  "event": "区域28事件065",
+                  "step": "步骤000"
+                },
+                "区域35": {
+                  "event": "区域35事件065",
+                  "step": "步骤000"
+                },
+                "区域36": {
+                  "event": "区域36事件066",
+                  "step": "步骤000"
+                },
+                "区域37": {
+                  "event": "区域37事件065",
+                  "step": "步骤000"
+                },
+                "区域38": {
+                  "event": "区域38事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "交谈_陈登刘大人呀久仰_4e6e0d9912": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 27,
+              "stream": "0821.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 27,
+              "stream": "0822.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_现在袁术称帝而汉_692afa1a2d": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 28,
+              "stream": "0823.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 28,
+              "stream": "0824.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你见过曹操大人吗_affabd22ba": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 29,
+              "stream": "0825.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵呵年老了就是不_484839a243": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 30,
+              "stream": "0826.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北方的袁术在称帝_2594a2f576": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 31,
+              "stream": "0827.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 31,
+              "stream": "0828.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里就是徐州城了_60569989b3": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 32,
+              "stream": "0829.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说那刘备来咱们_09cf04c775": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 33,
+              "stream": "0830.json"
+            },
+            {
+              "speaker_id": 3,
+              "stream": "0831.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你们是外地来的吧_dc3dabc744": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 34,
+              "stream": "0832.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 34,
+              "stream": "0833.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_最近东北边的洞窟_615ba48a5b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 35,
+              "stream": "0834.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_我们家小牛最爱乱_1fabb41c91": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 36,
+              "stream": "0835.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是袁绍的领土_970a4e2fde": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 37,
+              "stream": "0836.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是冀州城_a9f5e22af7": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 38,
+              "stream": "0837.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_刘备杀了袁绍大人_2e133eb5c8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 39,
+              "stream": "0838.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_袁绍大人的爱将中_f79a286453": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 40,
+              "stream": "0839.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说关羽落入了曹_b6db5f6028": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 41,
+              "stream": "0840.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呀吓了我一大跳我_b60eea2a99": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 42,
+              "stream": "0841.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_南边的刘表向来身_4c9f6a1eeb": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 43,
+              "stream": "0842.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_那讨厌的阿毛老是_3ce08ca546": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 44,
+              "stream": "0843.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_我们家小花最近攀_6bcd2c59d1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 45,
+              "stream": "0844.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_西方的白马关是与_885fa0e6fa": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 46,
+              "stream": "0845.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_来呦本店的烧鸭可_51c17140c1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 47,
+              "stream": "0846.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵啊这一天喝个几_200fba6181": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 48,
+              "stream": "0847.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说关羽为掩护刘_0812304f36": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 49,
+              "stream": "0848.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_袁绍你们速至白马_297e853592": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 50,
+              "stream": "0849.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_郭图来者何人这里_8e5ce94e0f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 51,
+              "stream": "0850.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是夷陵村_653b935e3a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 52,
+              "stream": "0851.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_往东走通过困龙谷_2c35d78031": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 53,
+              "stream": "0852.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 53,
+              "stream": "0853.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_前几天也来了一个_54b5dafd91": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 54,
+              "stream": "0854.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 54,
+              "stream": "0855.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_最近西方洞窟中来_7242c5f3bd": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 55,
+              "stream": "0856.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 55,
+              "stream": "0857.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呜小花小顺子呜我_2c365ddc07": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 56,
+              "stream": "0858.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 56,
+              "stream": "0859.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_村长是外地来的客_ecea8fc723": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 57,
+              "stream": "0860.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0861.json"
+            },
+            {
+              "speaker_id": 57,
+              "stream": "0862.json"
+            },
+            {
+              "speaker_id": 3,
+              "stream": "0863.json"
+            },
+            {
+              "speaker_id": 57,
+              "stream": "0864.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0865.json"
+            },
+            {
+              "speaker_id": 57,
+              "stream": "0866.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域08": {
+                  "event": "区域08事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 57,
+              "stream": "0867.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 57,
+              "stream": "0868.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0869.json"
+            },
+            {
+              "speaker_id": 57,
+              "stream": "0870.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0871.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域08": {
+                  "event": "区域08事件066",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 57,
+              "stream": "0872.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说那袁绍的二位_cbe061e83b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 58,
+              "stream": "0873.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_哎这里是曹操的境_0235c3b0c5": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 59,
+              "stream": "0874.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_士兵你们是谁快点_a286074ac9": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 60,
+              "stream": "0875.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0876.json"
+            },
+            {
+              "speaker_id": 60,
+              "stream": "0877.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里就是荆州城_acd462ddc5": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 61,
+              "stream": "0878.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你们知道吗这荆州_41c8f9e5f8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 62,
+              "stream": "0879.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 62,
+              "stream": "0880.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 62,
+              "stream": "0881.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_唉若是刘表的身子_a811e14079": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 63,
+              "stream": "0882.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 63,
+              "stream": "0883.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 63,
+              "stream": "0884.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 63,
+              "stream": "0885.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_华儿大叔就是你了_61e69444e9": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 64,
+              "stream": "0886.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说隆中出现了一_4be4f5e334": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 65,
+              "stream": "0887.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道蔡瑁这个人_03d6c6b9f1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 66,
+              "stream": "0888.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_大叔你有碰见过华_36b54d40fc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 67,
+              "stream": "0889.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说北方袁绍的二_0d895fbc2d": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 68,
+              "stream": "0890.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说吕布曾被貂蝉_03a3157cd6": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 69,
+              "stream": "0891.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 69,
+              "stream": "0892.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道妖兽的传说_410e038bc0": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 70,
+              "stream": "0893.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_刘表那吕布如今攻_b4b31f22fc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 71,
+              "stream": "0894.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 71,
+              "stream": "0895.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 71,
+              "stream": "0896.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_蔡瑁哼_eb5a0bf03c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 72,
+              "stream": "0897.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 72,
+              "stream": "0898.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 72,
+              "stream": "0899.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_哈哈哈你们想问我_88042dea0e": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 73,
+              "stream": "0900.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_笨牛吕布一占领了_eb67ddbbf8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 74,
+              "stream": "0901.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_唉这荆州实在是个_c6c35d9509": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 75,
+              "stream": "0902.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 75,
+              "stream": "0903.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵这个城可是刘备_24591ac624": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 76,
+              "stream": "0904.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_在江夏城的刘琦因_84767cf6b5": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 77,
+              "stream": "0905.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 77,
+              "stream": "0906.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_小兰笨牛也真是的_b85c57dcb7": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 78,
+              "stream": "0907.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听住在冀州城的朋_388f77570f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 79,
+              "stream": "0908.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_娘一直告诉我如果_b997a01d39": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 80,
+              "stream": "0909.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是居阳村_bc40c9b1de": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 81,
+              "stream": "0910.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵呀刚才做了一个_6726e331e3": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 82,
+              "stream": "0911.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你听过孔明这个人_e3361dede0": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 83,
+              "stream": "0912.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_告诉你呦我爹曾经_02aef9b183": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 84,
+              "stream": "0913.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北方有一个叫隆中_b14fcf9ece": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 85,
+              "stream": "0914.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_犯了风湿已久只要_0d21092af7": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 86,
+              "stream": "0915.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道吗过了南方_fe9596e353": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 87,
+              "stream": "0916.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_司马徽自从认识了_e8797a1254": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 88,
+              "stream": "0917.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 88,
+              "stream": "0918.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域12": {
+                  "event": "区域12事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 88,
+              "stream": "0919.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 88,
+              "stream": "0920.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_诸葛均这里的人都_cf75c426ef": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 89,
+              "stream": "0921.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 89,
+              "stream": "0922.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域10": {
+                  "event": "区域10事件005",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 89,
+              "stream": "0923.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 89,
+              "stream": "0924.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域10": {
+                  "event": "区域10事件066",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_4",
+          "segments": [
+            {
+              "header_byte": 89,
+              "stream": "0925.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_张济何等小辈又想_d61cc8f73c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 90,
+              "stream": "0926.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_郭汜哈哈哈你们是_7c40074b71": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 91,
+              "stream": "0927.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是柴桑城_2485cec5aa": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 92,
+              "stream": "0928.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_喔听说那个刘备来_dc2a1f3ba1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 93,
+              "stream": "0929.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操就要举兵进犯_65532ce283": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 94,
+              "stream": "0930.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_妈妈说就要战争了_681196c75b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 95,
+              "stream": "0931.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_小牛呢怎么一眨眼_02ac284c31": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 96,
+              "stream": "0932.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_那荆州的刘大人与_e3eb7ac01e": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 97,
+              "stream": "0933.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_鲁肃刘大人很抱歉_360b84776a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 98,
+              "stream": "0934.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_周瑜是孙大人最得_409ee61455": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 99,
+              "stream": "0935.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵呵呵什么曹操不_6f235495ef": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 100,
+              "stream": "0936.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是长沙城_e0a895fc13": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 101,
+              "stream": "0937.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_襄阳城就在北边的_f43895c4a8": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 102,
+              "stream": "0938.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 102,
+              "stream": "0939.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_没有骗你真的没有_f7e22d2bdd": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 103,
+              "stream": "0940.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北边的桥呀我看只_4a4a5b0e9d": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 104,
+              "stream": "0941.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 104,
+              "stream": "0942.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_王婆的儿子被妖兽_fa0a209e62": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 105,
+              "stream": "0943.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 105,
+              "stream": "0944.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你到过南方的耸天_083b61b745": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 106,
+              "stream": "0945.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_王婆呀年轻人你救_0bb43c56a5": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 107,
+              "stream": "0946.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0947.json"
+            },
+            {
+              "speaker_id": 107,
+              "stream": "0948.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0949.json"
+            },
+            {
+              "speaker_id": 107,
+              "stream": "0950.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "0951.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域19": {
+                  "event": "区域19事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 107,
+              "stream": "0952.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 107,
+              "stream": "0953.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域19": {
+                  "event": "区域19事件066",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 107,
+              "stream": "0954.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_阿勇啊是恩人真是_2ae712e11a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 108,
+              "stream": "0955.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你有见过周瑜吗他_918faa6e07": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 109,
+              "stream": "0956.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是襄阳城呦_e52b2606cb": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 110,
+              "stream": "0957.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说那蔡瑁死了真_67ca2c6016": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 111,
+              "stream": "0958.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_那蔡瑁还真是没志_a870bbda43": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 112,
+              "stream": "0959.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_往北方走就是襄阳_5a7fc4a1d0": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 113,
+              "stream": "0960.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你们认识黄忠吗他_cd7c394235": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 114,
+              "stream": "0961.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说刘备和孙大人_6eb94e191a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 115,
+              "stream": "0962.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_左慈我不是说过没_fd9f017d0a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 116,
+              "stream": "0963.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是涪水城_f3237630c1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 117,
+              "stream": "0964.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道吗西南方有_93d132fba7": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 118,
+              "stream": "0965.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你认识马超吗他以_3dc0736abf": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 119,
+              "stream": "0966.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 119,
+              "stream": "0967.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_东北方有个千魂冢_7e9cb074ed": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 120,
+              "stream": "0968.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操这次被刘备避_0b95f14250": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 121,
+              "stream": "0969.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_喝喔喝我正在练拳_afd9df55c7": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 122,
+              "stream": "0970.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_是男子汉就该战死_65ad6b4759": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 123,
+              "stream": "0971.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_马超在以前是个孝_08338461ea": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 124,
+              "stream": "0972.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 124,
+              "stream": "0973.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域26": {
+                  "event": "区域26事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 124,
+              "stream": "0974.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_3",
+          "segments": [
+            {
+              "header_byte": 124,
+              "stream": "0975.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呦年轻人哪你的眉_e47f86f794": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 125,
+              "stream": "0976.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是绵竹关下的_b79b9c4a0f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 126,
+              "stream": "0977.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里原是汉中的前_94214f21ed": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 127,
+              "stream": "0978.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_想要往北追赶曹操_f5e21c73de": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 128,
+              "stream": "0979.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你有到过飞燕林吗_d3ed2f6503": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 129,
+              "stream": "0980.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操失去了马超后_cdd4d8ad14": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 130,
+              "stream": "0981.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北方的汉中城住了_8e9c31f25c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 131,
+              "stream": "0982.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呵呵这里是汉中城_770f7f3dcc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 132,
+              "stream": "0983.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_城中的华佗医术可_181ba7f71f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 133,
+              "stream": "0984.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道吗东南方的_585f18e68e": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 134,
+              "stream": "0985.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说刘备所中的毒_7c4ab99475": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 135,
+              "stream": "0986.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 135,
+              "stream": "0987.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_大叔呦你们看看看_fe3e538f52": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 136,
+              "stream": "0988.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_华佗孔明呀你采到_efb8a6837a": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 137,
+              "stream": "0989.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 137,
+              "stream": "0990.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操军队就驻扎在_a1671b1f59": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 138,
+              "stream": "0991.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_前阵子曹操占领这_5c7a1d16c3": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 139,
+              "stream": "0992.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是继安村_271cd11a1c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 140,
+              "stream": "0993.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_就在你们进攻以前_ee4c7adfae": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 141,
+              "stream": "0994.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北方的壶芦谷经年_2f7385abdc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 142,
+              "stream": "0995.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_最近曹操积极的搜_28f2fc41cb": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 143,
+              "stream": "0996.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_其实曹操的儿子曹_3048a51d27": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 144,
+              "stream": "0997.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操逃进了壶芦谷_75d2581fd1": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 145,
+              "stream": "0998.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_骷髅我的眼睛放在_eec9610b08": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 146,
+              "stream": "0999.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 146,
+              "stream": "1000.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域29": {
+                  "event": "区域29事件012",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "交谈_骷髅我的心脏被捣_cd22b1c704": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 147,
+              "stream": "1001.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 147,
+              "stream": "1002.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域29": {
+                  "event": "区域29事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "交谈_这里是安定城_587e3b752f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 148,
+              "stream": "1003.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你知道姜维吗他的_1d75526e4c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 149,
+              "stream": "1004.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 149,
+              "stream": "1005.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_奇怪呀真是奇怪姜_73f312a194": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 150,
+              "stream": "1006.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 150,
+              "stream": "1007.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_曹操曹操真死了吗_c18355503b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 151,
+              "stream": "1008.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_司马懿篡占了曹操_c7f5c7979b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 152,
+              "stream": "1009.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_小二子呢肚子好饿_e3533605b5": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 153,
+              "stream": "1010.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_我们家小二子每天_1800ef0f63": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 154,
+              "stream": "1011.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_许仪是刘备吗想必_9a6abf5a8f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 155,
+              "stream": "1012.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "1013.json"
+            },
+            {
+              "speaker_id": 155,
+              "stream": "1014.json"
+            },
+            {
+              "speaker_id": 4,
+              "stream": "1015.json"
+            },
+            {
+              "speaker_id": 3,
+              "stream": "1016.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "1017.json"
+            },
+            {
+              "speaker_id": 155,
+              "stream": "1018.json"
+            },
+            {
+              "speaker_id": 1,
+              "stream": "1019.json"
+            }
+          ],
+          "finish": {
+            "next": {
+              "by_region": {
+                "区域36": {
+                  "event": "区域36事件065",
+                  "step": "步骤000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 155,
+              "stream": "1020.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_2",
+          "segments": [
+            {
+              "header_byte": 155,
+              "text": "许仪：姜维已安顿好母亲，随刘大人征战去了。他托我转告，救母之恩铭记于心，今后定当尽力相助。"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_自从那个司马什么_66d8b3dd39": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 156,
+              "stream": "1022.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里就是天水城呦_ddd5d70cea": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 157,
+              "stream": "1023.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_再往北方走就是街_add8c5f365": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 158,
+              "stream": "1024.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_自从司马懿接替曹_38c04ea1ac": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 159,
+              "stream": "1025.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_现在的我只要听说_a34234967c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 160,
+              "stream": "1026.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_北方的街亭可是一_06724a052e": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 161,
+              "stream": "1027.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呀你们是小偷吗喝_d5aab0825d": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 162,
+              "stream": "1028.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_听说天水城的姜维_2ad328ef70": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 163,
+              "stream": "1029.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_你们知道吗那刘备_f7985f0540": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 164,
+              "stream": "1030.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里咳咳这里是街_3c4a5456e4": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 165,
+              "stream": "1031.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这个村子都是居住_7a321f7664": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 166,
+              "stream": "1032.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_我爹马钧他可是一_1bb2c4623b": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 167,
+              "stream": "1033.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_马钧呵呵这个阵势_b0816b3b1c": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 168,
+              "stream": "1034.json"
+            }
+          ],
+          "finish": "end"
+        },
+        {
+          "name": "after_1",
+          "segments": [
+            {
+              "header_byte": 168,
+              "stream": "1035.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_这里是长安城呦_964763aacf": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 169,
+              "stream": "1036.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_再往北走通过铁门_12eff3af3f": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 170,
+              "stream": "1037.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_最近我常做着一个_d7b433cc90": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 171,
+              "stream": "1038.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_前阵子看见匆忙撤_60b666aada": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 172,
+              "stream": "1039.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_那个张辽他实在是_c82062dd73": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 173,
+              "stream": "1040.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_呀你就是刘备哇要_e87447f50d": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 174,
+              "stream": "1041.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    },
+    "交谈_哈哈哈告诉你们呦_eb272276bc": {
+      "stages": [
+        {
+          "name": "initial",
+          "segments": [
+            {
+              "header_byte": 175,
+              "stream": "1042.json"
+            }
+          ],
+          "finish": "end"
+        }
+      ]
+    }
+  }
+}

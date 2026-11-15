@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.141.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "就在你们进攻以前，曹操已经仓皇的往北方逃去··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看来是逃往壶芦谷了。"
+    }
+  ]
+}

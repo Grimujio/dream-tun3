@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.24.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "呢！嗝～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不要吵～了，喝够了，我就会～我就会回家的～"
+    }
+  ]
+}

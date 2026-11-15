@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.50.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁绍：你们速至"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "白马关"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "击退曹军，颜良、文丑自会与你们会合。"
+    }
+  ]
+}

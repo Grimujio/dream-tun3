@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.293.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备："
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "结晶洞窟"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "···我等现在就前往！"
+    }
+  ]
+}

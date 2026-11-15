@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.208.segment.7",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：没错！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "此时，该是我们让曹操胆破心寒的时刻了！"
+    }
+  ]
+}

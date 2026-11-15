@@ -1,0 +1,39 @@
+#pragma once
+#include "tt/characters/party_roster.hpp"
+#include <optional>
+
+namespace tt {
+enum class WorldInteractionKind {None,Menu,Shop,Treasure,TacticRecipient};
+struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;unsigned value=0;};
+enum class MenuPage : unsigned {Root,Status,Items,Equipment,Tactics,Formation,Keys,Reserve,Display,Records,LoadRecords};
+inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
+enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
+enum class ShopStage : unsigned {Action,Items,Quantity};
+enum class TreasureStage {Notice,Recipient};
+enum class RecordAction {Save,Load};
+struct RecordRequest {RecordAction action;unsigned slot=0;};
+struct RecordPreview {bool valid=false;uint32_t frames=0;std::array<CharacterId,8> party{};};
+struct MenuState {
+    MenuPage page=MenuPage::Root,nextPage=MenuPage::Root;
+    MenuStage stage=MenuStage::Overview;
+    unsigned row=0,actor=0,field=0,recipient=0,action=0,first=0,rootRow=0,prompt=0;
+    unsigned armed=255,partyFrom=255;
+    bool choosingActor=false,recordPreviewsLoaded=false;
+    std::array<RecordPreview,3> recordPreviews{};
+    std::optional<RecordRequest> recordRequest;
+    std::string notice;
+};
+struct ShopState {
+    ShopStage stage=ShopStage::Action;
+    bool sell=false;
+    unsigned catalog=0,row=0,quantity=0,first=0,repeat=0;
+    std::string notice;
+};
+struct TreasureState {
+    TreasureStage stage=TreasureStage::Notice;
+    unsigned argument=0,recipient=0;
+    bool fromBackup=false;
+    bool collectWorldTreasure=true;
+    std::string notice;
+};
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：借船？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "先生要如何借到这么多的船只？"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.71.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘表：那吕布如今攻陷了新野城及居阳村。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备呀！此次与吕布交战，千万要小心为上呀！"
+    }
+  ]
+}

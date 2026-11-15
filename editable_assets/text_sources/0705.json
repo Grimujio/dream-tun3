@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.268.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "姜维：···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人，此地不宜久留，你得赶快离开此地。"
+    }
+  ]
+}

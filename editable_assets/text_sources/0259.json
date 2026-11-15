@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.101.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：不会的！我以我吕布的名字起誓～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只要你放了我，我一定会全心的助你一统这天下。"
+    }
+  ]
+}

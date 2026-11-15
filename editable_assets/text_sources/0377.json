@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.144.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "赵云：大人，你快随后追赶，而后方的残余兵力，就交给我了！"
+    }
+  ]
+}

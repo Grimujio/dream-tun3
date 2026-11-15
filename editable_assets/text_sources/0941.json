@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.104.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "北边的桥呀，我看只有王婆的儿子，才能修好了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是呀···唉～"
+    }
+  ]
+}

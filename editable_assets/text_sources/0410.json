@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.156.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "鲁肃：··！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "事不宜迟，我这就带你们到我吴国，见孙大人。"
+    }
+  ]
+}

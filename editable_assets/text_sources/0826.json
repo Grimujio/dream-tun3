@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.30.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "呵呵～年老了，就是不中用···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "本来想从军的，没想到手才挥这么二下，就累得气喘如牛罗～"
+    }
+  ]
+}

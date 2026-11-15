@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.132.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：报告刘大人，北方发现曹操大军，正有往西绕之势。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "照方向看来，将会从"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "博望坡"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "攻进荆州。"
+    }
+  ]
+}

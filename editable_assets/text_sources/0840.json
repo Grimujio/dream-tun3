@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "npc.41.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "听说关羽落入了曹操的手中，不知是吉是凶呢。"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "name": "npc.134.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你知道吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "东南方"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "百灵山"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，常开着一些奇花异草呢。"
+    }
+  ]
+}

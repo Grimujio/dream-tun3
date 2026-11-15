@@ -1,0 +1,428 @@
+{
+  "max_frames": 100000,
+  "steps": [
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "talk",
+      "actor": "npc_0100_288_128"
+    },
+    {
+      "op": "enter",
+      "x": 19,
+      "y": 14
+    },
+    {
+      "op": "expect_map",
+      "map": 262
+    },
+    {
+      "op": "talk",
+      "actor": "npc_0106_160_96"
+    },
+    {
+      "op": "walk",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "interact",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "enter",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 262
+    },
+    {
+      "op": "expect_owned",
+      "character": 2
+    },
+    {
+      "op": "expect_owned",
+      "character": 3
+    },
+    {
+      "op": "walk",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "walk",
+      "x": 0,
+      "y": 8
+    },
+    {
+      "op": "expect_map",
+      "map": 512
+    },
+    {
+      "op": "walk",
+      "x": 0,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 513
+    },
+    {
+      "op": "walk",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "op": "expect_map",
+      "map": 514
+    },
+    {
+      "op": "walk",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "op": "expect_map",
+      "map": 260
+    },
+    {
+      "op": "walk",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "walk",
+      "x": 0,
+      "y": 8
+    },
+    {
+      "op": "expect_map",
+      "map": 512
+    },
+    {
+      "op": "walk",
+      "x": 0,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 771
+    },
+    {
+      "op": "expect_scripted_battles",
+      "battles": [
+        {
+          "kind": 1,
+          "outcome": "victory"
+        },
+        {
+          "kind": 3,
+          "outcome": "defeat"
+        },
+        {
+          "kind": 2,
+          "outcome": "victory"
+        }
+      ]
+    },
+    {
+      "op": "walk",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 24
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "expect_position",
+      "x": 7,
+      "y": 23
+    },
+    {
+      "op": "enter",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "op": "expect_map",
+      "map": 769
+    },
+    {
+      "op": "expect_progress",
+      "flag": "进度·区域03事件081·步骤016"
+    },
+    {
+      "op": "expect_progress",
+      "flag": "进度·区域03事件081·步骤017"
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 14
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 24
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 43,
+      "y": 6
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "enter",
+      "x": 12,
+      "y": 18
+    },
+    {
+      "op": "expect_map",
+      "map": 774
+    },
+    {
+      "op": "talk",
+      "actor": "npc_0306_64_128"
+    },
+    {
+      "op": "expect_full_health",
+      "characters": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "op": "walk",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "enter",
+      "x": 5,
+      "y": 13
+    },
+    {
+      "op": "expect_map",
+      "map": 772
+    },
+    {
+      "op": "shop",
+      "actor": "npc_0304_64_128",
+      "purchases": [
+        {
+          "item": 50,
+          "quantity": 1
+        },
+        {
+          "item": 114,
+          "quantity": 1
+        },
+        {
+          "item": 146,
+          "quantity": 1
+        },
+        {
+          "item": 179,
+          "quantity": 3
+        },
+        {
+          "item": 1,
+          "quantity": 10
+        }
+      ]
+    },
+    {
+      "op": "walk",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "equip",
+      "character": 1,
+      "field": 0,
+      "item": 50
+    },
+    {
+      "op": "equip",
+      "character": 1,
+      "field": 1,
+      "item": 179
+    },
+    {
+      "op": "equip",
+      "character": 2,
+      "field": 0,
+      "item": 114
+    },
+    {
+      "op": "equip",
+      "character": 2,
+      "field": 1,
+      "item": 179
+    },
+    {
+      "op": "equip",
+      "character": 3,
+      "field": 0,
+      "item": 146
+    },
+    {
+      "op": "equip",
+      "character": 3,
+      "field": 1,
+      "item": 179
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 24
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 58,
+      "y": 11
+    },
+    {
+      "op": "expect_map",
+      "map": 1792
+    },
+    {
+      "op": "expect_scripted_battles",
+      "battles": [
+        {
+          "kind": 1,
+          "outcome": "victory"
+        },
+        {
+          "kind": 3,
+          "outcome": "defeat"
+        },
+        {
+          "kind": 2,
+          "outcome": "victory"
+        }
+      ]
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 43,
+      "y": 6
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "enter",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "op": "expect_map",
+      "map": 769
+    },
+    {
+      "op": "talk",
+      "actor": "npc_0301_224_96"
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 14
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 24
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "enter",
+      "x": 61,
+      "y": 2
+    },
+    {
+      "op": "expect_map",
+      "map": 1024
+    },
+    {
+      "op": "expect_position",
+      "x": 4,
+      "y": 33
+    }
+  ]
+}

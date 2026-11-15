@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.45.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁术：你们！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哼！被发现了吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈～是曹指派你来的吧？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "好个曹操，竟想借朕之手，除掉眼中钉呀～"
+    }
+  ]
+}

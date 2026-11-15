@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.187.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：曹军不识水性，必将船以锁链联结，以求在水上的安稳。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "兵法的运用，就是要出奇制胜，攻其不备！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "如在此时，用以火攻，那可就相当精彩了。"
+    }
+  ]
+}

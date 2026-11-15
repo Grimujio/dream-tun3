@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.242.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹植：果真···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "父亲···难道你··真的错··了·吗··～"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.99.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "周瑜是孙大人最得力的助手呢！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而孙权大人曾说过，他得到了周瑜，就好像鱼得到了水一样呢～"
+    }
+  ]
+}

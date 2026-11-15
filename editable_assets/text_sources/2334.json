@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.tactic_descriptions.13",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "复活，HＰ全数回复"
+    }
+  ]
+}

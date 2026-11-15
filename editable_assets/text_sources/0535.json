@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.203.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孙权：刘备呀～如何，捉到了逃亡中的曹操吗？"
+    }
+  ]
+}

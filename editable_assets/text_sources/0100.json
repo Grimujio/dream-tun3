@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.40.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：···时间如箭，讨伐黄巾贼，铲杀董卓、吕布··，"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "都还像昨天的事～"
+    }
+  ]
+}

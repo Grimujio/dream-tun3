@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.176.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：幸好还来得及！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "阿勇，你别怕，我们这就来救你！"
+    }
+  ]
+}

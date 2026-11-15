@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.252.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：哈哈哈～大哥，你怎么说出那么见外的话。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不要说为天下的苍生啦！就算杀人放火的勾当，俺也一定干到底啦～"
+    }
+  ]
+}

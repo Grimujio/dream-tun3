@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.185.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：黄忠呀～你可真是愚忠！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "明知蔡瑁的做法，只会让自己更深陷泥沼，而你却还一直帮他～"
+    }
+  ]
+}

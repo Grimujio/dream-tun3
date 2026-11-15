@@ -1,0 +1,78 @@
+#pragma once
+#include "tt/original_battle_view.hpp"
+#include "tt/original_inventory.hpp"
+#include "tt/original_battle_menu.hpp"
+
+namespace tt {
+enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
+struct BattleCommand {unsigned actor=0,action=0,target=4,skill=0;};
+// The original clears these five bytes at battle start, then keeps a separate
+// choice for each participant throughout that battle. They are not save data.
+struct BattleMenuMemory {uint8_t command=0,target=0,skill=0,item=0,itemSlot=0;};
+class OriginalBattle {
+public:
+    OriginalCombatRules rules;
+    OriginalBattleView view;
+    CombatSetup state;
+    ReferenceRandom random;
+    BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
+    uint16_t goldReward=0,xpReward=0;
+    unsigned elapsed=0,actionsCompleted=0;
+    std::vector<uint16_t> soundRequests;
+    unsigned presentationStage=0,presentationTicks=0;
+    std::string error;
+    std::array<BattleMenuMemory,4> menuMemory{};
+    std::array<uint16_t,4> initialEnemyHp{};
+    bool targetMenuInitialized=false;
+    uint8_t menuConfirmRepeat=0;
+    OriginalBattleCursor menuCursor,enemyCursor;
+    OriginalBattleMenuPresentation menuPresentation;
+    std::optional<unsigned> preferredTarget(unsigned actor,bool allies)const;
+    bool moveTarget(unsigned& target,bool allies,uint8_t pressed)const;
+    explicit OriginalBattle(const Content& content);
+    void beginPrepared(CombatSetup candidate,ReferenceRandom clock);
+    bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
+    void bindInventory(OriginalInventory& bag){inventory=&bag;}
+    bool commandItem(unsigned actor,unsigned target,unsigned bagSlot,bool deferUntilMenuCloses=false);
+    void finishMenuCommand();
+    void refundItems();
+    void step(uint8_t pressed=0);
+    std::vector<unsigned> readyAllies() const;
+    std::vector<uint32_t> render() const {return view.render(state);}
+private:
+    std::optional<unsigned> preferredEnemy(uint8_t remembered)const;
+    std::optional<unsigned> resolvePartyTarget(unsigned actor,bool attack);
+    std::array<uint8_t,8> actions{};
+    std::array<unsigned,8> targets{};
+    std::optional<unsigned> active;
+    std::optional<BattleCommand> menuCommand;
+    AttackScratch scratch;
+    OriginalInventory* inventory=nullptr;
+    struct Reservation {unsigned slot=0,item=0;};
+    std::array<Reservation,4> reserved{};
+    struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false;uint8_t raster=0;bool animated=false,fullRevive=false;};
+    std::optional<PendingSkill> pendingSkill;
+    struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
+    std::optional<PendingItem> pendingItem;
+    void resolvePendingItem();
+    void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,uint8_t raster,bool fullRevive=false);
+    void resolvePendingSkill();
+    void refundItem(unsigned actor);
+    void executeItem(unsigned actor);
+    unsigned wait=0,lastAttackTarget=8;
+    unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultRemaining=0,resultFadeSteps=0;
+    bool resultGrew=false;
+    void beginOutcome(BattlePhase result);
+    void stepOutcome(uint8_t pressed);
+    void startPresentation(unsigned actor);
+    void stepPresentation(unsigned actor);
+    bool stepEscape(unsigned actor);
+    bool tryEscape(unsigned actor)const;
+    void emitSound(unsigned sound);
+    void execute(unsigned actor);
+    void change(const SpellEvent& event);
+    void finishAction(unsigned actor);
+    void checkOutcome();
+    std::vector<unsigned> living(bool allies) const;
+};
+}

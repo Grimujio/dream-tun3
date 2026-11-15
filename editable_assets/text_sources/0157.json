@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.59.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：丞相，讨伐袁术任务已了，没有再待在徐州城的理由了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "冒犯丞相之处，还请见谅，就此告辞。"
+    }
+  ]
+}

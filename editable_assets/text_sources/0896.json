@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.71.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘表：刘备呀！你又打退了曹军，立下了一场大功了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "改日我一定好好的行赏！"
+    }
+  ]
+}

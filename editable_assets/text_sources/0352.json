@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "name": "message.134.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：·····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "看来大人心意已决！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "北方"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "迷幻穴"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "中的妖兽骚扰隆中已久···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "若大人除之，或许能让我回心转意。"
+    }
+  ]
+}

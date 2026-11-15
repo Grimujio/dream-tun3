@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "catalog.tables.enemies.enemies.46.name_battle_glyphs",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "流星锤"
+    }
+  ]
+}

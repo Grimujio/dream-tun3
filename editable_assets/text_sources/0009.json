@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.5.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：黄巾贼就在钜鹿山上。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "在没有把握前，切勿侵入黄巾贼势力范围。"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.152.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：报告大人，东吴派遣使者来访。"
+    }
+  ]
+}

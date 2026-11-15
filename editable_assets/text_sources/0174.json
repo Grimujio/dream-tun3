@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.66.segment.5",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：当今之计，应暂时撇除私怨，联手抗敌才行。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "况且，我们有个共同的敌人～曹操！"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.216.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "马超：····！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "丞相现在一定已脱险了吧，也该是撤退的时候了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备，记住！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我一定会取下你的首级，奠祭我爹在天之灵！"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+#include "tt/world/session.hpp"
+#include "source_fixture_bundle.hpp"
+#include <iostream>
+
+namespace tt {
+struct WorldScenarioTestAccess {
+    static void prepare(WorldSession& w){
+        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;
+        w.livePalette=w.targetPalette;
+    }
+    static void action(WorldSession& w,const Json& ins){std::string next;if(!w.executeEventAction(ins,0,next))throw std::runtime_error("Unknown fixture action");}
+    static Json live(const WorldSession& w){return {{"world",w.observe()},{"scene",w.scene.metadata},{"layout",w.scene.layout},{"attributes",w.attributes},{"generation",w.instances.generation()},{"party",w.roster.encode()},{"cast",bool(w.nativeCastBase)}};}
+    static auto& pending(WorldSession& w){return w.preparedScene;}
+    static auto& npcMaps(WorldSession& w){return w.npcScenes["maps"];}
+    static void cast(WorldSession& w){w.stageNativeCast(Json::array({{{"op","place_actor"},{"actor","fixture.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{96,128,0}}}}));}
+    static Json metadata(const WorldSession& w){return w.scene.metadata;}
+    static Json position(const WorldSession& w){return {w.leader().position.x,w.leader().position.y};}
+    static void moving(WorldSession& w,bool value){w.scriptWalking=value;}
+};
+}
+namespace {
+void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
+template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid transition accepted");}
+}
+int main(int argc,char** argv){try{
+    check(argc==4,"Expected candidate, current source fixture and isolated output");
+    const auto fixture=tt::readJson(tt::fs::u8path(argv[2]));
+    const auto root=tt::test::sourceFixtureBundle(tt::fs::u8path(argv[1]),tt::fs::u8path(argv[3])/"content",fixture);
+    tt::Content content(root);tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;Access::prepare(world);
+    Access::action(world,{{"op","scene_overlay"},{"kind","door"}});Access::cast(world);
+    const auto before=Access::live(world);const auto pixels=world.render();
+    rejects([&]{Access::action(world,{{"op","prepare_scene"},{"map",65535},{"visual",65535}});});
+    check(!Access::pending(world)&&Access::live(world)==before,"Failed preparation changed live state");
+    Access::action(world,{{"op","prepare_scene"},{"map",512},{"visual",512}});
+    check(Access::pending(world).has_value()&&!world.canSave(),"Prepared transition did not hold the save gate");
+    check(Access::live(world)==before&&world.render()==pixels,"Preparation published part of the destination");
+    rejects([&]{Access::action(world,{{"op","prepare_scene"},{"map",512},{"visual",512}});});
+    const auto metadata=Access::pending(world)->scene.metadata;
+    Access::pending(world)->scene.metadata.clear();
+    rejects([&]{Access::action(world,{{"op","commit_scene"}});});
+    check(Access::pending(world)&&Access::live(world)==before&&world.render()==pixels,"Metadata failure partially published transition");
+    Access::pending(world)->scene.metadata=metadata;
+    auto& maps=Access::npcMaps(world);const auto npcs=maps.at("512");maps.erase("512");
+    rejects([&]{Access::action(world,{{"op","commit_scene"}});});
+    check(Access::pending(world)&&Access::live(world)==before&&world.render()==pixels,"NPC failure partially published transition");
+    maps["512"]=npcs;
+    Access::moving(world,true);const auto moving=Access::live(world);
+    rejects([&]{Access::action(world,{{"op","commit_scene"}});});
+    check(Access::live(world)==moving&&Access::pending(world),"Movement refusal altered transition");Access::moving(world,false);
+    Access::action(world,{{"op","commit_scene"}});
+    const auto after=world.observe();
+    check(!Access::pending(world)&&after.at("map")==512&&after.at("visual")==512,"Commit did not publish destination identity");
+    check(Access::metadata(world)==tt::Json(metadata)&&Access::position(world)==tt::Json::array({int(metadata[6])*256+metadata[7],int(metadata[8])*256+metadata[9]}),"Commit did not place restored leader from destination metadata");
+    check(!world.sceneActors().contains("fixture.cast")&&after.at("overlay").is_null(),"Commit retained cast or overlay");
+    check(after.at("transitions")==before.at("world").at("transitions").get<unsigned>()+1,"Commit did not count exactly once");
+    check(Access::live(world).at("party")==before.at("party")&&world.canSave(),"Transition changed party records or left unstable state");
+    const auto saved=world.checkpoint();auto loaded=tt::WorldSession::fromCheckpoint(content,saved);
+    check(loaded->checkpoint()==saved,"Committed transition did not round trip");
+    // The editable mainline also refreshes the current scene without preparing a destination.
+    Access::action(world,{{"op","pan_camera"},{"x",1},{"y",1},{"speed",2},{"asynchronous",true},{"policy","start"}});
+    const auto camera=world.observe().at("camera"),position=Access::position(world);
+    Access::action(world,{{"op","commit_scene"}});
+    check(world.observe().at("camera")==camera&&Access::position(world)==position,"Current-scene refresh reapplied entry placement");
+    std::cout<<"Scene transition checks passed (constructed component, no natural-route claim)\n";return 0;
+}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

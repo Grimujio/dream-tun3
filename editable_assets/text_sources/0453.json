@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：哇！那··那··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你这可恶的黄毛臭书生，没有本事为什么要答应得那么乾脆！"
+    }
+  ]
+}

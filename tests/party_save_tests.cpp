@@ -1,0 +1,132 @@
+#include "tt/characters/party_roster.hpp"
+#include "tt/characters/character_record.hpp"
+#include "character_fixture_content.hpp"
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+void check(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
+template<class Operation> void rejects(Operation operation){
+    bool rejected=false;
+    try{operation();}catch(const std::exception&){rejected=true;}
+    check(rejected,"Invalid party save was accepted");
+}
+void write(const tt::fs::path& file,const std::string& value){
+    std::ofstream output(file,std::ios::binary);output<<value;
+    if(!output)throw std::runtime_error("Could not write isolated save fixture");
+}
+}
+int main(int argc,char** argv){
+    try{
+        check(argc==3,"Expected content and isolated output directory");
+        tt::Content content(tt::fs::u8path(argv[1]));
+        auto ninth=tt::readJson(content.root/"characters/jiangwei/definition.json");
+        ninth["actor_id"]=42;ninth["initial"]["identity_byte"]=42;
+        auto initialEntry=tt::readJson(content.root/"character_packages.json").at("characters").back();
+        initialEntry["id"]=42;initialEntry["world_actor_id"]=11;initialEntry["battle_actor_id"]=12;
+        initialEntry["battle_rule_id"]=42;initialEntry["presentation"]="fixture.ninth";
+        const auto extendedRoot=tt::test::withCharacterDefinition(content.root,tt::fs::u8path(argv[2])/"character-definition",ninth,initialEntry);
+        tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent);
+        tt::PartyRoster party(rules);
+        for(unsigned id=1;id<=8;++id)party.recruit(id);
+        party.recruit(42,tt::RecruitmentPlacement::OwnedOnly);
+        auto injured=party.character(42);injured.hp=1;injured.xp=0xffffffffu;
+        party.replaceRecord(42,injured);party.setRear(42,true);
+        auto formation=party.snapshot().formation;formation[1]=0;formation[7]=42;party.setFormation(formation);
+        const auto expected=party.encode();
+        tt::PartyRoster restored(rules);
+        restored.decode(expected);
+        check(restored.encode()==expected,"Nine-character memory roundtrip changed state");
+        check(restored.character(42).xp==0xffffffffu && restored.isRear(42),"Record widths/rank did not persist");
+        check(restored.snapshot().formation[1]==0 && restored.snapshot().records.size()==9,"Holes or extra records lost");
+        check(tt::Json(tt::Json(restored.character(42)).get<tt::OriginalCharacter>())==tt::Json(restored.character(42)),"Current JSON codec lost a ninth character");
+        auto record=tt::Json(rules.createCharacter(1));
+        record["equipment"][0]=369;
+        check(record.get<tt::OriginalCharacter>().equipment[0]==369,"JSON codec rejected an item identity");
+        record=tt::Json(rules.createCharacter(1));record["tactics"][0]=87;
+        check(record.get<tt::OriginalCharacter>().tactics[0]==87,"JSON codec rejected a tactic identity");
+        record["extra"]=true;rejects([&]{record.get<tt::OriginalCharacter>();});
+        record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::OriginalCharacter>();});
+
+        const auto directory=tt::fs::absolute(tt::fs::u8path(argv[2]));
+        tt::fs::create_directories(directory);
+        const auto file=directory/"party.json";
+        party.saveFile(file);
+        restored.loadFile(file);
+        check(restored.encode()==expected,"File roundtrip changed party");
+        auto altered=restored.character(42);altered.hp=0;restored.replaceRecord(42,altered);
+        restored.saveFile(file);party.loadFile(file);
+        check(party.character(42).hp==0,"Atomic save replacement did not update file");
+        restored.decode(expected);
+        auto bad=[&](tt::Json document){
+            rejects([&]{restored.decode(document);});
+            check(restored.encode()==expected,"Rejected payload partially changed live roster");
+        };
+        auto changed=expected;changed["version"]=1;bad(changed);
+        changed=expected;changed["version"]=-1;bad(changed);
+        changed=expected;changed["version"]=true;bad(changed);
+        changed=expected;changed["content"]["bundle"]=std::string(64,'0');bad(changed);
+        changed=expected;changed["content"]["source"]="old-rom";bad(changed);
+        changed=expected;changed["content"].erase("bundle");bad(changed);
+        changed=expected;changed["records"].back()["id"]=298;bad(changed);
+        changed=expected;changed["records"].back()["hp"]=-1;bad(changed);
+        changed=expected;changed["records"].back()["hp"]=65536;bad(changed);
+        changed=expected;changed["records"].back()["hp"]=65535;bad(changed);
+        changed=expected;changed["records"].back()["xp"]=uint64_t(0x100000000ull);bad(changed);
+        changed=expected;changed["records"].back()["equipment"]=tt::Json::array({1});bad(changed);
+        changed=expected;changed["records"].back()["equipment"][0]=65535;bad(changed);
+        changed=expected;changed["records"].back()["tactics"][0]=255;bad(changed);
+        changed=expected;changed["records"].back()["extra"]=1;bad(changed);
+        changed=expected;changed["records"].back()=changed["records"].front();bad(changed);
+        changed=expected;changed["owned"].push_back(42);bad(changed);
+        changed=expected;changed["owned"].push_back(99);bad(changed);
+        changed=expected;changed["formation"].push_back(0);bad(changed);
+        changed=expected;changed["formation"][0]=99;bad(changed);
+        changed=expected;changed["rear"].push_back(99);bad(changed);
+        changed=expected;changed["unexpected"]=1;bad(changed);
+
+        const auto envelope=tt::readJson(file);
+        auto broken=envelope;broken["crc32"]=0;write(file,broken.dump());
+        rejects([&]{restored.loadFile(file);});
+        check(restored.encode()==expected,"Bad CRC changed roster");
+        broken=envelope;broken["version"]=2;write(file,broken.dump());rejects([&]{restored.loadFile(file);});
+        broken=envelope;broken["format"]="tunshi-original-native";write(file,broken.dump());rejects([&]{restored.loadFile(file);});
+        write(file,"{\"format\":\"tunshi-party\",\"format\":\"tunshi-party\"}");rejects([&]{restored.loadFile(file);});
+        write(file,std::string(4*1024*1024+1,' '));rejects([&]{restored.loadFile(file);});
+        check(restored.encode()==expected,"Rejected file changed live state");
+
+        // A content edit changes the bundle identity, including presentation edits.
+        const auto fixtureRoot=directory/"content";
+        auto raw=ninth;
+        for(const char* field:{"world_actor_id","battle_actor_id","presentation","inventory","recruitment"})raw.erase(field);
+        auto entry=initialEntry;
+        entry["id"]=42;entry["world_actor_id"]=11;
+        entry["battle_actor_id"]=12;entry["battle_rule_id"]=42;
+        tt::test::withCharacterDefinition(content.root,fixtureRoot,raw,entry);
+        tt::Content packageContent(fixtureRoot);
+        const tt::OriginalCombatRules packageRules(packageContent);
+        tt::PartyRoster packaged(packageRules);
+        packaged.restore(restored.snapshot());
+        const auto packagedSave=packaged.encode();
+        auto registry=tt::readJson(fixtureRoot/"character_packages.json");
+        registry["presentations"]["fixture.new-art"]=registry.at("presentations").at("jiangwei");
+        registry["presentations"].erase("jiangwei");
+        for(auto& character:registry["characters"])
+            if(character.at("presentation")=="jiangwei")character["presentation"]="fixture.new-art";
+        write(fixtureRoot/"character_packages.json",registry.dump());
+        tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
+        const tt::OriginalCombatRules visualRules(packageContent);
+        tt::PartyRoster changedArt(visualRules);
+        rejects([&]{changedArt.decode(packagedSave);});
+        registry["characters"].back()["inventory"]["equipment_profile"]=4;
+        write(fixtureRoot/"character_packages.json",registry.dump());
+        tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
+        const tt::OriginalCombatRules policyRules(packageContent);
+        tt::PartyRoster differentPolicy(policyRules);
+        rejects([&]{differentPolicy.decode(packagedSave);});
+        restored.saveFile(directory/"roundtrip-valid.json");
+        std::cout<<"Nine-record versioned save, bounded decoding, content checks and atomic rejection passed\n";
+        return 0;
+    }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
+}

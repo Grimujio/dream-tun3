@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.305.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：你所谓的天朝，不过是另一个乱世的开始。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "司马懿，这场梦，是该醒的时候了！"
+    }
+  ]
+}

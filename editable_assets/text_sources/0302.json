@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.115.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "蔡瑁：都··都是你···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "都是你放走了吕布，现在他···把城主刘表捉走了···"
+    }
+  ]
+}

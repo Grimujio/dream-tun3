@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.162.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "呀！···你们是···小偷吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "喝！你们再不出去，等我爹回来，就有你们好看了···"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.48.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：哈哈哈～曹操这个人，其实还不错嘛。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "还体恤咱们，要咱们养足精神后，好参加明天的庆功宴。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.91.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "蔡瑁：哼！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你不用再假惺惺了，谁都知道你来的目的！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你把这荆州当成了什么？避难所吗？你这一来，直接就破坏了我们与曹操好不容易维持的关系！"
+    }
+  ]
+}

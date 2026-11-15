@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.187.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：我说过这计策可行，便可行。曹操三日后，就会到了吧。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "到时，我一定让它刮起强烈的东南风！"
+    }
+  ]
+}

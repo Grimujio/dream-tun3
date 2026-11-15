@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.88.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：你们快走吧，曹丞相那边，我自会请罪！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是，下次再见面，就是决一生死之时。"
+    }
+  ]
+}

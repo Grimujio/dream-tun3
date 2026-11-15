@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.95.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "妈妈说，就要战争了，要去亲戚家避难。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "大叔···什么是战争呀？好玩吗？"
+    }
+  ]
+}

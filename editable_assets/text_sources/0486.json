@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.187.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "周瑜：····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "试问孔明军师，如在水上与曹军交战，如此一来，就有胜算吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "虽说曹军不谙水性，但正面冲突的损伤下，恐怕还是很难占到便宜··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "孔军师可有何良策？"
+    }
+  ]
+}

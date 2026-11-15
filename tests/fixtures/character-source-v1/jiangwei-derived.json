@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "姜维",
+  "identity": 8,
+  "minimum_join_level": 40,
+  "strength_reference": 5,
+  "intelligence_reference": 4,
+  "intelligence_gap": 8,
+  "hp_percent_of_zhaoyun": 95,
+  "mp_percent_of_kongming": 90,
+  "speed_percent_of_zhaoyun": 90,
+  "tactics": [3, 4, 17, 27, 59],
+  "special_progression": [{"level_upper_bound": 59, "skill": 79}, {"level_upper_bound": 99, "skill": 83}],
+  "excluded_skills": [84]
+}

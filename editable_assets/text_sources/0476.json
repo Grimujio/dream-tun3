@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.184.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "黄忠：刘大人···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "您要的船只··我已都准备好了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但是，在那之前，先让我知道你们的实力！"
+    }
+  ]
+}

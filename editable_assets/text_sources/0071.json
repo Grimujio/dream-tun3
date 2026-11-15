@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.28.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：怪了，为何空无一人？"
+    }
+  ]
+}

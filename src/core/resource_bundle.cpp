@@ -1,0 +1,101 @@
+#include "tt/core/resource_bundle.hpp"
+#include <array>
+#include <fstream>
+#include <limits>
+#include <stdexcept>
+
+namespace tt {
+namespace {
+uint32_t rotate(uint32_t value,unsigned bits){return (value>>bits)|(value<<(32-bits));}
+bool hashString(const Json& value){
+    if(!value.is_string())return false;
+    const auto& text=value.get_ref<const std::string&>();
+    return text.size()==64 && text.find_first_not_of("0123456789abcdef")==std::string::npos;
+}
+bool resourceName(const std::string& name){
+    if(name.empty() || (name.find_first_of("\\:")!=std::string::npos || name.find('\0')!=std::string::npos))return false;
+    const auto path=fs::u8path(name);
+    if(path.is_absolute() || path.has_root_path() || path.generic_u8string()!=name)return false;
+    for(const auto& part:path)if(part.empty() || part=="." || part=="..")return false;
+    return true;
+}
+}
+
+std::string sha256(std::string_view bytes){
+    constexpr std::array<uint32_t,64> constants={
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
+    std::array<uint32_t,8> hash={0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+    std::vector<uint8_t> data(bytes.begin(),bytes.end());
+    const auto bits=uint64_t(bytes.size())*8;
+    data.push_back(0x80);
+    while(data.size()%64!=56)data.push_back(0);
+    for(int shift=56;shift>=0;shift-=8)data.push_back(uint8_t(bits>>shift));
+    for(size_t start=0;start<data.size();start+=64){
+        std::array<uint32_t,64> words{};
+        for(unsigned i=0;i<16;++i)for(unsigned j=0;j<4;++j)words[i]=(words[i]<<8)|data[start+i*4+j];
+        for(unsigned i=16;i<64;++i){
+            const auto a=words[i-15],b=words[i-2];
+            words[i]=words[i-16]+(rotate(a,7)^rotate(a,18)^(a>>3))+words[i-7]+(rotate(b,17)^rotate(b,19)^(b>>10));
+        }
+        auto a=hash[0],b=hash[1],c=hash[2],d=hash[3],e=hash[4],f=hash[5],g=hash[6],h=hash[7];
+        for(unsigned i=0;i<64;++i){
+            const auto first=h+(rotate(e,6)^rotate(e,11)^rotate(e,25))+((e&f)^(~e&g))+constants[i]+words[i];
+            const auto second=(rotate(a,2)^rotate(a,13)^rotate(a,22))+((a&b)^(a&c)^(b&c));
+            h=g;g=f;f=e;e=d+first;d=c;c=b;b=a;a=first+second;
+        }
+        hash[0]+=a;hash[1]+=b;hash[2]+=c;hash[3]+=d;hash[4]+=e;hash[5]+=f;hash[6]+=g;hash[7]+=h;
+    }
+    constexpr char digits[]="0123456789abcdef";
+    std::string result;
+    for(auto word:hash)for(int shift=28;shift>=0;shift-=4)result.push_back(digits[(word>>shift)&15]);
+    return result;
+}
+
+ResourceBundle::ResourceBundle(const fs::path& directory):root(fs::canonical(directory)){
+    const auto manifest=readJson(root/"build-manifest.json");
+    if(!manifest.at("schema").is_number_integer() || manifest.at("schema")!=2
+       || !manifest.at("files").is_object() || !manifest.at("inputs").is_object()
+       || !hashString(manifest.at("content_id")) || !hashString(manifest.at("source_id")))
+        throw std::runtime_error("Invalid resource manifest schema");
+    files=manifest.at("files");contentId=manifest.at("content_id");
+    // Match Python's sorted, compact, ASCII-escaped manifest fingerprints.
+    if(sha256(files.dump(-1,' ',true))!=contentId
+       || sha256(manifest.at("inputs").dump(-1,' ',true))!=manifest.at("source_id"))
+        throw std::runtime_error("Resource manifest identity mismatch");
+    for(const auto& entry:files.items()){
+        if(!resourceName(entry.key()) || entry.key()=="build-manifest.json"
+           || !entry.value().at("bytes").is_number_unsigned() || !hashString(entry.value().at("sha256")))
+            throw std::runtime_error("Invalid resource manifest entry: "+entry.key());
+    }
+}
+
+fs::path ResourceBundle::path(const std::string& name) const {
+    if(!resourceName(name) || !files.contains(name))throw std::runtime_error("Undeclared resource: "+name);
+    const auto path=fs::canonical(root/fs::u8path(name));
+    const auto relative=path.lexically_relative(root);
+    if(relative.empty() || *relative.begin()=="..")throw std::runtime_error("Resource escapes bundle: "+name);
+    return path;
+}
+std::string ResourceBundle::bytes(const std::string& name) const {
+    const auto path=this->path(name);
+    const auto& entry=files.at(name);const auto size=entry.at("bytes").get<uint64_t>();
+    std::ifstream input(path,std::ios::binary|std::ios::ate);
+    if(!input || size>std::numeric_limits<size_t>::max() || size>uint64_t(std::numeric_limits<std::streamsize>::max())
+       || input.tellg()!=std::streamoff(size))throw std::runtime_error("Resource size mismatch: "+name);
+    std::string data(size,'\0');input.seekg(0);
+    if(size)input.read(data.data(),std::streamsize(size));
+    if(!input || sha256(data)!=entry.at("sha256"))throw std::runtime_error("Resource checksum mismatch: "+name);
+    return data;
+}
+Json ResourceBundle::json(const std::string& name) const {
+    try{return Json::parse(bytes(name));}
+    catch(const std::exception& error){throw std::runtime_error(name+": "+error.what());}
+}
+}

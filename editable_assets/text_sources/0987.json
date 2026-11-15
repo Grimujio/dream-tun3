@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.135.1.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "真是吉人天相，吉人天相。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备大人您在历经这次大难之后，一定会有更多的好运接踵而来。"
+    }
+  ]
+}

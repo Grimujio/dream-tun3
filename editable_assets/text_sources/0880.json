@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.62.1.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "你们知道吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那刘备从吕布手中收复了新野城及居阳村呢！"
+    }
+  ]
+}

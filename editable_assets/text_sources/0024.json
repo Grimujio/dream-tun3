@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.9.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：那··那要怎么办？"
+    }
+  ]
+}

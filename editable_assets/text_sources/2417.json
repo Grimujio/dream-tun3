@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.skill_names.11",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "必杀技"
+    }
+  ]
+}

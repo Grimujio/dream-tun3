@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.8.segment.10",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：天下就要乱了！"
+    }
+  ]
+}

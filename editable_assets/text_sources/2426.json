@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.prompts.0",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "请按A键确定或按Ｂ键放弃"
+    }
+  ]
+}

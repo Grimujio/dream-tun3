@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.44.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "那讨厌的阿毛，老是喜欢约我出去，真是讨厌呦～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "啊！时候不早了，阿毛一定在等我了，嘻嘻···"
+    }
+  ]
+}

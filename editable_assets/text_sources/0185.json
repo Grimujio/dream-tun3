@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.72.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "文丑：啊！刘大人。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这里的喽罗就交给你们，白马关我们收复就够了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "还请大人务必阻断此处援兵，保重！"
+    }
+  ]
+}

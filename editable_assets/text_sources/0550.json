@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.208.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：各位过奖了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "曹军自赤壁之战，统领百万将士溃不成军后，为躲避荆州围剿的士兵；"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "已辗转往西逃至汉中这块谷地了。"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.134.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：·····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我已决定了，若得不到先生的帮助，我刘备就在这隆中等一辈子。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "要收复这天下，若无先生帮助，定不能成。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而丧失了理想，我还有什么理由活在这世上。"
+    }
+  ]
+}

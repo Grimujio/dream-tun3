@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.221.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "马岱：···！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这···这凶器是曹操的····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "··我想··一切我都清楚了～"
+    }
+  ]
+}

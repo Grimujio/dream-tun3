@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.146.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：曹仁呀，我在此处等候多时了！"
+    }
+  ]
+}

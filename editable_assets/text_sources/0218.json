@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.87.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "关羽：关羽不是背信之人，既知大哥下落，就没有理由留在曹军。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "至于曹丞相之恩，关某日后必报。"
+    }
+  ]
+}

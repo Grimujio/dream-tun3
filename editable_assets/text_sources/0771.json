@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.305.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马懿：只要是平凡的人，就应该效忠我们这些不凡的人。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我会为他们带来和平，相对的，他们就必须为我带来快乐！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备呀！你也是不凡的人，只要你加入我，我们一定可以实现天朝的理想！"
+    }
+  ]
+}

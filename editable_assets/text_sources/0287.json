@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.109.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：这件事就交给我，后方的防卫任务，就由我来扫荡！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人，你尽管放手与曹军交战，后方一切有我！"
+    }
+  ]
+}

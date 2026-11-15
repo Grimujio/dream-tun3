@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.173.segment.7",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：···我知道了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只好如此了，事不宜迟，"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "襄阳城"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "就在西北方的湖中。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "即刻行动。"
+    }
+  ]
+}

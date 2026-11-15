@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.230.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "夏侯惇：··丞相··我··不能再保护··你了··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "跟随··在你·身旁··我从来··就·没有·后悔·过···"
+    }
+  ]
+}

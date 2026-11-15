@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.33.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张角：呦～飞走的鸟儿又回来了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "另外二人呢？哈哈～准是吓跑了，哈哈哈～这次，一定要割下你的首级，以警世人对我黄巾好汉的污辱。"
+    }
+  ]
+}

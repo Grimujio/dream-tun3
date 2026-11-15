@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.60.0.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：那你可有"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "通行证"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "，没有的话，就尽速滚离这个地方。"
+    }
+  ]
+}

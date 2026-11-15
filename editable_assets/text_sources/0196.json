@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.80.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：可恶！二哥··不！关羽，你竟然变节投靠曹操那个狗贼。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "难道你忘了咱们的誓言？"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "name": "message.306.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "司马懿：我··我··不可能！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "为什么··抛弃了灵魂的我··会败给你··这个平·凡的人···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "天～··你太不··公平了···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我没有输···我··没有··输···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈···这一切··真的··只是一场··梦吗···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "如果是··的话··我宁愿··不··要··醒····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈··哈··哈··～"
+    }
+  ]
+}

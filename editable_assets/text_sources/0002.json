@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.1.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘母：咳咳···咳咳～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你··你不用顾虑我了··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你有你自己的天地，不用再管我这··将死之人··咳～"
+    }
+  ]
+}

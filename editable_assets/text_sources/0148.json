@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.52.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：袁绍？可不就是袁术之兄长？"
+    }
+  ]
+}

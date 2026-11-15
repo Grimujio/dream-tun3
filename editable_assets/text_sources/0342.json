@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.133.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：你说得没错，以我目前情况，蔡瑁又前往襄阳训练水军。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "况且依蔡瑁之情形，绝不可能与我合作，共退曹军。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "···对了，还有一人？"
+    }
+  ]
+}

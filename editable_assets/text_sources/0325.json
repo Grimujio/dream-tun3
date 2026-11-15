@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.127.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：哼！说到忘恩负义的家伙，有人比我还甚之。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘备呀！这就是你放了我的代价！"
+    }
+  ]
+}

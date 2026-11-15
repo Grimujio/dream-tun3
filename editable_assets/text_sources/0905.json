@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.77.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "在江夏城的刘琦，因为怕事，一年到头都关起城门，闭关自守。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "话虽如此，江夏城的守备可是相当的坚固。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "因此，吕布在短时间内，还攻不下来呢！"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.192.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：哈哈哈～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "那么就告辞了！"
+    }
+  ]
+}

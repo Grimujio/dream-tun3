@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.153.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：鲁大夫辛苦了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这次前来，有何事相谈呢？"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.82.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "赵云：可恶的妖兽，你还蛮顽强的嘛～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "大战了二昼夜，体力也近耗尽···"
+    }
+  ]
+}

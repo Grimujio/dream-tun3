@@ -1,0 +1,4 @@
+# Imported data, frozen fixtures and evidence have recorded byte fingerprints.
+# Preserve their exact bytes, including existing line endings, across checkouts.
+# -text disables conversion; it does not disable ordinary textual diffs.
+* -text whitespace=cr-at-eol

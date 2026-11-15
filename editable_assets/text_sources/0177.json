@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.68.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁绍：什么！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "知道了，你下去。"
+    }
+  ]
+}

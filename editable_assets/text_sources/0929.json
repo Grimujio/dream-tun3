@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.93.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "喔～听说那个刘备来柴桑城喽～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你有给他看到过吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "呵呵～真想要给他看一眼···"
+    }
+  ]
+}

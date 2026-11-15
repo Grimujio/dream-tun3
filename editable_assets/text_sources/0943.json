@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.105.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "王婆的儿子被妖兽捉走了，真是不幸。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "什么！我还这么年轻···还不想死···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "所以···救人的事，就交给别人去做吧！"
+    }
+  ]
+}

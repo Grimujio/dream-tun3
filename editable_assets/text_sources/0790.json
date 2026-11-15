@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.309.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "刘大人哪，该是让龙回归大海的时候了。在尘世中打滚，本不是它心之所愿呀！"
+    }
+  ]
+}

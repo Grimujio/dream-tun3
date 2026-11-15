@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.46.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁术：可···可恶，我不是··我不是真命··天子吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "朕··朕··好··恨～"
+    }
+  ]
+}

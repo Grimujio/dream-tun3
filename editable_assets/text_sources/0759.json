@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.299.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张辽：哈··我有·我有·值得让我··效命的··主君了··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "不管··如何··我不会··后悔··"
+    }
+  ]
+}

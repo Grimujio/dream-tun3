@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.105.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：恭喜大哥，旅行了这么多年来，总算稳定了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "俺现在好像看得到，大哥收复天下的情形呢～"
+    }
+  ]
+}

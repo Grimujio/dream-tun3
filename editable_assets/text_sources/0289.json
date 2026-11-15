@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.109.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：吕布，我很高兴你能向正道步来。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这后方的守备就交由你了。"
+    }
+  ]
+}

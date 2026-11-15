@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.50.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：你是谁？为何乱闯俺大哥的住所！"
+    }
+  ]
+}

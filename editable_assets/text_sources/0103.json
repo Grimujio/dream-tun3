@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.40.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：曹操此次召我们来，你们可知所为何事？"
+    }
+  ]
+}

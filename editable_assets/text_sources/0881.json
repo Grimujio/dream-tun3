@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.62.2.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "没想到，吕布居然忘恩负义，背叛了刘备！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "像他这种人，早就该除了。"
+    }
+  ]
+}

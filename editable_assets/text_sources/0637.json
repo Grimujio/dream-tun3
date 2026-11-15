@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.243.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：这样，又和残暴不仁的董卓，有何二样呢？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "曹操，你变了，你变得让我完全不认得你！"
+    }
+  ]
+}

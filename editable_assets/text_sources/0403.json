@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.154.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：报告刘大人，前线传来情报，曹操军队大举向南移动。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "其百万军队的声威，就要直逼而下。"
+    }
+  ]
+}

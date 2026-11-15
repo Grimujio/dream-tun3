@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "package": "演出任务",
+  "state": {"完成": 0, "选择": 0},
+  "characters": {"刘备": 1, "姜维": 8, "客将": 42},
+  "npcs": {"向导图像": 2},
+  "actors": {"姜维": {"character": "姜维"}, "客将": {"character": "客将"}, "向导": {"npc": "向导图像"}},
+  "maps": {"营地": {"map": 262, "visual": 269}, "战场": {"map": 512, "visual": 512}},
+  "items": {},
+  "dialogues": {"问答": [
+    {"speaker": "刘备", "text": "刘备：孔明先生，现在该如何是好？"},
+    {"speaker": "姜维", "text": "姜维：维领命。"}
+  ]},
+  "events": {
+    "并行演出": {"steps": [
+      {"name": "出场", "op": "cast", "actors": [
+        {"actor": "姜维", "position": [96, 128, 0]},
+        {"actor": "客将", "position": [128, 128, 0]},
+        {"actor": "向导", "position": [160, 128, 0]}
+      ]},
+      {"name": "格点走位", "op": "move", "paths": [
+        {"actor": "姜维", "position": [0, 0, 4]},
+        {"actor": "客将", "position": [5, 5, 8]},
+        {"actor": "向导", "position": [6, 5, 12]}
+      ]},
+      {"name": "格点停顿", "op": "wait", "ticks": 4},
+      {"name": "像素走位", "op": "move", "space": "pixel", "speed": 1, "paths": [
+        {"actor": "姜维", "position": [17, 13, 8]},
+        {"actor": "客将", "position": [0, 160, 0]},
+        {"actor": "向导", "position": [224, 160, 4]}
+      ]},
+      {"name": "像素停顿", "op": "wait", "ticks": 4},
+      {"name": "问答", "op": "choice", "dialogue": "问答", "yes": "同意", "no": "拒绝"},
+      {"name": "同意", "op": "set_variable", "state": "选择", "value": 1, "next": "归位"},
+      {"name": "拒绝", "op": "set_variable", "state": "选择", "value": 2, "next": "标记"},
+      {"name": "归位", "op": "release_cast"},
+      {"name": "标记", "op": "set_variable", "state": "完成", "value": 1},
+      {"name": "结束", "op": "end"}
+    ]},
+    "转场清理": {"steps": [
+      {"name": "出场", "op": "cast", "actors": [{"actor": "姜维", "position": [96, 128, 0]}]},
+      {"name": "换场", "op": "scene", "map": "战场"},
+      {"name": "显现", "op": "fade_in"},
+      {"name": "结束", "op": "end"}
+    ]}
+  },
+  "triggers": [{"name": "演出入口", "on": "ready", "map": "营地", "event": "并行演出"}]
+}

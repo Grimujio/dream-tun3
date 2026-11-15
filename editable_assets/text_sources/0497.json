@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.189.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：很凑巧的，他就在东南方的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "耸天塔"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "中。"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "interface.item_descriptions.21",
+  "shape": "cells",
+  "parts": [
+    {
+      "text": "敌方睡眠"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "codec": "named-scenes-v1",
+  "source": "story/jiangwei.json",
+  "bindings": "story/compat/jiangwei.json",
+  "glyph_source": "text/jiangwei-join.json",
+  "text_output": "jiangwei_text.json",
+  "story_output": "jiangwei_story.json",
+  "replace": [],
+  "text_source": "text/jiangwei-join.json"
+}

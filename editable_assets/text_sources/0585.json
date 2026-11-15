@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.225.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "马超：···！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "马岱··你！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你把我引诱出来，便是要让刘备来对付我！"
+    }
+  ]
+}

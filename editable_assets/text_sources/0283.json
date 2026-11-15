@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.107.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "吕布：关羽！你那绷紧的神经，也该放松一下了吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我曾说过，我一定会报刘备的不杀之恩的！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "若刘大人不嫌弃，我愿加入你们的阵容，助刘大人一臂之力。"
+    }
+  ]
+}

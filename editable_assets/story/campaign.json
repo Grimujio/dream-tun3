@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "packages": [],
+  "mainline": "story/mainline.json",
+  "npc_scenes": "story/npc_scenes.json",
+  "npc_dialogues": "story/npc_dialogues.json",
+  "map_progress": "story/map_progress.json"
+}

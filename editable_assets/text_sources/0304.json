@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "name": "message.115.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "李肃：想要救回刘表吗？"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "就拿你的人头，到"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "江夏城"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "换回刘表及刘琦吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈哈～"
+    }
+  ]
+}

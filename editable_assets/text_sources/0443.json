@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.171.segment.6",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：哈哈～这又是另一项试探吗？曹军地处于北方的陆地中，在陆上的骁勇善战，众所皆知。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "但若在水上交战，情势就不同了···"
+    }
+  ]
+}

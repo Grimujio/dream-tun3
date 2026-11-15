@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.55.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "最近西方洞窟中来了一只妖兽，不少村民被妖兽所伤。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "为了我美好的未来，我一定要想办法搬离这里。"
+    }
+  ]
+}

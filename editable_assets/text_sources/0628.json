@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.240.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：曹操目前就在北方的继安村中，看来，决战的时刻到了。"
+    }
+  ]
+}

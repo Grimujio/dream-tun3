@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "name": "message.53.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "陈登：将军此去袁绍之处，必被"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "陵云关"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "所阻！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这封介绍信，刘将军可拿给守关的士兵，便可通行。"
+    }
+  ]
+}

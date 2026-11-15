@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.31.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：···我有个对策！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只要在钜鹿山寨，我们就毫无胜算～但如由我当饵，诱张角等一伙首领出来，你们再从后夹击，那就不同了！"
+    }
+  ]
+}

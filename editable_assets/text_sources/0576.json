@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.223.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "马岱：原来是刘大人，让您跑到这种地方，真是不好意思···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "你们来此找我，一定是为了大哥～马超的事吧！"
+    }
+  ]
+}

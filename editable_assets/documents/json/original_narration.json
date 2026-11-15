@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "messages": {
+    "311": {
+      "program": {
+        "text_source": "2442.json"
+      },
+      "cells": 96,
+      "visible_glyphs": 41,
+      "source": 625170
+    },
+    "312": {
+      "program": {
+        "text_source": "2443.json"
+      },
+      "cells": 96,
+      "visible_glyphs": 42,
+      "source": 625310
+    }
+  },
+  "layout": {
+    "source": 625446,
+    "columns": 16,
+    "rows": 9,
+    "x": 32,
+    "y": 8,
+    "line_height": 24
+  }
+}

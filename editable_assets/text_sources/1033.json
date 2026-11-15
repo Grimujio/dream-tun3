@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.167.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "我爹马钧，他可是一位精通阵势的奇人呢～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "就连司马懿的地雷阵，也是他教出来的呢！"
+    }
+  ]
+}

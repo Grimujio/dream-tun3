@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.130.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹操失去了马超后，想必实力大损吧！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "如要打败曹操，就一定要趁现在！"
+    }
+  ]
+}

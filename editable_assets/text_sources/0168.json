@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.65.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "袁绍：刘备！！你们还敢来见我！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "来人，拖下去斩了。"
+    }
+  ]
+}

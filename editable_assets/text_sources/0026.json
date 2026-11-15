@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.10.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "张飞：你等一下！"
+    }
+  ]
+}

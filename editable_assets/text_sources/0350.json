@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.134.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：哈哈哈～大人伟大的理想，实在让我敬佩。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "只是我，再没有兴趣管这俗世的纷争···"
+    }
+  ]
+}

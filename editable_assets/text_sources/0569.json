@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.217.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：····马超··～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这中间一定有极深的误会！"
+    }
+  ]
+}

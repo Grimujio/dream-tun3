@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.284.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：司马懿一旦知道我死了之后，一定会认为，这是攻下刘备军的最佳时刻。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "而司马懿必会带兵前来天水城。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这时，我们只要埋伏于城外，等着送上门的司马懿便可了。"
+    }
+  ]
+}

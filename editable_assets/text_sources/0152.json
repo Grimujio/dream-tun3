@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.54.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "车胄：现在想走，太慢了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "要走可以，命必须留下！"
+    }
+  ]
+}

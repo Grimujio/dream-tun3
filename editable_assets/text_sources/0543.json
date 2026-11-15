@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.206.segment.2",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "鲁肃：不是的····"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "周瑜就快带人杀进来了，你们快逃吧！"
+    }
+  ]
+}

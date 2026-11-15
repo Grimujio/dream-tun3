@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.89.3.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "诸葛均：·····是司马先生的介绍信！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哥哥就在房中，你们去吧！"
+    }
+  ]
+}

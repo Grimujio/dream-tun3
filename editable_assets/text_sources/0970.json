@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "npc.122.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "喝！喔～喝！！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我正在练拳呦～我要成为和爹一样伟大的士兵呦～"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哦！嘘～千万别让我娘知道哦～"
+    }
+  ]
+}

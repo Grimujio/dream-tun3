@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "npc.163.0.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "听说天水城的姜维背叛了司马懿，那可就糟了！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "司马懿失去了一位像姜维那样的人材，一定元气大伤吧。"
+    }
+  ]
+}

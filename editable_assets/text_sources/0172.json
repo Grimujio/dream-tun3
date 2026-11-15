@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.66.segment.3",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：而袁术自立为帝，四处残害无辜，这已违背了人和。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "这是百姓所唾弃的。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "难道说，大人和无道的袁术所持的立场相同吗？"
+    }
+  ]
+}

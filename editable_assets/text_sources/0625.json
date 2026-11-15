@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.240.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：刘大人··！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "真高兴你又渡过了这一劫呀！"
+    }
+  ]
+}

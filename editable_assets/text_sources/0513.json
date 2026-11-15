@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.193.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：这不过是上天认为我们这次该打个漂亮的胜战罢了。"
+    }
+  ]
+}

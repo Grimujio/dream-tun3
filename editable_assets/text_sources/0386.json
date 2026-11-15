@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "name": "message.150.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：素闻先生的智慧，果然不同凡响。"
+    }
+  ]
+}

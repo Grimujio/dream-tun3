@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.9.segment.1",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘备：一筹莫展！"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "··算了，我得快卖完草鞋，回去照顾家母！"
+    }
+  ]
+}

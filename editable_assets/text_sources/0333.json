@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.130.segment.4",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "刘表：··没有··关系··的···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "我就快死了···蔡瑁···我知道你一向··与刘备不合··"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "答应我··你会与刘备··一起守护··这块·荆州的··土地···"
+    }
+  ]
+}

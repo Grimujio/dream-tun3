@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.209.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "孔明：这里，就是汉中关了。"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "再过去，便是曹操所在的汉中了。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.111.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹昂：可··可恶···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "哈哈··哈～我已收集了荆州所有的···军事情报···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "再不久···这里就会被··夷为··平地了···"
+    }
+  ]
+}

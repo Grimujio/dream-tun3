@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "name": "message.108.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "士兵：报告刘大人，在北方的"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "朝天洞"
+    },
+    {
+      "control": {
+        "type": "ink_toggle"
+      }
+    },
+    {
+      "text": "发现了曹军的行踪。"
+    }
+  ]
+}

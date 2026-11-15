@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "message.231.segment.0",
+  "shape": "tokens",
+  "parts": [
+    {
+      "text": "曹仁：呀···竟然···"
+    },
+    {
+      "control": {
+        "type": "newline"
+      }
+    },
+    {
+      "text": "可恶···"
+    }
+  ]
+}
