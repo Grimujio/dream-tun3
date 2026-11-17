@@ -1,8 +1,31 @@
 #include "tt/original_combat.hpp"
 #include <stdexcept>
 #include <set>
+#include <algorithm>
 
 namespace tt {
+namespace {
+void randomizeOpening(CombatSetup& setup,const ReferenceRandom& clock,uint8_t raster){
+    // A battle-local stream gives each combatant a separate draw without consuming
+    // action or loot randomness. The same encounter input remains reproducible.
+    uint32_t seed=0x9e3779b9u^(uint32_t(clock.frame)<<16)^(uint32_t(clock.accumulator)<<8)^raster;
+    auto roll=[&](unsigned count){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed%count;};
+    std::array<unsigned,4> allies{};unsigned count=0;
+    for(unsigned slot=0;slot<setup.units.size();++slot){
+        const auto& unit=setup.units[slot];
+        if(!unit.active||!unit.hp)continue;
+        setup.clock.meters[slot]=uint8_t(1+roll(32));
+        if(unit.ally)allies[count++]=slot;
+    }
+    // Select distinct living allies, rather than always favoring formation slots.
+    for(unsigned i=0;i<std::min(count,2u);++i){
+        std::swap(allies[i],allies[i+roll(count-i)]);
+        auto& meter=setup.clock.meters[allies[i]];
+        if(meter<17)meter=uint8_t(17+roll(16));
+    }
+}
+}
+
 CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     const std::vector<BattleParticipant>& participants,
     const ReferenceRandom& random,uint8_t raster) const {
@@ -48,7 +71,6 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         unit.hp=character.hp;unit.mp=character.mp;
         result.x[slot]=uint16_t(0x130+participant.formationPosition*12+(participant.rear?8:0));result.y[slot]=uint16_t(160+participant.formationPosition*24);
         result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
-        result.clock.meters[slot]=uint8_t(draw(random.accumulator,raster,0,33));
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");
     const auto& rows=enemyFormation->at("rows");
@@ -62,8 +84,8 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.loadEnemyArt[i]=bool(row.at(0).get<unsigned>()&32768);
         result.y[i+4]=row.at(1);result.x[i+4]=row.at(2);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
-        result.clock.meters[i+4]=uint8_t(draw(random.accumulator,raster,0,33));
     }
+    randomizeOpening(result,random,raster);
     return result;
 }
 }

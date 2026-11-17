@@ -1,5 +1,6 @@
 #include "tt/battle/session.hpp"
 #include <iostream>
+#include <set>
 #include <stdexcept>
 
 namespace {
@@ -17,6 +18,24 @@ int main(int argc,char** argv){try{
     check(setup.clock.allyCount==2&&setup.persistentCharacterIds[0]==8&&setup.persistentCharacterIds[1]==1,"Preparation lost persistent identities across formation gaps");
     check(setup.x[0]==312&&setup.y[0]==160&&setup.x[1]==340&&setup.y[1]==232,"Formation placement or rear displacement changed");
     check(setup.party[0].id==rules.characterCatalog().at(8).battleRuleId&&setup.units[0].id==(rules.characterCatalog().at(8).battleActorId|128),"Persistent, rule and presentation identities were conflated");
+    std::set<std::array<uint8_t,8>> openings;
+    for(unsigned seed=0;seed<64;++seed){
+        const tt::ReferenceRandom input{uint8_t(seed),uint8_t(seed*7)};
+        const auto opening=rules.prepareBattle(512,0,participants,input,uint8_t(seed*3));
+        unsigned fast=0;
+        for(unsigned slot=0;slot<8;++slot){
+            const auto& unit=opening.units[slot];const auto meter=opening.clock.meters[slot];
+            if(unit.active&&unit.hp){check(meter>0&&meter<33,"Opening gauge is empty or already ready");if(unit.ally&&meter>=17)++fast;}
+            else check(meter==0,"Inactive combatant received a gauge");
+        }
+        check(fast>=2,"Opening lacks two living allies above half");
+        check(opening.clock.meters==rules.prepareBattle(512,0,participants,input,uint8_t(seed*3)).clock.meters,"Opening seed is not reproducible");
+        openings.insert(opening.clock.meters);
+    }
+    check(openings.size()>32,"Opening gauges do not vary between encounters");
+    auto wounded=participants;wounded[0].character.hp=0;
+    const auto single=rules.prepareBattle(512,0,wounded,random,0);
+    check(single.clock.meters[0]==0&&single.clock.meters[1]>=17,"Dead ally counted toward opening guarantee");
     auto invalid=participants;invalid[1].character=invalid[0].character;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
     invalid=participants;invalid[1].formationPosition=0;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
     invalid=participants;invalid[1].formationPosition=4;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
