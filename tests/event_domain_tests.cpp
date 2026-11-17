@@ -9,6 +9,20 @@ struct WorldScenarioTestAccess {
         // Constructed action context, not a route or a modified production resource.
         w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
     }
+    static void dialoguePacing(WorldSession& w){
+        Json tokens=Json::array();for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
+        const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
+        for(bool scripted:{false,true}){
+            fresh(w);w.startDialogue(profile,scripted);
+            for(unsigned i=0;i<9;++i)w.step(0);
+            if(w.message().count)throw std::runtime_error("Dialogue opening timing changed");
+            for(unsigned i=0;i<8;++i)w.step(0);
+            if(w.message().count!=(scripted?4:16))throw std::runtime_error("Dialogue reveal is not twice the original rate");
+        }
+        fresh(w);w.startDialogue(profile,false);
+        for(unsigned i=0;i<80;++i)w.step(0);
+        if(w.message().count!=48||!w.message().waiting)throw std::runtime_error("Faster text skipped the page barrier");
+    }
     static std::string action(WorldSession& w,Json input){
         std::string next=input.value("next",std::string());bool immediate=false;
         if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
@@ -52,6 +66,7 @@ template<class Action>void rejects(Action action){bool rejected=false;try{action
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::ResourceBundle resources(content.root);
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
+    Access::dialoguePacing(world);
     Access::fresh(world);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(world,{{"op","field_wave"},{"mode",mode}});check(world.observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world.observe();rejects([&]{Access::action(world,{{"op","field_wave"},{"mode","unknown"}});});check(world.observe()==wave,"Bad wave action changed the world");

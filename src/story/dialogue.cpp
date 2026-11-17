@@ -50,24 +50,28 @@ void WorldSession::dialogueStep() {
         return;
     }
     if(dialogue.opening){if(++dialogue.opening>=10)dialogue.opening=0;return;}
-    if(frame&unsigned(dialogue.speed))return;
-    const auto& segment=dialogue.profile.at("segments").at(dialogue.segment);const auto& tokens=segment.at("tokens");
-    for(unsigned budget=0;budget<256;++budget){
-        if(dialogue.token>=int(tokens.size())){
-            int event=segment.at("end_event");if(event==78){dialogue.choice=true;selector=0;return;}
-            dialogue.closing=true;dialogue.closeFrame=0;if(dialogue.count%48)dialogue.waiting=true;return;
+    // Two text ticks per simulation frame; window and choice timing stay unchanged.
+    for(unsigned textTick=0;textTick<2;++textTick){
+        if((frame*2+textTick)&unsigned(dialogue.speed))continue;
+        const auto& segment=dialogue.profile.at("segments").at(dialogue.segment);const auto& tokens=segment.at("tokens");
+        bool emitted=false;
+        for(unsigned budget=0;budget<256;++budget){
+            if(dialogue.token>=int(tokens.size())){
+                int event=segment.at("end_event");if(event==78){dialogue.choice=true;selector=0;return;}
+                dialogue.closing=true;dialogue.closeFrame=0;if(dialogue.count%48)dialogue.waiting=true;return;
+            }
+            const auto& token=tokens.at(dialogue.token++);std::string type=token.at("type");
+            if(type=="ink_toggle"){textInk=textInk==15?3:15;continue;}
+            if(type=="speed"){dialogue.speed=token.at("value");continue;}
+            if(type=="newline"){dialogue.count=(dialogue.count&~15)+16;if(dialogue.count%48)continue;dialogue.waiting=true;return;}
+            if(type!="authored_glyph")throw std::runtime_error("Unsupported original dialogue token: "+type);
+            unsigned slot=unsigned(dialogue.count)%48,row=slot/16;
+            if(dialogue.count>=48&&slot%16==0){for(unsigned i=row*16;i<row*16+16;++i)dialogue.glyphs[i]=-1;dialogue.origin=int((row+1)%3);}
+            dialogue.glyphs[slot]=token.at("value").get<int>();dialogue.ink[slot]=textInk;++dialogue.count;
+            if(dialogue.count%48==0){dialogue.waiting=true;return;}
+            emitted=true;break;
         }
-        const auto& token=tokens.at(dialogue.token++);std::string type=token.at("type");
-        if(type=="ink_toggle"){textInk=textInk==15?3:15;continue;}
-        if(type=="speed"){dialogue.speed=token.at("value");continue;}
-        if(type=="newline"){dialogue.count=(dialogue.count&~15)+16;if(dialogue.count%48)continue;dialogue.waiting=true;return;}
-        if(type!="authored_glyph")throw std::runtime_error("Unsupported original dialogue token: "+type);
-        unsigned slot=unsigned(dialogue.count)%48,row=slot/16;
-        if(dialogue.count>=48&&slot%16==0){for(unsigned i=row*16;i<row*16+16;++i)dialogue.glyphs[i]=-1;dialogue.origin=int((row+1)%3);}
-        dialogue.glyphs[slot]=token.at("value").get<int>();dialogue.ink[slot]=textInk;++dialogue.count;
-        if(dialogue.count%48==0)dialogue.waiting=true;
-        return;
+        if(!emitted)throw std::runtime_error("Original dialogue instruction budget exceeded");
     }
-    throw std::runtime_error("Original dialogue instruction budget exceeded");
 }
 }
