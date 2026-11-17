@@ -66,7 +66,7 @@ Json WorldSession::fieldState() const {
         {"disabled_animation_roles",disabledAnimationRoles},
         {"fade_parameters",{fadeMask,fadeRate}},{"fade_step",fadeStep},{"flash",flash.snapshot()},
         {"text_ink",textInk},{"selector",selector},{"gold",gold},{"battle_display",battleDisplay},
-        {"visible_scene_objects",visibleSceneObjects},
+        {"visible_scene_objects",visibleSceneObjects},{"presented_party_roles",presentedPartyRoles},
         {"remembered_formation",rememberedFormation},
         {"progress_flags",progressFlags},{"conversation_stages",conversationStages},{"npc_visibility",visibility},
         {"palette",livePalette},{"target_palette",targetPalette},
@@ -85,18 +85,18 @@ Json WorldSession::checkpoint() const {
     if(interaction().kind==WorldInteractionKind::Menu){
         auto pulse=palettePulse;pulse.resume();field["palette_pulse"]=pulse.snapshot();
     }
-    return {{"format","tunshi.world"},{"version",4},{"content",saveContentIdentity()},
+    return {{"format","tunshi.world"},{"version",6},{"content",saveContentIdentity()},
         {"party",roster.encode()},{"scene",instances.encode()},{"inventory",inventory.snapshot()},
-        {"field",std::move(field)},{"campaign",campaign.encode()}};
+        {"field",std::move(field)},{"campaign",campaign.encode()},{"loot",lootProgress.encode()}};
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
-    writeCheckedJson(file,"tunshi-world-v4",resources.identity(),checkpoint());
+    writeCheckedJson(file,"tunshi-world-v6",resources.identity(),checkpoint());
 }
 
 std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content,const Json& checkpoint){
-    json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign"});
-    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),4)!=4)
+    json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign","loot"});
+    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),6)!=6)
         throw std::runtime_error("Unsupported world checkpoint version");
     auto world=std::make_unique<WorldSession>(content);
     // The bundle label is provenance, not a save compatibility gate.
@@ -105,6 +105,7 @@ std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& conten
     world->roster.decode(checkpoint.at("party"));
     world->instances.decode(checkpoint.at("scene"));
     world->inventory.restore(checkpoint.at("inventory"));
+    world->lootProgress.restore(checkpoint.at("loot"),world->inventory);
     for(const auto& actor:world->instances.snapshot().actors)
         if(actor.reference.kind==SceneActorKind::Character)world->roster.character(actor.reference.id);
     world->restoreField(checkpoint.at("field"));
@@ -116,9 +117,8 @@ std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& conten
 
 std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,const fs::path& file){
     const auto envelope=readSaveEnvelope(file);
-    const ResourceBundle resources(content.root);
     const auto format=envelope.at("format").get<std::string>();
-    if(format=="tunshi-world-v4")
+    if(format=="tunshi-world-v6")
         return fromCheckpoint(content,checkedSaveState(envelope,format));
     throw std::runtime_error("Unsupported world save format");
 }
@@ -177,6 +177,15 @@ void WorldSession::restoreField(const Json& value){
         if(!visibleSceneObjects.insert(name).second)throw std::runtime_error("Duplicate saved scene object");
     }
     numbers(value.at("remembered_formation"),rememberedFormation,255);
+    presentedPartyRoles.clear();
+    const auto& presented=value.at("presented_party_roles");
+    const auto& partyRoles=events.at("party_roles");
+    if(!presented.is_array()||presented.size()>partyRoles.size())throw std::runtime_error("Invalid party presentation");
+    for(const auto& entry:presented){
+        const auto role=entry.get<std::string>();
+        if(std::find(partyRoles.begin(),partyRoles.end(),entry)==partyRoles.end()||!presentedPartyRoles.insert(role).second)
+            throw std::runtime_error("Unknown or duplicate presented party role");
+    }
     for(const auto id:rememberedFormation)if(id)roster.character(id);
     progressFlags.clear();
     const auto& savedFlags=value.at("progress_flags");

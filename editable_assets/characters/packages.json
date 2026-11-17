@@ -205,6 +205,7 @@
           "flare"
         ],
         "clip_overrides": {
+          "attack_sound": 32935,
           "attack": {
             "signals": [
               2,

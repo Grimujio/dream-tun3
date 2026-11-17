@@ -10,10 +10,15 @@ unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty(
 unsigned FieldInteraction::shopPrice() const {unsigned item=shopItem();if(!item||item>=world.inventory.definitions.at("prices").size())return 0;unsigned price=world.inventory.definitions.at("prices").at(item);return shop.sell?price>>1:price;}
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
-    if(shop.sell)return world.inventory.bag[shop.row&127].id?world.inventory.bag[shop.row].quantity:0;
+    if(shop.sell){const auto& stack=world.inventory.bag[rows[shop.row%rows.size()]];
+        if(world.inventory.definitions.contains("equipment_items")&&world.inventory.definitions.at("equipment_items").contains(std::to_string(stack.id))&&
+           !world.inventory.definitions.at("equipment_items").at(std::to_string(stack.id)).at("sellable").get<bool>())return 0;
+        return stack.id?stack.quantity:0;
+    }
     unsigned price=shopPrice(),capacity=world.inventory.buyCapacity(shopItem());return price?std::min(capacity,world.gold/price):capacity;
 }
 void FieldInteraction::shopStep(uint8_t held){
+    if(shop.forge&&shop.stage!=ShopStage::Action){craftStep();return;}
     unsigned sound=0;
     auto confirm=[&](){sound=0x806b;};
     auto moved=[&](){sound=0x806c;};
@@ -21,8 +26,16 @@ void FieldInteraction::shopStep(uint8_t held){
     auto step=[&](){
     if(shop.stage==ShopStage::Action){
         if(pressed&16){close();world.eventReady=true;confirm();return;}
-        if(pressed&64){shop.stage=ShopStage::Items;shop.row=shop.first=0;confirm();return;}
-        if(pressed&12){shop.sell=!shop.sell;moved();}
+        if(pressed&64){
+            shop.stage=ShopStage::Items;shop.row=shop.first=shop.secondRow=shop.secondFirst=shop.operation=0;
+            shop.firstMaterial=shop.secondMaterial=0;
+            confirm();return;
+        }
+        if(pressed&12){
+            unsigned action=shop.forge?2:shop.sell?1:0;
+            action=(action+((pressed&4)?2:1))%3;
+            shop.sell=action==1;shop.forge=action==2;moved();
+        }
         return;
     }
     auto rows=shopRows();if(!rows.empty())shop.row=std::min(shop.row,unsigned(rows.size()-1));else shop.row=0;
@@ -42,13 +55,54 @@ void FieldInteraction::shopStep(uint8_t held){
     if(pressed&80){
         if(pressed&64){
             if(shop.sell){
-                // Original 011098 computes the stock offset with a byte shift.
-                auto& stock=world.inventory.bag[shop.row&127];world.gold+=shopPrice()*shop.quantity;
-                stock.quantity=uint8_t(stock.quantity-shop.quantity);if(!stock.quantity)stock.id=0;
+                world.inventory.sell(rows.at(shop.row),shop.quantity,world.gold);
             }else world.inventory.buy(shopItem(),shop.quantity,world.gold);
         }
         shop.stage=ShopStage::Items;confirm();
     }
     };step();if(sound)world.requestAudio(sound);
+}
+void FieldInteraction::craftStep(){
+    const auto& economy=world.combat.catalog();
+    const auto first=economy.selectableMaterials(world.inventory,&world.roster);
+    auto sound=[&](unsigned id=0x806b){world.requestAudio(id);};
+    if(pressed&16){
+        if(shop.stage==ShopStage::Items)shop.stage=ShopStage::Action;
+        else if(shop.stage==ShopStage::CraftSecond){shop.stage=ShopStage::Items;shop.firstMaterial=0;}
+        else if(shop.stage==ShopStage::CraftConfirm){shop.stage=ShopStage::CraftSecond;shop.secondMaterial=0;}
+        else {shop.stage=ShopStage::Items;shop.firstMaterial=shop.secondMaterial=0;}
+        shop.notice.clear();sound();return;
+    }
+    if(shop.stage==ShopStage::CraftNotice){if(pressed&64){shop.stage=ShopStage::Items;shop.firstMaterial=shop.secondMaterial=0;shop.notice.clear();sound();}return;}
+    if(shop.stage==ShopStage::Items){
+        if(first.empty())return;
+        shop.row=std::min(shop.row,unsigned(first.size()-1));
+        unsigned old=shop.row;
+        if((pressed&1)&&shop.row)--shop.row;
+        if((pressed&2)&&shop.row+1<first.size())++shop.row;
+        if(old!=shop.row)sound(0x806c);
+        if(shop.row<shop.first)shop.first=shop.row;
+        if(shop.row>=shop.first+5)shop.first=shop.row-4;
+        if(pressed&64){shop.firstMaterial=first[shop.row];shop.secondRow=shop.secondFirst=0;shop.stage=ShopStage::CraftSecond;sound();}
+    }else if(shop.stage==ShopStage::CraftSecond){
+        const auto second=economy.selectableMaterials(world.inventory,&world.roster,shop.firstMaterial);
+        if(second.empty())return;
+        shop.secondRow=std::min(shop.secondRow,unsigned(second.size()-1));
+        unsigned old=shop.secondRow;
+        if((pressed&1)&&shop.secondRow)--shop.secondRow;
+        if((pressed&2)&&shop.secondRow+1<second.size())++shop.secondRow;
+        if(old!=shop.secondRow)sound(0x806c);
+        if(shop.secondRow<shop.secondFirst)shop.secondFirst=shop.secondRow;
+        if(shop.secondRow>=shop.secondFirst+5)shop.secondFirst=shop.secondRow-4;
+        if(pressed&64){shop.secondMaterial=second[shop.secondRow];shop.stage=ShopStage::CraftConfirm;shop.operation=0;sound();}
+    }else if(shop.stage==ShopStage::CraftConfirm){
+        if((pressed&1)||(pressed&2)){shop.operation=1-shop.operation;sound(0x806c);}
+        if(!(pressed&64))return;
+        if(shop.operation){shop.stage=ShopStage::CraftSecond;shop.secondMaterial=0;sound();return;}
+        const auto result=economy.craftPair(shop.firstMaterial,shop.secondMaterial,world.inventory,world.gold,&world.roster);
+        shop.notice=result==InventoryResult::Success?"success":result==InventoryResult::MissingItems?"missing":
+            result==InventoryResult::InsufficientGold?"poor":result==InventoryResult::Full?"full":"invalid";
+        shop.stage=ShopStage::CraftNotice;sound(result==InventoryResult::Success?0x806b:0x807e);return;
+    }
 }
 }

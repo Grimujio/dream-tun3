@@ -1,0 +1,34 @@
+{
+  "scope": "One new map event selected outside previously sampled regions, original BIN/native versus current releases/1.2.0/publication",
+  "selection": {
+    "method": "Python secrets.choice over 25 unique nontrivial linear map event roots outside regions 0, 15, 29 and 30, requiring a scene transition and a message, battle or treasure",
+    "candidates": 25,
+    "region": 9,
+    "event_slot": 3,
+    "native_root": "n02542",
+    "story_context": "Battle formation 12 followed by recruitment of character 5 (Zhao Yun); campaign labels the related place 玄蛇洞, but its campaign geometry is a blockout",
+    "scene": "0904_090E"
+  },
+  "original_bin_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "published_executable_sha256": "4434b4f82a247a9aa190140133effe3aa666026135b5918ffea6fb827d0acc42",
+  "rea_samples": [
+    {"offset": "0xAB846", "words": "0010 0012 0904 090E 0013", "meaning": "fade out, enter scene 0904_090E, commit"},
+    {"offset": "0xAB8C4", "words": "0032 000C 003D 0000", "meaning": "battle formation 12, toggle scene object"},
+    {"offset": "0xAB910", "words": "0004 0005 0022 0900", "meaning": "recruit character 5, clear progress"}
+  ],
+  "checks": {
+    "event_steps": "Native and publication each have 38 ordered steps",
+    "rom_opcodes": "All 38 native source opcodes match the BIN at their source PCs",
+    "operation_sequence": "All 38 operations match after established named migration mappings",
+    "simple_parameters": "Scene IDs, movement coordinates, speed, asynchronous flag, battle kind, tactic, wait, walking speed and music have zero mismatches",
+    "dialogue_ids": [82, 83, 84],
+    "scene_object": "Both toggles resolve to map-2308-object-224-136-frame-57, which exists in the published decoration table",
+    "scene_assets": "Six 0904_090E binary resources are byte-identical to native",
+    "field_objects": "Neither native nor publication lists a field object on map 0x0904",
+    "battle_formation": "Kind 12 rows are identical in native and publication: enemy 26 at (144,144)",
+    "rea_exit_code": 0,
+    "bin_changed": false
+  },
+  "result": "No static discrepancy found in this independently selected map event",
+  "limits": ["No natural route or in-game battle and recruitment replay was performed", "Current uncommitted source edits were not rebuilt"]
+}

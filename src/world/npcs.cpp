@@ -21,6 +21,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
         ScenePosition position{at.at(0).get<int>(),at.at(1).get<int>(),at.at(2).get<uint8_t>(),
                                row.at("facing").get<uint8_t>(),row.at("conversation").get<std::string>()};
         SceneActor actor{name,SceneActorReference::npc(row.at("graphic").get<unsigned>()),std::move(position),SceneActorLifetime::Layout};
+        actor.role=row.value("role",std::string());
         actor.layout=row.at("layout").get<std::string>();
         const bool visible=override==npcVisibility.end()?row.at("visible").get<bool>():override->second.count(name)!=0;
         actor.visibility=visible?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;

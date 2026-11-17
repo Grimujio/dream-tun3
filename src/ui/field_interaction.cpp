@@ -8,6 +8,7 @@ void FieldInteraction::openMenu(){
     menu={};request={WorldInteractionKind::Menu,0};world.palettePulse.suspend();
 }
 void FieldInteraction::openLoadRecords(){openMenu();menu.page=MenuPage::LoadRecords;menu.rootRow=8;}
+void FieldInteraction::openRecords(RecordAction action){openMenu();menu.page=MenuPage::Records;menu.rootRow=8;menu.stage=MenuStage::List;menu.action=action==RecordAction::Load;}
 void FieldInteraction::openShop(unsigned catalog){
     if(catalog>=world.inventory.definitions.at("catalogs").size())throw std::runtime_error("Unknown shop catalog");
     shop={};shop.catalog=catalog;request={WorldInteractionKind::Shop,catalog};world.eventReady=false;
@@ -54,8 +55,8 @@ Json FieldInteraction::observe() const {
         {"menu",{{"page",unsigned(menu.page)},{"stage",unsigned(menu.stage)},{"row",menu.row},{"actor",menu.actor},{"field",menu.field},
             {"recipient",menu.recipient},{"action",menu.action},{"first",menu.first},{"root_row",menu.rootRow},{"prompt",menu.prompt},
             {"armed",menu.armed},{"party_from",menu.partyFrom},{"choosing_actor",menu.choosingActor},{"next_page",unsigned(menu.nextPage)},
-            {"record_request",record?unsigned(record->action)+1:0},{"record_slot",record?record->slot:0}}},
-        {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"catalog",shop.catalog},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
+            {"record_request",record?unsigned(record->action)+1:0}}},
+        {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"forge",shop.forge},{"first_material",shop.firstMaterial},{"second_material",shop.secondMaterial},{"second_row",shop.secondRow},{"operation",shop.operation},{"notice",shop.notice},{"catalog",shop.catalog},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
         {"treasure",{{"recipient",treasure.recipient},{"argument",treasure.argument},{"needs_recipient",treasure.stage==TreasureStage::Recipient},{"from_backup",treasure.fromBackup}}}};
 }
 unsigned WorldSession::formalSprite(size_t slot) const {

@@ -10,6 +10,24 @@ struct WorldScenarioTestAccess {
         // Constructed action context, not a route or a modified production resource.
         w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
     }
+    static std::string action(WorldSession& w,Json input){
+        std::string next=input.value("next",std::string());bool immediate=false;
+        if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
+            throw std::runtime_error("Unknown component action");
+        return next;
+    }
+    static void scene(WorldSession& w,unsigned map,unsigned visual){action(w,{{"op","prepare_scene"},{"map",map},{"visual",visual}});action(w,{{"op","commit_scene"}});w.livePalette=w.targetPalette;}
+    static void effects(WorldSession& w){++w.frame;w.updateEffects();}
+    static auto& pulse(WorldSession& w){return w.palettePulse;}
+    static void openMenu(WorldSession& w){w.interactions.openMenu();}
+    static void fieldEncounterTransition(WorldSession& w){
+        fresh(w);const auto palette=w.livePalette;
+        w.field.contact=true;w.step(0);
+        if(!w.battling()||w.battle().phase!=BattlePhase::Opening||!w.failure().empty())
+            throw std::runtime_error("Field contact exposed an intermediate field frame: "+w.failure());
+        if(w.livePalette!=palette)throw std::runtime_error("Encounter blackened the field before starting battle");
+        w.render();
+    }
     static void dialoguePacing(WorldSession& w){
         Json tokens=Json::array();for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
         const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
@@ -39,15 +57,74 @@ struct WorldScenarioTestAccess {
         if(w.viewingWorldMap()||w.sceneActors().encode()!=original)throw std::runtime_error("Map toggle changed actors");
         return outdoor;
     }
-    static std::string action(WorldSession& w,Json input){
-        std::string next=input.value("next",std::string());bool immediate=false;
-        if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
-            throw std::runtime_error("Unknown component action");
-        return next;
+    static void andingCast(WorldSession& w){
+        fresh(w);w.startEvent(0,31);
+        for(unsigned i=0;i<3000&&w.failure().empty();++i){
+            w.step(i%17?0:64);
+            if(w.dialogue.active&&w.node==u8"主线/区域00事件031/步骤010")break;
+        }
+        if(!w.failure().empty()||!w.dialogue.active)
+            throw std::runtime_error("Anding dialogue fixture failed: "+w.failure());
+        const auto guest=w.instances.forRole(u8"客人");
+        if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(u8"场景人物1"))
+            throw std::runtime_error("Anding guard was not removed for Xiahou Yuan");
+        for(const auto& actor:w.instances.snapshot().actors)
+            if(actor.reference.kind==SceneActorKind::Npc&&actor.position.x==160&&actor.position.y==192&&actor.name!=*guest)
+                throw std::runtime_error("Another NPC obscures Xiahou Yuan");
     }
-    static void scene(WorldSession& w,unsigned map,unsigned visual){action(w,{{"op","prepare_scene"},{"map",map},{"visual",visual}});action(w,{{"op","commit_scene"}});w.livePalette=w.targetPalette;}
-    static void effects(WorldSession& w){++w.frame;w.updateEffects();}
-    static auto& pulse(WorldSession& w){return w.palettePulse;}
+    static void fieldFollowers(WorldSession& w){
+        fresh(w);w.recruitForEvent(2,true);w.recruitForEvent(8,true);
+        std::fill(w.attributes.begin(),w.attributes.end(),0);
+        auto checkLeaderOnly=[&]{
+            const auto image=w.render();const auto all=w.instances.snapshot();auto single=all;
+            single.actors.erase(std::remove_if(single.actors.begin(),single.actors.end(),[&](const SceneActor& actor){
+                return actor.followsParty&&actor.role!=w.formationRole(0);
+            }),single.actors.end());
+            w.instances.restore(std::move(single));const auto expected=w.render();w.instances.restore(all);
+            if(image!=expected)throw std::runtime_error("Field view draws companions through the leader");
+        };
+        checkLeaderOnly();
+        const auto origin=w.leader().position;
+        w.playerInput(8);
+        for(unsigned i=0;i<32&&w.motion.busy();++i){++w.frame;w.updateMotion();}
+        for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
+            if(actor.position.x!=origin.x+32||actor.position.y!=origin.y)
+                throw std::runtime_error("Field walking left a party member behind");
+        checkLeaderOnly();
+        w.applyMetadata(w.scene,w.instances,w.camera);
+        const auto entry=w.leader().position;
+        for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
+            if(actor.position.x!=entry.x||actor.position.y!=entry.y)
+                throw std::runtime_error("Map entry left a follower at the old map position");
+    }
+    static void zhangLiaoEntrance(WorldSession& w){
+        fresh(w);auto position=w.leader().position;position.pose=4;position.direction=1;
+        w.instances.setPosition(w.leader().name,position);w.startEvent(0,42);
+        bool first=false,second=false;
+        for(unsigned frame=0;frame<16000&&w.failure().empty();++frame){
+            if(w.inBattle){
+                auto& battle=const_cast<OriginalBattle&>(w.battle());
+                for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].hp=0;battle.state.units[i].flags|=64;battle.state.units[i].active=false;}
+                battle.phase=BattlePhase::Finished;battle.outcome=BattlePhase::Victory;
+            }
+            w.step(frame%17?0:64);
+            if(w.dialogue.active&&(w.node==u8"主线/区域00事件042/步骤018"||w.node==u8"主线/区域00事件042/步骤020")){
+                const auto& guard=w.actorForRole(u8"场景人物1");const auto& general=w.actorForRole(u8"同伴5");
+                if(guard.reference.kind!=SceneActorKind::Npc||guard.reference.id!=8||guard.position.x!=128||guard.position.y!=192
+                   ||general.reference.kind!=SceneActorKind::Npc||general.reference.id!=27||general.position.x!=160
+                   ||!w.presentedPartyRoles.count(u8"同伴5"))throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
+                if(w.node==u8"主线/区域00事件042/步骤018"){
+                    if(general.position.y!=160)throw std::runtime_error("Zhang Liao first entrance position differs");first=true;
+                }else{
+                    if(general.position.y!=192)throw std::runtime_error("Zhang Liao approach did not complete");second=true;
+                }
+                w.render();
+            }
+            if(first&&second&&w.freeToMove())break;
+        }
+        if(!first||!second||!w.canSave()||!w.failure().empty()||w.presentedPartyRoles!=std::set<std::string>{w.formationRole(0)})
+            throw std::runtime_error("Zhang Liao scene failed to restore field presentation: "+w.failure());
+    }
     static auto& sequence(WorldSession& w){return w.sceneSequence;}
     static auto& falling(WorldSession& w){return w.falling;}
     static bool overlay(const WorldSession& w){return w.screenOverlay;}
@@ -84,6 +161,10 @@ int main(int argc,char** argv){try{
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
     Access::dialoguePacing(world);const auto mapImage=Access::worldMapControls(world);
     if(argc==3){std::ofstream image(argv[2],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
+    Access::fieldFollowers(world);
+    Access::fieldEncounterTransition(world);
+    Access::andingCast(world);
+    Access::zhangLiaoEntrance(world);
     Access::fresh(world);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(world,{{"op","field_wave"},{"mode",mode}});check(world.observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world.observe();rejects([&]{Access::action(world,{{"op","field_wave"},{"mode","unknown"}});});check(world.observe()==wave,"Bad wave action changed the world");
@@ -244,13 +325,13 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Access::narration(world)&&!Access::ready(world),"Narration did not hold its event");
     Access::fresh(world);Access::action(world,{{"op","credits"}});check(Access::credits(world)&&!Access::ready(world),"Credits did not hold its event");
     Access::fresh(world);Access::action(world,{{"op","ending_card"}});check(world.finished()&&Access::credits(world)&&!world.canSave(),"Ending action did not enter its terminal state");
-    Access::fresh(world);world.openLoadRecords();
-    check(world.fieldInteraction().menuState().page==tt::MenuPage::LoadRecords&&world.fieldInteraction().menuState().row==0,"Continue did not directly select the first load slot");
+    Access::fresh(world);Access::openMenu(world);
     auto recordTap=[&](uint8_t key){world.step(0);world.step(key);};
-    recordTap(8);recordTap(4);recordTap(2);recordTap(2);recordTap(64);
+    for(unsigned i=0;i<8;++i)recordTap(2);
+    recordTap(64);check(world.fieldInteraction().menuState().page==tt::MenuPage::Records,"Three-slot save menu did not open");
+    recordTap(8);recordTap(64);recordTap(2);recordTap(2);recordTap(64);
     const auto request=world.takeRecordRequest();
-    check(request&&request->action==tt::RecordAction::Load&&request->slot==2,"Load-only records changed into save mode or required an extra confirmation");
-    check(world.fieldInteraction().menuState().page==tt::MenuPage::LoadRecords,"An unhandled load request lost the load-slot list");
-    recordTap(16);check(world.fieldInteraction().menuState().page==tt::MenuPage::Root,"Load-only cancellation did not leave the slot list in one input");
-    std::cout<<"PASS constructed event domain effects, progress/conversation policies, visibility/animation, load-only records and narration/end states; no natural-route or BIN claim\n";return 0;
+    check(request&&request->action==tt::RecordAction::Load&&request->slot==2,"Three-slot save menu did not request the selected slot");
+    check(world.fieldInteraction().menuState().stage==tt::MenuStage::Overview,"Save menu did not return to actions");
+    std::cout<<"PASS constructed event domain effects, field followers, map entry, three-slot request and narration/end states; no natural-route or BIN claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

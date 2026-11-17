@@ -42,13 +42,16 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
         else if(!caster.ally){
             if(targetCharacters.size()!=targets.size())throw std::runtime_error("Missing spell target characters");
             const auto& c=targetCharacters[i];
+            bool half=equipmentHalfResistance(c,element);
             for(unsigned slot=4;slot<6;++slot){
                 unsigned item=c.equipment[slot];if(!item)continue;
                 if(item<337||item>368)throw std::runtime_error("Spell resistance accessory outside table");
                 unsigned group=data.at("accessory_element_resistance").at(item-337);
-                if(group&&group==element){value>>=1;break;}
+                if(group&&group==element){half=true;break;}
             }
+            if(half)value>>=1;
             if(element&&c.equipment[3])value=resistance(data.at("skill_equipment_rows").at(std::to_string(c.equipment[3])).at("type"),value);
+            value=equipmentDamage(c,value,true,element,half);
         }else if(element&&target.type)value=resistance(target.type,value);
         result.push_back(uint16_t(std::min(value,999u)));
     }

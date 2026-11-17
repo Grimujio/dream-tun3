@@ -1,7 +1,34 @@
 #include "tt/original_battle_view.hpp"
+#include "tt/core/resource_bundle.hpp"
 
 namespace tt {
+void OriginalBattleView::resultLoot(const LootLine& reward){
+    currentLoot=reward;
+    const ResourceBundle resources(content);
+    const auto labels=resources.json("economy.json").at("labels");
+    const auto names=resources.json("original_interface.json").at("item_names");
+    Json glyphs=labels.at(reward.received?"received":"pending");
+    for(const auto& glyph:names.at(reward.item.item))glyphs.push_back(glyph);
+    for(unsigned i=0;i<15;++i)loadNameGlyph(i<glyphs.size()?glyphs.at(i).get<unsigned>():0x13000u,0x41b+i*4,2,11);
+    // Two standard 8px ASCII glyphs share one cell, keeping a full uint32 count visible.
+    const auto quantity="x"+std::to_string(reward.item.quantity);
+    for(unsigned i=0;i<quantity.size();i+=2){
+        const auto& left=content.dialogueGlyphRows(0x10000u+unsigned(quantity[i]));
+        const auto& right=content.dialogueGlyphRows(0x10000u+(i+1<quantity.size()?unsigned(quantity[i+1]):unsigned(' ')));
+        const unsigned tile=0x41b+(unsigned(glyphs.size())+i/2)*4;
+        for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){
+            const auto row=(t/2)*8+y;
+            const unsigned bits=((unsigned(std::stoul(left.at(row).get<std::string>(),nullptr,16))>>4)&255)<<8|
+                ((unsigned(std::stoul(right.at(row).get<std::string>(),nullptr,16))>>4)&255);
+            for(unsigned x=0;x<8;x+=2){const unsigned shift=15-((t%2)*8+x);
+                atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?2:11)<<4|((bits&(1u<<(shift-1)))?2:11));
+            }
+        }
+    }
+    bannerKind=3;
+}
 void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,unsigned value,unsigned skill,bool enemy){
+    currentLoot.reset();
     static const char* names[]={"victory","experience","gold","level","learned","defeat","escape_attempt","escape_failed","escaped","enemy_departure"};
     const auto& fonts=definitions.at("presentation").at("result_fonts");
     auto commands=[&](const Json& rows){for(const auto& row:rows)loadNameGlyph(row.at(0),row.at(1),2,11);};

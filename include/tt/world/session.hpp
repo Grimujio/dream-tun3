@@ -37,6 +37,8 @@ public:
     static std::unique_ptr<WorldSession> fromCheckpoint(const Content& content,const Json& checkpoint);
     static std::unique_ptr<WorldSession> fromSave(const Content& content,const fs::path& file);
     void openLoadRecords(){interactions.openLoadRecords();}
+    void openRecords(RecordAction action){interactions.openRecords(action);}
+    void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
     bool finished() const {return gameOver||completed;}
     void step(uint8_t held);
     bool freeToMove() const;
@@ -49,7 +51,6 @@ public:
     const FieldInteraction& fieldInteraction() const {return interactions;}
     const BattleMenuState& battleMenu() const {return battleInput.state();}
     std::optional<RecordRequest> takeRecordRequest(){return interactions.takeRecordRequest();}
-    void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
     void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
     bool battling() const {return inBattle;}
     bool viewingWorldMap() const {return !worldMapPixels.empty();}
@@ -81,6 +82,7 @@ private:
     std::set<std::string> nativeCastNames;
     BattleSession combat;
     OriginalInventory inventory;
+    LootProgress lootProgress;
     OriginalField field;
     OriginalWave fieldWave;
     OriginalPalettePulse palettePulse;
@@ -114,6 +116,8 @@ private:
     uint16_t mapId=0,visualId=0,interactionCell=0;
     uint32_t frame=0,commands=0,gold=0;
     std::set<std::string> visibleSceneObjects;
+    // Scene staging controls who is presented; roster membership does not imply visibility.
+    std::set<std::string> presentedPartyRoles;
     unsigned transitions=0,lastEvent=0,lastAudio=0;
     std::string lastMessage;
     int currentMusic=-1,characterPaletteShift=0;
@@ -136,7 +140,7 @@ private:
     SceneCamera camera;
     SceneFlash flash;
     std::optional<SceneOverlay> overlay;
-    std::vector<uint8_t> frameArt,choiceArt,reactionArt;
+    std::vector<uint8_t> frameArt,choiceArt,reactionArt,fieldContainerArt;
     std::vector<uint8_t> readAsset(const std::string& name) const;
     Scene loadScene(unsigned map,unsigned visual) const;
     void applyMetadata(const Scene& scene,SceneActors& actors,SceneCamera& camera) const;

@@ -51,7 +51,7 @@ int main(int argc,char** argv){try{
     tt::Content content(root);tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);const auto party=world.party().encode();
     finishTask(world);check(value(world,"领取")==1&&value(world,"失败")==0,"Named condition/reward branch failed");
     check(tt::WorldScenarioTestAccess::quantity(world,45)==1,"Task reward was lost or duplicated");check(world.party().encode()==party,"Task altered permanent formation/records");
-    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==4&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
+    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==5&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
     world.saveFile(output/"task.json");auto restored=tt::WorldSession::fromSave(content,output/"task.json");
     for(unsigned frame=0;frame<60;++frame)restored->step(0);
     check(restored->checkpoint().at("campaign")==checkpoint.at("campaign")&&tt::WorldScenarioTestAccess::quantity(*restored,45)==1,"Loaded task replayed reward or lost progress");

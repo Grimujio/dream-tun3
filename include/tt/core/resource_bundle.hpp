@@ -10,14 +10,14 @@ std::string sha256(std::string_view bytes);
 class ResourceBundle {
 public:
     explicit ResourceBundle(const fs::path& directory);
-    bool contains(const std::string& name) const {return files.contains(name);}
+    explicit ResourceBundle(const Content& content);
+    bool contains(const std::string& name) const;
     fs::path path(const std::string& name) const;
     std::string bytes(const std::string& name) const;
     Json json(const std::string& name) const;
-    const std::string& identity() const {return contentId;}
+    const std::string& identity() const;
 private:
-    fs::path root;
-    Json files;
-    std::string contentId;
+    friend struct Content;
+    std::shared_ptr<const ResourceBundleData> data;
 };
 }

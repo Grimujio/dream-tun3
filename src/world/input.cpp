@@ -38,14 +38,12 @@ void WorldSession::playerInput(uint8_t held){
     SceneMotionOptions options;options.speed=walkSpeed;options.freezeGridAnimation=freezeWalkAnimation;
     std::vector<std::string> participants=partyInstances();
     if(std::find(participants.begin(),participants.end(),actor.name)==participants.end())participants.push_back(actor.name);
-    std::vector<std::pair<std::string,ScenePosition>> facing;
+    std::vector<SceneMotionTarget> targets{{actor.name,x,y,position.pose}};
     for(const auto& name:participants)if(name!=actor.name){
-        auto follower=instances.actor(name).position;
-        follower.direction=uint8_t(direction);
-        facing.emplace_back(name,std::move(follower));
+        const auto& follower=instances.actor(name).position;
+        targets.push_back({name,cell(follower.x)+dx[direction],cell(follower.y)+dy[direction],position.pose});
     }
-    if(!facing.empty())instances.applyPositions(facing);
-    motion.begin(instances,SceneMotionKind::Grid,{{actor.name,x,y,position.pose}},std::move(options),std::move(participants));
+    motion.begin(instances,SceneMotionKind::Grid,targets,std::move(options),std::move(participants));
     if(attribute>0&&attribute<=79)pendingEvent=attribute;
     if(camera.moving())updateCamera();
 }

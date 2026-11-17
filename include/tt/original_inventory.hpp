@@ -1,9 +1,18 @@
 #pragma once
 #include "tt/original_combat.hpp"
 #include <memory>
+#include <map>
 
 namespace tt {
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
+struct ItemAmount {unsigned item=0,quantity=0;};
+struct LootLine {ItemAmount item;bool received=false;};
+enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
+struct ItemReservation {uint64_t token=0;unsigned item=0;};
+struct WorldTreasure {
+    unsigned cell=0,x=0,y=0;
+    bool hasPosition=false,collected=false;
+};
 class OriginalInventory {
 public:
     Json definitions;
@@ -13,6 +22,8 @@ public:
     explicit OriginalInventory(const Content& content);
     OriginalInventory(const Content& content,const OriginalCharacterCatalog& catalog);
     bool add(unsigned item);
+    bool addKey(unsigned key);
+    void reset();
     unsigned quantity(unsigned item) const;
     bool consume(unsigned slot);
     bool sort();
@@ -20,15 +31,24 @@ public:
     unsigned buyCapacity(unsigned item) const;
     bool buy(unsigned item,unsigned quantity,uint32_t& gold);
     bool sell(unsigned slot,unsigned quantity,uint32_t& gold);
+    // Costs are removed before checking room for products. Failure changes nothing.
+    InventoryResult transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold);
+    std::optional<ItemReservation> reserve(unsigned slot);
+    void release(ItemReservation reservation);
+    void spend(ItemReservation reservation);
     bool eligible(unsigned actor,unsigned field,unsigned item) const;
     unsigned equipmentActor(unsigned characterId) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
+    std::vector<WorldTreasure> worldTreasures(unsigned map) const;
+    bool collectWorldTreasure(unsigned map,unsigned cell);
     bool equip(OriginalCharacter& character,unsigned field,unsigned bagSlot);
     bool use(unsigned bagSlot,OriginalCharacter& character);
     bool useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets);
     Json snapshot() const;
     void restore(const Json& json);
 private:
+    std::map<uint64_t,unsigned> reservations;
+    uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;
 };
 }

@@ -1,6 +1,7 @@
 # Local build outputs
 /build/
 /dist/
+/releases/
 /content/
 # Local developer state
 /.codegraph/

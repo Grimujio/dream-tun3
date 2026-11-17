@@ -21,6 +21,7 @@ public:
     std::vector<uint16_t> soundRequests;
     unsigned presentationStage=0,presentationTicks=0;
     std::string error;
+    std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
     std::array<uint16_t,4> initialEnemyHp{};
     bool targetMenuInitialized=false;
@@ -48,8 +49,7 @@ private:
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
     OriginalInventory* inventory=nullptr;
-    struct Reservation {unsigned slot=0,item=0;};
-    std::array<Reservation,4> reserved{};
+    std::array<ItemReservation,4> reserved{};
     struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false;uint8_t raster=0;bool animated=false,fullRevive=false;};
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
@@ -61,6 +61,7 @@ private:
     void executeItem(unsigned actor);
     unsigned wait=0,lastAttackTarget=8;
     unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultRemaining=0,resultFadeSteps=0;
+    unsigned resultLootIndex=0;
     bool resultGrew=false;
     void beginOutcome(BattlePhase result);
     void stepOutcome(uint8_t pressed);

@@ -50,7 +50,7 @@ int main(int argc,char** argv){try{
         check(tt::WorldScenarioTestAccess::quantity(world,45)==unsigned(!chooseNo),"Linked source reward changed or duplicated");
         check(battle==!chooseNo,"Named mainline battle trigger mismatch");
         if(!chooseNo)check(value(world,"主线/战果")==unsigned(lose?2:1)&&value(world,"主线/复核")==1,"Mainline battle/ready-trigger branch failed");
-        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==4,"Unified progress not saved as version 4");
+        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==5,"Unified progress not saved as version 5");
         const auto save=output/("scenario-"+std::to_string(scenario)+".json");world.saveFile(save);auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(0);
         check(restored->failure().empty()&&restored->canSave()&&tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Restored linked event repeated triggers or lost progress");

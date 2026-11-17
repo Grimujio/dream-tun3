@@ -57,6 +57,10 @@ public:
     explicit OriginalCombatRules(const Content& content);
     const Json& enemy(unsigned id) const;
     const Json& equipment(unsigned id) const;
+    unsigned equipmentEffect(const OriginalCharacter& character,const std::string& effect) const;
+    bool equipmentImmune(const OriginalCharacter& character,const std::string& operation) const;
+    bool equipmentHalfResistance(const OriginalCharacter& character,unsigned element) const;
+    unsigned equipmentDamage(const OriginalCharacter& character,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
     unsigned draw(uint8_t seed,uint8_t raster,unsigned low,unsigned bound,unsigned stride=1) const;
     void partyPower(const OriginalCharacter& character,CombatUnit& unit,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
     void enemyPower(CombatUnit& unit,unsigned targetLevel,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;

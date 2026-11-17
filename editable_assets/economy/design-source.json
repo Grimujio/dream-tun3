@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "workbook": "吞食天地III_防具合成_V3_完整设计.xlsx",
+  "sha256": "7d6c9ea8f90b5750691a089451a46cdeaa79cc227953ad0c38c770d6278def26",
+  "equipment_sheet": "装备总表",
+  "recipe_sheet": "合成配方",
+  "notes": [
+    "49 recipes copied from direct material ID/quantity columns; no recursive auto-crafting",
+    "Workbook material sale prices are reference totals, not a forging fee; no extra gold charge",
+    "No sale prices are defined for new armor; new armor is not sellable",
+    "Equipped horses can be consumed only after explicit forging confirmation; other equipped gear is not consumed"
+  ]
+}

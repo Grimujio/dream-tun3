@@ -5,17 +5,20 @@
 #include <stdexcept>
 
 namespace tt {
-WorldSession::WorldSession(const Content& c):content(c),resources(c.root),rules(c),roster(rules),instances(rules.characterCatalog()),
+WorldSession::WorldSession(const Content& c):content(c),resources(c),rules(c),roster(rules),instances(rules.characterCatalog()),
     combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat,inventory),interfaceView(c),
     events(resources.json("original_events.json")),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
     mapProgress(resources.json("map_progress.json")){
     if(events.at("schema")!=2||events.contains("source_rom_sha256")||events.contains("source_bank_sha256"))throw std::runtime_error("Unsupported world event schema");
     frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");reactionArt=readAsset("assets/reaction.bin");
+    fieldContainerArt=readAsset("assets/field_containers.bin");
+    if(fieldContainerArt.size()!=1024)throw std::runtime_error("Invalid field container art size");
     loadStoryPrograms();
     campaign.load(content,rules.characterCatalog(),inventory,events);
 }
 void WorldSession::newGame(){
     worldMapPixels.clear();
+    presentedPartyRoles={formationRole(0)};
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
@@ -28,7 +31,7 @@ void WorldSession::newGame(){
     eventRunning=eventReady=scriptWalking=authoredScriptWalk=false;
     previousInput=pressed=0;screenOverlay=false;overlay.reset();scriptWalkActors.clear();
     reaction.reset();
-    inventory.bag={};inventory.keys={};inventory.collected={};field.reset();fieldWave={};palettePulse={};falling={};sceneSequence={};narration.reset();credits.reset();
+    inventory.reset();lootProgress={};field.reset();fieldWave={};palettePulse={};falling={};sceneSequence={};narration.reset();credits.reset();
     inBattle=gameOver=completed=false;
     const auto& start=events.at("start");mapId=start.at("map");visualId=start.at("visual");gold=start.at("gold");visibleSceneObjects.clear();
     for(const auto& value:start.at("visible_objects")){
@@ -54,11 +57,9 @@ void WorldSession::applyProgress(){
 }
 void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,const std::set<std::string>& flags) const {
     applyMapProgress(mapProgress,map,flags,target);
-    for(const auto& object:inventory.definitions.at("treasures").at("objects")){
-        if(object.at("map_id")!=map)continue;
-        const unsigned group=object.at("collection_group"),bit=object.at("collection_bit"),cell=object.at("cell_index");
-        if(group>=inventory.collected.size() || bit>=32 || cell>=target.size())throw std::runtime_error("Treasure collection record out of range");
-        if(inventory.collected[group]&(1u<<bit))target[cell]=0x50;
+    for(const auto& treasure:inventory.worldTreasures(map)){
+        if(treasure.cell>=target.size())throw std::runtime_error("Treasure cell out of range");
+        if(treasure.collected)target[treasure.cell]=0x50;
     }
 }
 bool WorldSession::freeToMove() const {
@@ -75,10 +76,12 @@ void WorldSession::beginBattle(uint16_t argument){
     inBattle=true;eventReady=false;requestAudio(combat.runtime().state.music);
 }
 void WorldSession::battleStep(uint8_t held){
+    combat.prepareLoot(lootProgress);
     for(auto sound:battleInput.step(held,pressed,battleDisplay!=0))requestAudio(sound);
+    combat.prepareLoot(lootProgress);
     if(!combat.runtime().error.empty())throw std::runtime_error("Battle runtime: "+combat.runtime().error);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
-    combat.commit(roster,gold);const auto outcome=combat.runtime().outcome;
+    combat.commit(roster,gold,&lootProgress);const auto outcome=combat.runtime().outcome;
     if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){inBattle=false;gameOver=true;eventReady=false;return;}
     if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
     inBattle=false;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));
@@ -117,8 +120,9 @@ void WorldSession::step(uint8_t held){
         if(!eventRunning && field.contact){
             field.contact=false;palettePulse.enabled=false;
             pendingBattleFormation.reset();
-            for(size_t i=0;i<64;++i)targetPalette[i]=field.definitions.at("battle_palette").at(i);
-            livePalette.fill(0);node=events.at("system_battle");commands=0;eventRunning=eventReady=true;
+            node=events.at("system_battle");commands=0;eventRunning=eventReady=true;
+            pollEvent();
+            if(inBattle)return;
         }
         updateMotion();updateNpcRoaming();updateReactions();
         FieldContext context;context.frame=frame;

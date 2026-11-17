@@ -12,7 +12,7 @@ unsigned identity(const Json& value,unsigned maximum,const char* field){
 }
 
 OriginalCharacterResources::OriginalCharacterResources(const Content& content)
-    :bundle(content.root),document(bundle.json("character_packages.json")){
+    :bundle(content),document(bundle.json("character_packages.json")){
     if(document.at("schema")!=2 || document.contains("source_rom_sha256")
        || !document.at("characters").is_array() || !document.at("presentations").is_object())
         throw std::runtime_error("Character resource catalog schema mismatch");

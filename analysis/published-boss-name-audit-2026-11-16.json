@@ -1,0 +1,19 @@
+{
+  "scope": "发布包战斗名称与用于旧 BOSS 工作簿的怪物 CSV 名称对照",
+  "published_content": "releases/1.2.0/publication/content",
+  "enemy_id_60": {
+    "published_name": "郭汜",
+    "csv_name": "郭沮",
+    "level": 35,
+    "hp": 1200,
+    "attack": 160,
+    "first_win_item_id": 225
+  },
+  "enemy_id_alignment": "CSV 怪物 ID 与发布包敌人 ID 一致；文本源 enemies.59 是敌人数组下标 59，对应敌人 ID 60",
+  "boss_name_mismatch_count": 6,
+  "boss_name_mismatch_ids": [24, 25, 54, 58, 60, 108],
+  "corrected_csv": "outputs/01a1e1c9-5a4c-7f83-b484-64d63f271900/吞食天地III_BOSS数据_发布包名称校正版.csv",
+  "previous_workbook": "outputs/01a1e1c9-5a4c-7f83-b484-64d63f271900/吞食天地III_BOSS与主角成长数据.xlsx",
+  "previous_workbook_status": "原工作簿被外部程序占用，无法覆盖；其中六处 BOSS 名称沿用旧 CSV，使用校正 CSV 为准",
+  "numeric_mapping": "原工作簿按相同敌人 ID 提取发布包战斗数值和首胜奖励，本次发现的是名称转录差异"
+}

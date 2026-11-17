@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "date": "2026-11-15",
+  "code_fingerprint": {
+    "algorithm": "SHA256 of compact sorted ASCII JSON map of project-relative file path to SHA256(file bytes)",
+    "file_count": 317,
+    "sha256": "b6e19465aa64ee65981bfda2addc3c55418c4f0eefbe199a82f2fca73f2118d6"
+  },
+  "design_inputs": {
+    "吞食天地III_怪物掉落_V2_BOSS首胜候选.csv": "e30e578f666d2e51f74a374b5f87ff74fa041d2043ec99176a565738b2200fa1",
+    "吞食天地III_怪物掉落_V2_V3合成材料覆盖.csv": "c7538d78a74f534152ec0804859072aa9005f5023f26e20139c3a57ef0de288d",
+    "吞食天地III_怪物掉落_V2_修订摘要.csv": "9f68e3e80f7705fda6f02bb446bd235315922639ca261866137419c0ff4e667b",
+    "吞食天地III_怪物掉落_V2_全138怪物总表.csv": "66160689fb184685580501f2b04f56a7e0a66abaa3761967d05cb441549c6a3e",
+    "吞食天地III_怪物掉落_V2_掉落明细.csv": "8b42d0ef9ff20878c86e2c9114c3b68e2cee420daa8aa419debb013fe662b36e",
+    "吞食天地III_怪物掉落_V2_规则说明.csv": "831844eccccf0d09cecdaa20d98239f048c9fc5ffbcaaf4e04953a43e02f79ed",
+    "吞食天地III_怪物装备掉落设计_V2_修正版.xlsx": "a906ce4230dff0b891a4f225e7fbd130643fcaf498ef8cc13858d2a3a4e814b7",
+    "吞食天地III_防具合成_V3_完整设计.xlsx": "f0ddad8ef52e96df23353c50425f5bbc3c6149690c6e1ecbb3b771dc966d06bc",
+    "editable_assets/economy/economy.json": "84c72179befd4474a80c2d8a24f9260fdcf340321ab9aecbe9aeb5c145766080"
+  },
+  "resources": {
+    "source_id": "b3c7b99c82b4e3bf8fb0d1ab9b211e299c414664fbe2a67d5fc9932bf94007f4",
+    "content_id": "e4186c87b51580549c1a18ffe59a08d37bde9087d16d759667e373e2df187dd6",
+    "resource_files": 4613
+  },
+  "executable_sha256": "bf45eac72fc94dd880c4a5abc0b49279f56a6c0a60b6f819cbc409a1e5c58ce9",
+  "archive_sha256": "3d7e076b4ce4d8f8dc5f7fb03a043bc8c00246d2255a9ef9a2f17e30c450c7db",
+  "ctest": {
+    "passed": 13,
+    "failed": 0,
+    "report": "build/release-economy/native/forge-loot-final-ctest.xml"
+  },
+  "package": {
+    "package_files": 4621,
+    "package_bytes": 64248034,
+    "licenses_verified": true,
+    "save_file_absent": true,
+    "zip": "build\\吞食天地III_锻造与掉落_双栏单存档_20261115.zip",
+    "zip_bytes": 24321930,
+    "zip_crc_verified": true,
+    "source_id": "b3c7b99c82b4e3bf8fb0d1ab9b211e299c414664fbe2a67d5fc9932bf94007f4",
+    "content_id": "e4186c87b51580549c1a18ffe59a08d37bde9087d16d759667e373e2df187dd6"
+  },
+  "isolated_smoke": {
+    "load": true,
+    "opening": true,
+    "startup": true,
+    "world": true
+  },
+  "not_verified": [
+    "natural full game playthrough",
+    "manual audio and visual review on another machine",
+    "old v5 save migration (out of scope)"
+  ]
+}

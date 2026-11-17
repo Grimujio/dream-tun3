@@ -18,12 +18,12 @@ unsigned advance(const Json& clip,unsigned& index,unsigned& tick,unsigned& frame
 int byteSigned(unsigned n){return int(int8_t(uint8_t(n)));}
 }
 OriginalBattleView::OriginalBattleView(const Content& c)
-    :content(c),definitions(ResourceBundle(c.root).json("original_battle_art.json")),characterResources(c){
+    :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
     if(definitions.at("schema")!=3)throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
     // The presentation document retains its original layout and animation data.
-    const auto interface=ResourceBundle(c.root).json("original_interface.json");
+    const auto interface=ResourceBundle(c).json("original_interface.json");
     const auto& text=interface.at("battle");
     for(const char* field:{"skill_names","item_names"}){
         const auto& names=text.at(field);auto& target=definitions["presentation"][field];target=Json::array();
@@ -92,7 +92,7 @@ bool OriginalBattleView::finishesAttackClip(const CombatSetup& setup,unsigned sl
 }
 void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key)){const auto raw=ResourceBundle(content.root).bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
+    if(!bankCache.count(key)){const auto raw=characterResources.bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
     const auto& bytes=bankCache.at(key);
     if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid battle image bank "+key);
     std::copy(bytes.begin(),bytes.end(),atlas.begin()+tile*32);
@@ -116,7 +116,7 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     standingTicks={};effectRestoreColors={};effectCaster=8;effectCasterId=0;effectCasterHidden=false;targetShake.clear();statusIcons={};popupQueues={};paletteFade.clear();paletteBurst.clear();paletteFlash.clear();paletteCycle.clear();palettePulse.clear();effectIsItem=false;effectTint={};effectDepth={};effectTargets.clear();skillStage=SkillStage::Particles;
     particles={};effectSkill=effectTicks=0;skillEffectRunning=effectSpritesRunning=effectLinesRunning=effectPathsRunning=false;soundRequests.clear();
     std::fill(atlas.begin(),atlas.end(),0);palette={};frameIds={};frameLibraries={};frameIndices={};ticks={};stopped={};signalCounts={};
-    bannerKind=-1;offsetX={};offsetY={};flash={};flashWhite={};hurtTicks={};koTicks={};hurtPending={};hurtLanded={};koPending={};recoil={};effects={};popups={};modes.fill("idle");
+    bannerKind=-1;currentLoot.reset();offsetX={};offsetY={};flash={};flashWhite={};hurtTicks={};koTicks={};hurtPending={};hurtLanded={};koPending={};recoil={};effects={};popups={};modes.fill("idle");
     const auto& bg=definitions.at("backgrounds").at(setup.kind);if(bg.is_null())throw std::runtime_error("Original battle background unresolved");
     background=bg.at("map").get<std::vector<uint16_t>>();loadBank(bg.at("tiles"),0x2fb);
     loadBank(definitions.at("presentation").at("ui_tiles"),0x100);loadBank(definitions.at("presentation").at("digit_tiles"),0x7c0);
@@ -345,7 +345,7 @@ bool OriginalBattleView::summonedSkillEffect(const CombatSetup& setup,unsigned s
 bool OriginalBattleView::stepSummonStream(const std::string& key,unsigned tile){
     if(summonStreamEnded)return true;
     const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key)){const auto raw=ResourceBundle(content.root).bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
+    if(!bankCache.count(key)){const auto raw=ResourceBundle(content).bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
     const auto& bytes=bankCache.at(key);if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid summon image bank");
     size_t count=std::min(size_t(20*32),bytes.size()-summonStreamOffset);std::copy_n(bytes.begin()+summonStreamOffset,count,atlas.begin()+tile*32+summonStreamOffset);summonStreamOffset+=count;if(count<20*32)summonStreamEnded=true;return false;
 }

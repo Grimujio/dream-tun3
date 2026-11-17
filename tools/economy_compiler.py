@@ -1,0 +1,163 @@
+"""Validate authored crafting and mutually exclusive per-enemy drops."""
+import json
+import copy
+from unicode_font import register
+
+
+LABELS = {
+    'buy': '买入', 'sell': '卖出', 'forge': '锻造', 'recipes': '锻造配方',
+    'empty': '暂无配方', 'cost': '金币', 'materials': '所需材料', 'owned': '持有',
+    'confirm': '确认打造？', 'success': '打造成功', 'missing': '材料不足',
+    'poor': '金币不足', 'full': '背包空间不足', 'invalid': '无法完成交易',
+    'choose': '上下选择 确认查看', 'craft_hint': '确认打造 取消返回',
+    'page_hint': '上下选路线 取消返回', 'loot': '战斗战利品', 'received': '已获得',
+    'pending': '待领取',
+    'receipt': '确认继续', 'digits': '0123456789 /x:>+-()R',
+    'equipped_hint': '包含已装备马匹',
+    'material_one': '材料一', 'material_two': '材料二', 'result': '合成物',
+    'extra': '额外材料', 'execute': '锻造', 'cancel': '取消', 'fallback': '回生药',
+    'attack': '攻', 'defense': '防', 'intelligence': '智', 'speed': '速',
+}
+
+
+def integer(value, low, high, location):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f'{location}: expected integer in {low}..{high}')
+    return value
+
+
+def compile_economy(source, files):
+    path = source / 'economy' / 'economy.json'
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if set(data) != {'schema', 'items', 'recipes', 'drops', 'first_wins'} or type(data['schema']) is not int or data['schema'] != 1:
+        raise ValueError('economy/economy.json: invalid schema')
+    inventory = json.loads(files['original_inventory.json'])
+    combat = json.loads(files['original_combat.json'])
+    interface = json.loads(files['original_interface.json'])
+    font = json.loads(files['font_glyphs.json'])
+    effects = {'physical','fire','earth','wind','thunder','ice','spell','elements','all','critical','reflect',
+               'immune_confusion','immune_sleep','immune_assassination','immune_common5','immune_sleep_confusion',
+               'thunder_half','earth_half','fire_half'}
+    item_ids = set(inventory.get('resource_item_ids', []))
+    equipment_items = inventory.setdefault('equipment_items', {})
+    if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
+    for item in data['items']:
+        if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:
+            raise ValueError('Invalid equipment item fields')
+        identity = integer(item['id'],369,65535,'equipment ID')
+        if identity in item_ids:raise ValueError('Duplicate equipment ID')
+        item_ids.add(identity)
+        slot = integer(item['slot'],1,3,'equipment slot')
+        integer(item['compatibility'],1,0xffffffff,'equipment compatibility')
+        reference = integer(item['reference'],177,336,'equipment reference')
+        if str(reference) not in combat['equipment']:raise ValueError('Unknown equipment reference')
+        for field in ('name','description'):
+            if not isinstance(item[field],str) or not item[field]:raise ValueError('Missing equipment text')
+        if len(item['name'])>4:raise ValueError('Equipment name exceeds four cells')
+        # Forge effect row spans x=48..279 with the original 8/16px glyphs.
+        description = item['description']
+        if any(char in description for char in '\r\n\t') or sum(8 if ord(char)<128 else 16 for char in description)>232:
+            raise ValueError(f'Equipment {identity} description exceeds one line (232 pixels)')
+        for view in ('menu','battle'):
+            if set(item[view]) != {'attack','defense','intelligence','speed'}:raise ValueError('Invalid equipment statistics')
+            for stat in ('attack','defense'):integer(item[view][stat],0,65535,stat)
+            for stat in ('intelligence','speed'):integer(item[view][stat],-128,127,stat)
+        effect = item['effect']
+        if set(effect) not in ({'id','percent'},{'id','percent','inherited_horse'}) or effect['id'] not in effects:
+            raise ValueError('Unknown equipment passive')
+        integer(effect['percent'],1,100,'passive percent')
+        if 'inherited_horse' in effect:integer(effect['inherited_horse'],337,352,'inherited horse')
+        equipment_items[str(identity)] = {'slot':slot,'compatibility':item['compatibility'],'sellable':False}
+        for table, default in [(inventory['prices'],0),(inventory['types'],0),(interface['shop']['types'],0),
+                               (interface['item_names'],[]),(interface['item_descriptions'],[])]:
+            while len(table)<=identity:table.append(copy.deepcopy(default))
+        inventory['prices'][identity] = 0  # No sale price is supplied by the design.
+        inventory['types'][identity] = inventory['types'][reference]
+        interface['shop']['types'][identity] = interface['shop']['types'][reference]
+        interface['item_names'][identity] = [register(char,font['glyphs'],'equipment name') for char in item['name'].ljust(4,'　')]
+        interface['item_descriptions'][identity] = [register(char,font['glyphs'],'equipment description') for char in item['description']]
+        inventory['field_equipment_rows'][str(identity)] = {**item['menu'],'compatibility':item['compatibility']}
+        row = {**item['battle'],'type':0,'hit_group':0,'critical_group':0,'passive':effect}
+        for table in ('equipment','skill_equipment_rows','weapon_attack_rows'):combat[table][str(identity)] = copy.deepcopy(row)
+        combat['skill_equipment_rows'][str(identity)]['intelligence'] &= 255
+        words = interface['shop']['definitions']
+        while len(words)<(identity+1)*12:words.append(0)
+        stats = item['menu']
+        words[identity*12:(identity+1)*12] = [stats['attack']>>8,stats['attack']&255,stats['defense']>>8,stats['defense']&255,
+                                           stats['intelligence']&255,stats['speed']&255,0,0,0,0,0,item['compatibility']&255]
+    inventory['resource_item_ids'] = sorted(item_ids)
+    valid_items = set(range(1, 353)) | set(inventory.get('resource_item_ids', []))
+    enemies = {row['id'] for row in combat['enemies']}
+    def amount(row, location):
+        if set(row) != {'item', 'quantity'}:
+            raise ValueError(location + ': expected item and quantity')
+        item = integer(row['item'], 1, 65535, location)
+        if item not in valid_items:
+            raise ValueError(location + ': unknown or non-tradable item')
+        integer(row['quantity'], 1, 99, location)
+    if not isinstance(data['recipes'], list) or len(data['recipes']) > 4096:
+        raise ValueError('Invalid recipe list')
+    ids = set()
+    pairs = set()
+    for recipe in data['recipes']:
+        if set(recipe) != {'id', 'product', 'materials', 'gold'}:
+            raise ValueError('Invalid recipe fields')
+        identity = recipe['id']
+        if not isinstance(identity, str) or not identity or len(identity) > 128 or identity in ids:
+            raise ValueError('Invalid or duplicate recipe ID')
+        ids.add(identity)
+        amount(recipe['product'], identity + '/product')
+        integer(recipe['gold'], 0, 9999999, identity + '/gold')
+        if not isinstance(recipe['materials'], list) or len(recipe['materials']) != 2:
+            raise ValueError(identity + ': V4 requires exactly two materials')
+        for row in recipe['materials']:
+            amount(row, identity + '/materials')
+            if row['quantity'] != 1:raise ValueError(identity + ': V4 material quantity must be one')
+        pair = tuple(sorted(row['item'] for row in recipe['materials']))
+        if pair in pairs:raise ValueError(identity + ': duplicate unordered material pair')
+        pairs.add(pair)
+    data['recipes'].sort(key=lambda row:(row['product']['item'],row['id']))
+    dependencies = {}
+    for recipe in data['recipes']:
+        dependencies.setdefault(recipe['product']['item'],set()).update(row['item'] for row in recipe['materials'])
+    visited, visiting = set(), set()
+    def visit(item):
+        if item in visiting:raise ValueError('Cyclic crafting recipe dependency')
+        if item in visited:return
+        visiting.add(item)
+        for material in dependencies.get(item,()):
+            if material in dependencies:visit(material)
+        visiting.remove(item);visited.add(item)
+    for item in dependencies:visit(item)
+    if not isinstance(data['drops'], list):
+        raise ValueError('Invalid drop list')
+    seen = set()
+    for table in data['drops']:
+        if set(table) != {'enemy', 'entries'}:
+            raise ValueError('Invalid drop table fields')
+        integer(table['enemy'], 1, 65535, 'drop enemy')
+        if table['enemy'] not in enemies or table['enemy'] in seen:
+            raise ValueError('Unknown or duplicate drop enemy')
+        seen.add(table['enemy'])
+        if not isinstance(table['entries'], list) or not table['entries']:
+            raise ValueError('Empty drop entries')
+        total = 0
+        for entry in table['entries']:
+            if set(entry) != {'item', 'quantity', 'chance'}:
+                raise ValueError('Invalid drop entry')
+            amount({key: entry[key] for key in ('item', 'quantity')}, 'drop')
+            total += integer(entry['chance'], 1, 10000, 'drop chance')
+        if total > 10000:
+            raise ValueError('Mutually exclusive drop probabilities exceed 100%')
+    first_wins=set()
+    for row in data['first_wins']:
+        if set(row)!={'enemy','item','quantity'}:raise ValueError('Invalid first-win reward')
+        enemy=integer(row['enemy'],1,65535,'first-win enemy')
+        if enemy not in enemies or enemy in first_wins:raise ValueError('Unknown or duplicate first-win enemy')
+        first_wins.add(enemy)
+        amount({'item':row['item'],'quantity':row['quantity']},'first-win reward')
+    data['labels'] = {name: [register(char, font['glyphs'], 'economy/' + name) for char in text]
+                      for name, text in LABELS.items()}
+    encode = lambda value: (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    return {'economy.json': encode(data), 'font_glyphs.json': encode(font), 'original_inventory.json':encode(inventory),
+            'original_combat.json':encode(combat), 'original_interface.json':encode(interface)}

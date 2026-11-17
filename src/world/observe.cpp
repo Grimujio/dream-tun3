@@ -30,7 +30,7 @@ Json WorldSession::observe() const {
         {"remembered_formation",rememberedFormation},{"characters",characters},
         {"animation",{{"frozen",freezeWalkAnimation},{"disabled",disabledAnimationRoles}}},
         {"role_visibility",roleVisibilityState},
-        {"selector",selector},{"gold",gold},{"progress_flags",progressFlags},
+        {"selector",selector},{"gold",gold},{"loot",lootProgress.encode()},{"progress_flags",progressFlags},
         {"conversation_stages",conversationStages},{"npc_visibility",npcVisibilityState},{"attributes_crc32",attributesCrc},
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},{"reaction",reaction.snapshot()},{"visible_scene_objects",visibleSceneObjects},{"screen_overlay",screenOverlay},{"field",field.snapshot()},{"wave",fieldWave.snapshot()},{"pulse",palettePulse.snapshot()},
         {"flash",flash.snapshot()},{"live_palette",livePalette},{"target_palette",targetPalette},{"fade",Json::array({fadeMode,fadeStep,fadeMask,fadeRate,characterPaletteShift})},

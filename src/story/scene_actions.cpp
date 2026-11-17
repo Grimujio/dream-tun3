@@ -8,9 +8,12 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
     const auto op=instruction.at("op").get<std::string>();
     if(op=="stage_roles"){
         auto candidate=instances;
+        auto presented=presentedPartyRoles;
         std::set<std::string> declared;
         for(const auto& row:instruction.at("actors")){
             const auto role=row.at("actor").get<std::string>();
+            const auto& partyRoles=events.at("party_roles");
+            if(std::find(partyRoles.begin(),partyRoles.end(),Json(role))!=partyRoles.end())presented.insert(role);
             if(!declared.insert(role).second)throw std::runtime_error("Duplicate staged role: "+role);
             const auto& typed=row.at("reference");
             const auto id=unsigned(json_checks::bounded(typed.at("id"),0xffffffff));
@@ -37,6 +40,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             candidate.place(std::move(actor));
         }
         instances=std::move(candidate);
+        presentedPartyRoles=std::move(presented);
     }
     else if(op=="move_roles")queueRoleMovement(instruction);
     else if(op=="step_actor")queueRoleStep(instruction);
@@ -93,6 +97,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         auto candidate=instances;
         synchronizeFormation(roster.snapshot(),candidate);
         instances=std::move(candidate);
+        presentedPartyRoles={formationRole(0)};
     }
     else if(op=="grid_walk_animation"){
         if(!instruction.at("frozen").is_boolean())throw std::runtime_error("Invalid grid walk animation policy");

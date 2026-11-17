@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/original_combat.hpp"
+#include "tt/original_inventory.hpp"
 #include "tt/original_palette.hpp"
 #include "tt/original_effect_motion.hpp"
 #include "tt/original_character_resources.hpp"
@@ -26,6 +27,8 @@ public:
     void castNotice(unsigned identity,bool item,bool enemy);
     void clearNotice(){bannerKind=-1;}
     void resultNotice(BattleNotice notice,unsigned actor=0,unsigned value=0,unsigned skill=0,bool enemy=false);
+    void resultLoot(const LootLine& reward);
+    const std::optional<LootLine>& lootNotice() const {return currentLoot;}
     void fadeOut();
     bool skillEffect(const CombatSetup& setup,unsigned skill,unsigned target,unsigned caster=8);
     bool skillEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,unsigned caster=8);
@@ -56,6 +59,7 @@ public:
     std::array<bool,8> flash{},flashWhite{};
 private:
     const Content& content;Json definitions;
+    std::optional<LootLine> currentLoot;
     OriginalCharacterResources characterResources;
     std::map<std::string,SpriteBank> characterBanks;
     std::map<unsigned,std::string> actorLibraries,hitLibraries;

@@ -42,7 +42,7 @@ bool StoryRuntime::matches(const Json& condition,const PartyRoster& party){
 }
 void StoryRuntime::load(const Content& content,const OriginalCharacterCatalog& catalog,const Json& events){
     std::vector<StoryProgram> candidate;std::set<std::string> identities;
-    const ResourceBundle resources(content.root);
+    const ResourceBundle resources(content);
     for(const auto& source:storySources(content)){
         const auto raw=resources.json(source.story.lexically_relative(content.root).generic_u8string());
         json_checks::fields(raw,{"schema","identity","program","order","after","dialogues"});

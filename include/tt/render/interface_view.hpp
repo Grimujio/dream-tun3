@@ -14,6 +14,7 @@ public:
     explicit InterfaceView(const Content& content);
     std::vector<uint32_t> menu(const WorldSession& world) const;
     std::vector<uint32_t> shop(const WorldSession& world) const;
+    std::vector<uint32_t> crafting(const WorldSession& world) const;
     std::vector<uint32_t> battle(const OriginalBattle& runtime,const BattleMenuState& menu,const OriginalInventory& inventory,bool withCursors=true) const;
     void treasure(const WorldSession& world,std::vector<uint32_t>& pixels,const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor) const;
 private:

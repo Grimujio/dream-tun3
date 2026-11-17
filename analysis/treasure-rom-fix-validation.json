@@ -1,0 +1,48 @@
+{
+  "status": "passed_sampled_delivery",
+  "scope": "Original ROM field treasure sprites; 165 coordinate-bearing records on 64 maps share one domain and rendering path",
+  "original_bin": {
+    "sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+    "draw_routine": "0x118E2",
+    "closed_sprite": "0x32",
+    "open_sprite": "0x33",
+    "sprite_table": "0x1507C",
+    "sprite_definitions": ["0x154CA", "0x154D4"],
+    "art_offset": "0x5B152",
+    "art_sha256": "391d37d2f5906a8631f51b05c81488e1c08dda23c25f5d626d1fef291414e23c",
+    "note": "REA opened the raw m68k BIN but its configured providers could not analyze this format on Windows. Capstone disassembly of the same BIN established the routine and pointers; exact sprite bytes were extracted from the BIN."
+  },
+  "implementation": {
+    "resource": "editable_assets/treasure/field_containers.png",
+    "domain": "OriginalInventory::worldTreasures, collectWorldTreasure, addKey and reset own the relevant runtime encodings",
+    "render": "WorldSession::render consumes WorldTreasure views and draws ROM frames with scene palette bank 2",
+    "reward": "FieldInteraction::awardTreasure prepares candidate inventory, gold and roster before commit",
+    "memory": "AGENTS.md and README.md prohibit UI/render/test code from manipulating treasure collection slots directly"
+  },
+  "validation": {
+    "resource_compile": "passed; 4614 resources",
+    "release_build": "passed; tunshi_game.exe",
+    "sampled_maps": [
+      {"map": 512, "visual": 512, "cell": 534, "result": "real treasure interaction changed 180 sprite pixels from closed to open"},
+      {"map": 1026, "visual": 1028, "cell": 228, "result": "real treasure interaction changed 180 sprite pixels from closed to open"}
+    ],
+    "tests": ["field_treasure", "world_view", "event_domain"],
+    "tests_result": "3/3 passed",
+    "package": "build/package-treasure-domain",
+    "package_files": 4622,
+    "isolated_startup_smoke": "passed; exit 0, 228 simulated frames, no real user saves used",
+    "not_executed": "Other 62 coordinate-bearing maps were not individually rendered; the same map-independent domain and renderer path applies to all."
+  },
+  "fingerprints": {
+    "source_id": "229adf73fb99234c6ba760df7d8dc9f3bc2b219359d9027ebcd92770716e9bf2",
+    "content_id": "f9c12c6efdd9eb765f179772ab4050d14223ab5c850957e78c21563fd7fc9cff",
+    "executable_sha256": "4434b4f82a247a9aa190140133effe3aa666026135b5918ffea6fb827d0acc42",
+    "AGENTS.md": "59a61aabbdb3d7c98f7cb642af647dce2c0ab702be1962eda2b319fca6be68d2",
+    "include/tt/original_inventory.hpp": "690e24303fe3d1e9009dc895ab5d5a5f69dc1df021329afa88c7ae1b86ad882f",
+    "src/inventory/inventory.cpp": "95c4ed7e0d40a95067db64bd46376420f87012c94804c3339920b0b1b3716bb8",
+    "src/ui/treasure.cpp": "6286373e3fad730e78cd47d093d77df797155b2a45d06bfbbb0805db7e7c3491",
+    "src/world/session.cpp": "44830997237ca1548f7b2fb6c7a5eeffaa049e681d91a0c80eaf4de3d60b4641",
+    "src/render/world_composition.cpp": "0f04f812c3d36d926198063d363793c905b99935d748327e3750478e775aed60",
+    "editable_assets/treasure/field_containers.png": "16a63e20d2736c95dfa998b4938f9aca3af7227fb6fff772988fc4e87f33c1cd"
+  }
+}

@@ -53,7 +53,7 @@ int main(int argc,char** argv){try{
         const auto after=world.sceneActors().actor(actor).position;
         check(after.pose==before.pose&&after.direction==before.direction&&after.conversation==group,"NPC closing lost facing or group identity");
         check(world.party().encode()==party,"NPC dialogue changed permanent party records");
-        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==4&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
+        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==5&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
         const auto save=output/("npc-"+std::to_string(scenario)+".json");world.saveFile(save);
         auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(0);
@@ -84,13 +84,14 @@ int main(int argc,char** argv){try{
         for(unsigned mutation=0;mutation<2;++mutation){
             auto bad=definition;const std::string name=mutation==0?"npc_dialogues.json":"story_campaign.json";
             if(mutation==0)bad["resources"][name]["groups"][group]["profiles"][definition.at("stage").get<std::string>()]["continuation"]["yes"]="missing";
-            else bad["resources"][name]["nodes"][u8"问话任务/接受/补药"]["value"]=369;
+            // 369 is now a registered forged shield; use a genuinely unknown reward identity.
+            else bad["resources"][name]["nodes"][u8"问话任务/接受/补药"]["value"]=65535;
             const auto badRoot=tt::test::sourceFixtureBundle(source,output/("invalid-"+std::to_string(mutation)),bad);
             tt::ResourceBundle(badRoot).json(name); // The signed fixture is coherent before domain validation.
             bool rejected=false;try{tt::Content badContent(badRoot);tt::WorldSession invalid(badContent);}catch(const std::exception&){rejected=true;}
             check(rejected,"Invalid named NPC continuation or reward was accepted");
         }
     }
-    std::cout<<"PASS constructed named NPC choice/direct/end, services, v4 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
+    std::cout<<"PASS constructed named NPC choice/direct/end, services, v5 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
     return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

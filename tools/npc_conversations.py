@@ -104,8 +104,14 @@ def compile_project_conversations(manifest, authored, documents, source_root, ba
         fields(scene, ('actors',))
         if not isinstance(scene['actors'], list):
             raise ValueError('Invalid NPC map actor list')
+        roles = set()
         for actor in scene['actors']:
-            fields(actor, ('name', 'graphic', 'position', 'facing', 'conversation', 'visible', 'layout'), ('roaming',))
+            fields(actor, ('name', 'graphic', 'position', 'facing', 'conversation', 'visible', 'layout'), ('roaming', 'role'))
+            if 'role' in actor:
+                role = name(actor['role'])
+                if role not in authored['actors'] or role in roles:
+                    raise ValueError('Unknown or duplicate NPC scene role: ' + role)
+                roles.add(role)
             actor_name = name(actor['name'])
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)

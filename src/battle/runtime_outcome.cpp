@@ -2,7 +2,7 @@
 
 namespace tt {
 void OriginalBattle::beginOutcome(BattlePhase result){
-    phase=outcome=result;resultSlot=resultShare=resultRemaining=resultFadeSteps=0;resultGrew=false;
+    phase=outcome=result;resultSlot=resultShare=resultRemaining=resultFadeSteps=resultLootIndex=0;resultGrew=false;
     if(result==BattlePhase::Victory){
         resultStage=0;resultTicks=16;emitSound(0x13);view.resultNotice(BattleNotice::Victory);
         for(unsigned i=0;i<state.clock.allyCount;++i)if(!(state.units[i].flags&64)){state.units[i].flags&=0xe0;state.units[i].statusFrame=0;view.pose(state,i,"victory");}
@@ -18,7 +18,11 @@ void OriginalBattle::stepOutcome(uint8_t pressed){
     if(pressed&0xf0)resultTicks=1;
     if(--resultTicks)return;
     if(resultStage==0){resultShare=xpReward/unsigned(living(true).size());view.resultNotice(BattleNotice::Experience,0,resultShare);resultStage=1;resultTicks=180;return;}
-    if(resultStage==1){view.resultNotice(BattleNotice::Gold,0,goldReward);resultStage=2;resultRemaining=resultShare;resultTicks=180;return;}
+    if(resultStage==1){view.resultNotice(BattleNotice::Gold,0,goldReward);resultStage=10;resultRemaining=resultShare;resultTicks=180;return;}
+    if(resultStage==10){
+        if(resultLootIndex<lootRewards.size()){view.resultLoot(lootRewards[resultLootIndex++]);resultTicks=180;return;}
+        resultStage=2;resultTicks=1;return;
+    }
     resultTicks=60;
     if(resultStage==3){auto& c=state.party[resultSlot];++c.level;view.resultNotice(BattleNotice::Level,state.units[resultSlot].id&127);resultStage=4;return;}
     if(resultStage==4){

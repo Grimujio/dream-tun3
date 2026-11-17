@@ -2,9 +2,17 @@
 #include <array>
 #include <fstream>
 #include <limits>
+#include <mutex>
 #include <stdexcept>
 
 namespace tt {
+struct ResourceBundleData {
+    fs::path root;
+    Json files;
+    std::string contentId;
+    mutable std::mutex decodedMutex;
+    mutable std::map<std::string,std::shared_ptr<const Json>> decoded;
+};
 namespace {
 uint32_t rotate(uint32_t value,unsigned bits){return (value>>bits)|(value<<(32-bits));}
 bool hashString(const Json& value){
@@ -58,7 +66,10 @@ std::string sha256(std::string_view bytes){
     return result;
 }
 
-ResourceBundle::ResourceBundle(const fs::path& directory):root(fs::canonical(directory)){
+ResourceBundle::ResourceBundle(const fs::path& directory){
+    auto candidate=std::make_shared<ResourceBundleData>();
+    auto& root=candidate->root;auto& files=candidate->files;auto& contentId=candidate->contentId;
+    root=fs::canonical(directory);
     const auto manifest=readJson(root/"build-manifest.json");
     if(!manifest.at("schema").is_number_integer() || manifest.at("schema")!=2
        || !manifest.at("files").is_object() || !manifest.at("inputs").is_object()
@@ -74,9 +85,16 @@ ResourceBundle::ResourceBundle(const fs::path& directory):root(fs::canonical(dir
            || !entry.value().at("bytes").is_number_unsigned() || !hashString(entry.value().at("sha256")))
             throw std::runtime_error("Invalid resource manifest entry: "+entry.key());
     }
+    data=std::move(candidate);
 }
+ResourceBundle::ResourceBundle(const Content& content):data(content.resourceData){
+    if(!data)throw std::runtime_error("Content resource context is not initialized");
+}
+bool ResourceBundle::contains(const std::string& name) const {return data->files.contains(name);}
+const std::string& ResourceBundle::identity() const {return data->contentId;}
 
 fs::path ResourceBundle::path(const std::string& name) const {
+    const auto& root=data->root;const auto& files=data->files;
     if(!resourceName(name) || !files.contains(name))throw std::runtime_error("Undeclared resource: "+name);
     const auto path=fs::canonical(root/fs::u8path(name));
     const auto relative=path.lexically_relative(root);
@@ -84,6 +102,7 @@ fs::path ResourceBundle::path(const std::string& name) const {
     return path;
 }
 std::string ResourceBundle::bytes(const std::string& name) const {
+    const auto& files=data->files;
     const auto path=this->path(name);
     const auto& entry=files.at(name);const auto size=entry.at("bytes").get<uint64_t>();
     std::ifstream input(path,std::ios::binary|std::ios::ate);
@@ -95,7 +114,21 @@ std::string ResourceBundle::bytes(const std::string& name) const {
     return data;
 }
 Json ResourceBundle::json(const std::string& name) const {
-    try{return Json::parse(bytes(name));}
+    try{
+        // File checks remain per access; only decoding of identical verified bytes is shared.
+        const auto raw=bytes(name);
+        std::shared_ptr<const Json> value;
+        {
+            std::lock_guard<std::mutex> lock(data->decodedMutex);
+            const auto found=data->decoded.find(name);if(found!=data->decoded.end())value=found->second;
+        }
+        if(!value){
+            auto parsed=std::make_shared<const Json>(Json::parse(raw));
+            std::lock_guard<std::mutex> lock(data->decodedMutex);
+            value=data->decoded.emplace(name,std::move(parsed)).first->second;
+        }
+        return *value;
+    }
     catch(const std::exception& error){throw std::runtime_error(name+": "+error.what());}
 }
 }

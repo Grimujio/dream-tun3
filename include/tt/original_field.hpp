@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/core/content.hpp"
+#include "tt/core/resource_bundle.hpp"
 #include <array>
 #include <optional>
 namespace tt {
@@ -30,7 +30,7 @@ public:
     Json snapshot() const;
     void restore(const Json& state,unsigned map);
 private:
-    fs::path root;
+    ResourceBundle resources;
     struct MovementRules {unsigned step,chaseDistance,terrainLimit;};
     static unsigned tickMask(const FieldContext& c,unsigned step);
     bool pathBlocked(const FieldContext& c,const FieldActor& actor,unsigned terrainLimit) const;

@@ -40,8 +40,8 @@ add_library(tunshi_core
   src/ui/field_recovery.cpp
   src/world/session.cpp
   src/world/party.cpp
-  src/world/save.cpp
   src/world/save_slots.cpp
+  src/world/save.cpp
   src/world/motion.cpp
   src/world/scene_motion.cpp
   src/world/scene_metadata.cpp
@@ -73,6 +73,7 @@ add_library(tunshi_core
   src/scene/ensemble.cpp
   src/rules/combat_rules.cpp
   src/rules/accessory_bonuses.cpp
+  src/rules/equipment_effects.cpp
   src/rules/random.cpp
   src/rules/combat_clock.cpp
   src/rules/combat_ai.cpp
@@ -81,6 +82,7 @@ add_library(tunshi_core
   src/rules/combat_spells.cpp
   src/rules/combat_effects.cpp
   src/inventory/inventory.cpp
+  src/inventory/economy.cpp
   src/battle/runtime.cpp
   src/battle/runtime_escape.cpp
   src/battle/runtime_outcome.cpp
@@ -115,6 +117,26 @@ include(CTest)
 set(TUNSHI_TEST_CONTENT "${CMAKE_CURRENT_BINARY_DIR}/resources" CACHE PATH "Compiled runtime resources used by tests")
 option(TUNSHI_RESOURCE_TOOL_TESTS "Run Python/Pillow authoring and resource compiler checks" OFF)
 if(BUILD_TESTING)
+  add_executable(equipment_effect_tests tests/equipment_effect_tests.cpp)
+  target_link_libraries(equipment_effect_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(equipment_effect_tests PRIVATE -static)
+  endif()
+  add_executable(armor_crafting_tests tests/armor_crafting_tests.cpp)
+  target_link_libraries(armor_crafting_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(armor_crafting_tests PRIVATE -static)
+  endif()
+  add_executable(economy_integration_tests tests/economy_integration_tests.cpp)
+  target_link_libraries(economy_integration_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(economy_integration_tests PRIVATE -static)
+  endif()
+  add_executable(inventory_transaction_tests tests/inventory_transaction_tests.cpp)
+  target_link_libraries(inventory_transaction_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(inventory_transaction_tests PRIVATE -static)
+  endif()
   add_executable(final_battle_capture tests/final_battle_capture.cpp)
   target_link_libraries(final_battle_capture PRIVATE tunshi_core)
   if(MINGW)
@@ -128,11 +150,17 @@ if(BUILD_TESTING)
   # Test executables parse narrow argv as UTF-8. Use paths relative to CTest's
   # build-directory working directory to keep the checkout path out of argv.
   file(RELATIVE_PATH test_content "${CMAKE_CURRENT_BINARY_DIR}" "${TUNSHI_TEST_CONTENT}")
+  add_test(NAME equipment_effect COMMAND equipment_effect_tests "${test_content}")
+  add_test(NAME armor_crafting COMMAND armor_crafting_tests "${test_content}")
+  add_test(NAME economy_integration COMMAND economy_integration_tests "${test_content}" "test-output/economy-integration")
+  add_test(NAME inventory_transaction COMMAND inventory_transaction_tests "${test_content}")
   add_test(NAME mainline_opening_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-opening-route.json" "test-output/natural-opening-route")
   add_test(NAME mainline_first_journey_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-first-journey-route.json" "test-output/natural-first-journey-route")
   add_test(NAME mainline_northeast_cave_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-northeast-cave-route.json" "test-output/natural-northeast-cave-route")
   add_test(NAME mainline_yuanshu_approach_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-yuanshu-approach-route.json" "test-output/natural-yuanshu-approach-route")
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME economy_tools COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/economy_tool_tests.py" "${TUNSHI_TEST_CONTENT}")
+  set_tests_properties(economy_tools PROPERTIES ENVIRONMENT "PYTHONUTF8=1")
   set(current_source_fixtures "${CMAKE_CURRENT_BINARY_DIR}/test-output/current-source-fixtures")
   add_test(NAME current_source_fixtures COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/current_source_fixtures.py"
     --base "${TUNSHI_TEST_CONTENT}" --output "${current_source_fixtures}")
@@ -194,7 +222,7 @@ if(BUILD_TESTING)
       target_link_options(win32_presentation_tests PRIVATE -static)
     endif()
     add_test(NAME win32_presentation COMMAND win32_presentation_tests "${test_content}")
-    foreach(mode opening world audio records)
+    foreach(mode opening world audio records startup)
       if(mode STREQUAL "world")
         set(smoke_flag --smoke)
       else()
@@ -239,6 +267,9 @@ if(BUILD_TESTING)
   add_executable(world_view_tests tests/world_view_tests.cpp)
   target_link_libraries(world_view_tests PRIVATE tunshi_core)
   add_test(NAME world_view COMMAND world_view_tests "${test_content}")
+  add_executable(field_treasure_tests tests/field_treasure_tests.cpp)
+  target_link_libraries(field_treasure_tests PRIVATE tunshi_core)
+  add_test(NAME field_treasure COMMAND field_treasure_tests "${test_content}")
   add_executable(scene_motion_tests tests/scene_motion_tests.cpp)
   target_link_libraries(scene_motion_tests PRIVATE tunshi_core)
   add_test(NAME scene_motion COMMAND scene_motion_tests "${test_content}")

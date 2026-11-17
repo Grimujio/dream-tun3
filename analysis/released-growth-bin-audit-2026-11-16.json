@@ -1,0 +1,13 @@
+{
+  "scope": "releases/1.2.0/publication/content 的七名原版角色初始属性、逐级成长和经验需求，与原始 BIN 提取表逐项核对",
+  "original_bin": "D:/code/吞食天地3穿墙版.bin",
+  "original_bin_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "bin_derived_reference": "D:/code/new_tun3/new-tun3/native/content/original_combat.json",
+  "reference_source_rom_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "characters": ["刘备", "关羽", "张飞", "诸葛亮", "赵云", "马超", "黄忠"],
+  "growth_rows_per_character": 99,
+  "growth_row_differences": 0,
+  "initial_field_differences": 0,
+  "growth_fields": ["HP 增量", "MP 增量", "力量增量", "防御增量", "智力增量", "速度增量", "升级经验"],
+  "note": "姜维是项目新增角色，原始 BIN 没有对应成长表。本地新设计曲线与发布包和原始 BIN 均不同，未纳入本次发布包对照。"
+}

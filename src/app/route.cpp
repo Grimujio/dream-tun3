@@ -22,7 +22,7 @@ struct Route {
     bool usedB=false,usedBNavigation=false;
     std::string leaderRole,lastNode;
     Route(const tt::Content& content,unsigned maximum):world(content),limit(maximum){
-        tt::ResourceBundle resources(content.root);events=resources.json("original_events.json");progress=resources.json("map_progress.json");
+        tt::ResourceBundle resources(content);events=resources.json("original_events.json");progress=resources.json("map_progress.json");
         inventoryDefinitions=resources.json("original_inventory.json");
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
@@ -315,7 +315,7 @@ int main(int argc,char** argv){try{
     tt::fs::create_directories(output);const auto plan=tt::readJson(tt::fs::u8path(argv[2]));
     const tt::Content content(tt::fs::u8path(argv[1]));Route route(content,plan.value("max_frames",100000u));
     bool passed=true;std::string error;try{route.run(plan);}catch(const std::exception& failure){passed=false;error=failure.what();}
-    auto report=route.report(passed,error);report["content_id"]=tt::ResourceBundle(content.root).identity();report["route_sha256"]=tt::sha256(plan.dump());
+    auto report=route.report(passed,error);report["content_id"]=tt::ResourceBundle(content).identity();report["route_sha256"]=tt::sha256(plan.dump());
     std::ofstream file(output/"report.json");file<<report.dump(2)<<'\n';if(!file)throw std::runtime_error("Cannot write route report");
     if(route.world.canSave())route.world.saveFile(output/"checkpoint.json");
     std::cout<<(passed?"PASS ":"FAIL ")<<route.frames<<" natural input frames: "<<error<<'\n';return passed?0:1;

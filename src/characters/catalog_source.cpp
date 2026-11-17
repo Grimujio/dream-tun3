@@ -23,7 +23,7 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
 }
 OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& content,const Json& combat){
     const OriginalCharacterResources resources(content);
-    const ResourceBundle bundle(content.root);
+    const ResourceBundle bundle(content);
     std::vector<OriginalCharacterDefinition> definitions;
     for(const auto& entry:resources.characters()){
         const auto raw=bundle.json(entry.at("definition_file").get<std::string>());

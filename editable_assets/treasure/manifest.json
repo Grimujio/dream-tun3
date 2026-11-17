@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "source": "field_containers.png",
+  "resource": "assets/field_containers.bin",
+  "closed_frame": 50,
+  "open_frame": 51,
+  "rom_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "rom_offset": 373074,
+  "packed_sha256": "391d37d2f5906a8631f51b05c81488e1c08dda23c25f5d626d1fef291414e23c"
+}

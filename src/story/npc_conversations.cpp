@@ -6,7 +6,7 @@
 
 namespace tt {
 void validateNpcConversations(const Content& content,const Json& graph,const Json& extra){
-    const ResourceBundle resources(content.root);
+    const ResourceBundle resources(content);
     const auto dialogues=resources.json("npc_dialogues.json");
     const auto scenes=resources.json("npc_scenes.json");
     json_checks::fields(dialogues,{"schema","groups"});

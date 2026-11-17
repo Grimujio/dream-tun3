@@ -7,7 +7,7 @@ namespace tt {
 std::vector<StorySource> storySources(const Content& content){
     std::vector<StorySource> result;std::set<fs::path> stories;std::set<std::string> names;
     // This resolver checks canonical containment and file existence, including links.
-    const ResourceBundle resources(content.root);
+    const ResourceBundle resources(content);
     const auto add=[&](const Json& row,const std::string& program){
         const auto story=resources.path(row.at("story_file").get<std::string>());
         const auto font=resources.path(row.at("font_file").get<std::string>());

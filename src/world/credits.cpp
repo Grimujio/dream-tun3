@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalCredits::OriginalCredits(const Content& content):definitions(ResourceBundle(content.root).json("original_credits.json")){
+OriginalCredits::OriginalCredits(const Content& content):definitions(ResourceBundle(content).json("original_credits.json")){
     if(definitions.at("schema")!=1||definitions.at("cards").size()!=7)throw std::runtime_error("Invalid credits resource");
-    const ResourceBundle resources(content.root);
+    const ResourceBundle resources(content);
     for(const auto& file:definitions.at("files")){
         const auto name=file.at("file").get<std::string>();unsigned size=file.at("bytes");if(!size||size>65536)throw std::runtime_error("Invalid credit asset length");
         const auto raw=resources.bytes(name);if(raw.size()!=size)throw std::runtime_error("Credit asset length mismatch");

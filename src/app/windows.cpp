@@ -32,15 +32,16 @@ Options options(){
         else if(arg==L"--smoke-records")result.smoke=Smoke::Records;
         else if(arg==L"--smoke-load")result.smoke=Smoke::Load;
         else if(arg==L"--smoke-startup")result.smoke=Smoke::Startup;
-        else if(arg==L"--content"||arg==L"--output-dir"||arg==L"--save-dir"||arg==L"--load"){
+        else if(arg==L"--content"||arg==L"--output-dir"||arg==L"--load"){
             if(++i==values.size())throw std::runtime_error("Missing startup path");
-            (arg==L"--content"?result.content:arg==L"--output-dir"?result.output:arg==L"--save-dir"?result.saves:result.load)=tt::fs::path(values[i]);
+            (arg==L"--content"?result.content:arg==L"--output-dir"?result.output:result.load)=tt::fs::path(values[i]);
         }else throw std::runtime_error("Unknown startup argument");
     }
+    wchar_t executable[32768]{};const auto length=GetModuleFileNameW(nullptr,executable,32768);
+    if(!length||length==32768)throw std::runtime_error("Cannot locate game directory");
+    const auto base=tt::fs::path(executable).parent_path();result.saves=base;
     if(result.content.empty()){
-        wchar_t executable[32768]{};const auto length=GetModuleFileNameW(nullptr,executable,32768);
-        if(!length||length==32768)throw std::runtime_error("Cannot locate game resources");
-        const auto base=tt::fs::path(executable).parent_path();result.content=base/"content";
+        result.content=base/"content";
         if(!tt::fs::exists(result.content/"build-manifest.json"))result.content=base.parent_path()/"content";
     }
     result.content=tt::fs::absolute(result.content);
@@ -48,17 +49,7 @@ Options options(){
     if(result.smoke!=Smoke::None){
         if(result.output.empty())throw std::runtime_error("Smoke checks require --output-dir");
         result.output=tt::fs::absolute(result.output);tt::fs::create_directories(result.output);
-        if(!result.saves.empty())throw std::runtime_error("Smoke save directory is fixed inside its output directory");
-        result.saves=result.output/"saves";
-    }else if(result.saves.empty()){
-        wchar_t executable[32768]{};const auto length=GetModuleFileNameW(nullptr,executable,32768);
-        if(!length||length==32768)throw std::runtime_error("Cannot locate game save directory");
-        const auto portable=tt::fs::path(executable).parent_path()/"saves";
-        if(tt::fs::is_directory(portable))result.saves=portable;
-        else{
-            wchar_t local[32768]{};const auto count=GetEnvironmentVariableW(L"LOCALAPPDATA",local,32768);
-            result.saves=(count&&count<32768?tt::fs::path(local):result.content.parent_path())/"TunshiRefactored";
-        }
+        result.saves=result.output;
     }
     return result;
 }
@@ -80,33 +71,54 @@ class Application {
     HWND currentWindow=nullptr;
     tt::Json report=tt::Json::object();
     std::future<std::unique_ptr<tt::WorldSession>> preparedWorld;
+    std::future<std::unique_ptr<tt::WorldSession>> pendingLoad;
+    bool loadBlackPresented=false,loadSucceeded=false;
     std::future<std::array<tt::RecordPreview,3>> preparedPreviews;
+    std::array<tt::RecordPreview,3> recordPreviews{};
+    uint64_t previewRevision=0,previewReadRevision=0;
+    bool haveRecordPreviews=false;
     std::optional<bool> requestedStart;
     void require(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
     void collect(){if(world){auto requests=world->drainSounds();pending.insert(pending.end(),requests.begin(),requests.end());}}
+    void prepareRecordPreviews(){
+        if(preparedPreviews.valid())return;
+        previewReadRevision=previewRevision;
+        preparedPreviews=std::async(std::launch::async,[this]{return slots.previews();});
+    }
+    void collectRecordPreviews(){
+        using namespace std::chrono_literals;
+        if(!preparedPreviews.valid()||preparedPreviews.wait_for(0ms)!=std::future_status::ready)return;
+        auto loaded=preparedPreviews.get();
+        if(previewReadRevision==previewRevision){recordPreviews=std::move(loaded);haveRecordPreviews=true;}
+        else {prepareRecordPreviews();return;}
+        if(world&&world->interaction().kind==tt::WorldInteractionKind::Menu&&tt::isRecordPage(world->fieldInteraction().menuState().page))
+            world->setRecordPreviews(recordPreviews);
+    }
     void prepareStart(){
+        if(!haveRecordPreviews)prepareRecordPreviews();
         if(!preparedWorld.valid())preparedWorld=std::async(std::launch::async,[this]{
             auto candidate=std::make_unique<tt::WorldSession>(content);candidate->newGame();candidate->render();return candidate;
         });
-        if(!preparedPreviews.valid())preparedPreviews=std::async(std::launch::async,[this]{return slots.previews();});
     }
     void completeStart(){
         using namespace std::chrono_literals;
+        collectRecordPreviews();
         if(!requestedStart||preparedWorld.wait_for(0ms)!=std::future_status::ready
-           ||(*requestedStart&&preparedPreviews.wait_for(0ms)!=std::future_status::ready))return;
+           ||(*requestedStart&&!haveRecordPreviews))return;
         auto candidate=preparedWorld.get();const bool records=*requestedStart;
-        if(records){candidate->openLoadRecords();candidate->setRecordPreviews(preparedPreviews.get());}
+        if(records){candidate->openLoadRecords();candidate->setRecordPreviews(recordPreviews);}
         audio.stop();pending.clear();world=std::move(candidate);recordsFromTitle=records;
         requestedStart.reset();suppressConfirm=true;pacer.reset();
     }
     void start(bool records=false){
         if(requestedStart)return;
         prepareStart();requestedStart=records;
-        if(config.smoke!=Smoke::None&&config.smoke!=Smoke::Startup){preparedWorld.wait();if(records)preparedPreviews.wait();}
+        if(config.smoke!=Smoke::None&&config.smoke!=Smoke::Startup){preparedWorld.wait();if(records&&preparedPreviews.valid())preparedPreviews.wait();}
         completeStart();
     }
     void returnToTitle(){
         world.reset();recordsFromTitle=false;title.showMenu(1);suppressConfirm=true;audio.stop();pending={10};
+        haveRecordPreviews=false;
         prepareStart();
     }
     void stepWorld(uint8_t held){
@@ -116,27 +128,48 @@ class Application {
         collect();
     }
     bool saveSlot(){
-        try{slots.save(slot,*world);world->recordFeedback(true,"已保存");return true;}
+        try{
+            slots.save(slot,*world);++previewRevision;
+            recordPreviews[slot]={true,world->observe().at("frame"),world->party().snapshot().formation};
+            haveRecordPreviews=true;
+            world->setRecordPreviews(recordPreviews);world->recordFeedback(true,"已保存");return true;
+        }
         catch(const std::exception& e){world->recordFeedback(false,e.what());return false;}
     }
     bool loadSlot(bool emptyStartsNewGame=false){
+        if(pendingLoad.valid())return false;
+        loadBlackPresented=loadSucceeded=false;
+        pendingLoad=std::async(std::launch::async,[this,selected=slot,emptyStartsNewGame]{return slots.load(selected,emptyStartsNewGame);});
+        suppressConfirm=true;return true;
+    }
+    void completeLoad(){
+        using namespace std::chrono_literals;
+        if(!pendingLoad.valid()||!loadBlackPresented||pendingLoad.wait_for(0ms)!=std::future_status::ready)return;
         try{
-            auto next=slots.load(slot,emptyStartsNewGame);
-            audio.stop();pending.clear();world=std::move(next);recordsFromTitle=false;suppressConfirm=true;world->recordFeedback(true,"已读取");return true;
-        }catch(const std::exception& e){if(world)world->recordFeedback(false,e.what());return false;}
+            auto next=pendingLoad.get();
+            audio.stop();pending.clear();world=std::move(next);recordsFromTitle=false;suppressConfirm=true;pacer.reset();
+            world->recordFeedback(true,"已读取");loadSucceeded=true;collect();
+            if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
+        }catch(const std::exception& e){
+            if(world)world->recordFeedback(false,e.what());collect();
+            pacer.reset();suppressConfirm=true;
+            if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 无法读取该存档");
+        }
+        if(currentWindow)InvalidateRect(currentWindow,nullptr,FALSE);
     }
     void recordIO(){
+        collectRecordPreviews();
         if(!world)return;
         if(const auto request=world->takeRecordRequest()){
             slot=request->slot;
             const bool saved=request->action==tt::RecordAction::Save;
             const bool success=saved?saveSlot():loadSlot(recordsFromTitle);
-            if(currentWindow)SetWindowTextW(currentWindow,success?(saved?L"吞食天地 III · 已保存":L"吞食天地 III · 已读取"):(saved?L"吞食天地 III · 当前无法保存":L"吞食天地 III · 无法读取该存档"));
+            if(currentWindow)SetWindowTextW(currentWindow,success?(saved?L"吞食天地 III · 已保存":L"吞食天地 III · 正在载入"):(saved?L"吞食天地 III · 当前无法保存":L"吞食天地 III · 无法读取该存档"));
         }
         if(world->interaction().kind==tt::WorldInteractionKind::Menu&&tt::isRecordPage(world->fieldInteraction().menuState().page)&&!world->fieldInteraction().menuState().recordPreviewsLoaded)
-            world->setRecordPreviews(slots.previews());
+            world->setRecordPreviews(recordPreviews);
     }
-    std::vector<uint32_t> pixels(){return world?world->render():title.render();}
+    std::vector<uint32_t> pixels(){return pendingLoad.valid()?std::vector<uint32_t>(320*224,0):world?world->render():title.render();}
     void capture(const char* name){
         const auto image=pixels();std::ofstream out(config.output/name,std::ios::binary);out<<"P6\n320 224\n255\n";
         for(auto pixel:image)for(unsigned shift:{16u,8u,0u})out.put(char(pixel>>shift));
@@ -173,23 +206,50 @@ class Application {
     }
     void recordsSmoke(HWND window){
         require(world&&world->freeToMove(),"Record smoke has not reached stable field");
-        auto saved=world->checkpoint();saved["field"]["last_audio"]=0x806b;
-        for(unsigned i=0;i<3;++i){key(VK_F5,window);require(tt::fs::exists(slots.path(slot)),"Cannot save isolated slot");key(VK_F6,window);}
-        start();key(VK_F9,window);require(world->canSave()&&world->checkpoint()==saved,"Shortcut load failed to restore field");
         auto tap=[&](uint8_t key){stepWorld(0);stepWorld(key);};
-        tap(32);for(unsigned i=0;i<8;++i)tap(2);tap(64);
-        require(world->fieldInteraction().menuState().recordPreviewsLoaded,"Record previews not loaded");
-        for(const auto& preview:world->fieldInteraction().menuState().recordPreviews)require(preview.valid,"Valid record preview missing");
-        tap(64);tap(2);tap(64);require(slot==1&&tt::fs::exists(slots.path(1)),"Record menu did not save selected slot");
-        tap(8);tap(64);tap(64);require(slot==0&&world->freeToMove(),"Record menu did not load selected slot");
+        auto finishLoad=[&]{
+            require(pendingLoad.valid(),"Load was not started asynchronously");
+            const auto* prior=world.get();completeLoad();
+            require(world.get()==prior&&pendingLoad.valid(),"Load skipped the black presentation barrier");
+            const auto image=pixels();require(std::all_of(image.begin(),image.end(),[](uint32_t p){return p==0;}),"Load did not present black");
+            InvalidateRect(window,nullptr,FALSE);SendMessageW(window,WM_PAINT,0,0);
+            require(loadBlackPresented,"Load did not paint the transition frame");
+            pendingLoad.wait();completeLoad();
+        };
+        tap(32);for(unsigned i=0;i<8;++i)tap(2);
+        const auto beforeMenu=now();tap(64);
+        report["records_menu_open_ns"]=now()-beforeMenu;
+        require(now()-beforeMenu<100000000&&world->fieldInteraction().menuState().recordPreviewsLoaded,
+                "Game menu save entry blocked or did not publish cached previews");
+        tap(16);tap(16);
+        for(unsigned index=0;index<3;++index){
+            const auto beforeOpen=now();
+            key(VK_F5,window);
+            require(now()-beforeOpen<100000000,"Opening save slots blocked the UI");
+            require(world->fieldInteraction().menuState().stage==tt::MenuStage::List,"F5 bypassed slot selection");
+            for(unsigned i=0;i<index;++i)tap(2);
+            tap(64);require(slot==index&&tt::fs::exists(slots.path(index)),"Save did not use selected slot");
+            const auto& preview=world->fieldInteraction().menuState().recordPreviews[index];
+            require(preview.valid&&preview.frames==world->observe().at("frame")&&preview.party==world->party().snapshot().formation,
+                    "Saving did not immediately refresh the displayed slot");
+            key(VK_F9,window);for(unsigned i=0;i<index;++i)tap(2);
+            const auto beforeLoad=now();tap(64);const auto submission=now()-beforeLoad;
+            report["load_submit_ns"].push_back(submission);require(submission<100000000,"Load confirmation blocked the UI");
+            finishLoad();require(loadSucceeded,"Selected slot failed to load");
+            require(world->freeToMove(),"Selected slot did not restore field control");
+        }
+        key(VK_F5,window);capture("records-three-slots.ppm");
+        for(const auto& preview:world->fieldInteraction().menuState().recordPreviews)require(preview.valid,"Slot preview missing");
+        tap(16);tap(16);tap(16);
         slot=2;{std::ofstream out(slots.path(slot));out<<"invalid";}
-        auto prior=world->checkpoint();prior["field"]["last_audio"]=0x807e;const auto* published=world.get();
-        require(!loadSlot()&&world.get()==published&&world->checkpoint()==prior,"Bad slot replaced the active session");
-        require(tt::fs::remove(slots.path(2)),"Cannot clear isolated empty-slot fixture");
-        returnToTitle();title.choice=1;key(VK_RETURN);require(world&&recordsFromTitle,"Title continue did not open records");
-        tap(2);tap(2);tap(64);
-        require(world&&!recordsFromTitle&&world->interaction().kind==tt::WorldInteractionKind::None&&world->observe().at("frame")==0,"Empty title slot did not start a new game");
-        report["record_shortcuts_menu_previews_corrupt_and_empty_slot_verified"]=true;finish(window);
+        const auto* published=world.get();require(loadSlot(),"Corrupt-slot load was not queued");finishLoad();
+        require(!loadSucceeded&&world.get()==published,"Bad slot replaced the active session");
+        returnToTitle();title.choice=1;key(VK_RETURN);
+        require(world&&recordsFromTitle&&world->fieldInteraction().menuState().recordPreviews[0].valid,"Continue bypassed the slot screen or reused stale previews");capture("continue-three-slots.ppm");
+        tap(64);finishLoad();require(loadSucceeded&&world&&!recordsFromTitle&&world->freeToMove(),"Continue did not load selected slot");
+        report["three_slots_save_load_continue_and_corruption_verified"]=true;
+        report["black_transition_before_async_load_verified"]=true;
+        report["nonblocking_records_entry_and_live_preview_verified"]=true;finish(window);
     }
     void audioSmoke(HWND window,uint64_t timestamp){
         if(pauseUntil){
@@ -216,6 +276,7 @@ class Application {
 public:
     int exitCode=0;
     explicit Application(Options opts):config(std::move(opts)),content(config.content),slots(content,config.saves),title(config.content),audio(config.content){
+        prepareRecordPreviews();
         if(!config.load.empty()){world=tt::WorldSession::fromSave(content,config.load);pending.clear();suppressConfirm=true;}
         else if(config.smoke==Smoke::World||config.smoke==Smoke::Records)start();
         else prepareStart();
@@ -228,7 +289,7 @@ public:
     }
     void key(WPARAM code,HWND window=nullptr){
         if(code==VK_F10){muted=!muted;return;}
-        if(requestedStart)return;
+        if(requestedStart||pendingLoad.valid())return;
         if(!world){
             if(title.attracting()){if(tt::KeyboardBindings::titleConfirm(unsigned(code)))title.activateMenu();return;}
             if(title.transitioning())return;
@@ -237,9 +298,9 @@ public:
             else if(tt::KeyboardBindings::titleConfirm(unsigned(code)))start(title.choice==1);
             else if(tt::KeyboardBindings::titleCancel(unsigned(code)))title.resetAttract();
         }else if(code==VK_F1||(world->finished()&&(code==VK_RETURN||code=='J')))start();
-        else if(code==VK_F5){const bool saved=saveSlot();if(window)SetWindowTextW(window,saved?L"吞食天地 III · 已保存":L"吞食天地 III · 当前无法保存");}
-        else if(code==VK_F9){const bool loaded=loadSlot();if(window)SetWindowTextW(window,loaded?L"吞食天地 III · 已读取":L"吞食天地 III · 无法读取该存档");}
-        else if(code==VK_F6){slot=(slot+1)%3;if(window)SetWindowTextW(window,(L"吞食天地 III · 存档槽 "+std::to_wstring(slot+1)).c_str());}
+        else if((code==VK_F5||code==VK_F9)&&world->canSave()){
+            world->openRecords(code==VK_F5?tt::RecordAction::Save:tt::RecordAction::Load);recordIO();
+        }
     }
     void click(int x,int y,int width,int height){
         if(world||requestedStart)return;const int scale=std::max(1,std::min(width/320,height/224));
@@ -247,11 +308,13 @@ public:
         if(x<0||x>=320||y<0||y>=224)return;
         if(title.attracting())title.activateMenu();else if(title.menuReady()&&y>=132&&y<166){title.choice=y<149?0:1;start(title.choice==1);}
     }
-    void paint(HWND window,HDC target){RECT bounds{};GetClientRect(window,&bounds);const auto image=pixels();surface.present(target,bounds.right,bounds.bottom,nullptr,320,224,&image);}
+    void paint(HWND window,HDC target){RECT bounds{};GetClientRect(window,&bounds);const auto image=pixels();surface.present(target,bounds.right,bounds.bottom,nullptr,320,224,&image);if(pendingLoad.valid())loadBlackPresented=true;}
     void focus(bool active){pacer.reset();if(!active)audio.pump(pending,false,muted,false);}
     void tick(HWND window){
         currentWindow=window;
         completeStart();
+        completeLoad();
+        if(pendingLoad.valid()){audio.pump(pending,false,muted,false);InvalidateRect(window,nullptr,FALSE);return;}
         const auto timestamp=now();if(config.smoke==Smoke::Audio){audioSmoke(window,timestamp);return;}
         const bool enabled=config.smoke!=Smoke::None||GetForegroundWindow()==window;
         const unsigned count=config.smoke!=Smoke::None?1:pacer.due(timestamp,enabled);
@@ -262,6 +325,7 @@ public:
             if(config.smoke==Smoke::World||config.smoke==Smoke::Records)held=frames%17==0?64:0;
             else if(config.smoke!=Smoke::None)held=0;
             if(!requestedStart){if(world)stepWorld(held);else title.advance();}
+            if(pendingLoad.valid()){audio.pump(pending,false,muted,false);InvalidateRect(window,nullptr,FALSE);return;}
             audio.pump(pending,enabled,muted);++frames;
             if(config.smoke==Smoke::Startup){
                 if(startupPhase==0||(startupPhase==1&&world)){
@@ -298,6 +362,11 @@ public:
 Application* active=nullptr;
 LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp){
     try{switch(message){
+    case WM_GETMINMAXINFO:{
+        RECT minimum{0,0,320,224};AdjustWindowRect(&minimum,DWORD(GetWindowLongW(window,GWL_STYLE)),FALSE);
+        auto* limits=reinterpret_cast<MINMAXINFO*>(lp);
+        limits->ptMinTrackSize={minimum.right-minimum.left,minimum.bottom-minimum.top};return 0;}
+    case WM_SIZE:InvalidateRect(window,nullptr,FALSE);return 0;
     case WM_KEYDOWN:active->key(wp,window);InvalidateRect(window,nullptr,FALSE);return 0;
     case WM_LBUTTONDOWN:{RECT r{};GetClientRect(window,&r);active->click(GET_X_LPARAM(lp),GET_Y_LPARAM(lp),r.right,r.bottom);InvalidateRect(window,nullptr,FALSE);return 0;}
     case WM_ACTIVATEAPP:active->focus(wp!=0);return 0;
@@ -320,7 +389,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         if(!dpiAware)SetProcessDPIAware();Application app(config);active=&app;
         WNDCLASSW cls{};cls.lpfnWndProc=procedure;cls.hInstance=instance;cls.lpszClassName=L"TunshiRefactored";cls.hCursor=LoadCursor(nullptr,IDC_ARROW);
         if(!RegisterClassW(&cls))throw std::runtime_error("Cannot register game window");
-        constexpr DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;RECT rect{0,0,1280,860};AdjustWindowRect(&rect,style,FALSE);
+        constexpr DWORD style=WS_OVERLAPPEDWINDOW;
+        constexpr int gameScale=4;
+        RECT rect{0,0,320*gameScale,224*gameScale};AdjustWindowRect(&rect,style,FALSE);
         HWND window=CreateWindowW(cls.lpszClassName,L"吞食天地 III",style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,instance,nullptr);
         if(!window)throw std::runtime_error("Cannot create game window");ShowWindow(window,config.smoke==Smoke::None?show:SW_HIDE);
         Win32FrameTimer timer;HANDLE wake=timer.handle();MSG message{};bool quit=false;

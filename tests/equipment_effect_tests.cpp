@@ -1,0 +1,77 @@
+#include "tt/original_battle.hpp"
+#include <iostream>
+
+namespace {
+void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
+}
+int main(int argc,char** argv){try{
+    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
+    character.equipment[1]=369;
+    check(rules.equipmentDamage(character,100,false)==95&&rules.equipmentDamage(character,1,false)==1,"Physical reduction or minimum damage incorrect");
+    character.equipment[2]=386;check(rules.equipmentDamage(character,100,false)==95,"Same physical passive stacked");
+    character.equipment[3]=397;check(rules.equipmentDamage(character,1000,false)==922,"Distinct passive rates did not compose before rounding");
+    character.equipment[2]=379;character.hp=300;check(rules.equipmentDamage(character,1000,false)==850,"Critical HP boundary/cap incorrect");
+    character.hp=301;check(rules.equipmentDamage(character,1000,false)==922,"Critical reduction applied above 30% HP");
+    character.equipment={};character.equipment[1]=376;character.hp=1000;
+    check(rules.equipmentDamage(character,100,true)==95&&rules.equipmentDamage(character,100,false)==100,"Spell passive affected physical damage");
+    character.equipment={};character.equipment[2]=387;
+    check(rules.equipmentDamage(character,100,true,1)==95&&rules.equipmentDamage(character,100,true,0)==100,"Five-element passive affected non-elemental damage");
+    const std::vector<std::pair<unsigned,unsigned>> elements{{374,1},{371,2},{373,3},{372,4},{370,5}};
+    for(const auto& entry:elements){character.equipment={};character.equipment[1]=uint16_t(entry.first);
+        check(rules.equipmentDamage(character,100,true,entry.second)==90,"Element-specific passive not applied");
+        check(rules.equipmentDamage(character,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
+    // Real spell amount kernel: armor and original mount grant a single 50% resistance.
+    auto setup=rules.prepareBattle(512,0,{{character,0,false}},{},0);
+    auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
+    auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).at(0);};
+    for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
+        character.equipment={};const auto baseline=spell(character,entry[2]);
+        const unsigned field=entry[0]==401?1:3;character.equipment[field]=uint16_t(entry[0]);
+        const auto inherited=spell(character,entry[2]);check(inherited==baseline/2,"Inherited 50% resistance incorrect");
+        character.equipment[4]=uint16_t(entry[1]);check(spell(character,entry[2])==inherited,"Mount and armor resistance halved twice");
+        character.equipment[2]=uint16_t(entry[3]);check(spell(character,entry[2])==inherited,"Ordinary matching element resistance stacked with 50%");
+    }
+    // Find a successful original status/KO roll, then replay that exact roll with inherited immunity.
+    const std::vector<std::pair<unsigned,std::vector<std::string>>> immunities{
+        {381,{"status_confusion"}},{383,{"status_sleep"}},{388,{"instant_ko"}},
+        {400,{"status_sleep","status_blind","status_poison","status_confusion","status_silence"}},
+        {403,{"status_sleep","status_blind","status_poison","status_confusion","status_silence"}},
+        {406,{"status_sleep","status_confusion"}}};
+    for(const auto& item:immunities)for(const auto& operation:item.second){
+        unsigned skill=0;for(const auto& row:rules.data.at("skills"))if(row.at("operation")==operation){skill=row.at("id");break;}
+        check(skill!=0,"Missing original status operation");bool verified=false;
+        for(unsigned seed=0;seed<256&&!verified;++seed){
+            character.equipment={};character.level=1;character.hp=character.maxHp=1000;
+            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{},0);unprotected.units[4].id=138;
+            const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed)};
+            const auto result=rules.resolveSkill(unprotected,4,skill,{0},random,uint8_t(seed));
+            const bool applied=operation=="instant_ko"?!result.changes.empty():bool(unprotected.units[0].flags&31);
+            if(!applied)continue;
+            character.equipment[item.first==400?1:2]=uint16_t(item.first);
+            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{},0);protectedState.units[4].id=138;
+            const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random,uint8_t(seed));
+            check(blocked.changes.empty()&&blocked.misses.empty()&&!(protectedState.units[0].flags&31),"Inherited immunity failed or produced an extra notice");
+            verified=true;
+        }
+        check(verified,"Could not establish a successful unprotected comparison roll");
+    }
+    character.equipment={};character.equipment[1]=400;
+    check(!rules.equipmentImmune(character,"instant_ko"),"Common-five immunity incorrectly blocked assassination");
+    // Production runtime attack -> actual HP loss -> one reflected settlement.
+    tt::OriginalBattle battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
+    character.equipment={};character.equipment[3]=410;
+    battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{},0),{});
+    while(battle.phase==tt::BattlePhase::Opening)battle.step();
+    battle.rules.data["enemies"][0]["attack"]=200; // Explicit isolated attacker-strength fixture.
+    battle.state.units[4].hp=500;battle.state.clock.disabledMask=0xef;
+    battle.state.clock.meters[4]=32;battle.state.clock.delays[4]=1;battle.state.clock.initialized=true;
+    for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500&&battle.error.empty();++frame)battle.step();
+    check(battle.error.empty(),"Reflection runtime failed");
+    const unsigned lost=999-battle.state.party[0].hp;
+    check(lost>=20&&500-battle.state.units[4].hp==lost*5/100,"Reflection did not use actual physical HP loss exactly once");
+    battle.view.resultLoot({{178,0xfffffffeu},false});const auto first=battle.render();
+    battle.view.resultLoot({{178,0xffffffffu},false});
+    check(first!=battle.render(),"Large pending loot count truncated its final digit");
+    std::cout<<"PASS physical/element/spell/all/critical stacking, 50% inheritance, six immunity variants and runtime reflection\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

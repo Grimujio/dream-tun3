@@ -1,0 +1,23 @@
+{
+  "scope": "Original M68K BIN versus the current releases/1.2.0/publication executable and content; quick static comparison and three direct REA ROM event samples",
+  "bin_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "publication_executable_sha256": "4434b4f82a247a9aa190140133effe3aa666026135b5918ffea6fb827d0acc42",
+  "rea_samples": [
+    {"offset": "0x13698", "rom_words": "0032 ffff 0011 ffff", "native": "battle 65535, fade_in", "publication": "battle 65535, fade_in", "passed": true},
+    {"offset": "0xa7bf6", "rom_words": "0012 0300 0300 0013", "native": "prepare_scene map 768 visual 768, commit_scene", "publication": "prepare_scene map 768 visual 768, commit_scene", "passed": true},
+    {"offset": "0xa849c", "rom_words": "003e 2403 0001", "native": "set_npc_visibility map 0x2403, actor bit 0", "publication": "set_npc_visibility map 0x2403, npc_2403_192_160", "passed": true}
+  ],
+  "rea_exit_code": 0,
+  "bin_changed": false,
+  "existing_comparisons": {
+    "scene_directories": 683,
+    "scene_asset_byte_failures": 0,
+    "field_maps": 261,
+    "field_objects": 701,
+    "npc_records_verified_against_bin": 204,
+    "treasure_samples": "Two maps passed closed-to-open container transition; see analysis/treasure-rom-fix-validation.json"
+  },
+  "event_nodes": {"native": 7589, "publication": 7587, "note": "Migration changes operation names and structure; counts alone are not a behavioral equivalence check"},
+  "result": "No discrepancy in the three new direct BIN samples or previously verified map assets and object data",
+  "limits": ["This is a quick sample, not a complete original-versus-remake behavior audit", "Current uncommitted source changes and all event branches were not rebuilt or checked", "Battle and menu runtime behavior was not replayed"]
+}

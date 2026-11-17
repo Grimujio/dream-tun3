@@ -39,7 +39,7 @@ void readBehavior(FieldActor& actor,const Json& value){
     if(actor.behavior==FieldBehavior::Stationary&&actor.walking)throw std::runtime_error("Stationary field object cannot walk");
 }
 }
-OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c.root).json("original_field.json")),root(c.root) {
+OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).json("original_field.json")),resources(c) {
     if(definitions.at("schema")!=3)throw std::runtime_error("Unsupported field schema");
 }
 void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;std::fill(tiles.begin(),tiles.end(),0);}
@@ -58,7 +58,6 @@ void OriginalField::load(unsigned map){
         planned.push_back(std::move(a));
     }
     auto graphicsTiles=tiles;std::fill(graphicsTiles.begin(),graphicsTiles.end(),0);
-    const ResourceBundle resources(root);
     for(const auto& graphics:row.at("graphics")){
         const auto dest=json_checks::bounded(graphics.at("destination_tile"),graphicsTiles.size()/32-144);
         const auto data=resources.bytes("assets/field/"+hex4(graphics.at("id"))+".bin");

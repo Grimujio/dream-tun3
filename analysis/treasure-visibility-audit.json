@@ -1,0 +1,37 @@
+{
+  "status": "diagnosed_pending_visibility_scope",
+  "scope": "City pots and outdoor encounter-map treasure visuals; no gameplay or art changes in this diagnostic build",
+  "findings": {
+    "treasure_records": 232,
+    "records_with_coordinates": 165,
+    "maps_with_coordinate_records": 64,
+    "first_outdoor_map": 512,
+    "first_outdoor_treasure_cells": [74, 167, 534],
+    "city_example": "The three treasure cells in map 262 visual 269 are drawn as pots by scene blocks in the compiled map.",
+    "outdoor_example": "Map 512 cell 74 is terrain without a treasure image.",
+    "native_comparison": "D:/code/new_tun3/new-tun3/native/src/original_render.cpp does not render treasure coordinates; original_world_inventory.cpp uses records for collection state and terrain only.",
+    "current_comparison": "src/render/world_composition.cpp does not render treasure coordinates; src/world/session.cpp uses records for collected terrain state.",
+    "coordinate_alignment": "All 165 non-sentinel x/y pairs exactly equal the pixel origin of their scene cell_index.",
+    "terrain_reuse": "Only 3 of 165 coordinate cells use a scene block unique to that map; map 512 cells 74 and 534 use block 37 at 15 locations, and cell 167 uses block 10 at 114 locations. Their existing blocks cannot represent a distinct visible chest at each coordinate.",
+    "design_question": "Whether all coordinate records or only selected positions should become visible; absence of rendering in native does not establish that they were intentionally hidden."
+  },
+  "diagnostic_build": {
+    "package": "build/package-treasure-check",
+    "resource_count": 4613,
+    "source_id": "b55a0cda7398e9113b507dc17a01774528325e422fdb144e92e102bbd9921ad6",
+    "content_id": "7b82ec29b335a8e90fbd853cadfcbff212acce3f707dcb0720e7df9e3771dffe",
+    "executable_sha256": "18ea14dd4553e442c8bb46307df3742cca412598b3c7d5cc3f653331d22d0973",
+    "release_build": "passed",
+    "resource_compile": "passed",
+    "package_stage": "passed",
+    "isolated_startup_smoke": "passed",
+    "outdoor_treasure_visual_fix": "not implemented"
+  },
+  "relevant_input_sha256": {
+    "src/render/world_composition.cpp": "55408834fe7009a95f700b8b1f049cefc507e0edec09cbc90ef8722a2fe59782",
+    "src/world/session.cpp": "3fe04f85fac591bbb35a3f31267301fb7f3e14f378cd93e82024561a7838c134",
+    "editable_assets/documents/json/original_inventory.json": "319d9acd2525696e516baba450c4c4cabbcb7607ae1c02254ddfa33b327f2e91",
+    "editable_assets/scenes/0200_0200/scene.json": "45fcc368fb35b093eba857091d31f66eda22ddd8a1eeae7fb071f12484f170fb",
+    "editable_assets/scenes/0200_0200/tiles.png": "df5d5a56b984a254704005b23fa4a7a7b823d754cc49c1da89b0d9c486692998"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "八名可入队角色的六项基础属性成长；初始属性、升级经验需求和技能表保持现有定义",
+  "method": "保留前三位初始角色及赵云到 20 级的现有累计属性；其他角色从定义初始等级起调整。各属性按轻微前置或后置的单调曲线分配整数增量，99 级精确达到目标。",
+  "characters": {
+    "liubei": {"role": "均衡统帅", "pivot": 20, "target": {"max_hp": 1000, "max_mp": 1000, "strength": 480, "defense": 400, "intelligence": 520, "speed": 350}},
+    "guanyu": {"role": "高武力重装武将", "pivot": 20, "target": {"max_hp": 990, "max_mp": 900, "strength": 710, "defense": 450, "intelligence": 300, "speed": 300}},
+    "zhangfei": {"role": "高生命与近战爆发", "pivot": 20, "target": {"max_hp": 1100, "max_mp": 850, "strength": 730, "defense": 480, "intelligence": 220, "speed": 260}},
+    "kongming": {"role": "军师，智力与计策最强，物理较弱", "pivot": 30, "target": {"max_hp": 850, "max_mp": 1250, "strength": 250, "defense": 300, "intelligence": 850, "speed": 330}},
+    "zhaoyun": {"role": "高速均衡武将", "pivot": 20, "target": {"max_hp": 950, "max_mp": 950, "strength": 650, "defense": 400, "intelligence": 400, "speed": 465}},
+    "machao": {"role": "骑兵突击，高武力与速度", "pivot": 35, "target": {"max_hp": 950, "max_mp": 950, "strength": 680, "defense": 410, "intelligence": 350, "speed": 410}},
+    "huangzhong": {"role": "老练弓将，高武力与速度，较低防御", "pivot": 40, "target": {"max_hp": 900, "max_mp": 900, "strength": 640, "defense": 350, "intelligence": 430, "speed": 400}},
+    "jiangwei": {"role": "文武兼备，智力次于诸葛亮", "pivot": 40, "target": {"max_hp": 850, "max_mp": 900, "strength": 600, "defense": 380, "intelligence": 630, "speed": 320}}
+  },
+  "early_bias": {
+    "liubei": ["intelligence"], "guanyu": ["strength", "defense"], "zhangfei": ["max_hp", "strength"],
+    "kongming": ["max_mp", "intelligence"], "zhaoyun": ["strength", "speed"],
+    "machao": ["strength", "speed"], "huangzhong": ["strength", "speed"],
+    "jiangwei": ["strength", "intelligence"]
+  },
+  "late_bias": {"kongming": ["strength"], "zhangfei": ["intelligence"], "huangzhong": ["defense"]}
+}

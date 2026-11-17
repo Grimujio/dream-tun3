@@ -5,7 +5,7 @@
 #include <stdexcept>
 namespace tt {
 OriginalCombatRules::OriginalCombatRules(const Content& c){
-    const ResourceBundle resources(c.root);
+    const ResourceBundle resources(c);
     data=resources.json("original_combat.json");resourceIdentity=resources.identity();
     if(data.at("schema")!=1)throw std::runtime_error("Invalid combat resource schema");
     catalog=OriginalCharacterCatalog::fromContent(c,data);
@@ -39,8 +39,9 @@ void OriginalCombatRules::damage(CombatUnit& d,const OriginalCharacter* c,Refere
     if(!d.ally){defense=enemy(d.id).at("defense");type=d.type;}else{if(!c)throw std::runtime_error("Missing defender character");defense=c->defense;for(unsigned slot:{3u,1u,2u}){unsigned item=c->equipment[slot];if(!item)continue;const auto& row=equipment(item);if(slot==3)type=row.at("type");defense=uint16_t(defense+row.at("defense").get<unsigned>());}defense=uint16_t(defense+accessoryBonuses(*c).defense);if(d.id&128)defense=uint16_t(defense+defense*10/100);}
     if(type&&result.type){if(type>5||result.type>5)throw std::runtime_error("Elemental type out of range");unsigned effect=data.at("elemental_defense").at(result.type-1).at(type-1);if(effect==1)defense=uint16_t(defense+defense*20/100);else if(effect)defense=uint16_t(defense-defense*20/100);}
     if(d.defenseBoost){--d.defenseBoost;defense=uint16_t(defense+defense*20/100);}if(d.defenseWeaken){--d.defenseWeaken;defense=uint16_t(defense-defense*30/100);}if(d.flags&32)defense=uint16_t(defense+defense*20/100);if(d.flags&4)defense=uint16_t(defense-defense*30/100);
-    if(result.power>=defense&&result.power-defense>10){result.damage=uint16_t(std::min(999,int(result.power-defense)));return;}
-    unsigned difference=result.power<defense?defense-result.power:0;if(difference>data.at("max_low_damage_defense_gap").get<unsigned>())throw std::runtime_error("Defense gap outside original low-damage sample");unsigned roll=draw(uint8_t(difference+random.frame),raster,1,6);random.frame=uint8_t(random.frame+roll);result.damage=uint16_t(roll);
+    if(result.power>=defense&&result.power-defense>10)result.damage=uint16_t(std::min(999,int(result.power-defense)));
+    else {unsigned difference=result.power<defense?defense-result.power:0;if(difference>data.at("max_low_damage_defense_gap").get<unsigned>())throw std::runtime_error("Defense gap outside original low-damage sample");unsigned roll=draw(uint8_t(difference+random.frame),raster,1,6);random.frame=uint8_t(random.frame+roll);result.damage=uint16_t(roll);}
+    if(d.ally&&c)result.damage=uint16_t(equipmentDamage(*c,result.damage,false));
 }
 unsigned OriginalCombatRules::atbPeriod(const OriginalCharacter* c,const CombatUnit& u) const {
     uint16_t speed=0;if(u.ally){if(!c)throw std::runtime_error("Missing ATB character");speed=c->speed;for(size_t i=0;i<4;++i)if(c->equipment[i])speed=uint16_t(speed+equipment(c->equipment[i]).at("speed").get<int>());if(speed&0x8000)speed=0;speed=uint16_t(speed+accessoryBonuses(*c).speed);}else speed=enemy(u.id).at("speed");unsigned period=unsigned(referenceAtbPeriod(data.at("probabilities"),speed));if(c){const auto reduction=accessoryBonuses(*c).periodReduction;period=period>reduction?period-reduction:1;}return period;

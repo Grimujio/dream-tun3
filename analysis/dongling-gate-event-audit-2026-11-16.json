@@ -1,0 +1,26 @@
+{
+  "scope": "东岭关张辽入场事件, original BIN/native versus releases/1.2.0/publication",
+  "event": {"region": 0, "slot": 42, "native_root": "n00732", "gate_scene": "0702_0700", "battle_kind": 13},
+  "original_bin_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "published_executable_sha256": "4434b4f82a247a9aa190140133effe3aa666026135b5918ffea6fb827d0acc42",
+  "rea_samples": [
+    {"offset": "0xA8BEE", "bytes_start": "0002 000D", "meaning": "read facing, four-way select"},
+    {"offset": "0xA8C0A", "words": "0012 0702 0700 0013", "meaning": "prepare and commit gate scene"},
+    {"offset": "0xA8C86", "words": "0032 000D", "meaning": "battle formation kind 13"},
+    {"offset": "0xA8CBC", "words": "0012 0000 000A 0013", "meaning": "return to overworld scene"}
+  ],
+  "checks": {
+    "facing_branches": "All four directions have the same 3/33/1/1 action counts and corresponding branch outcomes in native and publication",
+    "main_branch": "Both have 33 actions, the same gate and exit destinations, dialogue IDs 85-88, battle kind 13, movement coordinates, and actor removal order",
+    "other_branch": "Dialogue 89 and a southward leader step match the original non-entry branch",
+    "boss_formation_kind_13": "Native and publication have identical formation rows: enemy 27 at (144,152)",
+    "scene_assets": "Six 0702_0700 binary resources are byte-identical to native",
+    "field_objects_and_treasure": "Neither native nor publication has a field object or treasure record on map 0x0702",
+    "guard_npc": "Published scene has npc_0702_160_192; prior 204-record audit checked its raw BIN record",
+    "constructed_runtime": "build/treasure-rom/event_domain_tests.exe using publication content exited 0; its Zhang Liao case checked guard and general positions, rendered two dialogue states, forced battle victory, and completed the event",
+    "rea_exit_code": 0,
+    "bin_changed": false
+  },
+  "result": "No discrepancy found in this gate event and its representative runtime path",
+  "limits": ["The runtime case uses a constructed event start and forced battle victory; it is not a natural playthrough of the approach or battle", "Current uncommitted source edits were not rebuilt"]
+}

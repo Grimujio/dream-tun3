@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-15",
+  "fixes": [
+    "party follower targets during ordinary walking",
+    "all followers relocated at map entry",
+    "explicit NPC scene roles: guard removal reveals Xiahou Yuan",
+    "three save slots in game directory and continue selection",
+    "fresh lightweight slot previews",
+    "explicit presentedPartyRoles: normal field leader only; staging and restoration tracked separately from roster and movement"
+  ],
+  "package": "build/package-v4-forge-loot",
+  "changed_package_files": [
+    "tunshi_game.exe"
+  ],
+  "manifest_files_verified": 4621,
+  "resource_files": 4613,
+  "source_id": "3467daca5ca422431133e1900a981c93c3c0b8e8c72fe5d8d60107844a58fcab",
+  "content_id": "0384e1cc0718d40976bb6fd8c498be548c7c0373810493380065322e1ec182b3",
+  "executable_sha256": "42e60a0bd29dde566378b7027b093d02821a1e1a1ed756221d94aefb0e6144fb",
+  "chapter_save": {
+    "path": "build/package-v4-forge-loot/slot1.json",
+    "jiangwei_owned": true,
+    "party_level": 40,
+    "load_and_field_control_verified": true,
+    "natural_route": false,
+    "regenerated_for_party_presentation": true
+  },
+  "checks": {
+    "event_domain_with_Anding_dialogue": true,
+    "previous_six_targeted_checks": "build/release-economy/native/world-slot-fix-ctest.xml",
+    "screenshots": [
+      "build/anding-fixed.png",
+      "build/continue-three-slots.png"
+    ],
+    "native_reference": "D:/code/new_tun3/new-tun3/native: event 0/31 NPC28 and 1C art match; old guard overlaid at same coordinate",
+    "party_presentation": {
+      "event_domain_passed": true,
+      "field_image_matches_leader_only_before_and_after_walking": true,
+      "zhangliao_first_scene_soldier_and_general_independent": true,
+      "soldier_position": [
+        128,
+        192
+      ],
+      "general_positions": [
+        [
+          160,
+          160
+        ],
+        [
+          160,
+          192
+        ]
+      ],
+      "native_nodes": [
+        "n00741",
+        "n00746",
+        "n00748",
+        "n00750"
+      ],
+      "full_scene_to_stable_field": true,
+      "battle_victory_injected": true,
+      "screenshots": [
+        "build/field-leader-walk.png",
+        "build/zhangliao-first-entrance.png"
+      ]
+    }
+  },
+  "not_run": [
+    "full story regression",
+    "natural playthrough",
+    "another machine"
+  ],
+  "old_zip_updated": false,
+  "source_code_fingerprint": "4abc9c6d329aba68365a0ffc3a881fcc8305824d466956ec3145d1bd93b905f3"
+}

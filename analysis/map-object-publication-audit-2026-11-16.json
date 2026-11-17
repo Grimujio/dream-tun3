@@ -1,0 +1,32 @@
+{
+  "status": "non_treasure_map_objects_sampled_pass_with_event_condition_gap",
+  "scope": "NPCs, exits and scenery objects in the published Windows directory versus the original BIN and BIN-derived native reference; the already fixed treasure containers are excluded",
+  "original_bin_sha256": "0718609cc8aabd43ec37b4769156d3c2cd1d1beb203a955ed4b5d982c47277bf",
+  "published_executable_sha256": "4434b4f82a247a9aa190140133effe3aa666026135b5918ffea6fb827d0acc42",
+  "rea": {
+    "opened_raw_m68k_rom": true,
+    "read_bytes": "capability_unavailable: unsupported_provider",
+    "rizin_command": "capability_unavailable: unsupported_provider",
+    "closed": true,
+    "fallback": "Compared all 204 native NPC raw records directly with the original BIN bytes at their declared offsets; all matched"
+  },
+  "data_checks": {
+    "scene_assets": "683 scene directories, six binary artifacts each, identical native versus publication; analysis/map-object-scene-audit-2026-11-16.json",
+    "field_objects": "261 maps and 701 objects; semantic field comparison passed with zero differences; analysis/map-object-rule-audit-2026-11-16.json",
+    "npcs": "261 maps, 204 actor records; native and publication graphic, x, y, pose and facing match for every record; all 204 native raw records match the original BIN bytes",
+    "npc_visibility": "All 204 initial visibility values match native startup masks; all 14 event visibility changes match native map/mask values",
+    "decorations": "Native has 64 conditional entries containing 40 unique map/x/y/frame tuples; publication has the same 40 named tuples. All 50 event toggles map to the same object tuples, and seven initially visible objects match. Frame definitions and screen commands match",
+    "exits": "All 791 event prepare_scene target map/visual pairs match native as a multiset; 63 door and 33 exit overlay operations match",
+    "unrelated_rule_audit_differences": "126 original_combat and 144 original_inventory paths concern added equipment, prices, types and resource IDs"
+  },
+  "sampled_checks": {
+    "npc_and_exit": "Opening route on published content passed 14 steps and 12697 natural input frames, including NPC talk and world/city entry and exit; build/treasure-rom/test-output/map-audit-opening-2026-11-16/report.json",
+    "actor_render": "World view check on published content passed independent actor image and movement rendering",
+    "extended_route_boundary": "Northeast cave route passed 58 steps and 28 transitions, then failed at an equipment operation on step 59; no claim is made for later steps; build/treasure-rom/test-output/map-audit-northeast-cave-2026-11-16/report.json"
+  },
+  "limits": [
+    "REA configured on this host cannot read or analyze the raw M68K ROM; NPC bytes were independently checked against the BIN, while other object semantics use the BIN-derived native reference",
+    "The migrated original_events.json differs structurally from native; all 1207 event branch conditions and the order of every individual transition were not compared",
+    "Only representative NPC, render and exit interactions were replayed; no per-map rendered screenshots or full-game route were performed"
+  ]
+}

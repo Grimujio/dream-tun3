@@ -15,6 +15,7 @@ Json readJson(const fs::path& path) {
 }
 Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
     const ResourceBundle resources(root);
+    resourceData=resources.data;
     loadFontGlyphs(resources.json("font_glyphs.json"));
     std::set<fs::path> applied;
     for(const auto& story:storySources(*this))if(applied.insert(story.font).second)

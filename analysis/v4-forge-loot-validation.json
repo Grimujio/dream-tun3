@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "date": "2026-11-15",
+  "code_fingerprint": {
+    "file_count": 315,
+    "sha256": "9715c253973c9be1841a9c1e6eba51adcb01191a9805fd2aa930b89722025072"
+  },
+  "design_inputs": {
+    "吞食天地III_怪物掉落_V2_BOSS首胜候选.csv": "e30e578f666d2e51f74a374b5f87ff74fa041d2043ec99176a565738b2200fa1",
+    "吞食天地III_怪物掉落_V2_V3合成材料覆盖.csv": "c7538d78a74f534152ec0804859072aa9005f5023f26e20139c3a57ef0de288d",
+    "吞食天地III_怪物掉落_V2_修订摘要.csv": "9f68e3e80f7705fda6f02bb446bd235315922639ca261866137419c0ff4e667b",
+    "吞食天地III_怪物掉落_V2_全138怪物总表.csv": "66160689fb184685580501f2b04f56a7e0a66abaa3761967d05cb441549c6a3e",
+    "吞食天地III_怪物掉落_V2_掉落明细.csv": "8b42d0ef9ff20878c86e2c9114c3b68e2cee420daa8aa419debb013fe662b36e",
+    "吞食天地III_怪物掉落_V2_规则说明.csv": "831844eccccf0d09cecdaa20d98239f048c9fc5ffbcaaf4e04953a43e02f79ed",
+    "吞食天地III_怪物装备掉落设计_V2_修正版.xlsx": "a906ce4230dff0b891a4f225e7fbd130643fcaf498ef8cc13858d2a3a4e814b7",
+    "吞食天地III_防具合成_V3_完整设计.xlsx": "f0ddad8ef52e96df23353c50425f5bbc3c6149690c6e1ecbb3b771dc966d06bc",
+    "吞食天地III_防具合成_V4_两件合一件_完整设计.xlsx": "40dbf704dae02cbb4d5753ec30fc022d62cacfa793b0d26abcb1544cf3a788ab",
+    "吞食天地III_防具合成_V4_全部42条双材料配方.csv": "8b6b9aba92277e059be59ffc2f38ede62fd7369ad607613259f4427874e6e022"
+  },
+  "resources": {
+    "source_id": "cc09e95bc62168de7d625116dbfa068516d55d5483aec6a3f82dd6ce90ded219",
+    "content_id": "dd58becd4d50cbb71ae40301014f46f7f92793dc00f0cdd0d6656dcd45beea8e"
+  },
+  "resource_files": 4613,
+  "executable_sha256": "8469c13948e1b895de050771011aa375a6a862492813d432f724424bddff0402",
+  "package": {
+    "path": "build\\package-v4-forge-loot",
+    "manifest_files": 4621,
+    "hashes_sizes_and_licenses_verified": true,
+    "no_preinstalled_save": true
+  },
+  "archive": {
+    "path": "build\\吞食天地III_V4_锻造掉落_单存档.zip",
+    "bytes": 24320921,
+    "sha256": "afbe8c04b3bf9d6b7ebfbe29ab8567f619c565bada52834300b4dfd6d1434b85",
+    "crc_verified": true
+  },
+  "checks": {
+    "passed": [
+      "equipment_effect",
+      "armor_crafting",
+      "economy_integration",
+      "inventory_transaction",
+      "economy_tools",
+      "windows_records",
+      "battle_session_domain",
+      "party_save"
+    ],
+    "save_junit": "build/release-economy/native/forge-loot-v4-save-ctest.xml",
+    "scope_note": "First five completed before broader CTest was deliberately stopped at fixture generation for fast delivery; last three completed with JUnit. Economy tools rerun after one-line text validation: 7 methods passed."
+  },
+  "not_verified": [
+    "full story regression (stopped by user scope)",
+    "natural full playthrough",
+    "another machine and manual audio",
+    "old save migration (not required)"
+  ],
+  "isolated_smoke": {
+    "startup": {
+      "passed": true,
+      "report": "build/release-economy/v4-package-startup/report.json",
+      "real_user_saves_used": false
+    },
+    "load": {
+      "passed": true,
+      "report": "build/release-economy/v4-package-load/report.json",
+      "real_user_saves_used": false
+    }
+  }
+}

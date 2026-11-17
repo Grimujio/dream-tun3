@@ -1,44 +1,25 @@
-# 项目现状
+# 当前工作状态
 
-## 当前能力
+## 当前进行项
 
-工程包含 Windows 客户端、60Hz 逻辑调度、软件像素渲染、音频合成、世界地图、具名剧情与 NPC、人物队伍、战斗、背包、商店、装备、三槽 v4 存档、编辑资源编译和打包工具。结构与操作见 README.md。
+`build/package-loot-delivery-final` 已发布到 Gitee 发行目录 `new-tun3/main`，提交 `351412b4a539f50f7815acef8120f5f6f41cea2b`。发行内容包括玄蛇 HP 恢复、金币超上限后的战后物品交付修复、当前锻造/掉落/成长内容和三槽存档；发行记录见 `analysis/loot-delivery-publication-2026-11-17.json`。
 
-当前本地试玩包位于 build/package-menu-entry-fix，程序为 tunshi_game.exe，随包资源为 content/。开始/继续入口采用后台准备会话和存档预览。该目录是已有产物；本次文档整理没有重新构建或重新验收它。
+源码仓按用户要求提交当前完整快照并推送；本轮发布后执行构建产物清理。架构任务 C01—C49 仍以 `TASKS.md` 为准，下一轮优先 C43 → C44，不因发布改动范围或完成状态。
 
-## 当前开发任务
+## 当前阻断
 
-锻造和战后物品掉落处于设计输入定位阶段，尚未实施。用户已有物品与数值设计，当前对话尚未给出正文或明确文件位置。需要确定配方、掉落表、入口、容量不足处理、随机规则及存档支持政策，执行安排见 DEVELOPMENT_PLAN.md。
+无。
 
-## 架构与功能缺口
+## 实际验证范围
 
-ARCHITECTURE_REVIEW.md 已按当前源码列出 27 项整改，当前为静态审查结果。优先处理：
+发布候选已通过统一资源编译（4614 项）、Release 经济集成与 Windows 程序构建、玄蛇真实 `BattleSession::begin` 属性检查、战斗领域 1247 帧构造检查，以及超上限金币状态的战斗结算和战利品领取定向测试。隔离目录 `--smoke-records` 启动完成 2000 帧、三槽保存/读取和损坏存档拒绝，退出码 0，未使用真实玩家存档；候选与发行目录均完成 4622 个清单文件的大小和 SHA256 校验。
 
-- 商店卖出按 row&127 修改库存，可能与后半区选中条目不一致。
-- 战斗道具退款按 slot&127 定位并写入物品编号低字节，存在跨条目修改风险。
-- 物品范围、装备适配和属性定义分散；锻造及掉落需要完整的数量交易和一次性奖励边界。
-- 战斗内部存在身份混用、HP/MP 重复状态、状态魔数、成长重复实现和规则/演出耦合。
-- 资源重复加载、存档整包身份绑定、契约双写及模块依赖边界仍需要按任务整理。
+未完成自然剧情路线、完整主线、逐图检查、异机玩家存档复现或模拟器回放。已发布目录的 README 清单条目按发行仓 README 重新计算，清单其余内容与候选包一致。证据：`analysis/loot-delivery-validation.json`、`outputs/boss-rea-analysis/fix-validation.json`、`analysis/loot-delivery-publication-2026-11-17.json`。
 
-上述问题本轮均未修改，商店/退款风险尚未运行边界复现。整改状态以具体完成标准和实际检查更新。
+## 当前指纹
 
-## 已有验证范围
-
-已有记录包含开始/继续响应定向检查、三槽存读档、场景移动组件、资源编译与引用检查、领域组件及隔离包启动。最终两战也有高等级构造采样：58883 模拟帧、378 张关键帧，覆盖报告记录的 17 种技能效果。这是构造采样范围。
-
-现有报告分布在 build/，包括 menu-entry-validation.json、menu-entry-package-check.json、menu-startup-ctest.xml、final-acceptance.json 和 test-output/final-battle-rendered-ui/report.json。报告按各自源码及资源身份解释；本次没有重新执行这些检查。当前新玩法、完整人工视听和异机运行均尚未验证。
-
-## 源码与资源身份
-
-analysis/architecture-review-evidence.json 记录当前架构静态审查快照：CMakeLists.txt 及 src/include/tools/tests 下指定后缀的 310 个文件，聚合 SHA256 为 20d5a951b8b60cbd7f2876de5960dd75fa4649557d8dc2fd138027bb11994c40。精确文件清单和算法见该文件。该指纹覆盖代码、工具及测试，文档整理不改变其范围。
-
-当前已有资源 build/resources-architecture-final：
-
-- source_id：677a2fc426168a99615f094570a7677c82df5fb6dca9cf8ed4863a10874b9271
-- content_id：59c226e394f51444a4516dd8ce0200e1d828c9e212ed05ce2476bf146e64e559
-
-以上是既有报告记录；本次未重编资源或复算整包资源身份。本次只完成文档与项目指令整理，并检查链接、文字范围和格式。
-
-## 开发体验与表现
-
-三位数字显示和当前地图格滚动节奏属于已确认的表现选择。analysis/走路流畅度优化分析.md 记录格移动节奏、绘制成本及显示平滑方案，当前尚未实施该优化。
+- 源码快照基础提交：`3f32f8b52f9b615121523e76edb39415a0d1c266`；其上的本轮源码提交以 Git 远端 `main` 为准。
+- 发行提交：`351412b4a539f50f7815acef8120f5f6f41cea2b`。
+- 战利品候选资源 source_id：`0f0e822b278a4a1a176d99b6a312d396e08afba9be77e612901494d143a193ab`；content_id：`08c27d03538129b081668ecab2d495986943d522d701e8eba2adfc1f855bdb77`。
+- 发布程序 SHA256：`dad86237af20c28dce412895f0fe85663d607dde40e757ac24cb285d6add0e6f`；候选包清单 SHA256：`02e1041d4eb09597d21307f3e247d5b67766e317079136897d802cee10205fa6`。
+- 发行仓实际清单 SHA256：`6291a6ad47f672b167c89d82497444cabc0c1f9a5bd7575b2bb7c6c16ec9c5085`。

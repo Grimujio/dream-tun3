@@ -8,7 +8,7 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,ReferenceRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};targets={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;
     phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;wait=16;
-    inventory=nullptr;reserved={};soundRequests.clear();presentationStage=presentationTicks=0;lastAttackTarget=8;
+    inventory=nullptr;reserved={};lootRewards.clear();soundRequests.clear();presentationStage=presentationTicks=0;lastAttackTarget=8;
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
@@ -95,7 +95,9 @@ bool OriginalBattle::commandItem(unsigned actor,unsigned target,unsigned bagSlot
         if(menuCommand||!(state.clock.readyMask&(1u<<actor))||(state.clock.selectedMask&(1u<<actor)))return false;
         menuCommand=BattleCommand{actor,3,target,0};
     }else if(!state.clock.queueAlly(actor,3,actions))return false;
-    reserved[actor]={bagSlot,stack.id};--stack.quantity; // Keep the identity until all reservations settle.
+    const auto reservation=inventory->reserve(bagSlot);
+    if(!reservation)throw std::runtime_error("Validated battle item could not be reserved");
+    reserved[actor]=*reservation;
     targets[actor]=target;if(!deferUntilMenuCloses)unit.flags&=0xdf;return true;
 }
 void OriginalBattle::finishMenuCommand(){
@@ -109,23 +111,15 @@ void OriginalBattle::finishMenuCommand(){
 void OriginalBattle::refundItem(unsigned actor){
     if(actor>=reserved.size()||!reserved[actor].item)return;
     if(!inventory)throw std::runtime_error("Missing reserved inventory");
-    auto& stack=inventory->bag.at(reserved[actor].slot);
-    if(stack.quantity>=255)throw std::runtime_error("Reserved inventory was mutated during combat");
-    ++stack.quantity;
-    // 100FD4 shifts a BYTE before writing the item's low byte. A high bag
-    // slot can consequently change another queued item's identity; its own
-    // later refund restores the remembered byte rather than rejecting it.
-    auto& destination=inventory->bag.at(reserved[actor].slot&127);
-    destination.id=uint16_t((destination.id&0xff00)|(reserved[actor].item&255));
+    inventory->release(reserved[actor]);
     reserved[actor]={};
 }
 void OriginalBattle::refundItems(){
     for(unsigned i=0;i<4;++i)refundItem(i);
-    if(inventory)for(auto& stack:inventory->bag)if(!stack.quantity)stack.id=0;
 }
 void OriginalBattle::executeItem(unsigned actor){
     if(!inventory||!reserved[actor].item)throw std::runtime_error("Unreserved battle item");
-    unsigned item=reserved[actor].item;reserved[actor]={};
+    unsigned item=reserved[actor].item;inventory->spend(reserved[actor]);reserved[actor]={};
     const auto& definition=inventory->definitions.at("battle_items").at(item);
     const std::string operation=definition.at("operation");bool enemy=definition.at("enemy_target");
     std::vector<unsigned> selected;
@@ -230,7 +224,13 @@ void OriginalBattle::execute(unsigned actor){
     else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.id).at("level").get<unsigned>(),random,scratch,raster);
     rules.damage(defender,defender.ally?&state.party[target]:nullptr,random,scratch,raster);
     lastAttackTarget=target;
-    if(scratch.flags&1){view.hit(state,target,view.normalHitKind(state,actor));change({target,scratch.damage,CombatChange::DamageHp});}
+    if(scratch.flags&1){
+        const unsigned lost=std::min<unsigned>(defender.hp,scratch.damage);
+        const unsigned reflection=!unit.ally&&defender.ally?lost*rules.equipmentEffect(state.party[target],"reflect")/100:0;
+        view.hit(state,target,view.normalHitKind(state,actor));change({target,scratch.damage,CombatChange::DamageHp});
+        // Reflection uses actual HP loss and enters settlement directly, so it cannot reflect again.
+        if(reflection&&unit.hp&&!(unit.flags&64))change({actor,uint16_t(reflection),CombatChange::DamageHp});
+    }
     else {view.hurt(state,target,false);view.popup(state,target,0,5);}
 }
 void OriginalBattle::finishAction(unsigned actor){

@@ -298,23 +298,23 @@
     {
       "level": 21,
       "gains": {
-        "max_hp": 7,
-        "max_mp": 8,
-        "strength": 4,
-        "defense": 3,
-        "intelligence": 3,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 8,
+        "speed": 3
       },
       "experience_required": 2530
     },
     {
       "level": 22,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
-        "strength": 4,
-        "defense": 3,
-        "intelligence": 3,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 5,
+        "intelligence": 7,
         "speed": 4
       },
       "experience_required": 2770
@@ -322,35 +322,35 @@
     {
       "level": 23,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
-        "strength": 4,
-        "defense": 3,
-        "intelligence": 3,
-        "speed": 4
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 3000
     },
     {
       "level": 24,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
-        "strength": 4,
-        "defense": 3,
-        "intelligence": 3,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 7,
+        "speed": 3
       },
       "experience_required": 3250
     },
     {
       "level": 25,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
-        "strength": 4,
-        "defense": 3,
-        "intelligence": 3,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 3510
@@ -358,23 +358,23 @@
     {
       "level": 26,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 3,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 7,
+        "speed": 3
       },
       "experience_required": 3780
     },
     {
       "level": 27,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 3,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 4060
@@ -382,35 +382,35 @@
     {
       "level": 28,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 3,
-        "speed": 4
+        "intelligence": 7,
+        "speed": 3
       },
       "experience_required": 4350
     },
     {
       "level": 29,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
-        "strength": 5,
-        "defense": 4,
-        "intelligence": 3,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 4650
     },
     {
       "level": 30,
       "gains": {
-        "max_hp": 8,
-        "max_mp": 8,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 3,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 4820
@@ -419,23 +419,23 @@
       "level": 31,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 5280
     },
     {
       "level": 32,
       "gains": {
-        "max_hp": 11,
-        "max_mp": 8,
-        "strength": 5,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 6,
         "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 5610
     },
@@ -443,10 +443,10 @@
       "level": 33,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
+        "defense": 5,
+        "intelligence": 7,
         "speed": 4
       },
       "experience_required": 5850
@@ -455,11 +455,11 @@
       "level": 34,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 10,
         "strength": 5,
         "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 6000
     },
@@ -467,10 +467,10 @@
       "level": 35,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
-        "strength": 5,
+        "max_mp": 11,
+        "strength": 6,
         "defense": 4,
-        "intelligence": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 6360
@@ -479,23 +479,23 @@
       "level": 36,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 7030
     },
     {
       "level": 37,
       "gains": {
-        "max_hp": 11,
-        "max_mp": 8,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 7410
     },
@@ -503,10 +503,10 @@
       "level": 38,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
+        "defense": 5,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 7800
@@ -515,11 +515,11 @@
       "level": 39,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
-        "strength": 5,
+        "max_mp": 11,
+        "strength": 6,
         "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 8200
     },
@@ -527,22 +527,22 @@
       "level": 40,
       "gains": {
         "max_hp": 11,
-        "max_mp": 8,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 8340
     },
     {
       "level": 41,
       "gains": {
-        "max_hp": 11,
-        "max_mp": 10,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 8500
@@ -551,11 +551,11 @@
       "level": 42,
       "gains": {
         "max_hp": 11,
-        "max_mp": 10,
-        "strength": 5,
+        "max_mp": 11,
+        "strength": 6,
         "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 9700
     },
@@ -563,22 +563,22 @@
       "level": 43,
       "gains": {
         "max_hp": 11,
-        "max_mp": 10,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 10350
     },
     {
       "level": 44,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
         "defense": 4,
-        "intelligence": 4,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 10810
@@ -586,23 +586,23 @@
     {
       "level": 45,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 5,
-        "defense": 4,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 11280
     },
     {
       "level": 46,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 11750
@@ -610,35 +610,35 @@
     {
       "level": 47,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
         "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 12250
     },
     {
       "level": 48,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 12750
     },
     {
       "level": 49,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 13260
@@ -646,35 +646,35 @@
     {
       "level": 50,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
         "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 13780
     },
     {
       "level": 51,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 5,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 14310
     },
     {
       "level": 52,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 6,
         "defense": 5,
-        "intelligence": 5,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 14850
@@ -682,34 +682,34 @@
     {
       "level": 53,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 15400
     },
     {
       "level": 54,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
         "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 15960
     },
     {
       "level": 55,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 5,
+        "defense": 4,
         "intelligence": 5,
         "speed": 4
       },
@@ -718,23 +718,23 @@
     {
       "level": 56,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 16450
     },
     {
       "level": 57,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
         "defense": 5,
-        "intelligence": 5,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 17210
@@ -742,35 +742,35 @@
     {
       "level": 58,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
-        "speed": 4
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 17890
     },
     {
       "level": 59,
       "gains": {
-        "max_hp": 9,
-        "max_mp": 10,
-        "strength": 6,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
         "defense": 5,
         "intelligence": 5,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 18210
     },
     {
       "level": 60,
       "gains": {
-        "max_hp": 9,
+        "max_hp": 10,
         "max_mp": 10,
-        "strength": 6,
-        "defense": 5,
-        "intelligence": 5,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 18910
@@ -780,10 +780,10 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
+        "strength": 5,
         "defense": 5,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 19710
     },
@@ -793,9 +793,9 @@
         "max_hp": 11,
         "max_mp": 11,
         "strength": 6,
-        "defense": 5,
+        "defense": 4,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 20700
     },
@@ -804,9 +804,9 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
+        "strength": 5,
         "defense": 5,
-        "intelligence": 6,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 21300
@@ -816,20 +816,20 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
-        "defense": 5,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 21890
     },
     {
       "level": 65,
       "gains": {
-        "max_hp": 11,
+        "max_hp": 10,
         "max_mp": 11,
         "strength": 6,
-        "defense": 5,
+        "defense": 4,
         "intelligence": 6,
         "speed": 4
       },
@@ -840,10 +840,10 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
-        "defense": 6,
-        "intelligence": 6,
-        "speed": 4
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 22430
     },
@@ -852,10 +852,10 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
-        "defense": 6,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 23800
     },
@@ -865,7 +865,7 @@
         "max_hp": 11,
         "max_mp": 11,
         "strength": 6,
-        "defense": 6,
+        "defense": 5,
         "intelligence": 6,
         "speed": 4
       },
@@ -874,12 +874,12 @@
     {
       "level": 69,
       "gains": {
-        "max_hp": 11,
+        "max_hp": 10,
         "max_mp": 11,
-        "strength": 6,
-        "defense": 6,
-        "intelligence": 6,
-        "speed": 4
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 25100
     },
@@ -888,10 +888,10 @@
       "gains": {
         "max_hp": 11,
         "max_mp": 11,
-        "strength": 6,
-        "defense": 6,
+        "strength": 5,
+        "defense": 5,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 26780
     },
@@ -899,9 +899,9 @@
       "level": 71,
       "gains": {
         "max_hp": 11,
-        "max_mp": 12,
-        "strength": 6,
-        "defense": 6,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 6,
         "speed": 4
       },
@@ -911,11 +911,11 @@
       "level": 72,
       "gains": {
         "max_hp": 11,
-        "max_mp": 12,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 6,
-        "intelligence": 6,
-        "speed": 4
+        "defense": 4,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 28150
     },
@@ -923,22 +923,22 @@
       "level": 73,
       "gains": {
         "max_hp": 11,
-        "max_mp": 12,
-        "strength": 6,
-        "defense": 6,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 29850
     },
     {
       "level": 74,
       "gains": {
-        "max_hp": 11,
-        "max_mp": 12,
-        "strength": 6,
-        "defense": 6,
-        "intelligence": 6,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 30560
@@ -947,22 +947,22 @@
       "level": 75,
       "gains": {
         "max_hp": 11,
-        "max_mp": 12,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 6,
+        "defense": 5,
         "intelligence": 6,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 31280
     },
     {
       "level": 76,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 12,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 32010
@@ -970,35 +970,35 @@
     {
       "level": 77,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 12,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 33750
     },
     {
       "level": 78,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 12,
-        "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 34500
     },
     {
       "level": 79,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 12,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
+        "defense": 4,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 35100
@@ -1006,35 +1006,35 @@
     {
       "level": 80,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 12,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 36260
     },
     {
       "level": 81,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 14,
-        "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 37030
     },
     {
       "level": 82,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 14,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
+        "defense": 5,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 38210
@@ -1042,35 +1042,35 @@
     {
       "level": 83,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 14,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 4,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 39600
     },
     {
       "level": 84,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 14,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 40400
     },
     {
       "level": 85,
       "gains": {
-        "max_hp": 12,
-        "max_mp": 14,
-        "strength": 5,
-        "defense": 6,
-        "intelligence": 4,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 41200
@@ -1078,23 +1078,23 @@
     {
       "level": 86,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 10,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 42000
     },
     {
       "level": 87,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 43900
@@ -1102,35 +1102,35 @@
     {
       "level": 88,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
+        "max_hp": 10,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 4,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 44600
     },
     {
       "level": 89,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 45000
     },
     {
       "level": 90,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 5,
         "speed": 4
       },
       "experience_required": 46600
@@ -1138,35 +1138,35 @@
     {
       "level": 91,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
+        "max_hp": 11,
+        "max_mp": 11,
         "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
-        "speed": 4
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 47400
     },
     {
       "level": 92,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 2,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 5,
+        "speed": 3
       },
       "experience_required": 48300
     },
     {
       "level": 93,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 3,
-        "intelligence": 4,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 49200
@@ -1174,22 +1174,22 @@
     {
       "level": 94,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 6,
-        "defense": 3,
-        "intelligence": 4,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 50000
     },
     {
       "level": 95,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 7,
-        "defense": 3,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 4,
         "intelligence": 5,
         "speed": 4
       },
@@ -1198,35 +1198,35 @@
     {
       "level": 96,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 7,
-        "defense": 3,
-        "intelligence": 5,
-        "speed": 4
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 5,
+        "intelligence": 6,
+        "speed": 3
       },
       "experience_required": 52300
     },
     {
       "level": 97,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 7,
-        "defense": 3,
+        "max_hp": 10,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 5,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 54200
     },
     {
       "level": 98,
       "gains": {
-        "max_hp": 14,
-        "max_mp": 15,
-        "strength": 7,
-        "defense": 3,
-        "intelligence": 5,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 6,
+        "defense": 5,
+        "intelligence": 6,
         "speed": 4
       },
       "experience_required": 55200
@@ -1234,12 +1234,12 @@
     {
       "level": 99,
       "gains": {
-        "max_hp": 15,
-        "max_mp": 15,
-        "strength": 7,
-        "defense": 3,
+        "max_hp": 11,
+        "max_mp": 11,
+        "strength": 5,
+        "defense": 4,
         "intelligence": 5,
-        "speed": 4
+        "speed": 3
       },
       "experience_required": 2311
     }

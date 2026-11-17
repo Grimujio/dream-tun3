@@ -59,7 +59,7 @@ void Campaign::load(const Content& content,const OriginalCharacterCatalog& catal
         edge(graph.at("system_battle"));
         validateNpcConversations(content,graph,extra);
     };
-    const ResourceBundle resources(content.root);
+    const ResourceBundle resources(content);
     if(!resources.contains("story_campaign.json")){validateGraph(Json::object());definition=Json::object();reset();return;}
     const auto npcScenes=resources.json("npc_scenes.json");
     auto document=resources.json("story_campaign.json");

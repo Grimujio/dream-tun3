@@ -67,8 +67,8 @@ void OriginalSceneSequence::restore(const Json& state){
     if(candidate.pendingFirstUpdate&&(!candidate.enabled||!candidate.phase||candidate.phase>=29))throw std::runtime_error("Invalid pending sequence update");
     *this=candidate;
 }
-OriginalDecorations::OriginalDecorations(const Content& content):definitions(ResourceBundle(content.root).json("original_decorations.json")){
-    const ResourceBundle resources(content.root);
+OriginalDecorations::OriginalDecorations(const Content& content):definitions(ResourceBundle(content).json("original_decorations.json")){
+    const ResourceBundle resources(content);
     if(definitions.at("schema")!=2)throw std::runtime_error("Unsupported scenery schema");
     const auto& objects=definitions.at("objects");
     if(!objects.is_array())throw std::runtime_error("Invalid scene objects");

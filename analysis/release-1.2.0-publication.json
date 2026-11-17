@@ -1,0 +1,25 @@
+{
+  "version": "1.2.0",
+  "repository": "https://gitee.com/grimujiao/new-tun3",
+  "publication_method": "git: fast-forward main and user-authorized replacement of existing v1.2.0 tag",
+  "commit": "6c642b80c6a32c20b0348860ff0e928345e31cf6",
+  "local_folder": "D:\\code\\dream_tun3\\releases\\1.2.0",
+  "archive": "D:\\code\\dream_tun3\\releases\\1.2.0\\tunshi-1.2.0-windows-x64.zip",
+  "archive_bytes": 24425635,
+  "archive_sha256": "37f60f816c439247c39e50a5f561c0ee2ba88293a226be59ac949c4b1a390412",
+  "executable_sha256": "18ea14dd4553e442c8bb46307df3742cca412598b3c7d5cc3f653331d22d0973",
+  "remote_archive_git_blob": "5b4053efb5789945867f26e4ea920b61520bbfa9",
+  "checks": {
+    "remote_tag_archive_blob_and_size_verified": true,
+    "archive_manifest_hashes_verified": true,
+    "no_development_source_or_test_saves": true,
+    "package_isolated_startup_passed": true,
+    "asynchronous_start_and_continue_verified": true
+  },
+  "limitations": [
+    "Existing Gitee Release attachments and release description were not modified by Git; use the new repository artifacts file page or updated tag archive.",
+    "Direct unauthenticated raw download returned HTTP 403 in this environment; file-page download entry is published.",
+    "No repeated full-story, other-machine or manual audio testing."
+  ],
+  "download_page": "https://gitee.com/grimujiao/new-tun3/blob/main/artifacts/tunshi-1.2.0-windows-x64.zip"
+}

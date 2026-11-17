@@ -9,6 +9,9 @@ public:
     void reset();
     void openMenu();
     void openLoadRecords();
+    void openRecords(RecordAction action);
+    void setRecordPreviews(std::array<RecordPreview,3> previews);
+    std::array<uint8_t,8> previewSprites(const RecordPreview& record) const;
     void openShop(unsigned catalog);
     void openTreasure(unsigned argument,bool fromBackup=false,bool collectWorldTreasure=true);
     void step(uint8_t held,uint8_t pressed);
@@ -18,8 +21,7 @@ public:
     const ShopState& shopState() const {return shop;}
     const TreasureState& treasureState() const {return treasure;}
     std::optional<RecordRequest> takeRecordRequest();
-    void setRecordPreviews(std::array<RecordPreview,3> previews);
-    void recordFeedback(std::string notice){menu.notice=std::move(notice);menu.recordPreviewsLoaded=false;}
+    void recordFeedback(std::string notice){menu.notice=std::move(notice);}
     Json observe() const;
 private:
     friend class InterfaceView;
@@ -33,11 +35,11 @@ private:
     void close();
     void menuStep();
     void shopStep(uint8_t held);
+    void craftStep();
     void treasureStep();
     bool awardTreasure(unsigned argument,unsigned recipient=0);
     unsigned treasureSprite(unsigned slot) const;
     CharacterId treasureCharacter(size_t seat) const;
-    std::array<uint8_t,8> previewSprites(const RecordPreview& record) const;
     std::vector<unsigned> shopRows() const;
     unsigned shopItem() const;
     unsigned shopPrice() const;

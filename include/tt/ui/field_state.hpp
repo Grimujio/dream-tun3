@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
+#include "tt/economy.hpp"
 #include <optional>
 
 namespace tt {
@@ -8,7 +9,7 @@ struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;un
 enum class MenuPage : unsigned {Root,Status,Items,Equipment,Tactics,Formation,Keys,Reserve,Display,Records,LoadRecords};
 inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
-enum class ShopStage : unsigned {Action,Items,Quantity};
+enum class ShopStage : unsigned {Action,Items,Quantity,CraftConfirm,CraftNotice,CraftSecond};
 enum class TreasureStage {Notice,Recipient};
 enum class RecordAction {Save,Load};
 struct RecordRequest {RecordAction action;unsigned slot=0;};
@@ -26,6 +27,8 @@ struct MenuState {
 struct ShopState {
     ShopStage stage=ShopStage::Action;
     bool sell=false;
+    bool forge=false;
+    unsigned firstMaterial=0,secondMaterial=0,secondRow=0,secondFirst=0,operation=0;
     unsigned catalog=0,row=0,quantity=0,first=0,repeat=0;
     std::string notice;
 };

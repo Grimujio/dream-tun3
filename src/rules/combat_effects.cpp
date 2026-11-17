@@ -96,12 +96,14 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         unsigned amount=operation=="drain_hp"?(target.ally?character(slot).hp:target.hp):(target.ally?character(slot).mp:target.mp);
         if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random,raster)){result.misses.push_back(slot);return result;}
         amount=amount*30/100;
+        if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),amount,true);
         result.changes.push_back({casterSlot,uint16_t(amount),operation=="drain_hp"?CombatChange::HealHp:CombatChange::HealMp});
         result.changes.push_back({slot,uint16_t(amount),operation=="drain_hp"?CombatChange::DamageHp:CombatChange::DamageMp});
         return result;
     }
     if(operation=="instant_ko"){
         for(auto slot:targets){const auto& target=state.units[slot];
+            if(target.ally&&equipmentImmune(character(slot),operation))continue;
             unsigned hp=target.ally?character(slot).hp:target.hp;
             // The enemy-target branch clears D0 and loads the target ID after
             // loading the caster level. Preserve this original register quirk.
@@ -120,6 +122,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill)+" "+operation);
     StatusRolls rolls(random,raster);
     for(auto slot:targets){auto& unit=state.units[slot];if(unit.flags&31)continue;
+        if(unit.ally&&equipmentImmune(character(slot),operation))continue;
         if(wears(slot,349)||(status==0&&wears(slot,352))||(status==3&&wears(slot,351))||!effectHits(data,casterLevel(),targetLevel(slot),uint8_t(penalty),rolls.sample(20))){result.misses.push_back(slot);continue;}
         unit.statusTurns=uint8_t(3+rolls.sample(18));unit.flags|=uint8_t(1u<<status);
         unit.statusFrame=data.at("status_initial_frames").at(status);

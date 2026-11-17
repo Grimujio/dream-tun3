@@ -61,6 +61,11 @@ int main(int argc,char** argv){try{
     write(optional/"story_programs.json","invalid loose registry");
     write(optional/"story_campaign.json","invalid loose campaign");
     tt::Content noModules(optional);check(tt::storySources(noModules).empty(),"Loose registry enabled story module");
+    tt::ResourceBundle sharedOne(noModules),sharedTwo(noModules);
+    check(&sharedOne.identity()==&sharedTwo.identity(),"Content consumers duplicated the validated manifest");
+    write(optional/"font_glyphs.json","modified after Content creation");
+    rejects([&]{sharedOne.json("font_glyphs.json");});
+    write(optional/"font_glyphs.json",glyphs);
     for(const std::string name:{"story_programs.json","story_campaign.json"}){
         auto declared=optionalFiles;declared[name]=entry("declared but missing");manifest(optional,declared);
         tt::fs::remove(optional/tt::fs::u8path(name));

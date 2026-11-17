@@ -31,6 +31,8 @@ def source_data(source):
     from character_runtime import compile_npc_layouts
     put('npcs/layouts.json',compile_npc_layouts(source))
     for name,data,_ in compiled_graphics(source/'graphics'):put(name,data)
+    from treasure_assets import compile_field_containers
+    name,data=compile_field_containers(source/'treasure');put(name,data)
     for name,data in compiled_remaining(source/'remaining'):put(name,data)
     for name,doc in compiled_documents(source/'documents'):put(name,doc)
     streams,pcm=compile_pcm(source/'pcm')
@@ -99,6 +101,8 @@ def build(source):
         files[name]=data
     from unicode_font import license_files
     files.update(license_files())
+    from economy_compiler import compile_economy
+    files.update(compile_economy(source,files))
     publish_runtime(files)
     validate_references(files)
     return files
