@@ -37282,7 +37282,8 @@
         {
           "name": "步骤074",
           "op": "battle",
-          "battle": "battles_027"
+          "battle": "battles_027",
+          "participants": ["刘备", "关羽", "张飞", "孔明"]
         },
         {
           "name": "步骤075",

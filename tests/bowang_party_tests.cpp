@@ -1,0 +1,45 @@
+#include "tt/world/session.hpp"
+#include <iostream>
+#include <stdexcept>
+namespace tt {
+struct WorldScenarioTestAccess {
+    static void beginBowang(WorldSession& world){
+        // Constructed story-entry fixture. All party changes use the roster domain.
+        auto party=world.roster;
+        for(unsigned id=1;id<=5;++id){
+            party.recruit(id,RecruitmentPlacement::OwnedOnly);
+            party.replaceRecord(id,world.rules.createCharacter(id,99));
+        }
+        party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
+        world.startEvent(4355,10);
+    }
+};
+}
+namespace {void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}}
+int main(int argc,char** argv){try{
+    check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
+    for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?0:64);
+    check(world.freeToMove()&&world.failure().empty(),"Opening fixture failed: "+world.failure());
+    tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
+    for(;frames<30000&&world.failure().empty();++frames){
+        if(world.battling()){
+            const auto& battle=world.battle();
+            if(!wasBattle){
+                ++count;check(count<=2,"Bowang ran an unexpected extra battle");
+                const std::array<uint8_t,4> expected=count==1?std::array<uint8_t,4>{1,2,0,0}:std::array<uint8_t,4>{1,2,3,4};
+                check(battle.state.persistentCharacterIds==expected,"Bowang participant identities differ from the story declaration");
+                check(battle.state.kind==(count==1?27:28),"Wrong Bowang boss formation");
+                world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
+            }
+            for(auto actor:battle.readyAllies())if(const auto target=battle.preferredTarget(actor,false))
+                world.battleCommand({actor,0,*target,0});
+        }
+        wasBattle=world.battling();world.step(frames%17?0:64);
+        if(count==2&&!world.battling()&&world.freeToMove())break;
+    }
+    check(world.failure().empty(),"Bowang story failed: "+world.failure());
+    check(count==2&&world.freeToMove(),"Bowang two-boss sequence did not complete: count="+std::to_string(count)+" node="+world.eventNode()+" op="+world.observe().at("last_operation").get<std::string>()+" event="+world.observe().at("event").dump()+" motion="+world.observe().at("motion").dump());
+    check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),"Kongming/Zhang Fei did not return to formal party");
+    check(world.party().owns(5),"Bowang reunion lost Zhao Yun");
+    std::cout<<"PASS Bowang actual two-boss script, real commands and post-battle reunion; "<<frames<<" frames; constructed entry, no natural-route claim\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
