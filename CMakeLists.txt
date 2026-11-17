@@ -72,6 +72,7 @@ add_library(tunshi_core
   src/story/ensemble.cpp
   src/scene/ensemble.cpp
   src/rules/combat_rules.cpp
+  src/rules/accessory_bonuses.cpp
   src/rules/random.cpp
   src/rules/combat_clock.cpp
   src/rules/combat_ai.cpp
@@ -203,7 +204,7 @@ if(BUILD_TESTING)
       set_tests_properties(windows_${mode} PROPERTIES TIMEOUT 50)
     endforeach()
   endif()
-  foreach(component audio frame_pacer resource_bundle keyboard)
+  foreach(component audio frame_pacer resource_bundle keyboard accessory_stacking)
     add_executable(${component}_tests tests/${component}_tests.cpp)
     target_link_libraries(${component}_tests PRIVATE tunshi_core)
     if(MINGW)
@@ -213,6 +214,7 @@ if(BUILD_TESTING)
   set(audio_output "test-output/audio")
   file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${audio_output}")
   add_test(NAME keyboard COMMAND keyboard_tests)
+  add_test(NAME accessory_stacking COMMAND accessory_stacking_tests "${test_content}")
   add_test(NAME frame_pacer COMMAND frame_pacer_tests "${audio_output}")
   add_test(NAME audio COMMAND audio_tests "${test_content}" "${audio_output}")
   add_test(NAME resource_bundle COMMAND resource_bundle_tests "${test_content}" "test-output/resource-bundle")
