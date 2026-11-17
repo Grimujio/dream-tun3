@@ -2,11 +2,32 @@
 #include <stdexcept>
 
 namespace tt {
-bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const {
+namespace {
+bool effectHits(const Json& data,unsigned level,unsigned opponent,uint8_t penalty,unsigned roll){
     if(level>99||opponent>99)throw std::runtime_error("Escape level outside source table");
     unsigned score=data.at("escape_score_rows").at(opponent/10).at(level/10);
     score=score>penalty?score-penalty:1;
-    return score>data.at("escape_roll_thresholds").at(draw(random.frame,raster,0,20)).get<unsigned>();
+    return score>data.at("escape_roll_thresholds").at(roll).get<unsigned>();
+}
+// ROM 165402 visits each target; 1686AC and 101D20 read the live VDP
+// counter for hit and duration. A batch must not reuse one frozen input.
+// This deterministic, cast-local stream represents fresh samples, not VDP cycles.
+class StatusRolls {
+    uint32_t state;
+public:
+    StatusRolls(const ReferenceRandom& clock,uint8_t raster):
+        state(0x9e3779b9u^(uint32_t(clock.frame)<<16)^(uint32_t(clock.accumulator)<<8)^raster){}
+    unsigned sample(unsigned bound){
+        // Rejection avoids changing the table's probability weights through modulo bias.
+        const auto threshold=uint32_t(0u-bound)%bound;
+        uint32_t value;
+        do{state^=state<<13;state^=state>>17;state^=state<<5;value=state;}while(value<threshold);
+        return value%bound;
+    }
+};
+}
+bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const {
+    return effectHits(data,level,opponent,penalty,draw(random.frame,raster,0,20));
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
     const std::vector<unsigned>& targets,const ReferenceRandom& random,uint8_t raster,bool fromItem) const {
@@ -97,9 +118,10 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     else if(operation=="status_confusion"){status=3;penalty=5;}
     else if(operation=="status_silence"){status=4;penalty=0;}
     else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill)+" "+operation);
+    StatusRolls rolls(random,raster);
     for(auto slot:targets){auto& unit=state.units[slot];if(unit.flags&31)continue;
-        if(wears(slot,349)||(status==0&&wears(slot,352))||(status==3&&wears(slot,351))||!escapeRoll(casterLevel(),targetLevel(slot),uint8_t(penalty),random,raster)){result.misses.push_back(slot);continue;}
-        unit.statusTurns=uint8_t(draw(random.frame,raster,3,21));unit.flags|=uint8_t(1u<<status);
+        if(wears(slot,349)||(status==0&&wears(slot,352))||(status==3&&wears(slot,351))||!effectHits(data,casterLevel(),targetLevel(slot),uint8_t(penalty),rolls.sample(20))){result.misses.push_back(slot);continue;}
+        unit.statusTurns=uint8_t(3+rolls.sample(18));unit.flags|=uint8_t(1u<<status);
         unit.statusFrame=data.at("status_initial_frames").at(status);
         if(status==0||status==3){
             unit.flags&=0xdf;

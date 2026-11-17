@@ -1,0 +1,41 @@
+#include "tt/original_combat.hpp"
+#include <iostream>
+#include <set>
+#include <stdexcept>
+namespace {void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}}
+int main(int argc,char** argv){try{
+    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    // Explicit definition fixture: four identical enemies, prepared through the real domain path.
+    rules.data["formation_choice_counts"][0]=0;
+    rules.data["enemies"][0]["level"]=40;
+    for(auto& row:rules.data["formations"]["formations"])if(row.at("kind")==0&&row.at("choice")==0)
+        row["rows"]=tt::Json::array({{1,80,80},{1,104,112},{1,128,144},{1,152,176}});
+    std::vector<tt::BattleParticipant> party;
+    for(unsigned id=1;id<=4;++id)party.push_back({rules.createCharacter(id,40),id-1,false});
+    const auto prepared=rules.prepareBattle(512,0,party,{},0);
+    check(prepared.clock.allyCount==4&&prepared.clock.enemyCount==4,"Group fixture is not four versus four");
+    for(bool targetAllies:{false,true})for(unsigned skill:{21u,22u,25u,26u,28u}){
+        const std::vector<unsigned> targets=targetAllies?std::vector<unsigned>{0,1,2,3}:std::vector<unsigned>{4,5,6,7};
+        const unsigned caster=targetAllies?4:0;unsigned mixed=0,successes=0;std::set<unsigned> durations;
+        for(unsigned seed=0;seed<128;++seed){
+            auto state=prepared,replay=prepared;const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed*7)};
+            const auto result=rules.resolveSkill(state,caster,skill,targets,random,uint8_t(seed*3));
+            const auto repeated=rules.resolveSkill(replay,caster,skill,targets,random,uint8_t(seed*3));
+            check(result.misses==repeated.misses,"Same cast seed changed misses");
+            unsigned affected=0;
+            for(auto target:targets){
+                const auto& unit=state.units[target];const auto& again=replay.units[target];
+                check(unit.flags==again.flags&&unit.statusTurns==again.statusTurns,"Same cast seed is not reproducible");
+                if(unit.flags&31){
+                    ++affected;++successes;
+                    check(unit.statusTurns>=3&&unit.statusTurns<=20,"Status duration left ROM range");durations.insert(unit.statusTurns);
+                }
+            }
+            if(affected&&affected<targets.size())++mixed;
+        }
+        check(mixed>0,"Equal-level group status remains all-hit or all-miss");
+        check(successes>0&&durations.size()>1,"Successful targets reused one frozen duration");
+        std::cout<<"skill="<<skill<<" target_allies="<<targetAllies<<" mixed_casts="<<mixed<<"/128 duration_values="<<durations.size()<<'\n';
+    }
+    std::cout<<"PASS five statuses, both sides, per-target results, ROM duration range and deterministic replay\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
