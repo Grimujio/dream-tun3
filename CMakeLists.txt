@@ -28,6 +28,7 @@ add_library(tunshi_core
   src/scene/overlay.cpp
   src/render/scene.cpp
   src/render/world_view.cpp
+  src/render/world_map.cpp
   src/render/sprite_bank.cpp
   src/render/world_composition.cpp
   src/render/interface_view.cpp
@@ -202,7 +203,7 @@ if(BUILD_TESTING)
       set_tests_properties(windows_${mode} PROPERTIES TIMEOUT 50)
     endforeach()
   endif()
-  foreach(component audio frame_pacer resource_bundle)
+  foreach(component audio frame_pacer resource_bundle keyboard)
     add_executable(${component}_tests tests/${component}_tests.cpp)
     target_link_libraries(${component}_tests PRIVATE tunshi_core)
     if(MINGW)
@@ -211,6 +212,7 @@ if(BUILD_TESTING)
   endforeach()
   set(audio_output "test-output/audio")
   file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${audio_output}")
+  add_test(NAME keyboard COMMAND keyboard_tests)
   add_test(NAME frame_pacer COMMAND frame_pacer_tests "${audio_output}")
   add_test(NAME audio COMMAND audio_tests "${test_content}" "${audio_output}")
   add_test(NAME resource_bundle COMMAND resource_bundle_tests "${test_content}" "test-output/resource-bundle")

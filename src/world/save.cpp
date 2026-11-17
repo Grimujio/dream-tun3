@@ -27,6 +27,7 @@ void sameFields(const Json& value,const Json& shape){
 }
 
 bool WorldSession::canSave() const {
+    if(viewingWorldMap())return false;
     const auto kind=interaction().kind;
     const auto& sceneActors=instances.snapshot().actors;
     const bool temporary=std::any_of(sceneActors.begin(),sceneActors.end(),[](const SceneActor& actor){

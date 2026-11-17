@@ -88,9 +88,10 @@ python tools/resource_build.py compile --output build/local/resources
 | 按键 | 操作 |
 |---|---|
 | 方向键 / WASD | 行走 |
-| Enter / Z | 确认 |
-| C / X | 世界菜单 |
-| B / Esc | 取消 |
+| J / Enter | A：确认 |
+| L | C：世界菜单 |
+| K / Esc | B：取消 |
+| 1 / N（含小键盘 1） | 查看完整世界地图 |
 | F1 | 重新开始 |
 | F5 / F9 | 保存 / 读取 |
 | F6 | 切换存档槽 |
@@ -118,3 +119,7 @@ python tools/package_game.py --executable build/local/tunshi_game.exe --content 
 ### 对话速度
 
 剧情与 NPC 对话逐字显示速度为原来的两倍，保持原有开关框、选择、翻页等待及剧情移动时序。
+
+### 世界地图
+
+自由行走时按 1 或 N 查看完整原版大地图，按 K / Esc 或再次按 1 / N 返回。地图查看期间暂停行走、剧情推进及遇敌；野外地图标出当前领队位置，城内和洞穴查看全图。J / K / L 对应原手柄 A / B / C，方向键及 WASD 保持原有移动功能。

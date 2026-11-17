@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "tt/app/keyboard.hpp"
 #include <windowsx.h>
 #include <shellapi.h>
 #include "tt/world/session.hpp"
@@ -229,13 +230,13 @@ public:
         if(code==VK_F10){muted=!muted;return;}
         if(requestedStart)return;
         if(!world){
-            if(title.attracting()){if(code==VK_RETURN||code=='Z'||code=='X'||code==VK_SPACE)title.activateMenu();return;}
+            if(title.attracting()){if(tt::KeyboardBindings::titleConfirm(unsigned(code)))title.activateMenu();return;}
             if(title.transitioning())return;
             if(code==VK_UP||code=='W')title.choice=0;
             else if(code==VK_DOWN||code=='S')title.choice=1;
-            else if(code==VK_RETURN||code=='Z'||code=='X'||code==VK_SPACE)start(title.choice==1);
-            else if(code==VK_ESCAPE)title.resetAttract();
-        }else if(code==VK_F1||(world->finished()&&(code==VK_RETURN||code=='Z')))start();
+            else if(tt::KeyboardBindings::titleConfirm(unsigned(code)))start(title.choice==1);
+            else if(tt::KeyboardBindings::titleCancel(unsigned(code)))title.resetAttract();
+        }else if(code==VK_F1||(world->finished()&&(code==VK_RETURN||code=='J')))start();
         else if(code==VK_F5){const bool saved=saveSlot();if(window)SetWindowTextW(window,saved?L"吞食天地 III · 已保存":L"吞食天地 III · 当前无法保存");}
         else if(code==VK_F9){const bool loaded=loadSlot();if(window)SetWindowTextW(window,loaded?L"吞食天地 III · 已读取":L"吞食天地 III · 无法读取该存档");}
         else if(code==VK_F6){slot=(slot+1)%3;if(window)SetWindowTextW(window,(L"吞食天地 III · 存档槽 "+std::to_wstring(slot+1)).c_str());}
@@ -255,11 +256,8 @@ public:
         const bool enabled=config.smoke!=Smoke::None||GetForegroundWindow()==window;
         const unsigned count=config.smoke!=Smoke::None?1:pacer.due(timestamp,enabled);
         auto down=[](int code){return (GetAsyncKeyState(code)&0x8000)!=0;};
-        uint8_t held=0;
-        if(down(VK_UP)||down('W'))held|=1;if(down(VK_DOWN)||down('S'))held|=2;
-        if(down(VK_LEFT)||down('A'))held|=4;if(down(VK_RIGHT)||down('D'))held|=8;
-        if(down('B')||down(VK_ESCAPE))held|=16;if(down('C')||down('X'))held|=32;if(down(VK_RETURN)||down('Z'))held|=64;
-        if(suppressConfirm){if(!down(VK_RETURN)&&!down('Z')&&!down('X')&&!down(VK_SPACE))suppressConfirm=false;held&=uint8_t(~96);}
+        uint8_t held=tt::KeyboardBindings::buttons(down);
+        if(suppressConfirm){if(!(held&96)&&!down(VK_SPACE))suppressConfirm=false;held&=uint8_t(~96);}
         for(unsigned i=0;i<count;++i){
             if(config.smoke==Smoke::World||config.smoke==Smoke::Records)held=frames%17==0?64:0;
             else if(config.smoke!=Smoke::None)held=0;

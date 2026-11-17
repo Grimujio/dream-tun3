@@ -1,6 +1,7 @@
 #include "tt/world/session.hpp"
 #include "tt/story/event_schema.hpp"
 #include <iostream>
+#include <fstream>
 #include <stdexcept>
 
 namespace tt {
@@ -22,6 +23,21 @@ struct WorldScenarioTestAccess {
         fresh(w);w.startDialogue(profile,false);
         for(unsigned i=0;i<80;++i)w.step(0);
         if(w.message().count!=48||!w.message().waiting)throw std::runtime_error("Faster text skipped the page barrier");
+    }
+    static std::vector<uint32_t> worldMapControls(WorldSession& w){
+        fresh(w);w.step(128);
+        if(!w.viewingWorldMap()||w.freeToMove()||w.canSave())throw std::runtime_error("World map did not open from town");
+        const auto image=w.render();const auto before=w.observe();
+        for(unsigned i=0;i<10;++i){w.render();w.step(128);}
+        if(w.render()!=image||w.observe()!=before)throw std::runtime_error("World continued while viewing map");
+        w.step(0);w.step(16);
+        if(w.viewingWorldMap()||!w.freeToMove())throw std::runtime_error("Cancel failed to restore field control");
+        scene(w,0,0);const auto original=w.sceneActors().encode();w.step(0);w.step(128);
+        if(!w.viewingWorldMap()||w.render()==image)throw std::runtime_error("Outdoor position marker is missing");
+        const auto outdoor=w.render();
+        w.step(0);w.step(128);
+        if(w.viewingWorldMap()||w.sceneActors().encode()!=original)throw std::runtime_error("Map toggle changed actors");
+        return outdoor;
     }
     static std::string action(WorldSession& w,Json input){
         std::string next=input.value("next",std::string());bool immediate=false;
@@ -64,9 +80,10 @@ void check(bool ok,const char* text){if(!ok)throw std::runtime_error(text);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid event domain action accepted");}
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::ResourceBundle resources(content.root);
+    check(argc==2||argc==3,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::ResourceBundle resources(content.root);
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
-    Access::dialoguePacing(world);
+    Access::dialoguePacing(world);const auto mapImage=Access::worldMapControls(world);
+    if(argc==3){std::ofstream image(argv[2],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
     Access::fresh(world);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(world,{{"op","field_wave"},{"mode",mode}});check(world.observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world.observe();rejects([&]{Access::action(world,{{"op","field_wave"},{"mode","unknown"}});});check(world.observe()==wave,"Bad wave action changed the world");

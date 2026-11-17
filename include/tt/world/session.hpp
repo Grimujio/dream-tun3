@@ -52,6 +52,7 @@ public:
     void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
     void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
     bool battling() const {return inBattle;}
+    bool viewingWorldMap() const {return !worldMapPixels.empty();}
     const std::string& failure() const {return error;}
     const std::string& eventNode() const {return node;}
     Json observe() const;
@@ -62,6 +63,7 @@ private:
     friend struct WorldScenarioTestAccess;
     friend class FieldInteraction;
     friend class InterfaceView;
+    std::vector<uint32_t> worldMapPixels;
     const Content& content;
     ResourceBundle resources;
     OriginalCombatRules rules;

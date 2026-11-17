@@ -7,6 +7,7 @@ int signedWord(unsigned value){return value<32768?int(value):int(value)-65536;}
 uint32_t rgb(unsigned c){auto expand=[](unsigned v){return(v<<5)|(v<<2)|(v>>1);};return expand((c>>1)&7)<<16|expand((c>>5)&7)<<8|expand((c>>9)&7);}
 }
 std::vector<uint32_t> WorldSession::render(){
+    if(viewingWorldMap())return worldMapPixels;
     if(gameOver)return std::vector<uint32_t>(320*224,0);
     if(credits.active)return credits.render();
     if(narration.active)return narration.render(content);

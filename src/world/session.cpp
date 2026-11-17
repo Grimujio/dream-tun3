@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/render/world_map.hpp"
 #include "tt/world/map_progress.hpp"
 #include <algorithm>
 #include <stdexcept>
@@ -14,6 +15,7 @@ WorldSession::WorldSession(const Content& c):content(c),resources(c.root),rules(
     campaign.load(content,rules.characterCatalog(),inventory,events);
 }
 void WorldSession::newGame(){
+    worldMapPixels.clear();
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
@@ -60,7 +62,7 @@ void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,con
     }
 }
 bool WorldSession::freeToMove() const {
-    return !gameOver && !interactions.active() && !inBattle && !narration.active && !credits.active && !completed && error.empty()
+    return !viewingWorldMap() && !gameOver && !interactions.active() && !inBattle && !narration.active && !credits.active && !completed && error.empty()
         && !dialogue.active && !reaction.active() && !eventRunning && !camera.busy() && !fadeMode && !scriptWalking && !authoredScriptWalk && !pendingMotion && !motion.busy();
 }
 std::vector<uint16_t> WorldSession::drainSounds(){std::vector<uint16_t> result;result.swap(audioRequests);return result;}
@@ -86,7 +88,17 @@ void WorldSession::battleStep(uint8_t held){
 void WorldSession::step(uint8_t held){
     if(!error.empty() || gameOver)return;
     try{
-        ++frame;pressed=uint8_t(held&~previousInput);previousInput=held;
+        pressed=uint8_t(held&~previousInput);previousInput=held;
+        if(viewingWorldMap()){
+            if(pressed&(128|64|32|16)){worldMapPixels.clear();requestAudio(0x806b);}
+            return;
+        }
+        ++frame;
+        if((pressed&128)&&freeToMove()){
+            const auto atlas=mapId==0?scene:loadScene(0,0);
+            const auto position=mapId==0?std::optional<std::array<int,2>>({leader().position.x,leader().position.y}):std::nullopt;
+            worldMapPixels=renderWorldMap(atlas,position);requestAudio(0x806b);return;
+        }
         if(inBattle){battleStep(held);return;}
         if(narration.active){narration.step();if(!narration.active)eventReady=true;return;}
         if(credits.active){credits.step(uint16_t(frame));if(!credits.active)eventReady=true;return;}
