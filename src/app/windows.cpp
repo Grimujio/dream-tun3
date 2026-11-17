@@ -197,12 +197,28 @@ class Application {
             if(frame<60)require(title.transitioning(),"Title menu became ready early");
         }
         require(title.menuReady(),"Title menu was not ready at frame 60");
+        for(unsigned frame=0;frame<599;++frame){
+            title.advance();
+            require(title.menuReady(),"Title menu returned to attract before the idle timeout");
+        }
+        title.noteMenuInput();
+        for(unsigned frame=0;frame<599;++frame){
+            title.advance();
+            require(title.menuReady(),"Title input did not reset the attract timer");
+        }
+        title.advance();
+        require(title.attracting(),"Title menu did not return to the attract animation");
+        capture("title-menu-idle-return.ppm");
+        title.activateMenu();
+        for(unsigned frame=1;frame<=60;++frame)title.advance();
+        require(title.menuReady(),"Title did not return from attract after idle");
         title.choice=1;capture("title-continue.ppm");key(VK_RETURN);
         require(world&&recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::LoadRecords&&world->fieldInteraction().menuState().row==0,"Continue did not open the first load slot");capture("title-records.ppm");
         stepWorld(16);require(!world&&title.menuReady()&&title.choice==1,"Record cancellation did not return to title");
         title.choice=0;capture("title-start.ppm");key(VK_RETURN);require(world&&!recordsFromTitle,"Start did not open world");
         for(unsigned i=0;i<120;++i)stepWorld(0);capture("title-start-world.ppm");
-        report["title_continue_cancel_start_verified"]=true;finish(window);
+        report["title_continue_cancel_start_verified"]=true;
+        report["title_idle_attract_return_verified"]=true;finish(window);
     }
     void recordsSmoke(HWND window){
         require(world&&world->freeToMove(),"Record smoke has not reached stable field");
@@ -293,8 +309,8 @@ public:
         if(!world){
             if(title.attracting()){if(tt::KeyboardBindings::titleConfirm(unsigned(code)))title.activateMenu();return;}
             if(title.transitioning())return;
-            if(code==VK_UP||code=='W')title.choice=0;
-            else if(code==VK_DOWN||code=='S')title.choice=1;
+            if(code==VK_UP||code=='W'){title.noteMenuInput();title.choice=0;}
+            else if(code==VK_DOWN||code=='S'){title.noteMenuInput();title.choice=1;}
             else if(tt::KeyboardBindings::titleConfirm(unsigned(code)))start(title.choice==1);
             else if(tt::KeyboardBindings::titleCancel(unsigned(code)))title.resetAttract();
         }else if(code==VK_F1||(world->finished()&&(code==VK_RETURN||code=='J')))start();

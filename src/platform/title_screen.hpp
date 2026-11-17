@@ -12,13 +12,14 @@
 
 // Images and menu timing come from the declared presentation package.
 class TitleScreen {
+    static constexpr unsigned menuIdleFrames=600;
     ULONG_PTR token=0;
     std::unique_ptr<Gdiplus::Bitmap> background,start,continuation,movie;
     std::vector<uint32_t> frameEnds;
     unsigned shown=unsigned(-1);
     struct Attract {unsigned ticks;};
     struct Transition {unsigned frame,attractTicks;};
-    struct Menu {};
+    struct Menu {unsigned idleFrames;};
     std::variant<Attract,Transition,Menu> state=Attract{0};
     std::array<unsigned,8> levels{};
     std::array<unsigned,7> fadeOut{},fadeIn{};
@@ -36,11 +37,16 @@ public:
     bool attracting() const {return std::holds_alternative<Attract>(state);}
     bool transitioning() const {return std::holds_alternative<Transition>(state);}
     void activateMenu(){if(const auto* attract=std::get_if<Attract>(&state))state=Transition{0,attract->ticks};}
-    void showMenu(unsigned selection){if(selection>1)throw std::runtime_error("Invalid title selection");choice=selection;state=Menu{};}
+    void showMenu(unsigned selection){if(selection>1)throw std::runtime_error("Invalid title selection");choice=selection;state=Menu{0};}
     void resetAttract(){state=Attract{0};choice=0;}
+    void noteMenuInput(){if(auto* menu=std::get_if<Menu>(&state))menu->idleFrames=0;}
     void advance(){
         if(auto* attract=std::get_if<Attract>(&state))++attract->ticks;
-        else if(auto* transition=std::get_if<Transition>(&state))if(++transition->frame>=fadeIn.back())state=Menu{};
+        else if(auto* transition=std::get_if<Transition>(&state)){
+            if(++transition->frame>=fadeIn.back())state=Menu{0};
+        }else if(auto* menu=std::get_if<Menu>(&state)){
+            if(++menu->idleFrames>=menuIdleFrames)resetAttract();
+        }
     }
     explicit TitleScreen(const tt::fs::path& content){
         Gdiplus::GdiplusStartupInput input;
