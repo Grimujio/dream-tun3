@@ -99,7 +99,9 @@ std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& conten
     if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),4)!=4)
         throw std::runtime_error("Unsupported world checkpoint version");
     auto world=std::make_unique<WorldSession>(content);
-    if(checkpoint.at("content")!=world->saveContentIdentity())throw std::runtime_error("World checkpoint content mismatch");
+    // The bundle label is provenance, not a save compatibility gate.
+    json_checks::fields(checkpoint.at("content"),{"bundle"});
+    if(!checkpoint.at("content").at("bundle").is_string())throw std::runtime_error("Invalid world content label");
     world->roster.decode(checkpoint.at("party"));
     world->instances.decode(checkpoint.at("scene"));
     world->inventory.restore(checkpoint.at("inventory"));
@@ -117,7 +119,7 @@ std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,cons
     const ResourceBundle resources(content.root);
     const auto format=envelope.at("format").get<std::string>();
     if(format=="tunshi-world-v4")
-        return fromCheckpoint(content,checkedSaveState(envelope,format,resources.identity()));
+        return fromCheckpoint(content,checkedSaveState(envelope,format));
     throw std::runtime_error("Unsupported world save format");
 }
 

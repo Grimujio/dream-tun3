@@ -33,7 +33,7 @@ void PartyRoster::decode(const Json& document){
         throw std::runtime_error("Unsupported party save format/version");
     const auto& content=document.at("content");
     fields(content,{"bundle"});
-    if(content.at("bundle")!=rules->bundleIdentity())throw std::runtime_error("Party save content mismatch");
+    if(!content.at("bundle").is_string())throw std::runtime_error("Invalid party content label");
     const auto& records=document.at("records");
     if(!records.is_array() || records.size()>255)throw std::runtime_error("Invalid party record table");
     PartySnapshot candidate;
@@ -54,13 +54,6 @@ void PartyRoster::saveFile(const fs::path& file) const {
 }
 void PartyRoster::loadFile(const fs::path& file){
     const auto envelope=readSaveEnvelope(file);
-    fields(envelope,{"format","version","campaign","crc32","state"});
-    if(envelope.at("format")!="tunshi-party" || bounded(envelope.at("version"),0xffffffff)!=1
-       || envelope.at("campaign")!=rules->bundleIdentity())
-        throw std::runtime_error("Unsupported party save envelope");
-    const auto& document=envelope.at("state");
-    if(bounded(envelope.at("crc32"),0xffffffff)!=checksum32(document.dump()))
-        throw std::runtime_error("Party save checksum mismatch");
-    decode(document);
+    decode(checkedSaveState(envelope,"tunshi-party"));
 }
 }

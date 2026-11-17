@@ -28,6 +28,9 @@ void writeCheckedJson(const fs::path& file,const std::string& format,const std::
 #endif
 }
 Json readCheckedJson(const fs::path& file,const std::string& format,const std::string& identity) {
-    return checkedSaveState(readSaveEnvelope(file),format,identity);
+    const auto envelope=readSaveEnvelope(file);
+    const auto state=checkedSaveState(envelope,format);
+    if(envelope.at("campaign")!=identity)throw std::runtime_error("Checked JSON identity mismatch");
+    return state;
 }
 }

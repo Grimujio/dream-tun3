@@ -20,11 +20,11 @@ Json readSaveEnvelope(const fs::path& file){
     };
     return Json::parse(bytes,callback);
 }
-Json checkedSaveState(const Json& envelope,const std::string& format,const std::string& identity){
+Json checkedSaveState(const Json& envelope,const std::string& format){
     using json_checks::bounded;
     json_checks::fields(envelope,{"format","version","campaign","crc32","state"});
-    if(envelope.at("format")!=format||bounded(envelope.at("version"),0xffffffff)!=1||envelope.at("campaign")!=identity)
-        throw std::runtime_error("Unsupported save format or content identity");
+    if(envelope.at("format")!=format||bounded(envelope.at("version"),0xffffffff)!=1||!envelope.at("campaign").is_string())
+        throw std::runtime_error("Unsupported save format/version");
     const auto& state=envelope.at("state");
     if(bounded(envelope.at("crc32"),0xffffffff)!=checksum32(state.dump()))throw std::runtime_error("Save checksum mismatch");
     return state;
