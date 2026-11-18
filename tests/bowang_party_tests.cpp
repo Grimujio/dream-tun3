@@ -21,7 +21,18 @@ struct WorldScenarioTestAccess {
     }
 };
 }
-namespace {void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}}
+namespace {
+void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}
+void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int x,int y){
+    const auto& scene=world.sceneActors();
+    const auto name=scene.forRole(role);
+    check(bool(name),std::string("Missing staged actor: ")+role);
+    const auto& actor=scene.actor(*name);
+    check(actor.reference.kind==tt::SceneActorKind::Npc&&actor.reference.id==npc&&!actor.followsParty,
+          std::string("Staged actor is using a party role: ")+role);
+    check(actor.position.x==x&&actor.position.y==y,std::string("Wrong staged actor position: ")+role);
+}
+}
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
     for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?0:64);
@@ -29,7 +40,21 @@ int main(int argc,char** argv){try{
     tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
     check(!world.party().inParty(3)&&!world.party().inParty(4),"Fixture did not reproduce the temporary leave state");
     const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
+    bool openingCast=false,victoryCast=false;
     for(;frames<30000&&world.failure().empty();++frames){
+        if(!openingCast&&world.message().active&&world.eventNode()==u8"主线/区域17事件010/步骤013"){
+            // 0xAD638 stages Cao Ren and the guards, then 0xAD660 walks Liu Bei.
+            checkActor(world,u8"博望坡曹仁",43,128,192);
+            checkActor(world,u8"博望坡曹军士卒一",8,96,224);
+            checkActor(world,u8"博望坡曹军士卒二",8,160,224);
+            openingCast=true;
+        }
+        if(!victoryCast&&world.message().active&&world.eventNode()==u8"主线/区域17事件010/步骤078"){
+            // 0xAD7F2 sets these positions. Both actors remain for message 148.
+            checkActor(world,u8"博望坡曹仁",43,160,128);
+            checkActor(world,u8"博望坡夏侯惇",27,192,128);
+            victoryCast=true;
+        }
         if(world.battling()){
             const auto& battle=world.battle();
             if(!wasBattle){
@@ -52,6 +77,9 @@ int main(int argc,char** argv){try{
         if(count==2&&!world.battling()&&world.freeToMove())break;
     }
     check(world.failure().empty(),"Bowang story failed: "+world.failure());
+    check(openingCast&&victoryCast,"Did not reach both Cao Ren dialogue checkpoints");
+    check(!world.sceneActors().forRole(u8"博望坡曹仁")&&!world.sceneActors().forRole(u8"博望坡夏侯惇"),
+          "Bowang enemies remained in the field after the cutscene");
     check(count==2&&world.freeToMove(),"Bowang two-boss sequence did not complete: count="+std::to_string(count)+" node="+world.eventNode()+" op="+world.observe().at("last_operation").get<std::string>()+" event="+world.observe().at("event").dump()+" motion="+world.observe().at("motion").dump());
     check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),
           "Zhang Fei and Kongming did not return to the active formation");

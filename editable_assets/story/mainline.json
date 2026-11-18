@@ -55,7 +55,12 @@
     "场景人物5",
     "场景人物6",
     "场景人物7",
-    "场景人物8"
+    "场景人物8",
+    "博望坡曹仁",
+    "博望坡夏侯惇",
+    "博望坡曹军士卒一",
+    "博望坡曹军士卒二",
+    "博望坡曹军士卒三"
   ],
   "maps": {
     "地图000": {
@@ -36483,7 +36488,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴3",
+              "actor": "博望坡曹仁",
               "reference": {
                 "npc": "NPC43"
               },
@@ -36496,7 +36501,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴4",
+              "actor": "博望坡曹军士卒一",
               "reference": {
                 "npc": "NPC08"
               },
@@ -36509,7 +36514,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "博望坡曹军士卒二",
               "reference": {
                 "npc": "NPC08"
               },
@@ -36623,12 +36628,12 @@
         {
           "name": "步骤014",
           "op": "remove_actor",
-          "actor": "同伴4"
+          "actor": "博望坡曹军士卒一"
         },
         {
           "name": "步骤015",
           "op": "remove_actor",
-          "actor": "同伴5"
+          "actor": "博望坡曹军士卒二"
         },
         {
           "name": "步骤016",
@@ -36654,7 +36659,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴4",
+              "actor": "博望坡夏侯惇",
               "reference": {
                 "npc": "NPC27"
               },
@@ -36667,7 +36672,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "博望坡曹军士卒一",
               "reference": {
                 "npc": "NPC08"
               },
@@ -36680,7 +36685,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹军士卒二",
               "reference": {
                 "npc": "NPC08"
               },
@@ -36693,7 +36698,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴7",
+              "actor": "博望坡曹军士卒三",
               "reference": {
                 "npc": "NPC08"
               },
@@ -36714,7 +36719,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "博望坡夏侯惇",
               "position": [
                 5,
                 6,
@@ -36722,7 +36727,7 @@
               ]
             },
             {
-              "actor": "同伴5",
+              "actor": "博望坡曹军士卒一",
               "position": [
                 5,
                 7,
@@ -36730,7 +36735,7 @@
               ]
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹军士卒二",
               "position": [
                 3,
                 6,
@@ -36738,7 +36743,7 @@
               ]
             },
             {
-              "actor": "同伴7",
+              "actor": "博望坡曹军士卒三",
               "position": [
                 3,
                 7,
@@ -36764,7 +36769,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "博望坡曹军士卒一",
               "position": [
                 6,
                 4,
@@ -36772,7 +36777,7 @@
               ]
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹军士卒二",
               "position": [
                 2,
                 3,
@@ -36780,7 +36785,7 @@
               ]
             },
             {
-              "actor": "同伴7",
+              "actor": "博望坡曹军士卒三",
               "position": [
                 2,
                 5,
@@ -36816,15 +36821,15 @@
           "name": "步骤030",
           "op": "reaction",
           "actors": [
-            "同伴3",
-            "同伴4"
+            "博望坡曹仁",
+            "博望坡夏侯惇"
           ],
           "effect": "pulse"
         },
         {
           "name": "步骤031",
           "op": "set_pose",
-          "actor": "同伴3",
+          "actor": "博望坡曹仁",
           "pose": 8
         },
         {
@@ -36835,7 +36840,7 @@
         {
           "name": "步骤033",
           "op": "set_pose",
-          "actor": "同伴4",
+          "actor": "博望坡夏侯惇",
           "pose": 12
         },
         {
@@ -36846,7 +36851,7 @@
         {
           "name": "步骤035",
           "op": "set_pose",
-          "actor": "同伴3",
+          "actor": "博望坡曹仁",
           "pose": 0
         },
         {
@@ -36857,7 +36862,7 @@
         {
           "name": "步骤037",
           "op": "set_pose",
-          "actor": "同伴4",
+          "actor": "博望坡夏侯惇",
           "pose": 0
         },
         {
@@ -36877,7 +36882,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴3",
+              "actor": "博望坡曹仁",
               "position": [
                 4,
                 10,
@@ -36885,7 +36890,7 @@
               ]
             },
             {
-              "actor": "同伴4",
+              "actor": "博望坡夏侯惇",
               "position": [
                 5,
                 10,
@@ -36893,7 +36898,7 @@
               ]
             },
             {
-              "actor": "同伴5",
+              "actor": "博望坡曹军士卒一",
               "position": [
                 5,
                 0,
@@ -36901,7 +36906,7 @@
               ]
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹军士卒二",
               "position": [
                 2,
                 0,
@@ -36909,7 +36914,7 @@
               ]
             },
             {
-              "actor": "同伴7",
+              "actor": "博望坡曹军士卒三",
               "position": [
                 3,
                 10,
@@ -36917,6 +36922,11 @@
               ]
             }
           ]
+        },
+        {
+          "name": "曹仁退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹仁"
         },
         {
           "name": "步骤041",
@@ -37051,6 +37061,21 @@
           "op": "toggle_screen_overlay"
         },
         {
+          "name": "夏侯惇退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡夏侯惇"
+        },
+        {
+          "name": "士卒一退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒一"
+        },
+        {
+          "name": "士卒二退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒二"
+        },
+        {
           "name": "步骤056",
           "op": "prepare_scene",
           "map": "地图295"
@@ -37117,7 +37142,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "博望坡夏侯惇",
               "reference": {
                 "npc": "NPC27"
               },
@@ -37130,7 +37155,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹仁",
               "reference": {
                 "npc": "NPC43"
               },
@@ -37147,7 +37172,7 @@
         {
           "name": "步骤059",
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "博望坡曹军士卒三"
         },
         {
           "name": "步骤060",
@@ -37182,7 +37207,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "博望坡夏侯惇",
               "position": [
                 6,
                 4,
@@ -37190,7 +37215,7 @@
               ]
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹仁",
               "position": [
                 5,
                 4,
@@ -37203,7 +37228,7 @@
           "name": "步骤064",
           "op": "reaction",
           "actors": [
-            "同伴6"
+            "博望坡曹仁"
           ],
           "effect": "pulse"
         },
@@ -37239,7 +37264,7 @@
         {
           "name": "步骤067",
           "op": "set_pose",
-          "actor": "同伴6",
+          "actor": "博望坡曹仁",
           "pose": 0
         },
         {
@@ -37251,7 +37276,7 @@
           "name": "步骤069",
           "op": "reaction",
           "actors": [
-            "同伴6"
+            "博望坡曹仁"
           ],
           "effect": "pulse"
         },
@@ -37307,7 +37332,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "博望坡夏侯惇",
               "position": [
                 0,
                 4,
@@ -37315,7 +37340,7 @@
               ]
             },
             {
-              "actor": "同伴6",
+              "actor": "博望坡曹仁",
               "position": [
                 0,
                 4,
@@ -37343,6 +37368,16 @@
         {
           "name": "步骤081",
           "op": "fade_out"
+        },
+        {
+          "name": "曹仁退场",
+          "op": "remove_actor",
+          "actor": "博望坡曹仁"
+        },
+        {
+          "name": "夏侯惇退场",
+          "op": "remove_actor",
+          "actor": "博望坡夏侯惇"
         },
         {
           "name": "步骤082",
