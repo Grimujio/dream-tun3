@@ -125,7 +125,12 @@ int main(int argc,char** argv){try{
 
     tt::OriginalCombatRules rules(content);tt::StoryRuntime runtime;runtime.load(content,rules.characterCatalog(),events);const auto identity=runtime.identities();
     check(identity.contains("8")&&identity.contains("42")&&identity.contains("composition"),"Composition save identity missing");
-    const auto patch=[&](const std::string& path,const tt::Json& value){tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{path,value}}}});tt::ResourceBundle(root).json(path);};
+    const auto patch=[&](const std::string& path,const tt::Json& value){
+        tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{path,value}}}});
+        // The fixture root is replaced in place; bind a fresh immutable resource
+        // context instead of reading new files through the old manifest.
+        content=tt::Content(root);tt::ResourceBundle(content).json(path);
+    };
     const auto invalidProgram=[&](const std::function<void(tt::Json&)>& edit){auto bad=probe;edit(bad);patch("story/fixture_probe.json",bad);rejects([&]{runtime.load(content,rules.characterCatalog(),events);});check(runtime.identities()==identity,"Failed reload replaced valid programs");patch("story/fixture_probe.json",probe);};
     invalidProgram([](auto& value){value["schema"]=3;});invalidProgram([](auto& value){value["hooks"]=tt::Json::array();});
     invalidProgram([](auto& value){value["after"]={"missing"};});invalidProgram([](auto& value){value["order"]=100;});
@@ -140,7 +145,12 @@ int main(int argc,char** argv){try{
     invalidEvents([&](auto& value){value["nodes"][moveKey]["scene_actions"][0]["operations"][0]["actor"]="undeclared";});
     invalidEvents([&](auto& value){value["nodes"][castKey]["op"]="wait";});
     const auto registry=resources.at("story_programs.json");
-    for(const std::string fault:{"duplicate","name","path"}){auto bad=registry;if(fault=="duplicate")bad["programs"].push_back(bad["programs"][0]);else bad["programs"][0][fault=="name"?"program":"story_file"]=fault=="name"?"wrong-program":"../outside.json";patch("story_programs.json",bad);rejects([&]{runtime.load(content,rules.characterCatalog(),events);});check(runtime.identities()==identity,"Bad registry replaced valid programs");patch("story_programs.json",registry);}
+    for(const std::string fault:{"duplicate","name","path"}){
+        auto bad=registry;if(fault=="duplicate")bad["programs"].push_back(bad["programs"][0]);
+        else bad["programs"][0][fault=="name"?"program":"story_file"]=fault=="name"?"wrong-program":"../outside.json";
+        rejects([&]{patch("story_programs.json",bad);runtime.load(content,rules.characterCatalog(),events);});
+        check(runtime.identities()==identity,"Bad registry replaced valid programs");patch("story_programs.json",registry);
+    }
     auto reordered=program;reordered["order"]=90;patch("jiangwei_story.json",reordered);runtime.load(content,rules.characterCatalog(),events);
     check(runtime.identities().at("8")!=identity.at("8")&&runtime.identities().at("composition")!=identity.at("composition"),"Priority change lost composition identity");patch("jiangwei_story.json",program);
     auto ownerless=probe;ownerless["identity"]="probe";patch("story/fixture_probe.json",ownerless);runtime.load(content,rules.characterCatalog(),events);
