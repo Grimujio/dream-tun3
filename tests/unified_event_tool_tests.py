@@ -49,23 +49,22 @@ class UnifiedEventTests(unittest.TestCase):
         node=result['nodes'][identity]
         self.assertEqual(node['value'],battle_argument(self.main['battles'][alias]))
         self.assertEqual(node['outcomes']['victory'],'主线/统一收尾/确认')
-    def test_one_to_four_participants_compile_in_mainline_and_independent_task(self):
-        for count in range(1,5):
-            with self.subTest(count=count):
-                self.setUp()
-                aliases=list(self.main['characters'])[:4]
-                event,row=next((event,row) for event,definition in self.main['events'].items() for row in definition['steps']
-                               if row['op']=='battle' and 'victory' not in row)
-                row['participants']=aliases[:count]
-                module=self.modules[0];module['characters']=copy.deepcopy(self.main['characters'])
-                module['battles']={'演练':{'kind':0}}
-                module['events']['参战']={'steps':[{'name':'开战','op':'battle','battle':'演练','participants':aliases[:count]},
-                                                {'name':'结束','op':'end'}]}
-                result=self.compile()
-                identity=self.main['package']+'/'+event+'/'+row['name']
-                expected=[self.main['characters'][name] for name in aliases[:count]]+[0]*(4-count)
-                self.assertEqual(result['nodes'][identity]['participants'],expected)
-                self.assertEqual(result['campaign']['nodes']['接续/参战/开战']['participants'],expected)
+    def test_battle_participants_are_rejected_and_team_order_compiles_everywhere(self):
+        event,row=next((event,row) for event,definition in self.main['events'].items() for row in definition['steps']
+                       if row['op']=='battle' and 'victory' not in row)
+        row['participants']=list(self.main['characters'])[:2]
+        with self.assertRaisesRegex(ValueError,'Story fields mismatch'):
+            self.compile()
+        self.setUp()
+        aliases=list(self.main['characters'])[:4]
+        self.main['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*4,'retain':[]},
+                                              {'name':'结束','op':'end'}]}
+        module=self.modules[0];module['characters']=copy.deepcopy(self.main['characters'])
+        module['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*4,'retain':[]},
+                                          {'name':'结束','op':'end'}]}
+        result=self.compile();expected=[self.main['characters'][name] for name in aliases]+[0]*4
+        self.assertEqual(result['nodes']['主线/组队/排序']['members'],expected)
+        self.assertEqual(result['campaign']['nodes']['接续/组队/排序']['members'],expected)
     def test_animation_options_through_complete_mainline_and_independent_compilers(self):
         steps=[{'name':'出场','op':'cast','actors':[{'actor':'领军','position':[32,128,4]},
                                                     {'actor':'来客','position':[32,96,4]}]}]

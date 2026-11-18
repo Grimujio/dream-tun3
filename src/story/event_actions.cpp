@@ -9,7 +9,7 @@ namespace tt {
 bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string& next) {
     const auto op=ins.at("op").get<std::string>();
     if(op=="wait"){delay=uint16_t(value);eventReady=false;}
-    else if(op=="battle"){if(ins.contains("participants"))prepareEventBattle(ins.at("participants"));battleOutcomes=ins.value("outcomes",Json::object());beginBattle(uint16_t(value));}
+    else if(op=="battle"){battleOutcomes=ins.value("outcomes",Json::object());beginBattle(uint16_t(value));}
     else if(op=="message")beginMessage(ins.at("dialogue"),ins.value("choice",false));
     else if(op=="dialogue")startDialogue(ins.at("profile"),true);
     else if(op=="set_variable")campaign.set(ins.at("key"),value);

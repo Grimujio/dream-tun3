@@ -37,8 +37,8 @@ struct WorldScenarioTestAccess {
         auto record=w.roster.character(1);++record.level;record.hp=1;record.mp=0;record.xp+=7;
         record.equipment[0]=record.equipment[0]==1?2:1;w.roster.replaceRecord(1,record);w.roster.setRear(1,true);
     }
-    static void prepareBattle(WorldSession& w,const Json& participants){w.prepareEventBattle(participants);}
     static void action(WorldSession& w,const Json& instruction){std::string next;if(!w.executeEventAction(instruction,instruction.value("value",0u),next))throw std::runtime_error("Unknown fixture action");}
+    static void sceneAction(WorldSession& w,const Json& instruction){bool immediate=false;if(!w.executeSceneAction(instruction,immediate))throw std::runtime_error("Unknown fixture scene action");}
     static void walking(WorldSession& w){const auto& at=w.leader().position;w.beginScriptedWalk({{"op","walk_leader"},{"x",at.x/32+1},{"y",at.y/32},{"speed",2}});}
     static bool ordinaryWalk(WorldSession& w){for(uint8_t key:{8,4,2,1}){w.playerInput(key);if(w.motion.busy())return true;}return false;}
     static bool activeMovement(const WorldSession& w){return moving(w)||w.scriptWalking||w.camera.busy()||w.reaction.active();}
@@ -97,7 +97,7 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         else if(context=="camera"){Access::action(w,{{"op","pan_camera"},{"x",1},{"y",1},{"speed",2},{"asynchronous",true},{"policy","start"}});check(!w.canSave(),"Queued camera pan allowed a save");}
         else if(context=="reaction"){Access::react(w,{{"effect","pulse"},{"targets",tt::Json::array({{{"actor","fixture.guest"},{"lifetime","layout"},{"reference",{{"kind","npc"},{"id",27}}}}})}});check(!w.canSave(),"Queued reaction allowed a save");}
         else if(context=="prepared-scene")Access::action(w,{{"op","prepare_scene"},{"map",512},{"visual",512}});
-        else{Access::action(w,{{"op","prepare_scene"},{"map",512},{"visual",512}});Access::action(w,{{"op","commit_scene"}});Access::prepareBattle(w,{1,2,8,42});Access::action(w,{{"op","battle"},{"value",0}});check(w.battling(),"Context battle did not start");}
+        else{Access::action(w,{{"op","prepare_scene"},{"map",512},{"visual",512}});Access::action(w,{{"op","commit_scene"}});Access::setFormation(w,{1,2,8,42,0,0,0,0});Access::action(w,{{"op","battle"},{"value",0}});check(w.battling(),"Context battle did not start");}
         const auto before=Access::transaction(w);const auto pixels=w.render();
         for(bool restore:{false,true}){rejects([&]{if(restore)Access::restoreFormation(w);else Access::setFormation(w,alternate);});check(Access::transaction(w)==before&&w.render()==pixels,"Formation refusal changed state or pixels in "+context);}
         unsigned frames=0;
@@ -107,7 +107,11 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         else if(context=="reaction")for(;frames<2000&&Access::activeMovement(w);++frames)Access::reactionFrame(w);
         else for(;frames<2000&&Access::activeMovement(w);++frames)Access::motionFrame(w);
         check(!w.battling()&&!w.finished()&&!Access::activeMovement(w)&&w.failure().empty(),"Context did not finish: "+context+" "+w.failure());
-        const auto party=w.party().encode();Access::setFormation(w,alternate);Access::restoreFormation(w);check(w.party().encode()==party,"Formation retry changed records");
+        const auto afterAction=w.party().encode(),backup=Access::formationBackup(w);
+        Access::setFormation(w,alternate);Access::restoreFormation(w);const auto restored=w.party().encode();
+        check(restored.at("records")==afterAction.at("records")&&restored.at("owned")==afterAction.at("owned")&&
+              restored.at("rear")==afterAction.at("rear")&&restored.at("formation")==backup,
+              "Formation retry changed records or omitted the remembered order in "+context);
         results.push_back({{"context",context},{"completion_frames",frames},{"refusal_and_retry",true}});
     }
     write(output/"formation-contexts.json",{{"cases",results},{"constructed_components",true},{"natural_route_claim",false}});
@@ -263,16 +267,16 @@ int main(int argc,char** argv){try{
     check(restored->party().encode()==party&&restored->sceneActors().encode()==base,
           "Formation backup taken during cast did not restore the original projection after load");
     tt::WorldScenarioTestAccess::restoreFormation(world);
-    tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,3,0,0}));
-    const auto participants=tt::WorldScenarioTestAccess::battleFormation(*restored);
+    tt::WorldScenarioTestAccess::action(*restored,{{"op","assemble_formation"},{"members",{42,3,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
     const auto enlisted=restored->party().encode();
-    check(tt::Json(participants)==tt::Json::array({42,3,0,0})&&restored->party().owns(3)&&
-          enlisted.at("records")==party.at("records")&&enlisted.at("formation")==party.at("formation")&&
-          enlisted.at("rear")==party.at("rear"),
-          "Scripted battle did not enlist an existing protagonist without changing formation or records");
-    rejects([&]{tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,0,8,0}));});
-    rejects([&]{tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,42,0,0}));});
-    check(tt::WorldScenarioTestAccess::battleFormation(*restored)==participants,"Rejected participant list changed the pending battle");
+    check(restored->party().owns(3)&&enlisted.at("formation")==tt::Json::array({42,3,0,0,0,0,0,0})&&
+          enlisted.at("records")==party.at("records")&&enlisted.at("rear")==party.at("rear"),
+          "Assembled team order did not enlist an existing protagonist without replacing records");
+    rejects([&]{tt::WorldScenarioTestAccess::action(*restored,{{"op","assemble_formation"},{"members",{42,42,0,0,0,0,0,0}},{"retain",tt::Json::array()}});});
+    check(restored->party().encode()==enlisted,"Rejected assembled team order changed the roster");
+    tt::WorldScenarioTestAccess::sceneAction(*restored,{{"op","formation_from_party"}});
+    const auto participants=tt::WorldScenarioTestAccess::battleFormation(*restored);
+    check(tt::Json(participants)==tt::Json::array({42,3,0,0}),"Pending battle did not follow the formal team order");
     check(stable.at("field").at("pending_battle").is_null(),"Stable world retained an inactive battle participant list");
     const auto pendingSave=restored->checkpoint();
     check(pendingSave.at("field").at("pending_battle")==tt::Json(participants),"Pending battle saved a second activity flag");

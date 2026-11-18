@@ -318,9 +318,12 @@ int main(int argc,char** argv){try{
     world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
     Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x809a}});
     check(world.drainSounds()==std::vector<uint16_t>{music.get<uint16_t>(),0x809a},"Music/sound actions did not publish ordered domain requests");
-    Access::fresh(world);const auto partyBeforeBattle=world.party().encode();
-    Access::action(world,{{"op","battle"},{"value",0},{"participants",{1,0,0,0}}});
-    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.persistentCharacterIds[0]==1&&world.party().encode()==partyBeforeBattle,"Explicit battle participants changed the formal roster or lost identity");
+    Access::fresh(world);
+    Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
+    const auto partyBeforeBattle=world.party().encode();
+    Access::action(world,{{"op","battle"},{"value",0}});
+    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.persistentCharacterIds[0]==1&&world.party().encode()==partyBeforeBattle,
+          "Battle did not consume the assembled team order without changing the roster");
     Access::fresh(world);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
     Access::action(world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Access::narration(world)&&!Access::ready(world),"Narration did not hold its event");
     Access::fresh(world);Access::action(world,{{"op","credits"}});check(Access::credits(world)&&!Access::ready(world),"Credits did not hold its event");

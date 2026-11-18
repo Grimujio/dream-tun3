@@ -130,7 +130,6 @@ void Campaign::load(const Content& content,const OriginalCharacterCatalog& catal
         }
         if(op=="wait")bounded(node.at("value"),65535);
         if(op=="battle"){
-            if(node.contains("participants"))membersReference(node.at("participants"),4,true);
             const auto argument=bounded(node.at("value"),65535);
             if(argument!=65535){
                 const auto& combat=resourceDocument("original_combat.json",1);const auto kind=argument&255;

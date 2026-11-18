@@ -257,8 +257,6 @@ class EventOperations:
                 branch=key+'/$choice';node['next']=branch
                 nodes[branch]={'op':'select','targets':{'0':target(event,row['yes']),'1':target(event,row['no'])}}
         elif op=='battle':
-            optional.add('participants')
-            if 'participants' in row:node['participants']=compile_members(row['participants'],characters,4)
             required.add('battle')
             if 'battle' not in row:raise ValueError('Battle action requires a named declaration')
             node['value']=resource_argument(source,'battles',row['battle'])

@@ -25,7 +25,7 @@ const std::map<std::string,OperationFields>& operationFields(){
         add({"field_wave"},{"mode"});
         add({"dialogue"},{"profile"});
         add({"message"},{"dialogue"},{"choice"});
-        add({"battle"},{"value"},{"outcomes","participants"});
+        add({"battle"},{"value"},{"outcomes"});
         add({"recruit_character"},{"value","inherit_leader"});
         add({"prepare_scene"},{"map","visual"});
         add({"palette_pulse","screen_overlay"},{"enabled"});

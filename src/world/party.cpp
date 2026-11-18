@@ -23,19 +23,6 @@ void WorldSession::rememberEventFormation(){
     rememberedFormation=members;
 }
 void WorldSession::restoreEventFormation(){setEventFormation(Json(rememberedFormation));}
-void WorldSession::prepareEventBattle(const Json& participants){
-    if(!participants.is_array()||participants.size()!=4)throw std::runtime_error("Scripted battle needs four entries");
-    std::array<CharacterId,4> candidate{};std::set<CharacterId> used;bool gap=false;auto rosterCandidate=roster.snapshot();
-    for(size_t seat=0;seat<candidate.size();++seat){
-        const auto id=unsigned(json_checks::bounded(participants.at(seat),255));if(!id){gap=true;continue;}
-        if(gap||!used.insert(id).second)throw std::runtime_error("Invalid or missing scripted battle participant");
-        rosterCandidate.records.at(id);candidate[seat]=id;
-    }
-    if(!candidate[0])throw std::runtime_error("Scripted battle must have a leader");
-    for(const auto id:candidate)if(id)rosterCandidate.owned.insert(id);
-    commitPartyChange(std::move(rosterCandidate));
-    pendingBattleFormation=candidate;
-}
 void WorldSession::commitPartyChange(PartySnapshot candidate){
     auto party=roster;party.restore(std::move(candidate));auto scene=instances;
     if(party.snapshot().formation!=roster.snapshot().formation)synchronizeFormation(party.snapshot(),scene);

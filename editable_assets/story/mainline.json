@@ -37277,13 +37277,14 @@
         },
         {
           "name": "步骤073",
-          "op": "formation_from_party"
+          "op": "assemble_formation",
+          "members": ["刘备", "关羽", "张飞", "孔明", null, null, null, null],
+          "retain": ["姜维"]
         },
         {
           "name": "步骤074",
           "op": "battle",
-          "battle": "battles_027",
-          "participants": ["刘备", "关羽", "张飞", "孔明"]
+          "battle": "battles_027"
         },
         {
           "name": "步骤075",

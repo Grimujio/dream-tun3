@@ -264,7 +264,6 @@ struct Route {
             else if(op=="stop_at_battle")stopAtBattle=instruction.at("kind").get<unsigned>();
             else if(op=="expect_battle"){
                 if(!world.battling()||world.battle().state.kind!=instruction.at("kind").get<unsigned>())throw std::runtime_error("Route battle entry assertion failed");
-                if(instruction.contains("participants")&&tt::Json(world.battle().state.persistentCharacterIds)!=instruction.at("participants"))throw std::runtime_error("Route battle participants assertion failed");
             }
             else if(op=="enter")approach(instruction.at("x"),instruction.at("y"),false);
             else if(op=="interact")approach(instruction.at("x"),instruction.at("y"),true);

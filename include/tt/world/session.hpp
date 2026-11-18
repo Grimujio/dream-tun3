@@ -201,7 +201,6 @@ private:
     void setEventFormation(const Json& members);
     void rememberEventFormation();
     void restoreEventFormation();
-    void prepareEventBattle(const Json& participants);
     Json saveContentIdentity() const;
     Json fieldState() const;
     void restoreField(const Json& field);

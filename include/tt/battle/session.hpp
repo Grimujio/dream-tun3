@@ -11,8 +11,7 @@ public:
     explicit BattleSession(const Content& content):engine(content),economy(content){}
     void reset();
     void begin(uint16_t map,uint16_t argument,const PartyRoster& party,ReferenceRandom clock,uint8_t raster,OriginalInventory* inventory=nullptr);
-    // The story enlists explicit participants before this boundary; their formal
-    // formation slots remain independent of the four battle seats.
+    // Scripted events update the formal roster first; battles consume its order.
     void beginScripted(uint16_t map,uint16_t argument,const PartyRoster& party,const std::array<CharacterId,4>& participants,ReferenceRandom clock,uint8_t raster,OriginalInventory* inventory=nullptr);
     const OriginalBattle& runtime() const {return engine;}
     bool command(const BattleCommand& command,bool defer=false){return engine.command(command,defer);}

@@ -34,8 +34,8 @@ int main(int argc,char** argv){try{
                 if(count==2){
                     check(world.party().owns(3)&&world.party().owns(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
                     check(!world.party().owns(5),"Zhao Yun enlisted before the post-battle reunion");
-                    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{1,2,0,0,0,0,0,0},
-                          "Battle enlistment changed the formal formation before the story reunion");
+                    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{1,2,3,4,0,0,0,0},
+                          "Second Bowang battle did not consume the assembled team order");
                 }
                 world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
             }
@@ -53,5 +53,5 @@ int main(int argc,char** argv){try{
     check(world.party().reserveMembers()==std::vector<tt::CharacterId>({5}),"Zhao Yun did not enlist as a reserve after the battle");
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
-    std::cout<<"PASS Bowang actual two-boss script, real commands and post-battle reunion; "<<frames<<" frames; constructed entry, no natural-route claim\n";
+    std::cout<<"PASS Bowang team-order battles, real commands and post-battle reunion; "<<frames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
