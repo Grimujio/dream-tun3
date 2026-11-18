@@ -40,7 +40,7 @@ void validateCampaignCondition(const Json& query,const Json& initial,const Origi
             json_checks::fields(value,{"id","at_least"});const auto id=bounded(value.at("id"),inventory.definitions.at("types").size()-1);
             validateCampaignItem(value.at("id"),inventory);
             if(!id||!bounded(value.at("at_least"),65535))throw std::runtime_error("Invalid campaign item condition");
-        }else if(op=="owned"||op=="active"||op=="in_formation")catalog.at(unsigned(bounded(value,255)));
+        }else if(op=="in_party"||op=="active")catalog.at(unsigned(bounded(value,255)));
         else if(op=="not")validateCampaignCondition(value,initial,catalog,inventory,depth+1);
         else if((op=="all"||op=="any")&&value.is_array()&&!value.empty()&&value.size()<=16){for(const auto& child:value)validateCampaignCondition(child,initial,catalog,inventory,depth+1);}
         else throw std::runtime_error("Unknown campaign condition");

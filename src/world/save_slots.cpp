@@ -17,8 +17,8 @@ std::array<RecordPreview,3> WorldSaveSlots::previews() const {
     for(unsigned slot=0;slot<3;++slot){
         try{
             if(!fs::exists(path(slot)))continue;
-            const auto state=checkedSaveState(readSaveEnvelope(path(slot)),"tunshi-world-v6");
-            if(state.at("format")!="tunshi.world"||state.at("version")!=6)
+            const auto state=checkedSaveState(readSaveEnvelope(path(slot)),"tunshi-world-v7");
+            if(state.at("format")!="tunshi.world"||state.at("version")!=7)
                 throw std::runtime_error("Unsupported slot preview");
             RecordPreview preview;
             preview.frames=uint32_t(json_checks::bounded(state.at("field").at("frame"),0xffffffff));

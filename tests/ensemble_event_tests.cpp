@@ -8,7 +8,7 @@ struct WorldScenarioTestAccess {
     static void prepare(WorldSession& w){
         // Constructed component baseline; the source fixture opening only ends.
         w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
-        for(unsigned id:{2u,8u,42u})w.roster.recruit(id,RecruitmentPlacement::OwnedOnly);
+        for(unsigned id:{2u,8u,42u})w.roster.recruit(id);
         auto party=w.roster.snapshot();party.formation={1,2,0,0,8,0,0,0};w.commitPartyChange(std::move(party));
         w.instances.place({"fixture.guest",SceneActorReference::npc(27),{96,160,0,255,{}}});
         for(unsigned n=0;n<20;++n)w.instances.place({"fixture.bystander."+std::to_string(n),SceneActorReference::npc(2),{64+int(n)*16,192,0,255,{}}});
@@ -33,7 +33,7 @@ struct WorldScenarioTestAccess {
     static void restoreFormation(WorldSession& w){w.restoreEventFormation();}
     static Json formationBackup(const WorldSession& w){return w.rememberedFormation;}
     static void advanceRecords(WorldSession& w){
-        w.roster.recruit(3,RecruitmentPlacement::OwnedOnly);
+        w.roster.recruit(3);
         auto record=w.roster.character(1);++record.level;record.hp=1;record.mp=0;record.xp+=7;
         record.equipment[0]=record.equipment[0]==1?2:1;w.roster.replaceRecord(1,record);w.roster.setRear(1,true);
     }
@@ -78,7 +78,7 @@ void formationBackupCases(const tt::Content& content,const tt::Json& actions){
     Access::setFormation(world,third);Access::advanceRecords(world);const auto current=world.party().encode();
     auto loaded=tt::WorldSession::fromCheckpoint(content,world.checkpoint());Access::restoreFormation(*loaded);
     check(tt::Json(loaded->party().snapshot().formation)==alternate,"Loaded formation backup changed");
-    for(const char* key:{"records","owned","rear"})check(loaded->party().encode().at(key)==current.at(key),std::string("Restore rolled back ")+key);
+    for(const char* key:{"records","rear"})check(loaded->party().encode().at(key)==current.at(key),std::string("Restore rolled back ")+key);
     check(loaded->sceneActors().contains("fixture.guest"),"Formation restore lost independent guest");
     Access::cast(*loaded,actions);const auto active=Access::transaction(*loaded);
     rejects([&]{Access::restoreFormation(*loaded);});check(Access::transaction(*loaded)==active,"Formation restore changed active cast");
@@ -109,7 +109,7 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         check(!w.battling()&&!w.finished()&&!Access::activeMovement(w)&&w.failure().empty(),"Context did not finish: "+context+" "+w.failure());
         const auto afterAction=w.party().encode(),backup=Access::formationBackup(w);
         Access::setFormation(w,alternate);Access::restoreFormation(w);const auto restored=w.party().encode();
-        check(restored.at("records")==afterAction.at("records")&&restored.at("owned")==afterAction.at("owned")&&
+        check(restored.at("records")==afterAction.at("records")&&
               restored.at("rear")==afterAction.at("rear")&&restored.at("formation")==backup,
               "Formation retry changed records or omitted the remembered order in "+context);
         results.push_back({{"context",context},{"completion_frames",frames},{"refusal_and_retry",true}});
@@ -269,7 +269,7 @@ int main(int argc,char** argv){try{
     tt::WorldScenarioTestAccess::restoreFormation(world);
     tt::WorldScenarioTestAccess::action(*restored,{{"op","assemble_formation"},{"members",{42,3,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
     const auto enlisted=restored->party().encode();
-    check(restored->party().owns(3)&&enlisted.at("formation")==tt::Json::array({42,3,0,0,0,0,0,0})&&
+    check(restored->party().inParty(3)&&enlisted.at("formation")==tt::Json::array({42,3,0,0,0,0,0,0})&&
           enlisted.at("records")==party.at("records")&&enlisted.at("rear")==party.at("rear"),
           "Assembled team order did not enlist an existing protagonist without replacing records");
     rejects([&]{tt::WorldScenarioTestAccess::action(*restored,{{"op","assemble_formation"},{"members",{42,42,0,0,0,0,0,0}},{"retain",tt::Json::array()}});});

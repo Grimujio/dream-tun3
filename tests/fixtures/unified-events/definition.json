@@ -123,7 +123,7 @@
       "when": {
         "all": [
           {
-            "owned": 1
+            "in_party": 1
           },
           {
             "state": {
@@ -510,7 +510,7 @@
         "when": {
           "all": [
             {
-              "owned": 1
+              "in_party": 1
             },
             {
               "state": {

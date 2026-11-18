@@ -139,7 +139,7 @@ struct WorldScenarioTestAccess {
     static Json variables(const WorldSession& w){return w.campaign.encode().at("state");}
     static unsigned quantity(const WorldSession& w,unsigned item){return w.inventory.quantity(item);}
     static void fullBag(WorldSession& w){for(auto& stack:w.inventory.bag)stack={1,255};}
-    static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2,RecruitmentPlacement::OwnedOnly);w.commitPartyChange(party.snapshot());}
+    static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2);w.commitPartyChange(party.snapshot());}
     static const Json& flags(const WorldSession& w){return w.mapProgress.at("flags");}
     static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}
     static std::string conversation(const WorldSession& w,const std::string& group){return w.conversationStages.at(group);}

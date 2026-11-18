@@ -5,16 +5,16 @@
 
 namespace {
 void check(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
-template<class Operation> void rejects(Operation operation){
+template<class Operation> void rejects(Operation operation,unsigned line=__builtin_LINE()){
     bool rejected=false;
     try{operation();}catch(const std::exception&){rejected=true;}
-    check(rejected,"Invalid roster operation was accepted");
+    if(!rejected)throw std::runtime_error("Invalid roster operation was accepted at line "+std::to_string(line));
 }
 tt::Json describe(const tt::PartyRoster& roster){
     const auto& state=roster.snapshot();
     tt::Json records=tt::Json::object();
     for(const auto& entry:state.records)records[std::to_string(entry.first)]=entry.second;
-    return {{"records",records},{"owned",state.owned},{"formation",state.formation},{"rear",state.rear}};
+    return {{"records",records},{"formation",state.formation},{"rear",state.rear}};
 }
 }
 int main(int argc,char** argv){
@@ -28,36 +28,52 @@ int main(int argc,char** argv){
         const auto fixture=tt::test::withCharacterDefinition(source,tt::fs::u8path(argv[2]),ninth,entry);
         tt::Content content(fixture);tt::OriginalCombatRules rules(content);
         tt::PartyRoster party(rules);
-        check(party.activeMembers().empty() && party.reserveMembers().empty(),"New roster contains actors");
+        check(party.activeMembers().empty()&&party.reserveMembers().empty(),"New roster contains actors");
         for(unsigned id=1;id<=8;++id)
             check(party.recruit(id)==tt::RecruitmentResult::Joined,"Could not recruit original character");
         check(party.activeMembers()==std::vector<unsigned>({1,2,3,4}),"Active order changed");
         check(party.reserveMembers()==std::vector<unsigned>({5,6,7,8}),"Reserve order changed");
+
         auto before=describe(party);
-        check(party.recruit(42)==tt::RecruitmentResult::FormationFull,"Full formation was not reported");
-        check(describe(party)==before && !party.owns(42),"Full recruitment partially changed state");
-        check(party.recruit(42,tt::RecruitmentPlacement::OwnedOnly)==tt::RecruitmentResult::Joined,"Explicit ownership registration failed");
-        check(party.snapshot().records.size()==9 && party.snapshot().formation.size()==8,"Record count widened formation");
-        check(party.character(42).id==42 && party.character(42).level>=40,"New character used storage/actor identity");
+        check(party.recruit(42)==tt::RecruitmentResult::PartyFull,"Full party was not reported");
+        check(describe(party)==before&&!party.inParty(42),"Full recruitment partially changed state");
+
+        auto withoutHuangZhong=party.snapshot().formation;withoutHuangZhong[7]=0;
+        party.setFormation(withoutHuangZhong);
+        check(!party.inParty(8)&&party.character(8).id==8,"Leaving the order deleted a permanent record");
+        check(party.recruit(42)==tt::RecruitmentResult::Joined,"New extension character could not join");
+        check(party.snapshot().records.size()==9&&party.snapshot().formation[7]==42,"Record count widened formation");
+        check(party.character(42).id==42&&party.character(42).level>=40,"New character used storage/actor identity");
+
         auto injured=party.character(42);injured.hp=1;
         party.replaceRecord(42,injured);party.setRear(42,true);
         before=describe(party);
-        check(party.recruit(42)==tt::RecruitmentResult::AlreadyOwned && describe(party)==before,"Repeated recruitment reset character");
-        auto formation=party.snapshot().formation;
-        formation[0]=42;party.setFormation(formation);
-        check(party.owns(1) && party.character(1).id==1,"Formation replacement deleted owned data");
+        check(party.recruit(42)==tt::RecruitmentResult::AlreadyInParty&&describe(party)==before,"Repeated recruitment reset character");
+
+        auto formation=party.snapshot().formation;formation[0]=42;formation[7]=1;
+        party.setFormation(formation);
+        check(party.character(1).id==1&&party.activeMembers().front()==42,"Formation replacement lost record data or order");
         party.exchange(0,7);
-        check(party.activeMembers().size()==4 && party.reserveMembers().back()==42 && party.isRear(42),"Reserve exchange changed record/rank");
+        check(party.activeMembers().size()==4&&party.reserveMembers().back()==42&&party.isRear(42),"Reserve exchange changed record/rank");
         check(party.character(42).hp==1,"Exchange reset HP");
+
         before=describe(party);
         rejects([&]{party.exchange(8,0);});
         rejects([&]{auto invalid=party.snapshot();invalid.formation[0]=99;party.restore(invalid);});
         rejects([&]{auto invalid=party.snapshot();invalid.formation[0]=invalid.formation[1];party.restore(invalid);});
         rejects([&]{auto invalid=party.snapshot();invalid.records.at(42).id=8;party.restore(invalid);});
-        rejects([&]{auto invalid=party.snapshot();invalid.owned.insert(99);party.restore(invalid);});
+        rejects([&]{auto invalid=party.snapshot();invalid.rear.insert(8);party.restore(invalid);});
         rejects([&]{auto invalid=party.snapshot();invalid.records.at(42).hp=invalid.records.at(42).maxHp+1;party.restore(invalid);});
         rejects([&]{party.replaceRecord(42,party.character(1));});
         check(describe(party)==before,"Rejected candidate partially replaced roster");
+
+        tt::PartyRoster returning(rules);
+        returning.recruit(1);
+        auto preserved=returning.character(1);preserved.level=61;preserved.hp=1;preserved.xp+=19;
+        returning.replaceRecord(1,preserved);returning.setFormation({});
+        check(!returning.inParty(1)&&returning.snapshot().records.size()==1,"Clearing order deleted a permanent record");
+        returning.recruit(1);
+        check(returning.inParty(1)&&tt::Json(returning.character(1))==tt::Json(preserved),"Rejoining replaced growth/equipment/HP state");
 
         tt::PartyRoster follower(rules);
         follower.recruit(1);
@@ -71,10 +87,10 @@ int main(int argc,char** argv){
         auto snapshot=follower.snapshot();
         snapshot.records.emplace(8,rules.createCharacter(8));
         follower.restore(snapshot);
-        check(!follower.owns(8),"Stored record silently became owned");
-        slots=follower.snapshot().formation;slots[3]=8;
+        check(!follower.inParty(8),"Stored record silently joined the party");
+        slots=follower.snapshot().formation;slots[3]=99;
         rejects([&]{follower.setFormation(slots);});
-        std::cout<<"Party records, ownership, eight/four slot limits, recruitment, rank and atomic restore passed\n";
+        std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
 }

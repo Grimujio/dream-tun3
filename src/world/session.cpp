@@ -45,7 +45,7 @@ void WorldSession::newGame(){
     if(!members.is_array()||members.empty()||members.size()>PartyRoster::formationCapacity)throw std::runtime_error("Invalid initial formation");
     for(size_t seat=0;seat<members.size();++seat){
         const auto id=members.at(seat).get<CharacterId>();rules.characterCatalog().at(id);
-        initial.formation[seat]=id;initial.owned.insert(id);
+        initial.formation[seat]=id;
     }
     roster.restore(std::move(initial));synchronizeFormation(roster.snapshot(),instances);applyMetadata(scene,instances,camera);loadNpcs(mapId);
     field.load(mapId);std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());applyProgress();

@@ -17,10 +17,10 @@
       "when": {
         "all": [
           {
-            "owned": 42
+            "in_party": 42
           },
           {
-            "in_formation": 8
+            "in_party": 8
           }
         ]
       },
@@ -50,10 +50,10 @@
       "when": {
         "all": [
           {
-            "owned": 42
+            "in_party": 42
           },
           {
-            "in_formation": 8
+            "in_party": 8
           }
         ]
       },
@@ -80,10 +80,10 @@
       "when": {
         "all": [
           {
-            "owned": 42
+            "in_party": 42
           },
           {
-            "in_formation": 8
+            "in_party": 8
           }
         ]
       },

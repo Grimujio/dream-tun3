@@ -14,7 +14,7 @@ void validateCondition(const Json& condition,const OriginalCharacterCatalog& cat
     if(condition.is_boolean())return;
     if(!condition.is_object()||condition.size()!=1)throw std::runtime_error("Invalid story condition");
     const auto row=condition.begin();const auto& op=row.key();
-    if(op=="owned"||op=="in_formation"||op=="active"){catalog.at(unsigned(bounded(row.value(),255)));return;}
+    if(op=="in_party"||op=="active"){catalog.at(unsigned(bounded(row.value(),255)));return;}
     if(op=="not"){validateCondition(row.value(),catalog,depth+1);return;}
     if((op!="all"&&op!="any")||!row.value().is_array()||row.value().empty()||row.value().size()>16)throw std::runtime_error("Unknown or empty story condition");
     for(const auto& child:row.value())validateCondition(child,catalog,depth+1);
@@ -32,10 +32,9 @@ bool StoryRuntime::matches(const Json& condition,const PartyRoster& party){
     if(condition.is_boolean())return condition.get<bool>();
     if(!condition.is_object()||condition.size()!=1)throw std::runtime_error("Invalid story condition query");
     const auto row=condition.begin();const auto& op=row.key();
-    if(op=="owned")return party.owns(row.value());
-    if(op=="in_formation"||op=="active"){
-        const auto& formation=party.snapshot().formation;const auto end=op=="active"?formation.begin()+4:formation.end();return std::find(formation.begin(),end,row.value().get<unsigned>())!=end;
-    }
+    const auto& formation=party.snapshot().formation;
+    if(op=="in_party")return std::find(formation.begin(),formation.end(),row.value().get<unsigned>())!=formation.end();
+    if(op=="active")return std::find(formation.begin(),formation.begin()+4,row.value().get<unsigned>())!=formation.begin()+4;
     if(op=="not")return !matches(row.value(),party);
     if(op!="all"&&op!="any")throw std::runtime_error("Unknown story condition query");
     const bool all=op=="all";for(const auto& child:row.value())if(matches(child,party)!=all)return !all;return all;

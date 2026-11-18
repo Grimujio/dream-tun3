@@ -33,7 +33,7 @@ int main(int argc,char** argv){try{
         if(spoke&&!world.message().active&&world.eventNode().find(u8"/改编开场/")==std::string::npos){returned=true;break;}
     }
     check(world.failure().empty(),world.failure());check(spoke&&returned,"Named opening did not speak/wait/return");
-    check(world.party().snapshot().formation[0]==1&&!world.party().owns(8),"Opening edit injected recruitment");
+    check(world.party().snapshot().formation[0]==1&&!world.party().inParty(8),"Opening edit injected recruitment");
     const auto existing=edit.at("edited_dialogue").get<std::string>();
     tt::WorldScenarioTestAccess::message(world,existing);
     check(world.message().profile==graph.at("dialogues").at(existing)&&world.render().size()==320*224,"Existing named dialogue edit lost");

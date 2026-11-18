@@ -5,9 +5,9 @@ namespace tt {
 struct WorldScenarioTestAccess {
     static void beginBowang(WorldSession& world){
         // Constructed story-entry fixture. Zhang Fei and Kongming still have
-        // protagonist records but have not rejoined the owned roster yet.
+        // protagonist records but are not in the ordered party yet.
         auto party=world.roster;
-        party.recruit(2,RecruitmentPlacement::OwnedOnly);
+        party.recruit(2);
         for(unsigned id=1;id<=2;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
         for(unsigned id=3;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,50));
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
@@ -27,7 +27,7 @@ int main(int argc,char** argv){try{
     for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?0:64);
     check(world.freeToMove()&&world.failure().empty(),"Opening fixture failed: "+world.failure());
     tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
-    check(!world.party().owns(3)&&!world.party().owns(4),"Fixture did not reproduce the temporary leave state");
+    check(!world.party().inParty(3)&&!world.party().inParty(4),"Fixture did not reproduce the temporary leave state");
     const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
     for(;frames<30000&&world.failure().empty();++frames){
         if(world.battling()){
@@ -38,8 +38,8 @@ int main(int argc,char** argv){try{
                 check(battle.state.persistentCharacterIds==expected,"Bowang participant identities differ from the story declaration");
                 check(battle.state.kind==(count==1?27:28),"Wrong Bowang boss formation");
                 if(count==2){
-                    check(world.party().owns(3)&&world.party().owns(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
-                    check(!world.party().owns(5),"Zhao Yun enlisted before the post-battle reunion");
+                    check(world.party().inParty(3)&&world.party().inParty(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
+                    check(!world.party().inParty(5),"Zhao Yun enlisted before the post-battle reunion");
                     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{1,2,3,4,0,0,0,0},
                           "Second Bowang battle did not consume the assembled team order");
                 }
@@ -55,10 +55,11 @@ int main(int argc,char** argv){try{
     check(count==2&&world.freeToMove(),"Bowang two-boss sequence did not complete: count="+std::to_string(count)+" node="+world.eventNode()+" op="+world.observe().at("last_operation").get<std::string>()+" event="+world.observe().at("event").dump()+" motion="+world.observe().at("motion").dump());
     check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),
           "Zhang Fei and Kongming did not return to the active formation");
-    check(world.party().owns(5),"Bowang reunion lost Zhao Yun");
+    check(world.party().inParty(5),"Bowang reunion lost Zhao Yun");
     check(world.party().reserveMembers()==std::vector<tt::CharacterId>({5}),"Zhao Yun did not enlist as a reserve after the battle");
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
+    const auto liubeiBefore=world.party().character(1);
     tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false;
     for(;arrowFrames<30000&&!world.freeToMove()&&world.failure().empty();++arrowFrames){
         if(world.battling()){
@@ -74,5 +75,9 @@ int main(int argc,char** argv){try{
     }
     check(world.freeToMove()&&world.failure().empty(),"Arrow story failed: "+world.failure()+" node="+world.eventNode()+
           " op="+world.observe().at("last_operation").dump());
+    check(!world.party().inParty(1)&&tt::Json(world.party().character(1))==tt::Json(liubeiBefore),
+          "Liu Bei did not leave the ordered party while retaining his permanent record");
+    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{4,2,3,5,6,7,0,0},
+          "Post-illness team order still contains Liu Bei or loses the treatment party");
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

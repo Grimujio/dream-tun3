@@ -13,7 +13,7 @@
     {"op": "expect_map", "map": 256},
     {"op": "enter", "x": 6, "y": 9},
     {"op": "expect_map", "map": 262},
-    {"op": "expect_owned", "character": 2},
-    {"op": "expect_owned", "character": 3}
+    {"op": "expect_party", "character": 2},
+    {"op": "expect_party", "character": 3}
   ]
 }

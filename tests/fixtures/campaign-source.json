@@ -6,7 +6,7 @@
   "maps": {"营地": {"map": 262, "visual": 269}, "战场": {"map": 512, "visual": 512}},
   "items": {"补药": 45},
   "battles": {"演练": {"kind": 0}},
-  "conditions": {"可以领取": {"all": [{"owned": "刘备"}, {"state": {"name": "领取", "equals": 0}}]}},
+  "conditions": {"可以领取": {"all": [{"in_party": "刘备"}, {"state": {"name": "领取", "equals": 0}}]}},
   "dialogues": {
     "交谈": [
       {"speaker": "刘备", "text": "刘备：孔明先生，现在该如何是好？"},

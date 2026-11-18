@@ -70,10 +70,7 @@ void WorldSession::restoreRetainedParty(){
 }
 void WorldSession::recruitForEvent(CharacterId id,bool inheritLeader){
     restoreNativeCast();auto party=roster;
-    const bool retain=party.snapshot().records.count(id)&&!rules.characterCatalog().at(id).rules.value("authored_extension",false);
-    const auto record=retain?std::optional<OriginalCharacter>(party.character(id)):std::nullopt;
-    if(party.recruit(id)==RecruitmentResult::FormationFull)throw std::runtime_error("Recruitment exceeds formal party capacity");
-    if(record)party.replaceRecord(id,*record);
+    if(party.recruit(id)==RecruitmentResult::PartyFull)throw std::runtime_error("Recruitment exceeds formal party capacity");
     auto snapshot=party.snapshot();
     if(std::find(snapshot.formation.begin(),snapshot.formation.end(),id)==snapshot.formation.end()){
         const auto empty=std::find(snapshot.formation.begin(),snapshot.formation.end(),0);

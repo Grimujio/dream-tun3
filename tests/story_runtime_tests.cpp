@@ -7,11 +7,14 @@
 namespace tt {
 // Constructed component scenarios; no route or original-machine claim.
 struct WorldScenarioTestAccess {
-    static void prepare(WorldSession& world,bool owned=true,bool guest=true,bool formal=true){
+    static void prepare(WorldSession& world,bool primary=true,bool guest=true,bool reserve=false){
         world.newGame();world.eventRunning=false;world.eventReady=true;world.fadeMode=0;world.pendingEvent=world.delay=0;
-        if(owned)world.roster.recruit(8,RecruitmentPlacement::OwnedOnly);
-        if(guest)world.roster.recruit(42,RecruitmentPlacement::OwnedOnly);
-        if(formal){auto party=world.roster.snapshot();party.formation[4]=8;world.commitPartyChange(std::move(party));}
+        if(primary)world.roster.recruit(8);
+        if(guest)world.roster.recruit(42);
+        if(reserve){
+            auto party=world.roster.snapshot();party.formation={1,guest?42u:0u,0,0,8,0,0,0};
+            world.commitPartyChange(std::move(party));
+        }
         world.instances.place({"fixture.original_guest",SceneActorReference::npc(27),{224,160,0,255,{}}});
         for(unsigned n=0;n<20;++n)world.instances.place({"fixture.crowd."+std::to_string(n),SceneActorReference::npc(2),{64+int(n)*16,128,0,255,{}}});
     }
@@ -75,22 +78,24 @@ int main(int argc,char** argv){try{
     const auto primaryEdit=std::find_if(program.at("dialogues").begin(),program.at("dialogues").end(),[&](const tt::Json& edit){return edit.at("dialogue")==message;});
     check(primaryEdit!=program.at("dialogues").end()&&primaryEdit->at("mode")=="insert","Probe does not share an insertion dialogue");
     tt::Content content(root);unsigned combinations=0;
-    for(bool owned:{false,true})for(bool guest:{false,true})for(bool formal:{false,true}){
-        if(formal&&!owned)continue;
-        tt::WorldSession world(content);Access::prepare(world,owned,guest,formal);const auto permanent=world.party().encode();
-        const bool appears=owned&&guest&&formal;
-        Access::sceneAction(world,cast);endpoint(world,primaryPlacement,owned,false);endpoint(world,guestPlacement,appears,false);
+    for(bool inParty:{false,true})for(bool guest:{false,true})for(bool reserve:{false,true}){
+        if(reserve&&!inParty)continue;
+        tt::WorldSession world(content);Access::prepare(world,inParty,guest,reserve);const auto permanent=world.party().encode();
+        const bool appears=inParty&&guest;
+        Access::sceneAction(world,cast);endpoint(world,primaryPlacement,inParty,false);endpoint(world,guestPlacement,appears,false);
         check(world.sceneActors().actor("fixture.original_guest").reference.id==27,"Participants replaced independent guest");
         check(world.sceneActors().snapshot().actors.size()>16,"Dynamic crowd fixture was lost");
-        check(tt::StoryRuntime::matches({{"in_formation",8}},world.party())==formal&&!tt::StoryRuntime::matches({{"active",8}},world.party()),"Ownership/formation condition used scene membership");
+        check(tt::StoryRuntime::matches({{"in_party",8}},world.party())==inParty&&
+              tt::StoryRuntime::matches({{"active",8}},world.party())==(inParty&&!reserve),
+              "Party/active condition used scene membership");
         Access::sceneAction(world,move);
         for(unsigned frame=0;frame<5000&&Access::moving(world);++frame)Access::tick(world);
         check(!Access::moving(world),"Composed movement did not finish");
-        endpoint(world,primaryPath,owned,move.at("space")=="grid");endpoint(world,guestPath,appears,move.at("space")=="grid");
+        endpoint(world,primaryPath,inParty,move.at("space")=="grid");endpoint(world,guestPath,appears,move.at("space")=="grid");
         Access::message(world,message);const auto ordinary=world.message().profile;
         const auto& actual=ordinary.at("segments");const auto& base=events.at("dialogues").at(message).at("segments");
-        check(actual.size()==base.size()+(owned?primaryEdit->at("segments").size():0)+(appears?guestEdit.at("segments").size():0),"Conditional dialogue count changed");
-        if(owned)check(actual.at(primaryEdit->at("before").get<size_t>()).at("tokens")==primaryEdit->at("segments").at(0).at("tokens"),"Primary insertion order/text changed");
+        check(actual.size()==base.size()+(inParty?primaryEdit->at("segments").size():0)+(appears?guestEdit.at("segments").size():0),"Conditional dialogue count changed");
+        if(inParty)check(actual.at(primaryEdit->at("before").get<size_t>()).at("tokens")==primaryEdit->at("segments").at(0).at("tokens"),"Primary insertion order/text changed");
         if(appears){const auto index=guestEdit.at("before").get<size_t>()+primaryEdit->at("segments").size();check(actual.at(index).at("speaker_id")==42&&actual.at(index).at("tokens")==guestEdit.at("segments").at(0).at("tokens"),"Second insertion speaker/order/text changed");}
         for(size_t i=0;i<actual.size();++i)check(actual[i].at("end_event")==unsigned(i+1<actual.size()?255:0),"Composed dialogue callback changed");
         Access::message(world,message,true);auto choice=ordinary;choice["segments"].back()["end_event"]=78;

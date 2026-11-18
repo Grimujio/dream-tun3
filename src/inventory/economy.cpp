@@ -52,7 +52,7 @@ InventoryResult Economy::craftPair(unsigned first,unsigned second,OriginalInvent
 }
 unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party) const {
     unsigned count=inventory.quantity(item);
-    if(party&&item>=337&&item<=352)for(auto id:party->snapshot().owned)
+    if(party&&item>=337&&item<=352)for(auto id:party->snapshot().formation)if(id)
         for(unsigned slot:{4u,5u})if(party->character(id).equipment[slot]==item)++count;
     return count;
 }
@@ -67,7 +67,7 @@ InventoryResult Economy::craft(const std::string& identity,OriginalInventory& in
         const auto fromBag=std::min(item.second,inventory.quantity(item.first));
         if(fromBag)bagCosts.push_back({item.first,fromBag});
         auto remaining=item.second-fromBag;
-        if(item.first>=337&&item.first<=352)for(auto id:roster.owned)for(unsigned slot:{4u,5u})
+        if(item.first>=337&&item.first<=352)for(auto id:roster.formation)if(id)for(unsigned slot:{4u,5u})
             if(remaining&&roster.records.at(id).equipment[slot]==item.first){roster.records.at(id).equipment[slot]=0;--remaining;}
         if(remaining)return InventoryResult::MissingItems;
     }

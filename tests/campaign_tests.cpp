@@ -22,8 +22,11 @@ struct WorldScenarioTestAccess {
         w.campaign.set("补给任务/领取",1);return skipped;
     }
     static bool characterCondition(WorldSession& w,bool recruit){
-        if(recruit)w.roster.recruit(8,RecruitmentPlacement::OwnedOnly);
-        return w.campaign.matches({{"all",Json::array({Json{{"owned",1}},Json{{"owned",8}},Json{{"not",Json{{"active",8}}}}})}},w.roster,w.inventory);
+        if(recruit){
+            w.roster.recruit(8);
+            auto party=w.roster.snapshot();party.formation={1,0,0,0,8,0,0,0};w.commitPartyChange(std::move(party));
+        }
+        return w.campaign.matches({{"all",Json::array({Json{{"in_party",1}},Json{{"in_party",8}},Json{{"not",Json{{"active",8}}}}})}},w.roster,w.inventory);
     }
     static void battleCase(WorldSession& w,bool defeated){
         // A separate explicit defeat fixture; production opponents and rules stay intact.
@@ -51,7 +54,7 @@ int main(int argc,char** argv){try{
     tt::Content content(root);tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);const auto party=world.party().encode();
     finishTask(world);check(value(world,"领取")==1&&value(world,"失败")==0,"Named condition/reward branch failed");
     check(tt::WorldScenarioTestAccess::quantity(world,45)==1,"Task reward was lost or duplicated");check(world.party().encode()==party,"Task altered permanent formation/records");
-    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==5&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
+    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
     world.saveFile(output/"task.json");auto restored=tt::WorldSession::fromSave(content,output/"task.json");
     for(unsigned frame=0;frame<60;++frame)restored->step(0);
     check(restored->checkpoint().at("campaign")==checkpoint.at("campaign")&&tt::WorldScenarioTestAccess::quantity(*restored,45)==1,"Loaded task replayed reward or lost progress");
@@ -79,5 +82,5 @@ int main(int argc,char** argv){try{
     tt::ResourceBundle(badRoot).json("story_campaign.json");
     rejects([&]{tt::Content badContent(badRoot);tt::WorldSession candidate(badContent);});
     world.newGame();check(value(world,"领取")==0&&tt::WorldScenarioTestAccess::campaignState(world).at("consumed").empty(),"New game retained task progress");
-    std::cout<<"PASS constructed named task, dialogue, scene transition, rewards/failure, normal battle victory, explicit defeat, v4 save and once-trigger restoration; no natural-route claim\n";
+    std::cout<<"PASS constructed named task, dialogue, scene transition, rewards/failure, normal battle victory, explicit defeat, v7 save and once-trigger restoration; no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -8,14 +8,20 @@ void WorldSession::assembleEventFormation(const Json& members,const Json& retain
     auto candidate=roster.snapshot();candidate.formation={};
     for(size_t seat=0;seat<candidate.formation.size();++seat){
         const auto id=unsigned(json_checks::bounded(members.at(seat),255));if(!id)continue;
-        rules.characterCatalog().at(id);candidate.formation[seat]=id;candidate.owned.insert(id);
+        rules.characterCatalog().at(id);candidate.formation[seat]=id;
     }
     for(const auto& member:retained){
         const auto id=unsigned(json_checks::bounded(member,255));rules.characterCatalog().at(id);const auto& previous=roster.snapshot().formation;
         if(std::find(previous.begin(),previous.end(),id)==previous.end()||std::find(candidate.formation.begin(),candidate.formation.end(),id)!=candidate.formation.end())continue;
         const auto empty=std::find(candidate.formation.begin(),candidate.formation.end(),0);
-        if(empty==candidate.formation.end())throw std::runtime_error("Assembled formation exceeds capacity");*empty=id;
+        if(empty==candidate.formation.end())throw std::runtime_error("Assembled formation exceeds capacity");
+        *empty=id;
     }
+    std::set<CharacterId> partyMembers;
+    for(auto id:candidate.formation)if(id)partyMembers.insert(id);
+    std::set<CharacterId> retainedRanks;
+    for(auto id:candidate.rear)if(partyMembers.count(id))retainedRanks.insert(id);
+    candidate.rear=std::move(retainedRanks);
     commitPartyChange(std::move(candidate));
 }
 void WorldSession::rememberEventFormation(){

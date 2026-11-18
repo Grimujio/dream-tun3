@@ -30,7 +30,7 @@ def compile_condition(source,package,query,depth=0):
     if type(query) is bool:return query
     if not isinstance(query,dict) or len(query)!=1:raise ValueError('Invalid campaign condition')
     op,value=next(iter(query.items()))
-    if op in ('owned','in_formation','active'):
+    if op in ('in_party','active'):
         if value not in characters:raise ValueError('Unknown condition character: '+str(value))
         return {op:characters[value]}
     if op=='state':

@@ -232,7 +232,7 @@ struct Route {
                 const auto trained=[&]{
                     for(const auto& member:members){
                         const auto id=member.get<unsigned>();
-                        if(!world.party().owns(id))throw std::runtime_error("Training character is not recruited");
+                        if(!world.party().inParty(id))throw std::runtime_error("Training character is not in the party");
                         if(world.party().character(id).level<wanted)return false;
                     }
                     return true;
@@ -278,7 +278,7 @@ struct Route {
                 if(std::find(flags.begin(),flags.end(),instruction.at("flag"))==flags.end())
                     throw std::runtime_error("Route progress assertion failed");
             }
-            else if(op=="expect_owned"){if(!world.party().owns(instruction.at("character").get<unsigned>()))throw std::runtime_error("Route recruitment assertion failed");}
+            else if(op=="expect_party"){if(!world.party().inParty(instruction.at("character").get<unsigned>()))throw std::runtime_error("Route party assertion failed");}
             else if(op=="expect_full_health"){
                 for(const auto& id:instruction.at("characters")){
                     const auto& character=world.party().character(id.get<unsigned>());

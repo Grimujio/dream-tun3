@@ -123411,7 +123411,7 @@
         "after": [],
         "conditions": {
           "已招募": {
-            "owned": "姜维"
+            "in_party": "姜维"
           }
         },
         "actors": {

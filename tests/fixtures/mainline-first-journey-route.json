@@ -53,11 +53,11 @@
       "map": 262
     },
     {
-      "op": "expect_owned",
+      "op": "expect_party",
       "character": 2
     },
     {
-      "op": "expect_owned",
+      "op": "expect_party",
       "character": 3
     },
     {

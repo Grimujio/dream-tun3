@@ -23,13 +23,13 @@ std::set<CharacterId> identities(const Json& array){
 Json PartyRoster::encode() const {
     Json records=Json::array();
     for(const auto& entry:state.records)records.push_back(entry.second);
-    return {{"format","tunshi.party"},{"version",2},
+    return {{"format","tunshi.party"},{"version",3},
         {"content",{{"bundle",rules->bundleIdentity()}}},
-        {"records",records},{"owned",state.owned},{"formation",state.formation},{"rear",state.rear}};
+        {"records",records},{"formation",state.formation},{"rear",state.rear}};
 }
 void PartyRoster::decode(const Json& document){
-    fields(document,{"format","version","content","records","owned","formation","rear"});
-    if(document.at("format")!="tunshi.party" || bounded(document.at("version"),0xffffffff)!=2)
+    fields(document,{"format","version","content","records","formation","rear"});
+    if(document.at("format")!="tunshi.party" || bounded(document.at("version"),0xffffffff)!=3)
         throw std::runtime_error("Unsupported party save format/version");
     const auto& content=document.at("content");
     fields(content,{"bundle"});
@@ -42,7 +42,6 @@ void PartyRoster::decode(const Json& document){
         const unsigned id=record.id;
         if(!candidate.records.emplace(id,std::move(record)).second)throw std::runtime_error("Duplicate party character record");
     }
-    candidate.owned=identities(document.at("owned"));
     candidate.rear=identities(document.at("rear"));
     const auto& formation=document.at("formation");
     if(!formation.is_array() || formation.size()!=formationCapacity)throw std::runtime_error("Party save formation capacity mismatch");

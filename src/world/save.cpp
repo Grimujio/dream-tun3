@@ -85,18 +85,18 @@ Json WorldSession::checkpoint() const {
     if(interaction().kind==WorldInteractionKind::Menu){
         auto pulse=palettePulse;pulse.resume();field["palette_pulse"]=pulse.snapshot();
     }
-    return {{"format","tunshi.world"},{"version",6},{"content",saveContentIdentity()},
+    return {{"format","tunshi.world"},{"version",7},{"content",saveContentIdentity()},
         {"party",roster.encode()},{"scene",instances.encode()},{"inventory",inventory.snapshot()},
         {"field",std::move(field)},{"campaign",campaign.encode()},{"loot",lootProgress.encode()}};
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
-    writeCheckedJson(file,"tunshi-world-v6",resources.identity(),checkpoint());
+    writeCheckedJson(file,"tunshi-world-v7",resources.identity(),checkpoint());
 }
 
 std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content,const Json& checkpoint){
     json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign","loot"});
-    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),6)!=6)
+    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),7)!=7)
         throw std::runtime_error("Unsupported world checkpoint version");
     auto world=std::make_unique<WorldSession>(content);
     // The bundle label is provenance, not a save compatibility gate.
@@ -118,7 +118,7 @@ std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& conten
 std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,const fs::path& file){
     const auto envelope=readSaveEnvelope(file);
     const auto format=envelope.at("format").get<std::string>();
-    if(format=="tunshi-world-v6")
+    if(format=="tunshi-world-v7")
         return fromCheckpoint(content,checkedSaveState(envelope,format));
     throw std::runtime_error("Unsupported world save format");
 }

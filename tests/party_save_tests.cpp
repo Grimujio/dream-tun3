@@ -30,10 +30,11 @@ int main(int argc,char** argv){
         tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent);
         tt::PartyRoster party(rules);
         for(unsigned id=1;id<=8;++id)party.recruit(id);
-        party.recruit(42,tt::RecruitmentPlacement::OwnedOnly);
+        auto formation=party.snapshot().formation;formation[7]=0;party.setFormation(formation);
+        party.recruit(42);
         auto injured=party.character(42);injured.hp=1;injured.xp=0xffffffffu;
         party.replaceRecord(42,injured);party.setRear(42,true);
-        auto formation=party.snapshot().formation;formation[1]=0;formation[7]=42;party.setFormation(formation);
+        formation=party.snapshot().formation;formation[1]=0;formation[7]=42;party.setFormation(formation);
         const auto expected=party.encode();
         tt::PartyRoster restored(rules);
         restored.decode(expected);
@@ -80,8 +81,7 @@ int main(int argc,char** argv){
         changed=expected;changed["records"].back()["tactics"][0]=255;bad(changed);
         changed=expected;changed["records"].back()["extra"]=1;bad(changed);
         changed=expected;changed["records"].back()=changed["records"].front();bad(changed);
-        changed=expected;changed["owned"].push_back(42);bad(changed);
-        changed=expected;changed["owned"].push_back(99);bad(changed);
+        changed=expected;changed["owned"]=tt::Json::array();bad(changed);
         changed=expected;changed["formation"].push_back(0);bad(changed);
         changed=expected;changed["formation"][0]=99;bad(changed);
         changed=expected;changed["rear"].push_back(99);bad(changed);

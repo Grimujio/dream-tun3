@@ -59,12 +59,12 @@ int main(int argc,char** argv){try{
         check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
         check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");
     }
-    for(unsigned bad:{0x1000u|369u,0x2000u|255u,0x4000u|10u,0x8000u|10u,0x3000u|1u}){
+    for(unsigned bad:{0x1000u|4094u,0x2000u|255u,0x4000u|10u,0x8000u|10u,0x3000u|1u}){
         auto broken=definition;broken["resources"]["story_campaign.json"]["nodes"]["奖励任务/领取/凭证"]["value"]=bad;
         const auto badRoot=tt::test::sourceFixtureBundle(source,output/("invalid-"+std::to_string(bad)),broken);
         tt::ResourceBundle(badRoot).json("story_campaign.json");
         bool rejected=false;try{tt::Content badContent(badRoot);tt::WorldSession candidate(badContent);}catch(const std::exception&){rejected=true;}
-        check(rejected,"Invalid compiled reward accepted");
+        check(rejected,"Invalid compiled reward accepted: "+std::to_string(bad));
     }
-    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation, v4 saves and rejected bad resources; "<<observations<<" UI observations; not a natural full route\n";
+    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation, v7 saves and rejected bad resources; "<<observations<<" UI observations; not a natural full route\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

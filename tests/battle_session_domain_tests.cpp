@@ -10,7 +10,7 @@ template<class Action>void rejects(Action action){bool rejected=false;try{action
 int main(int argc,char** argv){try{
     check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
     tt::OriginalCombatRules rules(content);tt::PartyRoster party(rules);
-    party.recruit(1);party.recruit(8);party.recruit(2,tt::RecruitmentPlacement::OwnedOnly);party.setRear(8,true);
+    party.recruit(1);party.recruit(8);party.recruit(2);party.setRear(8,true);
     party.setFormation({8,0,0,1,0,0,0,0});
     const auto original=party.encode();const tt::ReferenceRandom random{0,0};
     const std::vector<tt::BattleParticipant> participants{{party.character(8),0,true},{party.character(1),3,false}};
@@ -64,7 +64,7 @@ int main(int argc,char** argv){try{
     check(party.encode()==changed&&gold==100,"Rejected commit published records or rewards");party.restore(baseline);
     const auto& result=battle.runtime();const auto expectedGold=result.outcome==tt::BattlePhase::Victory?std::min(9999999u,100u+result.goldReward):100u;
     battle.commit(party,gold);
-    check(gold==expectedGold&&party.snapshot().formation==baseline.formation&&party.snapshot().owned==baseline.owned&&party.snapshot().rear==baseline.rear,"Commit changed formation, ownership, rear policy or rewards");
+    check(gold==expectedGold&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,"Commit changed formation, rank policy or rewards");
     for(unsigned index=0;index<result.state.clock.allyCount;++index){
         const auto id=result.state.persistentCharacterIds[index];auto record=result.state.party[index];record.id=uint8_t(id);
         check(tt::Json(party.character(id))==tt::Json(record),"Commit did not address participant by persistent identity");

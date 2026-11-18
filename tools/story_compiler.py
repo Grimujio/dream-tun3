@@ -15,7 +15,7 @@ def condition(value,named,characters,depth=0):
     if type(value) is bool:return value
     if not isinstance(value,dict) or len(value)!=1:raise ValueError('Invalid story condition')
     op,arg=next(iter(value.items()))
-    if op in ('owned','in_formation','active'):
+    if op in ('in_party','active'):
         if arg not in characters or not characters[arg]:raise ValueError('Unknown condition character: '+str(arg))
         return {op:number(characters[arg],255,1)}
     if op in ('all','any'):
@@ -131,7 +131,7 @@ def validate_composition(programs,allow_external_dependencies=False,character_id
             def references(query):
                 if type(query) is bool:return
                 op,value=next(iter(query.items()))
-                if op in ('owned','active','in_formation'):known(value)
+                if op in ('in_party','active'):known(value)
                 elif op=='not':references(value)
                 else:
                     for child in value:references(child)

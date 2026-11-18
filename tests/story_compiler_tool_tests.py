@@ -9,7 +9,7 @@ from story_compiler import compile_program,validate_composition
 
 def probe_source(source,authored):
     draft=copy.deepcopy(source);namespace=copy.deepcopy(authored)
-    draft.update(program='probe',order=200,after=['jiangwei'],conditions={'combined':{'all':[{'owned':'guest'},{'in_formation':'姜维'}]}},actors={'guest':{'character':'guest'}})
+    draft.update(program='probe',order=200,after=['jiangwei'],conditions={'combined':{'all':[{'in_party':'guest'},{'in_party':'姜维'}]}},actors={'guest':{'character':'guest'}})
     scene=copy.deepcopy(draft['scenes'][0]);scene['when']='combined'
     scene['cast']=scene['cast'][:1];scene['cast'][0]['actor']='guest'
     scene['moves']=scene['moves'][:1];scene['moves'][0]['actor']='guest';scene['dialogues']=[]

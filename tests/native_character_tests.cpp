@@ -22,7 +22,7 @@ int main(int argc,char** argv){try{
         auto expected=rules.createCharacter(8,level);expected.id=42;
         check(tt::Json(rules.createCharacter(42,level))==tt::Json(expected),"Native ninth growth differs from its authored source");
     }
-    tt::PartyRoster roster(rules);roster.recruit(42);check(roster.owns(42),"Native ninth recruitment failed");
+    tt::PartyRoster roster(rules);roster.recruit(42);check(roster.inParty(42),"Native ninth recruitment failed");
     check(roster.snapshot().formation.size()==8&&roster.snapshot().formation[0]==42,"Native ninth expanded or lost formal slots");
     roster.saveFile(output/"native-party.json");tt::PartyRoster restored(rules);restored.loadFile(output/"native-party.json");
     check(restored.encode()==roster.encode(),"Native ninth party save changed content identity or records");
