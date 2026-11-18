@@ -33,9 +33,9 @@ void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRost
     }
     auto setup=engine.rules.prepareBattle(map,argument,selectedCharacters,clock,raster);
     std::array<CharacterId,4> bindings{};
-    for(unsigned slot=0;slot<setup.clock.allyCount;++slot)bindings[slot]=setup.persistentCharacterIds[slot];
+    for(unsigned slot=0;slot<setup.clock.allyCount;++slot)bindings[slot]=setup.party[slot].id;
     const unsigned count=setup.clock.allyCount;
-    std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].id);
+    std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].enemyId);
     engine.beginPrepared(std::move(setup),clock);
     if(inventory)engine.bindInventory(*inventory);
     this->inventory=inventory;enemyIds=std::move(enemies);receipt.clear();plannedInventory.reset();plannedLoot.reset();
@@ -64,11 +64,10 @@ void BattleSession::commit(PartyRoster& party,uint32_t& gold,LootProgress* loot)
     auto candidate=party.snapshot();
     for(unsigned slot=0;slot<participantCount;++slot){
         const auto id=participants[slot];
-        if(!id || engine.state.persistentCharacterIds[slot]!=id ||
-           engine.state.party[slot].id!=engine.rules.characterCatalog().at(id).battleRuleId)
+        const auto& record=engine.state.party[slot];
+        if(!id || record.id!=id)
             throw std::runtime_error("Battle result character identity mismatch");
-        auto record=engine.state.party[slot];record.id=uint8_t(id);
-        candidate.records.at(id)=std::move(record);
+        candidate.records.at(id)=record;
     }
     const auto reward=engine.outcome==BattlePhase::Victory?uint64_t(engine.goldReward):0;
     const auto nextGold=uint32_t(std::min<uint64_t>(9999999u,uint64_t(gold)+reward));

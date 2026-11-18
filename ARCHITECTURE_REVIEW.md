@@ -134,19 +134,6 @@
 - 验收：菜单启用与实际接受一致；battle_interaction 定向检查。
 - 提交：`refactor(battle): share action availability queries`。
 
-## C11
-
-**分开战斗身份与阵形属性**
-
-- 目标：保留四对四布局，人物、敌人定义、槽位、阵营、前后排和表现资源分别表达。
-- 问题：unit.id 最高位表示后排，人物 id 入场后被改写为规则身份。
-- 定位：`src/rules/combat_setup.cpp; src/battle/session.cpp; src/render/battle_view.cpp`。
-- 方案：明确战斗单位引用、持久人物身份、规则身份、展示资源、阵营和前后排；一次切换规则、菜单、渲染及提交消费者。
-- 清理：删除 &127、|128 等身份拆包和入场改写人物 ID 的路径；必要原始资源编号转换留在装配边界。
-- 前置：C10。
-- 验收：四对四、阵形空位、后排、非参战者保持和按身份提交。 业务无身份高位拆包，持久身份与显示资源独立。
-- 提交：`refactor(battle): separate unit identities`。
-
 ## C12
 
 **战斗 HP/MP 只保留一份活动状态**
@@ -156,7 +143,7 @@
 - 定位：`include/tt/original_combat.hpp; src/rules/combat_settlement.cpp; src/battle/runtime_outcome.cpp`。
 - 方案：战斗单位唯一持有当前 HP/MP；人物定义与成长记录供查询，提交时生成持久结果，删除持续同步赋值。
 - 清理：删除规则、升级、恢复和表现间持续同步两份 HP/MP 的赋值链。
-- 前置：C11。
+- 前置：无。
 - 验收：伤害、治疗、复活、升级恢复、结算及渲染一致。 只有一份活动 HP/MP，无持续双写。
 - 提交：`refactor(battle): own combat resource state`。
 
@@ -260,7 +247,7 @@
 - 定位：`src/rules/combat_effects.cpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
 - 方案：用统一 TargetPolicy 生成并验证目标，排队与执行明确处理失效目标；接入 AI 与菜单。
 - 清理：删除菜单/AI/执行各自枚举目标的重复条件链。
-- 前置：C11,C13,C14。
+- 前置：C13,C14。
 - 验收：死亡、逃离、全体、复活和目标失效场景；技能与菜单组件。
 - 提交：`refactor(skills): centralize target policies`。
 
@@ -374,7 +361,7 @@
 - 定位：`include/tt/original_combat.hpp; src/rules/combat_rules.cpp`。
 - 方案：编译阶段检查静态契约，加载时一次构建共享只读 EnemyDefinition/SkillDefinition 等类型化目录和索引；切换战斗/AI/表现实际消费者，移除运行时字符串 JSON 查询及公开可变 data。
 - 清理：删除公开可变 data 与业务字符串 JSON 查询，不保留查不到新目录时读旧 JSON 的回退。
-- 前置：C11,C20。
+- 前置：C20。
 - 验收：坏编辑定义在编译阶段定位；运行期直接查询只读类型化数据，战斗/AI/技能定向组件保持行为。 规则/AI/表现无旧 JSON 回退。
 - 提交：`refactor(content): type combat definitions`。
 

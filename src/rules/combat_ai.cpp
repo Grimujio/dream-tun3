@@ -19,7 +19,7 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& cloc
         }
         throw std::runtime_error("Enemy decision sampler did not converge");
     };
-    auto& unit=units[slot];const auto& definition=enemy(unit.id);
+    auto& unit=units[slot];const auto& definition=enemy(unit.enemyId);
     const unsigned index=sample(20);
     unsigned action=data.at("enemy_ai_rows").at(definition.at("ai_group").get<unsigned>()).at(index);
     if(action==2){
@@ -34,7 +34,7 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& cloc
             const auto& skills=definition.at("skills");
             if(skills.empty())throw std::runtime_error("Enemy skill action has no skill list");
             unsigned selection=0;
-            if(decodeSeed)*decodeSeed=uint8_t(unit.id*4);
+            if(decodeSeed)*decodeSeed=uint8_t(unit.enemyId*4);
             if(skills.size()!=1)selection=sample(unsigned(skills.size()));
             unit.skill=skills.at(selection);
             if(data.at("skills").at(unit.skill).at("battle_mp_cost").get<unsigned>()>unit.mp)action=0;

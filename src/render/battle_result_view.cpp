@@ -32,7 +32,7 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,unsigne
     static const char* names[]={"victory","experience","gold","level","learned","defeat","escape_attempt","escape_failed","escaped","enemy_departure"};
     const auto& fonts=definitions.at("presentation").at("result_fonts");
     auto commands=[&](const Json& rows){for(const auto& row:rows)loadNameGlyph(row.at(0),row.at(1),2,11);};
-    if(notice==BattleNotice::Level){if(!definitions.at("party").contains(std::to_string(actor)))throw std::runtime_error("Invalid result actor");commands(fonts.at("level_names").at(actor-1));}
+    if(notice==BattleNotice::Level)commands(characterLevelNames.at(actor));
     commands(fonts.at(names[unsigned(notice)]));
     if(notice==BattleNotice::Experience||notice==BattleNotice::Gold){
         const auto& digits=definitions.at("presentation").at("reward_digits");unsigned tile=notice==BattleNotice::Experience?0x443:0x43f;

@@ -39,14 +39,14 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         // 1660DC checks the saved HP word, not visibility or the KO flag.
         // An enemy that escaped after selection retains HP; its queued spell
         // still resolves against that record, and settle ignores its KO flag.
-        const bool escapedEnemy=slot>=4&&slot<4u+state.clock.enemyCount&&!target.ally&&target.id&&(target.flags&64)&&target.hp;
+        const bool escapedEnemy=slot>=4&&slot<4u+state.clock.enemyCount&&!target.ally&&target.enemyId&&(target.flags&64)&&target.hp;
         if(!target.active&&!escapedEnemy)throw std::runtime_error("Inactive spell target");
     }
     const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
     auto& caster=state.units[casterSlot];SpellResolution result;
     auto character=[&](unsigned slot)->OriginalCharacter&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
-    auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.id).at("level").get<unsigned>();};
-    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.id).at("level").get<unsigned>();};
+    auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.enemyId).at("level").get<unsigned>();};
+    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.enemyId).at("level").get<unsigned>();};
     auto wears=[&](unsigned slot,unsigned id){if(!state.units[slot].ally)return false;const auto& c=character(slot);return c.equipment[4]==id||c.equipment[5]==id;};
     if(operation=="heal_hp"||operation=="elemental_damage"){
         std::vector<CombatUnit> units;std::vector<OriginalCharacter> characters;
@@ -107,7 +107,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
             unsigned hp=target.ally?character(slot).hp:target.hp;
             // The enemy-target branch clears D0 and loads the target ID after
             // loading the caster level. Preserve this original register quirk.
-            unsigned level=target.ally?casterLevel():target.id;
+            unsigned level=target.ally?casterLevel():target.enemyId;
             if((target.ally&&wears(slot,347))||(!target.ally&&hp>999)||!escapeRoll(level,targetLevel(slot),7,random,raster)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,uint16_t(hp),CombatChange::DamageHp});
         }

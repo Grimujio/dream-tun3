@@ -5,7 +5,6 @@
 namespace tt {
 struct OriginalCharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
-    unsigned battleRuleId=0;
     std::string presentation;
     unsigned minimumJoinLevel=1;
     bool followActiveLevel=false;

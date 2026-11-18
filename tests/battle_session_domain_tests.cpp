@@ -6,6 +6,42 @@
 namespace {
 void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid battle transaction accepted");}
+void characterBindings(const tt::Content& content,const tt::OriginalCombatRules& rules){
+    tt::PartyRoster party(rules);
+    for(auto id:{6u,7u,4u,8u}){
+        party.recruit(id);
+        auto character=rules.createCharacter(id,60);
+        character.recoveryMeter=33;
+        party.replaceRecord(id,character);
+    }
+    party.setFormation({6,7,4,8,0,0,0,0});
+    party.setRear(7,true);
+    tt::BattleSession battle(content);
+    battle.begin(4355,27,party,{},0);
+    const auto& runtime=battle.runtime();
+    check(runtime.state.characterOrder()==std::array<uint8_t,4>{6,7,4,8},"Battle replaced character IDs with actor numbers");
+    check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
+    check(runtime.view.frameLibrary(0)=="machao"&&runtime.view.frameLibrary(1)=="huangzhong"&&runtime.view.frameLibrary(2)=="kongming",
+          "Battle art was not selected by character");
+    // Original BIN table at 0x105A00, indexed by original battle actors 6, 4, 7.
+    check(rules.specialSkills(runtime.state.party[0])==std::vector<unsigned>({79,84,83}),"Ma Chao received another character's skills");
+    check(rules.specialSkills(runtime.state.party[1])==std::vector<unsigned>({82,86}),"Huang Zhong received another character's skills");
+    check(rules.specialSkills(runtime.state.party[2])==std::vector<unsigned>({79}),"Kongming received another character's skills");
+    for(unsigned slot=0;slot<3;++slot)
+        check(runtime.preferredTarget(slot,true)==slot,"Default ally target was selected using a presentation identity");
+    const std::array<unsigned,2> own{84,82},other{82,84};
+    std::array<bool,2> queued{};
+    for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2&&runtime.error.empty();++frame){
+        for(auto slot:runtime.readyAllies())if(slot<queued.size()&&!queued[slot]){
+            check(!battle.command({slot,2,4,other[slot]}),"Accepted another character's special skill");
+            queued[slot]=battle.command({slot,2,4,own[slot]});
+            check(queued[slot],"Rejected the character's own special skill");
+        }
+        battle.step();
+    }
+    check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2&&runtime.error.empty(),"Character specials did not run");
+    runtime.render();
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
@@ -15,9 +51,9 @@ int main(int argc,char** argv){try{
     const auto original=party.encode();const tt::ReferenceRandom random{0,0};
     const std::vector<tt::BattleParticipant> participants{{party.character(8),0,true},{party.character(1),3,false}};
     const auto setup=rules.prepareBattle(512,0,participants,random,0);
-    check(setup.clock.allyCount==2&&setup.persistentCharacterIds[0]==8&&setup.persistentCharacterIds[1]==1,"Preparation lost persistent identities across formation gaps");
+    check(setup.clock.allyCount==2&&setup.party[0].id==8&&setup.party[1].id==1,"Preparation lost persistent identities across formation gaps");
     check(setup.x[0]==312&&setup.y[0]==160&&setup.x[1]==340&&setup.y[1]==232,"Formation placement or rear displacement changed");
-    check(setup.party[0].id==rules.characterCatalog().at(8).battleRuleId&&setup.units[0].id==(rules.characterCatalog().at(8).battleActorId|128),"Persistent, rule and presentation identities were conflated");
+    check(setup.units[0].rear&&!setup.units[1].rear&&setup.units[0].enemyId==0,"Ally identity and rear rank were conflated");
     std::set<std::array<uint8_t,8>> openings;
     for(unsigned seed=0;seed<64;++seed){
         const tt::ReferenceRandom input{uint8_t(seed),uint8_t(seed*7)};
@@ -47,7 +83,7 @@ int main(int argc,char** argv){try{
     rejects([&]{battle.beginScripted(512,0,party,{255,0,0,0},random,0);});
     check(party.encode()==original&&gold==100&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
     battle.begin(512,0,party,random,0);
-    check(battle.runtime().state.persistentCharacterIds==setup.persistentCharacterIds,"Session preparation changed identity order");
+    check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
     rejects([&]{battle.begin(512,0,party,random,0);});rejects([&]{battle.commit(party,gold);});
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
@@ -66,10 +102,11 @@ int main(int argc,char** argv){try{
     battle.commit(party,gold);
     check(gold==expectedGold&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,"Commit changed formation, rank policy or rewards");
     for(unsigned index=0;index<result.state.clock.allyCount;++index){
-        const auto id=result.state.persistentCharacterIds[index];auto record=result.state.party[index];record.id=uint8_t(id);
+        const auto& record=result.state.party[index];const auto id=record.id;
         check(tt::Json(party.character(id))==tt::Json(record),"Commit did not address participant by persistent identity");
     }
     check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
     const auto committed=party.encode();rejects([&]{battle.commit(party,gold);});check(party.encode()==committed&&gold==expectedGold,"Repeated commit duplicated rewards");
+    characterBindings(content,rules);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

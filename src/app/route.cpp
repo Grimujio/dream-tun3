@@ -41,7 +41,7 @@ struct Route {
             while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].flags&64)))++target;
             if(target<8)for(auto actor:battle.readyAllies()){
                 bool selected=false;
-                for(const auto& policy:tacticPolicies)if(!selected&&battle.state.persistentCharacterIds[actor]==policy.at("character").get<unsigned>()){
+                for(const auto& policy:tacticPolicies)if(!selected&&battle.state.party[actor].id==policy.at("character").get<unsigned>()){
                     const auto& kinds=policy.at("kinds");
                     if(std::find(kinds.begin(),kinds.end(),tt::Json(battle.state.kind))!=kinds.end()){
                         const unsigned action=policy.value("action",1u),skill=policy.at("skill"),recipient=policy.at("target")=="self"?actor:target;
@@ -56,7 +56,7 @@ struct Route {
         if(!wasBattling&&world.battling()){
             const auto& state=world.battle().state;
             const auto& fieldContinuation=events.at("nodes").at(events.at("system_battle").get<std::string>()).at("next");
-            battles.push_back({{"start_frame",frames},{"kind",state.kind},{"choice",state.choice},{"participants",state.persistentCharacterIds},
+            battles.push_back({{"start_frame",frames},{"kind",state.kind},{"choice",state.choice},{"participants",state.characterOrder()},
                 {"source",world.eventNode()==fieldContinuation?"field_encounter":"story"},{"continuation",world.eventNode()}});
         }
         if(wasBattling&&!world.battling()){

@@ -58,16 +58,11 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     const Json* enemyFormation=nullptr;
     for(const auto& entry:data.at("formations").at("formations"))if(entry.at("kind")==kind&&entry.at("choice")==result.choice){enemyFormation=&entry;break;}
     if(!enemyFormation)throw std::runtime_error("Unresolved original formation kind="+std::to_string(kind)+" choice="+std::to_string(result.choice));
-    // Persistent, presentation and battle-rule identities are independent.
     for(const auto& participant:participants){
         const auto& character=participant.character;
-        const auto& characterDefinition=catalog.at(character.id);
-        const auto id=uint8_t(characterDefinition.battleActorId|(participant.rear?128:0));
         const unsigned slot=result.clock.allyCount++;
-        auto& unit=result.units[slot];unit.active=unit.ally=true;unit.id=id;unit.slot=uint8_t(slot);
-        result.persistentCharacterIds[slot]=character.id;
+        auto& unit=result.units[slot];unit.active=unit.ally=true;unit.rear=participant.rear;
         result.party[slot]=character;
-        result.party[slot].id=uint8_t(characterDefinition.battleRuleId);
         unit.hp=character.hp;unit.mp=character.mp;
         result.x[slot]=uint16_t(0x130+participant.formationPosition*12+(participant.rear?8:0));result.y[slot]=uint16_t(160+participant.formationPosition*24);
         result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
@@ -79,7 +74,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     for(unsigned i=0;i<rows.size();++i){
         const auto& row=rows.at(i);unsigned id=row.at(0).get<unsigned>()&32767;
         auto& unit=result.units[i+4];const auto& definition=enemy(id);
-        unit.active=true;unit.id=uint8_t(id);unit.slot=uint8_t(i);unit.type=definition.at("type");
+        unit.active=true;unit.enemyId=uint8_t(id);unit.type=definition.at("type");
         unit.hp=definition.at("hp");unit.mp=definition.at("max_mp");
         result.loadEnemyArt[i]=bool(row.at(0).get<unsigned>()&32768);
         result.y[i+4]=row.at(1);result.x[i+4]=row.at(2);

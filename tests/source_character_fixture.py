@@ -11,12 +11,12 @@ def guest_declaration(root,files,documents):
     entry=copy.deepcopy(next(row for row in registry['characters'] if row['id']==8))
     manifest=read_source(root,'characters/packages.json')
     package=copy.deepcopy(next(row for row in manifest['packages'] if row['id']==8))
-    package.update(key='fixture_guest',id=42,world_actor_id=42,battle_actor_id=42,battle_rule_id=42)
+    package.update(key='fixture_guest',id=42,world_actor_id=42,battle_actor_id=42)
     package.pop('assets',None);package.pop('resources',None)
     package['definition']['output']='characters/fixture_guest/definition.json'
     definition,progression,excluded=compile_character(read_source(root,package['definition']['source']),package,documents['original_combat.json'])
     manifest['packages'].append(package)
-    entry.update(id=42,world_actor_id=42,battle_actor_id=42,battle_rule_id=42,
+    entry.update(id=42,world_actor_id=42,battle_actor_id=42,
                  definition_file='characters/fixture_guest/definition.json')
     entry.update(special_progression=progression,excluded_skills=excluded)
     entry.pop('story_file',None);entry.pop('font_file',None)

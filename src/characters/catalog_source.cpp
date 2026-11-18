@@ -11,7 +11,7 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
     result.id=unsigned(bounded(entry.at("id"),255));
     if(raw.at("schema")!=2||raw.at("actor_id")!=result.id)throw std::runtime_error("Character rule/registry identity mismatch");
     result.worldActorId=unsigned(bounded(entry.at("world_actor_id"),127));result.battleActorId=unsigned(bounded(entry.at("battle_actor_id"),127));
-    result.battleRuleId=unsigned(bounded(entry.at("battle_rule_id"),255));result.presentation=entry.at("presentation");
+    result.presentation=entry.at("presentation");
     result.minimumJoinLevel=unsigned(bounded(entry.at("recruitment").at("minimum_level"),99));result.followActiveLevel=entry.at("recruitment").at("follow_active_level").get<bool>();
     result.equipmentProfile=unsigned(bounded(entry.at("inventory").at("equipment_profile"),255));
     result.tacticCompatibilityMask=uint32_t(bounded(entry.at("inventory").at("tactic_compatibility_mask"),0xffffffff));

@@ -99,16 +99,6 @@
             1435
           ],
           "name_tile": 1088,
-          "status_skills": [
-            [
-              1,
-              0
-            ],
-            [
-              60,
-              4
-            ]
-          ],
           "shop_spacing": 28,
           "record_spacing": 28
         },

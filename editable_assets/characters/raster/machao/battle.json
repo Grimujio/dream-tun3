@@ -7,7 +7,7 @@
     "1": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 8,
           "offset": 0,
           "x": 0,
@@ -19,7 +19,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 256,
+          "offset": 192,
           "x": 0,
           "y": 8,
           "priority": false,
@@ -28,44 +28,24 @@
         }
       ],
       "name": "idle",
-      "source_frame": 16
+      "source_frame": 18
     },
     "2": {
       "parts": [
         {
-          "width": 16,
-          "height": 16,
-          "offset": 1280,
-          "x": -8,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 1536,
-          "x": 8,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
           "width": 24,
-          "height": 32,
-          "offset": 1664,
+          "height": 24,
+          "offset": 1216,
           "x": 8,
-          "y": 8,
+          "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 8,
+          "width": 32,
           "height": 16,
-          "offset": 2432,
+          "offset": 1792,
           "x": 0,
           "y": 24,
           "priority": false,
@@ -74,15 +54,15 @@
         }
       ],
       "name": "charged",
-      "source_frame": 60
+      "source_frame": 70
     },
     "3": {
       "parts": [
         {
-          "width": 8,
+          "width": 24,
           "height": 8,
-          "offset": 2560,
-          "x": -8,
+          "offset": 2304,
+          "x": 8,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -91,9 +71,19 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 2624,
+          "offset": 2496,
           "x": 0,
-          "y": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 3520,
+          "x": -16,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -101,18 +91,8 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 3648,
-          "x": -8,
-          "y": 24,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 3712,
-          "x": 0,
+          "offset": 3904,
+          "x": -24,
           "y": 32,
           "priority": false,
           "cost": 1,
@@ -120,52 +100,46 @@
         }
       ],
       "name": "charged",
-      "source_frame": 61
+      "source_frame": 71
     },
     "4": {
       "parts": [
         {
-          "width": 8,
-          "height": 8,
+          "width": 24,
+          "height": 24,
           "offset": 3968,
-          "x": 16,
+          "x": -24,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 4544,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 4800,
+          "x": 0,
           "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
-          "offset": 4032,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
+          "width": 16,
           "height": 16,
-          "offset": 5056,
-          "x": -8,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "charged",
-      "source_frame": 62
-    },
-    "5": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
           "offset": 5184,
-          "x": -25,
-          "y": 16,
+          "x": -24,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -174,47 +148,37 @@
           "width": 16,
           "height": 8,
           "offset": 5440,
-          "x": 7,
+          "x": 8,
           "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
+          "width": 24,
+          "height": 16,
           "offset": 5568,
-          "x": -1,
-          "y": 0,
+          "x": -24,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 5952,
+          "x": 8,
+          "y": 24,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 8,
-          "height": 16,
-          "offset": 6592,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 6720,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
           "height": 8,
-          "offset": 6848,
-          "x": -1,
+          "offset": 6336,
+          "x": 0,
           "y": 32,
           "priority": false,
           "cost": 1,
@@ -222,16 +186,26 @@
         }
       ],
       "name": "charged",
-      "source_frame": 63
+      "source_frame": 72
     },
-    "6": {
+    "5": {
       "parts": [
         {
           "width": 32,
-          "height": 8,
-          "offset": 7104,
-          "x": -33,
-          "y": 16,
+          "height": 24,
+          "offset": 6400,
+          "x": -24,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 24,
+          "offset": 7168,
+          "x": 8,
+          "y": -16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -240,47 +214,87 @@
           "width": 16,
           "height": 8,
           "offset": 7360,
-          "x": -1,
-          "y": 16,
+          "x": -24,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
+          "width": 24,
+          "height": 24,
           "offset": 7488,
-          "x": -1,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 8512,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 8640,
-          "x": -9,
+          "x": -24,
           "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
+          "width": 8,
+          "height": 16,
+          "offset": 8064,
+          "x": 0,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 8192,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 8448,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
           "height": 8,
-          "offset": 8768,
-          "x": -1,
+          "offset": 8832,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 8960,
+          "x": -24,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 9088,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 9472,
+          "x": 0,
           "y": 32,
           "priority": false,
           "cost": 1,
@@ -288,126 +302,80 @@
         }
       ],
       "name": "charged",
-      "source_frame": 64
+      "source_frame": 73
     },
-    "7": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 9024,
-          "x": -41,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 9280,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 9344,
-          "x": -1,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 10368,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 10496,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 10624,
-          "x": -1,
-          "y": 32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "charged",
-      "source_frame": 65
-    },
-    "8": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 10880,
-          "x": -1,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 11904,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 12032,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 12160,
-          "x": -1,
-          "y": 32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "charged",
-      "source_frame": 66
-    },
-    "9": {
+    "6": {
       "parts": [
         {
           "width": 16,
           "height": 16,
-          "offset": 12416,
+          "offset": 9536,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 9792,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 10176,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 10304,
+          "x": -24,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 10432,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 10816,
+          "x": 0,
+          "y": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "charged",
+      "source_frame": 74
+    },
+    "7": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 10880,
           "x": -16,
           "y": 16,
           "priority": false,
@@ -417,7 +385,7 @@
         {
           "width": 16,
           "height": 8,
-          "offset": 12672,
+          "offset": 11136,
           "x": 0,
           "y": 24,
           "priority": false,
@@ -427,7 +395,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 12800,
+          "offset": 11264,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -435,35 +403,35 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 12864,
-          "x": 16,
-          "y": 0,
+          "offset": 11328,
+          "x": 0,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 12992,
+          "height": 24,
+          "offset": 11520,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 440
+      "source_frame": 450
     },
-    "10": {
+    "8": {
       "parts": [
         {
           "width": 24,
           "height": 24,
-          "offset": 14016,
+          "offset": 12288,
           "x": -24,
           "y": 8,
           "priority": false,
@@ -473,7 +441,7 @@
         {
           "width": 16,
           "height": 16,
-          "offset": 14592,
+          "offset": 12864,
           "x": 0,
           "y": 16,
           "priority": false,
@@ -483,7 +451,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 14848,
+          "offset": 13120,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -491,10 +459,122 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 14912,
-          "x": 16,
+          "offset": 13184,
+          "x": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 13376,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "flare",
+      "source_frame": 451
+    },
+    "9": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 14144,
+          "x": -40,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 15168,
+          "x": -8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 15552,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 15616,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 15680,
+          "x": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 15872,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "flare",
+      "source_frame": 452
+    },
+    "10": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 16640,
+          "x": -32,
+          "y": -8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 8,
+          "offset": 16832,
+          "x": -40,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 17088,
+          "x": -8,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -503,23 +583,73 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 15040,
+          "offset": 17152,
+          "x": -40,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 18176,
+          "x": -8,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 18688,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 18816,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 18880,
           "x": 0,
           "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 19072,
+          "x": 0,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 441
+      "source_frame": 453
     },
     "11": {
       "parts": [
         {
           "width": 32,
           "height": 32,
-          "offset": 16064,
+          "offset": 19840,
           "x": -40,
           "y": 8,
           "priority": false,
@@ -529,7 +659,7 @@
         {
           "width": 16,
           "height": 24,
-          "offset": 17088,
+          "offset": 20864,
           "x": -8,
           "y": 16,
           "priority": false,
@@ -539,7 +669,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 17472,
+          "offset": 21248,
           "x": 8,
           "y": 24,
           "priority": false,
@@ -549,7 +679,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 17536,
+          "offset": 21312,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -557,35 +687,35 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 17600,
-          "x": 16,
-          "y": 0,
+          "offset": 21376,
+          "x": 0,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 17728,
+          "height": 24,
+          "offset": 21568,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 442
+      "source_frame": 452
     },
     "12": {
       "parts": [
         {
           "width": 24,
           "height": 8,
-          "offset": 18752,
+          "offset": 22336,
           "x": -32,
           "y": -8,
           "priority": false,
@@ -595,7 +725,7 @@
         {
           "width": 32,
           "height": 8,
-          "offset": 18944,
+          "offset": 22528,
           "x": -40,
           "y": 0,
           "priority": false,
@@ -605,7 +735,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 19200,
+          "offset": 22784,
           "x": -8,
           "y": 0,
           "priority": false,
@@ -615,7 +745,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 19264,
+          "offset": 22848,
           "x": -40,
           "y": 8,
           "priority": false,
@@ -625,7 +755,7 @@
         {
           "width": 16,
           "height": 32,
-          "offset": 20288,
+          "offset": 23872,
           "x": -8,
           "y": 8,
           "priority": false,
@@ -635,7 +765,7 @@
         {
           "width": 8,
           "height": 16,
-          "offset": 20800,
+          "offset": 24384,
           "x": 8,
           "y": 16,
           "priority": false,
@@ -645,7 +775,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 20928,
+          "offset": 24512,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -653,35 +783,35 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 20992,
-          "x": 16,
-          "y": 0,
+          "offset": 24576,
+          "x": 0,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 21120,
+          "height": 24,
+          "offset": 24768,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 443
+      "source_frame": 453
     },
     "13": {
       "parts": [
         {
           "width": 32,
           "height": 32,
-          "offset": 22144,
+          "offset": 25536,
           "x": -40,
           "y": 8,
           "priority": false,
@@ -691,7 +821,7 @@
         {
           "width": 16,
           "height": 24,
-          "offset": 23168,
+          "offset": 26560,
           "x": -8,
           "y": 16,
           "priority": false,
@@ -701,105 +831,9 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 23552,
+          "offset": 26944,
           "x": 8,
           "y": 24,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 23616,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 23680,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 23808,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "flare",
-      "source_frame": 442
-    },
-    "14": {
-      "parts": [
-        {
-          "width": 24,
-          "height": 8,
-          "offset": 24832,
-          "x": -32,
-          "y": -8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 25024,
-          "x": -40,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 25280,
-          "x": -8,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 25344,
-          "x": -40,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 32,
-          "offset": 26368,
-          "x": -8,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 26880,
-          "x": 8,
-          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -815,10 +849,56 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
           "offset": 27072,
-          "x": 16,
+          "x": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 27264,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "flare",
+      "source_frame": 452
+    },
+    "14": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 28032,
+          "x": -32,
+          "y": -8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 8,
+          "offset": 28224,
+          "x": -40,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 28480,
+          "x": -8,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -827,23 +907,73 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 27200,
+          "offset": 28544,
+          "x": -40,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 29568,
+          "x": -8,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 30080,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 30208,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 30272,
           "x": 0,
           "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 30464,
+          "x": 0,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 443
+      "source_frame": 453
     },
     "15": {
       "parts": [
         {
           "width": 32,
           "height": 32,
-          "offset": 28224,
+          "offset": 31232,
           "x": -40,
           "y": 8,
           "priority": false,
@@ -853,7 +983,7 @@
         {
           "width": 16,
           "height": 24,
-          "offset": 29248,
+          "offset": 32256,
           "x": -8,
           "y": 16,
           "priority": false,
@@ -863,7 +993,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 29632,
+          "offset": 32640,
           "x": 8,
           "y": 24,
           "priority": false,
@@ -873,7 +1003,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 29696,
+          "offset": 32704,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -881,35 +1011,35 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 29760,
-          "x": 16,
-          "y": 0,
+          "offset": 32768,
+          "x": 0,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 29888,
+          "height": 24,
+          "offset": 32960,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 442
+      "source_frame": 452
     },
     "16": {
       "parts": [
         {
           "width": 24,
           "height": 8,
-          "offset": 30912,
+          "offset": 33728,
           "x": -32,
           "y": -8,
           "priority": false,
@@ -919,7 +1049,7 @@
         {
           "width": 32,
           "height": 8,
-          "offset": 31104,
+          "offset": 33920,
           "x": -40,
           "y": 0,
           "priority": false,
@@ -929,7 +1059,7 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 31360,
+          "offset": 34176,
           "x": -8,
           "y": 0,
           "priority": false,
@@ -939,7 +1069,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 31424,
+          "offset": 34240,
           "x": -40,
           "y": 8,
           "priority": false,
@@ -949,7 +1079,7 @@
         {
           "width": 16,
           "height": 32,
-          "offset": 32448,
+          "offset": 35264,
           "x": -8,
           "y": 8,
           "priority": false,
@@ -959,83 +1089,17 @@
         {
           "width": 8,
           "height": 16,
-          "offset": 32960,
-          "x": 8,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 33088,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 33152,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 33280,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "flare",
-      "source_frame": 443
-    },
-    "17": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 34304,
-          "x": -40,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 24,
-          "offset": 35328,
-          "x": -8,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 35712,
-          "x": 8,
-          "y": 24,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
           "offset": 35776,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 35904,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1043,56 +1107,72 @@
           "wrap": true
         },
         {
-          "width": 16,
+          "width": 24,
           "height": 8,
-          "offset": 35840,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
           "offset": 35968,
           "x": 0,
           "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 36160,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
         }
       ],
       "name": "flare",
-      "source_frame": 442
+      "source_frame": 453
+    },
+    "17": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 36928,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 36992,
+          "x": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 37184,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "flare",
+      "source_frame": 454
     },
     "18": {
       "parts": [
         {
           "width": 24,
-          "height": 8,
-          "offset": 36992,
-          "x": -32,
-          "y": -8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 37184,
-          "x": -40,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 37440,
-          "x": -8,
+          "height": 24,
+          "offset": 37952,
+          "x": 8,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -1100,140 +1180,8 @@
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 37504,
-          "x": -40,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 32,
+          "height": 16,
           "offset": 38528,
-          "x": -8,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 39040,
-          "x": 8,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 39168,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 39232,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 39360,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "flare",
-      "source_frame": 443
-    },
-    "19": {
-      "parts": [
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 40384,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 40448,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 40576,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "flare",
-      "source_frame": 444
-    },
-    "20": {
-      "parts": [
-        {
-          "width": 16,
-          "height": 16,
-          "offset": 41600,
-          "x": -8,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 41856,
-          "x": 8,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 24,
-          "height": 32,
-          "offset": 41984,
-          "x": 8,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 42752,
           "x": 0,
           "y": 24,
           "priority": false,
@@ -1242,15 +1190,15 @@
         }
       ],
       "name": "attack",
-      "source_frame": 60
+      "source_frame": 70
     },
-    "21": {
+    "19": {
       "parts": [
         {
-          "width": 8,
+          "width": 24,
           "height": 8,
-          "offset": 42880,
-          "x": -8,
+          "offset": 39040,
+          "x": 8,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -1259,9 +1207,19 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 42944,
+          "offset": 39232,
           "x": 0,
-          "y": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 40256,
+          "x": -16,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1269,17 +1227,93 @@
         {
           "width": 8,
           "height": 8,
-          "offset": 43968,
-          "x": -8,
+          "offset": 40640,
+          "x": -24,
+          "y": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "attack",
+      "source_frame": 71
+    },
+    "20": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 40704,
+          "x": -24,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 41280,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 41536,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 41920,
+          "x": -24,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 42176,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 42304,
+          "x": -24,
           "y": 24,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
+          "width": 24,
+          "height": 16,
+          "offset": 42688,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
           "height": 8,
-          "offset": 44032,
+          "offset": 43072,
           "x": 0,
           "y": 32,
           "priority": false,
@@ -1288,52 +1322,26 @@
         }
       ],
       "name": "attack",
-      "source_frame": 61
+      "source_frame": 72
     },
-    "22": {
+    "21": {
       "parts": [
         {
-          "width": 8,
-          "height": 8,
-          "offset": 44288,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
           "width": 32,
-          "height": 32,
-          "offset": 44352,
-          "x": 0,
-          "y": 8,
+          "height": 24,
+          "offset": 43136,
+          "x": -24,
+          "y": -16,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
           "width": 8,
-          "height": 16,
-          "offset": 45376,
-          "x": -8,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "attack",
-      "source_frame": 62
-    },
-    "23": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 45504,
-          "x": -25,
-          "y": 16,
+          "height": 24,
+          "offset": 43904,
+          "x": 8,
+          "y": -16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1341,19 +1349,19 @@
         {
           "width": 16,
           "height": 8,
-          "offset": 45760,
-          "x": 7,
-          "y": 16,
+          "offset": 44096,
+          "x": -24,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
-          "offset": 45888,
-          "x": -1,
-          "y": 0,
+          "width": 24,
+          "height": 24,
+          "offset": 44224,
+          "x": -24,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1361,9 +1369,105 @@
         {
           "width": 8,
           "height": 16,
+          "offset": 44800,
+          "x": 0,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 44928,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 45184,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 45568,
+          "x": 8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 45696,
+          "x": -24,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 45824,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 46208,
+          "x": 0,
+          "y": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "attack",
+      "source_frame": 73
+    },
+    "22": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 46272,
+          "x": 0,
+          "y": -16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 46528,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 8,
           "offset": 46912,
-          "x": 31,
-          "y": 8,
+          "x": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1372,17 +1476,27 @@
           "width": 8,
           "height": 16,
           "offset": 47040,
-          "x": -9,
-          "y": 16,
+          "x": -24,
+          "y": 24,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 8,
+          "width": 24,
+          "height": 16,
           "offset": 47168,
-          "x": -1,
+          "x": 8,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 47552,
+          "x": 0,
           "y": 32,
           "priority": false,
           "cost": 1,
@@ -1390,26 +1504,16 @@
         }
       ],
       "name": "attack",
-      "source_frame": 63
+      "source_frame": 74
     },
-    "24": {
+    "23": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 8,
-          "offset": 47424,
-          "x": -33,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 47680,
-          "x": -1,
-          "y": 16,
+          "offset": 47616,
+          "x": 8,
+          "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1418,64 +1522,50 @@
           "width": 32,
           "height": 32,
           "offset": 47808,
-          "x": -1,
+          "x": 0,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "retreat",
+      "source_frame": 95
+    },
+    "24": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 48832,
+          "x": 8,
           "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 8,
-          "height": 16,
-          "offset": 48832,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 48960,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
           "width": 32,
-          "height": 8,
-          "offset": 49088,
-          "x": -1,
-          "y": 32,
+          "height": 24,
+          "offset": 49216,
+          "x": 0,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 64
+      "name": "retreat",
+      "source_frame": 96
     },
     "25": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 8,
-          "offset": 49344,
-          "x": -41,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 8,
-          "offset": 49600,
-          "x": -9,
-          "y": 16,
+          "offset": 49984,
+          "x": 8,
+          "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1483,99 +1573,49 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 49664,
-          "x": -1,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 50688,
-          "x": 31,
+          "offset": 50176,
+          "x": 0,
           "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 50816,
-          "x": -9,
-          "y": 16,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 50944,
-          "x": -1,
-          "y": 32,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 65
+      "name": "retreat",
+      "source_frame": 95
     },
     "26": {
       "parts": [
         {
-          "width": 32,
-          "height": 32,
+          "width": 24,
+          "height": 16,
           "offset": 51200,
-          "x": -1,
+          "x": 8,
           "y": 0,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 8,
-          "height": 16,
-          "offset": 52224,
-          "x": 31,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 52352,
-          "x": -9,
+          "width": 32,
+          "height": 24,
+          "offset": 51584,
+          "x": 0,
           "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 52480,
-          "x": -1,
-          "y": 32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 66
+      "name": "retreat",
+      "source_frame": 97
     },
     "27": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 8,
-          "offset": 52736,
+          "offset": 52352,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1585,7 +1625,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 52992,
+          "offset": 52544,
           "x": 0,
           "y": 8,
           "priority": false,
@@ -1593,15 +1633,15 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 89
+      "name": "cast_walk",
+      "source_frame": 184
     },
     "28": {
       "parts": [
         {
-          "width": 32,
-          "height": 8,
-          "offset": 54016,
+          "width": 24,
+          "height": 16,
+          "offset": 53568,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1610,24 +1650,24 @@
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 54272,
+          "height": 24,
+          "offset": 53952,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 90
+      "name": "cast_walk",
+      "source_frame": 185
     },
     "29": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 8,
-          "offset": 55296,
+          "offset": 54720,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1637,7 +1677,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 55552,
+          "offset": 54912,
           "x": 0,
           "y": 8,
           "priority": false,
@@ -1645,25 +1685,15 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 89
+      "name": "cast_walk",
+      "source_frame": 184
     },
     "30": {
       "parts": [
         {
-          "width": 8,
-          "height": 8,
-          "offset": 56576,
-          "x": 24,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 56640,
+          "width": 24,
+          "height": 16,
+          "offset": 55936,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1672,102 +1702,34 @@
         },
         {
           "width": 32,
-          "height": 32,
-          "offset": 56768,
+          "height": 24,
+          "offset": 56320,
           "x": 0,
-          "y": 8,
+          "y": 16,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 91
+      "name": "cast_walk",
+      "source_frame": 186
     },
     "31": {
       "parts": [
         {
-          "width": 32,
-          "height": 8,
-          "offset": 57792,
-          "x": 0,
-          "y": 0,
+          "width": 16,
+          "height": 32,
+          "offset": 57088,
+          "x": 8,
+          "y": -16,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 58048,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "cast_walk",
-      "source_frame": 178
-    },
-    "32": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 59072,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 59328,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "cast_walk",
-      "source_frame": 179
-    },
-    "33": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 60352,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 60608,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "cast_walk",
-      "source_frame": 178
-    },
-    "34": {
-      "parts": [
         {
           "width": 8,
-          "height": 8,
-          "offset": 61632,
+          "height": 16,
+          "offset": 57600,
           "x": 0,
           "y": 0,
           "priority": false,
@@ -1777,59 +1739,7 @@
         {
           "width": 16,
           "height": 8,
-          "offset": 61696,
-          "x": 16,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 61824,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "cast_walk",
-      "source_frame": 180
-    },
-    "35": {
-      "parts": [
-        {
-          "width": 24,
-          "height": 8,
-          "offset": 62848,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 63040,
-          "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "cast",
-      "source_frame": 196
-    },
-    "36": {
-      "parts": [
-        {
-          "width": 8,
-          "height": 16,
-          "offset": 64064,
+          "offset": 57728,
           "x": 8,
           "y": 16,
           "priority": false,
@@ -1838,34 +1748,34 @@
         },
         {
           "width": 24,
-          "height": 8,
-          "offset": 64192,
-          "x": 0,
-          "y": 0,
+          "height": 16,
+          "offset": 57856,
+          "x": 8,
+          "y": 24,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
-          "offset": 64384,
+          "width": 8,
+          "height": 8,
+          "offset": 58240,
           "x": 0,
-          "y": 8,
+          "y": 32,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "cast",
-      "source_frame": 197
+      "source_frame": 200
     },
-    "37": {
+    "32": {
       "parts": [
         {
-          "width": 32,
+          "width": 24,
           "height": 24,
-          "offset": 65408,
+          "offset": 58304,
           "x": -8,
           "y": 16,
           "priority": false,
@@ -1873,10 +1783,10 @@
           "wrap": true
         },
         {
-          "width": 8,
+          "width": 16,
           "height": 16,
-          "offset": 66176,
-          "x": -16,
+          "offset": 58880,
+          "x": 16,
           "y": 24,
           "priority": false,
           "cost": 1,
@@ -1884,77 +1794,35 @@
         },
         {
           "width": 8,
-          "height": 16,
-          "offset": 66304,
-          "x": 24,
-          "y": 24,
+          "height": 8,
+          "offset": 59136,
+          "x": -16,
+          "y": 32,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "standing",
-      "source_frame": 231
+      "source_frame": 233
     },
-    "38": {
+    "33": {
       "parts": [
         {
-          "width": 16,
-          "height": 8,
-          "offset": 66432,
+          "width": 24,
+          "height": 32,
+          "offset": 59200,
           "x": 8,
-          "y": 0,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
-          "height": 32,
-          "offset": 66560,
+          "width": 8,
+          "height": 16,
+          "offset": 59968,
           "x": 0,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "hurt",
-      "source_frame": 140
-    },
-    "39": {
-      "parts": [
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 67584,
-          "x": 12,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 67712,
-          "x": 4,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "hurt",
-      "source_frame": 141
-    },
-    "40": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 24,
-          "offset": 68736,
-          "x": -8,
           "y": 16,
           "priority": false,
           "cost": 1,
@@ -1962,10 +1830,26 @@
         },
         {
           "width": 8,
-          "height": 16,
-          "offset": 69504,
-          "x": -16,
-          "y": 24,
+          "height": 24,
+          "offset": 60096,
+          "x": 32,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "hurt",
+      "source_frame": 144
+    },
+    "34": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 60288,
+          "x": 12,
+          "y": 8,
           "priority": false,
           "cost": 1,
           "wrap": true
@@ -1973,24 +1857,70 @@
         {
           "width": 8,
           "height": 16,
-          "offset": 69632,
-          "x": 24,
+          "offset": 61056,
+          "x": 4,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 24,
+          "offset": 61184,
+          "x": 36,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "hurt",
+      "source_frame": 145
+    },
+    "35": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 61376,
+          "x": -8,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 61952,
+          "x": 16,
           "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 62208,
+          "x": -16,
+          "y": 32,
           "priority": false,
           "cost": 1,
           "wrap": true
         }
       ],
       "name": "ko",
-      "source_frame": 151
+      "source_frame": 153
     },
-    "41": {
+    "36": {
       "parts": [
         {
-          "width": 8,
+          "width": 24,
           "height": 8,
-          "offset": 69760,
-          "x": 16,
+          "offset": 62272,
+          "x": 0,
           "y": 0,
           "priority": false,
           "cost": 1,
@@ -1999,7 +1929,7 @@
         {
           "width": 32,
           "height": 32,
-          "offset": 69824,
+          "offset": 62464,
           "x": 0,
           "y": 8,
           "priority": false,
@@ -2008,196 +1938,184 @@
         }
       ],
       "name": "guard",
-      "source_frame": 32
+      "source_frame": 34
+    },
+    "37": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 63488,
+          "x": 8,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 63872,
+          "x": -8,
+          "y": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 64000,
+          "x": 0,
+          "y": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "victory",
+      "source_frame": 112
+    },
+    "38": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 64768,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 65152,
+          "x": 0,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 8,
+          "offset": 65344,
+          "x": 8,
+          "y": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "impact",
+      "source_frame": 130
+    },
+    "39": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 65600,
+          "x": 0,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 65984,
+          "x": 16,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 24,
+          "offset": 66240,
+          "x": 32,
+          "y": 0,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 66432,
+          "x": 0,
+          "y": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "impact",
+      "source_frame": 131
+    },
+    "40": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 66496,
+          "x": -16,
+          "y": -40,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 66688,
+          "x": -16,
+          "y": -32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "inspection",
+      "source_frame": 354
+    },
+    "41": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 67712,
+          "x": -8,
+          "y": -40,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 67904,
+          "x": -16,
+          "y": -32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ],
+      "name": "inspection",
+      "source_frame": 355
     },
     "42": {
       "parts": [
         {
-          "width": 32,
-          "height": 32,
-          "offset": 70848,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 71872,
-          "x": 0,
-          "y": 32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "victory",
-      "source_frame": 108
-    },
-    "43": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 72128,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 73152,
-          "x": 0,
-          "y": 32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "victory",
-      "source_frame": 109
-    },
-    "44": {
-      "parts": [
-        {
-          "width": 24,
-          "height": 24,
-          "offset": 73408,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 73984,
-          "x": 24,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "impact",
-      "source_frame": 124
-    },
-    "45": {
-      "parts": [
-        {
-          "width": 24,
-          "height": 24,
-          "offset": 74112,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 74688,
-          "x": 24,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "impact",
-      "source_frame": 125
-    },
-    "46": {
-      "parts": [
-        {
-          "width": 24,
-          "height": 24,
-          "offset": 74816,
-          "x": 0,
-          "y": 0,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 16,
-          "height": 8,
-          "offset": 75392,
-          "x": 24,
-          "y": 8,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "impact",
-      "source_frame": 126
-    },
-    "47": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 75520,
-          "x": -16,
-          "y": -40,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 75776,
-          "x": -16,
-          "y": -32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "inspection",
-      "source_frame": 350
-    },
-    "48": {
-      "parts": [
-        {
-          "width": 32,
-          "height": 8,
-          "offset": 76800,
-          "x": -16,
-          "y": -40,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
-          "width": 32,
-          "height": 32,
-          "offset": 77056,
-          "x": -16,
-          "y": -32,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        }
-      ],
-      "name": "inspection",
-      "source_frame": 351
-    },
-    "49": {
-      "parts": [
-        {
           "width": 16,
           "height": 32,
-          "offset": 78080,
+          "offset": 68928,
           "x": -8,
           "y": -64,
           "priority": false,
@@ -2207,7 +2125,7 @@
         {
           "width": 24,
           "height": 8,
-          "offset": 78592,
+          "offset": 69440,
           "x": -8,
           "y": -32,
           "priority": false,
@@ -2217,7 +2135,7 @@
         {
           "width": 32,
           "height": 24,
-          "offset": 78784,
+          "offset": 69632,
           "x": -8,
           "y": -24,
           "priority": false,
@@ -2225,30 +2143,20 @@
           "wrap": true
         },
         {
-          "width": 8,
-          "height": 8,
-          "offset": 79552,
-          "x": 32,
-          "y": -40,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
           "width": 24,
-          "height": 8,
-          "offset": 79616,
-          "x": 24,
+          "height": 32,
+          "offset": 70400,
+          "x": 16,
           "y": -32,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
+          "width": 8,
           "height": 24,
-          "offset": 79808,
-          "x": 16,
+          "offset": 71168,
+          "x": 40,
           "y": -24,
           "priority": false,
           "cost": 1,
@@ -2257,7 +2165,7 @@
         {
           "width": 16,
           "height": 16,
-          "offset": 80576,
+          "offset": 71360,
           "x": 0,
           "y": -16,
           "priority": false,
@@ -2266,35 +2174,25 @@
         }
       ],
       "name": "dive",
-      "source_frame": 417
+      "source_frame": 421
     },
-    "50": {
+    "43": {
       "parts": [
         {
-          "width": 8,
-          "height": 8,
-          "offset": 80832,
-          "x": 32,
-          "y": -40,
-          "priority": false,
-          "cost": 1,
-          "wrap": true
-        },
-        {
           "width": 24,
-          "height": 8,
-          "offset": 80896,
-          "x": 24,
+          "height": 32,
+          "offset": 71616,
+          "x": 16,
           "y": -32,
           "priority": false,
           "cost": 1,
           "wrap": true
         },
         {
-          "width": 32,
+          "width": 8,
           "height": 24,
-          "offset": 81088,
-          "x": 16,
+          "offset": 72384,
+          "x": 40,
           "y": -24,
           "priority": false,
           "cost": 1,
@@ -2303,7 +2201,7 @@
         {
           "width": 16,
           "height": 16,
-          "offset": 81856,
+          "offset": 72576,
           "x": 0,
           "y": -16,
           "priority": false,
@@ -2312,12 +2210,12 @@
         }
       ],
       "name": "dive",
-      "source_frame": 418
+      "source_frame": 422
     }
   },
   "clips": {
     "idle": {
-      "source": 1383246,
+      "source": 1383254,
       "frames": [
         [
           1,
@@ -2330,7 +2228,7 @@
       "blink_from": -1
     },
     "charged": {
-      "source": 1500050,
+      "source": 1500094,
       "frames": [
         [
           2,
@@ -2346,18 +2244,10 @@
         ],
         [
           5,
-          4
+          5
         ],
         [
           6,
-          4
-        ],
-        [
-          7,
-          4
-        ],
-        [
-          8,
           5
         ]
       ],
@@ -2367,8 +2257,16 @@
       "blink_from": -1
     },
     "flare": {
-      "source": 1504597,
+      "source": 1504635,
       "frames": [
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
         [
           9,
           4
@@ -2404,14 +2302,6 @@
         [
           17,
           4
-        ],
-        [
-          18,
-          4
-        ],
-        [
-          19,
-          4
         ]
       ],
       "signals": [],
@@ -2420,8 +2310,16 @@
       "blink_from": -1
     },
     "attack": {
-      "source": 1383420,
+      "source": 1383468,
       "frames": [
+        [
+          18,
+          5
+        ],
+        [
+          19,
+          5
+        ],
         [
           20,
           5
@@ -2433,34 +2331,43 @@
         [
           22,
           5
-        ],
-        [
-          23,
-          4
-        ],
-        [
-          24,
-          4
-        ],
-        [
-          25,
-          4
-        ],
-        [
-          26,
-          5
         ]
       ],
       "signals": [
-        6,
-        7
+        4,
+        5
       ],
       "loop": false,
       "terminal": 249,
       "blink_from": -1
     },
     "retreat": {
-      "source": 1383575,
+      "source": 1383601,
+      "frames": [
+        [
+          23,
+          3
+        ],
+        [
+          24,
+          3
+        ],
+        [
+          25,
+          3
+        ],
+        [
+          26,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "cast_walk": {
+      "source": 1383725,
       "frames": [
         [
           27,
@@ -2484,17 +2391,34 @@
       "terminal": 255,
       "blink_from": -1
     },
-    "cast_walk": {
-      "source": 1383699,
+    "cast": {
+      "source": 1435803,
       "frames": [
         [
           31,
-          3
-        ],
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "standing": {
+      "source": 1404182,
+      "frames": [
         [
           32,
-          3
-        ],
+          1
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249
+    },
+    "hurt": {
+      "source": 1432577,
+      "frames": [
         [
           33,
           3
@@ -2509,57 +2433,11 @@
       "terminal": 255,
       "blink_from": -1
     },
-    "cast": {
-      "source": 1435789,
+    "ko": {
+      "source": 1404154,
       "frames": [
         [
           35,
-          5
-        ],
-        [
-          36,
-          5
-        ]
-      ],
-      "signals": [],
-      "loop": true,
-      "terminal": 255,
-      "blink_from": -1
-    },
-    "standing": {
-      "source": 1404174,
-      "frames": [
-        [
-          37,
-          1
-        ]
-      ],
-      "signals": [],
-      "loop": false,
-      "terminal": 249
-    },
-    "hurt": {
-      "source": 1432563,
-      "frames": [
-        [
-          38,
-          3
-        ],
-        [
-          39,
-          3
-        ]
-      ],
-      "signals": [],
-      "loop": true,
-      "terminal": 255,
-      "blink_from": -1
-    },
-    "ko": {
-      "source": 1404146,
-      "frames": [
-        [
-          40,
           255
         ]
       ],
@@ -2569,10 +2447,10 @@
       "blink_from": -1
     },
     "guard": {
-      "source": 1400858,
+      "source": 1400866,
       "frames": [
         [
-          41,
+          36,
           255
         ]
       ],
@@ -2582,15 +2460,11 @@
       "blink_from": -1
     },
     "victory": {
-      "source": 1054233,
+      "source": 1054247,
       "frames": [
         [
-          42,
-          16
-        ],
-        [
-          43,
-          16
+          37,
+          255
         ]
       ],
       "signals": [],
@@ -2598,16 +2472,12 @@
       "terminal": 255,
       "blink_from": -1
     },
-    "attack_sound": 32847
+    "attack_sound": 32935
   },
   "hit": {
     "x": 20,
-    "y": 12,
+    "y": 20,
     "palette": [
-      3822,
-      2730,
-      3682,
-      2592,
       750,
       654,
       14,
@@ -2616,26 +2486,26 @@
       1024,
       29700,
       117,
+      1024,
+      30212,
+      65279,
+      119,
       1024
     ],
     "animation": {
-      "source": 1446547,
+      "source": 1446569,
       "frames": [
         [
-          44,
+          38,
           4
         ],
         [
-          45,
-          4
-        ],
-        [
-          46,
+          39,
           4
         ]
       ],
       "signals": [
-        3
+        2
       ],
       "loop": true,
       "terminal": 255,
@@ -2644,12 +2514,12 @@
   },
   "effect_frames": {
     "inspection": [
-      47,
-      48
+      40,
+      41
     ],
     "dive": [
-      49,
-      50
+      42,
+      43
     ]
   }
 }

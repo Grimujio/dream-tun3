@@ -62,9 +62,10 @@ private:
     std::optional<LootLine> currentLoot;
     OriginalCharacterResources characterResources;
     std::map<std::string,SpriteBank> characterBanks;
-    std::map<unsigned,std::string> actorLibraries,hitLibraries;
-    std::map<unsigned,unsigned> actorHitKinds;
+    std::map<unsigned,std::string> characterLibraries,hitLibraries;
+    std::map<unsigned,unsigned> characterHitKinds;
     std::map<unsigned,bool> attackClipCompletion;
+    std::map<unsigned,Json> characterLevelNames;
     std::array<std::string,8> frameLibraries;
     std::vector<uint16_t> sharedPartyPalette,sharedPartyBase,sharedPartyOpening;
     uint16_t partyColor(unsigned index) const {return index<16?palette.at(index):sharedPartyPalette.at(index);}

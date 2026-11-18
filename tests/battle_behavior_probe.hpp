@@ -10,12 +10,12 @@ inline uint32_t battlePixelCrc(const std::vector<uint32_t>& pixels){
 inline Json battleState(const OriginalBattle& battle){
     const auto& state=battle.state;const auto& clock=state.clock;
     Json units=Json::array();
-    for(const auto& unit:state.units)units.push_back(Json::array({unit.ally,unit.active,unit.id,unit.slot,unit.flags,unit.statusTurns,
+    for(const auto& unit:state.units)units.push_back(Json::array({unit.ally,unit.active,unit.enemyId,unit.rear,unit.flags,unit.statusTurns,
         unit.attackBoost,unit.attackWeaken,unit.defenseBoost,unit.defenseWeaken,unit.haste,unit.slow,unit.type,unit.skill,unit.hp,unit.mp,unit.statusFrame}));
     return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},{"error",battle.error},
         {"elapsed",battle.elapsed},{"completed",battle.actionsCompleted},{"gold",battle.goldReward},{"xp",battle.xpReward},
         {"random",Json::array({battle.random.frame,battle.random.accumulator})},{"sounds",battle.soundRequests},
-        {"party",state.party},{"identities",state.persistentCharacterIds},{"units",units},
+        {"party",state.party},{"identities",state.characterOrder()},{"units",units},
         {"x",state.x},{"y",state.y},{"enemy_art",state.loadEnemyArt},{"kind",state.kind},{"choice",state.choice},{"music",state.music},
         {"clock",{{"periods",clock.periods},{"delays",clock.delays},{"meters",clock.meters},{"queue",clock.queueRanks},
             {"ready_ranks",clock.readyRanks},{"ally_count",clock.allyCount},{"enemy_count",clock.enemyCount},{"disabled",clock.disabledMask},

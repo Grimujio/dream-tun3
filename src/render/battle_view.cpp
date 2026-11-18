@@ -32,12 +32,13 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     }
     sharedPartyBase=definitions.at("party_palette").get<std::vector<uint16_t>>();
     std::map<std::string,unsigned> customHits;
-    const auto legacyNames=definitions.at("presentation").at("result_fonts").at("level_names");
+    const auto nameLayout=definitions.at("presentation").at("result_fonts").at("level_names").at(0);
+    definitions["party"]=Json::object();
     for(const auto& character:characterResources.characters()){
-        const unsigned actor=character.at("battle_actor_id");
-        const auto& presentation=*characterResources.forBattleActor(actor);
+        const unsigned characterId=character.at("id");
+        const auto& presentation=*characterResources.forCharacter(characterId);
         const auto& resource=presentation.at("battle");
-        const std::string actorKey=std::to_string(actor);
+        const std::string characterKey=std::to_string(characterId);
         const std::string library=resource.at("library");
         auto bank=characterBanks.find(library);
         if(bank==characterBanks.end())bank=characterBanks.emplace(library,SpriteBank(characterResources,resource.at("file"))).first;
@@ -56,17 +57,15 @@ OriginalBattleView::OriginalBattleView(const Content& c)
             if(customHits.count(library))hit=customHits.at(library);
             else {hit=unsigned(definitions.at("hits").size());definitions["hits"].push_back(descriptor.at("hit"));hitLibraries.emplace(hit,library);customHits.emplace(library,hit);}
         }
-        definitions["party"][actorKey]=descriptor.at("clips");
-        actorLibraries.emplace(actor,library);actorHitKinds.emplace(actor,hit);
-        attackClipCompletion.emplace(actor,resource.at("finish_attack_clip").get<bool>());
-        auto& names=definitions["presentation"]["result_fonts"]["level_names"];
+        definitions["party"][characterKey]=descriptor.at("clips");
+        characterLibraries.emplace(characterId,library);characterHitKinds.emplace(characterId,hit);
+        attackClipCompletion.emplace(characterId,resource.at("finish_attack_clip").get<bool>());
         const auto& ui=presentation.at("ui");
-        Json name=legacyNames.at(0);
+        Json name=nameLayout;
         const auto& glyphs=ui.at("name_glyphs");
         if(glyphs.size()!=2)throw std::runtime_error("Character level name requires two glyphs");
         for(unsigned i=0;i<2;++i)name[i+1][0]=glyphs.at(i);
-        while(names.size()<actor)names.push_back(names.at(0));
-        names.at(actor-1)=std::move(name);
+        characterLevelNames.emplace(characterId,std::move(name));
     }
     const auto shared=characterResources.json("assets/shared_party_palette.json");
     const auto& colors=shared.at("colors");
@@ -82,13 +81,11 @@ OriginalBattleView::OriginalBattleView(const Content& c)
 unsigned OriginalBattleView::normalHitKind(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
     if(!unit.ally)return 8;
-    const auto found=actorHitKinds.find(unit.id&127);
-    return found==actorHitKinds.end()?(unit.id&127):found->second;
+    return characterHitKinds.at(setup.party.at(slot).id);
 }
 bool OriginalBattleView::finishesAttackClip(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
-    const auto found=attackClipCompletion.find(unit.id&127);
-    return unit.ally && found!=attackClipCompletion.end() && found->second;
+    return unit.ally && attackClipCompletion.at(setup.party.at(slot).id);
 }
 void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
@@ -99,12 +96,12 @@ void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
 }
 const Json& OriginalBattleView::animation(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
-    return definitions.at(unit.ally?"party":"enemies").at(std::to_string(unit.ally?unit.id&127:unit.id)).at(unit.ally?modes.at(slot):"idle");
+    return definitions.at(unit.ally?"party":"enemies").at(std::to_string(unit.ally?setup.party.at(slot).id:unit.enemyId)).at(unit.ally?modes.at(slot):"idle");
 }
 void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
     const auto& unit=setup.units.at(slot);if(!unit.ally&&name!="idle")throw std::runtime_error("Enemy pose has no imported clip");
     modes[slot]=name;standingTicks[slot]=name=="standing"?1:0;
-    frameLibraries[slot]=unit.ally?actorLibraries.at(unit.id&127):std::string{};
+    frameLibraries[slot]=unit.ally?characterLibraries.at(setup.party.at(slot).id):std::string{};
     const auto& frames=animation(setup,slot).at("frames");if(frames.empty())throw std::runtime_error("Empty combat pose");
     frameIndices[slot]=signalCounts[slot]=0;stopped[slot]=false;frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
 }
@@ -124,13 +121,13 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     for(unsigned i=0;i<16;++i){palette[i]=sharedPartyBase[i];palette[16+i]=bg.at("palette").at(i);}
     for(unsigned i=0;i<10;++i)palette[32+i]=definitions.at("enemy_palette").at(i);
     for(unsigned i=0;i<setup.clock.enemyCount;++i)if(setup.loadEnemyArt[i]){
-        const auto& entry=definitions.at("enemies").at(std::to_string(setup.units[i+4].id));loadBank(entry.at("tiles"),entry.at("tile_base"));unsigned offset=entry.at("palette_offset");
+        const auto& entry=definitions.at("enemies").at(std::to_string(setup.units[i+4].enemyId));loadBank(entry.at("tiles"),entry.at("tile_base"));unsigned offset=entry.at("palette_offset");
         for(unsigned j=0;j<entry.at("palette").size();++j)palette.at(32+offset+j)=entry.at("palette").at(j);
     }
     for(unsigned slot=0;slot<8;++slot)if(setup.units[slot].active)pose(setup,slot,"idle");
 }
 std::array<int,4> OriginalBattleView::bounds(const CombatSetup& setup,unsigned slot)const{
-    const auto& unit=setup.units.at(slot);const auto* enemy=unit.ally?nullptr:&definitions.at("enemies").at(std::to_string(unit.id));
+    const auto& unit=setup.units.at(slot);const auto* enemy=unit.ally?nullptr:&definitions.at("enemies").at(std::to_string(unit.enemyId));
     return {int(setup.x[slot]),int(setup.y[slot]),unit.ally?32:enemy->at("width").get<int>(),unit.ally?40:enemy->at("height").get<int>()};
 }
 std::array<int,2> OriginalBattleView::targetCursorPosition(const CombatSetup& setup,unsigned slot)const{
@@ -183,7 +180,7 @@ void OriginalBattleView::inspectPanel(const CombatSetup& setup,const Json& effec
     loadNameGlyph(effect.at("elements").at(unit.type),0x518,2,0);
     foreground.assign(64*32,0);
     for(unsigned y=0;y<2;++y)for(unsigned x=0;x<25;++x)foreground[(y+1)*64+x+6]=uint16_t(0x8000|effect.at("panel_tiles").at(y*25+x).get<unsigned>());
-    const auto& hidden=effect.at("hidden_enemies");bool secret=std::find(hidden.begin(),hidden.end(),Json(unit.id))!=hidden.end();
+    const auto& hidden=effect.at("hidden_enemies");bool secret=std::find(hidden.begin(),hidden.end(),Json(unit.enemyId))!=hidden.end();
     for(unsigned field=0;field<2;++field){unsigned value=field?unit.mp:unit.hp,x=field?20:11;
         for(unsigned digit=0,divisor=100;digit<3;++digit,divisor/=10){
             unsigned tile=secret||value>999?effect.at("unavailable_digits").at(digit).get<unsigned>():0x4a2+((value/divisor)%10)*2;
@@ -191,7 +188,7 @@ void OriginalBattleView::inspectPanel(const CombatSetup& setup,const Json& effec
         }
     }
 }
-unsigned OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{return setup.units.at(slot).ally?definitions.at("party").at(std::to_string(setup.units[slot].id&127)).at("attack_sound").get<unsigned>():0x805e;}
+unsigned OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{return setup.units.at(slot).ally?definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<unsigned>():0x805e;}
 bool OriginalBattleView::busy()const{
     if(summonPreludeActive()||skillEffectRunning||targetShake.active()||effectLinesRunning||effectPathsRunning)return true;
     for(unsigned i=0;i<8;++i)if(effects[i].active||popups[i].active||popups[i].pending||hurtPending[i]||hurtTicks[i]||koPending[i]||koTicks[i]||!popupQueues[i].empty())return true;
@@ -266,8 +263,8 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     struct Sprite{unsigned frame=0,delta=0;int x=0,y=0,depth=0;bool silhouette=false,dying=false;unsigned age=0;int popup=-1;bool white=false,recolor=false;std::string library{};};std::vector<Sprite> sprites;
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];bool ghost=koPending[slot]||koTicks[slot];if((!unit.active&&!ghost)||!frameIds[slot]||partyHidden[slot]||(effectCasterHidden&&slot==effectCaster))continue;unsigned age=koTicks[slot]?49-koTicks[slot]:0;if(koTicks[slot]&&(age>=48||(age>=28&&((((age-28)/2)&1)==0))))continue;
         if(!frameLibraries[slot].empty()){sprites.push_back({frameIds[slot],0,int(setup.x[slot])+offsetX[slot]+recoil[slot],int(setup.y[slot])+offsetY[slot],effectDepth[slot]?effectDepth[slot]:int(setup.y[slot])+offsetY[slot]+40,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],effectTint[slot],frameLibraries[slot]});continue;}
-        unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.id)).at("height").get<unsigned>();const auto& frame=definitions.at("frames").at(std::to_string(frameIds[slot]));
-        unsigned delta=frame.at("group").get<unsigned>()?unit.slot*50+frame.at("tile_offset").get<unsigned>():0;
+        unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.enemyId)).at("height").get<unsigned>();const auto& frame=definitions.at("frames").at(std::to_string(frameIds[slot]));
+        unsigned delta=frame.at("group").get<unsigned>()?(slot-4)*50+frame.at("tile_offset").get<unsigned>():0;
         sprites.push_back({frameIds[slot],delta,int(setup.x[slot])+offsetX[slot]+recoil[slot],int(setup.y[slot])+offsetY[slot],effectDepth[slot]?effectDepth[slot]:int(uint16_t(setup.y[slot]+offsetY[slot]+height)),flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],effectTint[slot]});
     }
     for(unsigned slot=0;slot<8;++slot){const auto& p=popups[slot];if(p.active)sprites.push_back({p.kind==5?101u:0u,0,int(setup.x[slot])+offsetX[slot]+recoil[slot]+p.x,p.y,p.depth,false,false,0,int(slot)});}
@@ -459,7 +456,7 @@ bool OriginalBattleView::startEffect(const CombatSetup& setup,unsigned skill,con
     }
     if(effect.at("family")=="hero_dive"){
         if(caster>=setup.clock.allyCount)throw std::runtime_error("Hero dive requires an explicit party caster");
-        effectCaster=caster;effectCasterId=setup.units[caster].id&127;effectAnchorX=int(setup.x[caster])+offsetX[caster]+recoil[caster];effectAnchorY=offsetY[caster];
+        effectCaster=caster;effectCasterId=setup.units[caster].ally?setup.party.at(caster).id:0;effectAnchorX=int(setup.x[caster])+offsetX[caster]+recoil[caster];effectAnchorY=offsetY[caster];
         auto& p=particles[0];p.originX=x;p.originY=bottom+1;
         skillStage=SkillStage::DiveDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,2);return true;
     }
@@ -485,7 +482,7 @@ bool OriginalBattleView::startEffect(const CombatSetup& setup,unsigned skill,con
     }
     if(effect.at("family")=="hero_flare"){
         if(caster>=setup.clock.allyCount)throw std::runtime_error("Hero flare requires an explicit party caster");
-        effectCaster=caster;effectCasterId=setup.units[caster].id&127;effectCasterHidden=false;
+        effectCaster=caster;effectCasterId=setup.units[caster].ally?setup.party.at(caster).id:0;effectCasterHidden=false;
         auto b=bounds(setup,caster);auto& p=particles[0];p.x=int(setup.x[caster])+offsetX[caster]+recoil[caster];p.y=int(setup.y[caster])+offsetY[caster];p.depth=p.y+b[3];
         effectAnchorX=x;effectAnchorY=middle;effectTicks=16;particles[1].depth=bottom+1;
         skillStage=SkillStage::FlareDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,1);return true;
@@ -515,8 +512,8 @@ bool OriginalBattleView::startEffect(const CombatSetup& setup,unsigned skill,con
     }
     if(effect.at("family")=="inspection"){
         if(caster>=setup.clock.allyCount)throw std::runtime_error("Inspection requires an explicit party caster");
-        effectCaster=caster;effectCasterId=setup.units[caster].id&127;
-        unsigned used=0;for(const auto& place:effect.at("placements")){auto& p=particles[used];p.x=x+place.at(0).get<int>();p.y=bottom+1+place.at(1).get<int>();p.library=actorLibraries.at(effectCasterId);p.frame=characterBanks.at(p.library).document().at("effect_frames").at("inspection").at(place.at(2).get<unsigned>());p.depth=bottom+1+place.at(3).get<int>();p.delay=1+6*used++;p.countdown=10;p.hidden=true;}
+        effectCaster=caster;effectCasterId=setup.units[caster].ally?setup.party.at(caster).id:0;
+        unsigned used=0;for(const auto& place:effect.at("placements")){auto& p=particles[used];p.x=x+place.at(0).get<int>();p.y=bottom+1+place.at(1).get<int>();p.library=characterLibraries.at(effectCasterId);p.frame=characterBanks.at(p.library).document().at("effect_frames").at("inspection").at(place.at(2).get<unsigned>());p.depth=bottom+1+place.at(3).get<int>();p.delay=1+6*used++;p.countdown=10;p.hidden=true;}
         skillStage=SkillStage::InspectDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,4);return true;
     }
     if(effect.at("family")=="poison_mist"){
@@ -560,7 +557,7 @@ bool OriginalBattleView::startEffect(const CombatSetup& setup,unsigned skill,con
     }
     if(effect.at("family")=="charged_projectile"||effect.at("family")=="charged_group"){
         if(caster>=setup.clock.allyCount||!setup.units[caster].ally)throw std::runtime_error("Charged move requires an explicit party caster");
-        effectCaster=caster;effectCasterId=setup.units[caster].id&127;effectCasterHidden=false;
+        effectCaster=caster;effectCasterId=setup.units[caster].ally?setup.party.at(caster).id:0;effectCasterHidden=false;
         auto b=bounds(setup,caster);auto& hero=particles[0];hero.x=int(setup.x[caster])+offsetX[caster]+recoil[caster];hero.y=int(setup.y[caster])+offsetY[caster];hero.depth=hero.y+b[3];
         auto& flight=particles[1];bool fixed=effect.at("fixed_depth");flight.x=hero.x+b[2]/2;flight.y=hero.y+(fixed?b[3]/2:((b[3]+2)&255));flight.depth=fixed?int(setup.y[target])+offsetY[target]+((box[3]+2)&255):flight.y;
         flight.originX=x;flight.originY=fixed?middle:int(setup.y[target])+offsetY[target]+((box[3]+2)&255);
@@ -999,7 +996,7 @@ void OriginalBattleView::stepSkillEffect(const CombatSetup& setup,uint8_t raster
     if(skillStage==SkillStage::DiveTint){if(paletteFade.active())return;skillStage=SkillStage::DiveRise;}
     if(skillStage==SkillStage::DiveRise){
         offsetY[effectCaster]-=16;if(int(setup.y[effectCaster])+offsetY[effectCaster]>88)return;
-        auto& p=particles[0];p.x=p.originX;p.y=128;p.depth=p.originY;p.library=actorLibraries.at(effectCasterId);p.frame=characterBanks.at(p.library).document().at("effect_frames").at("dive").at(0);
+        auto& p=particles[0];p.x=p.originX;p.y=128;p.depth=p.originY;p.library=characterLibraries.at(effectCasterId);p.frame=characterBanks.at(p.library).document().at("effect_frames").at("dive").at(0);
         // The source shares its retained restore colors with earlier effects.
         for(unsigned i=0;i<14;++i)palette[50+i]=effectRestoreColors[i];
         skillStage=SkillStage::DiveFall;return;

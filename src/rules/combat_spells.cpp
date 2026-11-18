@@ -12,7 +12,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
     const bool heal=operation=="heal_hp";
     if(!heal&&operation!="elemental_damage")throw std::runtime_error("Spell does not use an amount kernel: "+operation);
     unsigned intelligence=0;
-    if(!caster.ally)intelligence=enemy(caster.id).at("intelligence");
+    if(!caster.ally)intelligence=enemy(caster.enemyId).at("intelligence");
     else if(heal||!fromItem){
         if(!character)throw std::runtime_error("Missing spell caster character");
         intelligence=character->intelligence;

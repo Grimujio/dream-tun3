@@ -322,7 +322,7 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
     const auto partyBeforeBattle=world.party().encode();
     Access::action(world,{{"op","battle"},{"value",0}});
-    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.persistentCharacterIds[0]==1&&world.party().encode()==partyBeforeBattle,
+    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.party[0].id==1&&world.party().encode()==partyBeforeBattle,
           "Battle did not consume the assembled team order without changing the roster");
     Access::fresh(world);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
     Access::action(world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Access::narration(world)&&!Access::ready(world),"Narration did not hold its event");

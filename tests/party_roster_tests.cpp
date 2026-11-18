@@ -24,7 +24,7 @@ int main(int argc,char** argv){
         auto ninth=tt::readJson(source/"characters/jiangwei/definition.json");
         auto entry=tt::readJson(source/"character_packages.json").at("characters").back();
         entry["id"]=42;entry["world_actor_id"]=11;entry["battle_actor_id"]=12;
-        entry["battle_rule_id"]=42;entry["presentation"]="fixture.ninth";
+        entry["presentation"]="fixture.ninth";
         const auto fixture=tt::test::withCharacterDefinition(source,tt::fs::u8path(argv[2]),ninth,entry);
         tt::Content content(fixture);tt::OriginalCombatRules rules(content);
         tt::PartyRoster party(rules);

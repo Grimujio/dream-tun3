@@ -8,7 +8,10 @@ enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished
 struct BattleCommand {unsigned actor=0,action=0,target=4,skill=0;};
 // The original clears these five bytes at battle start, then keeps a separate
 // choice for each participant throughout that battle. They are not save data.
-struct BattleMenuMemory {uint8_t command=0,target=0,skill=0,item=0,itemSlot=0;};
+struct BattleMenuMemory {
+    uint8_t command=0,skill=0,item=0,itemSlot=0;
+    std::optional<unsigned> targetSlot;
+};
 class OriginalBattle {
 public:
     OriginalCombatRules rules;
@@ -41,7 +44,7 @@ public:
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
 private:
-    std::optional<unsigned> preferredEnemy(uint8_t remembered)const;
+    std::optional<unsigned> preferredEnemy(std::optional<unsigned> remembered)const;
     std::optional<unsigned> resolvePartyTarget(unsigned actor,bool attack);
     std::array<uint8_t,8> actions{};
     std::array<unsigned,8> targets{};

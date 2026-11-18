@@ -40,7 +40,7 @@ int main(int argc,char** argv){
         probe["actor_id"]=42;probe["initial"]["identity_byte"]=42;
         auto entry=registry.at("characters").back();
         entry["id"]=42;entry["world_actor_id"]=11;
-        entry["battle_actor_id"]=12;entry["battle_rule_id"]=42;
+        entry["battle_actor_id"]=12;
         tt::test::withCharacterDefinition(content.root,root,probe,entry);
         tt::Content fixture(root);
         registry=tt::readJson(root/"character_packages.json");
@@ -66,12 +66,7 @@ int main(int argc,char** argv){
         changed=registry;changed["characters"].back()["presentation"]="missing";invalid(changed);
         changed=registry;changed["characters"].back()["definition_file"]="../probe.json";invalid(changed);
         changed=registry;changed["characters"].back()["definition_file"]="missing.json";invalid(changed);
-        changed=registry;changed["characters"].back()["battle_rule_id"]=250;invalid(changed);
-        changed=registry;changed["characters"].front()["battle_rule_id"]=256;invalid(changed);
         changed=registry;changed["source_rom_sha256"]="unrecognized";invalid(changed);
-        // Unified catalogs allow declared membership and existing rule references;
-        // removing the definition used by another character must still fail.
-        changed=registry;changed["characters"].erase(changed["characters"].begin()+3);invalid(changed);
         changed=registry;changed["characters"].back().erase("definition_format");invalid(changed);
         write(root/"character_packages.json",registry);
         tt::test::refreshCharacterFixture(root,{"character_packages.json"});

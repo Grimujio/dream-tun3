@@ -35,7 +35,7 @@ int main(int argc,char** argv){try{
             if(!wasBattle){
                 ++count;check(count<=2,"Bowang ran an unexpected extra battle");
                 const std::array<uint8_t,4> expected=count==1?std::array<uint8_t,4>{1,2,0,0}:std::array<uint8_t,4>{1,2,3,4};
-                check(battle.state.persistentCharacterIds==expected,"Bowang participant identities differ from the story declaration");
+                check(battle.state.characterOrder()==expected,"Bowang participant identities differ from the story declaration");
                 check(battle.state.kind==(count==1?27:28),"Wrong Bowang boss formation");
                 if(count==2){
                     check(world.party().inParty(3)&&world.party().inParty(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
@@ -65,7 +65,7 @@ int main(int argc,char** argv){try{
         if(world.battling()){
             if(!arrowWasBattle){
                 check(world.battle().state.kind==51,"Arrow story used the wrong battle");
-                check(world.battle().state.persistentCharacterIds==std::array<uint8_t,4>{2,3,4,5},
+                check(world.battle().state.characterOrder()==std::array<uint8_t,4>{2,3,4,5},
                       "Arrow story battle did not follow the non-Liu formal team order");
                 for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,false))
                     world.battleCommand({actor,0,*target,0});

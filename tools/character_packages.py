@@ -156,7 +156,7 @@ def compile_packages(source,documents,resource_files):
             raise ValueError(f'Character definition identity/source mismatch: {key}')
         put(definition['output'],encode(compiled))
         entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation','recruitment','inventory')}
-        entry['battle_rule_id']=package.get('battle_rule_id',package['id']);entry['definition_file']=definition['output']
+        entry['definition_file']=definition['output']
         entry.update(definition_format='character-rules-v2',special_progression=progression,
             excluded_skills=excluded)
         characters.append(entry)

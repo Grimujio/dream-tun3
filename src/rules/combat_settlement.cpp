@@ -9,12 +9,12 @@ bool OriginalCombatRules::settle(CombatUnit& unit,OriginalCharacter* character,u
     auto& mp=unit.ally?character->mp:unit.mp;
     bool knockout=false;
     if(kind==CombatChange::HealMp){
-        const unsigned max=unit.ally?character->maxMp:enemy(unit.id).at("max_mp").get<unsigned>();
+        const unsigned max=unit.ally?character->maxMp:enemy(unit.enemyId).at("max_mp").get<unsigned>();
         unsigned value=uint16_t(mp+amount);mp=uint16_t(value>max?max:value);
     }else if(kind==CombatChange::DamageMp){
         auto value=uint16_t(mp-amount);mp=(value&32768)?0:value;
     }else if(kind==CombatChange::HealHp){
-        const unsigned max=unit.ally?character->maxHp:enemy(unit.id).at("hp").get<unsigned>();
+        const unsigned max=unit.ally?character->maxHp:enemy(unit.enemyId).at("hp").get<unsigned>();
         unsigned value=uint16_t(hp+amount);hp=uint16_t(value>max?max:value);
     }else if(kind==CombatChange::DamageHp){
         if(unit.ally&&character->recoveryMeter<33){

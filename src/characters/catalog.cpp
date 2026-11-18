@@ -22,11 +22,10 @@ void validateArray(const Json& values,unsigned count,unsigned maximum,const char
 OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> source){
     for(auto& definition:source){
         const auto id=definition.id;
-        if(!definition.battleRuleId)definition.battleRuleId=id;
         // The record identity is a byte. Legacy actor/formation bytes reserve
         // their high bit for rank, so actor mappings must fit the low seven bits.
         if(!id||id>255||!definition.worldActorId||definition.worldActorId>127
-           ||!definition.battleActorId||definition.battleActorId>127||definition.battleRuleId>255)
+           ||!definition.battleActorId||definition.battleActorId>127)
             throw std::runtime_error("Character identity or actor mapping out of range");
         if(definitions.count(id)||worldActors.count(definition.worldActorId)
            ||battleActors.count(definition.battleActorId))
@@ -78,8 +77,6 @@ OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacter
         battleActors.emplace(definition.battleActorId,id);
         definitions.emplace(id,std::move(definition));
     }
-    for(const auto& entry:definitions)if(!contains(entry.second.battleRuleId))
-        throw std::runtime_error("Character battle rule identity has no definition");
 }
 
 const OriginalCharacterDefinition& OriginalCharacterCatalog::at(unsigned id) const {

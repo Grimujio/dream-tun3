@@ -25,7 +25,7 @@ int main(int argc,char** argv){
         ninth["actor_id"]=42;ninth["initial"]["identity_byte"]=42;
         auto initialEntry=tt::readJson(content.root/"character_packages.json").at("characters").back();
         initialEntry["id"]=42;initialEntry["world_actor_id"]=11;initialEntry["battle_actor_id"]=12;
-        initialEntry["battle_rule_id"]=42;initialEntry["presentation"]="fixture.ninth";
+        initialEntry["presentation"]="fixture.ninth";
         const auto extendedRoot=tt::test::withCharacterDefinition(content.root,tt::fs::u8path(argv[2])/"character-definition",ninth,initialEntry);
         tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent);
         tt::PartyRoster party(rules);
@@ -103,7 +103,7 @@ int main(int argc,char** argv){
         for(const char* field:{"world_actor_id","battle_actor_id","presentation","inventory","recruitment"})raw.erase(field);
         auto entry=initialEntry;
         entry["id"]=42;entry["world_actor_id"]=11;
-        entry["battle_actor_id"]=12;entry["battle_rule_id"]=42;
+        entry["battle_actor_id"]=12;
         tt::test::withCharacterDefinition(content.root,fixtureRoot,raw,entry);
         tt::Content packageContent(fixtureRoot);
         const tt::OriginalCombatRules packageRules(packageContent);

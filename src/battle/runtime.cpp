@@ -13,16 +13,17 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,ReferenceRandom clock){
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
 std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,bool allies)const {
-    const unsigned remembered=menuMemory.at(actor).target;
-    if(allies){unsigned id=remembered&&!(remembered&128)?remembered:state.party[actor].id;
-        for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].active&&(state.units[i].id&127)==id)return i;
-        return std::nullopt;
+    const auto remembered=menuMemory.at(actor).targetSlot;
+    if(allies){
+        const auto slot=remembered&&*remembered<4?*remembered:actor;
+        if(slot<state.clock.allyCount&&state.units[slot].active)return slot;
+        return {};
     }
-    return preferredEnemy(uint8_t(remembered));
+    return preferredEnemy(remembered);
 }
-std::optional<unsigned> OriginalBattle::preferredEnemy(uint8_t remembered)const {
+std::optional<unsigned> OriginalBattle::preferredEnemy(std::optional<unsigned> remembered)const {
     auto living=[&](unsigned i){return i<8&&state.units[i].active&&state.units[i].hp&&!(state.units[i].flags&64);};
-    if((remembered&128)&&living(4+(remembered&127)))return 4+(remembered&127);
+    if(remembered&&*remembered>=4&&living(*remembered))return remembered;
     unsigned hp=65535;std::optional<unsigned> best;
     for(unsigned i=0;i<state.clock.enemyCount;++i)if(living(i+4)&&initialEnemyHp[i]<hp){hp=initialEnemyHp[i];best=i+4;}
     return best;
@@ -33,14 +34,14 @@ std::optional<unsigned> OriginalBattle::resolvePartyTarget(unsigned actor,bool a
     if(attack){
         // 102D70 rechecks even a still-present enemy's KO flag. 16604E only
         // reselects a single spell/item target after its HP reaches zero.
-        auto selected=preferredEnemy(uint8_t(old>=4?128+old-4:menuMemory[actor].target|128));
+        auto selected=preferredEnemy(old);
         if(!selected)return std::nullopt;
         target=*selected;
     }else if(old>=4&&!state.units[old].hp){
-        auto selected=preferredEnemy(0);if(!selected)return std::nullopt;target=*selected;
+        auto selected=preferredEnemy({});if(!selected)return std::nullopt;target=*selected;
     }
     targets[actor]=target;
-    if(attack||target!=old)menuMemory[actor].target=uint8_t(128+target-4);
+    if(attack||target!=old)menuMemory[actor].targetSlot=target;
     return target;
 }
 bool OriginalBattle::moveTarget(unsigned& target,bool allies,uint8_t pressed)const {
@@ -181,8 +182,8 @@ void OriginalBattle::change(const SpellEvent& event){
     auto& unit=state.units.at(event.target);bool wasDead=bool(unit.flags&64);bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind);
     if(wasDead&&!dead)view.pose(state,event.target,"idle");
     if(dead){view.ko(event.target);state.clock.remove(event.target);if(!unit.ally){
-        goldReward=uint16_t(goldReward+rules.enemy(unit.id).at("gold_reward").get<unsigned>());
-        xpReward=uint16_t(xpReward+rules.enemy(unit.id).at("xp_reward").get<unsigned>());unit.active=false;
+        goldReward=uint16_t(goldReward+rules.enemy(unit.enemyId).at("gold_reward").get<unsigned>());
+        xpReward=uint16_t(xpReward+rules.enemy(unit.enemyId).at("xp_reward").get<unsigned>());unit.active=false;
     }else refundItem(event.target);}
 }
 void OriginalBattle::execute(unsigned actor){
@@ -221,7 +222,7 @@ void OriginalBattle::execute(unsigned actor){
     else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[rules.draw(confused?random.accumulator:random.frame,raster,0,unsigned(options.size()))];}
     auto& defender=state.units[target];
     if(unit.ally)rules.partyPower(state.party[actor],unit,random,scratch,raster);
-    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.id).at("level").get<unsigned>(),random,scratch,raster);
+    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).at("level").get<unsigned>(),random,scratch,raster);
     rules.damage(defender,defender.ally?&state.party[target]:nullptr,random,scratch,raster);
     lastAttackTarget=target;
     if(scratch.flags&1){
@@ -241,7 +242,7 @@ void OriginalBattle::finishAction(unsigned actor){
     }
     const auto bit=uint8_t(1u<<actor);state.clock.selectedMask&=uint8_t(~bit);state.clock.readyMask&=uint8_t(~bit);state.clock.meters[actor]=0;
     if(!unit.ally&&unit.active){
-        unsigned level=rules.enemy(unit.id).at("level"),row=0;
+        unsigned level=rules.enemy(unit.enemyId).at("level"),row=0;
         while(row<10&&level>rules.data.at("enemy_reset_level_thresholds").at(row).get<unsigned>())++row;
         if(row==10)throw std::runtime_error("Enemy reset level outside table");
         unsigned roll=rules.draw(random.accumulator,random.accumulator,0,10);

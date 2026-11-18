@@ -16,8 +16,8 @@ struct OriginalCharacter {
 void to_json(Json& json,const OriginalCharacter& character);
 void from_json(const Json& json,OriginalCharacter& character);
 struct CombatUnit {
-    bool ally=false,active=false;
-    uint8_t id=0,slot=0,flags=0,statusTurns=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0,skill=0;
+    bool ally=false,active=false,rear=false;
+    uint8_t enemyId=0,flags=0,statusTurns=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0,skill=0;
     uint16_t hp=0,mp=0,statusFrame=0;
 };
 struct AttackScratch {uint8_t flags=0,type=0;uint16_t power=0,damage=0;};
@@ -41,10 +41,11 @@ enum class CombatChange:uint8_t {HealHp=0x81,DamageHp=0x82,HealMp=0x83,DamageMp=
 struct CombatSetup {
     CombatClock clock;
     std::array<CombatUnit,8> units{};
-    // Battle rule records, persistent characters and presentation identities
-    // are resolved explicitly; vector offsets are local to battle preparation.
+    // Ally records are keyed by combat slot and retain their character identity.
     std::array<OriginalCharacter,4> party{};
-    std::array<uint8_t,4> persistentCharacterIds{};
+    std::array<uint8_t,4> characterOrder() const {
+        return {party[0].id,party[1].id,party[2].id,party[3].id};
+    }
     std::array<uint16_t,8> x{},y{};
     std::array<bool,4> loadEnemyArt{};
     uint8_t kind=0,choice=0,music=0;

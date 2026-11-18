@@ -24,7 +24,7 @@ void OriginalBattle::stepOutcome(uint8_t pressed){
         resultStage=2;resultTicks=1;return;
     }
     resultTicks=60;
-    if(resultStage==3){auto& c=state.party[resultSlot];++c.level;view.resultNotice(BattleNotice::Level,state.units[resultSlot].id&127);resultStage=4;return;}
+    if(resultStage==3){auto& c=state.party[resultSlot];++c.level;view.resultNotice(BattleNotice::Level,c.id);resultStage=4;return;}
     if(resultStage==4){
         auto& c=state.party[resultSlot];const auto& row=rules.characterDefinition(c.id).at("growth_by_level").at(c.level-1);const auto& gains=row.at("attribute_gains");
         c.maxHp=uint16_t(c.maxHp+gains.at("max_hp").get<unsigned>());c.maxMp=uint16_t(c.maxMp+gains.at("max_mp").get<unsigned>());c.strength=uint16_t(c.strength+gains.at("strength").get<unsigned>());c.defense=uint16_t(c.defense+gains.at("defense").get<unsigned>());c.intelligence=uint16_t(c.intelligence+gains.at("intelligence").get<unsigned>());c.speed=uint16_t(c.speed+gains.at("speed").get<unsigned>());c.remainingXp=row.at("xp_requirement_table_word");

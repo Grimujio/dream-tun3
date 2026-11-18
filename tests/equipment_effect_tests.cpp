@@ -43,13 +43,13 @@ int main(int argc,char** argv){try{
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
-            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{},0);unprotected.units[4].id=138;
+            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{},0);unprotected.units[4].enemyId=138;
             const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed)};
             const auto result=rules.resolveSkill(unprotected,4,skill,{0},random,uint8_t(seed));
             const bool applied=operation=="instant_ko"?!result.changes.empty():bool(unprotected.units[0].flags&31);
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
-            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{},0);protectedState.units[4].id=138;
+            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{},0);protectedState.units[4].enemyId=138;
             const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random,uint8_t(seed));
             check(blocked.changes.empty()&&blocked.misses.empty()&&!(protectedState.units[0].flags&31),"Inherited immunity failed or produced an extra notice");
             verified=true;

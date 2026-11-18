@@ -86,7 +86,7 @@ InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBu
             for(unsigned tile=base;tile<base+4;++tile){auto [found,inserted]=fontOwners.emplace(tile,glyphs.at(i));
                 if(!inserted&&found->second!=glyphs.at(i))throw std::runtime_error("Overlapping character name glyphs");}}
         Json name=ui.at("name_map");if(name.size()!=8)throw std::runtime_error("Invalid character name layout");
-        definitions["status_skills"][std::to_string(actor)]=ui.at("status_skills");partyNames[actor]=glyphs;
+        partyNames[actor]=glyphs;
         menuNames.emplace(actor,std::move(name));
     }
 }
@@ -126,7 +126,15 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     }
     if(menu.page==MenuPage::Root||menu.page==MenuPage::Formation||menu.choosingActor){root();if(menu.page==MenuPage::Formation||menu.choosingActor){arrowX=136;arrowY=16+int(menu.choosingActor?menu.actor:menu.row)*48;}}
     else if(menu.page==MenuPage::Status&&c){
-        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(menu.actor,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);auto gear=totals(w.inventory,*c);unsigned base[]={c->strength,c->defense,c->intelligence,c->speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(gear[i])),3,29,8+i*3,gear[i]<0?1:0);if(gear[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);unsigned skillTile=0x210;for(const auto& row:definitions.at("status_skills").at(std::to_string(actor)))if(row.at(0).get<unsigned>()<=c->level&&skillTile<0x260){unsigned id=row.at(1).get<unsigned>()+12;if(id<definitions.at("skill_names").size())v.text(definitions.at("skill_names").at(id),skillTile);skillTile+=16;}showArrow=false;
+        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(menu.actor,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);auto gear=totals(w.inventory,*c);unsigned base[]={c->strength,c->defense,c->intelligence,c->speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(gear[i])),3,29,8+i*3,gear[i]<0?1:0);if(gear[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
+        unsigned skillTile=0x210;
+        const auto& skillGlyphs=definitions.at("battle").at("skill_names");
+        for(auto skill:w.rules.specialSkills(*c)){
+            if(skillTile>=0x260)break;
+            for(unsigned i=0;i<4;++i)v.glyph(skillGlyphs.at(skill*4+i),skillTile+i*4);
+            skillTile+=16;
+        }
+        showArrow=false;
     }else if(menu.page==MenuPage::Items){
         v.frame(1,1,5,3);v.frame(7,1,23,3);v.frame(1,5,29,3);v.frame(1,9,29,17);v.map(a.at("root_map"),4,2,2,2);v.map(a.at("actions"),18,2,10,2);v.map(a.at("description"),28,2,2,6);v.map(a.at("bag_map"),22,16,5,10);
         unsigned first=menu.first;for(unsigned i=0;i<16&&first+i<w.inventory.bag.size();++i){const auto& stack=w.inventory.bag[first+i];v.item(stack.id,stack.quantity,0x200+i*16,3+(i&1)*14,10+(i/2)*2,true);}
@@ -320,7 +328,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     bool listing=ui.managed?(ui.panel==OriginalBattlePanel::List||(ui.busy()&&(ui.from==OriginalBattlePanel::List||ui.to==OriginalBattlePanel::List))):!ready.empty()&&menu.stage>=BattleMenuStage::List&&menu.command!=0;
     Json enemy=a.at("enemy_window"),command=a.at("command_window"),right=a.at("party_window"),compact=a.at("compact_window");
     for(unsigned i=0;i<state.clock.allyCount;++i){const auto& c=state.party[i];const auto& unit=state.units[i];
-        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=characterResources.forBattleActor(unit.id&127);
+        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=characterResources.forCharacter(c.id);
             if(!presentation)throw std::runtime_error("Missing battle character resource");
             v.glyph(presentation->at("ui").at("name_glyphs").at(j),tile,ink,presentation->at("ui").at("battle_name_background"));}
 
@@ -330,7 +338,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
         for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:state.clock.meters[i];Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
     }
     if(commands){bool tactics=false,items=false;const auto& c=state.party[menu.actor];for(auto id:c.tactics)if(id&&c.mp>=runtime.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>())tactics=true;for(const auto& stack:inventory.bag)if(stack.id&&stack.quantity&&stack.id<inventory.definitions.at("battle_items").size()&&inventory.definitions.at("battle_items").at(stack.id).at("operation")!="unavailable")items=true;for(unsigned i=0;i<6;++i){bool enabled=i==1?c.recoveryMeter>=33:i==2?(tactics&&!(state.units[menu.actor].flags&16)):i==3?items:i==5?runtime.rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>()!=0:true;for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);}}
-    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].id;if(!id||!state.units[i].active||(state.units[i].flags&64))continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].id==id&&state.units[j].active&&!(state.units[j].flags&64))previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].id==id&&state.units[j].active&&state.units[j].hp&&!(state.units[j].flags&64))++count;
+    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||(state.units[i].flags&64))continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].enemyId==id&&state.units[j].active&&!(state.units[j].flags&64))previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].enemyId==id&&state.units[j].active&&state.units[j].hp&&!(state.units[j].flags&64))++count;
             for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph)break;font(glyph,a.at("enemy_tiles").at(packed*3+j),2);++length;}if(count>1)enemy.at(packed*18+25-(3-length)*2)=0x206+count;++packed;}}
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;

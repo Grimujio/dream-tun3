@@ -101,7 +101,7 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
         constexpr unsigned commands[6]={0,1,4,5,3,2};
         const bool deferred=menu.command!=0;
         bool accepted=menu.command==4?(item&&battle.commandItem(menu.actor,menu.target,itemSlot,deferred)):battle.command({menu.actor,commands[menu.command],menu.target,skill},deferred);
-        if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.target=uint8_t(allies?battle.state.party[menu.target].id:128+menu.target-4);if(menu.command==4){memory.item=uint8_t(menu.listIds.at(menu.itemIndex));memory.itemSlot=uint8_t(itemSlot);}else if(menu.command)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(0x807e);
+        if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.targetSlot=menu.target;if(menu.command==4){memory.item=uint8_t(menu.listIds.at(menu.itemIndex));memory.itemSlot=uint8_t(itemSlot);}else if(menu.command)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(0x807e);
     };
     bool targetEntered=false;
     const bool noTarget=item?item->at("all_targets").get<bool>():skill&&battle.rules.data.at("skills").at(skill).at("all_targets_mask_bit").get<bool>();

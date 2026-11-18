@@ -1246,22 +1246,14 @@
   ],
   "special_progression": [
     {
-      "level_upper_bound": 24,
-      "skill": 82
-    },
-    {
       "level_upper_bound": 99,
-      "skill": 86
+      "skill": 79
     }
   ],
   "notifications": [
     {
       "level": 1,
-      "name_resource": 82
-    },
-    {
-      "level": 25,
-      "name_resource": 86
+      "name_resource": 79
     }
   ],
   "excluded_skills": []

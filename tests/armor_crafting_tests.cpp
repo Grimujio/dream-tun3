@@ -43,7 +43,7 @@ int main(int argc,char** argv){try{
         auto flat=character;flat.equipment={};
         const auto& stats=item.at("battle");
         flat.speed=uint16_t(int(flat.speed)+stats.at("speed").get<int>());
-        tt::CombatUnit unit;unit.ally=unit.active=true;unit.id=1;unit.hp=character.hp;
+        tt::CombatUnit unit;unit.ally=unit.active=true;unit.hp=character.hp;
         check(rules.atbPeriod(&character,unit)==rules.atbPeriod(&flat,unit),"New armor speed was not used by the battle clock");
         flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+stats.at("intelligence").get<int>());
         check(rules.spellAmounts(1,unit,&character,{unit},{character})==rules.spellAmounts(1,unit,&flat,{unit},{flat}),"New armor intelligence was not used by spell amounts");
