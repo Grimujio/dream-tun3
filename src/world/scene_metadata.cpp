@@ -6,7 +6,15 @@ void WorldSession::applyMetadata(const Scene& scene,SceneActors& actors,SceneCam
     const auto& metadata=scene.metadata;
     if(metadata.size()!=16)throw std::runtime_error("Invalid scene metadata");
     const auto name=actors.forRole(formationRole(0));
-    if(!name)throw std::runtime_error("Scene placement requires a leader");
+    const int x=metadata[4]<128?metadata[4]:int(metadata[4])-256;
+    const int y=metadata[5]<128?metadata[5]:int(metadata[5])-256;
+    if(!name){
+        // An event may intentionally remove the staged leader (for example,
+        // when Liu Bei is wounded) before assembling the next cast. Stable
+        // free exploration still requires a formal leader.
+        if(!eventRunning)throw std::runtime_error("Scene placement requires a leader");
+        nextCamera.reset(x*32,y*32);return;
+    }
     auto position=actors.actor(*name).position;
     position.x=int(metadata[6])*256+metadata[7];
     position.y=int(metadata[8])*256+metadata[9];
@@ -18,8 +26,6 @@ void WorldSession::applyMetadata(const Scene& scene,SceneActors& actors,SceneCam
         placements.emplace_back(actor.name,std::move(placed));
     }
     actors.applyPositions(placements);
-    const int x=metadata[4]<128?metadata[4]:int(metadata[4])-256;
-    const int y=metadata[5]<128?metadata[5]:int(metadata[5])-256;
     nextCamera.reset(x*32,y*32);
 }
 }

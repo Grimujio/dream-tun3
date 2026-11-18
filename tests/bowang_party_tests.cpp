@@ -13,6 +13,12 @@ struct WorldScenarioTestAccess {
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
         world.startEvent(4355,10);
     }
+    static void beginArrow(WorldSession& world){
+        // The wound story removes its staged Liu Bei actor even when the formal
+        // leader has already changed; exercise that independent state.
+        auto party=world.roster;party.setFormation({2,3,4,5,1,0,0,0});world.commitPartyChange(party.snapshot());
+        world.startEvent(0,26);
+    }
 };
 }
 namespace {void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}}
@@ -53,5 +59,20 @@ int main(int argc,char** argv){try{
     check(world.party().reserveMembers()==std::vector<tt::CharacterId>({5}),"Zhao Yun did not enlist as a reserve after the battle");
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
-    std::cout<<"PASS Bowang team-order battles, real commands and post-battle reunion; "<<frames<<" frames; constructed entry, no natural-route claim\n";
+    tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false;
+    for(;arrowFrames<30000&&!world.freeToMove()&&world.failure().empty();++arrowFrames){
+        if(world.battling()){
+            if(!arrowWasBattle){
+                check(world.battle().state.kind==51,"Arrow story used the wrong battle");
+                check(world.battle().state.persistentCharacterIds==std::array<uint8_t,4>{2,3,4,5},
+                      "Arrow story battle did not follow the non-Liu formal team order");
+                for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,false))
+                    world.battleCommand({actor,0,*target,0});
+            }
+        }
+        arrowWasBattle=world.battling();world.step(arrowFrames%17?0:64);
+    }
+    check(world.freeToMove()&&world.failure().empty(),"Arrow story failed: "+world.failure()+" node="+world.eventNode()+
+          " op="+world.observe().at("last_operation").dump());
+    std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
