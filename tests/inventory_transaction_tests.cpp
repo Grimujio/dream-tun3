@@ -9,6 +9,32 @@ template<class Action>void rejects(Action action){bool rejected=false;try{action
 }
 namespace tt {
 struct WorldScenarioTestAccess {
+    static void originalEarlyShops(WorldSession& world){
+        const auto tap=[&](uint8_t button){world.step(button);world.step(0);};
+        const auto visit=[&](uint16_t map,unsigned event,const std::vector<unsigned>& expected){
+            world.newGame();
+            for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)
+                world.step(frame%17?0:64);
+            check(world.freeToMove(),"Opening did not settle before shop fixture");
+            // Start the merchant's actual continuation as an isolated fixture.
+            world.startEvent(map,event);
+            world.step(0);
+            check(world.interaction().kind==WorldInteractionKind::Shop,"Merchant event did not open a shop");
+            check(world.fieldInteraction().shopRows()==expected,"Early merchant stock differs from the original BIN");
+            const auto before=world.inventory.quantity(1);
+            const auto gold=world.gold;
+            tap(64);
+            check(world.fieldInteraction().shopItem()==1,"First original shop item was not selected");
+            const auto price=world.fieldInteraction().shopPrice();
+            tap(64);
+            tap(8);
+            tap(64);
+            check(world.inventory.quantity(1)==before+1&&world.gold+price==gold,"Early merchant purchase did not settle");
+        };
+        // Original stock pointer table 0x1161a, catalogs 0 and 1.
+        visit(257,49,{1,12,15,50,146,114,178,203,290});
+        visit(772,19,{1,12,15,16,337,50,114,146,147,178,179,203,242,243,290,291});
+    }
     static void shop(WorldSession& world){
         world.newGame();
         auto& inventory=world.inventory;
@@ -87,6 +113,6 @@ int main(int argc,char** argv){try{
     rejects([&]{inventory.spend(*e);});
     inventory.bag={};inventory.bag[128]={1,1};gold=9999999;
     check(!inventory.sell(128,1,gold)&&inventory.bag[128].quantity==1&&gold==9999999,"Gold overflow sale changed state");
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
