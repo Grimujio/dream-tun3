@@ -4,12 +4,12 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static void beginBowang(WorldSession& world){
-        // Constructed story-entry fixture. All party changes use the roster domain.
+        // Constructed story-entry fixture. Zhang Fei and Kongming still have
+        // protagonist records but have not rejoined the owned roster yet.
         auto party=world.roster;
-        for(unsigned id=1;id<=5;++id){
-            party.recruit(id,RecruitmentPlacement::OwnedOnly);
-            party.replaceRecord(id,world.rules.createCharacter(id,99));
-        }
+        party.recruit(2,RecruitmentPlacement::OwnedOnly);
+        for(unsigned id=1;id<=2;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
+        for(unsigned id=3;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,50));
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
         world.startEvent(4355,10);
     }
@@ -21,6 +21,8 @@ int main(int argc,char** argv){try{
     for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?0:64);
     check(world.freeToMove()&&world.failure().empty(),"Opening fixture failed: "+world.failure());
     tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
+    check(!world.party().owns(3)&&!world.party().owns(4),"Fixture did not reproduce the temporary leave state");
+    const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
     for(;frames<30000&&world.failure().empty();++frames){
         if(world.battling()){
             const auto& battle=world.battle();
@@ -29,6 +31,12 @@ int main(int argc,char** argv){try{
                 const std::array<uint8_t,4> expected=count==1?std::array<uint8_t,4>{1,2,0,0}:std::array<uint8_t,4>{1,2,3,4};
                 check(battle.state.persistentCharacterIds==expected,"Bowang participant identities differ from the story declaration");
                 check(battle.state.kind==(count==1?27:28),"Wrong Bowang boss formation");
+                if(count==2){
+                    check(world.party().owns(3)&&world.party().owns(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
+                    check(!world.party().owns(5),"Zhao Yun enlisted before the post-battle reunion");
+                    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{1,2,0,0,0,0,0,0},
+                          "Battle enlistment changed the formal formation before the story reunion");
+                }
                 world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
             }
             for(auto actor:battle.readyAllies())if(const auto target=battle.preferredTarget(actor,false))
@@ -39,7 +47,11 @@ int main(int argc,char** argv){try{
     }
     check(world.failure().empty(),"Bowang story failed: "+world.failure());
     check(count==2&&world.freeToMove(),"Bowang two-boss sequence did not complete: count="+std::to_string(count)+" node="+world.eventNode()+" op="+world.observe().at("last_operation").get<std::string>()+" event="+world.observe().at("event").dump()+" motion="+world.observe().at("motion").dump());
-    check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),"Kongming/Zhang Fei did not return to formal party");
+    check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),
+          "Zhang Fei and Kongming did not return to the active formation");
     check(world.party().owns(5),"Bowang reunion lost Zhao Yun");
+    check(world.party().reserveMembers()==std::vector<tt::CharacterId>({5}),"Zhao Yun did not enlist as a reserve after the battle");
+    check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
+          "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
     std::cout<<"PASS Bowang actual two-boss script, real commands and post-battle reunion; "<<frames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

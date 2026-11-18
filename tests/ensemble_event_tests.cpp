@@ -263,12 +263,15 @@ int main(int argc,char** argv){try{
     check(restored->party().encode()==party&&restored->sceneActors().encode()==base,
           "Formation backup taken during cast did not restore the original projection after load");
     tt::WorldScenarioTestAccess::restoreFormation(world);
-    tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,8,0,0}));
+    tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,3,0,0}));
     const auto participants=tt::WorldScenarioTestAccess::battleFormation(*restored);
-    check(tt::Json(participants)==tt::Json::array({42,8,0,0})&&restored->party().encode()==party,
-          "Scripted battle did not retain the explicit unformed and reserve identities");
+    const auto enlisted=restored->party().encode();
+    check(tt::Json(participants)==tt::Json::array({42,3,0,0})&&restored->party().owns(3)&&
+          enlisted.at("records")==party.at("records")&&enlisted.at("formation")==party.at("formation")&&
+          enlisted.at("rear")==party.at("rear"),
+          "Scripted battle did not enlist an existing protagonist without changing formation or records");
     rejects([&]{tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,0,8,0}));});
-    rejects([&]{tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,3,0,0}));});
+    rejects([&]{tt::WorldScenarioTestAccess::prepareBattle(*restored,tt::Json::array({42,42,0,0}));});
     check(tt::WorldScenarioTestAccess::battleFormation(*restored)==participants,"Rejected participant list changed the pending battle");
     check(stable.at("field").at("pending_battle").is_null(),"Stable world retained an inactive battle participant list");
     const auto pendingSave=restored->checkpoint();
