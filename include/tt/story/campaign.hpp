@@ -1,14 +1,14 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
 #include "tt/original_inventory.hpp"
+#include <set>
 
 namespace tt {
-void validateCampaignCondition(const Json& query,const Json& initial,const OriginalCharacterCatalog& catalog,const OriginalInventory& inventory,unsigned depth=0);
 // Data and persistent progress only. All event execution uses WorldSession::pollEvent.
 class Campaign {
 public:
-    void load(const Content& content,const OriginalCharacterCatalog& catalog,const OriginalInventory& inventory,Json& graph);
-    bool enabled() const {return !definition.empty();}
+    void load(const Content& content,Json& graph);
+    bool enabled() const {return definition&&!definition->empty();}
     void reset();
     bool matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const;
     void set(const std::string& key,unsigned value);
@@ -17,7 +17,8 @@ public:
     Json encode() const;
     void restore(const Json& state);
 private:
-    Json definition=Json::object(),values=Json::object();
+    std::shared_ptr<const Json> definition=std::make_shared<const Json>(Json::object());
+    Json values=Json::object();
     std::set<std::string> consumed;
 };
 }

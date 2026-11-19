@@ -20,7 +20,7 @@ public:
 private:
     const Content& content;
     Json definitions;
-    OriginalCharacterResources characterResources;
+    std::shared_ptr<const OriginalCharacterResources> characterResources;
     std::map<std::string,SpriteBank> characterImages;
     std::map<unsigned,Json> menuNames,partyNames;
     std::map<std::string,std::vector<uint8_t>> banks;

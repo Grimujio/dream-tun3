@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,7 @@ namespace tt {
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
 class ResourceBundle;
+class OriginalCharacterResources;
 struct ResourceBundleData;
 Json readJson(const fs::path& path);
 uint32_t checksum32(const std::string& bytes);
@@ -23,8 +25,11 @@ struct Content {
     explicit Content(const fs::path& directory);
     void loadFontGlyphs(const Json& pack);
     const Json& dialogueGlyphRows(unsigned id) const;
+    std::shared_ptr<const OriginalCharacterResources> characterResources() const;
 private:
     friend class ResourceBundle;
     std::shared_ptr<const ResourceBundleData> resourceData;
+    mutable std::unique_ptr<std::mutex> characterCacheMutex=std::make_unique<std::mutex>();
+    mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
 };
 }

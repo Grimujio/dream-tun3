@@ -60,7 +60,7 @@ public:
 private:
     const Content& content;Json definitions;
     std::optional<LootLine> currentLoot;
-    OriginalCharacterResources characterResources;
+    std::shared_ptr<const OriginalCharacterResources> characterResources;
     std::map<std::string,SpriteBank> characterBanks;
     std::map<unsigned,std::string> characterLibraries,hitLibraries;
     std::map<unsigned,unsigned> characterHitKinds;

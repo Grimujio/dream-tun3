@@ -66,7 +66,6 @@ def serialize_resources(files,documents):
         prefix='assets/audio/' if name=='assets/audio/manifest.json' else ''
         update_file_metadata(doc,files,prefix)
         files[name]=encode_json(doc)
-    validate_references(files)
     return files
 
 
@@ -104,7 +103,7 @@ def build(source):
     from economy_compiler import compile_economy
     files.update(compile_economy(source,files))
     publish_runtime(files)
-    validate_references(files)
+    validate_static_content(files)
     return files
 
 
@@ -131,51 +130,60 @@ def publish_runtime(files):
             del files[name]
 
 
-def validate_references(files):
+def validate_static_content(files):
+    """Validate every published static resource once at the build boundary."""
     from resource_pipeline import references
+    def unique_object(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError(f'duplicate JSON key {key!r}')
+            result[key]=value
+        return result
+    documents={}
+    for name,data in files.items():
+        if not name.endswith('.json'):continue
+        try:documents[name]=json.loads(data,object_pairs_hook=unique_object)
+        except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
+            raise ValueError(f'{name}: {error}') from error
     font_files=set()
     if 'font_glyphs.json' in files:font_files.add('font_glyphs.json')
     if 'character_packages.json' in files:
         from character_packages import validate_registry
-        characters=json.loads(files['character_packages.json'])
-        validate_registry(characters,files)
+        validate_registry(documents['character_packages.json'],files)
     if 'story_programs.json' in files:
-        programs=json.loads(files['story_programs.json'])
-        font_files.update(row['font_file'] for row in programs['programs'])
+        font_files.update(row['font_file'] for row in documents['story_programs.json']['programs'])
     for name in font_files:
         if name not in files:raise ValueError(f'Missing font resource: {name}')
-        pack=json.loads(files[name])
+        pack=documents[name]
         if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
             raise ValueError(f'Invalid font schema: {name}')
     if 'story_campaign.json' in files:
-        pack=json.loads(files['story_campaign.json'])['font']
+        pack=documents['story_campaign.json']['font']
         if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
             raise ValueError('Invalid campaign font schema')
-    for name,data in files.items():
-        if not name.endswith('.json'):continue
-        doc=json.loads(data)
+    for name,doc in documents.items():
         for pointer,target in references(doc):
             if target not in files:raise ValueError(f'{name}{pointer}: missing {target}')
-    for name,data in files.items():
+    for name in documents:
         if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
-            doc=json.loads(data)
+            doc=documents[name]
             if type(doc.get('schema')) is not int or doc['schema']!=2 or 'source_rom_sha256' in doc:
                 raise ValueError(f'{name}: invalid audio resource schema')
-    manifest=json.loads(files['assets/audio/manifest.json'])
+    manifest=documents['assets/audio/manifest.json']
     commands=set()
     for index,track in enumerate(manifest['tracks']):
         if track['command'] in commands:raise ValueError('Duplicate audio command')
         commands.add(track['command'])
         target='assets/audio/'+track['file']
         if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
-        score=json.loads(files[target])
+        score=documents[target]
         if score['command']!=track['command']:raise ValueError('Score command mismatch')
         for field in ('frames','loop_frame'):
             if score[field]!=track[field]:raise ValueError(f'{target}: manifest {field} mismatch')
     if 'pcm_parameters' in manifest:
         target='assets/audio/'+manifest['pcm_parameters']
         if target not in files:raise ValueError(f'pcm_parameters: missing {target}')
-        parameters=json.loads(files[target])
+        parameters=documents[target]
         if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
             raise ValueError('pcm_parameters: invalid schema or frame rate')
         scores={track['command']:track for track in manifest['tracks']};seen=set()
@@ -189,7 +197,7 @@ def validate_references(files):
                     raise ValueError('pcm_parameters: invalid ordered attenuation write')
                 previous=row[0]
         if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
-    events=json.loads(files['original_events.json'])
+    events=documents['original_events.json']
     nodes=events['nodes']
     # Source graph stores named node links, not the original CPU addresses.
     for key,node in nodes.items():
@@ -215,8 +223,10 @@ def validate_references(files):
     for region,entries in events['entries'].items():
         for trigger,target in entries.items():
             if target not in nodes:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
-    inventory=json.loads(files['original_inventory.json']);interface=json.loads(files['original_interface.json'])
+    inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
     for index,rows in enumerate(inventory['catalogs']):
+        if not isinstance(rows,list) or len(rows)!=len(set(rows)):
+            raise ValueError(f'catalogs/{index}: duplicate or malformed shop item')
         for item in rows:
             if not 0<=item<len(inventory['prices']) or item>=len(interface['item_names']):raise ValueError(f'catalogs/{index}: missing item definition/name {item}')
     extras=inventory.get('resource_item_ids',[])

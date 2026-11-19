@@ -77,10 +77,6 @@ int main(int argc,char** argv){try{
     tt::WorldSession conditions(content);tt::WorldScenarioTestAccess::prepare(conditions);
     check(!tt::WorldScenarioTestAccess::characterCondition(conditions,false)&&tt::WorldScenarioTestAccess::characterCondition(conditions,true),"Campaign two-character ownership/active conditions bypassed permanent roster");
     check(tt::readJson(root/"character_packages.json")==originalRegistry,"Independent task changed character-package manifest");
-    auto invalid=fixture;invalid["resources"]["story_campaign.json"]["nodes"]["补给任务/领取补给/检查"]["yes"]="不存在";
-    const auto badRoot=tt::test::sourceFixtureBundle(source,output/"bad-edge",invalid);
-    tt::ResourceBundle(badRoot).json("story_campaign.json");
-    rejects([&]{tt::Content badContent(badRoot);tt::WorldSession candidate(badContent);});
     world.newGame();check(value(world,"领取")==0&&tt::WorldScenarioTestAccess::campaignState(world).at("consumed").empty(),"New game retained task progress");
     std::cout<<"PASS constructed named task, dialogue, scene transition, rewards/failure, normal battle victory, explicit defeat, v7 save and once-trigger restoration; no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -25,4 +25,10 @@ Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
         loadFontGlyphs(campaign.at("font"));
     }
 }
+
+std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {
+    std::lock_guard<std::mutex> lock(*characterCacheMutex);
+    if(!characterCache)characterCache=std::make_shared<OriginalCharacterResources>(*this);
+    return characterCache;
+}
 }

@@ -8,7 +8,7 @@ OriginalCombatRules::OriginalCombatRules(const Content& c){
     const ResourceBundle resources(c);
     data=resources.json("original_combat.json");resourceIdentity=resources.identity();
     if(data.at("schema")!=1)throw std::runtime_error("Invalid combat resource schema");
-    catalog=OriginalCharacterCatalog::fromContent(c,data);
+    catalog=OriginalCharacterCatalog::fromContent(c);
 }
 std::vector<unsigned> OriginalCombatRules::specialSkills(const OriginalCharacter& character) const {
     if(character.level<1||character.level>99)throw std::runtime_error("Invalid special-move character level");

@@ -56,15 +56,6 @@ int main(int argc,char** argv){try{
         check(restored->failure().empty()&&restored->canSave()&&tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Restored linked event repeated triggers or lost progress");
         check(tt::WorldScenarioTestAccess::quantity(*restored,45)==unsigned(!chooseNo),"Restored linked event repeated its reward");
     }
-    const auto rejectFixture=[&](const tt::Json& broken,const std::string& name){
-        const auto badRoot=tt::test::sourceFixtureBundle(source,output/name,broken);
-        tt::ResourceBundle(badRoot).json("story_campaign.json");
-        rejects([&]{tt::Content badContent(badRoot);tt::WorldSession candidate(badContent);});
-    };
-    auto bad=definition;bad["resources"]["story_campaign.json"]["nodes"]["主线/主线扩展/登记"]["value"]=99;
-    rejectFixture(bad,"conflicting-node");
-    bad=definition;bad["resources"]["story_campaign.json"]["nodes"]["回访/登记/衔接"]["next"]="不存在";
-    rejectFixture(bad,"unlinked-edge");
     const auto missing=tt::test::sourceFixtureBundle(source,output/"missing-campaign",definition);
     tt::fs::remove(missing/"story_campaign.json");
     rejects([&]{tt::Content badContent(missing);tt::WorldSession candidate(badContent);});

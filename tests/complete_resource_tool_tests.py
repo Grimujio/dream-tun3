@@ -49,18 +49,61 @@ class CompleteResourceTests(unittest.TestCase):
 
  def test_missing_reference_rejected_with_location(self):
   files=dict(self.files);del files['assets/credits/staff-tiles.bin']
-  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_references(files)
+  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)
+
+ def test_static_boundary_rejects_duplicate_keys_and_fields(self):
+  files=dict(builder.build(self.source));files['duplicate.json']=b'{"schema":1,"schema":1}'
+  with self.assertRaisesRegex(ValueError,"duplicate.json:.*duplicate JSON key 'schema'"):
+   builder.validate_static_content(files)
+  del files['duplicate.json']
+  registry=json.loads(files['character_packages.json'])
+  valid_registry=copy.deepcopy(registry)
+  definition_name=registry['characters'][0]['definition_file']
+  definition=json.loads(files[definition_name]);definition['growth_by_level'][0]['level']=99
+  files[definition_name]=builder.encode_json(definition)
+  with self.assertRaisesRegex(ValueError,'growth level ordering'):builder.validate_static_content(files)
+  definition['growth_by_level'][0]['level']=1;files[definition_name]=builder.encode_json(definition)
+  registry['characters'][1]['id']=registry['characters'][0]['id']
+  files['character_packages.json']=builder.encode_json(registry)
+  with self.assertRaisesRegex(ValueError,'Duplicate character id'):builder.validate_static_content(files)
+  base=copy.deepcopy(valid_registry)
+  cases=(
+   ('duplicate actor',{'world_actor_id':base['characters'][0]['world_actor_id']},'Duplicate character world_actor_id'),
+   ('field bound',{'battle_actor_id':128},'Invalid character definition field'),
+   ('unknown presentation',{'presentation':'missing'},'Missing character presentation'),
+   ('unknown definition',{'definition_file':'missing.json'},'Missing character definition reference'),
+   ('missing format',None,'Missing unified character definition'),
+  )
+  for label,change,pattern in cases:
+   with self.subTest(label=label):
+    changed=copy.deepcopy(base);row=changed['characters'][-1]
+    if change is None:row.pop('definition_format')
+    else:row.update(change)
+    invalid=dict(files);invalid['character_packages.json']=builder.encode_json(changed)
+    with self.assertRaisesRegex(ValueError,pattern):builder.validate_static_content(invalid)
+  changed=copy.deepcopy(base);changed['source_rom_sha256']='unused'
+  invalid=dict(files);invalid['character_packages.json']=builder.encode_json(changed)
+  with self.assertRaisesRegex(ValueError,'ROM identity'):builder.validate_static_content(invalid)
+  changed=copy.deepcopy(base);name=changed['characters'][-1]['definition_file']
+  definition=json.loads(files[name]);definition['actor_id']=41
+  invalid=dict(files);invalid['character_packages.json']=builder.encode_json(base);invalid[name]=builder.encode_json(definition)
+  with self.assertRaisesRegex(ValueError,'Invalid native character definition'):builder.validate_static_content(invalid)
+
+ def test_current_shop_catalogs_preserve_source_order(self):
+  source=json.loads((self.source/'documents/json/original_inventory.json').read_bytes())
+  current=json.loads(self.files['original_inventory.json'])
+  self.assertEqual(current['catalogs'],source['catalogs'])
 
  def test_audio_requires_current_schema_without_rom_identity(self):
   for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
    for changes in ({'schema':1},{'source_rom_sha256':'unused'}):
     files=dict(self.files);doc=json.loads(files[name]);doc.update(changes);files[name]=builder.encode_json(doc)
     with self.subTest(name=name,changes=changes),self.assertRaisesRegex(ValueError,'audio resource schema'):
-     builder.validate_references(files)
+     builder.validate_static_content(files)
 
  def test_pcm_parameter_reference_is_required(self):
   files=dict(self.files);del files['assets/audio/pcm-parameters.json']
-  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_references(files)
+  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)
 
  def test_pcm_parameter_tracks_and_writes_are_validated(self):
   name='assets/audio/pcm-parameters.json';original=json.loads(self.files[name])
@@ -71,7 +114,7 @@ class CompleteResourceTests(unittest.TestCase):
    elif change=='duplicate':doc['tracks'].append(doc['tracks'][0])
    else:doc['tracks'].pop()
    files[name]=json.dumps(doc).encode()
-   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_references(files)
+   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_static_content(files)
 
  def test_unicode_edit_compiles_with_no_manual_glyph_identity(self):
   with tempfile.TemporaryDirectory() as folder:

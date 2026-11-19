@@ -81,16 +81,7 @@ int main(int argc,char** argv){try{
             const auto finalPose=candidate.sceneActors().actor(actor).position;
             check(finalPose.pose==pose.pose&&finalPose.direction==pose.direction,"Service lost facing restoration");
         }
-        for(unsigned mutation=0;mutation<2;++mutation){
-            auto bad=definition;const std::string name=mutation==0?"npc_dialogues.json":"story_campaign.json";
-            if(mutation==0)bad["resources"][name]["groups"][group]["profiles"][definition.at("stage").get<std::string>()]["continuation"]["yes"]="missing";
-            // 369 is now a registered forged shield; use a genuinely unknown reward identity.
-            else bad["resources"][name]["nodes"][u8"问话任务/接受/补药"]["value"]=65535;
-            const auto badRoot=tt::test::sourceFixtureBundle(source,output/("invalid-"+std::to_string(mutation)),bad);
-            tt::ResourceBundle(badRoot).json(name); // The signed fixture is coherent before domain validation.
-            bool rejected=false;try{tt::Content badContent(badRoot);tt::WorldSession invalid(badContent);}catch(const std::exception&){rejected=true;}
-            check(rejected,"Invalid named NPC continuation or reward was accepted");
-        }
+        // Static continuation and reward references are rejected at resource compilation.
     }
     std::cout<<"PASS constructed named NPC choice/direct/end, services, v5 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
     return 0;

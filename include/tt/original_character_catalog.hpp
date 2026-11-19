@@ -18,7 +18,7 @@ struct OriginalCharacterDefinition {
 class OriginalCharacterCatalog {
 public:
     OriginalCharacterCatalog()=default;
-    static OriginalCharacterCatalog fromContent(const Content& content,const Json& combat);
+    static OriginalCharacterCatalog fromContent(const Content& content);
     explicit OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> definitions);
     bool contains(unsigned id) const {return definitions.count(id)!=0;}
     bool containsWorldActor(unsigned id) const {return worldActors.count(id)!=0;}

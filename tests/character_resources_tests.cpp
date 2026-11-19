@@ -27,6 +27,7 @@ int main(int argc,char** argv){
         if(argc!=3)throw std::runtime_error("Expected content and isolated fixture directory");
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::OriginalCharacterResources resources(content);
+        require(content.characterResources().get()==content.characterResources().get(),"Character catalog was assembled more than once per Content");
         const tt::OriginalCombatRules original(content);
         require(resources.characters().size()==8,"Current character resource count changed");
         require(resources.forCharacter(8)==resources.forWorldActor(8),"Persistent/world resource reference differs");
@@ -56,25 +57,8 @@ int main(int argc,char** argv){
         require(expanded.characterCatalog().at(8).rules==original.characterCatalog().at(8).rules,"Existing character rules changed");
         require(expanded.characterCatalog().at(42).battleActorId==12,"Persistent identity became presentation identity");
 
-        auto invalid=[&](tt::Json changed){
-            write(root/"character_packages.json",changed);
-            tt::test::refreshCharacterFixture(root,{"character_packages.json"});
-            rejects([&]{tt::OriginalCombatRules rejected(fixture);},"Invalid package was accepted");
-        };
-        auto changed=registry;changed["characters"].back()["world_actor_id"]=8;invalid(changed);
-        changed=registry;changed["characters"].back()["battle_actor_id"]=128;invalid(changed);
-        changed=registry;changed["characters"].back()["presentation"]="missing";invalid(changed);
-        changed=registry;changed["characters"].back()["definition_file"]="../probe.json";invalid(changed);
-        changed=registry;changed["characters"].back()["definition_file"]="missing.json";invalid(changed);
-        changed=registry;changed["source_rom_sha256"]="unrecognized";invalid(changed);
-        changed=registry;changed["characters"].back().erase("definition_format");invalid(changed);
-        write(root/"character_packages.json",registry);
-        tt::test::refreshCharacterFixture(root,{"character_packages.json"});
-        auto broken=probe;broken["actor_id"]=41;write(root/"characters/fixture/definition.json",broken);
-        tt::test::refreshCharacterFixture(root,{"characters/fixture/definition.json"});
-        rejects([&]{tt::OriginalCombatRules rejected(fixture);},"Mismatched character identity accepted");
-        write(root/"characters/fixture/definition.json",probe);
-        tt::test::refreshCharacterFixture(root,{"characters/fixture/definition.json"});
+        // Registry and definition semantics are rejected by resource_build's
+        // static boundary; runtime assembly only resolves compiled identities.
         tt::ResourceBundle verified(content.root);
         rejects([&]{verified.path("C:/unexpected.json");},"Absolute resource path accepted");
         rejects([&]{verified.path("assets/../unexpected.json");},"Noncanonical resource path accepted");

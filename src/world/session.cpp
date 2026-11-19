@@ -14,7 +14,7 @@ WorldSession::WorldSession(const Content& c):content(c),resources(c),rules(c),ro
     fieldContainerArt=readAsset("assets/field_containers.bin");
     if(fieldContainerArt.size()!=1024)throw std::runtime_error("Invalid field container art size");
     loadStoryPrograms();
-    campaign.load(content,rules.characterCatalog(),inventory,events);
+    campaign.load(content,events);
 }
 void WorldSession::newGame(){
     worldMapPixels.clear();

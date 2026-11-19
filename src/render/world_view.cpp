@@ -10,7 +10,7 @@ unsigned word(const std::vector<uint8_t>& data,size_t at){return unsigned(data.a
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
 uint32_t rgb(unsigned c){auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};return expand((c>>1)&7)<<16|expand((c>>5)&7)<<8|expand((c>>9)&7);}
 }
-WorldView::WorldView(const Content& content):resources(content),npcLayouts(resources.json("npcs/layouts.json")){
+WorldView::WorldView(const Content& content):resources(content.characterResources()),npcLayouts(resources->json("npcs/layouts.json")){
     if(npcLayouts->at("schema")!=2 || !npcLayouts->at("profiles").is_object() || npcLayouts->at("profiles").empty()
        || !npcLayouts->at("profiles").contains(npcLayouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
     for(const auto& profile:npcLayouts->at("profiles").items()){
@@ -64,12 +64,12 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         const auto& actor=*it;
         if(actor.visibility==SceneActorVisibility::Hidden
            || (actor.visibility==SceneActorVisibility::Blink && !(options.frame&1)))continue;
-        const Json* presentation=actor.reference.kind==SceneActorKind::Character?resources.forCharacter(actor.reference.id):nullptr;
+        const Json* presentation=actor.reference.kind==SceneActorKind::Character?resources->forCharacter(actor.reference.id):nullptr;
         if(actor.reference.kind==SceneActorKind::Character && !presentation)throw std::runtime_error("Missing world character presentation: "+actor.name);
         const auto pose=actor.position.pose;
         const auto file=presentation?presentation->at("world").at("file").get<std::string>():"npcs/"+hex(actor.reference.id)+"/world.json";
         auto found=characterImages.find(file);
-        if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(resources,file)).first;
+        if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(*resources,file)).first;
         const auto& images=found->second;
         const auto profile=actor.layout.empty()?npcLayouts->at("default").get<std::string>():actor.layout;
         const Json* layout=presentation?nullptr:&npcLayouts->at("profiles").at(profile).at(pose);

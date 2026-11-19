@@ -69,17 +69,17 @@ struct Plane {
 };
 std::array<int,4> totals(const OriginalInventory& inventory,const OriginalCharacter& c){std::array<int,4> out{};for(auto item:c.equipment)if(item){const auto& row=inventory.definitions.at("field_equipment_rows").at(std::to_string(item));out[0]+=row.at("attack").get<int>();out[1]+=row.at("defense").get<int>();out[2]+=row.at("intelligence").get<int>();out[3]+=row.at("speed").get<int>();}out[0]&=65535;out[1]&=65535;out[2]&=65535;out[3]=int8_t(uint8_t(out[3]));return out;}
 }
-InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBundle(c).json("original_interface.json")),characterResources(c){
+InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBundle(c).json("original_interface.json")),characterResources(c.characterResources()){
     const ResourceBundle resources(c);
     for(const auto& group:{"menu","shop"})for(const auto& entry:definitions.at(group).items())if(entry.value().is_object()&&entry.value().contains("file")){
         std::string path=entry.value().at("file");const auto raw=resources.bytes(path);auto& bytes=banks[path];bytes.assign(raw.begin(),raw.end());if(bytes.size()!=entry.value().at("bytes").get<size_t>())throw std::runtime_error("Invalid interface asset "+path);
     }
     std::map<unsigned,Json> fontOwners;
-    for(const auto& character:characterResources.characters()){
+    for(const auto& character:characterResources->characters()){
         const unsigned actor=character.at("world_actor_id");
         const auto& ui=uiForWorld(actor);
         const std::string file=ui.at("file");
-        if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(characterResources,file));
+        if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(*characterResources,file));
         const auto& glyphs=ui.at("name_glyphs");const auto& tiles=ui.at("glyph_tiles");
         if(glyphs.size()!=2||tiles.size()!=2)throw std::runtime_error("Character name requires two cells");
         for(unsigned i=0;i<2;++i){const unsigned base=tiles.at(i);if(base>2044)throw std::runtime_error("Character name tile outside interface");
@@ -91,12 +91,12 @@ InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBu
     }
 }
 const Json& InterfaceView::uiForWorld(unsigned actor) const {
-    const auto* presentation=characterResources.forWorldActor(actor);
+    const auto* presentation=characterResources->forWorldActor(actor);
     if(!presentation)throw std::runtime_error("Unknown character interface actor");
     return presentation->at("ui");
 }
 const SpriteBank* InterfaceView::imagesForWorld(unsigned actor) const {
-    const auto* presentation=characterResources.forWorldActor(actor);
+    const auto* presentation=characterResources->forWorldActor(actor);
     return presentation?&characterImages.at(presentation->at("ui").at("file").get<std::string>()):nullptr;
 }
 unsigned InterfaceView::imageSpacing(const std::array<uint8_t,8>& actors,const char* field) const {
@@ -107,7 +107,7 @@ unsigned InterfaceView::imageSpacing(const std::array<uint8_t,8>& actors,const c
 std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     const auto& menu=w.interactions.menuState();
     Plane v(content,definitions,banks,false);const auto& a=definitions.at("menu");const auto& s=definitions.at("shop");
-    for(const auto& presentation:characterResources.presentations()){
+    for(const auto& presentation:characterResources->presentations()){
         const auto& ui=presentation.at("ui");for(unsigned i=0;i<2;++i)v.glyph(ui.at("name_glyphs").at(i),ui.at("glyph_tiles").at(i));
     }
     struct Portrait {const SpriteBank* images;int x,y;};std::vector<Portrait> portraits;
@@ -328,7 +328,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     bool listing=ui.managed?(ui.panel==OriginalBattlePanel::List||(ui.busy()&&(ui.from==OriginalBattlePanel::List||ui.to==OriginalBattlePanel::List))):!ready.empty()&&menu.stage>=BattleMenuStage::List&&menu.command!=0;
     Json enemy=a.at("enemy_window"),command=a.at("command_window"),right=a.at("party_window"),compact=a.at("compact_window");
     for(unsigned i=0;i<state.clock.allyCount;++i){const auto& c=state.party[i];const auto& unit=state.units[i];
-        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=characterResources.forCharacter(c.id);
+        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=characterResources->forCharacter(c.id);
             if(!presentation)throw std::runtime_error("Missing battle character resource");
             v.glyph(presentation->at("ui").at("name_glyphs").at(j),tile,ink,presentation->at("ui").at("battle_name_background"));}
 

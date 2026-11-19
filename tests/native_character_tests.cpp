@@ -10,7 +10,7 @@ int main(int argc,char** argv){try{
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[3]);const auto fixture=tt::readJson(tt::fs::u8path(argv[2])/"definition.json");
     tt::Content original(source);tt::OriginalCombatRules baseline(original);
     auto detached=baseline.data;detached["characters"]=tt::Json::array();
-    const auto independent=tt::OriginalCharacterCatalog::fromContent(original,detached);
+    const auto independent=tt::OriginalCharacterCatalog::fromContent(original);
     check(independent.entries().size()==8,"Unified loader still requires seven table rows");
     for(const auto& entry:baseline.characterCatalog().entries())check(independent.at(entry.first).rules==entry.second.rules,"Declared character rules changed when combat roster metadata was cleared");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);

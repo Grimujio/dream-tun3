@@ -18,7 +18,7 @@ unsigned advance(const Json& clip,unsigned& index,unsigned& tick,unsigned& frame
 int byteSigned(unsigned n){return int(int8_t(uint8_t(n)));}
 }
 OriginalBattleView::OriginalBattleView(const Content& c)
-    :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c){
+    :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c.characterResources()){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
     if(definitions.at("schema")!=3)throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
@@ -34,14 +34,14 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     std::map<std::string,unsigned> customHits;
     const auto nameLayout=definitions.at("presentation").at("result_fonts").at("level_names").at(0);
     definitions["party"]=Json::object();
-    for(const auto& character:characterResources.characters()){
+    for(const auto& character:characterResources->characters()){
         const unsigned characterId=character.at("id");
-        const auto& presentation=*characterResources.forCharacter(characterId);
+        const auto& presentation=*characterResources->forCharacter(characterId);
         const auto& resource=presentation.at("battle");
         const std::string characterKey=std::to_string(characterId);
         const std::string library=resource.at("library");
         auto bank=characterBanks.find(library);
-        if(bank==characterBanks.end())bank=characterBanks.emplace(library,SpriteBank(characterResources,resource.at("file"))).first;
+            if(bank==characterBanks.end())bank=characterBanks.emplace(library,SpriteBank(*characterResources,resource.at("file"))).first;
         const auto& descriptor=bank->second.document();
         const auto validateClip=[&](const Json& clip){
             if(clip.at("frames").empty())throw std::runtime_error("Empty character animation");
@@ -67,7 +67,7 @@ OriginalBattleView::OriginalBattleView(const Content& c)
         for(unsigned i=0;i<2;++i)name[i+1][0]=glyphs.at(i);
         characterLevelNames.emplace(characterId,std::move(name));
     }
-    const auto shared=characterResources.json("assets/shared_party_palette.json");
+    const auto shared=characterResources->json("assets/shared_party_palette.json");
     const auto& colors=shared->at("colors");
     if(shared->at("schema")!=1||shared->at("original_count")!=16||!colors.is_array()||colors.size()<16||colors.size()>256)
         throw std::runtime_error("Invalid character effect palette");
@@ -89,7 +89,7 @@ bool OriginalBattleView::finishesAttackClip(const CombatSetup& setup,unsigned sl
 }
 void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key))bankCache[key]=characterResources.bytes(bank.at("file").get<std::string>());
+    if(!bankCache.count(key))bankCache[key]=characterResources->bytes(bank.at("file").get<std::string>());
     const auto& bytes=*bankCache.at(key);
     if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid battle image bank "+key);
     std::copy(bytes.begin(),bytes.end(),atlas.begin()+tile*32);

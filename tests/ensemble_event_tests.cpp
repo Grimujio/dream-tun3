@@ -287,8 +287,5 @@ int main(int argc,char** argv){try{
     tt::WorldScenarioTestAccess::jump(world,"演出任务/转场清理/出场");
     for(unsigned frame=0;frame<1000&&(!frame||!world.canSave())&&world.failure().empty();++frame)world.step(0);
     check(world.canSave()&&world.failure().empty()&&!world.sceneActors().contains("演出任务/actors/姜维")&&world.party().encode()==party,"Scene transition retained transient cast or altered party");
-    auto invalid=fixture;invalid["resources"]["story_campaign.json"]["nodes"]["演出任务/并行演出/格点走位"]["targets"][0]["actor"]="不存在";
-    const auto badRoot=tt::test::sourceFixtureBundle(source,output/"bad-target",invalid);tt::ResourceBundle(badRoot).json("story_campaign.json");
-    rejects([&]{tt::Content badContent(badRoot);tt::WorldSession bad(badContent);});
     std::cout<<"PASS native ensemble: two characters and NPC, simultaneous grid/pixel paths incl zero, stationary guest/layout, yes/no choice, explicit/automatic release, scene cleanup, atomic target/backup failure, dynamic bystanders and clean v4 checkpoint; "<<samples<<" observed cast frames\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

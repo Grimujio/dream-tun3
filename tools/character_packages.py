@@ -156,9 +156,10 @@ def compile_packages(source,documents,resource_files):
         level=recruitment['minimum_level']
         if type(level) is not int or not 1<=level<=99 or type(recruitment['follow_active_level']) is not bool:
             raise ValueError('Invalid character recruitment policy')
-        for field in ('equipment_profile','tactic_compatibility_mask'):
+        for field,maximum in (('equipment_profile',255),('tactic_compatibility_mask',0xffffffff)):
             value=inventory[field]
-            if type(value) is not int or not 0<=value<=255:raise ValueError('Invalid character inventory policy')
+            if type(value) is not int or not 0<=value<=maximum:
+                raise ValueError(f'Invalid character inventory policy: {field}')
         definition=package['definition']
         if compiled.get('actor_id')!=package['id']:
             raise ValueError(f'Character definition identity/source mismatch: {key}')
@@ -230,9 +231,15 @@ def compile_packages(source,documents,resource_files):
 
 def validate_registry(registry,files):
     """Check descriptor references and local frames independently of their owner."""
+    def integer(value,minimum,maximum,field):
+        if type(value) is not int or not minimum<=value<=maximum:
+            raise ValueError(f'Invalid character definition field: {field}')
+        return value
     if registry.get('schema')!=2:raise ValueError('Invalid character registry schema')
     if 'source_rom_sha256' in registry:raise ValueError('Character registry cannot use ROM identity')
     libraries=set()
+    seen_ids={'id':set(),'world_actor_id':set(),'battle_actor_id':set()}
+    skills=json.loads(files['original_combat.json'])['skills'];skill_maximum=len(skills)-1
     for key,presentation in registry['presentations'].items():
         for area in ('world','ui','battle'):
             resource=presentation[area]
@@ -260,6 +267,12 @@ def validate_registry(registry,files):
                         if str(frame) not in descriptor['frames'] or type(ticks) is not int or not 1<=ticks<=255:raise ValueError('Invalid character animation frame/timing')
                     if any(type(n) is not int or not 0<=n<=len(clip['frames']) for n in clip['signals']):raise ValueError('Invalid character animation signal')
     for character in registry['characters']:
+        identity=f"character {character.get('id')!r}"
+        for field,maximum in (('id',255),('world_actor_id',127),('battle_actor_id',127)):
+            integer(character.get(field),1,maximum,f'{identity}/{field}')
+        for field in ('id','world_actor_id','battle_actor_id'):
+            if character[field] in seen_ids[field]:raise ValueError(f'Duplicate character {field}: {character[field]}')
+            seen_ids[field].add(character[field])
         if {'storage_row','rules_metadata'} & character.keys():raise ValueError('Character registry contains legacy binding metadata')
         if character.get('definition_format')!='character-rules-v2' or 'definition_file' not in character:raise ValueError('Missing unified character definition')
         if character['presentation'] not in registry['presentations']:raise ValueError('Missing character presentation reference')
@@ -269,4 +282,39 @@ def validate_registry(registry,files):
                 or {'storage_row','source_rom_sha256','raw_record_hex','growth_source'} & definition.keys()
                 or 'raw_record_hex' in definition.get('initial',{})):
             raise ValueError('Invalid native character definition')
+        initial=definition['initial']
+        initial_level=integer(initial.get('level'),1,99,f'{identity}/initial.level')
+        integer(definition.get('actor_id'),character['id'],character['id'],f'{identity}/actor_id')
+        integer(initial.get('identity_byte'),character['id'],character['id'],f'{identity}/initial.identity_byte')
+        recruitment=character['recruitment']
+        integer(recruitment.get('minimum_level'),initial_level,99,f'{identity}/recruitment.minimum_level')
+        for field in ('intelligence','speed','hp','max_hp','mp','max_mp','strength','defense','remaining_xp_word'):
+            integer(initial.get(field),0,65535,f'{identity}/initial.{field}')
+        integer(initial.get('xp'),0,0xffffffff,f'{identity}/initial.xp')
+        for field,count in (('equipment_ids',6),('tactic_slots',30)):
+            values=initial.get(field)
+            if not isinstance(values,list) or len(values)!=count:
+                raise ValueError(f'Invalid character definition array: {identity}/initial.{field}')
+            maximum=skill_maximum if field=='tactic_slots' else 65535
+            for value in values:integer(value,0,maximum,f'{identity}/initial.{field}')
+        growth=definition.get('growth_by_level')
+        if not isinstance(growth,list) or len(growth)!=99:
+            raise ValueError(f'Character growth must define 99 levels: {identity}')
+        for index,row in enumerate(growth,1):
+            if integer(row.get('level'),1,99,f'{identity}/growth.level')!=index:
+                raise ValueError(f'Character growth level ordering mismatch: {identity}')
+        progression=character['special_progression']
+        if not isinstance(progression,list) or not progression:
+            raise ValueError(f'Missing character special progression: {identity}')
+        boundary=0
+        for row in progression:
+            next_level=integer(row.get('level_upper_bound'),1,99,f'{identity}/special.level_upper_bound')
+            if next_level<=boundary:raise ValueError(f'Character special levels out of order: {identity}')
+            integer(row.get('skill'),0,skill_maximum,f'{identity}/special.skill')
+            boundary=next_level
+        if boundary!=99:raise ValueError(f'Character special progression must cover level 99: {identity}')
+        excluded=character['excluded_skills']
+        if not isinstance(excluded,list) or len(excluded)!=len(set(excluded)):
+            raise ValueError(f'Invalid or duplicate excluded character skill: {identity}')
+        for skill in excluded:integer(skill,0,skill_maximum,f'{identity}/excluded_skills')
         if 'story_file' in character or 'font_file' in character:raise ValueError('Story programs must use the independent story registry')

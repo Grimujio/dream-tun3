@@ -22,7 +22,7 @@ public:
     void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
     static std::array<uint16_t,64> palette(const Scene& scene);
 private:
-    OriginalCharacterResources resources;
+    std::shared_ptr<const OriginalCharacterResources> resources;
     std::shared_ptr<const Json> npcLayouts;
     std::map<std::string,SpriteBank> characterImages;
 };
