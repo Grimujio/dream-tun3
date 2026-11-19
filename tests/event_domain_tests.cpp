@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "tt/story/event_schema.hpp"
+#include "inventory_fixture.hpp"
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
@@ -138,7 +139,7 @@ struct WorldScenarioTestAccess {
     static bool moving(const WorldSession& w){return w.motion.busy()||w.reaction.active();}
     static Json variables(const WorldSession& w){return w.campaign.encode().at("state");}
     static unsigned quantity(const WorldSession& w,unsigned item){return w.inventory.quantity(item);}
-    static void fullBag(WorldSession& w){for(auto& stack:w.inventory.bag)stack={1,255};}
+    static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,255);}
     static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2);w.commitPartyChange(party.snapshot());}
     static const Json& flags(const WorldSession& w){return w.mapProgress.at("flags");}
     static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}

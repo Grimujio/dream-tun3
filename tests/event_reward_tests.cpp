@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "source_fixture_bundle.hpp"
+#include "inventory_fixture.hpp"
 #include <algorithm>
 #include <iostream>
 
@@ -9,7 +10,7 @@ struct WorldScenarioTestAccess {
     static Json inventory(const WorldSession& w){return w.inventory.snapshot();}
     static unsigned gold(const WorldSession& w){return w.gold;}
     static unsigned cash(const WorldSession& w){return w.inventory.definitions.at("cash_rewards").at(0);}
-    static void fullBag(WorldSession& w){for(auto& stack:w.inventory.bag)stack={1,99};}
+    static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,99);}
     static unsigned quantity(const WorldSession& w){return w.inventory.quantity(45);}
 };
 }

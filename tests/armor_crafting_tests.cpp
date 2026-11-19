@@ -1,7 +1,12 @@
 #include "tt/economy.hpp"
 #include "tt/characters/party_roster.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "inventory_fixture.hpp"
 #include <iostream>
+
+using tt::test::fillInventorySlots;
+using tt::test::installInventorySlots;
+using tt::test::overlayInventorySlots;
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
@@ -14,18 +19,21 @@ int main(int argc,char** argv){try{
     check(economy.recipes().size()==42&&definitions.at("items").size()==42,"Production design is incomplete");
     unsigned crafted=0;
     for(const auto& recipe:economy.recipes()){
-        inventory.bag={};uint32_t gold=20000;
+        installInventorySlots(inventory,{});uint32_t gold=20000;
         check(inventory.transact({},recipe.materials,0,gold)==tt::InventoryResult::Success,"Cannot prepare authored materials");
         const auto roster=party.encode();
         auto missing=inventory;
-        for(unsigned i=0;i<recipe.materials.front().quantity;++i){unsigned slot=0;while(missing.bag.at(slot).id!=recipe.materials.front().item)++slot;missing.consume(slot);}
+        for(unsigned i=0;i<recipe.materials.front().quantity;++i){
+            unsigned slot=0;for(const auto& entry:missing.entries())if(entry.item==recipe.materials.front().item){slot=entry.slot;break;}
+            missing.consume(slot);
+        }
         const auto shortage=missing.snapshot();
         check(economy.craft(recipe.id,missing,gold,&party)==tt::InventoryResult::MissingItems,"Incomplete authored recipe was accepted");
         check(missing.snapshot()==shortage&&gold==20000&&party.encode()==roster,"Rejected authored recipe changed state");
         check(economy.craftPair(recipe.materials[1].item,recipe.materials[0].item,inventory,gold,&party)==tt::InventoryResult::Success,"Authored recipe failed in reverse order");
         check(inventory.quantity(recipe.product.item)==1&&gold==20000-recipe.gold,"Authored product count or fee incorrect");
         for(const auto& cost:recipe.materials)check(inventory.quantity(cost.item)==0,"Authored crafting left unconsumed input");
-        auto character=party.character(1);unsigned slot=0;while(inventory.bag.at(slot).id!=recipe.product.item)++slot;
+        auto character=party.character(1);unsigned slot=0;for(const auto& entry:inventory.entries())if(entry.item==recipe.product.item){slot=entry.slot;break;}
         const auto& metadata=inventory.definitions.at("equipment_items").at(std::to_string(recipe.product.item));
         const auto field=metadata.at("slot").get<unsigned>();
         check(inventory.equip(character,field,slot)&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
@@ -55,18 +63,18 @@ int main(int argc,char** argv){try{
         character.equipment[field]=0;check(!rules.equipmentEffect(character,effect),"Unequipping armor retained passive");
     }
     // An equipped mount is consumed only when the other input, capacity and fee fit.
-    inventory.bag={};uint32_t gold=10000;
+    installInventorySlots(inventory,{});uint32_t gold=10000;
     check(inventory.add(254),"Horse fixture input failed");
     auto mounted=party.character(1);mounted.equipment[4]=351;party.replaceRecord(1,mounted);
     check(economy.materialQuantity(351,inventory,&party)==1,"Equipped mount not visible to recipe");
     check(economy.craftPair(351,254,inventory,gold,&party)==tt::InventoryResult::Success,"Equipped mount recipe failed");
     check(!party.character(1).equipment[4]&&inventory.quantity(381)==1&&!inventory.quantity(351),"Mount was not consumed/unequipped exactly once");
-    for(auto& stack:inventory.bag)stack={1,99};inventory.bag[0]={254,99};
+    fillInventorySlots(inventory,1,99);overlayInventorySlots(inventory,{{0,{254,99}}});
     mounted=party.character(1);mounted.equipment[4]=351;party.replaceRecord(1,mounted);
     const auto before=inventory.snapshot(),roster=party.encode();
     check(economy.craftPair(254,351,inventory,gold,&party)==tt::InventoryResult::Full,"Full horse recipe was accepted");
     check(inventory.snapshot()==before&&party.encode()==roster&&gold==8600,"Failed horse recipe lost equipped mount/materials");
-    inventory.bag={};inventory.add(369);const auto stock=inventory.snapshot();
+    installInventorySlots(inventory,{});inventory.add(369);const auto stock=inventory.snapshot();
     check(!inventory.sell(0,1,gold)&&inventory.snapshot()==stock,"Undefined new armor sale price destroyed stock");
     std::cout<<"PASS "<<crafted<<" production recipes, 42 armor identities/passives, equipped mount inheritance and atomic rejection\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

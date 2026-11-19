@@ -34,10 +34,10 @@ const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const 
 std::vector<unsigned> Economy::selectableMaterials(const OriginalInventory& inventory,const PartyRoster* party,unsigned first) const {
     std::vector<unsigned> items;
     const bool firstEquipped=first&&inventory.quantity(first)==0;
-    for(const auto& stack:inventory.bag)if(stack.id&&stack.quantity&&
-        (stack.id!=first||materialQuantity(first,inventory,party)>=2)&&
-        (!firstEquipped||recipeForPair(first,stack.id))&&
-        std::find(items.begin(),items.end(),stack.id)==items.end())items.push_back(stack.id);
+    for(const auto& entry:inventory.entries())if(!entry.empty()&&
+        (entry.item!=first||materialQuantity(first,inventory,party)>=2)&&
+        (!firstEquipped||recipeForPair(first,entry.item))&&
+        std::find(items.begin(),items.end(),entry.item)==items.end())items.push_back(entry.item);
     if(party)for(unsigned item=337;item<=352;++item)if(materialQuantity(item,inventory,party)&&
         (item!=first||materialQuantity(item,inventory,party)>=2)&&
         (!first||recipeForPair(first,item))&&
@@ -73,7 +73,7 @@ InventoryResult Economy::craft(const std::string& identity,OriginalInventory& in
     }
     const auto result=candidate.transact(bagCosts,{recipe->product},-int64_t(recipe->gold),cash);
     if(result!=InventoryResult::Success)return result;
-    party->restore(std::move(roster));inventory.bag=candidate.bag;gold=cash;return result;
+    party->restore(std::move(roster));inventory.commitCandidate(candidate);gold=cash;return result;
 }
 std::vector<ItemAmount> Economy::roll(const std::vector<unsigned>& defeated,uint32_t& random) const {
     std::vector<ItemAmount> result;
@@ -103,7 +103,7 @@ std::vector<LootLine> LootProgress::claim(OriginalInventory& inventory){
     std::vector<LootLine> receipt;std::vector<ItemAmount> remaining;
     for(const auto& item:pending){
         unsigned capacity=0;
-        for(const auto& stack:candidate.bag){if(!stack.id)capacity+=99;else if(stack.id==item.item&&stack.quantity<99)capacity+=99-stack.quantity;}
+        for(const auto& entry:candidate.entries()){if(entry.empty())capacity+=99;else if(entry.item==item.item&&entry.quantity<99)capacity+=99-entry.quantity;}
         const auto count=std::min(capacity,item.quantity);
         if(count){
             if(candidate.transact({},{{item.item,count}},0,transactionGold)!=InventoryResult::Success)
@@ -112,7 +112,7 @@ std::vector<LootLine> LootProgress::claim(OriginalInventory& inventory){
         }
         if(count<item.quantity){const ItemAmount rest{item.item,item.quantity-count};remaining.push_back(rest);receipt.push_back({rest,false});}
     }
-    inventory.bag=candidate.bag;pending=std::move(remaining);return receipt;
+    inventory.commitCandidate(candidate);pending=std::move(remaining);return receipt;
 }
 void LootProgress::defer(ItemAmount item){
     for(auto& existing:pending)if(existing.item==item.item){
@@ -131,7 +131,7 @@ void LootProgress::restore(const Json& value,const OriginalInventory& inventory)
     for(const auto& row:items){
         json_checks::fields(row,{"item","quantity"});
         const ItemAmount item{unsigned(json_checks::bounded(row.at("item"),65535)),unsigned(json_checks::bounded(row.at("quantity"),0xffffffff))};
-        auto probe=inventory;probe.bag={};uint32_t gold=0;
+        auto probe=inventory;probe.reset();uint32_t gold=0;
         if(!item.item||!item.quantity||probe.transact({},{{item.item,1}},0,gold)!=InventoryResult::Success)
             throw std::runtime_error("Invalid pending loot item");
         candidate.defer(item);

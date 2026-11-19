@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C02
-
-**背包统一重排与候选提交**
-
-- 目标：整理、交换和候选发布由库存执行，预留规则只有一处，切换全部外部写调用。
-- 问题：道具菜单直接 std::swap 背包数组，跳过库存预留和操作边界。
-- 定位：`src/ui/menu.cpp; src/battle/session.cpp; src/inventory/inventory.cpp`。
-- 方案：新增领域重排/交换操作，处理被预留条目；菜单仅提交条目引用，战斗提交通过库存受控候选提交接口替换 bag 赋值，完成全部写调用替换后隐藏 bag。
-- 清理：删除外部 std::swap(bag) 和 bag 整体赋值，包括奖励领取、战斗提交和相关夹具；不留另一条绕过预留的写路径。
-- 前置：—。
-- 验收：重排、取消、预留冲突及正常使用；库存组件和道具菜单。
-- 提交：`refactor(inventory): own item reordering`。
-
 ## C03
 
 **封装关键物与宝物领取状态**
@@ -247,7 +234,7 @@
 - 定位：`include/tt/world/session.hpp; include/tt/ui/field_interaction.hpp; src/ui/menu.cpp`。
 - 方案：按交互所需查询和操作提供窄接口，替换菜单/商店/宝物调用；世界保留流程装配职责，删除对应跨层友元。
 - 清理：删除已替代友元和字段转发，接口表达业务操作而非公开全部私有字段。
-- 前置：C01,C02,C03,C09,C46,C48,C49。
+- 前置：C03,C09,C46,C48,C49。
 - 验收：所有现有交互仍可达；受影响菜单和事件组件。
 - 提交：`refactor(world): narrow interaction access`。
 
@@ -568,6 +555,6 @@
 - 定位：`include/tt/world/session.hpp; include/tt/original_inventory.hpp; include/tt/economy.hpp; src/inventory/inventory.cpp; src/inventory/economy.cpp; src/battle/session.cpp; src/ui/shop.cpp; src/ui/treasure.cpp`，以及全部金币收支与装备调用者。
 - 方案：复用已有 transact、锻造候选和战斗奖励计划，完善现有世界/经济入口的具名交易操作；领域规则准备完整候选，WorldSession 或 BattleSession 协调无失败发布，不新增统一服务层。买卖、装卸、锻造、宝物和胜利结算接入同一提交原则；界面确认时按当前状态重验；仅对确实跨帧保留的奖励计划与预留记录必要凭据，不引入全局版本系统。奖励计划固定抽样结果及随机后状态，容量不足仍按既定待领规则处理。删除可写金币引用和已替代提交路径，不建设通用事务框架。若真实调用范围无法一次审核闭环，实施前拆分本编号及依赖。
 - 清理：删除外部任意写金币和半提交路径；补齐旅店扣费的余额验证，物品领取不受无关金币检查阻塞，不建 Wallet 或通用事务框架。
-- 前置：C02,C04,C09,C46,C48。
+- 前置：C04,C09,C46,C48。
 - 验收：每类交易的成功、取消和关键失败均通过正式入口检查，拒绝时所有参与状态不变；预留冲突、装备马匹材料、背包满及重复奖励确认按既定规则处理。金币、首胜、待领与随机不发生部分提交。 旅店金币不足不扣费/不恢复/不下溢；物品入包不因无关余额拒绝。
 - 提交：`refactor(economy): complete atomic domain transactions`。

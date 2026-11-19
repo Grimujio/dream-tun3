@@ -1,6 +1,7 @@
 #include "tt/world/session.hpp"
 #include "battle_menu_observation.hpp"
 #include "world_view_fixture.hpp"
+#include "inventory_fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -9,7 +10,7 @@ namespace tt {
 struct WorldScenarioTestAccess {
     static OriginalBattle& runtime(WorldSession& world){return const_cast<OriginalBattle&>(world.battle());}
     static void prepare(WorldSession& w,const Json& input,bool controlled=true){
-        w.newGame();w.eventRunning=false;w.eventReady=false;w.fadeMode=0;w.audioRequests.clear();w.inventory.bag={};
+        w.newGame();w.eventRunning=false;w.eventReady=false;w.fadeMode=0;w.audioRequests.clear();tt::test::installInventorySlots(w.inventory,{});
         for(unsigned id:{2u,3u,8u})w.roster.recruit(id);
         w.combat.beginScripted(512,0,w.roster,input.at("formation").get<std::array<CharacterId,4>>(),{},0,&w.inventory);
         w.inBattle=true;w.battleInput.reset();auto& battle=runtime(w);
@@ -17,8 +18,8 @@ struct WorldScenarioTestAccess {
         w.combat.drainSounds();if(!controlled)return;
         auto& clock=battle.state.clock;clock.disabledMask=255;clock.readyMask=7;clock.selectedMask=0;clock.readyRanks={1,2,3,0};
         auto& record=battle.state.party[0];record.mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
-        for(unsigned i=0;i<8;++i)w.inventory.bag[i]={uint16_t(i+1),uint8_t(i+1)};
-        w.inventory.bag[253]={1,255};battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
+        tt::test::installInventorySlots(w.inventory,{{0,{1,1}},{1,{2,2}},{2,{3,3}},{3,{4,4}},{4,{5,5}},{5,{6,6}},{6,{7,7}},{7,{8,8}},{253,{1,255}}});
+        battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
     }
     static Json observe(const WorldSession& w){
         const auto& m=w.battleMenu();Json references=Json::array();

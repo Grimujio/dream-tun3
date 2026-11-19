@@ -15,7 +15,6 @@ void FieldInteraction::menuStep(){
         return targets;
     };
     auto requestAudio=[&](unsigned sound){world.requestAudio(sound);};
-    const auto bag=inventory.bag;const auto keys=inventory.keys;const auto collected=inventory.collected;
     const auto oldMenu=menu;const auto oldRequest=request;const auto oldDisplay=battleDisplay;const auto pulse=world.palettePulse;const auto sounds=world.audioRequests;const auto oldAudio=world.lastAudio;
     auto execute=[&]{
 
@@ -70,8 +69,12 @@ void FieldInteraction::menuStep(){
             if(pressed&64){const auto entry=inventory.entryAt(menu.row);
                 if(menu.action==2){if(entry.item)menu.stage=MenuStage::Confirm;else sound(0x807e);}
                 else if(menu.armed==255)menu.armed=menu.row;
-                else if(menu.armed!=menu.row){std::swap(inventory.bag[menu.armed],inventory.bag[menu.row]);menu.armed=255;}
-                else {menu.armed=255;if(entry.item&&entry.item<inventory.definitions.at("types").size()&&(inventory.definitions.at("types").at(entry.item).get<unsigned>()&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;}else sound(0x807e);}sound();}return;
+                else if(menu.armed!=menu.row){
+                    const bool changed=inventory.exchange(inventory.referenceAt(menu.armed),inventory.referenceAt(menu.row));
+                    menu.armed=255;sound(changed?0x806b:0x807e);
+                }
+                else {menu.armed=255;if(entry.item&&entry.item<inventory.definitions.at("types").size()&&(inventory.definitions.at("types").at(entry.item).get<unsigned>()&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
+            }return;
         }
         if(menu.stage==MenuStage::Confirm){if(pressed&16){menu.stage=MenuStage::List;sound();}else if(pressed&64){inventory.discard(menu.row);menu.stage=MenuStage::List;sound();}return;}
         if(pressed&16){menu.stage=MenuStage::List;sound();return;}move(menu.recipient,4);
@@ -136,6 +139,6 @@ void FieldInteraction::menuStep(){
 
     };
     try{execute();world.commitPartyChange(std::move(candidate));}
-    catch(...){inventory.bag=bag;inventory.keys=keys;inventory.collected=collected;menu=oldMenu;request=oldRequest;battleDisplay=oldDisplay;world.palettePulse=pulse;world.audioRequests=sounds;world.lastAudio=oldAudio;throw;}
+    catch(...){menu=oldMenu;request=oldRequest;battleDisplay=oldDisplay;world.palettePulse=pulse;world.audioRequests=sounds;world.lastAudio=oldAudio;throw;}
 }
 }

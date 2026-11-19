@@ -50,13 +50,25 @@ InventoryEntryView OriginalInventory::entryAt(unsigned slot) const {
 std::optional<InventoryEntryView> OriginalInventory::entry(InventoryEntryReference reference) const {
     if(reference.generation!=bagGeneration||reference.slot>=bag.size())return std::nullopt;
     const auto& stack=bag.at(reference.slot);
-    if(!stack.id||!stack.quantity)return std::nullopt;
     return InventoryEntryView{reference.slot,stack.id,stack.quantity};
 }
 InventoryEntryReference OriginalInventory::referenceAt(unsigned slot) const {
-    const auto& stack=bag.at(slot);
-    if(!stack.id||!stack.quantity)throw std::runtime_error("Cannot reference an empty inventory entry");
+    bag.at(slot);
     return {slot,bagGeneration};
+}
+bool OriginalInventory::exchange(InventoryEntryReference first,InventoryEntryReference second){
+    if(!reservations.empty())return false;
+    const auto left=entry(first),right=entry(second);
+    if(!left||!right)return false;
+    auto candidate=*this;
+    std::swap(candidate.bag.at(left->slot),candidate.bag.at(right->slot));
+    ++candidate.bagGeneration;
+    commitCandidate(candidate);
+    return true;
+}
+void OriginalInventory::commitCandidate(const OriginalInventory& candidate){
+    bag=candidate.bag;
+    bagGeneration=candidate.bagGeneration;
 }
 bool OriginalInventory::add(unsigned item){
     if(!reservations.empty())return false;

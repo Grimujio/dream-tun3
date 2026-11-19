@@ -87,7 +87,7 @@ bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses)
 }
 bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
     const auto selected=inventory?inventory->entry(entry):std::nullopt;
-    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||!selected)return false;
+    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||!selected||selected->empty())return false;
     auto& unit=state.units[actor];
     if((unit.flags&0xc9)||reserved[actor].item||selected->item>=inventory->definitions.at("battle_items").size())return false;
     const auto& definition=inventory->definitions.at("battle_items").at(selected->item);

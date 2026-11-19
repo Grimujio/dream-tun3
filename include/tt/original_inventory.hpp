@@ -25,7 +25,6 @@ struct WorldTreasure {
 class OriginalInventory {
 public:
     Json definitions;
-    std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};
     std::array<uint32_t,43> collected{};
     explicit OriginalInventory(const Content& content);
@@ -38,6 +37,7 @@ public:
     InventoryEntryView entryAt(unsigned slot) const;
     std::optional<InventoryEntryView> entry(InventoryEntryReference reference) const;
     InventoryEntryReference referenceAt(unsigned slot) const;
+    bool exchange(InventoryEntryReference first,InventoryEntryReference second);
     bool consume(unsigned slot);
     bool sort();
     void discard(unsigned slot);
@@ -60,7 +60,12 @@ public:
     Json snapshot() const;
     void restore(const Json& json);
 private:
+    friend class Economy;
+    friend class LootProgress;
+    friend class BattleSession;
+    void commitCandidate(const OriginalInventory& candidate);
     uint64_t bagGeneration=0;
+    std::array<ItemStack,254> bag{};
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;

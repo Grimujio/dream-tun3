@@ -2,6 +2,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/ui/battle_interaction.hpp"
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -48,7 +49,9 @@ int main(int argc,char** argv){try{
                     chosen=item;price=inventory.definitions.at("prices").at(item);
                 }
             if(chosen){
-                inventory.add(chosen);unsigned bag=0;while(bag<inventory.bag.size()&&inventory.bag[bag].id!=chosen)++bag;
+                inventory.add(chosen);
+                const auto entries=inventory.entries();auto found=std::find_if(entries.begin(),entries.end(),[chosen](const auto& entry){return entry.item==chosen;});
+                const unsigned bag=found->slot;
                 if(!inventory.equip(character,field,bag))throw std::runtime_error("Fixture equipment rejected");
             }
         }

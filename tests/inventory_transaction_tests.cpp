@@ -1,7 +1,11 @@
 #include "tt/world/session.hpp"
+#include "inventory_fixture.hpp"
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+
+using tt::test::fillInventorySlots;
+using tt::test::installInventorySlots;
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
@@ -39,31 +43,32 @@ struct WorldScenarioTestAccess {
         world.newGame();
         auto& inventory=world.inventory;
         for(unsigned slot:{127u,128u,253u}){
-            inventory.bag={};inventory.bag[slot]={1,3};
-            if(slot>=128)inventory.bag[slot&127]={2,7};
-            const auto before=inventory.bag;world.gold=100;
+            if(slot>=128)installInventorySlots(inventory,{{slot,{1,3}},{slot&127,{2,7}}});
+            else installInventorySlots(inventory,{{slot,{1,3}}});
+            const auto before=inventory.snapshot();world.gold=100;
             auto& interaction=world.interactions;interaction.openShop(0);
             interaction.shop.sell=true;interaction.shop.stage=ShopStage::Quantity;
             interaction.shop.row=slot;interaction.shop.quantity=2;
             check(interaction.shopCapacity()==3,"High shop row lost capacity");
             const auto price=interaction.shopPrice();interaction.step(64,64);
-            check(inventory.bag[slot].id==1&&inventory.bag[slot].quantity==1,"Sale did not remove selected stock");
+            check(inventory.entryAt(slot).item==1&&inventory.entryAt(slot).quantity==1,"Sale did not remove selected stock");
             check(world.gold==100+price*2,"Sale credited wrong price");
-            for(unsigned i=0;i<before.size();++i)if(i!=slot)
-                check(before[i].id==inventory.bag[i].id&&before[i].quantity==inventory.bag[i].quantity,"Sale changed another slot");
+            const auto after=inventory.snapshot();
+            for(unsigned i=0;i<before.at("bag").size();++i)if(i!=slot)
+                check(before.at("bag").at(i)==after.at("bag").at(i),"Sale changed another slot");
         }
     }
     static void battle(WorldSession& world){
-        world.newGame();world.inventory.bag={};
+        world.newGame();
         for(unsigned id:{1u,2u})world.roster.recruit(id);
         world.combat.beginScripted(512,0,world.roster,{1,2,0,0},{},0,&world.inventory);
         auto& battle=const_cast<OriginalBattle&>(world.battle());
         while(battle.phase==BattlePhase::Opening)world.combat.step();
         auto ready=[&]{battle.state.clock.disabledMask=255;battle.state.clock.readyMask=3;battle.state.clock.selectedMask=0;};
         for(unsigned slot:{127u,128u,253u}){
-            world.inventory.bag={};world.inventory.bag[slot]={1,2};
+            if(slot>=128)installInventorySlots(world.inventory,{{slot,{1,2}},{slot&127,{2,7}}});
+            else installInventorySlots(world.inventory,{{slot,{1,2}}});
             const auto reference=world.inventory.referenceAt(slot);
-            if(slot>=128)world.inventory.bag[slot&127]={2,7};
             const auto before=world.inventory.snapshot();ready();
             check(battle.commandItem(0,0,reference)&&!battle.commandItem(1,0,reference),"Stale shared item reservation accepted");
             battle.refundItems();
@@ -76,7 +81,7 @@ struct WorldScenarioTestAccess {
             check(world.inventory.snapshot()==before,"Battle refund changed identity, slot or quantity");
         }
         // Deferred menu command rejected after actor falls: release exactly once.
-        world.inventory.bag={};world.inventory.bag[253]={1,1};ready();
+        installInventorySlots(world.inventory,{{253,{1,1}}});ready();
         const auto before=world.inventory.snapshot();
         const auto deferred=world.inventory.referenceAt(253);
         check(battle.commandItem(0,0,deferred,true),"Deferred item command failed");
@@ -86,6 +91,26 @@ struct WorldScenarioTestAccess {
         check(battle.commandItem(0,0,world.inventory.referenceAt(253)),"Reset reservation failed");
         world.combat.reset();check(world.inventory.snapshot()==before,"Session reset lost reserved item");
     }
+    static void menuReorder(WorldSession& world){
+        world.newGame();
+        installInventorySlots(world.inventory,{{0,{2,1}},{1,{1,1}},{253,{3,1}}});
+        world.interactions.openMenu();
+        world.interactions.step(0,64);world.interactions.step(0,64);world.interactions.step(0,64);
+        check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::List,
+              "Formal item menu did not open");
+        const auto original=world.inventory.snapshot();
+        world.interactions.step(0,64);world.interactions.step(0,16);
+        check(world.inventory.snapshot()==original,"Cancelled reorder changed inventory");
+        world.interactions.step(0,64);world.interactions.step(0,8);world.interactions.step(0,64);
+        check(world.inventory.entryAt(0).item==1&&world.inventory.entryAt(1).item==2,"Formal item menu failed to reorder entries");
+        const auto reserved=world.inventory.reserve(0);
+        check(reserved&&reserved->item==1,"Reserved reorder source was not current menu stock");
+        const auto reservedState=world.inventory.snapshot();
+        world.interactions.step(0,64);world.interactions.step(0,8);world.interactions.step(0,64);
+        check(world.inventory.snapshot()==reservedState,"Reserved entry could still be reordered");
+        check(world.interactions.menuState().armed==255,"Rejected reorder kept an armed entry");
+        world.inventory.release(*reserved);
+    }
 };
 }
 int main(int argc,char** argv){try{
@@ -93,7 +118,7 @@ int main(int argc,char** argv){try{
     tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
     auto unchanged=[&](auto action,R expected){const auto before=inventory.snapshot();const auto cash=gold;
         check(action()==expected,"Unexpected transaction failure reason");check(inventory.snapshot()==before&&gold==cash,"Failed transaction changed inventory or gold");};
-    inventory.bag[128]={1,3};
+    installInventorySlots(inventory,{{128,{1,3}}});
     check(inventory.transact({{1,1},{1,2}},{{2,100}},-25,gold)==R::Success,"Batch transaction failed");
     check(inventory.quantity(1)==0&&inventory.quantity(2)==100&&gold==75,"Batch totals or price incorrect");
     unchanged([&]{return inventory.transact({{2,101}},{{3,1}},0,gold);},R::MissingItems);
@@ -103,12 +128,12 @@ int main(int argc,char** argv){try{
     unchanged([&]{return inventory.transact({},{{1,std::numeric_limits<unsigned>::max()},{1,2}},0,gold);},R::InvalidQuantity);
     unchanged([&]{return inventory.transact({},{{1,1}},std::numeric_limits<int64_t>::max(),gold);},R::GoldLimit);
     unchanged([&]{return inventory.transact({},{{1,1}},std::numeric_limits<int64_t>::min(),gold);},R::InsufficientGold);
-    for(auto& stack:inventory.bag)stack={1,99};
+    fillInventorySlots(inventory,1,99);
     unchanged([&]{return inventory.transact({},{{2,1}},0,gold);},R::Full);
     check(inventory.transact({{1,99}},{{2,99}},0,gold)==R::Success,"Consumed materials did not free space");
     check(inventory.transact({{2,99}},{{2,99}},0,gold)==R::Success,"Same input/product identity failed");
     // Isolated extended item definition checks full identity preservation.
-    inventory.bag={};inventory.bag[253]={513,2};inventory.bag[125]={257,7};
+    installInventorySlots(inventory,{{253,{410,2}},{125,{257,7}}});
     const auto before=inventory.snapshot();
     const auto a=inventory.reserve(253),b=inventory.reserve(253);check(a&&b,"Inventory reservation failed");
     unchanged([&]{return inventory.transact({},{{1,1}},0,gold);},R::Reserved);
@@ -116,12 +141,12 @@ int main(int argc,char** argv){try{
     inventory.release(*a);inventory.release(*b);check(inventory.snapshot()==before,"Extended item refund corrupted identity");
     rejects([&]{inventory.release(*a);});
     const auto c=inventory.reserve(253),d=inventory.reserve(253);inventory.spend(*c);inventory.release(*d);
-    check(inventory.bag[253].id==513&&inventory.bag[253].quantity==1,"Spend/release lifecycle failed");
-    const auto e=inventory.reserve(253);inventory.spend(*e);check(!inventory.bag[253].id&&!inventory.bag[253].quantity,"Consumed reservation left ghost stock");
+    check(inventory.entryAt(253).item==410&&inventory.entryAt(253).quantity==1,"Spend/release lifecycle failed");
+    const auto e=inventory.reserve(253);inventory.spend(*e);check(inventory.entryAt(253).empty(),"Consumed reservation left ghost stock");
     rejects([&]{inventory.spend(*e);});
-    inventory.bag={};inventory.bag[128]={1,1};gold=9999999;
-    check(!inventory.sell(128,1,gold)&&inventory.bag[128].quantity==1&&gold==9999999,"Gold overflow sale changed state");
-    inventory.bag={};inventory.bag[0]={2,1};inventory.bag[253]={1,3};
+    installInventorySlots(inventory,{{128,{1,1}}});gold=9999999;
+    check(!inventory.sell(128,1,gold)&&inventory.entryAt(128).quantity==1&&gold==9999999,"Gold overflow sale changed state");
+    installInventorySlots(inventory,{{0,{2,1}},{253,{1,3}}});
     const auto entries=inventory.entries();
     check(entries.size()==254&&entries.front().slot==0&&entries.front().item==2&&entries.at(128).empty(),
           "Entry view did not preserve front, back-half and empty positions");
@@ -130,6 +155,6 @@ int main(int argc,char** argv){try{
     check(inventory.sort()&&!inventory.entry(front)&&!inventory.entry(back),"Sorting did not invalidate the old entry reference");
     const auto current=inventory.referenceAt(0);inventory.discard(current.slot);
     check(!inventory.entry(current),"Deleted entry reference remained valid");
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);
-    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales and battle reservation lifecycles (isolated fixtures)\n";
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);
+    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

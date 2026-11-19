@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "source_fixture_bundle.hpp"
+#include "inventory_fixture.hpp"
 #include <functional>
 #include <iostream>
 
@@ -11,7 +12,7 @@ struct WorldScenarioTestAccess {
         auto party=w.roster;
         for(unsigned id:{2u,3u})party.recruit(id);
         w.commitPartyChange(party.snapshot());w.audioRequests.clear();
-        if(full)for(auto& stack:w.inventory.bag)stack={1,255};
+        if(full)tt::test::fillInventorySlots(w.inventory,1,255);
     }
     static Json campaignState(const WorldSession& w){return w.campaign.encode();}
     static unsigned quantity(const WorldSession& w,unsigned id){return w.inventory.quantity(id);}

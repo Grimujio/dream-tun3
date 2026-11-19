@@ -75,7 +75,7 @@ void BattleSession::commit(PartyRoster& party,uint32_t& gold,LootProgress* loot)
     if(plannedLoot&&(!loot||!inventory||loot->encode()!=lootAtPlan||inventory->snapshot()!=inventoryAtPlan))
         throw std::runtime_error("Loot state changed after the battle receipt was prepared");
     party.restore(std::move(candidate)); // Full candidate validation before reward publication.
-    if(plannedInventory)inventory->bag=plannedInventory->bag;
+    if(plannedInventory)inventory->commitCandidate(*plannedInventory);
     if(plannedLoot)*loot=std::move(*plannedLoot);
     gold=nextGold;pending=false;
 }
