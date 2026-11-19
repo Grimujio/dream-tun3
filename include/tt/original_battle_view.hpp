@@ -70,7 +70,7 @@ private:
     std::vector<uint16_t> sharedPartyPalette,sharedPartyBase,sharedPartyOpening;
     uint16_t partyColor(unsigned index) const {return index<16?palette.at(index):sharedPartyPalette.at(index);}
     std::vector<uint8_t> atlas=std::vector<uint8_t>(65536,0);
-    std::map<std::string,std::vector<uint8_t>> bankCache;
+    std::map<std::string,std::shared_ptr<const std::string>> bankCache;
     std::array<uint16_t,64> palette{};
     std::array<uint16_t,64> openingPalette{};
     std::array<uint16_t,72> openingLines{};

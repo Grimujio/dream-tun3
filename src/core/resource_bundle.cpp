@@ -10,8 +10,11 @@ struct ResourceBundleData {
     fs::path root;
     Json files;
     std::string contentId;
-    mutable std::mutex decodedMutex;
+    mutable std::mutex cacheMutex;
+    mutable std::map<std::string,fs::path> paths;
+    mutable std::map<std::string,std::shared_ptr<const std::string>> byteData;
     mutable std::map<std::string,std::shared_ptr<const Json>> decoded;
+    mutable ResourceBundleStats stats;
 };
 namespace {
 uint32_t rotate(uint32_t value,unsigned bits){return (value>>bits)|(value<<(32-bits));}
@@ -26,6 +29,34 @@ bool resourceName(const std::string& name){
     if(path.is_absolute() || path.has_root_path() || path.generic_u8string()!=name)return false;
     for(const auto& part:path)if(part.empty() || part=="." || part=="..")return false;
     return true;
+}
+void requireDeclared(const Json& files,const std::string& name){
+    if(!resourceName(name) || !files.contains(name))throw std::runtime_error("Undeclared resource: "+name);
+}
+fs::path resolvePathUnlocked(const ResourceBundleData& data,const std::string& name){
+    if(const auto found=data.paths.find(name);found!=data.paths.end())return found->second;
+    const auto path=fs::canonical(data.root/fs::u8path(name));
+    const auto relative=path.lexically_relative(data.root);
+    if(relative.empty() || *relative.begin()=="..")throw std::runtime_error("Resource escapes bundle: "+name);
+    data.paths.emplace(name,path);
+    return path;
+}
+std::shared_ptr<const std::string> loadBytesUnlocked(const ResourceBundleData& data,const std::string& name){
+    if(const auto found=data.byteData.find(name);found!=data.byteData.end())return found->second;
+    const auto& entry=data.files.at(name);
+    const auto size=entry.at("bytes").get<uint64_t>();
+    const auto path=resolvePathUnlocked(data,name);
+    std::ifstream input(path,std::ios::binary|std::ios::ate);
+    if(!input || size>std::numeric_limits<size_t>::max() || size>uint64_t(std::numeric_limits<std::streamsize>::max())
+       || input.tellg()!=std::streamoff(size))throw std::runtime_error("Resource size mismatch: "+name);
+    std::string bytes(size,'\0');input.seekg(0);
+    if(size)input.read(bytes.data(),std::streamsize(size));
+    ++data.stats.fileReads;
+    ++data.stats.checksums;
+    if(!input || sha256(bytes)!=entry.at("sha256"))throw std::runtime_error("Resource checksum mismatch: "+name);
+    auto result=std::make_shared<const std::string>(std::move(bytes));
+    data.byteData.emplace(name,result);
+    return result;
 }
 }
 
@@ -94,41 +125,36 @@ bool ResourceBundle::contains(const std::string& name) const {return data->files
 const std::string& ResourceBundle::identity() const {return data->contentId;}
 
 fs::path ResourceBundle::path(const std::string& name) const {
-    const auto& root=data->root;const auto& files=data->files;
-    if(!resourceName(name) || !files.contains(name))throw std::runtime_error("Undeclared resource: "+name);
-    const auto path=fs::canonical(root/fs::u8path(name));
-    const auto relative=path.lexically_relative(root);
-    if(relative.empty() || *relative.begin()=="..")throw std::runtime_error("Resource escapes bundle: "+name);
-    return path;
+    requireDeclared(data->files,name);
+    std::lock_guard<std::mutex> lock(data->cacheMutex);
+    return resolvePathUnlocked(*data,name);
 }
-std::string ResourceBundle::bytes(const std::string& name) const {
-    const auto& files=data->files;
-    const auto path=this->path(name);
-    const auto& entry=files.at(name);const auto size=entry.at("bytes").get<uint64_t>();
-    std::ifstream input(path,std::ios::binary|std::ios::ate);
-    if(!input || size>std::numeric_limits<size_t>::max() || size>uint64_t(std::numeric_limits<std::streamsize>::max())
-       || input.tellg()!=std::streamoff(size))throw std::runtime_error("Resource size mismatch: "+name);
-    std::string data(size,'\0');input.seekg(0);
-    if(size)input.read(data.data(),std::streamsize(size));
-    if(!input || sha256(data)!=entry.at("sha256"))throw std::runtime_error("Resource checksum mismatch: "+name);
-    return data;
+const std::string& ResourceBundle::bytes(const std::string& name) const {
+    return *byteData(name);
 }
-Json ResourceBundle::json(const std::string& name) const {
+std::shared_ptr<const std::string> ResourceBundle::byteData(const std::string& name) const {
+    requireDeclared(data->files,name);
+    std::lock_guard<std::mutex> lock(data->cacheMutex);
+    return loadBytesUnlocked(*data,name);
+}
+const Json& ResourceBundle::json(const std::string& name) const {
+    return *jsonDocument(name);
+}
+std::shared_ptr<const Json> ResourceBundle::jsonDocument(const std::string& name) const {
     try{
-        // File checks remain per access; only decoding of identical verified bytes is shared.
-        const auto raw=bytes(name);
-        std::shared_ptr<const Json> value;
-        {
-            std::lock_guard<std::mutex> lock(data->decodedMutex);
-            const auto found=data->decoded.find(name);if(found!=data->decoded.end())value=found->second;
-        }
-        if(!value){
-            auto parsed=std::make_shared<const Json>(Json::parse(raw));
-            std::lock_guard<std::mutex> lock(data->decodedMutex);
-            value=data->decoded.emplace(name,std::move(parsed)).first->second;
-        }
-        return *value;
+        requireDeclared(data->files,name);
+        std::lock_guard<std::mutex> lock(data->cacheMutex);
+        if(const auto found=data->decoded.find(name);found!=data->decoded.end())return found->second;
+        const auto raw=loadBytesUnlocked(*data,name);
+        ++data->stats.jsonDecodes;
+        auto parsed=std::make_shared<const Json>(Json::parse(*raw));
+        data->decoded.emplace(name,parsed);
+        return parsed;
     }
     catch(const std::exception& error){throw std::runtime_error(name+": "+error.what());}
+}
+ResourceBundleStats ResourceBundle::statistics() const {
+    std::lock_guard<std::mutex> lock(data->cacheMutex);
+    return data->stats;
 }
 }

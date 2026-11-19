@@ -68,8 +68,8 @@ OriginalBattleView::OriginalBattleView(const Content& c)
         characterLevelNames.emplace(characterId,std::move(name));
     }
     const auto shared=characterResources.json("assets/shared_party_palette.json");
-    const auto& colors=shared.at("colors");
-    if(shared.at("schema")!=1||shared.at("original_count")!=16||!colors.is_array()||colors.size()<16||colors.size()>256)
+    const auto& colors=shared->at("colors");
+    if(shared->at("schema")!=1||shared->at("original_count")!=16||!colors.is_array()||colors.size()<16||colors.size()>256)
         throw std::runtime_error("Invalid character effect palette");
     for(size_t i=0;i<colors.size();++i){
         if(!colors[i].is_number_integer()||colors[i].get<int64_t>()<0||(colors[i].get<uint64_t>()&~0xeeeu))throw std::runtime_error("Invalid character effect color");
@@ -89,8 +89,8 @@ bool OriginalBattleView::finishesAttackClip(const CombatSetup& setup,unsigned sl
 }
 void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key)){const auto raw=characterResources.bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
-    const auto& bytes=bankCache.at(key);
+    if(!bankCache.count(key))bankCache[key]=characterResources.bytes(bank.at("file").get<std::string>());
+    const auto& bytes=*bankCache.at(key);
     if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid battle image bank "+key);
     std::copy(bytes.begin(),bytes.end(),atlas.begin()+tile*32);
 }
@@ -342,8 +342,8 @@ bool OriginalBattleView::summonedSkillEffect(const CombatSetup& setup,unsigned s
 bool OriginalBattleView::stepSummonStream(const std::string& key,unsigned tile){
     if(summonStreamEnded)return true;
     const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key)){const auto raw=ResourceBundle(content).bytes(bank.at("file").get<std::string>());bankCache[key]=std::vector<uint8_t>(raw.begin(),raw.end());}
-    const auto& bytes=bankCache.at(key);if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid summon image bank");
+    if(!bankCache.count(key))bankCache[key]=ResourceBundle(content).byteData(bank.at("file").get<std::string>());
+    const auto& bytes=*bankCache.at(key);if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid summon image bank");
     size_t count=std::min(size_t(20*32),bytes.size()-summonStreamOffset);std::copy_n(bytes.begin()+summonStreamOffset,count,atlas.begin()+tile*32+summonStreamOffset);summonStreamOffset+=count;if(count<20*32)summonStreamEnded=true;return false;
 }
 void OriginalBattleView::stepSummonPrelude(const CombatSetup& setup){

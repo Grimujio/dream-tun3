@@ -9,16 +9,16 @@ namespace tt {
 class OriginalCharacterResources {
 public:
     explicit OriginalCharacterResources(const Content& content);
-    const Json& characters() const {return document.at("characters");}
-    const Json& presentations() const {return document.at("presentations");}
+    const Json& characters() const {return (*document).at("characters");}
+    const Json& presentations() const {return (*document).at("presentations");}
     const Json* forCharacter(unsigned id) const;
     const Json* forWorldActor(unsigned id) const;
     const Json* forBattleActor(unsigned id) const;
-    Json json(const std::string& name) const {return bundle.json(name);}
-    std::string bytes(const std::string& name) const {return bundle.bytes(name);}
+    std::shared_ptr<const Json> json(const std::string& name) const {return bundle.jsonDocument(name);}
+    std::shared_ptr<const std::string> bytes(const std::string& name) const {return bundle.byteData(name);}
 private:
     ResourceBundle bundle;
-    Json document;
+    std::shared_ptr<const Json> document;
     std::map<unsigned,std::string> characterKeys,worldKeys,battleKeys;
     const Json* lookup(const std::map<unsigned,std::string>& keys,unsigned id) const;
 };

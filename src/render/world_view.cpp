@@ -11,9 +11,9 @@ std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::he
 uint32_t rgb(unsigned c){auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};return expand((c>>1)&7)<<16|expand((c>>5)&7)<<8|expand((c>>9)&7);}
 }
 WorldView::WorldView(const Content& content):resources(content),npcLayouts(resources.json("npcs/layouts.json")){
-    if(npcLayouts.at("schema")!=2 || !npcLayouts.at("profiles").is_object() || npcLayouts.at("profiles").empty()
-       || !npcLayouts.at("profiles").contains(npcLayouts.at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
-    for(const auto& profile:npcLayouts.at("profiles").items()){
+    if(npcLayouts->at("schema")!=2 || !npcLayouts->at("profiles").is_object() || npcLayouts->at("profiles").empty()
+       || !npcLayouts->at("profiles").contains(npcLayouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
+    for(const auto& profile:npcLayouts->at("profiles").items()){
         const auto& poses=profile.value();
         if(poses.size()!=17)throw std::runtime_error("Invalid NPC layout poses");
         for(const auto& row:poses){
@@ -71,8 +71,8 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         auto found=characterImages.find(file);
         if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(resources,file)).first;
         const auto& images=found->second;
-        const auto profile=actor.layout.empty()?npcLayouts.at("default").get<std::string>():actor.layout;
-        const Json* layout=presentation?nullptr:&npcLayouts.at("profiles").at(profile).at(pose);
+        const auto profile=actor.layout.empty()?npcLayouts->at("default").get<std::string>():actor.layout;
+        const Json* layout=presentation?nullptr:&npcLayouts->at("profiles").at(profile).at(pose);
         std::vector<uint32_t> colors;
         const unsigned paletteStart=layout?layout->at("palette").get<unsigned>()*16:0;
         const unsigned paletteCount=layout?16:64;

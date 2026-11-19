@@ -2,24 +2,22 @@
 
 ## 当前实现
 
-博望坡的曹仁、夏侯惇和士卒使用具名场景角色。刘备走位及队伍重排时保留剧情演员的位置，演员按各自路径移动和退场。
+同一 `Content` 的 `ResourceBundle` 共享路径、字节和已解码 JSON 缓存；缓存命中不读盘、不计算 SHA256、不重复解码。人物资源目录、NPC 布局、角色精灵描述和战斗图像字节由实际消费者持有共享只读对象。
 
 ## 当前阻断
 
-三个自然长路线夹具在前次试跑中遇到导航问题，本次未重跑。
+无。
 
 ## 实际验证范围
 
-- 对照原版 BIN 中 `0xAD638` 的演员坐标、`0xAD660` 的领队走位、`0xAD7F2` 的敌将路线，以及第二场战斗后的 `0xAD834` 对白。首段对白时曹仁在 `(128,192)`。第二场胜利后的对白中曹仁在 `(160,128)`、夏侯惇在 `(192,128)`。原版行为依据为事件字节和 68000 指令分析。
-- 用已有 50 级 1 号测试档走入正式触发格，完成两场博望坡战斗，核对对白前坐标与实画。博望坡、剧情组件、战斗领域、库存事务和开场路线通过，19 项主线编译器检查通过。其他剧情的步骤、入口和跟随策略通过结构比对。未运行完整自然路线或逐图回归。
-- 从编辑源编译 4614 项资源，使用现有 Windows Release 客户端组装 `build/bowang-cast/package`。4622 项包内文件哈希及尺寸校验通过。从空目录启动并加载 1 号档通过，本地测试目录另复制了原有三槽。
+- 在独立 `build/c43` 中完成 MinGW Release 全量构建；编译 4614 项当前编辑源资源。
+- `resource_bundle` 覆盖首次读盘/哈希/解码计数、重复访问零增量、两个读者共享同一只读 JSON/字节对象、另一个 `Content` 独立首次加载，以及新 bundle 首次读取时对修改和缺失资源的拒绝。
+- 运行 `resource_bundle`、`world_view`、`battle_session_domain` 三项 CTest，均通过。未运行完整自然路线、逐图回归和发布打包检查。
 
 ## 当前指纹
 
-- 原版 BIN SHA256 `bec5c182a166cd7862e9e2fbacf75d5115a6cd8cbd4d308a84e2e02c0746f6a9`
-- 主线编辑源 SHA256 `3b9dbbfd3bfd1e9bbe1e345b04a0997eef2779f433797b608cf6de699803e6b3`
-- 资源输入身份 `b9213d2f72df0037fea96d78cbef1a8ffb33a8a32c9d5eab8b062bcf61901d3a`
-- 资源内容身份 `854d775085a51ba276c6de22d01398f64c3280d137b4c3914c45b62461f62e97`
-- 资源清单 SHA256 `02c967d738ec0d2b6c25bcacc9b32f25f3936cf6ff249c0e46d1c5eefbb093cb`
-- 包清单 SHA256 `32df5a1227ab740a905dd0da303589bc3b2b4dbf21a48f13d80963b5c6790d9d`
-- `tunshi_game.exe` SHA256 `7c1a4f96fc1aa1f310d928df3531947ebead4c813969202160b5c732be68d129`
+- 资源输入身份 `7938d9396ae37e3a4a094d1f99e303288d8caf6962e828ef94c5c6abe7ee69d4`
+- 资源内容身份 `d6ff1f0e520fdfea647853b3ea1d871b28a03ae287d6cf5efe6fb64a3cbd41df`
+- 资源清单 SHA256 `9632c3eb8ec5f5d4cc4b002fec3dfe22b10f82c6c272f123580bc46516cfa6cd`
+- `src/core/resource_bundle.cpp` SHA256 `cf04464f0e4897dee624e34823b4856c38d944b685145b86636295f392ab1644`
+- `include/tt/core/resource_bundle.hpp` SHA256 `23e1589fc4eb643efaa7d59ea4a1ebec0a8667fbffe32c6f698edf0675aaa088`

@@ -522,20 +522,6 @@
 - 前置：C41。
 - 验收：当前音频输入正常，增减合法资源和坏引用组件检查。
 - 提交：`refactor(audio): size catalogs from definitions`。
-
-## C43
-
-**共享资源缓存消除重复工作**
-
-- 目标：同一 Content 内命中缓存即返回只读已加载对象，不重复 I/O、哈希、解码和大对象复制。
-- 问题：ResourceBundle::json 在查找 decoded 缓存之前调用 bytes 重新读盘并计算 SHA-256，随后返回 JSON 副本；不同模块仍可能重复构造相同静态定义。磁盘采用 JSON 不是问题本身，运行时应消费已加载的内存对象。
-- 定位：`src/core/resource_bundle.cpp; include/tt/core/resource_bundle.hpp; src/core/content.cpp; src/content/character_resources.cpp`，及相关静态定义的实际消费者。
-- 方案：明确 Content 对资源缓存的所有权，先命中缓存再访问磁盘。小型静态目录加载一次、共享只读对象；地图、图像和音频按需加载与缓存，生命周期结束时可释放。可变队伍、背包和战斗状态由领域对象独立拥有，不通过共享可变 JSON 实现缓存。切换实际消费者，消除重复读取和不必要副本；C04/C29 负责物品和战斗定义的类型化，不另造一套定义。
-- 清理：删除缓存命中之前的磁盘/哈希路径与无必要副本，不让共享缓存持有可变游戏状态。
-- 前置：—。
-- 验收：同一资源重复访问不读盘、不计算哈希、不重复解码；缓存对象不被游戏状态修改；抽样启动、转场、战斗构造及资源读取计数，不为此运行整条剧情或大量地图回归。
-- 提交：`perf(resources): serve loaded content from shared caches`。
-
 ## C44
 
 **静态校验集中到内容构建边界**
@@ -544,7 +530,7 @@
 - 问题：已由本项目编译器生成的静态资源，在资源层及模块构造、查询路径反复检查字段、引用、大小或哈希；构建错误检查、解码边界和玩法规则混在一起。
 - 定位：`tools/resource_build.py; tools/resource_pipeline.py; src/core/resource_bundle.cpp; src/characters/catalog_source.cpp; src/story/campaign.cpp`，以及类型化目录的装配入口。
 - 方案：沿真实调用链整理校验责任。编辑期修改允许尚未完成；需要运行或发布时，在内容编译阶段集中检查静态字段、引用、范围和目录一致性，不要求每次编辑或每次启动扫描所有资源。运行期信任已编译的静态定义，只在首次解码保留必要格式、版本和长度边界；移除逐次读盘哈希、重复静态语义检查及为防玩家修改而设置的默认门槛。开发诊断可显式启用，不进入正常游戏热路径。外部存档保留格式、CRC 和真实引用检查；金币不足、容量、目标是否合法等领域操作规则继续由状态所有者执行。
-- 前置：C43。
+- 前置：—。
 - 验收：坏编辑输入在构建时给出具体位置；正常游戏不会逐次扫描/哈希资源或由多个模块重复检查同一静态契约；保留必要解码边界、读档失败保护及领域规则。使用代表输入与调用计数，不增加通用规则的逐图验证。
 - 提交：`refactor(validation): check static content at build boundaries`。
 
@@ -556,7 +542,7 @@
 - 问题：当前 content 目录发布大量 JSON 和二进制散文件，部署依赖目录布局；编辑输入形式与运行产物形式没有清晰边界。
 - 定位：`tools/resource_build.py; tools/package_game.py; src/core/resource_bundle.cpp; include/tt/core/resource_bundle.hpp`。
 - 方案：保留 JSON 作为可编辑源，在构建时生成带版本和索引的资源包；物品、战斗等已类型化定义以适合加载的编译数据交付，资源索引负责定位地图、图片、音频等条目。统一资源入口负责首次加载和缓存，玩法代码访问内存中的领域定义，不直接打开编辑 JSON 或查询磁盘。无需为固定编号查询引入 SQLite；不将改扩展名、简单压缩原始编辑目录当作类型化完成。正式程序切换到资源包入口，删除已替代的散文件交付路径，开发工具按需读取编辑源。
-- 前置：C04,C29,C36,C43,C44。
+- 前置：C04,C29,C36,C44。
 - 验收：从编辑源可重复生成资源包，运行包不依赖源 JSON 目录；代表地图、战斗及音频行为保持，资源缺失/版本不支持在首次打开时反馈；包完整性检查放在构建/打包阶段，不在正常资源查询时重复执行。
 - 提交：`build(resources): ship compiled content in indexed packs`。
 
@@ -568,7 +554,7 @@
 - 问题：BattleSession 持有 Economy，商店通过 world.combat.catalog() 取得目录；会话构造重复装配。
 - 定位：`include/tt/battle/session.hpp; include/tt/economy.hpp; src/inventory/economy.cpp; src/ui/shop.cpp; src/render/interface_view.cpp; src/world/session.cpp`。
 - 方案：复用 Content 上下文构造并缓存只读 Economy 目录，直接供现有商店和战斗使用；UI 经现有交互/世界查询取得配方和预览，不增加应用服务层。切换全部 catalog 调用，删除战斗持有与转发路径，不另造物品定义。
-- 前置：C43。
+- 前置：—。
 - 验收：商店与奖励不互相依赖；多个会话共享目录且不重复读盘/解码，锻造和掉落代表检查保持行为。
 - 提交：`refactor(content): share economy catalog outside battle`。
 

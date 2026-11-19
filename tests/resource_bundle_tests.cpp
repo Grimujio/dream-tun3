@@ -35,8 +35,10 @@ int main(int argc,char** argv){try{
     tt::ResourceBundle bundle(root);check(bundle.json("sample.json").at("value")==42,"Declared JSON cannot load");
     check(bundle.contains("sample.json")&&!bundle.contains("undeclared.json"),"Resource presence did not follow declaration");
     write(root/"undeclared.json",data);rejects([&]{bundle.json("undeclared.json");});
-    write(root/"sample.json","{\"value\":43}");rejects([&]{bundle.json("sample.json");});
-    write(root/"sample.json",data+" ");rejects([&]{bundle.json("sample.json");});
+    write(root/"sample.json","{\"value\":43}");check(bundle.json("sample.json").at("value")==42,"Loaded JSON was replaced by a cache miss");
+    rejects([&]{tt::ResourceBundle fresh(root);fresh.json("sample.json");});
+    write(root/"sample.json",data+" ");check(bundle.json("sample.json").at("value")==42,"Loaded JSON checksum ran on a cache hit");
+    rejects([&]{tt::ResourceBundle fresh(root);fresh.json("sample.json");});
     write(root/"sample.json",data);
     for(const std::string name:{"../escape","/absolute","a/../sample.json","a\\sample.json","drive:sample","a//b"}){
         manifest(root,{{name,entry(data)}});rejects([&]{tt::ResourceBundle invalid(root);});
@@ -64,7 +66,12 @@ int main(int argc,char** argv){try{
     tt::ResourceBundle sharedOne(noModules),sharedTwo(noModules);
     check(&sharedOne.identity()==&sharedTwo.identity(),"Content consumers duplicated the validated manifest");
     write(optional/"font_glyphs.json","modified after Content creation");
-    rejects([&]{sharedOne.json("font_glyphs.json");});
+    const auto cachedGlyphs=sharedOne.jsonDocument("font_glyphs.json");
+    auto beforeCache=sharedOne.statistics();const auto repeatedGlyphs=sharedTwo.jsonDocument("font_glyphs.json");
+    auto afterCache=sharedOne.statistics();
+    check(cachedGlyphs.get()==repeatedGlyphs.get(),"Cached JSON readers received separate decoded objects");
+    check(beforeCache.fileReads==afterCache.fileReads && beforeCache.checksums==afterCache.checksums
+          && beforeCache.jsonDecodes==afterCache.jsonDecodes,"Repeated JSON access repeated resource work");
     write(optional/"font_glyphs.json",glyphs);
     for(const std::string name:{"story_programs.json","story_campaign.json"}){
         auto declared=optionalFiles;declared[name]=entry("declared but missing");manifest(optional,declared);
@@ -79,6 +86,41 @@ int main(int argc,char** argv){try{
     write(optional/"story.json",story);write(optional/"font.json",font);write(optional/"story_programs.json",registry);
     optionalFiles["story.json"]=entry(story);optionalFiles["font.json"]=entry(font);optionalFiles["story_programs.json"]=entry(registry);manifest(optional,optionalFiles);
     tt::Content independent(optional);check(tt::storySources(independent).size()==1&&independent.authoredGlyphs.contains("65601"),"Registry font still depended on character package existence");
+    // Two consumers of one Content share loaded objects; a second Content
+    // independently performs the first load for its own declared inputs.
+    const std::string cacheJson="{\"value\":\"first\"}",cacheBytes="first-binary";
+    tt::Json cacheFiles={{"font_glyphs.json",entry(glyphs)},{"cache.json",entry(cacheJson)},{"cache.bin",entry(cacheBytes)}};
+    const auto cacheRoot=root/"shared-cache";write(cacheRoot/"font_glyphs.json",glyphs);
+    write(cacheRoot/"cache.json",cacheJson);write(cacheRoot/"cache.bin",cacheBytes);manifest(cacheRoot,cacheFiles);
+    tt::Content sharedContent(cacheRoot);
+    tt::ResourceBundle readerOne(sharedContent),readerTwo(sharedContent);
+    beforeCache=readerOne.statistics();
+    const auto firstDocument=readerOne.jsonDocument("cache.json");
+    const auto firstData=readerOne.byteData("cache.bin");
+    afterCache=readerOne.statistics();
+    check(afterCache.fileReads-beforeCache.fileReads==2 && afterCache.checksums-beforeCache.checksums==2
+          && afterCache.jsonDecodes-beforeCache.jsonDecodes==1,"First resource access did not load, hash and decode once");
+    write(cacheRoot/"cache.json","{\"value\":\"modified\"}");write(cacheRoot/"cache.bin","modified-binary");
+    beforeCache=readerOne.statistics();
+    const auto repeatedDocument=readerTwo.jsonDocument("cache.json");
+    const auto repeatedData=readerTwo.byteData("cache.bin");
+    afterCache=readerOne.statistics();
+    check(beforeCache.fileReads==afterCache.fileReads && beforeCache.checksums==afterCache.checksums
+          && beforeCache.jsonDecodes==afterCache.jsonDecodes,"Cache hits repeated disk, hash or decode work");
+    check(firstDocument.get()==repeatedDocument.get() && firstData.get()==repeatedData.get()
+          && repeatedDocument->at("value")=="first" && *repeatedData==cacheBytes,"Cache readers did not share immutable objects");
+    const auto otherRoot=root/"other-cache";write(otherRoot/"font_glyphs.json",glyphs);
+    const std::string otherJson="{\"value\":\"second\"}",otherBytes="second-binary";
+    tt::Json otherFiles={{"font_glyphs.json",entry(glyphs)},{"cache.json",entry(otherJson)},{"cache.bin",entry(otherBytes)}};
+    write(otherRoot/"cache.json",otherJson);write(otherRoot/"cache.bin",otherBytes);manifest(otherRoot,otherFiles);
+    tt::Content otherContent(otherRoot);tt::ResourceBundle otherReader(otherContent);
+    beforeCache=otherReader.statistics();
+    const auto otherDocument=otherReader.jsonDocument("cache.json");const auto otherData=otherReader.byteData("cache.bin");
+    afterCache=otherReader.statistics();
+    check(afterCache.fileReads-beforeCache.fileReads==2 && afterCache.checksums-beforeCache.checksums==2
+          && afterCache.jsonDecodes-beforeCache.jsonDecodes==1,"Another Content did not load its own resources");
+    check(otherDocument.get()!=firstDocument.get() && otherData.get()!=firstData.get()
+          && otherDocument->at("value")=="second" && *otherData==otherBytes,"Content caches leaked across resource identities");
     // Read Python's real compiler output, including binary PCM and non-ASCII
     // input names, rather than only manifests generated by this test itself.
     const auto content=tt::fs::u8path(argv[1]);tt::ResourceBundle compiled(content);

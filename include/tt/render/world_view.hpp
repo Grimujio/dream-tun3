@@ -23,7 +23,7 @@ public:
     static std::array<uint16_t,64> palette(const Scene& scene);
 private:
     OriginalCharacterResources resources;
-    Json npcLayouts;
+    std::shared_ptr<const Json> npcLayouts;
     std::map<std::string,SpriteBank> characterImages;
 };
 }
