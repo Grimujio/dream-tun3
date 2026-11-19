@@ -22,11 +22,13 @@ struct WorldTreasure {
     unsigned cell=0,x=0,y=0;
     bool hasPosition=false,collected=false;
 };
+struct KeyItemView {
+    unsigned position=0,id=0;
+    bool empty() const {return id==0;}
+};
 class OriginalInventory {
 public:
     Json definitions;
-    std::array<uint8_t,36> keys{};
-    std::array<uint32_t,43> collected{};
     explicit OriginalInventory(const Content& content);
     OriginalInventory(const Content& content,const OriginalCharacterCatalog& catalog);
     bool add(unsigned item);
@@ -53,6 +55,7 @@ public:
     unsigned equipmentActor(unsigned characterId) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;
+    std::vector<KeyItemView> keyItems() const;
     bool collectWorldTreasure(unsigned map,unsigned cell);
     bool equip(OriginalCharacter& character,unsigned field,unsigned bagSlot);
     bool use(unsigned bagSlot,OriginalCharacter& character);
@@ -66,6 +69,8 @@ private:
     void commitCandidate(const OriginalInventory& candidate);
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
+    std::array<uint8_t,36> keys{};
+    std::array<uint32_t,43> collected{};
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;

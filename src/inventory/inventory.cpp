@@ -217,6 +217,12 @@ std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const
     }
     return result;
 }
+std::vector<KeyItemView> OriginalInventory::keyItems() const {
+    std::vector<KeyItemView> result;
+    result.reserve(keys.size());
+    for(unsigned position=0;position<keys.size();++position)result.push_back({position,keys[position]});
+    return result;
+}
 bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
     for(const auto& object:definitions.at("treasures").at("objects")){
         if(object.at("map_id").get<unsigned>()!=map||object.at("cell_index").get<unsigned>()!=cell)continue;

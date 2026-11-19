@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C03
-
-**封装关键物与宝物领取状态**
-
-- 目标：保留现有库存所有权，关键物和领取记录私有化，通过具名查询与领取操作工作。
-- 问题：关键物页解释 keys 容器；keys/collected 仍公开。
-- 定位：`include/tt/original_inventory.hpp; src/render/interface_view.cpp`。
-- 方案：提供关键物只读列表；外部全部通过已有领取查询/操作工作，再将 keys、collected 私有化；不重写已收拢的宝物领取。
-- 清理：删除 keys/collected 的外部读写及测试拨位；不以搬到新类作为完成。
-- 前置：—。
-- 验收：关键物显示与正常领取一致；宝物组件和关键物页定向检查。
-- 提交：`refactor(inventory): encapsulate key-item state`。
-
 ## C04
 
 **统一基础与扩展物品定义**
@@ -91,7 +78,7 @@
 - 定位：`tools/event_rewards.py; src/ui/treasure.cpp; src/story/campaign.cpp`。
 - 方案：编译及运行使用类型化 Reward，接入已有领域发放操作；同时切换动作解码、执行和宝物入口，删除位编码活动路径。
 - 清理：删除奖励类型位、低位 ID 拆包及现金反查表路径，整数编码只可在确有需要的外部解码边界存在。
-- 前置：C03,C04。
+- 前置：C04。
 - 验收：各奖励类型、拒绝及一次领取；事件/宝物定向组件。
 - 提交：`refactor(story): type reward payloads`。
 
@@ -234,7 +221,7 @@
 - 定位：`include/tt/world/session.hpp; include/tt/ui/field_interaction.hpp; src/ui/menu.cpp`。
 - 方案：按交互所需查询和操作提供窄接口，替换菜单/商店/宝物调用；世界保留流程装配职责，删除对应跨层友元。
 - 清理：删除已替代友元和字段转发，接口表达业务操作而非公开全部私有字段。
-- 前置：C03,C09,C46,C48,C49。
+- 前置：C09,C46,C48,C49。
 - 验收：所有现有交互仍可达；受影响菜单和事件组件。
 - 提交：`refactor(world): narrow interaction access`。
 

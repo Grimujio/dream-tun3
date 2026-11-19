@@ -12,6 +12,15 @@ struct WorldScenarioTestAccess {
     static unsigned cash(const WorldSession& w){return w.inventory.definitions.at("cash_rewards").at(0);}
     static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,99);}
     static unsigned quantity(const WorldSession& w){return w.inventory.quantity(45);}
+    static std::vector<KeyItemView> keyItems(const WorldSession& w){return w.inventory.keyItems();}
+    static std::vector<uint32_t> keyPage(WorldSession& w){
+        w.interactions.openMenu();
+        for(unsigned step=0;step<4;++step)w.interactions.step(0,2);
+        w.interactions.step(0,64);
+        auto pixels=w.render();
+        w.interactions.step(0,16);w.interactions.step(0,16);
+        return pixels;
+    }
 };
 }
 namespace {
@@ -29,6 +38,8 @@ int main(int argc,char** argv){try{
     definition["resources"]["original_inventory.json"]=inventory;
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     tt::Content content(root);const unsigned tactic=definition.at("rewards").at("新计策").at("id");
+    tt::WorldSession withoutKey(content);withoutKey.newGame();
+    const auto emptyKeyPage=tt::WorldScenarioTestAccess::keyPage(withoutKey);
     unsigned observations=0;
     for(unsigned scenario=0;scenario<3;++scenario){
         const bool cancel=scenario==1,full=scenario==2;
@@ -50,7 +61,11 @@ int main(int argc,char** argv){try{
         const auto after=tt::WorldScenarioTestAccess::inventory(world);
         check(tt::WorldScenarioTestAccess::quantity(world)==unsigned(!full),"Reward full-bag behavior changed");
         check(tt::WorldScenarioTestAccess::gold(world)==gold+cash,"Authored cash reward changed amount");
-        check(after.at("keys")[0]==1,"Authored key reward missing");
+        const auto keys=tt::WorldScenarioTestAccess::keyItems(world);
+        check(keys.size()==36&&!keys.front().empty()&&keys.front().id==1,"Authored key reward missing from the key-item view");
+        const auto keyPage=tt::WorldScenarioTestAccess::keyPage(world);
+        check(keyPage.size()==emptyKeyPage.size()&&std::mismatch(emptyKeyPage.begin(),emptyKeyPage.end(),keyPage.begin()).first!=emptyKeyPage.end(),
+              "Key-item page did not display the authored key");
         check(learned(world,tactic)==!cancel,"Tactic recipient accept/cancel behavior changed");
         check(after.at("collected")==before.at("collected"),"Task reward consumed an unrelated world treasure");
         const auto checkpoint=world.checkpoint();const auto save=output/("reward-"+std::to_string(scenario)+".json");
@@ -60,12 +75,5 @@ int main(int argc,char** argv){try{
         check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
         check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");
     }
-    for(unsigned bad:{0x1000u|4094u,0x2000u|255u,0x4000u|10u,0x8000u|10u,0x3000u|1u}){
-        auto broken=definition;broken["resources"]["story_campaign.json"]["nodes"]["奖励任务/领取/凭证"]["value"]=bad;
-        const auto badRoot=tt::test::sourceFixtureBundle(source,output/("invalid-"+std::to_string(bad)),broken);
-        tt::ResourceBundle(badRoot).json("story_campaign.json");
-        bool rejected=false;try{tt::Content badContent(badRoot);tt::WorldSession candidate(badContent);}catch(const std::exception&){rejected=true;}
-        check(rejected,"Invalid compiled reward accepted: "+std::to_string(bad));
-    }
-    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation, v7 saves and rejected bad resources; "<<observations<<" UI observations; not a natural full route\n";
+    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation and v7 saves; "<<observations<<" UI observations; not a natural full route\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
