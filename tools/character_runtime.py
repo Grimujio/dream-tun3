@@ -18,6 +18,41 @@ def tile_pixel(data, tile, x, y):
     return byte & 15 if x & 1 else byte >> 4
 
 
+def compose_flare(descriptor, pixels, roles, source_art, files):
+    """Fill the original character flare frames with the shared skill artwork."""
+    effect = next(effect for effect in source_art['skill_effects'].values()
+                  if effect['family'] == 'hero_flare')
+    tiles = files[source_art['banks'][effect['tiles']]['file']]
+    effect_tile_start = 0x41B
+    effect_palette_role = 256 + 3 * 16
+    colors = [(0, 0, 0)] * 3 + [rgb(word) for word in effect['palette']]
+    pixels, roles = bytearray(pixels), bytearray(roles)
+
+    for frame_id, _ in descriptor['clips']['flare']['frames']:
+        frame = descriptor['frames'][str(frame_id)]
+        source_parts = source_art['frames'][str(frame['source_frame'])]['parts']
+        for part, source in zip(frame['parts'], source_parts, strict=True):
+            attribute = source['attribute']
+            if ((attribute >> 13) & 3) != 3:
+                continue
+            if any(part[field] != source[field] for field in ('x', 'y', 'width', 'height')):
+                raise ValueError(f'Flare part geometry mismatch in frame {frame_id}')
+            width, height = part['width'], part['height']
+            first_tile = (attribute & 0x7FF) - effect_tile_start
+            if first_tile < 0 or (first_tile + width * height // 64) * 32 > len(tiles):
+                raise ValueError(f'Flare part outside the effect bank in frame {frame_id}')
+            for y in range(height):
+                sy = height - 1 - y if attribute & 0x1000 else y
+                for x in range(width):
+                    sx = width - 1 - x if attribute & 0x800 else x
+                    tile = first_tile + (sx // 8) * (height // 8) + sy // 8
+                    color = tile_pixel(tiles, tile, sx % 8, sy % 8)
+                    offset = part['offset'] + y * width + x
+                    pixels[offset * 4:offset * 4 + 4] = bytes((*colors[color], 255 if color else 0))
+                    struct.pack_into('>H', roles, offset * 2, effect_palette_role + color)
+    return bytes(pixels), bytes(roles)
+
+
 class Sprites:
     def __init__(self, prefix):
         self.prefix = prefix

@@ -127,12 +127,20 @@ def compile_packages(source,documents,resource_files):
                 descriptor=read(authored+'.json')
                 if descriptor.get('schema')!=1 or descriptor.get('format')!='rgba8':
                     raise ValueError(f'Invalid character RGBA descriptor: {authored}')
+                raster={}
                 for field,extension in (('pixels','.rgba'),('bindings','.roles')):
                     path=authored+extension
                     data=source_file(source,path).read_bytes()
                     inputs['editable/'+path]=hashlib.sha256(data).hexdigest()
-                    put(prefix+extension,data)
+                    raster[field]=data
                     descriptor[field]=prefix+extension
+                battle_art=documents['original_battle_art.json']
+                original_actor=battle_art['party'].get(str(package['battle_actor_id']))
+                if area=='battle' and original_actor and 'flare' in descriptor['clips']:
+                    from character_runtime import compose_flare
+                    raster['pixels'],raster['bindings']=compose_flare(
+                        descriptor,raster['pixels'],raster['bindings'],battle_art,resource_files)
+                for field,data in raster.items():put(descriptor[field],data)
                 put(prefix+'.json',encode(descriptor))
         codec=package['definition']['codec']
         if codec!='native-v1':raise ValueError('Unknown character definition codec: '+codec)

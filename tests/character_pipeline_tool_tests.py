@@ -10,10 +10,33 @@ import unittest
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from character_runtime import authored, UNBOUND
+from character_runtime import authored, compose_flare, UNBOUND
+from resource_pipeline import open_indices, pack_tiles
 
 
 class CharacterPipelineTests(unittest.TestCase):
+    def test_original_flare_frames_include_visible_shared_art(self):
+        source = Path(__file__).resolve().parents[1] / 'editable_assets'
+        art = json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8'))
+        bank = art['banks'][art['skill_effects']['85']['tiles']]['file']
+        image = open_indices(source / 'graphics/battle/effect-185402-00.png', (128, 56))
+        files = {bank: pack_tiles(image, art['banks'][art['skill_effects']['85']['tiles']]['bytes'] // 32, 16)}
+        for directory in sorted((source / 'characters/raster').iterdir()):
+            with self.subTest(character=directory.name):
+                descriptor = json.loads((directory / 'battle.json').read_text(encoding='utf-8'))
+                source_pixels = (directory / 'battle.rgba').read_bytes()
+                source_roles = (directory / 'battle.roles').read_bytes()
+                pixels, roles = compose_flare(descriptor, source_pixels, source_roles, art, files)
+                first_frame = descriptor['frames'][str(descriptor['clips']['flare']['frames'][0][0])]
+                flame = first_frame['parts'][0]
+                begin = flame['offset']
+                end = begin + flame['width'] * flame['height']
+                visible = [index for index in range(begin, end) if pixels[index * 4 + 3]]
+                self.assertTrue(visible)
+                self.assertTrue(all(305 <= int.from_bytes(roles[i * 2:i * 2 + 2], 'big') <= 319 for i in visible))
+                self.assertEqual(pixels[:begin * 4], source_pixels[:begin * 4])
+                self.assertEqual(len(pixels), len(source_pixels))
+
     def test_full_rgba_world_battle_and_alpha_survive_compilation(self):
         root=Path(__file__).resolve().parents[1]
         manifest=json.loads((root/'editable_assets/characters/packages.json').read_text(encoding='utf-8'))
