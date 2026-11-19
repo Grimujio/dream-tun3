@@ -8,7 +8,7 @@ void WorldSession::beginDialogueSegment() {
     dialogue.token=dialogue.count=dialogue.origin=0;dialogue.opening=1;dialogue.closing=false;dialogue.closeFrame=0;dialogue.waiting=false;dialogue.choice=false;dialogue.glyphs.fill(-1);dialogue.ink.fill(15);textInk=15;
     dialogue.speed=dialogue.fromEvent?3:0;
     dialogue.placement=0;
-    if(const auto name=instances.forRole(formationRole(0))){
+    if(const auto name=instances.forRole(SceneActorSource::Party,formationRole(0))){
         const auto& player=instances.actor(*name).position;
         const int sx=player.x-camera.x(),sy=player.y-camera.y();
         dialogue.placement=(sy>96?1:0)|(sx<=64?2:0);

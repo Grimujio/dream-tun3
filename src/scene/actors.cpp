@@ -19,9 +19,9 @@ const SceneActor& SceneActors::actor(const std::string& name) const {
     if(found==state.actors.end())throw std::runtime_error("Unknown scene actor: "+name);
     return *found;
 }
-std::optional<std::string> SceneActors::forRole(const std::string& role) const {
+std::optional<std::string> SceneActors::forRole(SceneActorSource source,const std::string& role) const {
     if(role.empty())throw std::runtime_error("Empty scene role query");
-    const auto found=std::find_if(state.actors.begin(),state.actors.end(),[&](const auto& value){return value.role==role;});
+    const auto found=std::find_if(state.actors.begin(),state.actors.end(),[&](const auto& value){return value.source==source&&value.role==role;});
     if(found==state.actors.end())return {};
     return found->name;
 }
@@ -39,16 +39,25 @@ void SceneActors::validateActor(const SceneActor& value) const {
     }else throw std::runtime_error("Unknown scene actor reference kind");
     if(value.lifetime!=SceneActorLifetime::Layout&&value.lifetime!=SceneActorLifetime::Transient)
         throw std::runtime_error("Unknown scene actor lifetime");
+    if(value.source==SceneActorSource::Party){
+        if(value.reference.kind!=SceneActorKind::Character||value.lifetime!=SceneActorLifetime::Layout||value.role.empty())
+            throw std::runtime_error("Invalid formal party scene actor: "+value.name);
+    }else if(value.source==SceneActorSource::Map&&value.reference.kind!=SceneActorKind::Npc)
+        throw std::runtime_error("Map scene actor is not an NPC: "+value.name);
+    else if(value.source==SceneActorSource::Map&&value.lifetime!=SceneActorLifetime::Layout)
+        throw std::runtime_error("Map scene actor is not layout-owned: "+value.name);
     if(value.visibility!=SceneActorVisibility::Visible&&value.visibility!=SceneActorVisibility::Hidden&&value.visibility!=SceneActorVisibility::Blink)
         throw std::runtime_error("Unknown scene actor visibility");
 }
 void SceneActors::validate(const SceneActorSnapshot& candidate) const {
     if(candidate.actors.size()>65536)throw std::runtime_error("Scene instance count outside supported range");
-    std::set<std::string> names,roles;
+    std::set<std::string> names;
+    std::set<std::pair<SceneActorSource,std::string>> roles;
     for(const auto& value:candidate.actors){
         validateActor(value);
         if(!names.insert(value.name).second)throw std::runtime_error("Duplicate scene actor: "+value.name);
-        if(!value.role.empty()&&!roles.insert(value.role).second)throw std::runtime_error("Duplicate scene role: "+value.role);
+        if(!value.role.empty()&&!roles.emplace(value.source,value.role).second)
+            throw std::runtime_error("Duplicate scene role for actor source: "+value.role);
     }
 }
 void SceneActors::restore(SceneActorSnapshot candidate){
@@ -60,10 +69,6 @@ void SceneActors::place(SceneActor value){
     const auto found=std::find_if(candidate.actors.begin(),candidate.actors.end(),[&](const auto& current){return current.name==value.name;});
     if(found==candidate.actors.end())candidate.actors.push_back(std::move(value));else *found=std::move(value);
     restore(std::move(candidate));
-}
-void SceneActors::spawn(std::string name,SceneActorReference reference,ScenePosition position){
-    if(contains(name))throw std::runtime_error("Duplicate scene actor: "+name);
-    place(SceneActor{std::move(name),reference,std::move(position),SceneActorLifetime::Transient});
 }
 void SceneActors::erase(const std::string& name){
     auto candidate=state;
@@ -81,14 +86,10 @@ void SceneActors::applyPositions(const std::vector<std::pair<std::string,ScenePo
     }
     using std::swap;swap(state,candidate);
 }
-void SceneActors::removeTransient(const std::string& name){
-    if(actor(name).lifetime!=SceneActorLifetime::Transient)throw std::runtime_error("Expected a transient scene actor: "+name);
+void SceneActors::remove(SceneActorSource source,const std::string& name){
+    const auto& value=actor(name);
+    if(value.source!=source)throw std::runtime_error("Scene actor belongs to another source: "+name);
     erase(name);
-}
-void SceneActors::clearTransients(){
-    auto candidate=state;
-    candidate.actors.erase(std::remove_if(candidate.actors.begin(),candidate.actors.end(),[](const auto& value){return value.lifetime==SceneActorLifetime::Transient;}),candidate.actors.end());
-    if(candidate.actors.size()!=state.actors.size())restore(std::move(candidate));
 }
 void SceneActors::clear(){restore({});}
 }

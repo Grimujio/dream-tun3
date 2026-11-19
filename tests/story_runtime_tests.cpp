@@ -27,7 +27,7 @@ struct WorldScenarioTestAccess {
     static void tick(WorldSession& world){++world.frame;world.updateMotion();}
     static void message(WorldSession& world,const std::string& id,bool choice=false){world.beginMessage(id,choice);}
     static void dialogue(WorldSession& world,const Json& profile){world.startDialogue(profile,true);}
-    static void cleanup(WorldSession& world){world.clearSceneTransients();}
+    static void cleanup(WorldSession& world){world.clearStoryActors();}
     static void priorCast(WorldSession& world){
         world.stageNativeCast(Json::array({{{"op","place_actor"},{"actor","fixture.old_cast"},{"reference",{{"kind","npc"},{"id",3}}},{"position",{96,128,0}}}}));
         auto at=world.instances.actor("fixture.original_guest").position;at.x+=4;world.instances.setPosition("fixture.original_guest",at);

@@ -47,7 +47,11 @@ struct WorldScenarioTestAccess {
     static ScenePosition moveGuest(WorldSession& w){const auto actor=w.instances.actor("fixture.guest");auto at=actor.position;at.x+=4;w.instances.setPosition(actor.name,at);return actor.position;}
     static void restoreGuest(WorldSession& w,ScenePosition old){w.instances.setPosition("fixture.guest",old);}
     static auto castBackup(const WorldSession& w){return w.nativeCastBase;}
-    static void faultCastBackup(WorldSession& w,bool geometry){if(geometry)w.nativeCastBase->actors.front().position.x=1048577;else w.nativeCastBase->actors.front().reference.kind=SceneActorKind(99);}
+    static void faultCastBackup(WorldSession& w,bool geometry){
+        auto& actors=w.nativeCastBase->actors;
+        if(actors.empty())actors.push_back({"invalid.backup",SceneActorReference::npc(27),{},SceneActorLifetime::Layout,SceneActorSource::Story});
+        if(geometry)actors.front().position.x=1048577;else actors.front().reference.kind=SceneActorKind(99);
+    }
     static void repairCastBackup(WorldSession& w,const std::optional<SceneCastBackup>& backup){w.nativeCastBase=backup;}
     static Json transaction(const WorldSession& w){
         Json backup=nullptr;
@@ -148,7 +152,10 @@ int main(int argc,char** argv){try{
             }
         }
         check(world.canSave()&&world.failure().empty()&&grid&&pixel&&parallel&&choice,"Ensemble sequence/choice did not complete");
-        check(world.sceneActors().encode()==base&&world.party().encode()==permanent,"Cast release/end did not restore original scene and permanent party");
+        check(world.sceneActors().encode()==base&&world.party().encode()==permanent,
+              "Cast release/end did not restore original scene and permanent party: "
+              +tt::Json::diff(base,world.sceneActors().encode()).dump()+" / "
+              +tt::Json::diff(permanent,world.party().encode()).dump());
         const auto progress=tt::WorldScenarioTestAccess::progress(world);check(progress.at("演出任务/完成")==1&&progress.at("演出任务/选择")==unsigned(chooseNo?2:1),"Choice followed wrong named branch");
         const auto save=world.checkpoint();auto loaded=tt::WorldSession::fromCheckpoint(content,save);check(loaded->sceneActors().encode()==base,"Cleaned ensemble checkpoint retained actors");
     }

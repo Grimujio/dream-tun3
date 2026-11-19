@@ -12,7 +12,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
     if(!maps.contains(key))throw std::runtime_error("Missing NPC map: "+key);
     auto snapshot=actors.snapshot();
     snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[](const SceneActor& actor){
-        return actor.reference.kind==SceneActorKind::Npc&&actor.lifetime==SceneActorLifetime::Layout;
+        return actor.source==SceneActorSource::Map;
     }),snapshot.actors.end());
     const auto override=npcVisibility.find(map);
     for(const auto& row:maps.at(key).at("actors")){
@@ -20,7 +20,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
         const std::string name=row.at("name");
         ScenePosition position{at.at(0).get<int>(),at.at(1).get<int>(),at.at(2).get<uint8_t>(),
                                row.at("facing").get<uint8_t>(),row.at("conversation").get<std::string>()};
-        SceneActor actor{name,SceneActorReference::npc(row.at("graphic").get<unsigned>()),std::move(position),SceneActorLifetime::Layout};
+        SceneActor actor{name,SceneActorReference::npc(row.at("graphic").get<unsigned>()),std::move(position),SceneActorLifetime::Layout,SceneActorSource::Map};
         actor.role=row.value("role",std::string());
         actor.layout=row.at("layout").get<std::string>();
         const bool visible=override==npcVisibility.end()?row.at("visible").get<bool>():override->second.count(name)!=0;

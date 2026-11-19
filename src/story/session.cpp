@@ -21,11 +21,11 @@ void WorldSession::applySceneParticipants(const Json& instruction){
         for(const auto& action:declaration.at("operations"))actions.push_back(&action);
     }
     if(actions.empty())return;
-    auto previousInstances=instances;auto base=nativeCastBase;auto names=nativeCastNames;auto pending=pendingMotion;
+    auto previousInstances=instances;auto base=nativeCastBase;auto names=nativeCastNames;auto storyNames=storyActorNames;auto pending=pendingMotion;
     try{
         Json placements=Json::array();
         for(const auto* selected:actions)if(selected->at("op")=="place_actor")placements.push_back(*selected);
-        if(!placements.empty()){clearSceneTransients();stageNativeCast(placements);}
+        if(!placements.empty())stageNativeCast(placements);
         for(const auto* selected:actions){
             const auto& action=*selected;if(action.at("op")!="move_actor")continue;
             const auto actor=action.at("actor").get<std::string>();if(!instances.contains(actor))continue;
@@ -34,6 +34,6 @@ void WorldSession::applySceneParticipants(const Json& instruction){
             pendingMotion->targets.push_back({actor,position[0].get<int>(),position[1].get<int>(),position[2].get<uint8_t>()});
             if(std::find(pendingMotion->participants.begin(),pendingMotion->participants.end(),actor)==pendingMotion->participants.end())pendingMotion->participants.push_back(actor);
         }
-    }catch(...){instances=std::move(previousInstances);nativeCastBase=std::move(base);nativeCastNames=std::move(names);pendingMotion=std::move(pending);throw;}
+    }catch(...){instances=std::move(previousInstances);nativeCastBase=std::move(base);nativeCastNames=std::move(names);storyActorNames=std::move(storyNames);pendingMotion=std::move(pending);throw;}
 }
 }

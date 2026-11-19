@@ -80,6 +80,7 @@ private:
     std::optional<MovementRequest> pendingMotion;
     std::optional<SceneCastBackup> nativeCastBase;
     std::set<std::string> nativeCastNames;
+    std::set<std::string> storyActorNames;
     BattleSession combat;
     OriginalInventory inventory;
     LootProgress lootProgress;
@@ -172,14 +173,14 @@ private:
     void interact();
     const SceneActor& leader() const;
     const SceneActor& actorForRole(const std::string& role) const;
+    std::optional<std::string> actorForScriptRole(const std::string& role) const;
     std::string formationRole(size_t seat) const;
     SceneActorVisibility visibilityForRole(const std::string& role) const;
     std::vector<std::string> partyInstances() const;
-    void placeRoleActor(const std::string& role,SceneActorReference reference,ScenePosition position);
     void synchronizeFormation(const PartySnapshot& party,SceneActors& scene) const;
     void queueRoleMovement(const Json& instruction);
     void queueRoleStep(const Json& instruction);
-    void clearSceneTransients();
+    void clearStoryActors();
     void stageNativeCast(const Json& operations);
     void restoreNativeCast();
     void beginNamedMovement(const Json& instruction);

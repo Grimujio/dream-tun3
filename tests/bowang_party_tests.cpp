@@ -16,7 +16,11 @@ struct WorldScenarioTestAccess {
     static void beginArrow(WorldSession& world){
         // The wound story removes its staged Liu Bei actor even when the formal
         // leader has already changed; exercise that independent state.
-        auto party=world.roster;party.setFormation({2,3,4,5,1,0,0,0});world.commitPartyChange(party.snapshot());
+        auto party=world.roster;party.setFormation({2,3,4,5,1,0,0,0});
+        for(const unsigned id:{2,3,4,5}){
+            party.replaceRecord(id,world.rules.createCharacter(id,99));
+        }
+        world.commitPartyChange(party.snapshot());
         world.startEvent(0,26);
     }
 };
@@ -25,7 +29,7 @@ namespace {
 void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}
 void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int x,int y){
     const auto& scene=world.sceneActors();
-    const auto name=scene.forRole(role);
+    const auto name=scene.forRole(tt::SceneActorSource::Story,role);
     check(bool(name),std::string("Missing staged actor: ")+role);
     const auto& actor=scene.actor(*name);
     check(actor.reference.kind==tt::SceneActorKind::Npc&&actor.reference.id==npc&&!actor.followsParty,
@@ -78,7 +82,8 @@ int main(int argc,char** argv){try{
     }
     check(world.failure().empty(),"Bowang story failed: "+world.failure());
     check(openingCast&&victoryCast,"Did not reach both Cao Ren dialogue checkpoints");
-    check(!world.sceneActors().forRole(u8"博望坡曹仁")&&!world.sceneActors().forRole(u8"博望坡夏侯惇"),
+    check(!world.sceneActors().forRole(tt::SceneActorSource::Story,u8"博望坡曹仁")
+          &&!world.sceneActors().forRole(tt::SceneActorSource::Story,u8"博望坡夏侯惇"),
           "Bowang enemies remained in the field after the cutscene");
     check(count==2&&world.freeToMove(),"Bowang two-boss sequence did not complete: count="+std::to_string(count)+" node="+world.eventNode()+" op="+world.observe().at("last_operation").get<std::string>()+" event="+world.observe().at("event").dump()+" motion="+world.observe().at("motion").dump());
     check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),
@@ -95,9 +100,9 @@ int main(int argc,char** argv){try{
                 check(world.battle().state.kind==51,"Arrow story used the wrong battle");
                 check(world.battle().state.characterOrder()==std::array<uint8_t,4>{2,3,4,5},
                       "Arrow story battle did not follow the non-Liu formal team order");
-                for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,false))
-                    world.battleCommand({actor,0,*target,0});
             }
+            for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,false))
+                world.battleCommand({actor,0,*target,0});
         }
         arrowWasBattle=world.battling();world.step(arrowFrames%17?0:64);
     }

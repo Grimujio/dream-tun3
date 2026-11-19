@@ -28,7 +28,7 @@ void WorldSession::beginScriptedWalk(const Json& instruction){
             if(id==formation.front()||std::find(formation.begin(),formation.end(),id)==formation.end())
                 throw std::runtime_error("Walk follower is not in the formal party");
             const auto found=std::find_if(instances.snapshot().actors.begin(),instances.snapshot().actors.end(),
-                [&](const SceneActor& actor){return actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id&&actor.followsParty;});
+                [&](const SceneActor& actor){return actor.source==SceneActorSource::Party&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id&&actor.followsParty;});
             if(found==instances.snapshot().actors.end()||!selected.insert(found->name).second)
                 throw std::runtime_error("Walk follower is not a distinct active scene actor");
             const int finalX=found->position.x+offsetX,finalY=found->position.y+offsetY;

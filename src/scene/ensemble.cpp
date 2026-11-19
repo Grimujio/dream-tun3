@@ -29,8 +29,8 @@ const SceneActor& namedSceneActor(const SceneActors& actors,const Json& target){
     if(target.contains("lifetime")){
         if(target.at("lifetime")!="layout")throw std::runtime_error("Unsupported existing scene actor lifetime");
         const auto& reference=target.at("reference");
-        if(reference.at("kind")!="npc"||actor.lifetime!=SceneActorLifetime::Layout||actor.reference.kind!=SceneActorKind::Npc||actor.reference.id!=reference.at("id"))throw std::runtime_error("Existing NPC target identity mismatch");
-    }else if(actor.lifetime!=SceneActorLifetime::Transient)throw std::runtime_error("Expected a transient scene actor");
+        if(reference.at("kind")!="npc"||actor.source!=SceneActorSource::Story||actor.lifetime!=SceneActorLifetime::Layout||actor.reference.kind!=SceneActorKind::Npc||actor.reference.id!=reference.at("id"))throw std::runtime_error("Existing NPC target identity mismatch");
+    }else if(actor.source!=SceneActorSource::Story||actor.lifetime!=SceneActorLifetime::Transient)throw std::runtime_error("Expected a transient scene actor");
     return actor;
 }
 
@@ -79,19 +79,19 @@ SceneCastBackup placeSceneActors(SceneActors& actors,const Json& operations){
         if(kind=="character"){
             if(!characters.insert(id).second)throw std::runtime_error("Duplicate character in scene placement batch");
             auto snapshot=candidate.snapshot();
-            for(const auto& actor:snapshot.actors)if(actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id){
+            for(const auto& actor:snapshot.actors)if(actor.source==SceneActorSource::Story&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id){
                 displaced.actors.push_back(actor);
                 if(!actor.role.empty()){
                     if(!inheritedRole.empty())throw std::runtime_error("Character occupies multiple scene roles: "+name);
                     inheritedRole=actor.role;
                 }
             }
-            snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[&](const auto& actor){return actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id;}),snapshot.actors.end());
+            snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[&](const auto& actor){return actor.source==SceneActorSource::Story&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id;}),snapshot.actors.end());
             candidate.restore(std::move(snapshot));
         }
         const auto& at=action.at("position");
         if(!at.is_array()||at.size()!=3)throw std::runtime_error("Scene actor needs x, y and pose");
-        SceneActor instance{name,reference,{coordinate(at[0]),coordinate(at[1]),uint8_t(json_checks::bounded(at[2],16)),255,{}},SceneActorLifetime::Transient};
+        SceneActor instance{name,reference,{coordinate(at[0]),coordinate(at[1]),uint8_t(json_checks::bounded(at[2],16)),255,{}},SceneActorLifetime::Transient,SceneActorSource::Story};
         instance.role=action.contains("role")?action.at("role").get<std::string>():inheritedRole;
         if(action.contains("layout"))instance.layout=action.at("layout").get<std::string>();
         if(action.contains("follows_party")){

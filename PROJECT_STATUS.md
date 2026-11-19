@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-关键物与宝物领取记录由库存私有持有。关键物页消费只读 `KeyItemView`，宝物绘制与测试经具名 `WorldTreasure` 查询和正式领取操作访问。
+场景实例已按队伍投影、地图 NPC 与剧情演员三种来源管理；角色查询、走位、清理、转场和场景实例序列化使用各自所有权边界。
 
 ## 当前阻断
 
@@ -10,15 +10,18 @@
 
 ## 实际验证范围
 
-- 在独立 `build/c03` 中完成 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
-- `event_reward` 通过正式事件获得关键物，打开关键物页并比对显示；`field_treasure` 经真实交互核对未领/已领状态与开合罐绘制。
-- `current_source_fixtures`、`event_reward`、`field_treasure` 均通过。未运行完整自然路线、逐图回归和发布打包检查。
+- 在独立 `build/c52` 中完成 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
+- `bowang_party`、`ensemble_event`、`scene_motion` 通过；额外运行 `story_runtime` 覆盖剧情参与者的创建、移动与清理。
+- 未运行完整自然路线、逐图回归和发布打包检查。
 
 ## 当前指纹
 
 - 资源输入身份 `7938d9396ae37e3a4a094d1f99e303288d8caf6962e828ef94c5c6abe7ee69d4`
 - 资源内容身份 `d6ff1f0e520fdfea647853b3ea1d871b28a03ae287d6cf5efe6fb64a3cbd41df`
 - 资源清单 SHA256 `9632c3eb8ec5f5d4cc4b002fec3dfe22b10f82c6c272f123580bc46516cfa6cd`
-- `include/tt/original_inventory.hpp` SHA256 `9654e9d57ff1579709f0e2c6e9155643d73174acbb36c9609beb869ead0ffe41`
-- `src/inventory/inventory.cpp` SHA256 `8782249eacdd9181e36648df8c7ce7435d3ba4eee73eddc2cae74f1284226cbb`
-- `src/render/interface_view.cpp` SHA256 `4678098c27028bca16e4681721e2fe5c945d44e172ce1e7192769cee33d6d2b4`
+- `include/tt/scene/actors.hpp` SHA256 `2f08faffb47008756648f444d67860ff7e277fa66e3cf71aeeb11d5ef708832f`
+- `include/tt/world/session.hpp` SHA256 `3fdc9c159fc9923fd219d0365dab5b96b1314210b4a17c5e59b9465bee7bd939`
+- `src/scene/actors.cpp` SHA256 `10797a332ffd40634f0c0403526731e5509e7c7aca0b5e5a31f1fb66f5f63b4a`
+- `src/scene/actor_codec.cpp` SHA256 `e81dc7966effc2327288f297568fccaf42afb70070148c64a0c39ec708f69e52`
+- `src/world/actors.cpp` SHA256 `d594baa671ee4390e529379f12c1204b5ef86d8f9dd0b6d29bef5f18c01c4ead`
+- `src/world/scene_motion.cpp` SHA256 `ac794d26bd9012c7aeaf6cddbbb05ecc62af5871964abae69ff6a91eb63c6539`

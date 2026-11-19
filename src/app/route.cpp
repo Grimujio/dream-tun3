@@ -27,7 +27,7 @@ struct Route {
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
     const tt::ScenePosition& position() const {
-        const auto name=world.sceneActors().forRole(leaderRole);
+        const auto name=world.sceneActors().forRole(tt::SceneActorSource::Party,leaderRole);
         if(!name)throw std::runtime_error("Route needs a present leader");
         return world.sceneActors().actor(*name).position;
     }

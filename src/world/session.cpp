@@ -19,7 +19,7 @@ WorldSession::WorldSession(const Content& c):content(c),resources(c),rules(c),ro
 void WorldSession::newGame(){
     worldMapPixels.clear();
     presentedPartyRoles={formationRole(0)};
-    instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();
+    instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
     progressFlags.clear();conversationStages.clear();npcVisibility.clear();std::fill(attributes.begin(),attributes.end(),0);
@@ -126,7 +126,7 @@ void WorldSession::step(uint8_t held){
         }
         updateMotion();updateNpcRoaming();updateReactions();
         FieldContext context;context.frame=frame;
-        if(const auto name=instances.forRole(formationRole(0))){
+        if(const auto name=instances.forRole(SceneActorSource::Party,formationRole(0))){
             const auto& player=instances.actor(*name).position;
             context.player=std::array<uint16_t,2>{uint16_t(player.x),uint16_t(player.y)};
         }else if(!eventRunning)throw std::runtime_error("Field has no leader outside an event");

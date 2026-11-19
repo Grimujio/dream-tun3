@@ -29,17 +29,18 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             position.pose=uint8_t(json_checks::bounded(at[2],16));
             position.direction=uint8_t(json_checks::bounded(row.at("facing"),255));
             position.conversation=row.at("conversation").get<std::string>();
-            SceneActor actor{"role/"+role,reference,std::move(position),SceneActorLifetime::Layout};
+            SceneActor actor{"role/"+role,reference,std::move(position),SceneActorLifetime::Layout,SceneActorSource::Story};
             actor.role=role;
             actor.visibility=visibilityForRole(role);
             const auto& following=events.at("following_roles");
             actor.followsParty=std::find(following.begin(),following.end(),Json(role))!=following.end();
             const auto& layouts=events.at("role_layouts");
             if(layouts.contains(role))actor.layout=layouts.at(role).get<std::string>();
-            if(const auto prior=candidate.forRole(role))candidate.erase(*prior);
+            if(const auto prior=candidate.forRole(SceneActorSource::Story,role))candidate.erase(*prior);
             candidate.place(std::move(actor));
         }
         instances=std::move(candidate);
+        for(const auto& name:declared)storyActorNames.insert("role/"+name);
         presentedPartyRoles=std::move(presented);
     }
     else if(op=="move_roles")queueRoleMovement(instruction);
@@ -60,7 +61,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
     }
     else if(op=="set_pose"||op=="position_actor"){
         const auto role=instruction.at("actor").get<std::string>();
-        if(const auto name=instances.forRole(role)){
+        if(const auto name=actorForScriptRole(role)){
             auto position=instances.actor(*name).position;
             if(op=="set_pose"){
                 position.pose=uint8_t(json_checks::bounded(instruction.at("pose"),16));
@@ -73,13 +74,17 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         }
     }
     else if(op=="remove_actor"){
-        if(const auto name=instances.forRole(instruction.at("actor").get<std::string>()))instances.erase(*name);
+        if(const auto name=actorForScriptRole(instruction.at("actor").get<std::string>())){
+            const auto source=instances.actor(*name).source;
+            instances.remove(source,*name);
+            if(source==SceneActorSource::Story)storyActorNames.erase(*name);
+        }
         immediate=true;
     }
     else if(op=="reaction"){
         std::vector<std::array<int,2>> positions;
         for(const auto& role:instruction.at("actors"))
-            if(const auto name=instances.forRole(role.get<std::string>())){
+            if(const auto name=actorForScriptRole(role.get<std::string>())){
                 const auto& position=instances.actor(*name).position;
                 positions.push_back({position.x,position.y});
             }
@@ -93,7 +98,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         pendingBattleFormation=participants;
     }
     else if(op=="restore_party"){
-        clearSceneTransients();
+        clearStoryActors();
         auto candidate=instances;
         synchronizeFormation(roster.snapshot(),candidate);
         instances=std::move(candidate);
@@ -129,6 +134,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         for(const auto& role:allowed)
             policy[role]=hidden.count(role)?SceneActorVisibility::Hidden:SceneActorVisibility::Visible;
         for(auto& actor:scene.actors){
+            if(actor.source!=SceneActorSource::Party)continue;
             const auto found=policy.find(actor.role);
             if(found!=policy.end())actor.visibility=found->second;
         }

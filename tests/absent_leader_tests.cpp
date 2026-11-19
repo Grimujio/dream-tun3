@@ -11,7 +11,7 @@ struct WorldScenarioTestAccess {
         world.eventReady=false;
     }
     static void removeLeader(WorldSession& world){
-        const auto name=world.instances.forRole(world.formationRole(0));
+        const auto name=world.instances.forRole(SceneActorSource::Party,world.formationRole(0));
         if(!name)throw std::runtime_error("Opening has no leader");
         world.instances.erase(*name);
     }

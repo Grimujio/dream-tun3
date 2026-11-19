@@ -33,7 +33,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         narration.begin(definitions.at("messages").at(std::to_string(value)));lastMessage="narration/"+std::to_string(value);eventReady=false;
     }
     else if(op=="credits"){credits.begin();eventReady=false;}
-    else if(op=="ending_card"){clearSceneTransients();restoreRetainedParty();credits.beginEnding();completed=true;eventReady=false;}
+    else if(op=="ending_card"){clearStoryActors();restoreRetainedParty();credits.beginEnding();completed=true;eventReady=false;}
     else if(op=="treasure"||op=="select_party_tactic"){
         interactions.openTreasure(value,op=="select_party_tactic");
     }
@@ -107,8 +107,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         auto actors=instances;auto nextCamera=camera;
         if(preparedScene){
             if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot commit a scene during movement");
-            if(nativeCastBase)restoreSceneCast(actors,*nativeCastBase,nativeCastNames);
-            actors.clearTransients();applyMetadata(candidate,actors,nextCamera);
+            clearStoryActors();actors=instances;applyMetadata(candidate,actors,nextCamera);
         }
         auto npcs=planNpcLayout(destination,actors);
         // Keep the unused workspace tail, as the original transition did.
@@ -117,7 +116,6 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         const auto palette=WorldView::palette(candidate);
         // All fallible resource/planning work precedes publication. A rejected
         // commit retains the prepared scene so a corrected resource can retry.
-        if(preparedScene){nativeCastBase.reset();nativeCastNames.clear();}
         scene=std::move(candidate);preparedScene.reset();instances=std::move(npcs);camera=std::move(nextCamera);
         mapId=uint16_t(destination);visualId=uint16_t(visual);
         attributes=std::move(terrain);field=std::move(nextField);targetPalette=palette;

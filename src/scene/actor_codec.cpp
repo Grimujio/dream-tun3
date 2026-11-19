@@ -7,17 +7,18 @@ Json SceneActors::encode() const {
     for(const auto& actor:state.actors){
         const auto& position=actor.position;
         const auto visibility=actor.visibility==SceneActorVisibility::Visible?"visible":actor.visibility==SceneActorVisibility::Hidden?"hidden":"blink";
-        actors.push_back({{"name",actor.name},{"role",actor.role},{"layout",actor.layout},{"follows_party",actor.followsParty},{"visibility",visibility},
+        const char* source=actor.source==SceneActorSource::Party?"party":actor.source==SceneActorSource::Map?"map":"story";
+        actors.push_back({{"name",actor.name},{"role",actor.role},{"layout",actor.layout},{"follows_party",actor.followsParty},{"visibility",visibility},{"source",source},
             {"reference",{{"kind",actor.reference.kind==SceneActorKind::Character?"character":"npc"},{"id",actor.reference.id}}},
             {"position",{{"x",position.x},{"y",position.y},{"pose",position.pose},{"direction",position.direction},{"conversation",position.conversation}}},
             {"lifetime",actor.lifetime==SceneActorLifetime::Layout?"layout":"transient"}});
     }
-    return {{"format","tunshi.scene-actors"},{"version",2},{"actors",actors}};
+    return {{"format","tunshi.scene-actors"},{"version",3},{"actors",actors}};
 }
 void SceneActors::decode(const Json& document){
     using json_checks::bounded;using json_checks::fields;
     fields(document,{"format","version","actors"});
-    if(document.at("format")!="tunshi.scene-actors"||bounded(document.at("version"),2)!=2)throw std::runtime_error("Unsupported scene actor format/version");
+    if(document.at("format")!="tunshi.scene-actors"||bounded(document.at("version"),3)!=3)throw std::runtime_error("Unsupported scene actor format/version");
     const auto& actors=document.at("actors");
     if(!actors.is_array()||actors.size()>65536)throw std::runtime_error("Scene instance count outside supported range");
     SceneActorSnapshot candidate;
@@ -26,7 +27,7 @@ void SceneActors::decode(const Json& document){
         return value.get<int>();
     };
     for(const auto& row:actors){
-        fields(row,{"name","role","layout","follows_party","visibility","reference","position","lifetime"});
+        fields(row,{"name","role","layout","follows_party","visibility","source","reference","position","lifetime"});
         const auto& reference=row.at("reference");fields(reference,{"kind","id"});
         SceneActor actor;actor.name=row.at("name").get<std::string>();actor.role=row.at("role").get<std::string>();actor.layout=row.at("layout").get<std::string>();
         if(!row.at("follows_party").is_boolean())throw std::runtime_error("Invalid scene following policy");
@@ -37,6 +38,10 @@ void SceneActors::decode(const Json& document){
         if(row.at("lifetime")=="layout")actor.lifetime=SceneActorLifetime::Layout;
         else if(row.at("lifetime")=="transient")actor.lifetime=SceneActorLifetime::Transient;
         else throw std::runtime_error("Unknown scene actor lifetime");
+        if(row.at("source")=="party")actor.source=SceneActorSource::Party;
+        else if(row.at("source")=="map")actor.source=SceneActorSource::Map;
+        else if(row.at("source")=="story")actor.source=SceneActorSource::Story;
+        else throw std::runtime_error("Unknown scene actor source");
         if(row.at("visibility")=="visible")actor.visibility=SceneActorVisibility::Visible;
         else if(row.at("visibility")=="hidden")actor.visibility=SceneActorVisibility::Hidden;
         else if(row.at("visibility")=="blink")actor.visibility=SceneActorVisibility::Blink;

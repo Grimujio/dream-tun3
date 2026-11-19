@@ -66,8 +66,8 @@ struct WorldScenarioTestAccess {
         }
         if(!w.failure().empty()||!w.dialogue.active)
             throw std::runtime_error("Anding dialogue fixture failed: "+w.failure());
-        const auto guest=w.instances.forRole(u8"客人");
-        if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(u8"场景人物1"))
+        const auto guest=w.instances.forRole(SceneActorSource::Story,u8"客人");
+        if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(SceneActorSource::Story,u8"场景人物1"))
             throw std::runtime_error("Anding guard was not removed for Xiahou Yuan");
         for(const auto& actor:w.instances.snapshot().actors)
             if(actor.reference.kind==SceneActorKind::Npc&&actor.position.x==160&&actor.position.y==192&&actor.name!=*guest)
@@ -227,7 +227,7 @@ int main(int argc,char** argv){try{
         before=world.observe();rejects([&]{Access::action(world,invalid);});check(world.observe()==before,"Rejected named-domain declaration changed world state");
     }
     Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",{roles.at(0)}}});
-    check(world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).visibility==tt::SceneActorVisibility::Hidden,"Hidden-role policy did not apply to the active named actor");
+    check(world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).visibility==tt::SceneActorVisibility::Hidden,"Hidden-role policy did not apply to the active named actor");
     Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",tt::Json::array()}});
     Access::fresh(world);
     const auto counter=Access::variables(world).begin().key();
@@ -287,7 +287,7 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",{2}}});
     check(world.party().snapshot().formation[1]==2,"Assembled formation did not retain its declared member");
     const auto base=world.sceneActors().encode();
-    const auto at=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    const auto at=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
     Access::action(world,{{"op","cast_actors"},{"operations",tt::Json::array({{{"op","place_actor"},{"actor","component.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{at.x,at.y,0}}}})}});
     Access::action(world,{{"op","move_actors"},{"space","pixel"},{"speed",2},{"targets",tt::Json::array({{{"actor","component.cast"},{"position",{at.x+4,at.y,4}}}})}});
     for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(0);
@@ -300,21 +300,21 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","release_actors"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});Access::action(world,{{"op","release_cast"}});
     check(world.sceneActors().encode()==base,"Release actions did not restore displaced actors");
     Access::action(world,{{"op","position_actor"},{"actor","领队"},{"x",at.x+4},{"y",at.y}});
-    check(world.sceneActors().actor(*world.sceneActors().forRole("领队")).position.x==at.x+4,"Position action did not address a named role");
+    check(world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,"领队")).position.x==at.x+4,"Position action did not address a named role");
     const auto camera=world.observe().at("camera");
     Access::action(world,{{"op","pan_camera"},{"x",camera.at("x").get<int>()/32+1},{"y",camera.at("y").get<int>()/32},{"speed",4},{"asynchronous",true},{"policy","start"}});Access::action(world,{{"op","await_camera"}});
     check(!Access::ready(world),"Await camera did not attach to the asynchronous operation");
     for(unsigned i=0;i<100&&Access::camera(world);++i)world.step(0);
     check(!Access::camera(world)&&Access::ready(world),"Awaited camera did not complete and release");
     before=world.observe();rejects([&]{Access::action(world,{{"op","undeclared_action"}});});check(world.observe()==before,"Unknown action changed state");
-    Access::fresh(world);const auto origin=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    Access::fresh(world);const auto origin=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
     const int destinationX=origin.x/32+1,destinationY=origin.y/32;
     before=world.observe();rejects([&]{Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",{1}}});});
     check(world.observe()==before,"A leader listed as its own follower changed movement state");
     Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",tt::Json::array()}});
     check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
     for(unsigned i=0;i<100&&!world.freeToMove()&&world.failure().empty();++i)world.step(0);
-    const auto& walked=world.sceneActors().actor(*world.sceneActors().forRole(roles.at(0).get<std::string>())).position;
+    const auto& walked=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
     check(world.freeToMove()&&world.failure().empty()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
     world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
     Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x809a}});

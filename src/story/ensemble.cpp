@@ -6,15 +6,19 @@ void WorldSession::stageNativeCast(const Json& operations){
     if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot replace a cast during movement");
     auto candidate=instances;
     if(nativeCastBase)restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
+    for(const auto& name:nativeCastNames)storyActorNames.erase(name);
     auto displaced=placeSceneActors(candidate,operations);std::set<std::string> names;
     for(const auto& operation:operations)names.insert(operation.at("actor").get<std::string>());
     instances=std::move(candidate);nativeCastBase=std::move(displaced);nativeCastNames=std::move(names);
+    storyActorNames.insert(nativeCastNames.begin(),nativeCastNames.end());
 }
 void WorldSession::restoreNativeCast(){
     if(!nativeCastBase)return;
     if(motion.busy()||pendingMotion)throw std::runtime_error("Cannot restore a cast during movement");
     auto candidate=instances;restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
-    instances=std::move(candidate);nativeCastBase.reset();nativeCastNames.clear();
+    instances=std::move(candidate);nativeCastBase.reset();
+    for(const auto& name:nativeCastNames)storyActorNames.erase(name);
+    nativeCastNames.clear();
 }
 void WorldSession::beginReaction(ReactionKind kind,const std::vector<std::array<int,2>>& positions){
     std::vector<std::array<int,2>> origins;
@@ -28,7 +32,8 @@ void WorldSession::releaseNamedActors(const Json& instruction){
     for(const auto& target:instruction.at("targets")){
         const auto& actor=namedSceneActor(candidate,target);
         if(actor.lifetime!=SceneActorLifetime::Transient||!nativeCastNames.count(actor.name))throw std::runtime_error("Actor does not belong to the current cast");
-        const auto name=actor.name;candidate.removeTransient(name);
+        const auto name=actor.name;candidate.remove(SceneActorSource::Story,name);
+        storyActorNames.erase(name);
     }
     instances=std::move(candidate);
 }

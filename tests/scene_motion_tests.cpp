@@ -27,6 +27,10 @@ struct WorldScenarioTestAccess {
         world.events["following_roles"]={"hero"};
         auto hero=actor("hero",32,32);hero.followsParty=true;world.instances.place(std::move(hero));
         world.instances.place(actor("guide",32,64));
+        world.storyActorNames={"hero","guide","later"};
+    }
+    static bool ownsHero(WorldSession& world){
+        return world.storyActorNames.count("hero")&&world.instances.actor("hero").source==SceneActorSource::Story;
     }
     static void action(WorldSession& world,const Json& instruction){
         bool immediate=false;check(world.executeSceneAction(instruction,immediate),"Action has no scene executor");
@@ -51,7 +55,7 @@ struct WorldScenarioTestAccess {
         auto bad=placement;bad["reference"]["kind"]="missing";
         rejects([&]{world.applySceneParticipants({{"scene_actions",Json::array({{{"program","probe"},{"name","bad"},{"when",true},{"operations",Json::array({bad})}}})}});});
         check(world.instances.encode()==before&&world.pendingMotion->targets.size()==count,"Rejected inline placement changed cast or pending movement");
-        finish(world);world.clearSceneTransients();
+        finish(world);world.clearStoryActors();
         check(!world.instances.contains("inline.probe"),"Inline participants outlived scene cleanup");
     }
     static void counter(WorldSession& world){
@@ -237,6 +241,7 @@ int main(int argc,char** argv){try{
     field.definitions["maps"]["60002"]["objects"][0]["behavior"]="stationary";field.load(60002);field.rng=0;context.eventRunning=true;field.step(context);
     check(field.actors[0].x==96&&!field.actors[0].walking&&field.rng==0,"Stationary object moved or consumed randomness");
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;Access::fixture(world);
+    check(Access::ownsHero(world),"Story motion fixture did not own its named actor");
     Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});
     Access::move(world,"grid","hero",2,1,12);Access::tick(world);
     check(Access::position(world,"hero").pose==16,"World grid policy was not passed to named motion");
