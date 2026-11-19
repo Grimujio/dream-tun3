@@ -7,7 +7,8 @@ struct BattleMenuState {
     BattleMenuStage stage=BattleMenuStage::Ready;
     unsigned actor=0,command=0,target=4,skillIndex=0,itemIndex=0;
     OriginalBattleList list;
-    std::vector<unsigned> listIds,listValues,listSlots;
+    std::vector<unsigned> listIds,listValues;
+    std::vector<InventoryEntryReference> listEntries;
 };
 // Input and panel transitions only. Rules and item reservation stay in runtime;
 // world continuation and stable-ID result publication stay in BattleSession.

@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-静态内容校验集中在 `resource_build` 发布边界：重复 JSON 键、人物身份/字段、资源引用和货架顺序在构建时定位。人物目录由 `Content` 懒加载并共享，Campaign 运行装配只合并已编译图并保留进度/读档规则。
+背包提供含空位的只读条目视图和库存代次签发的条目引用；界面、商店、战斗菜单和战斗道具命令已通过视图/引用读取，旧引用在库存发布变化后失效。
 
 ## 当前阻断
 
@@ -10,14 +10,14 @@
 
 ## 实际验证范围
 
-- 在独立 `build/c44` 中完成 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
-- `tests/resource_pipeline_tool_tests.py` 8 项、`tests/data_equivalence_tool_tests.py` 13 项、静态边界/货架顺序 2 项均通过；覆盖重复 JSON 键、人物重复身份、坏引用、字段越界与当前货架源顺序。
-- `current_source_fixtures`、`npc_conversation`、`native_character`、`unified_event`、`ensemble_event`、`campaign`、`resource_bundle`、`world_view`、`battle_session_domain`、`character_resources` 共 10 项 CTest 均通过。未运行完整自然路线、逐图回归和发布打包检查。
+- 在独立 `build/c01` 中完成 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
+- `inventory_transaction` 覆盖前后半区、空位、整理/删除后的旧引用失效和高槽位战斗预留；`world_view` 与 `battle_interaction` 覆盖界面与战斗菜单。
+- `inventory_transaction`、`world_view`、`battle_interaction` 三项 CTest 均通过。未运行完整自然路线、逐图回归和发布打包检查。
 
 ## 当前指纹
 
 - 资源输入身份 `7938d9396ae37e3a4a094d1f99e303288d8caf6962e828ef94c5c6abe7ee69d4`
 - 资源内容身份 `d6ff1f0e520fdfea647853b3ea1d871b28a03ae287d6cf5efe6fb64a3cbd41df`
 - 资源清单 SHA256 `9632c3eb8ec5f5d4cc4b002fec3dfe22b10f82c6c272f123580bc46516cfa6cd`
-- `tools/resource_build.py` SHA256 `35ddfaa300643ec4ed99df1219a7e1d2e260586ffcf9fd634d1d1977baf11c94`
-- `tools/character_packages.py` SHA256 `917052d66bc680fc299fcc1bc22ae68cf041f6cb334b7dc31fd6551b1d9865b4`
+- `include/tt/original_inventory.hpp` SHA256 `48825070774c61980db7d39a65a030019dc05785a50176a13be88c7cdded0e1c`
+- `src/inventory/inventory.cpp` SHA256 `6179633c62ae3bdb50998d6227a29959fe8b68030146c5c89498575d3e920433`

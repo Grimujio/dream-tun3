@@ -9,7 +9,8 @@ struct BattleCommand {unsigned actor=0,action=0,target=4,skill=0;};
 // The original clears these five bytes at battle start, then keeps a separate
 // choice for each participant throughout that battle. They are not save data.
 struct BattleMenuMemory {
-    uint8_t command=0,skill=0,item=0,itemSlot=0;
+    uint8_t command=0,skill=0,item=0;
+    InventoryEntryReference itemEntry;
     std::optional<unsigned> targetSlot;
 };
 class OriginalBattle {
@@ -37,7 +38,7 @@ public:
     void beginPrepared(CombatSetup candidate,ReferenceRandom clock);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
     void bindInventory(OriginalInventory& bag){inventory=&bag;}
-    bool commandItem(unsigned actor,unsigned target,unsigned bagSlot,bool deferUntilMenuCloses=false);
+    bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses=false);
     void finishMenuCommand();
     void refundItems();
     void step(uint8_t pressed=0);

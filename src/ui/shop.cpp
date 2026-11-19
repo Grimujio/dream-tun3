@@ -4,16 +4,16 @@
 namespace tt {
 std::vector<unsigned> FieldInteraction::shopRows() const {
     if(!shop.sell)return world.inventory.definitions.at("catalogs").at(shop.catalog).get<std::vector<unsigned>>();
-    std::vector<unsigned> result;for(unsigned i=0;i<world.inventory.bag.size();++i)result.push_back(i);return result;
+    std::vector<unsigned> result;for(const auto& entry:world.inventory.entries())result.push_back(entry.slot);return result;
 }
-unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.inventory.bag[row].id:row;}
+unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.inventory.entryAt(row).item:row;}
 unsigned FieldInteraction::shopPrice() const {unsigned item=shopItem();if(!item||item>=world.inventory.definitions.at("prices").size())return 0;unsigned price=world.inventory.definitions.at("prices").at(item);return shop.sell?price>>1:price;}
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
-    if(shop.sell){const auto& stack=world.inventory.bag[rows[shop.row%rows.size()]];
-        if(world.inventory.definitions.contains("equipment_items")&&world.inventory.definitions.at("equipment_items").contains(std::to_string(stack.id))&&
-           !world.inventory.definitions.at("equipment_items").at(std::to_string(stack.id)).at("sellable").get<bool>())return 0;
-        return stack.id?stack.quantity:0;
+    if(shop.sell){const auto entry=world.inventory.entryAt(rows[shop.row%rows.size()]);
+        if(world.inventory.definitions.contains("equipment_items")&&world.inventory.definitions.at("equipment_items").contains(std::to_string(entry.item))&&
+           !world.inventory.definitions.at("equipment_items").at(std::to_string(entry.item)).at("sellable").get<bool>())return 0;
+        return entry.item?entry.quantity:0;
     }
     unsigned price=shopPrice(),capacity=world.inventory.buyCapacity(shopItem());return price?std::min(capacity,world.gold/price):capacity;
 }

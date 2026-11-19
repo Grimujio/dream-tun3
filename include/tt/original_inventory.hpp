@@ -9,6 +9,15 @@ struct ItemAmount {unsigned item=0,quantity=0;};
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
 struct ItemReservation {uint64_t token=0;unsigned item=0;};
+struct InventoryEntryView {
+    unsigned slot=0,item=0,quantity=0;
+    bool empty() const {return item==0;}
+};
+struct InventoryEntryReference {
+    unsigned slot=0;
+    uint64_t generation=0;
+    bool operator==(const InventoryEntryReference& other) const {return slot==other.slot&&generation==other.generation;}
+};
 struct WorldTreasure {
     unsigned cell=0,x=0,y=0;
     bool hasPosition=false,collected=false;
@@ -25,6 +34,10 @@ public:
     bool addKey(unsigned key);
     void reset();
     unsigned quantity(unsigned item) const;
+    std::vector<InventoryEntryView> entries() const;
+    InventoryEntryView entryAt(unsigned slot) const;
+    std::optional<InventoryEntryView> entry(InventoryEntryReference reference) const;
+    InventoryEntryReference referenceAt(unsigned slot) const;
     bool consume(unsigned slot);
     bool sort();
     void discard(unsigned slot);
@@ -47,6 +60,7 @@ public:
     Json snapshot() const;
     void restore(const Json& json);
 private:
+    uint64_t bagGeneration=0;
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;

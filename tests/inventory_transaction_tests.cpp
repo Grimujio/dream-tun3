@@ -62,20 +62,28 @@ struct WorldScenarioTestAccess {
         auto ready=[&]{battle.state.clock.disabledMask=255;battle.state.clock.readyMask=3;battle.state.clock.selectedMask=0;};
         for(unsigned slot:{127u,128u,253u}){
             world.inventory.bag={};world.inventory.bag[slot]={1,2};
+            const auto reference=world.inventory.referenceAt(slot);
             if(slot>=128)world.inventory.bag[slot&127]={2,7};
             const auto before=world.inventory.snapshot();ready();
-            check(battle.commandItem(0,0,slot)&&battle.commandItem(1,0,slot),"Shared item reservations failed");
+            check(battle.commandItem(0,0,reference)&&!battle.commandItem(1,0,reference),"Stale shared item reservation accepted");
+            battle.refundItems();
+            ready();
+            const auto refreshed=world.inventory.referenceAt(slot);
+            check(battle.commandItem(0,0,refreshed),"First refreshed item reservation failed");
+            const auto shared=world.inventory.referenceAt(slot);
+            check(battle.commandItem(1,0,shared),"Shared item reservations failed");
             battle.refundItems();battle.refundItems();
             check(world.inventory.snapshot()==before,"Battle refund changed identity, slot or quantity");
         }
         // Deferred menu command rejected after actor falls: release exactly once.
         world.inventory.bag={};world.inventory.bag[253]={1,1};ready();
         const auto before=world.inventory.snapshot();
-        check(battle.commandItem(0,0,253,true),"Deferred item command failed");
+        const auto deferred=world.inventory.referenceAt(253);
+        check(battle.commandItem(0,0,deferred,true),"Deferred item command failed");
         battle.state.units[0].flags|=64;battle.finishMenuCommand();battle.refundItems();
         check(world.inventory.snapshot()==before,"KO during menu close lost reserved item");
         battle.state.units[0].flags&=~64u;ready();
-        check(battle.commandItem(0,0,253),"Reset reservation failed");
+        check(battle.commandItem(0,0,world.inventory.referenceAt(253)),"Reset reservation failed");
         world.combat.reset();check(world.inventory.snapshot()==before,"Session reset lost reserved item");
     }
 };
@@ -113,6 +121,15 @@ int main(int argc,char** argv){try{
     rejects([&]{inventory.spend(*e);});
     inventory.bag={};inventory.bag[128]={1,1};gold=9999999;
     check(!inventory.sell(128,1,gold)&&inventory.bag[128].quantity==1&&gold==9999999,"Gold overflow sale changed state");
+    inventory.bag={};inventory.bag[0]={2,1};inventory.bag[253]={1,3};
+    const auto entries=inventory.entries();
+    check(entries.size()==254&&entries.front().slot==0&&entries.front().item==2&&entries.at(128).empty(),
+          "Entry view did not preserve front, back-half and empty positions");
+    const auto front=inventory.referenceAt(0),back=inventory.referenceAt(253);
+    check(inventory.entry(front)&&inventory.entry(back)&&inventory.entryAt(128).empty(),"Entry references did not resolve current stock");
+    check(inventory.sort()&&!inventory.entry(front)&&!inventory.entry(back),"Sorting did not invalidate the old entry reference");
+    const auto current=inventory.referenceAt(0);inventory.discard(current.slot);
+    check(!inventory.entry(current),"Deleted entry reference remained valid");
     tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -21,8 +21,10 @@ struct WorldScenarioTestAccess {
         w.inventory.bag[253]={1,255};battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
     }
     static Json observe(const WorldSession& w){
-        const auto& m=w.battleMenu();auto result=test::menuObservation(w.battle(),w.inventory,
-            Json::array({unsigned(m.stage),m.actor,m.command,m.target,m.skillIndex,m.itemIndex,m.listIds,m.listValues,m.listSlots}),m.list);
+        const auto& m=w.battleMenu();Json references=Json::array();
+        for(const auto& entry:m.listEntries)references.push_back({{"slot",entry.slot},{"generation",entry.generation}});
+        auto result=test::menuObservation(w.battle(),w.inventory,
+            Json::array({unsigned(m.stage),m.actor,m.command,m.target,m.skillIndex,m.itemIndex,m.listIds,m.listValues,references}),m.list);
         result["audio"]=w.audioRequests;return result;
     }
     static void input(WorldSession& w,const Json& operation){
@@ -64,8 +66,8 @@ int main(int argc,char** argv){try{
             const auto& menu=world.battleMenu();
             check(menu.listIds.size()==menu.listValues.size(),"List quantities/costs lost their entries");
             if(command==4){
-                check(menu.listSlots.size()==menu.listIds.size(),"Item list lost inventory slots");
-                check(menu.listSlots.back()==253,"Sparse inventory entry was dropped");
+                check(menu.listEntries.size()==menu.listIds.size(),"Item list lost inventory references");
+                check(menu.listEntries.back().slot==253,"Sparse inventory entry was dropped");
             }
             tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Target,"List confirm did not select a target");
             check(world.battleMenu().target<4,"Recovery action did not target allies");

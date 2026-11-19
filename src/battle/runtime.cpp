@@ -85,18 +85,19 @@ bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses)
     if(cmd.action!=4)unit.flags&=0xdf;
     unit.skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;return true;
 }
-bool OriginalBattle::commandItem(unsigned actor,unsigned target,unsigned bagSlot,bool deferUntilMenuCloses){
-    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||bagSlot>=inventory->bag.size())return false;
-    auto& unit=state.units[actor];auto& stack=inventory->bag[bagSlot];
-    if((unit.flags&0xc9)||reserved[actor].item||!stack.id||!stack.quantity||stack.id>=inventory->definitions.at("battle_items").size())return false;
-    const auto& definition=inventory->definitions.at("battle_items").at(stack.id);
+bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
+    const auto selected=inventory?inventory->entry(entry):std::nullopt;
+    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||!selected)return false;
+    auto& unit=state.units[actor];
+    if((unit.flags&0xc9)||reserved[actor].item||selected->item>=inventory->definitions.at("battle_items").size())return false;
+    const auto& definition=inventory->definitions.at("battle_items").at(selected->item);
     if(definition.at("operation")=="unavailable"||target>=8||!state.units[target].active)return false;
     bool enemy=definition.at("enemy_target");if(state.units[target].ally==enemy)return false;
     if(deferUntilMenuCloses){
         if(menuCommand||!(state.clock.readyMask&(1u<<actor))||(state.clock.selectedMask&(1u<<actor)))return false;
         menuCommand=BattleCommand{actor,3,target,0};
     }else if(!state.clock.queueAlly(actor,3,actions))return false;
-    const auto reservation=inventory->reserve(bagSlot);
+    const auto reservation=inventory->reserve(selected->slot);
     if(!reservation)throw std::runtime_error("Validated battle item could not be reserved");
     reserved[actor]=*reservation;
     targets[actor]=target;if(!deferUntilMenuCloses)unit.flags&=0xdf;return true;

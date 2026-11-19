@@ -62,20 +62,21 @@ void FieldInteraction::menuStep(){
     auto backActor=[&]{menu.page=MenuPage::Root;menu.choosingActor=true;menu.row=menu.rootRow;menu.stage=MenuStage::Overview;menu.first=0;menu.armed=255;};
     if(menu.page==MenuPage::Status){if(pressed&16){backActor();sound();}return;}
     if(menu.page==MenuPage::Items){
+        const auto entries=inventory.entries();
         if(menu.stage==MenuStage::Overview){if(pressed&16){root();sound();return;}if(pressed&12){menu.action=(menu.action+((pressed&4)?2:1))%3;sound(0x806c);}if(pressed&64){if(menu.action==1){if(!inventory.sort()){sound(0x807e);return;}menu.row=0;menu.first=0;}else {menu.stage=MenuStage::List;menu.row=0;menu.first=0;}sound();}return;}
         if(menu.stage==MenuStage::List){
             if(pressed&16){if(menu.armed!=255)menu.armed=255;else menu.stage=MenuStage::Overview;sound();return;}
-            grid(menu.row,unsigned(inventory.bag.size()),16);
-            if(pressed&64){auto& stack=inventory.bag[menu.row];
-                if(menu.action==2){if(stack.id)menu.stage=MenuStage::Confirm;else sound(0x807e);}
+            grid(menu.row,unsigned(entries.size()),16);
+            if(pressed&64){const auto entry=inventory.entryAt(menu.row);
+                if(menu.action==2){if(entry.item)menu.stage=MenuStage::Confirm;else sound(0x807e);}
                 else if(menu.armed==255)menu.armed=menu.row;
-                else if(menu.armed!=menu.row){std::swap(inventory.bag[menu.armed],stack);menu.armed=255;}
-                else {menu.armed=255;if(stack.id&&stack.id<inventory.definitions.at("types").size()&&(inventory.definitions.at("types").at(stack.id).get<unsigned>()&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;}else sound(0x807e);}sound();}return;
+                else if(menu.armed!=menu.row){std::swap(inventory.bag[menu.armed],inventory.bag[menu.row]);menu.armed=255;}
+                else {menu.armed=255;if(entry.item&&entry.item<inventory.definitions.at("types").size()&&(inventory.definitions.at("types").at(entry.item).get<unsigned>()&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;}else sound(0x807e);}sound();}return;
         }
         if(menu.stage==MenuStage::Confirm){if(pressed&16){menu.stage=MenuStage::List;sound();}else if(pressed&64){inventory.discard(menu.row);menu.stage=MenuStage::List;sound();}return;}
         if(pressed&16){menu.stage=MenuStage::List;sound();return;}move(menu.recipient,4);
-        if(pressed&64){unsigned id=candidate.formation[menu.recipient],item=inventory.bag[menu.row].id;bool changed=false;
-            if((item==45||item==46)&&inventory.bag[menu.row].quantity){
+        if(pressed&64){const auto selected=inventory.entryAt(menu.row);unsigned id=candidate.formation[menu.recipient],item=selected.item;bool changed=false;
+            if((item==45||item==46)&&selected.quantity){
                 const auto targets=fieldGroupRecoveryTargets();
                 for(const auto* target:targets)changed|=target->hp!=target->maxHp||target->mp!=target->maxMp;
                 if(changed){
@@ -92,10 +93,12 @@ void FieldInteraction::menuStep(){
     }
     if(menu.page==MenuPage::Equipment){
         if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}unsigned old=menu.field;if((pressed&1)&&menu.field>=2)menu.field-=2;else if((pressed&2)&&menu.field<4)menu.field+=2;else if((pressed&4)&&menu.field)--menu.field;else if((pressed&8)&&menu.field<5)++menu.field;if(old!=menu.field)sound(0x806c);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
-        std::vector<unsigned> rows;if(inventory.definitions.at("equipment_categories").at(inventory.equipmentActor(character.id)-1).at(menu.field)==9&&character.equipment[menu.field])rows.push_back(255);for(unsigned i=0;i<inventory.bag.size();++i)if(inventory.eligible(character.id,menu.field,inventory.bag[i].id))rows.push_back(i);
+        std::vector<std::optional<InventoryEntryView>> rows;
+        if(inventory.definitions.at("equipment_categories").at(inventory.equipmentActor(character.id)-1).at(menu.field)==9&&character.equipment[menu.field])rows.push_back(std::nullopt);
+        for(const auto& entry:inventory.entries())if(inventory.eligible(character.id,menu.field,entry.item))rows.push_back(entry);
         if(rows.empty()){menu.stage=MenuStage::Overview;sound(0x807e);return;}
         menu.row%=unsigned(rows.size());move(menu.row,unsigned(rows.size()));if(menu.row<menu.first)menu.first=menu.row;else if(menu.row>=menu.first+6)menu.first=menu.row-5;
-        if(pressed&16){menu.stage=MenuStage::Overview;sound();}else if(pressed&64){bool changed=false;if(rows[menu.row]==255){unsigned old=character.equipment[menu.field];if(!old||inventory.add(old)){character.equipment[menu.field]=0;changed=true;}}else changed=inventory.equip(character,menu.field,rows[menu.row]);menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);}return;
+        if(pressed&16){menu.stage=MenuStage::Overview;sound();}else if(pressed&64){bool changed=false;if(!rows[menu.row]){unsigned old=character.equipment[menu.field];if(!old||inventory.add(old)){character.equipment[menu.field]=0;changed=true;}}else changed=inventory.equip(character,menu.field,rows[menu.row]->slot);menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);}return;
     }
     if(menu.page==MenuPage::Tactics){
         if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}move(menu.action,3);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
