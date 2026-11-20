@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-基础饰品加成、行动加速、免疫和五行减半均来自装备定义；运行期通过共享装备属性与被动查询消费，固定编号饰品分支已删除。
+野外药品与战外恢复计策使用定义化的恢复量、上限增量、消耗与单体/全体目标策略；菜单选择、预览和领域执行消费同一份效果定义。
 
 ## 当前阻断
 
@@ -10,20 +10,20 @@
 
 ## 实际验证范围
 
-- 在独立 `build/c07` 中完成资源编译与 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
-- `equipment_effect`、`accessory_stacking`、`status_random` 通过；额外通过 `armor_crafting` 与 `economy_tool_tests`。测试覆盖两件饰品叠加、攻防智速和行动间隔、暗杀/五异常/混乱/睡眠免疫，以及火冰雷石风减半和空饰品。
-- 编译器用原版 `text_sources` 中的 337–352 描述核对基础饰品语义；346 保持无效果，其余 15 件均有定义化 bonus 或 passive。
+- 在独立 `build/c08` 中完成资源编译与 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
+- `inventory_transaction` 与 `economy_tool_tests` 通过；额外通过 `equipment_effect`、`armor_crafting`、`accessory_stacking`。测试覆盖 HP/MP/双值单体恢复、全体恢复、满值拒绝、菜单取消后不消耗、确认后正常消耗。
+- 运行期不再按物品编号选择药效或受用者；原版恢复量、上限与目标策略保持不变。
 - 未运行完整自然路线、逐图回归和发布打包检查。
 
 ## 当前指纹
 
 - 资源输入身份 `7938d9396ae37e3a4a094d1f99e303288d8caf6962e828ef94c5c6abe7ee69d4`
-- 资源内容身份 `2f1e2ab888cee006e1e335fd4365c4471c78d9fa5db64f651c51fdff3f0fdfd3`
-- 资源清单 SHA256 `39e235cd556e72a503e30ed10841c266893f31a7648e4c3fe02e5d7e1de60ab7`
-- `include/tt/original_combat.hpp` SHA256 `f82c0ede1e362461b0b12d2b912557d11d5f917d806e05098a05724f2139af2a`
-- `src/rules/combat_rules.cpp` SHA256 `954d1b4c7772aab3852e17db10a642a039864fbf24051d164cc6f5e5f951f4f5`
-- `src/rules/equipment_effects.cpp` SHA256 `75c9f1f387be17c398eee13a1a1cb23753f102416bda4d9d93cec53ee8afd3d9`
-- `tools/economy_compiler.py` SHA256 `58ef5dcecd5470adb66e8c55b2060c32d10585e64e1b8211afa5694025f36c14`
-- `tests/equipment_effect_tests.cpp` SHA256 `a152a9f6717b2af27429b1b2bf011a3ef200be8bd705ee977cf302e334c046b8`
-- `tests/accessory_stacking_tests.cpp` SHA256 `5e247e16df950378bbec25c6d390f31450355252950d2bec8e427201842d8908`
-- `CMakeLists.txt` SHA256 `0c95103c43209ca33ce31358d54d1dd20f9fcb4c4d7153bd818aa19df2c0a91a`
+- 资源内容身份 `a864b71a282728039c927eec2de2b8bf09290972885f8d09a41197d9380f27ea`
+- 资源清单 SHA256 `9b8b9c293003b1bd6223765d0b6f21cd1b57b24303e2d98c6f52d282652bc72c`
+- `include/tt/original_inventory.hpp` SHA256 `82d76d981a66d4f0337cf3af38a4dee3df757bad608cb7402a84b4e09024b072`
+- `src/inventory/inventory.cpp` SHA256 `911264d4297d3f100dcbc499c70e4553a7aa61534c6407ae62a8cf55fb0be2ae`
+- `src/ui/menu.cpp` SHA256 `43c0a0a1cc7741073064efac93090c4a2194d618647e0500fdbbb5c073d37bed`
+- `src/render/interface_view.cpp` SHA256 `e309775685e6b458d7f4ea6f8ae6a7a0a3667d76e7f8b4f16b59955b91cd53d1`
+- `tools/economy_compiler.py` SHA256 `4fa16f02883c2e36cebb9be2ef42f91db4f64dd092178cec3734d4e715a06352`
+- `tests/inventory_transaction_tests.cpp` SHA256 `6df85354a71049d6352f6c6c013c58a47924fe92be7540180eb2b9f028452af8`
+- `tests/economy_tool_tests.py` SHA256 `7b251326d4e7d2fde981f7902089aabc80e02468b45d75f4589d63890d8fc826`

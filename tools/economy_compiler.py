@@ -38,6 +38,9 @@ BASE_ACCESSORIES = {
     352: {'passive': {'id': 'immune_sleep', 'percent': 100}, 'description': '防止催眠'},
 }
 
+FIELD_GROUP_ITEMS = {45: 100, 46: 999}
+FIELD_TACTIC_AMOUNTS = {1: 50, 2: 120, 3: 300, 4: 150, 5: 250}
+
 
 def integer(value, low, high, location):
     if type(value) is not int or not low <= value <= high:
@@ -148,14 +151,31 @@ def compile_economy(source, files):
     item_definitions = {}
     count = min(len(inventory['types']), len(inventory['prices']))
     for identity in range(1, count):
-        item_definitions[str(identity)] = {
+        definition = {
             'type': inventory['types'][identity],
             'price': inventory['prices'][identity],
             'sellable': identity not in item_ids,
             'purchasable': identity <= 352 or identity in item_ids,
         }
+        battle = inventory['battle_items'][identity] if identity < len(inventory['battle_items']) else None
+        if battle:
+            operation=battle['operation']
+            if operation in ('heal_hp','heal_mp','heal_both'):
+                use={'kind':'restore','all_targets':bool(battle['all_targets'])}
+                if operation in ('heal_hp','heal_both'):use['hp']=battle['amount']
+                if operation in ('heal_mp','heal_both'):use['mp']=battle['amount']
+                definition['use']=use
+        if identity in FIELD_GROUP_ITEMS:
+            definition['use']={'kind':'restore','hp':FIELD_GROUP_ITEMS[identity],'mp':FIELD_GROUP_ITEMS[identity],'all_targets':True}
+        elif identity==47:definition['use']={'kind':'increase_maximum','max_hp':50,'all_targets':False}
+        elif identity==48:definition['use']={'kind':'increase_maximum','max_mp':20,'all_targets':False}
+        item_definitions[str(identity)] = definition
     inventory['schema'] = 2
     inventory['item_definitions'] = item_definitions
+    field_tactics={}
+    for identity,amount in FIELD_TACTIC_AMOUNTS.items():
+        field_tactics[str(identity)]={'hp':amount,'all_targets':identity>=4}
+    inventory['field_tactic_effects']=field_tactics
     inventory.pop('field_equipment_rows',None)
     inventory.pop('category_ranges',None)
     inventory.pop('actor_classes',None)

@@ -78,25 +78,18 @@ void FieldInteraction::menuStep(){
                     const bool changed=inventory.exchange(inventory.referenceAt(menu.armed),inventory.referenceAt(menu.row));
                     menu.armed=255;sound(changed?0x806b:0x807e);
                 }
-                else {menu.armed=255;const auto item=entry.item?inventory.items().find(entry.item):inventory.items().end();
-                    if(item!=inventory.items().end()&&(item->second.type&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
+                else {menu.armed=255;
+                    if(inventory.useEffect(entry.item)){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
             }return;
         }
         if(menu.stage==MenuStage::Confirm){if(pressed&16){menu.stage=MenuStage::List;sound();}else if(pressed&64){inventory.discard(menu.row);menu.stage=MenuStage::List;sound();}return;}
         if(pressed&16){menu.stage=MenuStage::List;sound();return;}move(menu.recipient,4);
-        if(pressed&64){const auto selected=inventory.entryAt(menu.row);unsigned id=candidate.formation[menu.recipient],item=selected.item;bool changed=false;
-            if((item==45||item==46)&&selected.quantity){
+        if(pressed&64){const auto selected=inventory.entryAt(menu.row);unsigned id=candidate.formation[menu.recipient];bool changed=false;
+            const auto effect=inventory.useEffect(selected.item);
+            if(effect&&effect->allTargets){
                 const auto targets=fieldGroupRecoveryTargets();
-                for(const auto* target:targets)changed|=target->hp!=target->maxHp||target->mp!=target->maxMp;
-                if(changed){
-                    const unsigned amount=item==45?100:999;
-                    for(auto* target:targets){
-                        target->hp=uint16_t(std::min(unsigned(uint16_t(target->hp+amount)),unsigned(target->maxHp)));
-                        target->mp=uint16_t(std::min(unsigned(uint16_t(target->mp+amount)),unsigned(target->maxMp)));
-                    }
-                    inventory.consume(menu.row);
-                    rosterCandidateChanged=true;
-                }
+                changed=inventory.use(menu.row,targets);
+                if(changed)rosterCandidateChanged=true;
             }
             else if(auto* target=characterForActor(id)){
                 changed=inventory.use(menu.row,*target);

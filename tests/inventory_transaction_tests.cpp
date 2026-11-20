@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
+#include <array>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -126,14 +127,41 @@ struct WorldScenarioTestAccess {
         tap(64);tap(64);
         world.render();
         check(world.party().character(1).equipment.at(1)==177,"Base equipment was not displayed and equipped after replacement");
-        tap(16);tap(16);tap(16);
+        for(unsigned cancel=0;cancel<5&&world.interactions.active();++cancel)tap(16);
         check(!world.interactions.active(),"Equipment menu did not close");
+    }
+    static void menuFieldUse(WorldSession& world){
+        world.newGame();world.roster.recruit(2);
+        for(const unsigned id:{1u,2u}){
+            auto record=world.roster.character(id);record.hp=1;record.mp=1;world.roster.replaceRecord(id,record);
+        }
+        installInventorySlots(world.inventory,{{0,{45,1}}});
+        world.interactions.openMenu();
+        const auto tap=[&](uint8_t button){world.interactions.step(0,button);};
+        tap(64);tap(64);tap(64);tap(64);
+        check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::Recipient,
+              "Defined group item did not open recipient mode");
+        tap(16);
+        check(world.interactions.menuState().stage==MenuStage::List&&world.inventory.quantity(45)==1
+              &&world.party().character(1).hp==1&&world.party().character(2).mp==1,"Cancelled field use consumed stock or changed party");
+        tap(64);tap(64);tap(64);
+        const auto restored=[&](unsigned id){
+            const auto& character=world.party().character(id);
+            return character.hp==std::min(101u,unsigned(character.maxHp))&&character.mp==std::min(101u,unsigned(character.maxMp));
+        };
+        if(world.inventory.quantity(45)!=0||!restored(1)||!restored(2)){
+            const auto& first=world.party().character(1);const auto& second=world.party().character(2);
+            throw std::runtime_error("Defined group restoration used wrong targets or amounts: stock="+std::to_string(world.inventory.quantity(45))
+                +" first="+std::to_string(first.hp)+"/"+std::to_string(first.maxHp)+","+std::to_string(first.mp)+"/"+std::to_string(first.maxMp)
+                +" second="+std::to_string(second.hp)+"/"+std::to_string(second.maxHp)+","+std::to_string(second.mp)+"/"+std::to_string(second.maxMp));
+        }
+        tap(16);tap(16);
     }
 };
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));
-    tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
+    tt::OriginalCombatRules rules(content);tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
     auto unchanged=[&](auto action,R expected){const auto before=inventory.snapshot();const auto cash=gold;
         check(action()==expected,"Unexpected transaction failure reason");check(inventory.snapshot()==before&&gold==cash,"Failed transaction changed inventory or gold");};
     installInventorySlots(inventory,{{128,{1,3}}});
@@ -173,6 +201,17 @@ int main(int argc,char** argv){try{
     check(inventory.sort()&&!inventory.entry(front)&&!inventory.entry(back),"Sorting did not invalidate the old entry reference");
     const auto current=inventory.referenceAt(0);inventory.discard(current.slot);
     check(!inventory.entry(current),"Deleted entry reference remained valid");
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);
-    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries and battle reservation lifecycles (isolated fixtures)\n";
+    for(const auto& caseData : std::vector<std::array<unsigned,3>>{{1,50,0},{5,0,40},{9,100,100}}){
+        tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=1;character.mp=1;
+        check(field.add(caseData[0])&&field.use(0,character),"Defined field item was rejected");
+        const unsigned expectedHp=std::min(1+caseData[1],unsigned(character.maxHp));
+        const unsigned expectedMp=std::min(1+caseData[2],unsigned(character.maxMp));
+        check(character.hp==expectedHp&&character.mp==expectedMp,"Defined field restoration used the wrong amount or maximum");
+    }
+    {
+        tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
+        check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
+    }
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);
+    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field use and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

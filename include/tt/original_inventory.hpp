@@ -7,9 +7,20 @@
 namespace tt {
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
 struct ItemAmount {unsigned item=0,quantity=0;};
+struct ItemUseEffect {
+    enum class Kind {Restore,IncreaseMaximum};
+    Kind kind=Kind::Restore;
+    unsigned hp=0,mp=0,maxHp=0,maxMp=0;
+    bool allTargets=false;
+};
+struct FieldTacticEffect {
+    unsigned hp=0;
+    bool allTargets=false;
+};
 struct ItemDefinition {
     unsigned id=0,type=0,price=0;
     bool sellable=false,purchasable=false;
+    ItemUseEffect use;
 };
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
@@ -60,10 +71,13 @@ public:
     bool eligible(unsigned actor,unsigned field,unsigned item) const;
     unsigned equipmentActor(unsigned characterId) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
+    const ItemUseEffect* useEffect(unsigned item) const;
+    const FieldTacticEffect* fieldTactic(unsigned skill) const;
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;
     std::vector<KeyItemView> keyItems() const;
     bool collectWorldTreasure(unsigned map,unsigned cell);
     bool equip(OriginalCharacter& character,unsigned field,unsigned bagSlot);
+    bool use(unsigned slot,const std::vector<OriginalCharacter*>& targets);
     bool use(unsigned bagSlot,OriginalCharacter& character);
     bool useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets);
     Json snapshot() const;
@@ -81,5 +95,6 @@ private:
     uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;
     std::shared_ptr<const std::map<unsigned,ItemDefinition>> itemDefinitions;
+    std::shared_ptr<const std::map<unsigned,FieldTacticEffect>> fieldTactics;
 };
 }

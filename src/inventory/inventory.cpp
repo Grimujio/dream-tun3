@@ -36,11 +36,36 @@ OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCat
             throw std::runtime_error("Invalid item definition facts");
         if(!row.at("sellable").is_boolean()||!row.at("purchasable").is_boolean())
             throw std::runtime_error("Invalid item trading policy");
-        ItemDefinition definition{id,type.get<unsigned>(),price.get<unsigned>(),
-            row.at("sellable").get<bool>(),row.at("purchasable").get<bool>()};
+        ItemDefinition definition;
+        definition.id=id;definition.type=type.get<unsigned>();definition.price=price.get<unsigned>();
+        definition.sellable=row.at("sellable").get<bool>();definition.purchasable=row.at("purchasable").get<bool>();
+        if(row.contains("use")){
+            const auto& use=row.at("use");
+            const auto& kind=use.at("kind");
+            if(kind=="restore")definition.use.kind=ItemUseEffect::Kind::Restore;
+            else if(kind=="increase_maximum")definition.use.kind=ItemUseEffect::Kind::IncreaseMaximum;
+            else throw std::runtime_error("Unknown item use effect");
+            definition.use.hp=use.value("hp",0u);
+            definition.use.mp=use.value("mp",0u);
+            definition.use.maxHp=use.value("max_hp",0u);
+            definition.use.maxMp=use.value("max_mp",0u);
+            definition.use.allTargets=use.at("all_targets").get<bool>();
+            if(definition.use.kind==ItemUseEffect::Kind::Restore&&!definition.use.hp&&!definition.use.mp)
+                throw std::runtime_error("Restoration item has no effect amount");
+            if(definition.use.kind==ItemUseEffect::Kind::IncreaseMaximum&&!definition.use.maxHp&&!definition.use.maxMp)
+                throw std::runtime_error("Maximum increase item has no effect amount");
+        }
         if(!decoded.emplace(id,definition).second)throw std::runtime_error("Duplicate item definition");
     }
     itemDefinitions=std::make_shared<const std::map<unsigned,ItemDefinition>>(std::move(decoded));
+    std::map<unsigned,FieldTacticEffect> tactics;
+    for(const auto& entry:definitions.at("field_tactic_effects").items()){
+        const auto id=identifier(entry.key());
+        const auto& row=entry.value();
+        FieldTacticEffect effect{row.at("hp").get<unsigned>(),row.at("all_targets").get<bool>()};
+        if(!effect.hp||!tactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
+    }
+    fieldTactics=std::make_shared<const std::map<unsigned,FieldTacticEffect>>(std::move(tactics));
     for(const auto& entry:catalog.entries()){
         const auto profile=entry.second.equipmentProfile;
         if(!profile||profile>definitions.at("equipment_categories").size())
@@ -201,6 +226,17 @@ bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
     if(std::find(definition.excludedSkills.begin(),definition.excludedSkills.end(),tactic)!=definition.excludedSkills.end())return false;
     return bool(definitions.at("tactic_compatibility").at(tactic).get<unsigned>()&definition.tacticCompatibilityMask);
 }
+const ItemUseEffect* OriginalInventory::useEffect(unsigned item) const {
+    const auto found=itemDefinitions->find(item);
+    if(found==itemDefinitions->end())return nullptr;
+    const auto& effect=found->second.use;
+    if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return nullptr;
+    return &effect;
+}
+const FieldTacticEffect* OriginalInventory::fieldTactic(unsigned skill) const {
+    const auto found=fieldTactics->find(skill);
+    return found==fieldTactics->end()?nullptr:&found->second;
+}
 void OriginalInventory::reset(){
     bag.fill({});keys.fill(0);collected.fill(0);reservations.clear();nextReservation=1;++bagGeneration;
 }
@@ -251,31 +287,44 @@ bool OriginalInventory::equip(OriginalCharacter& c,unsigned field,unsigned slot)
     unsigned old=character.equipment.at(field);if(old&&!candidate.add(old))return false;
     character.equipment[field]=replacement;bag=candidate.bag;c=character;++bagGeneration;return true;
 }
-bool OriginalInventory::use(unsigned slot,OriginalCharacter& c){
+bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>& targets){
     if(!reservations.empty())return false;
     const auto& stack=bag.at(slot);if(!stack.id||!stack.quantity)return false;
-    const unsigned item=stack.id;
+    const auto found=itemDefinitions->find(stack.id);
+    if(found==itemDefinitions->end())throw std::runtime_error("Item stack outside definition directory");
+    const auto& effect=found->second.use;
+    if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return false;
+    if(targets.empty()||std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))return false;
     auto restore=[](uint16_t& value,uint16_t maximum,unsigned amount){unsigned next=uint16_t(value+amount);value=uint16_t(next>maximum?maximum:next);};
-    constexpr unsigned hp[]={50,100,300,999},mp[]={40,80,100,999},both[]={100,300,999};
-    if(item>=1&&item<=8){
-        auto& value=item<=4?c.hp:c.mp;unsigned maximum=item<=4?c.maxHp:c.maxMp;
-        if(value==maximum)return false;
-        restore(value,uint16_t(maximum),item<=4?hp[item-1]:mp[item-5]);
-    }else if(item>=9&&item<=11){if(c.hp==c.maxHp&&c.mp==c.maxMp)return false;restore(c.hp,c.maxHp,both[item-9]);restore(c.mp,c.maxMp,both[item-9]);}
-    else if(item==47)c.maxHp=uint16_t(std::min(999u,unsigned(uint16_t(c.maxHp+50))));
-    else if(item==48)c.maxMp=uint16_t(std::min(999u,unsigned(uint16_t(c.maxMp+20))));
-    else return false;
+    bool changed=false;
+    if(effect.kind==ItemUseEffect::Kind::Restore){
+        for(const auto* target:targets)
+            changed|=(effect.hp&&target->hp!=target->maxHp)||(effect.mp&&target->mp!=target->maxMp);
+        if(!changed)return false;
+        for(auto* target:targets){
+            restore(target->hp,target->maxHp,effect.hp);
+            restore(target->mp,target->maxMp,effect.mp);
+        }
+    }else{
+        auto* target=targets.front();
+        changed=(effect.maxHp&&target->maxHp!=999)||(effect.maxMp&&target->maxMp!=999);
+        if(!changed)return false;
+        if(effect.maxHp)target->maxHp=uint16_t(std::min(999u,unsigned(uint16_t(target->maxHp+effect.maxHp))));
+        if(effect.maxMp)target->maxMp=uint16_t(std::min(999u,unsigned(uint16_t(target->maxMp+effect.maxMp))));
+    }
     consume(slot);return true;
 }
+bool OriginalInventory::use(unsigned slot,OriginalCharacter& character){return use(slot,{&character});}
 Json OriginalInventory::snapshot() const {Json stacks=Json::array();for(const auto& stack:bag)stacks.push_back({stack.id,stack.quantity});return {{"bag",stacks},{"keys",keys},{"collected",collected}};}
 bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets){
-    if(!skill||skill>5||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
+    const auto effect=fieldTactic(skill);
+    if(!effect||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
     unsigned cost=definitions.at("field_tactic_costs").at(skill);
     if((caster.mp&32768)||cost>caster.mp)return false;
-    if(skill<=3&&targets.size()!=1)return false;
+    if(!effect->allTargets&&targets.size()!=1)return false;
     if(std::none_of(targets.begin(),targets.end(),[](const auto* target){return target&&target->hp!=target->maxHp;}))return false;
-    constexpr unsigned base[]={50,120,300,150,250};unsigned amount=uint16_t(caster.intelligence+base[skill-1]);
-    if(skill>=4)amount/=unsigned(targets.size());
+    unsigned amount=uint16_t(caster.intelligence+effect->hp);
+    if(effect->allTargets)amount/=unsigned(targets.size());
     for(auto* target:targets){if(!target)throw std::runtime_error("Missing field tactic recipient");unsigned next=uint16_t(target->hp+amount);target->hp=uint16_t(std::min(next,unsigned(target->maxHp)));}
     caster.mp=uint16_t(caster.mp-cost);return true;
 }

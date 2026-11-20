@@ -120,7 +120,9 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
         root();v.clear(2,1,10,25);v.frame(2,1,9,3);v.frame(2,5,3,3);unsigned quantity=0;
         if(menu.page==MenuPage::Items){const auto entry=w.inventory.entryAt(menu.row);v.name(entry.item,0x358);quantity=entry.quantity;}
         else if(c){unsigned id=c->tactics[menu.row];if(id&&id<75){v.text(definitions.at("tactic_names").at(id),0x358);quantity=definitions.at("tactics").at("costs").at(id);}}
-        v.map(a.at("use_name"),8,2,3,2);v.number(quantity,2,4,6,0,true);auto out=finish();const auto selected=w.inventory.entryAt(menu.row);bool group=menu.page==MenuPage::Items?(selected.item==45||selected.item==46):(c&&c->tactics[menu.row]>=4);
+        v.map(a.at("use_name"),8,2,3,2);v.number(quantity,2,4,6,0,true);auto out=finish();const auto selected=w.inventory.entryAt(menu.row);
+        const auto itemEffect=w.inventory.useEffect(selected.item);const auto tacticEffect=c?w.inventory.fieldTactic(c->tactics[menu.row]):nullptr;
+        const bool group=menu.page==MenuPage::Items?itemEffect&&itemEffect->allTargets:tacticEffect&&tacticEffect->allTargets;
         if(group){for(unsigned i=0;i<4&&w.formalSprite(i);++i)v.cursor(out,136,16+i*48,w.frame);}else v.cursor(out,136,16+menu.recipient*48,w.frame);return out;
     }
     if(menu.page==MenuPage::Root||menu.page==MenuPage::Formation||menu.choosingActor){root();if(menu.page==MenuPage::Formation||menu.choosingActor){arrowX=136;arrowY=16+int(menu.choosingActor?menu.actor:menu.row)*48;}}

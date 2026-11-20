@@ -51,6 +51,11 @@ class EconomyCompilerTests(unittest.TestCase):
         self.assertEqual(inventory['schema'],2)
         self.assertNotIn('resource_item_ids',inventory)
         self.assertIn('178',inventory['item_definitions'])
+        self.assertEqual(inventory['item_definitions']['1']['use'],{'kind':'restore','hp':50,'all_targets':False})
+        self.assertEqual(inventory['item_definitions']['9']['use'],{'kind':'restore','hp':100,'mp':100,'all_targets':False})
+        self.assertEqual(inventory['item_definitions']['45']['use'],{'kind':'restore','hp':100,'mp':100,'all_targets':True})
+        self.assertNotIn('use',inventory['item_definitions']['12'])
+        self.assertEqual(inventory['field_tactic_effects']['4'],{'hp':150,'all_targets':True})
         self.assertEqual(data['recipes'], self.valid['recipes'])
         font = json.loads(result['font_glyphs.json'])['glyphs']
         for glyphs in data['labels'].values():
