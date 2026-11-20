@@ -21,6 +21,9 @@ struct CombatUnit {
     uint16_t hp=0,mp=0,statusFrame=0;
 };
 struct AttackScratch {uint8_t flags=0,type=0;uint16_t power=0,damage=0;};
+struct EquipmentStats {
+    int attack=0,defense=0,intelligence=0,speed=0;
+};
 // Only actual participants cross into combat preparation, in formation order.
 struct BattleParticipant {OriginalCharacter character;unsigned formationPosition=0;bool rear=false;};
 // Battle scheduling is independent of animation and input. Slots 0..3 are
@@ -58,6 +61,7 @@ public:
     explicit OriginalCombatRules(const Content& content);
     const Json& enemy(unsigned id) const;
     const Json& equipment(unsigned id) const;
+    EquipmentStats equipmentStats(const OriginalCharacter& character) const;
     unsigned equipmentEffect(const OriginalCharacter& character,const std::string& effect) const;
     bool equipmentImmune(const OriginalCharacter& character,const std::string& operation) const;
     bool equipmentHalfResistance(const OriginalCharacter& character,unsigned element) const;

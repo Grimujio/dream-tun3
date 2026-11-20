@@ -151,7 +151,6 @@ class EconomyCompilerTests(unittest.TestCase):
             self.assertEqual(definition['price'],0)
             self.assertEqual(inventory['equipment_items'][str(identity)]['slots'][item['slot']],item['compatibility'])
             self.assertEqual(combat['equipment'][str(identity)]['passive'],item['effect'])
-            for stat,value in item['menu'].items():self.assertEqual(inventory['field_equipment_rows'][str(identity)][stat],value)
             for stat,value in item['battle'].items():self.assertEqual(combat['equipment'][str(identity)][stat],value)
             self.assertTrue(interface['item_names'][identity])
 

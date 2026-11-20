@@ -1,5 +1,4 @@
 #include "tt/original_combat.hpp"
-#include "tt/rules/accessory_bonuses.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -15,13 +14,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
     if(!caster.ally)intelligence=enemy(caster.enemyId).at("intelligence");
     else if(heal||!fromItem){
         if(!character)throw std::runtime_error("Missing spell caster character");
-        intelligence=character->intelligence;
-        intelligence=uint16_t(intelligence+accessoryBonuses(*character).intelligence);
-        for(unsigned slot=0;slot<4;++slot){
-            const unsigned item=character->equipment[slot];if(!item)continue;
-            unsigned value=data.at("skill_equipment_rows").at(std::to_string(item)).at("intelligence");
-            intelligence=uint16_t(intelligence+(value<128?int(value):int(value)-256));
-        }
+        intelligence=uint16_t(character->intelligence+equipmentStats(*character).intelligence);
     }
     unsigned amount=uint16_t(intelligence+definition.at(heal?"healing_base_power":"offensive_base_power").get<unsigned>());
     const bool all=definition.at("all_targets_mask_bit").get<bool>();

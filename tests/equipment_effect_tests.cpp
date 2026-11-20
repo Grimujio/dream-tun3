@@ -1,7 +1,17 @@
 #include "tt/original_battle.hpp"
 #include "tt/original_inventory.hpp"
+#include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
 #include <iostream>
+
+namespace tt {
+struct WorldScenarioTestAccess {
+    static void installArmor(WorldSession& world){tt::test::installInventorySlots(world.inventory,{{0,{177,1}}});}
+    static void openMenu(WorldSession& world){world.interactions.openMenu();}
+    static void menuKey(WorldSession& world,uint8_t key){world.interactions.step(0,key);}
+    static const MenuState& menuState(const WorldSession& world){return world.interactions.menuState();}
+};
+}
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
@@ -43,10 +53,45 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
     }
     if(!oppositeSamples)throw std::runtime_error("No actor-specific equipment compatibility sample was found");
 }
+void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRules& rules){
+    auto character=rules.createCharacter(1);character.equipment={};
+    const auto before=rules.equipmentStats(character);
+    character.equipment[1]=177;
+    const auto after=rules.equipmentStats(character);
+    check(after.defense-before.defense==3&&after.attack==before.attack&&after.intelligence==before.intelligence&&after.speed==before.speed,
+          "Shared equipment stats did not isolate the authored defense contribution");
+    tt::CombatUnit defender;defender.ally=defender.active=true;
+    tt::AttackScratch attack;attack.flags=1;attack.power=999;
+    tt::ReferenceRandom random;
+    rules.damage(defender,&character,random,attack,0,0);
+    check(attack.damage==999-uint16_t(character.defense+after.defense),"Damage did not consume shared base defense");
+    attack={};attack.flags=1;attack.power=999;defender.defenseBoost=1;
+    rules.damage(defender,&character,random,attack,0,0);
+    check(attack.damage==999-uint16_t((character.defense+after.defense)*120/100),"Battle defense boost changed the shared base contribution");
+
+    tt::WorldSession world(content);world.newGame();
+    tt::WorldScenarioTestAccess::installArmor(world);
+    tt::WorldScenarioTestAccess::openMenu(world);
+    const auto tap=[&](uint8_t button){tt::WorldScenarioTestAccess::menuKey(world,button);};
+    tap(2);tap(2);tap(2);tap(64);
+    tap(64);
+    if(tt::WorldScenarioTestAccess::menuState(world).page!=tt::MenuPage::Status)
+        throw std::runtime_error("Status menu did not open: page="+std::to_string(unsigned(tt::WorldScenarioTestAccess::menuState(world).page))
+            +" row="+std::to_string(tt::WorldScenarioTestAccess::menuState(world).rootRow));
+    world.render();
+    tap(16);tap(16);tap(16);
+    tt::WorldScenarioTestAccess::openMenu(world);
+    tap(2);tap(2);tap(64);tap(64);tap(8);tap(64);
+    check(tt::WorldScenarioTestAccess::menuState(world).page==tt::MenuPage::Equipment
+          &&tt::WorldScenarioTestAccess::menuState(world).stage==tt::MenuStage::List,
+          "Equipment preview menu did not open");
+    world.render();
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
     explicitEquipmentEligibility(content,rules);
+    sharedEquipmentStats(content,rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,100,false)==95&&rules.equipmentDamage(character,1,false)==1,"Physical reduction or minimum damage incorrect");

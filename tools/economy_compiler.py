@@ -97,7 +97,6 @@ def compile_economy(source, files):
         interface['shop']['types'][identity] = interface['shop']['types'][reference]
         interface['item_names'][identity] = [register(char,font['glyphs'],'equipment name') for char in item['name'].ljust(4,'　')]
         interface['item_descriptions'][identity] = [register(char,font['glyphs'],'equipment description') for char in item['description']]
-        inventory['field_equipment_rows'][str(identity)] = {**item['menu'],'compatibility':item['compatibility']}
         row = {**item['battle'],'type':0,'hit_group':0,'critical_group':0,'passive':effect}
         for table in ('equipment','skill_equipment_rows','weapon_attack_rows'):combat[table][str(identity)] = copy.deepcopy(row)
         combat['skill_equipment_rows'][str(identity)]['intelligence'] &= 255
@@ -119,6 +118,7 @@ def compile_economy(source, files):
         }
     inventory['schema'] = 2
     inventory['item_definitions'] = item_definitions
+    inventory.pop('field_equipment_rows',None)
     inventory.pop('category_ranges',None)
     inventory.pop('actor_classes',None)
     valid_items = {int(identity) for identity in item_definitions}
