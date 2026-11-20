@@ -31,6 +31,7 @@ struct ShopState {
     bool forge=false;
     unsigned firstMaterial=0,secondMaterial=0,secondRow=0,secondFirst=0,operation=0;
     std::string shelfId;
+    std::optional<InventoryEntryReference> saleEntry;
     unsigned row=0,quantity=0,first=0,repeat=0;
     std::string notice;
 };

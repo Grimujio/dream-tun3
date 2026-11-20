@@ -48,16 +48,56 @@ struct WorldScenarioTestAccess {
             else installInventorySlots(inventory,{{slot,{1,3}}});
             const auto before=inventory.snapshot();world.gold=100;
             auto& interaction=world.interactions;interaction.openShop("shop_000");
-            interaction.shop.sell=true;interaction.shop.stage=ShopStage::Quantity;
-            interaction.shop.row=slot;interaction.shop.quantity=2;
-            check(interaction.shopCapacity()==3,"High shop row lost capacity");
-            const auto price=interaction.shopPrice();interaction.step(64,64);
+            interaction.step(8,8);interaction.step(64,64);
+            for(unsigned row=0;row<slot;++row)interaction.step(2,2);
+            check(interaction.shopState().row==slot&&interaction.shopCapacity()==3,"High shop row lost capacity");
+            const auto price=interaction.shopPrice();
+            interaction.step(64,64);interaction.step(8,8);interaction.step(8,8);interaction.step(64,64);
             check(inventory.entryAt(slot).item==1&&inventory.entryAt(slot).quantity==1,"Sale did not remove selected stock");
             check(world.gold==100+price*2,"Sale credited wrong price");
             const auto after=inventory.snapshot();
             for(unsigned i=0;i<before.at("bag").size();++i)if(i!=slot)
                 check(before.at("bag").at(i)==after.at("bag").at(i),"Sale changed another slot");
         }
+    }
+    static void rejectedShopTrades(WorldSession& world){
+        world.newGame();
+        auto& ui=world.interactions;
+        auto& bag=world.inventory;
+        const auto unchanged=[&](uint8_t button){
+            const auto inventory=bag.snapshot(),party=world.roster.encode();
+            const auto gold=world.gold;
+            ui.step(button,button);
+            check(bag.snapshot()==inventory&&world.roster.encode()==party&&world.gold==gold,
+                  "Rejected or cancelled merchant trade changed state");
+        };
+        const auto selectPurchase=[&](){
+            ui.openShop("shop_000");ui.step(64,64);ui.step(64,64);ui.step(8,8);
+            check(ui.shopState().quantity==1,"Could not select one shop item");
+        };
+        for(unsigned scenario=0;scenario<4;++scenario){
+            installInventorySlots(bag,{{0,{2,1}}});world.gold=100;
+            selectPurchase();
+            std::optional<ItemReservation> reservation;
+            if(scenario==1)world.gold=ui.shopPrice()-1;
+            if(scenario==2)fillInventorySlots(bag,2,99);
+            if(scenario==3){
+                reservation=bag.reserve(0);
+                check(bool(reservation),"Shop reservation fixture could not reserve stock");
+            }
+            unchanged(scenario==0?16:64);
+            if(reservation)bag.release(*reservation);
+        }
+        const auto selectSale=[&](){
+            ui.openShop("shop_000");ui.step(8,8);ui.step(64,64);ui.step(64,64);ui.step(8,8);
+            check(ui.shopState().quantity==1,"Could not select one item to sell");
+        };
+        installInventorySlots(bag,{{0,{1,1}}});world.gold=9999999;
+        selectSale();unchanged(64);
+        world.gold=100;
+        selectSale();
+        check(bag.add(2),"Could not invalidate the selected sale reference");
+        unchanged(64);
     }
     static void battle(WorldSession& world){
         world.newGame();
@@ -183,15 +223,13 @@ int main(int argc,char** argv){try{
     const auto before=inventory.snapshot();
     const auto a=inventory.reserve(253),b=inventory.reserve(253);check(a&&b,"Inventory reservation failed");
     unchanged([&]{return inventory.transact({},{{1,1}},0,gold);},R::Reserved);
-    check(!inventory.sort()&&!inventory.sell(253,1,gold),"Reserved inventory was tradable");
+    check(!inventory.sort()&&inventory.removeForSale(inventory.referenceAt(253),1)==R::Reserved,"Reserved inventory was tradable");
     inventory.release(*a);inventory.release(*b);check(inventory.snapshot()==before,"Extended item refund corrupted identity");
     rejects([&]{inventory.release(*a);});
     const auto c=inventory.reserve(253),d=inventory.reserve(253);inventory.spend(*c);inventory.release(*d);
     check(inventory.entryAt(253).item==410&&inventory.entryAt(253).quantity==1,"Spend/release lifecycle failed");
     const auto e=inventory.reserve(253);inventory.spend(*e);check(inventory.entryAt(253).empty(),"Consumed reservation left ghost stock");
     rejects([&]{inventory.spend(*e);});
-    installInventorySlots(inventory,{{128,{1,1}}});gold=9999999;
-    check(!inventory.sell(128,1,gold)&&inventory.entryAt(128).quantity==1&&gold==9999999,"Gold overflow sale changed state");
     installInventorySlots(inventory,{{0,{2,1}},{253,{1,3}}});
     const auto entries=inventory.entries();
     check(entries.size()==254&&entries.front().slot==0&&entries.front().item==2&&entries.at(128).empty(),
@@ -212,6 +250,6 @@ int main(int argc,char** argv){try{
         tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
         check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
     }
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::rejectedShopTrades(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field use and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

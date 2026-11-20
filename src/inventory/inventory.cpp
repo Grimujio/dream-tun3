@@ -149,22 +149,19 @@ unsigned OriginalInventory::buyCapacity(unsigned item) const {
     for(const auto& stack:bag)if(!stack.id)return 99;
     return 0;
 }
-bool OriginalInventory::buy(unsigned item,unsigned count,uint32_t& gold){
-    if(!reservations.empty())return false;
-    if(!count||count>buyCapacity(item))return false;
-    uint64_t cost=uint64_t(itemDefinitions->at(item).price)*count;if(cost>gold)return false;
-    for(auto& stack:bag)if(stack.id==item){stack.quantity=uint8_t(stack.quantity+count);gold-=cost;++bagGeneration;return true;}
-    for(auto& stack:bag)if(!stack.id){stack={uint16_t(item),uint8_t(count)};gold-=cost;++bagGeneration;return true;}
-    return false;
+unsigned OriginalInventory::sellCapacity(InventoryEntryReference reference) const {
+    const auto selected=entry(reference);
+    return selected&&selected->item&&items().at(selected->item).sellable?selected->quantity:0;
 }
-bool OriginalInventory::sell(unsigned slot,unsigned count,uint32_t& gold){
-    if(!reservations.empty()||slot>=bag.size())return false;
-    auto& stack=bag.at(slot);if(!stack.id||!count||count>stack.quantity)return false;
-    const auto& definition=itemDefinitions->at(stack.id);
-    if(!definition.sellable)return false;
-    uint64_t proceeds=uint64_t(definition.price>>1)*count;
-    if(gold>9999999u||proceeds>9999999u-gold)return false;
-    gold+=proceeds;stack.quantity=uint8_t(stack.quantity-count);if(!stack.quantity)stack.id=0;++bagGeneration;return true;
+InventoryResult OriginalInventory::removeForSale(InventoryEntryReference reference,unsigned count){
+    if(!reservations.empty())return InventoryResult::Reserved;
+    if(!count)return InventoryResult::InvalidQuantity;
+    if(count>sellCapacity(reference))return InventoryResult::MissingItems;
+    auto& stack=bag.at(reference.slot);
+    stack.quantity=uint8_t(stack.quantity-count);
+    if(!stack.quantity)stack.id=0;
+    ++bagGeneration;
+    return InventoryResult::Success;
 }
 InventoryResult OriginalInventory::transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold){
     if(!reservations.empty())return InventoryResult::Reserved;

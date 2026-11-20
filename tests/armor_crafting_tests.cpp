@@ -77,6 +77,6 @@ int main(int argc,char** argv){try{
     check(economy.craftPair(254,351,inventory,gold,&party)==tt::InventoryResult::Full,"Full horse recipe was accepted");
     check(inventory.snapshot()==before&&party.encode()==roster&&gold==8600,"Failed horse recipe lost equipped mount/materials");
     installInventorySlots(inventory,{});inventory.add(369);const auto stock=inventory.snapshot();
-    check(!inventory.sell(0,1,gold)&&inventory.snapshot()==stock,"Undefined new armor sale price destroyed stock");
+    check(inventory.removeForSale(inventory.referenceAt(0),1)!=tt::InventoryResult::Success&&inventory.snapshot()==stock,"Undefined new armor sale price destroyed stock");
     std::cout<<"PASS "<<crafted<<" production recipes, 42 armor identities/passives, equipped mount inheritance and atomic rejection\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

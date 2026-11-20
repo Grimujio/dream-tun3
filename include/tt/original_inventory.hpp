@@ -68,8 +68,8 @@ public:
     bool sort();
     void discard(unsigned slot);
     unsigned buyCapacity(unsigned item) const;
-    bool buy(unsigned item,unsigned quantity,uint32_t& gold);
-    bool sell(unsigned slot,unsigned quantity,uint32_t& gold);
+    unsigned sellCapacity(InventoryEntryReference entry) const;
+    InventoryResult removeForSale(InventoryEntryReference entry,unsigned quantity);
     // Costs are removed before checking room for products. Failure changes nothing.
     InventoryResult transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold);
     std::optional<ItemReservation> reserve(unsigned slot);

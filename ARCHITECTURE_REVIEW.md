@@ -143,7 +143,7 @@
 - 定位：`include/tt/world/session.hpp; include/tt/ui/field_interaction.hpp; src/ui/menu.cpp`。
 - 方案：按交互所需查询和操作提供窄接口，替换菜单/商店/宝物调用；世界保留流程装配职责，删除对应跨层友元。
 - 清理：删除已替代友元和字段转发，接口表达业务操作而非公开全部私有字段。
-- 前置：C49。
+- 前置：—。
 - 验收：所有现有交互仍可达；受影响菜单和事件组件。
 - 提交：`refactor(world): narrow interaction access`。
 
@@ -429,16 +429,3 @@
 - 前置：—。
 - 验收：正常事件改变变量、消耗触发、推进会话和地图进度；少量代表地图验证派生结果，测试不直写底层容器。
 - 提交：`refactor(story): own persistent progress in one model`。
-
-## C49
-
-**补全现有交易与奖励提交边界**
-
-- 目标：金币保留在 WorldSession，通过具名操作协作现有库存/经济/战斗候选，一次提交全部结果。
-- 问题：金币是 WorldSession 裸字段，并以可写引用穿过库存、经济和战后结算；已有局部候选验证不足以表达统一的跨对象职责边界。
-- 定位：`include/tt/world/session.hpp; include/tt/original_inventory.hpp; include/tt/economy.hpp; src/inventory/inventory.cpp; src/inventory/economy.cpp; src/battle/session.cpp; src/ui/shop.cpp; src/ui/treasure.cpp`，以及全部金币收支与装备调用者。
-- 方案：复用已有 transact、锻造候选和战斗奖励计划，完善现有世界/经济入口的具名交易操作；领域规则准备完整候选，WorldSession 或 BattleSession 协调无失败发布，不新增统一服务层。买卖、装卸、锻造、宝物和胜利结算接入同一提交原则；界面确认时按当前状态重验；仅对确实跨帧保留的奖励计划与预留记录必要凭据，不引入全局版本系统。奖励计划固定抽样结果及随机后状态，容量不足仍按既定待领规则处理。删除可写金币引用和已替代提交路径，不建设通用事务框架。若真实调用范围无法一次审核闭环，实施前拆分本编号及依赖。
-- 清理：删除外部任意写金币和半提交路径；补齐旅店扣费的余额验证，物品领取不受无关金币检查阻塞，不建 Wallet 或通用事务框架。
-- 前置：—。
-- 验收：每类交易的成功、取消和关键失败均通过正式入口检查，拒绝时所有参与状态不变；预留冲突、装备马匹材料、背包满及重复奖励确认按既定规则处理。金币、首胜、待领与随机不发生部分提交。 旅店金币不足不扣费/不恢复/不下溢；物品入包不因无关余额拒绝。
-- 提交：`refactor(economy): complete atomic domain transactions`。

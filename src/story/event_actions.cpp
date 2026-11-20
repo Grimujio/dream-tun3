@@ -39,9 +39,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     }
     else if(op=="shop")interactions.openShop(ins.at("shop").get_ref<const std::string&>());
     else if(op=="restore_health"||op=="inn_restore"){
-        // ROM 004D38 subtracts a word fee from the full long balance.
-        if(op=="inn_restore")gold-=uint16_t(value);
-        auto candidate=roster.snapshot();for(auto& entry:candidate.records){auto& character=entry.second;character.hp=character.maxHp;character.mp=character.maxMp;}roster.restore(std::move(candidate));
+        if(!restorePartyHealth(op=="inn_restore"?value:0))requestAudio(0x807e);
     }
     else if(op=="set_walk_speed")walkSpeed=uint8_t(value);
     else if(op=="walk_to"||op=="walk_leader")beginScriptedWalk(ins);

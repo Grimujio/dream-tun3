@@ -15,11 +15,6 @@ struct WorldScenarioTestAccess {
     static OriginalInventory& bag(WorldSession& w){return w.inventory;}
     static LootProgress& loot(WorldSession& w){return w.lootProgress;}
     static uint32_t& gold(WorldSession& w){return w.gold;}
-    static void innWithoutFunds(WorldSession& w){
-        w.gold=0;
-        std::string next;
-        w.executeEventAction({{"op","inn_restore"}},10,next);
-    }
     static void equipProduct(WorldSession& w){
         auto record=w.roster.character(1);auto entries=w.inventory.entries();auto found=std::find_if(entries.begin(),entries.end(),[](const auto& entry){return entry.item==178;});
         check(found!=entries.end()&&w.inventory.equip(record,1,found->slot)&&record.equipment[1]==178,"Crafted shield could not be equipped");
@@ -188,8 +183,8 @@ int main(int argc,char** argv){try{
     A::stabilize(world);
     const auto defeated=A::finishBattle(world,tt::BattlePhase::Victory);
     check(A::bag(world).quantity(177)==defeated&&!world.fieldInteraction().active(),"Victory did not deliver per-enemy rewards through battle settlement");
-    A::stabilize(world);A::innWithoutFunds(world);
-    check(A::gold(world)==UINT32_MAX-9,"Inn overdraft fixture did not produce over-limit gold");
+    // Construct an over-limit save to exercise the existing victory cap rule.
+    A::stabilize(world);A::gold(world)=UINT32_MAX-9;
     auto rejectedGold=A::gold(world);auto oldTransfer=A::bag(world);
     check(oldTransfer.transact({},{{177,1}},0,rejectedGold)==tt::InventoryResult::GoldLimit,
         "Former loot transfer did not reproduce the gold-limit rejection");

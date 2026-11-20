@@ -14,10 +14,9 @@ unsigned FieldInteraction::shopPrice() const {
 }
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
-    if(shop.sell){const auto entry=world.inventory.entryAt(rows[shop.row%rows.size()]);
-        if(world.inventory.definitions.contains("equipment_items")&&world.inventory.definitions.at("equipment_items").contains(std::to_string(entry.item))&&
-           !world.inventory.definitions.at("equipment_items").at(std::to_string(entry.item)).at("sellable").get<bool>())return 0;
-        return entry.item?entry.quantity:0;
+    if(shop.sell){
+        if(shop.stage==ShopStage::Quantity)return shop.saleEntry?world.inventory.sellCapacity(*shop.saleEntry):0;
+        return world.inventory.sellCapacity(world.inventory.referenceAt(rows[shop.row%rows.size()]));
     }
     unsigned price=shopPrice(),capacity=world.inventory.buyCapacity(shopItem());return price?std::min(capacity,world.gold/price):capacity;
 }
@@ -48,7 +47,12 @@ void FieldInteraction::shopStep(uint8_t held){
         if(held&1){if(repeat(1)&&shop.row){--shop.row;changed=true;}}
         else if(held&2){if(repeat(2)&&shop.row+1<rows.size()){++shop.row;changed=true;}}
         if(changed){if(shop.row<shop.first)--shop.first;if(shop.row>=shop.first+5)++shop.first;moved();}
-        if(pressed&64){confirm();unsigned capacity=shop.sell?shopCapacity():world.inventory.buyCapacity(shopItem());if(capacity){shop.stage=ShopStage::Quantity;shop.quantity=0;shop.notice.clear();}return;}
+        if(pressed&64){
+            const auto capacity=shop.sell?shopCapacity():world.inventory.buyCapacity(shopItem());
+            if(!capacity){sound=0x807e;return;}
+            if(shop.sell)shop.saleEntry=world.inventory.referenceAt(rows.at(shop.row));
+            shop.stage=ShopStage::Quantity;shop.quantity=0;shop.notice.clear();confirm();return;
+        }
         if(pressed&16){shop.stage=ShopStage::Action;confirm();}
         return;
     }
@@ -57,12 +61,15 @@ void FieldInteraction::shopStep(uint8_t held){
         else if(shop.quantity<shopCapacity()){++shop.quantity;moved();}
     }return;}
     if(pressed&80){
+        confirm();
         if(pressed&64){
-            if(shop.sell){
-                world.inventory.sell(rows.at(shop.row),shop.quantity,world.gold);
-            }else world.inventory.buy(shopItem(),shop.quantity,world.gold);
+            const auto result=shop.sell
+                ?(shop.saleEntry?world.sellToMerchant(*shop.saleEntry,shop.quantity):InventoryResult::MissingItems)
+                :world.buyFromMerchant(shop.shelfId,shopItem(),shop.quantity);
+            if(result!=InventoryResult::Success)sound=0x807e;
         }
-        shop.stage=ShopStage::Items;confirm();
+        shop.saleEntry.reset();
+        shop.stage=ShopStage::Items;
     }
     };step();if(sound)world.requestAudio(sound);
 }

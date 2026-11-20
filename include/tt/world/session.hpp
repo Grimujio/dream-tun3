@@ -202,6 +202,9 @@ private:
     void publishPartyRoster(PartyRoster candidate,ScenePosition insertedOrigin={},bool useInsertedOrigin=false);
     void exchangePartySlots(size_t first,size_t second);
     void togglePartyRank(size_t seat);
+    InventoryResult buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity);
+    InventoryResult sellToMerchant(InventoryEntryReference entry,unsigned quantity);
+    bool restorePartyHealth(unsigned fee);
     bool claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
     void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);

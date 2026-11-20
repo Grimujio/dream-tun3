@@ -16,6 +16,40 @@ WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),res
     loadStoryPrograms();
     campaign.load(content,events);
 }
+InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity){
+    const auto& shelf=economy.shopShelf(shelfId);
+    if(std::find(shelf.begin(),shelf.end(),item)==shelf.end())return InventoryResult::InvalidItem;
+    if(!quantity)return InventoryResult::InvalidQuantity;
+    if(quantity>inventory.buyCapacity(item))return InventoryResult::Full;
+    auto balance=gold;
+    const auto cost=int64_t(inventory.items().at(item).price)*quantity;
+    const auto result=inventory.transact({},{{item,quantity}},-cost,balance);
+    if(result==InventoryResult::Success)gold=balance;
+    return result;
+}
+InventoryResult WorldSession::sellToMerchant(InventoryEntryReference reference,unsigned quantity){
+    if(!quantity)return InventoryResult::InvalidQuantity;
+    const auto entry=inventory.entry(reference);
+    if(!entry||quantity>inventory.sellCapacity(reference))return InventoryResult::MissingItems;
+    const auto proceeds=uint64_t(inventory.items().at(entry->item).price/2)*quantity;
+    if(gold>9999999u||proceeds>9999999u-gold)return InventoryResult::GoldLimit;
+    const auto result=inventory.removeForSale(reference,quantity);
+    if(result==InventoryResult::Success)gold+=unsigned(proceeds);
+    return result;
+}
+bool WorldSession::restorePartyHealth(unsigned fee){
+    if(fee>gold)return false;
+    auto candidate=roster.snapshot();
+    if(!candidate.formation[0])return false;
+    for(auto& entry:candidate.records){
+        auto& member=entry.second;
+        member.hp=member.maxHp;
+        member.mp=member.maxMp;
+    }
+    roster.restore(std::move(candidate));
+    gold-=fee;
+    return true;
+}
 void WorldSession::newGame(){
     worldMapPixels.clear();
     presentedPartyRoles={formationRole(0)};

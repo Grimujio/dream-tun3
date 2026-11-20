@@ -8,6 +8,7 @@ struct WorldScenarioTestAccess {
     static unsigned answer(const WorldSession& world){return world.campaign.encode().at("state").at(u8"问话任务/回答");}
     static unsigned quantity(const WorldSession& world,unsigned item=45){return world.inventory.quantity(item);}
     static unsigned gold(const WorldSession& world){return world.gold;}
+    static void initialFunds(WorldSession& world,unsigned amount){world.gold=amount;}
     static void service(WorldSession& world,const std::string& actor,const std::string& group,bool injured){
         // Explicit service fixture, using only declared groups and no progress injection.
         world.npcDialogues.at("groups").at(group);
@@ -60,11 +61,15 @@ int main(int argc,char** argv){try{
         check(restored->failure().empty()&&restored->canSave()&&Access::answer(*restored)==Access::answer(world)&&Access::quantity(*restored)==Access::quantity(world),"NPC restoration lost or replayed progress");
         check(restored->sceneActors().actor(actor).position.conversation==group,"Named NPC group changed during restoration");
         if(scenario!=0)continue;
-        for(unsigned service=0;service<4;++service){
+        for(unsigned service=0;service<5;++service){
             const std::string serviceGroup=service==0?u8"夹具多段":service==1?u8"夹具商店":u8"夹具住宿";const bool chooseNo=service==3;
             tt::WorldSession candidate(content);candidate.newGame();stabilize(candidate);
             const auto pose=candidate.sceneActors().actor(actor).position;
-            Access::service(candidate,actor,serviceGroup,service>=2);const auto gold=Access::gold(candidate);
+            Access::service(candidate,actor,serviceGroup,service>=2);
+            if(service>=2)Access::initialFunds(candidate,service==4?9:10);
+            const auto gold=Access::gold(candidate);
+            const auto partyBefore=candidate.party().encode();
+            const auto inventoryBefore=candidate.observe().at("inventory");
             interact(candidate);bool selected=false,shop=false,finished=false;std::set<unsigned> seen;
             for(unsigned frame=0;frame<10000&&candidate.failure().empty();++frame){
                 if(candidate.message().active){seen.insert(candidate.message().segment);++serviceObservations;}
@@ -90,8 +95,14 @@ int main(int argc,char** argv){try{
             check(candidate.failure().empty()&&finished,"Named service did not finish: "+candidate.failure());
             check(shop==(service==1)&&selected==(service>=2),"Named service selected the wrong interaction");
             if(service==0)check(seen==std::set<unsigned>{0,1},"Multi-segment service lost continuation");
-            if(service>=2){check(Access::gold(candidate)==(chooseNo?gold:gold-10),"Inn fee or decline changed");
-                check(candidate.party().character(1).hp==(chooseNo?1:candidate.party().character(1).maxHp),"Inn healing or decline changed");}
+            if(service>=2){
+                const bool paid=service==2;
+                check(Access::gold(candidate)==(paid?0:gold),"Inn debited gold on rejection or cancellation");
+                const auto& leader=candidate.party().character(1);
+                check(candidate.observe().at("inventory")==inventoryBefore,"Inn changed inventory");
+                if(paid)check(leader.hp==leader.maxHp&&leader.mp==leader.maxMp,"Paid inn stay did not restore HP and MP");
+                else check(candidate.party().encode()==partyBefore,"Inn rejection or cancellation changed party state");
+            }
             const auto finalPose=candidate.sceneActors().actor(actor).position;
             check(finalPose.pose==pose.pose&&finalPose.direction==pose.direction,"Service lost facing restoration");
         }
