@@ -15,12 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else ROOT / 'build/local/resources'
 sys.path.insert(0, str(ROOT / 'tools'))
 from economy_compiler import compile_economy
+from resource_build import encode_json, source_data
 
 
 class EconomyCompilerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.files = {name: (BASE / name).read_bytes() for name in
+        _, documents = source_data(ROOT / 'editable_assets')
+        cls.files = {name: encode_json(documents[name]) for name in
                      ('original_inventory.json', 'original_combat.json', 'original_interface.json', 'font_glyphs.json')}
         # Compiler inputs precede economy projection; remove only its generated registry entries in this fixture.
         inventory = json.loads(cls.files['original_inventory.json'])
@@ -53,6 +55,41 @@ class EconomyCompilerTests(unittest.TestCase):
         font = json.loads(result['font_glyphs.json'])['glyphs']
         for glyphs in data['labels'].values():
             self.assertTrue(all(str(glyph) in font for glyph in glyphs))
+
+    def test_base_equipment_rules_are_explicit_and_preserved(self):
+        result = self.compile(self.valid)
+        generated = json.loads(result['original_inventory.json'])
+        legacy = json.loads(self.files['original_inventory.json'])
+        self.assertNotIn('category_ranges',generated)
+        self.assertNotIn('actor_classes',generated)
+        slots=set();count=0
+        for key,row in generated['equipment_items'].items():
+            identity=int(key)
+            if identity>=369:continue
+            self.assertEqual(len(row['slots']),6)
+            for mask in row['slots']:
+                self.assertGreaterEqual(mask,0)
+            slots.update(index for index,mask in enumerate(row['slots']) if mask);count+=1
+        self.assertEqual(slots,set(range(6)))
+        self.assertGreater(count,300)
+        categories=legacy['equipment_categories'];actor_classes=legacy['actor_classes'];ranges=legacy['category_ranges']
+        def legacy_eligible(profile,field,identity):
+            if str(identity) in legacy.get('equipment_items',{}):
+                row=legacy['equipment_items'][str(identity)]
+                return field==row['slot'] and bool(row['compatibility']&(1<<(profile-1)))
+            category=categories[profile-1][field]
+            if not category:return False
+            bounds=ranges[category-1]
+            if not bounds[0]<=identity<=bounds[1]:return False
+            return bool(legacy['types'][identity]&(1<<actor_classes[profile-1]))
+        for identity in range(1,min(len(legacy['types']),len(legacy['prices']))):
+            if identity>=369:continue
+            for profile in range(1,len(categories)+1):
+                for field in range(6):
+                    row=generated['equipment_items'].get(str(identity))
+                    actual=bool(row and row['slots'][field]&(1<<(profile-1)))
+                    self.assertEqual(actual,legacy_eligible(profile,field,identity),
+                                     f'equipment rule changed: item={identity} profile={profile} field={field}')
 
     def test_rejects_unknown_items_counts_duplicates_and_money(self):
         for field, value in [('gold', -1), ('gold', 10000000), ('gold', True)]:
@@ -112,7 +149,7 @@ class EconomyCompilerTests(unittest.TestCase):
             self.assertFalse(definition['sellable'])
             self.assertTrue(definition['purchasable'])
             self.assertEqual(definition['price'],0)
-            self.assertEqual(inventory['equipment_items'][str(identity)]['slot'],item['slot'])
+            self.assertEqual(inventory['equipment_items'][str(identity)]['slots'][item['slot']],item['compatibility'])
             self.assertEqual(combat['equipment'][str(identity)]['passive'],item['effect'])
             for stat,value in item['menu'].items():self.assertEqual(inventory['field_equipment_rows'][str(identity)][stat],value)
             for stat,value in item['battle'].items():self.assertEqual(combat['equipment'][str(identity)][stat],value)

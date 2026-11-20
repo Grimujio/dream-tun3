@@ -1,11 +1,52 @@
 #include "tt/original_battle.hpp"
+#include "tt/original_inventory.hpp"
+#include "inventory_fixture.hpp"
 #include <iostream>
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
+void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalCombatRules& rules){
+    tt::OriginalInventory inventory(content);
+    std::vector<unsigned> actors;
+    for(const auto& entry:rules.characterCatalog().entries())actors.push_back(entry.first);
+    if(actors.size()<2)throw std::runtime_error("Equipment fixture needs two characters");
+    unsigned oppositeSamples=0;
+    for(unsigned field=0;field<6;++field){
+        unsigned allowed=0,denied=0,opposite=0,oppositeActor=0;
+        for(const auto& [item,definition]:inventory.items()){
+            if(!allowed&&inventory.eligible(actors.front(),field,item))allowed=item;
+            if(!denied&&!inventory.eligible(actors.front(),field,item)&&definition.price)denied=item;
+            if(!opposite&&inventory.eligible(actors.front(),field,item))
+                for(size_t index=1;index<actors.size();++index)if(!inventory.eligible(actors[index],field,item)){
+                    opposite=item;oppositeActor=actors[index];break;
+                }
+            if(allowed&&denied&&opposite)break;
+        }
+        if(!allowed||!denied)throw std::runtime_error("Six-slot eligibility fixture is incomplete: field="+std::to_string(field)
+            +" allowed="+std::to_string(allowed)+" denied="+std::to_string(denied));
+        if(opposite)++oppositeSamples;
+        tt::OriginalInventory stock(content);
+        tt::test::installInventorySlots(stock,{{0,{uint16_t(allowed),1}},{1,{uint16_t(denied),1}}});
+        auto first=rules.createCharacter(actors.front());
+        const bool menuAllowed=stock.eligible(first.id,field,allowed),menuDenied=stock.eligible(first.id,field,denied);
+        unsigned deniedSlot=1;
+        if(!stock.equip(first,field,0)||first.equipment.at(field)!=allowed)throw std::runtime_error("Allowed equipment was rejected");
+        for(const auto& entry:stock.entries())if(entry.item==denied)deniedSlot=entry.slot;
+        if(stock.equip(first,field,deniedSlot))throw std::runtime_error("Denied equipment was accepted");
+        if(!menuAllowed||menuDenied)throw std::runtime_error("Menu eligibility disagreed with the domain result");
+        if(opposite){
+            tt::OriginalInventory otherStock(content);
+            tt::test::installInventorySlots(otherStock,{{0,{uint16_t(opposite),1}}});
+            auto other=rules.createCharacter(oppositeActor);
+            if(otherStock.equip(other,field,0))throw std::runtime_error("Opposite actor accepted incompatible equipment");
+        }
+    }
+    if(!oppositeSamples)throw std::runtime_error("No actor-specific equipment compatibility sample was found");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    explicitEquipmentEligibility(content,rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,100,false)==95&&rules.equipmentDamage(character,1,false)==1,"Physical reduction or minimum damage incorrect");

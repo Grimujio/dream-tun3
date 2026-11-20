@@ -43,7 +43,7 @@ OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCat
     itemDefinitions=std::make_shared<const std::map<unsigned,ItemDefinition>>(std::move(decoded));
     for(const auto& entry:catalog.entries()){
         const auto profile=entry.second.equipmentProfile;
-        if(profile>definitions.at("equipment_categories").size()||profile>definitions.at("actor_classes").size())
+        if(!profile||profile>definitions.at("equipment_categories").size())
             throw std::runtime_error("Character equipment profile is outside inventory definitions");
     }
 }
@@ -189,17 +189,11 @@ void OriginalInventory::spend(ItemReservation reservation){
 bool OriginalInventory::eligible(unsigned actor,unsigned field,unsigned item) const {
     if(!characters->contains(actor)||field>=6||!item)return false;
     actor=equipmentActor(actor);
-    if(definitions.contains("equipment_items")&&definitions.at("equipment_items").contains(std::to_string(item))){
-        const auto& definition=definitions.at("equipment_items").at(std::to_string(item));
-        return field==definition.at("slot").get<unsigned>()&&actor<=32&&bool(definition.at("compatibility").get<uint32_t>()&(1u<<(actor-1)));
-    }
-    if(item>368)return false;
-    unsigned category=definitions.at("equipment_categories").at(actor-1).at(field);
-    if(!category||category>9)return false;
-    const auto& range=definitions.at("category_ranges").at(category-1);
-    if(item<range.at(0).get<unsigned>()||item>range.at(1).get<unsigned>())return false;
-    unsigned bit=definitions.at("actor_classes").at(actor-1);
-    return bool(itemDefinitions->at(item).type&(1u<<bit));
+    const auto& equipment=definitions.at("equipment_items");
+    const auto found=equipment.find(std::to_string(item));
+    if(found==equipment.end()||!actor)return false;
+    const auto& definition=found.value();
+    return bool(definition.at("slots").at(field).get<uint32_t>()&(1u<<(actor-1)));
 }
 bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
     if(!characters->contains(actor)||tactic>=definitions.at("tactic_compatibility").size())return false;

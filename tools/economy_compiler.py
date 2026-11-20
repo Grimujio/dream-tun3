@@ -39,7 +39,27 @@ def compile_economy(source, files):
                'immune_confusion','immune_sleep','immune_assassination','immune_common5','immune_sleep_confusion',
                'thunder_half','earth_half','fire_half'}
     item_ids = set()
-    equipment_items = inventory.setdefault('equipment_items', {})
+    equipment_items = {}
+    categories = inventory['equipment_categories']
+    actor_classes = inventory['actor_classes']
+    ranges = inventory['category_ranges']
+    if not isinstance(categories,list) or not isinstance(actor_classes,list) or len(actor_classes)<len(categories):
+        raise ValueError('Mismatched equipment actor tables')
+    if any(not isinstance(row,list) or len(row)!=6 for row in categories):
+        raise ValueError('Equipment categories must have six fields')
+    if any(class_bits!=0 for class_bits in actor_classes[len(categories):]):
+        raise ValueError('Extension equipment profile has no base category table')
+    table_count = min(len(inventory['types']), len(inventory['prices']))
+    for identity in range(1, table_count):
+        slots=[0]*6
+        for profile,row in enumerate(categories):
+            for field,category in enumerate(row):
+                if not 1<=category<=len(ranges):
+                    raise ValueError(f'equipment_categories/{profile}/{field}: unknown category')
+                bounds=ranges[category-1]
+                if bounds[0]<=identity<=bounds[1] and inventory['types'][identity]&(1<<actor_classes[profile]):
+                    slots[field]|=1<<profile
+        if any(slots):equipment_items[str(identity)]={'slots':slots,'sellable':True}
     if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
     for item in data['items']:
         if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:
@@ -67,7 +87,8 @@ def compile_economy(source, files):
             raise ValueError('Unknown equipment passive')
         integer(effect['percent'],1,100,'passive percent')
         if 'inherited_horse' in effect:integer(effect['inherited_horse'],337,352,'inherited horse')
-        equipment_items[str(identity)] = {'slot':slot,'compatibility':item['compatibility'],'sellable':False}
+        explicit_slots=[0]*6;explicit_slots[slot]=item['compatibility']
+        equipment_items[str(identity)] = {'slots':explicit_slots,'sellable':False}
         for table, default in [(inventory['prices'],0),(inventory['types'],0),(interface['shop']['types'],0),
                                (interface['item_names'],[]),(interface['item_descriptions'],[])]:
             while len(table)<=identity:table.append(copy.deepcopy(default))
@@ -85,6 +106,7 @@ def compile_economy(source, files):
         stats = item['menu']
         words[identity*12:(identity+1)*12] = [stats['attack']>>8,stats['attack']&255,stats['defense']>>8,stats['defense']&255,
                                            stats['intelligence']&255,stats['speed']&255,0,0,0,0,0,item['compatibility']&255]
+    inventory['equipment_items'] = equipment_items
     inventory.pop('resource_item_ids', None)
     item_definitions = {}
     count = min(len(inventory['types']), len(inventory['prices']))
@@ -97,6 +119,8 @@ def compile_economy(source, files):
         }
     inventory['schema'] = 2
     inventory['item_definitions'] = item_definitions
+    inventory.pop('category_ranges',None)
+    inventory.pop('actor_classes',None)
     valid_items = {int(identity) for identity in item_definitions}
     enemies = {row['id'] for row in combat['enemies']}
     def amount(row, location):

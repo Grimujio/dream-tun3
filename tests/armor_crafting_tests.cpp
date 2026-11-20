@@ -35,7 +35,9 @@ int main(int argc,char** argv){try{
         for(const auto& cost:recipe.materials)check(inventory.quantity(cost.item)==0,"Authored crafting left unconsumed input");
         auto character=party.character(1);unsigned slot=0;for(const auto& entry:inventory.entries())if(entry.item==recipe.product.item){slot=entry.slot;break;}
         const auto& metadata=inventory.definitions.at("equipment_items").at(std::to_string(recipe.product.item));
-        const auto field=metadata.at("slot").get<unsigned>();
+        const auto& slots=metadata.at("slots");unsigned field=6;
+        for(unsigned index=0;index<slots.size();++index)if(slots.at(index).get<uint32_t>())field=index;
+        check(field<6,"New armor has no explicit equipment slot");
         check(inventory.equip(character,field,slot)&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
         party.replaceRecord(1,character);tt::PartyRoster restored(rules);restored.decode(party.encode());
         check(restored.character(1).equipment[field]==recipe.product.item,"Forged equipment identity lost in roster restore");

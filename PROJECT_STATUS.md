@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-基础与扩展物品已进入统一 `ItemDefinition` 目录；库存交易、菜单类别、商店价格和存档物品校验消费共享只读定义，扩展物品不再依赖运行期 ID 登记。
+基础与扩展装备均使用显式装备位适配掩码；运行期不再读取类别区间、职业位或编号上限回退。
 
 ## 当前阻断
 
@@ -10,19 +10,18 @@
 
 ## 实际验证范围
 
-- 在独立 `build/c04` 中完成资源编译与 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
-- `inventory_transaction`、`equipment_effect`、`armor_crafting` 与 `economy_tool_tests` 通过；额外通过 `economy_integration`、`resource_bundle`、`party_save`、`current_source_fixtures`、`npc_conversation`、`event_reward`。菜单用例覆盖基础装备与扩展装备显示及实际装备，坏配方物品引用定位到声明路径。
-- 与重构前资源逐项比对：410 个物品的类别和价格保持一致，42 个扩展装备进入统一目录且保持不可出售、价格为零。
+- 在独立 `build/c05` 中完成资源编译与 MinGW Release 全量构建；当前编辑源编译 4614 项资源。
+- `equipment_effect`、`armor_crafting` 与 `economy_tool_tests` 通过；额外通过 `inventory_transaction`、`current_source_fixtures`、`npc_conversation`、`event_reward`、`resource_bundle`。六个装备位均覆盖允许/拒绝与实际装备，并选取适配结果相反的人物核对。
+- 编译器逐项比对所有基础物品在每个人物、装备位上的旧/新适配结果；输出移除 `category_ranges` 与 `actor_classes`。
 - 未运行完整自然路线、逐图回归和发布打包检查。
 
 ## 当前指纹
 
 - 资源输入身份 `7938d9396ae37e3a4a094d1f99e303288d8caf6962e828ef94c5c6abe7ee69d4`
-- 资源内容身份 `0a40d5c980c045f441ae43741f223117e56e33d12afad5416d0a468bd670a1c1`
-- 资源清单 SHA256 `315b853df8c496145edf300f988b20dca07b89a918a61c6f2e50a9724059c32d`
-- `include/tt/original_inventory.hpp` SHA256 `f25ba9a52b117399b5b4720fddb4ac306183120deb730c2b28484a386929e48e`
-- `src/inventory/inventory.cpp` SHA256 `182f320aa5db3934b5f2247ccf410689fd2d5fc58ae097ec09f6588a4e2426b0`
-- `src/ui/shop.cpp` SHA256 `afee0381bbd577f79c7ba18bcd98dd4fb038675dd091bb946a2db35d6122d263`
-- `src/ui/menu.cpp` SHA256 `daa52d9c1f80cb2000a19e54027ba217bf545912f9e665f26143e9ba62c433d1`
-- `src/render/interface_view.cpp` SHA256 `0f968bfe140197175856a9e4c02beb22a9e0d4a6f41038dcb6f71f2d6ea6585f`
-- `tools/economy_compiler.py` SHA256 `10324bad06bb2b97b42fcff9b5fc4bc2d2301ffe5e441d88ec930e8383b18e68`
+- 资源内容身份 `866ed4a2ebec511de2c04187269f72523c9181c80772d2cbf00999ea95f87643`
+- 资源清单 SHA256 `893db529ae6d032bc0cf92a7d2bc921a129b72f830ce48c749ee39b2d044df25`
+- `src/inventory/inventory.cpp` SHA256 `b4e319f3d91cb067e5df89babd2b070883f26ede7aaa40abf3859fbf2993e3f5`
+- `tools/economy_compiler.py` SHA256 `5bc659f30cb1262e76a6f058b65c79de1f8f78fae0371b2df649bb67f9950ed2`
+- `tests/equipment_effect_tests.cpp` SHA256 `37060030c1b848bfc3c25253bf0275c185490f9dda7356ba5cb1ce4c324d5059`
+- `tests/armor_crafting_tests.cpp` SHA256 `a53c753200420f2500109715d04cb3fe2c95898addd3969ca356062a51ebbd83`
+- `tests/economy_tool_tests.py` SHA256 `aff1667669faa0da6767b9c74bd18813916320752c67c21b19be1fe2a5130239`
