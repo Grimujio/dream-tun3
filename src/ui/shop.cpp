@@ -7,7 +7,11 @@ std::vector<unsigned> FieldInteraction::shopRows() const {
     std::vector<unsigned> result;for(const auto& entry:world.inventory.entries())result.push_back(entry.slot);return result;
 }
 unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.inventory.entryAt(row).item:row;}
-unsigned FieldInteraction::shopPrice() const {unsigned item=shopItem();if(!item||item>=world.inventory.definitions.at("prices").size())return 0;unsigned price=world.inventory.definitions.at("prices").at(item);return shop.sell?price>>1:price;}
+unsigned FieldInteraction::shopPrice() const {
+    unsigned item=shopItem();const auto found=item?world.inventory.items().find(item):world.inventory.items().end();
+    if(found==world.inventory.items().end())return 0;
+    return world.inventory.items().at(item).price>>(shop.sell?1:0);
+}
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
     if(shop.sell){const auto entry=world.inventory.entryAt(rows[shop.row%rows.size()]);

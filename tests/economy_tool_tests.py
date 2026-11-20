@@ -27,6 +27,7 @@ class EconomyCompilerTests(unittest.TestCase):
         generated = {int(identity) for identity in inventory.get('equipment_items', {})}
         inventory['resource_item_ids'] = [identity for identity in inventory.get('resource_item_ids', []) if identity not in generated]
         inventory['equipment_items'] = {}
+        inventory.pop('item_definitions', None)
         cls.files['original_inventory.json'] = json.dumps(inventory).encode()
         cls.valid = {'schema': 1, 'items': [], 'recipes': [
             {'id': 'isolated-test-shield', 'product': {'item': 178, 'quantity': 1},
@@ -44,6 +45,10 @@ class EconomyCompilerTests(unittest.TestCase):
     def test_recipe_and_complete_font(self):
         result = self.compile(self.valid)
         data = json.loads(result['economy.json'])
+        inventory = json.loads(result['original_inventory.json'])
+        self.assertEqual(inventory['schema'],2)
+        self.assertNotIn('resource_item_ids',inventory)
+        self.assertIn('178',inventory['item_definitions'])
         self.assertEqual(data['recipes'], self.valid['recipes'])
         font = json.loads(result['font_glyphs.json'])['glyphs']
         for glyphs in data['labels'].values():
@@ -56,6 +61,8 @@ class EconomyCompilerTests(unittest.TestCase):
         for item, count in [(0, 1), (65535, 1), (353, 1), (178, 0), (178, 100), (178, True)]:
             data = copy.deepcopy(self.valid);data['recipes'][0]['product'] = {'item': item, 'quantity': count}
             with self.assertRaises(ValueError):self.compile(data)
+        data = copy.deepcopy(self.valid);data['recipes'][0]['id']='bad-reference';data['recipes'][0]['product']['item']=4096
+        with self.assertRaisesRegex(ValueError,r'economy/economy\.json:bad-reference/product: unknown'):self.compile(data)
         data = copy.deepcopy(self.valid);data['recipes'] *= 2
         with self.assertRaises(ValueError):self.compile(data)
 
@@ -101,7 +108,10 @@ class EconomyCompilerTests(unittest.TestCase):
         self.assertEqual(interface['shop']['back_tiles'],original_interface['shop']['back_tiles'])
         for item in source['items']:
             identity = item['id']
-            self.assertIn(identity,inventory['resource_item_ids'])
+            definition = inventory['item_definitions'][str(identity)]
+            self.assertFalse(definition['sellable'])
+            self.assertTrue(definition['purchasable'])
+            self.assertEqual(definition['price'],0)
             self.assertEqual(inventory['equipment_items'][str(identity)]['slot'],item['slot'])
             self.assertEqual(combat['equipment'][str(identity)]['passive'],item['effect'])
             for stat,value in item['menu'].items():self.assertEqual(inventory['field_equipment_rows'][str(identity)][stat],value)

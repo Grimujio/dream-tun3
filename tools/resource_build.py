@@ -71,6 +71,11 @@ def serialize_resources(files,documents):
 
 def build(source):
     files,documents=source_data(source)
+    from economy_compiler import compile_economy
+    economy_input={**files,**{name:encode_json(doc) for name,doc in documents.items()}}
+    for name,data in compile_economy(source,economy_input).items():
+        if name in documents:documents[name]=json.loads(data)
+        else:files[name]=data
     from mainline_compiler import compile_mainline
     mainline_text=compile_mainline(source,documents)
     files=serialize_resources(files,documents)
@@ -100,8 +105,6 @@ def build(source):
         files[name]=data
     from unicode_font import license_files
     files.update(license_files())
-    from economy_compiler import compile_economy
-    files.update(compile_economy(source,files))
     publish_runtime(files)
     validate_static_content(files)
     return files
@@ -228,11 +231,7 @@ def validate_static_content(files):
         if not isinstance(rows,list) or len(rows)!=len(set(rows)):
             raise ValueError(f'catalogs/{index}: duplicate or malformed shop item')
         for item in rows:
-            if not 0<=item<len(inventory['prices']) or item>=len(interface['item_names']):raise ValueError(f'catalogs/{index}: missing item definition/name {item}')
-    extras=inventory.get('resource_item_ids',[])
-    if len(set(extras))!=len(extras):raise ValueError('Duplicate registered item ID')
-    for item in extras:
-        if type(item) is not int or not 369<=item<=65535 or item>=len(inventory['types']) or item>=len(inventory['prices']) or item>=len(interface['item_names']):raise ValueError(f'Incomplete registered item {item}')
+            if not 0<=item<len(interface['item_names']) or str(item) not in inventory.get('item_definitions',{}):raise ValueError(f'catalogs/{index}: missing item definition/name {item}')
 
 
 def fingerprint(entries):

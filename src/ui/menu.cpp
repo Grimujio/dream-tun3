@@ -78,7 +78,8 @@ void FieldInteraction::menuStep(){
                     const bool changed=inventory.exchange(inventory.referenceAt(menu.armed),inventory.referenceAt(menu.row));
                     menu.armed=255;sound(changed?0x806b:0x807e);
                 }
-                else {menu.armed=255;if(entry.item&&entry.item<inventory.definitions.at("types").size()&&(inventory.definitions.at("types").at(entry.item).get<unsigned>()&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
+                else {menu.armed=255;const auto item=entry.item?inventory.items().find(entry.item):inventory.items().end();
+                    if(item!=inventory.items().end()&&(item->second.type&15)==10){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
             }return;
         }
         if(menu.stage==MenuStage::Confirm){if(pressed&16){menu.stage=MenuStage::List;sound();}else if(pressed&64){inventory.discard(menu.row);menu.stage=MenuStage::List;sound();}return;}

@@ -2,10 +2,15 @@
 #include "tt/original_combat.hpp"
 #include <memory>
 #include <map>
+#include <string>
 
 namespace tt {
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
 struct ItemAmount {unsigned item=0,quantity=0;};
+struct ItemDefinition {
+    unsigned id=0,type=0,price=0;
+    bool sellable=false,purchasable=false;
+};
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
 struct ItemReservation {uint64_t token=0;unsigned item=0;};
@@ -29,6 +34,7 @@ struct KeyItemView {
 class OriginalInventory {
 public:
     Json definitions;
+    const std::map<unsigned,ItemDefinition>& items() const {return *itemDefinitions;}
     explicit OriginalInventory(const Content& content);
     OriginalInventory(const Content& content,const OriginalCharacterCatalog& catalog);
     bool add(unsigned item);
@@ -74,5 +80,6 @@ private:
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     std::shared_ptr<const OriginalCharacterCatalog> characters;
+    std::shared_ptr<const std::map<unsigned,ItemDefinition>> itemDefinitions;
 };
 }

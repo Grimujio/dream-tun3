@@ -1,14 +1,18 @@
 #include "tt/original_inventory.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <algorithm>
+#include <map>
 #include <stdexcept>
+#include <string>
 
 namespace tt {
 namespace {
-bool registeredExtraItem(const Json& definitions,unsigned item) {
-    if(!definitions.contains("resource_item_ids"))return false;
-    const auto& ids=definitions.at("resource_item_ids");
-    return std::any_of(ids.begin(),ids.end(),[item](const Json& id){return id.get<unsigned>()==item;});
+unsigned identifier(const std::string& text) {
+    if(text.empty()||text.size()>5||std::any_of(text.begin(),text.end(),[](unsigned char c){return c<'0'||c>'9';}))
+        throw std::runtime_error("Invalid item definition identity");
+    const unsigned value=std::stoul(text);
+    if(!value||value>65535)throw std::runtime_error("Item definition identity outside supported range");
+    return value;
 }
 }
 
@@ -17,24 +21,31 @@ OriginalInventory::OriginalInventory(const Content& c)
 OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCatalog& catalog)
     :definitions(ResourceBundle(c).json("original_inventory.json")),
      characters(std::make_shared<const OriginalCharacterCatalog>(catalog)){
-    if(definitions.at("schema")!=1)throw std::runtime_error("Invalid inventory resource schema");
+    if(definitions.at("schema")!=2)throw std::runtime_error("Invalid inventory resource schema");
+    const auto& rows=definitions.at("item_definitions");
+    if(!rows.is_object()||rows.empty())throw std::runtime_error("Missing item definition directory");
+    std::map<unsigned,ItemDefinition> decoded;
+    for(auto entry=rows.begin();entry!=rows.end();++entry){
+        const auto id=identifier(entry.key());
+        const auto& row=entry.value();
+        if(!row.is_object())throw std::runtime_error("Invalid item definition");
+        const auto& type=row.at("type");
+        const auto& price=row.at("price");
+        if(!type.is_number_unsigned()||type.get<unsigned>()>0xffffffffu
+           ||!price.is_number_unsigned()||price.get<unsigned>()>0xffffffffu)
+            throw std::runtime_error("Invalid item definition facts");
+        if(!row.at("sellable").is_boolean()||!row.at("purchasable").is_boolean())
+            throw std::runtime_error("Invalid item trading policy");
+        ItemDefinition definition{id,type.get<unsigned>(),price.get<unsigned>(),
+            row.at("sellable").get<bool>(),row.at("purchasable").get<bool>()};
+        if(!decoded.emplace(id,definition).second)throw std::runtime_error("Duplicate item definition");
+    }
+    itemDefinitions=std::make_shared<const std::map<unsigned,ItemDefinition>>(std::move(decoded));
     for(const auto& entry:catalog.entries()){
         const auto profile=entry.second.equipmentProfile;
         if(profile>definitions.at("equipment_categories").size()||profile>definitions.at("actor_classes").size())
             throw std::runtime_error("Character equipment profile is outside inventory definitions");
     }
-    if(definitions.contains("resource_item_ids")){
-        const auto& ids=definitions.at("resource_item_ids");
-        if(!ids.is_array())throw std::runtime_error("Resource item IDs must be an array");
-        std::vector<unsigned> seen;
-        for(const auto& value:ids){
-            if(!value.is_number_integer()||value.get<int64_t>()<369||value.get<int64_t>()>65535)throw std::runtime_error("Invalid registered item ID");
-            unsigned id=value.get<unsigned>();
-            if(id>=definitions.at("types").size()||id>=definitions.at("prices").size()||std::find(seen.begin(),seen.end(),id)!=seen.end())throw std::runtime_error("Missing or duplicate registered item definition");
-            seen.push_back(id);
-        }
-    }
-
 }
 unsigned OriginalInventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
 std::vector<InventoryEntryView> OriginalInventory::entries() const {
@@ -72,7 +83,7 @@ void OriginalInventory::commitCandidate(const OriginalInventory& candidate){
 }
 bool OriginalInventory::add(unsigned item){
     if(!reservations.empty())return false;
-    if(!item||(item>368&&!registeredExtraItem(definitions,item)))throw std::runtime_error("Inventory item outside source table");
+    if(!itemDefinitions->count(item))throw std::runtime_error("Inventory item outside definition directory");
     for(auto& stack:bag)if(stack.id==item&&stack.quantity<99){++stack.quantity;++bagGeneration;return true;}
     for(auto& stack:bag)if(!stack.id){stack={uint16_t(item),1};++bagGeneration;return true;}
     return false;
@@ -81,13 +92,14 @@ bool OriginalInventory::consume(unsigned slot){if(!reservations.empty())return f
 void OriginalInventory::discard(unsigned slot){if(!reservations.empty())throw std::runtime_error("Inventory has reserved items");bag.at(slot)={};++bagGeneration;}
 bool OriginalInventory::sort(){
     if(!reservations.empty())return false;
-    std::vector<unsigned> totals(std::max<size_t>(369,definitions.at("types").size()),0);for(const auto& stack:bag)totals.at(stack.id)+=stack.quantity;
+    std::vector<unsigned> totals(itemDefinitions->rbegin()->first+1,0);for(const auto& stack:bag)totals.at(stack.id)+=stack.quantity;
     std::array<ItemStack,254> sorted{};unsigned slot=0;
     for(unsigned item=1;item<totals.size();++item)while(totals[item]){if(slot==sorted.size())return false;unsigned count=std::min(99u,totals[item]);sorted[slot++]={uint16_t(item),uint8_t(count)};totals[item]-=count;}
     bag=sorted;++bagGeneration;return true;
 }
 unsigned OriginalInventory::buyCapacity(unsigned item) const {
-    if(!item||(item>352&&!registeredExtraItem(definitions,item)))return 0;
+    const auto found=itemDefinitions->find(item);
+    if(found==itemDefinitions->end()||!found->second.purchasable)return 0;
     for(const auto& stack:bag)if(stack.id==item)return uint8_t(99-stack.quantity);
     for(const auto& stack:bag)if(!stack.id)return 99;
     return 0;
@@ -95,17 +107,17 @@ unsigned OriginalInventory::buyCapacity(unsigned item) const {
 bool OriginalInventory::buy(unsigned item,unsigned count,uint32_t& gold){
     if(!reservations.empty())return false;
     if(!count||count>buyCapacity(item))return false;
-    uint64_t cost=uint64_t(definitions.at("prices").at(item).get<unsigned>())*count;if(cost>gold)return false;
+    uint64_t cost=uint64_t(itemDefinitions->at(item).price)*count;if(cost>gold)return false;
     for(auto& stack:bag)if(stack.id==item){stack.quantity=uint8_t(stack.quantity+count);gold-=cost;++bagGeneration;return true;}
     for(auto& stack:bag)if(!stack.id){stack={uint16_t(item),uint8_t(count)};gold-=cost;++bagGeneration;return true;}
     return false;
 }
 bool OriginalInventory::sell(unsigned slot,unsigned count,uint32_t& gold){
     if(!reservations.empty()||slot>=bag.size())return false;
-    auto& stack=bag.at(slot);if(!stack.id||(stack.id>352&&!registeredExtraItem(definitions,stack.id))||!count||count>stack.quantity)return false;
-    if(definitions.contains("equipment_items")&&definitions.at("equipment_items").contains(std::to_string(stack.id))&&
-       !definitions.at("equipment_items").at(std::to_string(stack.id)).at("sellable").get<bool>())return false;
-    uint64_t proceeds=uint64_t(definitions.at("prices").at(stack.id).get<unsigned>()>>1)*count;
+    auto& stack=bag.at(slot);if(!stack.id||!count||count>stack.quantity)return false;
+    const auto& definition=itemDefinitions->at(stack.id);
+    if(!definition.sellable)return false;
+    uint64_t proceeds=uint64_t(definition.price>>1)*count;
     if(gold>9999999u||proceeds>9999999u-gold)return false;
     gold+=proceeds;stack.quantity=uint8_t(stack.quantity-count);if(!stack.quantity)stack.id=0;++bagGeneration;return true;
 }
@@ -117,7 +129,7 @@ InventoryResult OriginalInventory::transact(const std::vector<ItemAmount>& costs
     std::map<unsigned,uint64_t> removed,added;
     auto collect=[&](const std::vector<ItemAmount>& entries,std::map<unsigned,uint64_t>& totals){
         for(const auto& entry:entries){
-            if(!entry.item||entry.item>65535||(entry.item>368&&!registeredExtraItem(definitions,entry.item)))return InventoryResult::InvalidItem;
+            if(!entry.item||entry.item>65535||!itemDefinitions->count(entry.item))return InventoryResult::InvalidItem;
             if(!entry.quantity)return InventoryResult::InvalidQuantity;
             // No bag can hold more than 254 stacks of 99, even with duplicate entries.
             auto& total=totals[entry.item];total+=entry.quantity;
@@ -187,7 +199,7 @@ bool OriginalInventory::eligible(unsigned actor,unsigned field,unsigned item) co
     const auto& range=definitions.at("category_ranges").at(category-1);
     if(item<range.at(0).get<unsigned>()||item>range.at(1).get<unsigned>())return false;
     unsigned bit=definitions.at("actor_classes").at(actor-1);
-    return bool(definitions.at("types").at(item).get<unsigned>()&(1u<<bit));
+    return bool(itemDefinitions->at(item).type&(1u<<bit));
 }
 bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
     if(!characters->contains(actor)||tactic>=definitions.at("tactic_compatibility").size())return false;
@@ -278,7 +290,7 @@ void OriginalInventory::restore(const Json& j){
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
     if(j.at("bag").size()!=254||j.at("keys").size()!=36||j.at("collected").size()!=43)throw std::runtime_error("Inventory save shape mismatch");
     std::array<ItemStack,254> loaded{};std::array<uint8_t,36> loadedKeys{};std::array<uint32_t,43> loadedFlags{};
-    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),255))};if(loaded[i].id>368&&!registeredExtraItem(definitions,loaded[i].id))throw std::runtime_error("Unregistered resource item in save");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
+    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),255))};if(loaded[i].id&&!itemDefinitions->count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
     for(unsigned i=0;i<36;++i)loadedKeys[i]=uint8_t(read(j.at("keys").at(i),255));
     for(unsigned i=0;i<43;++i)loadedFlags[i]=uint32_t(read(j.at("collected").at(i),0xffffffff));
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;

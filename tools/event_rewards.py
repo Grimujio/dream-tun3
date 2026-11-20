@@ -12,8 +12,10 @@ def encode_reward(row):
 
 
 def validate_item(identity,inventory):
-    number(identity,len(inventory['types'])-1,1)
-    if identity>368 and identity not in inventory.get('resource_item_ids',[]):raise ValueError('Unregistered reward item')
+    definitions=inventory.get('item_definitions')
+    if not isinstance(definitions,dict):raise ValueError('Missing item definition directory')
+    number(identity,65535,1)
+    if str(identity) not in definitions:raise ValueError('Unregistered reward item')
 
 
 def validate_rewards(source,inventory):

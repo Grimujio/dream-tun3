@@ -44,9 +44,9 @@ int main(int argc,char** argv){try{
             if(!(id==8&&skill==84)&&rules.data.at("skills").at(skill).at("operation")!="unavailable")learn(skill);
         for(unsigned field=0;field<4;++field){
             unsigned chosen=0,price=0;
-            for(unsigned item=1;item<inventory.definitions.at("types").size();++item)
-                if(inventory.eligible(id,field,item)&&inventory.definitions.at("prices").at(item).get<unsigned>()>=price){
-                    chosen=item;price=inventory.definitions.at("prices").at(item);
+            for(const auto& [item,definition]:inventory.items())
+                if(inventory.eligible(id,field,item)&&definition.price>=price){
+                    chosen=item;price=definition.price;
                 }
             if(chosen){
                 inventory.add(chosen);

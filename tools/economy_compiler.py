@@ -38,7 +38,7 @@ def compile_economy(source, files):
     effects = {'physical','fire','earth','wind','thunder','ice','spell','elements','all','critical','reflect',
                'immune_confusion','immune_sleep','immune_assassination','immune_common5','immune_sleep_confusion',
                'thunder_half','earth_half','fire_half'}
-    item_ids = set(inventory.get('resource_item_ids', []))
+    item_ids = set()
     equipment_items = inventory.setdefault('equipment_items', {})
     if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
     for item in data['items']:
@@ -85,15 +85,26 @@ def compile_economy(source, files):
         stats = item['menu']
         words[identity*12:(identity+1)*12] = [stats['attack']>>8,stats['attack']&255,stats['defense']>>8,stats['defense']&255,
                                            stats['intelligence']&255,stats['speed']&255,0,0,0,0,0,item['compatibility']&255]
-    inventory['resource_item_ids'] = sorted(item_ids)
-    valid_items = set(range(1, 353)) | set(inventory.get('resource_item_ids', []))
+    inventory.pop('resource_item_ids', None)
+    item_definitions = {}
+    count = min(len(inventory['types']), len(inventory['prices']))
+    for identity in range(1, count):
+        item_definitions[str(identity)] = {
+            'type': inventory['types'][identity],
+            'price': inventory['prices'][identity],
+            'sellable': identity not in item_ids,
+            'purchasable': identity <= 352 or identity in item_ids,
+        }
+    inventory['schema'] = 2
+    inventory['item_definitions'] = item_definitions
+    valid_items = {int(identity) for identity in item_definitions}
     enemies = {row['id'] for row in combat['enemies']}
     def amount(row, location):
         if set(row) != {'item', 'quantity'}:
             raise ValueError(location + ': expected item and quantity')
         item = integer(row['item'], 1, 65535, location)
-        if item not in valid_items:
-            raise ValueError(location + ': unknown or non-tradable item')
+        if item not in valid_items or not item_definitions[str(item)]['purchasable']:
+            raise ValueError('economy/economy.json:' + location + ': unknown or non-tradable item')
         integer(row['quantity'], 1, 99, location)
     if not isinstance(data['recipes'], list) or len(data['recipes']) > 4096:
         raise ValueError('Invalid recipe list')

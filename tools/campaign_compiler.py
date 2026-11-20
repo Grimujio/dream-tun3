@@ -73,7 +73,11 @@ def _package(source,read,files,inventory,known,result,packages,linker):
     for key,identity in characters.items():
         number(identity,255,1)
         if identity not in known:raise ValueError('Unknown campaign character: '+key)
-    for key,identity in items.items():number(identity,len(inventory['types'])-1,1)
+    definitions=inventory.get('item_definitions')
+    if not isinstance(definitions,dict):raise ValueError('Missing item definition directory')
+    for key,identity in items.items():
+        number(identity,65535,1)
+        if str(identity) not in definitions:raise ValueError('Unknown campaign item: '+key)
     for identity in source.get('npcs',{}).values():number(identity,49,1)
     for key,mapping in maps.items():
         fields(mapping,('map','visual'));number(mapping['map'],65535);number(mapping['visual'],65535)
@@ -110,7 +114,11 @@ def _mainline(source,files,inventory,known,result,linker):
         if not isinstance(source.get(table,{}),dict):raise ValueError('Expected mainline table: '+table)
         for key in source.get(table,{}):name(key)
     for key,value in source.get('state',{}).items():result['state'][package+'/'+key]=number(value,65535)
-    for key,value in source.get('items',{}).items():number(value,len(inventory['types'])-1,1)
+    definitions=inventory.get('item_definitions')
+    if not isinstance(definitions,dict):raise ValueError('Missing item definition directory')
+    for key,value in source.get('items',{}).items():
+        number(value,65535,1)
+        if str(value) not in definitions:raise ValueError('Unknown mainline item: '+key)
     for identity in source['characters'].values():
         if identity not in known:raise ValueError('Unknown mainline character')
     for query in source.get('conditions',{}):compile_condition(source,package,query)

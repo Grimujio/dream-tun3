@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C04
-
-**统一基础与扩展物品定义**
-
-- 目标：ItemDefinition 是物品身份、类别和价格事实的唯一来源，消费者直接查共享只读目录。
-- 问题：基础物品仍靠 types/prices 等数组和额外登记判定；扩展内容使用另一种定义形状。
-- 定位：`src/inventory/inventory.cpp; tools/economy_compiler.py; editable_assets/documents/json/original_inventory.json`。
-- 方案：建立覆盖全部物品的 ItemDefinition 目录，由编译器从唯一编辑定义生成消费者数据，加载一次后提供共享只读 ItemDefinition 与编号索引；切换 add/buy/sell 查询，删除重复身份登记真相。保持现有物品数值。
-- 清理：删除并行身份登记和运行查询回退；不改变基础及扩展物品数值。
-- 前置：—。
-- 验收：代表基础物品和扩展装备使用同一查询；编译器引用检查及交易组件。
-- 提交：`refactor(items): unify item definitions`。
-
 ## C05
 
 **统一装备适配规则**
@@ -26,7 +13,7 @@
 - 定位：`src/inventory/inventory.cpp: eligible`。
 - 方案：将全部装备编译为明确装备位与可用人物/职业集合，统一 eligible；删除编号区间回退分支。
 - 清理：删除 category_ranges、职业位拆包和编号上限回退，不能只给原分支换函数名。
-- 前置：C04。
+- 前置：—。
 - 验收：覆盖六种装备位、允许/拒绝人物及当前装备测试。
 - 提交：`refactor(equipment): unify eligibility rules`。
 
@@ -39,7 +26,7 @@
 - 定位：`src/render/interface_view.cpp: totals; src/rules/combat_rules.cpp`。
 - 方案：提供共享 EquipmentStats 查询，明确基础加成与战斗修正的区别；预览和规则消费相同基础贡献。
 - 清理：删除 UI 的 totals 算表与隐式截断，原基础贡献只保留一份。
-- 前置：C04。
+- 前置：—。
 - 验收：装备前后预览与规则基础属性一致；保留战斗修正结果。
 - 提交：`refactor(equipment): centralize stat contributions`。
 
@@ -52,7 +39,7 @@
 - 定位：`src/rules/combat_rules.cpp; src/rules/combat_spells.cpp; src/rules/combat_effects.cpp`。
 - 方案：把这些饰品的既定效果写入现有被动定义，全部走 equipmentEffect/Immune 等统一查询，删除对应编号分支。
 - 清理：删除 339/340/347 等活动编号分支，不保留新定义失败后的旧效果回退。
-- 前置：C04。
+- 前置：—。
 - 验收：原有饰品加成、免疫及抗性边界；equipment_effect 相关检查。
 - 提交：`refactor(equipment): remove accessory-id branches`。
 
@@ -65,7 +52,7 @@
 - 定位：`src/inventory/inventory.cpp: use/useTactic; src/ui/menu.cpp`。
 - 方案：编译命名效果、数量及目标策略；野外执行与菜单从定义查询，沿用现有交易和消耗操作。
 - 清理：删除菜单和 use/useTactic 中按物品编号解释效果和目标的分支。
-- 前置：C04。
+- 前置：—。
 - 验收：单体/全体、满值拒绝、正常消耗及取消；不改药效。
 - 提交：`refactor(items): define field-use effects`。
 
@@ -78,7 +65,7 @@
 - 定位：`tools/event_rewards.py; src/ui/treasure.cpp; src/story/campaign.cpp`。
 - 方案：编译及运行使用类型化 Reward，接入已有领域发放操作；同时切换动作解码、执行和宝物入口，删除位编码活动路径。
 - 清理：删除奖励类型位、低位 ID 拆包及现金反查表路径，整数编码只可在确有需要的外部解码边界存在。
-- 前置：C04。
+- 前置：—。
 - 验收：各奖励类型、拒绝及一次领取；事件/宝物定向组件。
 - 提交：`refactor(story): type reward payloads`。
 
@@ -491,7 +478,7 @@
 - 问题：当前 content 目录发布大量 JSON 和二进制散文件，部署依赖目录布局；编辑输入形式与运行产物形式没有清晰边界。
 - 定位：`tools/resource_build.py; tools/package_game.py; src/core/resource_bundle.cpp; include/tt/core/resource_bundle.hpp`。
 - 方案：保留 JSON 作为可编辑源，在构建时生成带版本和索引的资源包；物品、战斗等已类型化定义以适合加载的编译数据交付，资源索引负责定位地图、图片、音频等条目。统一资源入口负责首次加载和缓存，玩法代码访问内存中的领域定义，不直接打开编辑 JSON 或查询磁盘。无需为固定编号查询引入 SQLite；不将改扩展名、简单压缩原始编辑目录当作类型化完成。正式程序切换到资源包入口，删除已替代的散文件交付路径，开发工具按需读取编辑源。
-- 前置：C04,C29,C36。
+- 前置：C29,C36。
 - 验收：从编辑源可重复生成资源包，运行包不依赖源 JSON 目录；代表地图、战斗及音频行为保持，资源缺失/版本不支持在首次打开时反馈；包完整性检查放在构建/打包阶段，不在正常资源查询时重复执行。
 - 提交：`build(resources): ship compiled content in indexed packs`。
 
@@ -529,6 +516,6 @@
 - 定位：`include/tt/world/session.hpp; include/tt/original_inventory.hpp; include/tt/economy.hpp; src/inventory/inventory.cpp; src/inventory/economy.cpp; src/battle/session.cpp; src/ui/shop.cpp; src/ui/treasure.cpp`，以及全部金币收支与装备调用者。
 - 方案：复用已有 transact、锻造候选和战斗奖励计划，完善现有世界/经济入口的具名交易操作；领域规则准备完整候选，WorldSession 或 BattleSession 协调无失败发布，不新增统一服务层。买卖、装卸、锻造、宝物和胜利结算接入同一提交原则；界面确认时按当前状态重验；仅对确实跨帧保留的奖励计划与预留记录必要凭据，不引入全局版本系统。奖励计划固定抽样结果及随机后状态，容量不足仍按既定待领规则处理。删除可写金币引用和已替代提交路径，不建设通用事务框架。若真实调用范围无法一次审核闭环，实施前拆分本编号及依赖。
 - 清理：删除外部任意写金币和半提交路径；补齐旅店扣费的余额验证，物品领取不受无关金币检查阻塞，不建 Wallet 或通用事务框架。
-- 前置：C04,C09,C46。
+- 前置：C09,C46。
 - 验收：每类交易的成功、取消和关键失败均通过正式入口检查，拒绝时所有参与状态不变；预留冲突、装备马匹材料、背包满及重复奖励确认按既定规则处理。金币、首胜、待领与随机不发生部分提交。 旅店金币不足不扣费/不恢复/不下溢；物品入包不因无关余额拒绝。
 - 提交：`refactor(economy): complete atomic domain transactions`。

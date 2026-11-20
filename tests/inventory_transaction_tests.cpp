@@ -111,6 +111,24 @@ struct WorldScenarioTestAccess {
         check(world.interactions.menuState().armed==255,"Rejected reorder kept an armed entry");
         world.inventory.release(*reserved);
     }
+    static void menuEquipment(WorldSession& world){
+        world.newGame();
+        installInventorySlots(world.inventory,{{0,{369,1}},{1,{177,1}}});
+        world.interactions.openMenu();
+        const auto tap=[&](uint8_t button){world.interactions.step(0,button);};
+        tap(2);tap(2);tap(64);tap(64);tap(8);tap(64);
+        check(world.interactions.menuState().page==MenuPage::Equipment
+              &&world.interactions.menuState().stage==MenuStage::List
+              &&world.interactions.menuState().field==1,"New equipment did not reach its menu list");
+        world.render();
+        tap(64);
+        check(world.party().character(1).equipment.at(1)==369,"New equipment menu entry did not equip");
+        tap(64);tap(64);
+        world.render();
+        check(world.party().character(1).equipment.at(1)==177,"Base equipment was not displayed and equipped after replacement");
+        tap(16);tap(16);tap(16);
+        check(!world.interactions.active(),"Equipment menu did not close");
+    }
 };
 }
 int main(int argc,char** argv){try{
@@ -155,6 +173,6 @@ int main(int argc,char** argv){try{
     check(inventory.sort()&&!inventory.entry(front)&&!inventory.entry(back),"Sorting did not invalidate the old entry reference");
     const auto current=inventory.referenceAt(0);inventory.discard(current.slot);
     check(!inventory.entry(current),"Deleted entry reference remained valid");
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);
-    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation and battle reservation lifecycles (isolated fixtures)\n";
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);
+    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
