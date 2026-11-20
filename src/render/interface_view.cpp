@@ -247,7 +247,7 @@ std::vector<uint32_t> InterfaceView::shop(const WorldSession& w)const{
         const bool alt=highlighted(i)&&((w.frame&15)>7);
         if(const auto* images=imagesForWorld(actor))characterSprite(out,*images,alt?"shop_second":"shop_first",16+i*spacing,176-(alt?2:0),&foreground);
     }
-    const auto& labels=w.combat.catalog().labels();
+    const auto& labels=w.economy.labels();
     panelText(content,out,labels.at("forge"),120,16,v.palette[2]);
     panelText(content,out,labels.at("cost"),176,16,v.palette[2]);
     v.cursor(out,shop.forge?72:8+(shop.sell?32:0),16,w.frame,shop.stage==ShopStage::Action);
@@ -255,7 +255,7 @@ std::vector<uint32_t> InterfaceView::shop(const WorldSession& w)const{
     return out;
 }
 std::vector<uint32_t> InterfaceView::crafting(const WorldSession& w)const {
-    const auto& state=w.interactions.shopState();const auto& economy=w.combat.catalog();const auto& labels=economy.labels();
+    const auto& state=w.interactions.shopState();const auto& economy=w.economy;const auto& labels=economy.labels();
     const auto first=economy.selectableMaterials(w.inventory,&w.roster);
     const auto second=economy.selectableMaterials(w.inventory,&w.roster,state.firstMaterial);
     const auto* recipe=economy.recipeForPair(state.firstMaterial,state.secondMaterial);

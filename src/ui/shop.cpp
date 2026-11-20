@@ -67,7 +67,7 @@ void FieldInteraction::shopStep(uint8_t held){
     };step();if(sound)world.requestAudio(sound);
 }
 void FieldInteraction::craftStep(){
-    const auto& economy=world.combat.catalog();
+    const auto& economy=world.economy;
     const auto first=economy.selectableMaterials(world.inventory,&world.roster);
     auto sound=[&](unsigned id=0x806b){world.requestAudio(id);};
     if(pressed&16){

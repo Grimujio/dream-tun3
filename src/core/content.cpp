@@ -1,4 +1,5 @@
 #include "tt/core/content.hpp"
+#include "tt/economy.hpp"
 #include "tt/original_character_resources.hpp"
 #include "tt/story/sources.hpp"
 #include "tt/core/resource_bundle.hpp"
@@ -26,8 +27,14 @@ Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
     }
 }
 
+const Economy& Content::economy() const {
+    std::lock_guard<std::mutex> lock(*catalogMutex);
+    if(!economyCache)economyCache=std::make_shared<const Economy>(*this);
+    return *economyCache;
+}
+
 std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {
-    std::lock_guard<std::mutex> lock(*characterCacheMutex);
+    std::lock_guard<std::mutex> lock(*catalogMutex);
     if(!characterCache)characterCache=std::make_shared<OriginalCharacterResources>(*this);
     return characterCache;
 }

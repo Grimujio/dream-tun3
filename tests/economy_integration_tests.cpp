@@ -68,9 +68,10 @@ struct WorldScenarioTestAccess {
         if(!screenshot.empty())test::writePpm(screenshot,w.render());
         w.interactions.step(0,64);check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");
     }
+    static const Economy& catalog(const WorldSession& w){return w.economy;}
     static void selectRecipe(WorldSession& w,const CraftRecipe& recipe){
         selectForge(w);
-        const auto& economy=w.combat.catalog();
+        const auto& economy=w.economy;
         const auto first=economy.selectableMaterials(w.inventory,&w.roster);
         const auto left=std::find(first.begin(),first.end(),recipe.materials[0].item);
         check(left!=first.end(),"First material is not owned");
@@ -163,7 +164,7 @@ int main(int argc,char** argv){try{
         {{"enemy",2},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",5000}},{{"item",2},{"quantity",1},{"chance",5000}}})}},
         {{"enemy",3},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",1}}})}}});
     const auto root=tt::test::sourceFixtureBundle(base,output/"content",{{"schema",2},{"resources",{{"economy.json",data}}}});
-    tt::Content content(root);tt::Economy economy(content);uint32_t random=0;
+    tt::Content content(root);const auto& economy=content.economy();uint32_t random=0;
     tt::OriginalInventory fallback(content);uint32_t fallbackGold=0;
     check(fallback.transact({},{{1,1},{2,1}},0,fallbackGold)==tt::InventoryResult::Success,"Fallback materials unavailable");
     check(economy.craftPair(1,2,fallback,fallbackGold)==tt::InventoryResult::Success&&
@@ -179,7 +180,12 @@ int main(int argc,char** argv){try{
     const auto multi=economy.roll({2,2,2},random);check(multi.size()==3,"Mutually exclusive rolls awarded wrong count");
     random=0;check(economy.roll({3},random).empty()&&random==1013904223u,"Miss chance/independent RNG state incorrect");
     const auto unchanged=random;check(economy.roll({999},random).empty()&&random==unchanged,"Unknown/no-drop enemy consumed RNG");
-    using A=tt::WorldScenarioTestAccess;tt::WorldSession world(content);A::stabilize(world);
+    using A=tt::WorldScenarioTestAccess;tt::WorldSession world(content);
+    {
+        tt::WorldSession second(content);
+        check(&A::catalog(world)==&economy && &A::catalog(second)==&economy,"World sessions did not share the Content economy catalog");
+    }
+    A::stabilize(world);
     const auto defeated=A::finishBattle(world,tt::BattlePhase::Victory);
     check(A::bag(world).quantity(177)==defeated&&!world.fieldInteraction().active(),"Victory did not deliver per-enemy rewards through battle settlement");
     A::stabilize(world);A::innWithoutFunds(world);

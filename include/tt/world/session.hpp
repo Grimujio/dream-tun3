@@ -66,6 +66,7 @@ private:
     friend class InterfaceView;
     std::vector<uint32_t> worldMapPixels;
     const Content& content;
+    const Economy& economy;
     ResourceBundle resources;
     OriginalCombatRules rules;
     PartyRoster roster;

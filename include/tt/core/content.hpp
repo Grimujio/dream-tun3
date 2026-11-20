@@ -13,6 +13,7 @@ namespace tt {
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
 class ResourceBundle;
+class Economy;
 class OriginalCharacterResources;
 struct ResourceBundleData;
 Json readJson(const fs::path& path);
@@ -26,10 +27,12 @@ struct Content {
     void loadFontGlyphs(const Json& pack);
     const Json& dialogueGlyphRows(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
+    const Economy& economy() const;
 private:
     friend class ResourceBundle;
     std::shared_ptr<const ResourceBundleData> resourceData;
-    mutable std::unique_ptr<std::mutex> characterCacheMutex=std::make_unique<std::mutex>();
+    mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
+    mutable std::shared_ptr<const Economy> economyCache;
 };
 }

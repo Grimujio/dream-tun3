@@ -143,7 +143,7 @@
 - 定位：`include/tt/world/session.hpp; include/tt/ui/field_interaction.hpp; src/ui/menu.cpp`。
 - 方案：按交互所需查询和操作提供窄接口，替换菜单/商店/宝物调用；世界保留流程装配职责，删除对应跨层友元。
 - 清理：删除已替代友元和字段转发，接口表达业务操作而非公开全部私有字段。
-- 前置：C46,C49。
+- 前置：C49。
 - 验收：所有现有交互仍可达；受影响菜单和事件组件。
 - 提交：`refactor(world): narrow interaction access`。
 
@@ -417,18 +417,6 @@
 - 验收：从编辑源可重复生成资源包，运行包不依赖源 JSON 目录；代表地图、战斗及音频行为保持，资源缺失/版本不支持在首次打开时反馈；包完整性检查放在构建/打包阶段，不在正常资源查询时重复执行。
 - 提交：`build(resources): ship compiled content in indexed packs`。
 
-## C46
-
-**商店与战斗共享经济目录**
-
-- 目标：复用 Content 与 Economy，商店不反向经过 BattleSession 获取配方与规则定义。
-- 问题：BattleSession 持有 Economy，商店通过 world.combat.catalog() 取得目录；会话构造重复装配。
-- 定位：`include/tt/battle/session.hpp; include/tt/economy.hpp; src/inventory/economy.cpp; src/ui/shop.cpp; src/render/interface_view.cpp; src/world/session.cpp`。
-- 方案：复用 Content 上下文构造并缓存只读 Economy 目录，直接供现有商店和战斗使用；UI 经现有交互/世界查询取得配方和预览，不增加应用服务层。切换全部 catalog 调用，删除战斗持有与转发路径，不另造物品定义。
-- 前置：—。
-- 验收：商店与奖励不互相依赖；多个会话共享目录且不重复读盘/解码，锻造和掉落代表检查保持行为。
-- 提交：`refactor(content): share economy catalog outside battle`。
-
 ## C47
 
 **集中现有长期剧情进度**
@@ -451,6 +439,6 @@
 - 定位：`include/tt/world/session.hpp; include/tt/original_inventory.hpp; include/tt/economy.hpp; src/inventory/inventory.cpp; src/inventory/economy.cpp; src/battle/session.cpp; src/ui/shop.cpp; src/ui/treasure.cpp`，以及全部金币收支与装备调用者。
 - 方案：复用已有 transact、锻造候选和战斗奖励计划，完善现有世界/经济入口的具名交易操作；领域规则准备完整候选，WorldSession 或 BattleSession 协调无失败发布，不新增统一服务层。买卖、装卸、锻造、宝物和胜利结算接入同一提交原则；界面确认时按当前状态重验；仅对确实跨帧保留的奖励计划与预留记录必要凭据，不引入全局版本系统。奖励计划固定抽样结果及随机后状态，容量不足仍按既定待领规则处理。删除可写金币引用和已替代提交路径，不建设通用事务框架。若真实调用范围无法一次审核闭环，实施前拆分本编号及依赖。
 - 清理：删除外部任意写金币和半提交路径；补齐旅店扣费的余额验证，物品领取不受无关金币检查阻塞，不建 Wallet 或通用事务框架。
-- 前置：C46。
+- 前置：—。
 - 验收：每类交易的成功、取消和关键失败均通过正式入口检查，拒绝时所有参与状态不变；预留冲突、装备马匹材料、背包满及重复奖励确认按既定规则处理。金币、首胜、待领与随机不发生部分提交。 旅店金币不足不扣费/不恢复/不下溢；物品入包不因无关余额拒绝。
 - 提交：`refactor(economy): complete atomic domain transactions`。
