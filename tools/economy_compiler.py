@@ -19,6 +19,25 @@ LABELS = {
     'attack': '攻', 'defense': '防', 'intelligence': '智', 'speed': '速',
 }
 
+BASE_ACCESSORIES = {
+    337: {'bonus': {'intelligence': 10}, 'description': '精神力上升'},
+    338: {'passive': {'id': 'fire_half', 'percent': 50}, 'description': '火计损伤减半'},
+    339: {'bonus': {'attack': 10}, 'description': '攻击力+１0'},
+    340: {'bonus': {'speed': 20}, 'description': '速度上升'},
+    341: {'bonus': {'defense': 10}, 'description': '防御力+１0'},
+    342: {'bonus': {'defense': 20}, 'description': '防御力+20'},
+    343: {'passive': {'id': 'ice_half', 'percent': 50}, 'description': '水计损伤减半'},
+    344: {'passive': {'id': 'thunder_half', 'percent': 50}, 'description': '雷计损伤减半'},
+    345: {'passive': {'id': 'earth_half', 'percent': 50}, 'description': '石计损伤减半'},
+    346: {'description': '　'},
+    347: {'passive': {'id': 'immune_assassination', 'percent': 100}, 'description': '防止敌人暗杀'},
+    348: {'bonus': {'period_reduction': 1}, 'description': '时间加速'},
+    349: {'passive': {'id': 'immune_common5', 'percent': 100}, 'description': '异常状态防止'},
+    350: {'passive': {'id': 'wind_half', 'percent': 50}, 'description': '风计损伤减半'},
+    351: {'passive': {'id': 'immune_confusion', 'percent': 100}, 'description': '防止混乱'},
+    352: {'passive': {'id': 'immune_sleep', 'percent': 100}, 'description': '防止催眠'},
+}
+
 
 def integer(value, low, high, location):
     if type(value) is not int or not low <= value <= high:
@@ -37,7 +56,7 @@ def compile_economy(source, files):
     font = json.loads(files['font_glyphs.json'])
     effects = {'physical','fire','earth','wind','thunder','ice','spell','elements','all','critical','reflect',
                'immune_confusion','immune_sleep','immune_assassination','immune_common5','immune_sleep_confusion',
-               'thunder_half','earth_half','fire_half'}
+               'thunder_half','earth_half','fire_half','ice_half','wind_half'}
     item_ids = set()
     equipment_items = {}
     categories = inventory['equipment_categories']
@@ -60,6 +79,21 @@ def compile_economy(source, files):
                 if bounds[0]<=identity<=bounds[1] and inventory['types'][identity]&(1<<actor_classes[profile]):
                     slots[field]|=1<<profile
         if any(slots):equipment_items[str(identity)]={'slots':slots,'sellable':True}
+    descriptions={}
+    text_directory=source/'text_sources'
+    if text_directory.is_dir():
+        for path in text_directory.glob('*.json'):
+            text=json.loads(path.read_text(encoding='utf-8'))
+            name=text.get('name','')
+            if name.startswith('interface.item_descriptions.'):
+                identity=int(name.rsplit('.',1)[1])
+                if text.get('parts'):descriptions[identity]=text['parts'][0].get('text','')
+    for identity,definition in BASE_ACCESSORIES.items():
+        if identity in descriptions and descriptions[identity]!=definition['description']:
+            raise ValueError(f'Base accessory {identity} description differs from its definition')
+        row=combat['equipment'][str(identity)]
+        if 'bonus' in definition:row['bonus']=copy.deepcopy(definition['bonus'])
+        if 'passive' in definition:row['passive']=copy.deepcopy(definition['passive'])
     if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
     for item in data['items']:
         if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:
@@ -87,6 +121,10 @@ def compile_economy(source, files):
             raise ValueError('Unknown equipment passive')
         integer(effect['percent'],1,100,'passive percent')
         if 'inherited_horse' in effect:integer(effect['inherited_horse'],337,352,'inherited horse')
+        if 'inherited_horse' in effect:
+            inherited=BASE_ACCESSORIES[effect['inherited_horse']].get('passive')
+            if not inherited or inherited['id']!=effect['id']:
+                raise ValueError(f'Equipment {identity} cannot inherit effect from horse {effect["inherited_horse"]}')
         explicit_slots=[0]*6;explicit_slots[slot]=item['compatibility']
         equipment_items[str(identity)] = {'slots':explicit_slots,'sellable':False}
         for table, default in [(inventory['prices'],0),(inventory['types'],0),(interface['shop']['types'],0),

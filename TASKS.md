@@ -10,7 +10,6 @@
 
 | 编号 | 单提交目标 | 状态 | 前置 | 验收门槛 |
 |---|---|---|---|---|
-| [C07](ARCHITECTURE_REVIEW.md#c07) | 用被动定义表达饰品效果 | 待开始 | — | 原有饰品加成、免疫及抗性边界；equipment_effect 相关检查。 |
 | [C08](ARCHITECTURE_REVIEW.md#c08) | 用效果定义驱动野外道具 | 待开始 | — | 单体/全体、满值拒绝、正常消耗及取消；不改药效。 |
 | [C09](ARCHITECTURE_REVIEW.md#c09) | 用类型化载荷表达奖励 | 待开始 | — | 各奖励类型、拒绝及一次领取；事件/宝物定向组件。 |
 | [C10](ARCHITECTURE_REVIEW.md#c10) | 共享战斗命令可用性规则 | 待开始 | — | 菜单启用与实际接受一致；battle_interaction 定向检查。 |

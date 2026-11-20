@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C07
-
-**用被动定义表达饰品效果**
-
-- 目标：现有被动查询覆盖基础饰品，业务代码不再按固定物品编号施加效果。
-- 问题：339/340/347 等固定编号分支与已存在的被动效果查询并行。
-- 定位：`src/rules/combat_rules.cpp; src/rules/combat_spells.cpp; src/rules/combat_effects.cpp`。
-- 方案：把这些饰品的既定效果写入现有被动定义，全部走 equipmentEffect/Immune 等统一查询，删除对应编号分支。
-- 清理：删除 339/340/347 等活动编号分支，不保留新定义失败后的旧效果回退。
-- 前置：—。
-- 验收：原有饰品加成、免疫及抗性边界；equipment_effect 相关检查。
-- 提交：`refactor(equipment): remove accessory-id branches`。
-
 ## C08
 
 **用效果定义驱动野外道具**

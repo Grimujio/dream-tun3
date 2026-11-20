@@ -22,7 +22,7 @@ bool OriginalCombatRules::equipmentImmune(const OriginalCharacter& character,con
 }
 bool OriginalCombatRules::equipmentHalfResistance(const OriginalCharacter& character,unsigned element) const {
     // The existing spell domain numbers are ice=1, earth=2, thunder=3, wind=4, fire=5.
-    const char* effect=element==2?"earth_half":element==3?"thunder_half":element==5?"fire_half":"";
+    const char* effect=element==1?"ice_half":element==2?"earth_half":element==3?"thunder_half":element==4?"wind_half":element==5?"fire_half":"";
     return *effect&&equipmentEffect(character,effect);
 }
 unsigned OriginalCombatRules::equipmentDamage(const OriginalCharacter& character,unsigned damage,bool spell,unsigned element,bool halfResistance) const {

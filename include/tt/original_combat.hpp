@@ -23,6 +23,7 @@ struct CombatUnit {
 struct AttackScratch {uint8_t flags=0,type=0;uint16_t power=0,damage=0;};
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
+    unsigned periodReduction=0;
 };
 // Only actual participants cross into combat preparation, in formation order.
 struct BattleParticipant {OriginalCharacter character;unsigned formationPosition=0;bool rear=false;};

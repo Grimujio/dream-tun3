@@ -72,7 +72,6 @@ add_library(tunshi_core
   src/story/ensemble.cpp
   src/scene/ensemble.cpp
   src/rules/combat_rules.cpp
-  src/rules/accessory_bonuses.cpp
   src/rules/equipment_effects.cpp
   src/rules/random.cpp
   src/rules/combat_clock.cpp

@@ -87,11 +87,35 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
           "Equipment preview menu did not open");
     world.render();
 }
+void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
+    auto character=rules.createCharacter(1);character.equipment={};
+    for(const auto& [item,element]:std::vector<std::pair<unsigned,unsigned>>{{338,5},{343,1},{344,3},{345,2},{350,4}}){
+        character.equipment[4]=uint16_t(item);
+        check(rules.equipmentHalfResistance(character,element)&&!rules.equipmentHalfResistance(character,element%5+1),
+              "Base accessory element resistance was not definition-driven");
+    }
+    character.equipment[4]=347;
+    check(rules.equipmentImmune(character,"instant_ko")&&!rules.equipmentImmune(character,"status_confusion"),
+          "Base assassination accessory immunity was incorrect");
+    character.equipment[4]=349;
+    for(const char* operation:{"status_blind","status_poison","status_silence","status_confusion","status_sleep"})
+        check(rules.equipmentImmune(character,operation),"Base common-five immunity was incomplete");
+    character.equipment[4]=351;
+    check(rules.equipmentImmune(character,"status_confusion")&&!rules.equipmentImmune(character,"status_sleep"),
+          "Base confusion immunity leaked to sleep");
+    character.equipment[4]=352;
+    check(rules.equipmentImmune(character,"status_sleep")&&!rules.equipmentImmune(character,"status_confusion"),
+          "Base sleep immunity leaked to confusion");
+    character.equipment[4]=346;
+    check(!rules.equipmentEffect(character,"physical")&&!rules.equipmentHalfResistance(character,1),
+          "Effectless base accessory gained a passive");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);
+    baseAccessoryDefinitions(rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,100,false)==95&&rules.equipmentDamage(character,1,false)==1,"Physical reduction or minimum damage incorrect");

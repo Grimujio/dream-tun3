@@ -1,5 +1,4 @@
 #include "tt/original_combat.hpp"
-#include "tt/rules/accessory_bonuses.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <algorithm>
 #include <stdexcept>
@@ -20,8 +19,7 @@ std::vector<unsigned> OriginalCombatRules::specialSkills(const OriginalCharacter
 const Json& OriginalCombatRules::enemy(unsigned id) const {if(id<1||id>138)throw std::runtime_error("Enemy identity out of range");const auto& e=data.at("enemies").at(id-1);if(e.at("id")!=id)throw std::runtime_error("Enemy table order mismatch");return e;}
 const Json& OriginalCombatRules::equipment(unsigned id) const {return data.at("equipment").at(std::to_string(id));}
 EquipmentStats OriginalCombatRules::equipmentStats(const OriginalCharacter& c) const {
-    const auto accessories=accessoryBonuses(c);
-    EquipmentStats result{int(accessories.attack),int(accessories.defense),int(accessories.intelligence),int(accessories.speed)};
+    EquipmentStats result;
     if(c.equipment[0])result.attack+=data.at("weapon_attack_rows").at(std::to_string(c.equipment[0])).at("attack").get<int>();
     for(unsigned slot:{1u,2u,3u})if(c.equipment[slot])
         result.defense+=equipment(c.equipment[slot]).at("defense").get<int>();
@@ -29,6 +27,16 @@ EquipmentStats OriginalCombatRules::equipmentStats(const OriginalCharacter& c) c
         const unsigned intelligence=data.at("skill_equipment_rows").at(std::to_string(c.equipment[slot])).at("intelligence").get<unsigned>();
         result.intelligence+=intelligence<128?int(intelligence):int(intelligence)-256;
         result.speed+=equipment(c.equipment[slot]).at("speed").get<int>();
+    }
+    for(unsigned slot:{4u,5u})if(c.equipment[slot]){
+        const auto& row=equipment(c.equipment[slot]);
+        if(!row.contains("bonus"))continue;
+        const auto& bonus=row.at("bonus");
+        result.attack+=bonus.value("attack",0);
+        result.defense+=bonus.value("defense",0);
+        result.intelligence+=bonus.value("intelligence",0);
+        result.speed+=bonus.value("speed",0);
+        result.periodReduction+=bonus.value("period_reduction",0u);
     }
     return result;
 }
@@ -57,6 +65,6 @@ void OriginalCombatRules::damage(CombatUnit& d,const OriginalCharacter* c,Refere
     if(d.ally&&c)result.damage=uint16_t(equipmentDamage(*c,result.damage,false));
 }
 unsigned OriginalCombatRules::atbPeriod(const OriginalCharacter* c,const CombatUnit& u) const {
-    uint16_t speed=0;if(u.ally){if(!c)throw std::runtime_error("Missing ATB character");speed=uint16_t(c->speed+equipmentStats(*c).speed);if(speed&0x8000)speed=0;}else speed=enemy(u.enemyId).at("speed");unsigned period=unsigned(referenceAtbPeriod(data.at("probabilities"),speed));if(c){const auto reduction=accessoryBonuses(*c).periodReduction;period=period>reduction?period-reduction:1;}return period;
+    uint16_t speed=0;if(u.ally){if(!c)throw std::runtime_error("Missing ATB character");speed=uint16_t(c->speed+equipmentStats(*c).speed);if(speed&0x8000)speed=0;}else speed=enemy(u.enemyId).at("speed");unsigned period=unsigned(referenceAtbPeriod(data.at("probabilities"),speed));if(c){const auto reduction=equipmentStats(*c).periodReduction;period=period>reduction?period-reduction:1;}return period;
 }
 }

@@ -1,6 +1,6 @@
 #include "tt/original_inventory.hpp"
 #include "tt/original_combat.hpp"
-#include "tt/rules/accessory_bonuses.hpp"
+#include <array>
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -22,15 +22,28 @@ int main(int argc,char** argv){try{
         if(second)equip(inventory,character,5,second);
         return character;
     };
+    const auto without=rules.equipmentStats(dressed(0,0));
     for(unsigned item:{337u,339u,340u,341u,342u,348u}){
-        const auto one=tt::accessoryBonuses(dressed(item,0));
-        const auto other=tt::accessoryBonuses(dressed(0,item));
-        const auto both=tt::accessoryBonuses(dressed(item,item));
-        check(both.attack==one.attack*2&&both.defense==one.defense*2&&both.intelligence==one.intelligence*2&&both.speed==one.speed*2&&both.periodReduction==one.periodReduction*2,"Second copy was not accumulated");
-        check(other.attack==one.attack&&other.defense==one.defense&&other.intelligence==one.intelligence&&other.speed==one.speed&&other.periodReduction==one.periodReduction,"Accessory slots behave differently");
+        const auto& none=without;
+        const auto one=rules.equipmentStats(dressed(item,0));
+        const auto other=rules.equipmentStats(dressed(0,item));
+        const auto both=rules.equipmentStats(dressed(item,item));
+        const std::array<int,5> first={one.attack-none.attack,one.defense-none.defense,one.intelligence-none.intelligence,one.speed-none.speed,int(one.periodReduction-none.periodReduction)};
+        const std::array<int,5> doubled={both.attack-none.attack,both.defense-none.defense,both.intelligence-none.intelligence,both.speed-none.speed,int(both.periodReduction-none.periodReduction)};
+        const std::array<int,5> swapped={other.attack-none.attack,other.defense-none.defense,other.intelligence-none.intelligence,other.speed-none.speed,int(other.periodReduction-none.periodReduction)};
+        if(!(doubled==std::array<int,5>{first[0]*2,first[1]*2,first[2]*2,first[3]*2,first[4]*2}&&swapped==first))
+            throw std::runtime_error("Second copy was not accumulated: item="+std::to_string(item)
+                +" one="+std::to_string(first[0])+"/"+std::to_string(first[1])+"/"+std::to_string(first[2])+"/"+std::to_string(first[3])+"/"+std::to_string(first[4])
+                +" both="+std::to_string(doubled[0])+"/"+std::to_string(doubled[1])+"/"+std::to_string(doubled[2])+"/"+std::to_string(doubled[3])+"/"+std::to_string(doubled[4]));
     }
-    check(tt::accessoryBonuses(dressed(341,342)).defense==30,"Different defense accessories did not add");
-    check(tt::accessoryBonuses(dressed(337,339)).intelligence==10&&tt::accessoryBonuses(dressed(337,339)).attack==10,"Different effects overwrote each other");
+    if(rules.equipmentStats(dressed(341,342)).defense-without.defense!=30)
+        throw std::runtime_error("Different defense accessories did not add: without="+std::to_string(without.defense)
+            +" mixed="+std::to_string(rules.equipmentStats(dressed(341,342)).defense)
+            +" gear="+std::to_string(dressed(341,342).equipment[1])+","+std::to_string(dressed(341,342).equipment[2])
+            +","+std::to_string(dressed(341,342).equipment[3])+","+std::to_string(dressed(341,342).equipment[4])
+            +","+std::to_string(dressed(341,342).equipment[5]));
+    check(rules.equipmentStats(dressed(337,339)).intelligence-without.intelligence==10
+          &&rules.equipmentStats(dressed(337,339)).attack-without.attack==10,"Different effects overwrote each other");
     auto unit=rules.prepareBattle(512,0,{{base,0,false}},{},0).units[0];
     bool attackChecked=false;
     const auto attack=dressed(339,339);auto attackControl=base;attackControl.strength+=20;
@@ -42,7 +55,8 @@ int main(int argc,char** argv){try{
     }
     check(attackChecked,"No successful attack comparison");
     for(const auto pair: {std::pair<unsigned,unsigned>{341,341},{342,342},{341,342},{342,341}}){
-        const auto character=dressed(pair.first,pair.second);auto control=base;control.defense+=tt::accessoryBonuses(character).defense;
+        const auto character=dressed(pair.first,pair.second);auto control=base;
+        control.defense+=unsigned(rules.equipmentStats(character).defense-without.defense);
         tt::ReferenceRandom a{19,23},b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.flags=expected.flags=1;actual.power=expected.power=200;
         rules.damage(u,&character,a,actual,0);rules.damage(v,&control,b,expected,0);
         check(actual.damage==expected.damage,"Damage kernel omitted accessory defense");
