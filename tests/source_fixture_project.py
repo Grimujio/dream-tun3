@@ -37,6 +37,10 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         additions,replacements=compile_mainline_programs(source,profile)
         profile.update(additions);profile.update(replacements)
         resources.update({name:json.loads(raw) for name,raw in {**additions,**replacements}.items()})
+        inventory=json.loads(profile['original_inventory.json'])
+        if 'cash_rewards' not in inventory:
+            inventory['cash_rewards']=documents['original_inventory.json']['cash_rewards']
+            profile['original_inventory.json']=encode(inventory)
         campaign=compile_campaign(source,profile)
         resources.update({name:json.loads(raw) for name,raw in campaign.items()})
     return {'schema':2,'scope':'Constructed source scenario; no natural-route claim.', 'resources':resources}

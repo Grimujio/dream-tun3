@@ -1,11 +1,12 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
 #include "tt/economy.hpp"
+#include "tt/original_inventory.hpp"
 #include <optional>
 
 namespace tt {
 enum class WorldInteractionKind {None,Menu,Shop,Treasure,TacticRecipient};
-struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;unsigned value=0;};
+struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;unsigned value=0;Reward reward;};
 enum class MenuPage : unsigned {Root,Status,Items,Equipment,Tactics,Formation,Keys,Reserve,Display,Records,LoadRecords};
 inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
@@ -34,7 +35,7 @@ struct ShopState {
 };
 struct TreasureState {
     TreasureStage stage=TreasureStage::Notice;
-    unsigned argument=0,recipient=0;
+    Reward reward;unsigned recipient=0;
     bool fromBackup=false;
     bool collectWorldTreasure=true;
     std::string notice;

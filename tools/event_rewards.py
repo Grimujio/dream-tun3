@@ -3,12 +3,17 @@ from story_schema import fields,name,number
 
 
 def encode_reward(row):
-    fields(row,('kind','id'))
+    if not isinstance(row,dict) or 'kind' not in row:raise ValueError('Reward declaration needs a kind and identity')
     kind=row['kind']
+    fields(row,('kind','id','amount') if kind=='cash' else ('kind','id'))
     if kind not in ('item','tactic','cash','key'):raise ValueError('Unknown reward kind: '+str(kind))
-    maximum={'item':4095,'tactic':255,'cash':4095,'key':9}[kind]
+    maximum={'item':65535,'tactic':255,'cash':4095,'key':9}[kind]
     identity=number(row['id'],maximum,0 if kind=='cash' else 1)
-    return {'item':0x1000,'tactic':0x2000,'cash':0x4000,'key':0x8000}[kind]|identity
+    result={'kind':kind,'id':identity}
+    if kind=='cash':
+        if 'amount' not in row:raise ValueError('Cash reward amount was not resolved')
+        result['amount']=number(row['amount'],9999999)
+    return result
 
 
 def validate_item(identity,inventory):
@@ -23,11 +28,18 @@ def validate_rewards(source,inventory):
     rewards=source.get('rewards',{})
     if not isinstance(rewards,dict):raise ValueError('Expected reward declarations')
     for alias,row in rewards.items():
-        name(alias);encode_reward(row)
+        name(alias)
+        if not isinstance(row,dict):raise ValueError('Reward declaration must be an object')
+        fields(row,('kind','id'),('amount',))
         if row['kind']=='item':
             validate_item(row['id'],inventory)
-        elif row['kind']=='cash':number(row['id'],len(inventory['cash_rewards'])-1)
+        elif row['kind']=='cash':
+            if 'cash_rewards' in inventory:
+                identity=number(row['id'],len(inventory['cash_rewards'])-1)
+                row['amount']=inventory['cash_rewards'][identity]
+            else:number(row['amount'],9999999)
         elif row['kind']=='tactic':number(row['id'],len(inventory['tactic_names'])-1,1)
+        encode_reward(row)
 
 
 def reward_argument(source,alias,backup=False):

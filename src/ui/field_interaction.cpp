@@ -5,23 +5,23 @@ namespace tt {
 void FieldInteraction::reset(){request={};menu={};shop={};treasure={};pressed=0;}
 void FieldInteraction::close(){request={};}
 void FieldInteraction::openMenu(){
-    menu={};request={WorldInteractionKind::Menu,0};world.palettePulse.suspend();
+    menu={};request={};request.kind=WorldInteractionKind::Menu;world.palettePulse.suspend();
 }
 void FieldInteraction::openLoadRecords(){openMenu();menu.page=MenuPage::LoadRecords;menu.rootRow=8;}
 void FieldInteraction::openRecords(RecordAction action){openMenu();menu.page=MenuPage::Records;menu.rootRow=8;menu.stage=MenuStage::List;menu.action=action==RecordAction::Load;}
 void FieldInteraction::openShop(unsigned catalog){
     if(catalog>=world.inventory.definitions.at("catalogs").size())throw std::runtime_error("Unknown shop catalog");
-    shop={};shop.catalog=catalog;request={WorldInteractionKind::Shop,catalog};world.eventReady=false;
+    shop={};shop.catalog=catalog;request={};request.kind=WorldInteractionKind::Shop;request.value=catalog;world.eventReady=false;
 }
-void FieldInteraction::openTreasure(unsigned argument,bool fromBackup,bool collectWorldTreasure){
-    treasure={};treasure.argument=argument;treasure.fromBackup=fromBackup;
+void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool collectWorldTreasure){
+    treasure={};treasure.reward=reward;treasure.fromBackup=fromBackup;
     treasure.collectWorldTreasure=collectWorldTreasure;
-    request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,argument};world.eventReady=false;
+    request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,0,reward};world.eventReady=false;
     if(!fromBackup)world.requestAudio(0x807b);
-    treasure.stage=!(argument&0x1000)&&(argument&0x2000)?TreasureStage::Recipient:TreasureStage::Notice;
+    treasure.stage=reward.kind==RewardKind::Tactic?TreasureStage::Recipient:TreasureStage::Notice;
     if(fromBackup){treasure.stage=TreasureStage::Recipient;treasure.notice="请选择一名武将学习获得的计策。";}
     else if(treasure.stage==TreasureStage::Recipient)treasure.notice="发现计策，请选择学习的武将。";
-    else treasure.notice=awardTreasure(argument)?"获得了奖励。按确认继续。":"物品栏已满，暂时无法领取。";
+    else treasure.notice=world.claimReward(reward,0,collectWorldTreasure&&!fromBackup)?"获得了奖励。按确认继续。":"物品栏已满，暂时无法领取。";
 }
 void FieldInteraction::step(uint8_t held,uint8_t edge){
     pressed=edge;
@@ -57,7 +57,7 @@ Json FieldInteraction::observe() const {
             {"armed",menu.armed},{"party_from",menu.partyFrom},{"choosing_actor",menu.choosingActor},{"next_page",unsigned(menu.nextPage)},
             {"record_request",record?unsigned(record->action)+1:0}}},
         {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"forge",shop.forge},{"first_material",shop.firstMaterial},{"second_material",shop.secondMaterial},{"second_row",shop.secondRow},{"operation",shop.operation},{"notice",shop.notice},{"catalog",shop.catalog},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
-        {"treasure",{{"recipient",treasure.recipient},{"argument",treasure.argument},{"needs_recipient",treasure.stage==TreasureStage::Recipient},{"from_backup",treasure.fromBackup}}}};
+        {"treasure",{{"recipient",treasure.recipient},{"reward_kind",unsigned(treasure.reward.kind)},{"reward_id",treasure.reward.id},{"reward_amount",treasure.reward.amount},{"needs_recipient",treasure.stage==TreasureStage::Recipient},{"from_backup",treasure.fromBackup}}}};
 }
 unsigned WorldSession::formalSprite(size_t slot) const {
     const auto id=roster.snapshot().formation.at(slot);return id?rules.characterCatalog().at(id).worldActorId:0;

@@ -9,7 +9,6 @@ struct WorldScenarioTestAccess {
     static Json state(const WorldSession& w){return w.campaign.encode();}
     static Json inventory(const WorldSession& w){return w.inventory.snapshot();}
     static unsigned gold(const WorldSession& w){return w.gold;}
-    static unsigned cash(const WorldSession& w){return w.inventory.definitions.at("cash_rewards").at(0);}
     static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,99);}
     static unsigned quantity(const WorldSession& w){return w.inventory.quantity(45);}
     static std::vector<KeyItemView> keyItems(const WorldSession& w){return w.inventory.keyItems();}
@@ -32,9 +31,13 @@ int main(int argc,char** argv){try{
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[3]);
     auto definition=tt::readJson(tt::fs::u8path(argv[2])/"definition.json");
     const auto& graph=definition.at("resources").at("original_events.json");
+    unsigned cash=0;
+    for(const auto& node:graph.at("nodes"))
+        if(node.at("op")=="reward"&&node.at("reward").at("kind")=="cash")cash=node.at("reward").at("amount").get<unsigned>();
+    check(cash,"Authored cash reward is missing");
     // Explicit chest collision fixture, part of this scenario's resource identity.
     auto inventory=tt::ResourceBundle(source).json("original_inventory.json");
-    inventory["treasures"]["objects"].push_back({{"map_id",graph.at("start").at("map")},{"cell_index",0},{"collection_group",42},{"collection_bit",31}});
+    inventory["treasures"]["objects"].push_back({{"map_id",graph.at("start").at("map")},{"cell_index",0},{"collection_group",42},{"collection_bit",31},{"reward",{{"kind","item"},{"id",45}}}});
     definition["resources"]["original_inventory.json"]=inventory;
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     tt::Content content(root);const unsigned tactic=definition.at("rewards").at("新计策").at("id");
@@ -46,14 +49,14 @@ int main(int argc,char** argv){try{
         tt::WorldSession world(content);world.newGame();
         if(full)tt::WorldScenarioTestAccess::fullBag(world);
         const auto before=tt::WorldScenarioTestAccess::inventory(world);const auto gold=tt::WorldScenarioTestAccess::gold(world);
-        const auto cash=tt::WorldScenarioTestAccess::cash(world);bool done=false,sawTactic=false;
+        bool done=false,sawTactic=false;
         for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
             const auto& ui=world.fieldInteraction();
             if(ui.active()){
-                ++observations;const auto kind=ui.current().value&0xf000;
-                if(kind==0x2000){sawTactic=true;check(!world.canSave(),"Reward recipient selection allowed an unstable save");}
+                ++observations;
+                if(ui.current().reward.kind==tt::RewardKind::Tactic){sawTactic=true;check(!world.canSave(),"Reward recipient selection allowed an unstable save");}
             }
-            const auto pressed=(frame%4==0&&ui.active())?uint8_t(cancel&&(ui.current().value&0xf000)==0x2000?16:64):uint8_t(0);
+            const auto pressed=(frame%4==0&&ui.active())?uint8_t(cancel&&ui.current().reward.kind==tt::RewardKind::Tactic?16:64):uint8_t(0);
             world.step(pressed);
             if(world.canSave()&&tt::WorldScenarioTestAccess::state(world).at("state").at("主线/领取")==1){done=true;break;}
         }

@@ -103,6 +103,9 @@ def build(source):
     for name,data in compile_campaign(source,files).items():
         if name in files:raise ValueError(f'Duplicate campaign output: {name}')
         files[name]=data
+    if 'original_inventory.json' in files:
+        inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
+        files['original_inventory.json']=encode_json(inventory)
     from unicode_font import license_files
     files.update(license_files())
     publish_runtime(files)

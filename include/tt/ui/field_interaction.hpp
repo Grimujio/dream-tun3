@@ -13,7 +13,7 @@ public:
     void setRecordPreviews(std::array<RecordPreview,3> previews);
     std::array<uint8_t,8> previewSprites(const RecordPreview& record) const;
     void openShop(unsigned catalog);
-    void openTreasure(unsigned argument,bool fromBackup=false,bool collectWorldTreasure=true);
+    void openTreasure(const Reward& reward,bool fromBackup=false,bool collectWorldTreasure=true);
     void step(uint8_t held,uint8_t pressed);
     bool active() const {return request.kind!=WorldInteractionKind::None;}
     const WorldInteraction& current() const {return request;}
@@ -37,7 +37,6 @@ private:
     void shopStep(uint8_t held);
     void craftStep();
     void treasureStep();
-    bool awardTreasure(unsigned argument,unsigned recipient=0);
     unsigned treasureSprite(unsigned slot) const;
     CharacterId treasureCharacter(size_t seat) const;
     std::vector<unsigned> shopRows() const;

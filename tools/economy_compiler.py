@@ -97,6 +97,13 @@ def compile_economy(source, files):
         row=combat['equipment'][str(identity)]
         if 'bonus' in definition:row['bonus']=copy.deepcopy(definition['bonus'])
         if 'passive' in definition:row['passive']=copy.deepcopy(definition['passive'])
+    treasure_kinds={'inventory_item':'item','cash_table':'cash','tactic':'tactic','key':'key'}
+    for treasure in inventory['treasures']['objects']:
+        kind=treasure_kinds[treasure.pop('reward_kind')]
+        reward={'kind':kind,'id':treasure.pop('reward_id')}
+        if kind=='cash':reward['amount']=treasure.pop('cash_amount')
+        treasure.pop('argument',None)
+        treasure['reward']=reward
     if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
     for item in data['items']:
         if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:

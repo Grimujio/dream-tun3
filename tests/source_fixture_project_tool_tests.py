@@ -5,6 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from resource_build import ROOT,source_data
 from character_packages import encode,read_source
 from event_operations import event_edges
+from economy_compiler import compile_economy
 import unified_event_fixture as linked
 import event_reward_fixture as rewards
 
@@ -13,6 +14,9 @@ class SourceProjectFixtures(unittest.TestCase):
     def setUpClass(cls):
         cls.root=ROOT/'editable_assets';files,cls.documents=source_data(cls.root)
         cls.files={**files,**{name:encode(value) for name,value in cls.documents.items()}}
+        for name,data in compile_economy(cls.root,cls.files).items():
+            cls.files[name]=data
+            if name in cls.documents:cls.documents[name]=json.loads(data)
         manifest=read_source(cls.root,'characters/packages.json')
         cls.files['character_packages.json']=encode({'characters':[{'id':row['id']} for row in manifest['packages']]})
     def test_mainline_and_independent_packages_link_without_entry_bindings(self):
@@ -29,8 +33,8 @@ class SourceProjectFixtures(unittest.TestCase):
     def test_rewards_are_compiled_in_the_same_resource_contract(self):
         fixture=rewards.compile_fixture(self.root,self.files,documents=self.documents)
         resources=fixture['resources'];nodes={**resources['original_events.json']['nodes'],**resources['story_campaign.json']['nodes']}
-        self.assertEqual(nodes['主线/奖励入口/补给']['value'],0x1000|45)
-        self.assertEqual(nodes['奖励任务/领取/凭证']['value'],0x8000|1)
+        self.assertEqual(nodes['主线/奖励入口/补给']['reward'],{'kind':'item','id':45})
+        self.assertEqual(nodes['奖励任务/领取/凭证']['reward'],{'kind':'key','id':1})
         self.assertEqual(nodes['奖励任务/领取/返回']['next'],'主线/奖励收尾/完成')
         self.assertIn('npc_scenes.json',resources);self.assertIn('npc_dialogues.json',resources)
         self.assertNotIn('reference_catalog.json',resources)

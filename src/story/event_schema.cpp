@@ -19,9 +19,9 @@ const std::map<std::string,OperationFields>& operationFields(){
         add({"condition"},{"when","yes","no"});
         add({"set_variable","increment_variable"},{"key","value"});
         add({"grant_item"},{"value","success","failure"});
-        add({"reward"},{"value","from_backup"});
-        add({"treasure","select_party_tactic","wait","music","sound","shop",
-             "full_screen_message"},{"value"});
+        add({"reward"},{"reward","from_backup"});
+        add({"treasure","select_party_tactic"},{"reward"});
+        add({"wait","music","sound","shop","full_screen_message"},{"value"});
         add({"field_wave"},{"mode"});
         add({"dialogue"},{"profile"});
         add({"message"},{"dialogue"},{"choice"});

@@ -1,5 +1,6 @@
 #include "tt/original_inventory.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <map>
 #include <stdexcept>
@@ -14,6 +15,25 @@ unsigned identifier(const std::string& text) {
     if(!value||value>65535)throw std::runtime_error("Item definition identity outside supported range");
     return value;
 }
+}
+
+Reward decodeReward(const Json& value){
+    if(!value.is_object())throw std::runtime_error("Invalid reward declaration");
+    const auto& kind=value.at("kind").get_ref<const std::string&>();
+    Reward result;
+    if(kind=="item")result.kind=RewardKind::Item;
+    else if(kind=="tactic")result.kind=RewardKind::Tactic;
+    else if(kind=="cash"){
+        result.kind=RewardKind::Cash;
+        json_checks::fields(value,{"kind","id","amount"});
+        result.amount=unsigned(json_checks::bounded(value.at("amount"),9999999));
+    }
+    else if(kind=="key")result.kind=RewardKind::Key;
+    else throw std::runtime_error("Unknown reward kind: "+kind);
+    result.id=unsigned(json_checks::bounded(value.at("id"),65535));
+    if(result.kind==RewardKind::Tactic&&result.id>=256)throw std::runtime_error("Reward tactic identity out of range");
+    if(result.kind==RewardKind::Key&&(!result.id||result.id>9))throw std::runtime_error("Reward key identity out of range");
+    return result;
 }
 
 OriginalInventory::OriginalInventory(const Content& c)
@@ -255,7 +275,7 @@ std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const
         const unsigned bit=object.at("collection_bit").get<unsigned>();
         if(group>=collected.size()||bit>=32)throw std::runtime_error("Treasure collection record out of range");
         const unsigned x=object.value("x",0xff00u),y=object.value("y",0xff00u);
-        result.push_back({object.at("cell_index").get<unsigned>(),x,y,x!=0xff00&&y!=0xff00,bool(collected[group]&(1u<<bit))});
+        result.push_back({object.at("cell_index").get<unsigned>(),x,y,x!=0xff00&&y!=0xff00,bool(collected[group]&(1u<<bit)),decodeReward(object.at("reward"))});
     }
     return result;
 }

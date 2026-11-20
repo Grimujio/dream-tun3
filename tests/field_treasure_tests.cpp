@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "inventory_fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -15,14 +16,73 @@ struct WorldScenarioTestAccess {
         world.fadeMode=0;world.flash.reset();world.interactions.reset();
         world.dialogue=WorldDialogue{};
     }
-    static void collect(WorldSession& world){
-        world.interactions.openTreasure(0x4003);
+    static void collect(WorldSession& world,unsigned cell){
+        const auto treasures=world.inventory.worldTreasures(world.mapId);
+        const auto found=std::find_if(treasures.begin(),treasures.end(),[&](const auto& treasure){return treasure.cell==cell;});
+        if(found==treasures.end())throw std::runtime_error("Sample treasure fixture is missing: map="+std::to_string(world.mapId)
+            +" cell="+std::to_string(cell)+" cells="+std::to_string(treasures.size()));
+        world.interactions.openTreasure(found->reward);
         world.interactions.step(64,64);
     }
     static bool collected(const WorldSession& world,unsigned cell){
         for(const auto& treasure:world.inventory.worldTreasures(world.mapId))
             if(treasure.cell==cell)return treasure.collected;
         throw std::runtime_error("Sample treasure is missing");
+    }
+    static Reward treasureReward(const WorldSession& world,unsigned cell){
+        for(const auto& treasure:world.inventory.worldTreasures(world.mapId))
+            if(treasure.cell==cell)return treasure.reward;
+        throw std::runtime_error("Sample treasure is missing");
+    }
+    static void standFacingCell(WorldSession& world,unsigned cell){
+        // Mirror a settled map after its opening event: derived attributes from the loaded scene plus progress.
+        world.eventRunning=false;world.eventReady=true;world.pendingEvent=0;
+        std::copy(world.scene.attributes.begin(),world.scene.attributes.end(),world.attributes.begin());
+        world.applyProgress();
+        const unsigned width=world.scene.width;
+        const int x=int(cell%width),y=int(cell/width);
+        world.synchronizeFormation(world.roster.snapshot(),world.instances,
+            ScenePosition{x*32+16,(y+1)*32+16,0,0},true);
+    }
+    static Json inventory(const WorldSession& world){return world.inventory.snapshot();}
+    static unsigned quantity(const WorldSession& world,unsigned item){return world.inventory.quantity(item);}
+    static void discardSlot(WorldSession& world,unsigned slot){world.inventory.discard(slot);}
+    static bool pendingInteraction(const WorldSession& world){return world.pendingEvent!=0;}
+    static bool eventFinished(const WorldSession& world){return !world.eventRunning&&!world.interactions.active();}
+    static void fullBagRetryScenario(WorldSession& world){
+        const unsigned cell=228;
+        prepare(world,0x0402,0x0404,cell,384,288);
+        const auto& reward=treasureReward(world,cell);
+        if(reward.kind!=RewardKind::Item||reward.id!=2)throw std::runtime_error("Sample item treasure changed its reward");
+        tt::test::fillInventorySlots(world.inventory,1,99);
+        standFacingCell(world,cell);
+        const auto before=inventory(world);
+        world.interact();
+        if(!pendingInteraction(world))throw std::runtime_error("Full-bag treasure interaction did not reach its event");
+        world.step(0);
+        if(!world.interactions.active())throw std::runtime_error("Full-bag treasure interaction did not open");
+        if(inventory(world)!=before)throw std::runtime_error("Full-bag claim changed inventory state");
+        if(collected(world,cell))throw std::runtime_error("Full-bag claim marked the treasure collected");
+        world.step(64);
+        world.step(0);
+        if(!eventFinished(world))throw std::runtime_error("Full-bag treasure event did not finish");
+        discardSlot(world,0);
+        const auto freed=inventory(world);
+        world.interact();
+        if(!pendingInteraction(world))throw std::runtime_error("Freed-slot retry did not reach its event");
+        world.step(0);
+        if(!collected(world,cell))throw std::runtime_error("Freed-slot retry did not commit collection");
+        if(quantity(world,reward.id)!=1)throw std::runtime_error("Freed-slot retry did not award exactly one item (got "+std::to_string(quantity(world,reward.id))+")");
+        if(freed==inventory(world))throw std::runtime_error("Freed-slot retry did not change the inventory");
+        world.step(64);
+        world.step(0);
+        if(!eventFinished(world))throw std::runtime_error("Freed-slot treasure event did not finish");
+        const auto awarded=inventory(world);
+        world.interact();
+        if(pendingInteraction(world)||world.interactions.active())throw std::runtime_error("Repeat interaction reopened a collected treasure");
+        if(inventory(world)!=awarded||!collected(world,cell))
+            throw std::runtime_error("Repeat interaction changed committed treasure state");
+        std::cout<<"full-bag retry: rejection left no trace, retry committed once, repeat interaction stayed closed\n";
     }
 };
 }
@@ -40,7 +100,7 @@ int main(int argc,char** argv){
             tt::WorldScenarioTestAccess::prepare(world,sample.map,sample.visual,sample.cell,sample.x,sample.y);
             if(tt::WorldScenarioTestAccess::collected(world,sample.cell))throw std::runtime_error("Fresh treasure is already collected");
             const auto closed=world.render();
-            tt::WorldScenarioTestAccess::collect(world);
+            tt::WorldScenarioTestAccess::collect(world,sample.cell);
             if(!tt::WorldScenarioTestAccess::collected(world,sample.cell))throw std::runtime_error("Treasure interaction did not commit collection");
             const auto opened=world.render();
             unsigned changed=0;
@@ -60,6 +120,8 @@ int main(int argc,char** argv){
             };
             write(closed,"-closed");write(opened,"-open");
         }
+        // Full-bag claim keeps the treasure unclaimed; a freed slot retries once; repeat interaction finds nothing left.
+        tt::WorldScenarioTestAccess::fullBagRetryScenario(world);
         std::cout<<"PASS two field maps, real treasure interaction, closed/open sprites\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

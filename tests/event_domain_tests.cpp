@@ -274,12 +274,12 @@ int main(int argc,char** argv){try{
     check(Access::quantity(world,item)==1&&world.observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
     tap(16);tap(16);check(world.interaction().kind==tt::WorldInteractionKind::None&&Access::ready(world),"Shop exit did not release its event");
     for(const auto* operation:{"reward","treasure"}){
-        Access::fresh(world);auto input=tt::Json{{"op",operation},{"value",0x4003}};if(std::string(operation)=="reward")input["from_backup"]=false;
+        Access::fresh(world);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"id",3},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
         const auto old=world.observe().at("gold").get<unsigned>();Access::action(world,input);
-        check(world.observe().at("gold")==old+inventory.at("cash_rewards").at(3).get<unsigned>(),"Reward action changed its declared cash amount");
+        check(world.observe().at("gold")==old+1000,"Reward action changed its declared cash amount");
         check(world.fieldInteraction().treasureState().collectWorldTreasure==(std::string(operation)=="treasure"),"Source reward incorrectly collected a map treasure");
     }
-    Access::fresh(world);Access::action(world,{{"op","remember_formation"}});Access::action(world,{{"op","select_party_tactic"},{"value",0x2001}});
+    Access::fresh(world);Access::action(world,{{"op","remember_formation"}});Access::action(world,{{"op","select_party_tactic"},{"reward",{{"kind","tactic"},{"id",1}}}});
     check(world.interaction().kind==tt::WorldInteractionKind::TacticRecipient&&world.fieldInteraction().treasureState().fromBackup,"Party tactic selection lost remembered-party context");
     Access::fresh(world);Access::fixtureMembers(world);Access::action(world,{{"op","set_formation"},{"members",{1,2,0,0,0,0,0,0}}});Access::action(world,{{"op","remember_formation"}});
     Access::action(world,{{"op","set_formation"},{"members",{2,1,0,0,0,0,0,0}}});Access::action(world,{{"op","restore_formation"}});

@@ -17,6 +17,12 @@ struct FieldTacticEffect {
     unsigned hp=0;
     bool allTargets=false;
 };
+enum class RewardKind {Item,Tactic,Cash,Key};
+struct Reward {
+    RewardKind kind=RewardKind::Item;
+    unsigned id=0,amount=0;
+};
+Reward decodeReward(const Json& value);
 struct ItemDefinition {
     unsigned id=0,type=0,price=0;
     bool sellable=false,purchasable=false;
@@ -37,6 +43,7 @@ struct InventoryEntryReference {
 struct WorldTreasure {
     unsigned cell=0,x=0,y=0;
     bool hasPosition=false,collected=false;
+    Reward reward;
 };
 struct KeyItemView {
     unsigned position=0,id=0;

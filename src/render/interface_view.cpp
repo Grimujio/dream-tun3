@@ -317,7 +317,13 @@ void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,co
     Plane v(content,definitions,banks,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=color(w.livePalette[i]);const auto& a=definitions.at("treasure");
     auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047,p=tile>=0x5a0&&tile<0x5c0?((attr>>13)&3)*16+9:v.pixel(attr,x&7,y&7);if(p)out[(top+y)*320+left+x]=v.palette[p];}};
     auto text=[&](const Json& glyphs,unsigned left,unsigned top,unsigned limit){for(unsigned i=0;i<std::min(unsigned(glyphs.size()),limit);++i){v.glyph(glyphs.at(i),0x100,15);for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned p=v.pixel(0x100+(y/8)*2+x/8,x&7,y&7);out[(top+y)*320+left+i*16+x]=v.palette[32+(p?p:9)];}}};
-    panel(a.at("popup"),14,4,104,32);unsigned id=treasure.argument&4095;Json glyphs=definitions.at("skill_names").at(treasure.argument&0x4000?id:10);if(!(treasure.argument&0x4000)){const auto& name=definitions.at(treasure.argument&0x1000?"item_names":treasure.argument&0x2000?"tactic_names":"key_names").at(id);for(auto g:name)glyphs.push_back(g);}text(glyphs,112,40,6);
+    panel(a.at("popup"),14,4,104,32);const auto& reward=treasure.reward;Json glyphs;
+    if(reward.kind==RewardKind::Cash)glyphs=definitions.at("skill_names").at(reward.id);
+    else{
+        const auto& names=definitions.at(reward.kind==RewardKind::Item?"item_names":reward.kind==RewardKind::Tactic?"tactic_names":"key_names");
+        for(auto glyph:names.at(reward.id))glyphs.push_back(glyph);
+    }
+    text(glyphs,112,40,6);
     if((treasure.stage==TreasureStage::Recipient)){panel(a.at("selection"),6,10,136,64);for(unsigned i=0;i<4;++i){unsigned id=w.interactions.treasureSprite(i);if(partyNames.count(id))text(partyNames.at(id),144,72+i*16,2);}for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,p=cursor.at(tile*32+(y%8)*4+(x%8)/2);p=x&1?p&15:p>>4;if(p)out[(72+treasure.recipient*16+y)*320+128+((w.frame&15)>7?4:0)+x]=v.palette[32+p];}}
 }
 

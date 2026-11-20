@@ -83,7 +83,7 @@ class EventOperations:
             formation=row.get('formation','current')
             if formation not in ('current','remembered'):raise ValueError('Unknown reward formation')
             backup=op=='select_party_tactic' or formation=='remembered'
-            node['value']=reward_argument(source,row['reward'],backup)
+            node['reward']=reward_argument(source,row['reward'],backup)
             if op=='reward':node['from_backup']=backup
         elif op=='wait':required|={'ticks'};node['value']=number(row['ticks'],65535,0 if allow_zero_wait else 1)
         elif op in ('fade_in','fade_out','fade_white','fade_from_white','flash','restore_health','await_camera','remember_formation','restore_formation','falling_effect','credits','ending_card','toggle_palette_pulse','toggle_screen_overlay'):pass
