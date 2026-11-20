@@ -230,11 +230,11 @@ def validate_static_content(files):
         for trigger,target in entries.items():
             if target not in nodes:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
     inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
-    for index,rows in enumerate(inventory['catalogs']):
-        if not isinstance(rows,list) or len(rows)!=len(set(rows)):
-            raise ValueError(f'catalogs/{index}: duplicate or malformed shop item')
+    from event_resources import validate_shop_shelves
+    for identity,rows in validate_shop_shelves(inventory).items():
         for item in rows:
-            if not 0<=item<len(interface['item_names']) or str(item) not in inventory.get('item_definitions',{}):raise ValueError(f'catalogs/{index}: missing item definition/name {item}')
+            if item>=len(interface['item_names']):
+                raise ValueError(f'original_inventory.json/shops/{identity}: missing item name {item}')
 
 
 def fingerprint(entries):

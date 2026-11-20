@@ -6,7 +6,7 @@
 
 namespace tt {
 enum class WorldInteractionKind {None,Menu,Shop,Treasure,TacticRecipient};
-struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;unsigned value=0;Reward reward;};
+struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;Reward reward;};
 enum class MenuPage : unsigned {Root,Status,Items,Equipment,Tactics,Formation,Keys,Reserve,Display,Records,LoadRecords};
 inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
@@ -30,7 +30,8 @@ struct ShopState {
     bool sell=false;
     bool forge=false;
     unsigned firstMaterial=0,secondMaterial=0,secondRow=0,secondFirst=0,operation=0;
-    unsigned catalog=0,row=0,quantity=0,first=0,repeat=0;
+    std::string shelfId;
+    unsigned row=0,quantity=0,first=0,repeat=0;
     std::string notice;
 };
 struct TreasureState {

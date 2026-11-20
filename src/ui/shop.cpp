@@ -3,7 +3,7 @@
 
 namespace tt {
 std::vector<unsigned> FieldInteraction::shopRows() const {
-    if(!shop.sell)return world.inventory.definitions.at("catalogs").at(shop.catalog).get<std::vector<unsigned>>();
+    if(!shop.sell)return merchantShelf();
     std::vector<unsigned> result;for(const auto& entry:world.inventory.entries())result.push_back(entry.slot);return result;
 }
 unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.inventory.entryAt(row).item:row;}

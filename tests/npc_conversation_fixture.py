@@ -19,7 +19,8 @@ def sources(root,files,mode='choice'):
     dialogues['groups'][group]={'stages':[{'name':stage,'segments':[{'text':'维领命。'},{'text':'维领命。'}],'finish':finish}]}
     scenes['maps'][str(scene['map'])]['actors'].append({'name':actor,'graphic':2,'position':[x,y,8],
         'facing':255,'conversation':group,'visible':True,'layout':'standard'})
-    main['events']['夹具商店']={'steps':[{'name':'购物','op':'shop','shop':'shop_000'},{'name':'结束','op':'end'}]}
+    main['resources']['shops']['fixture-merchant']='fixture-shelf'
+    main['events']['夹具商店']={'steps':[{'name':'购物','op':'shop','shop':'fixture-merchant'},{'name':'结束','op':'end'}]}
     main['events']['夹具住宿']={'steps':[{'name':'休息','op':'inn_restore','fee':10},{'name':'结束','op':'end'}]}
     main['events']['夹具拒绝住宿']={'steps':[{'name':'结束','op':'end'}]}
     for alias,count,service_finish in (
@@ -33,11 +34,17 @@ def sources(root,files,mode='choice'):
             {'name':'失败','op':'set_variable','state':'回答','value':3},{'name':'结束','op':'end'}]},
             '拒绝':{'steps':[{'name':'登记','op':'set_variable','state':'回答','value':2},{'name':'结束','op':'end'}]}}}
     return {'mainline':main,'npc_scenes':scenes,'npc_dialogues':dialogues,'modules':[module],
-            'npc':actor,'group':group,'stage':stage,'mode':mode}
+            'npc':actor,'group':group,'stage':stage,'mode':mode,'shelves':{'fixture-shelf':[15,1,12]}}
 
 
 def compile_fixture(root,files,documents,mode='choice',declarations=None):
     declaration=copy.deepcopy(declarations if declarations is not None else sources(root,files,mode))
-    result=compile_project(root,files,documents,declaration['mainline'],declaration['modules'],declaration['npc_scenes'],declaration['npc_dialogues'])
+    documents=copy.deepcopy(documents)
+    inventory=documents['original_inventory.json']
+    inventory['shops'].update(declaration['shelves'])
+    runtime_inventory=copy.deepcopy(inventory)
+    runtime_inventory.pop('cash_rewards')
+    result=compile_project(root,files,documents,declaration['mainline'],declaration['modules'],declaration['npc_scenes'],
+                           declaration['npc_dialogues'],resource_overrides={'original_inventory.json':runtime_inventory})
     result.update({key:declaration[key] for key in ('npc','group','stage','mode')})
     return result

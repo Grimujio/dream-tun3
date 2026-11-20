@@ -12,7 +12,7 @@ constexpr uint8_t keys[4]={1,2,4,8};
 int cell(int value){return value/32-(value%32<0?1:0);}
 struct Route {
     tt::WorldSession world;
-    tt::Json events,progress,inventoryDefinitions,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
+    tt::Json events,progress,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
     tt::Json tacticPolicies=tt::Json::array(),tacticCommands=tt::Json::array();
     unsigned recoveryItem=0;
     std::optional<unsigned> stopAtBattle;
@@ -23,7 +23,6 @@ struct Route {
     std::string leaderRole,lastNode;
     Route(const tt::Content& content,unsigned maximum):world(content),limit(maximum){
         tt::ResourceBundle resources(content);events=resources.json("original_events.json");progress=resources.json("map_progress.json");
-        inventoryDefinitions=resources.json("original_inventory.json");
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
     const tt::ScenePosition& position() const {
@@ -172,12 +171,12 @@ struct Route {
         for(const auto& purchase:input.at("purchases")){
             const unsigned item=purchase.at("item"),amount=purchase.at("quantity");
             if(!amount||amount>255)throw std::runtime_error("Invalid route purchase quantity");
-            const auto& catalog=inventoryDefinitions.at("catalogs").at(world.fieldInteraction().shopState().catalog);
-            const auto found=std::find(catalog.begin(),catalog.end(),tt::Json(item));
+            const auto& catalog=world.fieldInteraction().merchantShelf();
+            const auto found=std::find(catalog.begin(),catalog.end(),item);
             if(found==catalog.end())throw std::runtime_error("Requested purchase is absent from the actual catalog");
             const auto row=unsigned(found-catalog.begin());
             while(world.fieldInteraction().shopState().row!=row)tap(world.fieldInteraction().shopState().row<row?2:1);
-            const unsigned before=quantity(item),gold=world.observe().at("gold"),price=inventoryDefinitions.at("prices").at(item);
+            const unsigned before=quantity(item),gold=world.observe().at("gold"),price=world.fieldInteraction().shopPrice();
             tap(64);
             if(world.fieldInteraction().shopState().stage!=tt::ShopStage::Quantity)throw std::runtime_error("Purchase could not select a quantity");
             for(unsigned i=0;i<amount;++i){tap(8);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}

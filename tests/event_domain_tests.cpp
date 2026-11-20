@@ -265,10 +265,10 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","dialogue"},{"profile",profile}});check(world.message().active&&!world.canSave(),"Authored dialogue did not hold its context");
     for(unsigned i=0;i<2000&&world.message().active;++i)world.step(i%17==0?64:0);
     check(!world.message().active&&world.failure().empty(),"Authored dialogue did not return cleanly");
-    Access::fresh(world);Access::action(world,{{"op","shop"},{"value",0}});
+    Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
     check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
     auto tap=[&](uint8_t key){world.step(0);world.step(key);};
-    const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("catalogs").at(0).at(0),price=inventory.at("prices").at(item);
+    const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("shops").at("shop_000").at(0),price=inventory.at("prices").at(item);
     const auto gold=world.observe().at("gold").get<unsigned>();
     tap(64);tap(64);tap(8);tap(64);
     check(Access::quantity(world,item)==1&&world.observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");

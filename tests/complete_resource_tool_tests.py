@@ -92,7 +92,7 @@ class CompleteResourceTests(unittest.TestCase):
  def test_current_shop_catalogs_preserve_source_order(self):
   source=json.loads((self.source/'documents/json/original_inventory.json').read_bytes())
   current=json.loads(self.files['original_inventory.json'])
-  self.assertEqual(current['catalogs'],source['catalogs'])
+  self.assertEqual(current['shops'],source['shops'])
 
  def test_audio_requires_current_schema_without_rom_identity(self):
   for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):

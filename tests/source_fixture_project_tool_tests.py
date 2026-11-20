@@ -8,6 +8,7 @@ from event_operations import event_edges
 from economy_compiler import compile_economy
 import unified_event_fixture as linked
 import event_reward_fixture as rewards
+import npc_conversation_fixture as merchants
 
 class SourceProjectFixtures(unittest.TestCase):
     @classmethod
@@ -38,6 +39,16 @@ class SourceProjectFixtures(unittest.TestCase):
         self.assertEqual(nodes['奖励任务/领取/返回']['next'],'主线/奖励收尾/完成')
         self.assertIn('npc_scenes.json',resources);self.assertIn('npc_dialogues.json',resources)
         self.assertNotIn('reference_catalog.json',resources)
+    def test_invalid_merchant_references_are_reported_during_compilation(self):
+        declaration=merchants.sources(self.root,self.files)
+        declaration['mainline']['resources']['shops']['fixture-merchant']='missing-shelf'
+        with self.assertRaisesRegex(ValueError,'fixture-merchant -> missing-shelf'):
+            merchants.compile_fixture(self.root,self.files,self.documents,declarations=declaration)
+        declaration['mainline']['resources']['shops']['fixture-merchant']='fixture-shelf'
+        declaration['shelves']['fixture-shelf']=[65535]
+        with self.assertRaisesRegex(ValueError,'shops/fixture-shelf: missing item definition 65535'):
+            merchants.compile_fixture(self.root,self.files,self.documents,declarations=declaration)
+
     def test_unknown_cross_package_target_is_rejected_without_mutating_input(self):
         declaration=linked.sources(self.root);declaration['modules'][0]['events']['登记']['steps'][-1]['target']['event']='missing'
         original=copy.deepcopy(declaration)

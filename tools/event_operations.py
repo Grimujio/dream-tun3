@@ -153,7 +153,7 @@ class EventOperations:
             node.update(x=number(at[0],255),y=number(at[1],255),speed=speed,asynchronous=asynchronous,policy=policy)
         elif op in RESOURCE_OPERATIONS:
             table,field=RESOURCE_OPERATIONS[op];required.add(field)
-            node['value']=resource_argument(source,table,row[field])
+            node['shop' if table=='shops' else 'value']=resource_argument(source,table,row[field])
         elif op=='release_actors':
             required.add('actors');aliases=row['actors']
             if not isinstance(aliases,list) or not 1<=len(aliases)<=65536:raise ValueError('Invalid actor release batch: '+key)

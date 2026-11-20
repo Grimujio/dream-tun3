@@ -2,21 +2,25 @@
 #include <stdexcept>
 
 namespace tt {
-void FieldInteraction::reset(){request={};menu={};shop={};treasure={};pressed=0;}
-void FieldInteraction::close(){request={};}
+void FieldInteraction::reset(){close();menu={};shop={};treasure={};pressed=0;}
+void FieldInteraction::close(){request={};shelf=nullptr;}
 void FieldInteraction::openMenu(){
     menu={};request={};request.kind=WorldInteractionKind::Menu;world.palettePulse.suspend();
 }
 void FieldInteraction::openLoadRecords(){openMenu();menu.page=MenuPage::LoadRecords;menu.rootRow=8;}
 void FieldInteraction::openRecords(RecordAction action){openMenu();menu.page=MenuPage::Records;menu.rootRow=8;menu.stage=MenuStage::List;menu.action=action==RecordAction::Load;}
-void FieldInteraction::openShop(unsigned catalog){
-    if(catalog>=world.inventory.definitions.at("catalogs").size())throw std::runtime_error("Unknown shop catalog");
-    shop={};shop.catalog=catalog;request={};request.kind=WorldInteractionKind::Shop;request.value=catalog;world.eventReady=false;
+void FieldInteraction::openShop(const std::string& shelfId){
+    shelf=&world.economy.shopShelf(shelfId);
+    shop={};shop.shelfId=shelfId;request={};request.kind=WorldInteractionKind::Shop;world.eventReady=false;
+}
+const std::vector<unsigned>& FieldInteraction::merchantShelf() const {
+    if(request.kind!=WorldInteractionKind::Shop||!shelf)throw std::logic_error("No merchant shelf is active");
+    return *shelf;
 }
 void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool collectWorldTreasure){
     treasure={};treasure.reward=reward;treasure.fromBackup=fromBackup;
     treasure.collectWorldTreasure=collectWorldTreasure;
-    request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,0,reward};world.eventReady=false;
+    request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,reward};world.eventReady=false;
     if(!fromBackup)world.requestAudio(0x807b);
     treasure.stage=reward.kind==RewardKind::Tactic?TreasureStage::Recipient:TreasureStage::Notice;
     if(fromBackup){treasure.stage=TreasureStage::Recipient;treasure.notice="请选择一名武将学习获得的计策。";}
@@ -51,12 +55,12 @@ std::array<uint8_t,8> FieldInteraction::previewSprites(const RecordPreview& reco
 }
 Json FieldInteraction::observe() const {
     const auto record=menu.recordRequest;
-    return {{"kind",unsigned(request.kind)},{"value",request.value},
+    return {{"kind",unsigned(request.kind)},
         {"menu",{{"page",unsigned(menu.page)},{"stage",unsigned(menu.stage)},{"row",menu.row},{"actor",menu.actor},{"field",menu.field},
             {"recipient",menu.recipient},{"action",menu.action},{"first",menu.first},{"root_row",menu.rootRow},{"prompt",menu.prompt},
             {"armed",menu.armed},{"party_from",menu.partyFrom},{"choosing_actor",menu.choosingActor},{"next_page",unsigned(menu.nextPage)},
             {"record_request",record?unsigned(record->action)+1:0}}},
-        {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"forge",shop.forge},{"first_material",shop.firstMaterial},{"second_material",shop.secondMaterial},{"second_row",shop.secondRow},{"operation",shop.operation},{"notice",shop.notice},{"catalog",shop.catalog},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
+        {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"forge",shop.forge},{"first_material",shop.firstMaterial},{"second_material",shop.secondMaterial},{"second_row",shop.secondRow},{"operation",shop.operation},{"notice",shop.notice},{"shelf",shop.shelfId},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
         {"treasure",{{"recipient",treasure.recipient},{"reward_kind",unsigned(treasure.reward.kind)},{"reward_id",treasure.reward.id},{"reward_amount",treasure.reward.amount},{"needs_recipient",treasure.stage==TreasureStage::Recipient},{"from_backup",treasure.fromBackup}}}};
 }
 unsigned WorldSession::formalSprite(size_t slot) const {

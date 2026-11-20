@@ -6,7 +6,7 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static unsigned answer(const WorldSession& world){return world.campaign.encode().at("state").at(u8"问话任务/回答");}
-    static unsigned quantity(const WorldSession& world){return world.inventory.quantity(45);}
+    static unsigned quantity(const WorldSession& world,unsigned item=45){return world.inventory.quantity(item);}
     static unsigned gold(const WorldSession& world){return world.gold;}
     static void service(WorldSession& world,const std::string& actor,const std::string& group,bool injured){
         // Explicit service fixture, using only declared groups and no progress injection.
@@ -53,7 +53,7 @@ int main(int argc,char** argv){try{
         const auto after=world.sceneActors().actor(actor).position;
         check(after.pose==before.pose&&after.direction==before.direction&&after.conversation==group,"NPC closing lost facing or group identity");
         check(world.party().encode()==party,"NPC dialogue changed permanent party records");
-        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==5&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
+        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
         const auto save=output/("npc-"+std::to_string(scenario)+".json");world.saveFile(save);
         auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(0);
@@ -69,7 +69,21 @@ int main(int argc,char** argv){try{
             for(unsigned frame=0;frame<10000&&candidate.failure().empty();++frame){
                 if(candidate.message().active){seen.insert(candidate.message().segment);++serviceObservations;}
                 if(candidate.message().choice){candidate.step(0);candidate.step(chooseNo?2:1);candidate.step(0);candidate.step(64);selected=true;}
-                else if(candidate.fieldInteraction().active()){shop=true;candidate.step(frame%4==0?16:0);}
+                else if(candidate.fieldInteraction().active()){
+                    if(!shop&&service==1){
+                        const auto& field=candidate.fieldInteraction();
+                        check(field.merchantShelf()==std::vector<unsigned>{15,1,12},"Named shelf order changed");
+                        const auto tap=[&](uint8_t button){candidate.step(0);candidate.step(button);};
+                        const auto before=Access::quantity(candidate,1);
+                        tap(64);tap(2);
+                        candidate.render();
+                        const auto price=field.shopPrice();
+                        tap(64);tap(8);tap(64);
+                        check(Access::quantity(candidate,1)==before+1&&Access::gold(candidate)+price==gold,
+                              "Named shelf selection did not complete the displayed purchase");
+                    }
+                    shop=true;candidate.step(frame%4==0?16:0);
+                }
                 else candidate.step(frame%17==0?64:0);
                 if(!candidate.message().active&&candidate.canSave()){finished=true;break;}
             }
@@ -83,6 +97,6 @@ int main(int argc,char** argv){try{
         }
         // Static continuation and reward references are rejected at resource compilation.
     }
-    std::cout<<"PASS constructed named NPC choice/direct/end, services, v5 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
+    std::cout<<"PASS constructed named NPC choice/direct/end, services, v7 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
     return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

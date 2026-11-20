@@ -21,7 +21,7 @@ def resource_argument(source,table,alias):
         return battle_argument(declarations[alias])
     declarations=source.get('resources',{}).get(table,{})
     if alias not in declarations:raise ValueError('Unknown event resource alias: '+table+'/'+str(alias))
-    if table=='scene_objects':
+    if table in ('scene_objects','shops'):
         return name(declarations[alias])
     value=number(declarations[alias],32767 if table in ('music','sounds') else 65535)
     return value|0x8000 if table=='sounds' else value
@@ -42,6 +42,20 @@ def validate_scene_objects(definitions):
     return names
 
 
+def validate_shop_shelves(inventory):
+    shelves=inventory['shops']
+    if not isinstance(shelves,dict):raise ValueError('original_inventory.json/shops: expected named shelves')
+    for identity,rows in shelves.items():
+        name(identity)
+        location=f'original_inventory.json/shops/{identity}'
+        if not isinstance(rows,list) or any(type(item) is not int for item in rows) or len(rows)!=len(set(rows)):
+            raise ValueError(f'{location}: duplicate or malformed shop item')
+        for item in rows:
+            if item<=0 or str(item) not in inventory['item_definitions']:
+                raise ValueError(f'{location}: missing item definition {item}')
+    return shelves
+
+
 def validate_resources(source,documents):
     objects=validate_scene_objects(documents['original_decorations.json']) if 'original_decorations.json' in documents else set()
     if 'world' in source:
@@ -52,13 +66,16 @@ def validate_resources(source,documents):
     if not isinstance(resources,dict) or set(resources)-{'music','sounds','shops','narrations','scene_objects'}:raise ValueError('Invalid event resource tables')
     for table,declarations in resources.items():
         if not isinstance(declarations,dict):raise ValueError('Expected event resource aliases: '+table)
+        shelves=validate_shop_shelves(documents['original_inventory.json']) if table=='shops' else None
         for alias in declarations:
             name(alias);value=resource_argument(source,table,alias)
             if table=='music':
                 manifest=documents['assets/audio/manifest.json']
                 if not any(track['command']==value for track in manifest['tracks']):raise ValueError('Missing music resource: '+alias)
             elif table=='sounds':number(value&32767,len(documents['original_psg.json']['commands'])-1)
-            elif table=='shops':number(value,len(documents['original_inventory.json']['catalogs'])-1)
+            elif table=='shops':
+                if value not in shelves:
+                    raise ValueError('Unknown shop shelf: '+alias+' -> '+value)
             elif table=='scene_objects':
                 definitions=documents['original_decorations.json'];objects=definitions['objects']
                 matches=[row for row in objects if row['name']==value]

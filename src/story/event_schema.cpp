@@ -21,7 +21,8 @@ const std::map<std::string,OperationFields>& operationFields(){
         add({"grant_item"},{"value","success","failure"});
         add({"reward"},{"reward","from_backup"});
         add({"treasure","select_party_tactic"},{"reward"});
-        add({"wait","music","sound","shop","full_screen_message"},{"value"});
+        add({"shop"},{"shop"});
+        add({"wait","music","sound","full_screen_message"},{"value"});
         add({"field_wave"},{"mode"});
         add({"dialogue"},{"profile"});
         add({"message"},{"dialogue"},{"choice"});

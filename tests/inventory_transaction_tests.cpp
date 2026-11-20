@@ -47,7 +47,7 @@ struct WorldScenarioTestAccess {
             if(slot>=128)installInventorySlots(inventory,{{slot,{1,3}},{slot&127,{2,7}}});
             else installInventorySlots(inventory,{{slot,{1,3}}});
             const auto before=inventory.snapshot();world.gold=100;
-            auto& interaction=world.interactions;interaction.openShop(0);
+            auto& interaction=world.interactions;interaction.openShop("shop_000");
             interaction.shop.sell=true;interaction.shop.stage=ShopStage::Quantity;
             interaction.shop.row=slot;interaction.shop.quantity=2;
             check(interaction.shopCapacity()==3,"High shop row lost capacity");

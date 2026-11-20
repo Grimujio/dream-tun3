@@ -63,7 +63,7 @@ struct WorldScenarioTestAccess {
     static void rejectReplay(WorldSession& w){rejects([&]{w.combat.commit(w.roster,w.gold,&w.lootProgress);});}
     static void closeReceipt(WorldSession& w){check(w.interaction().kind!=WorldInteractionKind::Shop,"Battle receipt entered shop");}
     static void selectForge(WorldSession& w,const fs::path& screenshot={}){
-        w.interactions.openShop(0);w.interactions.step(0,8);w.interactions.step(0,8);
+        w.interactions.openShop("shop_000");w.interactions.step(0,8);w.interactions.step(0,8);
         check(w.interactions.shopState().forge,"Shop navigation did not select forge");
         if(!screenshot.empty())test::writePpm(screenshot,w.render());
         w.interactions.step(0,64);check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");

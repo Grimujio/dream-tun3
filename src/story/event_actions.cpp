@@ -37,10 +37,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="treasure"||op=="select_party_tactic"){
         interactions.openTreasure(decodeReward(ins.at("reward")),op=="select_party_tactic");
     }
-    else if(op=="shop"){
-        if(value>=inventory.definitions.at("catalogs").size())throw std::runtime_error("Unknown shop catalog");
-        interactions.openShop(value);
-    }
+    else if(op=="shop")interactions.openShop(ins.at("shop").get_ref<const std::string&>());
     else if(op=="restore_health"||op=="inn_restore"){
         // ROM 004D38 subtracts a word fee from the full long balance.
         if(op=="inn_restore")gold-=uint16_t(value);

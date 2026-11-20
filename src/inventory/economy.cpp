@@ -16,6 +16,8 @@ Economy::Economy(const Content& content){
     const auto data=ResourceBundle(content).json("economy.json");
     if(data.at("schema")!=1)throw std::runtime_error("Invalid economy schema");
     text=data.at("labels");
+    const auto inventory=ResourceBundle(content).json("original_inventory.json");
+    shopShelves=inventory.at("shops").get<decltype(shopShelves)>();
     for(const auto& row:data.at("recipes")){
         CraftRecipe recipe;recipe.id=row.at("id");recipe.product=amount(row.at("product"));recipe.gold=row.at("gold");
         for(const auto& material:row.at("materials"))recipe.materials.push_back(amount(material));
@@ -24,6 +26,11 @@ Economy::Economy(const Content& content){
     for(const auto& table:data.at("drops"))for(const auto& entry:table.at("entries"))
         drops[table.at("enemy").get<unsigned>()].push_back({amount(entry),entry.at("chance")});
     for(const auto& row:data.at("first_wins"))firstWinRewards.emplace(row.at("enemy").get<unsigned>(),amount(row));
+}
+const std::vector<unsigned>& Economy::shopShelf(const std::string& id) const {
+    const auto shelf=shopShelves.find(id);
+    if(shelf==shopShelves.end())throw std::runtime_error("Unknown shop shelf: "+id);
+    return shelf->second;
 }
 const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const {
     for(const auto& recipe:crafting)if(recipe.materials.size()==2&&
