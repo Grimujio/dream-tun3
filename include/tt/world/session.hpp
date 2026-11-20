@@ -177,7 +177,7 @@ private:
     std::string formationRole(size_t seat) const;
     SceneActorVisibility visibilityForRole(const std::string& role) const;
     std::vector<std::string> partyInstances() const;
-    void synchronizeFormation(const PartySnapshot& party,SceneActors& scene) const;
+    void synchronizeFormation(const PartySnapshot& party,SceneActors& scene,ScenePosition insertedOrigin={},bool useInsertedOrigin=false) const;
     void queueRoleMovement(const Json& instruction);
     void queueRoleStep(const Json& instruction);
     void clearStoryActors();
@@ -198,6 +198,9 @@ private:
     unsigned formalSprite(size_t slot) const;
     const OriginalCharacter* formalCharacter(size_t seat) const;
     bool formalRear(size_t seat) const;
+    void publishPartyRoster(PartyRoster candidate,ScenePosition insertedOrigin={},bool useInsertedOrigin=false);
+    void exchangePartySlots(size_t first,size_t second);
+    void togglePartyRank(size_t seat);
     void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);
     void rememberEventFormation();

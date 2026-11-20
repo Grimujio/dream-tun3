@@ -26,11 +26,12 @@ std::vector<std::string> WorldSession::partyInstances() const {
         if(actor.source==SceneActorSource::Party&&actor.followsParty)result.push_back(actor.name);
     return result;
 }
-void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& scene) const {
+void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& scene,ScenePosition insertedOrigin,bool useInsertedOrigin) const {
     std::map<std::string,size_t> seats;
     for(size_t seat=0;seat<party.formation.size();++seat)seats.emplace(formationRole(seat),seat);
     ScenePosition origin;
-    if(const auto name=scene.forRole(SceneActorSource::Party,formationRole(0)))origin=scene.actor(*name).position;
+    if(useInsertedOrigin)origin=insertedOrigin;
+    else if(const auto name=scene.forRole(SceneActorSource::Party,formationRole(0)))origin=scene.actor(*name).position;
     const auto& following=events.at("following_roles");
     const auto make=[&](size_t seat,ScenePosition position){
         const auto id=party.formation[seat];const auto role=formationRole(seat);
@@ -76,24 +77,6 @@ void WorldSession::restoreRetainedParty(){
 void WorldSession::recruitForEvent(CharacterId id,bool inheritLeader){
     restoreNativeCast();auto party=roster;
     if(party.recruit(id)==RecruitmentResult::PartyFull)throw std::runtime_error("Recruitment exceeds formal party capacity");
-    auto snapshot=party.snapshot();
-    if(std::find(snapshot.formation.begin(),snapshot.formation.end(),id)==snapshot.formation.end()){
-        const auto empty=std::find(snapshot.formation.begin(),snapshot.formation.end(),0);
-        if(empty==snapshot.formation.end())throw std::runtime_error("Recruitment exceeds formal party capacity");
-        *empty=id;party.restore(std::move(snapshot));
-    }
-    auto candidate=instances;
-    const bool represented=std::any_of(candidate.snapshot().actors.begin(),candidate.snapshot().actors.end(),
-        [&](const auto& actor){return actor.source==SceneActorSource::Party&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id;});
-    if(!represented){
-        const auto& formation=party.snapshot().formation;const auto seat=std::find(formation.begin(),formation.end(),id);
-        const auto role=formationRole(size_t(seat-formation.begin()));
-        ScenePosition position=inheritLeader?leader().position:ScenePosition{};position.conversation.clear();
-        if(const auto previous=candidate.forRole(SceneActorSource::Party,role))candidate.erase(*previous);
-        SceneActor actor{"party/"+std::to_string(id),SceneActorReference::character(id),position,SceneActorLifetime::Layout,SceneActorSource::Party};actor.role=role;actor.followsParty=true;
-        actor.visibility=visibilityForRole(role);
-        candidate.place(std::move(actor));
-    }
-    roster=std::move(party);instances=std::move(candidate);
+    publishPartyRoster(std::move(party),inheritLeader?leader().position:ScenePosition{},true);
 }
 }

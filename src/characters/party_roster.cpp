@@ -56,8 +56,10 @@ void PartyRoster::replaceRecord(CharacterId id,const OriginalCharacter& record){
 }
 void PartyRoster::setRear(CharacterId id,bool rear){
     if(!inParty(id))throw std::runtime_error("Cannot change rank of a character outside the party");
-    if(rear)state.rear.insert(id);
-    else state.rear.erase(id);
+    auto candidate=state;
+    if(rear)candidate.rear.insert(id);
+    else candidate.rear.erase(id);
+    restore(std::move(candidate));
 }
 void PartyRoster::setFormation(const std::array<CharacterId,8>& formation){
     auto candidate=state;
@@ -72,7 +74,34 @@ void PartyRoster::setFormation(const std::array<CharacterId,8>& formation){
 void PartyRoster::exchange(size_t first,size_t second){
     if(first>=formationCapacity || second>=formationCapacity)
         throw std::runtime_error("Party slot outside formation capacity");
-    std::swap(state.formation[first],state.formation[second]);
+    auto candidate=state;
+    std::swap(candidate.formation[first],candidate.formation[second]);
+    restore(std::move(candidate));
+}
+void PartyRoster::assemble(const std::array<CharacterId,8>& members,const std::vector<CharacterId>& retained){
+    auto candidate=state;
+    candidate.formation={};
+    for(size_t seat=0;seat<candidate.formation.size();++seat){
+        const auto id=members[seat];
+        if(!id)continue;
+        rules->characterCatalog().at(id);
+        candidate.formation[seat]=id;
+    }
+    for(const auto id:retained){
+        rules->characterCatalog().at(id);
+        if(std::find(state.formation.begin(),state.formation.end(),id)==state.formation.end()
+           || std::find(candidate.formation.begin(),candidate.formation.end(),id)!=candidate.formation.end())
+            continue;
+        const auto empty=std::find(candidate.formation.begin(),candidate.formation.end(),0);
+        if(empty==candidate.formation.end())throw std::runtime_error("Assembled formation exceeds capacity");
+        *empty=id;
+    }
+    std::set<CharacterId> partyMembers;
+    for(auto id:candidate.formation)if(id)partyMembers.insert(id);
+    std::set<CharacterId> retainedRanks;
+    for(auto id:candidate.rear)if(partyMembers.count(id))retainedRanks.insert(id);
+    candidate.rear=std::move(retainedRanks);
+    restore(std::move(candidate));
 }
 
 void PartyRoster::validateRecord(CharacterId id,const OriginalCharacter& record) const {

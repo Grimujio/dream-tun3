@@ -2,6 +2,7 @@
 #include "tt/original_combat.hpp"
 #include <memory>
 #include <set>
+#include <vector>
 
 namespace tt {
 using CharacterId=unsigned;
@@ -33,6 +34,7 @@ public:
     void setRear(CharacterId id,bool rear);
     void setFormation(const std::array<CharacterId,8>& formation);
     void exchange(size_t first,size_t second);
+    void assemble(const std::array<CharacterId,8>& members,const std::vector<CharacterId>& retained);
     // Import/load validates the complete candidate before replacing live state.
     void restore(PartySnapshot candidate);
     Json encode() const;

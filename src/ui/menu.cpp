@@ -4,6 +4,7 @@
 namespace tt {
 void FieldInteraction::menuStep(){
     auto candidate=world.roster.snapshot();
+    bool rosterCandidateChanged=false;
     auto& inventory=world.inventory;auto& battleDisplay=world.battleDisplay;
     auto characterForActor=[&](CharacterId id)->OriginalCharacter*{
         const auto found=candidate.records.find(id);
@@ -45,7 +46,11 @@ void FieldInteraction::menuStep(){
         if(menu.page==MenuPage::Reserve)move(menu.row,4);else {if((pressed&1)&&menu.row){--menu.row;sound(0x806c);}else if((pressed&2)&&menu.row<3){++menu.row;sound(0x806c);}}
         if(pressed&64){unsigned slot=menu.row+(menu.page==MenuPage::Reserve&&menu.partyFrom!=255?4:0);if(!characterForActor(candidate.formation[slot])){sound(0x807e);return;}
             if(menu.partyFrom==255){menu.partyFrom=menu.row;if(menu.page==MenuPage::Reserve)menu.row=0;}
-            else {if(menu.page==MenuPage::Formation&&menu.partyFrom==menu.row){const auto id=candidate.formation[slot];if(!candidate.rear.erase(id))candidate.rear.insert(id);}else std::swap(candidate.formation[slot],candidate.formation[menu.partyFrom]);menu.row=menu.partyFrom;menu.partyFrom=255;}sound();}return;
+            else {
+                if(menu.page==MenuPage::Formation&&menu.partyFrom==menu.row)world.togglePartyRank(slot);
+                else world.exchangePartySlots(menu.partyFrom,slot);
+                menu.row=menu.partyFrom;menu.partyFrom=255;
+            }sound();}return;
     }
     if(menu.page==MenuPage::Keys){if(pressed&16){root();sound();}return;}
     if(menu.page==MenuPage::Display){move(menu.row,2);if(pressed&80){if(pressed&64)battleDisplay=menu.row;root();sound();}return;}
@@ -89,9 +94,13 @@ void FieldInteraction::menuStep(){
                         target->mp=uint16_t(std::min(unsigned(uint16_t(target->mp+amount)),unsigned(target->maxMp)));
                     }
                     inventory.consume(menu.row);
+                    rosterCandidateChanged=true;
                 }
             }
-            else if(auto* target=characterForActor(id))changed=inventory.use(menu.row,*target);
+            else if(auto* target=characterForActor(id)){
+                changed=inventory.use(menu.row,*target);
+                if(changed)rosterCandidateChanged=true;
+            }
             sound(changed?0x8061:0x807e);}return;
     }
     if(menu.page==MenuPage::Equipment){
@@ -101,7 +110,7 @@ void FieldInteraction::menuStep(){
         for(const auto& entry:inventory.entries())if(inventory.eligible(character.id,menu.field,entry.item))rows.push_back(entry);
         if(rows.empty()){menu.stage=MenuStage::Overview;sound(0x807e);return;}
         menu.row%=unsigned(rows.size());move(menu.row,unsigned(rows.size()));if(menu.row<menu.first)menu.first=menu.row;else if(menu.row>=menu.first+6)menu.first=menu.row-5;
-        if(pressed&16){menu.stage=MenuStage::Overview;sound();}else if(pressed&64){bool changed=false;if(!rows[menu.row]){unsigned old=character.equipment[menu.field];if(!old||inventory.add(old)){character.equipment[menu.field]=0;changed=true;}}else changed=inventory.equip(character,menu.field,rows[menu.row]->slot);menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);}return;
+        if(pressed&16){menu.stage=MenuStage::Overview;sound();}else if(pressed&64){bool changed=false;if(!rows[menu.row]){unsigned old=character.equipment[menu.field];if(!old||inventory.add(old)){character.equipment[menu.field]=0;changed=true;}}else changed=inventory.equip(character,menu.field,rows[menu.row]->slot);if(changed)rosterCandidateChanged=true;menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);}return;
     }
     if(menu.page==MenuPage::Tactics){
         if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}move(menu.action,3);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
@@ -111,18 +120,18 @@ void FieldInteraction::menuStep(){
             if(pressed&64){unsigned id=character.tactics[menu.row];menu.recipient=0;
                 if(menu.action) {if(id){menu.stage=menu.action==2?MenuStage::Confirm:MenuStage::Transfer;menu.prompt=0;}}
                 else if(menu.armed==255)menu.armed=menu.row;
-                else {unsigned from=menu.armed;menu.armed=255;if(from!=menu.row)std::swap(character.tactics[from],character.tactics[menu.row]);else if(id&&id<=5&&int16_t(character.mp)>=inventory.definitions.at("field_tactic_costs").at(id).get<int>())menu.stage=MenuStage::Recipient;}
+                else {unsigned from=menu.armed;menu.armed=255;if(from!=menu.row){std::swap(character.tactics[from],character.tactics[menu.row]);rosterCandidateChanged=true;}else if(id&&id<=5&&int16_t(character.mp)>=inventory.definitions.at("field_tactic_costs").at(id).get<int>())menu.stage=MenuStage::Recipient;}
                 sound();
             }return;
         }
         if(pressed&16){menu.stage=MenuStage::List;menu.prompt=0;sound();return;}
-        if(menu.stage==MenuStage::Confirm){if(pressed&64){character.tactics[menu.row]=0;menu.stage=MenuStage::List;sound();}return;}
+        if(menu.stage==MenuStage::Confirm){if(pressed&64){character.tactics[menu.row]=0;rosterCandidateChanged=true;menu.stage=MenuStage::List;sound();}return;}
         if(menu.stage==MenuStage::Transfer){
             std::vector<unsigned> recipients;for(unsigned i=0;i<actorsCount();++i)if(candidate.formation[i]!=actor)recipients.push_back(candidate.formation[i]);recipients.resize(3,0);move(menu.recipient,3);
             if(pressed&64){unsigned id=character.tactics[menu.row],to=recipients[menu.recipient];sound();
                 auto* target=characterForActor(to);if(!target)return;
                 if(!inventory.canLearn(target->id,id)){menu.prompt=3;return;}
-                auto& slots=target->tactics;for(auto& value:slots){if(!value){value=uint8_t(id);character.tactics[menu.row]=0;menu.stage=MenuStage::List;menu.prompt=0;return;}if(value==id){menu.prompt=4;return;}}menu.prompt=2;
+                auto& slots=target->tactics;for(auto& value:slots){if(!value){value=uint8_t(id);character.tactics[menu.row]=0;rosterCandidateChanged=true;menu.stage=MenuStage::List;menu.prompt=0;return;}if(value==id){menu.prompt=4;return;}}menu.prompt=2;
             }return;
         }
         move(menu.recipient,4);
@@ -132,13 +141,13 @@ void FieldInteraction::menuStep(){
             if(skill==4||skill==5){
                 for(unsigned i=0;i<actorsCount();++i)recipients.push_back(characterForActor(candidate.formation[i]));
             }else if(auto* target=characterForActor(candidate.formation[menu.recipient]))recipients.push_back(target);
-            sound(inventory.useTactic(character,skill,recipients)?0x8061:0x807e);
+            if(inventory.useTactic(character,skill,recipients)){rosterCandidateChanged=true;sound(0x8061);}else sound(0x807e);
         }
         return;
     }
 
     };
-    try{execute();world.commitPartyChange(std::move(candidate));}
+    try{execute();if(rosterCandidateChanged)world.commitPartyChange(std::move(candidate));}
     catch(...){menu=oldMenu;request=oldRequest;battleDisplay=oldDisplay;world.palettePulse=pulse;world.audioRequests=sounds;world.lastAudio=oldAudio;throw;}
 }
 }

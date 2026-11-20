@@ -29,6 +29,10 @@ struct WorldScenarioTestAccess {
     static auto reactionState(const WorldSession& w){return w.reaction.snapshot();}
     static bool ready(const WorldSession& w){return w.eventReady;}
     static void setFormation(WorldSession& w,const Json& members){w.setEventFormation(members);}
+    static void openMenu(WorldSession& w){w.interactions.openMenu();}
+    static void menuKey(WorldSession& w,uint8_t key){w.interactions.step(0,key);}
+    static const MenuState& menuState(const WorldSession& w){return w.interactions.menuState();}
+    static std::string partyRole(const WorldSession& w,size_t seat){return w.formationRole(seat);}
     static void rememberFormation(WorldSession& w){w.rememberEventFormation();}
     static void restoreFormation(WorldSession& w){w.restoreEventFormation();}
     static Json formationBackup(const WorldSession& w){return w.rememberedFormation;}
@@ -120,6 +124,36 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
     }
     write(output/"formation-contexts.json",{{"cases",results},{"constructed_components",true},{"natural_route_claim",false}});
 }
+void menuPartyCases(const tt::Content& content){
+    using Access=tt::WorldScenarioTestAccess;
+    tt::WorldSession world(content);Access::prepare(world);
+    Access::setFormation(world,{1,2,0,0,8,42,0,0});
+    const auto rejected=world.party().encode(),sceneBefore=world.sceneActors().encode();
+    auto seatActor=[&](size_t seat){
+        const auto name=world.sceneActors().forRole(tt::SceneActorSource::Party,Access::partyRole(world,seat));
+        return name?world.sceneActors().actor(*name).reference.id:0;
+    };
+    Access::openMenu(world);
+    for(unsigned key=0;key<6;++key)Access::menuKey(world,2);
+    Access::menuKey(world,64);
+    check(Access::menuState(world).page==tt::MenuPage::Formation,"Party menu did not open the formation page");
+    Access::menuKey(world,2);Access::menuKey(world,2);Access::menuKey(world,64);
+    check(world.party().encode()==rejected&&world.sceneActors().encode()==sceneBefore,"Empty formation slot was accepted");
+    Access::menuKey(world,1);Access::menuKey(world,1);
+    Access::menuKey(world,64);Access::menuKey(world,2);Access::menuKey(world,64);
+    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{2,1,0,0,8,42,0,0}
+          &&seatActor(0)==2&&seatActor(1)==1,"Formal party exchange did not update roster and scene seats");
+    Access::menuKey(world,64);
+    Access::menuKey(world,64);
+    check(world.party().isRear(2)&&!world.party().isRear(1),"Formation confirmation did not toggle rear rank");
+    Access::menuKey(world,16);Access::menuKey(world,1);Access::menuKey(world,64);
+    check(Access::menuState(world).page==tt::MenuPage::Reserve,"Party menu did not open the reserve page");
+    Access::menuKey(world,64);Access::menuKey(world,2);Access::menuKey(world,64);
+    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{42,1,0,0,8,2,0,0}
+          &&seatActor(0)==42&&seatActor(5)==2,"Reserve exchange did not update roster and scene seats");
+    Access::menuKey(world,16);Access::menuKey(world,16);
+    check(!world.fieldInteraction().active()&&world.canSave(),"Party menu did not close to a stable field");
+}
 }
 
 int main(int argc,char** argv){try{
@@ -161,6 +195,7 @@ int main(int argc,char** argv){try{
     }
     tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);const auto base=world.sceneActors().encode(),party=world.party().encode();
     const auto actions=program.at("nodes").at("演出任务/并行演出/出场").at("operations");
+    menuPartyCases(content);
     formationBackupCases(content,actions);
     formationContextCases(content,actions,output);
     for(bool geometry:{false,true}){
