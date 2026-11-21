@@ -139,13 +139,13 @@ int main(int argc,char** argv){try{
             }
             check(enemy!=0,"Production forging material lacks a repeatable drop source");
             bool supplied=false;
-            for(const auto& formation:rules.data.at("formations").at("formations")){
+            for(const auto& formation:rules.definitions().formations){
                 std::vector<unsigned> enemies;bool found=false;
-                for(const auto& row:formation.at("rows")){const unsigned id=row.at(0).get<unsigned>()&32767;enemies.push_back(id);found|=id==enemy;}
+                for(const auto& member:formation.members){enemies.push_back(member.enemy);found|=member.enemy==enemy;}
                 if(!found)continue;
                 for(uint32_t seed=0;seed<100000&&!supplied;++seed){auto random=seed;const auto loot=catalog.roll(enemies,random);
                     if(std::none_of(loot.begin(),loot.end(),[material](const auto& item){return item.item==material;}))continue;
-                    A::finishBattle(playable,tt::BattlePhase::Victory,formation.at("kind"),formation.at("choice"),seed,false,true);
+                    A::finishBattle(playable,tt::BattlePhase::Victory,formation.kind,formation.choice,seed,false,true);
                     check(!A::lastLootImage.empty(),"Production battle did not show loot in the normal result sequence");
                     tt::test::writePpm(output/"production-battle-loot.ppm",A::lastLootImage);
                     check(A::bag(playable).quantity(material)>0,"Authored encounter/seed did not deliver required material");
@@ -169,7 +169,7 @@ int main(int argc,char** argv){try{
         A::equipAuthored(playable,369,1);playable.saveFile(output/"production-crafted-save.json");
         auto loaded=tt::WorldSession::fromSave(production,output/"production-crafted-save.json");
         check(loaded->party().character(1).equipment[1]==369&&A::loot(*loaded).encode()==A::loot(playable).encode(),"Production crafted equipment/RNG failed save/load");
-        check(rules.equipmentEffect(loaded->party().character(1),"physical")==5,"Loaded production armor passive is not active");
+        check(rules.equipmentEffect(loaded->party().character(1),tt::EquipmentPassive::Physical)==5,"Loaded production armor passive is not active");
         auto findRecipe=[&](const std::string& id)->const tt::CraftRecipe&{
             const auto found=std::find_if(catalog.recipes().begin(),catalog.recipes().end(),[&](const auto& recipe){return recipe.id==id;});
             check(found!=catalog.recipes().end(),"Required production UI recipe missing");return *found;

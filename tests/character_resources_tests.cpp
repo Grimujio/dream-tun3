@@ -53,8 +53,8 @@ int main(int argc,char** argv){
         const tt::OriginalCombatRules expanded(fixture);
         const auto created=expanded.createCharacter(42,50);
         require(created.id==42 && created.level==50,"Manifest character factory still depends on a known identity");
-        require(expanded.characterCatalog().at(42).rules==probe,"Declared ninth character rules changed");
-        require(expanded.characterCatalog().at(8).rules==original.characterCatalog().at(8).rules,"Existing character rules changed");
+        require(created.maxHp==original.createCharacter(8,50).maxHp&&created.strength==original.createCharacter(8,50).strength,"Declared ninth character rules changed");
+        require(tt::Json(expanded.createCharacter(8))==tt::Json(original.createCharacter(8)),"Existing character rules changed");
         require(expanded.characterCatalog().at(42).battleActorId==12,"Persistent identity became presentation identity");
 
         // Registry and definition semantics are rejected by resource_build's

@@ -33,21 +33,19 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     for(const auto& participant:participants){
         if(participant.formationPosition>=4||(!first&&participant.formationPosition<=previousPosition)
            ||!identities.insert(participant.character.id).second)throw std::runtime_error("Invalid combat participant identity or order");
-        catalog.at(participant.character.id);previousPosition=participant.formationPosition;first=false;
+        characterDefinition(participant.character.id);previousPosition=participant.formationPosition;first=false;
     }
     unsigned kind=argument&255;
     if(argument==65535){
-        bool found=false;
-        for(const auto& entry:data.at("formations").at("map_types"))if(entry.at("map_id")==map){kind=entry.at("kind");found=true;break;}
-        if(!found)throw std::runtime_error("Encounter kind is unknown for map "+std::to_string(map));
+        const auto found=catalog->mapKinds.find(map);
+        if(found==catalog->mapKinds.end())throw std::runtime_error("Encounter kind is unknown for map "+std::to_string(map));
+        kind=found->second;
     }
-    if(kind>=76)throw std::runtime_error("Battle kind out of range");
-    result.kind=uint8_t(kind);result.music=data.at("battle_music").at(kind);
-    unsigned choices=data.at("formation_choice_counts").at(kind);
+    if(kind>=catalog->battleMusic.size())throw std::runtime_error("Battle kind out of range");
+    result.kind=uint8_t(kind);result.music=uint8_t(catalog->battleMusic.at(kind));
+    const unsigned choices=catalog->formationChoices.at(kind);
     if(choices)result.choice=uint8_t(random.formationChoice(choices));
-    const Json* enemyFormation=nullptr;
-    for(const auto& entry:data.at("formations").at("formations"))if(entry.at("kind")==kind&&entry.at("choice")==result.choice){enemyFormation=&entry;break;}
-    if(!enemyFormation)throw std::runtime_error("Unresolved original formation kind="+std::to_string(kind)+" choice="+std::to_string(result.choice));
+    const auto& members=catalog->formation(kind,result.choice).members;
     for(const auto& participant:participants){
         const auto& character=participant.character;
         const unsigned slot=result.clock.allyCount++;
@@ -58,16 +56,14 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");
-    const auto& rows=enemyFormation->at("rows");
-    if(rows.empty()||rows.size()>4)throw std::runtime_error("Invalid encounter roster");
-    result.clock.enemyCount=uint8_t(rows.size());
-    for(unsigned i=0;i<rows.size();++i){
-        const auto& row=rows.at(i);unsigned id=row.at(0).get<unsigned>()&32767;
-        auto& unit=result.units[i+4];const auto& definition=enemy(id);
-        unit.active=true;unit.enemyId=uint8_t(id);unit.type=definition.at("type");
-        unit.hp=definition.at("hp");unit.mp=definition.at("max_mp");
-        result.loadEnemyArt[i]=bool(row.at(0).get<unsigned>()&32768);
-        result.y[i+4]=row.at(1);result.x[i+4]=row.at(2);
+    result.clock.enemyCount=uint8_t(members.size());
+    for(unsigned i=0;i<members.size();++i){
+        const auto& member=members[i];
+        auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
+        unit.active=true;unit.enemyId=uint8_t(member.enemy);unit.type=uint8_t(definition.element);
+        unit.hp=uint16_t(definition.hp);unit.mp=uint16_t(definition.maxMp);
+        result.loadEnemyArt[i]=member.loadArt;
+        result.y[i+4]=uint16_t(member.y);result.x[i+4]=uint16_t(member.x);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
     }
     randomizeOpening(result,random.opening());

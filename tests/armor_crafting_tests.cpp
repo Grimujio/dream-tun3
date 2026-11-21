@@ -48,7 +48,7 @@ int main(int argc,char** argv){try{
         const auto id=item.at("id").get<unsigned>();const auto field=item.at("slot").get<unsigned>();
         auto character=party.character(1);character.equipment={};character.equipment[field]=uint16_t(id);
         check(inventory.eligible(1,field,id)&&!inventory.eligible(1,0,id),"New armor slot compatibility is incorrect");
-        const auto effect=item.at("effect").at("id").get<std::string>();
+        const auto effect=rules.equipment(id).passive;
         check(rules.equipmentEffect(character,effect)==item.at("effect").at("percent").get<unsigned>(),"New armor passive is not live");
         auto flat=character;flat.equipment={};
         const auto& stats=item.at("battle");

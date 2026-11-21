@@ -61,7 +61,8 @@ int main(int argc,char** argv){try{
         rules.damage(u,&character,a.attack(),actual);rules.damage(v,&control,b.attack(),expected);
         check(actual.damage==expected.damage,"Damage kernel omitted accessory defense");
     }
-    unsigned heal=0;for(const auto& row:rules.data.at("skills"))if(row.at("operation")=="heal_hp"&&!row.at("all_targets_mask_bit").get<bool>()){heal=row.at("id");break;}
+    unsigned heal=0;for(const auto& skill:rules.definitions().skills)
+        if(skill.operation==tt::SkillOperation::Heal&&skill.targets.shape==tt::TargetShape::Single){heal=skill.id;break;}
     check(heal,"No single-target healing skill");auto intelligence=base;intelligence.intelligence+=20;
     const auto doubleIntelligence=dressed(337,337);
     check(rules.spellAmounts(heal,unit,&doubleIntelligence,{unit},{})==rules.spellAmounts(heal,unit,&intelligence,{unit},{}),"Spell kernel omitted second accessory");

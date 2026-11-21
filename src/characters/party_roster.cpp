@@ -110,10 +110,10 @@ void PartyRoster::validateRecord(CharacterId id,const OriginalCharacter& record)
        || record.mp>record.maxMp || record.recoveryMeter>33)
         throw std::runtime_error("Invalid character record identity or state");
     for(unsigned item:record.equipment)
-        if(item && !rules->data.at("equipment").contains(std::to_string(item)))
+        if(item && !rules->definitions().equipment.count(item))
             throw std::runtime_error("Unknown equipped item in character record");
     for(unsigned skill:record.tactics)
-        if(skill>=rules->data.at("skills").size())throw std::runtime_error("Unknown character tactic");
+        if(skill>=rules->definitions().skills.size())throw std::runtime_error("Unknown character tactic");
 }
 void PartyRoster::validate(const PartySnapshot& candidate) const {
     for(const auto& entry:candidate.records)validateRecord(entry.first,entry.second);

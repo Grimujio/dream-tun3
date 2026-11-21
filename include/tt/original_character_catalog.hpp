@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/characters/combat_data.hpp"
 #include "tt/core/content.hpp"
 #include <map>
 
@@ -11,7 +12,10 @@ struct OriginalCharacterDefinition {
     unsigned equipmentProfile=0;
     uint32_t tacticCompatibilityMask=0;
     std::vector<unsigned> excludedSkills;
-    Json rules,specialProgression;
+    OriginalCharacter initial;
+    std::vector<CharacterLevelDefinition> growth;
+    std::vector<CharacterSpecialTier> specialProgression;
+    std::vector<CharacterSkillNotice> skillNotices;
 };
 
 // Definitions are immutable after construction.

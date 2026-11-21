@@ -3,6 +3,7 @@
 #include "tt/original_character_resources.hpp"
 #include "tt/story/sources.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/rules/combat_catalog.hpp"
 #include <fstream>
 #include <set>
 #include <stdexcept>
@@ -31,6 +32,10 @@ const Economy& Content::economy() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
     if(!economyCache)economyCache=std::make_shared<const Economy>(*this);
     return *economyCache;
+}
+std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
+    std::call_once(*combatOnce,[&]{combatCache=std::make_shared<const OriginalCombatCatalog>(*this);});
+    return combatCache;
 }
 
 std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {

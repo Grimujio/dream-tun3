@@ -2,7 +2,11 @@
 #include "tt/core/content.hpp"
 #include <optional>
 namespace tt {
-int referenceAtbPeriod(const Json& tables,unsigned speed);
+struct CombatProbabilityTables {
+    std::vector<std::vector<unsigned>> hit,critical,partyLevel,enemyLevel;
+    std::vector<unsigned> levels,speeds,periods;
+};
+int referenceAtbPeriod(const CombatProbabilityTables& tables,unsigned speed);
 class OpeningSamples {
 public:
     unsigned index(unsigned bound);
@@ -24,7 +28,7 @@ class CombatRandom {
 public:
     class Attack {
     public:
-        bool probability(const Json& tables,unsigned group,CombatProbability chance);
+        bool probability(const CombatProbabilityTables& tables,unsigned group,CombatProbability chance);
         bool blindStrikeCanHit() const;
         unsigned accuracyIndex();
         unsigned variation() const;

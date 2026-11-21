@@ -9,16 +9,16 @@ unsigned levelBand(unsigned level){
     if(level>99)throw std::runtime_error("Effect level outside source table");
     return level/10;
 }
-bool effectHits(const Json& data,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned roll){
-    const auto& scores=data.at("escape_score_rows").at(defenseBand);
+bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned roll){
+    const auto& scores=catalog.effectScores.at(defenseBand);
     if(attackBand>=scores.size())throw std::runtime_error("Effect chance band outside source table");
     const unsigned score=scores.at(attackBand);
     const unsigned penalized=score>penalty?score-penalty:1;
-    return penalized>data.at("escape_roll_thresholds").at(roll).get<unsigned>();
+    return penalized>catalog.effectThresholds.at(roll);
 }
 }
 bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const {
-    return effectHits(data,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
+    return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
     const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem) const {
@@ -28,66 +28,66 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     if(policy.shape==TargetShape::Single&&targets.size()!=1)throw std::runtime_error("Single spell target required");
     for(auto slot:targets)
         if(!policy.accepts(state,casterSlot,slot,TargetUse::Resolution))throw std::runtime_error("Invalid spell target for policy");
-    const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
+    const auto& definition=this->skill(skill);const auto operation=definition.operation;
     auto& caster=state.units[casterSlot];SpellResolution result;
     auto character=[&](unsigned slot)->CharacterCombatData&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
-    auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.enemyId).at("level").get<unsigned>();};
-    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.enemyId).at("level").get<unsigned>();};
+    auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.enemyId).level;};
+    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.enemyId).level;};
     auto wears=[&](unsigned slot,unsigned id){if(!state.units[slot].ally)return false;const auto& c=character(slot);return c.equipment[4]==id||c.equipment[5]==id;};
-    if(operation=="heal_hp"||operation=="elemental_damage"){
+    if(operation==SkillOperation::Heal||operation==SkillOperation::ElementalDamage){
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
         auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem);
-        for(unsigned i=0;i<targets.size();++i)if(amounts[i])result.changes.push_back({targets[i],amounts[i],operation=="heal_hp"?CombatChange::HealHp:CombatChange::DamageHp});
+        for(unsigned i=0;i<targets.size();++i)if(amounts[i])result.changes.push_back({targets[i],amounts[i],operation==SkillOperation::Heal?CombatChange::HealHp:CombatChange::DamageHp});
         return result;
     }
-    if(operation=="source_no_effect")return result; // Original semantic entry is RTS.
-    if(operation=="smoke_escape"){
-        result.escaped=data.at("smoke_escape_allowed").at(state.kind).get<unsigned>()!=0;
+    if(operation==SkillOperation::NoEffect)return result; // Original semantic entry is RTS.
+    if(operation==SkillOperation::Escape){
+        result.escaped=canEscape(state.kind);
         if(!result.escaped)result.misses=targets;
         return result;
     }
-    if(operation=="timed_modifier"){
-        const std::string modifier=definition.at("modifier");
+    if(operation==SkillOperation::Modifier){
+        const auto modifier=definition.modifier;
         for(auto slot:targets){auto& unit=state.units[slot];if(unit.outOfFight())continue;
             uint8_t* count=nullptr;
-            if(modifier=="attack_boost")count=&unit.attackBoost;else if(modifier=="attack_weaken")count=&unit.attackWeaken;
-            else if(modifier=="defense_boost")count=&unit.defenseBoost;else if(modifier=="defense_weaken")count=&unit.defenseWeaken;
-            else if(modifier=="haste")count=&unit.haste;else if(modifier=="slow")count=&unit.slow;
+            if(modifier==SkillModifier::AttackBoost)count=&unit.attackBoost;else if(modifier==SkillModifier::AttackWeaken)count=&unit.attackWeaken;
+            else if(modifier==SkillModifier::DefenseBoost)count=&unit.defenseBoost;else if(modifier==SkillModifier::DefenseWeaken)count=&unit.defenseWeaken;
+            else if(modifier==SkillModifier::Haste)count=&unit.haste;else if(modifier==SkillModifier::Slow)count=&unit.slow;
             if(!count)throw std::runtime_error("Unknown timed statistic");
             if(!*count)*count=3;
         }
         return result;
     }
-    if(operation=="cure_status"){
+    if(operation==SkillOperation::Cure){
         for(auto slot:targets){auto& ailment=state.units[slot].ailment;if(!ailment.present())continue;
-            if(skill==11||ailment.has(CombatStatus(data.at("cure_status_bits").at(skill-6).get<unsigned>())))
+            if(!definition.curedStatus||ailment.has(CombatStatus(*definition.curedStatus)))
                 ailment.clear();
         }
         return result;
     }
-    if(operation=="revive"){
+    if(operation==SkillOperation::Revive){
         for(auto slot:targets){auto& unit=state.units[slot];if(!unit.down())continue;
             if(!unit.ally)throw std::runtime_error("Original revival only resolves party records");
             unit.revive();state.clock.resume(slot);
             const unsigned maximum=character(slot).maxHp;
-            const unsigned amount=std::max(1u,skill==13?maximum:maximum/2);
+            const unsigned amount=std::max(1u,definition.fullRevival?maximum:maximum/2);
             result.changes.push_back({slot,uint16_t(amount),CombatChange::HealHp});
         }
         return result;
     }
-    if(operation=="drain_hp"||operation=="drain_mp"){
+    if(operation==SkillOperation::DrainHealth||operation==SkillOperation::DrainMana){
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
-        unsigned amount=operation=="drain_hp"?target.hp:target.mp;
+        unsigned amount=operation==SkillOperation::DrainHealth?target.hp:target.mp;
         if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
         amount=combat_arithmetic::percent(amount,30);
-        if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
-        result.changes.push_back({casterSlot,uint16_t(amount),operation=="drain_hp"?CombatChange::HealHp:CombatChange::HealMp});
-        result.changes.push_back({slot,uint16_t(amount),operation=="drain_hp"?CombatChange::DamageHp:CombatChange::DamageMp});
+        if(operation==SkillOperation::DrainHealth&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
+        result.changes.push_back({casterSlot,uint16_t(amount),operation==SkillOperation::DrainHealth?CombatChange::HealHp:CombatChange::HealMp});
+        result.changes.push_back({slot,uint16_t(amount),operation==SkillOperation::DrainHealth?CombatChange::DamageHp:CombatChange::DamageMp});
         return result;
     }
-    if(operation=="instant_ko"){
+    if(operation==SkillOperation::Assassinate){
         for(auto slot:targets){const auto& target=state.units[slot];
             if(target.ally&&equipmentImmune(character(slot),operation))continue;
             if((target.ally&&wears(slot,347))||(!target.ally&&target.hp>999)){result.misses.push_back(slot);continue;}
@@ -95,26 +95,26 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
             // chance column by enemy ID band. Target level selects the row.
             const unsigned attackBand=target.ally?levelBand(casterLevel()):target.enemyId/10;
             const unsigned roll=random.effectChanceIndex();
-            if(!effectHits(data,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
+            if(!effectHits(*catalog,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
         }
         return result;
     }
     CombatStatus status=CombatStatus::None;
     unsigned penalty=0;
-    if(operation=="status_sleep"){status=CombatStatus::Sleep;penalty=2;}
-    else if(operation=="status_blind"){status=CombatStatus::Blind;penalty=1;}
-    else if(operation=="status_poison"){status=CombatStatus::Poison;penalty=3;}
-    else if(operation=="status_confusion"){status=CombatStatus::Confusion;penalty=5;}
-    else if(operation=="status_silence"){status=CombatStatus::Silence;}
-    else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill)+" "+operation);
+    if(operation==SkillOperation::Sleep){status=CombatStatus::Sleep;penalty=2;}
+    else if(operation==SkillOperation::Blind){status=CombatStatus::Blind;penalty=1;}
+    else if(operation==SkillOperation::Poison){status=CombatStatus::Poison;penalty=3;}
+    else if(operation==SkillOperation::Confusion){status=CombatStatus::Confusion;penalty=5;}
+    else if(operation==SkillOperation::Silence){status=CombatStatus::Silence;}
+    else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill));
     auto rolls=random.statuses();
     for(auto slot:targets){auto& unit=state.units[slot];if(unit.ailment.present())continue;
         if(unit.ally&&equipmentImmune(character(slot),operation))continue;
         if(wears(slot,349)||(status==CombatStatus::Sleep&&wears(slot,352))||
            (status==CombatStatus::Confusion&&wears(slot,351))||
-           !effectHits(data,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.index(20))){result.misses.push_back(slot);continue;}
-        unit.ailment.apply(status,uint8_t(3+rolls.index(18)),data.at("status_initial_frames").at(unsigned(status)).get<uint16_t>());
+           !effectHits(*catalog,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.index(20))){result.misses.push_back(slot);continue;}
+        unit.ailment.apply(status,uint8_t(3+rolls.index(18)),uint16_t(catalog->statusFrames.at(unsigned(status))));
         if(unit.ailment.blocksChoice()){
             unit.guarding=false;
             if(state.clock.ready(slot))state.clock.interrupt(slot);

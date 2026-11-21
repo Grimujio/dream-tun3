@@ -76,6 +76,8 @@ def build(source):
     for name,data in compile_economy(source,economy_input).items():
         if name in documents:documents[name]=json.loads(data)
         else:files[name]=data
+    from combat_compiler import compile_skill_presentations
+    compile_skill_presentations(documents)
     from mainline_compiler import compile_mainline
     mainline_text=compile_mainline(source,documents)
     files=serialize_resources(files,documents)
@@ -152,6 +154,8 @@ def validate_static_content(files):
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
     font_files=set()
+    from combat_compiler import validate_combat
+    validate_combat(documents)
     if 'font_glyphs.json' in files:font_files.add('font_glyphs.json')
     if 'character_packages.json' in files:
         from character_packages import validate_registry

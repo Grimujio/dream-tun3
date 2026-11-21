@@ -3,31 +3,11 @@
 #include "tt/core/content.hpp"
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"
-#include "tt/original_character_catalog.hpp"
+#include "tt/rules/combat_catalog.hpp"
 #include <array>
 #include <bitset>
 #include <optional>
 namespace tt {
-struct CharacterCombatData {
-    uint8_t id=0,level=1;
-    uint16_t intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0,remainingXp=0;
-    uint32_t xp=0;
-    std::array<uint16_t,6> equipment{};
-    std::array<uint8_t,30> tactics{};
-    uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;
-};
-struct OriginalCharacter : CharacterCombatData {
-    uint16_t hp=0,mp=0;
-};
-struct CharacterLevelGrowth {
-    CharacterCombatData character;
-    std::optional<unsigned> learnedSkill;
-};
-struct CharacterGrowth {
-    CharacterCombatData character;
-    std::vector<CharacterLevelGrowth> levels;
-    bool restoreResources=false;
-};
 void to_json(Json& json,const OriginalCharacter& character);
 void from_json(const Json& json,OriginalCharacter& character);
 enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
@@ -128,13 +108,19 @@ struct SpellEvent {unsigned target=0;uint16_t amount=0;CombatChange kind=CombatC
 struct SpellResolution {std::vector<SpellEvent> changes;bool escaped=false;std::vector<unsigned> misses;};
 class OriginalCombatRules {
 public:
-    Json data;
     explicit OriginalCombatRules(const Content& content);
-    const Json& enemy(unsigned id) const;
-    const Json& equipment(unsigned id) const;
+    explicit OriginalCombatRules(std::shared_ptr<const OriginalCombatCatalog> definitions);
+    const OriginalCombatCatalog& definitions() const {return *catalog;}
+    const EnemyDefinition& enemy(unsigned id) const {return catalog->enemy(id);}
+    const SkillDefinition& skill(unsigned id) const {return catalog->skill(id);}
+    const EquipmentBattleDefinition& equipment(unsigned id) const {return catalog->equipmentItem(id);}
+    bool canEscape(unsigned formation) const {return catalog->escapeAllowed.at(formation)!=0;}
+    const BattleItemDefinition* battleItem(unsigned id) const {
+        return id<catalog->items.size()?&catalog->items[id]:nullptr;
+    }
     EquipmentStats equipmentStats(const CharacterCombatData& character) const;
-    unsigned equipmentEffect(const CharacterCombatData& character,const std::string& effect) const;
-    bool equipmentImmune(const CharacterCombatData& character,const std::string& operation) const;
+    unsigned equipmentEffect(const CharacterCombatData& character,EquipmentPassive effect) const;
+    bool equipmentImmune(const CharacterCombatData& character,SkillOperation operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
     unsigned equipmentDamage(const CharacterCombatData& character,unsigned currentHp,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
     void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result) const;
@@ -143,9 +129,9 @@ public:
     unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const;
     OriginalCharacter createCharacter(unsigned id) const;
     OriginalCharacter createCharacter(unsigned id,unsigned level) const;
-    const OriginalCharacterCatalog& characterCatalog() const {return catalog;}
-    const std::string& bundleIdentity() const {return resourceIdentity;}
-    const Json& characterDefinition(unsigned id) const {return catalog.at(id).rules;}
+    const OriginalCharacterCatalog& characterCatalog() const {return catalog->characters;}
+    const std::string& bundleIdentity() const {return catalog->resourceIdentity;}
+    const OriginalCharacterDefinition& characterDefinition(unsigned id) const {return catalog->characters.at(id);}
     std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
     CharacterGrowth gainExperience(const CharacterCombatData& character,uint16_t share) const;
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const;
@@ -159,7 +145,6 @@ public:
         const CombatRandom& random) const;
     std::optional<unsigned> chooseEnemyAction(CombatSetup& state,BattleActions& actions,const CombatRandom& random) const;
 private:
-    std::string resourceIdentity;
-    OriginalCharacterCatalog catalog;
+    std::shared_ptr<const OriginalCombatCatalog> catalog;
 };
 }

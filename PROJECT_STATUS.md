@@ -1,27 +1,21 @@
-# 当前工作状态
+# 项目状态
 
-## 当前实现
+## 当前任务
 
-战斗菜单、AI、命令确认和效果执行共享目标规则。复活选择倒下的队友，群体治疗只作用于存活队友。普通攻击在执行时替换已失效敌方目标，已经发起的单体法术保留原有的离场目标处理。下一项为 C29。
+- 下一项 C47，集中长期剧情进度。
 
-## 当前阻断
+## 验证与阻断
 
-C20 定向验收通过。开场短路线的场景移动错误影响 C38，见 `build/architecture/c13-baseline-opening.log`。完整资源工具套件的两项既有失败影响 C42，见 `build/architecture/c18-pre-change-python-failures.log`。
-
-## 实际验证范围
-
-- MinGW Release 构建通过。`battle_interaction`、`battle_session_domain`、`economy_integration`、`inventory_transaction`、`status_random`、`equipment_effect`、`bowang_party` 共 7 项均通过，见 `build/architecture/c20-ctest.log`。
-- 真实菜单验证复活、群疗和离场目标的确认拒绝。受控命中反馈验证排队后目标倒下会替换目标，四条基准战斗轨迹一致。首次菜单夹具多推进一帧，导致确认前已提前重选，失败日志保留在 `build/architecture/c20-initial-failure.log`，按同帧确认重新验证后通过。
-- 本轮未运行自然路线或打包。
+- 战斗目录变更通过 CTest 的 11 项定向检查，含人物资源、装备、战斗交互、会话领域与随机规则。独立编辑源新增技能 87，实际菜单完成选择、消耗、复用演出和治疗结算。非法技能引用在编译时报出 `characters/liubei.json/initial/tactics/0`。
+- 独立攻击、治疗后取胜、逃跑和败北的固定输入轨迹与修改前一致。测试日志在 `build/architecture/c29-ctest.log`、`c29-authored-skill.log`、`c29-invalid-reference.log` 和 `c29-candidate-timing.log`。
+- 开场长路线在基线中已出现混用演员来源错误。C38 需要处理该问题。C42 所需 Python 全量工具检查存在两条已在基线复现的断言失败。
+- 本轮覆盖定向用例和四条受控战斗。完整发布构建、全量测试与逐效果检查尚未执行。
 
 ## 当前指纹
 
 - 资源输入身份 `134e9ce3cd1d4f2eba3150820cea37cd00fa547c001cd9eacb778ab51beadb94`
 - 资源内容身份 `641a9e49cb6a91b4df6dd9f7e133bdccc206478c75c2fbcf24414a5a03b5c1a6`
 - 资源清单 SHA256 `6295dedcde3340c2e66a95e60f752481571cb4580269dfc7b8cf9203729ae53e`
-- `include/tt/rules/combat_targets.hpp` SHA256 `564cd8fded2ad6ecf7eb5f6391ea5ab55bdcd77fc4dc732ab7e7b5ba1ce2475f`
-- `src/rules/combat_targets.cpp` SHA256 `2bc73bf8f8043b44e565593fedb678c38bc60a7d8b1dd307002ec802fc5bb841`
-- `src/battle/runtime.cpp` SHA256 `34d265e4c484f1e114eeec17b4690ef65152023b8573376d01873f25771e0548`
-- `src/ui/battle_interaction.cpp` SHA256 `77666ad39b91892f0ad8a5bdc8619ed6b185c3c428ef788d496270f84b5c3fea`
-- `tests/battle_interaction_tests.cpp` SHA256 `c9b8910ef13a11751a84ed49b5a6d880fbb8beb8038df58a86da348ca4457cd6`
-- `tests/battle_session_domain_tests.cpp` SHA256 `118ff179f1b63c9936d0a58023a40ab76477989fa34e8a260ccff0084761e06d`
+- `src/rules/combat_catalog.cpp` SHA256 `35e16c11f173eab7a981944507fc0ac1bd738084f7a3ff717a6452bf0b515b6c`
+- `tools/combat_compiler.py` SHA256 `2cdc17dc3e67caf120db99d7c74f01f85d6f5805096f4e65ac74ba9fab9f665c`
+- `build/architecture/battle_interaction_tests.exe` SHA256 `1d15ec22b644a564a037ea54fa8443f387e3b78f976a39326d21b1f25cafccd1`

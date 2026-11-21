@@ -46,7 +46,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     tt::PartyRoster party(rules);
     party.recruit(1);
     auto hero=rules.createCharacter(1,startingLevel);
-    const unsigned healCost=rules.data.at("skills").at(1).at("battle_mp_cost");
+    const unsigned healCost=rules.skill(1).mpCost;
     hero.hp=hero.maxHp/2;
     if(startingLevel<99)hero.remainingXp=1;
     hero.tactics[0]=1;
@@ -56,7 +56,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     if(startingLevel==25){
         // A controlled XP bonus makes the real victory sequence display multiple levels.
-        runtime.xpReward=rules.characterDefinition(1).at("growth_by_level").at(25).at("xp_requirement_table_word").get<unsigned>()+37;
+        runtime.xpReward=uint16_t(rules.characterDefinition(1).growth.at(25).experience+37);
     }
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
@@ -111,16 +111,18 @@ void enemyCommands(const tt::Content& content){
     const auto hero=rules.createCharacter(1,60);
     const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{});
     const unsigned enemy=prepared.units[4].enemyId;
-    const unsigned group=rules.enemy(enemy).at("ai_group");
-    rules.data["enemies"][enemy-1]["level"]=1;
-    rules.data["enemies"][enemy-1]["skills"]=tt::Json::array({1});
+    const unsigned group=rules.enemy(enemy).aiGroup;
     for(unsigned decision:{0u,1u,2u,3u}){
-        rules.data["enemy_ai_rows"][group]=std::vector<unsigned>(20,decision);
+        auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+        fixture->enemies[enemy-1].level=1;
+        fixture->enemies[enemy-1].skills={1};
+        fixture->enemyDecisions[group]=std::vector<tt::EnemyDecision>(20,tt::EnemyDecision(decision));
+        const tt::OriginalCombatRules decisionRules(std::move(fixture));
         auto state=prepared;
         state.units[4].mp=100;
         state.clock.markReady(4);
         tt::BattleActions actions;
-        check(rules.chooseEnemyAction(state,actions,{})==4&&state.clock.queued(4),
+        check(decisionRules.chooseEnemyAction(state,actions,{})==4&&state.clock.queued(4),
               "AI decision did not enqueue an action");
         if(decision==0)check(std::holds_alternative<tt::BattleAttack>(actions[4]),"AI did not queue an attack");
         if(decision==1)check(std::holds_alternative<tt::BattleWait>(actions[4]),"AI wait was reinterpreted as an attack");

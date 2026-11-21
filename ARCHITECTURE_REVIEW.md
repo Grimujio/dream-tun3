@@ -105,19 +105,6 @@
 - 验收：重组前后本项目编译事件图一致，修改一章可局部检查。
 - 提交：`refactor(story): split chapter sources`。
 
-## C29
-
-**规则消费类型化战斗目录**
-
-- 目标：敌人、技能和成长定义共享只读，规则/AI/表现不再公开访问可变 JSON 或字符串字段。
-- 问题：规则和调用者按字符串查询敌人、技能、成长等数据。
-- 定位：`include/tt/original_combat.hpp; src/rules/combat_rules.cpp`。
-- 方案：编译阶段检查静态契约，加载时一次构建共享只读 EnemyDefinition/SkillDefinition 等类型化目录和索引；切换战斗/AI/表现实际消费者，移除运行时字符串 JSON 查询及公开可变 data。
-- 清理：删除公开可变 data 与业务字符串 JSON 查询，不保留查不到新目录时读旧 JSON 的回退。
-- 前置：—。
-- 验收：坏编辑定义在编译阶段定位；运行期直接查询只读类型化数据，战斗/AI/技能定向组件保持行为。 规则/AI/表现无旧 JSON 回退。
-- 提交：`refactor(content): type combat definitions`。
-
 ## C30
 
 **界面布局使用小型绘制 API**
@@ -283,7 +270,7 @@
 - 问题：当前 content 目录发布大量 JSON 和二进制散文件，部署依赖目录布局；编辑输入形式与运行产物形式没有清晰边界。
 - 定位：`tools/resource_build.py; tools/package_game.py; src/core/resource_bundle.cpp; include/tt/core/resource_bundle.hpp`。
 - 方案：保留 JSON 作为可编辑源，在构建时生成带版本和索引的资源包；物品、战斗等已类型化定义以适合加载的编译数据交付，资源索引负责定位地图、图片、音频等条目。统一资源入口负责首次加载和缓存，玩法代码访问内存中的领域定义，不直接打开编辑 JSON 或查询磁盘。无需为固定编号查询引入 SQLite；不将改扩展名、简单压缩原始编辑目录当作类型化完成。正式程序切换到资源包入口，删除已替代的散文件交付路径，开发工具按需读取编辑源。
-- 前置：C29,C36。
+- 前置：C36。
 - 验收：从编辑源可重复生成资源包，运行包不依赖源 JSON 目录；代表地图、战斗及音频行为保持，资源缺失/版本不支持在首次打开时反馈；包完整性检查放在构建/打包阶段，不在正常资源查询时重复执行。
 - 提交：`build(resources): ship compiled content in indexed packs`。
 

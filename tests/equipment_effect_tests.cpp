@@ -50,9 +50,9 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     // authored target's HP or enemy database entry.
     battle.units[4].enemyId=100;
     battle.units[4].hp=20;
-    const auto& skills=rules.data.at("skills");
+    const auto& skills=rules.definitions().skills;
     unsigned skill=0;
-    while(skill<skills.size()&&skills.at(skill).at("operation")!="instant_ko")++skill;
+    while(skill<skills.size()&&skills.at(skill).operation!=tt::SkillOperation::Assassinate)++skill;
     check(skill<skills.size(),"Assassination skill missing");
     bool rejected=false;
     try{rules.resolveSkill(battle,0,skill,{4},{});}
@@ -139,19 +139,19 @@ void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
               "Base accessory element resistance was not definition-driven");
     }
     character.equipment[4]=347;
-    check(rules.equipmentImmune(character,"instant_ko")&&!rules.equipmentImmune(character,"status_confusion"),
+    check(rules.equipmentImmune(character,tt::SkillOperation::Assassinate)&&!rules.equipmentImmune(character,tt::SkillOperation::Confusion),
           "Base assassination accessory immunity was incorrect");
     character.equipment[4]=349;
-    for(const char* operation:{"status_blind","status_poison","status_silence","status_confusion","status_sleep"})
+    for(auto operation:{tt::SkillOperation::Blind,tt::SkillOperation::Poison,tt::SkillOperation::Silence,tt::SkillOperation::Confusion,tt::SkillOperation::Sleep})
         check(rules.equipmentImmune(character,operation),"Base common-five immunity was incomplete");
     character.equipment[4]=351;
-    check(rules.equipmentImmune(character,"status_confusion")&&!rules.equipmentImmune(character,"status_sleep"),
+    check(rules.equipmentImmune(character,tt::SkillOperation::Confusion)&&!rules.equipmentImmune(character,tt::SkillOperation::Sleep),
           "Base confusion immunity leaked to sleep");
     character.equipment[4]=352;
-    check(rules.equipmentImmune(character,"status_sleep")&&!rules.equipmentImmune(character,"status_confusion"),
+    check(rules.equipmentImmune(character,tt::SkillOperation::Sleep)&&!rules.equipmentImmune(character,tt::SkillOperation::Confusion),
           "Base sleep immunity leaked to confusion");
     character.equipment[4]=346;
-    check(!rules.equipmentEffect(character,"physical")&&!rules.equipmentHalfResistance(character,1),
+    check(!rules.equipmentEffect(character,tt::EquipmentPassive::Physical)&&!rules.equipmentHalfResistance(character,1),
           "Effectless base accessory gained a passive");
 }
 }
@@ -188,20 +188,20 @@ int main(int argc,char** argv){try{
         character.equipment[2]=uint16_t(entry[3]);check(spell(character,entry[2])==inherited,"Ordinary matching element resistance stacked with 50%");
     }
     // Find a successful original status/KO roll, then replay that exact roll with inherited immunity.
-    const std::vector<std::pair<unsigned,std::vector<std::string>>> immunities{
-        {381,{"status_confusion"}},{383,{"status_sleep"}},{388,{"instant_ko"}},
-        {400,{"status_sleep","status_blind","status_poison","status_confusion","status_silence"}},
-        {403,{"status_sleep","status_blind","status_poison","status_confusion","status_silence"}},
-        {406,{"status_sleep","status_confusion"}}};
+    const std::vector<std::pair<unsigned,std::vector<tt::SkillOperation>>> immunities{
+        {381,{tt::SkillOperation::Confusion}},{383,{tt::SkillOperation::Sleep}},{388,{tt::SkillOperation::Assassinate}},
+        {400,{tt::SkillOperation::Sleep,tt::SkillOperation::Blind,tt::SkillOperation::Poison,tt::SkillOperation::Confusion,tt::SkillOperation::Silence}},
+        {403,{tt::SkillOperation::Sleep,tt::SkillOperation::Blind,tt::SkillOperation::Poison,tt::SkillOperation::Confusion,tt::SkillOperation::Silence}},
+        {406,{tt::SkillOperation::Sleep,tt::SkillOperation::Confusion}}};
     for(const auto& item:immunities)for(const auto& operation:item.second){
-        unsigned skill=0;for(const auto& row:rules.data.at("skills"))if(row.at("operation")==operation){skill=row.at("id");break;}
+        unsigned skill=0;for(const auto& definition:rules.definitions().skills)if(definition.operation==operation){skill=definition.id;break;}
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
             auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{});unprotected.units[4].enemyId=138;
             const tt::CombatRandom random(uint16_t(seed*257));
             const auto result=rules.resolveSkill(unprotected,4,skill,{0},random);
-            const bool applied=operation=="instant_ko"?!result.changes.empty():unprotected.units[0].ailment.present();
+            const bool applied=operation==tt::SkillOperation::Assassinate?!result.changes.empty():unprotected.units[0].ailment.present();
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
             auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{});protectedState.units[4].enemyId=138;
@@ -212,13 +212,16 @@ int main(int argc,char** argv){try{
         check(verified,"Could not establish a successful unprotected comparison roll");
     }
     character.equipment={};character.equipment[1]=400;
-    check(!rules.equipmentImmune(character,"instant_ko"),"Common-five immunity incorrectly blocked assassination");
+    check(!rules.equipmentImmune(character,tt::SkillOperation::Assassinate),"Common-five immunity incorrectly blocked assassination");
     // Production runtime attack -> actual HP loss -> one reflected settlement.
     tt::OriginalBattle battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
     character.equipment={};character.equipment[3]=410;
     battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{}),{});
     while(battle.phase==tt::BattlePhase::Opening)battle.step();
-    battle.rules.data["enemies"][0]["attack"]=200; // Explicit isolated attacker-strength fixture.
+    // Explicit isolated attacker-strength fixture.
+    auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+    fixture->enemies[0].attack=200;
+    battle.rules=tt::OriginalCombatRules(std::move(fixture));
     battle.state.units[4].hp=500;for(unsigned slot=0;slot<8;++slot)if(slot!=4)battle.state.clock.pause(slot);
     battle.state.clock.meters[4]=32;battle.state.clock.delays[4]=1;battle.state.clock.initialized=true;
     for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500&&battle.error.empty();++frame)battle.step();

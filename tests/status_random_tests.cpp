@@ -4,12 +4,15 @@
 #include <stdexcept>
 namespace {void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}}
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));
     // Explicit definition fixture: four identical enemies, prepared through the real domain path.
-    rules.data["formation_choice_counts"][0]=0;
-    rules.data["enemies"][0]["level"]=40;
-    for(auto& row:rules.data["formations"]["formations"])if(row.at("kind")==0&&row.at("choice")==0)
-        row["rows"]=tt::Json::array({{1,80,80},{1,104,112},{1,128,144},{1,152,176}});
+    auto fixture=std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
+    fixture->formationChoices[0]=0;
+    fixture->enemies[0].level=40;
+    fixture->formations.at(fixture->formationIndex.at({0,0})).members={
+        {1,80,80,true},{1,112,104,false},{1,144,128,false},{1,176,152,false}
+    };
+    const tt::OriginalCombatRules rules(std::move(fixture));
     std::vector<tt::BattleParticipant> party;
     for(unsigned id=1;id<=4;++id)party.push_back({rules.createCharacter(id,40),id-1,false});
     const auto prepared=rules.prepareBattle(512,0,party,{});

@@ -3,9 +3,9 @@
 namespace tt {
 bool OriginalBattle::tryEscape(unsigned actor)const{
     const auto& unit=state.units[actor];auto opponents=living(!unit.ally);if(opponents.empty())return false;unsigned sum=0;
-    if(unit.ally){for(auto slot:opponents)sum=(sum+rules.enemy(state.units[slot].enemyId).at("level").get<unsigned>())&255;sum/=unsigned(opponents.size());}
+    if(unit.ally){for(auto slot:opponents)sum=(sum+rules.enemy(state.units[slot].enemyId).level)&255;sum/=unsigned(opponents.size());}
     else{for(unsigned i=0;i<state.clock.allyCount;++i)if(!state.units[i].outOfFight())sum+=state.party[i].level;sum/=state.clock.allyCount;}
-    unsigned level=unit.ally?state.party[actor].level:rules.enemy(unit.enemyId).at("level").get<unsigned>();return rules.escapeRoll(level,sum,0,random);
+    unsigned level=unit.ally?state.party[actor].level:rules.enemy(unit.enemyId).level;return rules.escapeRoll(level,sum,0,random);
 }
 void OriginalBattle::stepEscape(unsigned actor){
     auto& unit=state.units[actor];

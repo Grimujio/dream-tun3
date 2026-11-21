@@ -20,17 +20,5 @@ std::vector<unsigned> TargetPolicy::candidates(const CombatSetup& state,unsigned
         if(accepts(state,caster,slot))result.push_back(slot);
     return result;
 }
-TargetPolicy OriginalCombatRules::skillTargetPolicy(unsigned skill) const{
-    const auto& definition=data.at("skills").at(skill);
-    const auto& operation=definition.at("operation");
-    bool friendly=operation=="heal_hp"||operation=="revive"||operation=="cure_status"||operation=="smoke_escape";
-    if(operation=="timed_modifier"){
-        const auto& modifier=definition.at("modifier");
-        friendly=modifier=="attack_boost"||modifier=="defense_boost"||modifier=="haste";
-    }
-    const bool group=definition.at("all_targets_mask_bit");
-    return {friendly?TargetSide::Ally:TargetSide::Opponent,group?TargetShape::Group:TargetShape::Single,
-            operation=="revive"?TargetLife::Down:TargetLife::Living,
-            friendly||group?DepartedTarget::Reject:DepartedTarget::KeepSelected};
-}
+TargetPolicy OriginalCombatRules::skillTargetPolicy(unsigned identity) const{return skill(identity).targets;}
 }

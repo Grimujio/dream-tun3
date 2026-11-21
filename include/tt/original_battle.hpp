@@ -74,10 +74,8 @@ private:
     }
     bool reached(BattleCue cue,unsigned actor=0) const{return playback().feedback(cue,state,actor)!=BattleFeedback::Pending;}
     bool canChooseCommand(unsigned actor) const;
-    bool canEscape() const;
     std::optional<unsigned> skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const;
     bool queueAlly(const BattleCommand& command);
-    TargetPolicy itemTargetPolicy(unsigned item) const;
     std::optional<unsigned> selectTarget(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> remembered) const;
     std::vector<unsigned> resolveTargets(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> selected) const;
     BattleActions actions{};

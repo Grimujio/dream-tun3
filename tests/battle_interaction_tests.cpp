@@ -9,7 +9,7 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static OriginalBattle& runtime(WorldSession& world){return const_cast<OriginalBattle&>(world.battle());}
-    static void prepare(WorldSession& w,const Json& input,bool controlled=true){
+    static void prepare(WorldSession& w,const Json& input,bool controlled=true,bool authoredSkill=false){
         w.newGame();w.eventRunning=false;w.eventReady=false;w.fadeMode=0;w.audioRequests.clear();tt::test::installInventorySlots(w.inventory,{});
         for(unsigned id:{2u,3u,8u})w.roster.recruit(id);
         w.combat.beginScripted(512,0,w.roster,input.at("formation").get<std::array<CharacterId,4>>(),{},&w.inventory);
@@ -18,7 +18,10 @@ struct WorldScenarioTestAccess {
         w.combat.drainSounds();if(!controlled)return;
         auto& clock=battle.state.clock;for(unsigned slot=0;slot<8;++slot)clock.pause(slot);
         for(unsigned slot=0;slot<3;++slot)clock.markReady(slot);
-        auto& record=battle.state.party[0];battle.state.units[0].mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
+        auto& record=battle.state.party[0];
+        if(!authoredSkill){
+            battle.state.units[0].mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
+        }
         tt::test::installInventorySlots(w.inventory,{{0,{1,1}},{1,{2,2}},{2,{3,3}},{3,{4,4}},{4,{5,5}},{5,{6,6}},{6,{7,7}},{7,{8,8}},{253,{1,255}}});
         battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
     }
@@ -39,7 +42,7 @@ namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 }
 int main(int argc,char** argv){try{
-    check(argc==3,"Expected content and isolated output");
+    check(argc==3||argc==4,"Expected content, isolated output and optional authored skill ID");
     tt::Content content(tt::fs::u8path(argv[1]));
     const auto output=tt::fs::u8path(argv[2]);tt::fs::create_directories(output);tt::WorldSession world(content);
     unsigned scenarios=0,renders=0;
@@ -51,6 +54,25 @@ int main(int argc,char** argv){try{
         throw std::runtime_error("Battle panel transition did not finish");
     };
     const auto tap=[&](uint8_t button){world.step(0);world.step(button);settle();};
+    if(argc==4){
+        const unsigned id=unsigned(std::stoul(argv[3]));
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input,true,true);
+        const auto& battle=world.battle();
+        const auto& skill=battle.rules.skill(id);
+        const auto hp=battle.state.units[0].hp,mp=battle.state.units[0].mp;
+        check(id==skill.id&&skill.operation==tt::SkillOperation::Heal&&skill.visual!=id,
+              "Expected an authored skill with a reused healing visual");
+        settle();tap(64);tap(64);
+        check(world.battleMenu().listIds==std::vector<unsigned>{id},"Authored skill missing from the real tactics menu");
+        tap(64);check(world.battleMenu().target==0,"Authored healing skill could not target the caster");
+        tap(64);
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(0);
+        check(world.failure().empty()&&battle.actionsCompleted==1&&battle.state.units[0].hp>hp&&
+              battle.state.units[0].mp==mp-skill.mpCost,"Authored skill did not spend MP and resolve healing");
+        std::cout<<"PASS authored skill "<<id<<" menu, MP cost, reused visual and health settlement\n";
+        return 0;
+    }
     // Constructed input fixtures cover command, skill and item menus in both
     // clock modes. Old state/pixel snapshots are not architecture acceptance.
     for(bool halfTime:{false,true})for(unsigned memory:{0u,2u,3u}){

@@ -15,6 +15,7 @@ namespace fs = std::filesystem;
 class ResourceBundle;
 class Economy;
 class OriginalCharacterResources;
+struct OriginalCombatCatalog;
 struct ResourceBundleData;
 Json readJson(const fs::path& path);
 uint32_t checksum32(const std::string& bytes);
@@ -28,11 +29,14 @@ struct Content {
     const Json& dialogueGlyphRows(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
     const Economy& economy() const;
+    std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
 private:
     friend class ResourceBundle;
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
     mutable std::shared_ptr<const Economy> economyCache;
+    mutable std::unique_ptr<std::once_flag> combatOnce=std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const OriginalCombatCatalog> combatCache;
 };
 }

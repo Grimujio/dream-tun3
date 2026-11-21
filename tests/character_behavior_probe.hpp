@@ -10,8 +10,7 @@ inline tt::Json characterBehavior(const tt::OriginalCombatRules& rules) {
         for(unsigned level=1;level<=99;++level){
             auto character=initial;
             character.level=uint8_t(level);
-            character.remainingXp=rules.characterDefinition(character.id)
-                .at("growth_by_level").at(level-1).at("xp_requirement_table_word");
+            character.remainingXp=uint16_t(rules.characterDefinition(character.id).growth.at(level-1).experience);
             character.hp=character.maxHp/2;character.mp=character.maxMp/2;
             tt::Json observation={{"before",character},{"specials",rules.specialSkills(character)}};
             observation["experience"]=tt::Json::array();

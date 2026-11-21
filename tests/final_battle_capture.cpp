@@ -36,12 +36,12 @@ int main(int argc,char** argv){try{
         };
         learn(5);learn(13);
         const unsigned first=index==0?1:index==1?31:index==2?61:1;
-        for(unsigned skill=first;skill<rules.data.at("skills").size()&&used<character.tactics.size();++skill){
+        for(unsigned skill=first;skill<rules.definitions().skills.size()&&used<character.tactics.size();++skill){
             if(id==8&&skill==84)continue;
-            if(rules.data.at("skills").at(skill).at("operation")!="unavailable")learn(skill);
+            if(rules.skill(skill).operation!=tt::SkillOperation::Unavailable)learn(skill);
         }
-        for(unsigned skill=unsigned(rules.data.at("skills").size())-1;skill&&used<character.tactics.size();--skill)
-            if(!(id==8&&skill==84)&&rules.data.at("skills").at(skill).at("operation")!="unavailable")learn(skill);
+        for(unsigned skill=unsigned(rules.definitions().skills.size())-1;skill&&used<character.tactics.size();--skill)
+            if(!(id==8&&skill==84)&&rules.skill(skill).operation!=tt::SkillOperation::Unavailable)learn(skill);
         for(unsigned field=0;field<4;++field){
             unsigned chosen=0,price=0;
             for(const auto& [item,definition]:inventory.items())
@@ -95,9 +95,9 @@ int main(int argc,char** argv){try{
                 }
                 unsigned best=0,power=0;
                 for(auto skill:battle.state.party[actor].tactics)if(skill){
-                    const auto& row=rules.data.at("skills").at(skill);
-                    if(row.at("operation")=="elemental_damage"&&row.value("offensive_base_power",0u)>power
-                        &&row.at("battle_mp_cost").get<unsigned>()<=battle.state.units[actor].mp){best=skill;power=row.at("offensive_base_power");}
+                    const auto& row=rules.skill(skill);
+                    if(row.operation==tt::SkillOperation::ElementalDamage&&row.offensivePower>power
+                        &&row.mpCost<=battle.state.units[actor].mp){best=skill;power=row.offensivePower;}
                 }
                 if(!selected&&best&&session.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,best,target}})){
                     commands.push_back({{"actor",actor},{"skill",best},{"tick",ticks}});selected=true;

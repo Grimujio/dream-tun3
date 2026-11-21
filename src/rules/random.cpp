@@ -2,9 +2,9 @@
 #include <stdexcept>
 
 namespace tt {
-int referenceAtbPeriod(const Json& tables,unsigned speed) {
-    const auto& limits=tables.at("atb_speed_thresholds");const auto& periods=tables.at("atb_periods");
-    for(size_t i=0;i<limits.size();++i)if(speed<=limits[i].get<unsigned>())return periods.at(i);
+int referenceAtbPeriod(const CombatProbabilityTables& tables,unsigned speed) {
+    const auto& limits=tables.speeds;const auto& periods=tables.periods;
+    for(size_t i=0;i<limits.size();++i)if(speed<=limits[i])return periods.at(i);
     throw std::runtime_error("Speed outside verified ATB table");
 }
 namespace {
@@ -73,12 +73,12 @@ unsigned CombatRandom::Attack::accuracyIndex(){
     source.sequence=uint8_t(source.sequence+index);
     return index;
 }
-bool CombatRandom::Attack::probability(const Json& tables,unsigned group,CombatProbability chance){
+bool CombatRandom::Attack::probability(const CombatProbabilityTables& tables,unsigned group,CombatProbability chance){
     group%=256;
     if(!group)return false;
     if(group>20)throw std::runtime_error("Probability group out of range");
-    const auto table=chance==CombatProbability::Critical?"critical_rows_20x20":"hit_rows_20x20";
-    return tables.at(table).at(group-1).at(accuracyIndex()).get<int>()!=0;
+    const auto& table=chance==CombatProbability::Critical?tables.critical:tables.hit;
+    return table.at(group-1).at(accuracyIndex())!=0;
 }
 unsigned CombatRandom::Attack::targetIndex(unsigned count,bool confused) const{
     return sample(confused?source.sequence:source.timeline,cadence,0,count);

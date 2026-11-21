@@ -16,14 +16,14 @@ uint16_t remainingMana(unsigned current,unsigned damage){
     const unsigned remainder=cyclicValue(int64_t(current)-damage);
     return remainder<=signedLimit?uint16_t(remainder):0;
 }
-void chargeRecovery(CharacterCombatData& character,unsigned damage,const Json& rules){
+void chargeRecovery(CharacterCombatData& character,unsigned damage,const OriginalCombatCatalog& rules){
     if(character.recoveryMeter>=recoveryLimit)return;
-    const auto& thresholds=rules.at("recovery_level_thresholds");
-    const auto band=std::find_if(thresholds.begin(),thresholds.end(),[&](const Json& limit){
-        return character.level<=limit.get<unsigned>();
+    const auto& thresholds=rules.recoveryLevels;
+    const auto band=std::find_if(thresholds.begin(),thresholds.end(),[&](unsigned limit){
+        return character.level<=limit;
     });
     if(band==thresholds.end())throw std::runtime_error("Recovery level outside source table");
-    const unsigned divisor=rules.at("recovery_divisors").at(size_t(band-thresholds.begin()));
+    const unsigned divisor=rules.recoveryDivisors.at(size_t(band-thresholds.begin()));
     if(!divisor||divisor>255)throw std::runtime_error("Recovery divisor outside source byte range");
     const unsigned scaledDamage=damage*10;
     // Fractional credit rolls over within its recovery block, leaving the
@@ -41,18 +41,18 @@ bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character
     if(!amount||unit.outOfFight())return false;
     switch(kind){
     case CombatChange::HealMp:{
-        const unsigned maximum=unit.ally?character->maxMp:enemy(unit.enemyId).at("max_mp").get<unsigned>();
+        const unsigned maximum=unit.ally?character->maxMp:enemy(unit.enemyId).maxMp;
         unit.mp=restoredResource(unit.mp,amount,maximum);
         return false;
     }
     case CombatChange::DamageMp:unit.mp=remainingMana(unit.mp,amount);return false;
     case CombatChange::HealHp:{
-        const unsigned maximum=unit.ally?character->maxHp:enemy(unit.enemyId).at("hp").get<unsigned>();
+        const unsigned maximum=unit.ally?character->maxHp:enemy(unit.enemyId).hp;
         unit.hp=restoredResource(unit.hp,amount,maximum);
         return false;
     }
     case CombatChange::DamageHp:
-        if(unit.ally)chargeRecovery(*character,amount,data);
+        if(unit.ally)chargeRecovery(*character,amount,*catalog);
         if(amount>=unit.hp){unit.knockOut();return true;}
         unit.hp=uint16_t(unit.hp-amount);
         return false;

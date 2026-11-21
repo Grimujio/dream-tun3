@@ -1,6 +1,7 @@
 """Character authoring without source addresses, storage rows or derived-person code."""
 import copy
 from story_schema import fields,number
+from combat_compiler import skill_reference
 
 STATS=('intelligence','speed','hp','max_hp','mp','max_mp','strength','defense')
 GAINS=('max_hp','max_mp','strength','defense','intelligence','speed')
@@ -21,7 +22,8 @@ def compile_character(source,package,combat):
     if any(item and str(item) not in combat['equipment'] for item in initial['equipment']):raise ValueError('Unknown character equipment reference')
     if not isinstance(initial['tactics'],list) or len(initial['tactics'])>30:raise ValueError('Character tactics outside capacity')
     maximum=len(combat['skills'])-1
-    for skill in initial['tactics']:number(skill,maximum)
+    for index,skill in enumerate(initial['tactics']):
+        skill_reference(combat['skills'],skill,f"{package['definition']['source']}/initial/tactics/{index}")
     if not isinstance(source['growth'],list) or len(source['growth'])!=99:raise ValueError('Character growth must cover 99 levels')
     growth=[]
     for level,row in enumerate(source['growth'],1):
@@ -34,7 +36,7 @@ def compile_character(source,package,combat):
     for row in progression:
         fields(row,('level_upper_bound','skill'));next_level=number(row['level_upper_bound'],99,1)
         if next_level<=boundary:raise ValueError('Special progression levels out of order')
-        boundary=next_level;number(row['skill'],maximum)
+        boundary=next_level;skill_reference(combat['skills'],row['skill'],f"{package['definition']['source']}/special_progression/{row['level_upper_bound']}/skill")
     if boundary!=99:raise ValueError('Special progression must cover level 99')
     if not isinstance(source['notifications'],list):raise ValueError('Invalid special notifications')
     notifications=[]
