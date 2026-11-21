@@ -45,7 +45,6 @@ inline fs::path withCharacterDefinition(const fs::path& source,const fs::path& o
     definition["actor_id"]=id;
     definition["initial"]["identity_byte"]=id;
     entry["definition_file"]="characters/fixture/definition.json";
-    entry.erase("story_file");entry.erase("font_file");
     const std::string presentation=entry.at("presentation");
     if(!registry.at("presentations").contains(presentation)){
         auto visuals=registry.at("presentations").at("jiangwei");

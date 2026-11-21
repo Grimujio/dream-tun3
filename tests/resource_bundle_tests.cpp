@@ -72,20 +72,45 @@ int main(int argc,char** argv){try{
     check(cachedGlyphs.get()==repeatedGlyphs.get(),"Cached JSON readers received separate decoded objects");
     check(beforeCache.fileReads==afterCache.fileReads && beforeCache.checksums==afterCache.checksums
           && beforeCache.jsonDecodes==afterCache.jsonDecodes,"Repeated JSON access repeated resource work");
-    write(optional/"font_glyphs.json",glyphs);
-    for(const std::string name:{"story_programs.json","story_campaign.json"}){
-        auto declared=optionalFiles;declared[name]=entry("declared but missing");manifest(optional,declared);
-        tt::fs::remove(optional/tt::fs::u8path(name));
-        rejects([&]{tt::Content invalid(optional);});
-        write(optional/tt::fs::u8path(name),"corrupt declared module");
-        rejects([&]{tt::Content invalid(optional);});
-    }
-    // A story registry owns its font references without a character registry gate.
-    const std::string story="{}",font=tt::Json{{"schema",1},{"glyphs",{{"65601",std::vector<std::string>(16,"0000")}}}}.dump();
-    const std::string registry=tt::Json{{"schema",1},{"programs",tt::Json::array({{{"program","fixture"},{"story_file","story.json"},{"font_file","font.json"}}})}}.dump();
-    write(optional/"story.json",story);write(optional/"font.json",font);write(optional/"story_programs.json",registry);
-    optionalFiles["story.json"]=entry(story);optionalFiles["font.json"]=entry(font);optionalFiles["story_programs.json"]=entry(registry);manifest(optional,optionalFiles);
-    tt::Content independent(optional);check(tt::storySources(independent).size()==1&&independent.authoredGlyphs.contains("65601"),"Registry font still depended on character package existence");
+    const auto bank=tt::Json{{"schema",1},{"glyphs",{{"65601",std::vector<std::string>(16,"8000")}}}};
+    const auto bankBytes=bank.dump();
+    auto invalid=bank;
+    invalid["glyphs"]["65601"][0]="0XFG";
+    const auto checkFontFailure=[&](const tt::Json& files){
+        manifest(optional,files);
+        try{tt::Content content(optional);}
+        catch(const std::exception& error){
+            check(std::string(error.what()).find("font_glyphs.json")!=std::string::npos,"Missing font filename");
+            return;
+        }
+        throw std::runtime_error("Invalid or unavailable sole font bank accepted");
+    };
+    tt::fs::remove(optional/"font_glyphs.json");
+    checkFontFailure(tt::Json::object());
+    checkFontFailure({{"font_glyphs.json",entry(bankBytes)}});
+    write(optional/"font_glyphs.json",invalid.dump());
+    checkFontFailure({{"font_glyphs.json",entry(invalid.dump())}});
+    write(optional/"font_glyphs.json",bankBytes);
+
+    const std::string story="{}";
+    auto registry=tt::Json{{"schema",1},{"programs",tt::Json::array({{{"program","fixture"},{"story_file","story.json"}}})}};
+    optionalFiles={{"font_glyphs.json",entry(bankBytes)},{"story.json",entry(story)},
+                   {"story_campaign.json",entry("unavailable")},{"story_programs.json",entry("unavailable")}};
+    manifest(optional,optionalFiles);
+    tt::Content independent(optional);
+    check(independent.dialogueGlyphRows(65601)==bank["glyphs"]["65601"],"Base font depended on declared story contents");
+    check(tt::ResourceBundle(independent).statistics().fileReads==1,"Base Content read a story resource");
+    write(optional/"story.json",story);
+    write(optional/"story_programs.json",registry.dump());
+    optionalFiles["story_programs.json"]=entry(registry.dump());
+    manifest(optional,optionalFiles);
+    tt::Content storyContent(optional);
+    check(tt::storySources(storyContent).size()==1,"Story registry could not use the sole font bank");
+    registry["programs"][0]["font_file"]="bad-font.json";
+    write(optional/"story_programs.json",registry.dump());
+    optionalFiles["story_programs.json"]=entry(registry.dump());manifest(optional,optionalFiles);
+    tt::Content oldStory(optional);
+    rejects([&]{tt::storySources(oldStory);});
     // Two consumers of one Content share loaded objects; a second Content
     // independently performs the first load for its own declared inputs.
     const std::string cacheJson="{\"value\":\"first\"}",cacheBytes="first-binary";

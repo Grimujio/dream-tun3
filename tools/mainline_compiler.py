@@ -3,7 +3,7 @@ from character_packages import read_source
 from mainline_graph import compile_graph
 
 
-def compile_mainline(source,documents):
+def compile_mainline(source,documents,glyph_bank):
     path=source/'story/campaign.json'
     if not path.exists():return
     manifest=read_source(source,'story/campaign.json')
@@ -20,7 +20,6 @@ def compile_mainline(source,documents):
     if character_manifest['schema']!=2:raise ValueError('Character declarations must use the current schema')
     known={row['id'] for row in packages}
     if any(type(identity) is not int or identity not in known for identity in authored['characters'].values()):raise ValueError('Unknown named mainline character')
-    glyph_bank={}
     from event_linker import project_linker
     linker=project_linker(manifest,authored,lambda path:read_source(source,path))
     npc_scenes=read_source(source,manifest['npc_scenes'])
@@ -35,4 +34,3 @@ def compile_mainline(source,documents):
     documents['original_events.json']=graph
     from npc_conversations import compile_project_conversations
     compile_project_conversations(manifest,authored,documents,source,glyph_bank,linker)
-    if glyph_bank:return {'schema':1,'glyphs':glyph_bank}

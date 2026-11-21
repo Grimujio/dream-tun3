@@ -25,7 +25,7 @@ def condition(value,named,characters,depth=0):
     raise ValueError('Unknown story condition operation: '+op)
 
 
-def compile_program(source,authored,graph,owner):
+def compile_program(source,authored,graph,owner,glyphs):
     fields(source,('schema','program','order','after','conditions','actors','scenes'))
     if type(source['schema']) is not int or source['schema']!=2:raise ValueError('Unsupported named story schema')
     if authored.get('schema')!=2 or 'package' not in authored or 'events' not in authored:raise ValueError('Story needs the declared event namespace')
@@ -43,7 +43,7 @@ def compile_program(source,authored,graph,owner):
     if not isinstance(aliases,dict):raise ValueError('Invalid named conditions')
     for key,value in aliases.items():name(key);condition(value,aliases,characters)
     actor_refs=actor_references(source['actors'],characters,npcs,f'story.{program}.')
-    scene_actions=[];dialogues=[];compiled_glyphs={};used_dialogues=set();scenes=set()
+    scene_actions=[];dialogues=[];used_dialogues=set();scenes=set()
     if not isinstance(source['scenes'],list) or not source['scenes']:raise ValueError('Story has no named scenes')
     for scene in source['scenes']:
         fields(scene,('name','when','cast','moves','dialogues'))
@@ -92,11 +92,11 @@ def compile_program(source,authored,graph,owner):
             for index,turn in enumerate(turns):
                 speaker=speaker_fields(turn,characters,key)
                 segments.append({**speaker,'end_event':255,
-                                 'tokens':compile_tokens(turn['text'],compiled_glyphs,key+'/'+str(index))})
+                                 'tokens':compile_tokens(turn['text'],glyphs,key+'/'+str(index))})
             dialogues.append({'name':key,'dialogue':identity,'expected_segments':len(original),'before':at,'mode':mode,'when':copy.deepcopy(when),'segments':segments})
     result={'identity':owner,'program':program,'order':order,'after':after,'scene_actions':scene_actions,'dialogues':dialogues}
     validate_composition([result],allow_external_dependencies=True)
-    return result,compiled_glyphs
+    return result
 
 
 def runtime_story_document(program):

@@ -3,7 +3,7 @@
 
 namespace tt {
 struct StorySource {
-    fs::path story,font;
+    fs::path story;
     std::string program;
 };
 std::vector<StorySource> storySources(const Content& content);

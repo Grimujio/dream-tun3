@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -66,3 +67,34 @@ def register(char, glyphs=None, location='text'):
             raise ValueError(f'{location}: conflicting Unicode glyph U+{ord(char):04X}')
         glyphs[key] = rows
     return identity
+
+
+def validate_font(documents):
+    path = 'font_glyphs.json'
+    pack = documents.get(path)
+    if not isinstance(pack, dict) or set(pack) != {'schema', 'glyphs'} or type(pack['schema']) is not int or pack['schema'] != 1:
+        raise ValueError(f'{path}: missing or invalid font schema')
+    glyphs = pack['glyphs']
+    if not isinstance(glyphs, dict) or len(glyphs) > 65536:
+        raise ValueError(f'{path}/glyphs: invalid glyph bank')
+    for key, rows in glyphs.items():
+        if not re.fullmatch(r'[1-9][0-9]{4,6}', key) or not 0x10000 <= int(key) <= 0x11ffff or 0x1d800 <= int(key) <= 0x1dfff:
+            raise ValueError(f'{path}/glyphs/{key}: invalid glyph ID')
+        if not isinstance(rows, list) or len(rows) != 16 or any(not isinstance(row, str) or not re.fullmatch(r'[0-9A-Fa-f]{4}', row) for row in rows):
+            raise ValueError(f'{path}/glyphs/{key}: expected sixteen hexadecimal rows')
+
+
+def validate_text_glyphs(value, glyphs, location):
+    if isinstance(value, dict):
+        field = 'value' if value.get('type') == 'authored_glyph' else 'glyph' if value.get('op') == 'glyph' else None
+        if field is not None:
+            identity = value.get(field)
+            if type(identity) is not int or str(identity) not in glyphs:
+                raise ValueError(f'{location}/{field}: glyph {identity!r} missing from font_glyphs.json')
+        for key, child in value.items():
+            if isinstance(child, (dict, list)):
+                validate_text_glyphs(child, glyphs, f'{location}/{key}')
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            if isinstance(child, (dict, list)):
+                validate_text_glyphs(child, glyphs, f'{location}/{index}')

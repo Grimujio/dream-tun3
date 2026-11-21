@@ -19,7 +19,6 @@ def guest_declaration(root,files,documents):
     entry.update(id=42,world_actor_id=42,battle_actor_id=42,
                  definition_file='characters/fixture_guest/definition.json')
     entry.update(special_progression=progression,excluded_skills=excluded)
-    entry.pop('story_file',None);entry.pop('font_file',None)
     registry['characters'].append(entry)
     return {'character_packages.json':registry,entry['definition_file']:definition},manifest
 

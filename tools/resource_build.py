@@ -78,17 +78,19 @@ def compile_declarations(source, files, documents):
     from combat_compiler import compile_skill_presentations
     compile_skill_presentations(documents)
     from mainline_compiler import compile_mainline
-    return compile_mainline(source,documents)
+    compile_mainline(source,documents,documents['font_glyphs.json']['glyphs'])
 
 
 def compile_story_extensions(source, files):
     from mainline_programs import compile_mainline_programs
-    additions,replacements=compile_mainline_programs(source,files)
+    font = json.loads(files['font_glyphs.json'])
+    additions,replacements=compile_mainline_programs(source,files,font['glyphs'])
     files.update(additions);files.update(replacements)
     from campaign_compiler import compile_campaign
-    for name,data in compile_campaign(source,files).items():
+    for name,data in compile_campaign(source,files,font['glyphs']).items():
         if name in files:raise ValueError(f'Duplicate campaign output: {name}')
         files[name]=data
+    files['font_glyphs.json'] = encode_json(font)
     from map_triggers import compile_map_triggers
     from character_packages import read_source
     manifest=read_source(source,'story/campaign.json')
@@ -102,7 +104,7 @@ def compile_story_extensions(source, files):
 
 def build(source):
     files,documents=source_data(source)
-    mainline_text = compile_declarations(source, files, documents)
+    compile_declarations(source, files, documents)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     for name,data in compile_opening(source/'opening').items():
@@ -114,13 +116,6 @@ def build(source):
         if name in files:raise ValueError(f'Duplicate compiled character output: {name}')
         files[name]=data
     files.update(replacements)
-    if mainline_text:
-        from character_packages import encode
-        font=json.loads(files['font_glyphs.json']);bank=font['glyphs']
-        for identity,rows in mainline_text['glyphs'].items():
-            if identity in bank and bank[identity]!=rows:raise ValueError('Conflicting mainline font glyph: '+identity)
-            bank[identity]=rows
-        files['font_glyphs.json']=encode(font)
     compile_story_extensions(source, files)
     if 'original_inventory.json' in files:
         inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
@@ -192,6 +187,7 @@ def publish_runtime(files):
 def validate_static_content(files):
     """Validate every published static resource once at the build boundary."""
     from resource_pipeline import references
+    from unicode_font import validate_font, validate_text_glyphs
     def unique_object(pairs):
         result={}
         for key,value in pairs:
@@ -204,25 +200,23 @@ def validate_static_content(files):
         try:documents[name]=json.loads(data,object_pairs_hook=unique_object)
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
-    font_files=set()
     from combat_compiler import validate_combat
     validate_combat(documents)
-    if 'font_glyphs.json' in files:font_files.add('font_glyphs.json')
+    validate_font(documents)
     if 'character_packages.json' in files:
         from character_packages import validate_registry
         validate_registry(documents['character_packages.json'],files)
+    campaign = documents.get('story_campaign.json')
+    if campaign is not None and 'font' in campaign:
+        raise ValueError('story_campaign.json/font: glyphs must use font_glyphs.json')
     if 'story_programs.json' in files:
-        font_files.update(row['font_file'] for row in documents['story_programs.json']['programs'])
-    for name in font_files:
-        if name not in files:raise ValueError(f'Missing font resource: {name}')
-        pack=documents[name]
-        if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
-            raise ValueError(f'Invalid font schema: {name}')
-    if 'story_campaign.json' in files:
-        pack=documents['story_campaign.json']['font']
-        if set(pack)!={'schema','glyphs'} or pack['schema']!=1 or not isinstance(pack['glyphs'],dict):
-            raise ValueError('Invalid campaign font schema')
+        from story_schema import fields
+        for row in documents['story_programs.json']['programs']:
+            fields(row, ('program', 'story_file'))
+    glyphs = documents['font_glyphs.json']['glyphs']
     for name,doc in documents.items():
+        if name != 'font_glyphs.json':
+            validate_text_glyphs(doc, glyphs, name)
         for pointer,target in references(doc):
             if target not in files:raise ValueError(f'{name}{pointer}: missing {target}')
     for name in documents:

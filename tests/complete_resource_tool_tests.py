@@ -1,4 +1,3 @@
-from source_resource_fixture import source_base,font_independent_story
 import copy,io,json,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,7 +15,7 @@ class CompleteResourceTests(unittest.TestCase):
   def guard(path,*args,**kwargs):
    if path.resolve().is_relative_to(builder.ROOT/'content'):raise AssertionError('Compiler read runtime baseline')
    return original(path,*args,**kwargs)
-  with patch.object(Path,'open',guard):cls.files=source_base(source)
+  with patch.object(Path,'open',guard):cls.files=builder.build(source)
   cls.source=source
 
  def test_source_resources_are_complete_and_text_uses_unicode(self):
@@ -29,23 +28,23 @@ class CompleteResourceTests(unittest.TestCase):
   for key,rows in font['glyphs'].items():self.assertEqual(rows,rows_for(chr(int(key)-0x10000)))
 
  def test_playable_build_includes_jiangwei_without_runtime_reads(self):
-  original=Path.open
-  def guard(path,*args,**kwargs):
-   if path.resolve().is_relative_to(builder.ROOT/'content'):raise AssertionError('Compiler read runtime content')
-   return original(path,*args,**kwargs)
-  with patch.object(Path,'open',guard):files=builder.build(self.source)
+  files=self.files
   for name in ('original_title.png','original_title_start.png','original_title_continue.png','original_opening.gif'):
    self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
-  for name in ('characters/jiangwei/definition.json','jiangwei_font.json','jiangwei_story.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
+  for name in ('characters/jiangwei/definition.json','jiangwei_story.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
   program=json.loads(files['jiangwei_story.json']);self.assertEqual(program['schema'],4)
   self.assertEqual(len(program['dialogues']),5)
   events=json.loads(files['original_events.json'])
   self.assertEqual(sum(len(node.get('scene_actions',[])) for node in events['nodes'].values()),23)
   self.assertNotIn('hooks',program)
-  pack=json.loads(files['jiangwei_font.json']);self.assertEqual(set(pack),{'schema','glyphs'})
-  self.assertEqual(pack['schema'],1)
-  self.assertTrue(pack['glyphs'])
-  self.assertEqual(json.loads(files['original_combat.json']),json.loads(self.files['original_combat.json']))
+  self.assertNotIn('jiangwei_font.json',files.keys())
+  self.assertNotIn('font',json.loads(files['story_campaign.json']))
+  self.assertEqual(set(json.loads(files['story_programs.json'])['programs'][0]),{'program','story_file'})
+  from unicode_font import validate_text_glyphs
+  glyphs=json.loads(files['font_glyphs.json'])['glyphs']
+  validate_text_glyphs(program,glyphs,'jiangwei_story.json')
+  with self.assertRaisesRegex(ValueError,'jiangwei_story.json/dialogues/.*font_glyphs.json'):
+   validate_text_glyphs(program,{},'jiangwei_story.json')
 
  def test_combat_equipment_intelligence_decodes_signed_bytes(self):
   document=json.loads(self.files['original_combat.json'])
@@ -60,7 +59,7 @@ class CompleteResourceTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)
 
  def test_static_boundary_rejects_duplicate_keys_and_fields(self):
-  files=dict(builder.build(self.source));files['duplicate.json']=b'{"schema":1,"schema":1}'
+  files=dict(self.files);files['duplicate.json']=b'{"schema":1,"schema":1}'
   with self.assertRaisesRegex(ValueError,"duplicate.json:.*duplicate JSON key 'schema'"):
    builder.validate_static_content(files)
   del files['duplicate.json']
@@ -131,11 +130,6 @@ class CompleteResourceTests(unittest.TestCase):
    self.assertEqual(compiled,[{'type':'authored_glyph','value':0x10000+ord('新')}])
    doc['parts'][0]['text']='\U0010ffff';write_json(path,doc)
    with self.assertRaisesRegex(ValueError,'unsupported Unicode'):text.compile_text_stream(path,self.source)
-
- def test_monochrome_edit_preserves_quadrant_layout(self):
-  with tempfile.TemporaryDirectory() as folder:
-   path=Path(folder)/'glyph.png';image=codecs.mono_image(bytes(32));image.putpixel((15,15),1);image.save(path)
-   raw,rows=codecs.mono_bytes(path);self.assertEqual(raw[-1],1);self.assertEqual(sum(raw),1);self.assertEqual(rows[-1],'0001')
 
  def test_psg_bad_reference_rejected(self):
   doc=json.loads(self.files['original_psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}

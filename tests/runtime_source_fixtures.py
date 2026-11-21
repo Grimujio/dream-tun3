@@ -20,7 +20,7 @@ def compile_runtime_fixtures(root,files,documents):
 
     probe,scenario=probe_source(main['programs'][0]['source'],main)
     scenario['programs'].append({'source':probe,'identity':42,
-        'story_output':'story/fixture_probe.json','font_output':'story/fixture_probe_font.json'})
+        'story_output':'story/fixture_probe.json'})
     products['story-probe/definition.json']=compile_project(root,files,documents,scenario,resource_overrides=guest,character_manifest=characters)
 
     scenario=copy.deepcopy(main)

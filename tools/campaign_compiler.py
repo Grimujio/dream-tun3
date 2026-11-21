@@ -13,7 +13,7 @@ from event_rewards import validate_rewards
 from event_resources import validate_resources,resource_documents
 
 
-def compile_campaign(source,files):
+def compile_campaign(source,files,glyphs):
     manifest_path=source/'story/campaign.json'
     if not manifest_path.exists():return {}
     manifest=read_source(source,'story/campaign.json')
@@ -22,8 +22,7 @@ def compile_campaign(source,files):
     if len(manifest['packages'])>256 or any(not isinstance(path,str) for path in manifest['packages']) or len(set(manifest['packages']))!=len(manifest['packages']):raise ValueError('Duplicate/oversized campaign package list')
     registry=json.loads(files['character_packages.json'])
     inventory=json.loads(files['original_inventory.json']);known_characters={row['id'] for row in registry['characters']}
-    result={'schema':2,'nodes':{},'state':{},'triggers':[],
-            'font':{'schema':1,'glyphs':{}},'sources':{}}
+    result={'schema':2,'nodes':{},'state':{},'triggers':[],'sources':{}}
     packages=set()
     def read(path):
         document=read_source(source,path)
@@ -38,7 +37,7 @@ def compile_campaign(source,files):
         packages.add(mainline['package'])
     for path,document in documents:
         try:
-            _package(document,read,files,inventory,known_characters,result,packages,linker)
+            _package(document,read,files,inventory,known_characters,result,packages,linker,glyphs)
         except (KeyError,TypeError,ValueError) as error:raise ValueError(str(path)+': '+str(error)) from error
     if len(result['nodes'])>65536 or len(result['state'])>4096 or len(result['triggers'])>4096:raise ValueError('Campaign table outside supported range')
     if not result['nodes'] and not result['state'] and not result['triggers']:return {}
@@ -56,7 +55,7 @@ def compile_campaign(source,files):
     return {'story_campaign.json':(json.dumps(result,ensure_ascii=False,indent=2)+'\n').encode('utf-8')}
 
 
-def _package(source,read,files,inventory,known,result,packages,linker):
+def _package(source,read,files,inventory,known,result,packages,linker,glyphs):
     fields(source,('schema','package','state','characters','maps','items','dialogues','events','triggers'),('conditions','actors','npcs','battles','rewards','conversations','regions','npc_placements','resources'))
     if type(source['schema']) is not int or source['schema']!=1:raise ValueError('Unsupported campaign source schema')
     package=name(source['package'])
@@ -91,7 +90,7 @@ def _package(source,read,files,inventory,known,result,packages,linker):
         for index,turn in enumerate(turns):
             speaker=speaker_fields(turn,characters,key)
             segments.append({**speaker,'end_event':255 if index+1<len(turns) else 0,
-                             'tokens':compile_tokens(turn['text'],result['font']['glyphs'],package+'/'+key+'/'+str(index))})
+                             'tokens':compile_tokens(turn['text'],glyphs,package+'/'+key+'/'+str(index))})
         profiles[key]={'segments':segments}
     events=source['events'];symbols=EventSymbols(package,events);entries=symbols.entries;target=lambda event,value:linker.target(package,event,value)
     operations=EventOperations(source,profiles)

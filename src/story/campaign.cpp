@@ -13,6 +13,8 @@ void Campaign::load(const Content& content,Json& graph){
         return;
     }
     definition=resources.jsonDocument("story_campaign.json");
+    json_checks::fields(*definition,{"schema","nodes","state","triggers","sources"});
+    if(definition->at("schema")!=2)throw std::runtime_error("story_campaign.json: invalid campaign schema");
     Json candidate=graph;
     for(const auto& entry:definition->at("nodes").items())candidate["nodes"][entry.key()]=entry.value();
     graph=std::move(candidate);

@@ -5,6 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from resource_build import ROOT,source_data
 from character_packages import encode,read_source
 from character_source import compile_character
+from economy_compiler import compile_economy
 from runtime_source_fixtures import compile_runtime_fixtures
 from unicode_font import register
 
@@ -14,6 +15,10 @@ class RuntimeSourceFixtures(unittest.TestCase):
     def setUpClass(cls):
         root=ROOT/'editable_assets';raw,documents=source_data(root)
         files={**raw,**{name:encode(value) for name,value in documents.items()}}
+        economy=compile_economy(root,files)
+        files.update(economy)
+        for name,raw in economy.items():
+            if name in documents:documents[name]=json.loads(raw)
         rows=[]
         for package in read_source(root,'characters/packages.json')['packages']:
             row=copy.deepcopy(package);row['definition_file']=row.pop('definition')['output'];rows.append(row)
@@ -24,7 +29,7 @@ class RuntimeSourceFixtures(unittest.TestCase):
         files['story_programs.json']=b'{}'
         main=read_source(root,'story/mainline.json')
         for program in main['programs']:
-            files[program['story_output']]=b'{}';files[program['font_output']]=b'{}'
+            files[program['story_output']]=b'{}'
         before=dict(files)
         cls.products=compile_runtime_fixtures(root,files,documents)
         if files!=before:raise AssertionError('Fixture compiler changed candidate inputs')

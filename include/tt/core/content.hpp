@@ -22,16 +22,16 @@ uint32_t checksum32(const std::string& bytes);
 void writeCheckedJson(const fs::path& file,const std::string& format,const std::string& identity,const Json& state);
 Json readCheckedJson(const fs::path& file,const std::string& format,const std::string& identity);
 struct Content {
-    Json authoredGlyphs=Json::object();
     fs::path root;
     explicit Content(const fs::path& directory);
-    void loadFontGlyphs(const Json& pack);
     const Json& dialogueGlyphRows(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
     const Economy& economy() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
 private:
     friend class ResourceBundle;
+    void readFontGlyphs(const ResourceBundle& resources);
+    std::shared_ptr<const Json> fontGlyphs;
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;

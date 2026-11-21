@@ -27,11 +27,11 @@ class NamedStoryTests(unittest.TestCase):
         base=_mainline.MainlineCompilerTests
         cls.authored=base.source;cls.graph=base.baseline
         cls.source=cls.authored['programs'][0]['source']
-        cls.program,_=compile_program(cls.source,cls.authored,cls.graph,8)
+        cls.program=compile_program(cls.source,cls.authored,cls.graph,8,{})
         draft,namespace=probe_source(cls.source,cls.authored)
-        cls.probe,_=compile_program(draft,namespace,cls.graph,42)
+        cls.probe=compile_program(draft,namespace,cls.graph,42,{})
     def compile(self,source=None,authored=None,graph=None):
-        return compile_program(source or self.source,authored or self.authored,graph or self.graph,8)[0]
+        return compile_program(source or self.source,authored or self.authored,graph or self.graph,8,{})
     def test_approved_scenes_paths_speakers_and_text_remain_declared(self):
         self.assertEqual(len(self.source['scenes']),9)
         self.assertEqual(sum(len(scene['moves']) for scene in self.source['scenes']),14)

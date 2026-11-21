@@ -1,11 +1,9 @@
 #include "tt/core/content.hpp"
 #include "tt/economy.hpp"
 #include "tt/original_character_resources.hpp"
-#include "tt/story/sources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/rules/combat_catalog.hpp"
 #include <fstream>
-#include <set>
 #include <stdexcept>
 
 namespace tt {
@@ -18,14 +16,7 @@ Json readJson(const fs::path& path) {
 Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
     const ResourceBundle resources(root);
     resourceData=resources.data;
-    loadFontGlyphs(resources.json("font_glyphs.json"));
-    std::set<fs::path> applied;
-    for(const auto& story:storySources(*this))if(applied.insert(story.font).second)
-        loadFontGlyphs(resources.json(fs::relative(story.font,root).generic_u8string()));
-    if(resources.contains("story_campaign.json")){
-        const auto campaign=resources.json("story_campaign.json");
-        loadFontGlyphs(campaign.at("font"));
-    }
+    readFontGlyphs(resources);
 }
 
 const Economy& Content::economy() const {

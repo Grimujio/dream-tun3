@@ -5,7 +5,7 @@ from story_schema import fields,name,number
 from story_compiler import compile_program,validate_composition,runtime_story_document
 
 
-def compile_programs(authored,graph):
+def compile_programs(authored,graph,glyphs):
     declarations=authored.get('programs',[])
     if not isinstance(declarations,list):raise ValueError('Mainline programs must be a list')
     outputs={};programs=[];rows=[];seen={'story_programs.json'}
@@ -15,12 +15,11 @@ def compile_programs(authored,graph):
         seen.add(path.casefold());outputs[path]=encode(value)
         return path
     for declaration in declarations:
-        fields(declaration,('source','story_output','font_output'),('identity',))
+        fields(declaration,('source','story_output'),('identity',))
         source=declaration['source'];key=name(source['program']);owner=declaration.get('identity',key)
-        program,glyphs_added=compile_program(source,authored,graph,owner)
-        pack={'schema':1,'glyphs':glyphs_added}
+        program=compile_program(source,authored,graph,owner,glyphs)
         programs.append(program)
-        rows.append({'program':key,'story_file':put(declaration['story_output'],runtime_story_document(program)),'font_file':put(declaration['font_output'],pack)})
+        rows.append({'program':key,'story_file':put(declaration['story_output'],runtime_story_document(program))})
     validate_composition(programs,character_ids=set(authored['characters'].values()))
     return outputs,rows,programs
 
@@ -37,7 +36,7 @@ def assemble_story_graph(graph,programs):
     return result
 
 
-def compile_mainline_programs(source,files):
+def compile_mainline_programs(source,files,glyphs):
     manifest_path=source/'story/campaign.json'
     if not manifest_path.exists():return {},{}
     manifest=read_source(source,'story/campaign.json')
@@ -50,7 +49,7 @@ def compile_mainline_programs(source,files):
         return read_source(source,path)
     read('story/campaign.json');read(manifest['mainline'])
     graph=json.loads(files['original_events.json'])
-    outputs,rows,programs=compile_programs(authored,graph)
+    outputs,rows,programs=compile_programs(authored,graph,glyphs)
     registry=json.loads(files['character_packages.json'])
     validate_composition(programs,character_ids={row['id'] for row in registry['characters']})
     outputs['story_programs.json']=encode({'schema':1,'programs':rows,'source_dependencies':inputs})

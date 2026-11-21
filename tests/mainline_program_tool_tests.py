@@ -10,13 +10,16 @@ class MainlineProgramTests(unittest.TestCase):
     def setUpClass(cls):
         _stories.NamedStoryTests.setUpClass();cls.authored=_stories.NamedStoryTests.authored;cls.graph=_stories.NamedStoryTests.graph
     def test_outputs_preserve_program_identity_and_actor_instances(self):
-        outputs,rows,programs=compile_programs(self.authored,self.graph)
+        glyphs={}
+        outputs,rows,programs=compile_programs(self.authored,self.graph,glyphs)
+        self.assertTrue(glyphs)
+        self.assertEqual(set(rows[0]), {'program','story_file'})
         self.assertEqual(rows[0]['program'],'jiangwei');self.assertEqual(programs[0]['identity'],8)
         self.assertEqual(json.loads(outputs['jiangwei_story.json']),runtime_story_document(programs[0]))
         self.assertEqual(len(programs[0]['scene_actions']),23);self.assertEqual(len(programs[0]['dialogues']),5)
         self.assertNotIn('actor_names',self.authored['programs'][0])
     def test_scene_actions_are_owned_by_event_instructions_once(self):
-        outputs,_,programs=compile_programs(self.authored,self.graph)
+        outputs,_,programs=compile_programs(self.authored,self.graph,{})
         assembled=assemble_story_graph(self.graph,programs)
         self.assertFalse(any('scene_actions' in node for node in self.graph['nodes'].values()))
         declarations=[row for node in assembled['nodes'].values() for row in node.get('scene_actions',[])]
@@ -33,7 +36,7 @@ class MainlineProgramTests(unittest.TestCase):
         files={'original_events.json':encode(self.graph),
                'character_packages.json':encode({'characters':[{'id':identity} for identity in set(self.authored['characters'].values())]})}
         before=dict(files)
-        additions,replacements=compile_mainline_programs(Path(__file__).resolve().parents[1]/'editable_assets',files)
+        additions,replacements=compile_mainline_programs(Path(__file__).resolve().parents[1]/'editable_assets',files,{})
         self.assertEqual(files,before)
         self.assertEqual(set(replacements),{'original_events.json'})
         self.assertNotIn('original_events.json',additions)
@@ -43,10 +46,10 @@ class MainlineProgramTests(unittest.TestCase):
         self.assertEqual(document['schema'],4);self.assertNotIn('scene_actions',document);self.assertNotIn('hooks',document)
 
     def test_output_collision_and_old_binding_metadata_rejected(self):
-        for path in ('jiangwei_story.json','STORY_PROGRAMS.JSON'):
-            authored=copy.deepcopy(self.authored);authored['programs'][0]['font_output']=path
-            with self.subTest(path=path),self.assertRaises(ValueError):compile_programs(authored,self.graph)
+        for key, value in (('story_output','STORY_PROGRAMS.JSON'), ('font_output','jiangwei_font.json')):
+            authored=copy.deepcopy(self.authored);authored['programs'][0][key]=value
+            with self.subTest(field=key),self.assertRaises(ValueError):compile_programs(authored,self.graph,{})
         authored=copy.deepcopy(self.authored);authored['programs'][0]['actor_names']={}
-        with self.assertRaises(ValueError):compile_programs(authored,self.graph)
+        with self.assertRaises(ValueError):compile_programs(authored,self.graph,{})
 
 if __name__=='__main__':unittest.main()

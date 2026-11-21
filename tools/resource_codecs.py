@@ -8,27 +8,6 @@ from resource_pipeline import safe, read_json, decode_cell, encode_cell
 from editable_assets import pack_tiles, open_indices, compile_scene
 
 
-def mono_image(raw):
-    from PIL import Image
-    image=Image.new('P',(16,16)); image.putpalette([0,0,0,255,255,255]+[0]*762)
-    for y in range(16):
-        bits=(raw[(y//8)*16+y%8]<<8)|raw[(y//8)*16+8+y%8]
-        for x in range(16):image.putpixel((x,y),1 if bits&(1<<(15-x)) else 0)
-    return image
-
-
-def mono_bytes(path):
-    from PIL import Image
-    image=Image.open(path);image.load()
-    if image.mode!='P' or image.size!=(16,16) or max(image.tobytes())>1:
-        raise ValueError(f'{path}: expected indexed 16x16 monochrome PNG with indices 0/1')
-    raw=bytearray(32);rows=[]
-    for y in range(16):
-        bits=sum(image.getpixel((x,y))<<(15-x) for x in range(16))
-        rows.append(f'{bits:04X}');raw[(y//8)*16+y%8]=bits>>8;raw[(y//8)*16+8+y%8]=bits&255
-    return bytes(raw),rows
-
-
 def sprite_decode(data):
     x,y,preserved,attribute=struct.unpack('>hhHH',data)
     return {'x':x,'y':y,'preserved_word':preserved,'attribute':decode_cell(attribute)}
