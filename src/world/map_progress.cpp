@@ -1,9 +1,10 @@
 #include "tt/world/map_progress.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/story/campaign.hpp"
 #include <stdexcept>
 
 namespace tt {
-void applyMapProgress(const Json& rules,uint16_t mapId,const std::set<std::string>& flags,std::vector<uint8_t>& attributes){
+void applyMapProgress(const Json& rules,uint16_t mapId,const Campaign& progress,std::vector<uint8_t>& attributes){
     if(rules.at("schema")!=2)throw std::runtime_error("Unsupported map progress schema");
     const auto& maps=rules.at("maps");
     const auto key=std::to_string(mapId);
@@ -17,7 +18,7 @@ void applyMapProgress(const Json& rules,uint16_t mapId,const std::set<std::strin
         else{
             json_checks::fields(condition,{"flag"});
             const auto name=condition.at("flag").get<std::string>();
-            enabled=flags.count(name)!=0;
+            enabled=progress.mapFlag(name);
         }
         if(enabled){
             const auto cell=json_checks::bounded(rule.at("cell"),result.size()-1);

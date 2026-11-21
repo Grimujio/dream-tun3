@@ -75,7 +75,8 @@ struct WorldScenarioTestAccess {
     }
     static void progress(WorldSession& world){
         const auto& flags=world.mapProgress.at("flags");
-        world.progressFlags={flags.at(0).get<std::string>(),flags.at(2).get<std::string>()};
+        action(world,{{"op","set_progress"},{"flag",flags.at(0)}});
+        action(world,{{"op","set_progress"},{"flag",flags.at(2)}});
         const auto chosen=Json::array({flags.at(0),flags.at(1),flags.at(2)});
         action(world,{{"op","count_progress"},{"flags",chosen},{"sound",0x8077}});
         check(world.selector==2&&world.lastAudio==0x8077,"Named progress count or sound changed");

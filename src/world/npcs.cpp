@@ -14,7 +14,6 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
     snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[](const SceneActor& actor){
         return actor.source==SceneActorSource::Map;
     }),snapshot.actors.end());
-    const auto override=npcVisibility.find(map);
     for(const auto& row:maps.at(key).at("actors")){
         const auto& at=row.at("position");
         const std::string name=row.at("name");
@@ -23,7 +22,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
         SceneActor actor{name,SceneActorReference::npc(row.at("graphic").get<unsigned>()),std::move(position),SceneActorLifetime::Layout,SceneActorSource::Map};
         actor.role=row.value("role",std::string());
         actor.layout=row.at("layout").get<std::string>();
-        const bool visible=override==npcVisibility.end()?row.at("visible").get<bool>():override->second.count(name)!=0;
+        const bool visible=campaign.mapNpcVisible(map,name,row.at("visible").get<bool>());
         actor.visibility=visible?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
         snapshot.actors.push_back(std::move(actor));
     }

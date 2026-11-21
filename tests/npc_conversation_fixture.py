@@ -27,6 +27,13 @@ def sources(root,files,mode='choice'):
         ('夹具多段',2,'end'),('夹具商店',1,{'next':{'event':'夹具商店'}}),
         ('夹具住宿',1,{'yes':{'event':'夹具住宿'},'no':{'event':'夹具拒绝住宿'}})):
         dialogues['groups'][alias]={'stages':[{'name':'服务','segments':[{'text':'维领命。'} for _ in range(count)],'finish':service_finish}]}
+    progress_group='夹具会话阶段';advance='夹具推进会话'
+    dialogues['groups'][progress_group]={'stages':[
+        {'name':'初次','segments':[{'text':'维领命。'}],'finish':{'next':{'event':advance}}},
+        {'name':'再次','segments':[{'text':'好。'},{'text':'好。'}],'finish':'end'}]}
+    main['events'][advance]={'steps':[
+        {'name':'推进','op':'increment_conversation','group':progress_group},
+        {'name':'结束','op':'end'}]}
     module={'schema':1,'package':package,'state':{'回答':0},'characters':{'刘备':1},'maps':{},'items':{'补药':45},
         'dialogues':{},'triggers':[],
         'events':{'接受':{'steps':[{'name':'补药','op':'grant_item','item':'补药','success':'登记','failure':'失败'},

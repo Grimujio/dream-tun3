@@ -53,7 +53,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             const auto flag=value.get<std::string>();const auto& declared=mapProgress.at("flags");
             if(std::find(declared.begin(),declared.end(),Json(flag))==declared.end()||!unique.insert(flag).second)
                 throw std::runtime_error("Unknown or duplicate counted progress flag");
-            count+=unsigned(progressFlags.count(flag));
+            count+=unsigned(campaign.mapFlag(flag));
         }
         const auto sound=unsigned(json_checks::bounded(instruction.at("sound"),65535));
         if(!(sound&0x8000))throw std::runtime_error("Progress count sound is not a sound command");
@@ -143,52 +143,34 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
     }
     else if(op=="set_progress"||op=="clear_progress"||op=="toggle_progress"){
         const auto flag=instruction.at("flag").get<std::string>();
-        const auto& declared=mapProgress.at("flags");
-        if(std::find(declared.begin(),declared.end(),Json(flag))==declared.end())
-            throw std::runtime_error("Unknown world progress flag: "+flag);
-        auto candidate=progressFlags;
-        if(op=="set_progress")candidate.insert(flag);
-        else if(op=="clear_progress")candidate.erase(flag);
-        else if(!candidate.erase(flag))candidate.insert(flag);
-        if(candidate!=progressFlags){
+        const bool enabled=op=="set_progress"||(op=="toggle_progress"&&!campaign.mapFlag(flag));
+        auto progress=campaign;
+        if(progress.setMapFlag(flag,enabled,mapProgress.at("flags"))){
             auto terrain=attributes;
             std::copy(scene.attributes.begin(),scene.attributes.end(),terrain.begin());
-            applyProgressTo(terrain,mapId,candidate);
+            applyProgressTo(terrain,mapId,progress);
             attributes=std::move(terrain);
-            progressFlags=std::move(candidate);
+            campaign=std::move(progress);
         }
     }
     else if(op=="increment_conversation"||op=="set_conversation"){
         const auto group=instruction.at("group").get<std::string>();
         const auto& declaration=npcDialogues.at("groups").at(group);
-        const auto& order=declaration.at("order");
-        if(op=="set_conversation"){
-            const auto stage=instruction.at("stage").get<std::string>();
-            if(!declaration.at("profiles").contains(stage))throw std::runtime_error("Unknown NPC dialogue stage");
-            conversationStages[group]=stage;
-        }else{
-            const auto current=conversationStages.count(group)?conversationStages.at(group):order.at(0).get<std::string>();
-            const auto found=std::find(order.begin(),order.end(),Json(current));
-            if(found==order.end()||std::next(found)==order.end())throw std::runtime_error("NPC dialogue has no next stage: "+group);
-            conversationStages[group]=std::next(found)->get<std::string>();
-        }
+        if(op=="set_conversation")campaign.setConversationStage(group,instruction.at("stage").get<std::string>(),declaration);
+        else campaign.advanceConversation(group,declaration);
     }
     else if(op=="set_npc_visibility"){
-        const unsigned map=unsigned(json_checks::bounded(instruction.at("map"),65535));
-        const auto& rows=npcScenes.at("maps").at(std::to_string(map)).at("actors");
-        std::set<std::string> declared,visible;
-        for(const auto& row:rows)declared.insert(row.at("name").get<std::string>());
-        for(const auto& value:instruction.at("visible")){
-            const auto name=value.get<std::string>();
-            if(!declared.count(name)||!visible.insert(name).second)throw std::runtime_error("Invalid NPC visibility target: "+name);
-        }
+        const auto map=unsigned(json_checks::bounded(instruction.at("map"),65535));
+        const auto& declaration=npcScenes.at("maps").at(std::to_string(map));
+        auto progress=campaign;
+        progress.setMapNpcVisibility(map,instruction.at("visible"),declaration);
         if(map==mapId){
             auto candidate=instances.snapshot();
-            for(auto& actor:candidate.actors)if(declared.count(actor.name))
-                actor.visibility=visible.count(actor.name)?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
+            for(auto& actor:candidate.actors)if(actor.source==SceneActorSource::Map)
+                actor.visibility=progress.mapNpcVisible(map,actor.name,false)?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
             instances.restore(std::move(candidate));
         }
-        npcVisibility[map]=std::move(visible);
+        campaign=std::move(progress);
     }
     else return false;
     return true;

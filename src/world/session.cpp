@@ -56,7 +56,7 @@ void WorldSession::newGame(){
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
-    progressFlags.clear();conversationStages.clear();npcVisibility.clear();std::fill(attributes.begin(),attributes.end(),0);
+    std::fill(attributes.begin(),attributes.end(),0);
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();error.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=lastAudio=0;characterPaletteShift=-7;currentMusic=-1;audioRequests.clear();
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
@@ -86,11 +86,16 @@ void WorldSession::newGame(){
     targetPalette=WorldView::palette(scene);livePalette.fill(0);
     requestAudio(events.at("map_music").at(std::to_string(mapId)));startEvent(mapId,start.at("event"));eventReady=false;
 }
-void WorldSession::applyProgress(){
-    applyProgressTo(attributes,mapId,progressFlags);
+std::vector<uint8_t> WorldSession::terrainWithStoryProgress() const {
+    auto terrain=scene.attributes;
+    applyMapProgress(mapProgress,mapId,campaign,terrain);
+    return terrain;
 }
-void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,const std::set<std::string>& flags) const {
-    applyMapProgress(mapProgress,map,flags,target);
+void WorldSession::applyProgress(){
+    applyProgressTo(attributes,mapId,campaign);
+}
+void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,const Campaign& progress) const {
+    applyMapProgress(mapProgress,map,progress,target);
     for(const auto& treasure:inventory.worldTreasures(map)){
         if(treasure.cell>=target.size())throw std::runtime_error("Treasure cell out of range");
         if(treasure.collected)target[treasure.cell]=0x50;

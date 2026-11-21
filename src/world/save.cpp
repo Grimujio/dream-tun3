@@ -54,12 +54,10 @@ Json WorldSession::saveContentIdentity() const {
 }
 
 Json WorldSession::fieldState() const {
-    Json visibility=Json::object();
-    for(const auto& entry:npcVisibility)visibility[std::to_string(entry.first)]=entry.second;
     Json roles=Json::object();
     for(const auto& entry:roleVisibility)
         roles[entry.first]=entry.second==SceneActorVisibility::Visible?"visible":entry.second==SceneActorVisibility::Hidden?"hidden":"blink";
-    return {{"frame",frame},{"map",mapId},{"visual",visualId},{"node",node},{"commands",commands},{"transitions",transitions},
+    Json result={{"frame",frame},{"map",mapId},{"visual",visualId},{"node",node},{"commands",commands},{"transitions",transitions},
         {"last_operation",lastOperation},{"last_event",lastEvent},{"last_message",lastMessage},{"last_audio",lastAudio},{"current_music",currentMusic},
         {"camera",camera.snapshot()},{"walk_speed",walkSpeed},
         {"freeze_walk_animation",freezeWalkAnimation},{"role_visibility",roles},
@@ -68,7 +66,6 @@ Json WorldSession::fieldState() const {
         {"text_ink",textInk},{"selector",selector},{"gold",gold},{"battle_display",battleDisplay},
         {"visible_scene_objects",visibleSceneObjects},{"presented_party_roles",presentedPartyRoles},
         {"remembered_formation",rememberedFormation},
-        {"progress_flags",progressFlags},{"conversation_stages",conversationStages},{"npc_visibility",visibility},
         {"palette",livePalette},{"target_palette",targetPalette},
         {"character_palette_shift",characterPaletteShift},{"screen_overlay",screenOverlay},
         {"field_state",field.snapshot()},{"field_wave",fieldWave.snapshot()},{"palette_pulse",palettePulse.snapshot()},
@@ -77,6 +74,8 @@ Json WorldSession::fieldState() const {
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},
         {"pending_event",pendingEvent},{"delay",delay},{"event_ready",eventReady},{"interaction_cell",interactionCell},
         {"pending_battle",pendingBattleFormation?Json(*pendingBattleFormation):Json(nullptr)}};
+    result.update(campaign.encodeWorldProgress());
+    return result;
 }
 
 Json WorldSession::checkpoint() const {
@@ -187,51 +186,12 @@ void WorldSession::restoreField(const Json& value){
             throw std::runtime_error("Unknown or duplicate presented party role");
     }
     for(const auto id:rememberedFormation)if(id)roster.character(id);
-    progressFlags.clear();
-    const auto& savedFlags=value.at("progress_flags");
-    const auto& declaredFlags=mapProgress.at("flags");
-    if(!savedFlags.is_array()||savedFlags.size()>declaredFlags.size())
-        throw std::runtime_error("Invalid world progress flags");
-    for(const auto& entry:savedFlags){
-        const auto flag=entry.get<std::string>();
-        if(std::find(declaredFlags.begin(),declaredFlags.end(),Json(flag))==declaredFlags.end()
-           ||!progressFlags.insert(flag).second)
-            throw std::runtime_error("Unknown or duplicate world progress flag");
-    }
-    conversationStages.clear();
-    const auto& stages=value.at("conversation_stages");
-    if(!stages.is_object()||stages.size()>npcDialogues.at("groups").size())
-        throw std::runtime_error("Invalid NPC dialogue state");
-    for(const auto& row:stages.items()){
-        const auto stage=row.value().get<std::string>();
-        if(!npcDialogues.at("groups").contains(row.key())
-           ||!npcDialogues.at("groups").at(row.key()).at("profiles").contains(stage))
-            throw std::runtime_error("Unknown NPC dialogue stage");
-        conversationStages[row.key()]=stage;
-    }
-    npcVisibility.clear();
-    const auto& visibility=value.at("npc_visibility");
-    if(!visibility.is_object()||visibility.size()>npcScenes.at("maps").size())
-        throw std::runtime_error("Invalid NPC visibility table");
-    for(const auto& row:visibility.items()){
-        size_t used=0;const auto id=std::stoul(row.key(),&used);
-        if(used!=row.key().size()||id>65535||std::to_string(id)!=row.key()||!npcScenes.at("maps").contains(row.key()))
-            throw std::runtime_error("Unknown NPC visibility map");
-        std::set<std::string> declared,shown;
-        for(const auto& actor:npcScenes.at("maps").at(row.key()).at("actors"))
-            declared.insert(actor.at("name").get<std::string>());
-        if(!row.value().is_array())throw std::runtime_error("Invalid NPC visibility list");
-        for(const auto& name:row.value()){
-            const auto actor=name.get<std::string>();
-            if(!declared.count(actor)||!shown.insert(actor).second)throw std::runtime_error("Invalid visible NPC actor");
-        }
-        npcVisibility[unsigned(id)]=std::move(shown);
-    }
+    campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     numbers(value.at("palette"),livePalette,65535);
     numbers(value.at("target_palette"),targetPalette,65535);
     std::fill(attributes.begin(),attributes.end(),0);
     std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());
-    applyProgressTo(attributes,mapId,progressFlags);
+    applyProgressTo(attributes,mapId,campaign);
     characterPaletteShift=signedNumber(value.at("character_palette_shift"),-7,7);
     screenOverlay=boolean(value.at("screen_overlay"));
     field.restore(value.at("field_state"),mapId);

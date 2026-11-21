@@ -143,7 +143,7 @@ struct WorldScenarioTestAccess {
     static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2);w.commitPartyChange(party.snapshot());}
     static const Json& flags(const WorldSession& w){return w.mapProgress.at("flags");}
     static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}
-    static std::string conversation(const WorldSession& w,const std::string& group){return w.conversationStages.at(group);}
+    static std::string conversation(const WorldSession& w,const std::string& group){return w.storyProgress().conversationStage(group,conversations(w).at(group));}
     static Json visibleNpcs(const WorldSession& w){Json result=Json::array();for(const auto& actor:w.instances.snapshot().actors)if(actor.reference.kind==SceneActorKind::Npc)result.push_back(actor.name);return result;}
     static void program(WorldSession& w,const Json& nodes,const std::string& entry){
         for(const auto& node:nodes)validateEventNodeShape(node);

@@ -22,6 +22,12 @@ struct WorldScenarioTestAccess {
         bool immediate=false;if(!world.executeSceneAction(instruction,immediate))throw std::runtime_error("Missing scene executor");
         world.applySceneParticipants(instruction);
     }
+    static void transition(WorldSession& world,unsigned map,unsigned visual){
+        std::string next;
+        world.executeEventAction({{"op","prepare_scene"},{"map",map},{"visual",visual}},0,next);
+        world.executeEventAction({{"op","commit_scene"}},0,next);
+    }
+    static uint8_t terrain(const WorldSession& world,unsigned cell){return world.attributes.at(cell);}
     static void participants(WorldSession& world,const Json& instruction){world.applySceneParticipants(instruction);}
     static bool moving(const WorldSession& world){return world.pendingMotion.has_value()||world.motion.busy();}
     static void tick(WorldSession& world){++world.frame;world.updateMotion();}
@@ -103,6 +109,39 @@ int main(int argc,char** argv){try{
         Access::message(world,message);check(world.message().profile==ordinary,"Choice callback leaked into ordinary dialogue");
         Access::cleanup(world);check(!world.sceneActors().contains(primaryPlacement.at("actor"))&&!world.sceneActors().contains(guestPlacement.at("actor"))&&world.party().encode()==permanent,"Participants changed permanent records or survived cleanup");++combinations;
     }
+    // Two representative map entries use the same progress as the live event handlers.
+    tt::WorldSession progress(content);Access::prepare(progress);
+    Access::transition(progress,262,268);
+    const auto& actors=progress.sceneActors().snapshot().actors;
+    const auto npc=std::find_if(actors.begin(),actors.end(),[](const auto& actor){
+        return actor.source==tt::SceneActorSource::Map&&actor.visibility==tt::SceneActorVisibility::Visible;
+    });
+    check(npc!=actors.end(),"Map progress fixture needs a visible NPC");
+    const auto npcName=npc->name;
+    Access::sceneAction(progress,{{"op","set_npc_visibility"},{"map",262},{"visible",tt::Json::array()}});
+    check(!progress.storyProgress().mapNpcVisible(262,npcName,true)&&
+          progress.sceneActors().actor(npcName).visibility==tt::SceneActorVisibility::Hidden,
+          "NPC progress did not update the active layout");
+    const std::string flag=u8"进度·区域02事件002·步骤030";
+    constexpr unsigned cell=192;
+    Access::transition(progress,512,512);
+    const auto initialTerrain=Access::terrain(progress,cell);
+    Access::sceneAction(progress,{{"op","set_progress"},{"flag",flag}});
+    check(progress.storyProgress().mapFlag(flag)&&initialTerrain!=18&&Access::terrain(progress,cell)==18,
+          "Map progress did not update the live terrain");
+    Access::sceneAction(progress,cast);
+    Access::cleanup(progress);
+    check(!progress.sceneActors().contains(primaryPlacement.at("actor"))&&progress.storyProgress().mapFlag(flag),
+          "Scene teardown did not preserve persistent map progress");
+    Access::transition(progress,262,268);
+    check(progress.sceneActors().actor(npcName).visibility==tt::SceneActorVisibility::Hidden,
+          "Map entry did not derive the saved NPC visibility policy");
+    Access::transition(progress,512,512);
+    check(Access::terrain(progress,cell)==18,"Map entry did not reapply the progress terrain");
+    Access::sceneAction(progress,{{"op","clear_progress"},{"flag",flag}});
+    check(!progress.storyProgress().mapFlag(flag)&&Access::terrain(progress,cell)==initialTerrain,
+          "Clearing progress did not rederive the base terrain");
+
     // Real dialogue input retains explicit speaker reset/inheritance and yes/no.
     tt::WorldSession dialogueWorld(content);Access::prepare(dialogueWorld,false,false,false);
     const auto glyph=program.at("dialogues").at(0).at("segments").at(0).at("tokens").at(0);

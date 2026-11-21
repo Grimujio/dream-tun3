@@ -5,7 +5,10 @@
 
 namespace tt {
 struct WorldScenarioTestAccess {
-    static unsigned answer(const WorldSession& world){return world.campaign.encode().at("state").at(u8"问话任务/回答");}
+    static unsigned answer(const WorldSession& world){return world.storyProgress().variable(u8"问话任务/回答");}
+    static std::string stage(const WorldSession& world,const std::string& group){
+        return world.storyProgress().conversationStage(group,world.npcDialogues.at("groups").at(group));
+    }
     static unsigned quantity(const WorldSession& world,unsigned item=45){return world.inventory.quantity(item);}
     static unsigned gold(const WorldSession& world){return world.gold;}
     static void initialFunds(WorldSession& world,unsigned amount){world.gold=amount;}
@@ -106,6 +109,22 @@ int main(int argc,char** argv){try{
             const auto finalPose=candidate.sceneActors().actor(actor).position;
             check(finalPose.pose==pose.pose&&finalPose.direction==pose.direction,"Service lost facing restoration");
         }
+        const std::string progressGroup=u8"夹具会话阶段";
+        tt::WorldSession progression(content);progression.newGame();stabilize(progression);
+        Access::service(progression,actor,progressGroup,false);
+        check(Access::stage(progression,progressGroup)==u8"初次","Conversation did not start at its declared first stage");
+        interact(progression);
+        check(progression.message().profile.at("segments").size()==1,"First stage chose the wrong profile");
+        for(unsigned frame=0;frame<5000&&!progression.canSave()&&progression.failure().empty();++frame)
+            progression.step(frame%17==0?64:0);
+        check(progression.canSave()&&progression.failure().empty()&&Access::stage(progression,progressGroup)==u8"再次",
+              "Conversation event failed to advance the named stage");
+        const auto progressionSave=output/"progression.json";
+        progression.saveFile(progressionSave);
+        auto resumed=tt::WorldSession::fromSave(content,progressionSave);
+        check(Access::stage(*resumed,progressGroup)==u8"再次","Saved conversation lost its stage");
+        interact(*resumed);
+        check(resumed->message().profile.at("segments").size()==2,"NPC did not use the advanced stage on the next interaction");
         // Static continuation and reward references are rejected at resource compilation.
     }
     std::cout<<"PASS constructed named NPC choice/direct/end, services, v7 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";

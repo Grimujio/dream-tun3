@@ -65,8 +65,7 @@ void WorldSession::interact(){
         if(!dialogues.contains(npc.position.conversation))
             throw std::runtime_error("NPC conversation is not declared: "+npc.position.conversation);
         const auto& group=dialogues.at(npc.position.conversation);
-        const auto stage=conversationStages.count(npc.position.conversation)
-            ?conversationStages.at(npc.position.conversation):group.at("order").at(0).get<std::string>();
+        const auto stage=campaign.conversationStage(npc.position.conversation,group);
         startDialogue(group.at("profiles").at(stage),false,npc.name);
         return;
     }

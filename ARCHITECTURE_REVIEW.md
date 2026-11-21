@@ -26,7 +26,7 @@
 - 定位：`src/world/session.cpp; include/tt/world/session.hpp`。
 - 方案：提取流程状态及进入/退出操作，明确可并发表现与互斥游戏流程，保留既定暂停和输入语义。
 - 清理：删除被主流程状态取代的布尔组合与跳转式调度链；可并行效果不塞入一个巨大流程枚举。
-- 前置：C21,C47。
+- 前置：C21。
 - 验收：菜单进退、转场、对白到战斗及异常返回；少量代表集成。 输入归属与进入退出明确，无新旧流程双轨。
 - 提交：`refactor(world): model session flow transitions`。
 
@@ -273,16 +273,3 @@
 - 前置：C36。
 - 验收：从编辑源可重复生成资源包，运行包不依赖源 JSON 目录；代表地图、战斗及音频行为保持，资源缺失/版本不支持在首次打开时反馈；包完整性检查放在构建/打包阶段，不在正常资源查询时重复执行。
 - 提交：`build(resources): ship compiled content in indexed packs`。
-
-## C47
-
-**集中现有长期剧情进度**
-
-- 目标：优先在 Campaign 内整理私有进度，各类事实保留语义，删除 WorldSession 的重复所有权。
-- 问题：Campaign 的 values/consumed 与 WorldSession 的 progressFlags/conversationStages/npcVisibility 分散维护长期事实。
-- 定位：`include/tt/story/campaign.hpp; include/tt/world/session.hpp; src/story/campaign.cpp; src/story/event_actions.cpp; src/world/map_progress.cpp; src/story/npc_conversations.cpp; src/world/npcs.cpp`。
-- 方案：建立具名进度查询与操作，将五类事实收拢到同一所有者；保留各自语义，不简单合成无类型字典。事件运行位置与临时场景显隐独立，地图属性和 NPC 布局由进度派生；切换全部生产、读取及现有序列化调用，删除旧状态副本。不新增存档兼容或迁移工作。
-- 清理：删除原长期进度副本与重复写入，临时演出状态和派生地图缓存不合并进长期事实。
-- 前置：—。
-- 验收：正常事件改变变量、消耗触发、推进会话和地图进度；少量代表地图验证派生结果，测试不直写底层容器。
-- 提交：`refactor(story): own persistent progress in one model`。

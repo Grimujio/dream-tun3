@@ -45,6 +45,8 @@ public:
     const PartyRoster& party() const {return roster;}
     const SceneActors& sceneActors() const {return instances;}
     const Scene& map() const {return scene;}
+    const Campaign& storyProgress() const {return campaign;}
+    std::vector<uint8_t> terrainWithStoryProgress() const;
     const WorldDialogue& message() const {return dialogue;}
     const OriginalBattle& battle() const {return combat.runtime();}
     const WorldInteraction& interaction() const {return interactions.current();}
@@ -107,9 +109,6 @@ private:
     std::array<CharacterId,PartyRoster::formationCapacity> rememberedFormation{};
     struct PreparedScene {unsigned map,visual;Scene scene;};
     std::optional<PreparedScene> preparedScene;
-    std::set<std::string> progressFlags;
-    std::map<std::string,std::string> conversationStages;
-    std::map<unsigned,std::set<std::string>> npcVisibility;
     std::vector<uint8_t> attributes=std::vector<uint8_t>(4096,0);
     std::array<uint16_t,64> targetPalette{},livePalette{};
     WorldDialogue dialogue;
@@ -150,7 +149,7 @@ private:
     SceneActors planNpcLayout(unsigned map,const SceneActors& actors) const;
     void updateNpcRoaming();
     void applyProgress();
-    void applyProgressTo(std::vector<uint8_t>& target,unsigned map,const std::set<std::string>& flags) const;
+    void applyProgressTo(std::vector<uint8_t>& target,unsigned map,const Campaign& progress) const;
     void requestAudio(unsigned command);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);

@@ -12,8 +12,8 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="battle"){battleOutcomes=ins.value("outcomes",Json::object());beginBattle(uint16_t(value));}
     else if(op=="message")beginMessage(ins.at("dialogue"),ins.value("choice",false));
     else if(op=="dialogue")startDialogue(ins.at("profile"),true);
-    else if(op=="set_variable")campaign.set(ins.at("key"),value);
-    else if(op=="increment_variable")campaign.increment(ins.at("key"),value);
+    else if(op=="set_variable")campaign.setVariable(ins.at("key"),value);
+    else if(op=="increment_variable")campaign.incrementVariable(ins.at("key"),value);
     else if(op=="grant_item")next=ins.at(inventory.add(value)?"success":"failure");
     else if(op=="reward")interactions.openTreasure(decodeReward(ins.at("reward")),ins.at("from_backup").get<bool>(),false);
     else if(op=="cast_actors")stageNativeCast(ins.at("operations"));
@@ -106,7 +106,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         }
         auto npcs=planNpcLayout(destination,actors);
         // Keep the unused workspace tail, as the original transition did.
-        auto terrain=attributes;std::copy(candidate.attributes.begin(),candidate.attributes.end(),terrain.begin());applyProgressTo(terrain,destination,progressFlags);
+        auto terrain=attributes;std::copy(candidate.attributes.begin(),candidate.attributes.end(),terrain.begin());applyProgressTo(terrain,destination,campaign);
         auto nextField=field;nextField.load(destination);
         const auto palette=WorldView::palette(candidate);
         // All fallible resource/planning work precedes publication. A rejected

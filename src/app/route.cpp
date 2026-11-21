@@ -1,5 +1,4 @@
 #include "tt/world/session.hpp"
-#include "tt/world/map_progress.hpp"
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -12,7 +11,7 @@ constexpr uint8_t keys[4]={1,2,4,8};
 int cell(int value){return value/32-(value%32<0?1:0);}
 struct Route {
     tt::WorldSession world;
-    tt::Json events,progress,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
+    tt::Json events,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
     struct TacticPolicy {
         unsigned character,skill;
         std::vector<unsigned> encounters;
@@ -29,7 +28,7 @@ struct Route {
     bool usedB=false,usedBNavigation=false;
     std::string leaderRole,lastNode;
     Route(const tt::Content& content,unsigned maximum):world(content),limit(maximum){
-        tt::ResourceBundle resources(content);events=resources.json("original_events.json");progress=resources.json("map_progress.json");
+        tt::ResourceBundle resources(content);events=resources.json("original_events.json");
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
     const tt::ScenePosition& position() const {
@@ -93,9 +92,7 @@ struct Route {
     std::vector<int> path(int targetX,int targetY) const {
         const auto& scene=world.map();const auto& at=position();
         if(targetX<0||targetY<0||targetX>=scene.width||targetY>=scene.height)throw std::runtime_error("Route target outside current map");
-        auto terrain=scene.attributes;const auto state=world.observe();
-        std::set<std::string> flags;for(const auto& flag:state.at("progress_flags"))flags.insert(flag.get<std::string>());
-        tt::applyMapProgress(progress,map(),flags,terrain);
+        const auto terrain=world.terrainWithStoryProgress();
         std::set<int> occupied;
         for(const auto& actor:world.sceneActors().snapshot().actors){
             if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.visibility==tt::SceneActorVisibility::Hidden)continue;
@@ -285,8 +282,7 @@ struct Route {
                     throw std::runtime_error("Route position assertion failed");
             }
             else if(op=="expect_progress"){
-                const auto flags=world.observe().at("progress_flags");
-                if(std::find(flags.begin(),flags.end(),instruction.at("flag"))==flags.end())
+                if(!world.storyProgress().mapFlag(instruction.at("flag").get<std::string>()))
                     throw std::runtime_error("Route progress assertion failed");
             }
             else if(op=="expect_party"){if(!world.party().inParty(instruction.at("character").get<unsigned>()))throw std::runtime_error("Route party assertion failed");}

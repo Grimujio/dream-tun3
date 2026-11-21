@@ -17,10 +17,8 @@ Json WorldSession::observe() const {
     Json roleVisibilityState=Json::object();
     for(const auto& entry:roleVisibility)
         roleVisibilityState[entry.first]=entry.second==SceneActorVisibility::Visible?"visible":entry.second==SceneActorVisibility::Hidden?"hidden":"blink";
-    Json npcVisibilityState=Json::object();
-    for(const auto& entry:npcVisibility)npcVisibilityState[std::to_string(entry.first)]=entry.second;
     const auto attributesCrc=checksum32(std::string(reinterpret_cast<const char*>(attributes.data()),attributes.size()));
-    return {{"frame",frame},{"map",mapId},{"visual",visualId},{"camera",camera.snapshot()},
+    Json result={{"frame",frame},{"map",mapId},{"visual",visualId},{"camera",camera.snapshot()},
         {"node",node},{"commands",commands},{"transitions",transitions},{"error",error},{"last_operation",lastOperation},{"last_message",lastMessage},{"last_event",lastEvent},
         {"event",Json::array({eventRunning,eventReady,delay,pendingEvent})},
         {"motion",{{"kind",unsigned(motion.snapshot().kind)},{"status",unsigned(motion.snapshot().status)},{"paths",motionPaths},
@@ -30,8 +28,7 @@ Json WorldSession::observe() const {
         {"remembered_formation",rememberedFormation},{"characters",characters},
         {"animation",{{"frozen",freezeWalkAnimation},{"disabled",disabledAnimationRoles}}},
         {"role_visibility",roleVisibilityState},
-        {"selector",selector},{"gold",gold},{"loot",lootProgress.encode()},{"progress_flags",progressFlags},
-        {"conversation_stages",conversationStages},{"npc_visibility",npcVisibilityState},{"attributes_crc32",attributesCrc},
+        {"selector",selector},{"gold",gold},{"loot",lootProgress.encode()},{"attributes_crc32",attributesCrc},
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},{"reaction",reaction.snapshot()},{"visible_scene_objects",visibleSceneObjects},{"screen_overlay",screenOverlay},{"field",field.snapshot()},{"wave",fieldWave.snapshot()},{"pulse",palettePulse.snapshot()},
         {"flash",flash.snapshot()},{"live_palette",livePalette},{"target_palette",targetPalette},{"fade",Json::array({fadeMode,fadeStep,fadeMask,fadeRate,characterPaletteShift})},
         {"audio",audioRequests},{"last_audio",lastAudio},{"music",currentMusic},{"inventory",inventory.snapshot()},
@@ -39,5 +36,7 @@ Json WorldSession::observe() const {
             {"closing",dialogue.closing},{"close_frame",dialogue.closeFrame},{"waiting",dialogue.waiting},{"choice",dialogue.choice},{"count",dialogue.count},{"origin",dialogue.origin},
             {"speed",dialogue.speed},{"speaker",dialogue.speaker},{"npc_actor",dialogue.npcActor},{"placement",dialogue.placement},
             {"glyphs",dialogue.glyphs},{"ink",dialogue.ink},{"text_ink",textInk}}}};
+    result.update(campaign.encodeWorldProgress());
+    return result;
 }
 }
