@@ -1,21 +1,23 @@
-# 项目状态
+# 当前项目状态
 
-## 当前任务
+## 当前推进
 
-- 下一项 C35，把 Windows 冒烟驱动和报告迁离正式客户端入口。
+- 剩余架构任务及前置见 TASKS.md。下一项为 C36，跟踪资源输入与构建产物。
+- 当前没有已确认的架构任务阻断。
 
-## 验证与阻断
+## 实际验证
 
-- 所有 CMake 目标构建通过，正式应用链接成功。应用编译仅公开项目 `include`，YMFM 只进入实现目标；战斗和人物成长规则通过类型化目录装配。
-- 规则构建检查覆盖 21 个源文件和头文件。隔离类型探针实际编译通过；传递引入 UI、世界绘制、Windows 头和 Content JSON 的四个探针均被拒绝，日志给出源位置及包含链。
-- 7 项 CTest 通过，含通过正式会话运行的经济、战斗、音频和存档检查。`tunshi_inspect` 实际加载编译资源并读取 8 个角色。消除头文件传递依赖后补齐了实际序列化消费者的显式包含，初次失败留在 `build/architecture/c34-build*.log`。未运行全量 CTest。
+- Release 构建生成正式客户端与单独的 Windows 检查程序。开发检查中有 7 项 CTest 实际执行并通过，覆盖开始/继续、标题空闲、开场到地图及菜单、三个隔离存档、读档黑屏、损坏档保护、焦点暂停和音频设备。记录见 `build/architecture/c35-ctest.log`。
+- Windows 包逐项核对 4,619 个文件，从空工作目录以系统 PATH 启动客户端，确认正式窗口处理消息并退出。独立检查程序完成三槽存读、实际音频播放及暂停、从隔离存档启动。正式程序无冒烟报告和截图入口。
+- 本次为当前主机的自动抽样，未执行异机或人工完整流程。
 
 ## 当前指纹
 
 - 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
 - 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
 - 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
-- `tools/check_rule_dependencies.py` SHA256 `6cb03ba85d10af063c052ea583b33de538c3aec19a20ebdf096d5f5446a14ec8`
-- `CMakeLists.txt` SHA256 `0f75d9c30a38524290825081b651b995c3387bcd187af7f8bb4c7013b2af808a`
-- `include/tt/original_combat.hpp` SHA256 `9232ee8fd69169fe0a509b7b893c1691a3d5d8cb79d3faea0b28122d955e3b56`
-- `build/architecture/tunshi_game.exe` SHA256 `5fbbfd75880c9353bd183a8e9c21b31cc790ebbc2ec0ee0b5cd140cf0c8828bd`
+- `src/app/windows.cpp` SHA256 `2045bed241e0d38b59a2f7c5b91ae0ea951a7078dce34eea1c5c8ba438ef3991`
+- `src/app/windows_application.hpp` SHA256 `cf66a49090fb643af147d550eef3249070e5a901729a137be6e152e7ed8d780d`
+- `tests/windows_smoke.cpp` SHA256 `6fcf870703dd1ee68220b7731f156b3cb2c6b97bf1222e2d57b3a36a62492acd`
+- `build/architecture/tunshi_game.exe` SHA256 `3c85860727ac0e265a6b1ff03d830bbe0120435238a59da839064889d7c25f4d`
+- `build/architecture/package-c35-final/package-manifest.json` SHA256 `a53b5deba7a969c633c05ce8a9091fec28c3172a67f6acfeadaa71e942a5ab59`

@@ -39,6 +39,9 @@ try {
     $packageManifest = Join-Path $packageRoot 'package-manifest.json'
     if ((File-Hash $packageManifest) -ne $kit.package_manifest_sha256) { throw 'Package manifest differs from the selected candidate' }
     if ((File-Hash (Join-Path $kitRoot 'verify_windows_package.ps1')) -ne $kit.verifier_sha256) { throw 'Acceptance checker differs from its manifest' }
+    $runner = Join-Path $kitRoot 'tunshi_windows_checks.exe'
+    if ((File-Hash $runner) -ne $kit.test_runner_sha256) { throw 'Smoke driver differs from its manifest' }
+    $content = Join-Path $packageRoot 'content'
     $manifest = Get-Content -LiteralPath $packageManifest -Raw -Encoding UTF8 | ConvertFrom-Json
     $checked = 0
     foreach ($entry in $manifest.files) {
@@ -66,16 +69,16 @@ try {
     try {
         $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
         $report.system_path_only = $true
-        foreach ($mode in @('records','audio','load')) {
+        $saved = $null
+        foreach ($mode in @('launch','records','audio','load')) {
             $modeRoot = Join-Path $resultRoot $mode
-            $flag = if ($mode -eq 'load') { '--smoke-load' } else { '--smoke-' + $mode }
-            $arguments = @($flag, '--output-dir', (Quoted $modeRoot))
+            $inputPath = if ($mode -eq 'launch') { Join-Path $packageRoot 'tunshi_game.exe' } else { $content }
+            $arguments = @($mode, (Quoted $inputPath), (Quoted $modeRoot))
             if ($mode -eq 'load') {
-                $saved = Join-Path $resultRoot 'records/saves/slot1.json'
-                if (-not (Test-Path -LiteralPath $saved)) { throw 'The isolated record check did not create a save' }
-                $arguments += @('--load', (Quoted $saved))
+                if (-not $saved -or -not (Test-Path -LiteralPath $saved)) { throw 'The isolated record check did not create a save' }
+                $arguments += @(Quoted $saved)
             }
-            $process = Start-Process -FilePath (Join-Path $packageRoot 'tunshi_game.exe') -ArgumentList $arguments -WorkingDirectory $work -WindowStyle Hidden -PassThru
+            $process = Start-Process -FilePath $runner -ArgumentList $arguments -WorkingDirectory $work -WindowStyle Hidden -PassThru
             if (-not $process.WaitForExit(45000)) {
                 $null = $process.CloseMainWindow()
                 if (-not $process.WaitForExit(2000)) { $process.Kill(); $process.WaitForExit() }
@@ -84,6 +87,8 @@ try {
             $process.Refresh()
             $result = Get-Content -LiteralPath (Join-Path $modeRoot 'report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
             if ($process.ExitCode -ne 0 -or -not $result.passed -or $result.real_user_saves_used) { throw ('Check failed: ' + $mode) }
+            if ($mode -eq 'records') { $saved = Join-Path $modeRoot ($result.save_directory + '/slot1.json') }
+            if ($mode -eq 'launch' -and -not $result.message_loop_verified) { throw 'Packaged client did not enter its message loop' }
             if ($mode -eq 'audio' -and (-not $result.device_available -or $result.device_played_samples -le 0 -or -not $result.pause_verified)) { throw 'Audio output or pause check failed' }
             if ($mode -eq 'load' -and -not $result.startup_checkpoint_loaded) { throw 'Isolated save startup failed' }
             # Keep the small host/device result; world-state dumps stay in mode reports.

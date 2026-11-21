@@ -120,6 +120,8 @@ python tools/resource_build.py compile --output build/local/resources
 .\build\local\tunshi_game.exe --content build/local/resources
 ```
 
+Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest 运行 `windows_startup`、`windows_opening`、`windows_world`、`windows_records` 和 `windows_audio`。检查指定交付包时，使用 `tunshi_windows_checks.exe launch <包内客户端> <检查输出>` 验证正式消息循环，或使用 `tunshi_windows_checks.exe records <包内 content> <检查输出>` 测试隔离存档。检查程序只用于开发与验收。
+
 交付包中的 `tunshi_game.exe` 可直接启动，随包资源位于 `content/`；首次保存会在程序旁生成选中槽位的 `slot1.json`、`slot2.json` 或 `slot3.json`。包内不预置存档。当前使用 v7 存档，不以资源包校验值阻止读取，仍检查文件完整性、格式和实际人物/物品/剧情引用。
 
 | 按键 | 操作 |
