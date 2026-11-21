@@ -137,6 +137,12 @@ python tools/resource_build.py compile --output build/local/resources
 
 ## 检查与打包
 
+编辑剧情、地图触发器和资源引用时，先运行声明检查。可用 `--source` 指定编辑资源目录。此命令无需 Pillow，跳过图像、声音转换和资源写入。
+
+```powershell
+python tools/resource_build.py check
+```
+
 ```powershell
 ctest --test-dir build/local --output-on-failure -j 1
 python tools/package_game.py --executable build/local/tunshi_game.exe --content build/local/resources --output build/package --runtime-license third_party/runtime/COPYING.MinGW-w64-runtime.txt

@@ -4,12 +4,12 @@ import csv
 import io
 import json
 import struct
-from PIL import Image
 from resource_pipeline import safe, read_json, decode_cell, encode_cell
 from editable_assets import pack_tiles, open_indices, compile_scene
 
 
 def mono_image(raw):
+    from PIL import Image
     image=Image.new('P',(16,16)); image.putpalette([0,0,0,255,255,255]+[0]*762)
     for y in range(16):
         bits=(raw[(y//8)*16+y%8]<<8)|raw[(y//8)*16+8+y%8]
@@ -18,6 +18,7 @@ def mono_image(raw):
 
 
 def mono_bytes(path):
+    from PIL import Image
     image=Image.open(path);image.load()
     if image.mode!='P' or image.size!=(16,16) or max(image.tobytes())>1:
         raise ValueError(f'{path}: expected indexed 16x16 monochrome PNG with indices 0/1')
@@ -37,8 +38,12 @@ def sprite_encode(doc):
     return struct.pack('>hhHH',doc['x'],doc['y'],doc['preserved_word'],encode_cell(doc['attribute']))
 
 
+def remaining_entries(source):
+    return read_json(source/'manifest.json')['entries']
+
+
 def compiled_remaining(source):
-    for e in read_json(source/'manifest.json')['entries']:
+    for e in remaining_entries(source):
         p=safe(source,e['source']);codec=e['codec']
         if codec=='scene':
             for filename,data in compile_scene(p).items():yield e['name']+'/'+filename,data
@@ -101,7 +106,7 @@ def decode_combat_equipment(document):
     document['schema'] = 2
 
 
-def compiled_documents(source):
+def document_declarations(source):
     from unicode_font import register
     documents={};glyphs={}
     def character(char, location):
@@ -128,10 +133,20 @@ def compiled_documents(source):
             commands=doc['battle']['command_fonts']
             for i in range(0,len(commands),5):
                 for j in (0,2):commands[i+j]=character(commands[i+j],name+'/command_fonts')
-            e=doc['battle']['list_digits'];n,c=e['tiles'],e['columns'];doc['battle']['list_digits']=pack_tiles(open_indices(safe(source,e['tile_source']),(c*8,((n+c-1)//c)*8)),n,c).hex()
         documents[name]=doc
     documents['font_glyphs.json']={'schema':1,'glyphs':glyphs}
     yield from documents.items()
+
+
+def compiled_documents(source):
+    for name, doc in document_declarations(source):
+        if name == 'original_interface.json':
+            digits = doc['battle']['list_digits']
+            count, columns = digits['tiles'], digits['columns']
+            size = (columns * 8, ((count + columns - 1) // columns) * 8)
+            image = open_indices(safe(source, digits['tile_source']), size)
+            doc['battle']['list_digits'] = pack_tiles(image, count, columns).hex()
+        yield name, doc
 
 
 def validate_psg(doc):

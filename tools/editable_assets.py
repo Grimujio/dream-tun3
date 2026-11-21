@@ -2,7 +2,6 @@
 import json
 import struct
 from pathlib import Path
-from PIL import Image
 from asset_attributes import encode_cell
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +19,7 @@ def write_json(path, data):
 
 
 def indexed_image(width, height, colors=None):
+    from PIL import Image
     image = Image.new('P', (width, height))
     palette = colors or [[i * 17] * 3 for i in range(16)]
     image.putpalette([v for color in palette for v in color] + [0] * (768 - len(palette) * 3))
@@ -41,6 +41,7 @@ def unpack_tiles(data, columns=16, colors=None):
 
 
 def open_indices(path, size):
+    from PIL import Image
     image = Image.open(path)
     image.load()
     if image.mode != 'P' or image.size != tuple(size):
@@ -68,8 +69,7 @@ def byte_grid(grid, width, height):
     return bytes(value for row in grid for value in row)
 
 
-def compile_scene(source):
-    data = read_json(source / 'scene.json')
+def scene_dimensions(data, source):
     width, height = data['width'], data['height']
     if data['schema'] != 2:
         raise ValueError(f'{source}/scene.json/schema: unsupported scene schema')
@@ -78,6 +78,18 @@ def compile_scene(source):
             raise ValueError(f'{source}/scene.json/{name}: expected integer in 1..255')
     if width*height>WORLD_ATTRIBUTE_CELLS:
         raise ValueError(f'{source}/scene.json/dimensions: exceeds native {WORLD_ATTRIBUTE_CELLS}-cell workspace')
+    return width, height
+
+
+def scene_trigger_inputs(data, source):
+    width, height = scene_dimensions(data, source)
+    return bytes((width, height)), byte_grid(data['attributes'], width, height)
+
+
+def compile_scene(source):
+    data = read_json(source / 'scene.json')
+    dimensions, attributes = scene_trigger_inputs(data, source)
+    width, height = dimensions
     metadata=bytearray(16)
     reserved=data['metadata_reserved_fields']
     if set(reserved)!={str(i) for i in (2,3,12,13,14,15)}:raise ValueError('Scene reserved metadata offsets changed')
@@ -86,7 +98,7 @@ def compile_scene(source):
     metadata[10:12]=bytes((data['entry']['direction'],data['entry']['pose']))
     if len(metadata) != 16:
         raise ValueError('Scene metadata length changed')
-    metadata[0:2] = bytes((width, height))
+    metadata[0:2] = dimensions
     metadata[6:10] = struct.pack('>HH', data['entry']['x'], data['entry']['y'])
     count, columns = data['tile_count'], data['tile_sheet_columns']
     image = open_indices(source / data['tile_sheet'], (columns * 8, ((count + columns - 1) // columns) * 8))
@@ -114,7 +126,7 @@ def compile_scene(source):
         if any(not 0 <= part['tile'] < count for part in data['blocks'][block]):
             raise ValueError('A used block refers outside the scene tile bank')
     return {'metadata.bin': bytes(metadata), 'palette.bin': struct.pack('>64H', *data['palette_words']),
-            'layout.bin': layout, 'attributes.bin': byte_grid(data['attributes'], width, height),
+            'layout.bin': layout, 'attributes.bin': attributes,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
 
 

@@ -69,8 +69,7 @@ def serialize_resources(files,documents):
     return files
 
 
-def build(source):
-    files,documents=source_data(source)
+def compile_declarations(source, files, documents):
     from economy_compiler import compile_economy
     economy_input={**files,**{name:encode_json(doc) for name,doc in documents.items()}}
     for name,data in compile_economy(source,economy_input).items():
@@ -79,7 +78,31 @@ def build(source):
     from combat_compiler import compile_skill_presentations
     compile_skill_presentations(documents)
     from mainline_compiler import compile_mainline
-    mainline_text=compile_mainline(source,documents)
+    return compile_mainline(source,documents)
+
+
+def compile_story_extensions(source, files):
+    from mainline_programs import compile_mainline_programs
+    additions,replacements=compile_mainline_programs(source,files)
+    files.update(additions);files.update(replacements)
+    from campaign_compiler import compile_campaign
+    for name,data in compile_campaign(source,files).items():
+        if name in files:raise ValueError(f'Duplicate campaign output: {name}')
+        files[name]=data
+    from map_triggers import compile_map_triggers
+    from character_packages import read_source
+    manifest=read_source(source,'story/campaign.json')
+    declaration=manifest.get('map_triggers')
+    files['map_triggers.json']=encode_json(compile_map_triggers(
+        files,json.loads(files['original_events.json']),json.loads(files['map_progress.json']),
+        json.loads(files.get('story_campaign.json',b'{}')),
+        read_source(source,declaration) if declaration else None,
+        declaration or 'story/map_triggers.json'))
+
+
+def build(source):
+    files,documents=source_data(source)
+    mainline_text = compile_declarations(source, files, documents)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     for name,data in compile_opening(source/'opening').items():
@@ -98,22 +121,7 @@ def build(source):
             if identity in bank and bank[identity]!=rows:raise ValueError('Conflicting mainline font glyph: '+identity)
             bank[identity]=rows
         files['font_glyphs.json']=encode(font)
-    from mainline_programs import compile_mainline_programs
-    additions,replacements=compile_mainline_programs(source,files)
-    files.update(additions);files.update(replacements)
-    from campaign_compiler import compile_campaign
-    for name,data in compile_campaign(source,files).items():
-        if name in files:raise ValueError(f'Duplicate campaign output: {name}')
-        files[name]=data
-    from map_triggers import compile_map_triggers
-    from character_packages import read_source
-    manifest=read_source(source,'story/campaign.json')
-    declaration=manifest.get('map_triggers')
-    files['map_triggers.json']=encode_json(compile_map_triggers(
-        files,json.loads(files['original_events.json']),json.loads(files['map_progress.json']),
-        json.loads(files.get('story_campaign.json',b'{}')),
-        read_source(source,declaration) if declaration else None,
-        declaration or 'story/map_triggers.json'))
+    compile_story_extensions(source, files)
     if 'original_inventory.json' in files:
         inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
         files['original_inventory.json']=encode_json(inventory)
@@ -122,6 +130,40 @@ def build(source):
     publish_runtime(files)
     validate_static_content(files)
     return files
+
+
+def check_content(source):
+    from character_packages import read_source
+    from character_source import compile_character
+    from combat_compiler import validate_combat
+    from editable_assets import scene_trigger_inputs
+    from resource_codecs import document_declarations, remaining_entries
+
+    documents = dict(document_declarations(source/'documents'))
+    documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
+    validate_psg(documents['original_psg.json'])
+    files = {}
+    compile_declarations(source, files, documents)
+    validate_combat(documents)
+    packages = read_source(source, 'characters/packages.json')['packages']
+    for package in packages:
+        path = package['definition']['source']
+        compile_character(read_source(source, path), package, documents['original_combat.json'])
+    documents['character_packages.json'] = {'characters': packages}
+    scenes = [(f'assets/scenes/{scene.name}', scene) for scene in sorted((source/'scenes').iterdir())]
+    remaining = source/'remaining'
+    scenes.extend((entry['name'], safe(remaining, entry['source']))
+                  for entry in remaining_entries(remaining) if entry['codec'] == 'scene')
+    for prefix, scene in scenes:
+        data = read_json(scene/'scene.json')
+        dimensions, attributes = scene_trigger_inputs(data, scene)
+        files[f'{prefix}/metadata.bin'] = dimensions
+        files[f'{prefix}/attributes.bin'] = attributes
+    files.update({name: encode_json(data) for name, data in documents.items()})
+    compile_story_extensions(source, files)
+    graphs = {name: json.loads(files[name]) for name in ('original_events.json', 'story_campaign.json') if name in files}
+    validate_story_graphs(graphs, files)
+    return len(json.loads(files['map_triggers.json'])['scenes'])
 
 
 def publish_runtime(files):
@@ -216,6 +258,31 @@ def validate_static_content(files):
                     raise ValueError('pcm_parameters: invalid ordered attenuation write')
                 previous=row[0]
         if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
+    validate_story_graphs(documents, files)
+
+    scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
+    if not scenes:raise ValueError('No compiled scenes')
+    for prefix in sorted(scenes):
+        if not re.fullmatch(r'assets/scenes/[0-9A-F]{4}_[0-9A-F]{4}',prefix):
+            raise ValueError(f'Invalid scene resource directory: {prefix}')
+        prefix+='/'
+        for filename in ('metadata.bin','tiles.bin','palette.bin','blocks.bin','layout.bin','attributes.bin'):
+            if prefix+filename not in files:raise ValueError(f'Missing scene resource: {prefix+filename}')
+        metadata=files[prefix+'metadata.bin']
+        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>4096:
+            raise ValueError(f'Invalid scene dimensions: {prefix}metadata.bin')
+        for filename in ('layout.bin','attributes.bin'):
+            if len(files[prefix+filename])!=metadata[0]*metadata[1]:
+                raise ValueError(f'Scene dimensions differ from {prefix+filename}')
+    inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
+    from event_resources import validate_shop_shelves
+    for identity,rows in validate_shop_shelves(inventory).items():
+        for item in rows:
+            if item>=len(interface['item_names']):
+                raise ValueError(f'original_inventory.json/shops/{identity}: missing item name {item}')
+
+
+def validate_story_graphs(documents, files):
     from event_contract import validate_event_node
     from event_operations import event_edges
     events=documents['original_events.json']
@@ -233,29 +300,9 @@ def validate_static_content(files):
                 if f'assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin' not in files:
                     raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
 
-    scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
-    if not scenes:raise ValueError('No compiled scenes')
-    for prefix in sorted(scenes):
-        if not re.fullmatch(r'assets/scenes/[0-9A-F]{4}_[0-9A-F]{4}',prefix):
-            raise ValueError(f'Invalid scene resource directory: {prefix}')
-        prefix+='/'
-        for filename in ('metadata.bin','tiles.bin','palette.bin','blocks.bin','layout.bin','attributes.bin'):
-            if prefix+filename not in files:raise ValueError(f'Missing scene resource: {prefix+filename}')
-        metadata=files[prefix+'metadata.bin']
-        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>4096:
-            raise ValueError(f'Invalid scene dimensions: {prefix}metadata.bin')
-        for filename in ('layout.bin','attributes.bin'):
-            if len(files[prefix+filename])!=metadata[0]*metadata[1]:
-                raise ValueError(f'Scene dimensions differ from {prefix+filename}')
     for region,entries in events['entries'].items():
         for trigger,target in entries.items():
             if target not in targets:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
-    inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
-    from event_resources import validate_shop_shelves
-    for identity,rows in validate_shop_shelves(inventory).items():
-        for item in rows:
-            if item>=len(interface['item_names']):
-                raise ValueError(f'original_inventory.json/shops/{identity}: missing item name {item}')
 
 
 def fingerprint(entries):
@@ -374,7 +421,7 @@ def rollback(receipt_path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command',choices=['validate','compile','install','rollback'])
+    p.add_argument('command',choices=['check','validate','compile','install','rollback'])
     p.add_argument('--source',type=Path,default=ROOT/'editable_assets');p.add_argument('--output',type=Path)
     p.add_argument('--build',type=Path);p.add_argument('--target',type=Path);p.add_argument('--receipt',type=Path)
     args=p.parse_args()
@@ -384,6 +431,15 @@ def main():
     if args.command=='rollback':
         if args.receipt is None:p.error('rollback requires --receipt')
         print('Restored previous content; withdrawn content preserved:',rollback(args.receipt));return
+    if args.command == 'check':
+        if any(value is not None for value in (args.output, args.build, args.target, args.receipt)):
+            p.error('check takes --source only')
+        try:
+            scenes = check_content(args.source.resolve())
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            p.exit(1, f'check: {error}\n')
+        print(f'check: content declarations and references passed ({scenes} scenes)')
+        return
     files=build(args.source.resolve())
     if args.command=='compile':
         if args.output is None:p.error('compile requires --output')

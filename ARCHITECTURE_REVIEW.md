@@ -4,18 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C27
-
-**提供独立内容检查入口**
-
-- 目标：声明/引用检查与素材转换分开，快速错误定位不触发完整资源转换。
-- 问题：validate 在反馈语法和引用问题前转换全部资源。
-- 定位：`tools/resource_build.py: main/build`。
-- 方案：增加只做声明/引用检查的 check 入口，报文件与事件/步骤路径；compile 保留完整转换职责。
-- 前置：—。
-- 验收：错误示例可定位、资源不发布；正常源检查覆盖声明全集。
-- 提交：`feat(tools): add focused content checks`。
-
 ## C28
 
 **按章节组织主线编辑入口**
@@ -24,7 +12,7 @@
 - 问题：章节和资源定位仍集中在单个大 JSON。
 - 定位：`editable_assets/story/mainline.json; tools/mainline_compiler.py`。
 - 方案：编译器支持唯一的章节入口清单，按区域拆分事件及别名，链接时保持稳定目标身份；删除被替代编辑入口。
-- 前置：C27。
+- 前置：—。
 - 验收：重组前后本项目编译事件图一致，修改一章可局部检查。
 - 提交：`refactor(story): split chapter sources`。
 
@@ -109,7 +97,7 @@
 - 问题：源码构建与资源输出由两条独立命令人工协调。
 - 定位：`CMakeLists.txt; tools/resource_build.py`。
 - 方案：定义资源构建目标和输入依赖，按内容类别使用可复用输出与原子发布；避免每次程序构建无条件全量转换。
-- 前置：C27,C34。
+- 前置：C34。
 - 验收：编辑源变更可触发更新，无关变更不重编资源，失败不发布半成品。
 - 提交：`build(resources): track content dependencies`。
 
@@ -145,7 +133,7 @@
 - 问题：默认工具层与本项目日常检查任务不一致，部分目录策略依赖工程外位置。
 - 定位：`tools/t9_verify.py; tools/audit_rule_data.py; tools/resource_pipeline.py`。
 - 方案：整理工具实际调用关系，保留内容检查/回放/性能/打包公共能力，将一次性脚本及对应测试退出默认入口；路径策略只依据项目输入。
-- 前置：C27。
+- 前置：—。
 - 验收：日常检查和打包仅需本项目输入；保留公共能力测试。
 - 提交：`refactor(tools): align active developer commands`。
 
