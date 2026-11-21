@@ -55,7 +55,35 @@ struct WorldScenarioTestAccess {
         if(!playResult)check(runtime.random.frame==random.frame&&runtime.random.accumulator==random.accumulator,"Loot changed combat random");
         return count;
     }
-    static void rejectReplay(WorldSession& w){rejects([&]{w.combat.commit(w.roster,w.gold,&w.lootProgress);});}
+    static void rejectReplay(WorldSession& w){
+        const auto stock=w.inventory.snapshot(),party=w.party().encode(),loot=w.lootProgress.encode();
+        const auto cash=w.gold;
+        rejects([&]{w.settleBattle();});
+        check(w.inventory.snapshot()==stock&&w.party().encode()==party&&w.lootProgress.encode()==loot&&w.gold==cash,
+              "Repeated settlement changed world state");
+    }
+    static void rejectStaleLoot(WorldSession& w,bool changeStock){
+        stabilize(w);
+        w.combat.beginScripted(512,0,w.roster,{1,0,0,0},{},0,&w.inventory);
+        // Controlled finished encounter. Stock and progress are changed through their domain operations.
+        auto& runtime=const_cast<OriginalBattle&>(w.battle());
+        runtime.phase=BattlePhase::Finished;runtime.outcome=BattlePhase::Victory;runtime.goldReward=27;
+        for(unsigned i=0;i<runtime.state.clock.enemyCount;++i)runtime.state.units[i+4].hp=0;
+        w.combat.prepareLoot(w.lootProgress);
+        check(!w.combat.lootReceipt().empty(),"Stale loot fixture did not prepare a receipt");
+        if(changeStock){
+            // The same contents at a different bag revision still invalidate the prepared plan.
+            const auto before=w.inventory.snapshot();
+            check(w.inventory.add(1),"Could not edit stock after loot planning");
+            w.inventory.discard(0);
+            check(w.inventory.snapshot()==before,"Stock fixture did not restore the original contents");
+        }else w.lootProgress.defer({1,1});
+        const auto stock=w.inventory.snapshot(),party=w.party().encode(),loot=w.lootProgress.encode();
+        const auto cash=w.gold;
+        rejects([&]{w.settleBattle();});
+        check(w.inventory.snapshot()==stock&&w.party().encode()==party&&w.lootProgress.encode()==loot&&w.gold==cash,
+              "Stale reward plan partially published");
+    }
     static void closeReceipt(WorldSession& w){check(w.interaction().kind!=WorldInteractionKind::Shop,"Battle receipt entered shop");}
     static void selectForge(WorldSession& w,const fs::path& screenshot={}){
         w.interactions.openShop("shop_000");w.interactions.step(0,8);w.interactions.step(0,8);
@@ -160,6 +188,7 @@ int main(int argc,char** argv){try{
     data["drops"]=tt::Json::array({{{"enemy",1},{"entries",tt::Json::array({{{"item",177},{"quantity",1},{"chance",10000}}})}},
         {{"enemy",2},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",5000}},{{"item",2},{"quantity",1},{"chance",5000}}})}},
         {{"enemy",3},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",1}}})}}});
+    data["first_wins"].push_back({{"enemy",1},{"item",2},{"quantity",1}});
     const auto root=tt::test::sourceFixtureBundle(base,output/"content",{{"schema",2},{"resources",{{"economy.json",data}}}});
     tt::Content content(root);const auto& economy=content.economy();uint32_t random=0;
     tt::OriginalInventory fallback(content);uint32_t fallbackGold=0;
@@ -185,6 +214,7 @@ int main(int argc,char** argv){try{
     A::stabilize(world);
     const auto defeated=A::finishBattle(world,tt::BattlePhase::Victory);
     check(A::bag(world).quantity(177)==defeated&&!world.fieldInteraction().active(),"Victory did not deliver per-enemy rewards through battle settlement");
+    check(A::loot(world).firstWins.count(1)==1&&A::bag(world).quantity(2)==1,"First victory did not commit its one-time reward");
     // Construct an over-limit save to exercise the existing victory cap rule.
     A::stabilize(world);A::gold(world)=UINT32_MAX-9;
     auto rejectedGold=A::gold(world);auto oldTransfer=A::bag(world);
@@ -252,21 +282,35 @@ int main(int argc,char** argv){try{
         if(reservation)A::bag(world).release(*reservation);
     }
     A::stabilize(world);tt::test::fillInventorySlots(A::bag(world),1,99);
-    A::finishBattle(world,tt::BattlePhase::Victory);
-    check(A::loot(world).pending.size()==1&&A::loot(world).pending.front().quantity==defeated,"Full bag lost deferred rewards");
+    tt::test::overlayInventorySlots(A::bag(world),{{1,{2,99}}});
+    uint32_t expectedRandom=7;
+    for(unsigned i=0;i<defeated;++i)expectedRandom=expectedRandom*1664525u+1013904223u;
+    A::finishBattle(world,tt::BattlePhase::Victory,0,0,7);
+    const auto& deferred=A::loot(world).pending;
+    check(deferred.size()==2&&deferred[0].item==177&&deferred[0].quantity==defeated&&
+          deferred[1].item==2&&deferred[1].quantity==1&&A::loot(world).firstWins.count(1)==1,
+          "Full bag lost deferred drops or the first-win reward");
+    check(A::loot(world).random==expectedRandom,"Full bag did not publish the prepared random state");
+    A::rejectReplay(world);
     tt::test::writePpm(output/"loot-full.ppm",A::lastLootImage);A::closeReceipt(world);
     world.saveFile(output/"pending-save.json");restored=tt::WorldSession::fromSave(content,output/"pending-save.json");
     check(A::loot(*restored).encode()==A::loot(world).encode(),"Pending rewards did not survive save/load");
-    A::bag(*restored).discard(0);A::finishBattle(*restored,tt::BattlePhase::Victory);
+    A::bag(*restored).discard(0);
+    check(A::bag(*restored).consume(1),"Could not make room for the deferred first-win reward");
+    A::finishBattle(*restored,tt::BattlePhase::Victory);
     check(A::loot(*restored).pending.empty()&&A::bag(*restored).quantity(177)==defeated*2,"Next victory did not deliver deferred and current loot");
     A::rejectReplay(*restored);
     check(A::bag(*restored).quantity(177)==defeated*2,"Battle claim replay duplicated loot");
     A::stabilize(world);A::finishBattle(world,tt::BattlePhase::Victory,0,0,std::nullopt,true);
     check(A::bag(world).quantity(177)==defeated-1,"Escaped enemy incorrectly received a defeated-enemy roll");
     for(auto outcome:{tt::BattlePhase::Defeat,tt::BattlePhase::Escaped}){
-        A::stabilize(world);const auto before=A::loot(world).encode();A::finishBattle(world,outcome);
-        check(A::bag(world).quantity(177)==0&&A::loot(world).encode()==before,"Non-victory awarded loot or advanced RNG");
+        A::stabilize(world);const auto before=A::loot(world).encode(),stock=A::bag(world).snapshot();
+        const auto gold=A::gold(world);A::finishBattle(world,outcome);
+        check(A::bag(world).snapshot()==stock&&A::loot(world).encode()==before&&A::gold(world)==gold,
+              "Non-victory awarded loot or advanced RNG");
     }
+    A::rejectStaleLoot(world,true);
+    A::rejectStaleLoot(world,false);
     A::stabilize(world);tt::test::installInventorySlots(A::bag(world),{});A::gold(world)=0;
     check(A::bag(world).transact({},{{1,1},{2,1}},0,A::gold(world))==tt::InventoryResult::Success,"Cannot prepare fallback UI materials");
     A::selectForge(world);const auto first=economy.selectableMaterials(A::bag(world),&world.party());

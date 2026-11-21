@@ -92,11 +92,10 @@ public:
     void restore(const Json& json);
 private:
     friend class Economy;
-    friend class LootProgress;
-    friend class BattleSession;
+    friend class VictoryLootPlan;
     friend class WorldSession;
     bool canUnequip(const OriginalCharacter& character,unsigned field) const;
-    void commitCandidate(const OriginalInventory& candidate);
+    void commitCandidate(const OriginalInventory& candidate) noexcept;
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};

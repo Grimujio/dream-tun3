@@ -109,13 +109,18 @@ void WorldSession::beginBattle(uint16_t argument){
     pendingBattleFormation.reset();palettePulse.enabled=false;battleInput.reset();
     inBattle=true;eventReady=false;requestAudio(combat.runtime().state.music);
 }
+void WorldSession::settleBattle(){
+    const auto reward=combat.settle(roster,&lootProgress);
+    if(combat.runtime().outcome==BattlePhase::Victory)
+        gold=uint32_t(std::min<uint64_t>(9999999u,uint64_t(gold)+reward));
+}
 void WorldSession::battleStep(uint8_t held){
     combat.prepareLoot(lootProgress);
     for(auto sound:battleInput.step(held,pressed,battleDisplay!=0))requestAudio(sound);
     combat.prepareLoot(lootProgress);
     if(!combat.runtime().error.empty())throw std::runtime_error("Battle runtime: "+combat.runtime().error);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
-    combat.commit(roster,gold,&lootProgress);const auto outcome=combat.runtime().outcome;
+    settleBattle();const auto outcome=combat.runtime().outcome;
     if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){inBattle=false;gameOver=true;eventReady=false;return;}
     if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
     inBattle=false;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));

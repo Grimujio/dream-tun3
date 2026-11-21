@@ -64,10 +64,12 @@ int main(int argc,char** argv){try{
     bool passed=true;
     for(unsigned kind:{73u,74u}){
         tt::BattleSession session(content);session.beginScripted(1792,kind,party,ids,{0,0},0,&inventory);
+        tt::LootProgress loot;
         std::set<std::string> signatures;std::map<int,unsigned> capturedPhases;
         std::map<unsigned,unsigned> capturedEffects;
         tt::Json captures=tt::Json::array(),commands=tt::Json::array();unsigned ticks=0;
         for(;ticks<60000&&session.runtime().phase!=tt::BattlePhase::Finished&&session.runtime().error.empty();++ticks){
+            session.prepareLoot(loot);
             const auto& battle=session.runtime();
             const auto signature=tt::Json({int(battle.phase),battle.view.frameIds,battle.view.offsetX,battle.view.offsetY,
                 battle.view.activeSkillEffect(),battle.actionsCompleted}).dump();
@@ -107,7 +109,7 @@ int main(int argc,char** argv){try{
         const auto& battle=session.runtime();const bool won=battle.phase==tt::BattlePhase::Finished&&battle.outcome==tt::BattlePhase::Victory&&battle.error.empty();
         report["battles"].push_back({{"kind",kind},{"ticks",ticks},{"victory",won},{"error",battle.error},
             {"actions_completed",battle.actionsCompleted},{"commands",commands},{"captures",captures}});passed=passed&&won;
-        if(won){uint32_t gold=0;session.commit(party,gold);}
+        if(won)session.settle(party,&loot);
         // Restore only fixture health between independent final-phase samples.
         for(auto id:ids){auto record=party.character(id);record.hp=record.maxHp;record.mp=record.maxMp;party.replaceRecord(id,record);}
         std::cout<<"Final battle "<<kind<<": "<<(won?"victory":"incomplete")<<", "<<ticks<<" simulated frames\n";

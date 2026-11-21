@@ -5,7 +5,7 @@
 namespace tt {
 void BattleSession::reset(){
     engine.refundItems();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.error.clear();engine.soundRequests.clear();
-    pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();receipt.clear();plannedInventory.reset();plannedLoot.reset();engine.lootRewards.clear();
+    pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();plannedLoot.reset();engine.lootRewards.clear();
 }
 std::vector<uint16_t> BattleSession::drainSounds(){
     std::vector<uint16_t> events;
@@ -38,24 +38,20 @@ void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRost
     std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].enemyId);
     engine.beginPrepared(std::move(setup),clock);
     if(inventory)engine.bindInventory(*inventory);
-    this->inventory=inventory;enemyIds=std::move(enemies);receipt.clear();plannedInventory.reset();plannedLoot.reset();
+    this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
     participants=bindings;participantCount=count;partyAtStart=stamp;pending=true;
 }
 void BattleSession::prepareLoot(const LootProgress& loot){
     if(plannedLoot||!pending||!inventory||engine.outcome!=BattlePhase::Victory||
        (engine.phase!=BattlePhase::Victory&&engine.phase!=BattlePhase::Finished))return;
     engine.refundItems();
-    auto candidate=*inventory;auto progress=loot;
     std::vector<unsigned> defeated;
     for(unsigned i=0;i<enemyIds.size();++i)if(!engine.state.units[i+4].hp)defeated.push_back(enemyIds[i]);
-    for(const auto& item:economy.roll(defeated,progress.random))progress.defer(item);
-    for(const auto& item:economy.awardFirstWins(defeated,progress))progress.defer(item);
-    auto awarded=progress.claim(candidate);
-    inventoryAtPlan=inventory->snapshot();lootAtPlan=loot.encode();
-    plannedInventory=std::move(candidate);plannedLoot=std::move(progress);receipt=std::move(awarded);
-    engine.lootRewards=receipt;
+    auto plan=economy.prepareVictoryLoot(defeated,*inventory,loot);
+    engine.lootRewards=std::move(plan.receipt);
+    plannedLoot=std::move(plan);
 }
-void BattleSession::commit(PartyRoster& party,uint32_t& gold,LootProgress* loot){
+unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot){
     if(!pending || engine.phase!=BattlePhase::Finished || !engine.error.empty())
         throw std::runtime_error("Battle result is not ready to commit");
     if(party.encode()!=partyAtStart)throw std::runtime_error("Formal party changed during battle");
@@ -69,14 +65,16 @@ void BattleSession::commit(PartyRoster& party,uint32_t& gold,LootProgress* loot)
             throw std::runtime_error("Battle result character identity mismatch");
         candidate.records.at(id)=record;
     }
-    const auto reward=engine.outcome==BattlePhase::Victory?uint64_t(engine.goldReward):0;
-    const auto nextGold=uint32_t(std::min<uint64_t>(9999999u,uint64_t(gold)+reward));
-    if(loot)prepareLoot(*loot);
-    if(plannedLoot&&(!loot||!inventory||loot->encode()!=lootAtPlan||inventory->snapshot()!=inventoryAtPlan))
-        throw std::runtime_error("Loot state changed after the battle receipt was prepared");
-    party.restore(std::move(candidate)); // Full candidate validation before reward publication.
-    if(plannedInventory)inventory->commitCandidate(*plannedInventory);
-    if(plannedLoot)*loot=std::move(*plannedLoot);
-    gold=nextGold;pending=false;
+    const bool victory=engine.outcome==BattlePhase::Victory;
+    if(victory&&inventory){
+        if(!loot)throw std::runtime_error("Victory settlement requires loot progress");
+        prepareLoot(*loot);
+        plannedLoot->verify(*inventory,*loot);
+    }
+    party.restore(std::move(candidate));
+    if(victory&&inventory)std::move(*plannedLoot).publish(*inventory,*loot);
+    pending=false;
+    plannedLoot.reset();
+    return victory?engine.goldReward:0;
 }
 }

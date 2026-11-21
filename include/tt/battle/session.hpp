@@ -20,19 +20,16 @@ public:
     void step(uint8_t pressed=0){engine.step(pressed);}
     void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
     std::vector<uint16_t> drainSounds();
-    void commit(PartyRoster& party,uint32_t& gold,LootProgress* loot=nullptr);
+    unsigned settle(PartyRoster& party,LootProgress* loot=nullptr);
     void prepareLoot(const LootProgress& loot);
-    const std::vector<LootLine>& lootReceipt() const {return receipt;}
+    const std::vector<LootLine>& lootReceipt() const {return engine.lootRewards;}
 private:
     friend class BattleInteraction;
     OriginalBattle engine;
     const Economy& economy;
     OriginalInventory* inventory=nullptr;
     std::vector<unsigned> enemyIds;
-    std::vector<LootLine> receipt;
-    std::optional<OriginalInventory> plannedInventory;
-    std::optional<LootProgress> plannedLoot;
-    Json inventoryAtPlan,lootAtPlan;
+    std::optional<VictoryLootPlan> plannedLoot;
     Json partyAtStart;
     std::array<CharacterId,4> participants{};
     unsigned participantCount=0;

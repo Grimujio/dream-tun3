@@ -77,14 +77,14 @@ int main(int argc,char** argv){try{
     invalid=participants;invalid[1].formationPosition=4;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
     invalid=participants;std::swap(invalid[0],invalid[1]);rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
     rejects([&]{rules.prepareBattle(512,0,{},random,0);});
-    tt::BattleSession battle(content);uint32_t gold=100;
-    rejects([&]{battle.commit(party,gold);});
+    tt::BattleSession battle(content);
+    rejects([&]{battle.settle(party);});
     rejects([&]{battle.beginScripted(512,0,party,{8,8,0,0},random,0);});
     rejects([&]{battle.beginScripted(512,0,party,{255,0,0,0},random,0);});
-    check(party.encode()==original&&gold==100&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
+    check(party.encode()==original&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
     battle.begin(512,0,party,random,0);
     check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
-    rejects([&]{battle.begin(512,0,party,random,0);});rejects([&]{battle.commit(party,gold);});
+    rejects([&]{battle.begin(512,0,party,random,0);});rejects([&]{battle.settle(party);});
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
     for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished&&battle.runtime().error.empty();++frames){
@@ -94,19 +94,20 @@ int main(int argc,char** argv){try{
         battle.step(frames%17==0?64:0);
     }
     check(battle.runtime().phase==tt::BattlePhase::Finished&&battle.runtime().error.empty(),"Constructed encounter did not finish");
-    check(party.encode()==original&&gold==100,"Combat wrote through to the formal roster before commit");
+    check(party.encode()==original,"Combat wrote through to the formal roster before commit");
     const auto baseline=party.snapshot();auto edited=party.character(2);edited.hp=edited.hp?edited.hp-1:1;party.replaceRecord(2,edited);
-    const auto changed=party.encode();rejects([&]{battle.commit(party,gold);});
-    check(party.encode()==changed&&gold==100,"Rejected commit published records or rewards");party.restore(baseline);
-    const auto& result=battle.runtime();const auto expectedGold=result.outcome==tt::BattlePhase::Victory?std::min(9999999u,100u+result.goldReward):100u;
-    battle.commit(party,gold);
-    check(gold==expectedGold&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,"Commit changed formation, rank policy or rewards");
+    const auto changed=party.encode();rejects([&]{battle.settle(party);});
+    check(party.encode()==changed,"Rejected commit published records");party.restore(baseline);
+    const auto& result=battle.runtime();
+    const auto expectedReward=result.outcome==tt::BattlePhase::Victory?result.goldReward:0;
+    check(battle.settle(party)==expectedReward&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,
+          "Settlement changed formation, rank policy or rewards");
     for(unsigned index=0;index<result.state.clock.allyCount;++index){
         const auto& record=result.state.party[index];const auto id=record.id;
         check(tt::Json(party.character(id))==tt::Json(record),"Commit did not address participant by persistent identity");
     }
     check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
-    const auto committed=party.encode();rejects([&]{battle.commit(party,gold);});check(party.encode()==committed&&gold==expectedGold,"Repeated commit duplicated rewards");
+    const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
     characterBindings(content,rules);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

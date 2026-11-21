@@ -13,7 +13,23 @@ struct LootProgress {
     Json encode() const;
     void restore(const Json& value,const OriginalInventory& inventory);
     void defer(ItemAmount item);
+private:
+    friend class Economy;
     std::vector<LootLine> claim(OriginalInventory& inventory);
+};
+class VictoryLootPlan {
+    friend class Economy;
+    friend class BattleSession;
+    VictoryLootPlan(const OriginalInventory& inventory,const LootProgress& loot);
+    void verify(const OriginalInventory& inventory,const LootProgress& loot) const;
+    void publish(OriginalInventory& inventory,LootProgress& loot) && noexcept;
+
+    const OriginalInventory* source;
+    uint64_t revision;
+    Json previousProgress;
+    OriginalInventory stock;
+    LootProgress progress;
+    std::vector<LootLine> receipt;
 };
 class Economy {
 public:
@@ -28,6 +44,8 @@ public:
     unsigned materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party=nullptr,unsigned other=0) const;
     std::vector<ItemAmount> roll(const std::vector<unsigned>& defeated,uint32_t& random) const;
     std::vector<ItemAmount> awardFirstWins(const std::vector<unsigned>& defeated,LootProgress& progress) const;
+    VictoryLootPlan prepareVictoryLoot(const std::vector<unsigned>& defeated,const OriginalInventory& inventory,
+                                       const LootProgress& loot) const;
 private:
     std::vector<CraftRecipe> crafting;
     std::set<unsigned> equippedMaterials;

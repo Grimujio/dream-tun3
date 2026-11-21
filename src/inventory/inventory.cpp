@@ -122,7 +122,7 @@ bool OriginalInventory::exchange(InventoryEntryReference first,InventoryEntryRef
     commitCandidate(candidate);
     return true;
 }
-void OriginalInventory::commitCandidate(const OriginalInventory& candidate){
+void OriginalInventory::commitCandidate(const OriginalInventory& candidate) noexcept{
     bag=candidate.bag;
     bagGeneration=candidate.bagGeneration;
 }

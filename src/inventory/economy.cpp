@@ -115,21 +115,41 @@ Json LootProgress::encode() const {
     Json items=Json::array();for(const auto& item:pending)items.push_back({{"item",item.item},{"quantity",item.quantity}});
     return {{"random",random},{"pending",std::move(items)},{"first_wins",firstWins}};
 }
+VictoryLootPlan::VictoryLootPlan(const OriginalInventory& inventory,const LootProgress& loot)
+    :source(&inventory),revision(inventory.bagGeneration),previousProgress(loot.encode()),stock(inventory),progress(loot){
+    if(!inventory.reservations.empty())throw std::runtime_error("Cannot prepare victory loot with reserved items");
+}
+void VictoryLootPlan::verify(const OriginalInventory& inventory,const LootProgress& loot) const{
+    if(&inventory!=source||inventory.bagGeneration!=revision||loot.encode()!=previousProgress)
+        throw std::runtime_error("Loot state changed after the battle receipt was prepared");
+}
+void VictoryLootPlan::publish(OriginalInventory& inventory,LootProgress& loot) && noexcept{
+    inventory.commitCandidate(stock);
+    loot=std::move(progress);
+}
+VictoryLootPlan Economy::prepareVictoryLoot(const std::vector<unsigned>& defeated,const OriginalInventory& inventory,
+                                            const LootProgress& loot) const{
+    VictoryLootPlan plan(inventory,loot);
+    for(const auto& item:roll(defeated,plan.progress.random))plan.progress.defer(item);
+    for(const auto& item:awardFirstWins(defeated,plan.progress))plan.progress.defer(item);
+    plan.receipt=plan.progress.claim(plan.stock);
+    return plan;
+}
 std::vector<LootLine> LootProgress::claim(OriginalInventory& inventory){
-    auto candidate=inventory;uint32_t transactionGold=0;
+    uint32_t transactionGold=0;
     std::vector<LootLine> receipt;std::vector<ItemAmount> remaining;
     for(const auto& item:pending){
         unsigned capacity=0;
-        for(const auto& entry:candidate.entries()){if(entry.empty())capacity+=99;else if(entry.item==item.item&&entry.quantity<99)capacity+=99-entry.quantity;}
+        for(const auto& entry:inventory.entries()){if(entry.empty())capacity+=99;else if(entry.item==item.item&&entry.quantity<99)capacity+=99-entry.quantity;}
         const auto count=std::min(capacity,item.quantity);
         if(count){
-            if(candidate.transact({},{{item.item,count}},0,transactionGold)!=InventoryResult::Success)
+            if(inventory.transact({},{{item.item,count}},0,transactionGold)!=InventoryResult::Success)
                 throw std::runtime_error("Pending loot cannot be delivered");
             receipt.push_back({{item.item,count},true});
         }
         if(count<item.quantity){const ItemAmount rest{item.item,item.quantity-count};remaining.push_back(rest);receipt.push_back({rest,false});}
     }
-    inventory.commitCandidate(candidate);pending=std::move(remaining);return receipt;
+    pending=std::move(remaining);return receipt;
 }
 void LootProgress::defer(ItemAmount item){
     for(auto& existing:pending)if(existing.item==item.item){

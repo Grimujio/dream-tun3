@@ -195,6 +195,7 @@ private:
     void recruitForEvent(CharacterId id,bool inheritLeader=false);
     void assembleEventFormation(const Json& members,const Json& retained);
     void beginBattle(uint16_t argument);
+    void settleBattle();
     void battleStep(uint8_t held);
     unsigned formalSprite(size_t slot) const;
     const OriginalCharacter* formalCharacter(size_t seat) const;
