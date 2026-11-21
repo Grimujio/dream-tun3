@@ -6,7 +6,7 @@
 
 namespace tt {
 WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),resources(c),rules(c),roster(rules),instances(rules.characterCatalog()),
-    combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat,inventory),interfaceView(c),
+    combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
     events(resources.json("original_events.json")),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
     mapProgress(resources.json("map_progress.json")){
     if(events.at("schema")!=2||events.contains("source_rom_sha256")||events.contains("source_bank_sha256"))throw std::runtime_error("Unsupported world event schema");

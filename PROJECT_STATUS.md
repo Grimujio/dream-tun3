@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-战斗按人物身份结算，胜利使用一次准备好的掉落计划。库存版本和掉落进度仍匹配时才发布奖励，由世界会话提交封顶后的金币。下一项为 C10。
+战斗运行时统一决定命令是否可选，菜单和绘制使用同一查询。命令提交复核行动资格、技能和物品；延迟入队再次检查行动资格与施法条件。下一项为 C12。
 
 ## 当前阻断
 
@@ -10,16 +10,15 @@
 
 ## 实际验证范围
 
-- MinGW Release 构建通过。运行 `battle_session_domain`、`economy_integration`，2 项均通过，详见 `build/architecture/c51-ctest.log`。最终战截图工具编译通过，未运行截图采集。
-- 已检查参战与未参战人物、金币上限、包满后首胜与普通掉落待领、固定随机状态、重复确认、库存或进度变更导致计划失效、逃跑和失败。包含构造战斗结果和实际战斗运行样本，未跑完整自然路线及打包。
+- MinGW Release 构建通过。`battle_interaction`、`battle_session_domain`、`inventory_transaction` 实际运行，3 项均通过，见 `build/architecture/c10-ctest.log`。
+- 核对可施法、缺 MP 和沉默三种受控状态的真实战斗菜单与命令提交，覆盖取消、背包物品预留和按键驱动胜利回场。最终战截图工具已编译，未采集截图。未运行完整自然路线及打包。
 
 ## 当前指纹
 
 - 资源输入身份 `134e9ce3cd1d4f2eba3150820cea37cd00fa547c001cd9eacb778ab51beadb94`
 - 资源内容身份 `dc82f72b7e10d15786612662f7a471dfa3f43ee176c19dcbe126f76932813f3d`
 - 资源清单 SHA256 `b8df9f3d2c5abc4da8be9e70f1877515c126746343b32cf519b478b245d2e47a`
-- `src/battle/session.cpp` SHA256 `4c43e2edade00667cbd6a92cc7a50a3eab9439970e35075261dbd372f6c49456`
-- `src/inventory/economy.cpp` SHA256 `cee38309a16107c0c76411513f36231fc428a7cb889370b1d146f0ef0e5c66ac`
-- `src/world/session.cpp` SHA256 `d2ef2b847085bdca42907c7d25d6a96a9b8429a39e79b0419e67975da385853e`
-- `tests/battle_session_domain_tests.cpp` SHA256 `da4a6f44f2f88e478334b4383e0fdf253b4c6f56a92a50027315feceb8a6ff30`
-- `tests/economy_integration_tests.cpp` SHA256 `01120f0a108091e02f2801597fc855ecc1d38efd90c3d29aeea67cfcc58ba885`
+- `src/battle/runtime.cpp` SHA256 `ebca8877e3b42fc94ac5c53bf871cc5b46624c697aebb26ab81fd2ca23244ba8`
+- `src/ui/battle_interaction.cpp` SHA256 `973a4f3e73a0934a9fface5172c635572bfd13ec5fab2cbc97427f9985f1ad45`
+- `src/render/interface_view.cpp` SHA256 `a8f38faba9a9eccd066dc5ca3b53f7332100bb34f4439158f0e537b67180ca0f`
+- `tests/battle_interaction_tests.cpp` SHA256 `22901a84bce2fe6d11c54174e3cd2bb5ae8547d1996ac9aaf5607e3e571c3bea`

@@ -63,49 +63,88 @@ std::vector<unsigned> OriginalBattle::readyAllies() const {
     std::stable_sort(result.begin(),result.end(),[&](unsigned a,unsigned b){return state.clock.readyRanks[a]<state.clock.readyRanks[b];});
     return result;
 }
+bool OriginalBattle::canChooseCommand(unsigned actor) const {
+    return phase==BattlePhase::Running&&actor<state.clock.allyCount&&
+        !(state.units[actor].flags&0xc9)&&(state.clock.readyMask&(1u<<actor))&&
+        !(state.clock.selectedMask&(1u<<actor));
+}
+bool OriginalBattle::canEscape() const {
+    return rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>()!=0;
+}
+std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,unsigned action,unsigned skill) const {
+    const auto& skills=rules.data.at("skills");
+    if(!skill||skill>=skills.size())return std::nullopt;
+    const auto& definition=skills.at(skill);
+    if(definition.at("operation")=="unavailable")return std::nullopt;
+    const auto& character=state.party[actor];
+    const unsigned cost=definition.at("battle_mp_cost");
+    if(cost>character.mp)return std::nullopt;
+    if(action==2){
+        if(character.recoveryMeter<33)return std::nullopt;
+        const auto moves=rules.specialSkills(character);
+        if(std::find(moves.begin(),moves.end(),skill)==moves.end())return std::nullopt;
+    }else if((state.units[actor].flags&16)||
+             std::find(character.tactics.begin(),character.tactics.end(),skill)==character.tactics.end())
+        return std::nullopt;
+    return cost;
+}
+std::optional<BattleItemChoice> OriginalBattle::itemChoice(unsigned actor,InventoryEntryReference entry) const {
+    if(!canChooseCommand(actor)||!inventory||reserved[actor].item)return std::nullopt;
+    const auto selected=inventory->entry(entry);
+    const auto& items=inventory->definitions.at("battle_items");
+    if(!selected||selected->empty()||!selected->quantity||selected->item>=items.size())return std::nullopt;
+    const auto& definition=items.at(selected->item);
+    if(definition.at("operation")=="unavailable")return std::nullopt;
+    return BattleItemChoice{entry,selected->item,selected->quantity,definition.at("enemy_target"),definition.at("all_targets")};
+}
+BattleCommandOptions OriginalBattle::availableCommands(unsigned actor) const {
+    BattleCommandOptions options;
+    if(!canChooseCommand(actor))return options;
+    const auto& character=state.party[actor];
+    for(auto id:character.tactics)
+        if(const auto cost=skillCost(actor,1,id))options.tactics.push_back({id,*cost});
+    if(character.recoveryMeter>=33)
+        for(auto id:rules.specialSkills(character))
+            if(skillCost(actor,2,id))options.special.push_back({id,0});
+    if(inventory)
+        for(const auto& entry:inventory->entries())
+            if(!entry.empty())
+                if(const auto item=itemChoice(actor,inventory->referenceAt(entry.slot)))options.items.push_back(*item);
+    options.enabled={true,!options.tactics.empty(),!options.special.empty(),!options.items.empty(),true,canEscape()};
+    return options;
+}
 bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
-    if(phase!=BattlePhase::Running||cmd.actor>=state.clock.allyCount||cmd.action>5)return false;
-    auto& unit=state.units[cmd.actor];if(unit.flags&0xc9)return false;
+    if(!canChooseCommand(cmd.actor)||cmd.action>5)return false;
     if(cmd.action==3)return false; // Item commands require a concrete bag reservation.
-    if(cmd.action==5&&!rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>())return false;
+    if(cmd.action==5&&!canEscape())return false;
     if(cmd.action==0||cmd.action==1||cmd.action==2){if(cmd.target>=8||!state.units[cmd.target].active)return false;}
-    if(cmd.action==1||cmd.action==2){
-        const auto& c=state.party[cmd.actor];
-        if(!cmd.skill||cmd.skill>=rules.data.at("skills").size())return false;
-        if(rules.data.at("skills").at(cmd.skill).at("operation")=="unavailable")return false;
-        if(cmd.action==2){auto moves=rules.specialSkills(c);if(c.recoveryMeter<33||std::find(moves.begin(),moves.end(),cmd.skill)==moves.end())return false;}
-        else if((unit.flags&16)||std::find(c.tactics.begin(),c.tactics.end(),cmd.skill)==c.tactics.end())return false;
-        if(rules.data.at("skills").at(cmd.skill).at("battle_mp_cost").get<unsigned>()>c.mp)return false;
-    }
+    if((cmd.action==1||cmd.action==2)&&!skillCost(cmd.actor,cmd.action,cmd.skill))return false;
     if(deferUntilMenuCloses){
-        if(menuCommand||!(state.clock.readyMask&(1u<<cmd.actor))||(state.clock.selectedMask&(1u<<cmd.actor)))return false;
+        if(menuCommand)return false;
         menuCommand=cmd;return true;
     }
     if(!state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions))return false;
+    auto& unit=state.units[cmd.actor];
     if(cmd.action!=4)unit.flags&=0xdf;
     unit.skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;return true;
 }
 bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
-    const auto selected=inventory?inventory->entry(entry):std::nullopt;
-    if(!inventory||phase!=BattlePhase::Running||actor>=state.clock.allyCount||!selected||selected->empty())return false;
-    auto& unit=state.units[actor];
-    if((unit.flags&0xc9)||reserved[actor].item||selected->item>=inventory->definitions.at("battle_items").size())return false;
-    const auto& definition=inventory->definitions.at("battle_items").at(selected->item);
-    if(definition.at("operation")=="unavailable"||target>=8||!state.units[target].active)return false;
-    bool enemy=definition.at("enemy_target");if(state.units[target].ally==enemy)return false;
+    const auto selected=itemChoice(actor,entry);
+    if(!selected||target>=8||!state.units[target].active||state.units[target].ally==selected->enemyTarget)return false;
     if(deferUntilMenuCloses){
-        if(menuCommand||!(state.clock.readyMask&(1u<<actor))||(state.clock.selectedMask&(1u<<actor)))return false;
+        if(menuCommand)return false;
         menuCommand=BattleCommand{actor,3,target,0};
     }else if(!state.clock.queueAlly(actor,3,actions))return false;
-    const auto reservation=inventory->reserve(selected->slot);
+    const auto reservation=inventory->reserve(selected->entry.slot);
     if(!reservation)throw std::runtime_error("Validated battle item could not be reserved");
     reserved[actor]=*reservation;
-    targets[actor]=target;if(!deferUntilMenuCloses)unit.flags&=0xdf;return true;
+    targets[actor]=target;if(!deferUntilMenuCloses)state.units[actor].flags&=0xdf;return true;
 }
 void OriginalBattle::finishMenuCommand(){
     if(!menuCommand)return;
     const auto cmd=*menuCommand;menuCommand.reset();
-    if(!(state.clock.readyMask&(1u<<cmd.actor))||(state.units[cmd.actor].flags&0xc0)||
+    if(!canChooseCommand(cmd.actor)||
+       ((cmd.action==1||cmd.action==2)&&!skillCost(cmd.actor,cmd.action,cmd.skill))||
        !state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions)){refundItem(cmd.actor);return;}
     if(cmd.action!=4)state.units[cmd.actor].flags&=0xdf;
     state.units[cmd.actor].skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;

@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C10
-
-**共享战斗命令可用性规则**
-
-- 目标：在现有战斗对象中集中命令合法性与查询，菜单只展示结果，执行入口复核当前状态。
-- 问题：菜单自行读取 MP、技能和状态位，可能与 command 接受条件分叉。
-- 定位：`src/ui/battle_interaction.cpp; src/battle/runtime.cpp`。
-- 方案：战斗领域提供 availableCommands/targets 等只读结果，菜单直接展示，命令入口复用同一判定。
-- 清理：删除菜单的第二份 MP/状态/费用合法性判断，不能仅包一层查询而继续两处维护规则。
-- 前置：—。
-- 验收：菜单启用与实际接受一致；battle_interaction 定向检查。
-- 提交：`refactor(battle): share action availability queries`。
-
 ## C12
 
 **战斗 HP/MP 只保留一份活动状态**
@@ -39,7 +26,7 @@
 - 定位：`src/battle/runtime.cpp; src/rules/combat_effects.cpp; src/rules/combat_clock.cpp`。
 - 方案：建立命名状态集合与施加/清除/行动限制操作，统一 AI、时钟、菜单和表现查询。
 - 清理：删除领域调用者散落的魔数掩码；内部可保留具名位集合，不要求一位一对象。
-- 前置：C10,C12。
+- 前置：C12。
 - 验收：各状态施加/清除、倒下、逃离及行动中断；状态与交互组件。 领域调用者无裸异常/行动掩码。
 - 提交：`refactor(battle): name status transitions`。
 
@@ -52,7 +39,7 @@
 - 定位：`include/tt/original_battle.hpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
 - 方案：使用明确的命令类型和载荷，保留已有道具预留凭据；所有命令生产者与执行者同提交切换。
 - 清理：删除 action 0..5 的跨模块数字解释及彼此不匹配的载荷组合。
-- 前置：C10。
+- 前置：—。
 - 验收：普通攻击、技能、防御、恢复、逃跑和道具命令接线。 生产者和执行者不再解释 action 数字。
 - 提交：`refactor(battle): type action commands`。
 

@@ -86,6 +86,26 @@ int main(int argc,char** argv){try{
         const auto image=world.render();check(image.size()==320*224,"Battle menu surface dimensions changed");++renders;
         ++scenarios;
     }
+    for(unsigned restriction:{0u,1u,2u}){
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        auto& runtime=tt::WorldScenarioTestAccess::runtime(world);
+        runtime.state.party[0].tactics.fill(1);
+        if(restriction==1)runtime.state.party[0].mp=runtime.state.units[0].mp=0;
+        if(restriction==2)runtime.state.units[0].flags|=16;
+        settle();tap(64);
+        const bool expected=restriction==0;
+        const auto options=runtime.availableCommands(0);
+        check(options.enabled[1]==expected&&(!options.tactics.empty())==expected,"Incorrect tactic availability in the domain");
+        check((world.battleMenu().command==1)==expected,"Command menu selected an unavailable tactic or skipped an available one");
+        if(expected){
+            tap(64);
+            check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty()&&
+                  world.battleMenu().listIds.front()==1,
+                  "Available tactic did not enter the actual list");
+        }
+        check(world.battleCommand({0,1,0,1})==expected,"Menu tactic availability disagrees with command submission");
+    }
     // Normal clocks and opponents: commands enter through held confirm only.
     // This is an isolated battle fixture, not a route or injected progress.
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};

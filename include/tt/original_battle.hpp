@@ -6,6 +6,17 @@
 namespace tt {
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
 struct BattleCommand {unsigned actor=0,action=0,target=4,skill=0;};
+struct BattleSkillChoice {unsigned id=0,cost=0;};
+struct BattleItemChoice {
+    InventoryEntryReference entry;
+    unsigned id=0,quantity=0;
+    bool enemyTarget=false,allTargets=false;
+};
+struct BattleCommandOptions {
+    std::array<bool,6> enabled{};
+    std::vector<BattleSkillChoice> tactics,special;
+    std::vector<BattleItemChoice> items;
+};
 // The original clears these five bytes at battle start, then keeps a separate
 // choice for each participant throughout that battle. They are not save data.
 struct BattleMenuMemory {
@@ -39,12 +50,17 @@ public:
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
     void bindInventory(OriginalInventory& bag){inventory=&bag;}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses=false);
+    BattleCommandOptions availableCommands(unsigned actor) const;
+    std::optional<BattleItemChoice> itemChoice(unsigned actor,InventoryEntryReference entry) const;
     void finishMenuCommand();
     void refundItems();
     void step(uint8_t pressed=0);
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
 private:
+    bool canChooseCommand(unsigned actor) const;
+    bool canEscape() const;
+    std::optional<unsigned> skillCost(unsigned actor,unsigned action,unsigned skill) const;
     std::optional<unsigned> preferredEnemy(std::optional<unsigned> remembered)const;
     std::optional<unsigned> resolvePartyTarget(unsigned actor,bool attack);
     std::array<uint8_t,8> actions{};

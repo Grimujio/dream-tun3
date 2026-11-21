@@ -37,46 +37,38 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
     const auto beforeStage=menu.stage;
     const unsigned beforeListFirst=menu.list.first;
     if(menuInputAllowed){
-    if(menu.stage>=BattleMenuStage::List&&menu.command!=0&&!ready.empty()&&(battle.state.units[menu.actor].flags&(menu.command==1?0xd9:0xc9))){menu.stage=BattleMenuStage::Command;battle.targetMenuInitialized=false;}
+    const auto options=battle.availableCommands(menu.actor);
+    auto enabled=[&](unsigned command){return options.enabled[battleCommandActions[command]];};
+    const bool commandBecameUnavailable=menu.stage>=BattleMenuStage::List&&menu.command!=0&&!enabled(menu.command);
+    if(commandBecameUnavailable){
+        menu.stage=BattleMenuStage::Command;battle.targetMenuInitialized=false;
+    }
     const auto initialStage=menu.stage;
-    bool confirm=(pressed&0x60)!=0;
+    bool confirm=!commandBecameUnavailable&&(pressed&0x60)!=0;
     if(!ready.empty()&&(menu.stage==BattleMenuStage::Ready)){
         if(pressed&15){auto at=std::find(ready.begin(),ready.end(),menu.actor)-ready.begin();menu.actor=ready[(at+((pressed&5)?ready.size()-1:1))%ready.size()];requestAudio(0x809a);}
-        else if(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8)){constexpr unsigned grid[6]={0,5,1,4,2,3};menu.command=grid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
+        else if(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8)){menu.command=battleCommandGrid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
     }
-    std::vector<unsigned> skills;
-    if(!ready.empty())for(auto id:battle.state.party[menu.actor].tactics)if(id&&battle.state.party[menu.actor].mp>=battle.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>())skills.push_back(id);
-    if(menu.command==5&&!ready.empty()){skills.clear();const auto& c=battle.state.party[menu.actor];if(c.recoveryMeter>=33)skills=battle.rules.specialSkills(c);}
-    if(menu.stage>=BattleMenuStage::List&&menu.command!=0&&menu.command!=4)skills=menu.listIds;
-    unsigned skill=menu.skillIndex<skills.size()?skills[menu.skillIndex]:0;
-    std::vector<InventoryEntryReference> itemEntries;
-    for(const auto& entry:inventory.entries())
-        if(!entry.empty()&&entry.item<inventory.definitions.at("battle_items").size()&&inventory.definitions.at("battle_items").at(entry.item).at("operation")!="unavailable")
-            itemEntries.push_back(inventory.referenceAt(entry.slot));
-    if(menu.stage>=BattleMenuStage::List&&menu.command==4)itemEntries=menu.listEntries;
-    if(menu.stage==BattleMenuStage::Command&&initialStage==BattleMenuStage::Command){
-        constexpr unsigned grid[6]={0,5,1,4,2,3},inverse[6]={0,2,4,5,3,1};
-        auto enabled=[&](unsigned command){if(command==3)return battle.rules.data.at("smoke_escape_allowed").at(battle.state.kind).get<unsigned>()!=0;if(command==4)return !itemEntries.empty();if(command==5)return battle.state.party[menu.actor].recoveryMeter>=33;if(command==1){if(battle.state.units[menu.actor].flags&16)return false;for(auto id:battle.state.party[menu.actor].tactics)if(id&&battle.state.party[menu.actor].mp>=battle.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>())return true;return false;}return true;};
+    if(menu.stage==BattleMenuStage::Command&&initialStage==BattleMenuStage::Command&&!commandBecameUnavailable){
+        constexpr unsigned inverse[6]={0,2,4,5,3,1};
         if(!enabled(menu.command))menu.command=0;
-        if(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8)){
+        if(enabled(menu.command)&&(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8))){
             battle.menuConfirmRepeat=0;battle.menuMemory[menu.actor].command=uint8_t(inverse[menu.command]);
             if(menu.command==2||menu.command==3){
-                constexpr unsigned actions[6]={0,1,4,5,3,2};
-                if(battle.command({menu.actor,actions[menu.command],menu.target,0}))menu.stage=BattleMenuStage::Ready;
+                if(battle.command({menu.actor,battleCommandActions[menu.command],menu.target,0}))menu.stage=BattleMenuStage::Ready;
             }else{
                 menu.stage=menu.command==0?BattleMenuStage::Target:BattleMenuStage::List;
                 battle.targetMenuInitialized=false;
                 if(menu.stage==BattleMenuStage::List){
                     menu.listIds.clear();menu.listValues.clear();menu.listEntries.clear();
                     if(menu.command==4){
-                        for(auto reference:itemEntries){
-                            const auto entry=inventory.entry(reference);
-                            if(!entry)continue;
-                            menu.listIds.push_back(entry->item);menu.listValues.push_back(entry->quantity);menu.listEntries.push_back(reference);
+                        for(const auto& item:options.items){
+                            menu.listIds.push_back(item.id);menu.listValues.push_back(item.quantity);menu.listEntries.push_back(item.entry);
                         }
                     }else{
-                        menu.listIds=skills;
-                        for(auto id:skills)menu.listValues.push_back(menu.command==5?0:battle.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>());
+                        for(const auto& skill:menu.command==5?options.special:options.tactics){
+                            menu.listIds.push_back(skill.id);menu.listValues.push_back(skill.cost);
+                        }
                     }
                     unsigned& index=menu.command==4?menu.itemIndex:menu.skillIndex;
                     const auto& memory=battle.menuMemory[menu.actor];index=0;
@@ -90,34 +82,28 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
             }
             confirm=false;
         }else if(pressed&16){menu.stage=BattleMenuStage::Ready;confirm=false;}
-        else if(pressed&15){unsigned index=inverse[menu.command],old=index;for(unsigned i=0;i<6;++i){if(pressed&8)index=(index+1)%6;else if(pressed&4)index=(index+5)%6;else if(pressed&1)index=index>=2?index-2:4+(old&1);else index=index<4?index+2:old&1;if(enabled(grid[index]))break;}menu.command=grid[index];if(index!=old)requestAudio(0x809a);}
+        else if(pressed&15){unsigned index=inverse[menu.command],old=index;for(unsigned i=0;i<6;++i){if(pressed&8)index=(index+1)%6;else if(pressed&4)index=(index+5)%6;else if(pressed&1)index=index>=2?index-2:4+(old&1);else index=index<4?index+2:old&1;if(enabled(battleCommandGrid[index]))break;}menu.command=battleCommandGrid[index];if(index!=old)requestAudio(0x809a);}
     }
     if(menu.stage==BattleMenuStage::List&&initialStage==BattleMenuStage::List){unsigned count=unsigned(menu.listIds.size());unsigned& index=menu.command==4?menu.itemIndex:menu.skillIndex;if(confirm){if(index<count){menu.stage=BattleMenuStage::Target;battle.targetMenuInitialized=false;}confirm=false;}else if(pressed&16){menu.stage=BattleMenuStage::Command;confirm=false;}else {if(menu.list.move(held,pressed,count))requestAudio(0x806c);index=menu.list.index();}}
-    skill=menu.skillIndex<skills.size()?skills[menu.skillIndex]:0;
-    const Json* item=nullptr;InventoryEntryReference itemEntry;
-    if(menu.command==4&&menu.itemIndex<itemEntries.size()){
-        itemEntry=itemEntries[menu.itemIndex];
-        const auto selected=inventory.entry(itemEntry);
-        if(selected){
-            const unsigned id=menu.stage>=BattleMenuStage::List?menu.listIds.at(menu.itemIndex):selected->item;
-            item=&inventory.definitions.at("battle_items").at(id);
-        }else itemEntry={};
-    }
+    const bool choosingSkill=menu.command==1||menu.command==5;
+    const unsigned skill=choosingSkill&&menu.skillIndex<menu.listIds.size()?menu.listIds[menu.skillIndex]:0;
+    std::optional<BattleItemChoice> item;
+    if(menu.command==4&&menu.itemIndex<menu.listEntries.size())
+        item=battle.itemChoice(menu.actor,menu.listEntries[menu.itemIndex]);
     bool allies=false;
     if(menu.command==1&&skill){
         const auto& definition=battle.rules.data.at("skills").at(skill);const auto operation=definition.at("operation").get<std::string>();
         allies=operation=="heal_hp"||operation=="cure_status"||operation=="revive"||operation=="smoke_escape";
         if(operation=="timed_modifier"){auto modifier=definition.at("modifier").get<std::string>();allies=modifier=="defense_boost"||modifier=="attack_boost"||modifier=="haste";}
     }
-    if(item)allies=!item->at("enemy_target").get<bool>();
+    if(item)allies=!item->enemyTarget;
     auto queue=[&](bool rememberTarget){
-        constexpr unsigned commands[6]={0,1,4,5,3,2};
         const bool deferred=menu.command!=0;
-        bool accepted=menu.command==4?(item&&battle.commandItem(menu.actor,menu.target,itemEntry,deferred)):battle.command({menu.actor,commands[menu.command],menu.target,skill},deferred);
-        if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.targetSlot=menu.target;if(menu.command==4){memory.item=uint8_t(menu.listIds.at(menu.itemIndex));memory.itemEntry=itemEntry;}else if(menu.command)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(0x807e);
+        bool accepted=menu.command==4?(item&&battle.commandItem(menu.actor,menu.target,item->entry,deferred)):battle.command({menu.actor,battleCommandActions[menu.command],menu.target,skill},deferred);
+        if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.targetSlot=menu.target;if(item){memory.item=uint8_t(item->id);memory.itemEntry=item->entry;}else if(menu.command)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(0x807e);
     };
     bool targetEntered=false;
-    const bool noTarget=item?item->at("all_targets").get<bool>():skill&&battle.rules.data.at("skills").at(skill).at("all_targets_mask_bit").get<bool>();
+    const bool noTarget=item?item->allTargets:skill&&battle.rules.data.at("skills").at(skill).at("all_targets_mask_bit").get<bool>();
     if(menu.stage==BattleMenuStage::Target&&initialStage==BattleMenuStage::List&&noTarget&&!ready.empty()){
         menu.target=allies?menu.actor:battle.preferredTarget(menu.actor,false).value_or(4);queue(false);confirm=false;
     }else if(menu.stage==BattleMenuStage::Target&&!ready.empty()&&!battle.targetMenuInitialized&&initialStage==BattleMenuStage::Target){

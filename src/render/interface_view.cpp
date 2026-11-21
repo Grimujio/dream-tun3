@@ -325,7 +325,7 @@ void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,co
     if((treasure.stage==TreasureStage::Recipient)){panel(a.at("selection"),6,10,136,64);for(unsigned i=0;i<4;++i){unsigned id=w.interactions.treasureSprite(i);if(partyNames.count(id))text(partyNames.at(id),144,72+i*16,2);}for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,p=cursor.at(tile*32+(y%8)*4+(x%8)/2);p=x&1?p&15:p>>4;if(p)out[(72+treasure.recipient*16+y)*320+128+((w.frame&15)>7?4:0)+x]=v.palette[32+p];}}
 }
 
-std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const BattleMenuState& menu,const OriginalInventory& inventory,bool withCursors)const{
+std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const BattleMenuState& menu,bool withCursors)const{
     auto out=runtime.render();Plane v(content,definitions,banks,false);const auto& a=definitions.at("battle");const auto& state=runtime.state;
     std::copy_n(runtime.view.tileAtlas().begin(),v.tiles.size(),v.tiles.begin());
     for(unsigned i=0;i<64;++i)v.palette[i]=color(runtime.view.colors()[i]);
@@ -345,17 +345,28 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
         number(unit.hp,c.maxHp*30/100,a.at("number_offsets"),i*2,false);number(unit.mp,c.maxMp*30/100,a.at("number_offsets"),8+i*2,false);number(c.level,0,a.at("level_offsets"),i*2,true);
         for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:state.clock.meters[i];Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
     }
-    if(commands){bool tactics=false,items=false;const auto& c=state.party[menu.actor];for(auto id:c.tactics)if(id&&c.mp>=runtime.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>())tactics=true;for(const auto& entry:inventory.entries())if(!entry.empty()&&entry.item<inventory.definitions.at("battle_items").size()&&inventory.definitions.at("battle_items").at(entry.item).at("operation")!="unavailable")items=true;for(unsigned i=0;i<6;++i){bool enabled=i==1?c.recoveryMeter>=33:i==2?(tactics&&!(state.units[menu.actor].flags&16)):i==3?items:i==5?runtime.rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>()!=0:true;for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);}}
+    if(commands){
+        const auto options=runtime.availableCommands(menu.actor);
+        for(unsigned i=0;i<battleCommandGrid.size();++i){
+            const bool enabled=options.enabled[battleCommandActions[battleCommandGrid[i]]];
+            for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);
+        }
+    }
     {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||(state.units[i].flags&64))continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].enemyId==id&&state.units[j].active&&!(state.units[j].flags&64))previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].enemyId==id&&state.units[j].active&&state.units[j].hp&&!(state.units[j].flags&64))++count;
             for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph)break;font(glyph,a.at("enemy_tiles").at(packed*3+j),2);++length;}if(count>1)enemy.at(packed*18+25-(3-length)*2)=0x206+count;++packed;}}
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
     unsigned selected=0,first=0;
-    if(listing){std::vector<unsigned> ids=menu.listIds,costs=menu.listValues;auto display=ui.managed?ui.displayedList:menu.list;const auto& c=state.party[menu.actor];
+    if(listing){std::vector<unsigned> ids=menu.listIds,costs=menu.listValues;auto display=ui.managed?ui.displayedList:menu.list;
         if(ui.managed)display.cursor=menu.list.cursor;
-        if(ids.empty()){if(menu.command==4){for(const auto& entry:inventory.entries())if(!entry.empty()&&entry.item<inventory.definitions.at("battle_items").size()&&inventory.definitions.at("battle_items").at(entry.item).at("operation")!="unavailable"){ids.push_back(entry.item);costs.push_back(entry.quantity);}}
-            else if(menu.command==5){ids=runtime.rules.specialSkills(c);costs.resize(ids.size());}else for(auto id:c.tactics)if(id&&c.mp>=runtime.rules.data.at("skills").at(id).at("battle_mp_cost").get<unsigned>()){ids.push_back(id);costs.push_back(runtime.rules.data.at("skills").at(id).at("battle_mp_cost"));}
+        if(ids.empty()){
+            const auto options=runtime.availableCommands(menu.actor);
+            if(menu.command==4){
+                for(const auto& item:options.items){ids.push_back(item.id);costs.push_back(item.quantity);}
+            }else{
+                for(const auto& skill:menu.command==5?options.special:options.tactics){ids.push_back(skill.id);costs.push_back(skill.cost);}
+            }
             display.begin(menu.command==4?menu.itemIndex:menu.skillIndex,unsigned(ids.size()));}
         selected=display.cursor;first=0;
         v.map(compact,9,9,0,18);v.map(a.at("list_window"),22,9,10,18);listPlain=v.front;

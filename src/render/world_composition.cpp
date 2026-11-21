@@ -13,7 +13,7 @@ std::vector<uint32_t> WorldSession::render(){
     if(narration.active)return narration.render(content);
     if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(*this);
     if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(*this);
-    if(inBattle)return interfaceView.battle(combat.runtime(),battleInput.state(),inventory);
+    if(inBattle)return interfaceView.battle(combat.runtime(),battleInput.state());
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift=characterPaletteShift;options.palette=livePalette;
     const auto waveLines=fieldWave.displacements(field.definitions.at("field_sine_quarter"));
