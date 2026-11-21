@@ -39,8 +39,7 @@ void OriginalBattle::stepEscape(unsigned actor){
         }
         return;
     case BattleActionStage::EnemyDeparture:
-        if(actionFrames++%5==0)view.offsetX[actor]-=3;
-        if(actionFrames==21){
+        if(playback().advanceMotion(BattleMotion::EnemyDeparture,state,actor)==BattleMotionProgress::Complete){
             unit.depart();
             state.clock.remove(actor);
             if(living(false).empty())enterActionStage(BattleActionStage::SwingEnd);
@@ -51,8 +50,7 @@ void OriginalBattle::stepEscape(unsigned actor){
         }
         return;
     case BattleActionStage::EscapeRecoil:
-        view.offsetX[actor]+=(enemy?-3:3)*(actionFrames<4?1:-1);
-        if(++actionFrames==8){
+        if(playback().advanceMotion(BattleMotion::EscapeRecoil,state,actor)==BattleMotionProgress::Complete){
             view.resultNotice(BattleNotice::EscapeFailed,0,0,0,enemy);
             enterActionStage(BattleActionStage::EscapeFailed);
         }

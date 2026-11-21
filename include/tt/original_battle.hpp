@@ -52,7 +52,7 @@ public:
     OriginalBattleMenuPresentation menuPresentation;
     std::optional<unsigned> preferredTarget(unsigned actor,bool allies)const;
     bool moveTarget(unsigned& target,bool allies,uint8_t pressed)const;
-    explicit OriginalBattle(const Content& content);
+    explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
     void beginPrepared(CombatSetup candidate,ReferenceRandom clock);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
     void bindInventory(OriginalInventory& bag){inventory=&bag;}
@@ -65,6 +65,13 @@ public:
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
 private:
+    BattlePresentationDriver* presentationOverride;
+    BattlePresentationDriver& playback(){return presentationOverride?*presentationOverride:view;}
+    const BattlePresentationDriver& playback() const {
+        if(presentationOverride)return *presentationOverride;
+        return view;
+    }
+    bool reached(BattleCue cue,unsigned actor=0) const{return playback().feedback(cue,state,actor)!=BattleFeedback::Pending;}
     bool canChooseCommand(unsigned actor) const;
     bool canEscape() const;
     std::optional<unsigned> skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const;

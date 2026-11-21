@@ -8,7 +8,8 @@ namespace tt {
 // Four ally/enemy slots remain fixed while persistent records can exceed eight.
 class BattleSession {
 public:
-    explicit BattleSession(const Content& content):engine(content),economy(content.economy()){}
+    explicit BattleSession(const Content& content,BattlePresentationDriver* driver=nullptr)
+        :engine(content,driver),economy(content.economy()){}
     void reset();
     void begin(uint16_t map,uint16_t argument,const PartyRoster& party,ReferenceRandom clock,uint8_t raster,OriginalInventory* inventory=nullptr);
     // Scripted events update the formal roster first; battles consume its order.

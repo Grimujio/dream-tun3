@@ -107,6 +107,7 @@ void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::
 }
 void OriginalBattleView::begin(const CombatSetup& setup){
     openingActive=false;
+    motions={};
     foreground.clear();foregroundScroll.clear();foregroundWipe={};foregroundVertical=0;backgroundColumns={};columnScrollActive=false;skyTrailsClosing=false;windowFlash.clear();lineReveal.clear();
     backgroundScroll.clear();backgroundRepeat=false;fadeToSaved=rowShearActive=false;
     summonStage=SummonStage::Inactive;summonSkillId=0;partyHidden={};
@@ -193,6 +194,76 @@ bool OriginalBattleView::busy()const{
     if(summonPreludeActive()||skillEffectRunning||targetShake.active()||effectLinesRunning||effectPathsRunning)return true;
     for(unsigned i=0;i<8;++i)if(effects[i].active||popups[i].active||popups[i].pending||hurtPending[i]||hurtTicks[i]||koPending[i]||koTicks[i]||!popupQueues[i].empty())return true;
     return false;
+}
+BattleFeedback OriginalBattleView::feedback(BattleCue cue,const CombatSetup& setup,unsigned actor) const{
+    bool reached=false;
+    switch(cue){
+    case BattleCue::AttackSound:reached=signalCounts.at(actor)>0;break;
+    case BattleCue::AttackContact:
+        if(signalCounts.at(actor)&&finishesAttackClip(setup,actor))return BattleFeedback::FollowThrough;
+        reached=signalCounts.at(actor)>0;
+        break;
+    case BattleCue::AttackClipComplete:reached=stopped.at(actor);break;
+    case BattleCue::RecoilComplete:reached=!hurtPending.at(actor)&&!hurtTicks.at(actor);break;
+    case BattleCue::SkillImpact:reached=!skillEffectActive();break;
+    case BattleCue::EffectsComplete:reached=!busy();break;
+    }
+    return reached?BattleFeedback::Reached:BattleFeedback::Pending;
+}
+BattleMotionProgress OriginalBattleView::advanceMotion(BattleMotion motion,const CombatSetup& setup,unsigned actor){
+    auto& state=motions.at(actor);
+    if(state.kind!=motion)state={motion,0};
+    auto complete=[&]{state={};return BattleMotionProgress::Complete;};
+    switch(motion){
+    case BattleMotion::Leap:{
+        const auto& leap=definitions.at("presentation").at("party_leap_y");
+        if(state.elapsed==leap.size())return complete();
+        offsetX[actor]-=2;
+        offsetY[actor]+=leap.at(state.elapsed++).get<int>();
+        break;
+    }
+    case BattleMotion::EnemyStrike:
+        if(++state.elapsed%4==0)flash[actor]=!flash[actor];
+        if(state.elapsed==32){flash[actor]=false;return complete();}
+        break;
+    case BattleMotion::CastApproach:
+        --offsetX[actor];
+        if(++state.elapsed==28)return complete();
+        break;
+    case BattleMotion::EnemyCast:
+        if(state.elapsed==29){flash[actor]=flashWhite[actor]=false;return complete();}
+        if(state.elapsed++%4==0)flash[actor]=!flash[actor];
+        break;
+    case BattleMotion::Retreat:
+        ++offsetX[actor];
+        if(++state.elapsed==28){offsetX[actor]=offsetY[actor]=0;return complete();}
+        break;
+    case BattleMotion::EnemyDeparture:
+        if(state.elapsed++%5==0)offsetX[actor]-=3;
+        if(state.elapsed==21)return complete();
+        break;
+    case BattleMotion::EscapeRecoil:
+        offsetX[actor]+=(setup.units[actor].ally?3:-3)*(state.elapsed<4?1:-1);
+        if(++state.elapsed==8)return complete();
+        break;
+    }
+    return BattleMotionProgress::Moving;
+}
+void OriginalBattleView::cancelMotion(unsigned actor,bool returnToStart){
+    motions.at(actor)={};
+    if(returnToStart)offsetX[actor]=offsetY[actor]=0;
+    flash[actor]=flashWhite[actor]=false;
+}
+void OriginalBattleView::resetCastPosition(unsigned actor){
+    motions.at(actor)={};
+    offsetX[actor]=0;
+}
+void OriginalBattleView::walkOff(const CombatSetup& setup){
+    for(unsigned i=0;i<setup.clock.allyCount;++i)
+        if(!setup.units[i].outOfFight())offsetX[i]+=3;
+}
+void OriginalBattleView::attackImpact(const CombatSetup& setup,unsigned actor,unsigned target){
+    hit(setup,target,normalHitKind(setup,actor));
 }
 void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
     signalCounts={};soundRequests.clear();windowFlash.step();

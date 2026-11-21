@@ -45,7 +45,7 @@ void OriginalBattle::stepResultExit(uint8_t pressed){
         return;
     case ResultStage::WalkOff:
         if(!resultFadeSteps){finishOutcome();return;}
-        for(unsigned i=0;i<state.clock.allyCount;++i)if(!state.units[i].outOfFight())view.offsetX[i]+=3;
+        view.walkOff(state);
         if(!--resultTicks){view.fadeOut();--resultFadeSteps;resultTicks=8;}
         return;
     case ResultStage::ReturnPrompt:

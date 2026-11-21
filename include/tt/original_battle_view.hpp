@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/battle/presentation.hpp"
 #include "tt/original_combat.hpp"
 #include "tt/original_inventory.hpp"
 #include "tt/original_palette.hpp"
@@ -9,7 +10,7 @@
 #include <algorithm>
 namespace tt {
 enum class BattleNotice {Victory,Experience,Gold,Level,Learned,Defeat,EscapeAttempt,EscapeFailed,Escaped,EnemyDeparture};
-class OriginalBattleView {
+class OriginalBattleView : public BattlePresentationDriver {
 public:
     explicit OriginalBattleView(const Content& content);
     void begin(const CombatSetup& setup);
@@ -17,11 +18,16 @@ public:
     bool stepOpening();
     void step(const CombatSetup& setup,uint8_t raster=0);
     std::vector<uint32_t> render(const CombatSetup& setup) const;
+    BattleMotionProgress advanceMotion(BattleMotion motion,const CombatSetup& setup,unsigned actor) override;
+    BattleFeedback feedback(BattleCue cue,const CombatSetup& setup,unsigned actor) const override;
+    void cancelMotion(unsigned actor,bool returnToStart);
+    void resetCastPosition(unsigned actor);
+    void markEnemyCaster(unsigned actor){flashWhite.at(actor)=true;}
+    void walkOff(const CombatSetup& setup);
     void pose(const CombatSetup& setup,unsigned slot,const std::string& name);
-    unsigned signals(unsigned slot)const{return signalCounts.at(slot);}
-    bool poseFinished(unsigned slot)const{return stopped.at(slot);}
     void hurt(const CombatSetup& setup,unsigned slot,bool landed);
     void hit(const CombatSetup& setup,unsigned slot,unsigned kind);
+    void attackImpact(const CombatSetup& setup,unsigned actor,unsigned target);
     void popup(const CombatSetup& setup,unsigned slot,unsigned amount,unsigned kind);
     unsigned popupKind(unsigned slot)const{return popups.at(slot).active?popups.at(slot).kind:0;}
     void castNotice(unsigned identity,bool item,bool enemy);
@@ -36,28 +42,33 @@ public:
     void summonPrelude(const CombatSetup& setup,unsigned caster);
     bool summonPreludeActive()const{return summonStage!=SummonStage::Inactive;}
     bool itemEffect(const CombatSetup& setup,unsigned item,unsigned target);
-    bool skillEffectActive()const{return skillEffectRunning||(summonSkillId&&summonPreludeActive());}
     unsigned activeSkillEffect()const{return skillEffectRunning&&!effectIsItem?effectSkill:0;}
     unsigned activeItemEffect()const{return skillEffectRunning&&effectIsItem?effectSkill:0;}
     void ko(unsigned slot){koPending.at(slot)=true;}
-    bool busy()const;
-    bool recoiling(unsigned slot)const{return hurtPending.at(slot)||hurtTicks.at(slot);}
     std::vector<uint16_t> soundRequests;
     unsigned attackSound(const CombatSetup& setup,unsigned slot)const;
-    unsigned normalHitKind(const CombatSetup& setup,unsigned slot) const;
-    bool finishesAttackClip(const CombatSetup& setup,unsigned slot) const;
     const std::string& frameLibrary(unsigned slot) const {return frameLibraries.at(slot);}
-    const Json& presentation()const{return definitions.at("presentation");}
     const std::vector<uint8_t>& tileAtlas() const {return atlas;}
     const std::array<uint16_t,64>& colors() const {return palette;}
     std::vector<uint16_t> partyColors() const {auto result=sharedPartyPalette;if(result.size()>=16)std::copy_n(palette.begin(),16,result.begin());return result;}
     void setPartyColor(unsigned index,uint16_t color){if(index>=sharedPartyPalette.size()||(color&~0xeeeu))throw std::runtime_error("Invalid shared party color");if(index<16)palette[index]=color;else sharedPartyPalette[index]=color;}
     std::array<int,2> targetCursorPosition(const CombatSetup& setup,unsigned slot)const;
     unsigned windowPosition()const{return windowFlash.position();}
+    const auto& actorFrames() const {return frameIds;}
+    const auto& actorOffsetX() const {return offsetX;}
+    const auto& actorOffsetY() const {return offsetY;}
+    const auto& actorFlashes() const {return flash;}
+    const auto& actorWhiteFlashes() const {return flashWhite;}
+private:
     std::array<unsigned,8> frameIds{};
     std::array<int,8> offsetX{},offsetY{};
     std::array<bool,8> flash{},flashWhite{};
-private:
+    struct MotionState { std::optional<BattleMotion> kind; unsigned elapsed=0; };
+    std::array<MotionState,8> motions{};
+    bool skillEffectActive() const {return skillEffectRunning||(summonSkillId&&summonPreludeActive());}
+    bool busy() const;
+    bool finishesAttackClip(const CombatSetup& setup,unsigned slot) const;
+    unsigned normalHitKind(const CombatSetup& setup,unsigned slot) const;
     const Content& content;Json definitions;
     std::optional<LootLine> currentLoot;
     std::shared_ptr<const OriginalCharacterResources> characterResources;

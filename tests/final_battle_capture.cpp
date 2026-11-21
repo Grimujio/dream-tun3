@@ -71,7 +71,7 @@ int main(int argc,char** argv){try{
         for(;ticks<60000&&session.runtime().phase!=tt::BattlePhase::Finished&&session.runtime().error.empty();++ticks){
             session.prepareLoot(loot);
             const auto& battle=session.runtime();
-            const auto signature=tt::Json({int(battle.phase),battle.view.frameIds,battle.view.offsetX,battle.view.offsetY,
+            const auto signature=tt::Json({int(battle.phase),battle.view.actorFrames(),battle.view.actorOffsetX(),battle.view.actorOffsetY(),
                 battle.view.activeSkillEffect(),battle.actionsCompleted}).dump();
             const int phase=int(battle.phase);const unsigned budget=battle.phase==tt::BattlePhase::Running?112:8;
             const unsigned effect=battle.view.activeSkillEffect();
@@ -81,7 +81,7 @@ int main(int argc,char** argv){try{
                 if(additionalEffect)++capturedEffects[effect];
                 const auto name="battle-"+std::to_string(kind)+"-"+std::to_string(ticks)+".ppm";
                 frame(output/name,interfaceView.battle(battle,menu,false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
-                    {"frame_ids",battle.view.frameIds},{"skill_effect",battle.view.activeSkillEffect()}});
+                    {"frame_ids",battle.view.actorFrames()},{"skill_effect",battle.view.activeSkillEffect()}});
             }
             unsigned target=4;while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].outOfFight())))++target;
             if(target<8)for(auto actor:battle.readyAllies()){

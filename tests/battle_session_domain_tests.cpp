@@ -132,6 +132,55 @@ void enemyCommands(const tt::Content& content){
         }
     }
 }
+class ControlledPlayback : public tt::BattlePresentationDriver {
+public:
+    bool contact=false,complete=true;
+    tt::BattleMotionProgress advanceMotion(tt::BattleMotion,const tt::CombatSetup&,unsigned) override{
+        return tt::BattleMotionProgress::Complete;
+    }
+    tt::BattleFeedback feedback(tt::BattleCue cue,const tt::CombatSetup&,unsigned) const override{
+        const bool reached=cue==tt::BattleCue::AttackContact?contact:
+                           cue==tt::BattleCue::EffectsComplete?complete:true;
+        return reached?tt::BattleFeedback::Reached:tt::BattleFeedback::Pending;
+    }
+};
+void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRules& rules){
+    tt::PartyRoster party(rules);
+    party.recruit(1);
+    party.replaceRecord(1,rules.createCharacter(1,60));
+    ControlledPlayback playback;
+    tt::BattleSession battle(content,&playback);
+    battle.begin(512,0,party,{},0);
+    auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
+    for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
+    while(runtime.phase==tt::BattlePhase::Opening)battle.step();
+    for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty()&&runtime.error.empty();++frame)battle.step();
+    const auto target=runtime.preferredTarget(0,false);
+    check(target&&battle.command({0,tt::BattleAttack{target}}),"Could not queue feedback fixture attack");
+    for(unsigned frame=0;frame<80&&runtime.actionStage()!=tt::BattleActionStage::SwingHit&&runtime.error.empty();++frame)battle.step();
+    check(runtime.actionStage()==tt::BattleActionStage::SwingHit,"Controlled playback did not reach contact");
+    const unsigned hp=runtime.state.units[*target].hp;
+    const auto formal=party.encode();
+    for(unsigned frame=0;frame<3;++frame)battle.step();
+    check(runtime.state.units[*target].hp==hp&&runtime.actionsCompleted==0,"Attack resolved before contact feedback");
+    const auto elapsed=runtime.elapsed;
+    const auto random=runtime.random;
+    const auto pixels=runtime.render();
+    check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.frame==random.frame&&
+          runtime.random.accumulator==random.accumulator&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
+          "Rendering advanced the controlled battle");
+    playback.contact=true;
+    playback.complete=false;
+    battle.step();
+    check(runtime.state.units[*target].hp<hp,"Contact feedback did not apply attack damage");
+    for(unsigned frame=0;frame<12;++frame)battle.step();
+    check(runtime.actionStage()==tt::BattleActionStage::Effects&&runtime.actionsCompleted==0,
+          "Attack completed before effects feedback");
+    playback.complete=true;
+    battle.step();
+    check(runtime.error.empty()&&runtime.actionsCompleted==1&&party.encode()==formal,
+          "Completion feedback did not finish exactly one attack");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
@@ -201,5 +250,6 @@ int main(int argc,char** argv){try{
     characterBindings(content,rules);
     for(unsigned level:{25u,98u,99u})battleGrowth(content,rules,level);
     enemyCommands(content);
+    presentationFeedback(content,rules);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

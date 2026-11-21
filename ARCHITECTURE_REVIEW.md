@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C17
-
-**用请求与反馈连接规则和演出**
-
-- 目标：战斗规则通过命中/完成事件推进，表现独占偏移、闪烁与动画时钟。
-- 问题：规则通过 view.busy/signals 和直接改 offset/flash 推进。
-- 定位：`src/battle/runtime.cpp; include/tt/original_battle_view.hpp`。
-- 方案：定义命名表现请求与反馈（命中、完成），runtime 仅消费明确事件；view 自持偏移、闪烁和动画时钟。
-- 清理：删除规则对 view.busy/signals/offset/flash 的直接读写，不引入全局事件总线。
-- 前置：—。
-- 验收：轻量表现驱动可运行行动；纯 render 不改变规则；代表战斗。
-- 提交：`refactor(battle): separate action presentation signals`。
-
 ## C18
 
 **明确数值公式的精度与取整**
@@ -191,7 +178,7 @@
 - 问题：特效、弹字、状态图标和召唤共享大量阶段字段。
 - 定位：`src/render/battle_view.cpp; include/tt/original_battle_view.hpp`。
 - 方案：先独立弹字/状态图标实例及生命周期，保持技能效果入口，删除原类对应字段和重复更新。
-- 前置：C17。
+- 前置：—。
 - 验收：并行弹字/状态图标和退出清理；效果组件与代表画面。
 - 提交：`refactor(render): extract battle overlays`。
 

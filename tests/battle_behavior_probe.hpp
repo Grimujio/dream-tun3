@@ -24,8 +24,8 @@ inline Json battleState(const OriginalBattle& battle){
             {"ready_ranks",clock.readyRanks},{"ally_count",clock.allyCount},{"enemy_count",clock.enemyCount},{"disabled",paused},
             {"ready",ready},{"selected",queued},{"next_queue",clock.nextQueueRank},{"next_ready",clock.nextReadyRank},
             {"initialized",clock.initialized},{"half_time",clock.halfTime},{"menu_open",clock.menuOpen}}},
-        {"frames",battle.view.frameIds},{"offset_x",battle.view.offsetX},{"offset_y",battle.view.offsetY},
-        {"flash",battle.view.flash},{"flash_white",battle.view.flashWhite},{"palette",battle.view.colors()},
+        {"frames",battle.view.actorFrames()},{"offset_x",battle.view.actorOffsetX()},{"offset_y",battle.view.actorOffsetY()},
+        {"flash",battle.view.actorFlashes()},{"flash_white",battle.view.actorWhiteFlashes()},{"palette",battle.view.colors()},
         {"party_palette",battle.view.partyColors()},{"view_sounds",battle.view.soundRequests},
         {"stage",unsigned(battle.actionStage())},{"ticks",battle.actionStageFrames()}};
 }
