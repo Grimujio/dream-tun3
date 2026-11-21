@@ -4,7 +4,7 @@
 
 namespace tt {
 void BattleSession::reset(){
-    engine.refundItems();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.error.clear();engine.soundRequests.clear();
+    engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.error.clear();engine.soundRequests.clear();
     pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();plannedLoot.reset();engine.lootRewards.clear();
 }
 std::vector<uint16_t> BattleSession::drainSounds(){

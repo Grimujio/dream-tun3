@@ -29,6 +29,7 @@ void OriginalBattle::finishOutcome(){
     if(outcome!=BattlePhase::Victory)
         for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].down())state.units[i].hp=1;
     refundItems();
+    view.end();
     phase=BattlePhase::Finished;
 }
 void OriginalBattle::stepResultExit(InputActions pressed){

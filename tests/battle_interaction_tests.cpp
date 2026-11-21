@@ -189,6 +189,49 @@ int main(int argc,char** argv){try{
         tap(tt::InputAction::Confirm);
         check(battle.state.clock.queued(0),"Replacement target could not be confirmed");
     }
+    for(bool interrupt:{false,true}){
+        // Fixture injuries and status isolate the renderer. A real group-heal
+        // command produces both popups on the same simulation frame.
+        constexpr unsigned statusSlot=2;
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        auto& battle=tt::WorldScenarioTestAccess::runtime(world);
+        battle.state.party[0].tactics.fill(4);
+        battle.state.units[0].hp=battle.state.units[1].hp=1;
+        auto& status=battle.state.units[statusSlot].ailment;
+        status.apply(tt::CombatStatus::Poison,20,535);
+        check(world.battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,4,0}}),
+              "Overlay fixture command rejected");
+        unsigned overlap=0;
+        for(unsigned frame=0;frame<2400&&!battle.actionsCompleted&&world.failure().empty();++frame){
+            world.step(tt::InputActions{});
+            if(!battle.view.popupKind(0)||!battle.view.popupKind(1))continue;
+            const auto image=world.render();
+            const auto condition=status;
+            status.clear();
+            const auto withoutStatus=world.render();
+            status=condition;
+            check(withoutStatus!=image,"Status icon was invisible during both popups");
+            if(interrupt){
+                auto previousBattle=battle.state;
+                world.newGame();
+                check(!world.battling()&&!battle.view.popupKind(0)&&!battle.view.popupKind(1),
+                      "New game retained interrupted battle popups");
+                const auto ended=battle.view.render(previousBattle);
+                previousBattle.units[statusSlot].ailment.clear();
+                check(ended==battle.view.render(previousBattle),"New game retained an interrupted status icon");
+                break;
+            }
+            if(overlap==0||overlap==8||overlap==16||overlap==24)
+                tt::test::writePpm(output/("battle-overlays-"+std::to_string(overlap)+".ppm"),image);
+            ++overlap;
+        }
+        if(interrupt){check(!world.battling(),"Interrupted overlay case never reached concurrent effects");continue;}
+        check(overlap>=25&&battle.actionsCompleted==1&&world.failure().empty(),
+              "Concurrent battle overlays did not complete through the real heal command");
+        check(!battle.view.popupKind(0)&&!battle.view.popupKind(1)&&status.present(),
+              "Completed popups changed the independent status duration");
+    }
     // Normal clocks and opponents: commands enter through held confirm only.
     // This is an isolated battle fixture, not a route or injected progress.
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};

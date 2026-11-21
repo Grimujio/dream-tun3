@@ -537,7 +537,10 @@ void OriginalBattle::step(InputActions pressed){
         rules.chooseEnemyAction(state,actions,random);
         if(!active){if(reached(BattleCue::EffectsComplete)){checkOutcome();if(phase==BattlePhase::Running){active=state.clock.acquire();if(active)startPresentation(*active);}}}
         else stepPresentation(*active);
-    }catch(const std::exception& e){error=e.what();}
+    }catch(const std::exception& e){
+        view.end();
+        error=e.what();
+    }
 }
 
 }

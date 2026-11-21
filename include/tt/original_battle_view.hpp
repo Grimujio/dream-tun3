@@ -6,7 +6,7 @@
 #include "tt/original_effect_motion.hpp"
 #include "tt/original_character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
-#include <deque>
+#include "tt/render/battle_overlays.hpp"
 #include <algorithm>
 namespace tt {
 enum class BattleNotice {Victory,Experience,Gold,Level,Learned,Defeat,EscapeAttempt,EscapeFailed,Escaped,EnemyDeparture};
@@ -14,6 +14,7 @@ class OriginalBattleView : public BattlePresentationDriver {
 public:
     explicit OriginalBattleView(const Content& content);
     void begin(const CombatSetup& setup);
+    void end() noexcept;
     void beginOpening();
     bool stepOpening();
     void step(const CombatSetup& setup,uint8_t raster=0);
@@ -29,7 +30,10 @@ public:
     void hit(const CombatSetup& setup,unsigned slot,unsigned kind);
     void attackImpact(const CombatSetup& setup,unsigned actor,unsigned target);
     void popup(const CombatSetup& setup,unsigned slot,unsigned amount,unsigned kind);
-    unsigned popupKind(unsigned slot)const{return popups.at(slot).active?popups.at(slot).kind:0;}
+    unsigned popupKind(unsigned slot)const{
+        const auto* popup=overlays.popup(slot);
+        return popup?popup->kind:0;
+    }
     void castNotice(unsigned identity,bool item,bool enemy);
     void clearNotice(){bannerKind=-1;}
     void resultNotice(BattleNotice notice,unsigned actor=0,unsigned value=0,unsigned skill=0,bool enemy=false);
@@ -93,12 +97,8 @@ private:
     std::array<int,8> recoil{};
     std::array<std::string,8> modes;
     struct Effect {bool active=false,stopped=false;unsigned kind=0,index=0,ticks=0,frame=0;int x=0,y=0,depth=0;std::string library;};
-    struct Popup {bool active=false,pending=false;unsigned kind=0,amount=0,index=0,hold=6;int x=0,y=0,depth=0;};
-    struct StatusIcon {unsigned source=0,index=0,ticks=0,frame=0;bool stopped=false;};
-    std::array<StatusIcon,8> statusIcons{};
     std::array<Effect,8> effects;
-    std::array<Popup,8> popups;
-    std::array<std::deque<Popup>,8> popupQueues;
+    BattleOverlays overlays;
     struct Particle {
         std::string library;
         unsigned frame=0,index=0,ticks=0,delay=0;
@@ -155,7 +155,6 @@ private:
     void stepSkillEffect(const CombatSetup& setup,uint8_t raster);
     std::vector<uint16_t> background;
     int bannerKind=-1;
-    void activatePopup(const CombatSetup& setup,unsigned slot);
     void loadBank(const std::string& key,unsigned tile);
     void loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper);
     void inspectPanel(const CombatSetup& setup,const Json& effect);
