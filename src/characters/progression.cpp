@@ -2,6 +2,27 @@
 #include <stdexcept>
 
 namespace tt {
+namespace {
+void advanceLevel(CharacterCombatData& character,const Json& growth){
+    character.xp+=character.remainingXp;
+    ++character.level;
+    const auto& row=growth.at(character.level-1);
+    if(row.at("level")!=character.level)throw std::runtime_error("Growth level ordering mismatch");
+    const auto& gains=row.at("attribute_gains");
+    character.maxHp=uint16_t(character.maxHp+gains.at("max_hp").get<unsigned>());
+    character.maxMp=uint16_t(character.maxMp+gains.at("max_mp").get<unsigned>());
+    character.strength=uint16_t(character.strength+gains.at("strength").get<unsigned>());
+    character.defense=uint16_t(character.defense+gains.at("defense").get<unsigned>());
+    character.intelligence=uint16_t(character.intelligence+gains.at("intelligence").get<unsigned>());
+    character.speed=uint16_t(character.speed+gains.at("speed").get<unsigned>());
+    character.remainingXp=row.at("xp_requirement_table_word");
+}
+std::optional<unsigned> learnedAt(const Json& notifications,unsigned level){
+    for(const auto& entry:notifications)
+        if(entry.at("level")==level)return entry.at("special_name_index").get<unsigned>();
+    return std::nullopt;
+}
+}
 OriginalCharacter OriginalCombatRules::createCharacter(unsigned id) const {
     const auto& initial=characterDefinition(id).at("initial");
     OriginalCharacter c;
@@ -18,34 +39,29 @@ OriginalCharacter OriginalCombatRules::createCharacter(unsigned id) const {
 OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,unsigned level) const {
     auto c=createCharacter(id);
     if(level<c.level||level>99)throw std::runtime_error("Invalid character creation level");
-    while(c.level<level)gainExperience(c,c.remainingXp);
+    const auto& growth=characterDefinition(c.id).at("growth_by_level");
+    while(c.level<level)advanceLevel(c,growth);
     c.hp=c.maxHp;c.mp=c.maxMp;
     return c;
 }
-unsigned OriginalCombatRules::gainExperience(OriginalCharacter& c,uint16_t share) const {
-    if(!c.level||c.level>99)throw std::runtime_error("Invalid growth level");
-    const unsigned before=c.level;
-    const auto& table=characterDefinition(c.id).at("growth_by_level");
-    bool grew=false;
-    while(c.level<99){
-        if(c.remainingXp>share){
-            if(grew){c.hp=c.maxHp;c.mp=c.maxMp;}
-            c.remainingXp=uint16_t(c.remainingXp-share);c.xp+=share;
-            break;
-        }
-        c.xp+=c.remainingXp;share=uint16_t(share-c.remainingXp);++c.level;grew=true;
-        const auto& row=table.at(c.level-1);
-        if(row.at("level")!=c.level)throw std::runtime_error("Growth level ordering mismatch");
-        const auto& gains=row.at("attribute_gains");
-        c.maxHp=uint16_t(c.maxHp+gains.at("max_hp").get<unsigned>());
-        c.maxMp=uint16_t(c.maxMp+gains.at("max_mp").get<unsigned>());
-        c.strength=uint16_t(c.strength+gains.at("strength").get<unsigned>());
-        c.defense=uint16_t(c.defense+gains.at("defense").get<unsigned>());
-        c.intelligence=uint16_t(c.intelligence+gains.at("intelligence").get<unsigned>());
-        c.speed=uint16_t(c.speed+gains.at("speed").get<unsigned>());
-        c.remainingXp=row.at("xp_requirement_table_word");
+CharacterGrowth OriginalCombatRules::gainExperience(const CharacterCombatData& character,uint16_t share) const {
+    if(!character.level||character.level>99)throw std::runtime_error("Invalid growth level");
+    CharacterGrowth result{character,{},false};
+    auto& next=result.character;
+    const auto& definition=characterDefinition(character.id);
+    const auto& growth=definition.at("growth_by_level");
+    const auto& notifications=definition.at("special_notifications");
+    while(next.level<99&&next.remainingXp<=share){
+        share=uint16_t(share-next.remainingXp);
+        advanceLevel(next,growth);
+        result.levels.push_back({next,learnedAt(notifications,next.level)});
     }
     // At level 99 the source skips the remaining share and recovery branch.
-    return c.level-before;
+    if(next.level<99){
+        next.remainingXp=uint16_t(next.remainingXp-share);
+        next.xp+=share;
+        result.restoreResources=!result.levels.empty();
+    }
+    return result;
 }
 }

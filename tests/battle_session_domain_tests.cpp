@@ -42,20 +42,25 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2&&runtime.error.empty(),"Character specials did not run");
     runtime.render();
 }
-void activeResources(const tt::Content& content,const tt::OriginalCombatRules& rules){
+void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rules,unsigned startingLevel){
     tt::PartyRoster party(rules);
     party.recruit(1);
-    auto hero=rules.createCharacter(1,30);
+    auto hero=rules.createCharacter(1,startingLevel);
     const unsigned healCost=rules.data.at("skills").at(1).at("battle_mp_cost");
     hero.hp=hero.maxHp/2;
-    hero.remainingXp=1;
+    if(startingLevel<99)hero.remainingXp=1;
     hero.tactics[0]=1;
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
     battle.begin(512,0,party,{},0);
-    const auto& runtime=battle.runtime();
+    auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
+    if(startingLevel==25){
+        // A controlled XP bonus makes the real victory sequence display multiple levels.
+        runtime.xpReward=rules.characterDefinition(1).at("growth_by_level").at(25).at("xp_requirement_table_word").get<unsigned>()+37;
+    }
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
+    std::optional<tt::OriginalCharacter> beforeGrowth;
     for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished&&runtime.error.empty();++frame){
         for(auto actor:runtime.readyAllies()){
             if(!cast){
@@ -67,6 +72,8 @@ void activeResources(const tt::Content& content,const tt::OriginalCombatRules& r
         }
         const auto previousHp=runtime.state.units[0].hp;
         battle.step(frame%17==0?64:0);
+        if(!beforeGrowth&&runtime.phase==tt::BattlePhase::Victory)
+            beforeGrowth=runtime.state.participantRecord(0);
         if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
             healed=true;
             check(runtime.state.units[0].mp==hero.mp-healCost,"Healing did not spend MP from the active unit");
@@ -78,11 +85,26 @@ void activeResources(const tt::Content& content,const tt::OriginalCombatRules& r
     check(attacked&&runtime.error.empty()&&runtime.phase==tt::BattlePhase::Finished&&
           runtime.outcome==tt::BattlePhase::Victory,"Resource fixture did not finish with a victory");
     const auto& unit=runtime.state.units[0];
-    const auto& growth=runtime.state.party[0];
-    check(growth.level>hero.level&&unit.hp==growth.maxHp&&unit.mp==growth.maxMp,"Level-up did not restore the active unit");
+    check(beforeGrowth.has_value(),"Missing pre-growth resource observation");
+    const auto growth=rules.gainExperience(*beforeGrowth,runtime.xpReward);
+    const auto& expected=growth.character;
+    const auto created=rules.createCharacter(hero.id,expected.level);
+    check(expected.maxHp==created.maxHp&&expected.maxMp==created.maxMp&&expected.strength==created.strength&&
+          expected.defense==created.defense&&expected.intelligence==created.intelligence&&expected.speed==created.speed,
+          "Victory and character creation used different attribute growth");
+    if(startingLevel==25){
+        check(growth.levels.size()>=2&&growth.levels.front().learnedSkill==86&&growth.restoreResources,
+              "Cross-level fixture did not produce multiple levels, a skill notification and recovery");
+    }else check(expected.level==99&&!growth.restoreResources,"Level cap did not preserve resource recovery policy");
+    const tt::OriginalCharacter record{expected,growth.restoreResources?expected.maxHp:beforeGrowth->hp,
+                                       growth.restoreResources?expected.maxMp:beforeGrowth->mp};
+    check(tt::Json(runtime.state.participantRecord(0))==tt::Json(record),"Victory did not apply the prepared growth result");
     check(party.character(1).hp==hero.hp&&party.character(1).mp==hero.mp,"Battle mutated formal HP/MP before settlement");
     battle.settle(party);
     check(party.character(1).hp==unit.hp&&party.character(1).mp==unit.mp,"Settlement did not publish active HP/MP");
+    for(unsigned frame=0;frame<8;++frame)battle.step(64);
+    rejects([&]{battle.settle(party);});
+    check(tt::Json(party.character(1))==tt::Json(record),"Replaying the result advanced growth again");
 }
 void enemyCommands(const tt::Content& content){
     tt::OriginalCombatRules rules(content);
@@ -177,7 +199,7 @@ int main(int argc,char** argv){try{
     check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
     const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
     characterBindings(content,rules);
-    activeResources(content,rules);
+    for(unsigned level:{25u,98u,99u})battleGrowth(content,rules,level);
     enemyCommands(content);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

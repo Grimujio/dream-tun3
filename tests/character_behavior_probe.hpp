@@ -18,8 +18,10 @@ inline tt::Json characterBehavior(const tt::OriginalCombatRules& rules) {
             for(unsigned share:{0u,1u,character.remainingXp?unsigned(character.remainingXp-1):0u,
                                 unsigned(character.remainingXp),65535u}){
                 auto after=character;
-                const auto grew=rules.gainExperience(after,uint16_t(share));
-                observation["experience"].push_back({{"share",share},{"grew",grew},{"after",after}});
+                const auto growth=rules.gainExperience(character,uint16_t(share));
+                static_cast<tt::CharacterCombatData&>(after)=growth.character;
+                if(growth.restoreResources){after.hp=after.maxHp;after.mp=after.maxMp;}
+                observation["experience"].push_back({{"share",share},{"grew",growth.levels.size()},{"after",after}});
             }
             result.push_back({{"id",character.id},{"level",level},
                               {"crc32",tt::checksum32(observation.dump())}});

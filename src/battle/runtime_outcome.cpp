@@ -2,7 +2,8 @@
 
 namespace tt {
 void OriginalBattle::beginOutcome(BattlePhase result){
-    phase=outcome=result;resultSlot=resultShare=resultRemaining=resultFadeSteps=resultLootIndex=0;resultGrew=false;
+    phase=outcome=result;resultSlot=resultShare=resultFadeSteps=resultLootIndex=resultGrowthLevel=0;
+    resultGrowth.reset();
     if(result==BattlePhase::Victory){
         resultStage=0;resultTicks=16;emitSound(0x13);view.resultNotice(BattleNotice::Victory);
         for(unsigned i=0;i<state.clock.allyCount;++i)if(!state.units[i].outOfFight()){state.units[i].ailment.clear();view.pose(state,i,"victory");}
@@ -18,27 +19,37 @@ void OriginalBattle::stepOutcome(uint8_t pressed){
     if(pressed&0xf0)resultTicks=1;
     if(--resultTicks)return;
     if(resultStage==0){resultShare=xpReward/unsigned(living(true).size());view.resultNotice(BattleNotice::Experience,0,resultShare);resultStage=1;resultTicks=180;return;}
-    if(resultStage==1){view.resultNotice(BattleNotice::Gold,0,goldReward);resultStage=10;resultRemaining=resultShare;resultTicks=180;return;}
+    if(resultStage==1){view.resultNotice(BattleNotice::Gold,0,goldReward);resultStage=10;resultTicks=180;return;}
     if(resultStage==10){
         if(resultLootIndex<lootRewards.size()){view.resultLoot(lootRewards[resultLootIndex++]);resultTicks=180;return;}
         resultStage=2;resultTicks=1;return;
     }
     resultTicks=60;
-    if(resultStage==3){auto& c=state.party[resultSlot];++c.level;view.resultNotice(BattleNotice::Level,c.id);resultStage=4;return;}
+    if(resultStage==3){
+        auto& character=state.party[resultSlot];
+        character.level=resultGrowth->levels.at(resultGrowthLevel).character.level;
+        view.resultNotice(BattleNotice::Level,character.id);resultStage=4;return;
+    }
     if(resultStage==4){
-        auto& c=state.party[resultSlot];const auto& row=rules.characterDefinition(c.id).at("growth_by_level").at(c.level-1);const auto& gains=row.at("attribute_gains");
-        c.maxHp=uint16_t(c.maxHp+gains.at("max_hp").get<unsigned>());c.maxMp=uint16_t(c.maxMp+gains.at("max_mp").get<unsigned>());c.strength=uint16_t(c.strength+gains.at("strength").get<unsigned>());c.defense=uint16_t(c.defense+gains.at("defense").get<unsigned>());c.intelligence=uint16_t(c.intelligence+gains.at("intelligence").get<unsigned>());c.speed=uint16_t(c.speed+gains.at("speed").get<unsigned>());c.remainingXp=row.at("xp_requirement_table_word");
-        for(const auto& learned:rules.characterDefinition(c.id).at("special_notifications"))if(learned.at("level")==c.level){view.resultNotice(BattleNotice::Learned,c.id,0,learned.at("special_name_index"));break;}
+        const auto& level=resultGrowth->levels.at(resultGrowthLevel++);
+        state.party[resultSlot]=level.character;
+        if(level.learnedSkill)view.resultNotice(BattleNotice::Learned,level.character.id,0,*level.learnedSkill);
         resultStage=2;return;
     }
     while(resultSlot<state.clock.allyCount){auto& c=state.party[resultSlot];auto& unit=state.units[resultSlot];
         if(unit.down())unit.hp=1;
-        else if(c.level<99){
-            if(c.remainingXp<=resultRemaining){c.xp+=c.remainingXp;resultRemaining-=c.remainingXp;resultGrew=true;resultStage=3;return;}
-            if(resultGrew){unit.hp=c.maxHp;unit.mp=c.maxMp;resultGrew=false;}
-            c.remainingXp=uint16_t(c.remainingXp-resultRemaining);c.xp+=resultRemaining;refundItem(resultSlot);
+        else{
+            if(!resultGrowth)resultGrowth=rules.gainExperience(c,uint16_t(resultShare));
+            if(resultGrowthLevel<resultGrowth->levels.size()){
+                c.xp=resultGrowth->levels[resultGrowthLevel].character.xp;
+                resultStage=3;return;
+            }
+            c=resultGrowth->character;
+            if(resultGrowth->restoreResources){unit.hp=c.maxHp;unit.mp=c.maxMp;}
+            if(c.level<99)refundItem(resultSlot);
+            resultGrowth.reset();resultGrowthLevel=0;
         }
-        ++resultSlot;resultRemaining=resultShare;
+        ++resultSlot;
     }
     resultStage=5;resultTicks=60;
     // The return fade timer is serviced on this same source frame.

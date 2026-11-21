@@ -81,9 +81,10 @@ private:
     bool hasReservedItem(unsigned actor) const;
     void executeItem(unsigned actor,BattleItem& action);
     unsigned wait=0,lastAttackTarget=8;
-    unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultRemaining=0,resultFadeSteps=0;
+    unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultFadeSteps=0;
     unsigned resultLootIndex=0;
-    bool resultGrew=false;
+    std::optional<CharacterGrowth> resultGrowth;
+    unsigned resultGrowthLevel=0;
     void beginOutcome(BattlePhase result);
     void stepOutcome(uint8_t pressed);
     void startPresentation(unsigned actor);

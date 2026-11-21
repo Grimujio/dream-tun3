@@ -18,6 +18,15 @@ struct CharacterCombatData {
 struct OriginalCharacter : CharacterCombatData {
     uint16_t hp=0,mp=0;
 };
+struct CharacterLevelGrowth {
+    CharacterCombatData character;
+    std::optional<unsigned> learnedSkill;
+};
+struct CharacterGrowth {
+    CharacterCombatData character;
+    std::vector<CharacterLevelGrowth> levels;
+    bool restoreResources=false;
+};
 void to_json(Json& json,const OriginalCharacter& character);
 void from_json(const Json& json,OriginalCharacter& character);
 enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
@@ -138,7 +147,7 @@ public:
     const std::string& bundleIdentity() const {return resourceIdentity;}
     const Json& characterDefinition(unsigned id) const {return catalog.at(id).rules;}
     std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
-    unsigned gainExperience(OriginalCharacter& character,uint16_t share) const;
+    CharacterGrowth gainExperience(const CharacterCombatData& character,uint16_t share) const;
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const;
     std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
         const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false) const;
