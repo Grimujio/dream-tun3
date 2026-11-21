@@ -83,7 +83,8 @@ public:
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;
     std::vector<KeyItemView> keyItems() const;
     bool collectWorldTreasure(unsigned map,unsigned cell);
-    bool equip(OriginalCharacter& character,unsigned field,unsigned bagSlot);
+    std::vector<std::optional<InventoryEntryView>> equipmentChoices(const OriginalCharacter& character,unsigned field) const;
+    bool changeEquipment(OriginalCharacter& character,unsigned field,std::optional<InventoryEntryReference> replacement);
     bool use(unsigned slot,const std::vector<OriginalCharacter*>& targets);
     bool use(unsigned bagSlot,OriginalCharacter& character);
     bool useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets);
@@ -93,6 +94,8 @@ private:
     friend class Economy;
     friend class LootProgress;
     friend class BattleSession;
+    friend class WorldSession;
+    bool canUnequip(const OriginalCharacter& character,unsigned field) const;
     void commitCandidate(const OriginalInventory& candidate);
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};

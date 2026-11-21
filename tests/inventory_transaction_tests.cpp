@@ -167,6 +167,24 @@ struct WorldScenarioTestAccess {
         tap(64);tap(64);
         world.render();
         check(world.party().character(1).equipment.at(1)==177,"Base equipment was not displayed and equipped after replacement");
+        installInventorySlots(world.inventory,{{0,{351,1}}});
+        tap(2);tap(8);tap(64);tap(64);
+        check(world.party().character(1).equipment.at(4)==351,"Mount could not be equipped through the menu");
+        fillInventorySlots(world.inventory,1,99);
+        const auto stock=world.inventory.snapshot(),party=world.party().encode();
+        tap(64);tap(16);
+        check(world.inventory.snapshot()==stock&&world.party().encode()==party,"Cancelled unequip changed state");
+        tap(64);tap(64);
+        check(world.inventory.snapshot()==stock&&world.party().encode()==party,"Full bag accepted unequip");
+        world.inventory.discard(0);
+        const auto reservation=world.inventory.reserve(1);
+        check(bool(reservation),"Could not prepare reserved inventory");
+        const auto reservedStock=world.inventory.snapshot();
+        tap(64);tap(64);
+        check(world.inventory.snapshot()==reservedStock&&world.party().encode()==party,"Reserved inventory accepted unequip");
+        world.inventory.release(*reservation);
+        tap(64);tap(64);
+        check(!world.party().character(1).equipment.at(4)&&world.inventory.quantity(351)==1,"Unequip did not return the mount");
         for(unsigned cancel=0;cancel<5&&world.interactions.active();++cancel)tap(16);
         check(!world.interactions.active(),"Equipment menu did not close");
     }

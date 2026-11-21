@@ -145,9 +145,7 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
         v.frame(1,1,29,7);v.frame(1,9,29,3);v.frame(1,13,29,13);v.map(a.at("equipment"),20,6,4,2);v.map(a.at("attributes"),10,11,17,14);v.map(a.at("description"),28,2,2,10);for(unsigned i=0;i<6;++i){unsigned id=c->equipment[i],type=id<512?s.at("types").at(id).get<unsigned>()&15:0;v.name(id,0x358+i*16);if(id&&type&&type<=12)v.map(s.at("icons"),2,2,a.at("icon_xy").at(i*2),a.at("icon_xy").at(i*2+1),(type-1)*4);}const auto gear=w.rules.equipmentStats(*c);const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(contributions[i])),3,25,14+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,23,23);}arrowX=a.at("cursor_xy").at(menu.field*2).get<int>()-128;arrowY=a.at("cursor_xy").at(menu.field*2+1).get<int>()-128;
         unsigned id=c->equipment[menu.field];
         if((menu.stage!=MenuStage::Overview)){
-            std::vector<std::optional<InventoryEntryView>> rows;
-            if(w.inventory.definitions.at("equipment_categories").at(w.inventory.equipmentActor(c->id)-1).at(menu.field)==9&&c->equipment[menu.field])rows.push_back(std::nullopt);
-            for(const auto& entry:w.inventory.entries())if(w.inventory.eligible(c->id,menu.field,entry.item))rows.push_back(entry);
+            const auto rows=w.inventory.equipmentChoices(*c,menu.field);
             v.map(a.at("candidate_map"),8,12,5,14);for(unsigned i=0;i<6&&menu.first+i<rows.size();++i)if(rows[menu.first+i])v.item(rows[menu.first+i]->item,rows[menu.first+i]->quantity,0x200+i*16,3,14+i*2);
             if(menu.row<rows.size()){const auto entry=rows[menu.row];id=entry?entry->item:0;auto preview=*c;preview.equipment[menu.field]=uint16_t(id);const auto candidate=w.rules.equipmentStats(preview);const int values[]={candidate.attack,candidate.defense,candidate.intelligence,candidate.speed},current[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(values[i])),3,29,14+i*3,values[i]<current[i]?1:values[i]>current[i]?2:0);if(values[i]<0)v.map(a.at("minus"),1,2,27,23);}}
             arrowX=8;arrowY=112+int(menu.row-menu.first)*16;
@@ -263,7 +261,7 @@ std::vector<uint32_t> InterfaceView::crafting(const WorldSession& w)const {
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
         plane.number(economy.materialQuantity(first[i],w.inventory,&w.roster),3,13,5+int(i-state.first)*2,1);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
-        plane.number(economy.materialQuantity(second[i],w.inventory,&w.roster),3,29,5+int(i-state.secondFirst)*2,1);
+        plane.number(economy.materialQuantity(second[i],w.inventory,&w.roster,state.firstMaterial),3,29,5+int(i-state.secondFirst)*2,1);
     if(state.firstMaterial&&state.secondMaterial){
         plane.number(recipe?recipe->product.quantity:2,2,21,17,1);
         if(recipe){

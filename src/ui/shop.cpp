@@ -110,7 +110,7 @@ void FieldInteraction::craftStep(){
         if((pressed&1)||(pressed&2)){shop.operation=1-shop.operation;sound(0x806c);}
         if(!(pressed&64))return;
         if(shop.operation){shop.stage=ShopStage::CraftSecond;shop.secondMaterial=0;sound();return;}
-        const auto result=economy.craftPair(shop.firstMaterial,shop.secondMaterial,world.inventory,world.gold,&world.roster);
+        const auto result=world.craftAtMerchant(shop.firstMaterial,shop.secondMaterial);
         shop.notice=result==InventoryResult::Success?"success":result==InventoryResult::MissingItems?"missing":
             result==InventoryResult::InsufficientGold?"poor":result==InventoryResult::Full?"full":"invalid";
         shop.stage=ShopStage::CraftNotice;sound(result==InventoryResult::Success?0x806b:0x807e);return;

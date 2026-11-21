@@ -296,13 +296,32 @@ bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
 unsigned OriginalInventory::equipmentActor(unsigned characterId) const {
     return characters->at(characterId).equipmentProfile;
 }
-bool OriginalInventory::equip(OriginalCharacter& c,unsigned field,unsigned slot){
-    if(!reservations.empty())return false;
-    auto& selected=bag.at(slot);if(!eligible(c.id,field,selected.id)||!selected.quantity)return false;
-    auto candidate=*this;auto character=c;
-    const auto replacement=selected.id;candidate.consume(slot);
-    unsigned old=character.equipment.at(field);if(old&&!candidate.add(old))return false;
-    character.equipment[field]=replacement;bag=candidate.bag;c=character;++bagGeneration;return true;
+bool OriginalInventory::canUnequip(const OriginalCharacter& character,unsigned field) const {
+    return field<character.equipment.size()&&character.equipment[field]&&
+        definitions.at("equipment_categories").at(equipmentActor(character.id)-1).at(field)==9;
+}
+std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,unsigned field) const {
+    std::vector<std::optional<InventoryEntryView>> result;
+    if(canUnequip(character,field))result.push_back(std::nullopt);
+    for(const auto& entry:entries())
+        if(!entry.empty()&&eligible(character.id,field,entry.item))result.push_back(entry);
+    return result;
+}
+bool OriginalInventory::changeEquipment(OriginalCharacter& character,unsigned field,std::optional<InventoryEntryReference> replacement){
+    if(!reservations.empty()||field>=character.equipment.size())return false;
+    auto candidate=*this;
+    unsigned equipped=0;
+    if(replacement){
+        const auto selected=entry(*replacement);
+        if(!selected||!eligible(character.id,field,selected->item))return false;
+        equipped=selected->item;
+        if(!candidate.consume(selected->slot))return false;
+    }else if(!canUnequip(character,field))return false;
+    const unsigned previous=character.equipment[field];
+    if(previous&&!candidate.add(previous))return false;
+    commitCandidate(candidate);
+    character.equipment[field]=uint16_t(equipped);
+    return true;
 }
 bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>& targets){
     if(!reservations.empty())return false;

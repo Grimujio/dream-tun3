@@ -38,7 +38,7 @@ int main(int argc,char** argv){try{
         const auto& slots=metadata.at("slots");unsigned field=6;
         for(unsigned index=0;index<slots.size();++index)if(slots.at(index).get<uint32_t>())field=index;
         check(field<6,"New armor has no explicit equipment slot");
-        check(inventory.equip(character,field,slot)&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
+        check(inventory.changeEquipment(character,field,inventory.referenceAt(slot))&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
         party.replaceRecord(1,character);tt::PartyRoster restored(rules);restored.decode(party.encode());
         check(restored.character(1).equipment[field]==recipe.product.item,"Forged equipment identity lost in roster restore");
         // Return to the original roster so each recipe gets an independent equipment/material state.

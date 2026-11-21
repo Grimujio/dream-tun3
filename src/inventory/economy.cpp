@@ -21,6 +21,8 @@ Economy::Economy(const Content& content){
     for(const auto& row:data.at("recipes")){
         CraftRecipe recipe;recipe.id=row.at("id");recipe.product=amount(row.at("product"));recipe.gold=row.at("gold");
         for(const auto& material:row.at("materials"))recipe.materials.push_back(amount(material));
+        recipe.equippedMaterial=row.value("equipped_material",0u);
+        if(recipe.equippedMaterial)equippedMaterials.insert(recipe.equippedMaterial);
         crafting.push_back(std::move(recipe));
     }
     for(const auto& table:data.at("drops"))for(const auto& entry:table.at("entries"))
@@ -41,14 +43,17 @@ const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const 
 std::vector<unsigned> Economy::selectableMaterials(const OriginalInventory& inventory,const PartyRoster* party,unsigned first) const {
     std::vector<unsigned> items;
     const bool firstEquipped=first&&inventory.quantity(first)==0;
-    for(const auto& entry:inventory.entries())if(!entry.empty()&&
-        (entry.item!=first||materialQuantity(first,inventory,party)>=2)&&
-        (!firstEquipped||recipeForPair(first,entry.item))&&
-        std::find(items.begin(),items.end(),entry.item)==items.end())items.push_back(entry.item);
-    if(party)for(unsigned item=337;item<=352;++item)if(materialQuantity(item,inventory,party)&&
-        (item!=first||materialQuantity(item,inventory,party)>=2)&&
-        (!first||recipeForPair(first,item))&&
-        std::find(items.begin(),items.end(),item)==items.end())items.push_back(item);
+    auto include=[&](unsigned item){
+        if(item==first&&materialQuantity(item,inventory,party,first)<2)return;
+        if(firstEquipped){
+            const auto* recipe=recipeForPair(first,item);
+            if(!recipe||recipe->equippedMaterial!=first)return;
+        }
+        if(std::find(items.begin(),items.end(),item)==items.end())items.push_back(item);
+    };
+    for(const auto& entry:inventory.entries())if(!entry.empty())include(entry.item);
+    if(party)for(unsigned item:equippedMaterials)
+        if(materialQuantity(item,inventory,party,first))include(item);
     return items;
 }
 InventoryResult Economy::craftPair(unsigned first,unsigned second,OriginalInventory& inventory,uint32_t& gold,PartyRoster* party) const {
@@ -57,9 +62,14 @@ InventoryResult Economy::craftPair(unsigned first,unsigned second,OriginalInvent
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
     return inventory.transact({{first,1},{second,1}},{{12,2}},0,gold);
 }
-unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party) const {
+unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party,unsigned other) const {
     unsigned count=inventory.quantity(item);
-    if(party&&item>=337&&item<=352)for(auto id:party->snapshot().formation)if(id)
+    if(!party||!equippedMaterials.count(item))return count;
+    if(other){
+        const auto* recipe=recipeForPair(other,item);
+        if(!recipe||recipe->equippedMaterial!=item)return count;
+    }
+    for(auto id:party->snapshot().formation)if(id)
         for(unsigned slot:{4u,5u})if(party->character(id).equipment[slot]==item)++count;
     return count;
 }
@@ -74,7 +84,7 @@ InventoryResult Economy::craft(const std::string& identity,OriginalInventory& in
         const auto fromBag=std::min(item.second,inventory.quantity(item.first));
         if(fromBag)bagCosts.push_back({item.first,fromBag});
         auto remaining=item.second-fromBag;
-        if(item.first>=337&&item.first<=352)for(auto id:roster.formation)if(id)for(unsigned slot:{4u,5u})
+        if(item.first==recipe->equippedMaterial)for(auto id:roster.formation)if(id)for(unsigned slot:{4u,5u})
             if(remaining&&roster.records.at(id).equipment[slot]==item.first){roster.records.at(id).equipment[slot]=0;--remaining;}
         if(remaining)return InventoryResult::MissingItems;
     }

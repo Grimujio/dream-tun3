@@ -17,13 +17,13 @@ struct WorldScenarioTestAccess {
     static uint32_t& gold(WorldSession& w){return w.gold;}
     static void equipProduct(WorldSession& w){
         auto record=w.roster.character(1);auto entries=w.inventory.entries();auto found=std::find_if(entries.begin(),entries.end(),[](const auto& entry){return entry.item==178;});
-        check(found!=entries.end()&&w.inventory.equip(record,1,found->slot)&&record.equipment[1]==178,"Crafted shield could not be equipped");
-        w.roster.replaceRecord(1,record);
+        check(found!=entries.end()&&w.changeEquipment(record.id,1,w.inventory.referenceAt(found->slot))&&
+              w.roster.character(record.id).equipment[1]==178,"Crafted shield could not be equipped");
     }
     static void equipAuthored(WorldSession& w,unsigned item,unsigned field){
         auto record=w.roster.character(1);auto entries=w.inventory.entries();auto found=std::find_if(entries.begin(),entries.end(),[item](const auto& entry){return entry.item==item;});
-        check(found!=entries.end()&&w.inventory.equip(record,field,found->slot),"Authored crafted product cannot be equipped");
-        w.roster.replaceRecord(1,record);
+        check(found!=entries.end()&&w.changeEquipment(record.id,field,w.inventory.referenceAt(found->slot)),
+              "Authored crafted product cannot be equipped");
     }
     static FieldInteraction& ui(WorldSession& w){return w.interactions;}
     static void stabilize(WorldSession& w){
@@ -82,7 +82,9 @@ struct WorldScenarioTestAccess {
         check(w.interactions.shopState().stage==ShopStage::CraftConfirm,"Forge operation stage not reached");
     }
     static void prepareRecipe(WorldSession& w,const CraftRecipe& recipe,bool mounted=false){
-        test::installInventorySlots(w.inventory,{});auto record=w.roster.character(1);record.equipment[4]=mounted?351:0;w.roster.replaceRecord(1,record);
+        test::installInventorySlots(w.inventory,{});
+        if(mounted)check(w.inventory.add(351)&&w.changeEquipment(1,4,w.inventory.referenceAt(0)),
+                         "Could not prepare equipped mount for forging");
         auto inputs=recipe.materials;
         if(mounted)inputs.erase(std::remove_if(inputs.begin(),inputs.end(),[](const auto& item){return item.item==351;}),inputs.end());
         check(w.inventory.transact({},inputs,0,w.gold)==InventoryResult::Success,"Cannot prepare UI material fixture");
@@ -231,6 +233,23 @@ int main(int argc,char** argv){try{
         check(A::ui(world).shopState().notice==(full?"full":"poor"),"Craft failure reason incorrect");
         check(A::bag(world).snapshot()==before&&A::gold(world)==cash,"Failed shop crafting changed state");
         tt::test::writePpm(output/(full?"craft-full.ppm":"craft-poor.ppm"),world.render());
+    }
+    for(bool reserve:{false,true}){
+        A::stabilize(world);
+        tt::test::installInventorySlots(A::bag(world),{{0,{177,uint8_t(reserve?2:1)}},{1,{176,1}}});
+        A::selectRecipe(world,economy.recipes().front());
+        std::optional<tt::ItemReservation> reservation;
+        if(reserve){
+            reservation=A::bag(world).reserve(0);
+            check(bool(reservation),"Could not reserve the selected forge material");
+        }else A::bag(world).discard(0);
+        const auto before=A::bag(world).snapshot(),party=world.party().encode();
+        const auto cash=A::gold(world);
+        A::ui(world).step(0,64);
+        check(A::ui(world).shopState().notice==(reserve?"invalid":"missing")&&
+              A::bag(world).snapshot()==before&&world.party().encode()==party&&A::gold(world)==cash,
+              "Forge did not reject unavailable selected materials atomically");
+        if(reservation)A::bag(world).release(*reservation);
     }
     A::stabilize(world);tt::test::fillInventorySlots(A::bag(world),1,99);
     A::finishBattle(world,tt::BattlePhase::Victory);

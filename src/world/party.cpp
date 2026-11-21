@@ -38,6 +38,18 @@ bool WorldSession::claimReward(const Reward& reward,CharacterId characterId,bool
         return success;
     }catch(...){inventory=oldInventory;gold=oldGold;roster.restore(oldRoster);throw;}
 }
+bool WorldSession::changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement){
+    if(!roster.inParty(actor))return false;
+    auto character=roster.character(actor);
+    auto candidate=inventory;
+    if(!candidate.changeEquipment(character,field,replacement))return false;
+    roster.replaceRecord(actor,character);
+    inventory.commitCandidate(candidate);
+    return true;
+}
+InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
+    return economy.craftPair(first,second,inventory,gold,&roster);
+}
 void WorldSession::assembleEventFormation(const Json& members,const Json& retained){
     if(!members.is_array()||members.size()!=PartyRoster::formationCapacity||!retained.is_array())throw std::runtime_error("Invalid assembled formation");
     std::array<CharacterId,PartyRoster::formationCapacity> order{};

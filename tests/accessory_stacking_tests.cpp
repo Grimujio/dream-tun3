@@ -10,7 +10,7 @@ void equip(tt::OriginalInventory& inventory,tt::OriginalCharacter& character,uns
     check(inventory.add(item),"Accessory could not enter inventory");
     const auto entries=inventory.snapshot().at("bag");
     unsigned slot=0;while(slot<entries.size()&&entries.at(slot).at(0).get<unsigned>()!=item)++slot;
-    check(slot<entries.size()&&inventory.equip(character,field,slot),"Official accessory equip failed");
+    check(slot<entries.size()&&inventory.changeEquipment(character,field,inventory.referenceAt(slot)),"Official accessory equip failed");
 }
 }
 int main(int argc,char** argv){try{

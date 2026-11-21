@@ -40,15 +40,15 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
         auto first=rules.createCharacter(actors.front());
         const bool menuAllowed=stock.eligible(first.id,field,allowed),menuDenied=stock.eligible(first.id,field,denied);
         unsigned deniedSlot=1;
-        if(!stock.equip(first,field,0)||first.equipment.at(field)!=allowed)throw std::runtime_error("Allowed equipment was rejected");
+        if(!stock.changeEquipment(first,field,stock.referenceAt(0))||first.equipment.at(field)!=allowed)throw std::runtime_error("Allowed equipment was rejected");
         for(const auto& entry:stock.entries())if(entry.item==denied)deniedSlot=entry.slot;
-        if(stock.equip(first,field,deniedSlot))throw std::runtime_error("Denied equipment was accepted");
+        if(stock.changeEquipment(first,field,stock.referenceAt(deniedSlot)))throw std::runtime_error("Denied equipment was accepted");
         if(!menuAllowed||menuDenied)throw std::runtime_error("Menu eligibility disagreed with the domain result");
         if(opposite){
             tt::OriginalInventory otherStock(content);
             tt::test::installInventorySlots(otherStock,{{0,{uint16_t(opposite),1}}});
             auto other=rules.createCharacter(oppositeActor);
-            if(otherStock.equip(other,field,0))throw std::runtime_error("Opposite actor accepted incompatible equipment");
+            if(otherStock.changeEquipment(other,field,otherStock.referenceAt(0)))throw std::runtime_error("Opposite actor accepted incompatible equipment");
         }
     }
     if(!oppositeSamples)throw std::runtime_error("No actor-specific equipment compatibility sample was found");

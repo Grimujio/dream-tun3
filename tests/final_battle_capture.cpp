@@ -52,7 +52,7 @@ int main(int argc,char** argv){try{
                 inventory.add(chosen);
                 const auto entries=inventory.entries();auto found=std::find_if(entries.begin(),entries.end(),[chosen](const auto& entry){return entry.item==chosen;});
                 const unsigned bag=found->slot;
-                if(!inventory.equip(character,field,bag))throw std::runtime_error("Fixture equipment rejected");
+                if(!inventory.changeEquipment(character,field,inventory.referenceAt(bag)))throw std::runtime_error("Fixture equipment rejected");
             }
         }
         party.replaceRecord(id,character);members.push_back(character);

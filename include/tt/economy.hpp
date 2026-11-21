@@ -4,7 +4,7 @@
 
 namespace tt {
 class PartyRoster;
-struct CraftRecipe {std::string id;ItemAmount product;std::vector<ItemAmount> materials;uint32_t gold=0;};
+struct CraftRecipe {std::string id;ItemAmount product;std::vector<ItemAmount> materials;uint32_t gold=0;unsigned equippedMaterial=0;};
 struct DropEntry {ItemAmount item;unsigned chance=0;};
 struct LootProgress {
     uint32_t random=0x6d2b79f5;
@@ -25,11 +25,12 @@ public:
     const std::vector<unsigned>& shopShelf(const std::string& id) const;
     const Json& labels() const {return text;}
     InventoryResult craft(const std::string& recipe,OriginalInventory& inventory,uint32_t& gold,PartyRoster* party=nullptr) const;
-    unsigned materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party=nullptr) const;
+    unsigned materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party=nullptr,unsigned other=0) const;
     std::vector<ItemAmount> roll(const std::vector<unsigned>& defeated,uint32_t& random) const;
     std::vector<ItemAmount> awardFirstWins(const std::vector<unsigned>& defeated,LootProgress& progress) const;
 private:
     std::vector<CraftRecipe> crafting;
+    std::set<unsigned> equippedMaterials;
     std::map<unsigned,std::vector<DropEntry>> drops;
     std::map<unsigned,ItemAmount> firstWinRewards;
     Json text;

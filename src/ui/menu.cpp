@@ -99,12 +99,17 @@ void FieldInteraction::menuStep(){
     }
     if(menu.page==MenuPage::Equipment){
         if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}unsigned old=menu.field;if((pressed&1)&&menu.field>=2)menu.field-=2;else if((pressed&2)&&menu.field<4)menu.field+=2;else if((pressed&4)&&menu.field)--menu.field;else if((pressed&8)&&menu.field<5)++menu.field;if(old!=menu.field)sound(0x806c);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
-        std::vector<std::optional<InventoryEntryView>> rows;
-        if(inventory.definitions.at("equipment_categories").at(inventory.equipmentActor(character.id)-1).at(menu.field)==9&&character.equipment[menu.field])rows.push_back(std::nullopt);
-        for(const auto& entry:inventory.entries())if(inventory.eligible(character.id,menu.field,entry.item))rows.push_back(entry);
+        const auto rows=inventory.equipmentChoices(character,menu.field);
         if(rows.empty()){menu.stage=MenuStage::Overview;sound(0x807e);return;}
         menu.row%=unsigned(rows.size());move(menu.row,unsigned(rows.size()));if(menu.row<menu.first)menu.first=menu.row;else if(menu.row>=menu.first+6)menu.first=menu.row-5;
-        if(pressed&16){menu.stage=MenuStage::Overview;sound();}else if(pressed&64){bool changed=false;if(!rows[menu.row]){unsigned old=character.equipment[menu.field];if(!old||inventory.add(old)){character.equipment[menu.field]=0;changed=true;}}else changed=inventory.equip(character,menu.field,rows[menu.row]->slot);if(changed)rosterCandidateChanged=true;menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);}return;
+        if(pressed&16){menu.stage=MenuStage::Overview;sound();}
+        else if(pressed&64){
+            std::optional<InventoryEntryReference> replacement;
+            if(const auto& choice=rows[menu.row])replacement=inventory.referenceAt(choice->slot);
+            const auto changed=world.changeEquipment(actor,menu.field,replacement);
+            menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);
+        }
+        return;
     }
     if(menu.page==MenuPage::Tactics){
         if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}move(menu.action,3);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}

@@ -105,6 +105,7 @@ def compile_economy(source, files):
         treasure.pop('argument',None)
         treasure['reward']=reward
     if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
+    inherited_mounts = {}
     for item in data['items']:
         if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:
             raise ValueError('Invalid equipment item fields')
@@ -135,6 +136,7 @@ def compile_economy(source, files):
             inherited=BASE_ACCESSORIES[effect['inherited_horse']].get('passive')
             if not inherited or inherited['id']!=effect['id']:
                 raise ValueError(f'Equipment {identity} cannot inherit effect from horse {effect["inherited_horse"]}')
+            inherited_mounts[identity]=effect['inherited_horse']
         explicit_slots=[0]*6;explicit_slots[slot]=item['compatibility']
         equipment_items[str(identity)] = {'slots':explicit_slots,'sellable':False}
         for table, default in [(inventory['prices'],0),(inventory['types'],0),(interface['shop']['types'],0),
@@ -216,6 +218,10 @@ def compile_economy(source, files):
         pair = tuple(sorted(row['item'] for row in recipe['materials']))
         if pair in pairs:raise ValueError(identity + ': duplicate unordered material pair')
         pairs.add(pair)
+        mount=inherited_mounts.get(recipe['product']['item'])
+        if mount:
+            if mount not in pair:raise ValueError(identity + ': inherited horse is absent from the recipe')
+            recipe['equipped_material']=mount
     data['recipes'].sort(key=lambda row:(row['product']['item'],row['id']))
     dependencies = {}
     for recipe in data['recipes']:

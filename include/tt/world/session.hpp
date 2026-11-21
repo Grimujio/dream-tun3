@@ -205,6 +205,8 @@ private:
     InventoryResult buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity);
     InventoryResult sellToMerchant(InventoryEntryReference entry,unsigned quantity);
     bool restorePartyHealth(unsigned fee);
+    bool changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement);
+    InventoryResult craftAtMerchant(unsigned first,unsigned second);
     bool claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
     void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);
