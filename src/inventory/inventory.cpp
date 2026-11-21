@@ -82,7 +82,8 @@ OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCat
     for(const auto& entry:definitions.at("field_tactic_effects").items()){
         const auto id=identifier(entry.key());
         const auto& row=entry.value();
-        FieldTacticEffect effect{row.at("hp").get<unsigned>(),row.at("all_targets").get<bool>()};
+        FieldTacticEffect effect{row.at("hp").get<unsigned>(),
+            definitions.at("field_tactic_costs").at(id).get<unsigned>(),row.at("all_targets").get<bool>()};
         if(!effect.hp||!tactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
     }
     fieldTactics=std::make_shared<const std::map<unsigned,FieldTacticEffect>>(std::move(tactics));
@@ -355,7 +356,7 @@ Json OriginalInventory::snapshot() const {Json stacks=Json::array();for(const au
 bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets){
     const auto effect=fieldTactic(skill);
     if(!effect||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
-    unsigned cost=definitions.at("field_tactic_costs").at(skill);
+    const unsigned cost=effect->mpCost;
     if((caster.mp&32768)||cost>caster.mp)return false;
     if(!effect->allTargets&&targets.size()!=1)return false;
     if(std::none_of(targets.begin(),targets.end(),[](const auto* target){return target&&target->hp!=target->maxHp;}))return false;

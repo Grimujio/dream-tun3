@@ -12,6 +12,7 @@ inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==Me
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
 enum class ShopStage : unsigned {Action,Items,Quantity,CraftConfirm,CraftNotice,CraftSecond};
 enum class TreasureStage {Notice,Recipient};
+enum class TacticTransferResult {Moved,Unavailable,Full,Ineligible,AlreadyKnown};
 enum class RecordAction {Save,Load};
 struct RecordRequest {RecordAction action;unsigned slot=0;};
 struct RecordPreview {bool valid=false;uint32_t frames=0;std::array<CharacterId,8> party{};};

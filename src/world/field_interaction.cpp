@@ -1,0 +1,195 @@
+#include "tt/world/session.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace tt {
+void WorldSession::openFieldMenu(){
+    interactions.openMenu();
+    palettePulse.suspend();
+}
+
+void WorldSession::openLoadRecords(){
+    interactions.openLoadRecords();
+    palettePulse.suspend();
+}
+
+void WorldSession::openRecords(RecordAction action){
+    interactions.openRecords(action);
+    palettePulse.suspend();
+}
+
+void WorldSession::openMerchant(const std::string& shelfId){
+    interactions.openShop(shelfId);
+    eventReady=false;
+}
+
+void WorldSession::presentReward(const Reward& reward,bool fromBackup,bool collectTreasure){
+    eventReady=false;
+    interactions.openTreasure(reward,fromBackup,collectTreasure);
+}
+
+void WorldSession::stepFieldInteraction(uint8_t held,uint8_t pressed){
+    const auto kind=interactions.current().kind;
+    interactions.step(held,pressed);
+    if(interactions.active())return;
+    switch(kind){
+    case WorldInteractionKind::Menu:palettePulse.resume();break;
+    case WorldInteractionKind::Shop:
+    case WorldInteractionKind::Treasure:
+    case WorldInteractionKind::TacticRecipient:eventReady=true;break;
+    case WorldInteractionKind::None:break;
+    }
+}
+
+void WorldSession::chooseBattleDisplayMode(unsigned mode){
+    if(mode>1)throw std::logic_error("Unknown battle display mode");
+    battleDisplay=mode;
+}
+
+void WorldSession::playFieldSound(uint16_t sound){
+    if(!(sound&0x8000))throw std::logic_error("Field interaction requires a sound command");
+    requestAudio(sound);
+}
+
+unsigned WorldSession::characterSprite(CharacterId id) const {
+    return id?rules.characterCatalog().at(id).worldActorId:0;
+}
+
+CharacterId WorldSession::rewardRecipient(size_t seat,bool fromBackup) const {
+    return fromBackup?rememberedFormation.at(seat):roster.snapshot().formation.at(seat);
+}
+
+bool WorldSession::canUseBagItem(unsigned slot) const {
+    return inventory.useEffect(inventory.entryAt(slot).item)!=nullptr;
+}
+
+bool WorldSession::exchangeBagEntries(unsigned first,unsigned second){
+    return inventory.exchange(inventory.referenceAt(first),inventory.referenceAt(second));
+}
+
+bool WorldSession::useBagItem(unsigned slot,size_t seat){
+    const auto effect=inventory.useEffect(inventory.entryAt(slot).item);
+    if(!effect)return false;
+    auto party=roster.snapshot();
+    std::vector<OriginalCharacter*> recipients;
+    if(effect->allTargets){
+        for(const auto id:roster.activeMembers())recipients.push_back(&party.records.at(id));
+    }else if(const auto* member=formalCharacter(seat)){
+        recipients.push_back(&party.records.at(member->id));
+    }
+    auto stock=inventory;
+    if(!stock.use(slot,recipients))return false;
+    roster.restore(std::move(party));
+    inventory.commitCandidate(stock);
+    return true;
+}
+
+bool WorldSession::canPrepareFieldTactic(CharacterId actor,unsigned skill) const {
+    const auto effect=inventory.fieldTactic(skill);
+    const auto mp=roster.character(actor).mp;
+    return skill<=5&&effect&&mp<32768&&effect->mpCost<=mp;
+}
+
+bool WorldSession::useFieldTactic(CharacterId actor,unsigned row,size_t seat){
+    if(!roster.inParty(actor))return false;
+    auto party=roster.snapshot();
+    auto& caster=party.records.at(actor);
+    const auto skill=caster.tactics.at(row);
+    const auto effect=inventory.fieldTactic(skill);
+    if(!effect)return false;
+    std::vector<OriginalCharacter*> recipients;
+    if(effect->allTargets){
+        for(size_t position=0;position<PartyRoster::activeCapacity;++position){
+            const auto* member=formalCharacter(position);
+            if(!member)break;
+            recipients.push_back(&party.records.at(member->id));
+        }
+    }else if(const auto* member=formalCharacter(seat)){
+        recipients.push_back(&party.records.at(member->id));
+    }
+    if(!inventory.useTactic(caster,skill,recipients))return false;
+    roster.restore(std::move(party));
+    return true;
+}
+
+void WorldSession::moveTactic(CharacterId actor,unsigned first,unsigned second){
+    auto member=roster.character(actor);
+    std::swap(member.tactics.at(first),member.tactics.at(second));
+    roster.replaceRecord(actor,member);
+}
+
+void WorldSession::forgetTactic(CharacterId actor,unsigned row){
+    auto member=roster.character(actor);
+    member.tactics.at(row)=0;
+    roster.replaceRecord(actor,member);
+}
+
+TacticTransferResult WorldSession::transferTactic(CharacterId actor,unsigned row,CharacterId target){
+    if(actor==target||!roster.inParty(actor)||!roster.inParty(target))return TacticTransferResult::Unavailable;
+    auto party=roster.snapshot();
+    auto& source=party.records.at(actor).tactics.at(row);
+    if(!inventory.canLearn(target,source))return TacticTransferResult::Ineligible;
+    for(auto& slot:party.records.at(target).tactics){
+        if(!slot){
+            slot=source;
+            source=0;
+            roster.restore(std::move(party));
+            return TacticTransferResult::Moved;
+        }
+        if(slot==source)return TacticTransferResult::AlreadyKnown;
+    }
+    return TacticTransferResult::Full;
+}
+
+std::vector<std::optional<InventoryEntryView>> WorldSession::equipmentOptions(CharacterId actor,unsigned field) const {
+    return inventory.equipmentChoices(roster.character(actor),field);
+}
+
+bool WorldSession::equipFromBag(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice){
+    std::optional<InventoryEntryReference> reference;
+    if(choice)reference=inventory.referenceAt(choice->slot);
+    return changeEquipment(actor,field,reference);
+}
+
+const std::vector<unsigned>& WorldSession::merchantStock(const std::string& shelfId) const {
+    return economy.shopShelf(shelfId);
+}
+
+std::optional<unsigned> WorldSession::merchantPrice(unsigned item,bool selling) const {
+    const auto found=inventory.items().find(item);
+    if(found==inventory.items().end())return {};
+    return found->second.price>>(selling?1:0);
+}
+
+unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {
+    const auto capacity=inventory.buyCapacity(item);
+    const auto price=merchantPrice(item,false).value_or(0);
+    return checkFunds&&price?std::min(capacity,gold/price):capacity;
+}
+
+unsigned WorldSession::merchantSaleCapacity(InventoryEntryReference entry) const {
+    return inventory.sellCapacity(entry);
+}
+
+std::vector<unsigned> WorldSession::craftingMaterials(unsigned first) const {
+    return economy.selectableMaterials(inventory,&roster,first);
+}
+
+unsigned WorldSession::craftingMaterialQuantity(unsigned item,unsigned other) const {
+    return economy.materialQuantity(item,inventory,&roster,other);
+}
+unsigned WorldSession::formalSprite(size_t slot) const {
+    const auto id=roster.snapshot().formation.at(slot);return id?rules.characterCatalog().at(id).worldActorId:0;
+}
+const OriginalCharacter* WorldSession::formalCharacter(size_t seat) const {
+    const auto id=roster.snapshot().formation.at(seat);
+    if(!id)return nullptr;
+    const auto found=roster.snapshot().records.find(id);
+    return found==roster.snapshot().records.end()?nullptr:&found->second;
+}
+bool WorldSession::formalRear(size_t seat) const {
+    const auto id=roster.snapshot().formation.at(seat);
+    return id&&roster.isRear(id);
+}
+
+}

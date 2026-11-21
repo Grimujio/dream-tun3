@@ -21,8 +21,8 @@ struct WorldScenarioTestAccess {
         const auto found=std::find_if(treasures.begin(),treasures.end(),[&](const auto& treasure){return treasure.cell==cell;});
         if(found==treasures.end())throw std::runtime_error("Sample treasure fixture is missing: map="+std::to_string(world.mapId)
             +" cell="+std::to_string(cell)+" cells="+std::to_string(treasures.size()));
-        world.interactions.openTreasure(found->reward);
-        world.interactions.step(64,64);
+        world.presentReward(found->reward);
+        world.stepFieldInteraction(64,64);
     }
     static bool collected(const WorldSession& world,unsigned cell){
         for(const auto& treasure:world.inventory.worldTreasures(world.mapId))

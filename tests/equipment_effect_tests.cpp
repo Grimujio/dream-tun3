@@ -7,8 +7,8 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static void installArmor(WorldSession& world){tt::test::installInventorySlots(world.inventory,{{0,{177,1}}});}
-    static void openMenu(WorldSession& world){world.interactions.openMenu();}
-    static void menuKey(WorldSession& world,uint8_t key){world.interactions.step(0,key);}
+    static void openMenu(WorldSession& world){world.openFieldMenu();}
+    static void menuKey(WorldSession& world,uint8_t key){world.stepFieldInteraction(0,key);}
     static const MenuState& menuState(const WorldSession& world){return world.interactions.menuState();}
 };
 }

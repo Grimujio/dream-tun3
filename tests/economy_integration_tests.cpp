@@ -89,10 +89,10 @@ struct WorldScenarioTestAccess {
     }
     static void closeReceipt(WorldSession& w){check(w.interaction().kind!=WorldInteractionKind::Shop,"Battle receipt entered shop");}
     static void selectForge(WorldSession& w,const fs::path& screenshot={}){
-        w.interactions.openShop("shop_000");w.interactions.step(0,8);w.interactions.step(0,8);
+        w.openMerchant("shop_000");w.stepFieldInteraction(0,8);w.stepFieldInteraction(0,8);
         check(w.interactions.shopState().forge,"Shop navigation did not select forge");
         if(!screenshot.empty())test::writePpm(screenshot,w.render());
-        w.interactions.step(0,64);check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");
+        w.stepFieldInteraction(0,64);check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");
     }
     static const Economy& catalog(const WorldSession& w){return w.economy;}
     static void selectRecipe(WorldSession& w,const CraftRecipe& recipe){
@@ -101,14 +101,14 @@ struct WorldScenarioTestAccess {
         const auto first=economy.selectableMaterials(w.inventory,&w.roster);
         const auto left=std::find(first.begin(),first.end(),recipe.materials[0].item);
         check(left!=first.end(),"First material is not owned");
-        for(unsigned i=0;i<unsigned(left-first.begin());++i)w.interactions.step(0,2);
-        w.interactions.step(0,64);
+        for(unsigned i=0;i<unsigned(left-first.begin());++i)w.stepFieldInteraction(0,2);
+        w.stepFieldInteraction(0,64);
         check(w.interactions.shopState().firstMaterial==recipe.materials[0].item,"Cannot lock first material");
         const auto second=economy.selectableMaterials(w.inventory,&w.roster,recipe.materials[0].item);
         const auto right=std::find(second.begin(),second.end(),recipe.materials[1].item);
         check(right!=second.end(),"Second material is not owned");
-        for(unsigned i=0;i<unsigned(right-second.begin());++i)w.interactions.step(0,2);
-        w.interactions.step(0,64);
+        for(unsigned i=0;i<unsigned(right-second.begin());++i)w.stepFieldInteraction(0,2);
+        w.stepFieldInteraction(0,64);
         check(w.interactions.shopState().secondMaterial==recipe.materials[1].item,"Cannot lock second material");
         check(w.interactions.shopState().stage==ShopStage::CraftConfirm,"Forge operation stage not reached");
     }

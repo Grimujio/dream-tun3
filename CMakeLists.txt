@@ -37,7 +37,7 @@ add_library(tunshi_core
   src/ui/menu.cpp
   src/ui/shop.cpp
   src/ui/treasure.cpp
-  src/ui/field_recovery.cpp
+  src/world/field_interaction.cpp
   src/world/session.cpp
   src/world/party.cpp
   src/world/save_slots.cpp

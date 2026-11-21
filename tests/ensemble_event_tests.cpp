@@ -29,8 +29,8 @@ struct WorldScenarioTestAccess {
     static auto reactionState(const WorldSession& w){return w.reaction.snapshot();}
     static bool ready(const WorldSession& w){return w.eventReady;}
     static void setFormation(WorldSession& w,const Json& members){w.setEventFormation(members);}
-    static void openMenu(WorldSession& w){w.interactions.openMenu();}
-    static void menuKey(WorldSession& w,uint8_t key){w.interactions.step(0,key);}
+    static void openMenu(WorldSession& w){w.openFieldMenu();}
+    static void menuKey(WorldSession& w,uint8_t key){w.stepFieldInteraction(0,key);}
     static const MenuState& menuState(const WorldSession& w){return w.interactions.menuState();}
     static std::string partyRole(const WorldSession& w,size_t seat){return w.formationRole(seat);}
     static void rememberFormation(WorldSession& w){w.rememberEventFormation();}

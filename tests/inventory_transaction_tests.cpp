@@ -140,19 +140,19 @@ struct WorldScenarioTestAccess {
     static void menuReorder(WorldSession& world){
         world.newGame();
         installInventorySlots(world.inventory,{{0,{2,1}},{1,{1,1}},{253,{3,1}}});
-        world.interactions.openMenu();
-        world.interactions.step(0,64);world.interactions.step(0,64);world.interactions.step(0,64);
+        world.openFieldMenu();
+        world.stepFieldInteraction(0,64);world.stepFieldInteraction(0,64);world.stepFieldInteraction(0,64);
         check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::List,
               "Formal item menu did not open");
         const auto original=world.inventory.snapshot();
-        world.interactions.step(0,64);world.interactions.step(0,16);
+        world.stepFieldInteraction(0,64);world.stepFieldInteraction(0,16);
         check(world.inventory.snapshot()==original,"Cancelled reorder changed inventory");
-        world.interactions.step(0,64);world.interactions.step(0,8);world.interactions.step(0,64);
+        world.stepFieldInteraction(0,64);world.stepFieldInteraction(0,8);world.stepFieldInteraction(0,64);
         check(world.inventory.entryAt(0).item==1&&world.inventory.entryAt(1).item==2,"Formal item menu failed to reorder entries");
         const auto reserved=world.inventory.reserve(0);
         check(reserved&&reserved->item==1,"Reserved reorder source was not current menu stock");
         const auto reservedState=world.inventory.snapshot();
-        world.interactions.step(0,64);world.interactions.step(0,8);world.interactions.step(0,64);
+        world.stepFieldInteraction(0,64);world.stepFieldInteraction(0,8);world.stepFieldInteraction(0,64);
         check(world.inventory.snapshot()==reservedState,"Reserved entry could still be reordered");
         check(world.interactions.menuState().armed==255,"Rejected reorder kept an armed entry");
         world.inventory.release(*reserved);
@@ -160,8 +160,8 @@ struct WorldScenarioTestAccess {
     static void menuEquipment(WorldSession& world){
         world.newGame();
         installInventorySlots(world.inventory,{{0,{369,1}},{1,{177,1}}});
-        world.interactions.openMenu();
-        const auto tap=[&](uint8_t button){world.interactions.step(0,button);};
+        world.openFieldMenu();
+        const auto tap=[&](uint8_t button){world.stepFieldInteraction(0,button);};
         tap(2);tap(2);tap(64);tap(64);tap(8);tap(64);
         check(world.interactions.menuState().page==MenuPage::Equipment
               &&world.interactions.menuState().stage==MenuStage::List
@@ -193,14 +193,37 @@ struct WorldScenarioTestAccess {
         for(unsigned cancel=0;cancel<5&&world.interactions.active();++cancel)tap(16);
         check(!world.interactions.active(),"Equipment menu did not close");
     }
+    static void menuFieldTactic(WorldSession& world){
+        world.newGame();
+        auto caster=world.party().character(1);
+        caster.hp=1;
+        caster.mp=caster.maxMp;
+        // Isolated fixture for the field skill path, independent of story rewards.
+        caster.tactics.fill(0);
+        caster.tactics[0]=1;
+        world.roster.replaceRecord(caster.id,caster);
+        const auto stock=world.inventory.snapshot();
+        world.openFieldMenu();
+        const auto tap=[&](uint8_t button){world.stepFieldInteraction(0,button);};
+        tap(2);tap(64);tap(64);tap(64);
+        check(world.fieldInteraction().menuState().page==MenuPage::Tactics&&
+              world.fieldInteraction().menuState().stage==MenuStage::List,"Tactic menu did not open its list");
+        tap(64);tap(64);
+        check(world.fieldInteraction().menuState().stage==MenuStage::Recipient,"Available field skill did not open targeting");
+        tap(64);
+        const auto& after=world.party().character(caster.id);
+        check(after.hp==std::min(unsigned(after.maxHp),1u+50u+caster.intelligence)&&after.mp+5==caster.mp,
+              "Menu field tactic did not settle healing and MP");
+        check(world.inventory.snapshot()==stock,"Field tactic altered the bag");
+    }
     static void menuFieldUse(WorldSession& world){
         world.newGame();world.roster.recruit(2);
         for(const unsigned id:{1u,2u}){
             auto record=world.roster.character(id);record.hp=1;record.mp=1;world.roster.replaceRecord(id,record);
         }
         installInventorySlots(world.inventory,{{0,{45,1}}});
-        world.interactions.openMenu();
-        const auto tap=[&](uint8_t button){world.interactions.step(0,button);};
+        world.openFieldMenu();
+        const auto tap=[&](uint8_t button){world.stepFieldInteraction(0,button);};
         tap(64);tap(64);tap(64);tap(64);
         check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::Recipient,
               "Defined group item did not open recipient mode");
@@ -273,6 +296,6 @@ int main(int argc,char** argv){try{
         tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
         check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
     }
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::rejectedShopTrades(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);
-    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field use and battle reservation lifecycles (isolated fixtures)\n";
+    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::rejectedShopTrades(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);tt::WorldScenarioTestAccess::menuFieldTactic(world);
+    std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field item and tactic use, and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

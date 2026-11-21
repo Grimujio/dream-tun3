@@ -149,7 +149,7 @@ void WorldSession::step(uint8_t held){
         if(inBattle){battleStep(held);return;}
         if(narration.active){narration.step();if(!narration.active)eventReady=true;return;}
         if(credits.active){credits.step(uint16_t(frame));if(!credits.active)eventReady=true;return;}
-        if(interactions.active()){interactions.step(held,pressed);return;}
+        if(interactions.active()){stepFieldInteraction(held,pressed);return;}
         updateCamera();updateEffects();palettePulse.step(uint16_t(frame),targetPalette,livePalette);dialogueStep();
         if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
         pollEvent();
@@ -157,7 +157,7 @@ void WorldSession::step(uint8_t held){
         if(freeToMove()){
             if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||((pressed&64)&&tryCampaignTrigger("interact")))return;
             if(pressed&64)interact();
-            else if(pressed&32){interactions.openMenu();return;}
+            else if(pressed&32){openFieldMenu();return;}
             else playerInput(held);
         }
         if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);

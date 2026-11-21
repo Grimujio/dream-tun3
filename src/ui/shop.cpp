@@ -4,21 +4,19 @@
 namespace tt {
 std::vector<unsigned> FieldInteraction::shopRows() const {
     if(!shop.sell)return merchantShelf();
-    std::vector<unsigned> result;for(const auto& entry:world.inventory.entries())result.push_back(entry.slot);return result;
+    std::vector<unsigned> result;for(const auto& entry:world.bagEntries())result.push_back(entry.slot);return result;
 }
-unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.inventory.entryAt(row).item:row;}
+unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.bagEntry(row).item:row;}
 unsigned FieldInteraction::shopPrice() const {
-    unsigned item=shopItem();const auto found=item?world.inventory.items().find(item):world.inventory.items().end();
-    if(found==world.inventory.items().end())return 0;
-    return world.inventory.items().at(item).price>>(shop.sell?1:0);
+    return world.merchantPrice(shopItem(),shop.sell).value_or(0);
 }
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
     if(shop.sell){
-        if(shop.stage==ShopStage::Quantity)return shop.saleEntry?world.inventory.sellCapacity(*shop.saleEntry):0;
-        return world.inventory.sellCapacity(world.inventory.referenceAt(rows[shop.row%rows.size()]));
+        if(shop.stage==ShopStage::Quantity)return shop.saleEntry?world.merchantSaleCapacity(*shop.saleEntry):0;
+        return world.merchantSaleCapacity(world.merchantSaleEntry(rows[shop.row%rows.size()]));
     }
-    unsigned price=shopPrice(),capacity=world.inventory.buyCapacity(shopItem());return price?std::min(capacity,world.gold/price):capacity;
+    return world.merchantPurchaseCapacity(shopItem(),true);
 }
 void FieldInteraction::shopStep(uint8_t held){
     if(shop.forge&&shop.stage!=ShopStage::Action){craftStep();return;}
@@ -28,7 +26,7 @@ void FieldInteraction::shopStep(uint8_t held){
     auto repeat=[&](unsigned button){if(pressed&button){shop.repeat=8;return true;}if(shop.repeat){--shop.repeat;return false;}return true;};
     auto step=[&](){
     if(shop.stage==ShopStage::Action){
-        if(pressed&16){close();world.eventReady=true;confirm();return;}
+        if(pressed&16){close();confirm();return;}
         if(pressed&64){
             shop.stage=ShopStage::Items;shop.row=shop.first=shop.secondRow=shop.secondFirst=shop.operation=0;
             shop.firstMaterial=shop.secondMaterial=0;
@@ -48,9 +46,9 @@ void FieldInteraction::shopStep(uint8_t held){
         else if(held&2){if(repeat(2)&&shop.row+1<rows.size()){++shop.row;changed=true;}}
         if(changed){if(shop.row<shop.first)--shop.first;if(shop.row>=shop.first+5)++shop.first;moved();}
         if(pressed&64){
-            const auto capacity=shop.sell?shopCapacity():world.inventory.buyCapacity(shopItem());
+            const auto capacity=shop.sell?shopCapacity():world.merchantPurchaseCapacity(shopItem(),false);
             if(!capacity){sound=0x807e;return;}
-            if(shop.sell)shop.saleEntry=world.inventory.referenceAt(rows.at(shop.row));
+            if(shop.sell)shop.saleEntry=world.merchantSaleEntry(rows.at(shop.row));
             shop.stage=ShopStage::Quantity;shop.quantity=0;shop.notice.clear();confirm();return;
         }
         if(pressed&16){shop.stage=ShopStage::Action;confirm();}
@@ -71,12 +69,11 @@ void FieldInteraction::shopStep(uint8_t held){
         shop.saleEntry.reset();
         shop.stage=ShopStage::Items;
     }
-    };step();if(sound)world.requestAudio(sound);
+    };step();if(sound)world.playFieldSound(sound);
 }
 void FieldInteraction::craftStep(){
-    const auto& economy=world.economy;
-    const auto first=economy.selectableMaterials(world.inventory,&world.roster);
-    auto sound=[&](unsigned id=0x806b){world.requestAudio(id);};
+    const auto first=world.craftingMaterials();
+    auto sound=[&](unsigned id=0x806b){world.playFieldSound(id);};
     if(pressed&16){
         if(shop.stage==ShopStage::Items)shop.stage=ShopStage::Action;
         else if(shop.stage==ShopStage::CraftSecond){shop.stage=ShopStage::Items;shop.firstMaterial=0;}
@@ -96,7 +93,7 @@ void FieldInteraction::craftStep(){
         if(shop.row>=shop.first+5)shop.first=shop.row-4;
         if(pressed&64){shop.firstMaterial=first[shop.row];shop.secondRow=shop.secondFirst=0;shop.stage=ShopStage::CraftSecond;sound();}
     }else if(shop.stage==ShopStage::CraftSecond){
-        const auto second=economy.selectableMaterials(world.inventory,&world.roster,shop.firstMaterial);
+        const auto second=world.craftingMaterials(shop.firstMaterial);
         if(second.empty())return;
         shop.secondRow=std::min(shop.secondRow,unsigned(second.size()-1));
         unsigned old=shop.secondRow;

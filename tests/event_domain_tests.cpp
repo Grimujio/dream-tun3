@@ -20,7 +20,7 @@ struct WorldScenarioTestAccess {
     static void scene(WorldSession& w,unsigned map,unsigned visual){action(w,{{"op","prepare_scene"},{"map",map},{"visual",visual}});action(w,{{"op","commit_scene"}});w.livePalette=w.targetPalette;}
     static void effects(WorldSession& w){++w.frame;w.updateEffects();}
     static auto& pulse(WorldSession& w){return w.palettePulse;}
-    static void openMenu(WorldSession& w){w.interactions.openMenu();}
+    static void openMenu(WorldSession& w){w.openFieldMenu();}
     static void fieldEncounterTransition(WorldSession& w){
         fresh(w);const auto palette=w.livePalette;
         w.field.contact=true;w.step(0);

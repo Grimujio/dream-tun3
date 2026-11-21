@@ -46,5 +46,4 @@ private:
     unsigned shopItem() const;
     unsigned shopCapacity() const;
 };
-std::vector<CharacterId> fieldRecoveryTargets(const PartySnapshot& party);
 }

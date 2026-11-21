@@ -36,8 +36,8 @@ public:
     void saveFile(const fs::path& file) const;
     static std::unique_ptr<WorldSession> fromCheckpoint(const Content& content,const Json& checkpoint);
     static std::unique_ptr<WorldSession> fromSave(const Content& content,const fs::path& file);
-    void openLoadRecords(){interactions.openLoadRecords();}
-    void openRecords(RecordAction action){interactions.openRecords(action);}
+    void openLoadRecords();
+    void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
     bool finished() const {return gameOver||completed;}
     void step(uint8_t held);
@@ -62,9 +62,41 @@ public:
     std::vector<uint32_t> render();
     std::vector<uint16_t> drainSounds();
     bool battleCommand(const BattleCommand& command){return combat.command(command);}
+    const OriginalCharacter* formalCharacter(size_t seat) const;
+    unsigned characterSprite(CharacterId id) const;
+    CharacterId rewardRecipient(size_t seat,bool fromBackup) const;
+    std::vector<InventoryEntryView> bagEntries() const {return inventory.entries();}
+    InventoryEntryView bagEntry(unsigned slot) const {return inventory.entryAt(slot);}
+    bool canUseBagItem(unsigned slot) const;
+    bool sortBag() {return inventory.sort();}
+    void discardBagEntry(unsigned slot) {inventory.discard(slot);}
+    bool exchangeBagEntries(unsigned first,unsigned second);
+    bool useBagItem(unsigned slot,size_t recipient);
+    bool canPrepareFieldTactic(CharacterId actor,unsigned skill) const;
+    bool useFieldTactic(CharacterId actor,unsigned row,size_t recipient);
+    void moveTactic(CharacterId actor,unsigned first,unsigned second);
+    void forgetTactic(CharacterId actor,unsigned row);
+    TacticTransferResult transferTactic(CharacterId actor,unsigned row,CharacterId target);
+    std::vector<std::optional<InventoryEntryView>> equipmentOptions(CharacterId actor,unsigned field) const;
+    bool equipFromBag(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice);
+    void exchangePartySlots(size_t first,size_t second);
+    void togglePartyRank(size_t seat);
+    unsigned battleDisplayMode() const {return battleDisplay;}
+    void chooseBattleDisplayMode(unsigned mode);
+    void playFieldSound(uint16_t sound);
+    const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
+    std::optional<unsigned> merchantPrice(unsigned item,bool selling) const;
+    unsigned merchantPurchaseCapacity(unsigned item,bool checkFunds) const;
+    unsigned merchantSaleCapacity(InventoryEntryReference entry) const;
+    InventoryEntryReference merchantSaleEntry(unsigned slot) const {return inventory.referenceAt(slot);}
+    InventoryResult buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity);
+    InventoryResult sellToMerchant(InventoryEntryReference entry,unsigned quantity);
+    std::vector<unsigned> craftingMaterials(unsigned first=0) const;
+    unsigned craftingMaterialQuantity(unsigned item,unsigned other=0) const;
+    InventoryResult craftAtMerchant(unsigned first,unsigned second);
+    bool claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
 private:
     friend struct WorldScenarioTestAccess;
-    friend class FieldInteraction;
     friend class InterfaceView;
     std::vector<uint32_t> worldMapPixels;
     const Content& content;
@@ -197,17 +229,14 @@ private:
     void settleBattle();
     void battleStep(uint8_t held);
     unsigned formalSprite(size_t slot) const;
-    const OriginalCharacter* formalCharacter(size_t seat) const;
     bool formalRear(size_t seat) const;
     void publishPartyRoster(PartyRoster candidate,ScenePosition insertedOrigin={},bool useInsertedOrigin=false);
-    void exchangePartySlots(size_t first,size_t second);
-    void togglePartyRank(size_t seat);
-    InventoryResult buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity);
-    InventoryResult sellToMerchant(InventoryEntryReference entry,unsigned quantity);
     bool restorePartyHealth(unsigned fee);
+    void openFieldMenu();
+    void openMerchant(const std::string& shelfId);
+    void presentReward(const Reward& reward,bool fromBackup=false,bool collectTreasure=true);
+    void stepFieldInteraction(uint8_t held,uint8_t pressed);
     bool changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement);
-    InventoryResult craftAtMerchant(unsigned first,unsigned second);
-    bool claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
     void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);
     void rememberEventFormation();

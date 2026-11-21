@@ -15,6 +15,7 @@ struct ItemUseEffect {
 };
 struct FieldTacticEffect {
     unsigned hp=0;
+    unsigned mpCost=0;
     bool allTargets=false;
 };
 enum class RewardKind {Item,Tactic,Cash,Key};

@@ -15,7 +15,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="set_variable")campaign.setVariable(ins.at("key"),value);
     else if(op=="increment_variable")campaign.incrementVariable(ins.at("key"),value);
     else if(op=="grant_item")next=ins.at(inventory.add(value)?"success":"failure");
-    else if(op=="reward")interactions.openTreasure(decodeReward(ins.at("reward")),ins.at("from_backup").get<bool>(),false);
+    else if(op=="reward")presentReward(decodeReward(ins.at("reward")),ins.at("from_backup").get<bool>(),false);
     else if(op=="cast_actors")stageNativeCast(ins.at("operations"));
     else if(op=="move_actors")beginNamedMovement(ins);
     else if(op=="actor_reaction")beginNamedReaction(ins);
@@ -35,9 +35,9 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="credits"){credits.begin();eventReady=false;}
     else if(op=="ending_card"){clearStoryActors();restoreRetainedParty();credits.beginEnding();completed=true;eventReady=false;}
     else if(op=="treasure"||op=="select_party_tactic"){
-        interactions.openTreasure(decodeReward(ins.at("reward")),op=="select_party_tactic");
+        presentReward(decodeReward(ins.at("reward")),op=="select_party_tactic");
     }
-    else if(op=="shop")interactions.openShop(ins.at("shop").get_ref<const std::string&>());
+    else if(op=="shop")openMerchant(ins.at("shop").get_ref<const std::string&>());
     else if(op=="restore_health"||op=="inn_restore"){
         if(!restorePartyHealth(op=="inn_restore"?value:0))requestAudio(0x807e);
     }

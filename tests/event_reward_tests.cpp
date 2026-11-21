@@ -13,11 +13,11 @@ struct WorldScenarioTestAccess {
     static unsigned quantity(const WorldSession& w){return w.inventory.quantity(45);}
     static std::vector<KeyItemView> keyItems(const WorldSession& w){return w.inventory.keyItems();}
     static std::vector<uint32_t> keyPage(WorldSession& w){
-        w.interactions.openMenu();
-        for(unsigned step=0;step<4;++step)w.interactions.step(0,2);
-        w.interactions.step(0,64);
+        w.openFieldMenu();
+        for(unsigned step=0;step<4;++step)w.stepFieldInteraction(0,2);
+        w.stepFieldInteraction(0,64);
         auto pixels=w.render();
-        w.interactions.step(0,16);w.interactions.step(0,16);
+        w.stepFieldInteraction(0,16);w.stepFieldInteraction(0,16);
         return pixels;
     }
 };
