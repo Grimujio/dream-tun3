@@ -27,7 +27,7 @@ inline Json battleState(const OriginalBattle& battle){
         {"frames",battle.view.frameIds},{"offset_x",battle.view.offsetX},{"offset_y",battle.view.offsetY},
         {"flash",battle.view.flash},{"flash_white",battle.view.flashWhite},{"palette",battle.view.colors()},
         {"party_palette",battle.view.partyColors()},{"view_sounds",battle.view.soundRequests},
-        {"stage",battle.presentationStage},{"ticks",battle.presentationTicks}};
+        {"stage",unsigned(battle.actionStage())},{"ticks",battle.actionStageFrames()}};
 }
 inline std::vector<BattleCommand> physicalCommands(const OriginalBattle& battle){
     std::vector<BattleCommand> commands;

@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C16
-
-**用明确阶段与转移组织战斗流程**
-
-- 目标：保留原时序，将数字阶段和跳转链整理为具名阶段、转移入口及职责明确的步骤函数。
-- 问题：presentationStage/resultStage 的数字跳转难以理解和检查。
-- 定位：`src/battle/runtime.cpp; src/battle/runtime_escape.cpp; src/battle/runtime_outcome.cpp`。
-- 方案：按攻击、施法、逃跑和结果演出的职责整理步骤函数、阶段数据及集中转移；进入阶段统一初始化计时，删除多处写阶段和复用计数器的跳转链，保持既定帧时序与结算时点。不仅将数字替换成枚举。
-- 清理：删除依靠 stage 数字跳转、相互覆盖计数器和多职责长分支推进的旧链；只把数字改成枚举不算完成。
-- 前置：—。
-- 验收：攻击、施法、逃跑、胜负的代表时序；战斗组件。 步骤函数与转移入口职责清楚，无裸 stage 跳转及重复阶段写入。
-- 提交：`refactor(battle): name presentation stages`。
-
 ## C17
 
 **用请求与反馈连接规则和演出**
@@ -26,7 +13,7 @@
 - 定位：`src/battle/runtime.cpp; include/tt/original_battle_view.hpp`。
 - 方案：定义命名表现请求与反馈（命中、完成），runtime 仅消费明确事件；view 自持偏移、闪烁和动画时钟。
 - 清理：删除规则对 view.busy/signals/offset/flash 的直接读写，不引入全局事件总线。
-- 前置：C16。
+- 前置：—。
 - 验收：轻量表现驱动可运行行动；纯 render 不改变规则；代表战斗。
 - 提交：`refactor(battle): separate action presentation signals`。
 

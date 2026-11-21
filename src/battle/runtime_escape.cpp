@@ -7,26 +7,63 @@ bool OriginalBattle::tryEscape(unsigned actor)const{
     else{for(unsigned i=0;i<state.clock.allyCount;++i)if(!state.units[i].outOfFight())sum+=state.party[i].level;sum/=state.clock.allyCount;}
     unsigned level=unit.ally?state.party[actor].level:rules.enemy(unit.enemyId).at("level").get<unsigned>();return rules.escapeRoll(level,sum,0,random,random.accumulator);
 }
-bool OriginalBattle::stepEscape(unsigned actor){
-    auto& unit=state.units[actor];bool enemy=!unit.ally;
-    switch(presentationStage){
-    case 17:if(!--wait){view.resultNotice(BattleNotice::EscapeAttempt,0,0,0,enemy);wait=32;presentationStage=18;}break;
-    case 18:if(!--wait){view.clearNotice();presentationStage=19;}break;
-    case 19:
-        wait=4;presentationTicks=0;
-        presentationStage=tryEscape(actor)?(enemy?20:24):22;break;
-    case 24:
+void OriginalBattle::stepEscape(unsigned actor){
+    auto& unit=state.units[actor];
+    const bool enemy=!unit.ally;
+    switch(currentActionStage){
+    case BattleActionStage::EscapeWindup:
+        if(++actionFrames==10){
+            view.resultNotice(BattleNotice::EscapeAttempt,0,0,0,enemy);
+            enterActionStage(BattleActionStage::EscapeNotice);
+        }
+        return;
+    case BattleActionStage::EscapeNotice:
+        if(++actionFrames==32){
+            view.clearNotice();
+            enterActionStage(BattleActionStage::EscapeRoll);
+        }
+        return;
+    case BattleActionStage::EscapeRoll:
+        if(!tryEscape(actor))enterActionStage(BattleActionStage::EscapeRecoil);
+        else enterActionStage(enemy?BattleActionStage::EnemyDepartureNotice:BattleActionStage::PartyDeparture);
+        return;
+    case BattleActionStage::PartyDeparture:
         for(unsigned i=0;i<state.clock.allyCount;++i)state.units[i].startLeaving();
-        beginOutcome(BattlePhase::Escaped);return true;
-    case 20:if(!--wait){view.resultNotice(BattleNotice::EnemyDeparture);presentationTicks=5;wait=1;presentationStage=21;}break;
-    case 21:
-        if(!--wait){wait=5;view.offsetX[actor]-=3;if(!--presentationTicks){unit.depart();state.clock.remove(actor);if(living(false).empty()){presentationStage=25;return false;}view.clearNotice();return true;}}break;
-    case 22:
-        view.offsetX[actor]+=(enemy?-3:3)*(presentationTicks?-1:1);
-        if(!--wait){wait=4;if(++presentationTicks==2){view.resultNotice(BattleNotice::EscapeFailed,0,0,0,enemy);wait=32;presentationStage=23;}}break;
-    case 23:if(!--wait){view.clearNotice();return true;}break;
-    default:throw std::runtime_error("Invalid escape presentation stage");
+        beginOutcome(BattlePhase::Escaped);
+        completePresentation(actor);
+        return;
+    case BattleActionStage::EnemyDepartureNotice:
+        if(++actionFrames==4){
+            view.resultNotice(BattleNotice::EnemyDeparture);
+            enterActionStage(BattleActionStage::EnemyDeparture);
+        }
+        return;
+    case BattleActionStage::EnemyDeparture:
+        if(actionFrames++%5==0)view.offsetX[actor]-=3;
+        if(actionFrames==21){
+            unit.depart();
+            state.clock.remove(actor);
+            if(living(false).empty())enterActionStage(BattleActionStage::SwingEnd);
+            else{
+                view.clearNotice();
+                completePresentation(actor);
+            }
+        }
+        return;
+    case BattleActionStage::EscapeRecoil:
+        view.offsetX[actor]+=(enemy?-3:3)*(actionFrames<4?1:-1);
+        if(++actionFrames==8){
+            view.resultNotice(BattleNotice::EscapeFailed,0,0,0,enemy);
+            enterActionStage(BattleActionStage::EscapeFailed);
+        }
+        return;
+    case BattleActionStage::EscapeFailed:
+        if(++actionFrames==32){
+            view.clearNotice();
+            completePresentation(actor);
+        }
+        return;
+    default:throw std::logic_error("Invalid escape presentation stage");
     }
-    return false;
 }
 }

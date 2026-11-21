@@ -2,24 +2,25 @@
 
 ## 当前实现
 
-人物创建和胜利结算共用逐级成长计算。战后页面按既定时序播放准备好的等级和习得通知，按参战者发布经验余量与恢复结果。下一项为 C16。
+攻击、施法、撤退、行动收尾和胜负结算由具名阶段推进。阶段统一初始化计时，动作、结算和退场分别拥有步骤函数。下一项为 C17。
 
 ## 当前阻断
 
-C15 定向验收通过。开场短路线在第 4428 帧复现 `Scene movement mixes actor sources`，会影响要求该路线通过的 C38，见 `build/architecture/c13-baseline-opening.log`。本轮未重跑路线。
+C16 定向验收通过。此前开场短路线在第 4428 帧复现 `Scene movement mixes actor sources`，会影响要求该路线通过的 C38，见 `build/architecture/c13-baseline-opening.log`。
 
 ## 实际验证范围
 
-- MinGW Release 构建通过。`battle_session_domain`、`bowang_party`、`economy_integration`、`battle_interaction` 共 4 项均通过，见 `build/architecture/c15-ctest.log`。
-- 通过正式战斗和结算验证连续升多级、习得通知、经验余量、99 级停止增长及恢复边界，核对同等级创建属性与重复结算。首次检查把入场人物误作为成长前记录，遗漏战斗中积攒的蓄力。失败记录保留在 `build/architecture/c15-initial-failure.log`，改用胜利时记录后通过。
-- 本轮未运行自然路线与打包。
+- MinGW Release 构建通过。`battle_session_domain`、`battle_interaction`、`economy_integration` 共 3 项通过，见 `build/architecture/c16-ctest.log`。
+- 改动前后执行相同的四个受控战斗。普通攻击在第 258 帧命中、第 1264 帧完成，治疗在第 279 帧耗蓝、第 380 帧恢复、第 2199 帧完成。成功撤退和战败分别在第 205 与 244 帧完成。四条流程的逐帧 HP/MP、动作完成数、位置偏移、帧图及音频请求摘要全部一致，见 `build/architecture/c16-baseline-timing.log` 和 `build/architecture/c16-candidate-timing.log`。
+- 本轮未运行自然路线及打包。
 
 ## 当前指纹
 
 - 资源输入身份 `134e9ce3cd1d4f2eba3150820cea37cd00fa547c001cd9eacb778ab51beadb94`
 - 资源内容身份 `dc82f72b7e10d15786612662f7a471dfa3f43ee176c19dcbe126f76932813f3d`
 - 资源清单 SHA256 `b8df9f3d2c5abc4da8be9e70f1877515c126746343b32cf519b478b245d2e47a`
-- `include/tt/original_combat.hpp` SHA256 `a6cc9b3749a0cad96188881239aa9df61a259be9e8d9077310d736105322b63f`
-- `src/characters/progression.cpp` SHA256 `1b06c5573bdfb1d7b3ccdaddc29f8c98cb2a7fb1daf6a2caae3a71efea1f5eac`
-- `src/battle/runtime_outcome.cpp` SHA256 `5c0a57fb132ae09cd89b9a9982a850a767edd5347e00945020b7fbed0f9eb4db`
-- `tests/battle_session_domain_tests.cpp` SHA256 `5fbd4b31dfbec3b98c6711540927e4850effeae2c193128966f30de8d5da2288`
+- `include/tt/original_battle.hpp` SHA256 `6f2af2ae20278f27763ae49b344835b81852327a761777b0569d7d6929e9c394`
+- `src/battle/runtime.cpp` SHA256 `8891933f9d8fa78b0d4f3bd2b6192992a532114bd46d9b1b1dcccd25c97a4e57`
+- `src/battle/runtime_escape.cpp` SHA256 `2314cf665e4e0fa79dde5128475e5b81846747984773f3dad4d4c73a415999ce`
+- `src/battle/runtime_outcome.cpp` SHA256 `234b76f179180fc77285c4ebf420245a5105e7279f71900b871e169995587ee0`
+- `build/architecture/compare_timing.cpp` SHA256 `4c15b9df7fa0ac9162ac731099c8289d0e4a879c2abdeea5c89c57a099883c1f`

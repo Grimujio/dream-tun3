@@ -5,6 +5,12 @@
 
 namespace tt {
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
+enum class BattleActionStage {
+    Idle,AttackWindup,Leap,StartSwing,SwingSound,SwingHit,SwingEnd,Recoil,EnemyStrike,
+    CastWindup,CastNotice,CastApproach,CastImpact,EnemyCast,CastEffects,
+    Retreat,Effects,Wait,EscapeWindup,EscapeNotice,EscapeRoll,PartyDeparture,
+    EnemyDepartureNotice,EnemyDeparture,EscapeRecoil,EscapeFailed
+};
 struct BattleSkillChoice {unsigned id=0,cost=0;};
 struct BattleItemChoice {
     InventoryEntryReference entry;
@@ -34,7 +40,8 @@ public:
     uint16_t goldReward=0,xpReward=0;
     unsigned elapsed=0,actionsCompleted=0;
     std::vector<uint16_t> soundRequests;
-    unsigned presentationStage=0,presentationTicks=0;
+    BattleActionStage actionStage() const {return currentActionStage;}
+    unsigned actionStageFrames() const {return actionFrames;}
     std::string error;
     std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
@@ -80,16 +87,29 @@ private:
     void releaseItem(BattleAction& action);
     bool hasReservedItem(unsigned actor) const;
     void executeItem(unsigned actor,BattleItem& action);
-    unsigned wait=0,lastAttackTarget=8;
-    unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultFadeSteps=0;
+    BattleActionStage currentActionStage=BattleActionStage::Idle;
+    unsigned actionFrames=0,lastAttackTarget=8;
+    enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
+    ResultStage resultStage=ResultStage::VictoryNotice;
+    unsigned resultTicks=0,resultSlot=0,resultShare=0,resultFadeSteps=0;
     unsigned resultLootIndex=0;
     std::optional<CharacterGrowth> resultGrowth;
     unsigned resultGrowthLevel=0;
     void beginOutcome(BattlePhase result);
+    void enterResultStage(ResultStage stage,unsigned delay);
     void stepOutcome(uint8_t pressed);
+    void stepResultExit(uint8_t pressed);
+    void stepGrowthResult();
+    void finishOutcome();
     void startPresentation(unsigned actor);
+    void enterActionStage(BattleActionStage stage);
     void stepPresentation(unsigned actor);
-    bool stepEscape(unsigned actor);
+    void stepAttack(unsigned actor);
+    void stepAttackMotion(unsigned actor);
+    void stepCast(unsigned actor);
+    void stepActionRecovery(unsigned actor);
+    void stepEscape(unsigned actor);
+    void completePresentation(unsigned actor);
     bool tryEscape(unsigned actor)const;
     void emitSound(unsigned sound);
     void execute(unsigned actor);

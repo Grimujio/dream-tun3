@@ -7,8 +7,8 @@ OriginalBattle::OriginalBattle(const Content& c):rules(c),view(c){}
 void OriginalBattle::beginPrepared(CombatSetup candidate,ReferenceRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;
-    phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;wait=16;
-    inventory=nullptr;lootRewards.clear();soundRequests.clear();presentationStage=presentationTicks=0;lastAttackTarget=8;
+    phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;
+    inventory=nullptr;lootRewards.clear();soundRequests.clear();enterActionStage(BattleActionStage::Idle);lastAttackTarget=8;
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
@@ -317,56 +317,198 @@ void OriginalBattle::emitSound(unsigned sound){
     if(soundRequests.size()==256)soundRequests.erase(soundRequests.begin());
     soundRequests.push_back(uint16_t(sound));
 }
+void OriginalBattle::enterActionStage(BattleActionStage stage){
+    currentActionStage=stage;
+    actionFrames=0;
+}
 void OriginalBattle::startPresentation(unsigned actor){
-    presentationTicks=0;lastAttackTarget=8;
+    lastAttackTarget=8;
     const auto& action=actions[actor];
-    if(std::holds_alternative<BattleAttack>(action)){presentationStage=10;wait=10;}
-    else if(std::holds_alternative<BattleEscape>(action)){presentationStage=17;wait=10;}
-    else if(std::holds_alternative<BattleSkill>(action)||std::holds_alternative<BattleItem>(action)){presentationStage=11;wait=10;}
-    else {presentationStage=9;wait=10;}
+    if(std::holds_alternative<BattleAttack>(action))enterActionStage(BattleActionStage::AttackWindup);
+    else if(std::holds_alternative<BattleEscape>(action))enterActionStage(BattleActionStage::EscapeWindup);
+    else if(std::holds_alternative<BattleSkill>(action)||std::holds_alternative<BattleItem>(action))
+        enterActionStage(BattleActionStage::CastWindup);
+    else enterActionStage(BattleActionStage::Wait);
+}
+void OriginalBattle::completePresentation(unsigned actor){
+    finishAction(actor);
+    checkOutcome();
+    enterActionStage(BattleActionStage::Idle);
 }
 void OriginalBattle::stepPresentation(unsigned actor){
-    auto& unit=state.units[actor];
-    if(unit.actionInterrupted()){refundItem(actor);if(unit.ally)view.offsetX[actor]=view.offsetY[actor]=0;view.flash[actor]=view.flashWhite[actor]=false;view.clearNotice();if(view.busy())return;if(!unit.outOfFight())view.pose(state,actor,"idle");finishAction(actor);checkOutcome();presentationStage=0;return;}
-    auto complete=[&]{finishAction(actor);checkOutcome();presentationStage=0;};
-    switch(presentationStage){
-    case 10:if(wait&&!--wait){presentationStage=unit.ally?1:8;stepPresentation(actor);}break;
-    case 1:{const auto& leap=view.presentation().at("party_leap_y");
-        if(presentationTicks<leap.size()){view.offsetX[actor]-=2;view.offsetY[actor]+=leap.at(presentationTicks++).get<int>();}
-        else presentationStage=2;
-        break;}
-    case 2:view.pose(state,actor,"attack");presentationStage=3;break;
-    case 3:if(view.signals(actor)){emitSound(view.attackSound(state,actor));presentationStage=4;}break;
-    case 4:if(view.signals(actor)){if(view.finishesAttackClip(state,actor)){execute(actor);presentationStage=25;}else {view.pose(state,actor,"idle");execute(actor);presentationStage=5;}}break;
-    case 25:if(view.poseFinished(actor)){view.pose(state,actor,"idle");presentationStage=5;}break;
-    case 5:
-        if(lastAttackTarget>=8||!view.recoiling(lastAttackTarget)){
-            if(unit.outOfFight()){view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}
-            else {view.pose(state,actor,"retreat");presentationTicks=0;presentationStage=6;}
-        }break;
-    case 6:
-        ++view.offsetX[actor];if(++presentationTicks==28){view.pose(state,actor,"idle");view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}break;
-    case 7:if(!view.busy()){resolvePendingItem();resolvePendingSkill();if(!view.busy())complete();}break;
-    case 8:
-        if(++presentationTicks%4==0)view.flash[actor]=!view.flash[actor];
-        if(presentationTicks==32){view.flash[actor]=false;emitSound(view.attackSound(state,actor));execute(actor);presentationStage=7;}break;
-    case 11:if(wait&&!--wait){
-        const auto& action=actions[actor];
-        if(const auto* item=std::get_if<BattleItem>(&action))view.castNotice(item->reservation.item,true,false);
-        else view.castNotice(std::get<BattleSkill>(action).id,false,!unit.ally);
-        wait=32;presentationStage=12;
-    }break;
-    case 12:if(wait&&!--wait){view.clearNotice();presentationTicks=0;if(unit.ally){view.pose(state,actor,"cast_walk");presentationStage=13;}else {view.flashWhite[actor]=true;presentationStage=16;}}break;
-    case 13:--view.offsetX[actor];if(++presentationTicks==28){view.pose(state,actor,"cast");presentationStage=14;}break;
-    case 14:execute(actor);if(phase!=BattlePhase::Running){view.pose(state,actor,"idle");view.offsetX[actor]=0;complete();}else presentationStage=15;break;
-    case 16:
-        if(presentationTicks<29){if(presentationTicks%4==0)view.flash[actor]=!view.flash[actor];++presentationTicks;}
-        else {view.flash[actor]=view.flashWhite[actor]=false;execute(actor);if(phase!=BattlePhase::Running)complete();else presentationStage=7;}break;
-    case 15:if(!view.busy()){resolvePendingItem();resolvePendingSkill();if(view.busy())break;view.pose(state,actor,"idle");if(phase!=BattlePhase::Running){view.offsetX[actor]=view.offsetY[actor]=0;complete();break;}view.pose(state,actor,"retreat");presentationTicks=0;presentationStage=6;}break;
-    case 9:if(wait&&!--wait){execute(actor);if(phase!=BattlePhase::Running)complete();else presentationStage=7;}break;
-    case 17:case 18:case 19:case 20:case 21:case 22:case 23:case 24:if(stepEscape(actor))complete();break;
-    default:throw std::runtime_error("Unknown action presentation stage");
+    const auto& unit=state.units[actor];
+    if(unit.actionInterrupted()){
+        refundItem(actor);
+        if(unit.ally)view.offsetX[actor]=view.offsetY[actor]=0;
+        view.flash[actor]=view.flashWhite[actor]=false;
+        view.clearNotice();
+        if(view.busy())return;
+        if(!unit.outOfFight())view.pose(state,actor,"idle");
+        completePresentation(actor);
+        return;
     }
+    switch(currentActionStage){
+    case BattleActionStage::AttackWindup:case BattleActionStage::Leap:case BattleActionStage::StartSwing:
+    case BattleActionStage::SwingSound:case BattleActionStage::SwingHit:case BattleActionStage::SwingEnd:
+    case BattleActionStage::EnemyStrike:stepAttack(actor);return;
+    case BattleActionStage::CastWindup:case BattleActionStage::CastNotice:case BattleActionStage::CastApproach:
+    case BattleActionStage::CastImpact:case BattleActionStage::EnemyCast:stepCast(actor);return;
+    case BattleActionStage::Recoil:case BattleActionStage::Retreat:case BattleActionStage::Effects:
+    case BattleActionStage::CastEffects:stepActionRecovery(actor);return;
+    case BattleActionStage::EscapeWindup:case BattleActionStage::EscapeNotice:case BattleActionStage::EscapeRoll:
+    case BattleActionStage::PartyDeparture:case BattleActionStage::EnemyDepartureNotice:case BattleActionStage::EnemyDeparture:
+    case BattleActionStage::EscapeRecoil:case BattleActionStage::EscapeFailed:stepEscape(actor);return;
+    case BattleActionStage::Wait:
+        if(++actionFrames==10){
+            execute(actor);
+            if(phase==BattlePhase::Running)enterActionStage(BattleActionStage::Effects);
+            else completePresentation(actor);
+        }
+        return;
+    case BattleActionStage::Idle:throw std::logic_error("An active battle action has no presentation");
+    }
+}
+void OriginalBattle::stepAttackMotion(unsigned actor){
+    if(currentActionStage==BattleActionStage::Leap){
+        const auto& leap=view.presentation().at("party_leap_y");
+        if(actionFrames==leap.size()){enterActionStage(BattleActionStage::StartSwing);return;}
+        view.offsetX[actor]-=2;
+        view.offsetY[actor]+=leap.at(actionFrames++).get<int>();
+        return;
+    }
+    if(++actionFrames%4==0)view.flash[actor]=!view.flash[actor];
+    if(actionFrames==32){
+        view.flash[actor]=false;
+        emitSound(view.attackSound(state,actor));
+        execute(actor);
+        enterActionStage(BattleActionStage::Effects);
+    }
+}
+void OriginalBattle::stepAttack(unsigned actor){
+    switch(currentActionStage){
+    case BattleActionStage::AttackWindup:
+        if(++actionFrames==10){
+            enterActionStage(state.units[actor].ally?BattleActionStage::Leap:BattleActionStage::EnemyStrike);
+            stepAttackMotion(actor);
+        }
+        return;
+    case BattleActionStage::Leap:case BattleActionStage::EnemyStrike:stepAttackMotion(actor);return;
+    case BattleActionStage::StartSwing:
+        view.pose(state,actor,"attack");
+        enterActionStage(BattleActionStage::SwingSound);
+        return;
+    case BattleActionStage::SwingSound:
+        if(view.signals(actor)){
+            emitSound(view.attackSound(state,actor));
+            enterActionStage(BattleActionStage::SwingHit);
+        }
+        return;
+    case BattleActionStage::SwingHit:
+        if(view.signals(actor)){
+            const bool finishClip=view.finishesAttackClip(state,actor);
+            if(!finishClip)view.pose(state,actor,"idle");
+            execute(actor);
+            enterActionStage(finishClip?BattleActionStage::SwingEnd:BattleActionStage::Recoil);
+        }
+        return;
+    case BattleActionStage::SwingEnd:
+        if(view.poseFinished(actor)){
+            view.pose(state,actor,"idle");
+            enterActionStage(BattleActionStage::Recoil);
+        }
+        return;
+    default:throw std::logic_error("Invalid attack presentation stage");
+    }
+}
+void OriginalBattle::stepCast(unsigned actor){
+    const auto& unit=state.units[actor];
+    switch(currentActionStage){
+    case BattleActionStage::CastWindup:
+        if(++actionFrames==10){
+            const auto& action=actions[actor];
+            if(const auto* item=std::get_if<BattleItem>(&action))view.castNotice(item->reservation.item,true,false);
+            else view.castNotice(std::get<BattleSkill>(action).id,false,!unit.ally);
+            enterActionStage(BattleActionStage::CastNotice);
+        }
+        return;
+    case BattleActionStage::CastNotice:
+        if(++actionFrames==32){
+            view.clearNotice();
+            if(unit.ally){
+                view.pose(state,actor,"cast_walk");
+                enterActionStage(BattleActionStage::CastApproach);
+            }else{
+                view.flashWhite[actor]=true;
+                enterActionStage(BattleActionStage::EnemyCast);
+            }
+        }
+        return;
+    case BattleActionStage::CastApproach:
+        --view.offsetX[actor];
+        if(++actionFrames==28){
+            view.pose(state,actor,"cast");
+            enterActionStage(BattleActionStage::CastImpact);
+        }
+        return;
+    case BattleActionStage::CastImpact:
+        execute(actor);
+        if(phase==BattlePhase::Running)enterActionStage(BattleActionStage::CastEffects);
+        else{
+            view.pose(state,actor,"idle");
+            view.offsetX[actor]=0;
+            completePresentation(actor);
+        }
+        return;
+    case BattleActionStage::EnemyCast:
+        if(actionFrames<29){
+            if(actionFrames++%4==0)view.flash[actor]=!view.flash[actor];
+        }else{
+            view.flash[actor]=view.flashWhite[actor]=false;
+            execute(actor);
+            if(phase==BattlePhase::Running)enterActionStage(BattleActionStage::Effects);
+            else completePresentation(actor);
+        }
+        return;
+    default:throw std::logic_error("Invalid cast presentation stage");
+    }
+}
+void OriginalBattle::stepActionRecovery(unsigned actor){
+    if(currentActionStage==BattleActionStage::Recoil){
+        if(lastAttackTarget<8&&view.recoiling(lastAttackTarget))return;
+        if(state.units[actor].outOfFight()){
+            view.offsetX[actor]=view.offsetY[actor]=0;
+            enterActionStage(BattleActionStage::Effects);
+        }else{
+            view.pose(state,actor,"retreat");
+            enterActionStage(BattleActionStage::Retreat);
+        }
+        return;
+    }
+    if(currentActionStage==BattleActionStage::Retreat){
+        ++view.offsetX[actor];
+        if(++actionFrames==28){
+            view.pose(state,actor,"idle");
+            view.offsetX[actor]=view.offsetY[actor]=0;
+            enterActionStage(BattleActionStage::Effects);
+        }
+        return;
+    }
+    if(view.busy())return;
+    resolvePendingItem();
+    resolvePendingSkill();
+    if(view.busy())return;
+    if(currentActionStage==BattleActionStage::Effects){
+        completePresentation(actor);
+        return;
+    }
+    view.pose(state,actor,"idle");
+    if(phase!=BattlePhase::Running){
+        view.offsetX[actor]=view.offsetY[actor]=0;
+        completePresentation(actor);
+        return;
+    }
+    view.pose(state,actor,"retreat");
+    enterActionStage(BattleActionStage::Retreat);
 }
 void OriginalBattle::step(uint8_t pressed){
     if(!error.empty()||phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
