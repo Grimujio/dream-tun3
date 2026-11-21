@@ -106,7 +106,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         }
         auto npcs=planNpcLayout(destination,actors);
         // Keep the unused workspace tail, as the original transition did.
-        auto terrain=attributes;std::copy(candidate.attributes.begin(),candidate.attributes.end(),terrain.begin());applyProgressTo(terrain,destination,campaign);
+        auto nextTerrain=planTerrain(candidate,destination,campaign,true);
         auto nextField=field;nextField.load(destination);
         const auto palette=WorldView::palette(candidate);
         // All fallible resource/planning work precedes publication. A rejected
@@ -114,7 +114,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         if(preparedScene)finishStoryCast();
         scene=std::move(candidate);preparedScene.reset();instances=std::move(npcs);camera=std::move(nextCamera);
         mapId=uint16_t(destination);visualId=uint16_t(visual);
-        attributes=std::move(terrain);field=std::move(nextField);targetPalette=palette;
+        terrain=std::move(nextTerrain);field=std::move(nextField);targetPalette=palette;
         std::fill(livePalette.begin(),livePalette.begin()+32,0);overlay.reset();++transitions;
     }
     else return false;

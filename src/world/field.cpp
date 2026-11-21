@@ -41,6 +41,8 @@ void readBehavior(FieldActor& actor,const Json& value){
 }
 OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).json("original_field.json")),resources(c) {
     if(definitions.at("schema")!=3)throw std::runtime_error("Unsupported field schema");
+    for(const auto& row:definitions.at("definitions"))
+        movement.push_back({row.at("step"),row.at("chase_distance"),FieldTerrainPolicy(row.at("terrain_limit"))});
 }
 void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;std::fill(tiles.begin(),tiles.end(),0);}
 void OriginalField::load(unsigned map){
@@ -67,10 +69,11 @@ void OriginalField::load(unsigned map){
     actors=std::move(planned);tiles=std::move(graphicsTiles);
 }
 unsigned OriginalField::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
-bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,unsigned terrainLimit) const {
+bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
     unsigned x=a.x>>5,y=a.y>>5,dir=unsigned(a.facing);
     if(dir==0){if(!y)return true;--y;}else if(dir==1){if(y==uint8_t(c.height-1))return true;++y;}else if(dir==2){if(!x)return true;--x;}else{if(x==uint8_t(c.width-1))return true;++x;}
-    unsigned index=uint16_t(x+c.width*y);if(index>=c.attributes->size())throw std::runtime_error("Field terrain reference outside imported attribute workspace");if(c.attributes->at(index)>terrainLimit)return true;
+    const unsigned index=uint16_t(x+c.width*y);
+    if(!c.terrain->allowsFieldActor(index,terrain))return true;
     uint16_t tx=a.x,ty=a.y;if(dir==0)ty=uint16_t(ty-32);else if(dir==1)ty=uint16_t(ty+32);else if(dir==2)tx=uint16_t(tx-32);else if(dir==3)tx=uint16_t(tx+32);else return false;
     for(const auto& b:actors){if(b.name==a.name||!b.active)continue;uint16_t ox=b.x,oy=b.y;
         if(ox>tx){ox=uint16_t(ox-32);if(sw(ox)>=sw(tx))continue;}else if(uint16_t(ox+32)<=tx)continue;
@@ -90,12 +93,12 @@ void OriginalField::direction(const FieldContext& c,FieldActor& a,const Movement
         if(std::max(ax,ay)<=rules.chaseDistance){
             a.behavior=FieldBehavior::Chase;
             a.facing=ax>ay?(sw(dx)<0?FieldFacing::East:FieldFacing::West):(sw(dy)<0?FieldFacing::South:FieldFacing::North);
-            a.walking=true;if(!pathBlocked(c,a,rules.terrainLimit))return;
+            a.walking=true;if(!pathBlocked(c,a,rules.terrain))return;
             a.facing=idleFacing;a.walking=false;a.behavior=FieldBehavior::Wander;
         }else if(a.behavior==FieldBehavior::Chase)a.behavior=FieldBehavior::Wander;
     }else if(a.behavior==FieldBehavior::Chase)a.behavior=FieldBehavior::Wander;
     rng=uint16_t((uint32_t(rng)*0x7fcf+3)%0x7fed);a.facing=FieldFacing(rng&3);a.walking=true;
-    if(pathBlocked(c,a,rules.terrainLimit)){a.facing=idleFacing;a.walking=false;}
+    if(pathBlocked(c,a,rules.terrain)){a.facing=idleFacing;a.walking=false;}
 }
 void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
     if(!a.active||!a.walking||a.behavior==FieldBehavior::Stationary)return;
@@ -112,13 +115,12 @@ unsigned OriginalField::frame(uint32_t animationFrame,const FieldActor& a) const
     return definitions.at("frame_bases").at(a.bank).get<unsigned>()+index;
 }
 void OriginalField::step(const FieldContext& c){
-    if(!c.attributes||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");
+    if(!c.terrain||!c.terrain->valid()||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");
     animationFrame=c.frame;
     for(auto& a:actors){
         if(!a.active)continue;
         if(!a.id||a.id>definitions.at("definitions").size()||a.bank>=definitions.at("frame_bases").size())throw std::runtime_error("Invalid field actor identity/bank");
-        const auto& def=definitions.at("definitions").at(a.id-1);
-        const MovementRules rules{def.at("step"),def.at("chase_distance"),def.at("terrain_limit")};
+        const auto& rules=movement.at(a.id-1);
         direction(c,a,rules);move(c,a,rules.step);
         if(c.player&&!contact&&!c.held.has(InputAction::Cancel)){
             const auto [playerX,playerY]=*c.player;

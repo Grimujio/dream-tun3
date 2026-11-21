@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/battle/session.hpp"
 #include "tt/core/input.hpp"
+#include "tt/world/terrain.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/world/dialogue.hpp"
 #include "tt/render/world_view.hpp"
@@ -48,7 +49,8 @@ public:
     const SceneActors& sceneActors() const {return instances;}
     const Scene& map() const {return scene;}
     const Campaign& storyProgress() const {return campaign;}
-    std::vector<uint8_t> terrainWithStoryProgress() const;
+    const TerrainCell* terrainCell(int x,int y) const {return terrain.at(x,y);}
+    bool npcOccupiesCell(int x,int y) const;
     const WorldDialogue& message() const {return dialogue;}
     bool talking() const {return flow==Flow::Dialogue;}
     const OriginalBattle& battle() const {return combat.runtime();}
@@ -144,7 +146,7 @@ private:
     std::array<CharacterId,PartyRoster::formationCapacity> rememberedFormation{};
     struct PreparedScene {unsigned map,visual;Scene scene;};
     std::optional<PreparedScene> preparedScene;
-    std::vector<uint8_t> attributes=std::vector<uint8_t>(4096,0);
+    MapTerrain terrain;
     std::array<uint16_t,64> targetPalette{},livePalette{};
     WorldDialogue dialogue;
     unsigned battleDisplay=0;
@@ -184,7 +186,7 @@ private:
     SceneActors planNpcLayout(unsigned map,const SceneActors& actors) const;
     void updateNpcRoaming();
     void applyProgress();
-    void applyProgressTo(std::vector<uint8_t>& target,unsigned map,const Campaign& progress) const;
+    MapTerrain planTerrain(const Scene& destination,unsigned map,const Campaign& progress,bool keepWorkspaceTail=false) const;
     void requestAudio(unsigned command);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);
@@ -204,7 +206,7 @@ private:
     void beginScriptedWalk(const Json& instruction);
     void updateCameraPan();
     void updateReactions();
-    void playerInput(InputActions held);
+    void playerInput(InputActions held,TravelMode travel);
     void interact();
     const SceneActor& leader() const;
     const SceneActor& actorForRole(const std::string& role) const;

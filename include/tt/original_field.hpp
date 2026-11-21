@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/core/input.hpp"
+#include "tt/world/terrain.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <array>
 #include <optional>
@@ -14,7 +15,7 @@ struct FieldActor {
     FieldBehavior behavior=FieldBehavior::Wander;
     bool walking=false,active=true;
 };
-struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2;InputActions held;bool eventRunning=false;const std::vector<uint8_t>* attributes=nullptr;};
+struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2;InputActions held;bool eventRunning=false;const MapTerrain* terrain=nullptr;};
 class OriginalField {
 public:
     Json definitions;
@@ -32,9 +33,10 @@ public:
     void restore(const Json& state,unsigned map);
 private:
     ResourceBundle resources;
-    struct MovementRules {unsigned step,chaseDistance,terrainLimit;};
+    struct MovementRules {unsigned step,chaseDistance;FieldTerrainPolicy terrain;};
+    std::vector<MovementRules> movement;
     static unsigned tickMask(const FieldContext& c,unsigned step);
-    bool pathBlocked(const FieldContext& c,const FieldActor& actor,unsigned terrainLimit) const;
+    bool pathBlocked(const FieldContext& c,const FieldActor& actor,const FieldTerrainPolicy& terrain) const;
     void direction(const FieldContext& c,FieldActor& actor,const MovementRules& rules);
     void move(const FieldContext& c,FieldActor& actor,unsigned step);
     unsigned frame(uint32_t animationFrame,const FieldActor& actor) const;

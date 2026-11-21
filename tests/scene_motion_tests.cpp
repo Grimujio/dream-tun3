@@ -217,8 +217,9 @@ int main(int argc,char** argv){try{
     check(field.drawCommands(0,0)==rendered,"Field draw commands were not reconstructed after restore");
     const auto shifted=field.drawCommands(32,0);
     check(!shifted.empty()&&shifted.front()[0]==rendered.front()[0]-32,"Field display did not use the current camera");
-    std::vector<uint8_t> terrain(4096,0);tt::FieldContext context;
-    context.width=context.height=64;context.attributes=&terrain;context.eventRunning=true;
+    std::vector<uint8_t> attributes(4096,0);
+    tt::MapTerrain terrain(64,64,attributes);tt::FieldContext context;
+    context.width=context.height=64;context.terrain=&terrain;context.eventRunning=true;
     auto deadProtection=field.snapshot();deadProtection["protected_through"]=1;
     rejects([&]{field.restore(deadProtection,60000);});check(field.snapshot()==beforeDraw,"Dead protection state was imported");
     context.frame=7;field.step(context);
@@ -228,15 +229,14 @@ int main(int argc,char** argv){try{
     field.definitions["maps"]["60001"]={{"objects",tt::Json::array()},{"graphics",tt::Json::array()}};
     field.load(60001);check(field.actors.empty(),"Empty field map created placeholder objects");
     // Explicit behavior/rule fixture: decision timing and random draws are observable.
-    field.definitions["definitions"][0]["step"]=4;field.definitions["definitions"][0]["chase_distance"]=64;field.definitions["definitions"][0]["terrain_limit"]=1;
-    const auto initial=tt::Json{{"name","pursuer"},{"id",1},{"bank",0},{"x",96},{"y",96},{"facing","west"},{"walking",false},{"behavior","wander"}};
+    const auto initial=tt::Json{{"name","pursuer"},{"id",27},{"bank",0},{"x",96},{"y",96},{"facing","west"},{"walking",false},{"behavior","wander"}};
     field.definitions["maps"]["60002"]={{"objects",tt::Json::array({initial})},{"graphics",tt::Json::array()}};
     context.frame=0;context.player=std::array<uint16_t,2>{128,96};field.load(60002);field.rng=0;field.step(context);
-    check(field.actors[0].behavior==tt::FieldBehavior::Chase&&field.actors[0].facing==tt::FieldFacing::East&&field.actors[0].walking&&field.actors[0].x==100&&field.rng==0,"Clear pursuit changed movement or consumed randomness");
-    field.load(60002);field.rng=0;terrain[3*64+4]=2;field.step(context);
+    check(field.actors[0].behavior==tt::FieldBehavior::Chase&&field.actors[0].facing==tt::FieldFacing::East&&field.actors[0].walking&&field.actors[0].x==97&&field.rng==0,"Clear pursuit changed movement or consumed randomness");
+    field.load(60002);field.rng=0;attributes[3*64+4]=2;terrain=tt::MapTerrain(64,64,attributes);field.step(context);
     check(field.actors[0].behavior==tt::FieldBehavior::Wander&&!field.actors[0].walking&&field.actors[0].facing==tt::FieldFacing::West&&field.actors[0].x==96&&field.rng==3,"Blocked pursuit did not try one random alternative and retain idle facing");
-    terrain[3*64+4]=0;context.player.reset();field.load(60002);field.rng=0;field.actors[0].behavior=tt::FieldBehavior::Chase;field.step(context);
-    check(field.actors[0].behavior==tt::FieldBehavior::Wander&&field.actors[0].x==100&&field.rng==3,"Missing player did not return pursuit to ordinary wandering");
+    attributes[3*64+4]=0;terrain=tt::MapTerrain(64,64,attributes);context.player.reset();field.load(60002);field.rng=0;field.actors[0].behavior=tt::FieldBehavior::Chase;field.step(context);
+    check(field.actors[0].behavior==tt::FieldBehavior::Wander&&field.actors[0].x==97&&field.rng==3,"Missing player did not return pursuit to ordinary wandering");
     context.player=std::array<uint16_t,2>{100,96};context.eventRunning=false;field.load(60002);field.rng=0;field.contact=false;field.step(context);
     check(field.contact&&!field.actors[0].active&&!field.actors[0].walking&&field.actors[0].behavior==tt::FieldBehavior::Chase,"Contact retained a numeric disabled behavior or moving actor");
     field.definitions["maps"]["60002"]["objects"][0]["behavior"]="stationary";field.load(60002);field.rng=0;context.eventRunning=true;field.step(context);

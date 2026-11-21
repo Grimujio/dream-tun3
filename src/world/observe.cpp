@@ -17,7 +17,8 @@ Json WorldSession::observe() const {
     Json roleVisibilityState=Json::object();
     for(const auto& entry:roleVisibility)
         roleVisibilityState[entry.first]=entry.second==SceneActorVisibility::Visible?"visible":entry.second==SceneActorVisibility::Hidden?"hidden":"blink";
-    const auto attributesCrc=checksum32(std::string(reinterpret_cast<const char*>(attributes.data()),attributes.size()));
+    const auto& attributes=terrain.sourceAttributes();
+    const auto attributesCrc=checksum32(std::string(attributes.begin(),attributes.end()));
     Json result={{"frame",frame},{"map",mapId},{"visual",visualId},{"camera",camera.snapshot()},
         {"node",node},{"commands",commands},{"transitions",transitions},{"error",error},{"last_operation",lastOperation},{"last_message",lastMessage},{"last_event",lastEvent},
         {"event",Json::array({eventRunning,eventReady,delay,pendingEvent})},

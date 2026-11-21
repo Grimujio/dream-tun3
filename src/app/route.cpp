@@ -106,16 +106,9 @@ struct Route {
     std::vector<int> path(int targetX,int targetY) const {
         const auto& scene=world.map();const auto& at=position();
         if(targetX<0||targetY<0||targetX>=scene.width||targetY>=scene.height)throw std::runtime_error("Route target outside current map");
-        const auto terrain=world.terrainWithStoryProgress();
-        std::set<int> occupied;
-        for(const auto& actor:world.sceneActors().snapshot().actors){
-            if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.visibility==tt::SceneActorVisibility::Hidden)continue;
-            for(int y=cell(actor.position.y);y<=cell(actor.position.y)+(actor.position.y%32!=0);++y)
-                for(int x=cell(actor.position.x);x<=cell(actor.position.x)+(actor.position.x%32!=0);++x)
-                    if(x>=0&&y>=0&&x<scene.width&&y<scene.height)occupied.insert(y*scene.width+x);
-        }
         const int start=cell(at.y)*scene.width+cell(at.x),goal=targetY*scene.width+targetX;
-        std::vector<int> previous(terrain.size(),-1),direction(terrain.size(),-1);std::queue<int> pending;
+        const size_t cellCount=size_t(scene.width)*scene.height;
+        std::vector<int> previous(cellCount,-1),direction(cellCount,-1);std::queue<int> pending;
         previous.at(start)=start;pending.push(start);
         while(!pending.empty()&&previous[goal]<0){
             const int from=pending.front();pending.pop();
@@ -124,7 +117,8 @@ struct Route {
                 if(x<0||y<0||x>=scene.width||y>=scene.height)continue;
                 const int to=y*scene.width+x;
                 // Avoid incidental event cells. Explicit goals may enter a step trigger.
-                if(previous[to]>=0||occupied.count(to)||terrain[to]>79||(terrain[to]&&to!=goal))continue;
+                const auto tile=world.terrainCell(x,y);
+                if(previous[to]>=0||!tile||!tile->walkable()||world.npcOccupiesCell(x,y)||(tile->stepEvent&&to!=goal))continue;
                 previous[to]=from;direction[to]=d;pending.push(to);
             }
         }

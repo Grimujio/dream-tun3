@@ -60,6 +60,7 @@ add_library(tunshi_core
   src/world/credits.cpp
   src/world/actors.cpp
   src/world/map_progress.cpp
+  src/world/terrain.cpp
   src/story/session.cpp
   src/story/runtime.cpp
   src/story/sources.cpp

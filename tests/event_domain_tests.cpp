@@ -75,7 +75,7 @@ struct WorldScenarioTestAccess {
     }
     static void fieldFollowers(WorldSession& w){
         fresh(w);w.recruitForEvent(2,true);w.recruitForEvent(8,true);
-        std::fill(w.attributes.begin(),w.attributes.end(),0);
+        w.terrain=MapTerrain(w.scene.width,w.scene.height,std::vector<uint8_t>(MapTerrain::workspaceSize,0));
         auto checkLeaderOnly=[&]{
             const auto image=w.render();const auto all=w.instances.snapshot();auto single=all;
             single.actors.erase(std::remove_if(single.actors.begin(),single.actors.end(),[&](const SceneActor& actor){
@@ -86,7 +86,7 @@ struct WorldScenarioTestAccess {
         };
         checkLeaderOnly();
         const auto origin=w.leader().position;
-        w.playerInput(tt::InputAction::East);
+        w.playerInput(tt::InputAction::East,TravelMode::Normal);
         for(unsigned i=0;i<32&&w.motion.busy();++i){++w.frame;w.updateMotion();}
         for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
             if(actor.position.x!=origin.x+32||actor.position.y!=origin.y)

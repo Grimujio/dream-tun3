@@ -27,7 +27,7 @@ struct WorldScenarioTestAccess {
         world.executeEventAction({{"op","prepare_scene"},{"map",map},{"visual",visual}},0,next);
         world.executeEventAction({{"op","commit_scene"}},0,next);
     }
-    static uint8_t terrain(const WorldSession& world,unsigned cell){return world.attributes.at(cell);}
+    static uint8_t terrain(const WorldSession& world,unsigned cell){return world.terrain.sourceAttributes().at(cell);}
     static void participants(WorldSession& world,const Json& instruction){world.applySceneParticipants(instruction);}
     static bool moving(const WorldSession& world){return world.pendingMotion.has_value()||world.motion.busy();}
     static void tick(WorldSession& world){++world.frame;world.updateMotion();}

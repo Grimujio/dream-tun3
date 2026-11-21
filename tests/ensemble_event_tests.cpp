@@ -44,7 +44,7 @@ struct WorldScenarioTestAccess {
     static void action(WorldSession& w,const Json& instruction){std::string next;if(!w.executeEventAction(instruction,instruction.value("value",0u),next))throw std::runtime_error("Unknown fixture action");}
     static void sceneAction(WorldSession& w,const Json& instruction){bool immediate=false;if(!w.executeSceneAction(instruction,immediate))throw std::runtime_error("Unknown fixture scene action");}
     static void walking(WorldSession& w){const auto& at=w.leader().position;w.beginScriptedWalk({{"op","walk_leader"},{"x",at.x/32+1},{"y",at.y/32},{"speed",2}});}
-    static bool ordinaryWalk(WorldSession& w){for(const auto key:{tt::InputAction::East,tt::InputAction::West,tt::InputAction::South,tt::InputAction::North}){w.playerInput(key);if(w.motion.busy())return true;}return false;}
+    static bool ordinaryWalk(WorldSession& w){for(const auto key:{tt::InputAction::East,tt::InputAction::West,tt::InputAction::South,tt::InputAction::North}){w.playerInput(key,TravelMode::Normal);if(w.motion.busy())return true;}return false;}
     static bool activeMovement(const WorldSession& w){return moving(w)||w.scriptWalking||w.camera.busy()||w.reaction.active();}
     static void motionFrame(WorldSession& w){++w.frame;w.updateCamera();w.updateMotion();}
     static auto battleFormation(const WorldSession& w){return w.pendingBattleFormation.value();}

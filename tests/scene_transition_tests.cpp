@@ -18,7 +18,22 @@ struct WorldScenarioTestAccess {
         world.node="flow.dialogue";
         world.eventRunning=world.eventReady=true;
     }
-    static Json live(const WorldSession& w){return {{"world",w.observe()},{"scene",w.scene.metadata},{"layout",w.scene.layout},{"attributes",w.attributes},{"generation",w.instances.generation()},{"party",w.roster.encode()},{"cast",bool(w.nativeCastBase)}};}
+    static void map(WorldSession& world,unsigned map,unsigned visual){
+        action(world,{{"op","prepare_scene"},{"map",map},{"visual",visual}});
+        action(world,{{"op","commit_scene"}});
+    }
+    static void placeLeader(WorldSession& world,int x,int y){
+        const auto actor=world.leader();
+        auto position=actor.position;
+        position.x=x*32;position.y=y*32;
+        world.instances.setPosition(actor.name,position);
+    }
+    static void mapFlag(WorldSession& world,const std::string& flag){
+        bool immediate=false;
+        if(!world.executeSceneAction({{"op","set_progress"},{"flag",flag}},immediate))
+            throw std::runtime_error("Missing progress action");
+    }
+    static Json live(const WorldSession& w){return {{"world",w.observe()},{"scene",w.scene.metadata},{"layout",w.scene.layout},{"attributes",w.terrain.sourceAttributes()},{"generation",w.instances.generation()},{"party",w.roster.encode()},{"cast",bool(w.nativeCastBase)}};}
     static auto& pending(WorldSession& w){return w.preparedScene;}
     static auto& npcMaps(WorldSession& w){return w.npcScenes["maps"];}
     static void cast(WorldSession& w){w.stageNativeCast(Json::array({{{"op","place_actor"},{"actor","fixture.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{96,128,0}}}}));}
@@ -87,5 +102,33 @@ int main(int argc,char** argv){try{
     check(flow.talking()&&!flow.fieldInteraction().active()&&Access::position(flow)==origin,"Menu input escaped dialogue ownership");
     for(unsigned frame=0;frame<300&&!flow.battling()&&flow.failure().empty();++frame)flow.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(flow.failure().empty()&&flow.battling()&&!flow.talking()&&!flow.freeToMove(),"Dialogue completion did not transfer input to battle");
+    tt::WorldSession walking(base);Access::prepare(walking);
+    Access::map(walking,262,268);
+    Access::placeLeader(walking,4,3);
+    check(walking.terrainCell(5,3)->walkable()&&walking.npcOccupiesCell(5,3),"NPC fixture needs open occupied terrain");
+    walking.step(tt::InputAction::East);
+    check(Access::position(walking)==tt::Json::array({128,96}),"Player crossed an occupied NPC cell");
+    Access::placeLeader(walking,0,0);
+    check(!walking.terrainCell(-1,0),"Map queried terrain beyond its boundary");
+    walking.step(tt::InputAction::West);
+    check(Access::position(walking)==tt::Json::array({0,0}),"Player crossed the west map boundary");
+
+    Access::map(walking,0x2804,0x2811);
+    Access::placeLeader(walking,4,3);
+    const auto gate=walking.terrainCell(4,4);
+    check(gate&&!gate->walkable()&&gate->walkable(tt::TravelMode::AllowConditional),"Conditional passage was decoded incorrectly");
+    walking.step(tt::InputAction::South);
+    check(Access::position(walking)==tt::Json::array({128,96}),"Player crossed the gate before opening it");
+    walking.step(tt::InputAction::South|tt::InputAction::Cancel);
+    for(unsigned frame=0;frame<32&&!walking.freeToMove();++frame)walking.step();
+    check(Access::position(walking)==tt::Json::array({128,128}),"Allowed conditional passage did not move the player");
+    Access::placeLeader(walking,4,3);
+    Access::mapFlag(walking,u8"进度·区域40事件113·步骤003");
+    check(walking.terrainCell(4,4)->walkable(),"Progress did not rebuild gate collision");
+    walking.step(tt::InputAction::South);
+    for(unsigned frame=0;frame<32&&!walking.freeToMove();++frame)walking.step();
+    check(walking.failure().empty()&&Access::position(walking)==tt::Json::array({128,128}),"Normal walking could not cross the opened gate");
+    const tt::MapTerrain wall(1,1,{255});
+    check(!wall.at(0,0)->walkable(tt::TravelMode::AllowConditional),"Conditional passage treated a wall as passable");
     std::cout<<"Scene transition checks passed (constructed component, no natural-route claim)\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

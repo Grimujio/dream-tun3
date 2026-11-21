@@ -15,7 +15,7 @@ std::vector<uint8_t> WorldSession::readAsset(const std::string& name) const {
 
 Scene WorldSession::loadScene(unsigned map,unsigned visual) const {
     Scene s;s.load(resources,"assets/scenes/"+hex(map,4)+"_"+hex(visual,4));
-    if(s.attributes.size()>attributes.size())throw std::runtime_error("World attributes exceed supported workspace");
+    if(s.attributes.size()>MapTerrain::workspaceSize)throw std::runtime_error("World attributes exceed supported workspace");
     return s;
 }
 }

@@ -184,9 +184,7 @@ void WorldSession::restoreField(const Json& value){
     campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     numbers(value.at("palette"),livePalette,65535);
     numbers(value.at("target_palette"),targetPalette,65535);
-    std::fill(attributes.begin(),attributes.end(),0);
-    std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());
-    applyProgressTo(attributes,mapId,campaign);
+    terrain=planTerrain(scene,mapId,campaign);
     characterPaletteShift=signedNumber(value.at("character_palette_shift"),-7,7);
     screenOverlay=boolean(value.at("screen_overlay"));
     field.restore(value.at("field_state"),mapId);

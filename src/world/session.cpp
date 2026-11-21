@@ -52,11 +52,11 @@ bool WorldSession::restorePartyHealth(unsigned fee){
 }
 void WorldSession::newGame(){
     worldMapPixels.clear();
+    terrain={};
     presentedPartyRoles={formationRole(0)};
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
-    std::fill(attributes.begin(),attributes.end(),0);
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();error.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=lastAudio=0;characterPaletteShift=-7;currentMusic=-1;audioRequests.clear();
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
@@ -82,24 +82,23 @@ void WorldSession::newGame(){
         initial.formation[seat]=id;
     }
     roster.restore(std::move(initial));synchronizeFormation(roster.snapshot(),instances);applyMetadata(scene,instances,camera);loadNpcs(mapId);
-    field.load(mapId);std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());applyProgress();
+    field.load(mapId);applyProgress();
     targetPalette=WorldView::palette(scene);livePalette.fill(0);
     requestAudio(events.at("map_music").at(std::to_string(mapId)));startEvent(mapId,start.at("event"));eventReady=false;
 }
-std::vector<uint8_t> WorldSession::terrainWithStoryProgress() const {
-    auto terrain=scene.attributes;
-    applyMapProgress(mapProgress,mapId,campaign,terrain);
-    return terrain;
-}
 void WorldSession::applyProgress(){
-    applyProgressTo(attributes,mapId,campaign);
+    terrain=planTerrain(scene,mapId,campaign,terrain.valid());
 }
-void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,const Campaign& progress) const {
+
+MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,const Campaign& progress,bool keepWorkspaceTail) const {
+    auto target=keepWorkspaceTail&&terrain.valid()?terrain.sourceAttributes():std::vector<uint8_t>(MapTerrain::workspaceSize,0);
+    std::copy(destination.attributes.begin(),destination.attributes.end(),target.begin());
     applyMapProgress(mapProgress,map,progress,target);
     for(const auto& treasure:inventory.worldTreasures(map)){
         if(treasure.cell>=target.size())throw std::runtime_error("Treasure cell out of range");
         if(treasure.collected)target[treasure.cell]=0x50;
     }
+    return {destination.width,destination.height,std::move(target)};
 }
 bool WorldSession::sceneIsStable() const {
     return !preparedScene&&!reaction.active()&&!eventRunning&&!camera.busy()&&!fadeMode
@@ -133,7 +132,7 @@ void WorldSession::battleStep(const InputFrame& input){
     if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){flow=Flow::Defeat;eventReady=false;return;}
     if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
     flow=Flow::Field;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));
-    scene=loadScene(mapId,visualId);std::fill(attributes.begin(),attributes.end(),0);std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());applyProgress();
+    scene=loadScene(mapId,visualId);terrain=planTerrain(scene,mapId,campaign);
     targetPalette=WorldView::palette(scene);livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
 }
 void WorldSession::openWorldMap(){
@@ -150,7 +149,7 @@ void WorldSession::stepFieldPresentation(InputActions held){
         const auto& player=instances.actor(*name).position;
         context.player=std::array<uint16_t,2>{uint16_t(player.x),uint16_t(player.y)};
     }else if(!eventRunning)throw std::runtime_error("Field has no leader outside an event");
-    context.width=unsigned(scene.width);context.height=unsigned(scene.height);context.walkSpeed=walkSpeed;context.held=held;context.eventRunning=eventRunning;context.attributes=&attributes;
+    context.width=unsigned(scene.width);context.height=unsigned(scene.height);context.walkSpeed=walkSpeed;context.held=held;context.eventRunning=eventRunning;context.terrain=&terrain;
     field.step(context);
     fieldWave.step(camera.verticalScroll());if(falling.step())requestAudio(0x809f);sceneSequence.step();
 }
@@ -168,7 +167,7 @@ void WorldSession::stepScene(const InputFrame& input){
         if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||(pressed.has(InputAction::Confirm)&&tryCampaignTrigger("interact")))return;
         if(pressed.has(InputAction::Confirm))interact();
         else if(pressed.has(InputAction::Menu)){openFieldMenu();return;}
-        else playerInput(input.held);
+        else playerInput(input.held,input.isHeld(InputAction::Cancel)?TravelMode::AllowConditional:TravelMode::Normal);
     }
     if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
     if(!eventRunning&&field.contact){

@@ -37,7 +37,6 @@ struct WorldScenarioTestAccess {
     static void standFacingCell(WorldSession& world,unsigned cell){
         // Mirror a settled map after its opening event: derived attributes from the loaded scene plus progress.
         world.eventRunning=false;world.eventReady=true;world.pendingEvent=0;
-        std::copy(world.scene.attributes.begin(),world.scene.attributes.end(),world.attributes.begin());
         world.applyProgress();
         const unsigned width=world.scene.width;
         const int x=int(cell%width),y=int(cell/width);
