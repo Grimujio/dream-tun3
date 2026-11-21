@@ -2,21 +2,21 @@
 
 ## 当前任务
 
-- 下一项 C28，统一主线和姜维的章节入口与正式剧情资源，删除独立程序加载链及正式产物。
+- 下一项 C30，整理菜单族的绘制接口和布局调用，通过定向截图核对现有界面。
 
 ## 验证与阻断
 
-- 所有 CMake 目标已构建。以空目录编译资源和构建隔离包，清单与实际文件一致。正式资源 4,614 项，只含一个 `font_glyphs.json`；旧基础字库及姜维字库并集的 1,784 个字形逐项点阵一致。1 个独立字库文件已移除，4,611 个其他资源文件逐字节一致。
-- 当前源夹具生成及 7 项 CTest 通过，覆盖资源装配、主线、条件剧情、世界呈现和战斗交互。缺失及错误字库在创建基础 Content 时明确失败，字库装配只读取一个资源。隔离包通过实际开场与世界菜单 2,000 帧检查。
-- 32 项定向 Python 检查通过。首次运行有一处夹具准备失败，原因是未编译物品目录；使用正式经济编译后重跑 2 项通过。C18 记录的两条完整资源工具测试错误断言已改为检查正式编译产物并通过。日志见 `build/architecture/c33-*.log`。
-- 未运行全量 CTest 或全量 Python 工具测试。`event_domain` 基线有角色缺失，待剧情专项核查。
+- 13 份剧情章节统一链接成事件图 schema 3。所有 CMake 目标已构建，空目录编译的 4,611 项资源与隔离包文件一致。正式源码、链接清单和包已移除独立剧情程序及加载器。
+- 逐项对照 C33，7,593 个事件节点、311 份对白、23 条条件出场及走位和 5 处条件对白保持原内容。开场、场景和菜单的实测画面指纹与 C33 一致。运行隔离包达到 2,000 帧，剧情组件覆盖姜维不在队、在队和后备等 6 种组合。
+- 当前源夹具及 13 项 CTest 通过，另直接运行 `event_domain` 通过。修正该夹具用队伍角色查找临时演员和用剧情角色查找领队的问题；初次失败留在 `c28-event-domain*.log`。
+- 46 项定向 Python 检查通过。源声明检查覆盖 683 个场景；JSON 夹具验证新增章节、按章检查、坏跨章链接的文件/事件/步骤定位以及废弃字段拒绝。日志见 `build/architecture/c28-*.log`，未运行全量 CTest 或全量 Python 工具测试。
 
 ## 当前指纹
 
-- 资源输入身份 `578d27ed9ac584cf2f9512caa98a0e95fba41bc7d16a3a84b0dc7c04cb238c9f`
-- 资源内容身份 `610f0a6e289f3a976051fcdf0255f539322fd62ea6899debaf73ec0bb301d3f8`
-- 资源清单 SHA256 `e41557d7a0600d3062f18ffe6c17aafcb56975e1df9920c0e42c205144ebb3ae`
-- `tools/resource_build.py` SHA256 `4d9e4c42fb586967b49215d391356274d66a2e7fb46d7b451abebb8b45029442`
-- `tools/unicode_font.py` SHA256 `2840356ce0903d9780bff1e95f62211583a3b42ea450bbe7b3d7c1e6c0d7b644`
-- `build/architecture/tunshi_game.exe` SHA256 `79a0a9b3fe791b58e783123714d904c7d13d079fb42a205950117c0f4d4d7a63`
-- `build/architecture/resources-c33/font_glyphs.json` SHA256 `020d04ac8eb6f076cb8b20502f46ab2b9594ce9871a9ded7691d67cf51657c11`
+- 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
+- 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
+- 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
+- `tools/story_chapters.py` SHA256 `ff997e6a26bbfcaacad8796dac1565430b16c18591ac34cf470c376846e35f98`
+- `schemas/event_operations.json` SHA256 `eda67e3cd121ad9854588e4d58159a5e2b0483b335efdf800b1d5f2b70ed0d64`
+- `build/architecture/resources-c28-final/original_events.json` SHA256 `72433dc00dd5edd661a44469fa768bd733a49ea8d523b2af8bd2fa3cc719028e`
+- `build/architecture/tunshi_game.exe` SHA256 `2475f9f83ce6d71c4bb4f18f9e4666009aae35a5616c39f0706bfc4fc0195011`

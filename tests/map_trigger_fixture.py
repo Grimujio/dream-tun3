@@ -27,7 +27,7 @@ def prepare(source, route):
     shutil.copytree(ROOT / 'editable_assets', source, copy_function=os.link)
     manifest_path = source / 'story/campaign.json'
     manifest = read(manifest_path)
-    main_path = source / manifest['mainline']
+    main_path = source / 'story/chapters/world.json'
     main = read(main_path)
     map_key = str(NEW_MAP)
 

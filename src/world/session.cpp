@@ -9,12 +9,12 @@ WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),res
     combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
     events(resources.json("original_events.json")),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
     mapProgress(resources.json("map_progress.json")),mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")){
-    if(events.at("schema")!=2||events.contains("source_rom_sha256")||events.contains("source_bank_sha256"))throw std::runtime_error("Unsupported world event schema");
+    if(events.at("schema")!=3||events.contains("source_rom_sha256")||events.contains("source_bank_sha256"))throw std::runtime_error("Unsupported world event schema");
     frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");reactionArt=readAsset("assets/reaction.bin");
     fieldContainerArt=readAsset("assets/field_containers.bin");
     if(fieldContainerArt.size()!=1024)throw std::runtime_error("Invalid field container art size");
-    loadStoryPrograms();
-    campaign.load(content,events);
+    validateStoryContent();
+    campaign.load(events.at("campaign"));
 }
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity){
     const auto& shelf=economy.shopShelf(shelfId);

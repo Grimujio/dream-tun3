@@ -31,20 +31,17 @@ class CompleteResourceTests(unittest.TestCase):
   files=self.files
   for name in ('original_title.png','original_title_start.png','original_title_continue.png','original_opening.gif'):
    self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
-  for name in ('characters/jiangwei/definition.json','jiangwei_story.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
-  program=json.loads(files['jiangwei_story.json']);self.assertEqual(program['schema'],4)
-  self.assertEqual(len(program['dialogues']),5)
+  for name in ('characters/jiangwei/definition.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
   events=json.loads(files['original_events.json'])
-  self.assertEqual(sum(len(node.get('scene_actions',[])) for node in events['nodes'].values()),23)
-  self.assertNotIn('hooks',program)
-  self.assertNotIn('jiangwei_font.json',files.keys())
-  self.assertNotIn('font',json.loads(files['story_campaign.json']))
-  self.assertEqual(set(json.loads(files['story_programs.json'])['programs'][0]),{'program','story_file'})
+  self.assertEqual(events['schema'],3)
+  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),23)
+  self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),5)
+  self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
   from unicode_font import validate_text_glyphs
   glyphs=json.loads(files['font_glyphs.json'])['glyphs']
-  validate_text_glyphs(program,glyphs,'jiangwei_story.json')
-  with self.assertRaisesRegex(ValueError,'jiangwei_story.json/dialogues/.*font_glyphs.json'):
-   validate_text_glyphs(program,{},'jiangwei_story.json')
+  validate_text_glyphs(events,glyphs,'original_events.json')
+  with self.assertRaisesRegex(ValueError,'original_events.json/dialogues/.*font_glyphs.json'):
+   validate_text_glyphs(events['dialogues'],{},'original_events.json/dialogues')
 
  def test_combat_equipment_intelligence_decodes_signed_bytes(self):
   document=json.loads(self.files['original_combat.json'])

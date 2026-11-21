@@ -1,0 +1,6353 @@
+{
+  "schema": 1,
+  "chapter": "regions-16",
+  "package": "主线",
+  "events": {
+    "区域16事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图273"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图274"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图275"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图276"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图277"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图278"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图279"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图280"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图281"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件010": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图282"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件011": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图283"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件012": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图284"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件013": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图285"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件014": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图286"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件015": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图287"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件016": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图284"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                128,
+                32,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                160,
+                32,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                128,
+                0,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                160,
+                0,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC42"
+              },
+              "position": [
+                128,
+                32,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC26"
+              },
+              "position": [
+                128,
+                224,
+                4
+              ],
+              "facing": 255,
+              "conversation": "交谈_吕布曹军正在朝天_fd783fc9a8"
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            0,
+            2
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                4,
+                5,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "set_pose",
+          "actor": "同伴6",
+          "pose": 0
+        },
+        {
+          "name": "步骤009",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤010",
+          "op": "dialogue",
+          "dialogue": "对白125"
+        },
+        {
+          "name": "步骤011",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                3,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                5,
+                3,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                2,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                5,
+                2,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤012",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤013",
+          "op": "set_pose",
+          "actor": "同伴5",
+          "pose": 0
+        },
+        {
+          "name": "步骤014",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤015",
+          "op": "dialogue",
+          "dialogue": "对白126"
+        },
+        {
+          "name": "步骤016",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                10,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤017",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                4,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤018",
+          "op": "dialogue",
+          "dialogue": "对白127"
+        },
+        {
+          "name": "步骤019",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤020",
+          "op": "set_hidden_party",
+          "hidden_roles": [
+            "同伴6"
+          ]
+        },
+        {
+          "name": "步骤021",
+          "op": "formation_from_backup"
+        },
+        {
+          "name": "步骤022",
+          "op": "battle",
+          "battle": "battles_025"
+        },
+        {
+          "name": "步骤023",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤024",
+          "op": "dialogue",
+          "dialogue": "对白128"
+        },
+        {
+          "name": "步骤025",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤026",
+          "op": "set_hidden_party",
+          "hidden_roles": []
+        },
+        {
+          "name": "步骤027",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤028",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤029",
+          "op": "dialogue",
+          "dialogue": "对白129"
+        },
+        {
+          "name": "步骤030",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                5,
+                6,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                5,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                5,
+                5,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤031",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                10,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                10,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                10,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                10,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤032",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤033",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤034",
+          "op": "prepare_scene",
+          "map": "地图286"
+        },
+        {
+          "name": "步骤035",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤036",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                -32,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                -64,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                -64,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                -96,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC42"
+              },
+              "position": [
+                192,
+                208,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC35"
+              },
+              "position": [
+                192,
+                192,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤037",
+          "op": "music",
+          "track": "music_001"
+        },
+        {
+          "name": "步骤038",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤039",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                5,
+                6,
+                12
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                4,
+                5,
+                12
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                6,
+                12
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                3,
+                5,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤040",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤041",
+          "op": "dialogue",
+          "dialogue": "对白130"
+        },
+        {
+          "name": "步骤042",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤043",
+          "op": "prepare_scene",
+          "map": "地图043"
+        },
+        {
+          "name": "步骤044",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤045",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                224,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                192,
+                128,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                256,
+                128,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                256,
+                160,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC09"
+              },
+              "position": [
+                224,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤046",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤047",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤048",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤049",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤050",
+          "op": "dialogue",
+          "dialogue": "对白131"
+        },
+        {
+          "name": "步骤051",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤052",
+          "op": "dialogue",
+          "dialogue": "对白132"
+        },
+        {
+          "name": "步骤053",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤054",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤055",
+          "op": "dialogue",
+          "dialogue": "对白133"
+        },
+        {
+          "name": "步骤056",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                7,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                7,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤057",
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "name": "步骤058",
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "name": "步骤059",
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "name": "步骤060",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤061",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤062",
+          "op": "increment_conversation",
+          "group": "交谈_唉这荆州实在是个_c6c35d9509"
+        },
+        {
+          "name": "步骤063",
+          "op": "increment_conversation",
+          "group": "交谈_唉若是刘表的身子_a811e14079"
+        },
+        {
+          "name": "步骤064",
+          "op": "increment_conversation",
+          "group": "交谈_听说吕布曾被貂蝉_03a3157cd6"
+        },
+        {
+          "name": "步骤065",
+          "op": "increment_conversation",
+          "group": "交谈_诸葛均这里的人都_cf75c426ef"
+        },
+        {
+          "name": "步骤066",
+          "op": "clear_progress",
+          "flag": "进度·区域14事件082·步骤054"
+        },
+        {
+          "name": "步骤067",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件017": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_002"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_059"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_060"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_061"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件148": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_022"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件149": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_042"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件150": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_053"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域16事件151": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "区域17事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图288"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图289"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图290"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图291"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图292"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图293"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图294"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图295"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图296"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件010": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图293"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "博望坡曹仁",
+              "reference": {
+                "npc": "NPC43"
+              },
+              "position": [
+                128,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                96,
+                224,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                160,
+                224,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "walk_to",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "name": "步骤008",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            2
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤009",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                128,
+                128,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                128,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                3,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤012",
+          "op": "dialogue",
+          "dialogue": "对白140"
+        },
+        {
+          "name": "步骤013",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤014",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒一"
+        },
+        {
+          "name": "步骤015",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒二"
+        },
+        {
+          "name": "步骤016",
+          "op": "formation_from_backup"
+        },
+        {
+          "name": "步骤017",
+          "op": "battle",
+          "battle": "battles_026"
+        },
+        {
+          "name": "步骤018",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤019",
+          "op": "dialogue",
+          "dialogue": "对白141"
+        },
+        {
+          "name": "步骤020",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "博望坡夏侯惇",
+              "reference": {
+                "npc": "NPC27"
+              },
+              "position": [
+                160,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                160,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                96,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒三",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                96,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤021",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "博望坡夏侯惇",
+              "position": [
+                5,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "position": [
+                5,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "position": [
+                3,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒三",
+              "position": [
+                3,
+                7,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤022",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤023",
+          "op": "dialogue",
+          "dialogue": "对白142"
+        },
+        {
+          "name": "步骤024",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "博望坡曹军士卒一",
+              "position": [
+                6,
+                4,
+                8
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "position": [
+                2,
+                3,
+                12
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒三",
+              "position": [
+                2,
+                5,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤025",
+          "op": "dialogue",
+          "dialogue": "对白165"
+        },
+        {
+          "name": "步骤026",
+          "op": "toggle_screen_overlay"
+        },
+        {
+          "name": "步骤027",
+          "op": "toggle_palette_pulse"
+        },
+        {
+          "name": "步骤028",
+          "op": "music",
+          "track": "music_002"
+        },
+        {
+          "name": "步骤029",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤030",
+          "op": "reaction",
+          "actors": [
+            "博望坡曹仁",
+            "博望坡夏侯惇"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤031",
+          "op": "set_pose",
+          "actor": "博望坡曹仁",
+          "pose": 8
+        },
+        {
+          "name": "步骤032",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤033",
+          "op": "set_pose",
+          "actor": "博望坡夏侯惇",
+          "pose": 12
+        },
+        {
+          "name": "步骤034",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤035",
+          "op": "set_pose",
+          "actor": "博望坡曹仁",
+          "pose": 0
+        },
+        {
+          "name": "步骤036",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤037",
+          "op": "set_pose",
+          "actor": "博望坡夏侯惇",
+          "pose": 0
+        },
+        {
+          "name": "步骤038",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤039",
+          "op": "dialogue",
+          "dialogue": "对白143"
+        },
+        {
+          "name": "步骤040",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "博望坡曹仁",
+              "position": [
+                4,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡夏侯惇",
+              "position": [
+                5,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "position": [
+                5,
+                0,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "position": [
+                2,
+                0,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹军士卒三",
+              "position": [
+                3,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "曹仁退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹仁"
+        },
+        {
+          "name": "步骤041",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                128,
+                0,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤042",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤043",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 0
+        },
+        {
+          "name": "步骤044",
+          "op": "set_pose",
+          "actor": "同伴2",
+          "pose": 0
+        },
+        {
+          "name": "步骤045",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤046",
+          "op": "dialogue",
+          "dialogue": "对白144"
+        },
+        {
+          "name": "步骤047",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤048",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 8
+        },
+        {
+          "name": "步骤049",
+          "op": "set_pose",
+          "actor": "同伴2",
+          "pose": 12
+        },
+        {
+          "name": "步骤050",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤051",
+          "op": "dialogue",
+          "dialogue": "对白145"
+        },
+        {
+          "name": "步骤052",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                3,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤053",
+          "op": "toggle_palette_pulse"
+        },
+        {
+          "name": "步骤054",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤055",
+          "op": "toggle_screen_overlay"
+        },
+        {
+          "name": "夏侯惇退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡夏侯惇"
+        },
+        {
+          "name": "士卒一退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒一"
+        },
+        {
+          "name": "士卒二退出山道",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒二"
+        },
+        {
+          "name": "步骤056",
+          "op": "prepare_scene",
+          "map": "地图295"
+        },
+        {
+          "name": "步骤057",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤058",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                192,
+                0,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                160,
+                0,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                160,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                192,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡夏侯惇",
+              "reference": {
+                "npc": "NPC27"
+              },
+              "position": [
+                192,
+                0,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹仁",
+              "reference": {
+                "npc": "NPC43"
+              },
+              "position": [
+                160,
+                0,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤059",
+          "op": "remove_actor",
+          "actor": "博望坡曹军士卒三"
+        },
+        {
+          "name": "步骤060",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            1,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤061",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤062",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤063",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "博望坡夏侯惇",
+              "position": [
+                6,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "博望坡曹仁",
+              "position": [
+                5,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤064",
+          "op": "reaction",
+          "actors": [
+            "博望坡曹仁"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤065",
+          "op": "dialogue",
+          "dialogue": "对白146"
+        },
+        {
+          "name": "步骤066",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                6,
+                2,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                5,
+                2,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤067",
+          "op": "set_pose",
+          "actor": "博望坡曹仁",
+          "pose": 0
+        },
+        {
+          "name": "步骤068",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤069",
+          "op": "reaction",
+          "actors": [
+            "博望坡曹仁"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤070",
+          "op": "dialogue",
+          "dialogue": "对白147"
+        },
+        {
+          "name": "步骤071",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤072",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤073",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            "关羽",
+            "张飞",
+            "孔明",
+            null,
+            null,
+            null,
+            null
+          ],
+          "retain": [
+            "姜维"
+          ]
+        },
+        {
+          "name": "步骤074",
+          "op": "battle",
+          "battle": "battles_027"
+        },
+        {
+          "name": "步骤075",
+          "op": "music",
+          "track": "music_002"
+        },
+        {
+          "name": "步骤076",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤077",
+          "op": "dialogue",
+          "dialogue": "对白148"
+        },
+        {
+          "name": "步骤078",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "博望坡夏侯惇",
+              "position": [
+                0,
+                4,
+                0
+              ]
+            },
+            {
+              "actor": "博望坡曹仁",
+              "position": [
+                0,
+                4,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤079",
+          "op": "dialogue",
+          "dialogue": "对白149"
+        },
+        {
+          "name": "步骤080",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤081",
+          "op": "fade_out"
+        },
+        {
+          "name": "曹仁退场",
+          "op": "remove_actor",
+          "actor": "博望坡曹仁"
+        },
+        {
+          "name": "夏侯惇退场",
+          "op": "remove_actor",
+          "actor": "博望坡夏侯惇"
+        },
+        {
+          "name": "步骤082",
+          "op": "prepare_scene",
+          "map": "地图043"
+        },
+        {
+          "name": "步骤083",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤084",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                224,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                192,
+                128,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                256,
+                128,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                192,
+                160,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC09"
+              },
+              "position": [
+                224,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC31"
+              },
+              "position": [
+                224,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤085",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤086",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤087",
+          "op": "dialogue",
+          "dialogue": "对白150"
+        },
+        {
+          "name": "步骤088",
+          "op": "reaction",
+          "actors": [
+            "领队",
+            "同伴2",
+            "同伴3"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤089",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                6,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤090",
+          "op": "dialogue",
+          "dialogue": "对白151"
+        },
+        {
+          "name": "步骤091",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤092",
+          "op": "dialogue",
+          "dialogue": "对白152"
+        },
+        {
+          "name": "步骤093",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤094",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                3,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                6,
+                4,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤095",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤096",
+          "op": "dialogue",
+          "dialogue": "对白153"
+        },
+        {
+          "name": "步骤097",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤098",
+          "op": "dialogue",
+          "dialogue": "对白154"
+        },
+        {
+          "name": "步骤099",
+          "op": "reaction",
+          "actors": [
+            "领队",
+            "同伴2",
+            "同伴3",
+            "同伴4",
+            "同伴6"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤100",
+          "op": "dialogue",
+          "dialogue": "对白155"
+        },
+        {
+          "name": "步骤101",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤102",
+          "op": "dialogue",
+          "dialogue": "对白156"
+        },
+        {
+          "name": "步骤103",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤104",
+          "op": "prepare_scene",
+          "map": "地图297"
+        },
+        {
+          "name": "步骤105",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤106",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                224,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                256,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                192,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                224,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                256,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC31"
+              },
+              "position": [
+                224,
+                320,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤107",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤108",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤109",
+          "op": "dialogue",
+          "dialogue": "对白166"
+        },
+        {
+          "name": "步骤110",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                7,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤111",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤112",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                8,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤113",
+          "op": "dialogue",
+          "dialogue": "对白167"
+        },
+        {
+          "name": "步骤114",
+          "op": "reaction",
+          "actors": [
+            "场景人物1",
+            "场景人物2"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤115",
+          "op": "dialogue",
+          "dialogue": "对白168"
+        },
+        {
+          "name": "步骤116",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                6,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                8,
+                6,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                6,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                7,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤117",
+          "op": "dialogue",
+          "dialogue": "对白169"
+        },
+        {
+          "name": "步骤118",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物1",
+              "position": [
+                224,
+                128,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤119",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤120",
+          "op": "dialogue",
+          "dialogue": "对白170"
+        },
+        {
+          "name": "步骤121",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤122",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                8,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                6,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                7,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤123",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤124",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物2",
+              "position": [
+                256,
+                128,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤125",
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "pose": 4
+        },
+        {
+          "name": "步骤126",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤127",
+          "op": "dialogue",
+          "dialogue": "对白171"
+        },
+        {
+          "name": "步骤128",
+          "op": "reaction",
+          "actors": [
+            "领队"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤129",
+          "op": "dialogue",
+          "dialogue": "对白172"
+        },
+        {
+          "name": "步骤130",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤131",
+          "op": "prepare_scene",
+          "map": "地图298"
+        },
+        {
+          "name": "步骤132",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤133",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                96,
+                128,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                64,
+                160,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                128,
+                160,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                96,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                128,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤134",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤135",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤136",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤137",
+          "op": "dialogue",
+          "dialogue": "对白173"
+        },
+        {
+          "name": "步骤138",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                2,
+                4,
+                12
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                4,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤139",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤140",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤141",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            "关羽",
+            "张飞",
+            "孔明",
+            "赵云",
+            null,
+            null,
+            null
+          ],
+          "retain": [
+            "姜维"
+          ]
+        },
+        {
+          "name": "步骤142",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤143",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件011": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_062"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_018"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_002"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_063"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件148": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_064"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件149": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_016"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件150": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_061"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件151": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_038"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域17事件152": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "区域18事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图299"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图300"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图301"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图302"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图303"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图304"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图305"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图306"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_007"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件065": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "select",
+          "targets": {
+            "0": "步骤001",
+            "1": "步骤010"
+          }
+        },
+        {
+          "name": "步骤001",
+          "op": "music",
+          "track": "music_003"
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤004",
+          "op": "wait",
+          "ticks": 128
+        },
+        {
+          "name": "步骤005",
+          "op": "inn_restore",
+          "fee": 10
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤008",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤009",
+          "op": "label"
+        },
+        {
+          "name": "步骤010",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件079": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图307"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件083": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图308"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件084": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图298"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件085": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图309"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件086": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图310"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件087": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图311"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件088": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图312"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件089": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图307"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "walk_to",
+          "x": 7,
+          "y": 5
+        },
+        {
+          "name": "步骤005",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤006",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                8,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                6,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "对白187"
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                6,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                7,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                8,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                8,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                6,
+                10,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物1",
+              "position": [
+                224,
+                128,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤012",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤013",
+          "op": "set_pose",
+          "actor": "场景人物2",
+          "pose": 8
+        },
+        {
+          "name": "步骤014",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤015",
+          "op": "dialogue",
+          "dialogue": "对白188"
+        },
+        {
+          "name": "步骤016",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤017",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤018",
+          "op": "prepare_scene",
+          "map": "地图298"
+        },
+        {
+          "name": "步骤019",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤020",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                96,
+                128,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                64,
+                160,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                128,
+                160,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                96,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                64,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "position": [
+                128,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤021",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤022",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤023",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤024",
+          "op": "dialogue",
+          "dialogue": "对白189"
+        },
+        {
+          "name": "步骤025",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                2,
+                4,
+                12
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                4,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                3,
+                3,
+                12
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤026",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                4,
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤027",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤028",
+          "op": "clear_progress",
+          "flag": "进度·区域18事件089·步骤028"
+        },
+        {
+          "name": "步骤029",
+          "op": "increment_conversation",
+          "group": "交谈_孙权刘备呀造船之_4746d6959f"
+        },
+        {
+          "name": "步骤030",
+          "op": "increment_conversation",
+          "group": "交谈_周瑜孔明呀就麻烦_7595be70dc"
+        },
+        {
+          "name": "步骤031",
+          "op": "set_progress",
+          "flag": "进度·区域18事件089·步骤031"
+        },
+        {
+          "name": "步骤032",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件090": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图307"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "walk_to",
+          "x": 7,
+          "y": 5
+        },
+        {
+          "name": "步骤005",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤006",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                8,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                6,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "对白193"
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物2",
+              "position": [
+                288,
+                192,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物2",
+              "position": [
+                256,
+                192,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤012",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物2",
+              "position": [
+                256,
+                320,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤013",
+          "op": "remove_actor",
+          "actor": "场景人物2"
+        },
+        {
+          "name": "步骤014",
+          "op": "set_pose",
+          "actor": "同伴4",
+          "pose": 8
+        },
+        {
+          "name": "步骤015",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤016",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 12
+        },
+        {
+          "name": "步骤017",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤018",
+          "op": "dialogue",
+          "dialogue": "对白194"
+        },
+        {
+          "name": "步骤019",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴5",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                7,
+                5,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤020",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤021",
+          "op": "clear_progress",
+          "flag": "进度·区域18事件090·步骤021"
+        },
+        {
+          "name": "步骤022",
+          "op": "increment_conversation",
+          "group": "交谈_孙权刘备呀造船之_4746d6959f"
+        },
+        {
+          "name": "步骤023",
+          "op": "set_progress",
+          "flag": "进度·区域18事件090·步骤023"
+        },
+        {
+          "name": "步骤024",
+          "op": "toggle_scene_object",
+          "object": "map-0-object-1632-1208-frame-74"
+        },
+        {
+          "name": "步骤025",
+          "op": "set_npc_visibility",
+          "map": "地图313",
+          "visible": [
+            "npc_1201_224_96"
+          ]
+        },
+        {
+          "name": "步骤026",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件091": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_065"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_016"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_066"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域18事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "区域19事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图314"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图315"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图316"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图317"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图318"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图319"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图320"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_008"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件065": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "set_progress",
+          "flag": "进度·区域19事件065·步骤000"
+        },
+        {
+          "name": "步骤001",
+          "op": "increment_conversation",
+          "group": "交谈_王婆呀年轻人你救_0bb43c56a5"
+        },
+        {
+          "name": "步骤002",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件066": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_067"
+        },
+        {
+          "name": "步骤001",
+          "op": "increment_conversation",
+          "group": "交谈_王婆呀年轻人你救_0bb43c56a5"
+        },
+        {
+          "name": "步骤002",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件067": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "select",
+          "targets": {
+            "0": "步骤001",
+            "1": "步骤010"
+          }
+        },
+        {
+          "name": "步骤001",
+          "op": "music",
+          "track": "music_003"
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 8
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤004",
+          "op": "wait",
+          "ticks": 128
+        },
+        {
+          "name": "步骤005",
+          "op": "inn_restore",
+          "fee": 10
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_settings",
+          "banks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "interval": 2
+        },
+        {
+          "name": "步骤008",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤009",
+          "op": "label"
+        },
+        {
+          "name": "步骤010",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件079": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图321"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件084": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图322"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件085": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图323"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件086": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图324"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件087": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "地图325"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件088": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_068"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_069"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_053"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域19事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "对白125": {
+      "segments": [
+        {
+          "speaker_id": 10,
+          "end_event": 255,
+          "stream": "0317.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0318.json"
+        },
+        {
+          "speaker_id": 10,
+          "end_event": 255,
+          "stream": "0319.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0320.json"
+        },
+        {
+          "speaker_id": 10,
+          "end_event": 255,
+          "stream": "0321.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0322.json"
+        }
+      ]
+    },
+    "对白126": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0323.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0324.json"
+        }
+      ]
+    },
+    "对白127": {
+      "segments": [
+        {
+          "speaker_id": 10,
+          "end_event": 255,
+          "stream": "0325.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0326.json"
+        }
+      ]
+    },
+    "对白128": {
+      "segments": [
+        {
+          "speaker_id": 10,
+          "end_event": 0,
+          "stream": "0327.json"
+        }
+      ]
+    },
+    "对白129": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0328.json"
+        }
+      ]
+    },
+    "对白130": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0329.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0330.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0331.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0332.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0333.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0334.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0335.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0336.json"
+        }
+      ]
+    },
+    "对白131": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0337.json"
+        },
+        {
+          "speaker_id": 2,
+          "end_event": 0,
+          "stream": "0338.json"
+        }
+      ]
+    },
+    "对白132": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0339.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0340.json"
+        }
+      ]
+    },
+    "对白133": {
+      "segments": [
+        {
+          "speaker_id": 5,
+          "end_event": 255,
+          "stream": "0341.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0342.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0343.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0344.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0345.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0346.json"
+        }
+      ]
+    },
+    "对白140": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0373.json"
+        }
+      ]
+    },
+    "对白141": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0374.json"
+        }
+      ]
+    },
+    "对白142": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0375.json"
+        }
+      ]
+    },
+    "对白165": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0419.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0420.json"
+        },
+        {
+          "speaker_id": 2,
+          "end_event": 0,
+          "stream": "0421.json"
+        }
+      ]
+    },
+    "对白143": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0376.json"
+        }
+      ]
+    },
+    "对白144": {
+      "segments": [
+        {
+          "speaker_id": 5,
+          "end_event": 0,
+          "stream": "0377.json"
+        }
+      ]
+    },
+    "对白145": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0378.json"
+        }
+      ]
+    },
+    "对白146": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0379.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0380.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0381.json"
+        }
+      ]
+    },
+    "对白147": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0382.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0383.json"
+        }
+      ]
+    },
+    "对白148": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0384.json"
+        }
+      ]
+    },
+    "对白149": {
+      "segments": [
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0385.json"
+        }
+      ]
+    },
+    "对白150": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0386.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0387.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0388.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0389.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0390.json"
+        }
+      ]
+    },
+    "对白151": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0391.json"
+        },
+        {
+          "speaker_id": 2,
+          "end_event": 255,
+          "stream": "0392.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0393.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0394.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 0,
+          "stream": "0395.json"
+        }
+      ]
+    },
+    "对白152": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0396.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0397.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0398.json"
+        }
+      ]
+    },
+    "对白153": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0399.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0400.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0401.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0402.json"
+        }
+      ]
+    },
+    "对白154": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0403.json"
+        }
+      ]
+    },
+    "对白155": {
+      "segments": [
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0404.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0405.json"
+        }
+      ]
+    },
+    "对白156": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0406.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0407.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0408.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0409.json"
+        },
+        {
+          "speaker_id": 0,
+          "end_event": 0,
+          "stream": "0410.json"
+        }
+      ]
+    },
+    "对白166": {
+      "segments": [
+        {
+          "speaker_id": 0,
+          "end_event": 255,
+          "stream": "0422.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 0,
+          "stream": "0423.json"
+        }
+      ]
+    },
+    "对白167": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0424.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0425.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0426.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0427.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0428.json"
+        }
+      ]
+    },
+    "对白168": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0429.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0430.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0431.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0432.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0433.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0434.json"
+        }
+      ]
+    },
+    "对白169": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 0,
+          "stream": "0435.json"
+        }
+      ]
+    },
+    "对白170": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 0,
+          "stream": "0436.json"
+        }
+      ]
+    },
+    "对白171": {
+      "segments": [
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0437.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0438.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0439.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0440.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0441.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0442.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0443.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0444.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0445.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 0,
+          "stream": "0446.json"
+        }
+      ]
+    },
+    "对白172": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0447.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0448.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 0,
+          "stream": "0449.json"
+        }
+      ]
+    },
+    "对白173": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0450.json"
+        },
+        {
+          "speaker_id": 2,
+          "end_event": 255,
+          "stream": "0451.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0452.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0453.json"
+        },
+        {
+          "speaker_id": 3,
+          "end_event": 255,
+          "stream": "0454.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0455.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0456.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0457.json"
+        }
+      ]
+    },
+    "对白187": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0485.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0486.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0487.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0488.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0489.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 255,
+          "stream": "0490.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0491.json"
+        }
+      ]
+    },
+    "对白188": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0492.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 0,
+          "stream": "0493.json"
+        }
+      ]
+    },
+    "对白189": {
+      "segments": [
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0494.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0495.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0496.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0497.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 0,
+          "stream": "0498.json"
+        }
+      ]
+    },
+    "对白193": {
+      "segments": [
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0512.json"
+        },
+        {
+          "speaker_id": 4,
+          "end_event": 255,
+          "stream": "0513.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0514.json"
+        },
+        {
+          "speaker_id": 1,
+          "end_event": 255,
+          "stream": "0515.json"
+        },
+        {
+          "speaker_id": 11,
+          "end_event": 255,
+          "stream": "0516.json"
+        },
+        {
+          "speaker_id": 12,
+          "end_event": 0,
+          "stream": "0517.json"
+        }
+      ]
+    },
+    "对白194": {
+      "segments": [
+        {
+          "speaker_id": 4,
+          "end_event": 0,
+          "stream": "0518.json"
+        }
+      ]
+    }
+  }
+}

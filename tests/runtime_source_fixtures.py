@@ -1,13 +1,13 @@
 """Construct runtime scenarios through current authoring and resource contracts."""
 import copy,json
+from chapter_test_source import append_guest, authored_story
 from character_packages import read_source
 from source_character_fixture import guest_declaration
 from source_fixture_project import compile_project
-from story_compiler_tool_tests import probe_source
 
 
 def compile_runtime_fixtures(root,files,documents):
-    main=read_source(root,'story/mainline.json');products={}
+    main=authored_story(root);products={}
     guest,characters=guest_declaration(root,files,documents)
     for name in ('campaign','ensemble'):
         module=read_source(root.parent/'tests/fixtures',name+'-source.json')
@@ -18,9 +18,7 @@ def compile_runtime_fixtures(root,files,documents):
         products[name+'.json']=compile_project(root,files,documents,scenario,[module],resource_overrides=overrides,
             character_manifest=characters if name=='ensemble' else None)
 
-    probe,scenario=probe_source(main['programs'][0]['source'],main)
-    scenario['programs'].append({'source':probe,'identity':42,
-        'story_output':'story/fixture_probe.json'})
+    scenario=append_guest(main)
     products['story-probe/definition.json']=compile_project(root,files,documents,scenario,resource_overrides=guest,character_manifest=characters)
 
     scenario=copy.deepcopy(main)

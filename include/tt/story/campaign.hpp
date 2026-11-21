@@ -8,7 +8,7 @@ namespace tt {
 // Data and persistent progress only. All event execution uses WorldSession::pollEvent.
 class Campaign {
 public:
-    void load(const Content& content,Json& graph);
+    void load(const Json& progress);
     bool enabled() const {return definition&&!definition->empty();}
     void reset();
     bool matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const;

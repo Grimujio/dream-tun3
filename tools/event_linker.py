@@ -21,7 +21,3 @@ class EventLinker:
             value={key:item for key,item in value.items() if key!='package'}
         canonical=self.packages[package].target(event,value)
         return self.identities[canonical]
-
-
-def project_linker(manifest,authored,read):
-    return EventLinker([authored]+[read(path) for path in manifest.get('packages',[])])

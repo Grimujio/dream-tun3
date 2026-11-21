@@ -25,26 +25,21 @@ class RuntimeSourceFixtures(unittest.TestCase):
             definition,_,_=compile_character(read_source(root,package['definition']['source']),package,documents['original_combat.json'])
             files[row['definition_file']]=encode(definition)
         files['character_packages.json']=encode({'schema':2,'characters':rows})
-        # Simulate the already-built outputs in a real candidate bundle.
-        files['story_programs.json']=b'{}'
-        main=read_source(root,'story/mainline.json')
-        for program in main['programs']:
-            files[program['story_output']]=b'{}'
         before=dict(files)
         cls.products=compile_runtime_fixtures(root,files,documents)
         if files!=before:raise AssertionError('Fixture compiler changed candidate inputs')
 
     def test_campaign_ensemble_and_probe_use_complete_current_resources(self):
-        campaign=self.products['campaign.json']['resources']['story_campaign.json']
+        campaign=self.products['campaign.json']['resources']['original_events.json']
         self.assertIn('补给任务/领取补给/检查',campaign['nodes'])
         ensemble=self.products['ensemble.json']['resources']
         guest=next(row for row in ensemble['character_packages.json']['characters'] if row['id']==42)
         self.assertEqual((guest['world_actor_id'],guest['battle_actor_id']),(42,42))
         self.assertEqual(ensemble[guest['definition_file']]['initial']['identity_byte'],42)
         probe=self.products['story-probe/definition.json']['resources']
-        self.assertEqual(probe['story/fixture_probe.json']['schema'],4)
-        self.assertNotIn('scene_actions',probe['story/fixture_probe.json'])
-        actions=[action for node in probe['original_events.json']['nodes'].values() for action in node.get('scene_actions',[]) if action['program']=='probe']
+        self.assertEqual(probe['original_events.json']['schema'],3)
+        actions=[row['operation'] for node in probe['original_events.json']['nodes'].values()
+                 for row in node.get('participants',[]) if row['operation']['actor']=='fixture.conditional_guest']
         self.assertEqual(len(actions),2)
         for fixture in self.products.values():
             self.assertEqual(fixture['schema'],2);self.assertNotIn('root',fixture)

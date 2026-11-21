@@ -159,7 +159,7 @@ void menuPartyCases(const tt::Content& content){
 int main(int argc,char** argv){try{
     check(argc==4,"Expected candidate bundle, source ensemble fixture and isolated output");
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[3]);const auto fixture=tt::readJson(tt::fs::u8path(argv[2]));
-    const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);const auto& program=fixture.at("resources").at("story_campaign.json");
+    const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);const auto& program=fixture.at("resources").at("original_events.json");
     tt::Content content(root);unsigned samples=0;
     for(bool chooseNo:{false,true}){
         tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);

@@ -22,6 +22,12 @@ struct WorldScenarioTestAccess {
         bool immediate=false;if(!world.executeSceneAction(instruction,immediate))throw std::runtime_error("Missing scene executor");
         world.applySceneParticipants(instruction);
     }
+    static bool matches(WorldSession& world,const Json& query){return world.campaign.matches(query,world.roster,world.inventory);}
+    static void dispatch(WorldSession& world,const std::string& key){
+        world.node=key;world.eventRunning=world.eventReady=true;
+        world.pollEvent();
+        world.eventRunning=false;
+    }
     static void transition(WorldSession& world,unsigned map,unsigned visual){
         std::string next;
         world.executeEventAction({{"op","prepare_scene"},{"map",map},{"visual",visual}},0,next);
@@ -51,14 +57,16 @@ namespace {
 using Access=tt::WorldScenarioTestAccess;
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid story declaration accepted");}
-const tt::Json& declaration(const tt::Json& instruction,const std::string& program){
-    for(const auto& action:instruction.at("scene_actions"))if(action.at("program")==program)return action;
-    throw std::runtime_error("Missing compiled scene participants: "+program);
+const tt::Json& participant(const tt::Json& instruction,const std::string& actor){
+    for(const auto& row:instruction.at("participants"))
+        if(row.at("operation").at("actor")==actor)return row.at("operation");
+    throw std::runtime_error("Missing compiled scene participant: "+actor);
 }
 std::string instructionFor(const tt::Json& events,const std::string& op){
-    for(const auto& row:events.at("nodes").items())if(row.value().at("op")==op&&row.value().contains("scene_actions"))
-        for(const auto& action:row.value().at("scene_actions"))if(action.at("program")=="probe")return row.key();
-    throw std::runtime_error("Missing probe instruction: "+op);
+    for(const auto& row:events.at("nodes").items())if(row.value().at("op")==op&&row.value().contains("participants"))
+        for(const auto& action:row.value().at("participants"))
+            if(action.at("operation").at("actor")=="fixture.conditional_guest")return row.key();
+    throw std::runtime_error("Missing conditional instruction: "+op);
 }
 void endpoint(const tt::WorldSession& world,const tt::Json& action,bool present,bool grid){
     const auto actor=action.at("actor").get<std::string>();check(world.sceneActors().contains(actor)==present,"Conditional participant presence changed");
@@ -72,37 +80,39 @@ int main(int argc,char** argv){try{
     const auto fixture=tt::readJson(probeRoot/"definition.json");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     const auto& resources=fixture.at("resources");const auto events=resources.at("original_events.json");
-    const auto program=resources.at("jiangwei_story.json"),probe=resources.at("story/fixture_probe.json");
-    check(program.at("schema")==4&&probe.at("schema")==4&&!program.contains("hooks")&&!program.contains("scene_actions"),"Story descriptor retained scene action copies");
+    check(events.at("schema")==3,"Fixture did not use the chapter event contract");
     const auto castKey=instructionFor(events,"stage_roles"),moveKey=instructionFor(events,"move_roles");
     const auto& cast=events.at("nodes").at(castKey);const auto& move=events.at("nodes").at(moveKey);
-    const auto& primaryPlacement=declaration(cast,"jiangwei").at("operations").at(0);
-    const auto& guestPlacement=declaration(cast,"probe").at("operations").at(0);
-    const auto& primaryPath=declaration(move,"jiangwei").at("operations").at(0);
-    const auto& guestPath=declaration(move,"probe").at("operations").at(0);
-    const auto& guestEdit=probe.at("dialogues").at(0);const auto message=guestEdit.at("dialogue").get<std::string>();
-    const auto primaryEdit=std::find_if(program.at("dialogues").begin(),program.at("dialogues").end(),[&](const tt::Json& edit){return edit.at("dialogue")==message;});
-    check(primaryEdit!=program.at("dialogues").end()&&primaryEdit->at("mode")=="insert","Probe does not share an insertion dialogue");
+    const auto& primaryPlacement=participant(cast,"story.character.8");
+    const auto& guestPlacement=participant(cast,"fixture.conditional_guest");
+    const auto& primaryPath=participant(move,"story.character.8");
+    const auto& guestPath=participant(move,"fixture.conditional_guest");
+    std::string message;
+    for(const auto& row:events.at("dialogues").items())
+        if(row.value().contains("variants")&&row.value().at("variants").size()==2)message=row.key();
+    check(!message.empty(),"Missing jointly authored dialogue");
+    const auto& variants=events.at("dialogues").at(message).at("variants");
+    const auto& primaryEdit=variants.at(0);const auto& guestEdit=variants.at(1);
     tt::Content content(root);unsigned combinations=0;
     for(bool inParty:{false,true})for(bool guest:{false,true})for(bool reserve:{false,true}){
         if(reserve&&!inParty)continue;
         tt::WorldSession world(content);Access::prepare(world,inParty,guest,reserve);const auto permanent=world.party().encode();
         const bool appears=inParty&&guest;
-        Access::sceneAction(world,cast);endpoint(world,primaryPlacement,inParty,false);endpoint(world,guestPlacement,appears,false);
+        Access::dispatch(world,castKey);endpoint(world,primaryPlacement,inParty,false);endpoint(world,guestPlacement,appears,false);
         check(world.sceneActors().actor("fixture.original_guest").reference.id==27,"Participants replaced independent guest");
         check(world.sceneActors().snapshot().actors.size()>16,"Dynamic crowd fixture was lost");
-        check(tt::StoryRuntime::matches({{"in_party",8}},world.party())==inParty&&
-              tt::StoryRuntime::matches({{"active",8}},world.party())==(inParty&&!reserve),
+        check(Access::matches(world,{{"in_party",8}})==inParty&&
+              Access::matches(world,{{"active",8}})==(inParty&&!reserve),
               "Party/active condition used scene membership");
-        Access::sceneAction(world,move);
+        Access::dispatch(world,moveKey);
         for(unsigned frame=0;frame<5000&&Access::moving(world);++frame)Access::tick(world);
         check(!Access::moving(world),"Composed movement did not finish");
         endpoint(world,primaryPath,inParty,move.at("space")=="grid");endpoint(world,guestPath,appears,move.at("space")=="grid");
         Access::message(world,message);const auto ordinary=world.message().profile;
         const auto& actual=ordinary.at("segments");const auto& base=events.at("dialogues").at(message).at("segments");
-        check(actual.size()==base.size()+(inParty?primaryEdit->at("segments").size():0)+(appears?guestEdit.at("segments").size():0),"Conditional dialogue count changed");
-        if(inParty)check(actual.at(primaryEdit->at("before").get<size_t>()).at("tokens")==primaryEdit->at("segments").at(0).at("tokens"),"Primary insertion order/text changed");
-        if(appears){const auto index=guestEdit.at("before").get<size_t>()+primaryEdit->at("segments").size();check(actual.at(index).at("speaker_id")==42&&actual.at(index).at("tokens")==guestEdit.at("segments").at(0).at("tokens"),"Second insertion speaker/order/text changed");}
+        check(actual.size()==base.size()+(inParty?primaryEdit.at("segments").size():0)+(appears?guestEdit.at("segments").size():0),"Conditional dialogue count changed");
+        if(inParty)check(actual.at(primaryEdit.at("before").get<size_t>()).at("tokens")==primaryEdit.at("segments").at(0).at("tokens"),"Primary insertion order/text changed");
+        if(appears){const auto index=guestEdit.at("before").get<size_t>()+primaryEdit.at("segments").size();check(actual.at(index).at("speaker_id")==42&&actual.at(index).at("tokens")==guestEdit.at("segments").at(0).at("tokens"),"Second insertion speaker/order/text changed");}
         for(size_t i=0;i<actual.size();++i)check(actual[i].at("end_event")==unsigned(i+1<actual.size()?255:0),"Composed dialogue callback changed");
         Access::message(world,message,true);auto choice=ordinary;choice["segments"].back()["end_event"]=78;
         check(world.message().profile==choice,"Choice changed composed dialogue content");
@@ -144,7 +154,7 @@ int main(int argc,char** argv){try{
 
     // Real dialogue input retains explicit speaker reset/inheritance and yes/no.
     tt::WorldSession dialogueWorld(content);Access::prepare(dialogueWorld,false,false,false);
-    const auto glyph=program.at("dialogues").at(0).at("segments").at(0).at("tokens").at(0);
+    const auto glyph=primaryEdit.at("segments").at(0).at("tokens").at(0);
     const std::array<int,7> declared{-1,-1,4,-1,0,-1,8},expected{0,0,4,4,0,0,8};tt::Json turns=tt::Json::array();
     for(size_t i=0;i<declared.size();++i){tt::Json turn={{"end_event",i+1<declared.size()?255:0},{"tokens",tt::Json::array({glyph})}};if(declared[i]>=0)turn["speaker_id"]=declared[i];turns.push_back(turn);}
     Access::dialogue(dialogueWorld,{{"segments",turns}});size_t shown=0;
@@ -163,42 +173,25 @@ int main(int argc,char** argv){try{
         check(!dialogueWorld.talking()&&dialogueWorld.observe().at("selector")==unsigned(no),"Choice did not consume selected input");
     }
     tt::WorldSession transaction(content);Access::prepare(transaction);Access::sceneAction(transaction,cast);Access::priorCast(transaction);
-    const auto before=Access::retained(transaction);auto broken=cast;broken["scene_actions"].back()["operations"][0]["reference"]["kind"]="missing";
+    const auto before=Access::retained(transaction);auto broken=cast;broken["participants"].back()["operation"]["reference"]["kind"]="missing";
     rejects([&]{Access::participants(transaction,broken);});check(Access::retained(transaction)==before,"Failed participants changed prior cast, crowd or geometry");
     Access::participants(transaction,cast);check(!transaction.sceneActors().contains("fixture.old_cast")&&transaction.sceneActors().contains(guestPlacement.at("actor"))&&transaction.sceneActors().actor("fixture.original_guest").position.x==228,"Corrected participants did not retry or rolled back guest");
 
-    tt::OriginalCombatRules rules(content);tt::StoryRuntime runtime;runtime.load(content,rules.characterCatalog(),events);const auto identity=runtime.identities();
-    check(identity.contains("8")&&identity.contains("42")&&identity.contains("composition"),"Composition save identity missing");
-    const auto patch=[&](const std::string& path,const tt::Json& value){
-        tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{path,value}}}});
-        // The fixture root is replaced in place; bind a fresh immutable resource
-        // context instead of reading new files through the old manifest.
-        content=tt::Content(root);tt::ResourceBundle(content).json(path);
+    const auto invalid=[&](const std::function<void(tt::Json&)>& edit){
+        auto bad=events;edit(bad);
+        tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{"original_events.json",bad}}}});
+        rejects([&]{tt::Content fresh(root);tt::WorldSession rejected(fresh);});
     };
-    const auto invalidProgram=[&](const std::function<void(tt::Json&)>& edit){auto bad=probe;edit(bad);patch("story/fixture_probe.json",bad);rejects([&]{runtime.load(content,rules.characterCatalog(),events);});check(runtime.identities()==identity,"Failed reload replaced valid programs");patch("story/fixture_probe.json",probe);};
-    invalidProgram([](auto& value){value["schema"]=3;});invalidProgram([](auto& value){value["hooks"]=tt::Json::array();});
-    invalidProgram([](auto& value){value["after"]={"missing"};});invalidProgram([](auto& value){value["order"]=100;});
-    invalidProgram([](auto& value){value["dialogues"][0]["expected_segments"]=0;});
-    invalidProgram([](auto& value){value["dialogues"][0]["segments"][0]["speaker_id"]=250;});
-    invalidProgram([](auto& value){value["dialogues"][0]["segments"][0]["end_event"]=78;});
-    const auto invalidEvents=[&](const std::function<void(tt::Json&)>& edit){auto bad=events;edit(bad);patch("original_events.json",bad);rejects([&]{runtime.load(content,rules.characterCatalog(),bad);});check(runtime.identities()==identity,"Bad participants replaced valid programs");patch("original_events.json",events);};
-    invalidEvents([&](auto& value){value["nodes"][castKey]["scene_actions"][0]["program"]="missing";});
-    invalidEvents([&](auto& value){value["nodes"][castKey]["scene_actions"][0]["when"]={{"owned",250}};});
-    invalidEvents([&](auto& value){value["nodes"][castKey]["scene_actions"][0]["operations"][0]["reference"]["extra"]=true;});
-    invalidEvents([&](auto& value){auto& rows=value["nodes"][castKey]["scene_actions"];rows.push_back(rows[0]);});
-    invalidEvents([&](auto& value){value["nodes"][moveKey]["scene_actions"][0]["operations"][0]["actor"]="undeclared";});
-    invalidEvents([&](auto& value){value["nodes"][castKey]["op"]="wait";});
-    const auto registry=resources.at("story_programs.json");
-    for(const std::string fault:{"duplicate","name","path"}){
-        auto bad=registry;if(fault=="duplicate")bad["programs"].push_back(bad["programs"][0]);
-        else bad["programs"][0][fault=="name"?"program":"story_file"]=fault=="name"?"wrong-program":"../outside.json";
-        rejects([&]{patch("story_programs.json",bad);runtime.load(content,rules.characterCatalog(),events);});
-        check(runtime.identities()==identity,"Bad registry replaced valid programs");patch("story_programs.json",registry);
-    }
-    auto reordered=program;reordered["order"]=90;patch("jiangwei_story.json",reordered);runtime.load(content,rules.characterCatalog(),events);
-    check(runtime.identities().at("8")!=identity.at("8")&&runtime.identities().at("composition")!=identity.at("composition"),"Priority change lost composition identity");patch("jiangwei_story.json",program);
-    auto ownerless=probe;ownerless["identity"]="probe";patch("story/fixture_probe.json",ownerless);runtime.load(content,rules.characterCatalog(),events);
-    check(runtime.identities().contains("program:probe")&&!runtime.identities().contains("42"),"Independent program requires character save identity");
-    patch("story/fixture_probe.json",probe);runtime.load(content,rules.characterCatalog(),events);check(runtime.identities()==identity,"Valid fixture did not restore identity");
-    std::cout<<"PASS constructed schema 4 story composition: "<<combinations<<" ownership/formation combinations, inline actors/paths, speaker/choice input, rollback, reload validation and save identity\n";
+    invalid([](auto& value){value["schema"]=2;});
+    invalid([&](auto& value){value["nodes"][castKey]["scene_actions"]=tt::Json::array();});
+    invalid([&](auto& value){value["nodes"][castKey]["participants"][0]["when"]={{"owned",250}};});
+    invalid([&](auto& value){value["nodes"][castKey]["participants"][0]["operation"]["reference"]["extra"]=true;});
+    invalid([&](auto& value){auto& rows=value["nodes"][castKey]["participants"];rows.push_back(rows[0]);});
+    invalid([&](auto& value){value["nodes"][moveKey]["participants"][0]["operation"]["actor"]="undeclared";});
+    invalid([&](auto& value){value["nodes"][castKey]["op"]="wait";});
+    invalid([&](auto& value){value["dialogues"][message]["variants"][0]["segments"][0]["speaker_id"]=250;});
+    invalid([&](auto& value){value["dialogues"][message]["variants"][0]["segments"][0]["end_event"]=78;});
+    tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{"original_events.json",events}}}});
+    tt::Content restored(root);tt::WorldSession verified(restored);
+    std::cout<<"PASS chapter events: "<<combinations<<" ownership/formation combinations, dispatched cast/movement, conditional dialogue, rollback and malformed graph rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

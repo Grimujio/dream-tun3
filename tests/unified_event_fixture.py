@@ -1,15 +1,16 @@
 """Constructed source-authored mainline/task round trip, with named entry contracts."""
 import copy
+from chapter_test_source import authored_story
 from character_packages import read_source
 from source_fixture_project import compile_project
 
 
 def sources(root):
-    main=read_source(root,'story/mainline.json')
+    main=authored_story(root)
     original=copy.deepcopy(main['entries'][main['start']['entry']]['target']);camp=main['start']['map']
     main.update(state={**main.get('state',{}),'入口':0,'复核':0,'战果':0},items={**main.get('items',{}),'补药':45},
         conditions={**main.get('conditions',{}),'允许进入':{'all':[{'in_party':'刘备'},{'state':{'name':'入口','equals':0}}]}},
-        scene_actors={'领军':{'character':'刘备'},'来客':{'character':'关羽'}})
+        scene_actors={**main.get('scene_actors',{}),'领军':{'character':'刘备'},'来客':{'character':'关羽'}})
     main['battles']={**main.get('battles',{}),'演练':{'kind':0}}
     main['maps']['演练场']={'map':512,'visual':512}
     main['maps']['开场野外']={'map':256,'visual':262}

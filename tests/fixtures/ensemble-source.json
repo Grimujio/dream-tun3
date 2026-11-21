@@ -4,7 +4,7 @@
   "state": {"完成": 0, "选择": 0},
   "characters": {"刘备": 1, "姜维": 8, "客将": 42},
   "npcs": {"向导图像": 2},
-  "actors": {"姜维": {"character": "姜维"}, "客将": {"character": "客将"}, "向导": {"npc": "向导图像"}},
+  "scene_actors": {"姜维": {"character": "姜维"}, "客将": {"character": "客将"}, "向导": {"npc": "向导图像"}},
   "maps": {"营地": {"map": 262, "visual": 269}, "战场": {"map": 512, "visual": 512}},
   "items": {},
   "dialogues": {"问答": [

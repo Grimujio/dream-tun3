@@ -10,8 +10,8 @@ struct WorldScenarioTestAccess {
     }
     static void action(WorldSession& w,const Json& ins){std::string next;if(!w.executeEventAction(ins,0,next))throw std::runtime_error("Unknown fixture action");}
     static void dialogueThenBattle(WorldSession& world){
-        world.events["nodes"]["flow.dialogue"]={{"op","dialogue"},{"next","flow.battle"},
-            {"profile",{{"segments",Json::array({{{"end_event",0},{"tokens",Json::array()}}})}}}};
+        world.events["dialogues"]["flow.message"]={{"segments",Json::array({{{"end_event",0},{"tokens",Json::array()}}})}};
+        world.events["nodes"]["flow.dialogue"]={{"op","message"},{"next","flow.battle"},{"dialogue","flow.message"}};
         world.events["nodes"]["flow.battle"]={{"op","battle"},{"value",0},{"next","flow.end"},
             {"outcomes",{{"victory","flow.end"},{"defeat","flow.end"}}}};
         world.events["nodes"]["flow.end"]={{"op","end"}};

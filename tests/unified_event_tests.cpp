@@ -67,8 +67,8 @@ int main(int argc,char** argv){try{
         check(restored->failure().empty()&&restored->canSave()&&tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Restored linked event repeated triggers or lost progress");
         check(tt::WorldScenarioTestAccess::quantity(*restored,45)==unsigned(!chooseNo),"Restored linked event repeated its reward");
     }
-    const auto missing=tt::test::sourceFixtureBundle(source,output/"missing-campaign",definition);
-    tt::fs::remove(missing/"story_campaign.json");
+    const auto missing=tt::test::sourceFixtureBundle(source,output/"missing-events",definition);
+    tt::fs::remove(missing/"original_events.json");
     rejects([&]{tt::Content badContent(missing);tt::WorldSession candidate(badContent);});
     std::cout<<"PASS unified mainline/two-module round trip through normal newGame/input, actual yes/no, native cast/move, reward, normal battle victory and explicit defeat fixture, v7 saves; "<<castFrames<<" cast observations, "<<totalFrames<<" input updates; not a full natural route\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

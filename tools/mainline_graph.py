@@ -2,7 +2,8 @@
 import copy
 from story_schema import fields,name,number,pixel_coordinate,grid_coordinate
 from event_symbols import EventSymbols
-from dialogue_turns import speaker_fields
+from mainline_text import compile_dialogue
+from scene_actions import placement, actor_pose
 from event_operations import EventOperations,shared_operation,event_edges,compile_condition,REACTION_EFFECTS
 
 from event_contract import OPERATIONS,operand_fields,validate_event_node
@@ -70,10 +71,8 @@ def validate_operands(node,location):
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
 
-def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None):
-    from text_sources import hydrate_text
-    fields(source,('schema','package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('programs','conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
-    if type(source['schema']) is not int or source['schema']!=2:raise ValueError('Unsupported mainline source schema')
+def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None):
+    fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
@@ -102,36 +101,25 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
     if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
     if not isinstance(world['retained_party_members'],list) or any(id not in character_ids.values() for id in world['retained_party_members']):raise ValueError('Unknown retained party member')
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
-    graph.update(nodes={},entries={},start=copy.deepcopy(world['start']),dialogues={},roles=list(source['actors']))
+    graph.update(schema=3,nodes={},entries={},start=copy.deepcopy(world['start']),dialogues={},roles=list(source['actors']))
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
-    profiles={};dialogue_names={}
-    for alias,definition in source['dialogues'].items():
-        name(alias);segments=[]
-        if isinstance(definition,list):
-            for index,turn in enumerate(definition):
-                from mainline_text import compile_segment
-                segment=compile_segment({'text':turn['text']},{'end_event':255 if index+1<len(definition) else 0},glyph_bank)
-                segment.update(speaker_fields(turn,character_ids,alias));segments.append(segment)
-        else:
-            fields(definition,('segments',))
-            for row in definition['segments']:
-                fields(row,('end_event',),('speaker_id','header_byte','stream','text'))
-                if ('stream' in row)==('text' in row):raise ValueError('Dialogue needs exactly one text source: '+alias)
-                template={key:copy.deepcopy(value) for key,value in row.items() if key not in ('stream','text')}
-                if 'stream' in row:
-                    template['tokens']={'text_source':row['stream']};segment=hydrate_text(template,source_root,glyph_bank)
-                else:
-                    from mainline_text import compile_segment
-                    segment=compile_segment({'text':row['text']},template,glyph_bank)
-                segments.append(segment)
-        if not 1<=len(segments)<=64:raise ValueError('Invalid mainline dialogue length: '+alias)
-        key=source['package']+'/dialogues/'+alias
-        profiles[alias]={'segments':segments};dialogue_names[alias]=key
-        graph['dialogues'][key]=profiles[alias]
-    operations=EventOperations(source,profiles,dialogue_names)
+    selected = source['events']
+    if selection is not None:
+        names, aliases = selection
+        selected = {event: source['events'][event] for event in source['events'] if event in names}
+        aliases = aliases | {row.get('dialogue') for definition in selected.values() for row in definition['steps']}
+    profiles={}
+    for alias, definition in source['dialogues'].items():
+        if selection is not None and alias not in aliases:
+            continue
+        name(alias)
+        key = source['package']+'/dialogues/'+alias
+        profiles[alias] = compile_dialogue(definition, source, source_root, glyph_bank, key)
+        graph['dialogues'][key] = profiles[alias]
+    operations=EventOperations(source,profiles)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query)
-    for event,definition in source['events'].items():
+    for event,definition in selected.items():
         rows=definition['steps']
         for index,row in enumerate(rows):
             if row['op'] in ('initialize_actors','grid_paths','pixel_paths','set_party','message','recruit'):
@@ -222,8 +210,37 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
                 elif op=='reaction':
                     if body.get('effect') not in REACTION_EFFECTS:raise ValueError('Unknown named reaction effect: '+key)
                     node['actors']=[role(actor) for actor in body.pop('actors')]
+                if 'participants' in body:
+                    rows_participating = body.pop('participants')
+                    if node['op'] not in ('stage_roles', 'move_roles') or not isinstance(rows_participating, list) or not 1 <= len(rows_participating) <= 64:
+                        raise ValueError('Expected conditional cast or movement participants')
+                    seen = set()
+                    node['participants'] = []
+                    for participant in rows_participating:
+                        fields(participant, ('actor', 'position', 'when'))
+                        actor = participant['actor']
+                        reference = operations.actor_refs[actor]
+                        runtime_actor = reference['actor']
+                        if runtime_actor in seen:
+                            raise ValueError('Duplicate conditional participant: '+actor)
+                        seen.add(runtime_actor)
+                        actor_row = {'actor': actor, 'position': participant['position']}
+                        if node['op'] == 'stage_roles':
+                            action = placement(operations.actor_refs, actor_row)
+                            operations.placed.add(runtime_actor)
+                        else:
+                            at = participant['position']
+                            if not isinstance(at, list) or len(at) != 3:
+                                raise ValueError('Participant movement needs x/y/pose')
+                            coordinate = grid_coordinate if node['space'] == 'grid' else pixel_coordinate
+                            action = {'op': 'move_actor', 'actor': runtime_actor,
+                                      'position': [coordinate(at[0]), coordinate(at[1]), actor_pose(reference['reference'], at[2], actor)]}
+                            operations.moved.add(runtime_actor)
+                        node['participants'].append({'when': compile_condition(source, source['package'], participant['when']),
+                                                     'operation': action})
                 if node['op'] not in OPERATIONS:raise ValueError('Unsupported mainline operation: '+op)
                 unexpected=body.keys()-operand_fields(node['op'])
+                if 'participants' in body or 'scene_actions' in body:raise ValueError('Unexpected compiled participant operand')
                 if unexpected:raise ValueError('Unknown mainline operation fields: '+key+' / '+str(unexpected))
                 node.update(body)
                 if op not in ('end','invalid','unsupported','select'):
@@ -235,6 +252,8 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
                 graph['nodes'][key]=node
             except (KeyError,TypeError,ValueError) as error:
                 raise ValueError(f'{key}: {error}') from error
+    if selection is not None:
+        return graph
     if operations.moved-operations.placed-operations.layout_actors:raise ValueError('Movement actor has no cast declaration: '+str(sorted(operations.moved-operations.placed-operations.layout_actors)))
     # Terminal nodes have the same declared namespace as ordinary steps.
     referenced={target for node in graph['nodes'].values() for target in event_edges(node)}

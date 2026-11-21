@@ -22,8 +22,8 @@ class SourceProjectFixtures(unittest.TestCase):
         cls.files['character_packages.json']=encode({'characters':[{'id':row['id']} for row in manifest['packages']]})
     def test_mainline_and_independent_packages_link_without_entry_bindings(self):
         before=dict(self.files);fixture=linked.compile_fixture(self.root,self.files,self.documents)
-        resources=fixture['resources'];graph=resources['original_events.json'];campaign=resources['story_campaign.json']
-        nodes={**graph['nodes'],**campaign['nodes']}
+        resources=fixture['resources'];graph=resources['original_events.json'];campaign=graph['campaign']
+        nodes=graph['nodes']
         self.assertEqual(nodes['主线/主线扩展/任务']['next'],'接续/登记/等待')
         self.assertEqual(nodes['接续/登记/衔接']['next'],'回访/登记/等待')
         self.assertEqual(nodes['回访/登记/衔接']['next'],'主线/统一收尾/确认')
@@ -33,7 +33,7 @@ class SourceProjectFixtures(unittest.TestCase):
         self.assertNotIn('roots',graph);self.assertNotIn('root',fixture);self.assertEqual(self.files,before)
     def test_rewards_are_compiled_in_the_same_resource_contract(self):
         fixture=rewards.compile_fixture(self.root,self.files,documents=self.documents)
-        resources=fixture['resources'];nodes={**resources['original_events.json']['nodes'],**resources['story_campaign.json']['nodes']}
+        resources=fixture['resources'];nodes=resources['original_events.json']['nodes']
         self.assertEqual(nodes['主线/奖励入口/补给']['reward'],{'kind':'item','id':45})
         self.assertEqual(nodes['奖励任务/领取/凭证']['reward'],{'kind':'key','id':1})
         self.assertEqual(nodes['奖励任务/领取/返回']['next'],'主线/奖励收尾/完成')

@@ -71,8 +71,6 @@ add_library(tunshi_core
   src/world/map_progress.cpp
   src/world/terrain.cpp
   src/story/session.cpp
-  src/story/runtime.cpp
-  src/story/sources.cpp
   src/story/events.cpp
   src/story/scene_actions.cpp
   src/story/event_actions.cpp

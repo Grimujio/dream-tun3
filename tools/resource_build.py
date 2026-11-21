@@ -77,34 +77,62 @@ def compile_declarations(source, files, documents):
         else:files[name]=data
     from combat_compiler import compile_skill_presentations
     compile_skill_presentations(documents)
-    from mainline_compiler import compile_mainline
-    compile_mainline(source,documents,documents['font_glyphs.json']['glyphs'])
 
 
-def compile_story_extensions(source, files):
-    from mainline_programs import compile_mainline_programs
-    font = json.loads(files['font_glyphs.json'])
-    additions,replacements=compile_mainline_programs(source,files,font['glyphs'])
-    files.update(additions);files.update(replacements)
-    from campaign_compiler import compile_campaign
-    for name,data in compile_campaign(source,files,font['glyphs']).items():
-        if name in files:raise ValueError(f'Duplicate campaign output: {name}')
-        files[name]=data
-    files['font_glyphs.json'] = encode_json(font)
-    from map_triggers import compile_map_triggers
+def compile_story_project(source, files, documents, chapter=None):
     from character_packages import read_source
-    manifest=read_source(source,'story/campaign.json')
-    declaration=manifest.get('map_triggers')
-    files['map_triggers.json']=encode_json(compile_map_triggers(
-        files,json.loads(files['original_events.json']),json.loads(files['map_progress.json']),
-        json.loads(files.get('story_campaign.json',b'{}')),
-        read_source(source,declaration) if declaration else None,
-        declaration or 'story/map_triggers.json'))
+    from story_chapters import load_chapters
+    from event_linker import EventLinker
+    from event_rewards import validate_rewards
+    from mainline_compiler import compile_mainline
+    from campaign_compiler import compile_campaign, compile_namespace
+    from map_triggers import compile_map_triggers
+
+    project = load_chapters(source)
+    if chapter is not None and chapter not in project.chapters:
+        raise ValueError(f'Unknown chapter {chapter!r}')
+    active_namespaces = [space for space in project.namespaces.values() if space['events']]
+    linker = EventLinker(active_namespaces)
+    characters = read_source(source, 'characters/packages.json')
+    if characters['schema'] != 2:
+        raise ValueError('Character declarations must use the current schema')
+    known = {package['id'] for package in characters['packages']}
+    glyphs = documents['font_glyphs.json']['glyphs']
+    if chapter is not None:
+        path = project.chapters[chapter]
+        package = project.chapter_packages[chapter]
+        namespace = project.namespaces[package]
+        selected = tuple({key for key in namespace[table] if project.location(package, table, key) == path}
+                         for table in ('events', 'dialogues'))
+        validate_rewards(namespace, documents['original_inventory.json'])
+        if namespace is project.entry:
+            compile_mainline(source, project, documents, glyphs, linker, selected)
+            graph = documents['original_events.json']
+        else:
+            graph = {'nodes': {}, 'dialogues': {}}
+            compile_namespace(source, project, namespace, graph, files, glyphs,
+                              lambda event, value: linker.target(package, event, value), selected)
+        from event_contract import validate_event_node
+        for key, node in graph['nodes'].items():
+            validate_event_node(node, f'{path}/{key}')
+            validate_event_scene(node, files, f'{path}/{key}')
+        return len(graph['nodes']), path
+    for namespace in project.namespaces.values():
+        validate_rewards(namespace, documents['original_inventory.json'])
+    compile_mainline(source, project, documents, glyphs, linker)
+    compile_campaign(source, project, documents, files, linker, known)
+    declaration = project.manifest.get('map_triggers')
+    documents['map_triggers.json'] = compile_map_triggers(
+        files, documents['original_events.json'], documents['map_progress.json'],
+        read_source(source, declaration) if declaration else None,
+        declaration or 'story/map_triggers.json')
+    return len(documents['map_triggers.json']['scenes']), None
 
 
 def build(source):
     files,documents=source_data(source)
     compile_declarations(source, files, documents)
+    compile_story_project(source, files, documents)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     for name,data in compile_opening(source/'opening').items():
@@ -116,7 +144,6 @@ def build(source):
         if name in files:raise ValueError(f'Duplicate compiled character output: {name}')
         files[name]=data
     files.update(replacements)
-    compile_story_extensions(source, files)
     if 'original_inventory.json' in files:
         inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
         files['original_inventory.json']=encode_json(inventory)
@@ -127,7 +154,7 @@ def build(source):
     return files
 
 
-def check_content(source):
+def check_content(source, chapter=None):
     from character_packages import read_source
     from character_source import compile_character
     from combat_compiler import validate_combat
@@ -144,7 +171,6 @@ def check_content(source):
     for package in packages:
         path = package['definition']['source']
         compile_character(read_source(source, path), package, documents['original_combat.json'])
-    documents['character_packages.json'] = {'characters': packages}
     scenes = [(f'assets/scenes/{scene.name}', scene) for scene in sorted((source/'scenes').iterdir())]
     remaining = source/'remaining'
     scenes.extend((entry['name'], safe(remaining, entry['source']))
@@ -154,11 +180,10 @@ def check_content(source):
         dimensions, attributes = scene_trigger_inputs(data, scene)
         files[f'{prefix}/metadata.bin'] = dimensions
         files[f'{prefix}/attributes.bin'] = attributes
-    files.update({name: encode_json(data) for name, data in documents.items()})
-    compile_story_extensions(source, files)
-    graphs = {name: json.loads(files[name]) for name in ('original_events.json', 'story_campaign.json') if name in files}
-    validate_story_graphs(graphs, files)
-    return len(json.loads(files['map_triggers.json'])['scenes'])
+    count, path = compile_story_project(source, files, documents, chapter)
+    if chapter is None:
+        validate_story_graphs(documents, files)
+    return count, path
 
 
 def publish_runtime(files):
@@ -206,13 +231,6 @@ def validate_static_content(files):
     if 'character_packages.json' in files:
         from character_packages import validate_registry
         validate_registry(documents['character_packages.json'],files)
-    campaign = documents.get('story_campaign.json')
-    if campaign is not None and 'font' in campaign:
-        raise ValueError('story_campaign.json/font: glyphs must use font_glyphs.json')
-    if 'story_programs.json' in files:
-        from story_schema import fields
-        for row in documents['story_programs.json']['programs']:
-            fields(row, ('program', 'story_file'))
     glyphs = documents['font_glyphs.json']['glyphs']
     for name,doc in documents.items():
         if name != 'font_glyphs.json':
@@ -280,23 +298,30 @@ def validate_story_graphs(documents, files):
     from event_contract import validate_event_node
     from event_operations import event_edges
     events=documents['original_events.json']
-    campaign=documents.get('story_campaign.json',{})
-    tables={'original_events.json':events['nodes'],'story_campaign.json':campaign.get('nodes',{})}
-    targets=set().union(*(table.keys() for table in tables.values()))
-    for resource,table in tables.items():
-        for key,node in table.items():
-            location=f'{resource}/nodes/{key}'
-            validate_event_node(node,location)
-            for target in event_edges(node):
-                if target not in targets:raise ValueError(f'{location}: unknown event target {target!r}')
-            if node['op']=='prepare_scene':
-                map_id,visual=node['map'],node['visual']
-                if f'assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin' not in files:
-                    raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
+    if events['schema'] != 3:
+        raise ValueError('original_events.json: expected chapter event schema 3')
+    targets = events['nodes']
+    for key, node in targets.items():
+        location = f'original_events.json/nodes/{key}'
+        validate_event_node(node, location)
+        for target in event_edges(node):
+            if target not in targets:
+                raise ValueError(f'{location}: unknown event target {target!r}')
+        validate_event_scene(node, files, location)
+    for trigger in events['campaign']['triggers']:
+        if trigger['entry'] not in targets:
+            raise ValueError(f"Unknown trigger node: {trigger['name']}")
 
     for region,entries in events['entries'].items():
         for trigger,target in entries.items():
             if target not in targets:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
+
+
+def validate_event_scene(node, files, location):
+    if node['op'] == 'prepare_scene':
+        map_id, visual = node['map'], node['visual']
+        if f'assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin' not in files:
+            raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
 
 
 def fingerprint(entries):
@@ -418,7 +443,10 @@ def main():
     p.add_argument('command',choices=['check','validate','compile','install','rollback'])
     p.add_argument('--source',type=Path,default=ROOT/'editable_assets');p.add_argument('--output',type=Path)
     p.add_argument('--build',type=Path);p.add_argument('--target',type=Path);p.add_argument('--receipt',type=Path)
+    p.add_argument('--chapter', help='Check a named chapter with its project references')
     args=p.parse_args()
+    if args.chapter and args.command != 'check':
+        p.error('--chapter requires check')
     if args.command=='install':
         if args.build is None or args.target is None:p.error('install requires --build and --target')
         print('Installed, rollback receipt:',install(args.build,args.target));return
@@ -427,12 +455,15 @@ def main():
         print('Restored previous content; withdrawn content preserved:',rollback(args.receipt));return
     if args.command == 'check':
         if any(value is not None for value in (args.output, args.build, args.target, args.receipt)):
-            p.error('check takes --source only')
+            p.error('check accepts --source and --chapter only')
         try:
-            scenes = check_content(args.source.resolve())
+            scenes, path = check_content(args.source.resolve(), args.chapter)
         except (OSError, KeyError, TypeError, ValueError) as error:
             p.exit(1, f'check: {error}\n')
-        print(f'check: content declarations and references passed ({scenes} scenes)')
+        if path:
+            print(f'check: {path} declarations and references passed ({scenes} event nodes)')
+        else:
+            print(f'check: content declarations and references passed ({scenes} scenes)')
         return
     files=build(args.source.resolve())
     if args.command=='compile':

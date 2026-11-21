@@ -1,7 +1,21 @@
 {
-  "schema": 2,
-  "packages": [],
-  "mainline": "story/mainline.json",
+  "schema": 3,
+  "entry_namespace": "主线",
+  "chapters": [
+    "story/chapters/world.json",
+    "story/chapters/finale.json",
+    "story/chapters/regions-00.json",
+    "story/chapters/regions-04.json",
+    "story/chapters/regions-08.json",
+    "story/chapters/regions-12.json",
+    "story/chapters/regions-16.json",
+    "story/chapters/regions-20.json",
+    "story/chapters/regions-24.json",
+    "story/chapters/regions-28.json",
+    "story/chapters/regions-32.json",
+    "story/chapters/regions-36.json",
+    "story/chapters/regions-40.json"
+  ],
   "npc_scenes": "story/npc_scenes.json",
   "npc_dialogues": "story/npc_dialogues.json",
   "map_progress": "story/map_progress.json"

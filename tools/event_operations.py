@@ -50,8 +50,8 @@ def compile_condition(source,package,query,depth=0):
 
 
 class EventOperations:
-    def __init__(self,source,profiles,message_ids=None):
-        self.source=source;self.profiles=profiles;self.message_ids=message_ids
+    def __init__(self,source,profiles):
+        self.source=source;self.profiles=profiles
         self.placed=set();self.moved=set()
         actors=source.get('scene_actors',source.get('actors',{}))
         if isinstance(actors,list):actors={}
@@ -247,12 +247,8 @@ class EventOperations:
             if op=='choice':
                 segments=profiles[row['dialogue']]['segments']
                 if not isinstance(segments,list) or not segments or any(segment.get('end_event')!=255 for segment in segments[:-1]):raise ValueError('Choice dialogue must reach its final segment: '+key)
-            if self.message_ids is not None:
-                node.update(op='message',dialogue=self.message_ids[row['dialogue']])
-                if op=='choice':node['choice']=True
-            else:
-                node['op']='dialogue';node['profile']=copy.deepcopy(profiles[row['dialogue']])
-                if op=='choice':node['profile']['segments'][-1]['end_event']=78
+            node.update(op='message',dialogue=qualified('dialogues')+'/'+row['dialogue'])
+            if op=='choice':node['choice']=True
             if op=='choice':
                 required|={'yes','no'}
                 branch=key+'/$choice';node['next']=branch

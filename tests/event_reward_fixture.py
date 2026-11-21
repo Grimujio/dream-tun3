@@ -1,11 +1,12 @@
 """Source-authored rewards across a mainline event and an independent package."""
 import copy,json
+from chapter_test_source import authored_story
 from character_packages import read_source
 from unified_event_fixture import compile_fixture as compile_linked
 
 
 def sources(root,files):
-    main=read_source(root,'story/mainline.json')
+    main=authored_story(root)
     inventory=json.loads(files['original_inventory.json'])
     initial=read_source(root,'characters/liubei.json')['initial']['tactics']
     tactic=next(i for i in range(1,len(inventory['tactic_names'])) if inventory['tactic_compatibility'][i]&1 and i not in initial)

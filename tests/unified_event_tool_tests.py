@@ -20,20 +20,20 @@ class UnifiedEventTests(unittest.TestCase):
         self.main=self.declarations['mainline'];self.modules=self.declarations['modules']
     def compile(self):
         resources=compile_fixture(self.root,self.files,self.documents,self.declarations)['resources']
-        return {'nodes':resources['original_events.json']['nodes'],'campaign':resources['story_campaign.json']}
+        return {'nodes':resources['original_events.json']['nodes'],'campaign':resources['original_events.json']['campaign']}
     def test_mainline_and_modules_use_shared_operations_and_link_both_directions(self):
-        result=self.compile();nodes=result['nodes'];campaign=result['campaign']
+        result=self.compile();nodes=result['nodes']
         self.assertEqual(nodes['主线/主线扩展/检查']['when']['all'][1],{'state':{'name':'主线/入口','equals':0}})
         self.assertEqual(nodes['主线/主线扩展/任务']['next'],'接续/登记/等待')
-        self.assertEqual(campaign['nodes']['接续/登记/衔接']['next'],'回访/登记/等待')
-        self.assertEqual(campaign['nodes']['回访/登记/衔接']['next'],'主线/统一收尾/确认')
+        self.assertEqual(nodes['接续/登记/衔接']['next'],'回访/登记/等待')
+        self.assertEqual(nodes['回访/登记/衔接']['next'],'主线/统一收尾/确认')
         self.assertEqual(nodes['主线/演练任务/开战']['value'],0)
         self.assertEqual(nodes['主线/主线扩展/选择/$choice']['targets']['1'],'主线/主线扩展/拒绝')
         self.assertEqual(nodes['主线/主线扩展/出场']['op'],'cast_actors')
     def test_final_mainline_return_uses_preserved_identity_without_raw_source_reference(self):
         result=self.compile();target=result['nodes']['主线/返回原开场/衔接']['next']
         original=json.loads(self.files['original_events.json']);self.assertIn(target,original['nodes'])
-        self.assertEqual(result['campaign']['nodes']['主线/返回原开场/衔接']['next'],target)
+        self.assertEqual(result['nodes']['主线/返回原开场/衔接']['next'],target)
     def test_unknown_package_step_and_duplicate_package_rejected(self):
         linker=EventLinker([self.main]+self.modules)
         with self.assertRaisesRegex(ValueError,'Unknown event package'):linker.target('主线','主线扩展',{'package':'不存在','event':'登记'})
@@ -50,7 +50,7 @@ class UnifiedEventTests(unittest.TestCase):
             self.setUp()
             row=self.main['events']['主线扩展']['steps'][4]
             change(row)
-            with self.assertRaisesRegex(ValueError,'story/mainline.json: .*主线/主线扩展/并行.*'+error):
+            with self.assertRaisesRegex(ValueError,'story/chapters/fixture-mainline.json: .*主线/主线扩展/并行.*'+error):
                 self.compile()
         bad_move(lambda row: row.update(unexpected=True),'Story fields mismatch')
         bad_move(lambda row: row.pop('paths'),'paths')
@@ -59,7 +59,7 @@ class UnifiedEventTests(unittest.TestCase):
         self.setUp()
         row=self.modules[0]['events']['登记']['steps'][2]
         row['target']['step']='不存在'
-        with self.assertRaisesRegex(ValueError,'story/fixture-module-0.json: 接续/登记/衔接: Unknown event step'):
+        with self.assertRaisesRegex(ValueError,'story/chapters/fixture-module-0.json: 接续/登记/衔接: Unknown event step'):
             self.compile()
 
     def test_existing_mainline_battle_accepts_named_outcomes(self):
@@ -84,7 +84,7 @@ class UnifiedEventTests(unittest.TestCase):
                                           {'name':'结束','op':'end'}]}
         result=self.compile();expected=[self.main['characters'][name] for name in aliases]+[0]*4
         self.assertEqual(result['nodes']['主线/组队/排序']['members'],expected)
-        self.assertEqual(result['campaign']['nodes']['接续/组队/排序']['members'],expected)
+        self.assertEqual(result['nodes']['接续/组队/排序']['members'],expected)
     def test_animation_options_through_complete_mainline_and_independent_compilers(self):
         steps=[{'name':'出场','op':'cast','actors':[{'actor':'领军','position':[32,128,4]},
                                                     {'actor':'来客','position':[32,96,4]}]}]
@@ -97,9 +97,9 @@ class UnifiedEventTests(unittest.TestCase):
         steps.extend([{'name':'释放','op':'release_cast'},{'name':'结束','op':'end'}])
         self.main['events']['动画矩阵']={'steps':copy.deepcopy(steps)}
         module=self.modules[0];module['characters']=copy.deepcopy(self.main['characters'])
-        module['actors']=copy.deepcopy(self.main['scene_actors']);module['events']['动画矩阵']={'steps':steps}
+        module['scene_actors']=copy.deepcopy(self.main['scene_actors']);module['events']['动画矩阵']={'steps':steps}
         result=self.compile()
-        for package,nodes in [('主线',result['nodes']),('接续',result['campaign']['nodes'])]:
+        for package,nodes in [('主线',result['nodes']),('接续',result['nodes'])]:
             for space in ('grid','pixel'):
                 for speed in (1,2,4):
                     node=nodes[package+'/动画矩阵/'+space+str(speed)]

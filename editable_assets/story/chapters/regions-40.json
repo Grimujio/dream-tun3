@@ -1,0 +1,2912 @@
+{
+  "schema": 1,
+  "chapter": "regions-40",
+  "package": "主线",
+  "events": {
+    "区域40事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图619"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图620"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图621"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图622"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图623"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图624"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图625"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图626"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图627"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件010": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图628"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件011": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图629"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件012": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图630"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件013": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图631"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件014": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图632"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件015": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图633"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件016": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图634"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件017": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图635"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件018": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图636"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件019": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图637"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件020": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图638"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件021": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图639"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件022": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图640"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件023": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图641"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件024": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图642"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件025": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图643"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件027": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "sound",
+          "sound": "sounds_000"
+        },
+        {
+          "name": "步骤001",
+          "op": "toggle_scene_object",
+          "object": "map-10241-object-192-256-frame-89"
+        },
+        {
+          "name": "步骤002",
+          "op": "toggle_scene_object",
+          "object": "map-10244-object-128-128-frame-90"
+        },
+        {
+          "name": "步骤003",
+          "op": "set_progress",
+          "flag": "进度·区域40事件113·步骤003"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件130": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "sound",
+          "sound": "sounds_000"
+        },
+        {
+          "name": "步骤001",
+          "op": "toggle_scene_object",
+          "object": "map-10242-object-192-96-frame-89"
+        },
+        {
+          "name": "步骤002",
+          "op": "toggle_scene_object",
+          "object": "map-10244-object-128-160-frame-90"
+        },
+        {
+          "name": "步骤003",
+          "op": "set_progress",
+          "flag": "进度·区域40事件130·步骤003"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件131": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "sound",
+          "sound": "sounds_000"
+        },
+        {
+          "name": "步骤001",
+          "op": "toggle_scene_object",
+          "object": "map-10248-object-192-224-frame-89"
+        },
+        {
+          "name": "步骤002",
+          "op": "toggle_scene_object",
+          "object": "map-10244-object-128-192-frame-90"
+        },
+        {
+          "name": "步骤003",
+          "op": "set_progress",
+          "flag": "进度·区域40事件131·步骤003"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件132": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "sound",
+          "sound": "sounds_000"
+        },
+        {
+          "name": "步骤001",
+          "op": "toggle_scene_object",
+          "object": "map-10245-object-192-224-frame-89"
+        },
+        {
+          "name": "步骤002",
+          "op": "toggle_scene_object",
+          "object": "map-10244-object-128-224-frame-90"
+        },
+        {
+          "name": "步骤003",
+          "op": "set_progress",
+          "flag": "进度·区域40事件132·步骤003"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件133": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_083"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_149"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_150"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_044"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件148": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_151"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件149": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_152"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域40事件150": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "区域41事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图644"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件002": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图645"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图646"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图647"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图648"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图649"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图650"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图651"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图652"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件010": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图653"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件011": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图654"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件012": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图655"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件013": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图656"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件014": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图657"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件015": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图658"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件018": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图659"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件019": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图660"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件082": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图661"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件083": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图662"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件084": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图663"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件085": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图664"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件086": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图665"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件087": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图666"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件088": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图667"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件089": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图668"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件090": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图669"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件091": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图670"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件092": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图671"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件093": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图672"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件094": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图673"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件095": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_153"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_154"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_155"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_156"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件148": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_157"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件149": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_136"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域41事件150": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "invalid",
+          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "区域42事件000": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图674"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "set_variable",
+          "state": "循环通道相遇次数",
+          "value": 0
+        },
+        {
+          "name": "步骤006",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件003": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图674"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件004": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图675"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件005": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图676"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件006": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图677"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件007": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图678"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件008": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图679"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件009": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图680"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件010": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图681"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件011": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图682"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件012": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图683"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件013": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图684"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件014": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图685"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件015": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图686"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件016": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图687"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件017": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图688"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件018": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图689"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件019": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图690"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件020": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图691"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件021": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图692"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件022": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图693"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件023": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤001",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤003",
+          "op": "prepare_scene",
+          "map": "地图694"
+        },
+        {
+          "name": "步骤004",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤007",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤008",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件024": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图039"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件049": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件081": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件097": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件113": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_127"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件145": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_158"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件146": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_159"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件147": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_160"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件148": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_067"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件149": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_161"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "区域42事件150": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "treasure",
+          "reward": "rewards_162"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    }
+  },
+  "dialogues": {}
+}

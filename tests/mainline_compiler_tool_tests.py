@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
+from chapter_test_source import authored_story
 from character_packages import read_source
 from mainline_graph import compile_graph
 from event_operations import event_edges
@@ -51,7 +52,7 @@ class MainlineCompilerTests(unittest.TestCase):
         inputs={**files,**{name:builder.encode_json(doc) for name,doc in cls.documents.items()}}
         for name,data in compile_economy(cls.root,inputs).items():
             if name in cls.documents:cls.documents[name]=json.loads(data)
-        cls.source=read_source(cls.root,'story/mainline.json')
+        cls.source=authored_story(cls.root)
         validate_rewards(cls.source,cls.documents['original_inventory.json'])
         cls.npcs=read_source(cls.root,'story/npc_scenes.json')
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')

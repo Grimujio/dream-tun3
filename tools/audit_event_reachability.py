@@ -28,12 +28,7 @@ def audit(content):
     if npc_dialogues.get('schema') != 2 or not isinstance(npc_dialogues.get('groups'), dict):
         raise ValueError('Invalid named NPC dialogue resource')
     nodes = dict(graph['nodes'])
-    campaign_path = content / 'story_campaign.json'
-    campaign = json.loads(read(campaign_path)) if campaign_path.exists() else {}
-    for key, node in campaign.get('nodes', {}).items():
-        if key in nodes and nodes[key] != node:
-            raise ValueError('Campaign replaces a different mainline node: ' + key)
-        nodes[key] = node
+    campaign = graph['campaign']
     invalid = {key for key, node in nodes.items() if node['op'] in ('invalid', 'unsupported')}
     edges, incoming, seeds = defaultdict(set), defaultdict(list), defaultdict(set)
     unresolved = []
@@ -99,7 +94,7 @@ def audit(content):
     handlers = set(re.findall(r'\bop\s*==\s*"([^"]+)"', text))
     read(ROOT / 'src/story/session.cpp')
     for path in ['src/world/input.cpp', 'src/world/session.cpp', 'src/story/dialogue.cpp',
-                 'src/story/npc_conversations.cpp', 'src/story/runtime.cpp', 'src/story/sources.cpp',
+                 'src/story/npc_conversations.cpp',
                  'src/world/map_progress.cpp', 'src/rules/random.cpp', 'src/story/campaign.cpp']:
         read(ROOT / path)
     operations = {node['op'] for node in nodes.values()} - {'invalid', 'unsupported'}
@@ -117,7 +112,7 @@ def audit(content):
             'reachable_nodes': len(parent), 'reachable_operations': dict(Counter(nodes[k]['op'] for k in parent)),
             'invalid_nodes': tails, 'reachable_invalid_nodes': reached,
             'unhandled_operation_names': unhandled, 'unresolved_root_requests': unresolved,
-            'campaign_present': campaign_path.exists(),
+            'campaign_present': bool(campaign['state'] or campaign['triggers']),
             'passed': not reached and not unhandled and not unresolved,
             'scope': 'Current configured new-game/map/progress/NPC/campaign entries and every graph branch; '
                      'not arbitrary edited saves or new source packages. Handler-name coverage is not full semantic equivalence.',

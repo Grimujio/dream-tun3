@@ -1,12 +1,13 @@
 """Named NPC interaction cases built from native scene/dialogue declarations."""
 import copy
+from chapter_test_source import authored_story
 from character_packages import read_source
 from source_fixture_project import compile_project
 
 
 def sources(root,files,mode='choice'):
     if mode not in ('choice','next','end'):raise ValueError('Unknown NPC fixture mode')
-    manifest=read_source(root,'story/campaign.json');main=read_source(root,manifest['mainline'])
+    manifest=read_source(root,'story/campaign.json');main=authored_story(root)
     scenes=read_source(root,manifest['npc_scenes']);dialogues=read_source(root,manifest['npc_dialogues'])
     entry=main['entries'][main['start']['entry']]
     scene=main['maps'][main['start']['map']]

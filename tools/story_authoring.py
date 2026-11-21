@@ -2,6 +2,7 @@
 import argparse,json
 from pathlib import Path
 from character_packages import read_source
+from story_chapters import load_chapters
 ROOT=Path(__file__).resolve().parents[1]
 
 
@@ -13,7 +14,7 @@ def preview(source,definition):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['search','show'])
     parser.add_argument('--source',type=Path,default=ROOT/'editable_assets');parser.add_argument('--contains',default='');parser.add_argument('--event')
-    args=parser.parse_args();manifest=read_source(args.source,'story/campaign.json');document=read_source(args.source,manifest['mainline'])
+    args=parser.parse_args();project=load_chapters(args.source);document=project.entry
     if hasattr(__import__('sys').stdout,'reconfigure'):__import__('sys').stdout.reconfigure(encoding='utf-8')
     if args.command=='show':
         if args.event not in document['events']:parser.error('Unknown named event')
@@ -31,14 +32,14 @@ def main():
     for name,definition in document.get('conversations',{}).items():
         text=preview(args.source,definition)
         if query in (name+' '+text).casefold():print(name+': '+text[:150])
-    for declaration in document.get('programs',[]):
-        program=declaration['source']
-        for scene in program['scenes']:
-            for edit in scene['dialogues']:
-                text=''.join(turn['text'] for turn in edit['turns'])
-                if query in (program['program']+' '+scene['name']+' '+edit['at']+' '+text).casefold():
-                    print(program['program']+' / '+scene['name']+' / '+edit['at']+' -> '+edit['dialogue'])
-                    print('  '+text[:100])
+    for alias, profile in document['dialogues'].items():
+        if not isinstance(profile, dict):
+            continue
+        for variant in profile.get('variants', []):
+            text=''.join(turn['text'] for turn in variant['turns'])
+            if query in (alias+' '+text).casefold():
+                print(alias+' / '+variant['mode'])
+                print('  '+text[:100])
 
 
 if __name__=='__main__':main()

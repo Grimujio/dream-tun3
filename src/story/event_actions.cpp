@@ -11,7 +11,6 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     if(op=="wait"){delay=uint16_t(value);eventReady=false;}
     else if(op=="battle"){battleOutcomes=ins.value("outcomes",Json::object());beginBattle(uint16_t(value));}
     else if(op=="message")beginMessage(ins.at("dialogue"),ins.value("choice",false));
-    else if(op=="dialogue")startDialogue(ins.at("profile"),true);
     else if(op=="set_variable")campaign.setVariable(ins.at("key"),value);
     else if(op=="increment_variable")campaign.incrementVariable(ins.at("key"),value);
     else if(op=="grant_item")next=ins.at(inventory.add(value)?"success":"failure");

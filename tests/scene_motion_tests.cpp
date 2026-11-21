@@ -43,18 +43,17 @@ struct WorldScenarioTestAccess {
     static void participants(WorldSession& world){
         const Json placement={{"op","place_actor"},{"actor","inline.probe"},
             {"reference",{{"kind","npc"},{"id",1}}},{"position",{32,64,0}}};
-        const auto declaration=[&](bool when){return Json{{"program","probe"},{"name","participants"},{"when",when},{"operations",Json::array({placement})}};};
-        world.applySceneParticipants({{"scene_actions",Json::array({declaration(false)})}});
+        const auto declaration=[&](bool when){return Json{{"when",when},{"operation",placement}};};
+        world.applySceneParticipants({{"participants",Json::array({declaration(false)})}});
         check(!world.instances.contains("inline.probe"),"False inline condition placed an actor");
-        world.applySceneParticipants({{"scene_actions",Json::array({declaration(true)})}});
+        world.applySceneParticipants({{"participants",Json::array({declaration(true)})}});
         check(world.instances.contains("inline.probe"),"Inline participants were not placed");
         move(world,"grid","hero",5,4,12);
-        world.applySceneParticipants({{"scene_actions",Json::array({{{"program","probe"},{"name","movement"},{"when",true},
-            {"operations",Json::array({{{"op","move_actor"},{"actor","inline.probe"},{"position",{3,2,4}}}})}}})}});
+        world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",{{"op","move_actor"},{"actor","inline.probe"},{"position",{3,2,4}}}}}})}});
         check(world.pendingMotion&&world.pendingMotion->targets.size()==2,"Inline movement did not extend the current batch");
         const auto before=world.instances.encode();const auto count=world.pendingMotion->targets.size();
         auto bad=placement;bad["reference"]["kind"]="missing";
-        rejects([&]{world.applySceneParticipants({{"scene_actions",Json::array({{{"program","probe"},{"name","bad"},{"when",true},{"operations",Json::array({bad})}}})}});});
+        rejects([&]{world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",bad}}})}});});
         check(world.instances.encode()==before&&world.pendingMotion->targets.size()==count,"Rejected inline placement changed cast or pending movement");
         finish(world);world.clearStoryActors();
         check(!world.instances.contains("inline.probe"),"Inline participants outlived scene cleanup");

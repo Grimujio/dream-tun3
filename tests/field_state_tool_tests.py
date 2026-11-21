@@ -7,6 +7,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from resource_codecs import validate_field
+from story_chapters import load_chapters
 
 class FieldDeclarations(unittest.TestCase):
     def setUp(self):
@@ -15,7 +16,7 @@ class FieldDeclarations(unittest.TestCase):
         validate_field(self.source)
         self.assertEqual(sum(len(scene['objects']) for scene in self.source['maps'].values()),701)
         self.assertTrue(all('name' in actor for scene in self.source['maps'].values() for actor in scene['objects']))
-        source=json.loads((ROOT/'editable_assets/story/mainline.json').read_text(encoding='utf-8'))
+        source=load_chapters(ROOT/'editable_assets').entry
         self.assertNotIn('field_object_counts',source['world'])
     def test_population_is_not_limited_to_old_capacity(self):
         scene=next(scene for scene in self.source['maps'].values() if scene['objects'])

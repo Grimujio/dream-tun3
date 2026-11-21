@@ -32,7 +32,7 @@ class EventRewardTests(unittest.TestCase):
         result=compile_fixture(self.root,self.files,source,self.documents)['resources']
         for row in rows:
             first=result['original_events.json']['nodes']['主线/四种奖励/'+row['name']]
-            second=result['story_campaign.json']['nodes']['奖励任务/四种奖励/'+row['name']]
+            second=result['original_events.json']['nodes']['奖励任务/四种奖励/'+row['name']]
             self.assertEqual(first['reward'],second['reward']);self.assertFalse(first['from_backup'])
         self.assertEqual(self.files,previous)
     def test_invalid_resource_references_and_packed_author_values_are_rejected(self):

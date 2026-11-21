@@ -1,23 +1,13 @@
 #include "tt/story/campaign.hpp"
-#include "tt/story/runtime.hpp"
-#include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 
 namespace tt {
-void Campaign::load(const Content& content,Json& graph){
-    const ResourceBundle resources(content);
-    if(!resources.contains("story_campaign.json")){
-        definition=std::make_shared<const Json>(Json::object());
-        reset();
-        return;
-    }
-    definition=resources.jsonDocument("story_campaign.json");
-    json_checks::fields(*definition,{"schema","nodes","state","triggers","sources"});
-    if(definition->at("schema")!=2)throw std::runtime_error("story_campaign.json: invalid campaign schema");
-    Json candidate=graph;
-    for(const auto& entry:definition->at("nodes").items())candidate["nodes"][entry.key()]=entry.value();
-    graph=std::move(candidate);
+void Campaign::load(const Json& progress){
+    json_checks::fields(progress,{"state","triggers"});
+    if(!progress.at("state").is_object()||!progress.at("triggers").is_array())
+        throw std::runtime_error("Invalid chapter progress declaration");
+    definition=std::make_shared<const Json>(progress);
     reset();
 }
 
@@ -31,6 +21,7 @@ void Campaign::reset(){
 
 bool Campaign::matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const {
     if(query.is_boolean())return query.get<bool>();
+    if(!query.is_object()||query.size()!=1)throw std::runtime_error("Invalid story condition query");
     const auto row=query.begin();
     const auto& op=row.key();
     const auto& value=row.value();
@@ -45,7 +36,12 @@ bool Campaign::matches(const Json& query,const PartyRoster& party,const Original
         for(const auto& child:value)if(matches(child,party,inventory)!=all)return !all;
         return all;
     }
-    return StoryRuntime::matches(query,party);
+    if(op=="in_party"||op=="active"){
+        const auto& formation=party.snapshot().formation;
+        const auto end=op=="active"?formation.begin()+4:formation.end();
+        return std::find(formation.begin(),end,value.get<unsigned>())!=end;
+    }
+    throw std::runtime_error("Unknown story condition query: "+op);
 }
 
 void Campaign::setVariable(const std::string& key,unsigned value){

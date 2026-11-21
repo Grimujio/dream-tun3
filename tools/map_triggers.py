@@ -1,10 +1,10 @@
 """Link map trigger declarations to named runtime event nodes."""
 
 
-def compile_map_triggers(files, events, progress, campaign=None, declarations=None,
+def compile_map_triggers(files, events, progress, declarations=None,
                          declaration_path='story/map_triggers.json'):
     from story_schema import fields, number
-    nodes = {**events['nodes'], **(campaign or {}).get('nodes', {})}
+    nodes = events['nodes']
     scenes = {}
     dimensions = {}
 

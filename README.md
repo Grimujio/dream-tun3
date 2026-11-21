@@ -45,8 +45,8 @@ NPC 场景、分阶段会话和地图进度规则分别声明。具名进度标�
 
 | 文件 | 内容 |
 |---|---|
-| `editable_assets/story/campaign.json` | 剧情资源入口 |
-| `editable_assets/story/mainline.json` | 主线事件、对白及资源引用 |
+| `editable_assets/story/campaign.json` | 章节清单及世界剧情入口 |
+| `editable_assets/story/chapters/` | 分章事件与对白，含姜维条件对白、出场和走位 |
 | `editable_assets/story/npc_scenes.json` | NPC 场景实例与活动声明 |
 | `editable_assets/story/npc_dialogues.json` | NPC 会话阶段 |
 | `editable_assets/story/map_progress.json` | 具名进度标志与地图规则 |
@@ -137,7 +137,7 @@ python tools/resource_build.py compile --output build/local/resources
 
 ## 检查与打包
 
-编辑剧情、地图触发器和资源引用时，先运行声明检查。可用 `--source` 指定编辑资源目录。此命令无需 Pillow，跳过图像、声音转换和资源写入。
+编辑剧情、地图触发器和资源引用时，先运行声明检查。用 `--chapter finale` 检查指定章节及其引用，用 `--source` 指定编辑资源目录。完整检查会核对所有章节和地图触发器。检查无需 Pillow，跳过图像、声音转换和资源写入。
 
 ```powershell
 python tools/resource_build.py check

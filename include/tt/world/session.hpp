@@ -19,7 +19,6 @@
 #include "tt/ui/field_interaction.hpp"
 #include "tt/ui/battle_interaction.hpp"
 #include "tt/render/interface_view.hpp"
-#include "tt/story/runtime.hpp"
 #include "tt/story/campaign.hpp"
 
 namespace tt {
@@ -140,7 +139,6 @@ private:
     Json events;
     Json npcScenes,npcDialogues,mapProgress;
     const std::shared_ptr<const Json> mapTriggerDefinitions;
-    StoryRuntime stories;
     Campaign campaign;
     Json battleOutcomes=Json::object();
     Scene scene;
@@ -231,7 +229,7 @@ private:
     void applyNamedActorState(const Json& instruction);
     void releaseNamedActors(const Json& instruction);
     void beginReaction(ReactionKind kind,const std::vector<std::array<int,2>>& positions);
-    void loadStoryPrograms();
+    void validateStoryContent() const;
     void applySceneParticipants(const Json& instruction);
     void restoreRetainedParty();
     void recruitForEvent(CharacterId id,bool inheritLeader=false);

@@ -7,7 +7,7 @@ from story_schema import fields, name, number
 from text_sources import hydrate_text
 
 
-def compile_project_conversations(manifest, authored, documents, source_root, bank, linker):
+def compile_project_conversations(manifest, authored, namespaces, documents, source_root, bank, linker):
     source = read_source(source_root, manifest['npc_dialogues'])
     scenes = read_source(source_root, manifest['npc_scenes'])
     fields(source, ('schema', 'groups'))
@@ -17,7 +17,7 @@ def compile_project_conversations(manifest, authored, documents, source_root, ba
     if not isinstance(source['groups'], dict) or not isinstance(scenes['maps'], dict):
         raise ValueError('NPC declarations need named groups and maps')
     if any(package.get('conversations') or package.get('npc_placements')
-           for package in (read_source(source_root, path) for path in manifest.get('packages', []))):
+           for package in namespaces if package is not authored):
         raise ValueError('NPC declarations belong in the native NPC source')
 
     def target(value):
