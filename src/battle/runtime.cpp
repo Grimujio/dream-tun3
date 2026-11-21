@@ -13,43 +13,61 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
-std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,bool allies)const {
-    const auto remembered=menuMemory.at(actor).targetSlot;
-    if(allies){
-        const auto slot=remembered&&*remembered<4?*remembered:actor;
-        if(slot<state.clock.allyCount&&state.units[slot].active)return slot;
-        return {};
+bool OriginalBattle::canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const{
+    return policy.accepts(state,actor,target);
+}
+std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,const TargetPolicy& policy) const{
+    return selectTarget(actor,policy,menuMemory.at(actor).targetSlot);
+}
+std::optional<unsigned> OriginalBattle::selectTarget(unsigned actor,const TargetPolicy& policy,
+                                                      std::optional<unsigned> remembered) const{
+    if(remembered&&policy.accepts(state,actor,*remembered))return remembered;
+    if(policy.side==TargetSide::Ally&&policy.accepts(state,actor,actor))return actor;
+    const auto eligible=policy.candidates(state,actor);
+    if(eligible.empty())return std::nullopt;
+    if(state.units[eligible.front()].ally)return eligible.front();
+    return *std::min_element(eligible.begin(),eligible.end(),[&](unsigned a,unsigned b){
+        return initialEnemyHp[a-4]<initialEnemyHp[b-4];
+    });
+}
+bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,uint8_t pressed) const{
+    const bool partySide=state.units.at(actor).ally==(policy.side==TargetSide::Ally);
+    const unsigned first=partySide?0:4;
+    unsigned seat=target>=first&&target<first+4?target-first:0;
+    const bool forward=partySide?(pressed&10)!=0:(pressed&5)==0;
+    for(unsigned i=0;i<4;++i){
+        seat=(seat+(forward?1:3))%4;
+        const unsigned candidate=first+seat;
+        if(policy.accepts(state,actor,candidate)){
+            const bool changed=target!=candidate;
+            target=candidate;
+            return changed;
+        }
     }
-    return preferredEnemy(remembered);
-}
-std::optional<unsigned> OriginalBattle::preferredEnemy(std::optional<unsigned> remembered)const {
-    auto living=[&](unsigned i){return i<8&&state.units[i].active&&state.units[i].hp&&!state.units[i].outOfFight();};
-    if(remembered&&*remembered>=4&&living(*remembered))return remembered;
-    unsigned hp=65535;std::optional<unsigned> best;
-    for(unsigned i=0;i<state.clock.enemyCount;++i)if(living(i+4)&&initialEnemyHp[i]<hp){hp=initialEnemyHp[i];best=i+4;}
-    return best;
-}
-std::optional<unsigned> OriginalBattle::resolvePartyTarget(unsigned actor,unsigned old,bool attack){
-    if(old>=8)return std::nullopt;
-    unsigned target=old;
-    if(attack){
-        // 102D70 rechecks even a still-present enemy's KO flag. 16604E only
-        // reselects a single spell/item target after its HP reaches zero.
-        auto selected=preferredEnemy(old);
-        if(!selected)return std::nullopt;
-        target=*selected;
-    }else if(old>=4&&!state.units[old].hp){
-        auto selected=preferredEnemy({});if(!selected)return std::nullopt;target=*selected;
-    }
-    if(attack||target!=old)menuMemory[actor].targetSlot=target;
-    return target;
-}
-bool OriginalBattle::moveTarget(unsigned& target,bool allies,uint8_t pressed)const {
-    unsigned old=target,slot=allies?target:target-4;
-    bool forward=allies?(pressed&10)!=0:(pressed&5)==0;
-    for(unsigned i=0;i<4;++i){slot=(slot+(forward?1:3))&3;unsigned at=allies?slot:slot+4;
-        const auto& unit=state.units[at];if(unit.active&&(allies||(unit.hp&&!unit.outOfFight()))){target=at;return target!=old;}}
     return false;
+}
+std::vector<unsigned> OriginalBattle::resolveTargets(unsigned actor,const TargetPolicy& policy,
+                                                      std::optional<unsigned> selected) const{
+    if(policy.shape==TargetShape::Group)return policy.candidates(state,actor);
+    if(!selected){
+        const auto eligible=policy.candidates(state,actor);
+        if(eligible.empty())return {};
+        return {eligible[random.spellTarget(unsigned(eligible.size()))]};
+    }
+    if(policy.accepts(state,actor,*selected,TargetUse::Resolution))return {*selected};
+    if(policy.side==TargetSide::Opponent){
+        if(const auto replacement=selectTarget(actor,policy,std::nullopt))return {*replacement};
+    }
+    return {};
+}
+TargetPolicy OriginalBattle::itemTargetPolicy(unsigned item) const{
+    const auto& definition=inventory->definitions.at("battle_items").at(item);
+    const auto& operation=definition.at("operation");
+    if(operation=="skill"||operation=="timed_modifier"||operation=="revive_full")
+        return rules.skillTargetPolicy(definition.at("skill").get<unsigned>());
+    const TargetSide side=definition.at("enemy_target").get<bool>()?TargetSide::Opponent:TargetSide::Ally;
+    const TargetShape shape=definition.at("all_targets").get<bool>()?TargetShape::Group:TargetShape::Single;
+    return {side,shape,TargetLife::Living,DepartedTarget::Reject};
 }
 std::vector<unsigned> OriginalBattle::living(bool allies) const {
     std::vector<unsigned> result;unsigned start=allies?0:4,count=allies?state.clock.allyCount:state.clock.enemyCount;
@@ -94,23 +112,28 @@ std::optional<BattleItemChoice> OriginalBattle::itemChoice(unsigned actor,Invent
     const auto& items=inventory->definitions.at("battle_items");
     if(!selected||selected->empty()||!selected->quantity||selected->item>=items.size())return std::nullopt;
     const auto& definition=items.at(selected->item);
-    if(definition.at("operation")=="unavailable")return std::nullopt;
-    return BattleItemChoice{entry,selected->item,selected->quantity,definition.at("enemy_target"),definition.at("all_targets")};
+    if(!definition.is_object()||definition.at("operation")=="unavailable")return std::nullopt;
+    const auto policy=itemTargetPolicy(selected->item);
+    if(policy.candidates(state,actor).empty())return std::nullopt;
+    return BattleItemChoice{entry,selected->item,selected->quantity,policy};
 }
 BattleCommandOptions OriginalBattle::availableCommands(unsigned actor) const {
     BattleCommandOptions options;
     if(!canChooseCommand(actor))return options;
     const auto& character=state.party[actor];
     for(auto id:character.tactics)
-        if(const auto cost=skillCost(actor,BattleSkillKind::Tactic,id))options.tactics.push_back({id,*cost});
+        if(const auto cost=skillCost(actor,BattleSkillKind::Tactic,id);cost&&
+           !rules.skillTargetPolicy(id).candidates(state,actor).empty())options.tactics.push_back({id,*cost});
     if(character.recoveryMeter>=33)
         for(auto id:rules.specialSkills(character))
-            if(skillCost(actor,BattleSkillKind::Special,id))options.special.push_back({id,0});
+            if(skillCost(actor,BattleSkillKind::Special,id)&&
+               !rules.skillTargetPolicy(id).candidates(state,actor).empty())options.special.push_back({id,0});
     if(inventory)
         for(const auto& entry:inventory->entries())
             if(!entry.empty())
                 if(const auto item=itemChoice(actor,inventory->referenceAt(entry.slot)))options.items.push_back(*item);
-    options.enabled={true,!options.tactics.empty(),!options.special.empty(),!options.items.empty(),true,canEscape()};
+    options.enabled={!TargetPolicy{}.candidates(state,actor).empty(),!options.tactics.empty(),
+                     !options.special.empty(),!options.items.empty(),true,canEscape()};
     return options;
 }
 bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
@@ -118,10 +141,11 @@ bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses)
        std::holds_alternative<BattleWait>(cmd.action)||
        std::holds_alternative<BattleItem>(cmd.action))return false;
     if(std::holds_alternative<BattleEscape>(cmd.action)&&!canEscape())return false;
-    auto validTarget=[&](std::optional<unsigned> slot){return slot&&*slot<8&&state.units[*slot].active;};
-    if(const auto* attack=std::get_if<BattleAttack>(&cmd.action);attack&&!validTarget(attack->target))return false;
+    if(const auto* attack=std::get_if<BattleAttack>(&cmd.action);attack&&
+       (!attack->target||!canTarget(cmd.actor,*attack->target,TargetPolicy{})))return false;
     if(const auto* skill=std::get_if<BattleSkill>(&cmd.action);skill&&
-       (!validTarget(skill->target)||!skillCost(cmd.actor,skill->kind,skill->id)))return false;
+       (!skill->target||!skillCost(cmd.actor,skill->kind,skill->id)||
+        !canTarget(cmd.actor,*skill->target,rules.skillTargetPolicy(skill->id))))return false;
     if(deferUntilMenuCloses){
         if(menuCommand)return false;
         menuCommand=cmd;return true;
@@ -135,7 +159,7 @@ bool OriginalBattle::queueAlly(const BattleCommand& cmd){
 }
 bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
     const auto selected=itemChoice(actor,entry);
-    if(!selected||target>=8||!state.units[target].active||state.units[target].ally==selected->enemyTarget)return false;
+    if(!selected||!canTarget(actor,target,selected->targets))return false;
     if(deferUntilMenuCloses&&menuCommand)return false;
     const auto reservation=inventory->reserve(selected->entry.slot);
     if(!reservation)throw std::runtime_error("Validated battle item could not be reserved");
@@ -178,14 +202,12 @@ void OriginalBattle::executeItem(unsigned actor,BattleItem& action){
     const unsigned item=action.reservation.item;
     inventory->spend(action.reservation);action.reservation={};
     const auto& definition=inventory->definitions.at("battle_items").at(item);
-    const std::string operation=definition.at("operation");bool enemy=definition.at("enemy_target");
-    std::vector<unsigned> selected;
-    if(definition.at("all_targets").get<bool>()){
-        for(unsigned i=enemy?4:0,end=enemy?4+state.clock.enemyCount:state.clock.allyCount;i<end;++i)if(state.units[i].active&&!state.units[i].unavailable())selected.push_back(i);
-    }else{
-        auto target=resolvePartyTarget(actor,action.target,false);if(!target)return;
-        selected={*target};
-    }
+    const std::string operation=definition.at("operation");
+    const auto policy=itemTargetPolicy(item);
+    const auto selected=resolveTargets(actor,policy,action.target);
+    if(selected.empty())return;
+    if(selected.front()!=action.target&&policy.shape==TargetShape::Single)
+        menuMemory[actor].targetSlot=selected.front();
     if(operation=="heal_hp"||operation=="heal_mp"||operation=="heal_both"){
         pendingItem=PendingItem{item,selected};
         if(selected.size()==1&&view.itemEffect(state,item,selected.front())){
@@ -220,6 +242,11 @@ void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vecto
 void OriginalBattle::resolvePendingSkill(){
     if(!pendingSkill||!reached(BattleCue::SkillImpact))return;
     auto pending=std::move(*pendingSkill);pendingSkill.reset();
+    const auto policy=rules.skillTargetPolicy(pending.skill);
+    pending.targets.erase(std::remove_if(pending.targets.begin(),pending.targets.end(),[&](unsigned target){
+        return !policy.accepts(state,pending.actor,target,TargetUse::Resolution);
+    }),pending.targets.end());
+    if(pending.targets.empty())return;
     std::vector<unsigned> deadTargets;for(auto target:pending.targets)if(state.units[target].ally&&state.units[target].down())deadTargets.push_back(target);
     if(pending.fullRevive){
         for(auto target:deadTargets){auto& unit=state.units[target];unit.revive();state.clock.resume(target);
@@ -254,29 +281,29 @@ void OriginalBattle::execute(unsigned actor){
         if(unit.mp<cost)return;
         unit.mp=uint16_t(unit.mp-cost);
         if(cast->kind==BattleSkillKind::Special){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
-        const std::string operation=skill.at("operation");
-        bool beneficial=operation=="heal_hp"||operation=="cure_status"||operation=="revive"||operation=="smoke_escape";
-        if(operation=="timed_modifier"){const auto name=skill.at("modifier").get<std::string>();beneficial=name=="attack_boost"||name=="defense_boost"||name=="haste";}
-        std::vector<unsigned> selected;
-        if(skill.at("all_targets_mask_bit").get<bool>()){
-            unsigned begin=(beneficial?unit.ally:!unit.ally)?0:4,count=begin?state.clock.enemyCount:state.clock.allyCount;
-            for(unsigned i=begin;i<begin+count;++i)if(state.units[i].active&&(operation=="revive"||!state.units[i].unavailable()))selected.push_back(i);
-        }else{
-            if(unit.ally){
-                auto target=resolvePartyTarget(actor,cast->target.value(),false);if(!target)return;
-                selected={*target};
-            }
-            else{auto options=living(beneficial?unit.ally:!unit.ally);if(options.empty())return;selected={options[random.spellTarget(unsigned(options.size()))]};}
-        }
+        const auto policy=rules.skillTargetPolicy(cast->id);
+        const auto selected=resolveTargets(actor,policy,cast->target);
         if(selected.empty())return;
+        if(cast->target&&policy.shape==TargetShape::Single&&*cast->target!=selected.front())
+            menuMemory[actor].targetSlot=selected.front();
         presentSkill(actor,cast->id,selected,false);
         return;
     }
     const auto& attack=std::get<BattleAttack>(action);
     auto samples=random.attack();
     bool confused=unit.ailment.has(CombatStatus::Confusion);unsigned target;
-    if(unit.ally&&!confused){auto selected=resolvePartyTarget(actor,attack.target.value_or(4),true);if(!selected)return;target=*selected;}
-    else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[samples.targetIndex(unsigned(options.size()),confused)];}
+    TargetPolicy attackTargets;
+    if(confused)attackTargets.side=TargetSide::Ally;
+    if(unit.ally&&!confused){
+        const auto selected=selectTarget(actor,attackTargets,attack.target);
+        if(!selected)return;
+        target=*selected;
+        menuMemory[actor].targetSlot=target;
+    }else{
+        const auto eligible=attackTargets.candidates(state,actor);
+        if(eligible.empty())return;
+        target=eligible[samples.targetIndex(unsigned(eligible.size()),confused)];
+    }
     auto& defender=state.units[target];
     if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch);
     else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).at("level").get<unsigned>(),samples,scratch);
@@ -519,7 +546,7 @@ void OriginalBattle::step(uint8_t pressed){
         }
         state.clock.step(state.units,actions);
         for(unsigned i=0;i<state.clock.allyCount;++i){auto& c=state.party[i];if(c.recoveryMeter<33&&c.recoveryQueue){--c.recoveryQueue;++c.recoveryMeter;}}
-        rules.chooseEnemyAction(state.clock,state.units,state.party,actions,random);
+        rules.chooseEnemyAction(state,actions,random);
         if(!active){if(reached(BattleCue::EffectsComplete)){checkOutcome();if(phase==BattlePhase::Running){active=state.clock.acquire();if(active)startPresentation(*active);}}}
         else stepPresentation(*active);
     }catch(const std::exception& e){error=e.what();}

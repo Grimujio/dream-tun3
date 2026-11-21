@@ -116,6 +116,49 @@ int main(int argc,char** argv){try{
         for(unsigned frame=0;frame<60&&!world.battle().state.units[0].guarding;++frame)world.step(0);
         check(world.battle().state.units[0].guarding&&world.failure().empty(),"Guard did not execute through the menu");
     }
+    for(unsigned skill:{13u,4u}){
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        auto& battle=tt::WorldScenarioTestAccess::runtime(world);
+        battle.state.party[0].tactics.fill(uint8_t(skill));
+        battle.state.units[0].hp=1;
+        battle.state.units[1].hp=1;
+        battle.state.units[2].knockOut();
+        battle.state.clock.remove(2);
+        const auto policy=battle.rules.skillTargetPolicy(skill);
+        const auto expected=skill==13?std::vector<unsigned>{2}:std::vector<unsigned>{0,1};
+        check(policy.candidates(battle.state,0)==expected,"Living/group and revival target candidates overlapped");
+        settle();tap(64);tap(64);
+        check(world.battleMenu().stage==tt::BattleMenuStage::List,"Target fixture could not open the tactic list");
+        tap(64);
+        if(skill==13){
+            check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target==2,
+                  "Revival did not select the down ally");
+            tap(64);
+        }
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(0);
+        check(battle.actionsCompleted==1&&world.failure().empty(),"Targeted skill did not execute");
+        if(skill==13)check(!battle.state.units[2].down()&&battle.state.units[2].hp>0&&battle.state.units[1].hp==1,
+                           "Revive changed the wrong unit");
+        else check(battle.state.units[0].hp>1&&battle.state.units[1].hp>1&&battle.state.units[2].down(),
+                   "Group healing did not respect the eligible ally set");
+    }
+    {
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        auto& battle=tt::WorldScenarioTestAccess::runtime(world);
+        check(battle.state.clock.enemyCount>=2,"Stale target fixture needs two enemies");
+        settle();tap(64);tap(64);
+        const auto departed=world.battleMenu().target;
+        battle.state.units[departed].depart();
+        battle.state.clock.remove(departed);
+        check(!world.battleCommand({0,tt::BattleAttack{departed}}),"Command confirmed a departed target");
+        world.step(64);settle();
+        check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target!=departed&&
+              !battle.state.clock.queued(0),"Stale confirmation did not move the cursor without committing");
+        tap(64);
+        check(battle.state.clock.queued(0),"Replacement target could not be confirmed");
+    }
     // Normal clocks and opponents: commands enter through held confirm only.
     // This is an isolated battle fixture, not a route or injected progress.
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};

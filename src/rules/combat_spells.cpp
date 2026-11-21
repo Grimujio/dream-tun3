@@ -19,7 +19,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
     }
     const unsigned potency=definition.at(heal?"healing_base_power":"offensive_base_power");
     const unsigned total=combat_arithmetic::cyclicValue(intelligence+potency);
-    const bool all=definition.at("all_targets_mask_bit").get<bool>();
+    const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
     const unsigned perTarget=all?total/unsigned(targets.size()):total;
     unsigned element=heal?0:definition.at("offensive_element").get<unsigned>();

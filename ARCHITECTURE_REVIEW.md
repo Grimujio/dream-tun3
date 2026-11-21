@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C20
-
-**统一技能目标生成与验证**
-
-- 目标：菜单、AI、排队和效果执行共享 TargetPolicy，明确目标失效时的既定处理。
-- 问题：单体/全体、敌我及存活目标在菜单、执行、效果分支重复选择。
-- 定位：`src/rules/combat_effects.cpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
-- 方案：用统一 TargetPolicy 生成并验证目标，排队与执行明确处理失效目标；接入 AI 与菜单。
-- 清理：删除菜单/AI/执行各自枚举目标的重复条件链。
-- 前置：—。
-- 验收：死亡、逃离、全体、复活和目标失效场景；技能与菜单组件。
-- 提交：`refactor(skills): centralize target policies`。
-
 ## C21
 
 **世界交互使用窄查询与操作**
@@ -127,7 +114,7 @@
 - 定位：`include/tt/original_combat.hpp; src/rules/combat_rules.cpp`。
 - 方案：编译阶段检查静态契约，加载时一次构建共享只读 EnemyDefinition/SkillDefinition 等类型化目录和索引；切换战斗/AI/表现实际消费者，移除运行时字符串 JSON 查询及公开可变 data。
 - 清理：删除公开可变 data 与业务字符串 JSON 查询，不保留查不到新目录时读旧 JSON 的回退。
-- 前置：C20。
+- 前置：—。
 - 验收：坏编辑定义在编译阶段定位；运行期直接查询只读类型化数据，战斗/AI/技能定向组件保持行为。 规则/AI/表现无旧 JSON 回退。
 - 提交：`refactor(content): type combat definitions`。
 

@@ -2,6 +2,7 @@
 #include "tt/battle/command.hpp"
 #include "tt/core/content.hpp"
 #include "tt/rules/random.hpp"
+#include "tt/rules/combat_targets.hpp"
 #include "tt/original_character_catalog.hpp"
 #include <array>
 #include <bitset>
@@ -151,13 +152,12 @@ public:
     std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
         const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false) const;
     bool escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const;
+    TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
         const CombatRandom& random,bool fromItem=false) const;
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
         const CombatRandom& random) const;
-    std::optional<unsigned> chooseEnemyAction(CombatClock& clock,std::array<CombatUnit,8>& units,
-        const std::array<CharacterCombatData,4>& party,BattleActions& actions,
-        const CombatRandom& random) const;
+    std::optional<unsigned> chooseEnemyAction(CombatSetup& state,BattleActions& actions,const CombatRandom& random) const;
 private:
     std::string resourceIdentity;
     OriginalCharacterCatalog catalog;

@@ -74,7 +74,7 @@ int main(int argc,char** argv){try{
                 }
                 world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
             }
-            for(auto actor:battle.readyAllies())if(const auto target=battle.preferredTarget(actor,false))
+            for(auto actor:battle.readyAllies())if(const auto target=battle.preferredTarget(actor,{}))
                 world.battleCommand({actor,tt::BattleAttack{*target}});
         }
         wasBattle=world.battling();world.step(frames%17?0:64);
@@ -101,7 +101,7 @@ int main(int argc,char** argv){try{
                 check(world.battle().state.characterOrder()==std::array<uint8_t,4>{2,3,4,5},
                       "Arrow story battle did not follow the non-Liu formal team order");
             }
-            for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,false))
+            for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,{}))
                 world.battleCommand({actor,tt::BattleAttack{*target}});
         }
         arrowWasBattle=world.battling();world.step(arrowFrames%17?0:64);

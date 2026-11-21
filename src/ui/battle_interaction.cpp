@@ -90,13 +90,10 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
     std::optional<BattleItemChoice> item;
     if(menu.command==BattleCommandKind::Item&&menu.itemIndex<menu.listEntries.size())
         item=battle.itemChoice(menu.actor,menu.listEntries[menu.itemIndex]);
-    bool allies=false;
-    if(menu.command==BattleCommandKind::Tactic&&skill){
-        const auto& definition=battle.rules.data.at("skills").at(skill);const auto operation=definition.at("operation").get<std::string>();
-        allies=operation=="heal_hp"||operation=="cure_status"||operation=="revive"||operation=="smoke_escape";
-        if(operation=="timed_modifier"){auto modifier=definition.at("modifier").get<std::string>();allies=modifier=="defense_boost"||modifier=="attack_boost"||modifier=="haste";}
-    }
-    if(item)allies=!item->enemyTarget;
+    std::optional<TargetPolicy> policy;
+    if(menu.command==BattleCommandKind::Attack)policy=TargetPolicy{};
+    else if(item)policy=item->targets;
+    else if(skill)policy=battle.rules.skillTargetPolicy(skill);
     auto queue=[&](bool rememberTarget){
         const bool deferred=menu.command!=BattleCommandKind::Attack;
         bool accepted=false;
@@ -108,23 +105,33 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
         if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.targetSlot=menu.target;if(item){memory.item=uint8_t(item->id);memory.itemEntry=item->entry;}else if(choosingSkill)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(0x807e);
     };
     bool targetEntered=false;
-    const bool noTarget=item?item->allTargets:skill&&battle.rules.data.at("skills").at(skill).at("all_targets_mask_bit").get<bool>();
-    if(menu.stage==BattleMenuStage::Target&&initialStage==BattleMenuStage::List&&noTarget&&!ready.empty()){
-        menu.target=allies?menu.actor:battle.preferredTarget(menu.actor,false).value_or(4);queue(false);confirm=false;
+    const auto cancelTarget=[&]{
+        menu.stage=menu.command==BattleCommandKind::Attack?BattleMenuStage::Command:BattleMenuStage::List;
+        battle.targetMenuInitialized=false;confirm=false;
+    };
+    if(menu.stage==BattleMenuStage::Target&&!policy)cancelTarget();
+    if(menu.stage==BattleMenuStage::Target&&initialStage==BattleMenuStage::List&&policy->shape==TargetShape::Group&&!ready.empty()){
+        if(const auto selected=battle.preferredTarget(menu.actor,*policy)){menu.target=*selected;queue(false);confirm=false;}
+        else cancelTarget();
     }else if(menu.stage==BattleMenuStage::Target&&!ready.empty()&&!battle.targetMenuInitialized&&initialStage==BattleMenuStage::Target){
         // A command/list confirmation sets the target-mode bit and returns.
         // Its first target initialization runs on the following menu call,
         // retaining the animated command/list cursor until then and ignoring input.
-        auto selected=battle.preferredTarget(menu.actor,allies);
+        auto selected=battle.preferredTarget(menu.actor,*policy);
         if(selected){menu.target=*selected;battle.targetMenuInitialized=true;targetEntered=true;}
-        else {menu.stage=menu.command==BattleCommandKind::Attack?BattleMenuStage::Command:BattleMenuStage::List;confirm=false;}
+        else cancelTarget();
     }
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&!targetEntered&&!ready.empty()){
-        bool deadEnemy=!allies&&(!battle.state.units[menu.target].hp||battle.state.units[menu.target].outOfFight());
-        if(deadEnemy){if(battle.moveTarget(menu.target,false,pressed))requestAudio(0x809a);confirm=false;}
+        if(!battle.canTarget(menu.actor,menu.target,*policy)){
+            if(battle.moveTarget(menu.actor,menu.target,*policy,pressed))requestAudio(0x809a);
+            else cancelTarget();
+            confirm=false;
+        }
         else if(confirm||(menu.command==BattleCommandKind::Attack&&(held&0x60)&&++battle.menuConfirmRepeat>8))confirm=true;
-        else if(pressed&16){menu.stage=menu.command==BattleCommandKind::Attack?BattleMenuStage::Command:BattleMenuStage::List;battle.targetMenuInitialized=false;confirm=false;}
-        else if(pressed&(allies||menu.command==BattleCommandKind::Attack?15:12)){if(battle.moveTarget(menu.target,allies,pressed))requestAudio(0x809a);}
+        else if(pressed&16)cancelTarget();
+        else if(pressed&(policy->side==TargetSide::Ally||menu.command==BattleCommandKind::Attack?15:12)){
+            if(battle.moveTarget(menu.actor,menu.target,*policy,pressed))requestAudio(0x809a);
+        }
     }
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&confirm&&!targetEntered&&!ready.empty()){
         queue(true);

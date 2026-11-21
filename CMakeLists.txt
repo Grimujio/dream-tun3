@@ -80,6 +80,7 @@ add_library(tunshi_core
   src/rules/combat_settlement.cpp
   src/rules/combat_spells.cpp
   src/rules/combat_effects.cpp
+  src/rules/combat_targets.cpp
   src/inventory/inventory.cpp
   src/inventory/economy.cpp
   src/battle/runtime.cpp

@@ -24,14 +24,10 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem) const {
     if(casterSlot>=8||!state.units[casterSlot].active)throw std::runtime_error("Inactive spell caster");
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell targets");
-    for(auto slot:targets){
-        if(slot>=8)throw std::runtime_error("Inactive spell target");
-        const auto& target=state.units[slot];
-        // 1660DC checks the saved HP word. Escaped enemies retain it until the
-        // queued spell resolves; settlement leaves the departed unit alone.
-        const bool escapedEnemy=slot>=4&&slot<4u+state.clock.enemyCount&&!target.ally&&target.enemyId&&target.escaped()&&target.hp;
-        if(!target.active&&!escapedEnemy)throw std::runtime_error("Inactive spell target");
-    }
+    const auto policy=skillTargetPolicy(skill);
+    if(policy.shape==TargetShape::Single&&targets.size()!=1)throw std::runtime_error("Single spell target required");
+    for(auto slot:targets)
+        if(!policy.accepts(state,casterSlot,slot,TargetUse::Resolution))throw std::runtime_error("Invalid spell target for policy");
     const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
     auto& caster=state.units[casterSlot];SpellResolution result;
     auto character=[&](unsigned slot)->CharacterCombatData&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};

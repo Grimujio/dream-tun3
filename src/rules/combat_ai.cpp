@@ -14,9 +14,11 @@ EnemyDecision decodeEnemyDecision(unsigned entry){
     throw std::runtime_error("Invalid enemy decision");
 }
 }
-std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& clock,
-    std::array<CombatUnit,8>& units,const std::array<CharacterCombatData,4>& party,
-    BattleActions& actions,const CombatRandom& random) const {
+std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& state,BattleActions& actions,
+                                                               const CombatRandom& random) const {
+    auto& clock=state.clock;
+    auto& units=state.units;
+    const auto& party=state.party;
     unsigned slot=4;
     while(slot<8&&(!clock.ready(slot)||clock.queued(slot)))++slot;
     if(slot==8)return std::nullopt;
@@ -34,7 +36,8 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& cloc
         const auto& skills=definition.at("skills");
         if(skills.empty())throw std::runtime_error("Enemy skill action has no skill list");
         const unsigned id=skills.at(skills.size()==1?0:random.enemyDecision(unsigned(skills.size())));
-        if(data.at("skills").at(id).at("battle_mp_cost").get<unsigned>()<=unit.mp)
+        if(data.at("skills").at(id).at("battle_mp_cost").get<unsigned>()<=unit.mp&&
+           !skillTargetPolicy(id).candidates(state,slot).empty())
             action=BattleSkill{BattleSkillKind::Tactic,id,std::nullopt};
     }
     clock.select(slot,action,actions);

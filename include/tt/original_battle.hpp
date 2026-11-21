@@ -15,7 +15,7 @@ struct BattleSkillChoice {unsigned id=0,cost=0;};
 struct BattleItemChoice {
     InventoryEntryReference entry;
     unsigned id=0,quantity=0;
-    bool enemyTarget=false,allTargets=false;
+    TargetPolicy targets;
 };
 struct BattleCommandOptions {
     std::array<bool,6> enabled{};
@@ -50,8 +50,9 @@ public:
     uint8_t menuConfirmRepeat=0;
     OriginalBattleCursor menuCursor,enemyCursor;
     OriginalBattleMenuPresentation menuPresentation;
-    std::optional<unsigned> preferredTarget(unsigned actor,bool allies)const;
-    bool moveTarget(unsigned& target,bool allies,uint8_t pressed)const;
+    std::optional<unsigned> preferredTarget(unsigned actor,const TargetPolicy& policy) const;
+    bool moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,uint8_t pressed) const;
+    bool canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const;
     explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
     void beginPrepared(CombatSetup candidate,CombatRandom clock);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
@@ -76,8 +77,9 @@ private:
     bool canEscape() const;
     std::optional<unsigned> skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const;
     bool queueAlly(const BattleCommand& command);
-    std::optional<unsigned> preferredEnemy(std::optional<unsigned> remembered)const;
-    std::optional<unsigned> resolvePartyTarget(unsigned actor,unsigned target,bool attack);
+    TargetPolicy itemTargetPolicy(unsigned item) const;
+    std::optional<unsigned> selectTarget(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> remembered) const;
+    std::vector<unsigned> resolveTargets(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> selected) const;
     BattleActions actions{};
     std::optional<unsigned> active;
     std::optional<BattleCommand> menuCommand;

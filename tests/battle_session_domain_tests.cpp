@@ -28,7 +28,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     check(rules.specialSkills(runtime.state.party[1])==std::vector<unsigned>({82,86}),"Huang Zhong received another character's skills");
     check(rules.specialSkills(runtime.state.party[2])==std::vector<unsigned>({79}),"Kongming received another character's skills");
     for(unsigned slot=0;slot<3;++slot)
-        check(runtime.preferredTarget(slot,true)==slot,"Default ally target was selected using a presentation identity");
+        check(runtime.preferredTarget(slot,{tt::TargetSide::Ally})==slot,"Default ally target was selected using a presentation identity");
     const std::array<unsigned,2> own{84,82},other{82,84};
     std::array<bool,2> queued{};
     for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2&&runtime.error.empty();++frame){
@@ -66,7 +66,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
             if(!cast){
                 cast=battle.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,actor}});
             }else{
-                const auto target=runtime.preferredTarget(actor,false);
+                const auto target=runtime.preferredTarget(actor,{});
                 if(target&&battle.command({actor,tt::BattleAttack{*target}}))attacked=true;
             }
         }
@@ -120,7 +120,7 @@ void enemyCommands(const tt::Content& content){
         state.units[4].mp=100;
         state.clock.markReady(4);
         tt::BattleActions actions;
-        check(rules.chooseEnemyAction(state.clock,state.units,state.party,actions,{})==4&&state.clock.queued(4),
+        check(rules.chooseEnemyAction(state,actions,{})==4&&state.clock.queued(4),
               "AI decision did not enqueue an action");
         if(decision==0)check(std::holds_alternative<tt::BattleAttack>(actions[4]),"AI did not queue an attack");
         if(decision==1)check(std::holds_alternative<tt::BattleWait>(actions[4]),"AI wait was reinterpreted as an attack");
@@ -144,7 +144,7 @@ public:
         return reached?tt::BattleFeedback::Reached:tt::BattleFeedback::Pending;
     }
 };
-void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRules& rules){
+void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRules& rules,bool targetFalls=false){
     tt::PartyRoster party(rules);
     party.recruit(1);
     party.replaceRecord(1,rules.createCharacter(1,60));
@@ -155,7 +155,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
     while(runtime.phase==tt::BattlePhase::Opening)battle.step();
     for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty()&&runtime.error.empty();++frame)battle.step();
-    const auto target=runtime.preferredTarget(0,false);
+    const auto target=runtime.preferredTarget(0,{});
     check(target&&battle.command({0,tt::BattleAttack{target}}),"Could not queue feedback fixture attack");
     for(unsigned frame=0;frame<80&&runtime.actionStage()!=tt::BattleActionStage::SwingHit&&runtime.error.empty();++frame)battle.step();
     check(runtime.actionStage()==tt::BattleActionStage::SwingHit,"Controlled playback did not reach contact");
@@ -168,10 +168,20 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     const auto pixels=runtime.render();
     check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.snapshot()==random.snapshot()&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
           "Rendering advanced the controlled battle");
+    auto impact=target;
+    if(targetFalls){
+        runtime.state.units[*target].knockOut();
+        runtime.state.units[*target].active=false;
+        runtime.state.clock.remove(*target);
+        impact=runtime.preferredTarget(0,{});
+        check(impact&&impact!=target,"Knockout fixture had no eligible replacement");
+    }
+    const auto impactHp=runtime.state.units[*impact].hp;
     playback.contact=true;
     playback.complete=false;
     battle.step();
-    check(runtime.state.units[*target].hp<hp,"Contact feedback did not apply attack damage");
+    check(runtime.menuMemory[0].targetSlot==impact&&runtime.state.units[*impact].hp<impactHp,
+          "Contact feedback did not apply attack damage to the valid target");
     for(unsigned frame=0;frame<12;++frame)battle.step();
     check(runtime.actionStage()==tt::BattleActionStage::Effects&&runtime.actionsCompleted==0,
           "Attack completed before effects feedback");
@@ -250,5 +260,6 @@ int main(int argc,char** argv){try{
     for(unsigned level:{25u,98u,99u})battleGrowth(content,rules,level);
     enemyCommands(content);
     presentationFeedback(content,rules);
+    presentationFeedback(content,rules,true);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
