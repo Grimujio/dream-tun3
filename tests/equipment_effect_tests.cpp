@@ -42,10 +42,10 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     rules.settle(unit,&character,6553,tt::CombatChange::DamageHp);
     check(character.recoveryQueue==0&&character.recoveryCarry==4,"Recovery carry changed at the rollover boundary");
     tt::AttackScratch attack;attack.hit=true;attack.power=65535;
-    tt::ReferenceRandom random{};
-    rules.damage(unit,&character,random,attack,0);
+    tt::CombatRandom random{};
+    rules.damage(unit,&character,random.attack(),attack);
     check(attack.damage==999,"Direct damage exceeded its cap");
-    auto battle=rules.prepareBattle(512,0,{{character,0,false}},{},0);
+    auto battle=rules.prepareBattle(512,0,{{character,0,false}},{});
     // Exercise an enemy ID band beyond the chance table without changing the
     // authored target's HP or enemy database entry.
     battle.units[4].enemyId=100;
@@ -55,7 +55,7 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     while(skill<skills.size()&&skills.at(skill).at("operation")!="instant_ko")++skill;
     check(skill<skills.size(),"Assassination skill missing");
     bool rejected=false;
-    try{rules.resolveSkill(battle,0,skill,{4},{},0);}
+    try{rules.resolveSkill(battle,0,skill,{4},{});}
     catch(const std::runtime_error& error){rejected=std::string(error.what())=="Effect chance band outside source table";}
     check(rejected,"Assassination read beyond the source chance table");
 }
@@ -106,11 +106,11 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
           "Shared equipment stats did not isolate the authored defense contribution");
     tt::CombatUnit defender;defender.ally=defender.active=true;
     tt::AttackScratch attack;attack.hit=true;attack.power=999;
-    tt::ReferenceRandom random;
-    rules.damage(defender,&character,random,attack,0,0);
+    tt::CombatRandom random;
+    rules.damage(defender,&character,random.attack(),attack,0);
     check(attack.damage==999-uint16_t(character.defense+after.defense),"Damage did not consume shared base defense");
     attack={};attack.hit=true;attack.power=999;defender.defenseBoost=1;
-    rules.damage(defender,&character,random,attack,0,0);
+    rules.damage(defender,&character,random.attack(),attack,0);
     check(attack.damage==999-uint16_t((character.defense+after.defense)*120/100),"Battle defense boost changed the shared base contribution");
 
     tt::WorldSession world(content);world.newGame();
@@ -177,7 +177,7 @@ int main(int argc,char** argv){try{
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second)==90,"Element-specific passive not applied");
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
     // Real spell amount kernel: armor and original mount grant a single 50% resistance.
-    auto setup=rules.prepareBattle(512,0,{{character,0,false}},{},0);
+    auto setup=rules.prepareBattle(512,0,{{character,0,false}},{});
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
     auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).at(0);};
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
@@ -198,14 +198,14 @@ int main(int argc,char** argv){try{
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
-            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{},0);unprotected.units[4].enemyId=138;
-            const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed)};
-            const auto result=rules.resolveSkill(unprotected,4,skill,{0},random,uint8_t(seed));
+            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{});unprotected.units[4].enemyId=138;
+            const tt::CombatRandom random(uint16_t(seed*257));
+            const auto result=rules.resolveSkill(unprotected,4,skill,{0},random);
             const bool applied=operation=="instant_ko"?!result.changes.empty():unprotected.units[0].ailment.present();
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
-            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{},0);protectedState.units[4].enemyId=138;
-            const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random,uint8_t(seed));
+            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{});protectedState.units[4].enemyId=138;
+            const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random);
             check(blocked.changes.empty()&&blocked.misses.empty()&&!protectedState.units[0].ailment.present(),"Inherited immunity failed or produced an extra notice");
             verified=true;
         }
@@ -216,7 +216,7 @@ int main(int argc,char** argv){try{
     // Production runtime attack -> actual HP loss -> one reflected settlement.
     tt::OriginalBattle battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
     character.equipment={};character.equipment[3]=410;
-    battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{},0),{});
+    battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{}),{});
     while(battle.phase==tt::BattlePhase::Opening)battle.step();
     battle.rules.data["enemies"][0]["attack"]=200; // Explicit isolated attacker-strength fixture.
     battle.state.units[4].hp=500;for(unsigned slot=0;slot<8;++slot)if(slot!=4)battle.state.clock.pause(slot);

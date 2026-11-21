@@ -12,16 +12,18 @@ int main(int argc,char** argv){try{
         row["rows"]=tt::Json::array({{1,80,80},{1,104,112},{1,128,144},{1,152,176}});
     std::vector<tt::BattleParticipant> party;
     for(unsigned id=1;id<=4;++id)party.push_back({rules.createCharacter(id,40),id-1,false});
-    const auto prepared=rules.prepareBattle(512,0,party,{},0);
+    const auto prepared=rules.prepareBattle(512,0,party,{});
     check(prepared.clock.allyCount==4&&prepared.clock.enemyCount==4,"Group fixture is not four versus four");
     for(bool targetAllies:{false,true})for(unsigned skill:{21u,22u,25u,26u,28u}){
         const std::vector<unsigned> targets=targetAllies?std::vector<unsigned>{0,1,2,3}:std::vector<unsigned>{4,5,6,7};
         const unsigned caster=targetAllies?4:0;unsigned mixed=0,successes=0;std::set<unsigned> durations;
         for(unsigned seed=0;seed<128;++seed){
-            auto state=prepared,replay=prepared;const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed*7)};
-            const auto result=rules.resolveSkill(state,caster,skill,targets,random,uint8_t(seed*3));
-            const auto repeated=rules.resolveSkill(replay,caster,skill,targets,random,uint8_t(seed*3));
+            auto state=prepared,replay=prepared;const auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+            const auto startRandom=random.snapshot();
+            const auto result=rules.resolveSkill(state,caster,skill,targets,random);
+            const auto repeated=rules.resolveSkill(replay,caster,skill,targets,random);
             check(result.misses==repeated.misses,"Same cast seed changed misses");
+            check(random.snapshot()==startRandom,"Status sampling advanced the combat stream");
             unsigned affected=0;
             for(auto target:targets){
                 const auto& unit=state.units[target];const auto& again=replay.units[target];
@@ -43,19 +45,19 @@ int main(int argc,char** argv){try{
         tt::BattleActions actions{};
         state.clock.markReady(0);
         check(state.clock.queueAlly(0,tt::BattleAttack{4},actions),"Could not queue the ally in the sleep fixture");
-        const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed*7)};
-        rules.resolveSkill(state,4,28,{0},random,uint8_t(seed*3));
+        const auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+        rules.resolveSkill(state,4,28,{0},random);
         auto& ally=state.units[0];
         slept=ally.ailment.has(tt::CombatStatus::Sleep);
         if(!slept)continue;
         check(!ally.canChoose()&&!ally.down()&&!state.clock.ready(0)&&!state.clock.queued(0)&&!state.clock.paused(0),
               "Sleep did not interrupt the queue or incorrectly removed the ally from battle");
-        rules.resolveSkill(state,1,6,{0},random,0);
+        rules.resolveSkill(state,1,6,{0},random);
         check(ally.canChoose()&&!ally.ailment.present(),"Cure did not clear sleep and restore command eligibility");
         check(rules.settle(ally,&state.party[0],ally.hp,tt::CombatChange::DamageHp)&&ally.down()&&!ally.canChoose(),
               "Lethal damage did not mark the ally down");
         state.clock.remove(0);
-        const auto revived=rules.resolveSkill(state,1,13,{0},random,0);
+        const auto revived=rules.resolveSkill(state,1,13,{0},random);
         check(!state.clock.paused(0)&&ally.canChoose()&&revived.changes.size()==1,"Revive did not restore clock eligibility");
     }
     check(slept,"Sleep fixture never hit");

@@ -5,30 +5,28 @@
 
 namespace tt {
 namespace {
-void randomizeOpening(CombatSetup& setup,const ReferenceRandom& clock,uint8_t raster){
+void randomizeOpening(CombatSetup& setup,OpeningSamples samples){
     // A battle-local stream gives each combatant a separate draw without consuming
     // action or loot randomness. The same encounter input remains reproducible.
-    uint32_t seed=0x9e3779b9u^(uint32_t(clock.frame)<<16)^(uint32_t(clock.accumulator)<<8)^raster;
-    auto roll=[&](unsigned count){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed%count;};
     std::array<unsigned,4> allies{};unsigned count=0;
     for(unsigned slot=0;slot<setup.units.size();++slot){
         const auto& unit=setup.units[slot];
         if(!unit.active||!unit.hp)continue;
-        setup.clock.meters[slot]=uint8_t(1+roll(32));
+        setup.clock.meters[slot]=uint8_t(1+samples.index(32));
         if(unit.ally)allies[count++]=slot;
     }
     // Select distinct living allies, rather than always favoring formation slots.
     for(unsigned i=0;i<std::min(count,2u);++i){
-        std::swap(allies[i],allies[i+roll(count-i)]);
+        std::swap(allies[i],allies[i+samples.index(count-i)]);
         auto& meter=setup.clock.meters[allies[i]];
-        if(meter<17)meter=uint8_t(17+roll(16));
+        if(meter<17)meter=uint8_t(17+samples.index(16));
     }
 }
 }
 
 CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     const std::vector<BattleParticipant>& participants,
-    const ReferenceRandom& random,uint8_t raster) const {
+    const CombatRandom& random) const {
     CombatSetup result;
     if(participants.empty()||participants.size()>4)throw std::runtime_error("Invalid combat participant count");
     std::set<unsigned> identities;unsigned previousPosition=0;bool first=true;
@@ -46,15 +44,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     if(kind>=76)throw std::runtime_error("Battle kind out of range");
     result.kind=uint8_t(kind);result.music=data.at("battle_music").at(kind);
     unsigned choices=data.at("formation_choice_counts").at(kind);
-    if(choices){
-        unsigned sum=0,value=(raster&2)?random.frame:random.accumulator;
-        bool found=false;
-        for(unsigned trial=0;trial<512;++trial){
-            sum=(sum+raster+value)&255;value=(value+1)&255;
-            if(sum<choices){result.choice=uint8_t(sum);found=true;break;}
-        }
-        if(!found)throw std::runtime_error("Formation sampler did not converge");
-    }
+    if(choices)result.choice=uint8_t(random.formationChoice(choices));
     const Json* enemyFormation=nullptr;
     for(const auto& entry:data.at("formations").at("formations"))if(entry.at("kind")==kind&&entry.at("choice")==result.choice){enemyFormation=&entry;break;}
     if(!enemyFormation)throw std::runtime_error("Unresolved original formation kind="+std::to_string(kind)+" choice="+std::to_string(result.choice));
@@ -80,7 +70,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.y[i+4]=row.at(1);result.x[i+4]=row.at(2);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
     }
-    randomizeOpening(result,random,raster);
+    randomizeOpening(result,random.opening());
     return result;
 }
 }

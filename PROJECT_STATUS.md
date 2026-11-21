@@ -2,27 +2,26 @@
 
 ## 当前实现
 
-资源编译将装备智力解码成有符号值，战斗资源契约为 schema 2。伤害、治疗、耗魔和蓄力按明确的整数取整、上限和原有回绕规则计算。暗杀命中列沿用敌人编号分档，未定义的表外档位保留明确拒绝。下一项为 C19。
+战斗随机对象拥有采样状态。入场、攻防、AI 和技能使用具名采样，异常状态使用独立派生流，同一次普通攻击按既定采样相位完成。下一项为 C20。
 
 ## 当前阻断
 
-C18 定向验收通过。开场短路线在第 4428 帧报场景移动混用演员来源，会影响 C38。补充 Python 检查发现 `complete_resource_tool_tests` 有两项既有失败，涉及源资源缺少编译后事件文件，以及编译后的战斗目录包含经济编译扩展。改动前的编译器可复现，见 `build/architecture/c18-pre-change-python-failures.log`，会影响 C42 的完整资源工具检查。
+C19 定向验收通过。既有开场路线的场景移动错误会影响 C38，见 `build/architecture/c13-baseline-opening.log`。完整资源工具套件的两项既有失败会影响 C42，见 `build/architecture/c18-pre-change-python-failures.log`。
 
 ## 实际验证范围
 
-- 独立目录编译 4,614 个资源。MinGW Release 构建通过，`equipment_effect`、`armor_crafting`、`economy_tools`、`status_random`、`accessory_stacking`、`battle_interaction`、`battle_session_domain` 共 7 项通过，见 `build/architecture/c18-ctest.log`。
-- 普通治疗、组疗向下取整、HP 上限与回绕、MP 符号边界、蓄力余量与 999 伤害上限的对照值一致，四条受控战斗逐帧摘要一致。验证了装备编码超界和无定义命中分档的拒绝。
-- 补充 Python 检查 27 项，25 项通过，含新版有符号解码测试。首次资源编译因输出目录已有资源被拒绝，换新目录成功。本轮未检查原版 BIN，未运行自然路线或打包。
+- MinGW Release 构建通过。`status_random`、`battle_session_domain`、`battle_interaction`、`economy_integration`、`accessory_stacking`、`armor_crafting`、`equipment_effect`、`inventory_transaction` 共 8 项实跑通过，见 `build/architecture/c19-ctest.log`。
+- 五种异常在敌我两侧各 128 次种子的对照统计一致，异常采样保持战斗随机状态。普通攻击、治疗、撤退和失败四条受控战斗的末态随机值和逐帧摘要均与基准一致，见 `build/architecture/c19-baseline-timing.log` 与 `build/architecture/c19-candidate-timing.log`。
+- 原版人物资源测试与最终战采集工具已编译。本轮未运行自然路线及打包。
 
 ## 当前指纹
 
 - 资源输入身份 `134e9ce3cd1d4f2eba3150820cea37cd00fa547c001cd9eacb778ab51beadb94`
 - 资源内容身份 `641a9e49cb6a91b4df6dd9f7e133bdccc206478c75c2fbcf24414a5a03b5c1a6`
 - 资源清单 SHA256 `6295dedcde3340c2e66a95e60f752481571cb4580269dfc7b8cf9203729ae53e`
-- `include/tt/rules/combat_arithmetic.hpp` SHA256 `bce384abc33831d51af629af04cdf4a92f702df3cac98527eb4e5156274f9387`
-- `src/rules/combat_rules.cpp` SHA256 `d6882bbc81a8790064019fbd0a39d09dbdf4209e0e2e02b570f28e55a465c745`
-- `src/rules/combat_spells.cpp` SHA256 `af68c442074d1348d6d2f0cf94c6825c4f3077838b4c6b60fbe1bf544dff9a0c`
-- `src/rules/combat_settlement.cpp` SHA256 `d3d07ee9857e334ad42ff5fde8fc6c96f7d19fb43f2465a238ee9205444f84c6`
-- `src/rules/combat_effects.cpp` SHA256 `eaf1cb2ac82c3670df20cf941be81fb5227119d24b211de493b3e3283342fb52`
-- `tools/resource_codecs.py` SHA256 `e4b76d37ab29cab2fa0859620974b45af218097f26cdce033e1d80123438153c`
-- `tests/equipment_effect_tests.cpp` SHA256 `753b0d71f2df1afc4ad9835c83e70a2fe6d8744c3ed50daf67e5e4d95afde7b0`
+- `include/tt/rules/random.hpp` SHA256 `aa21a1c62199ec2e9d0715f102b7503bb7016b3aea69fd68f07638e0ee14588e`
+- `src/rules/random.cpp` SHA256 `a1a940cf6320e4fa66093ae882c536061a87c3df3d4cd62d2028fd32a9a2ab20`
+- `src/rules/combat_setup.cpp` SHA256 `20dde1d649e433f1c9388cc8639eb966ee98531e2149151cab128b37fb0d6282`
+- `src/rules/combat_effects.cpp` SHA256 `dc57e8e8c343394985b2f3208a1c1e3d255dcbd676f91a3a14f356298ca4e05f`
+- `src/battle/runtime.cpp` SHA256 `11a9eb0faa00d62d11bb2ef56528faedfe300515d8310d84fbdf51f1a6eb1b8d`
+- `tests/status_random_tests.cpp` SHA256 `e19368b37eca83d70c8c2763ae8efb08cb898bfcdd4090fa411b3d268dda03d9`

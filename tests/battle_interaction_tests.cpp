@@ -12,7 +12,7 @@ struct WorldScenarioTestAccess {
     static void prepare(WorldSession& w,const Json& input,bool controlled=true){
         w.newGame();w.eventRunning=false;w.eventReady=false;w.fadeMode=0;w.audioRequests.clear();tt::test::installInventorySlots(w.inventory,{});
         for(unsigned id:{2u,3u,8u})w.roster.recruit(id);
-        w.combat.beginScripted(512,0,w.roster,input.at("formation").get<std::array<CharacterId,4>>(),{},0,&w.inventory);
+        w.combat.beginScripted(512,0,w.roster,input.at("formation").get<std::array<CharacterId,4>>(),{},&w.inventory);
         w.inBattle=true;w.battleInput.reset();auto& battle=runtime(w);
         while(battle.phase==BattlePhase::Opening)w.combat.step();
         w.combat.drainSounds();if(!controlled)return;

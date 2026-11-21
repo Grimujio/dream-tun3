@@ -103,9 +103,9 @@ bool WorldSession::freeToMove() const {
 std::vector<uint16_t> WorldSession::drainSounds(){std::vector<uint16_t> result;result.swap(audioRequests);return result;}
 void WorldSession::beginBattle(uint16_t argument){
     restoreNativeCast();
-    ReferenceRandom random{uint8_t(frame>>8),uint8_t(frame)};
-    if(pendingBattleFormation)combat.beginScripted(mapId,argument,roster,*pendingBattleFormation,random,random.accumulator,&inventory);
-    else combat.begin(mapId,argument,roster,random,random.accumulator,&inventory);
+    const CombatRandom seed(uint16_t(frame%65536));
+    if(pendingBattleFormation)combat.beginScripted(mapId,argument,roster,*pendingBattleFormation,seed,&inventory);
+    else combat.begin(mapId,argument,roster,seed,&inventory);
     pendingBattleFormation.reset();palettePulse.enabled=false;battleInput.reset();
     inBattle=true;eventReady=false;requestAudio(combat.runtime().state.music);
 }

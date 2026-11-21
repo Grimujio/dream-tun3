@@ -44,12 +44,12 @@ int main(int argc,char** argv){try{
             +","+std::to_string(dressed(341,342).equipment[5]));
     check(rules.equipmentStats(dressed(337,339)).intelligence-without.intelligence==10
           &&rules.equipmentStats(dressed(337,339)).attack-without.attack==10,"Different effects overwrote each other");
-    auto unit=rules.prepareBattle(512,0,{{base,0,false}},{},0).units[0];
+    auto unit=rules.prepareBattle(512,0,{{base,0,false}},{}).units[0];
     bool attackChecked=false;
     const auto attack=dressed(339,339);auto attackControl=base;attackControl.strength+=20;
     for(unsigned seed=0;seed<256&&!attackChecked;++seed){
-        tt::ReferenceRandom a{uint8_t(seed),uint8_t(seed)},b=a;tt::AttackScratch actual,expected;auto u=unit,v=unit;
-        rules.partyPower(attack,u,a,actual,uint8_t(seed));rules.partyPower(attackControl,v,b,expected,uint8_t(seed));
+        tt::CombatRandom a(uint16_t(seed*257)),b=a;tt::AttackScratch actual,expected;auto u=unit,v=unit;
+        rules.partyPower(attack,u,a.attack(),actual);rules.partyPower(attackControl,v,b.attack(),expected);
         check(actual.hit==expected.hit&&actual.critical==expected.critical&&actual.power==expected.power,"Attack kernel omitted second accessory");
         attackChecked=actual.hit;
     }
@@ -57,8 +57,8 @@ int main(int argc,char** argv){try{
     for(const auto pair: {std::pair<unsigned,unsigned>{341,341},{342,342},{341,342},{342,341}}){
         const auto character=dressed(pair.first,pair.second);auto control=base;
         control.defense+=unsigned(rules.equipmentStats(character).defense-without.defense);
-        tt::ReferenceRandom a{19,23},b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.hit=expected.hit=true;actual.power=expected.power=200;
-        rules.damage(u,&character,a,actual,0);rules.damage(v,&control,b,expected,0);
+        auto a=tt::CombatRandom::fromRecordedState(19*256+23,0),b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.hit=expected.hit=true;actual.power=expected.power=200;
+        rules.damage(u,&character,a.attack(),actual);rules.damage(v,&control,b.attack(),expected);
         check(actual.damage==expected.damage,"Damage kernel omitted accessory defense");
     }
     unsigned heal=0;for(const auto& row:rules.data.at("skills"))if(row.at("operation")=="heal_hp"&&!row.at("all_targets_mask_bit").get<bool>()){heal=row.at("id");break;}

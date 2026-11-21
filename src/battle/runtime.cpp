@@ -5,7 +5,7 @@
 namespace tt {
 OriginalBattle::OriginalBattle(const Content& c,BattlePresentationDriver* driver)
     :rules(c),view(c),presentationOverride(driver){}
-void OriginalBattle::beginPrepared(CombatSetup candidate,ReferenceRandom clock){
+void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;
     phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;
@@ -194,9 +194,9 @@ void OriginalBattle::executeItem(unsigned actor,BattleItem& action){
         }
         resolvePendingItem();return;
     }
-    if(operation=="revive_full"){presentSkill(actor,13,selected,true,random.accumulator,true);return;}
+    if(operation=="revive_full"){presentSkill(actor,13,selected,true,true);return;}
     if(operation=="skill"||operation=="timed_modifier"){
-        presentSkill(actor,definition.at("skill"),selected,true,random.accumulator);
+        presentSkill(actor,definition.at("skill"),selected,true);
     }
 }
 void OriginalBattle::resolvePendingItem(){
@@ -209,10 +209,10 @@ void OriginalBattle::resolvePendingItem(){
         if(operation!="heal_hp")change({target,amount,CombatChange::HealMp});
     }
 }
-void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,uint8_t raster,bool fullRevive){
-    pendingSkill=PendingSkill{actor,skill,selected,fromItem,raster,false,fullRevive};
+void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive){
+    pendingSkill=PendingSkill{actor,skill,selected,fromItem,fullRevive};
     if((!fromItem&&view.summonedSkillEffect(state,skill,selected,actor))||view.skillEffect(state,skill,selected,actor)){
-        pendingSkill->animated=true;for(auto sound:view.soundRequests)emitSound(sound);
+        for(auto sound:view.soundRequests)emitSound(sound);
         view.soundRequests.clear();return;
     }
     resolvePendingSkill();
@@ -226,7 +226,7 @@ void OriginalBattle::resolvePendingSkill(){
             view.pose(state,target,"standing");change({target,state.party[target].maxHp,CombatChange::HealHp});change({target,state.party[target].maxMp,CombatChange::HealMp});}
         return;
     }
-    auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.animated?random.accumulator:pending.raster,pending.fromItem);
+    auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.fromItem);
     for(auto target:deadTargets)if(!state.units[target].outOfFight())view.pose(state,target,"standing");
     for(const auto& effect:result.changes)change(effect);
     for(auto target:result.misses)view.popup(state,target,0,5);
@@ -243,7 +243,7 @@ void OriginalBattle::change(const SpellEvent& event){
     }else refundItem(event.target);}
 }
 void OriginalBattle::execute(unsigned actor){
-    auto& unit=state.units[actor];auto& action=actions[actor];uint8_t raster=random.accumulator;
+    auto& unit=state.units[actor];auto& action=actions[actor];
     if(unit.unavailable())return;
     if(auto* item=std::get_if<BattleItem>(&action)){executeItem(actor,*item);return;}
     if(std::holds_alternative<BattleGuard>(action)){unit.guarding=true;view.pose(state,actor,"guard");return;}
@@ -266,20 +266,21 @@ void OriginalBattle::execute(unsigned actor){
                 auto target=resolvePartyTarget(actor,cast->target.value(),false);if(!target)return;
                 selected={*target};
             }
-            else{auto options=living(beneficial?unit.ally:!unit.ally);if(options.empty())return;selected={options[rules.draw(random.frame,raster,0,unsigned(options.size()))]};}
+            else{auto options=living(beneficial?unit.ally:!unit.ally);if(options.empty())return;selected={options[random.spellTarget(unsigned(options.size()))]};}
         }
         if(selected.empty())return;
-        presentSkill(actor,cast->id,selected,false,raster);
+        presentSkill(actor,cast->id,selected,false);
         return;
     }
     const auto& attack=std::get<BattleAttack>(action);
+    auto samples=random.attack();
     bool confused=unit.ailment.has(CombatStatus::Confusion);unsigned target;
     if(unit.ally&&!confused){auto selected=resolvePartyTarget(actor,attack.target.value_or(4),true);if(!selected)return;target=*selected;}
-    else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[rules.draw(confused?random.accumulator:random.frame,raster,0,unsigned(options.size()))];}
+    else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[samples.targetIndex(unsigned(options.size()),confused)];}
     auto& defender=state.units[target];
-    if(unit.ally)rules.partyPower(state.party[actor],unit,random,scratch,raster);
-    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).at("level").get<unsigned>(),random,scratch,raster);
-    rules.damage(defender,defender.ally?&state.party[target]:nullptr,random,scratch,raster);
+    if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch);
+    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).at("level").get<unsigned>(),samples,scratch);
+    rules.damage(defender,defender.ally?&state.party[target]:nullptr,samples,scratch);
     lastAttackTarget=target;
     if(scratch.hit){
         const unsigned lost=std::min<unsigned>(defender.hp,scratch.damage);
@@ -293,7 +294,7 @@ void OriginalBattle::execute(unsigned actor){
 void OriginalBattle::finishAction(unsigned actor){
     auto& unit=state.units[actor];
     if(unit.ailment.has(CombatStatus::Poison)&&!unit.outOfFight()){
-        if(unit.ailment.tick())change({actor,uint16_t(rules.draw(random.frame,random.accumulator,3,21)),CombatChange::DamageHp});
+        if(unit.ailment.tick())change({actor,uint16_t(random.poisonDamage()),CombatChange::DamageHp});
     }
     state.clock.complete(actor);
     actions[actor]=BattleWait{};
@@ -301,9 +302,9 @@ void OriginalBattle::finishAction(unsigned actor){
         unsigned level=rules.enemy(unit.enemyId).at("level"),row=0;
         while(row<10&&level>rules.data.at("enemy_reset_level_thresholds").at(row).get<unsigned>())++row;
         if(row==10)throw std::runtime_error("Enemy reset level outside table");
-        unsigned roll=rules.draw(random.accumulator,random.accumulator,0,10);
+        unsigned roll=random.enemyRecoveryIndex(10);
         unsigned bound=rules.data.at("enemy_reset_rows").at(row).at(roll).get<unsigned>()+1;
-        state.clock.meters[actor]=uint8_t(rules.draw(random.accumulator,random.accumulator,0,bound));
+        state.clock.meters[actor]=uint8_t(random.enemyRecoveryIndex(bound));
     }
     ++actionsCompleted;active.reset();pendingSkill.reset();pendingItem.reset();
 }
@@ -504,9 +505,9 @@ void OriginalBattle::stepActionRecovery(unsigned actor){
 void OriginalBattle::step(uint8_t pressed){
     if(!error.empty()||phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
     try{
-        ++elapsed;random.frame=uint8_t(random.frame+1);random.accumulator=uint8_t(random.accumulator+3);
+        ++elapsed;random.clockStep();
         if(phase==BattlePhase::Opening){if(!view.stepOpening())phase=BattlePhase::Running;return;}
-        view.step(state,random.accumulator);for(auto sound:view.soundRequests)emitSound(sound);view.soundRequests.clear();
+        view.step(state,random.presentationPhase());for(auto sound:view.soundRequests)emitSound(sound);view.soundRequests.clear();
         if(phase!=BattlePhase::Running){stepOutcome(pressed);return;}
         for(unsigned i=0;i<state.clock.allyCount;++i)if(hasReservedItem(i)){
             const bool closingMenu=menuCommand&&menuCommand->actor==i;
@@ -518,7 +519,7 @@ void OriginalBattle::step(uint8_t pressed){
         }
         state.clock.step(state.units,actions);
         for(unsigned i=0;i<state.clock.allyCount;++i){auto& c=state.party[i];if(c.recoveryMeter<33&&c.recoveryQueue){--c.recoveryQueue;++c.recoveryMeter;}}
-        rules.chooseEnemyAction(state.clock,state.units,state.party,actions,random.accumulator,random.accumulator);
+        rules.chooseEnemyAction(state.clock,state.units,state.party,actions,random);
         if(!active){if(reached(BattleCue::EffectsComplete)){checkOutcome();if(phase==BattlePhase::Running){active=state.clock.acquire();if(active)startPresentation(*active);}}}
         else stepPresentation(*active);
     }catch(const std::exception& e){error=e.what();}

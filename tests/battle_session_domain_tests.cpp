@@ -17,7 +17,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     party.setFormation({6,7,4,8,0,0,0,0});
     party.setRear(7,true);
     tt::BattleSession battle(content);
-    battle.begin(4355,27,party,{},0);
+    battle.begin(4355,27,party,{});
     const auto& runtime=battle.runtime();
     check(runtime.state.characterOrder()==std::array<uint8_t,4>{6,7,4,8},"Battle replaced character IDs with actor numbers");
     check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
@@ -52,7 +52,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     hero.tactics[0]=1;
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
-    battle.begin(512,0,party,{},0);
+    battle.begin(512,0,party,{});
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     if(startingLevel==25){
         // A controlled XP bonus makes the real victory sequence display multiple levels.
@@ -109,7 +109,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
 void enemyCommands(const tt::Content& content){
     tt::OriginalCombatRules rules(content);
     const auto hero=rules.createCharacter(1,60);
-    const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{},0);
+    const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{});
     const unsigned enemy=prepared.units[4].enemyId;
     const unsigned group=rules.enemy(enemy).at("ai_group");
     rules.data["enemies"][enemy-1]["level"]=1;
@@ -120,7 +120,7 @@ void enemyCommands(const tt::Content& content){
         state.units[4].mp=100;
         state.clock.markReady(4);
         tt::BattleActions actions;
-        check(rules.chooseEnemyAction(state.clock,state.units,state.party,actions,0,0)==4&&state.clock.queued(4),
+        check(rules.chooseEnemyAction(state.clock,state.units,state.party,actions,{})==4&&state.clock.queued(4),
               "AI decision did not enqueue an action");
         if(decision==0)check(std::holds_alternative<tt::BattleAttack>(actions[4]),"AI did not queue an attack");
         if(decision==1)check(std::holds_alternative<tt::BattleWait>(actions[4]),"AI wait was reinterpreted as an attack");
@@ -150,7 +150,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     party.replaceRecord(1,rules.createCharacter(1,60));
     ControlledPlayback playback;
     tt::BattleSession battle(content,&playback);
-    battle.begin(512,0,party,{},0);
+    battle.begin(512,0,party,{});
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
     while(runtime.phase==tt::BattlePhase::Opening)battle.step();
@@ -166,8 +166,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     const auto elapsed=runtime.elapsed;
     const auto random=runtime.random;
     const auto pixels=runtime.render();
-    check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.frame==random.frame&&
-          runtime.random.accumulator==random.accumulator&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
+    check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.snapshot()==random.snapshot()&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
           "Rendering advanced the controlled battle");
     playback.contact=true;
     playback.complete=false;
@@ -187,16 +186,16 @@ int main(int argc,char** argv){try{
     tt::OriginalCombatRules rules(content);tt::PartyRoster party(rules);
     party.recruit(1);party.recruit(8);party.recruit(2);party.setRear(8,true);
     party.setFormation({8,0,0,1,0,0,0,0});
-    const auto original=party.encode();const tt::ReferenceRandom random{0,0};
+    const auto original=party.encode();const tt::CombatRandom random;
     const std::vector<tt::BattleParticipant> participants{{party.character(8),0,true},{party.character(1),3,false}};
-    const auto setup=rules.prepareBattle(512,0,participants,random,0);
+    const auto setup=rules.prepareBattle(512,0,participants,random);
     check(setup.clock.allyCount==2&&setup.party[0].id==8&&setup.party[1].id==1,"Preparation lost persistent identities across formation gaps");
     check(setup.x[0]==312&&setup.y[0]==160&&setup.x[1]==340&&setup.y[1]==232,"Formation placement or rear displacement changed");
     check(setup.units[0].rear&&!setup.units[1].rear&&setup.units[0].enemyId==0,"Ally identity and rear rank were conflated");
     std::set<std::array<uint8_t,8>> openings;
     for(unsigned seed=0;seed<64;++seed){
-        const tt::ReferenceRandom input{uint8_t(seed),uint8_t(seed*7)};
-        const auto opening=rules.prepareBattle(512,0,participants,input,uint8_t(seed*3));
+        const auto input=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+        const auto opening=rules.prepareBattle(512,0,participants,input);
         unsigned fast=0;
         for(unsigned slot=0;slot<8;++slot){
             const auto& unit=opening.units[slot];const auto meter=opening.clock.meters[slot];
@@ -204,26 +203,26 @@ int main(int argc,char** argv){try{
             else check(meter==0,"Inactive combatant received a gauge");
         }
         check(fast>=2,"Opening lacks two living allies above half");
-        check(opening.clock.meters==rules.prepareBattle(512,0,participants,input,uint8_t(seed*3)).clock.meters,"Opening seed is not reproducible");
+        check(opening.clock.meters==rules.prepareBattle(512,0,participants,input).clock.meters,"Opening seed is not reproducible");
         openings.insert(opening.clock.meters);
     }
     check(openings.size()>32,"Opening gauges do not vary between encounters");
     auto wounded=participants;wounded[0].character.hp=0;
-    const auto single=rules.prepareBattle(512,0,wounded,random,0);
+    const auto single=rules.prepareBattle(512,0,wounded,random);
     check(single.clock.meters[0]==0&&single.clock.meters[1]>=17,"Dead ally counted toward opening guarantee");
-    auto invalid=participants;invalid[1].character=invalid[0].character;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
-    invalid=participants;invalid[1].formationPosition=0;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
-    invalid=participants;invalid[1].formationPosition=4;rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
-    invalid=participants;std::swap(invalid[0],invalid[1]);rejects([&]{rules.prepareBattle(512,0,invalid,random,0);});
-    rejects([&]{rules.prepareBattle(512,0,{},random,0);});
+    auto invalid=participants;invalid[1].character=invalid[0].character;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
+    invalid=participants;invalid[1].formationPosition=0;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
+    invalid=participants;invalid[1].formationPosition=4;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
+    invalid=participants;std::swap(invalid[0],invalid[1]);rejects([&]{rules.prepareBattle(512,0,invalid,random);});
+    rejects([&]{rules.prepareBattle(512,0,{},random);});
     tt::BattleSession battle(content);
     rejects([&]{battle.settle(party);});
-    rejects([&]{battle.beginScripted(512,0,party,{8,8,0,0},random,0);});
-    rejects([&]{battle.beginScripted(512,0,party,{255,0,0,0},random,0);});
+    rejects([&]{battle.beginScripted(512,0,party,{8,8,0,0},random);});
+    rejects([&]{battle.beginScripted(512,0,party,{255,0,0,0},random);});
     check(party.encode()==original&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
-    battle.begin(512,0,party,random,0);
+    battle.begin(512,0,party,random);
     check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
-    rejects([&]{battle.begin(512,0,party,random,0);});rejects([&]{battle.settle(party);});
+    rejects([&]{battle.begin(512,0,party,random);});rejects([&]{battle.settle(party);});
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
     for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished&&battle.runtime().error.empty();++frames){

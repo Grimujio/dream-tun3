@@ -35,7 +35,7 @@ struct WorldScenarioTestAccess {
     // Explicit outcome fixture: the production world/battle commit path is used.
     static unsigned finishBattle(WorldSession& w,BattlePhase outcome,unsigned kind=0,unsigned choice=0,std::optional<uint32_t> seed=std::nullopt,bool enemyEscaped=false,bool playResult=false){
         if(seed)w.lootProgress.random=*seed;
-        w.combat.beginScripted(512,uint16_t(kind),w.roster,{1,0,0,0},{0,uint8_t(choice)},0,&w.inventory);w.inBattle=true;
+        w.combat.beginScripted(512,uint16_t(kind),w.roster,{1,0,0,0},CombatRandom::fromRecordedState(uint16_t(choice),0),&w.inventory);w.inBattle=true;
         auto& runtime=const_cast<OriginalBattle&>(w.battle());
         if(playResult)while(runtime.phase==BattlePhase::Opening)w.combat.step();
         runtime.phase=playResult?BattlePhase::Running:BattlePhase::Finished;runtime.outcome=playResult?BattlePhase::Inactive:outcome;
@@ -55,7 +55,7 @@ struct WorldScenarioTestAccess {
             w.step(frame%17?0:64);
         }
         check(w.failure().empty()&&!w.inBattle,"World settlement failed");
-        if(!playResult)check(runtime.random.frame==random.frame&&runtime.random.accumulator==random.accumulator,"Loot changed combat random");
+        if(!playResult)check(runtime.random.snapshot()==random.snapshot(),"Loot changed combat random");
         return count;
     }
     static void rejectReplay(WorldSession& w){
@@ -67,7 +67,7 @@ struct WorldScenarioTestAccess {
     }
     static void rejectStaleLoot(WorldSession& w,bool changeStock){
         stabilize(w);
-        w.combat.beginScripted(512,0,w.roster,{1,0,0,0},{},0,&w.inventory);
+        w.combat.beginScripted(512,0,w.roster,{1,0,0,0},{},&w.inventory);
         // Controlled finished encounter. Stock and progress are changed through their domain operations.
         auto& runtime=const_cast<OriginalBattle&>(w.battle());
         runtime.phase=BattlePhase::Finished;runtime.outcome=BattlePhase::Victory;runtime.goldReward=27;

@@ -16,28 +16,12 @@ bool effectHits(const Json& data,unsigned attackBand,unsigned defenseBand,unsign
     const unsigned penalized=score>penalty?score-penalty:1;
     return penalized>data.at("escape_roll_thresholds").at(roll).get<unsigned>();
 }
-// ROM 165402 visits each target; 1686AC and 101D20 read the live VDP
-// counter for hit and duration. A batch must not reuse one frozen input.
-// This deterministic, cast-local stream represents fresh samples, not VDP cycles.
-class StatusRolls {
-    uint32_t state;
-public:
-    StatusRolls(const ReferenceRandom& clock,uint8_t raster):
-        state(0x9e3779b9u^(uint32_t(clock.frame)<<16)^(uint32_t(clock.accumulator)<<8)^raster){}
-    unsigned sample(unsigned bound){
-        // Rejection avoids changing the table's probability weights through modulo bias.
-        const auto threshold=uint32_t(0u-bound)%bound;
-        uint32_t value;
-        do{state^=state<<13;state^=state>>17;state^=state<<5;value=state;}while(value<threshold);
-        return value%bound;
-    }
-};
 }
-bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const {
-    return effectHits(data,levelBand(level),levelBand(opponent),penalty,draw(random.frame,raster,0,20));
+bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const {
+    return effectHits(data,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
-    const std::vector<unsigned>& targets,const ReferenceRandom& random,uint8_t raster,bool fromItem) const {
+    const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem) const {
     if(casterSlot>=8||!state.units[casterSlot].active)throw std::runtime_error("Inactive spell caster");
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell targets");
     for(auto slot:targets){
@@ -100,7 +84,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
         unsigned amount=operation=="drain_hp"?target.hp:target.mp;
-        if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random,raster)){result.misses.push_back(slot);return result;}
+        if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
         amount=combat_arithmetic::percent(amount,30);
         if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
         result.changes.push_back({casterSlot,uint16_t(amount),operation=="drain_hp"?CombatChange::HealHp:CombatChange::HealMp});
@@ -114,7 +98,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
             // Against enemies, the authored source behavior selects the
             // chance column by enemy ID band. Target level selects the row.
             const unsigned attackBand=target.ally?levelBand(casterLevel()):target.enemyId/10;
-            const unsigned roll=draw(random.frame,raster,0,20);
+            const unsigned roll=random.effectChanceIndex();
             if(!effectHits(data,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
         }
@@ -128,13 +112,13 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     else if(operation=="status_confusion"){status=CombatStatus::Confusion;penalty=5;}
     else if(operation=="status_silence"){status=CombatStatus::Silence;}
     else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill)+" "+operation);
-    StatusRolls rolls(random,raster);
+    auto rolls=random.statuses();
     for(auto slot:targets){auto& unit=state.units[slot];if(unit.ailment.present())continue;
         if(unit.ally&&equipmentImmune(character(slot),operation))continue;
         if(wears(slot,349)||(status==CombatStatus::Sleep&&wears(slot,352))||
            (status==CombatStatus::Confusion&&wears(slot,351))||
-           !effectHits(data,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.sample(20))){result.misses.push_back(slot);continue;}
-        unit.ailment.apply(status,uint8_t(3+rolls.sample(18)),data.at("status_initial_frames").at(unsigned(status)).get<uint16_t>());
+           !effectHits(data,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.index(20))){result.misses.push_back(slot);continue;}
+        unit.ailment.apply(status,uint8_t(3+rolls.index(18)),data.at("status_initial_frames").at(unsigned(status)).get<uint16_t>());
         if(unit.ailment.blocksChoice()){
             unit.guarding=false;
             if(state.clock.ready(slot))state.clock.interrupt(slot);

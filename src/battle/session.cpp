@@ -12,12 +12,12 @@ std::vector<uint16_t> BattleSession::drainSounds(){
     events.swap(engine.soundRequests);
     return events;
 }
-void BattleSession::begin(uint16_t map,uint16_t argument,const PartyRoster& party,ReferenceRandom clock,uint8_t raster,OriginalInventory* inventory){
+void BattleSession::begin(uint16_t map,uint16_t argument,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory){
     std::array<CharacterId,4> selected{};
     std::copy_n(party.snapshot().formation.begin(),selected.size(),selected.begin());
-    beginScripted(map,argument,party,selected,clock,raster,inventory);
+    beginScripted(map,argument,party,selected,seed,inventory);
 }
-void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRoster& party,const std::array<CharacterId,4>& selected,ReferenceRandom clock,uint8_t raster,OriginalInventory* inventory){
+void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRoster& party,const std::array<CharacterId,4>& selected,CombatRandom seed,OriginalInventory* inventory){
     if(pending)throw std::runtime_error("Previous battle has not been committed");
     const auto stamp=party.encode();
     // Validate rule/content identities against this session before preparing art
@@ -31,12 +31,12 @@ void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRost
         if(!used.insert(id).second)throw std::runtime_error("Duplicate scripted battle participant");
         selectedCharacters.push_back({party.character(id),unsigned(slot),party.isRear(id)});
     }
-    auto setup=engine.rules.prepareBattle(map,argument,selectedCharacters,clock,raster);
+    auto setup=engine.rules.prepareBattle(map,argument,selectedCharacters,seed);
     std::array<CharacterId,4> bindings{};
     for(unsigned slot=0;slot<setup.clock.allyCount;++slot)bindings[slot]=setup.party[slot].id;
     const unsigned count=setup.clock.allyCount;
     std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].enemyId);
-    engine.beginPrepared(std::move(setup),clock);
+    engine.beginPrepared(std::move(setup),seed);
     if(inventory)engine.bindInventory(*inventory);
     this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
     participants=bindings;participantCount=count;partyAtStart=stamp;pending=true;

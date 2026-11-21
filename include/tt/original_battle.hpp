@@ -35,7 +35,7 @@ public:
     OriginalCombatRules rules;
     OriginalBattleView view;
     CombatSetup state;
-    ReferenceRandom random;
+    CombatRandom random;
     BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
     uint16_t goldReward=0,xpReward=0;
     unsigned elapsed=0,actionsCompleted=0;
@@ -53,7 +53,7 @@ public:
     std::optional<unsigned> preferredTarget(unsigned actor,bool allies)const;
     bool moveTarget(unsigned& target,bool allies,uint8_t pressed)const;
     explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
-    void beginPrepared(CombatSetup candidate,ReferenceRandom clock);
+    void beginPrepared(CombatSetup candidate,CombatRandom clock);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
     void bindInventory(OriginalInventory& bag){inventory=&bag;}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses=false);
@@ -83,12 +83,12 @@ private:
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
     OriginalInventory* inventory=nullptr;
-    struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false;uint8_t raster=0;bool animated=false,fullRevive=false;};
+    struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false,fullRevive=false;};
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
     std::optional<PendingItem> pendingItem;
     void resolvePendingItem();
-    void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,uint8_t raster,bool fullRevive=false);
+    void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive=false);
     void resolvePendingSkill();
     void refundItem(unsigned actor);
     void releaseItem(BattleAction& action);

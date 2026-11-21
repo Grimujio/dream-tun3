@@ -59,9 +59,9 @@ int main(int argc,char** argv){try{
         check(rules.spellAmounts(1,unit,&character,{unit},{character})==rules.spellAmounts(1,unit,&flat,{unit},{flat}),"New armor intelligence was not used by spell amounts");
         flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+stats.at("defense").get<unsigned>());
         tt::AttackScratch geared;geared.hit=true;geared.power=600;
-        tt::AttackScratch equivalent=geared;tt::ReferenceRandom one{},two{};
+        tt::AttackScratch equivalent=geared;tt::CombatRandom one{},two{};
         auto defender=unit,control=unit;
-        rules.damage(defender,&character,one,geared,0);rules.damage(control,&flat,two,equivalent,0);
+        rules.damage(defender,&character,one.attack(),geared);rules.damage(control,&flat,two.attack(),equivalent);
         check(geared.damage==rules.equipmentDamage(character,unit.hp,equivalent.damage,false),"New armor defense did not reach physical damage calculation");
         character.equipment[field]=0;check(!rules.equipmentEffect(character,effect),"Unequipping armor retained passive");
     }

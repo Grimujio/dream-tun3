@@ -136,10 +136,9 @@ public:
     bool equipmentImmune(const CharacterCombatData& character,const std::string& operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
     unsigned equipmentDamage(const CharacterCombatData& character,unsigned currentHp,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
-    unsigned draw(uint8_t seed,uint8_t raster,unsigned low,unsigned bound,unsigned stride=1) const;
-    void partyPower(const CharacterCombatData& character,CombatUnit& unit,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
-    void enemyPower(CombatUnit& unit,unsigned targetLevel,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
-    void damage(CombatUnit& defender,const CharacterCombatData* character,ReferenceRandom& random,AttackScratch& result,uint8_t raster,uint8_t defenderTypeSeed=0) const;
+    void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result) const;
+    void enemyPower(CombatUnit& unit,unsigned targetLevel,CombatRandom::Attack samples,AttackScratch& result) const;
+    void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0) const;
     unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const;
     OriginalCharacter createCharacter(unsigned id) const;
     OriginalCharacter createCharacter(unsigned id,unsigned level) const;
@@ -151,14 +150,14 @@ public:
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const;
     std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
         const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false) const;
-    bool escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const;
+    bool escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
-        const ReferenceRandom& random,uint8_t raster,bool fromItem=false) const;
+        const CombatRandom& random,bool fromItem=false) const;
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
-        const ReferenceRandom& random,uint8_t raster) const;
+        const CombatRandom& random) const;
     std::optional<unsigned> chooseEnemyAction(CombatClock& clock,std::array<CombatUnit,8>& units,
         const std::array<CharacterCombatData,4>& party,BattleActions& actions,
-        uint8_t accumulator,uint8_t raster,uint8_t* decodeSeed=nullptr) const;
+        const CombatRandom& random) const;
 private:
     std::string resourceIdentity;
     OriginalCharacterCatalog catalog;

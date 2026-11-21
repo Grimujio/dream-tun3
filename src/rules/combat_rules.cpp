@@ -40,15 +40,14 @@ EquipmentStats OriginalCombatRules::equipmentStats(const CharacterCombatData& c)
     }
     return result;
 }
-unsigned OriginalCombatRules::draw(uint8_t seed,uint8_t raster,unsigned low,unsigned bound,unsigned stride) const {if(bound<=low||bound>256)throw std::runtime_error("Invalid original sampling interval");unsigned value=seed;for(unsigned i=0;i<512;++i){value=(value+raster+i*stride)&255;if(value>=low&&value<bound)return value;}throw std::runtime_error("Original sampler did not converge");}
 namespace {
 using namespace combat_arithmetic;
-bool levelAccuracy(const Json& probabilities,const char* table,unsigned level,ReferenceRandom& random,uint8_t raster){
+bool levelAccuracy(const Json& probabilities,const char* table,unsigned level,CombatRandom::Attack samples){
     const auto& thresholds=probabilities.at("level_thresholds");
     const auto band=std::find_if(thresholds.begin(),thresholds.end(),
                                 [level](const auto& limit){return limit.template get<unsigned>()>=level;});
     if(band==thresholds.end())throw std::runtime_error("Combat level outside hit table");
-    const unsigned roll=random.sample20(raster);
+    const unsigned roll=samples.accuracyIndex();
     return probabilities.at(table).at(size_t(band-thresholds.begin())).at(roll).get<unsigned>()!=0;
 }
 unsigned modifiedAttack(unsigned attack,CombatUnit& unit){
@@ -62,40 +61,40 @@ uint16_t finalAttackPower(unsigned attack,bool critical,const CombatUnit& unit,u
     return uint16_t(cyclicValue(int64_t(ailmentAdjusted)+variation));
 }
 }
-void OriginalCombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,ReferenceRandom& random,
-                                     AttackScratch& result,uint8_t raster) const {
+void OriginalCombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,
+                                     AttackScratch& result) const {
     const auto& probabilities=data.at("probabilities");
     const auto& weapon=data.at("weapon_attack_rows").at(std::to_string(character.equipment[0]));
     result.hit=false;
     result.critical=false;
-    if(!random.probability(probabilities,weapon.at("hit_group"),false,raster))return;
-    if(unit.ailment.has(CombatStatus::Blind)&&!(raster&1))return;
-    if(!levelAccuracy(probabilities,"party_level_roll_rows_10x20",character.level,random,raster))return;
+    if(!samples.probability(probabilities,weapon.at("hit_group"),CombatProbability::Hit))return;
+    if(unit.ailment.has(CombatStatus::Blind)&&!samples.blindStrikeCanHit())return;
+    if(!levelAccuracy(probabilities,"party_level_roll_rows_10x20",character.level,samples))return;
     result.hit=true;
     const unsigned equipped=cyclicValue(int64_t(character.strength)+equipmentStats(character).attack);
     const unsigned stance=unit.rear?reduced(equipped,10):equipped;
     const unsigned attack=modifiedAttack(stance,unit);
-    result.critical=random.probability(probabilities,weapon.at("critical_group"),true,raster);
-    result.power=finalAttackPower(attack,result.critical,unit,random.accumulator%8);
+    result.critical=samples.probability(probabilities,weapon.at("critical_group"),CombatProbability::Critical);
+    result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
     result.type=weapon.at("type");
 }
-void OriginalCombatRules::enemyPower(CombatUnit& unit,unsigned targetLevel,ReferenceRandom& random,
-                                     AttackScratch& result,uint8_t raster) const {
+void OriginalCombatRules::enemyPower(CombatUnit& unit,unsigned targetLevel,CombatRandom::Attack samples,
+                                     AttackScratch& result) const {
     const auto& definition=enemy(unit.enemyId);
     const auto& probabilities=data.at("probabilities");
     result.hit=false;
     result.critical=false;
-    if(!random.probability(probabilities,definition.at("hit_probability_group"),false,raster))return;
-    if(unit.ailment.has(CombatStatus::Blind)&&!(raster&1))return;
-    if(!levelAccuracy(probabilities,"enemy_level_roll_rows_10x20",targetLevel,random,raster))return;
+    if(!samples.probability(probabilities,definition.at("hit_probability_group"),CombatProbability::Hit))return;
+    if(unit.ailment.has(CombatStatus::Blind)&&!samples.blindStrikeCanHit())return;
+    if(!levelAccuracy(probabilities,"enemy_level_roll_rows_10x20",targetLevel,samples))return;
     result.hit=true;
     const unsigned attack=modifiedAttack(definition.at("attack"),unit);
-    result.critical=random.probability(probabilities,definition.at("critical_probability_group"),true,raster);
-    result.power=finalAttackPower(attack,result.critical,unit,random.accumulator%8);
+    result.critical=samples.probability(probabilities,definition.at("critical_probability_group"),CombatProbability::Critical);
+    result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
     result.type=unit.type;
 }
-void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,ReferenceRandom& random,
-                                 AttackScratch& result,uint8_t raster,uint8_t typeSeed) const {
+void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,CombatRandom::Attack samples,
+                                 AttackScratch& result,uint8_t typeSeed) const {
     if(!result.hit)return;
     unsigned defense=0;
     unsigned element=typeSeed;
@@ -128,8 +127,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         const auto defenseGap=unsigned(std::max(0,-margin));
         if(defenseGap>data.at("max_low_damage_defense_gap").get<unsigned>())
             throw std::runtime_error("Defense gap outside original low-damage sample");
-        inflicted=draw(uint8_t(defenseGap+random.frame),raster,1,6);
-        random.frame=uint8_t(random.frame+inflicted);
+        inflicted=samples.glancingDamage(defenseGap);
     }
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
     result.damage=uint16_t(inflicted);
