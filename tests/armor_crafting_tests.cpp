@@ -13,7 +13,7 @@ void check(bool value,const char* message){if(!value)throw std::runtime_error(me
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));
-    tt::Economy economy(content);tt::OriginalCombatRules rules(content);tt::OriginalInventory inventory(content);
+    tt::Economy economy(content);tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);
     tt::PartyRoster party(rules);party.recruit(1);
     const auto definitions=tt::ResourceBundle(content.root).json("economy.json");
     check(economy.recipes().size()==42&&definitions.at("items").size()==42,"Production design is incomplete");

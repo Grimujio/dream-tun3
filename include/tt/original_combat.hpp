@@ -1,15 +1,13 @@
 #pragma once
 #include "tt/battle/command.hpp"
-#include "tt/core/content.hpp"
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/combat_catalog.hpp"
 #include <array>
 #include <bitset>
 #include <optional>
+#include <memory>
 namespace tt {
-void to_json(Json& json,const OriginalCharacter& character);
-void from_json(const Json& json,OriginalCharacter& character);
 enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
 class CombatAilment {
 public:
@@ -108,7 +106,6 @@ struct SpellEvent {unsigned target=0;uint16_t amount=0;CombatChange kind=CombatC
 struct SpellResolution {std::vector<SpellEvent> changes;bool escaped=false;std::vector<unsigned> misses;};
 class OriginalCombatRules {
 public:
-    explicit OriginalCombatRules(const Content& content);
     explicit OriginalCombatRules(std::shared_ptr<const OriginalCombatCatalog> definitions);
     const OriginalCombatCatalog& definitions() const {return *catalog;}
     const EnemyDefinition& enemy(unsigned id) const {return catalog->enemy(id);}

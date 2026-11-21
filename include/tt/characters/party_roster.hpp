@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/original_combat.hpp"
+#include "tt/core/content.hpp"
 #include <memory>
 #include <set>
 #include <vector>

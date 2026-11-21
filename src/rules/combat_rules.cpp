@@ -1,10 +1,8 @@
 #include "tt/original_combat.hpp"
-#include "tt/core/resource_bundle.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalCombatRules::OriginalCombatRules(const Content& content):OriginalCombatRules(content.combatCatalog()){}
 OriginalCombatRules::OriginalCombatRules(std::shared_ptr<const OriginalCombatCatalog> definitions):catalog(std::move(definitions)){
     if(!catalog)throw std::invalid_argument("Missing combat catalog");
 }

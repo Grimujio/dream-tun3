@@ -1,4 +1,5 @@
 #include "tt/battle/session.hpp"
+#include "tt/characters/character_record.hpp"
 #include "source_fixture_bundle.hpp"
 #include <iostream>
 
@@ -8,12 +9,12 @@ void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(m
 int main(int argc,char** argv){try{
     check(argc==4,"Expected content native-definition isolated-output");
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[3]);const auto fixture=tt::readJson(tt::fs::u8path(argv[2])/"definition.json");
-    tt::Content original(source);tt::OriginalCombatRules baseline(original);
+    tt::Content original(source);tt::OriginalCombatRules baseline(original.combatCatalog());
     const auto independent=tt::OriginalCharacterCatalog::fromContent(original);
     check(independent.entries().size()==8,"Unified loader still requires seven table rows");
     for(const auto& entry:baseline.characterCatalog().entries())check(tt::Json(independent.at(entry.first).initial)==tt::Json(entry.second.initial),"Declared character rules changed when combat roster metadata was cleared");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
-    tt::Content content(root);tt::OriginalCombatRules rules(content);
+    tt::Content content(root);tt::OriginalCombatRules rules(content.combatCatalog());
     check(rules.characterCatalog().entries().size()==9&&rules.characterCatalog().at(42).id==42,"Ninth declaration identity missing");
     check(rules.createCharacter(1).strength==baseline.createCharacter(1).strength+1,"Original character edit did not reach creation");
     check(tt::ResourceBundle(content).json("original_combat.json")==tt::ResourceBundle(original).json("original_combat.json"),"Native character edit patched shared combat rules");

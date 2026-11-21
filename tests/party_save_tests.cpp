@@ -27,7 +27,7 @@ int main(int argc,char** argv){
         initialEntry["id"]=42;initialEntry["world_actor_id"]=11;initialEntry["battle_actor_id"]=12;
         initialEntry["presentation"]="fixture.ninth";
         const auto extendedRoot=tt::test::withCharacterDefinition(content.root,tt::fs::u8path(argv[2])/"character-definition",ninth,initialEntry);
-        tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent);
+        tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent.combatCatalog());
         tt::PartyRoster party(rules);
         for(unsigned id=1;id<=8;++id)party.recruit(id);
         auto formation=party.snapshot().formation;formation[7]=0;party.setFormation(formation);
@@ -106,7 +106,7 @@ int main(int argc,char** argv){
         entry["battle_actor_id"]=12;
         tt::test::withCharacterDefinition(content.root,fixtureRoot,raw,entry);
         tt::Content packageContent(fixtureRoot);
-        const tt::OriginalCombatRules packageRules(packageContent);
+        const tt::OriginalCombatRules packageRules(packageContent.combatCatalog());
         tt::PartyRoster packaged(packageRules);
         packaged.restore(restored.snapshot());
         const auto packagedSave=packaged.encode();
@@ -118,7 +118,7 @@ int main(int argc,char** argv){
         write(fixtureRoot/"character_packages.json",registry.dump());
         tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
         const tt::Content visualContent(fixtureRoot);
-        const tt::OriginalCombatRules visualRules(visualContent);
+        const tt::OriginalCombatRules visualRules(visualContent.combatCatalog());
         tt::PartyRoster changedArt(visualRules);
         changedArt.decode(packagedSave);
         check(changedArt.snapshot().formation==packaged.snapshot().formation,"Presentation edit blocked valid party state");
@@ -126,7 +126,7 @@ int main(int argc,char** argv){
         write(fixtureRoot/"character_packages.json",registry.dump());
         tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
         const tt::Content policyContent(fixtureRoot);
-        const tt::OriginalCombatRules policyRules(policyContent);
+        const tt::OriginalCombatRules policyRules(policyContent.combatCatalog());
         tt::PartyRoster differentPolicy(policyRules);
         differentPolicy.decode(packagedSave);
         check(differentPolicy.snapshot().formation==packaged.snapshot().formation,"Unchanged valid references were rejected after a policy edit");

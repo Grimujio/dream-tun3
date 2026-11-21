@@ -155,7 +155,7 @@ int main(int argc,char** argv){try{
     // Production definitions and per-enemy probabilities, with controlled victory/outcome and RNG fixtures.
     // No replacement recipe or drop table is used in this linked flow.
     {
-        tt::Content production(base);tt::Economy catalog(production);tt::OriginalCombatRules rules(production);
+        tt::Content production(base);tt::Economy catalog(production);tt::OriginalCombatRules rules(production.combatCatalog());
         tt::WorldSession playable(production);using A=tt::WorldScenarioTestAccess;A::stabilize(playable);
         const auto economy=tt::ResourceBundle(base).json("economy.json");
         for(unsigned material:{181u,205u}){

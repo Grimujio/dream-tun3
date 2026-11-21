@@ -1,4 +1,5 @@
 #include "tt/battle/session.hpp"
+#include "tt/characters/character_record.hpp"
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -107,7 +108,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     check(tt::Json(party.character(1))==tt::Json(record),"Replaying the result advanced growth again");
 }
 void enemyCommands(const tt::Content& content){
-    tt::OriginalCombatRules rules(content);
+    tt::OriginalCombatRules rules(content.combatCatalog());
     const auto hero=rules.createCharacter(1,60);
     const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{});
     const unsigned enemy=prepared.units[4].enemyId;
@@ -195,7 +196,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
-    tt::OriginalCombatRules rules(content);tt::PartyRoster party(rules);
+    tt::OriginalCombatRules rules(content.combatCatalog());tt::PartyRoster party(rules);
     party.recruit(1);party.recruit(8);party.recruit(2);party.setRear(8,true);
     party.setFormation({8,0,0,1,0,0,0,0});
     const auto original=party.encode();const tt::CombatRandom random;

@@ -1,9 +1,10 @@
 #pragma once
 #include "tt/characters/combat_data.hpp"
-#include "tt/core/content.hpp"
 #include <map>
+#include <string>
 
 namespace tt {
+struct Content;
 struct OriginalCharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
     std::string presentation;

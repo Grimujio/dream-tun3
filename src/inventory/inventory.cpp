@@ -37,7 +37,7 @@ Reward decodeReward(const Json& value){
 }
 
 OriginalInventory::OriginalInventory(const Content& c)
-    :OriginalInventory(c,OriginalCombatRules(c).characterCatalog()){}
+    :OriginalInventory(c,c.combatCatalog()->characters){}
 OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCatalog& catalog)
     :definitions(ResourceBundle(c).json("original_inventory.json")),
      characters(std::make_shared<const OriginalCharacterCatalog>(catalog)){

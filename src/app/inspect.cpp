@@ -1,11 +1,12 @@
 #include "tt/original_combat.hpp"
+#include "tt/core/content.hpp"
 #include <iostream>
 
 int main(int argc,char** argv){
     if(argc!=2){std::cerr<<"Usage: tunshi_inspect <compiled-resource-directory>\n";return 2;}
     try{
         const tt::Content content(tt::fs::u8path(argv[1]));
-        const tt::OriginalCombatRules rules(content);
+        const tt::OriginalCombatRules rules(content.combatCatalog());
         tt::Json entries=tt::Json::array();
         for(const auto& pair:rules.characterCatalog().entries()){
             const auto& definition=pair.second;

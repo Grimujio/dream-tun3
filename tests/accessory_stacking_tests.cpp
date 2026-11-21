@@ -14,7 +14,7 @@ void equip(tt::OriginalInventory& inventory,tt::OriginalCharacter& character,uns
 }
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    check(argc==2,"Expected content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     const auto base=rules.createCharacter(1);
     auto dressed=[&](unsigned first,unsigned second){
         auto character=base;tt::OriginalInventory inventory(content,rules.characterCatalog());

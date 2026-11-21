@@ -2,7 +2,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/original_psg.hpp"
 #include "tt/original_pcm.hpp"
-#include "ymfm/ymfm_opn.h"
+#include "ymfm_opn.h"
 #include <algorithm>
 #include <array>
 #include <map>

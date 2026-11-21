@@ -1,4 +1,5 @@
 #include "tt/original_combat.hpp"
+#include "tt/core/content.hpp"
 #include <iostream>
 #include <set>
 #include <stdexcept>

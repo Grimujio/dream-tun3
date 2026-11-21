@@ -1,5 +1,6 @@
 #pragma once
-#include "tt/core/content.hpp"
+#include <cstdint>
+#include <vector>
 #include <optional>
 namespace tt {
 struct CombatProbabilityTables {

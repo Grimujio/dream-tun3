@@ -1,4 +1,5 @@
 #include "tt/original_character_resources.hpp"
+#include "tt/characters/character_record.hpp"
 #include "tt/original_combat.hpp"
 #include "character_fixture_content.hpp"
 #include <fstream>
@@ -28,7 +29,7 @@ int main(int argc,char** argv){
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::OriginalCharacterResources resources(content);
         require(content.characterResources().get()==content.characterResources().get(),"Character catalog was assembled more than once per Content");
-        const tt::OriginalCombatRules original(content);
+        const tt::OriginalCombatRules original(content.combatCatalog());
         require(resources.characters().size()==8,"Current character resource count changed");
         require(resources.forCharacter(8)==resources.forWorldActor(8),"Persistent/world resource reference differs");
         require(resources.forBattleActor(8)==resources.forCharacter(8),"Battle resource reference differs");
@@ -50,7 +51,7 @@ int main(int argc,char** argv){
         require(extended.forCharacter(42)==extended.forWorldActor(11),"New world mapping lost");
         require(extended.forCharacter(42)==extended.forBattleActor(12),"New battle mapping lost");
         require(extended.forCharacter(42)==extended.forCharacter(8),"Shared presentation reference was copied by identity");
-        const tt::OriginalCombatRules expanded(fixture);
+        const tt::OriginalCombatRules expanded(fixture.combatCatalog());
         const auto created=expanded.createCharacter(42,50);
         require(created.id==42 && created.level==50,"Manifest character factory still depends on a known identity");
         require(created.maxHp==original.createCharacter(8,50).maxHp&&created.strength==original.createCharacter(8,50).strength,"Declared ninth character rules changed");

@@ -156,7 +156,7 @@ void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
 }
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     arithmeticBoundaries(rules);
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);

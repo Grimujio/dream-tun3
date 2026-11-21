@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/characters/character_record.hpp"
 #include "tt/original_combat.hpp"
 #include "character_test_records.hpp"
 

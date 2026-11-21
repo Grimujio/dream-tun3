@@ -1,4 +1,5 @@
 #include "tt/battle/session.hpp"
+#include "tt/characters/character_record.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/ui/battle_interaction.hpp"
@@ -21,7 +22,7 @@ int main(int argc,char** argv){try{
     bool isolated=false;for(const auto& part:output)if(part=="test-output")isolated=true;
     if(!isolated||tt::fs::exists(output))throw std::runtime_error("Use a fresh isolated test-output directory");
     tt::fs::create_directories(output);
-    const tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    const tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     tt::InterfaceView interfaceView(content);const tt::BattleMenuState menu;
     tt::PartyRoster party(rules);tt::OriginalInventory inventory(content,rules.characterCatalog());
     tt::Json members=tt::Json::array();

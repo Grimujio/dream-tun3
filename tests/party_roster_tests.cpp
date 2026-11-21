@@ -1,4 +1,5 @@
 #include "tt/characters/party_roster.hpp"
+#include "tt/characters/character_record.hpp"
 #include "character_fixture_content.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -26,7 +27,7 @@ int main(int argc,char** argv){
         entry["id"]=42;entry["world_actor_id"]=11;entry["battle_actor_id"]=12;
         entry["presentation"]="fixture.ninth";
         const auto fixture=tt::test::withCharacterDefinition(source,tt::fs::u8path(argv[2]),ninth,entry);
-        tt::Content content(fixture);tt::OriginalCombatRules rules(content);
+        tt::Content content(fixture);tt::OriginalCombatRules rules(content.combatCatalog());
         tt::PartyRoster party(rules);
         check(party.activeMembers().empty()&&party.reserveMembers().empty(),"New roster contains actors");
         for(unsigned id=1;id<=8;++id)

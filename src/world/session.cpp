@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 namespace tt {
-WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),resources(c),rules(c),roster(rules),instances(rules.characterCatalog()),
+WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),resources(c),rules(c.combatCatalog()),roster(rules),instances(rules.characterCatalog()),
     combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
     events(resources.json("original_events.json")),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
     mapProgress(resources.json("map_progress.json")),mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")){

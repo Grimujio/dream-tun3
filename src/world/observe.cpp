@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/characters/character_record.hpp"
 
 namespace tt {
 Json WorldSession::observe() const {

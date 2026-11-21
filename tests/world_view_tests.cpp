@@ -19,7 +19,7 @@ template<class Operation> void rejects(Operation operation){
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled resources");
     tt::Content content(tt::fs::u8path(argv[1]));
-    tt::OriginalCombatRules rules(content);
+    tt::OriginalCombatRules rules(content.combatCatalog());
     tt::WorldView view(content);
     tt::Scene scene=tt::test::worldScene(tt::Json::object(),content.root);
     tt::WorldViewOptions options;options.palette=tt::WorldView::palette(scene);

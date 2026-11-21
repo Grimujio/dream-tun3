@@ -124,7 +124,7 @@ struct WorldScenarioTestAccess {
 
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled resources");
-    tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     tt::SceneActors scene(rules.characterCatalog());
     // Dynamic declaration order and population must not act as identity.
     for(unsigned i=0;i<24;++i)scene.place(actor("background/"+std::to_string(i),0,0,4));

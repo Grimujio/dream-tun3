@@ -4,7 +4,7 @@
 
 namespace tt {
 OriginalBattle::OriginalBattle(const Content& c,BattlePresentationDriver* driver)
-    :rules(c),view(c),presentationOverride(driver){}
+    :rules(c.combatCatalog()),view(c),presentationOverride(driver){}
 void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;

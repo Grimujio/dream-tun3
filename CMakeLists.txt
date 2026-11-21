@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_target(tunshi_rule_dependencies
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_rule_dependencies.py"
+          --source "${CMAKE_CURRENT_SOURCE_DIR}"
+  COMMENT "Checking the rule module include boundary"
+  VERBATIM)
 set(event_contract_include "${CMAKE_CURRENT_BINARY_DIR}/generated/event_contract.inc")
 add_custom_command(OUTPUT "${event_contract_include}"
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/event_contract.py" "${event_contract_include}"
@@ -23,6 +28,7 @@ add_library(tunshi_core
   src/core/save_file.cpp
   src/content/text.cpp
   src/content/character_resources.cpp
+  src/content/combat_catalog.cpp
   src/characters/catalog.cpp
   src/characters/catalog_source.cpp
   src/characters/progression.cpp
@@ -102,10 +108,11 @@ add_library(tunshi_core
   src/render/battle_opening.cpp
   src/render/battle_result_view.cpp
 )
-target_include_directories(tunshi_core PUBLIC include third_party PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+add_dependencies(tunshi_core tunshi_rule_dependencies)
+target_include_directories(tunshi_core PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
 target_include_directories(tunshi_ymfm PUBLIC third_party/ymfm)
-target_link_libraries(tunshi_core PUBLIC tunshi_ymfm)
+target_link_libraries(tunshi_core PRIVATE tunshi_ymfm)
 if(MSVC)
   target_compile_options(tunshi_core PRIVATE /W4 /utf-8)
 else()
