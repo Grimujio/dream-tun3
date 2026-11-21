@@ -42,6 +42,31 @@ class InstallContractTests(unittest.TestCase):
             self.assertFalse(failed.exists())
             self.assertFalse(list(root.glob('failed.staging-*')))
 
+    def test_rebuild_restores_previous_output_if_publish_rename_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            output = self.build(root)
+            previous = (output/'build-manifest.json').read_bytes()
+            rename = Path.rename
+
+            def interrupt(staging, target):
+                if staging.name.startswith(output.name+'.staging-'):
+                    raise OSError('publication interrupted')
+                return rename(staging, target)
+
+            with patch.object(Path, 'rename', interrupt):
+                with self.assertRaisesRegex(OSError, 'publication interrupted'):
+                    builder.publish_build({'replacement.json': b'{}'}, output, root/'source')
+            self.assertEqual((output/'build-manifest.json').read_bytes(), previous)
+            self.assertEqual((output/'sample.json').read_bytes(), b'{}')
+            self.assertFalse((output/'replacement.json').exists())
+            self.assertFalse(list(root.glob('build.staging-*')))
+            self.assertFalse(list(root.glob('build.replaced-*')))
+
+            builder.publish_build({'replacement.json': b'{}'}, output, root/'source')
+            self.assertEqual((output/'replacement.json').read_bytes(), b'{}')
+            self.assertFalse((output/'sample.json').exists())
+
     def test_manifest_identifies_source_and_rejects_changed_file_list(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);build=self.build(root)

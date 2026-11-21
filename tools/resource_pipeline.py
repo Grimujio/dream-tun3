@@ -19,12 +19,12 @@ def safe(root, relative):
     return path
 
 
-def output_directory(path, source):
+def output_directory(path, source, *, allow_existing=False):
     path = path.resolve()
     for protected in (ROOT / 'content', ROOT.parent / 'handoff', source.resolve()):
         if path == protected or path.is_relative_to(protected) or protected.is_relative_to(path):
             raise ValueError(f'Output overlaps protected source: {path}')
-    if path.exists() and any(path.iterdir()):
+    if not allow_existing and path.exists() and any(path.iterdir()):
         raise ValueError(f'Output must be empty: {path}')
     return path
 

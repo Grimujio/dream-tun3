@@ -6,6 +6,7 @@ import os
 import re
 import stat
 import shutil
+import sys
 import tempfile
 import uuid
 from pathlib import Path
@@ -14,33 +15,46 @@ from editable_assets import compiled_files
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm
+from resource_cache import ResourceCache
+from resource_inputs import compiler_inputs
 
 
 def encode_json(document):
     return (json.dumps(document,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
 
 
-def source_data(source):
-    files,documents={},{}
-    def put(name,value):
-        if name in files or name in documents:raise ValueError(f'Duplicate compiled output: {name}')
-        safe(source,name)
-        if isinstance(value,dict):documents[name]=value
-        else:files[name]=value
-    for name,data in compiled_files(source):put(name if name.startswith('source/') else 'assets/'+name,data)
+def source_data(source, cache=None):
     from character_runtime import compile_npc_layouts
-    put('npcs/layouts.json',compile_npc_layouts(source))
-    for name,data,_ in compiled_graphics(source/'graphics'):put(name,data)
     from treasure_assets import compile_field_containers
-    name,data=compile_field_containers(source/'treasure');put(name,data)
-    for name,data in compiled_remaining(source/'remaining'):put(name,data)
-    for name,doc in compiled_documents(source/'documents'):put(name,doc)
-    streams,pcm=compile_pcm(source/'pcm')
-    for name,data in streams.items():put(name,data)
-    put('original_pcm.json',pcm)
-    for name,doc in compiled_scores(source/'scores'):put(name,doc)
+
+    def audio_pcm():
+        streams, pcm = compile_pcm(source/'pcm')
+        yield from streams.items()
+        yield 'original_pcm.json', pcm
+
+    groups = (
+        ('scenes-and-actors', ('scenes', 'actors'), lambda: (
+            (name if name.startswith('source/') else 'assets/'+name, data)
+            for name, data in compiled_files(source))),
+        ('npc-layouts', ('world_layouts.json',), lambda: [('npcs/layouts.json', compile_npc_layouts(source))]),
+        ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
+        ('treasure', ('treasure',), lambda: [compile_field_containers(source/'treasure')]),
+        ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
+        ('documents', ('documents',), lambda: compiled_documents(source/'documents')),
+        ('pcm', ('pcm',), audio_pcm),
+        ('scores', ('scores',), lambda: compiled_scores(source/'scores')),
+    )
+    files, documents = {}, {}
+    for category, roots, read in groups:
+        resources = cache.convert(category, roots, read) if cache else read()
+        for name, value in resources:
+            if name in files or name in documents:
+                raise ValueError(f'Duplicate compiled output: {name}')
+            safe(source, name)
+            target = documents if isinstance(value, dict) else files
+            target[name] = value
     validate_psg(documents['original_psg.json'])
-    return files,documents
+    return files, documents
 
 
 def update_file_metadata(value,files,prefix=''):
@@ -129,13 +143,16 @@ def compile_story_project(source, files, documents, chapter=None):
     return len(documents['map_triggers.json']['scenes']), None
 
 
-def build(source):
-    files,documents=source_data(source)
+def build(source, cache=None):
+    files,documents=source_data(source, cache)
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
-    for name,data in compile_opening(source/'opening').items():
+    def opening():
+        return compile_opening(source/'opening').items()
+    title = cache.convert('opening', ('opening',), opening) if cache else opening()
+    for name,data in title:
         if name in files:raise ValueError(f'Duplicate opening output: {name}')
         files[name]=data
     from character_packages import compile_packages
@@ -328,12 +345,26 @@ def fingerprint(entries):
     return digest(json.dumps(entries,sort_keys=True,separators=(',',':')).encode('utf-8'))
 
 
+def linked(path):
+    info = path.lstat()
+    reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
+    return stat.S_ISLNK(info.st_mode) or reparse
+
+
+def input_fingerprints(source):
+    return {path.relative_to(source).as_posix(): digest(path.read_bytes()) for path in tree_files(source)}
+
+
+def tree_files(root):
+    for path in sorted(root.rglob('*')):
+        if linked(path):
+            raise ValueError(f'Resource tree contains a link: {path}')
+        if path.is_file():
+            yield path
+
+
 def build_manifest(files,source):
-    source=source.resolve()
-    inputs={}
-    for path in sorted(source.rglob('*')):
-        if path.is_symlink():raise ValueError(f'Build source contains a link: {path}')
-        if path.is_file():inputs[path.relative_to(source).as_posix()]=digest(path.read_bytes())
+    inputs=input_fingerprints(source)
     outputs={name:{'sha256':digest(data),'bytes':len(data)} for name,data in sorted(files.items())}
     return {'schema':2,'content_id':fingerprint(outputs),'source_id':fingerprint(inputs),
             'inputs':inputs,'files':outputs}
@@ -347,23 +378,58 @@ def write_build(files,output,source):
     return manifest
 
 
-def publish_build(files,output,source):
-    """Expose a complete build only after every resource and its manifest is written."""
-    output=output_directory(real_directory_target(output,'Build output'),source)
-    output.parent.mkdir(parents=True,exist_ok=True)
-    staging=Path(tempfile.mkdtemp(prefix=output.name+'.staging-',dir=output.parent))
+def validated_manifest(manifest):
+    if (manifest.get('schema') != 2 or manifest.get('content_id') != fingerprint(manifest['files'])
+            or manifest.get('source_id') != fingerprint(manifest['inputs'])
+            or 'build-manifest.json' in manifest['files']):
+        raise ValueError('Invalid build manifest identity')
+    return manifest
+
+
+def remove_build_directory(path, output, label):
+    path = real_directory_target(path, label)
+    if path.parent != output.parent or not path.name.startswith(output.name + '.'):
+        raise ValueError(f'{label} escaped output parent')
+    shutil.rmtree(path)
+
+
+def publish_build(files, output, source, expected_inputs=None):
+    """Stage and validate a complete generation before replacing owned build output."""
+    output = output_directory(real_directory_target(output, 'Build output'), source, allow_existing=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=output.name+'.staging-', dir=output.parent))
+    backup = output.parent/(output.name+'.replaced-'+uuid.uuid4().hex)
     try:
-        manifest=write_build(files,staging,source)
-        write_json(staging/'build-manifest.json',manifest)
-        if output.exists():output.rmdir()
-        staging.rename(output)
-        return manifest
-    except Exception:
-        checked=real_directory_target(staging,'Build staging')
-        if checked.parent!=output.parent or not checked.name.startswith(output.name+'.staging-'):
-            raise ValueError('Build staging escaped output parent')
-        shutil.rmtree(checked)
-        raise
+        manifest = write_build(files, staging, source)
+        if expected_inputs is not None and manifest['inputs'] != expected_inputs:
+            raise ValueError('Resource inputs changed during compilation; run the build again')
+        write_json(staging/'build-manifest.json', manifest)
+        if output.exists():
+            previous_files = {path.relative_to(output).as_posix() for path in tree_files(output)}
+            if previous_files:
+                previous = validated_manifest(read_json(output/'build-manifest.json'))
+                if previous_files != previous['files'].keys() | {'build-manifest.json'}:
+                    raise ValueError(f'Build output contains files outside its manifest: {output}')
+                for name, entry in previous['files'].items():
+                    path = safe(output, name)
+                    if path.stat().st_size != entry['bytes'] or digest(path.read_bytes()) != entry['sha256']:
+                        raise ValueError(f'Existing build output was modified: {name}')
+            output.rename(backup)
+        try:
+            staging.rename(output)
+        except OSError:
+            if backup.exists():
+                backup.rename(output)
+            raise
+    finally:
+        if staging.exists():
+            remove_build_directory(staging, output, 'Build staging')
+    if backup.exists():
+        try:
+            remove_build_directory(backup, output, 'Previous build')
+        except OSError as error:
+            print(f'Previous build could not be removed: {error}', file=sys.stderr)
+    return manifest
 
 
 def real_directory_target(path, label):
@@ -374,8 +440,7 @@ def real_directory_target(path, label):
     except FileNotFoundError:
         info = None
     if info is not None:
-        reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
-        if stat.S_ISLNK(info.st_mode) or reparse:
+        if linked(path):
             raise ValueError(f'{label} must not be a symbolic link or junction: {path}')
         if not stat.S_ISDIR(info.st_mode):
             raise ValueError(f'{label} must be a real directory: {path}')
@@ -387,11 +452,7 @@ def install(build_dir,target):
     for protected in (ROOT/'content',ROOT/'editable_assets',ROOT/'src',ROOT/'include',ROOT/'tools',ROOT/'tests',ROOT/'docs',ROOT/'patches',ROOT.parent/'.git',ROOT.parent/'handoff',build_dir):
         if target==protected or target.is_relative_to(protected) or protected.is_relative_to(target):raise ValueError('Install target overlaps protected source/build')
     manifest_bytes=(build_dir/'build-manifest.json').read_bytes()
-    manifest=json.loads(manifest_bytes)
-    if (manifest.get('schema')!=2 or manifest.get('content_id')!=fingerprint(manifest['files'])
-            or manifest.get('source_id')!=fingerprint(manifest['inputs'])
-            or 'build-manifest.json' in manifest['files']):
-        raise ValueError('Invalid build manifest identity')
+    manifest=validated_manifest(json.loads(manifest_bytes))
     staging=target.parent/(target.name+'.staging-'+uuid.uuid4().hex)
     backup=target.parent/(target.name+'.backup-'+uuid.uuid4().hex)
     staging.mkdir(parents=True)
@@ -444,7 +505,10 @@ def main():
     p.add_argument('--source',type=Path,default=ROOT/'editable_assets');p.add_argument('--output',type=Path)
     p.add_argument('--build',type=Path);p.add_argument('--target',type=Path);p.add_argument('--receipt',type=Path)
     p.add_argument('--chapter', help='Check a named chapter with its project references')
+    p.add_argument('--cache', type=Path, help='Reuse build-directory resource conversions')
     args=p.parse_args()
+    if args.cache is not None and args.command != 'compile':
+        p.error('--cache requires compile')
     if args.chapter and args.command != 'check':
         p.error('--chapter requires check')
     if args.command=='install':
@@ -465,10 +529,31 @@ def main():
         else:
             print(f'check: content declarations and references passed ({scenes} scenes)')
         return
-    files=build(args.source.resolve())
-    if args.command=='compile':
-        if args.output is None:p.error('compile requires --output')
-        publish_build(files,args.output,args.source.resolve())
+    source = args.source.resolve()
+    if args.command == 'compile':
+        if args.output is None:
+            p.error('compile requires --output')
+        if not source.is_dir():
+            p.exit(1, f'compile: missing source directory {source}\n')
+        try:
+            inputs = input_fingerprints(source)
+            cache = None
+            if args.cache is not None:
+                from PIL import __version__ as pillow_version
+                directory = output_directory(real_directory_target(args.cache, 'Build cache'), source,
+                                             allow_existing=True)
+                output = args.output.resolve()
+                if directory.is_relative_to(output) or output.is_relative_to(directory):
+                    raise ValueError('Resource cache and output overlap')
+                toolchain = {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in compiler_inputs()}
+                toolchain.update(python=list(sys.version_info), pillow=pillow_version)
+                cache = ResourceCache(directory, inputs, fingerprint(toolchain), fingerprint)
+            files = build(source, cache)
+            publish_build(files, args.output, source, inputs)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            p.exit(1, f'compile: {error}\n')
+    else:
+        files = build(source)
     print(f'{args.command}: {len(files)} resources; source-only compilation, no ROM/runtime baseline reads')
 
 

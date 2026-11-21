@@ -116,9 +116,10 @@ Windows 构建使用 CMake 3.20 及以上版本和支持 C++17 的编译器。�
 ```powershell
 cmake -S . -B build/local -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build/local -j 4
-python tools/resource_build.py compile --output build/local/resources
 .\build\local\tunshi_game.exe --content build/local/resources
 ```
+
+默认构建通过 `tunshi_resources` 生成 `build/local/resources/build-manifest.json` 及其索引的资源。只更新资源时可运行 `cmake --build build/local --target tunshi_resources`。修改编辑源会触发更新，未变化的素材转换按类别复用。用 `-DTUNSHI_RESOURCE_SOURCE=<目录>` 配置隔离编辑源。
 
 Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest 运行 `windows_startup`、`windows_opening`、`windows_world`、`windows_records` 和 `windows_audio`。检查指定交付包时，使用 `tunshi_windows_checks.exe launch <包内客户端> <检查输出>` 验证正式消息循环，或使用 `tunshi_windows_checks.exe records <包内 content> <检查输出>` 测试隔离存档。检查程序只用于开发与验收。
 

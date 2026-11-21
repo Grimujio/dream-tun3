@@ -5,6 +5,27 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(TUNSHI_RESOURCE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/editable_assets" CACHE PATH "Editable resource input directory")
+set(resource_output "${CMAKE_CURRENT_BINARY_DIR}/resources")
+file(GLOB_RECURSE editable_resource_inputs LIST_DIRECTORIES false CONFIGURE_DEPENDS "${TUNSHI_RESOURCE_SOURCE}/*")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_inputs.py"
+  OUTPUT_VARIABLE resource_tools OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+string(REPLACE "\n" ";" resource_tools "${resource_tools}")
+list(TRANSFORM resource_tools PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${resource_tools})
+set(resource_input_list "${CMAKE_CURRENT_BINARY_DIR}/resource-inputs.txt")
+file(GENERATE OUTPUT "${resource_input_list}" CONTENT "${editable_resource_inputs}\n${resource_tools}\n")
+add_custom_command(OUTPUT "${resource_output}/build-manifest.json"
+  COMMAND "${CMAKE_COMMAND}" -E env "PYTHONUTF8=1"
+          "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_build.py"
+          compile --source "${TUNSHI_RESOURCE_SOURCE}" --output "${resource_output}"
+          --cache "${CMAKE_CURRENT_BINARY_DIR}/resource-cache"
+  DEPENDS "${resource_input_list}" ${editable_resource_inputs} ${resource_tools}
+  COMMENT "Compiling the runtime resource bundle"
+  VERBATIM)
+add_custom_target(tunshi_resources ALL DEPENDS "${resource_output}/build-manifest.json")
+
 add_custom_target(tunshi_rule_dependencies
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_rule_dependencies.py"
           --source "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -132,7 +153,7 @@ if(WIN32)
 endif()
 
 include(CTest)
-set(TUNSHI_TEST_CONTENT "${CMAKE_CURRENT_BINARY_DIR}/resources" CACHE PATH "Compiled runtime resources used by tests")
+set(TUNSHI_TEST_CONTENT "${resource_output}" CACHE PATH "Compiled runtime resources used by tests")
 option(TUNSHI_RESOURCE_TOOL_TESTS "Run Python/Pillow authoring and resource compiler checks" OFF)
 if(BUILD_TESTING)
   add_executable(equipment_effect_tests tests/equipment_effect_tests.cpp)
