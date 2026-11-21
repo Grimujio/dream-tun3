@@ -111,15 +111,18 @@ v7 存档保存人物记录、八槽在队排序、前后排、具名场景、�
 
 ## 构建与运行
 
-Windows 构建使用 CMake 3.20 及以上版本和支持 C++17 的编译器。资源工具使用 Python 3 与 Pillow。下面的命令使用 MinGW 工具链，在项目目录执行：
+Windows 构建预设使用 CMake 3.20 及以上版本、Ninja 和支持 C++17 的 MinGW-w64 GCC。将 `cmake`、`ninja`、`g++` 和 Python 3.10 或以上版本加入 PATH，在项目根目录执行：
 
 ```powershell
-cmake -S . -B build/local -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
-cmake --build build/local -j 4
-.\build\local\tunshi_game.exe --content build/local/resources
+python -m venv build/windows-python
+. .\build\windows-python\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+cmake --preset windows-mingw
+cmake --build --preset windows-mingw --parallel 4
+.\build\windows-mingw\tunshi_game.exe --content build/windows-mingw/resources
 ```
 
-默认构建通过 `tunshi_resources` 生成 `build/local/resources/build-manifest.json` 及其索引的资源。只更新资源时可运行 `cmake --build build/local --target tunshi_resources`。修改编辑源会触发更新，未变化的素材转换按类别复用。用 `-DTUNSHI_RESOURCE_SOURCE=<目录>` 配置隔离编辑源。
+资源转换使用依赖文件固定的 Pillow 版本。使用其他 Python 环境时，向配置命令传入 `-DPython3_EXECUTABLE=<解释器路径>`。默认构建通过 `tunshi_resources` 生成 `build/windows-mingw/resources/build-manifest.json` 及其索引的资源。只更新资源时使用 `cmake --build --preset windows-mingw --target tunshi_resources`。修改编辑源会触发更新，未变化的素材转换按类别复用。用 `-DTUNSHI_RESOURCE_SOURCE=<目录>` 配置隔离编辑源。
 
 Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest 运行 `windows_startup`、`windows_opening`、`windows_world`、`windows_records` 和 `windows_audio`。检查指定交付包时，使用 `tunshi_windows_checks.exe launch <包内客户端> <检查输出>` 验证正式消息循环，或使用 `tunshi_windows_checks.exe records <包内 content> <检查输出>` 测试隔离存档。检查程序只用于开发与验收。
 
@@ -147,8 +150,8 @@ python tools/resource_build.py check
 ```
 
 ```powershell
-ctest --test-dir build/local --output-on-failure -j 1
-python tools/package_game.py --executable build/local/tunshi_game.exe --content build/local/resources --output build/package --runtime-license third_party/runtime/COPYING.MinGW-w64-runtime.txt
+ctest --preset windows-mingw
+python tools/package_game.py --executable build/windows-mingw/tunshi_game.exe --content build/windows-mingw/resources --output build/package --runtime-license third_party/runtime/COPYING.MinGW-w64-runtime.txt
 ```
 
 打包工具把程序、编译资源和许可文件整理到新目录，并生成 `package-manifest.json`。MinGW 静态运行库通知通过 `--runtime-license` 随包收录。

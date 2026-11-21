@@ -4,7 +4,17 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
+find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+set(python_requirements "${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${python_requirements}")
+file(STRINGS "${python_requirements}" pillow_requirement REGEX "^Pillow==")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" -c "from PIL import Image; import PIL; print('Pillow==' + PIL.__version__)"
+  RESULT_VARIABLE pillow_check OUTPUT_VARIABLE pillow_installed OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT pillow_check EQUAL 0 OR NOT pillow_installed STREQUAL pillow_requirement)
+  message(FATAL_ERROR "Resource compilation requires ${pillow_requirement}. Install it with:\n"
+    "  \"${Python3_EXECUTABLE}\" -m pip install -r \"${python_requirements}\"")
+endif()
 set(TUNSHI_RESOURCE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/editable_assets" CACHE PATH "Editable resource input directory")
 set(resource_output "${CMAKE_CURRENT_BINARY_DIR}/resources")
 file(GLOB_RECURSE editable_resource_inputs LIST_DIRECTORIES false CONFIGURE_DEPENDS "${TUNSHI_RESOURCE_SOURCE}/*")
