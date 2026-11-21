@@ -8,7 +8,7 @@ namespace tt {
 struct WorldScenarioTestAccess {
     static void installArmor(WorldSession& world){tt::test::installInventorySlots(world.inventory,{{0,{177,1}}});}
     static void openMenu(WorldSession& world){world.openFieldMenu();}
-    static void menuKey(WorldSession& world,uint8_t key){world.stepFieldInteraction(0,key);}
+    static void menuKey(WorldSession& world,tt::InputAction key){world.stepFieldInteraction({tt::InputActions{},key});}
     static const MenuState& menuState(const WorldSession& world){return world.interactions.menuState();}
 };
 }
@@ -116,16 +116,16 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
     tt::WorldSession world(content);world.newGame();
     tt::WorldScenarioTestAccess::installArmor(world);
     tt::WorldScenarioTestAccess::openMenu(world);
-    const auto tap=[&](uint8_t button){tt::WorldScenarioTestAccess::menuKey(world,button);};
-    tap(2);tap(2);tap(2);tap(64);
-    tap(64);
+    const auto tap=[&](tt::InputAction button){tt::WorldScenarioTestAccess::menuKey(world,button);};
+    tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);
+    tap(tt::InputAction::Confirm);
     if(tt::WorldScenarioTestAccess::menuState(world).page!=tt::MenuPage::Status)
         throw std::runtime_error("Status menu did not open: page="+std::to_string(unsigned(tt::WorldScenarioTestAccess::menuState(world).page))
             +" row="+std::to_string(tt::WorldScenarioTestAccess::menuState(world).rootRow));
     world.render();
-    tap(16);tap(16);tap(16);
+    tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);
     tt::WorldScenarioTestAccess::openMenu(world);
-    tap(2);tap(2);tap(64);tap(64);tap(8);tap(64);
+    tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
     check(tt::WorldScenarioTestAccess::menuState(world).page==tt::MenuPage::Equipment
           &&tt::WorldScenarioTestAccess::menuState(world).stage==tt::MenuStage::List,
           "Equipment preview menu did not open");

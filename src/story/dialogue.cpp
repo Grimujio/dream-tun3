@@ -33,9 +33,9 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
     flow=Flow::Dialogue;
 }
 
-void WorldSession::dialogueStep() {
-    bool confirm=(pressed&64)!=0;
-    if(dialogue.choice){if(pressed&1)selector=0;else if(pressed&2)selector=1;if(!confirm)return;dialogue.choice=false;dialogue.closing=true;dialogue.closeFrame=0;return;}
+void WorldSession::dialogueStep(InputActions pressed) {
+    bool confirm=pressed.has(InputAction::Confirm);
+    if(dialogue.choice){if(pressed.has(InputAction::North))selector=0;else if(pressed.has(InputAction::South))selector=1;if(!confirm)return;dialogue.choice=false;dialogue.closing=true;dialogue.closeFrame=0;return;}
     if(dialogue.waiting){if(!confirm)return;dialogue.waiting=false;}
     if(dialogue.closing){if(++dialogue.closeFrame<7)return;
         const auto& segment=dialogue.profile.at("segments").at(dialogue.segment);int event=segment.at("end_event");

@@ -39,7 +39,7 @@ void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int 
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
-    for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?0:64);
+    for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
     check(world.freeToMove()&&world.failure().empty(),"Opening fixture failed: "+world.failure());
     tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
     check(!world.party().inParty(3)&&!world.party().inParty(4),"Fixture did not reproduce the temporary leave state");
@@ -77,7 +77,7 @@ int main(int argc,char** argv){try{
             for(auto actor:battle.readyAllies())if(const auto target=battle.preferredTarget(actor,{}))
                 world.battleCommand({actor,tt::BattleAttack{*target}});
         }
-        wasBattle=world.battling();world.step(frames%17?0:64);
+        wasBattle=world.battling();world.step(frames%17?tt::InputActions{}:tt::InputAction::Confirm);
         if(count==2&&!world.battling()&&world.freeToMove())break;
     }
     check(world.failure().empty(),"Bowang story failed: "+world.failure());
@@ -104,7 +104,7 @@ int main(int argc,char** argv){try{
             for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,{}))
                 world.battleCommand({actor,tt::BattleAttack{*target}});
         }
-        arrowWasBattle=world.battling();world.step(arrowFrames%17?0:64);
+        arrowWasBattle=world.battling();world.step(arrowFrames%17?tt::InputActions{}:tt::InputAction::Confirm);
     }
     check(world.freeToMove()&&world.failure().empty(),"Arrow story failed: "+world.failure()+" node="+world.eventNode()+
           " op="+world.observe().at("last_operation").dump());

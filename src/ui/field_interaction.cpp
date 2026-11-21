@@ -2,7 +2,7 @@
 #include <stdexcept>
 
 namespace tt {
-void FieldInteraction::reset(){close();menu={};shop={};treasure={};pressed=0;}
+void FieldInteraction::reset(){close();menu={};shop={};treasure={};}
 void FieldInteraction::close(){request={};shelf=nullptr;}
 void FieldInteraction::openMenu(){
     menu={};request={};request.kind=WorldInteractionKind::Menu;
@@ -27,12 +27,11 @@ void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool co
     else if(treasure.stage==TreasureStage::Recipient)treasure.notice="发现计策，请选择学习的武将。";
     else treasure.notice=world.claimReward(reward,0,collectWorldTreasure&&!fromBackup)?"获得了奖励。按确认继续。":"物品栏已满，暂时无法领取。";
 }
-void FieldInteraction::step(uint8_t held,uint8_t edge){
-    pressed=edge;
+void FieldInteraction::step(const InputFrame& input){
     switch(request.kind){
-    case WorldInteractionKind::Menu:menuStep();break;
-    case WorldInteractionKind::Shop:shopStep(held);break;
-    case WorldInteractionKind::Treasure:case WorldInteractionKind::TacticRecipient:treasureStep();break;
+    case WorldInteractionKind::Menu:menuStep(input.pressed);break;
+    case WorldInteractionKind::Shop:shopStep(input);break;
+    case WorldInteractionKind::Treasure:case WorldInteractionKind::TacticRecipient:treasureStep(input.pressed);break;
     case WorldInteractionKind::None:break;
     }
 }

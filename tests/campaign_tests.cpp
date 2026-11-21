@@ -46,7 +46,7 @@ template<class Operation>void rejects(Operation action){bool rejected=false;try{
 unsigned value(const tt::WorldSession& world,const std::string& key){return world.storyProgress().variable(u8"补给任务/"+key);}
 void finishTask(tt::WorldSession& world){
     for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
-        world.step(frame%17==0?64:0);
+        world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
         if((value(world,"领取")||value(world,"失败"))&&world.canSave())return;
     }
     throw std::runtime_error("Independent task did not return to stable field: "+world.failure());
@@ -63,7 +63,7 @@ int main(int argc,char** argv){try{
     const auto consumed=checkpoint.at("campaign").at("consumed").at(0).get<std::string>();
     check(world.storyProgress().triggerConsumed(consumed),"Ready event did not consume its named trigger");
     world.saveFile(output/"task.json");auto restored=tt::WorldSession::fromSave(content,output/"task.json");
-    for(unsigned frame=0;frame<60;++frame)restored->step(0);
+    for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
     check(restored->checkpoint().at("campaign")==checkpoint.at("campaign")&&tt::WorldScenarioTestAccess::quantity(*restored,45)==1,"Loaded task replayed reward or lost progress");
     check(restored->storyProgress().triggerConsumed(consumed),"Named trigger consumption was not restored");
     check(tt::WorldScenarioTestAccess::consumedEvenWhenEligible(*restored),"Loaded once-trigger relied only on its progress condition");
@@ -73,12 +73,12 @@ int main(int argc,char** argv){try{
     bad=checkpoint;bad["campaign"]["state"]["补给任务/领取"]=-1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
     bad=checkpoint;bad["version"]=1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
     // Stable input activates the spatial interaction trigger, then ordinary combat runs.
-    tt::WorldScenarioTestAccess::faceEntry(*restored);restored->step(0);restored->step(64);restored->step(0);check(restored->battling(),"Named battle event did not enter battle");
-    for(unsigned frame=0;frame<30000&&(!restored->canSave()||!value(*restored,"战果"))&&restored->failure().empty();++frame)restored->step(frame%17==0?64:0);
+    tt::WorldScenarioTestAccess::faceEntry(*restored);restored->step(tt::InputActions{});restored->step(tt::InputAction::Confirm);restored->step(tt::InputActions{});check(restored->battling(),"Named battle event did not enter battle");
+    for(unsigned frame=0;frame<30000&&(!restored->canSave()||!value(*restored,"战果"))&&restored->failure().empty();++frame)restored->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(restored->failure().empty()&&restored->canSave()&&value(*restored,"战果")==1,"Normal-clock task battle did not follow victory branch: "+restored->failure());
-    auto defeat=tt::WorldSession::fromCheckpoint(content,checkpoint);tt::WorldScenarioTestAccess::faceEntry(*defeat);defeat->step(0);defeat->step(64);defeat->step(0);check(defeat->battling(),"Defeat fixture did not enter battle");
+    auto defeat=tt::WorldSession::fromCheckpoint(content,checkpoint);tt::WorldScenarioTestAccess::faceEntry(*defeat);defeat->step(tt::InputActions{});defeat->step(tt::InputAction::Confirm);defeat->step(tt::InputActions{});check(defeat->battling(),"Defeat fixture did not enter battle");
     tt::WorldScenarioTestAccess::battleCase(*defeat,true);
-    for(unsigned frame=0;frame<5000&&!defeat->canSave()&&defeat->failure().empty();++frame)defeat->step(frame%17==0?64:0);
+    for(unsigned frame=0;frame<5000&&!defeat->canSave()&&defeat->failure().empty();++frame)defeat->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(defeat->failure().empty()&&defeat->canSave()&&value(*defeat,"战果")==2&&!defeat->finished(),"Explicit task defeat did not resume configured branch");
     tt::WorldSession full(content);tt::WorldScenarioTestAccess::prepare(full,true);finishTask(full);
     check(value(full,"领取")==0&&value(full,"失败")==1&&tt::WorldScenarioTestAccess::quantity(full,45)==0,"Full bag incorrectly completed/rewarded task");

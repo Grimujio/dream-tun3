@@ -1,12 +1,41 @@
 #include "tt/app/keyboard.hpp"
-#include <stdexcept>
+#include "tt/original_battle_menu.hpp"
 #include <iostream>
+#include <stdexcept>
+
 int main(){
-    auto check=[](bool ok){if(!ok)throw std::runtime_error("Keyboard mapping mismatch");};
-    for(auto entry:{std::pair<unsigned,unsigned>{'J',64},{'K',16},{'L',32},{'1',128},{'N',128},{0x61,128},{13,64},{27,16},{'W',1},{'A',4}})
-        check(tt::KeyboardBindings::buttons([&](int key){return unsigned(key)==entry.first;})==entry.second);
-    for(unsigned old:{'B','C','X','Z'})check(!tt::KeyboardBindings::buttons([&](int key){return unsigned(key)==old;}));
-    check(tt::KeyboardBindings::titleConfirm('J')&&tt::KeyboardBindings::titleConfirm('L'));
-    check(tt::KeyboardBindings::titleCancel('K')&&!tt::KeyboardBindings::titleConfirm('K'));
-    std::cout<<"Keyboard mappings passed\n";
+    using tt::InputAction;
+    auto check=[](bool ok,const char* message){if(!ok)throw std::runtime_error(message);};
+    const auto key=[](unsigned code){return tt::KeyboardBindings::actions([code](unsigned key){return key==code;});};
+    for(auto entry:{std::pair<unsigned,InputAction>{'J',InputAction::Confirm},{'K',InputAction::Cancel},
+                    {'L',InputAction::Menu},{'1',InputAction::WorldMap},{'N',InputAction::WorldMap},
+                    {0x61,InputAction::WorldMap},{13,InputAction::Confirm},{27,InputAction::Cancel},
+                    {'W',InputAction::North},{'A',InputAction::West},{'S',InputAction::South},{'D',InputAction::East}})
+        check(key(entry.first).has(entry.second),"Keyboard mapping mismatch");
+    for(unsigned old:{'B','C','X','Z'})check(key(old).empty(),"Unmapped key produced a game action");
+    check(tt::KeyboardBindings::titleConfirm('J')&&tt::KeyboardBindings::titleConfirm('L'),"Title confirmation mapping changed");
+    check(tt::KeyboardBindings::titleCancel('K')&&!tt::KeyboardBindings::titleConfirm('K'),"Title cancellation mapping changed");
+
+    tt::InputTracker input;
+    const auto first=input.sample(key('J')|key('A'));
+    check(first.isPressed(InputAction::Confirm)&&first.isPressed(InputAction::West),"First input did not emit both press edges");
+    const auto held=input.sample(key('J')|key('A'));
+    check(held.isHeld(InputAction::Confirm)&&held.pressed.empty(),"Held keys emitted additional press edges");
+    const auto released=input.sample({});
+    check(released.held.empty()&&released.pressed.empty(),"Key release emitted input");
+    check(input.sample(key('K')).isPressed(InputAction::Cancel),"Cancel did not emit a new edge");
+    input.reset();
+    check(input.sample(key('K')).isPressed(InputAction::Cancel),"Reset kept the previous hold state");
+
+    tt::OriginalBattleList list;
+    list.begin(0,12);
+    input.sample({});
+    check(!list.move(input.sample({}),12),"Empty frame moved the battle list");
+    check(list.move(input.sample(key('S')),12)&&list.index()==2,"Press did not move the battle list");
+    for(unsigned tick=0;tick<8;++tick)
+        check(!list.move(input.sample(key('S')),12),"Held direction repeated early");
+    check(list.move(input.sample(key('S')),12)&&list.index()==4,"Held direction did not repeat at the list interval");
+    list.move(input.sample({}),12);
+    check(list.move(input.sample(key('W')),12)&&list.index()==2,"Released direction prevented a new press");
+    std::cout<<"PASS keyboard mappings, press/hold/release and battle list repeat\n";
 }

@@ -30,11 +30,11 @@ std::optional<unsigned> OriginalBattle::selectTarget(unsigned actor,const Target
         return initialEnemyHp[a-4]<initialEnemyHp[b-4];
     });
 }
-bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,uint8_t pressed) const{
+bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const{
     const bool partySide=state.units.at(actor).ally==(policy.side==TargetSide::Ally);
     const unsigned first=partySide?0:4;
     unsigned seat=target>=first&&target<first+4?target-first:0;
-    const bool forward=partySide?(pressed&10)!=0:(pressed&5)==0;
+    const bool forward=partySide?pressed.any(InputAction::South|InputAction::East):!pressed.any(InputAction::North|InputAction::West);
     for(unsigned i=0;i<4;++i){
         seat=(seat+(forward?1:3))%4;
         const unsigned candidate=first+seat;
@@ -517,7 +517,7 @@ void OriginalBattle::stepActionRecovery(unsigned actor){
     view.pose(state,actor,"retreat");
     enterActionStage(BattleActionStage::Retreat);
 }
-void OriginalBattle::step(uint8_t pressed){
+void OriginalBattle::step(InputActions pressed){
     if(!error.empty()||phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
     try{
         ++elapsed;random.clockStep();

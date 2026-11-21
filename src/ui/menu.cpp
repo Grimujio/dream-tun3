@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-void FieldInteraction::menuStep(){
+void FieldInteraction::menuStep(InputActions pressed){
     const auto oldMenu=menu;
     const auto oldRequest=request;
     std::vector<uint16_t> sounds;
@@ -10,29 +10,29 @@ void FieldInteraction::menuStep(){
 
     auto sound=[&](uint16_t id=0x806b){sounds.push_back(id);};
     auto root=[&]{menu.page=MenuPage::Root;menu.row=menu.rootRow;menu.stage=MenuStage::Overview;menu.first=0;menu.prompt=0;menu.armed=255;menu.partyFrom=255;menu.choosingActor=false;};
-    auto move=[&](unsigned& row,unsigned count){if(!count)return;if(pressed&1){row=(row+count-1)%count;sound(0x806c);}else if(pressed&2){row=(row+1)%count;sound(0x806c);}};
+    auto move=[&](unsigned& row,unsigned count){if(!count)return;if(pressed.has(InputAction::North)){row=(row+count-1)%count;sound(0x806c);}else if(pressed.has(InputAction::South)){row=(row+1)%count;sound(0x806c);}};
     auto grid=[&](unsigned& row,unsigned count,unsigned visible){
         if(!count){row=menu.first=0;return;}unsigned old=row;
-        if((pressed&1)&&row>=2)row-=2;else if((pressed&2)&&row+2<count)row+=2;else if((pressed&4)&&row) --row;else if((pressed&8)&&row+1<count)++row;
+        if(pressed.has(InputAction::North)&&row>=2)row-=2;else if(pressed.has(InputAction::South)&&row+2<count)row+=2;else if(pressed.has(InputAction::West)&&row) --row;else if(pressed.has(InputAction::East)&&row+1<count)++row;
         if(row!=old)sound(0x806c);
         if(row<menu.first)menu.first=row&~1u;else if(row>=menu.first+visible)menu.first=(row-visible+2)&~1u;
     };
     if(menu.choosingActor){
-        move(menu.actor,4);if(pressed&16){menu.choosingActor=false;menu.row=menu.rootRow;sound();return;}
-        if(pressed&64){if(!world.formalCharacter(menu.actor)){sound(0x807e);return;}menu.choosingActor=false;menu.page=menu.nextPage;menu.row=0;menu.stage=MenuStage::Overview;menu.first=0;menu.field=0;menu.action=0;menu.armed=255;sound();}return;
+        move(menu.actor,4);if(pressed.has(InputAction::Cancel)){menu.choosingActor=false;menu.row=menu.rootRow;sound();return;}
+        if(pressed.has(InputAction::Confirm)){if(!world.formalCharacter(menu.actor)){sound(0x807e);return;}menu.choosingActor=false;menu.page=menu.nextPage;menu.row=0;menu.stage=MenuStage::Overview;menu.first=0;menu.field=0;menu.action=0;menu.armed=255;sound();}return;
     }
     if(menu.page==MenuPage::Root){
-        if(pressed&16){close();sound();return;}
+        if(pressed.has(InputAction::Cancel)){close();sound();return;}
         move(menu.row,9);menu.rootRow=menu.row;
-        if(pressed&64){constexpr MenuPage pages[]={MenuPage::Items,MenuPage::Tactics,MenuPage::Equipment,MenuPage::Status,MenuPage::Keys,MenuPage::Reserve,MenuPage::Formation,MenuPage::Display,MenuPage::Records};menu.nextPage=pages[menu.row];menu.stage=MenuStage::Overview;menu.first=0;menu.field=0;menu.action=0;menu.armed=255;menu.partyFrom=255;
+        if(pressed.has(InputAction::Confirm)){constexpr MenuPage pages[]={MenuPage::Items,MenuPage::Tactics,MenuPage::Equipment,MenuPage::Status,MenuPage::Keys,MenuPage::Reserve,MenuPage::Formation,MenuPage::Display,MenuPage::Records};menu.nextPage=pages[menu.row];menu.stage=MenuStage::Overview;menu.first=0;menu.field=0;menu.action=0;menu.armed=255;menu.partyFrom=255;
             if(menu.row>=1&&menu.row<=3){menu.choosingActor=true;menu.actor=0;}
             else {menu.page=menu.nextPage;menu.actor=0;menu.row=menu.page==MenuPage::Display?world.battleDisplayMode():0;if(menu.page==MenuPage::Records)menu.recordPreviewsLoaded=false;}
             sound();}return;
     }
     if(menu.page==MenuPage::Formation||menu.page==MenuPage::Reserve){
-        if(pressed&16){if(menu.partyFrom!=255){menu.row=menu.partyFrom;menu.partyFrom=255;}else root();sound();return;}
-        if(menu.page==MenuPage::Reserve)move(menu.row,4);else {if((pressed&1)&&menu.row){--menu.row;sound(0x806c);}else if((pressed&2)&&menu.row<3){++menu.row;sound(0x806c);}}
-        if(pressed&64){unsigned slot=menu.row+(menu.page==MenuPage::Reserve&&menu.partyFrom!=255?4:0);if(!world.formalCharacter(slot)){sound(0x807e);return;}
+        if(pressed.has(InputAction::Cancel)){if(menu.partyFrom!=255){menu.row=menu.partyFrom;menu.partyFrom=255;}else root();sound();return;}
+        if(menu.page==MenuPage::Reserve)move(menu.row,4);else {if(pressed.has(InputAction::North)&&menu.row){--menu.row;sound(0x806c);}else if(pressed.has(InputAction::South)&&menu.row<3){++menu.row;sound(0x806c);}}
+        if(pressed.has(InputAction::Confirm)){unsigned slot=menu.row+(menu.page==MenuPage::Reserve&&menu.partyFrom!=255?4:0);if(!world.formalCharacter(slot)){sound(0x807e);return;}
             if(menu.partyFrom==255){menu.partyFrom=menu.row;if(menu.page==MenuPage::Reserve)menu.row=0;}
             else {
                 if(menu.page==MenuPage::Formation&&menu.partyFrom==menu.row)world.togglePartyRank(slot);
@@ -40,26 +40,26 @@ void FieldInteraction::menuStep(){
                 menu.row=menu.partyFrom;menu.partyFrom=255;
             }sound();}return;
     }
-    if(menu.page==MenuPage::Keys){if(pressed&16){root();sound();}return;}
-    if(menu.page==MenuPage::Display){move(menu.row,2);if(pressed&80){if(pressed&64)world.chooseBattleDisplayMode(menu.row);root();sound();}return;}
+    if(menu.page==MenuPage::Keys){if(pressed.has(InputAction::Cancel)){root();sound();}return;}
+    if(menu.page==MenuPage::Display){move(menu.row,2);if(pressed.any(confirmCancelActions)){if(pressed.has(InputAction::Confirm))world.chooseBattleDisplayMode(menu.row);root();sound();}return;}
     if(isRecordPage(menu.page)){
         const bool loadOnly=menu.page==MenuPage::LoadRecords;
-        if(!loadOnly&&menu.stage==MenuStage::Overview){if(pressed&12){menu.action=(pressed&4)?0:1;sound(0x806c);}if(pressed&16){root();sound();}else if(pressed&64){menu.stage=MenuStage::List;menu.row=0;sound();}}
-        else {move(menu.row,3);if(pressed&16){if(loadOnly)root();else menu.stage=MenuStage::Overview;sound();}else if(pressed&64){menu.recordRequest=RecordRequest{loadOnly||menu.action?RecordAction::Load:RecordAction::Save,menu.row};if(!loadOnly)menu.stage=MenuStage::Overview;sound();}}return;
+        if(!loadOnly&&menu.stage==MenuStage::Overview){if(pressed.any(horizontalActions)){menu.action=pressed.has(InputAction::West)?0:1;sound(0x806c);}if(pressed.has(InputAction::Cancel)){root();sound();}else if(pressed.has(InputAction::Confirm)){menu.stage=MenuStage::List;menu.row=0;sound();}}
+        else {move(menu.row,3);if(pressed.has(InputAction::Cancel)){if(loadOnly)root();else menu.stage=MenuStage::Overview;sound();}else if(pressed.has(InputAction::Confirm)){menu.recordRequest=RecordRequest{loadOnly||menu.action?RecordAction::Load:RecordAction::Save,menu.row};if(!loadOnly)menu.stage=MenuStage::Overview;sound();}}return;
     }
     const auto* selectedCharacter=world.formalCharacter(menu.actor);
     if(!selectedCharacter){root();return;}
     const auto& character=*selectedCharacter;
     const auto actor=character.id;
     auto backActor=[&]{menu.page=MenuPage::Root;menu.choosingActor=true;menu.row=menu.rootRow;menu.stage=MenuStage::Overview;menu.first=0;menu.armed=255;};
-    if(menu.page==MenuPage::Status){if(pressed&16){backActor();sound();}return;}
+    if(menu.page==MenuPage::Status){if(pressed.has(InputAction::Cancel)){backActor();sound();}return;}
     if(menu.page==MenuPage::Items){
         const auto entries=world.bagEntries();
-        if(menu.stage==MenuStage::Overview){if(pressed&16){root();sound();return;}if(pressed&12){menu.action=(menu.action+((pressed&4)?2:1))%3;sound(0x806c);}if(pressed&64){if(menu.action==1){if(!world.sortBag()){sound(0x807e);return;}menu.row=0;menu.first=0;}else {menu.stage=MenuStage::List;menu.row=0;menu.first=0;}sound();}return;}
+        if(menu.stage==MenuStage::Overview){if(pressed.has(InputAction::Cancel)){root();sound();return;}if(pressed.any(horizontalActions)){menu.action=(menu.action+(pressed.has(InputAction::West)?2:1))%3;sound(0x806c);}if(pressed.has(InputAction::Confirm)){if(menu.action==1){if(!world.sortBag()){sound(0x807e);return;}menu.row=0;menu.first=0;}else {menu.stage=MenuStage::List;menu.row=0;menu.first=0;}sound();}return;}
         if(menu.stage==MenuStage::List){
-            if(pressed&16){if(menu.armed!=255)menu.armed=255;else menu.stage=MenuStage::Overview;sound();return;}
+            if(pressed.has(InputAction::Cancel)){if(menu.armed!=255)menu.armed=255;else menu.stage=MenuStage::Overview;sound();return;}
             grid(menu.row,unsigned(entries.size()),16);
-            if(pressed&64){const auto entry=world.bagEntry(menu.row);
+            if(pressed.has(InputAction::Confirm)){const auto entry=world.bagEntry(menu.row);
                 if(menu.action==2){if(entry.item)menu.stage=MenuStage::Confirm;else sound(0x807e);}
                 else if(menu.armed==255)menu.armed=menu.row;
                 else if(menu.armed!=menu.row){
@@ -70,37 +70,37 @@ void FieldInteraction::menuStep(){
                     if(world.canUseBagItem(menu.row)){menu.stage=MenuStage::Recipient;menu.recipient=0;sound();}else sound(0x807e);}
             }return;
         }
-        if(menu.stage==MenuStage::Confirm){if(pressed&16){menu.stage=MenuStage::List;sound();}else if(pressed&64){world.discardBagEntry(menu.row);menu.stage=MenuStage::List;sound();}return;}
-        if(pressed&16){menu.stage=MenuStage::List;sound();return;}move(menu.recipient,4);
-        if(pressed&64)sound(world.useBagItem(menu.row,menu.recipient)?0x8061:0x807e);
+        if(menu.stage==MenuStage::Confirm){if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::List;sound();}else if(pressed.has(InputAction::Confirm)){world.discardBagEntry(menu.row);menu.stage=MenuStage::List;sound();}return;}
+        if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::List;sound();return;}move(menu.recipient,4);
+        if(pressed.has(InputAction::Confirm))sound(world.useBagItem(menu.row,menu.recipient)?0x8061:0x807e);
         return;
     }
     if(menu.page==MenuPage::Equipment){
-        if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}unsigned old=menu.field;if((pressed&1)&&menu.field>=2)menu.field-=2;else if((pressed&2)&&menu.field<4)menu.field+=2;else if((pressed&4)&&menu.field)--menu.field;else if((pressed&8)&&menu.field<5)++menu.field;if(old!=menu.field)sound(0x806c);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
+        if(menu.stage==MenuStage::Overview){if(pressed.has(InputAction::Cancel)){backActor();sound();return;}unsigned old=menu.field;if(pressed.has(InputAction::North)&&menu.field>=2)menu.field-=2;else if(pressed.has(InputAction::South)&&menu.field<4)menu.field+=2;else if(pressed.has(InputAction::West)&&menu.field)--menu.field;else if(pressed.has(InputAction::East)&&menu.field<5)++menu.field;if(old!=menu.field)sound(0x806c);if(pressed.has(InputAction::Confirm)){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
         const auto rows=world.equipmentOptions(actor,menu.field);
         if(rows.empty()){menu.stage=MenuStage::Overview;sound(0x807e);return;}
         menu.row%=unsigned(rows.size());move(menu.row,unsigned(rows.size()));if(menu.row<menu.first)menu.first=menu.row;else if(menu.row>=menu.first+6)menu.first=menu.row-5;
-        if(pressed&16){menu.stage=MenuStage::Overview;sound();}
-        else if(pressed&64){
+        if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::Overview;sound();}
+        else if(pressed.has(InputAction::Confirm)){
             const auto changed=world.equipFromBag(actor,menu.field,rows[menu.row]);
             menu.stage=MenuStage::Overview;sound(changed?0x806b:0x807e);
         }
         return;
     }
     if(menu.page==MenuPage::Tactics){
-        if(menu.stage==MenuStage::Overview){if(pressed&16){backActor();sound();return;}move(menu.action,3);if(pressed&64){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
+        if(menu.stage==MenuStage::Overview){if(pressed.has(InputAction::Cancel)){backActor();sound();return;}move(menu.action,3);if(pressed.has(InputAction::Confirm)){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
         if(menu.stage==MenuStage::List){
-            if(pressed&16){menu.stage=MenuStage::Overview;menu.armed=255;sound();return;}
+            if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::Overview;menu.armed=255;sound();return;}
             grid(menu.row,unsigned(character.tactics.size()),12);
-            if(pressed&64){unsigned id=character.tactics[menu.row];menu.recipient=0;
+            if(pressed.has(InputAction::Confirm)){unsigned id=character.tactics[menu.row];menu.recipient=0;
                 if(menu.action) {if(id){menu.stage=menu.action==2?MenuStage::Confirm:MenuStage::Transfer;menu.prompt=0;}}
                 else if(menu.armed==255)menu.armed=menu.row;
                 else {unsigned from=menu.armed;menu.armed=255;if(from!=menu.row)world.moveTactic(actor,from,menu.row);else if(world.canPrepareFieldTactic(actor,id))menu.stage=MenuStage::Recipient;}
                 sound();
             }return;
         }
-        if(pressed&16){menu.stage=MenuStage::List;menu.prompt=0;sound();return;}
-        if(menu.stage==MenuStage::Confirm){if(pressed&64){world.forgetTactic(actor,menu.row);menu.stage=MenuStage::List;sound();}return;}
+        if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::List;menu.prompt=0;sound();return;}
+        if(menu.stage==MenuStage::Confirm){if(pressed.has(InputAction::Confirm)){world.forgetTactic(actor,menu.row);menu.stage=MenuStage::List;sound();}return;}
         if(menu.stage==MenuStage::Transfer){
             std::array<CharacterId,3> recipients{};
             size_t next=0;
@@ -110,7 +110,7 @@ void FieldInteraction::menuStep(){
                 if(member->id!=actor)recipients.at(next++)=member->id;
             }
             move(menu.recipient,unsigned(recipients.size()));
-            if(pressed&64){
+            if(pressed.has(InputAction::Confirm)){
                 sound();
                 switch(world.transferTactic(actor,menu.row,recipients[menu.recipient])){
                 case TacticTransferResult::Moved:menu.stage=MenuStage::List;menu.prompt=0;break;
@@ -123,7 +123,7 @@ void FieldInteraction::menuStep(){
             return;
         }
         move(menu.recipient,4);
-        if(pressed&64)sound(world.useFieldTactic(actor,menu.row,menu.recipient)?0x8061:0x807e);
+        if(pressed.has(InputAction::Confirm))sound(world.useFieldTactic(actor,menu.row,menu.recipient)?0x8061:0x807e);
         return;
     }
 

@@ -14,10 +14,10 @@ struct WorldScenarioTestAccess {
     static std::vector<KeyItemView> keyItems(const WorldSession& w){return w.inventory.keyItems();}
     static std::vector<uint32_t> keyPage(WorldSession& w){
         w.openFieldMenu();
-        for(unsigned step=0;step<4;++step)w.stepFieldInteraction(0,2);
-        w.stepFieldInteraction(0,64);
+        for(unsigned step=0;step<4;++step)w.stepFieldInteraction({tt::InputActions{},tt::InputAction::South});
+        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
         auto pixels=w.render();
-        w.stepFieldInteraction(0,16);w.stepFieldInteraction(0,16);
+        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Cancel});w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Cancel});
         return pixels;
     }
 };
@@ -56,7 +56,7 @@ int main(int argc,char** argv){try{
                 ++observations;
                 if(ui.current().reward.kind==tt::RewardKind::Tactic){sawTactic=true;check(!world.canSave(),"Reward recipient selection allowed an unstable save");}
             }
-            const auto pressed=(frame%4==0&&ui.active())?uint8_t(cancel&&ui.current().reward.kind==tt::RewardKind::Tactic?16:64):uint8_t(0);
+            const auto pressed=(frame%4==0&&ui.active())?(cancel&&ui.current().reward.kind==tt::RewardKind::Tactic?tt::InputAction::Cancel:tt::InputAction::Confirm):tt::InputActions{};
             world.step(pressed);
             if(world.canSave()&&tt::WorldScenarioTestAccess::state(world).at("state").at("主线/领取")==1){done=true;break;}
         }
@@ -73,7 +73,7 @@ int main(int argc,char** argv){try{
         check(after.at("collected")==before.at("collected"),"Task reward consumed an unrelated world treasure");
         const auto checkpoint=world.checkpoint();const auto save=output/("reward-"+std::to_string(scenario)+".json");
         world.saveFile(save);auto restored=tt::WorldSession::fromSave(content,save);
-        for(unsigned frame=0;frame<60;++frame)restored->step(0);
+        for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
         check(restored->canSave()&&restored->failure().empty(),"Reward save did not remain stable");
         check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
         check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");

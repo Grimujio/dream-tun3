@@ -33,12 +33,12 @@ int main(int argc,char** argv){
         tt::WorldScenarioTestAccess::removeLeader(world);
         if(world.canSave())throw std::runtime_error("Leaderless event allowed a save");
         const auto before=tt::WorldScenarioTestAccess::fieldAnimationFrame(world);
-        world.step(0);
+        world.step(tt::InputActions{});
         if(!world.failure().empty()||tt::WorldScenarioTestAccess::fieldAnimationFrame(world)!=before+1)
             throw std::runtime_error("Field update required a missing leader");
         tt::WorldScenarioTestAccess::beginEventDialogue(world);
         if(world.message().placement!=0)throw std::runtime_error("Leaderless event dialogue has no default placement");
-        world.step(0);
+        world.step(tt::InputActions{});
         if(!world.failure().empty()||world.render().size()!=320*224)
             throw std::runtime_error("Leaderless event dialogue failed to run and render");
         std::cout<<"PASS leaderless event field/dialogue/render without a placeholder actor\n";

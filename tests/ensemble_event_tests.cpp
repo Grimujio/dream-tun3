@@ -30,7 +30,7 @@ struct WorldScenarioTestAccess {
     static bool ready(const WorldSession& w){return w.eventReady;}
     static void setFormation(WorldSession& w,const Json& members){w.setEventFormation(members);}
     static void openMenu(WorldSession& w){w.openFieldMenu();}
-    static void menuKey(WorldSession& w,uint8_t key){w.stepFieldInteraction(0,key);}
+    static void menuKey(WorldSession& w,tt::InputAction key){w.stepFieldInteraction({tt::InputActions{},key});}
     static const MenuState& menuState(const WorldSession& w){return w.interactions.menuState();}
     static std::string partyRole(const WorldSession& w,size_t seat){return w.formationRole(seat);}
     static void rememberFormation(WorldSession& w){w.rememberEventFormation();}
@@ -44,7 +44,7 @@ struct WorldScenarioTestAccess {
     static void action(WorldSession& w,const Json& instruction){std::string next;if(!w.executeEventAction(instruction,instruction.value("value",0u),next))throw std::runtime_error("Unknown fixture action");}
     static void sceneAction(WorldSession& w,const Json& instruction){bool immediate=false;if(!w.executeSceneAction(instruction,immediate))throw std::runtime_error("Unknown fixture scene action");}
     static void walking(WorldSession& w){const auto& at=w.leader().position;w.beginScriptedWalk({{"op","walk_leader"},{"x",at.x/32+1},{"y",at.y/32},{"speed",2}});}
-    static bool ordinaryWalk(WorldSession& w){for(uint8_t key:{8,4,2,1}){w.playerInput(key);if(w.motion.busy())return true;}return false;}
+    static bool ordinaryWalk(WorldSession& w){for(const auto key:{tt::InputAction::East,tt::InputAction::West,tt::InputAction::South,tt::InputAction::North}){w.playerInput(key);if(w.motion.busy())return true;}return false;}
     static bool activeMovement(const WorldSession& w){return moving(w)||w.scriptWalking||w.camera.busy()||w.reaction.active();}
     static void motionFrame(WorldSession& w){++w.frame;w.updateCamera();w.updateMotion();}
     static auto battleFormation(const WorldSession& w){return w.pendingBattleFormation.value();}
@@ -111,7 +111,7 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         unsigned frames=0;
         if(context=="cast")Access::release(w);
         else if(context=="prepared-scene")Access::action(w,{{"op","commit_scene"}});
-        else if(context=="battle")for(;frames<30000&&w.battling()&&w.failure().empty();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,tt::BattleAttack{target}});w.step(frames%17==0?64:0);}
+        else if(context=="battle")for(;frames<30000&&w.battling()&&w.failure().empty();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,tt::BattleAttack{target}});w.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});}
         else if(context=="reaction")for(;frames<2000&&Access::activeMovement(w);++frames)Access::reactionFrame(w);
         else for(;frames<2000&&Access::activeMovement(w);++frames)Access::motionFrame(w);
         check(!w.battling()&&!w.finished()&&!Access::activeMovement(w)&&w.failure().empty(),"Context did not finish: "+context+" "+w.failure());
@@ -134,24 +134,24 @@ void menuPartyCases(const tt::Content& content){
         return name?world.sceneActors().actor(*name).reference.id:0;
     };
     Access::openMenu(world);
-    for(unsigned key=0;key<6;++key)Access::menuKey(world,2);
-    Access::menuKey(world,64);
+    for(unsigned key=0;key<6;++key)Access::menuKey(world,tt::InputAction::South);
+    Access::menuKey(world,tt::InputAction::Confirm);
     check(Access::menuState(world).page==tt::MenuPage::Formation,"Party menu did not open the formation page");
-    Access::menuKey(world,2);Access::menuKey(world,2);Access::menuKey(world,64);
+    Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().encode()==rejected&&world.sceneActors().encode()==sceneBefore,"Empty formation slot was accepted");
-    Access::menuKey(world,1);Access::menuKey(world,1);
-    Access::menuKey(world,64);Access::menuKey(world,2);Access::menuKey(world,64);
+    Access::menuKey(world,tt::InputAction::North);Access::menuKey(world,tt::InputAction::North);
+    Access::menuKey(world,tt::InputAction::Confirm);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{2,1,0,0,8,42,0,0}
           &&seatActor(0)==2&&seatActor(1)==1,"Formal party exchange did not update roster and scene seats");
-    Access::menuKey(world,64);
-    Access::menuKey(world,64);
+    Access::menuKey(world,tt::InputAction::Confirm);
+    Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().isRear(2)&&!world.party().isRear(1),"Formation confirmation did not toggle rear rank");
-    Access::menuKey(world,16);Access::menuKey(world,1);Access::menuKey(world,64);
+    Access::menuKey(world,tt::InputAction::Cancel);Access::menuKey(world,tt::InputAction::North);Access::menuKey(world,tt::InputAction::Confirm);
     check(Access::menuState(world).page==tt::MenuPage::Reserve,"Party menu did not open the reserve page");
-    Access::menuKey(world,64);Access::menuKey(world,2);Access::menuKey(world,64);
+    Access::menuKey(world,tt::InputAction::Confirm);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{42,1,0,0,8,2,0,0}
           &&seatActor(0)==42&&seatActor(5)==2,"Reserve exchange did not update roster and scene seats");
-    Access::menuKey(world,16);Access::menuKey(world,16);
+    Access::menuKey(world,tt::InputAction::Cancel);Access::menuKey(world,tt::InputAction::Cancel);
     check(!world.fieldInteraction().active()&&world.canSave(),"Party menu did not close to a stable field");
 }
 }
@@ -164,10 +164,10 @@ int main(int argc,char** argv){try{
     for(bool chooseNo:{false,true}){
         tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);
         const auto permanent=world.party().encode(),base=world.sceneActors().encode(),fixed=stationary(world.sceneActors());
-        bool grid=false,pixel=false,parallel=false,choice=false;world.step(0);
+        bool grid=false,pixel=false,parallel=false,choice=false;world.step(tt::InputActions{});
         for(unsigned frame=0;frame<6000&&!world.canSave()&&world.failure().empty();++frame){
-            if(world.message().choice){world.step(0);world.step(chooseNo?2:1);world.step(0);world.step(64);choice=true;}
-            else world.step(frame%17==0?64:0);
+            if(world.message().choice){world.step(tt::InputActions{});world.step(chooseNo?tt::InputAction::South:tt::InputAction::North);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);choice=true;}
+            else world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
             check(world.failure().empty(),world.failure());
             if(world.sceneActors().contains("演出任务/actors/姜维")){
                 check(stationary(world.sceneActors())==fixed,"Unaddressed party/NPC/guest changed during named movement");
@@ -327,7 +327,7 @@ int main(int argc,char** argv){try{
     auto oldPending=pendingSave;oldPending["field"]["pending_battle"]={{"set",true},{"participants",participants}};
     rejects([&]{tt::WorldSession::fromCheckpoint(content,oldPending);});
     tt::WorldScenarioTestAccess::jump(world,"演出任务/转场清理/出场");
-    for(unsigned frame=0;frame<1000&&(!frame||!world.canSave())&&world.failure().empty();++frame)world.step(0);
+    for(unsigned frame=0;frame<1000&&(!frame||!world.canSave())&&world.failure().empty();++frame)world.step(tt::InputActions{});
     check(world.canSave()&&world.failure().empty()&&!world.sceneActors().contains("演出任务/actors/姜维")&&world.party().encode()==party,"Scene transition retained transient cast or altered party");
     std::cout<<"PASS native ensemble: two characters and NPC, simultaneous grid/pixel paths incl zero, stationary guest/layout, yes/no choice, explicit/automatic release, scene cleanup, atomic target/backup failure, dynamic bystanders and clean v4 checkpoint; "<<samples<<" observed cast frames\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

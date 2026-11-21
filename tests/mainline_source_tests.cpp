@@ -25,7 +25,7 @@ int main(int argc,char** argv){try{
     tt::Content content(root);tt::WorldSession world(content);world.newGame();
     bool spoke=false,returned=false;unsigned frame=0;
     for(;frame<5000&&world.failure().empty();++frame){
-        world.step(frame%17==0?64:0);
+        world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
         if(world.talking()&&tt::WorldScenarioTestAccess::lastMessage(world)==dialogue){
             check(world.message().profile==graph.at("dialogues").at(dialogue),"Edited opening resolved wrong dialogue");
             check(world.render().size()==320*224,"Edited opening cannot render");spoke=true;

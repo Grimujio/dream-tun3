@@ -24,11 +24,11 @@ struct WorldScenarioTestAccess {
 namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 void stabilize(tt::WorldSession& world){
-    for(unsigned frame=0;frame<1000&&!world.canSave()&&world.failure().empty();++frame)world.step(0);
+    for(unsigned frame=0;frame<1000&&!world.canSave()&&world.failure().empty();++frame)world.step(tt::InputActions{});
     check(world.failure().empty()&&world.canSave(),"Source NPC opening did not stabilize: "+world.failure());
 }
 void interact(tt::WorldSession& world){
-    world.step(2);world.step(0);world.step(64);world.step(0);
+    world.step(tt::InputAction::South);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);world.step(tt::InputActions{});
     check(world.failure().empty()&&world.talking(),"Real interaction did not open named NPC dialogue: "+world.failure());
 }
 }
@@ -46,8 +46,8 @@ int main(int argc,char** argv){try{
         interact(world);std::set<unsigned> segments;bool choice=false,done=false;
         for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
             if(world.talking()){++observations;segments.insert(world.message().segment);check(!world.canSave(),"NPC dialogue allowed an unstable save");}
-            if(world.message().choice){world.step(0);world.step(no?2:1);world.step(0);world.step(64);choice=true;}
-            else world.step(frame%17==0?64:0);
+            if(world.message().choice){world.step(tt::InputActions{});world.step(no?tt::InputAction::South:tt::InputAction::North);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);choice=true;}
+            else world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
             if(!world.talking()&&world.canSave()&&(mode=="end"||Access::answer(world)!=0)){done=true;break;}
         }
         check(world.failure().empty()&&done,world.failure().empty()?"Named NPC continuation did not finish":world.failure());
@@ -60,7 +60,7 @@ int main(int argc,char** argv){try{
         const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
         const auto save=output/("npc-"+std::to_string(scenario)+".json");world.saveFile(save);
         auto restored=tt::WorldSession::fromSave(content,save);
-        for(unsigned frame=0;frame<60;++frame)restored->step(0);
+        for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
         check(restored->failure().empty()&&restored->canSave()&&Access::answer(*restored)==Access::answer(world)&&Access::quantity(*restored)==Access::quantity(world),"NPC restoration lost or replayed progress");
         check(restored->sceneActors().actor(actor).position.conversation==group,"Named NPC group changed during restoration");
         if(scenario!=0)continue;
@@ -76,23 +76,23 @@ int main(int argc,char** argv){try{
             interact(candidate);bool selected=false,shop=false,finished=false;std::set<unsigned> seen;
             for(unsigned frame=0;frame<10000&&candidate.failure().empty();++frame){
                 if(candidate.talking()){seen.insert(candidate.message().segment);++serviceObservations;}
-                if(candidate.message().choice){candidate.step(0);candidate.step(chooseNo?2:1);candidate.step(0);candidate.step(64);selected=true;}
+                if(candidate.message().choice){candidate.step(tt::InputActions{});candidate.step(chooseNo?tt::InputAction::South:tt::InputAction::North);candidate.step(tt::InputActions{});candidate.step(tt::InputAction::Confirm);selected=true;}
                 else if(candidate.fieldInteraction().active()){
                     if(!shop&&service==1){
                         const auto& field=candidate.fieldInteraction();
                         check(field.merchantShelf()==std::vector<unsigned>{15,1,12},"Named shelf order changed");
-                        const auto tap=[&](uint8_t button){candidate.step(0);candidate.step(button);};
+                        const auto tap=[&](tt::InputAction button){candidate.step(tt::InputActions{});candidate.step(button);};
                         const auto before=Access::quantity(candidate,1);
-                        tap(64);tap(2);
+                        tap(tt::InputAction::Confirm);tap(tt::InputAction::South);
                         candidate.render();
                         const auto price=field.shopPrice();
-                        tap(64);tap(8);tap(64);
+                        tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
                         check(Access::quantity(candidate,1)==before+1&&Access::gold(candidate)+price==gold,
                               "Named shelf selection did not complete the displayed purchase");
                     }
-                    shop=true;candidate.step(frame%4==0?16:0);
+                    shop=true;candidate.step(frame%4==0?tt::InputAction::Cancel:tt::InputActions{});
                 }
-                else candidate.step(frame%17==0?64:0);
+                else candidate.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
                 if(!candidate.talking()&&candidate.canSave()){finished=true;break;}
             }
             check(candidate.failure().empty()&&finished,"Named service did not finish: "+candidate.failure());
@@ -116,7 +116,7 @@ int main(int argc,char** argv){try{
         interact(progression);
         check(progression.message().profile.at("segments").size()==1,"First stage chose the wrong profile");
         for(unsigned frame=0;frame<5000&&!progression.canSave()&&progression.failure().empty();++frame)
-            progression.step(frame%17==0?64:0);
+            progression.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
         check(progression.canSave()&&progression.failure().empty()&&Access::stage(progression,progressGroup)==u8"再次",
               "Conversation event failed to advance the named stage");
         const auto progressionSave=output/"progression.json";

@@ -11,10 +11,10 @@ bool occupies(const ScenePosition& position,int x,int y){
         &&(y==cell(position.y)||(position.y%32&&y==cell(position.y)+1));
 }
 }
-void WorldSession::playerInput(uint8_t held){
+void WorldSession::playerInput(InputActions held){
     int direction=-1;
-    if(held&4)direction=2;else if(held&8)direction=3;
-    else if(held&1)direction=0;else if(held&2)direction=1;
+    if(held.has(InputAction::West))direction=2;else if(held.has(InputAction::East))direction=3;
+    else if(held.has(InputAction::North))direction=0;else if(held.has(InputAction::South))direction=1;
     if(direction<0)return;
     const auto actor=leader();
     auto position=actor.position;
@@ -23,7 +23,7 @@ void WorldSession::playerInput(uint8_t held){
     const int x=cell(position.x)+dx[direction],y=cell(position.y)+dy[direction];
     if(x<0||y<0||x>=scene.width||y>=scene.height)return;
     const auto attribute=attributes.at(size_t(y)*scene.width+x);
-    if(attribute>79&&!(attribute==80&&(held&16))){
+    if(attribute>79&&!(attribute==80&&(held.has(InputAction::Cancel)))){
         if(attribute>80&&attribute<=127)pendingEvent=attribute;
         return;
     }

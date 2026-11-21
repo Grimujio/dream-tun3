@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/battle/session.hpp"
+#include "tt/core/input.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/world/dialogue.hpp"
 #include "tt/render/world_view.hpp"
@@ -41,7 +42,7 @@ public:
     void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
     bool finished() const {return flow==Flow::Defeat||flow==Flow::Ending;}
-    void step(uint8_t held);
+    void step(InputActions held={});
     bool freeToMove() const;
     const PartyRoster& party() const {return roster;}
     const SceneActors& sceneActors() const {return instances;}
@@ -167,7 +168,7 @@ private:
     bool eventRunning=false,eventReady=true;
     bool scriptWalking=false,authoredScriptWalk=false;
     Flow flow=Flow::Field;
-    uint8_t previousInput=0,pressed=0;
+    InputTracker inputTracker;
     bool screenOverlay=false;
     std::set<std::string> scriptWalkActors;
     int scriptTargetX=0,scriptTargetY=0;
@@ -195,7 +196,7 @@ private:
     void beginDialogueSegment();
     void startDialogue(const Json& profile,bool fromEvent,const std::string& npcActor={});
     void beginMessage(const std::string& dialogue,bool choice=false);
-    void dialogueStep();
+    void dialogueStep(InputActions pressed);
     void continueNpcDialogue();
     void beginScroll(unsigned direction);
     void updateCamera();
@@ -203,7 +204,7 @@ private:
     void beginScriptedWalk(const Json& instruction);
     void updateCameraPan();
     void updateReactions();
-    void playerInput(uint8_t held);
+    void playerInput(InputActions held);
     void interact();
     const SceneActor& leader() const;
     const SceneActor& actorForRole(const std::string& role) const;
@@ -231,7 +232,7 @@ private:
     void assembleEventFormation(const Json& members,const Json& retained);
     void beginBattle(uint16_t argument);
     void settleBattle();
-    void battleStep(uint8_t held);
+    void battleStep(const InputFrame& input);
     unsigned formalSprite(size_t slot) const;
     bool formalRear(size_t seat) const;
     void publishPartyRoster(PartyRoster candidate,ScenePosition insertedOrigin={},bool useInsertedOrigin=false);
@@ -239,10 +240,10 @@ private:
     void openFieldMenu();
     void openMerchant(const std::string& shelfId);
     void presentReward(const Reward& reward,bool fromBackup=false,bool collectTreasure=true);
-    void stepFieldInteraction(uint8_t held,uint8_t pressed);
+    void stepFieldInteraction(const InputFrame& input);
     void openWorldMap();
-    void stepScene(uint8_t held);
-    void stepFieldPresentation(uint8_t held);
+    void stepScene(const InputFrame& input);
+    void stepFieldPresentation(InputActions held);
     bool sceneIsStable() const;
     bool changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement);
     void commitPartyChange(PartySnapshot candidate);

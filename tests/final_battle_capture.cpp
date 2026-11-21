@@ -104,7 +104,7 @@ int main(int argc,char** argv){try{
                 }
                 if(!selected)session.command({actor,tt::BattleAttack{target}});
             }
-            session.step(ticks%17==0?64:0);
+            session.step(ticks%17==0?tt::InputAction::Confirm:tt::InputActions{});
         }
         const auto& battle=session.runtime();const bool won=battle.phase==tt::BattlePhase::Finished&&battle.outcome==tt::BattlePhase::Victory&&battle.error.empty();
         report["battles"].push_back({{"kind",kind},{"ticks",ticks},{"victory",won},{"error",battle.error},

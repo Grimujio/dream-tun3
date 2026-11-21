@@ -30,8 +30,8 @@ int main(int argc,char** argv){try{
         const bool chooseNo=scenario==1,lose=scenario==2;tt::WorldSession world(content);world.newGame();
         bool choice=false,cast=false,battle=false,imported=false,injected=false,done=false;tt::Json permanent;
         for(unsigned frame=0;frame<60000&&world.failure().empty();++frame){
-            if(world.message().choice){world.step(0);world.step(chooseNo?2:1);world.step(0);world.step(64);choice=true;totalFrames+=4;}
-            else {world.step(frame%17==0?64:0);++totalFrames;}
+            if(world.message().choice){world.step(tt::InputActions{});world.step(chooseNo?tt::InputAction::South:tt::InputAction::North);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);choice=true;totalFrames+=4;}
+            else {world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});++totalFrames;}
             if(world.sceneActors().contains("主线/actors/领军")){
                 check(world.sceneActors().contains("主线/actors/来客"),"Mainline cast lost second actor");
                 if(!cast)permanent=world.party().encode();
@@ -52,7 +52,7 @@ int main(int argc,char** argv){try{
         if(!chooseNo)check(value(world,"主线/战果")==unsigned(lose?2:1)&&value(world,"主线/复核")==1,"Mainline battle/ready-trigger branch failed");
         const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7,"Unified progress not saved as version 7");
         const auto save=output/("scenario-"+std::to_string(scenario)+".json");world.saveFile(save);auto restored=tt::WorldSession::fromSave(content,save);
-        for(unsigned frame=0;frame<60;++frame)restored->step(0);
+        for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
         check(restored->failure().empty()&&restored->canSave()&&tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Restored linked event repeated triggers or lost progress");
         check(tt::WorldScenarioTestAccess::quantity(*restored,45)==unsigned(!chooseNo),"Restored linked event repeated its reward");
     }

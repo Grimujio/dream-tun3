@@ -23,7 +23,7 @@ struct WorldScenarioTestAccess {
     static void openMenu(WorldSession& w){w.openFieldMenu();}
     static void fieldEncounterTransition(WorldSession& w){
         fresh(w);const auto palette=w.livePalette;
-        w.field.contact=true;w.step(0);
+        w.field.contact=true;w.step(tt::InputActions{});
         if(!w.battling()||w.battle().phase!=BattlePhase::Opening||!w.failure().empty())
             throw std::runtime_error("Field contact exposed an intermediate field frame: "+w.failure());
         if(w.livePalette!=palette)throw std::runtime_error("Encounter blackened the field before starting battle");
@@ -34,34 +34,34 @@ struct WorldScenarioTestAccess {
         const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
         for(bool scripted:{false,true}){
             fresh(w);w.startDialogue(profile,scripted);
-            for(unsigned i=0;i<9;++i)w.step(0);
+            for(unsigned i=0;i<9;++i)w.step(tt::InputActions{});
             if(w.message().count)throw std::runtime_error("Dialogue opening timing changed");
-            for(unsigned i=0;i<8;++i)w.step(0);
+            for(unsigned i=0;i<8;++i)w.step(tt::InputActions{});
             if(w.message().count!=(scripted?4:16))throw std::runtime_error("Dialogue reveal is not twice the original rate");
         }
         fresh(w);w.startDialogue(profile,false);
-        for(unsigned i=0;i<80;++i)w.step(0);
+        for(unsigned i=0;i<80;++i)w.step(tt::InputActions{});
         if(w.message().count!=48||!w.message().waiting)throw std::runtime_error("Faster text skipped the page barrier");
     }
     static std::vector<uint32_t> worldMapControls(WorldSession& w){
-        fresh(w);w.step(128);
+        fresh(w);w.step(tt::InputAction::WorldMap);
         if(!w.viewingWorldMap()||w.freeToMove()||w.canSave())throw std::runtime_error("World map did not open from town");
         const auto image=w.render();const auto before=w.observe();
-        for(unsigned i=0;i<10;++i){w.render();w.step(128);}
+        for(unsigned i=0;i<10;++i){w.render();w.step(tt::InputAction::WorldMap);}
         if(w.render()!=image||w.observe()!=before)throw std::runtime_error("World continued while viewing map");
-        w.step(0);w.step(16);
+        w.step(tt::InputActions{});w.step(tt::InputAction::Cancel);
         if(w.viewingWorldMap()||!w.freeToMove())throw std::runtime_error("Cancel failed to restore field control");
-        scene(w,0,0);const auto original=w.sceneActors().encode();w.step(0);w.step(128);
+        scene(w,0,0);const auto original=w.sceneActors().encode();w.step(tt::InputActions{});w.step(tt::InputAction::WorldMap);
         if(!w.viewingWorldMap()||w.render()==image)throw std::runtime_error("Outdoor position marker is missing");
         const auto outdoor=w.render();
-        w.step(0);w.step(128);
+        w.step(tt::InputActions{});w.step(tt::InputAction::WorldMap);
         if(w.viewingWorldMap()||w.sceneActors().encode()!=original)throw std::runtime_error("Map toggle changed actors");
         return outdoor;
     }
     static void andingCast(WorldSession& w){
         fresh(w);w.startEvent(0,31);
         for(unsigned i=0;i<3000&&w.failure().empty();++i){
-            w.step(i%17?0:64);
+            w.step(i%17?tt::InputActions{}:tt::InputAction::Confirm);
             if(w.talking()&&w.node==u8"主线/区域00事件031/步骤010")break;
         }
         if(!w.failure().empty()||!w.talking())
@@ -86,7 +86,7 @@ struct WorldScenarioTestAccess {
         };
         checkLeaderOnly();
         const auto origin=w.leader().position;
-        w.playerInput(8);
+        w.playerInput(tt::InputAction::East);
         for(unsigned i=0;i<32&&w.motion.busy();++i){++w.frame;w.updateMotion();}
         for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
             if(actor.position.x!=origin.x+32||actor.position.y!=origin.y)
@@ -108,7 +108,7 @@ struct WorldScenarioTestAccess {
                 for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].knockOut();battle.state.units[i].active=false;}
                 battle.phase=BattlePhase::Finished;battle.outcome=BattlePhase::Victory;
             }
-            w.step(frame%17?0:64);
+            w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
             if(w.talking()&&(w.node==u8"主线/区域00事件042/步骤018"||w.node==u8"主线/区域00事件042/步骤020")){
                 const auto& guard=w.actorForRole(u8"场景人物1");const auto& general=w.actorForRole(u8"同伴5");
                 if(guard.reference.kind!=SceneActorKind::Npc||guard.reference.id!=8||guard.position.x!=128||guard.position.y!=192
@@ -263,16 +263,16 @@ int main(int argc,char** argv){try{
     check(Access::action(world,grant)=="full"&&Access::quantity(world,1)==full,"Full bag grant changed stock or followed success");
     Access::fresh(world);const auto profile=Access::conversations(world).begin().value().at("profiles").begin().value();
     Access::action(world,{{"op","dialogue"},{"profile",profile}});check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
-    for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?64:0);
+    for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(!world.talking()&&world.failure().empty(),"Authored dialogue did not return cleanly");
     Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
     check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
-    auto tap=[&](uint8_t key){world.step(0);world.step(key);};
+    auto tap=[&](tt::InputAction key){world.step(tt::InputActions{});world.step(key);};
     const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("shops").at("shop_000").at(0),price=inventory.at("prices").at(item);
     const auto gold=world.observe().at("gold").get<unsigned>();
-    tap(64);tap(64);tap(8);tap(64);
+    tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
     check(Access::quantity(world,item)==1&&world.observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
-    tap(16);tap(16);check(world.interaction().kind==tt::WorldInteractionKind::None&&Access::ready(world),"Shop exit did not release its event");
+    tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);check(world.interaction().kind==tt::WorldInteractionKind::None&&Access::ready(world),"Shop exit did not release its event");
     for(const auto* operation:{"reward","treasure"}){
         Access::fresh(world);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"id",3},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
         const auto old=world.observe().at("gold").get<unsigned>();Access::action(world,input);
@@ -290,12 +290,12 @@ int main(int argc,char** argv){try{
     const auto at=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
     Access::action(world,{{"op","cast_actors"},{"operations",tt::Json::array({{{"op","place_actor"},{"actor","component.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{at.x,at.y,0}}}})}});
     Access::action(world,{{"op","move_actors"},{"space","pixel"},{"speed",2},{"targets",tt::Json::array({{{"actor","component.cast"},{"position",{at.x+4,at.y,4}}}})}});
-    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(0);
+    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(tt::InputActions{});
     check(!Access::moving(world)&&world.sceneActors().actor("component.cast").position.x==at.x+4,"Named actor move did not complete");
     Access::action(world,{{"op","actor_state"},{"targets",tt::Json::array({{{"actor","component.cast"},{"pose",8}}})}});
     check(world.sceneActors().actor("component.cast").position.pose==8,"Actor state action lost its pose");
     Access::action(world,{{"op","actor_reaction"},{"effect","pulse"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});
-    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(0);
+    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(tt::InputActions{});
     check(!Access::moving(world),"Named actor reaction did not finish");
     Access::action(world,{{"op","release_actors"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});Access::action(world,{{"op","release_cast"}});
     check(world.sceneActors().encode()==base,"Release actions did not restore displaced actors");
@@ -304,7 +304,7 @@ int main(int argc,char** argv){try{
     const auto camera=world.observe().at("camera");
     Access::action(world,{{"op","pan_camera"},{"x",camera.at("x").get<int>()/32+1},{"y",camera.at("y").get<int>()/32},{"speed",4},{"asynchronous",true},{"policy","start"}});Access::action(world,{{"op","await_camera"}});
     check(!Access::ready(world),"Await camera did not attach to the asynchronous operation");
-    for(unsigned i=0;i<100&&Access::camera(world);++i)world.step(0);
+    for(unsigned i=0;i<100&&Access::camera(world);++i)world.step(tt::InputActions{});
     check(!Access::camera(world)&&Access::ready(world),"Awaited camera did not complete and release");
     before=world.observe();rejects([&]{Access::action(world,{{"op","undeclared_action"}});});check(world.observe()==before,"Unknown action changed state");
     Access::fresh(world);const auto origin=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
@@ -313,7 +313,7 @@ int main(int argc,char** argv){try{
     check(world.observe()==before,"A leader listed as its own follower changed movement state");
     Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",tt::Json::array()}});
     check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
-    for(unsigned i=0;i<100&&!world.freeToMove()&&world.failure().empty();++i)world.step(0);
+    for(unsigned i=0;i<100&&!world.freeToMove()&&world.failure().empty();++i)world.step(tt::InputActions{});
     const auto& walked=world.sceneActors().actor(*world.sceneActors().forRole(tt::SceneActorSource::Story,roles.at(0).get<std::string>())).position;
     check(world.freeToMove()&&world.failure().empty()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
     world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
@@ -330,10 +330,10 @@ int main(int argc,char** argv){try{
     Access::fresh(world);Access::action(world,{{"op","credits"}});check(Access::credits(world)&&!Access::ready(world),"Credits did not hold its event");
     Access::fresh(world);Access::action(world,{{"op","ending_card"}});check(world.finished()&&Access::credits(world)&&!world.canSave(),"Ending action did not enter its terminal state");
     Access::fresh(world);Access::openMenu(world);
-    auto recordTap=[&](uint8_t key){world.step(0);world.step(key);};
-    for(unsigned i=0;i<8;++i)recordTap(2);
-    recordTap(64);check(world.fieldInteraction().menuState().page==tt::MenuPage::Records,"Three-slot save menu did not open");
-    recordTap(8);recordTap(64);recordTap(2);recordTap(2);recordTap(64);
+    auto recordTap=[&](tt::InputAction key){world.step(tt::InputActions{});world.step(key);};
+    for(unsigned i=0;i<8;++i)recordTap(tt::InputAction::South);
+    recordTap(tt::InputAction::Confirm);check(world.fieldInteraction().menuState().page==tt::MenuPage::Records,"Three-slot save menu did not open");
+    recordTap(tt::InputAction::East);recordTap(tt::InputAction::Confirm);recordTap(tt::InputAction::South);recordTap(tt::InputAction::South);recordTap(tt::InputAction::Confirm);
     const auto request=world.takeRecordRequest();
     check(request&&request->action==tt::RecordAction::Load&&request->slot==2,"Three-slot save menu did not request the selected slot");
     check(world.fieldInteraction().menuState().stage==tt::MenuStage::Overview,"Save menu did not return to actions");

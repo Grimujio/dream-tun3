@@ -22,7 +22,7 @@ struct WorldScenarioTestAccess {
         if(found==treasures.end())throw std::runtime_error("Sample treasure fixture is missing: map="+std::to_string(world.mapId)
             +" cell="+std::to_string(cell)+" cells="+std::to_string(treasures.size()));
         world.presentReward(found->reward);
-        world.stepFieldInteraction(64,64);
+        world.stepFieldInteraction({tt::InputAction::Confirm,tt::InputAction::Confirm});
     }
     static bool collected(const WorldSession& world,unsigned cell){
         for(const auto& treasure:world.inventory.worldTreasures(world.mapId))
@@ -59,23 +59,23 @@ struct WorldScenarioTestAccess {
         const auto before=inventory(world);
         world.interact();
         if(!pendingInteraction(world))throw std::runtime_error("Full-bag treasure interaction did not reach its event");
-        world.step(0);
+        world.step(tt::InputActions{});
         if(!world.interactions.active())throw std::runtime_error("Full-bag treasure interaction did not open");
         if(inventory(world)!=before)throw std::runtime_error("Full-bag claim changed inventory state");
         if(collected(world,cell))throw std::runtime_error("Full-bag claim marked the treasure collected");
-        world.step(64);
-        world.step(0);
+        world.step(tt::InputAction::Confirm);
+        world.step(tt::InputActions{});
         if(!eventFinished(world))throw std::runtime_error("Full-bag treasure event did not finish");
         discardSlot(world,0);
         const auto freed=inventory(world);
         world.interact();
         if(!pendingInteraction(world))throw std::runtime_error("Freed-slot retry did not reach its event");
-        world.step(0);
+        world.step(tt::InputActions{});
         if(!collected(world,cell))throw std::runtime_error("Freed-slot retry did not commit collection");
         if(quantity(world,reward.id)!=1)throw std::runtime_error("Freed-slot retry did not award exactly one item (got "+std::to_string(quantity(world,reward.id))+")");
         if(freed==inventory(world))throw std::runtime_error("Freed-slot retry did not change the inventory");
-        world.step(64);
-        world.step(0);
+        world.step(tt::InputAction::Confirm);
+        world.step(tt::InputActions{});
         if(!eventFinished(world))throw std::runtime_error("Freed-slot treasure event did not finish");
         const auto awarded=inventory(world);
         world.interact();

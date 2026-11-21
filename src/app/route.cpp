@@ -7,7 +7,21 @@
 
 namespace {
 constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
-constexpr uint8_t keys[4]={1,2,4,8};
+tt::InputActions routeActions(const tt::Json& names){
+    static const std::map<std::string,tt::InputAction> actions{
+        {"north",tt::InputAction::North},{"south",tt::InputAction::South},
+        {"west",tt::InputAction::West},{"east",tt::InputAction::East},
+        {"cancel",tt::InputAction::Cancel},{"menu",tt::InputAction::Menu},
+        {"confirm",tt::InputAction::Confirm},{"world_map",tt::InputAction::WorldMap}};
+    if(!names.is_array())throw std::runtime_error("Route actions must be a list of names");
+    tt::InputActions result;
+    for(const auto& name:names){
+        const auto found=actions.find(name.get<std::string>());
+        if(found==actions.end())throw std::runtime_error("Unknown route action: "+name.get<std::string>());
+        result|=found->second;
+    }
+    return result;
+}
 int cell(int value){return value/32-(value%32<0?1:0);}
 struct Route {
     tt::WorldSession world;
@@ -37,9 +51,9 @@ struct Route {
         return world.sceneActors().actor(*name).position;
     }
     unsigned map() const {return world.observe().at("map");}
-    void tick(uint8_t held=0){
+    void tick(tt::InputActions held={}){
         if(frames>=limit)throw std::runtime_error("Route frame budget exhausted");
-        usedB=usedB||(held&16);usedBNavigation=usedBNavigation||(world.freeToMove()&&(held&16)&&(held&15));
+        usedB=usedB||held.has(tt::InputAction::Cancel);usedBNavigation=usedBNavigation||(world.freeToMove()&&held.has(tt::InputAction::Cancel)&&held.any(tt::directionActions));
         const bool wasBattling=world.battling();
         if(world.battling()){
             const auto& battle=world.battle();unsigned target=4;
@@ -84,9 +98,9 @@ struct Route {
             while(!world.freeToMove()){
                 if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
                 if(world.interaction().kind==tt::WorldInteractionKind::Shop){if(stopAtShop)return;throw std::runtime_error("Shop needs explicit route inputs");}
-                tick(frames%17==0?64:0);
+                tick(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
             }
-            tick(0); // Releasing a button can itself start the next encounter/event.
+            tick(); // Releasing a button can itself start the next encounter/event.
         } while(!world.freeToMove());
     }
     std::vector<int> path(int targetX,int targetY) const {
@@ -126,7 +140,7 @@ struct Route {
                 try{route=path(x,y);step=0;}
                 catch(const std::runtime_error& error){
                     if(std::string(error.what())!="No trigger-free walking path to requested cell"||blockedFrames>=128)throw;
-                    tick(0);++blockedFrames;settle();
+                    tick();++blockedFrames;settle();
                     if(map()!=origin)return;
                     continue;
                 }
@@ -134,13 +148,13 @@ struct Route {
             const int direction=route[step];
             const int nextX=cell(position().x)+dx[direction],nextY=cell(position().y)+dy[direction];
             const auto traceBefore=trace.size();
-            tick(keys[direction]);settle();
+            tick(tt::inputDirections[direction]);settle();
             if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
             if(map()!=origin)return; // The requested event cell caused a real transition.
             if(nextX==x&&nextY==y&&trace.size()>traceBefore)return; // An explicit trigger may move the party on this map.
             if(cell(position().x)!=nextX||cell(position().y)!=nextY){
                 if(blockedFrames>=128)throw std::runtime_error("Walking input remained blocked by a moving NPC near "+std::to_string(nextX)+","+std::to_string(nextY));
-                tick(0);++blockedFrames;route.clear();step=0;continue;
+                tick();++blockedFrames;route.clear();step=0;continue;
             }
             ++step;blockedFrames=0;
             if(recoveryItem){
@@ -157,14 +171,14 @@ struct Route {
         std::vector<int> best;int facing=-1;
         for(int d=0;d<4;++d)try{auto candidate=path(x-dx[d],y-dy[d]);if(facing<0||candidate.size()<best.size()){best=std::move(candidate);facing=d;}}catch(const std::exception&){}
         if(facing<0)throw std::runtime_error("Target has no reachable interaction side");
-        walk(x-dx[facing],y-dy[facing]);tick(keys[facing]);tick(0);if(confirm)tick(64);settle(stopAtShop);
+        walk(x-dx[facing],y-dy[facing]);tick(tt::inputDirections[facing]);tick();if(confirm)tick(tt::InputAction::Confirm);settle(stopAtShop);
     }
     void talk(const std::string& name,bool stopAtShop=false){
         settle();const auto actor=world.sceneActors().actor(name);
         if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.position.conversation.empty())throw std::runtime_error("Target is not a conversational NPC");
         approach(cell(actor.position.x),cell(actor.position.y),true,stopAtShop);
     }
-    void tap(uint8_t button){tick(0);tick(button);}
+    void tap(tt::InputAction button){tick();tick(button);}
     unsigned quantity(unsigned item) const {
         const auto state=world.observe();unsigned result=0;
         for(const auto& stack:state.at("inventory").at("bag"))if(stack.at(0)==item)result+=stack.at(1).get<unsigned>();return result;
@@ -172,7 +186,7 @@ struct Route {
     void shop(const tt::Json& input){
         talk(input.at("actor"),true);
         if(world.interaction().kind!=tt::WorldInteractionKind::Shop)throw std::runtime_error("Requested NPC did not open a shop");
-        tap(64);
+        tap(tt::InputAction::Confirm);
         for(const auto& purchase:input.at("purchases")){
             const unsigned item=purchase.at("item"),amount=purchase.at("quantity");
             if(!amount||amount>255)throw std::runtime_error("Invalid route purchase quantity");
@@ -180,29 +194,29 @@ struct Route {
             const auto found=std::find(catalog.begin(),catalog.end(),item);
             if(found==catalog.end())throw std::runtime_error("Requested purchase is absent from the actual catalog");
             const auto row=unsigned(found-catalog.begin());
-            while(world.fieldInteraction().shopState().row!=row)tap(world.fieldInteraction().shopState().row<row?2:1);
+            while(world.fieldInteraction().shopState().row!=row)tap(world.fieldInteraction().shopState().row<row?tt::InputAction::South:tt::InputAction::North);
             const unsigned before=quantity(item),gold=world.observe().at("gold"),price=world.fieldInteraction().shopPrice();
-            tap(64);
+            tap(tt::InputAction::Confirm);
             if(world.fieldInteraction().shopState().stage!=tt::ShopStage::Quantity)throw std::runtime_error("Purchase could not select a quantity");
-            for(unsigned i=0;i<amount;++i){tap(8);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}
-            tap(64);
+            for(unsigned i=0;i<amount;++i){tap(tt::InputAction::East);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}
+            tap(tt::InputAction::Confirm);
             if(quantity(item)!=before+amount||world.observe().at("gold").get<unsigned>()!=gold-price*amount)throw std::runtime_error("Purchase did not exchange gold for the requested stock");
         }
-        tap(16);tap(16);settle();
+        tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);settle();
     }
     void equip(const tt::Json& input){
         settle();const unsigned id=input.at("character"),field=input.at("field"),item=input.at("item"),row=input.value("row",0u);
         const auto& formation=world.party().snapshot().formation;const auto found=std::find(formation.begin(),formation.end(),id);
         if(!id||found==formation.end()||found-formation.begin()>=4||field>=6||row>=256)throw std::runtime_error("Invalid route equipment selection");
-        tap(32);tap(2);tap(2);tap(64);
-        for(unsigned i=0;i<unsigned(found-formation.begin());++i)tap(2);
-        tap(64);
-        for(unsigned i=0;i<field;++i)tap(8);
-        tap(64);
-        for(unsigned i=0;i<row;++i)tap(2);
-        tap(64);
+        tap(tt::InputAction::Menu);tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);
+        for(unsigned i=0;i<unsigned(found-formation.begin());++i)tap(tt::InputAction::South);
+        tap(tt::InputAction::Confirm);
+        for(unsigned i=0;i<field;++i)tap(tt::InputAction::East);
+        tap(tt::InputAction::Confirm);
+        for(unsigned i=0;i<row;++i)tap(tt::InputAction::South);
+        tap(tt::InputAction::Confirm);
         if(world.party().character(id).equipment.at(field)!=item)throw std::runtime_error("Equipment menu did not equip the requested item");
-        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(16);
+        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(tt::InputAction::Cancel);
         if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Equipment menu did not close");
         settle();
     }
@@ -212,14 +226,14 @@ struct Route {
         const auto formation=world.party().snapshot().formation;const auto found=std::find(formation.begin(),formation.end(),id);
         if(!id||slot==bag.size()||found==formation.end()||found-formation.begin()>=4)throw std::runtime_error("Invalid route field item selection");
         const unsigned hp=world.party().character(id).hp,stock=quantity(item);const auto begin=frames;
-        tap(32);tap(64);tap(64);
-        for(size_t i=0;i<slot/2;++i)tap(2);
-        if(slot&1)tap(8);
-        tap(64);tap(64);
-        for(size_t i=0;i<size_t(found-formation.begin());++i)tap(2);
-        tap(64);
+        tap(tt::InputAction::Menu);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
+        for(size_t i=0;i<slot/2;++i)tap(tt::InputAction::South);
+        if(slot&1)tap(tt::InputAction::East);
+        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
+        for(size_t i=0;i<size_t(found-formation.begin());++i)tap(tt::InputAction::South);
+        tap(tt::InputAction::Confirm);
         if(quantity(item)+1!=stock||world.party().character(id).hp<=hp)throw std::runtime_error("Field item did not consume stock and restore health");
-        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(16);
+        for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(tt::InputAction::Cancel);
         if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Field item menu did not close");
         recoveryInputs.push_back({{"frame",begin},{"character",id},{"item",item},{"hp_before",hp},{"hp_after",world.party().character(id).hp},{"frames",frames-begin}});
         settle();
@@ -275,7 +289,7 @@ struct Route {
             }
             else if(op=="enter")approach(instruction.at("x"),instruction.at("y"),false);
             else if(op=="interact")approach(instruction.at("x"),instruction.at("y"),true);
-            else if(op=="press")for(unsigned i=0;i<instruction.at("frames").get<unsigned>();++i)tick(instruction.at("buttons").get<uint8_t>());
+            else if(op=="press")for(unsigned i=0;i<instruction.at("frames").get<unsigned>();++i)tick(routeActions(instruction.at("actions")));
             else if(op=="expect_map"){if(map()!=instruction.at("map"))throw std::runtime_error("Route map assertion failed");}
             else if(op=="expect_position"){
                 if(cell(position().x)!=instruction.at("x")||cell(position().y)!=instruction.at("y"))

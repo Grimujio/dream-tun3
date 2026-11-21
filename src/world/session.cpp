@@ -63,7 +63,7 @@ void WorldSession::newGame(){
     freezeWalkAnimation=false;roleVisibility.clear();disabledAnimationRoles.clear();
     delay=pendingEvent=0;selector=fadeStep=0;fadeMask=15;fadeRate=1;fadeMode=2;
     eventRunning=eventReady=scriptWalking=authoredScriptWalk=false;
-    previousInput=pressed=0;screenOverlay=false;overlay.reset();scriptWalkActors.clear();
+    inputTracker.reset();screenOverlay=false;overlay.reset();scriptWalkActors.clear();
     reaction.reset();
     inventory.reset();lootProgress={};field.reset();fieldWave={};palettePulse={};falling={};sceneSequence={};narration.reset();credits.reset();
     flow=Flow::Field;
@@ -123,9 +123,9 @@ void WorldSession::settleBattle(){
     if(combat.runtime().outcome==BattlePhase::Victory)
         gold=uint32_t(std::min<uint64_t>(9999999u,uint64_t(gold)+reward));
 }
-void WorldSession::battleStep(uint8_t held){
+void WorldSession::battleStep(const InputFrame& input){
     combat.prepareLoot(lootProgress);
-    for(auto sound:battleInput.step(held,pressed,battleDisplay!=0))requestAudio(sound);
+    for(auto sound:battleInput.step(input,battleDisplay!=0))requestAudio(sound);
     combat.prepareLoot(lootProgress);
     if(!combat.runtime().error.empty())throw std::runtime_error("Battle runtime: "+combat.runtime().error);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
@@ -143,7 +143,7 @@ void WorldSession::openWorldMap(){
     flow=Flow::WorldMap;
 }
 
-void WorldSession::stepFieldPresentation(uint8_t held){
+void WorldSession::stepFieldPresentation(InputActions held){
     updateMotion();updateNpcRoaming();updateReactions();
     FieldContext context;context.frame=frame;
     if(const auto name=instances.forRole(SceneActorSource::Party,formationRole(0))){
@@ -155,19 +155,20 @@ void WorldSession::stepFieldPresentation(uint8_t held){
     fieldWave.step(camera.verticalScroll());if(falling.step())requestAudio(0x809f);sceneSequence.step();
 }
 
-void WorldSession::stepScene(uint8_t held){
+void WorldSession::stepScene(const InputFrame& input){
+    const auto pressed=input.pressed;
     updateCamera();
     updateEffects();
     palettePulse.step(uint16_t(frame),targetPalette,livePalette);
-    if(talking())dialogueStep();
+    if(talking())dialogueStep(pressed);
     if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
     pollEvent();
     if(flow==Flow::Battle||flow==Flow::Interaction)return;
     if(freeToMove()){
-        if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||((pressed&64)&&tryCampaignTrigger("interact")))return;
-        if(pressed&64)interact();
-        else if(pressed&32){openFieldMenu();return;}
-        else playerInput(held);
+        if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||(pressed.has(InputAction::Confirm)&&tryCampaignTrigger("interact")))return;
+        if(pressed.has(InputAction::Confirm))interact();
+        else if(pressed.has(InputAction::Menu)){openFieldMenu();return;}
+        else playerInput(input.held);
     }
     if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
     if(!eventRunning&&field.contact){
@@ -180,16 +181,16 @@ void WorldSession::stepScene(uint8_t held){
         pollEvent();
         if(battling())return;
     }
-    stepFieldPresentation(held);
+    stepFieldPresentation(input.held);
 }
 
-void WorldSession::step(uint8_t held){
+void WorldSession::step(InputActions held){
     if(!error.empty()||flow==Flow::Defeat)return;
     try{
-        pressed=uint8_t(held&~previousInput);
-        previousInput=held;
+        const auto input=inputTracker.sample(held);
+        const auto pressed=input.pressed;
         if(viewingWorldMap()){
-            if(pressed&(128|64|32|16)){
+            if(pressed.any(InputAction::WorldMap|confirmCancelActions)){
                 worldMapPixels.clear();
                 flow=Flow::Field;
                 requestAudio(0x806b);
@@ -199,11 +200,11 @@ void WorldSession::step(uint8_t held){
         ++frame;
         switch(flow){
         case Flow::Field:
-            if((pressed&128)&&freeToMove()){openWorldMap();return;}
-            stepScene(held);break;
-        case Flow::Dialogue:stepScene(held);break;
-        case Flow::Interaction:stepFieldInteraction(held,pressed);break;
-        case Flow::Battle:battleStep(held);break;
+            if(pressed.has(InputAction::WorldMap)&&freeToMove()){openWorldMap();return;}
+            stepScene(input);break;
+        case Flow::Dialogue:stepScene(input);break;
+        case Flow::Interaction:stepFieldInteraction(input);break;
+        case Flow::Battle:battleStep(input);break;
         case Flow::Narration:
             narration.step();
             if(!narration.active){flow=Flow::Field;eventReady=true;}

@@ -33,9 +33,9 @@ void WorldSession::presentReward(const Reward& reward,bool fromBackup,bool colle
     flow=Flow::Interaction;
 }
 
-void WorldSession::stepFieldInteraction(uint8_t held,uint8_t pressed){
+void WorldSession::stepFieldInteraction(const InputFrame& input){
     const auto kind=interactions.current().kind;
-    interactions.step(held,pressed);
+    interactions.step(input);
     if(interactions.active())return;
     flow=Flow::Field;
     switch(kind){

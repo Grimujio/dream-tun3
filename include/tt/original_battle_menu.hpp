@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/core/input.hpp"
 #include <array>
 #include <cstdint>
 
@@ -66,9 +67,10 @@ struct OriginalBattleList {
         if(up){first=uint8_t(first-2);for(int i=5;i>=2;--i)rows[unsigned(i)]=rows[unsigned(i-2)];for(unsigned i=0;i<2;++i){unsigned at=uint8_t(first+i);rows[i]=at<count?int(at):-1;}}
         else{first=uint8_t(first+2);for(unsigned i=0;i<4;++i)rows[i]=rows[i+2];for(unsigned i=4;i<6;++i){unsigned at=uint8_t(first+i);rows[i]=at<count?int(at):-1;}}
     }
-    bool move(uint8_t held,uint8_t pressed,unsigned count){
-        for(unsigned direction=0;direction<4;++direction){unsigned bit=1u<<direction;
-            if(!(pressed&bit)){if(!(held&bit))continue;if(--repeat)return false;repeat=2;}
+    bool move(const InputFrame& input,unsigned count){
+        for(unsigned direction=0;direction<inputDirections.size();++direction){
+            const auto action=inputDirections[direction];
+            if(!input.isPressed(action)){if(!input.isHeld(action))continue;if(--repeat)return false;repeat=2;}
             if(direction==0){if(cursor>=2)cursor-=2;else {if(!first)return false;scroll(true,count);}return true;}
             if(direction==1){if(cursor<4)cursor+=2;else {if(unsigned(uint8_t(first+7))>count)return false;scroll(false,count);}return true;}
             if(direction==2){if(cursor)--cursor;else {if(!first)return false;scroll(true,count);cursor=1;}return true;}

@@ -18,7 +18,7 @@ public:
     bool command(const BattleCommand& command,bool defer=false){return engine.command(command,defer);}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool defer=false){return engine.commandItem(actor,target,entry,defer);}
     void finishMenuCommand(){engine.finishMenuCommand();}
-    void step(uint8_t pressed=0){engine.step(pressed);}
+    void step(InputActions pressed={}){engine.step(pressed);}
     void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
     std::vector<uint16_t> drainSounds();
     unsigned settle(PartyRoster& party,LootProgress* loot=nullptr);

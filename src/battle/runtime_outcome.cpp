@@ -31,7 +31,7 @@ void OriginalBattle::finishOutcome(){
     refundItems();
     phase=BattlePhase::Finished;
 }
-void OriginalBattle::stepResultExit(uint8_t pressed){
+void OriginalBattle::stepResultExit(InputActions pressed){
     switch(resultStage){
     case ResultStage::EscapeNotice:
         if(--resultTicks)return;
@@ -49,7 +49,7 @@ void OriginalBattle::stepResultExit(uint8_t pressed){
         if(!--resultTicks){view.fadeOut();--resultFadeSteps;resultTicks=8;}
         return;
     case ResultStage::ReturnPrompt:
-        if(--resultTicks&&(!(pressed&0xf0)||resultTicks>178))return;
+        if(--resultTicks&&(!(pressed.any(dismissActions))||resultTicks>178))return;
         resultFadeSteps=8;
         enterResultStage(ResultStage::Fade,1);
         return;
@@ -99,13 +99,13 @@ void OriginalBattle::stepGrowthResult(){
     }
     enterResultStage(ResultStage::ReturnPrompt,60);
 }
-void OriginalBattle::stepOutcome(uint8_t pressed){
+void OriginalBattle::stepOutcome(InputActions pressed){
     switch(resultStage){
     case ResultStage::EscapeNotice:case ResultStage::WalkOff:
     case ResultStage::ReturnPrompt:case ResultStage::Fade:stepResultExit(pressed);return;
     default:break;
     }
-    if(pressed&0xf0)resultTicks=1;
+    if(pressed.any(dismissActions))resultTicks=1;
     if(--resultTicks)return;
     switch(resultStage){
     case ResultStage::VictoryNotice:

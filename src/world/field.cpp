@@ -120,7 +120,7 @@ void OriginalField::step(const FieldContext& c){
         const auto& def=definitions.at("definitions").at(a.id-1);
         const MovementRules rules{def.at("step"),def.at("chase_distance"),def.at("terrain_limit")};
         direction(c,a,rules);move(c,a,rules.step);
-        if(c.player&&!contact&&!(c.held&16)){
+        if(c.player&&!contact&&!c.held.has(InputAction::Cancel)){
             const auto [playerX,playerY]=*c.player;
             bool overlap=true;
             if(a.x>playerX){if(a.x>uint16_t(playerX+28))overlap=false;}else if(uint16_t(a.x+28)<=playerX)overlap=false;

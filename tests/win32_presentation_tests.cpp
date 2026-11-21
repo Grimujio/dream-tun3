@@ -67,7 +67,7 @@ int main(int argc,char** argv){try{
         for(unsigned y=0;y<448;++y)for(unsigned x=0;x<640;++x){require((target.pixels[y*1400+x]&0xffffff)==pixels[(y/2)*320+x/2],"Game frame lost pixels at presentation");++pixelChecks;}
         ++frames;
     };
-    for(unsigned i=0;i<2400;++i){world.step(i%17==0?64:0);require(world.failure().empty(),"World runtime failed");if(i%40==0)verify();}
-    require(world.freeToMove(),"Opening never reached field control");world.step(0);world.step(32);verify();world.step(0);world.step(64);world.step(0);world.step(64);verify();
+    for(unsigned i=0;i<2400;++i){world.step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});require(world.failure().empty(),"World runtime failed");if(i%40==0)verify();}
+    require(world.freeToMove(),"Opening never reached field control");world.step(tt::InputActions{});world.step(tt::InputAction::Menu);verify();world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);verify();
     std::cout<<pixelChecks<<" GDI pixel checks, "<<frames<<" game frames; clipped repaint, integer scaling and GDI resource reuse passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

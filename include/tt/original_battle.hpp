@@ -51,7 +51,7 @@ public:
     OriginalBattleCursor menuCursor,enemyCursor;
     OriginalBattleMenuPresentation menuPresentation;
     std::optional<unsigned> preferredTarget(unsigned actor,const TargetPolicy& policy) const;
-    bool moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,uint8_t pressed) const;
+    bool moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const;
     bool canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const;
     explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
     void beginPrepared(CombatSetup candidate,CombatRandom clock);
@@ -62,7 +62,7 @@ public:
     std::optional<BattleItemChoice> itemChoice(unsigned actor,InventoryEntryReference entry) const;
     void finishMenuCommand();
     void refundItems();
-    void step(uint8_t pressed=0);
+    void step(InputActions pressed={});
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
 private:
@@ -104,8 +104,8 @@ private:
     unsigned resultGrowthLevel=0;
     void beginOutcome(BattlePhase result);
     void enterResultStage(ResultStage stage,unsigned delay);
-    void stepOutcome(uint8_t pressed);
-    void stepResultExit(uint8_t pressed);
+    void stepOutcome(InputActions pressed);
+    void stepResultExit(InputActions pressed);
     void stepGrowthResult();
     void finishOutcome();
     void startPresentation(unsigned actor);

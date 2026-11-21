@@ -28,7 +28,7 @@ struct WorldScenarioTestAccess {
     static FieldInteraction& ui(WorldSession& w){return w.interactions;}
     static void stabilize(WorldSession& w){
         w.newGame();
-        for(unsigned frame=0;frame<4000&&!w.freeToMove()&&w.failure().empty();++frame)w.step(frame%17?0:64);
+        for(unsigned frame=0;frame<4000&&!w.freeToMove()&&w.failure().empty();++frame)w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
         check(w.freeToMove()&&w.canSave(),"Opening did not stabilize for economy fixture");
         test::installInventorySlots(w.inventory,{});w.gold=100;
     }
@@ -49,10 +49,10 @@ struct WorldScenarioTestAccess {
         lastLootImage.clear();
         if(!playResult){w.combat.prepareLoot(w.lootProgress);
             if(!w.combat.lootReceipt().empty()){runtime.view.resultLoot(w.combat.lootReceipt().front());lastLootImage=w.render();}}
-        w.step(0);
+        w.step(tt::InputActions{});
         if(playResult)for(unsigned frame=0;frame<2000&&w.battling()&&w.failure().empty();++frame){
             if(runtime.view.lootNotice()&&lastLootImage.empty())lastLootImage=w.render();
-            w.step(frame%17?0:64);
+            w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
         }
         check(w.failure().empty()&&!w.battling(),"World settlement failed");
         if(!playResult)check(runtime.random.snapshot()==random.snapshot(),"Loot changed combat random");
@@ -89,10 +89,10 @@ struct WorldScenarioTestAccess {
     }
     static void closeReceipt(WorldSession& w){check(w.interaction().kind!=WorldInteractionKind::Shop,"Battle receipt entered shop");}
     static void selectForge(WorldSession& w,const fs::path& screenshot={}){
-        w.openMerchant("shop_000");w.stepFieldInteraction(0,8);w.stepFieldInteraction(0,8);
+        w.openMerchant("shop_000");w.stepFieldInteraction({tt::InputActions{},tt::InputAction::East});w.stepFieldInteraction({tt::InputActions{},tt::InputAction::East});
         check(w.interactions.shopState().forge,"Shop navigation did not select forge");
         if(!screenshot.empty())test::writePpm(screenshot,w.render());
-        w.stepFieldInteraction(0,64);check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");
+        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});check(w.interactions.shopState().stage==ShopStage::Items,"Forge list not entered");
     }
     static const Economy& catalog(const WorldSession& w){return w.economy;}
     static void selectRecipe(WorldSession& w,const CraftRecipe& recipe){
@@ -101,14 +101,14 @@ struct WorldScenarioTestAccess {
         const auto first=economy.selectableMaterials(w.inventory,&w.roster);
         const auto left=std::find(first.begin(),first.end(),recipe.materials[0].item);
         check(left!=first.end(),"First material is not owned");
-        for(unsigned i=0;i<unsigned(left-first.begin());++i)w.stepFieldInteraction(0,2);
-        w.stepFieldInteraction(0,64);
+        for(unsigned i=0;i<unsigned(left-first.begin());++i)w.stepFieldInteraction({tt::InputActions{},tt::InputAction::South});
+        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
         check(w.interactions.shopState().firstMaterial==recipe.materials[0].item,"Cannot lock first material");
         const auto second=economy.selectableMaterials(w.inventory,&w.roster,recipe.materials[0].item);
         const auto right=std::find(second.begin(),second.end(),recipe.materials[1].item);
         check(right!=second.end(),"Second material is not owned");
-        for(unsigned i=0;i<unsigned(right-second.begin());++i)w.stepFieldInteraction(0,2);
-        w.stepFieldInteraction(0,64);
+        for(unsigned i=0;i<unsigned(right-second.begin());++i)w.stepFieldInteraction({tt::InputActions{},tt::InputAction::South});
+        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
         check(w.interactions.shopState().secondMaterial==recipe.materials[1].item,"Cannot lock second material");
         check(w.interactions.shopState().stage==ShopStage::CraftConfirm,"Forge operation stage not reached");
     }
@@ -160,12 +160,12 @@ int main(int argc,char** argv){try{
         const auto iron=std::find_if(catalog.recipes().begin(),catalog.recipes().end(),[](const auto& recipe){return recipe.id=="V4-369";});
         check(iron!=catalog.recipes().end(),"Production iron-ridge shield recipe missing");
         A::selectRecipe(playable,*iron);tt::test::writePpm(output/"production-confirm.ppm",playable.render());
-        A::ui(playable).step(0,2);A::ui(playable).step(0,64);
+        A::ui(playable).step({tt::InputActions{},tt::InputAction::South});A::ui(playable).step({tt::InputActions{},tt::InputAction::Confirm});
         check(A::bag(playable).snapshot()==stock,"Production craft cancellation changed inventory");
-        A::ui(playable).step(0,64);A::ui(playable).step(0,64);
+        A::ui(playable).step({tt::InputActions{},tt::InputAction::Confirm});A::ui(playable).step({tt::InputActions{},tt::InputAction::Confirm});
         check(A::bag(playable).quantity(369)==1&&A::gold(playable)==cash-iron->gold,"Production shop recipe did not create iron-ridge shield");
         tt::test::writePpm(output/"production-success.ppm",playable.render());
-        for(unsigned i=0;i<6;++i)A::ui(playable).step(0,16);
+        for(unsigned i=0;i<6;++i)A::ui(playable).step({tt::InputActions{},tt::InputAction::Cancel});
         A::equipAuthored(playable,369,1);playable.saveFile(output/"production-crafted-save.json");
         auto loaded=tt::WorldSession::fromSave(production,output/"production-crafted-save.json");
         check(loaded->party().character(1).equipment[1]==369&&A::loot(*loaded).encode()==A::loot(playable).encode(),"Production crafted equipment/RNG failed save/load");
@@ -176,13 +176,13 @@ int main(int argc,char** argv){try{
         };
         A::prepareRecipe(playable,findRecipe("V4-396"));
         tt::test::writePpm(output/"production-two-materials.ppm",playable.render());
-        for(unsigned i=0;i<4;++i)A::ui(playable).step(0,16);
+        for(unsigned i=0;i<4;++i)A::ui(playable).step({tt::InputActions{},tt::InputAction::Cancel});
         A::prepareRecipe(playable,findRecipe("V4-381"),true);
         const auto mount=playable.party().encode(),materials=A::bag(playable).snapshot();
         tt::test::writePpm(output/"production-mounted-confirm.ppm",playable.render());
-        A::ui(playable).step(0,16);
+        A::ui(playable).step({tt::InputActions{},tt::InputAction::Cancel});
         check(playable.party().encode()==mount&&A::bag(playable).snapshot()==materials,"Cancelling mounted recipe changed mount or bag");
-        A::ui(playable).step(0,64);A::ui(playable).step(0,64);
+        A::ui(playable).step({tt::InputActions{},tt::InputAction::Confirm});A::ui(playable).step({tt::InputActions{},tt::InputAction::Confirm});
         check(A::bag(playable).quantity(381)==1&&!playable.party().character(1).equipment[4],"Confirmed shop recipe failed to consume equipped mount");
     }
     auto data=tt::ResourceBundle(base).json("economy.json");
@@ -236,16 +236,16 @@ int main(int argc,char** argv){try{
     const auto stocked=A::bag(world).snapshot();
     A::selectRecipe(world,economy.recipes().front());tt::test::writePpm(output/"craft-confirm.ppm",world.render());
     check(!world.canSave(),"Shop forge allowed an unstable save");
-    A::ui(world).step(0,2);A::ui(world).step(0,64);
+    A::ui(world).step({tt::InputActions{},tt::InputAction::South});A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});
     check(A::bag(world).snapshot()==stocked&&A::gold(world)==100,"Craft cancel charged materials or gold");
-    A::ui(world).step(0,64);A::ui(world).step(0,64);
+    A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});
     check(A::bag(world).quantity(177)==defeated-1&&A::bag(world).quantity(176)==0&&A::bag(world).quantity(178)==1&&A::gold(world)==60,"Shop forging did not commit recipe");
     tt::test::writePpm(output/"craft-success.ppm",world.render());
-    A::ui(world).step(0,64);check(A::bag(world).quantity(178)==1&&A::gold(world)==60,"Receipt confirm repeated crafting");
+    A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});check(A::bag(world).quantity(178)==1&&A::gold(world)==60,"Receipt confirm repeated crafting");
     const auto made=A::bag(world).snapshot();
     check(economy.craftPair(177,176,A::bag(world),A::gold(world))==tt::InventoryResult::MissingItems&&A::bag(world).snapshot()==made&&A::gold(world)==60,
         "Missing material craft did not reject atomically");
-    for(unsigned i=0;i<6;++i)A::ui(world).step(0,16);
+    for(unsigned i=0;i<6;++i)A::ui(world).step({tt::InputActions{},tt::InputAction::Cancel});
     check(!A::ui(world).active()&&world.canSave(),"Forge did not return to stable field");
     A::equipProduct(world);
     world.saveFile(output/"crafted-save.json");auto restored=tt::WorldSession::fromSave(content,output/"crafted-save.json");
@@ -262,7 +262,7 @@ int main(int argc,char** argv){try{
         tt::test::overlayInventorySlots(A::bag(world),{{0,{177,uint8_t(full?99:2)}},{1,{176,uint8_t(full?99:1)}}});
         A::gold(world)=full?100:0;
         const auto before=A::bag(world).snapshot();const auto cash=A::gold(world);
-        A::selectRecipe(world,economy.recipes().front());A::ui(world).step(0,64);
+        A::selectRecipe(world,economy.recipes().front());A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});
         check(A::ui(world).shopState().notice==(full?"full":"poor"),"Craft failure reason incorrect");
         check(A::bag(world).snapshot()==before&&A::gold(world)==cash,"Failed shop crafting changed state");
         tt::test::writePpm(output/(full?"craft-full.ppm":"craft-poor.ppm"),world.render());
@@ -278,7 +278,7 @@ int main(int argc,char** argv){try{
         }else A::bag(world).discard(0);
         const auto before=A::bag(world).snapshot(),party=world.party().encode();
         const auto cash=A::gold(world);
-        A::ui(world).step(0,64);
+        A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});
         check(A::ui(world).shopState().notice==(reserve?"invalid":"missing")&&
               A::bag(world).snapshot()==before&&world.party().encode()==party&&A::gold(world)==cash,
               "Forge did not reject unavailable selected materials atomically");
@@ -318,12 +318,12 @@ int main(int argc,char** argv){try{
     check(A::bag(world).transact({},{{1,1},{2,1}},0,A::gold(world))==tt::InventoryResult::Success,"Cannot prepare fallback UI materials");
     A::selectForge(world);const auto first=economy.selectableMaterials(A::bag(world),&world.party());
     check(first.size()==2&&first[0]==1&&first[1]==2,"Zero-quantity items leaked into forge list");
-    A::ui(world).step(0,64);check(A::ui(world).shopState().firstMaterial==1,"Fallback first material not selectable");
+    A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});check(A::ui(world).shopState().firstMaterial==1,"Fallback first material not selectable");
     const auto second=economy.selectableMaterials(A::bag(world),&world.party(),1);
     check(second.size()==1&&second[0]==2,"Fallback second material not selectable");
-    A::ui(world).step(0,64);check(A::ui(world).shopState().stage==tt::ShopStage::CraftConfirm,"Fallback preview not reached");
+    A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});check(A::ui(world).shopState().stage==tt::ShopStage::CraftConfirm,"Fallback preview not reached");
     tt::test::writePpm(output/"fallback-confirm.ppm",world.render());
-    A::ui(world).step(0,64);
+    A::ui(world).step({tt::InputActions{},tt::InputAction::Confirm});
     check(A::bag(world).quantity(12)==2&&A::bag(world).quantity(1)==0&&A::bag(world).quantity(2)==0,
         "Fallback UI did not create two recovery medicines");
     std::cout<<"PASS drop-to-shop-crafting, cancel/failure/replay, deferred reward claim and file save/load; isolated recipe/outcome fixtures\n";

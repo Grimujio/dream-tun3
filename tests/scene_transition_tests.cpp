@@ -74,18 +74,18 @@ int main(int argc,char** argv){try{
     tt::Content base(tt::fs::u8path(argv[1]));
     tt::WorldSession flow(base);Access::prepare(flow);
     const auto origin=Access::position(flow);
-    flow.step(32);
+    flow.step(tt::InputAction::Menu);
     check(flow.interaction().kind==tt::WorldInteractionKind::Menu&&!flow.freeToMove(),"Field did not transfer input to the menu");
-    flow.step(8);
-    flow.step(16);
+    flow.step(tt::InputAction::East);
+    flow.step(tt::InputAction::Cancel);
     check(flow.freeToMove()&&Access::position(flow)==origin,"Menu cancel did not return control to the field");
-    flow.step(0);
+    flow.step(tt::InputActions{});
     Access::dialogueThenBattle(flow);
-    flow.step(0);
+    flow.step(tt::InputActions{});
     check(flow.talking()&&!flow.battling()&&!flow.freeToMove(),"Authored dialogue did not acquire input");
-    flow.step(32);
+    flow.step(tt::InputAction::Menu);
     check(flow.talking()&&!flow.fieldInteraction().active()&&Access::position(flow)==origin,"Menu input escaped dialogue ownership");
-    for(unsigned frame=0;frame<300&&!flow.battling()&&flow.failure().empty();++frame)flow.step(frame%17==0?64:0);
+    for(unsigned frame=0;frame<300&&!flow.battling()&&flow.failure().empty();++frame)flow.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(flow.failure().empty()&&flow.battling()&&!flow.talking()&&!flow.freeToMove(),"Dialogue completion did not transfer input to battle");
     std::cout<<"Scene transition checks passed (constructed component, no natural-route claim)\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

@@ -121,7 +121,7 @@ class Application {
         haveRecordPreviews=false;
         prepareStart();
     }
-    void stepWorld(uint8_t held){
+    void stepWorld(tt::InputActions held){
         world->step(held);require(world->failure().empty(),world->failure().c_str());
         if(recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::Root)returnToTitle();
         recordIO();
@@ -214,15 +214,15 @@ class Application {
         require(title.menuReady(),"Title did not return from attract after idle");
         title.choice=1;capture("title-continue.ppm");key(VK_RETURN);
         require(world&&recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::LoadRecords&&world->fieldInteraction().menuState().row==0,"Continue did not open the first load slot");capture("title-records.ppm");
-        stepWorld(16);require(!world&&title.menuReady()&&title.choice==1,"Record cancellation did not return to title");
+        stepWorld(tt::InputAction::Cancel);require(!world&&title.menuReady()&&title.choice==1,"Record cancellation did not return to title");
         title.choice=0;capture("title-start.ppm");key(VK_RETURN);require(world&&!recordsFromTitle,"Start did not open world");
-        for(unsigned i=0;i<120;++i)stepWorld(0);capture("title-start-world.ppm");
+        for(unsigned i=0;i<120;++i)stepWorld(tt::InputActions{});capture("title-start-world.ppm");
         report["title_continue_cancel_start_verified"]=true;
         report["title_idle_attract_return_verified"]=true;finish(window);
     }
     void recordsSmoke(HWND window){
         require(world&&world->freeToMove(),"Record smoke has not reached stable field");
-        auto tap=[&](uint8_t key){stepWorld(0);stepWorld(key);};
+        auto tap=[&](tt::InputAction key){stepWorld(tt::InputActions{});stepWorld(key);};
         auto finishLoad=[&]{
             require(pendingLoad.valid(),"Load was not started asynchronously");
             const auto* prior=world.get();completeLoad();
@@ -232,37 +232,37 @@ class Application {
             require(loadBlackPresented,"Load did not paint the transition frame");
             pendingLoad.wait();completeLoad();
         };
-        tap(32);for(unsigned i=0;i<8;++i)tap(2);
-        const auto beforeMenu=now();tap(64);
+        tap(tt::InputAction::Menu);for(unsigned i=0;i<8;++i)tap(tt::InputAction::South);
+        const auto beforeMenu=now();tap(tt::InputAction::Confirm);
         report["records_menu_open_ns"]=now()-beforeMenu;
         require(now()-beforeMenu<100000000&&world->fieldInteraction().menuState().recordPreviewsLoaded,
                 "Game menu save entry blocked or did not publish cached previews");
-        tap(16);tap(16);
+        tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);
         for(unsigned index=0;index<3;++index){
             const auto beforeOpen=now();
             key(VK_F5,window);
             require(now()-beforeOpen<100000000,"Opening save slots blocked the UI");
             require(world->fieldInteraction().menuState().stage==tt::MenuStage::List,"F5 bypassed slot selection");
-            for(unsigned i=0;i<index;++i)tap(2);
-            tap(64);require(slot==index&&tt::fs::exists(slots.path(index)),"Save did not use selected slot");
+            for(unsigned i=0;i<index;++i)tap(tt::InputAction::South);
+            tap(tt::InputAction::Confirm);require(slot==index&&tt::fs::exists(slots.path(index)),"Save did not use selected slot");
             const auto& preview=world->fieldInteraction().menuState().recordPreviews[index];
             require(preview.valid&&preview.frames==world->observe().at("frame")&&preview.party==world->party().snapshot().formation,
                     "Saving did not immediately refresh the displayed slot");
-            key(VK_F9,window);for(unsigned i=0;i<index;++i)tap(2);
-            const auto beforeLoad=now();tap(64);const auto submission=now()-beforeLoad;
+            key(VK_F9,window);for(unsigned i=0;i<index;++i)tap(tt::InputAction::South);
+            const auto beforeLoad=now();tap(tt::InputAction::Confirm);const auto submission=now()-beforeLoad;
             report["load_submit_ns"].push_back(submission);require(submission<100000000,"Load confirmation blocked the UI");
             finishLoad();require(loadSucceeded,"Selected slot failed to load");
             require(world->freeToMove(),"Selected slot did not restore field control");
         }
         key(VK_F5,window);capture("records-three-slots.ppm");
         for(const auto& preview:world->fieldInteraction().menuState().recordPreviews)require(preview.valid,"Slot preview missing");
-        tap(16);tap(16);tap(16);
+        tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);
         slot=2;{std::ofstream out(slots.path(slot));out<<"invalid";}
         const auto* published=world.get();require(loadSlot(),"Corrupt-slot load was not queued");finishLoad();
         require(!loadSucceeded&&world.get()==published,"Bad slot replaced the active session");
         returnToTitle();title.choice=1;key(VK_RETURN);
         require(world&&recordsFromTitle&&world->fieldInteraction().menuState().recordPreviews[0].valid,"Continue bypassed the slot screen or reused stale previews");capture("continue-three-slots.ppm");
-        tap(64);finishLoad();require(loadSucceeded&&world&&!recordsFromTitle&&world->freeToMove(),"Continue did not load selected slot");
+        tap(tt::InputAction::Confirm);finishLoad();require(loadSucceeded&&world&&!recordsFromTitle&&world->freeToMove(),"Continue did not load selected slot");
         report["three_slots_save_load_continue_and_corruption_verified"]=true;
         report["black_transition_before_async_load_verified"]=true;
         report["nonblocking_records_entry_and_live_preview_verified"]=true;finish(window);
@@ -335,11 +335,11 @@ public:
         const bool enabled=config.smoke!=Smoke::None||GetForegroundWindow()==window;
         const unsigned count=config.smoke!=Smoke::None?1:pacer.due(timestamp,enabled);
         auto down=[](int code){return (GetAsyncKeyState(code)&0x8000)!=0;};
-        uint8_t held=tt::KeyboardBindings::buttons(down);
-        if(suppressConfirm){if(!(held&96)&&!down(VK_SPACE))suppressConfirm=false;held&=uint8_t(~96);}
+        auto held=tt::KeyboardBindings::actions(down);
+        if(suppressConfirm){if(!held.any(tt::battleConfirmActions)&&!down(VK_SPACE))suppressConfirm=false;held=held.without(tt::battleConfirmActions);}
         for(unsigned i=0;i<count;++i){
-            if(config.smoke==Smoke::World||config.smoke==Smoke::Records)held=frames%17==0?64:0;
-            else if(config.smoke!=Smoke::None)held=0;
+            if(config.smoke==Smoke::World||config.smoke==Smoke::Records)held=frames%17==0?tt::InputAction::Confirm:tt::InputActions{};
+            else if(config.smoke!=Smoke::None)held={};
             if(!requestedStart){if(world)stepWorld(held);else title.advance();}
             if(pendingLoad.valid()){audio.pump(pending,false,muted,false);InvalidateRect(window,nullptr,FALSE);return;}
             audio.pump(pending,enabled,muted);++frames;
@@ -365,8 +365,8 @@ public:
                     require(world&&world->freeToMove(),"Opening did not reach normal field control");capture("field.ppm");
                     const auto before=world->observe();const auto image=world->render();
                     for(unsigned j=0;j<30;++j)require(world->render()==image&&world->observe()==before,"Repaint changed world state");
-                    world->step(0);world->step(32);require(world->interaction().kind==tt::WorldInteractionKind::Menu,"Keyboard menu did not open");capture("menu.ppm");
-                    world->step(0);world->step(16);require(world->freeToMove(),"Keyboard menu did not close");
+                    world->step(tt::InputActions{});world->step(tt::InputAction::Menu);require(world->interaction().kind==tt::WorldInteractionKind::Menu,"Keyboard menu did not open");capture("menu.ppm");
+                    world->step(tt::InputActions{});world->step(tt::InputAction::Cancel);require(world->freeToMove(),"Keyboard menu did not close");
                     report["opening_and_menu_verified"]=true;report["paint_only_checks"]=30;finish(window);return;
                 }
             }

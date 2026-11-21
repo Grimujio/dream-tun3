@@ -33,7 +33,15 @@ struct WorldScenarioTestAccess {
         result["audio"]=w.audioRequests;return result;
     }
     static void input(WorldSession& w,const Json& operation){
-        w.audioRequests.clear();if(operation.is_number())w.step(operation.get<uint8_t>());
+        w.audioRequests.clear();if(operation.is_number()){
+            // The recorded fixture preserves the controller bytes of the reference run.
+            constexpr std::array actions{InputAction::North,InputAction::South,InputAction::West,InputAction::East,
+                                         InputAction::Cancel,InputAction::Menu,InputAction::Confirm,InputAction::WorldMap};
+            InputActions held;
+            const auto buttons=operation.get<uint8_t>();
+            for(unsigned i=0;i<actions.size();++i)if(buttons&(1u<<i))held|=actions[i];
+            w.step(held);
+        }
         else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].knockOut();}
     }
 };
@@ -48,12 +56,12 @@ int main(int argc,char** argv){try{
     unsigned scenarios=0,renders=0;
     const auto settle=[&]{
         for(unsigned frame=0;frame<180;++frame){
-            world.step(0);check(world.failure().empty(),"Battle menu world failure: "+world.failure());
+            world.step(tt::InputActions{});check(world.failure().empty(),"Battle menu world failure: "+world.failure());
             if(!world.battle().menuPresentation.busy())return;
         }
         throw std::runtime_error("Battle panel transition did not finish");
     };
-    const auto tap=[&](uint8_t button){world.step(0);world.step(button);settle();};
+    const auto tap=[&](tt::InputAction button){world.step(tt::InputActions{});world.step(button);settle();};
     if(argc==4){
         const unsigned id=unsigned(std::stoul(argv[3]));
         const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
@@ -63,11 +71,11 @@ int main(int argc,char** argv){try{
         const auto hp=battle.state.units[0].hp,mp=battle.state.units[0].mp;
         check(id==skill.id&&skill.operation==tt::SkillOperation::Heal&&skill.visual!=id,
               "Expected an authored skill with a reused healing visual");
-        settle();tap(64);tap(64);
+        settle();tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
         check(world.battleMenu().listIds==std::vector<unsigned>{id},"Authored skill missing from the real tactics menu");
-        tap(64);check(world.battleMenu().target==0,"Authored healing skill could not target the caster");
-        tap(64);
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(0);
+        tap(tt::InputAction::Confirm);check(world.battleMenu().target==0,"Authored healing skill could not target the caster");
+        tap(tt::InputAction::Confirm);
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(tt::InputActions{});
         check(world.failure().empty()&&battle.actionsCompleted==1&&battle.state.units[0].hp>hp&&
               battle.state.units[0].mp==mp-skill.mpCost,"Authored skill did not spend MP and resolve healing");
         std::cout<<"PASS authored skill "<<id<<" menu, MP cost, reused visual and health settlement\n";
@@ -81,10 +89,10 @@ int main(int argc,char** argv){try{
         const auto permanent=world.party().encode();
         const auto inventory=tt::WorldScenarioTestAccess::observe(world).at("inventory");
         const auto mp=world.battle().state.units[0].mp;
-        tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
+        tap(tt::InputAction::Confirm);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
         const auto command=tt::battleCommandGrid[memory];
         check(world.battleMenu().command==command,"Command memory selected wrong action");
-        tap(64);
+        tap(tt::InputAction::Confirm);
         if(command!=tt::BattleCommandKind::Attack){
             check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty(),"Skill/item list did not open");
             const auto& menu=world.battleMenu();
@@ -93,15 +101,15 @@ int main(int argc,char** argv){try{
                 check(menu.listEntries.size()==menu.listIds.size(),"Item list lost inventory references");
                 check(menu.listEntries.back().slot==253,"Sparse inventory entry was dropped");
             }
-            tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Target,"List confirm did not select a target");
+            tap(tt::InputAction::Confirm);check(world.battleMenu().stage==tt::BattleMenuStage::Target,"List confirm did not select a target");
             check(world.battleMenu().target<4,"Recovery action did not target allies");
-            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::List,"Target cancel did not return to list");
-            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"List cancel did not return to commands");
+            tap(tt::InputAction::Cancel);check(world.battleMenu().stage==tt::BattleMenuStage::List,"Target cancel did not return to list");
+            tap(tt::InputAction::Cancel);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"List cancel did not return to commands");
         }else{
             check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target>=4,"Attack did not target an opponent");
-            tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Attack target cancel did not return to commands");
+            tap(tt::InputAction::Cancel);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Attack target cancel did not return to commands");
         }
-        tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Ready,"Command cancel did not return to ready actors");
+        tap(tt::InputAction::Cancel);check(world.battleMenu().stage==tt::BattleMenuStage::Ready,"Command cancel did not return to ready actors");
         check(world.party().encode()==permanent,"Menu changed permanent records before settlement");
         check(tt::WorldScenarioTestAccess::observe(world).at("inventory")==inventory,"Cancelled menu consumed inventory");
         check(world.battle().state.units[0].mp==mp,"Cancelled menu consumed MP");
@@ -116,13 +124,13 @@ int main(int argc,char** argv){try{
         runtime.state.party[0].tactics.fill(1);
         if(restriction==1)runtime.state.units[0].mp=0;
         if(restriction==2)runtime.state.units[0].ailment.apply(tt::CombatStatus::Silence,3,0);
-        settle();tap(64);
+        settle();tap(tt::InputAction::Confirm);
         const bool expected=restriction==0;
         const auto options=runtime.availableCommands(0);
         check(options.allows(tt::BattleCommandKind::Tactic)==expected&&(!options.tactics.empty())==expected,"Incorrect tactic availability in the domain");
         check((world.battleMenu().command==tt::BattleCommandKind::Tactic)==expected,"Command menu selected an unavailable tactic or skipped an available one");
         if(expected){
-            tap(64);
+            tap(tt::InputAction::Confirm);
             check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty()&&
                   world.battleMenu().listIds.front()==1,
                   "Available tactic did not enter the actual list");
@@ -132,10 +140,10 @@ int main(int argc,char** argv){try{
     {
         const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",4},{"half_time",false}};
         tt::WorldScenarioTestAccess::prepare(world,input);
-        settle();tap(64);
+        settle();tap(tt::InputAction::Confirm);
         check(world.battleMenu().command==tt::BattleCommandKind::Guard,"Guard did not open on its menu cell");
-        tap(64);
-        for(unsigned frame=0;frame<60&&!world.battle().state.units[0].guarding;++frame)world.step(0);
+        tap(tt::InputAction::Confirm);
+        for(unsigned frame=0;frame<60&&!world.battle().state.units[0].guarding;++frame)world.step(tt::InputActions{});
         check(world.battle().state.units[0].guarding&&world.failure().empty(),"Guard did not execute through the menu");
     }
     for(unsigned skill:{13u,4u}){
@@ -150,15 +158,15 @@ int main(int argc,char** argv){try{
         const auto policy=battle.rules.skillTargetPolicy(skill);
         const auto expected=skill==13?std::vector<unsigned>{2}:std::vector<unsigned>{0,1};
         check(policy.candidates(battle.state,0)==expected,"Living/group and revival target candidates overlapped");
-        settle();tap(64);tap(64);
+        settle();tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
         check(world.battleMenu().stage==tt::BattleMenuStage::List,"Target fixture could not open the tactic list");
-        tap(64);
+        tap(tt::InputAction::Confirm);
         if(skill==13){
             check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target==2,
                   "Revival did not select the down ally");
-            tap(64);
+            tap(tt::InputAction::Confirm);
         }
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(0);
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(tt::InputActions{});
         check(battle.actionsCompleted==1&&world.failure().empty(),"Targeted skill did not execute");
         if(skill==13)check(!battle.state.units[2].down()&&battle.state.units[2].hp>0&&battle.state.units[1].hp==1,
                            "Revive changed the wrong unit");
@@ -170,15 +178,15 @@ int main(int argc,char** argv){try{
         tt::WorldScenarioTestAccess::prepare(world,input);
         auto& battle=tt::WorldScenarioTestAccess::runtime(world);
         check(battle.state.clock.enemyCount>=2,"Stale target fixture needs two enemies");
-        settle();tap(64);tap(64);
+        settle();tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
         const auto departed=world.battleMenu().target;
         battle.state.units[departed].depart();
         battle.state.clock.remove(departed);
         check(!world.battleCommand({0,tt::BattleAttack{departed}}),"Command confirmed a departed target");
-        world.step(64);settle();
+        world.step(tt::InputAction::Confirm);settle();
         check(world.battleMenu().stage==tt::BattleMenuStage::Target&&world.battleMenu().target!=departed&&
               !battle.state.clock.queued(0),"Stale confirmation did not move the cursor without committing");
-        tap(64);
+        tap(tt::InputAction::Confirm);
         check(battle.state.clock.queued(0),"Replacement target could not be confirmed");
     }
     // Normal clocks and opponents: commands enter through held confirm only.
@@ -186,7 +194,7 @@ int main(int argc,char** argv){try{
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
     tt::WorldScenarioTestAccess::prepare(world,input,false);
     const auto formation=world.party().snapshot().formation;
-    for(unsigned frame=0;frame<20000&&world.battling()&&world.failure().empty();++frame)world.step(64);
+    for(unsigned frame=0;frame<20000&&world.battling()&&world.failure().empty();++frame)world.step(tt::InputAction::Confirm);
     check(world.failure().empty()&&!world.battling()&&world.battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
     check(world.party().snapshot().formation==formation,"Button-driven battle changed formal formation");
     world.newGame();check(world.battleMenu().stage==tt::BattleMenuStage::Ready&&world.battleMenu().listIds.empty(),"New game retained battle menu");

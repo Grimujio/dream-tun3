@@ -71,7 +71,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
             }
         }
         const auto previousHp=runtime.state.units[0].hp;
-        battle.step(frame%17==0?64:0);
+        battle.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
         if(!beforeGrowth&&runtime.phase==tt::BattlePhase::Victory)
             beforeGrowth=runtime.state.participantRecord(0);
         if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
@@ -102,7 +102,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     check(party.character(1).hp==hero.hp&&party.character(1).mp==hero.mp,"Battle mutated formal HP/MP before settlement");
     battle.settle(party);
     check(party.character(1).hp==unit.hp&&party.character(1).mp==unit.mp,"Settlement did not publish active HP/MP");
-    for(unsigned frame=0;frame<8;++frame)battle.step(64);
+    for(unsigned frame=0;frame<8;++frame)battle.step(tt::InputAction::Confirm);
     rejects([&]{battle.settle(party);});
     check(tt::Json(party.character(1))==tt::Json(record),"Replaying the result advanced growth again");
 }
@@ -241,7 +241,7 @@ int main(int argc,char** argv){try{
         const auto& runtime=battle.runtime();unsigned target=4;
         while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].outOfFight())))++target;
         if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,tt::BattleAttack{target}});
-        battle.step(frames%17==0?64:0);
+        battle.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
     }
     check(battle.runtime().phase==tt::BattlePhase::Finished&&battle.runtime().error.empty(),"Constructed encounter did not finish");
     check(party.encode()==original,"Combat wrote through to the formal roster before commit");

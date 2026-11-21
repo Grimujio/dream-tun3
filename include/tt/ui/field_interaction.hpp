@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/ui/field_state.hpp"
+#include "tt/core/input.hpp"
 
 namespace tt {
 class WorldSession;
@@ -15,7 +16,7 @@ public:
     void openShop(const std::string& shelfId);
     const std::vector<unsigned>& merchantShelf() const;
     void openTreasure(const Reward& reward,bool fromBackup=false,bool collectWorldTreasure=true);
-    void step(uint8_t held,uint8_t pressed);
+    void step(const InputFrame& input);
     bool active() const {return request.kind!=WorldInteractionKind::None;}
     const WorldInteraction& current() const {return request;}
     const MenuState& menuState() const {return menu;}
@@ -34,12 +35,11 @@ private:
     ShopState shop;
     const std::vector<unsigned>* shelf=nullptr;
     TreasureState treasure;
-    uint8_t pressed=0;
     void close();
-    void menuStep();
-    void shopStep(uint8_t held);
-    void craftStep();
-    void treasureStep();
+    void menuStep(InputActions pressed);
+    void shopStep(const InputFrame& input);
+    void craftStep(InputActions pressed);
+    void treasureStep(InputActions pressed);
     unsigned treasureSprite(unsigned slot) const;
     CharacterId treasureCharacter(size_t seat) const;
     std::vector<unsigned> shopRows() const;

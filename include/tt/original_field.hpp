@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/core/input.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <array>
 #include <optional>
@@ -13,7 +14,7 @@ struct FieldActor {
     FieldBehavior behavior=FieldBehavior::Wander;
     bool walking=false,active=true;
 };
-struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2,held=0;bool eventRunning=false;const std::vector<uint8_t>* attributes=nullptr;};
+struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2;InputActions held;bool eventRunning=false;const std::vector<uint8_t>* attributes=nullptr;};
 class OriginalField {
 public:
     Json definitions;

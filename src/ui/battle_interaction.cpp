@@ -1,7 +1,8 @@
 #include "tt/ui/battle_interaction.hpp"
 #include <algorithm>
 namespace tt {
-std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool halfTime){
+std::vector<uint16_t> BattleInteraction::step(const InputFrame& input,bool halfTime){
+    const auto held=input.held,pressed=input.pressed;
     auto& battle=session.engine;
     std::vector<uint16_t> sounds;
     auto requestAudio=[&](unsigned sound){sounds.push_back(uint16_t(sound));};
@@ -44,14 +45,14 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
         menu.stage=BattleMenuStage::Command;battle.targetMenuInitialized=false;
     }
     const auto initialStage=menu.stage;
-    bool confirm=!commandBecameUnavailable&&(pressed&0x60)!=0;
+    bool confirm=!commandBecameUnavailable&&pressed.any(battleConfirmActions);
     if(!ready.empty()&&(menu.stage==BattleMenuStage::Ready)){
-        if(pressed&15){auto at=std::find(ready.begin(),ready.end(),menu.actor)-ready.begin();menu.actor=ready[(at+((pressed&5)?ready.size()-1:1))%ready.size()];requestAudio(0x809a);}
-        else if(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8)){menu.command=battleCommandGrid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
+        if(pressed.any(directionActions)){auto at=std::find(ready.begin(),ready.end(),menu.actor)-ready.begin();menu.actor=ready[(at+(pressed.any(InputAction::North|InputAction::West)?ready.size()-1:1))%ready.size()];requestAudio(0x809a);}
+        else if(confirm||(held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8)){menu.command=battleCommandGrid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
     }
     if(menu.stage==BattleMenuStage::Command&&initialStage==BattleMenuStage::Command&&!commandBecameUnavailable){
         if(!enabled(menu.command))menu.command=BattleCommandKind::Attack;
-        if(enabled(menu.command)&&(confirm||((held&0x60)&&++battle.menuConfirmRepeat>8))){
+        if(enabled(menu.command)&&(confirm||(held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8))){
             battle.menuConfirmRepeat=0;battle.menuMemory[menu.actor].command=uint8_t(battleCommandGridIndex(menu.command));
             if(menu.command==BattleCommandKind::Guard||menu.command==BattleCommandKind::Escape){
                 const BattleAction action=menu.command==BattleCommandKind::Guard?BattleAction{BattleGuard{}}:BattleAction{BattleEscape{}};
@@ -81,10 +82,10 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
                 }
             }
             confirm=false;
-        }else if(pressed&16){menu.stage=BattleMenuStage::Ready;confirm=false;}
-        else if(pressed&15){unsigned index=battleCommandGridIndex(menu.command),old=index;for(unsigned i=0;i<6;++i){if(pressed&8)index=(index+1)%6;else if(pressed&4)index=(index+5)%6;else if(pressed&1)index=index>=2?index-2:4+(old&1);else index=index<4?index+2:old&1;if(enabled(battleCommandGrid[index]))break;}menu.command=battleCommandGrid[index];if(index!=old)requestAudio(0x809a);}
+        }else if(pressed.has(InputAction::Cancel)){menu.stage=BattleMenuStage::Ready;confirm=false;}
+        else if(pressed.any(directionActions)){unsigned index=battleCommandGridIndex(menu.command),old=index;for(unsigned i=0;i<6;++i){if(pressed.has(InputAction::East))index=(index+1)%6;else if(pressed.has(InputAction::West))index=(index+5)%6;else if(pressed.has(InputAction::North))index=index>=2?index-2:4+(old&1);else index=index<4?index+2:old&1;if(enabled(battleCommandGrid[index]))break;}menu.command=battleCommandGrid[index];if(index!=old)requestAudio(0x809a);}
     }
-    if(menu.stage==BattleMenuStage::List&&initialStage==BattleMenuStage::List){unsigned count=unsigned(menu.listIds.size());unsigned& index=menu.command==BattleCommandKind::Item?menu.itemIndex:menu.skillIndex;if(confirm){if(index<count){menu.stage=BattleMenuStage::Target;battle.targetMenuInitialized=false;}confirm=false;}else if(pressed&16){menu.stage=BattleMenuStage::Command;confirm=false;}else {if(menu.list.move(held,pressed,count))requestAudio(0x806c);index=menu.list.index();}}
+    if(menu.stage==BattleMenuStage::List&&initialStage==BattleMenuStage::List){unsigned count=unsigned(menu.listIds.size());unsigned& index=menu.command==BattleCommandKind::Item?menu.itemIndex:menu.skillIndex;if(confirm){if(index<count){menu.stage=BattleMenuStage::Target;battle.targetMenuInitialized=false;}confirm=false;}else if(pressed.has(InputAction::Cancel)){menu.stage=BattleMenuStage::Command;confirm=false;}else {if(menu.list.move(input,count))requestAudio(0x806c);index=menu.list.index();}}
     const bool choosingSkill=menu.command==BattleCommandKind::Tactic||menu.command==BattleCommandKind::Special;
     const unsigned skill=choosingSkill&&menu.skillIndex<menu.listIds.size()?menu.listIds[menu.skillIndex]:0;
     std::optional<BattleItemChoice> item;
@@ -127,9 +128,9 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
             else cancelTarget();
             confirm=false;
         }
-        else if(confirm||(menu.command==BattleCommandKind::Attack&&(held&0x60)&&++battle.menuConfirmRepeat>8))confirm=true;
-        else if(pressed&16)cancelTarget();
-        else if(pressed&(policy->side==TargetSide::Ally||menu.command==BattleCommandKind::Attack?15:12)){
+        else if(confirm||(menu.command==BattleCommandKind::Attack&&held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8))confirm=true;
+        else if(pressed.has(InputAction::Cancel))cancelTarget();
+        else if(pressed.any(policy->side==TargetSide::Ally||menu.command==BattleCommandKind::Attack?directionActions:horizontalActions)){
             if(battle.moveTarget(menu.actor,menu.target,*policy,pressed))requestAudio(0x809a);
         }
     }
