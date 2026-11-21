@@ -8,7 +8,7 @@ namespace tt {
 WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),resources(c),rules(c),roster(rules),instances(rules.characterCatalog()),
     combat(c),inventory(c,rules.characterCatalog()),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
     events(resources.json("original_events.json")),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
-    mapProgress(resources.json("map_progress.json")){
+    mapProgress(resources.json("map_progress.json")),mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")){
     if(events.at("schema")!=2||events.contains("source_rom_sha256")||events.contains("source_bank_sha256"))throw std::runtime_error("Unsupported world event schema");
     frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");reactionArt=readAsset("assets/reaction.bin");
     fieldContainerArt=readAsset("assets/field_containers.bin");
@@ -61,7 +61,7 @@ void WorldSession::newGame(){
     frame=commands=transitions=lastAudio=0;characterPaletteShift=-7;currentMusic=-1;audioRequests.clear();
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
     freezeWalkAnimation=false;roleVisibility.clear();disabledAnimationRoles.clear();
-    delay=pendingEvent=0;selector=fadeStep=0;fadeMask=15;fadeRate=1;fadeMode=2;
+    delay=0;pendingEvent.reset();selector=fadeStep=0;fadeMask=15;fadeRate=1;fadeMode=2;
     eventRunning=eventReady=scriptWalking=authoredScriptWalk=false;
     inputTracker.reset();screenOverlay=false;overlay.reset();scriptWalkActors.clear();
     reaction.reset();
@@ -84,21 +84,22 @@ void WorldSession::newGame(){
     roster.restore(std::move(initial));synchronizeFormation(roster.snapshot(),instances);applyMetadata(scene,instances,camera);loadNpcs(mapId);
     field.load(mapId);applyProgress();
     targetPalette=WorldView::palette(scene);livePalette.fill(0);
-    requestAudio(events.at("map_music").at(std::to_string(mapId)));startEvent(mapId,start.at("event"));eventReady=false;
+    requestAudio(events.at("map_music").at(std::to_string(mapId)));startEvent(eventEntrance(mapId,start.at("event")));eventReady=false;
 }
 void WorldSession::applyProgress(){
-    terrain=planTerrain(scene,mapId,campaign,terrain.valid());
+    terrain=planTerrain(scene,mapId,visualId,campaign,terrain.valid());
 }
 
-MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,const Campaign& progress,bool keepWorkspaceTail) const {
+MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,unsigned visual,const Campaign& progress,bool keepWorkspaceTail) const {
     auto target=keepWorkspaceTail&&terrain.valid()?terrain.sourceAttributes():std::vector<uint8_t>(MapTerrain::workspaceSize,0);
     std::copy(destination.attributes.begin(),destination.attributes.end(),target.begin());
-    applyMapProgress(mapProgress,map,progress,target);
+    auto triggers=sceneTriggers(*mapTriggerDefinitions,map,visual,destination.attributes.size());
+    applyMapProgress(mapProgress,mapTriggerDefinitions->at("progress"),map,progress,target,triggers);
     for(const auto& treasure:inventory.worldTreasures(map)){
         if(treasure.cell>=target.size())throw std::runtime_error("Treasure cell out of range");
-        if(treasure.collected)target[treasure.cell]=0x50;
+        if(treasure.collected){target[treasure.cell]=0x50;triggers.erase(treasure.cell);}
     }
-    return {destination.width,destination.height,std::move(target)};
+    return {destination.width,destination.height,std::move(target),std::move(triggers)};
 }
 bool WorldSession::sceneIsStable() const {
     return !preparedScene&&!reaction.active()&&!eventRunning&&!camera.busy()&&!fadeMode
@@ -132,7 +133,7 @@ void WorldSession::battleStep(const InputFrame& input){
     if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){flow=Flow::Defeat;eventReady=false;return;}
     if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
     flow=Flow::Field;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));
-    scene=loadScene(mapId,visualId);terrain=planTerrain(scene,mapId,campaign);
+    scene=loadScene(mapId,visualId);terrain=planTerrain(scene,mapId,visualId,campaign);
     targetPalette=WorldView::palette(scene);livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
 }
 void WorldSession::openWorldMap(){
@@ -160,7 +161,7 @@ void WorldSession::stepScene(const InputFrame& input){
     updateEffects();
     palettePulse.step(uint16_t(frame),targetPalette,livePalette);
     if(talking())dialogueStep(pressed);
-    if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
+    if(pendingEvent&&!eventRunning)startEvent(*pendingEvent);
     pollEvent();
     if(flow==Flow::Battle||flow==Flow::Interaction)return;
     if(freeToMove()){
@@ -169,7 +170,7 @@ void WorldSession::stepScene(const InputFrame& input){
         else if(pressed.has(InputAction::Menu)){openFieldMenu();return;}
         else playerInput(input.held,input.isHeld(InputAction::Cancel)?TravelMode::AllowConditional:TravelMode::Normal);
     }
-    if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
+    if(pendingEvent&&!eventRunning)startEvent(*pendingEvent);
     if(!eventRunning&&field.contact){
         field.contact=false;
         palettePulse.enabled=false;

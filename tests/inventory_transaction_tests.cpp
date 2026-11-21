@@ -22,7 +22,7 @@ struct WorldScenarioTestAccess {
                 world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
             check(world.freeToMove(),"Opening did not settle before shop fixture");
             // Start the merchant's actual continuation as an isolated fixture.
-            world.startEvent(map,event);
+            world.startEvent(world.eventEntrance(map,event));
             world.step(tt::InputActions{});
             check(world.interaction().kind==WorldInteractionKind::Shop,"Merchant event did not open a shop");
             check(world.fieldInteraction().shopRows()==expected,"Early merchant stock differs from the original BIN");

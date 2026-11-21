@@ -105,6 +105,15 @@ def build(source):
     for name,data in compile_campaign(source,files).items():
         if name in files:raise ValueError(f'Duplicate campaign output: {name}')
         files[name]=data
+    from map_triggers import compile_map_triggers
+    from character_packages import read_source
+    manifest=read_source(source,'story/campaign.json')
+    declaration=manifest.get('map_triggers')
+    files['map_triggers.json']=encode_json(compile_map_triggers(
+        files,json.loads(files['original_events.json']),json.loads(files['map_progress.json']),
+        json.loads(files.get('story_campaign.json',b'{}')),
+        read_source(source,declaration) if declaration else None,
+        declaration or 'story/map_triggers.json'))
     if 'original_inventory.json' in files:
         inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
         files['original_inventory.json']=encode_json(inventory)

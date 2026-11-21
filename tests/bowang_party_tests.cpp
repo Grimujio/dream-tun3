@@ -11,7 +11,7 @@ struct WorldScenarioTestAccess {
         for(unsigned id=1;id<=2;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
         for(unsigned id=3;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,50));
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
-        world.startEvent(4355,10);
+        world.startEvent(world.eventEntrance(4355,10));
     }
     static void beginArrow(WorldSession& world){
         // The wound story removes its staged Liu Bei actor even when the formal
@@ -21,7 +21,7 @@ struct WorldScenarioTestAccess {
             party.replaceRecord(id,world.rules.createCharacter(id,99));
         }
         world.commitPartyChange(party.snapshot());
-        world.startEvent(0,26);
+        world.startEvent(world.eventEntrance(0,26));
     }
 };
 }

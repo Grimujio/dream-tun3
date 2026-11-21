@@ -59,7 +59,7 @@ struct WorldScenarioTestAccess {
         return outdoor;
     }
     static void andingCast(WorldSession& w){
-        fresh(w);w.startEvent(0,31);
+        fresh(w);w.startEvent(w.eventEntrance(0,31));
         for(unsigned i=0;i<3000&&w.failure().empty();++i){
             w.step(i%17?tt::InputActions{}:tt::InputAction::Confirm);
             if(w.talking()&&w.node==u8"主线/区域00事件031/步骤010")break;
@@ -100,7 +100,7 @@ struct WorldScenarioTestAccess {
     }
     static void zhangLiaoEntrance(WorldSession& w){
         fresh(w);auto position=w.leader().position;position.pose=4;position.direction=1;
-        w.instances.setPosition(w.leader().name,position);w.startEvent(0,42);
+        w.instances.setPosition(w.leader().name,position);w.startEvent(w.eventEntrance(0,42));
         bool first=false,second=false;
         for(unsigned frame=0;frame<16000&&w.failure().empty();++frame){
             if(w.battling()){

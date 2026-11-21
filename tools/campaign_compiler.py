@@ -17,7 +17,7 @@ def compile_campaign(source,files):
     manifest_path=source/'story/campaign.json'
     if not manifest_path.exists():return {}
     manifest=read_source(source,'story/campaign.json')
-    fields(manifest,('schema','packages','mainline','npc_scenes','npc_dialogues','map_progress'))
+    fields(manifest,('schema','packages','mainline','npc_scenes','npc_dialogues','map_progress'),('map_triggers',))
     if type(manifest['schema']) is not int or manifest['schema']!=2 or not isinstance(manifest['packages'],list):raise ValueError('Invalid campaign manifest')
     if len(manifest['packages'])>256 or any(not isinstance(path,str) for path in manifest['packages']) or len(set(manifest['packages']))!=len(manifest['packages']):raise ValueError('Duplicate/oversized campaign package list')
     registry=json.loads(files['character_packages.json'])

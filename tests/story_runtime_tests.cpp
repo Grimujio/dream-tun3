@@ -8,7 +8,7 @@ namespace tt {
 // Constructed component scenarios; no route or original-machine claim.
 struct WorldScenarioTestAccess {
     static void prepare(WorldSession& world,bool primary=true,bool guest=true,bool reserve=false){
-        world.newGame();world.eventRunning=false;world.eventReady=true;world.fadeMode=0;world.pendingEvent=world.delay=0;
+        world.newGame();world.eventRunning=false;world.eventReady=true;world.fadeMode=0;world.pendingEvent.reset();world.delay=0;
         if(primary)world.roster.recruit(8);
         if(guest)world.roster.recruit(42);
         if(reserve){

@@ -36,7 +36,7 @@ struct WorldScenarioTestAccess {
     }
     static void standFacingCell(WorldSession& world,unsigned cell){
         // Mirror a settled map after its opening event: derived attributes from the loaded scene plus progress.
-        world.eventRunning=false;world.eventReady=true;world.pendingEvent=0;
+        world.eventRunning=false;world.eventReady=true;world.pendingEvent.reset();
         world.applyProgress();
         const unsigned width=world.scene.width;
         const int x=int(cell%width),y=int(cell/width);
@@ -46,7 +46,7 @@ struct WorldScenarioTestAccess {
     static Json inventory(const WorldSession& world){return world.inventory.snapshot();}
     static unsigned quantity(const WorldSession& world,unsigned item){return world.inventory.quantity(item);}
     static void discardSlot(WorldSession& world,unsigned slot){world.inventory.discard(slot);}
-    static bool pendingInteraction(const WorldSession& world){return world.pendingEvent!=0;}
+    static bool pendingInteraction(const WorldSession& world){return world.pendingEvent.has_value();}
     static bool eventFinished(const WorldSession& world){return !world.eventRunning&&!world.interactions.active();}
     static void fullBagRetryScenario(WorldSession& world){
         const unsigned cell=228;

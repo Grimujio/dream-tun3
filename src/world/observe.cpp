@@ -21,7 +21,7 @@ Json WorldSession::observe() const {
     const auto attributesCrc=checksum32(std::string(attributes.begin(),attributes.end()));
     Json result={{"frame",frame},{"map",mapId},{"visual",visualId},{"camera",camera.snapshot()},
         {"node",node},{"commands",commands},{"transitions",transitions},{"error",error},{"last_operation",lastOperation},{"last_message",lastMessage},{"last_event",lastEvent},
-        {"event",Json::array({eventRunning,eventReady,delay,pendingEvent})},
+        {"event",Json::array({eventRunning,eventReady,delay,pendingEvent?pendingEvent->number:0})},
         {"motion",{{"kind",unsigned(motion.snapshot().kind)},{"status",unsigned(motion.snapshot().status)},{"paths",motionPaths},
             {"participants",participants},{"pending",pending},{"remaining",motion.snapshot().remaining},{"pixel_ticks",motion.snapshot().pixelTicks},
             {"script_walking",scriptWalking}}},

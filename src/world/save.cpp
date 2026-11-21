@@ -67,7 +67,7 @@ Json WorldSession::fieldState() const {
         {"falling_effect",falling.snapshot()},{"scene_sequence",sceneSequence.snapshot()},
         {"reaction",reaction.snapshot()},
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},
-        {"pending_event",pendingEvent},{"delay",delay},{"event_ready",eventReady},{"interaction_cell",interactionCell},
+        {"pending_event",pendingEvent?Json{{"node",pendingEvent->node},{"number",pendingEvent->number}}:Json(nullptr)},{"delay",delay},{"event_ready",eventReady},{"interaction_cell",interactionCell},
         {"pending_battle",pendingBattleFormation?Json(*pendingBattleFormation):Json(nullptr)}};
     result.update(campaign.encodeWorldProgress());
     return result;
@@ -184,7 +184,7 @@ void WorldSession::restoreField(const Json& value){
     campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     numbers(value.at("palette"),livePalette,65535);
     numbers(value.at("target_palette"),targetPalette,65535);
-    terrain=planTerrain(scene,mapId,campaign);
+    terrain=planTerrain(scene,mapId,visualId,campaign);
     characterPaletteShift=signedNumber(value.at("character_palette_shift"),-7,7);
     screenOverlay=boolean(value.at("screen_overlay"));
     field.restore(value.at("field_state"),mapId);
@@ -196,18 +196,18 @@ void WorldSession::restoreField(const Json& value){
     const auto& savedOverlay=value.at("overlay");
     if(savedOverlay.is_null())overlay.reset();
     else overlay=SceneOverlay::fromSnapshot(savedOverlay,readAsset(overlayFile(overlayKind(savedOverlay.at("kind")))));
-    pendingEvent=uint16_t(number("pending_event",65535));delay=uint16_t(number("delay",65535));
+    delay=uint16_t(number("delay",65535));
     eventReady=boolean(value.at("event_ready"));
     interactionCell=uint16_t(number("interaction_cell",4095));
-    if(pendingEvent){
-        const auto& entries=events.at("entries");
-        const auto region=std::to_string(mapId/256),trigger=std::to_string(pendingEvent);
-        if(!entries.contains(region)||!entries.at(region).contains(trigger))
-            throw std::runtime_error("Checkpoint pending event has no declared entrance");
-        const auto& root=entries.at(region).at(trigger).get_ref<const std::string&>();
-        const auto& operation=events.at("nodes").at(root).at("op");
-        if(operation=="invalid"||operation=="unsupported")
+    const auto& pending=value.at("pending_event");
+    pendingEvent.reset();
+    if(!pending.is_null()){
+        json_checks::fields(pending,{"node","number"});
+        const auto target=pending.at("node").get<std::string>();
+        const auto& nodes=events.at("nodes");
+        if(!nodes.contains(target)||nodes.at(target).at("op")=="invalid"||nodes.at(target).at("op")=="unsupported")
             throw std::runtime_error("Checkpoint pending event has no executable root");
+        pendingEvent=MapEventTarget{target,uint16_t(bounded(pending.at("number"),65535))};
     }
     const auto& battle=value.at("pending_battle");
     pendingBattleFormation.reset();

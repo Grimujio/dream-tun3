@@ -118,7 +118,7 @@ struct Route {
                 const int to=y*scene.width+x;
                 // Avoid incidental event cells. Explicit goals may enter a step trigger.
                 const auto tile=world.terrainCell(x,y);
-                if(previous[to]>=0||!tile||!tile->walkable()||world.npcOccupiesCell(x,y)||(tile->stepEvent&&to!=goal))continue;
+                if(previous[to]>=0||!tile||!tile->walkable()||world.npcOccupiesCell(x,y)||(to!=goal&&world.mapTrigger(x,y,tt::MapTriggerKind::Step)))continue;
                 previous[to]=from;direction[to]=d;pending.push(to);
             }
         }

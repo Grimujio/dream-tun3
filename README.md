@@ -92,6 +92,8 @@ v7 存档保存人物记录、八槽在队排序、前后排、具名场景、�
 
 `editable_assets/` 保存人物、地图、文本、图像、音乐、音效与规则的编辑输入。Python 编译工具负责字段与引用校验、图像转换、字形生成、事件装配和运行资源发布。
 
+地图可在剧情清单的 `map_triggers` 项中指定触发声明。按 `地图ID_图像ID` 的四位十六进制场景键组织，每条记录以 `at` 记录从零开始的格子坐标，以 `on` 选择 `step`、`bump` 或 `interact`，以 `target` 引用编译后的具名事件步骤。编译器检查场景、位置与目标；进入地图后按实际输入查询同一份编译目录。
+
 战斗技能声明在 `editable_assets/documents/json/original_combat.json` 的 `skills` 列表中。新增技能使用下一个连续 ID，可用 `presentation_skill` 复用具有相同效果的现有技能名称和演出，再将新 ID 写入人物定义的战术或专属技能列表。编译会核对技能定义和引用，战斗、AI 和菜单共用加载后的只读目录。
 
 编译产物通过 `build-manifest.json` 记录输入身份、内容身份、文件大小及 SHA256。`ResourceBundle` 根据清单向游戏模块提供经过校验的资源。人物产物位于 `characters/<名称>/`，NPC 图像位于 `npcs/`，场景和声音资源位于 `assets/`。

@@ -50,6 +50,7 @@ public:
     const Scene& map() const {return scene;}
     const Campaign& storyProgress() const {return campaign;}
     const TerrainCell* terrainCell(int x,int y) const {return terrain.at(x,y);}
+    const MapEventTarget* mapTrigger(int x,int y,MapTriggerKind on) const {return terrain.trigger(x,y,on);}
     bool npcOccupiesCell(int x,int y) const;
     const WorldDialogue& message() const {return dialogue;}
     bool talking() const {return flow==Flow::Dialogue;}
@@ -138,6 +139,7 @@ private:
     InterfaceView interfaceView;
     Json events;
     Json npcScenes,npcDialogues,mapProgress;
+    const std::shared_ptr<const Json> mapTriggerDefinitions;
     StoryRuntime stories;
     Campaign campaign;
     Json battleOutcomes=Json::object();
@@ -166,7 +168,8 @@ private:
     std::map<std::string,SceneActorVisibility> roleVisibility;
     std::set<std::string> disabledAnimationRoles;
     uint8_t selector=0,fadeMode=0,fadeStep=0,fadeMask=15,fadeRate=1;
-    uint16_t delay=0,pendingEvent=0;
+    uint16_t delay=0;
+    std::optional<MapEventTarget> pendingEvent;
     bool eventRunning=false,eventReady=true;
     bool scriptWalking=false,authoredScriptWalk=false;
     Flow flow=Flow::Field;
@@ -186,11 +189,12 @@ private:
     SceneActors planNpcLayout(unsigned map,const SceneActors& actors) const;
     void updateNpcRoaming();
     void applyProgress();
-    MapTerrain planTerrain(const Scene& destination,unsigned map,const Campaign& progress,bool keepWorkspaceTail=false) const;
+    MapTerrain planTerrain(const Scene& destination,unsigned map,unsigned visual,const Campaign& progress,bool keepWorkspaceTail=false) const;
     void requestAudio(unsigned command);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);
-    void startEvent(uint16_t map,unsigned event);
+    MapEventTarget eventEntrance(uint16_t map,unsigned number) const;
+    void startEvent(const MapEventTarget& target);
     void pollEvent();
     bool executeEventAction(const Json& instruction,unsigned value,std::string& next);
     bool executeSceneAction(const Json& instruction,bool& immediate);

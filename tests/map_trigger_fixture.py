@@ -1,0 +1,118 @@
+"""Author a new map and its three triggers in an isolated source tree."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+
+
+ROOT = Path(__file__).resolve().parents[1]
+NEW_MAP = 0x7AA0
+NEW_SCENE = '7AA0_7AA0'
+NEW_FLAGS = ('夹具·踩格', '夹具·碰壁', '夹具·确认')
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path, value):
+    # Clone input files by hardlink, then replace a changed file without writing its original inode.
+    temporary = path.with_suffix(path.suffix + '.fixture')
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+def prepare(source, route):
+    shutil.copytree(ROOT / 'editable_assets', source, copy_function=os.link)
+    manifest_path = source / 'story/campaign.json'
+    manifest = read(manifest_path)
+    main_path = source / manifest['mainline']
+    main = read(main_path)
+    map_key = str(NEW_MAP)
+
+    scene_root = source / 'scenes'
+    template = scene_root / '2804_2811'
+    destination = scene_root / NEW_SCENE
+    shutil.copytree(template, destination, copy_function=os.link)
+    scene_path = destination / 'scene.json'
+    scene = read(scene_path)
+    scene['attributes'] = [[0] * scene['width'] for _ in range(scene['height'])]
+    scene['attributes'][2][5] = 80
+    scene['attributes'][3][4] = 80
+    scene['entry'].update(x=128, y=32, direction=1, pose=4)
+    write(scene_path, scene)
+
+    # A normal interaction on the existing starting map enters the new scene.
+    entrance_scene = scene_root / '0106_010D' / 'scene.json'
+    entrance = read(entrance_scene)
+    entrance['attributes'][5][7] = 80
+    write(entrance_scene, entrance)
+    main['maps']['夹具地图'] = {'map': NEW_MAP, 'visual': NEW_MAP}
+    main['world']['map_music'][map_key] = 7
+    main['entries'][main['start']['entry']]['target'] = {'event': '夹具开场'}
+    main['events']['夹具开场'] = {'steps': [{'name': '亮屏', 'op': 'fade_in'}, {'name': '结束', 'op': 'end'}]}
+    main['events']['夹具入口'] = {'steps': [
+        {'name': '淡出', 'op': 'fade_out'},
+        {'name': '准备', 'op': 'prepare_scene', 'map': '夹具地图'},
+        {'name': '切换', 'op': 'commit_scene'},
+        {'name': '音乐', 'op': 'request_map_music'},
+        {'name': '亮屏', 'op': 'fade_in'},
+        {'name': '结束', 'op': 'end'},
+    ]}
+    for flag in NEW_FLAGS:
+        main['events'][flag] = {'steps': [{'name': '登记', 'op': 'set_progress', 'flag': flag},
+                                           {'name': '结束', 'op': 'end'}]}
+    write(main_path, main)
+
+    path = source / manifest['npc_scenes']
+    data = read(path)
+    data['maps'][map_key] = {'actors': []}
+    write(path, data)
+    path = source / manifest['map_progress']
+    data = read(path)
+    data['maps'][map_key] = []
+    data['flags'].extend(NEW_FLAGS)
+    write(path, data)
+    path = source / 'documents/json/original_field.json'
+    data = read(path)
+    data['maps'][map_key] = {'objects': [], 'graphics': []}
+    write(path, data)
+
+    manifest['map_triggers'] = 'story/map_triggers.json'
+    write(manifest_path, manifest)
+    write(source / manifest['map_triggers'], {'schema': 1, 'scenes': {
+        '0106_010D': [{'on': 'interact', 'at': [7, 5], 'target': '主线/夹具入口/淡出'}],
+        NEW_SCENE: [{'on': kind, 'at': position, 'target': f'主线/{flag}/登记'}
+                    for kind, position, flag in zip(('step', 'bump', 'interact'),
+                                                    ([4, 2], [5, 2], [4, 3]), NEW_FLAGS)]
+    }})
+    write(route, {'max_frames': 5000, 'steps': [
+        {'op': 'settle'},
+        {'op': 'expect_map', 'map': 262},
+        {'op': 'interact', 'x': 7, 'y': 5},
+        {'op': 'expect_map', 'map': NEW_MAP},
+        {'op': 'walk', 'x': 4, 'y': 2},
+        {'op': 'expect_progress', 'flag': NEW_FLAGS[0]},
+        {'op': 'press', 'actions': ['east'], 'frames': 1},
+        {'op': 'settle'},
+        {'op': 'expect_position', 'x': 4, 'y': 2},
+        {'op': 'expect_progress', 'flag': NEW_FLAGS[1]},
+        {'op': 'press', 'actions': ['south'], 'frames': 1},
+        {'op': 'press', 'actions': ['confirm'], 'frames': 1},
+        {'op': 'settle'},
+        {'op': 'expect_position', 'x': 4, 'y': 2},
+        {'op': 'expect_progress', 'flag': NEW_FLAGS[2]},
+    ]})
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path)
+    parser.add_argument('route', type=Path)
+    args = parser.parse_args()
+    for path in (args.source, args.route):
+        resolved = path.resolve()
+        if not resolved.is_relative_to(ROOT / 'build'):
+            parser.error('Fixture paths must be under the project build directory')
+    prepare(args.source, args.route)

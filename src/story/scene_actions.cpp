@@ -146,7 +146,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         const bool enabled=op=="set_progress"||(op=="toggle_progress"&&!campaign.mapFlag(flag));
         auto progress=campaign;
         if(progress.setMapFlag(flag,enabled,mapProgress.at("flags"))){
-            auto candidate=planTerrain(scene,mapId,progress,true);
+            auto candidate=planTerrain(scene,mapId,visualId,progress,true);
             terrain=std::move(candidate);
             campaign=std::move(progress);
         }

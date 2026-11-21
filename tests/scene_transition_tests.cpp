@@ -5,7 +5,7 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static void prepare(WorldSession& w){
-        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.pendingEvent=w.delay=0;
+        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.pendingEvent.reset();w.delay=0;
         w.livePalette=w.targetPalette;
     }
     static void action(WorldSession& w,const Json& ins){std::string next;if(!w.executeEventAction(ins,0,next))throw std::runtime_error("Unknown fixture action");}

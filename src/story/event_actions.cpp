@@ -106,7 +106,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         }
         auto npcs=planNpcLayout(destination,actors);
         // Keep the unused workspace tail, as the original transition did.
-        auto nextTerrain=planTerrain(candidate,destination,campaign,true);
+        auto nextTerrain=planTerrain(candidate,destination,visual,campaign,true);
         auto nextField=field;nextField.load(destination);
         const auto palette=WorldView::palette(candidate);
         // All fallible resource/planning work precedes publication. A rejected

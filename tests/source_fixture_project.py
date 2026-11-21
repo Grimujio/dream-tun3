@@ -5,6 +5,7 @@ from character_packages import read_source,encode
 from mainline_compiler import compile_mainline
 from mainline_programs import compile_mainline_programs
 from campaign_compiler import compile_campaign
+from map_triggers import compile_map_triggers
 
 
 def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc_dialogues=None,resource_overrides=None,character_manifest=None):
@@ -43,4 +44,10 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
             profile['original_inventory.json']=encode(inventory)
         campaign=compile_campaign(source,profile)
         resources.update({name:json.loads(raw) for name,raw in campaign.items()})
+        declaration=manifest.get('map_triggers')
+        resources['map_triggers.json']=compile_map_triggers(
+            profile,resources['original_events.json'],resources['map_progress.json'],
+            resources.get('story_campaign.json'),
+            read_source(root,declaration) if declaration else None,
+            declaration or 'story/map_triggers.json')
     return {'schema':2,'scope':'Constructed source scenario; no natural-route claim.', 'resources':resources}

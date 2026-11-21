@@ -45,7 +45,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
             auto position=instances.actor(dialogue.npcActor).position;
             position.pose=uint8_t(dialogue.previousPose);position.direction=uint8_t(dialogue.previousDirection);
             instances.setPosition(dialogue.npcActor,std::move(position));
-            if(dialogue.profile.contains("continuation"))continueNpcDialogue();else if(event)pendingEvent=uint16_t(event);
+            if(dialogue.profile.contains("continuation"))continueNpcDialogue();else if(event)pendingEvent=eventEntrance(mapId,unsigned(event));
         }
         return;
     }
