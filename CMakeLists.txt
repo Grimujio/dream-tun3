@@ -98,6 +98,7 @@ add_library(tunshi_core
   src/battle/session.cpp
   src/render/battle_view.cpp
   src/render/battle_overlays.cpp
+  src/render/battle_effect_instance.cpp
   src/render/battle_opening.cpp
   src/render/battle_result_view.cpp
 )

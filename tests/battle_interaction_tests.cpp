@@ -232,6 +232,57 @@ int main(int argc,char** argv){try{
         check(!battle.view.popupKind(0)&&!battle.view.popupKind(1)&&status.present(),
               "Completed popups changed the independent status duration");
     }
+    for(unsigned skill:{1u,4u,71u})for(bool cancel:{false,true}){
+        // Exercise one single-target, one all-target and one summon animation
+        // through the normal command and presentation scheduler.
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        auto& battle=tt::WorldScenarioTestAccess::runtime(world);
+        battle.state.party[0].tactics.fill(uint8_t(skill));
+        battle.state.units[0].hp=battle.state.units[1].hp=1;
+        const auto targets=battle.rules.skillTargetPolicy(skill).candidates(battle.state,0);
+        check(!targets.empty()&&world.battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,skill,targets.front()}}),
+              "Skill effect fixture command rejected");
+        unsigned activeFrames=0,summonFrames=0,total=0;
+        tt::Json trace=tt::Json::array();
+        std::array<uint16_t,64> palette{};
+        std::array<int,8> offsetX{},offsetY{};
+        std::vector<uint8_t> atlas;
+        bool cancelled=false;
+        for(;total<3000&&!battle.actionsCompleted&&world.failure().empty();++total){
+            if(cancel&&!activeFrames&&!summonFrames){
+                palette=battle.view.colors();
+                atlas=battle.view.tileAtlas();
+                offsetX=battle.view.actorOffsetX();
+                offsetY=battle.view.actorOffsetY();
+            }
+            world.step(tt::InputActions{});
+            const bool prelude=battle.view.summonPreludeActive();
+            const bool effect=bool(battle.view.activeSkillEffect());
+            if(prelude)++summonFrames;
+            if(effect)++activeFrames;
+            if(cancel&&activeFrames+summonFrames==24){
+                world.newGame();
+                check(!world.battling()&&!battle.view.activeSkillEffect()&&!battle.view.summonPreludeActive()&&
+                      battle.view.feedback(tt::BattleCue::EffectsComplete,battle.state,0)==tt::BattleFeedback::Reached,
+                      "Interrupted battle retained a skill playback");
+                check(battle.view.colors()==palette&&battle.view.tileAtlas()==atlas&&
+                      battle.view.actorOffsetX()==offsetX&&battle.view.actorOffsetY()==offsetY&&
+                      battle.view.windowPosition()==144,"Cancelled effect retained palette, atlas or displacement");
+                cancelled=true;
+                break;
+            }
+            if((prelude||effect)&&(summonFrames+activeFrames)%23==1)
+                trace.push_back({total,prelude,effect,tt::test::pixelCrc(world.render())});
+        }
+        if(cancel){check(cancelled,"Cancellation fixture never reached an active effect");continue;}
+        check(activeFrames&&battle.actionsCompleted==1&&world.failure().empty(),"Skill effect did not complete");
+        check(bool(summonFrames)==(skill==71)&&!battle.view.activeSkillEffect()&&!battle.view.summonPreludeActive(),
+              "Skill effect left its presentation active");
+        std::ofstream capture(output/("skill-effect-"+std::to_string(skill)+".json"));
+        capture<<tt::Json{{"active",activeFrames},{"summon",summonFrames},{"steps",total},{"frames",trace}}.dump(2);
+        check(bool(capture),"Failed to record the representative skill effect");
+    }
     // Normal clocks and opponents: commands enter through held confirm only.
     // This is an isolated battle fixture, not a route or injected progress.
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
