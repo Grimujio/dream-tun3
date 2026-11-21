@@ -16,7 +16,8 @@ struct WorldScenarioTestAccess {
         w.inBattle=true;w.battleInput.reset();auto& battle=runtime(w);
         while(battle.phase==BattlePhase::Opening)w.combat.step();
         w.combat.drainSounds();if(!controlled)return;
-        auto& clock=battle.state.clock;clock.disabledMask=255;clock.readyMask=7;clock.selectedMask=0;clock.readyRanks={1,2,3,0};
+        auto& clock=battle.state.clock;for(unsigned slot=0;slot<8;++slot)clock.pause(slot);
+        for(unsigned slot=0;slot<3;++slot)clock.markReady(slot);
         auto& record=battle.state.party[0];battle.state.units[0].mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
         tt::test::installInventorySlots(w.inventory,{{0,{1,1}},{1,{2,2}},{2,{3,3}},{3,{4,4}},{4,{5,5}},{5,{6,6}},{6,{7,7}},{7,{8,8}},{253,{1,255}}});
         battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
@@ -30,7 +31,7 @@ struct WorldScenarioTestAccess {
     }
     static void input(WorldSession& w,const Json& operation){
         w.audioRequests.clear();if(operation.is_number())w.step(operation.get<uint8_t>());
-        else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].hp=0;b.state.units[actor].flags|=64;}
+        else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].knockOut();}
     }
 };
 }
@@ -92,7 +93,7 @@ int main(int argc,char** argv){try{
         auto& runtime=tt::WorldScenarioTestAccess::runtime(world);
         runtime.state.party[0].tactics.fill(1);
         if(restriction==1)runtime.state.units[0].mp=0;
-        if(restriction==2)runtime.state.units[0].flags|=16;
+        if(restriction==2)runtime.state.units[0].ailment.apply(tt::CombatStatus::Silence,3,0);
         settle();tap(64);
         const bool expected=restriction==0;
         const auto options=runtime.availableCommands(0);

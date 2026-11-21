@@ -25,10 +25,10 @@ int main(int argc,char** argv){try{
             unsigned affected=0;
             for(auto target:targets){
                 const auto& unit=state.units[target];const auto& again=replay.units[target];
-                check(unit.flags==again.flags&&unit.statusTurns==again.statusTurns,"Same cast seed is not reproducible");
-                if(unit.flags&31){
+                check(unit.ailment.kind()==again.ailment.kind()&&unit.ailment.turns()==again.ailment.turns(),"Same cast seed is not reproducible");
+                if(unit.ailment.present()){
                     ++affected;++successes;
-                    check(unit.statusTurns>=3&&unit.statusTurns<=20,"Status duration left ROM range");durations.insert(unit.statusTurns);
+                    check(unit.ailment.turns()>=3&&unit.ailment.turns()<=20,"Status duration left ROM range");durations.insert(unit.ailment.turns());
                 }
             }
             if(affected&&affected<targets.size())++mixed;
@@ -37,5 +37,27 @@ int main(int argc,char** argv){try{
         check(successes>0&&durations.size()>1,"Successful targets reused one frozen duration");
         std::cout<<"skill="<<skill<<" target_allies="<<targetAllies<<" mixed_casts="<<mixed<<"/128 duration_values="<<durations.size()<<'\n';
     }
+    bool slept=false;
+    for(unsigned seed=0;seed<128&&!slept;++seed){
+        auto state=prepared;
+        std::array<uint8_t,8> actions{};
+        state.clock.markReady(0);
+        check(state.clock.queueAlly(0,0,actions),"Could not queue the ally in the sleep fixture");
+        const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed*7)};
+        rules.resolveSkill(state,4,28,{0},random,uint8_t(seed*3));
+        auto& ally=state.units[0];
+        slept=ally.ailment.has(tt::CombatStatus::Sleep);
+        if(!slept)continue;
+        check(!ally.canChoose()&&!ally.down()&&!state.clock.ready(0)&&!state.clock.queued(0)&&!state.clock.paused(0),
+              "Sleep did not interrupt the queue or incorrectly removed the ally from battle");
+        rules.resolveSkill(state,1,6,{0},random,0);
+        check(ally.canChoose()&&!ally.ailment.present(),"Cure did not clear sleep and restore command eligibility");
+        check(rules.settle(ally,&state.party[0],ally.hp,tt::CombatChange::DamageHp)&&ally.down()&&!ally.canChoose(),
+              "Lethal damage did not mark the ally down");
+        state.clock.remove(0);
+        const auto revived=rules.resolveSkill(state,1,13,{0},random,0);
+        check(!state.clock.paused(0)&&ally.canChoose()&&revived.changes.size()==1,"Revive did not restore clock eligibility");
+    }
+    check(slept,"Sleep fixture never hit");
     std::cout<<"PASS five statuses, both sides, per-target results, ROM duration range and deterministic replay\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

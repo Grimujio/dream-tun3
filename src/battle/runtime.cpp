@@ -22,7 +22,7 @@ std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,bool alli
     return preferredEnemy(remembered);
 }
 std::optional<unsigned> OriginalBattle::preferredEnemy(std::optional<unsigned> remembered)const {
-    auto living=[&](unsigned i){return i<8&&state.units[i].active&&state.units[i].hp&&!(state.units[i].flags&64);};
+    auto living=[&](unsigned i){return i<8&&state.units[i].active&&state.units[i].hp&&!state.units[i].outOfFight();};
     if(remembered&&*remembered>=4&&living(*remembered))return remembered;
     unsigned hp=65535;std::optional<unsigned> best;
     for(unsigned i=0;i<state.clock.enemyCount;++i)if(living(i+4)&&initialEnemyHp[i]<hp){hp=initialEnemyHp[i];best=i+4;}
@@ -48,25 +48,25 @@ bool OriginalBattle::moveTarget(unsigned& target,bool allies,uint8_t pressed)con
     unsigned old=target,slot=allies?target:target-4;
     bool forward=allies?(pressed&10)!=0:(pressed&5)==0;
     for(unsigned i=0;i<4;++i){slot=(slot+(forward?1:3))&3;unsigned at=allies?slot:slot+4;
-        const auto& unit=state.units[at];if(unit.active&&(allies||(unit.hp&&!(unit.flags&64)))){target=at;return target!=old;}}
+        const auto& unit=state.units[at];if(unit.active&&(allies||(unit.hp&&!unit.outOfFight()))){target=at;return target!=old;}}
     return false;
 }
 std::vector<unsigned> OriginalBattle::living(bool allies) const {
     std::vector<unsigned> result;unsigned start=allies?0:4,count=allies?state.clock.allyCount:state.clock.enemyCount;
-    for(unsigned slot=start;slot<start+count;++slot)if(state.units[slot].active&&!(state.units[slot].flags&0xc0))result.push_back(slot);
+    for(unsigned slot=start;slot<start+count;++slot)if(state.units[slot].active&&!state.units[slot].unavailable())result.push_back(slot);
     return result;
 }
 std::vector<unsigned> OriginalBattle::readyAllies() const {
     std::vector<unsigned> result;
     if(phase!=BattlePhase::Running)return result;
-    for(unsigned i=0;i<state.clock.allyCount;++i)if((state.clock.readyMask&(1u<<i))&&!(state.clock.selectedMask&(1u<<i)))result.push_back(i);
+    for(unsigned i=0;i<state.clock.allyCount;++i)if(state.clock.ready(i)&&!state.clock.queued(i))result.push_back(i);
     std::stable_sort(result.begin(),result.end(),[&](unsigned a,unsigned b){return state.clock.readyRanks[a]<state.clock.readyRanks[b];});
     return result;
 }
 bool OriginalBattle::canChooseCommand(unsigned actor) const {
     return phase==BattlePhase::Running&&actor<state.clock.allyCount&&
-        !(state.units[actor].flags&0xc9)&&(state.clock.readyMask&(1u<<actor))&&
-        !(state.clock.selectedMask&(1u<<actor));
+        state.units[actor].canChoose()&&state.clock.ready(actor)&&
+        !state.clock.queued(actor);
 }
 bool OriginalBattle::canEscape() const {
     return rules.data.at("smoke_escape_allowed").at(state.kind).get<unsigned>()!=0;
@@ -83,7 +83,7 @@ std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,unsigned action
         if(character.recoveryMeter<33)return std::nullopt;
         const auto moves=rules.specialSkills(character);
         if(std::find(moves.begin(),moves.end(),skill)==moves.end())return std::nullopt;
-    }else if((state.units[actor].flags&16)||
+    }else if(state.units[actor].ailment.has(CombatStatus::Silence)||
              std::find(character.tactics.begin(),character.tactics.end(),skill)==character.tactics.end())
         return std::nullopt;
     return cost;
@@ -125,7 +125,7 @@ bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses)
     }
     if(!state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions))return false;
     auto& unit=state.units[cmd.actor];
-    if(cmd.action!=4)unit.flags&=0xdf;
+    if(cmd.action!=4)unit.guarding=false;
     unit.skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;return true;
 }
 bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
@@ -138,7 +138,7 @@ bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryRe
     const auto reservation=inventory->reserve(selected->entry.slot);
     if(!reservation)throw std::runtime_error("Validated battle item could not be reserved");
     reserved[actor]=*reservation;
-    targets[actor]=target;if(!deferUntilMenuCloses)state.units[actor].flags&=0xdf;return true;
+    targets[actor]=target;if(!deferUntilMenuCloses)state.units[actor].guarding=false;return true;
 }
 void OriginalBattle::finishMenuCommand(){
     if(!menuCommand)return;
@@ -146,7 +146,7 @@ void OriginalBattle::finishMenuCommand(){
     if(!canChooseCommand(cmd.actor)||
        ((cmd.action==1||cmd.action==2)&&!skillCost(cmd.actor,cmd.action,cmd.skill))||
        !state.clock.queueAlly(cmd.actor,uint8_t(cmd.action),actions)){refundItem(cmd.actor);return;}
-    if(cmd.action!=4)state.units[cmd.actor].flags&=0xdf;
+    if(cmd.action!=4)state.units[cmd.actor].guarding=false;
     state.units[cmd.actor].skill=uint8_t(cmd.skill);targets[cmd.actor]=cmd.target;
 }
 void OriginalBattle::refundItem(unsigned actor){
@@ -165,7 +165,7 @@ void OriginalBattle::executeItem(unsigned actor){
     const std::string operation=definition.at("operation");bool enemy=definition.at("enemy_target");
     std::vector<unsigned> selected;
     if(definition.at("all_targets").get<bool>()){
-        for(unsigned i=enemy?4:0,end=enemy?4+state.clock.enemyCount:state.clock.allyCount;i<end;++i)if(state.units[i].active&&!(state.units[i].flags&0xc0))selected.push_back(i);
+        for(unsigned i=enemy?4:0,end=enemy?4+state.clock.enemyCount:state.clock.allyCount;i<end;++i)if(state.units[i].active&&!state.units[i].unavailable())selected.push_back(i);
     }else{
         auto target=resolvePartyTarget(actor,false);if(!target)return;
         selected={*target};
@@ -188,7 +188,7 @@ void OriginalBattle::resolvePendingItem(){
     auto pending=std::move(*pendingItem);pendingItem.reset();
     const auto& definition=inventory->definitions.at("battle_items").at(pending.identity);
     const auto operation=definition.at("operation").get<std::string>();const auto amount=definition.at("amount").get<uint16_t>();
-    for(auto target:pending.targets)if(!(state.units[target].flags&64)){
+    for(auto target:pending.targets)if(!state.units[target].outOfFight()){
         if(operation!="heal_mp")change({target,amount,CombatChange::HealHp});
         if(operation!="heal_hp")change({target,amount,CombatChange::HealMp});
     }
@@ -204,14 +204,14 @@ void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vecto
 void OriginalBattle::resolvePendingSkill(){
     if(!pendingSkill||view.skillEffectActive())return;
     auto pending=std::move(*pendingSkill);pendingSkill.reset();
-    std::vector<unsigned> deadTargets;for(auto target:pending.targets)if(state.units[target].ally&&(state.units[target].flags&64))deadTargets.push_back(target);
+    std::vector<unsigned> deadTargets;for(auto target:pending.targets)if(state.units[target].ally&&state.units[target].down())deadTargets.push_back(target);
     if(pending.fullRevive){
-        for(auto target:deadTargets){auto& unit=state.units[target];unit.flags&=0xbf;state.clock.disabledMask&=uint8_t(~(1u<<target));
+        for(auto target:deadTargets){auto& unit=state.units[target];unit.revive();state.clock.resume(target);
             view.pose(state,target,"standing");change({target,state.party[target].maxHp,CombatChange::HealHp});change({target,state.party[target].maxMp,CombatChange::HealMp});}
         return;
     }
     auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.animated?random.accumulator:pending.raster,pending.fromItem);
-    for(auto target:deadTargets)if(!(state.units[target].flags&64))view.pose(state,target,"standing");
+    for(auto target:deadTargets)if(!state.units[target].outOfFight())view.pose(state,target,"standing");
     for(const auto& effect:result.changes)change(effect);
     for(auto target:result.misses)view.popup(state,target,0,5);
     if(result.escaped){beginOutcome(BattlePhase::Escaped);}
@@ -219,7 +219,7 @@ void OriginalBattle::resolvePendingSkill(){
 void OriginalBattle::change(const SpellEvent& event){
     view.popup(state,event.target,event.amount,unsigned(event.kind)&127);
     if(event.kind==CombatChange::DamageHp)view.hurt(state,event.target,true);
-    auto& unit=state.units.at(event.target);bool wasDead=bool(unit.flags&64);bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind);
+    auto& unit=state.units.at(event.target);bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind);
     if(wasDead&&!dead)view.pose(state,event.target,"idle");
     if(dead){view.ko(event.target);state.clock.remove(event.target);if(!unit.ally){
         goldReward=uint16_t(goldReward+rules.enemy(unit.enemyId).at("gold_reward").get<unsigned>());
@@ -228,9 +228,9 @@ void OriginalBattle::change(const SpellEvent& event){
 }
 void OriginalBattle::execute(unsigned actor){
     auto& unit=state.units[actor];unsigned action=actions[actor];uint8_t raster=random.accumulator;
-    if(unit.flags&0xc0)return;
+    if(unit.unavailable())return;
     if(unit.ally&&action==3){executeItem(actor);return;}
-    if(unit.ally&&action==4){unit.flags|=32;view.pose(state,actor,"guard");return;}
+    if(unit.ally&&action==4){unit.guarding=true;view.pose(state,actor,"guard");return;}
     if(!unit.ally&&action==1)return; // Original enemy action 1 is RTS (10292C).
     if((unit.ally&&(action==1||action==2))||(!unit.ally&&action==3)){
         const auto& skill=rules.data.at("skills").at(unit.skill);
@@ -244,7 +244,7 @@ void OriginalBattle::execute(unsigned actor){
         std::vector<unsigned> selected;
         if(skill.at("all_targets_mask_bit").get<bool>()){
             unsigned begin=(beneficial?unit.ally:!unit.ally)?0:4,count=begin?state.clock.enemyCount:state.clock.allyCount;
-            for(unsigned i=begin;i<begin+count;++i)if(state.units[i].active&&(operation=="revive"||!(state.units[i].flags&0xc0)))selected.push_back(i);
+            for(unsigned i=begin;i<begin+count;++i)if(state.units[i].active&&(operation=="revive"||!state.units[i].unavailable()))selected.push_back(i);
         }else{
             if(unit.ally){
                 auto target=resolvePartyTarget(actor,false);if(!target)return;
@@ -257,7 +257,7 @@ void OriginalBattle::execute(unsigned actor){
         return;
     }
     if(action!=0)throw std::runtime_error("Unknown combat action");
-    bool confused=bool(unit.flags&8);unsigned target;
+    bool confused=unit.ailment.has(CombatStatus::Confusion);unsigned target;
     if(unit.ally&&!confused){auto selected=resolvePartyTarget(actor,true);if(!selected)return;target=*selected;}
     else{auto options=living(confused?unit.ally:!unit.ally);if(options.empty())return;target=options[rules.draw(confused?random.accumulator:random.frame,raster,0,unsigned(options.size()))];}
     auto& defender=state.units[target];
@@ -270,17 +270,16 @@ void OriginalBattle::execute(unsigned actor){
         const unsigned reflection=!unit.ally&&defender.ally?lost*rules.equipmentEffect(state.party[target],"reflect")/100:0;
         view.hit(state,target,view.normalHitKind(state,actor));change({target,scratch.damage,CombatChange::DamageHp});
         // Reflection uses actual HP loss and enters settlement directly, so it cannot reflect again.
-        if(reflection&&unit.hp&&!(unit.flags&64))change({actor,uint16_t(reflection),CombatChange::DamageHp});
+        if(reflection&&unit.hp&&!unit.outOfFight())change({actor,uint16_t(reflection),CombatChange::DamageHp});
     }
     else {view.hurt(state,target,false);view.popup(state,target,0,5);}
 }
 void OriginalBattle::finishAction(unsigned actor){
     auto& unit=state.units[actor];
-    if((unit.flags&4)&&!(unit.flags&64)){
-        if(!--unit.statusTurns){unit.flags&=0xfb;unit.statusFrame=0;}
-        else change({actor,uint16_t(rules.draw(random.frame,random.accumulator,3,21)),CombatChange::DamageHp});
+    if(unit.ailment.has(CombatStatus::Poison)&&!unit.outOfFight()){
+        if(unit.ailment.tick())change({actor,uint16_t(rules.draw(random.frame,random.accumulator,3,21)),CombatChange::DamageHp});
     }
-    const auto bit=uint8_t(1u<<actor);state.clock.selectedMask&=uint8_t(~bit);state.clock.readyMask&=uint8_t(~bit);state.clock.meters[actor]=0;
+    state.clock.complete(actor);
     if(!unit.ally&&unit.active){
         unsigned level=rules.enemy(unit.enemyId).at("level"),row=0;
         while(row<10&&level>rules.data.at("enemy_reset_level_thresholds").at(row).get<unsigned>())++row;
@@ -311,7 +310,7 @@ void OriginalBattle::startPresentation(unsigned actor){
 }
 void OriginalBattle::stepPresentation(unsigned actor){
     auto& unit=state.units[actor];
-    if(unit.flags&0xc1){refundItem(actor);if(unit.ally)view.offsetX[actor]=view.offsetY[actor]=0;view.flash[actor]=view.flashWhite[actor]=false;view.clearNotice();if(view.busy())return;if(!(unit.flags&64))view.pose(state,actor,"idle");finishAction(actor);checkOutcome();presentationStage=0;return;}
+    if(unit.actionInterrupted()){refundItem(actor);if(unit.ally)view.offsetX[actor]=view.offsetY[actor]=0;view.flash[actor]=view.flashWhite[actor]=false;view.clearNotice();if(view.busy())return;if(!unit.outOfFight())view.pose(state,actor,"idle");finishAction(actor);checkOutcome();presentationStage=0;return;}
     auto complete=[&]{finishAction(actor);checkOutcome();presentationStage=0;};
     switch(presentationStage){
     case 10:if(wait&&!--wait){presentationStage=unit.ally?1:8;stepPresentation(actor);}break;
@@ -325,7 +324,7 @@ void OriginalBattle::stepPresentation(unsigned actor){
     case 25:if(view.poseFinished(actor)){view.pose(state,actor,"idle");presentationStage=5;}break;
     case 5:
         if(lastAttackTarget>=8||!view.recoiling(lastAttackTarget)){
-            if(unit.flags&64){view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}
+            if(unit.outOfFight()){view.offsetX[actor]=view.offsetY[actor]=0;presentationStage=7;}
             else {view.pose(state,actor,"retreat");presentationTicks=0;presentationStage=6;}
         }break;
     case 6:
@@ -354,7 +353,14 @@ void OriginalBattle::step(uint8_t pressed){
         if(phase==BattlePhase::Opening){if(!view.stepOpening())phase=BattlePhase::Running;return;}
         view.step(state,random.accumulator);for(auto sound:view.soundRequests)emitSound(sound);view.soundRequests.clear();
         if(phase!=BattlePhase::Running){stepOutcome(pressed);return;}
-        for(unsigned i=0;i<state.clock.allyCount;++i)if(reserved[i].item&&((state.units[i].flags&0xc0)||(!(state.clock.selectedMask&(1u<<i))&&(!menuCommand||menuCommand->actor!=i)))){refundItem(i);state.clock.remove(i);if(menuCommand&&menuCommand->actor==i)menuCommand.reset();}
+        for(unsigned i=0;i<state.clock.allyCount;++i)if(reserved[i].item){
+            const bool closingMenu=menuCommand&&menuCommand->actor==i;
+            if(!state.units[i].unavailable()&&(state.clock.queued(i)||closingMenu))continue;
+            refundItem(i);
+            if(state.units[i].unavailable())state.clock.remove(i);
+            else state.clock.interrupt(i);
+            if(closingMenu)menuCommand.reset();
+        }
         state.clock.step(state.units,actions);
         for(unsigned i=0;i<state.clock.allyCount;++i){auto& c=state.party[i];if(c.recoveryMeter<33&&c.recoveryQueue){--c.recoveryQueue;++c.recoveryMeter;}}
         rules.chooseEnemyAction(state.clock,state.units,state.party,actions,random.accumulator,random.accumulator);

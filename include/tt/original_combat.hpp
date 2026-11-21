@@ -3,6 +3,7 @@
 #include "tt/rules/random.hpp"
 #include "tt/original_character_catalog.hpp"
 #include <array>
+#include <bitset>
 #include <optional>
 namespace tt {
 struct CharacterCombatData {
@@ -18,10 +19,51 @@ struct OriginalCharacter : CharacterCombatData {
 };
 void to_json(Json& json,const OriginalCharacter& character);
 void from_json(const Json& json,OriginalCharacter& character);
+enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
+class CombatAilment {
+public:
+    CombatStatus kind() const {return condition;}
+    bool has(CombatStatus status) const {return condition==status;}
+    bool present() const {return condition!=CombatStatus::None;}
+    bool blocksChoice() const {return has(CombatStatus::Sleep)||has(CombatStatus::Confusion);}
+    uint8_t turns() const {return remaining;}
+    uint16_t icon() const {return frame;}
+    void apply(CombatStatus status,uint8_t turns,uint16_t icon){condition=status;remaining=turns;frame=icon;}
+    void clear(){*this={};}
+    bool tick(){
+        if(remaining&&--remaining)return true;
+        clear();return false;
+    }
+private:
+    CombatStatus condition=CombatStatus::None;
+    uint8_t remaining=0;
+    uint16_t frame=0;
+};
+enum class CombatPresence {Present,Down,Escaped};
 struct CombatUnit {
     bool ally=false,active=false,rear=false;
-    uint8_t enemyId=0,flags=0,statusTurns=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0,skill=0;
-    uint16_t hp=0,mp=0,statusFrame=0;
+    uint8_t enemyId=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0,skill=0;
+    uint16_t hp=0,mp=0;
+    CombatAilment ailment;
+    bool guarding=false;
+    bool down() const {return presence==CombatPresence::Down;}
+    bool escaped() const {return presence==CombatPresence::Escaped;}
+    bool outOfFight() const {return presence!=CombatPresence::Present;}
+    bool unavailable() const {return outOfFight()||leaving;}
+    bool canChoose() const {return !unavailable()&&!ailment.blocksChoice();}
+    bool actionInterrupted() const {return unavailable()||ailment.has(CombatStatus::Sleep);}
+    void knockOut(){
+        hp=0;presence=CombatPresence::Down;
+        ailment.clear();
+        if(!ally)guarding=false;
+        defenseBoost=defenseWeaken=attackBoost=attackWeaken=haste=slow=0;
+    }
+    void revive(){presence=CombatPresence::Present;}
+    void startLeaving(){leaving=true;}
+    void depart(){presence=CombatPresence::Escaped;active=false;guarding=false;ailment.clear();}
+private:
+    CombatPresence presence=CombatPresence::Present;
+    bool leaving=false;
 };
 struct AttackScratch {uint8_t flags=0,type=0;uint16_t power=0,damage=0;};
 struct EquipmentStats {
@@ -35,7 +77,7 @@ struct BattleParticipant {OriginalCharacter character;unsigned formationPosition
 struct CombatClock {
     std::array<uint8_t,8> periods{},delays{},meters{},queueRanks{};
     std::array<uint8_t,4> readyRanks{};
-    uint8_t allyCount=0,enemyCount=0,disabledMask=0,readyMask=0,selectedMask=0;
+    uint8_t allyCount=0,enemyCount=0;
     uint8_t nextQueueRank=1,nextReadyRank=1;
     bool initialized=false,halfTime=false,menuOpen=false;
     void step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& actions);
@@ -43,6 +85,16 @@ struct CombatClock {
     std::optional<unsigned> acquire();
     void remove(unsigned slot);
     bool queueAlly(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions);
+    bool ready(unsigned slot) const {return readyMask.test(slot);}
+    bool queued(unsigned slot) const {return selectedMask.test(slot);}
+    bool paused(unsigned slot) const {return disabledMask.test(slot);}
+    void pause(unsigned slot){disabledMask.set(slot);}
+    void resume(unsigned slot){disabledMask.reset(slot);}
+    void markReady(unsigned slot);
+    void complete(unsigned slot);
+    void interrupt(unsigned slot);
+private:
+    std::bitset<8> disabledMask,readyMask,selectedMask;
 };
 enum class CombatChange:uint8_t {HealHp=0x81,DamageHp=0x82,HealMp=0x83,DamageMp=0x84};
 struct CombatSetup {

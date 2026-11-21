@@ -83,7 +83,7 @@ int main(int argc,char** argv){try{
                 frame(output/name,interfaceView.battle(battle,menu,false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
                     {"frame_ids",battle.view.frameIds},{"skill_effect",battle.view.activeSkillEffect()}});
             }
-            unsigned target=4;while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].flags&64)))++target;
+            unsigned target=4;while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].outOfFight())))++target;
             if(target<8)for(auto actor:battle.readyAllies()){
                 bool selected=false;
                 for(unsigned ally=0;ally<battle.state.clock.allyCount&&!selected;++ally){

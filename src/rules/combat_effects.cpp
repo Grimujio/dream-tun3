@@ -36,10 +36,9 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     for(auto slot:targets){
         if(slot>=8)throw std::runtime_error("Inactive spell target");
         const auto& target=state.units[slot];
-        // 1660DC checks the saved HP word, not visibility or the KO flag.
-        // An enemy that escaped after selection retains HP; its queued spell
-        // still resolves against that record, and settle ignores its KO flag.
-        const bool escapedEnemy=slot>=4&&slot<4u+state.clock.enemyCount&&!target.ally&&target.enemyId&&(target.flags&64)&&target.hp;
+        // 1660DC checks the saved HP word. Escaped enemies retain it until the
+        // queued spell resolves; settlement leaves the departed unit alone.
+        const bool escapedEnemy=slot>=4&&slot<4u+state.clock.enemyCount&&!target.ally&&target.enemyId&&target.escaped()&&target.hp;
         if(!target.active&&!escapedEnemy)throw std::runtime_error("Inactive spell target");
     }
     const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
@@ -63,7 +62,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     }
     if(operation=="timed_modifier"){
         const std::string modifier=definition.at("modifier");
-        for(auto slot:targets){auto& unit=state.units[slot];if(unit.flags&64)continue;
+        for(auto slot:targets){auto& unit=state.units[slot];if(unit.outOfFight())continue;
             uint8_t* count=nullptr;
             if(modifier=="attack_boost")count=&unit.attackBoost;else if(modifier=="attack_weaken")count=&unit.attackWeaken;
             else if(modifier=="defense_boost")count=&unit.defenseBoost;else if(modifier=="defense_weaken")count=&unit.defenseWeaken;
@@ -74,17 +73,16 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         return result;
     }
     if(operation=="cure_status"){
-        for(auto slot:targets){auto& unit=state.units[slot];if(!unit.statusFrame)continue;
-            if(skill==11)unit.flags&=0xe0;
-            else{unsigned bit=data.at("cure_status_bits").at(skill-6).get<unsigned>()&7;if(!(unit.flags&(1u<<bit)))continue;unit.flags&=uint8_t(~(1u<<bit));}
-            unit.statusFrame=0;unit.statusTurns=0;
+        for(auto slot:targets){auto& ailment=state.units[slot].ailment;if(!ailment.present())continue;
+            if(skill==11||ailment.has(CombatStatus(data.at("cure_status_bits").at(skill-6).get<unsigned>())))
+                ailment.clear();
         }
         return result;
     }
     if(operation=="revive"){
-        for(auto slot:targets){auto& unit=state.units[slot];if(!(unit.flags&64))continue;
+        for(auto slot:targets){auto& unit=state.units[slot];if(!unit.down())continue;
             if(!unit.ally)throw std::runtime_error("Original revival only resolves party records");
-            unit.flags&=0xbf;state.clock.disabledMask&=uint8_t(~(1u<<slot));
+            unit.revive();state.clock.resume(slot);
             unsigned amount=character(slot).maxHp;if(skill!=13)amount>>=1;if(!amount)amount=1;
             result.changes.push_back({slot,uint16_t(amount),CombatChange::HealHp});
         }
@@ -113,22 +111,23 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         }
         return result;
     }
-    unsigned status=0,penalty=0;
-    if(operation=="status_sleep"){status=0;penalty=2;}
-    else if(operation=="status_blind"){status=1;penalty=1;}
-    else if(operation=="status_poison"){status=2;penalty=3;}
-    else if(operation=="status_confusion"){status=3;penalty=5;}
-    else if(operation=="status_silence"){status=4;penalty=0;}
+    CombatStatus status=CombatStatus::None;
+    unsigned penalty=0;
+    if(operation=="status_sleep"){status=CombatStatus::Sleep;penalty=2;}
+    else if(operation=="status_blind"){status=CombatStatus::Blind;penalty=1;}
+    else if(operation=="status_poison"){status=CombatStatus::Poison;penalty=3;}
+    else if(operation=="status_confusion"){status=CombatStatus::Confusion;penalty=5;}
+    else if(operation=="status_silence"){status=CombatStatus::Silence;}
     else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill)+" "+operation);
     StatusRolls rolls(random,raster);
-    for(auto slot:targets){auto& unit=state.units[slot];if(unit.flags&31)continue;
+    for(auto slot:targets){auto& unit=state.units[slot];if(unit.ailment.present())continue;
         if(unit.ally&&equipmentImmune(character(slot),operation))continue;
-        if(wears(slot,349)||(status==0&&wears(slot,352))||(status==3&&wears(slot,351))||!effectHits(data,casterLevel(),targetLevel(slot),uint8_t(penalty),rolls.sample(20))){result.misses.push_back(slot);continue;}
-        unit.statusTurns=uint8_t(3+rolls.sample(18));unit.flags|=uint8_t(1u<<status);
-        unit.statusFrame=data.at("status_initial_frames").at(status);
-        if(status==0||status==3){
-            unit.flags&=0xdf;
-            if(state.clock.readyMask&(1u<<slot)){auto disabled=state.clock.disabledMask;state.clock.remove(slot);state.clock.disabledMask=disabled;}
+        if(wears(slot,349)||(status==CombatStatus::Sleep&&wears(slot,352))||
+           (status==CombatStatus::Confusion&&wears(slot,351))||!effectHits(data,casterLevel(),targetLevel(slot),uint8_t(penalty),rolls.sample(20))){result.misses.push_back(slot);continue;}
+        unit.ailment.apply(status,uint8_t(3+rolls.sample(18)),data.at("status_initial_frames").at(unsigned(status)).get<uint16_t>());
+        if(unit.ailment.blocksChoice()){
+            unit.guarding=false;
+            if(state.clock.ready(slot))state.clock.interrupt(slot);
         }
     }
     return result;

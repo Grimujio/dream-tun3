@@ -131,7 +131,7 @@ int main(int argc,char** argv){try{
     // A constructed encounter exercises the real runtime; no route or progress injection.
     for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished&&battle.runtime().error.empty();++frames){
         const auto& runtime=battle.runtime();unsigned target=4;
-        while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].flags&64)))++target;
+        while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].outOfFight())))++target;
         if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,0,target,0});
         battle.step(frames%17==0?64:0);
     }

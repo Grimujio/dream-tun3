@@ -37,7 +37,7 @@ struct Route {
         const bool wasBattling=world.battling();
         if(world.battling()){
             const auto& battle=world.battle();unsigned target=4;
-            while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].flags&64)))++target;
+            while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||battle.state.units[target].outOfFight()))++target;
             if(target<8)for(auto actor:battle.readyAllies()){
                 bool selected=false;
                 for(const auto& policy:tacticPolicies)if(!selected&&battle.state.party[actor].id==policy.at("character").get<unsigned>()){

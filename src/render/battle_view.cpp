@@ -199,14 +199,14 @@ void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
     paletteFlash.step(palette);paletteCycle.step(palette);if(summonPreludeActive())stepSummonPrelude(setup);else stepSkillEffect(setup,raster);
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];
         if(standingTicks[slot]&&!--standingTicks[slot])pose(setup,slot,"idle");
-        if(unit.active&&(!frameIds[slot]||(modes[slot]=="ko"&&!(unit.flags&64))||(modes[slot]=="guard"&&!(unit.flags&32))))pose(setup,slot,"idle");
-        if(hurtPending[slot]){hurtPending[slot]=false;hurtTicks[slot]=unit.ally&&hurtLanded[slot]&&!(unit.flags&32)?20:10;recoil[slot]=unit.ally?16:-16;if(hurtTicks[slot]==20)pose(setup,slot,"hurt");}
+        if(unit.active&&(!frameIds[slot]||(modes[slot]=="ko"&&!unit.outOfFight())||(modes[slot]=="guard"&&!unit.guarding)))pose(setup,slot,"idle");
+        if(hurtPending[slot]){hurtPending[slot]=false;hurtTicks[slot]=unit.ally&&hurtLanded[slot]&&!unit.guarding?20:10;recoil[slot]=unit.ally?16:-16;if(hurtTicks[slot]==20)pose(setup,slot,"hurt");}
         else if(hurtTicks[slot]&&!--hurtTicks[slot]){recoil[slot]=0;if(modes[slot]=="hurt")pose(setup,slot,"idle");}
-        if(unit.active&&!(unit.flags&1))signalCounts[slot]=advance(animation(setup,slot),frameIndices[slot],ticks[slot],frameIds[slot],stopped[slot]);
+        if(unit.active&&!unit.ailment.has(CombatStatus::Sleep))signalCounts[slot]=advance(animation(setup,slot),frameIndices[slot],ticks[slot],frameIds[slot],stopped[slot]);
         auto& icon=statusIcons[slot];
-        if(!unit.active||!unit.statusFrame||(unit.flags&64))icon={};
-        else for(const auto& clip:definitions.at("presentation").at("status_animations"))if(clip.at("frames").at(0).at(0)==unit.statusFrame){
-            if(icon.source!=unit.statusFrame){icon={};icon.source=unit.statusFrame;icon.frame=unit.statusFrame;icon.ticks=clip.at("frames").at(0).at(1);}
+        if(!unit.active||!unit.ailment.icon()||unit.outOfFight())icon={};
+        else for(const auto& clip:definitions.at("presentation").at("status_animations"))if(clip.at("frames").at(0).at(0)==unit.ailment.icon()){
+            if(icon.source!=unit.ailment.icon()){icon={};icon.source=unit.ailment.icon();icon.frame=unit.ailment.icon();icon.ticks=clip.at("frames").at(0).at(1);}
             advance(clip,icon.index,icon.ticks,icon.frame,icon.stopped);break;
         }
         auto& effect=effects[slot];if(effect.active){const auto& clip=definitions.at("hits").at(effect.kind).at("animation");if(advance(clip,effect.index,effect.ticks,effect.frame,effect.stopped))effect.active=false;}
@@ -268,11 +268,11 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         sprites.push_back({frameIds[slot],delta,int(setup.x[slot])+offsetX[slot]+recoil[slot],int(setup.y[slot])+offsetY[slot],effectDepth[slot]?effectDepth[slot]:int(uint16_t(setup.y[slot]+offsetY[slot]+height)),flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],effectTint[slot]});
     }
     for(unsigned slot=0;slot<8;++slot){const auto& p=popups[slot];if(p.active)sprites.push_back({p.kind==5?101u:0u,0,int(setup.x[slot])+offsetX[slot]+recoil[slot]+p.x,p.y,p.depth,false,false,0,int(slot)});}
-    for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];if(!unit.active||!unit.statusFrame||(unit.flags&64))continue;
-        unsigned icon=unit.statusFrame;
+    for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];if(!unit.active||!unit.ailment.icon()||unit.outOfFight())continue;
+        unsigned icon=unit.ailment.icon();
         bool known=false;for(const auto& clip:definitions.at("presentation").at("status_animations"))if(clip.at("frames").at(0).at(0)==icon){known=true;break;}
         if(!known)continue;
-        if(statusIcons[slot].source==unit.statusFrame)icon=statusIcons[slot].frame;
+        if(statusIcons[slot].source==unit.ailment.icon())icon=statusIcons[slot].frame;
         auto b=bounds(setup,slot);sprites.push_back({icon,0,int(setup.x[slot])+b[2]/2,int(setup.y[slot])-16,int(setup.y[slot])+((b[3]+1)&255),false,false,0,-1});
     }
     for(const auto& effect:effects)if(effect.active)sprites.push_back({effect.frame,0,effect.x,effect.y,effect.depth,false,false,0,-1,false,false,effect.library});

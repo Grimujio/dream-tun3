@@ -105,7 +105,11 @@ struct WorldScenarioTestAccess {
         world.combat.beginScripted(512,0,world.roster,{1,2,0,0},{},0,&world.inventory);
         auto& battle=const_cast<OriginalBattle&>(world.battle());
         while(battle.phase==BattlePhase::Opening)world.combat.step();
-        auto ready=[&]{battle.state.clock.disabledMask=255;battle.state.clock.readyMask=3;battle.state.clock.selectedMask=0;};
+        auto ready=[&]{
+            auto& clock=battle.state.clock;
+            for(unsigned slot=0;slot<8;++slot){clock.interrupt(slot);clock.pause(slot);}
+            clock.markReady(0);clock.markReady(1);
+        };
         for(unsigned slot:{127u,128u,253u}){
             if(slot>=128)installInventorySlots(world.inventory,{{slot,{1,2}},{slot&127,{2,7}}});
             else installInventorySlots(world.inventory,{{slot,{1,2}}});
@@ -126,9 +130,10 @@ struct WorldScenarioTestAccess {
         const auto before=world.inventory.snapshot();
         const auto deferred=world.inventory.referenceAt(253);
         check(battle.commandItem(0,0,deferred,true),"Deferred item command failed");
-        battle.state.units[0].flags|=64;battle.finishMenuCommand();battle.refundItems();
+        auto& actor=battle.state.units[0];const auto hp=actor.hp;
+        actor.knockOut();battle.finishMenuCommand();battle.refundItems();
         check(world.inventory.snapshot()==before,"KO during menu close lost reserved item");
-        battle.state.units[0].flags&=~64u;ready();
+        actor.revive();actor.hp=hp;ready();
         check(battle.commandItem(0,0,world.inventory.referenceAt(253)),"Reset reservation failed");
         world.combat.reset();check(world.inventory.snapshot()==before,"Session reset lost reserved item");
     }

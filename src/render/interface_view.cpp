@@ -352,7 +352,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
             for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);
         }
     }
-    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||(state.units[i].flags&64))continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].enemyId==id&&state.units[j].active&&!(state.units[j].flags&64))previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].enemyId==id&&state.units[j].active&&state.units[j].hp&&!(state.units[j].flags&64))++count;
+    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||state.units[i].outOfFight())continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].enemyId==id&&state.units[j].active&&!state.units[j].outOfFight())previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].enemyId==id&&state.units[j].active&&state.units[j].hp&&!state.units[j].outOfFight())++count;
             for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph)break;font(glyph,a.at("enemy_tiles").at(packed*3+j),2);++length;}if(count>1)enemy.at(packed*18+25-(3-length)*2)=0x206+count;++packed;}}
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;

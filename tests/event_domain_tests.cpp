@@ -105,7 +105,7 @@ struct WorldScenarioTestAccess {
         for(unsigned frame=0;frame<16000&&w.failure().empty();++frame){
             if(w.inBattle){
                 auto& battle=const_cast<OriginalBattle&>(w.battle());
-                for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].hp=0;battle.state.units[i].flags|=64;battle.state.units[i].active=false;}
+                for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].knockOut();battle.state.units[i].active=false;}
                 battle.phase=BattlePhase::Finished;battle.outcome=BattlePhase::Victory;
             }
             w.step(frame%17?0:64);

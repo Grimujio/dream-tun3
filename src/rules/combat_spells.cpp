@@ -31,7 +31,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
     std::vector<uint16_t> result;
     for(unsigned i=0;i<targets.size();++i){
         const auto& target=targets[i];unsigned value=amount;
-        if(heal){if(!all&&caster.ally&&(target.flags&64))value=0;}
+        if(heal){if(!all&&caster.ally&&target.outOfFight())value=0;}
         else if(!caster.ally){
             if(targetCharacters.size()!=targets.size())throw std::runtime_error("Missing spell target characters");
             const auto& c=targetCharacters[i];

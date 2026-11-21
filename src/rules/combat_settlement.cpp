@@ -4,7 +4,7 @@
 namespace tt {
 bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const {
     if(unit.ally&&!character)throw std::runtime_error("Missing character for battle settlement");
-    if(!amount||(unit.flags&64))return false;
+    if(!amount||unit.outOfFight())return false;
     auto& hp=unit.hp;
     auto& mp=unit.mp;
     bool knockout=false;
@@ -30,9 +30,7 @@ bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character
             character->recoveryCarry=uint8_t(dividend%divisor);
         }
         if(hp<=amount){
-            hp=0;knockout=true;unit.flags=uint8_t((unit.flags|64)&(unit.ally?0xe0:0xc0));
-            unit.statusFrame=0;
-            unit.statusTurns=unit.defenseBoost=unit.defenseWeaken=unit.attackBoost=unit.attackWeaken=unit.haste=unit.slow=0;
+            unit.knockOut();knockout=true;
         }else hp=uint16_t(hp-amount);
     }else throw std::runtime_error("Unknown battle settlement kind");
     return knockout;

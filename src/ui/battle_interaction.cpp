@@ -115,7 +115,7 @@ std::vector<uint16_t> BattleInteraction::step(uint8_t held,uint8_t pressed,bool 
         else {menu.stage=menu.command==0?BattleMenuStage::Command:BattleMenuStage::List;confirm=false;}
     }
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&!targetEntered&&!ready.empty()){
-        bool deadEnemy=!allies&&(!battle.state.units[menu.target].hp||(battle.state.units[menu.target].flags&64));
+        bool deadEnemy=!allies&&(!battle.state.units[menu.target].hp||battle.state.units[menu.target].outOfFight());
         if(deadEnemy){if(battle.moveTarget(menu.target,false,pressed))requestAudio(0x809a);confirm=false;}
         else if(confirm||(menu.command==0&&(held&0x60)&&++battle.menuConfirmRepeat>8))confirm=true;
         else if(pressed&16){menu.stage=menu.command==0?BattleMenuStage::Command:BattleMenuStage::List;battle.targetMenuInitialized=false;confirm=false;}

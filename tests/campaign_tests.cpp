@@ -32,7 +32,7 @@ struct WorldScenarioTestAccess {
     static void battleCase(WorldSession& w,bool defeated){
         // A separate explicit defeat fixture; production opponents and rules stay intact.
         auto& battle=const_cast<OriginalBattle&>(w.battle());
-        if(defeated)for(unsigned i=0;i<4;++i)if(battle.state.party[i].id){battle.state.units[i].hp=0;battle.state.units[i].flags|=64;}
+        if(defeated)for(unsigned i=0;i<4;++i)if(battle.state.party[i].id){battle.state.units[i].knockOut();}
     }
 };
 }

@@ -9,8 +9,8 @@ void CombatClock::step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& ac
     for(unsigned side=0;side<2;++side){
         const unsigned count=side?enemyCount:allyCount;
         for(unsigned i=0;i<count;++i){
-            const unsigned slot=side*4+i,bit=1u<<slot;
-            if((disabledMask|readyMask)&bit)continue;
+            const unsigned slot=side*4+i;
+            if(paused(slot)||ready(slot))continue;
             if(--delays[slot])continue;
             auto& unit=units[slot];
             delays[slot]=periods[slot];
@@ -22,31 +22,29 @@ void CombatClock::step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& ac
             if(++meters[slot]<33)continue;
             if(unit.haste)--unit.haste;
             if(unit.slow)--unit.slow;
-            if((side||!(unit.flags&4))&&unit.statusTurns){
-                if(!--unit.statusTurns){unit.flags&=0xe0;unit.statusFrame=0;}
-                else if(!(unit.flags&(side?0x16:0x12))){
-                    if(unit.flags&8){select(slot,0,actions);continue;}
+            auto& ailment=unit.ailment;
+            if((side||!ailment.has(CombatStatus::Poison))&&ailment.present()&&ailment.tick()){
+                if(ailment.has(CombatStatus::Confusion)){select(slot,0,actions);continue;}
+                if(ailment.has(CombatStatus::Sleep)){
                     meters[slot]=0;
                     continue;
                 }
             }
-            if(!side)readyRanks[slot]=nextReadyRank++;
-            readyMask|=uint8_t(bit);
+            markReady(slot);
         }
     }
 }
 bool CombatClock::select(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions){
     if(slot>=8)throw std::out_of_range("Combat action slot");
-    const uint8_t bit=uint8_t(1u<<slot);
-    if(selectedMask&bit)return false;
+    if(queued(slot))return false;
     actions[slot]=action;
-    selectedMask|=bit;
-    readyMask|=bit;
+    selectedMask.set(slot);
+    readyMask.set(slot);
     queueRanks[slot]=nextQueueRank++;
     return true;
 }
 std::optional<unsigned> CombatClock::acquire(){
-    if(!selectedMask)return std::nullopt;
+    if(selectedMask.none())return std::nullopt;
     for(unsigned slot=0;slot<8;++slot){
         if(queueRanks[slot]!=1)continue;
         for(auto& rank:queueRanks)if(rank)--rank;
@@ -57,24 +55,35 @@ std::optional<unsigned> CombatClock::acquire(){
 }
 bool CombatClock::queueAlly(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions){
     if(slot>=4)throw std::out_of_range("Party command slot");
-    if(!(readyMask&(1u<<slot)))return false;
+    if(!ready(slot))return false;
     if(!select(slot,action,actions))return false;
     const auto rank=readyRanks[slot];readyRanks[slot]=0;
     for(auto& other:readyRanks)if(rank<=other)--other;
     --nextReadyRank;
     return true;
 }
-void CombatClock::remove(unsigned slot){
-    if(slot>=8)throw std::out_of_range("Removed combat slot");
-    const auto bit=uint8_t(1u<<slot);
-    if(slot<4&&(readyMask&bit)){
+void CombatClock::markReady(unsigned slot){
+    if(ready(slot))return;
+    if(slot<4)readyRanks[slot]=nextReadyRank++;
+    readyMask.set(slot);
+}
+void CombatClock::complete(unsigned slot){
+    selectedMask.reset(slot);readyMask.reset(slot);meters.at(slot)=0;
+}
+void CombatClock::interrupt(unsigned slot){
+    if(slot<4&&ready(slot)){
         auto rank=readyRanks[slot];
         if(rank){readyRanks[slot]=0;for(auto& other:readyRanks)if(rank<=other)--other;--nextReadyRank;}
     }
-    readyMask&=uint8_t(~bit);disabledMask|=bit;meters[slot]=0;delays[slot]=periods[slot];
-    if(selectedMask&bit){
-        selectedMask&=uint8_t(~bit);auto rank=queueRanks[slot];
+    if(queued(slot)){
+        auto rank=queueRanks[slot];
         if(rank){queueRanks[slot]=0;for(auto& other:queueRanks)if(rank<=other)--other;--nextQueueRank;}
     }
+    complete(slot);
+    delays[slot]=periods[slot];
+}
+void CombatClock::remove(unsigned slot){
+    interrupt(slot);
+    pause(slot);
 }
 }

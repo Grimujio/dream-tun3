@@ -39,9 +39,12 @@ struct WorldScenarioTestAccess {
         auto& runtime=const_cast<OriginalBattle&>(w.battle());
         if(playResult)while(runtime.phase==BattlePhase::Opening)w.combat.step();
         runtime.phase=playResult?BattlePhase::Running:BattlePhase::Finished;runtime.outcome=playResult?BattlePhase::Inactive:outcome;
-        if(playResult)runtime.state.clock.disabledMask=255;
-        for(unsigned i=0;i<runtime.state.clock.enemyCount;++i){runtime.state.units[i+4].hp=0;runtime.state.units[i+4].flags|=64;runtime.state.units[i+4].active=false;}
-        if(enemyEscaped)runtime.state.units[3+runtime.state.clock.enemyCount].hp=1;
+        if(playResult)for(unsigned slot=0;slot<8;++slot)runtime.state.clock.pause(slot);
+        for(unsigned i=0;i<runtime.state.clock.enemyCount;++i){
+            auto& enemy=runtime.state.units[i+4];
+            if(enemyEscaped&&i+1==runtime.state.clock.enemyCount)enemy.depart();
+            else {enemy.knockOut();enemy.active=false;}
+        }
         const auto random=runtime.random;const auto count=runtime.state.clock.enemyCount;
         lastLootImage.clear();
         if(!playResult){w.combat.prepareLoot(w.lootProgress);

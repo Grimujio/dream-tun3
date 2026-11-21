@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C13
-
-**分清异常状态与行动标志**
-
-- 目标：使用命名状态集合及状态转移操作，异常与倒下/逃离/排队等流程标志分开。
-- 问题：倒下、退出、守备和异常通过混合掩码读写。
-- 定位：`src/battle/runtime.cpp; src/rules/combat_effects.cpp; src/rules/combat_clock.cpp`。
-- 方案：建立命名状态集合与施加/清除/行动限制操作，统一 AI、时钟、菜单和表现查询。
-- 清理：删除领域调用者散落的魔数掩码；内部可保留具名位集合，不要求一位一对象。
-- 前置：—。
-- 验收：各状态施加/清除、倒下、逃离及行动中断；状态与交互组件。 领域调用者无裸异常/行动掩码。
-- 提交：`refactor(battle): name status transitions`。
-
 ## C14
 
 **战斗命令使用具名种类与载荷**
@@ -65,7 +52,7 @@
 - 定位：`src/battle/runtime.cpp; include/tt/original_battle_view.hpp`。
 - 方案：定义命名表现请求与反馈（命中、完成），runtime 仅消费明确事件；view 自持偏移、闪烁和动画时钟。
 - 清理：删除规则对 view.busy/signals/offset/flash 的直接读写，不引入全局事件总线。
-- 前置：C13,C16。
+- 前置：C16。
 - 验收：轻量表现驱动可运行行动；纯 render 不改变规则；代表战斗。
 - 提交：`refactor(battle): separate action presentation signals`。
 
@@ -104,7 +91,7 @@
 - 定位：`src/rules/combat_effects.cpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
 - 方案：用统一 TargetPolicy 生成并验证目标，排队与执行明确处理失效目标；接入 AI 与菜单。
 - 清理：删除菜单/AI/执行各自枚举目标的重复条件链。
-- 前置：C13,C14。
+- 前置：C14。
 - 验收：死亡、逃离、全体、复活和目标失效场景；技能与菜单组件。
 - 提交：`refactor(skills): centralize target policies`。
 

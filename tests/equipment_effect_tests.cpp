@@ -156,12 +156,12 @@ int main(int argc,char** argv){try{
             auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{},0);unprotected.units[4].enemyId=138;
             const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed)};
             const auto result=rules.resolveSkill(unprotected,4,skill,{0},random,uint8_t(seed));
-            const bool applied=operation=="instant_ko"?!result.changes.empty():bool(unprotected.units[0].flags&31);
+            const bool applied=operation=="instant_ko"?!result.changes.empty():unprotected.units[0].ailment.present();
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
             auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{},0);protectedState.units[4].enemyId=138;
             const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random,uint8_t(seed));
-            check(blocked.changes.empty()&&blocked.misses.empty()&&!(protectedState.units[0].flags&31),"Inherited immunity failed or produced an extra notice");
+            check(blocked.changes.empty()&&blocked.misses.empty()&&!protectedState.units[0].ailment.present(),"Inherited immunity failed or produced an extra notice");
             verified=true;
         }
         check(verified,"Could not establish a successful unprotected comparison roll");
@@ -174,7 +174,7 @@ int main(int argc,char** argv){try{
     battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{},0),{});
     while(battle.phase==tt::BattlePhase::Opening)battle.step();
     battle.rules.data["enemies"][0]["attack"]=200; // Explicit isolated attacker-strength fixture.
-    battle.state.units[4].hp=500;battle.state.clock.disabledMask=0xef;
+    battle.state.units[4].hp=500;for(unsigned slot=0;slot<8;++slot)if(slot!=4)battle.state.clock.pause(slot);
     battle.state.clock.meters[4]=32;battle.state.clock.delays[4]=1;battle.state.clock.initialized=true;
     for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500&&battle.error.empty();++frame)battle.step();
     check(battle.error.empty(),"Reflection runtime failed");

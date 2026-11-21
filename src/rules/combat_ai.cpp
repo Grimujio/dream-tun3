@@ -5,11 +5,9 @@ namespace tt {
 std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& clock,
     std::array<CombatUnit,8>& units,const std::array<CharacterCombatData,4>& party,
     std::array<uint8_t,8>& actions,uint8_t accumulator,uint8_t raster,uint8_t* decodeSeed) const {
-    const unsigned ready=clock.readyMask&0xf0,chosen=clock.selectedMask&0xf0;
-    if(!ready||ready==chosen)return std::nullopt;
     unsigned slot=4;
-    while(slot<8&&(!(ready&(1u<<slot))||(chosen&(1u<<slot))))++slot;
-    if(slot==8)throw std::runtime_error("Inconsistent enemy action masks");
+    while(slot<8&&(!clock.ready(slot)||clock.queued(slot)))++slot;
+    if(slot==8)return std::nullopt;
     auto sample=[&](unsigned bound){
         if(!bound||bound>256)throw std::runtime_error("Invalid enemy decision bound");
         unsigned value=accumulator;
@@ -26,10 +24,10 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& cloc
         if(decodeSeed)*decodeSeed=0;
         if(!clock.allyCount||clock.allyCount>4)throw std::runtime_error("Invalid AI party count");
         unsigned levels=0;
-        for(unsigned i=0;i<clock.allyCount;++i)if(!(units[i].flags&64))levels+=party[i].level;
+        for(unsigned i=0;i<clock.allyCount;++i)if(!units[i].outOfFight())levels+=party[i].level;
         if(((levels/clock.allyCount)&255)<=definition.at("level").get<unsigned>())action=0;
     }else if(action>2){
-        if(!unit.mp||(unit.flags&16))action=0;
+        if(!unit.mp||unit.ailment.has(CombatStatus::Silence))action=0;
         else{
             const auto& skills=definition.at("skills");
             if(skills.empty())throw std::runtime_error("Enemy skill action has no skill list");
