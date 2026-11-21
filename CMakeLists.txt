@@ -4,7 +4,16 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(event_contract_include "${CMAKE_CURRENT_BINARY_DIR}/generated/event_contract.inc")
+add_custom_command(OUTPUT "${event_contract_include}"
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/event_contract.py" "${event_contract_include}"
+  DEPENDS schemas/event_operations.json tools/event_contract.py src/story/events.cpp
+          src/story/event_actions.cpp src/story/scene_actions.cpp
+  VERBATIM)
+
 add_library(tunshi_core
+  "${event_contract_include}"
   src/audio/synthesis.cpp
   src/audio/psg.cpp
   src/audio/pcm.cpp
@@ -93,7 +102,7 @@ add_library(tunshi_core
   src/render/battle_opening.cpp
   src/render/battle_result_view.cpp
 )
-target_include_directories(tunshi_core PUBLIC include third_party)
+target_include_directories(tunshi_core PUBLIC include third_party PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
 target_include_directories(tunshi_ymfm PUBLIC third_party/ymfm)
 target_link_libraries(tunshi_core PUBLIC tunshi_ymfm)
@@ -160,7 +169,6 @@ if(BUILD_TESTING)
   add_test(NAME mainline_first_journey_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-first-journey-route.json" "test-output/natural-first-journey-route")
   add_test(NAME mainline_northeast_cave_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-northeast-cave-route.json" "test-output/natural-northeast-cave-route")
   add_test(NAME mainline_yuanshu_approach_route COMMAND tunshi_route "${test_content}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/mainline-yuanshu-approach-route.json" "test-output/natural-yuanshu-approach-route")
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(NAME economy_tools COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/economy_tool_tests.py" "${TUNSHI_TEST_CONTENT}")
   set_tests_properties(economy_tools PROPERTIES ENVIRONMENT "PYTHONUTF8=1")
   set(current_source_fixtures "${CMAKE_CURRENT_BINARY_DIR}/test-output/current-source-fixtures")
@@ -257,7 +265,6 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME battle_interaction COMMAND battle_interaction_tests "${test_content}" "test-output/battle-interaction")
   if(TUNSHI_RESOURCE_TOOL_TESTS)
-    find_package(Python3 REQUIRED COMPONENTS Interpreter)
     set(resource_test_tmp "${CMAKE_CURRENT_BINARY_DIR}/test-output/resource-tools")
     file(MAKE_DIRECTORY "${resource_test_tmp}")
     add_test(NAME resource_tools COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests -p "*tool_tests.py" -v)

@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/story/event_schema.hpp"
 #include <stdexcept>
 namespace tt {
 MapEventTarget WorldSession::eventEntrance(uint16_t map,unsigned event) const {
@@ -21,7 +22,10 @@ void WorldSession::pollEvent() {
         if(op=="label"||op=="jump"){node=next;continue;}
         if(op=="select"){auto key=std::to_string(selector);if(!ins.at("targets").contains(key))throw std::runtime_error("Original selector outside imported authored table");node=ins.at("targets").at(key);++commands;continue;}
         if(op=="condition"){node=ins.at(campaign.matches(ins.at("when"),roster,inventory)?"yes":"no");++commands;continue;}
-        if(!executeEventAction(ins,value,next)&&!executeSceneAction(ins,immediate))throw std::runtime_error("Unsupported event action "+op+" in "+node);
+        const auto executor=eventExecutor(op);
+        const bool handled=executor==EventExecutor::Event?executeEventAction(ins,value,next):
+            executor==EventExecutor::Scene&&executeSceneAction(ins,immediate);
+        if(!handled)throw std::runtime_error("Undispatched event action "+op+" in "+node);
         applySceneParticipants(ins);node=next;++commands;if(immediate)continue;return;
     }
     throw std::runtime_error("Original event instruction budget exceeded");

@@ -12,6 +12,9 @@ class UnifiedEventTests(unittest.TestCase):
     def setUpClass(cls):
         cls.root=ROOT/'editable_assets';cls.files=build(cls.root)
         _,cls.documents=source_data(cls.root)
+        inventory=json.loads(cls.files['original_inventory.json'])
+        inventory['cash_rewards']=cls.documents['original_inventory.json']['cash_rewards']
+        cls.documents['original_inventory.json']=inventory
     def setUp(self):
         self.declarations=sources(self.root)
         self.main=self.declarations['mainline'];self.modules=self.declarations['modules']
@@ -42,6 +45,23 @@ class UnifiedEventTests(unittest.TestCase):
         self.setUp()
         self.main['events']['主线扩展']['steps'][4]['paths'][0]['actor']='不存在'
         with self.assertRaisesRegex(ValueError,'Unknown movement actor'):self.compile()
+    def test_authored_errors_include_source_event_and_step(self):
+        def bad_move(change,error):
+            self.setUp()
+            row=self.main['events']['主线扩展']['steps'][4]
+            change(row)
+            with self.assertRaisesRegex(ValueError,'story/mainline.json: .*主线/主线扩展/并行.*'+error):
+                self.compile()
+        bad_move(lambda row: row.update(unexpected=True),'Story fields mismatch')
+        bad_move(lambda row: row.pop('paths'),'paths')
+        bad_move(lambda row: row.update(paths=True),'Invalid named movement batch')
+        bad_move(lambda row: row['paths'][0].update(actor='不存在'),'Unknown movement actor')
+        self.setUp()
+        row=self.modules[0]['events']['登记']['steps'][2]
+        row['target']['step']='不存在'
+        with self.assertRaisesRegex(ValueError,'story/fixture-module-0.json: 接续/登记/衔接: Unknown event step'):
+            self.compile()
+
     def test_existing_mainline_battle_accepts_named_outcomes(self):
         event,row=next((event,row) for event,definition in self.main['events'].items() for row in definition['steps'] if row['op']=='battle' and 'victory' not in row)
         alias=row['battle'];row.update(victory={'event':'统一收尾'},defeat={'event':'统一收尾'})

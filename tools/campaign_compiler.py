@@ -100,7 +100,10 @@ def _package(source,read,files,inventory,known,result,packages,linker):
         result['nodes'][prefix+'$end']={'op':'end'}
         for index,row in enumerate(rows):
             key=prefix+row['name'];next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
-            result['nodes'][key]=operations.compile(event,row,key,target(event,next_value),target,result['nodes'])
+            try:
+                result['nodes'][key]=operations.compile(event,row,key,target(event,next_value),target,result['nodes'])
+            except (KeyError,TypeError,ValueError) as error:
+                raise ValueError(f'{key}: {error}') from error
     placed=operations.placed;moved=operations.moved
     if moved-placed-operations.layout_actors:raise ValueError('Movement actor has no cast declaration: '+str(sorted(moved-placed-operations.layout_actors)))
     compile_triggers(source,target,result)

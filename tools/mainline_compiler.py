@@ -28,7 +28,10 @@ def compile_mainline(source,documents):
     from map_progress import compile_map_progress
     map_progress=compile_map_progress(source,manifest['map_progress'],npc_scenes)
     documents['map_progress.json']=map_progress
-    graph=compile_graph(authored,source,glyph_bank,linker,npc_scenes,npc_dialogues,map_progress)
+    try:
+        graph=compile_graph(authored,source,glyph_bank,linker,npc_scenes,npc_dialogues,map_progress)
+    except (KeyError,TypeError,ValueError) as error:
+        raise ValueError(f'{manifest["mainline"]}: {error}') from error
     documents['original_events.json']=graph
     from npc_conversations import compile_project_conversations
     compile_project_conversations(manifest,authored,documents,source,glyph_bank,linker)

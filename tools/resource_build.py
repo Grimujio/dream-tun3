@@ -216,14 +216,22 @@ def validate_static_content(files):
                     raise ValueError('pcm_parameters: invalid ordered attenuation write')
                 previous=row[0]
         if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
+    from event_contract import validate_event_node
+    from event_operations import event_edges
     events=documents['original_events.json']
-    nodes=events['nodes']
-    # Source graph stores named node links, not the original CPU addresses.
-    for key,node in nodes.items():
-        for field in ('next','yes','no'):
-            target=node.get(field)
-            if isinstance(target,str) and target and target not in nodes:raise ValueError(f'original_events/nodes/{key}/{field}: missing node {target}')
-
+    campaign=documents.get('story_campaign.json',{})
+    tables={'original_events.json':events['nodes'],'story_campaign.json':campaign.get('nodes',{})}
+    targets=set().union(*(table.keys() for table in tables.values()))
+    for resource,table in tables.items():
+        for key,node in table.items():
+            location=f'{resource}/nodes/{key}'
+            validate_event_node(node,location)
+            for target in event_edges(node):
+                if target not in targets:raise ValueError(f'{location}: unknown event target {target!r}')
+            if node['op']=='prepare_scene':
+                map_id,visual=node['map'],node['visual']
+                if f'assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin' not in files:
+                    raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
 
     scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
     if not scenes:raise ValueError('No compiled scenes')
@@ -241,7 +249,7 @@ def validate_static_content(files):
                 raise ValueError(f'Scene dimensions differ from {prefix+filename}')
     for region,entries in events['entries'].items():
         for trigger,target in entries.items():
-            if target not in nodes:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
+            if target not in targets:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
     inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
     from event_resources import validate_shop_shelves
     for identity,rows in validate_shop_shelves(inventory).items():

@@ -5,7 +5,7 @@ from event_symbols import EventSymbols
 from dialogue_turns import speaker_fields
 from event_operations import EventOperations,shared_operation,event_edges,compile_condition,REACTION_EFFECTS
 
-ACTION_FIELDS={'fade_out': [], 'prepare_scene': ['map', 'visual'], 'commit_scene': [], 'request_map_music': [], 'fade_in': [], 'end': [], 'read_facing': [], 'select': [], 'message': ['value'], 'step_actor': ['actor', 'direction'], 'stage_roles': ['actors'], 'remove_actor': ['actor'], 'move_roles': ['space', 'paths', 'follow_formation'], 'reaction': ['effect', 'actors'], 'set_pose': ['actor', 'pose'], 'wait': ['value'], 'set_hidden_party': ['hidden_roles'], 'formation_from_backup': [], 'battle': ['value'], 'music': ['value'], 'restore_party': [], 'set_progress': ['flag'], 'walk_to': ['x', 'y'], 'set_conversation': ['group', 'stage'], 'set_walk_speed': ['value'], 'set_npc_visibility': ['map', 'visible'], 'fade_white': [], 'fade_from_white': [], 'full_screen_message': ['value'], 'credits': [], 'ending_card': [], 'position_actor': ['actor', 'x', 'y'], 'pixel_walk_animation': ['disabled_roles'], 'grid_walk_animation': ['frozen'], 'flash': [], 'increment_conversation': ['group'], 'invalid': ['reason'], 'shop': ['shop'], 'inn_restore': ['value'], 'label': [], 'clear_progress': ['flag'], 'treasure': ['reward'], 'formation_from_party': [], 'restore_health': [], 'select_party_tactic': ['reward'], 'count_progress': ['flags', 'sound'], 'sound': ['value'], 'toggle_progress': ['flag']}
+from event_contract import OPERATIONS,operand_fields,validate_event_node
 
 # Scalar action parameters.
 SCALARS={'wait':'ticks','set_walk_speed':'speed','inn_restore':'fee'}
@@ -17,10 +17,7 @@ SYMBOLS={'full_screen_message':('narration','narrations'),
 def validate_operands(node,location):
     try:
         op=node['op']
-        required={'op',*ACTION_FIELDS[op]} if op in ACTION_FIELDS else {'op','value','inherit_leader'}
-        if op=='select':required.add('targets')
-        elif op not in ('end','invalid','unsupported'):required.add('next')
-        fields(node,required,('next',) if op in ('end','invalid','unsupported') else ())
+        validate_event_node(node,location)
         for field in ('value','map','visual','x','y','speed','asynchronous','kind'):
             if field in node:
                 if op=='position_actor' and field in ('x','y'):pixel_coordinate(node[field])
@@ -83,7 +80,6 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
     if npc_scenes is None or npc_dialogues is None or map_progress is None:raise ValueError('Scene, dialogue and progress declarations are required')
     npc_groups=npc_dialogues['groups']
     progress_flags=set(map_progress['flags'])
-    operation_fields=ACTION_FIELDS
     for key,mapping in source['maps'].items():
         name(key);fields(mapping,('map','visual'));number(mapping['map'],65535);number(mapping['visual'],65535)
     def actor_reference(reference):
@@ -141,102 +137,104 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
             if row['op'] in ('initialize_actors','grid_paths','pixel_paths','set_party','message','recruit'):
                 raise ValueError('Declare named actors, paths and dialogues instead of runtime operands')
             key=symbols.key(event,row['name'])
-            if shared_operation(row):
-                next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
-                node=operations.compile(event,row,key,resolve(event,next_value),resolve,graph['nodes'],True)
+            try:
+                if shared_operation(row):
+                    next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
+                    node=operations.compile(event,row,key,resolve(event,next_value),resolve,graph['nodes'],True)
+                    graph['nodes'][key]=node
+                    continue
+                op=row['op'];node={'op':op}
+                body={k:copy.deepcopy(v) for k,v in row.items() if k not in ('name','op','next','targets')}
+                if op in SCALARS:node['value']=number(body.pop(SCALARS[op]),65535)
+                elif op in SYMBOLS:
+                    field,table=SYMBOLS[op];node['value']=symbol(table,body.pop(field))
+                elif op=='step_actor':
+                    actor=role(body.pop('actor'));direction=body.pop('direction')
+                    if direction not in ('north','south','west','east'):raise ValueError('Unknown step direction')
+                    node.update(actor=actor,direction=direction)
+                elif op=='count_progress':
+                    flags=body.pop('flags')
+                    if not isinstance(flags,list) or not flags or len(flags)>255 or any(not isinstance(flag,str) or flag not in progress_flags for flag in flags) or len(set(flags))!=len(flags):
+                        raise ValueError('Unknown or duplicate counted progress flag')
+                    from event_resources import resource_argument
+                    node.update(flags=flags,sound=resource_argument(source,'sounds',body.pop('sound')))
+                elif op=='set_pose':node.update(actor=role(body.pop('actor')),pose=number(body.pop('pose'),16))
+                elif op=='recruit_character':
+                    identity=character_ids[body.pop('character')];inherit=body.pop('inherit_leader')
+                    if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
+                    node.update(value=identity,inherit_leader=inherit)
+                elif op=='prepare_scene':node.update(source['maps'][body.pop('map')])
+                elif op=='set_npc_visibility':
+                    node['map']=source['maps'][body.pop('map')]['map']
+                    visible=body.pop('visible')
+                    declared={actor['name'] for actor in npc_scenes['maps'][str(node['map'])]['actors']}
+                    if not isinstance(visible,list) or any(actor not in declared for actor in visible):raise ValueError('Unknown NPC visibility target')
+                    node['visible']=visible
+                elif op=='increment_conversation':
+                    group=body.pop('group')
+                    if group not in npc_groups:raise ValueError('Unknown NPC dialogue group')
+                    node['group']=group
+                elif op=='set_conversation':
+                    group=body.pop('group');stage=body.pop('stage')
+                    if group not in npc_groups or stage not in [row['name'] for row in npc_groups[group]['stages']]:
+                        raise ValueError('Unknown NPC dialogue stage')
+                    node.update(group=group,stage=stage)
+                elif op in ('set_progress','clear_progress','toggle_progress'):
+                    flag=body.pop('flag')
+                    if flag not in progress_flags:raise ValueError('Unknown progress flag: '+str(flag))
+                    node['flag']=flag
+                elif op=='grid_walk_animation':
+                    frozen=body.pop('frozen')
+                    if type(frozen) is not bool:raise ValueError('Invalid grid walk animation policy')
+                    node['frozen']=frozen
+                elif op=='pixel_walk_animation':
+                    disabled=body.pop('disabled_roles')
+                    if not isinstance(disabled,list) or any(not isinstance(actor,str) for actor in disabled) or len(set(disabled))!=len(disabled):
+                        raise ValueError('Invalid disabled animation role list')
+                    node['disabled_roles']=[role(actor) for actor in disabled]
+                elif op=='set_hidden_party':
+                    hidden=body.pop('hidden_roles')
+                    if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(actor not in world['party_roles'] for actor in hidden):
+                        raise ValueError('Unknown hidden party role')
+                    node['hidden_roles']=hidden
+                elif op=='move':
+                    if body.pop('follow_formation') is not True:raise ValueError('Imported movement must declare formation-following semantics')
+                    space=body.pop('space')
+                    if space not in ('grid','pixel'):raise ValueError('Unknown imported movement space')
+                    node['op']='move_roles';node['space']=space;node['follow_formation']=True;node['paths']=[]
+                    for path in body.pop('paths'):
+                        fields(path,('actor','position'));at=path['position']
+                        if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported movement needs x/y/pose')
+                        xy=[grid_coordinate(value) if space=='grid' else pixel_coordinate(value) for value in at[:2]]
+                        node['paths'].append({'actor':role(path['actor']),'position':xy+[number(at[2],16)]})
+                elif op=='cast':
+                    if body.pop('lifetime')!='scene':raise ValueError('Imported cast must declare scene lifetime')
+                    node['op']='stage_roles';node['actors']=[]
+                    for actor in body.pop('actors'):
+                        fields(actor,('actor','reference','position','facing','conversation'));at=actor['position']
+                        if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported cast needs x/y/pose')
+                        node['actors'].append({'actor':role(actor['actor']),'reference':actor_reference(actor['reference']),
+                                               'position':[pixel_coordinate(at[0]),pixel_coordinate(at[1]),number(at[2],16)],
+                                               'facing':number(actor['facing'],255),'conversation':actor['conversation']})
+                        if actor['conversation'] and actor['conversation'] not in npc_groups:raise ValueError('Unknown staged NPC dialogue')
+                elif op=='remove_actor':node['actor']=role(body.pop('actor'))
+                elif op=='position_actor':node['actor']=role(body.pop('actor'))
+                elif op=='reaction':
+                    if body.get('effect') not in REACTION_EFFECTS:raise ValueError('Unknown named reaction effect: '+key)
+                    node['actors']=[role(actor) for actor in body.pop('actors')]
+                if node['op'] not in OPERATIONS:raise ValueError('Unsupported mainline operation: '+op)
+                unexpected=body.keys()-operand_fields(node['op'])
+                if unexpected:raise ValueError('Unknown mainline operation fields: '+key+' / '+str(unexpected))
+                node.update(body)
+                if op not in ('end','invalid','unsupported','select'):
+                    next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
+                    node['next']=resolve(event,next_value)
+                elif 'next' in row:node['next']=resolve(event,row['next'])
+                if 'targets' in row:node['targets']={case:resolve(event,target) for case,target in row['targets'].items()}
+                validate_operands(node,key)
                 graph['nodes'][key]=node
-                continue
-            op=row['op'];node={'op':op}
-            body={k:copy.deepcopy(v) for k,v in row.items() if k not in ('name','op','next','targets')}
-            if op in SCALARS:node['value']=number(body.pop(SCALARS[op]),65535)
-            elif op in SYMBOLS:
-                field,table=SYMBOLS[op];node['value']=symbol(table,body.pop(field))
-            elif op=='step_actor':
-                actor=role(body.pop('actor'));direction=body.pop('direction')
-                if direction not in ('north','south','west','east'):raise ValueError('Unknown step direction')
-                node.update(actor=actor,direction=direction)
-            elif op=='count_progress':
-                flags=body.pop('flags')
-                if not isinstance(flags,list) or not flags or len(flags)>255 or any(not isinstance(flag,str) or flag not in progress_flags for flag in flags) or len(set(flags))!=len(flags):
-                    raise ValueError('Unknown or duplicate counted progress flag')
-                from event_resources import resource_argument
-                node.update(flags=flags,sound=resource_argument(source,'sounds',body.pop('sound')))
-            elif op=='set_pose':node.update(actor=role(body.pop('actor')),pose=number(body.pop('pose'),16))
-            elif op=='recruit_character':
-                identity=character_ids[body.pop('character')];inherit=body.pop('inherit_leader')
-                if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
-                node.update(value=identity,inherit_leader=inherit)
-            elif op=='prepare_scene':node.update(source['maps'][body.pop('map')])
-            elif op=='set_npc_visibility':
-                node['map']=source['maps'][body.pop('map')]['map']
-                visible=body.pop('visible')
-                declared={actor['name'] for actor in npc_scenes['maps'][str(node['map'])]['actors']}
-                if not isinstance(visible,list) or any(actor not in declared for actor in visible):raise ValueError('Unknown NPC visibility target')
-                node['visible']=visible
-            elif op=='increment_conversation':
-                group=body.pop('group')
-                if group not in npc_groups:raise ValueError('Unknown NPC dialogue group')
-                node['group']=group
-            elif op=='set_conversation':
-                group=body.pop('group');stage=body.pop('stage')
-                if group not in npc_groups or stage not in [row['name'] for row in npc_groups[group]['stages']]:
-                    raise ValueError('Unknown NPC dialogue stage')
-                node.update(group=group,stage=stage)
-            elif op in ('set_progress','clear_progress','toggle_progress'):
-                flag=body.pop('flag')
-                if flag not in progress_flags:raise ValueError('Unknown progress flag: '+str(flag))
-                node['flag']=flag
-            elif op=='grid_walk_animation':
-                frozen=body.pop('frozen')
-                if type(frozen) is not bool:raise ValueError('Invalid grid walk animation policy')
-                node['frozen']=frozen
-            elif op=='pixel_walk_animation':
-                disabled=body.pop('disabled_roles')
-                if not isinstance(disabled,list) or any(not isinstance(actor,str) for actor in disabled) or len(set(disabled))!=len(disabled):
-                    raise ValueError('Invalid disabled animation role list')
-                node['disabled_roles']=[role(actor) for actor in disabled]
-            elif op=='set_hidden_party':
-                hidden=body.pop('hidden_roles')
-                if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(actor not in world['party_roles'] for actor in hidden):
-                    raise ValueError('Unknown hidden party role')
-                node['hidden_roles']=hidden
-            elif op=='move':
-                if body.pop('follow_formation') is not True:raise ValueError('Imported movement must declare formation-following semantics')
-                space=body.pop('space')
-                if space not in ('grid','pixel'):raise ValueError('Unknown imported movement space')
-                node['op']='move_roles';node['space']=space;node['follow_formation']=True;node['paths']=[]
-                for path in body.pop('paths'):
-                    fields(path,('actor','position'));at=path['position']
-                    if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported movement needs x/y/pose')
-                    xy=[grid_coordinate(value) if space=='grid' else pixel_coordinate(value) for value in at[:2]]
-                    node['paths'].append({'actor':role(path['actor']),'position':xy+[number(at[2],16)]})
-            elif op=='cast':
-                if body.pop('lifetime')!='scene':raise ValueError('Imported cast must declare scene lifetime')
-                node['op']='stage_roles';node['actors']=[]
-                for actor in body.pop('actors'):
-                    fields(actor,('actor','reference','position','facing','conversation'));at=actor['position']
-                    if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported cast needs x/y/pose')
-                    node['actors'].append({'actor':role(actor['actor']),'reference':actor_reference(actor['reference']),
-                                           'position':[pixel_coordinate(at[0]),pixel_coordinate(at[1]),number(at[2],16)],
-                                           'facing':number(actor['facing'],255),'conversation':actor['conversation']})
-                    if actor['conversation'] and actor['conversation'] not in npc_groups:raise ValueError('Unknown staged NPC dialogue')
-            elif op=='remove_actor':node['actor']=role(body.pop('actor'))
-            elif op=='position_actor':node['actor']=role(body.pop('actor'))
-            elif op=='reaction':
-                if body.get('effect') not in REACTION_EFFECTS:raise ValueError('Unknown named reaction effect: '+key)
-                node['actors']=[role(actor) for actor in body.pop('actors')]
-            allowed=set(operation_fields.get(node['op'],[]))
-            if node['op']=='recruit_character':allowed|={'value','inherit_leader'}
-            if set(body)-allowed:raise ValueError('Unknown mainline operation fields: '+key+' / '+str(set(body)-allowed))
-            node.update(body)
-            if node['op'] not in operation_fields and node['op']!='recruit_character':raise ValueError('Unsupported mainline operation: '+op)
-            if op not in ('end','invalid','unsupported','select'):
-                next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
-                node['next']=resolve(event,next_value)
-            elif 'next' in row:node['next']=resolve(event,row['next'])
-            if 'targets' in row:node['targets']={case:resolve(event,target) for case,target in row['targets'].items()}
-            validate_operands(node,key)
-            graph['nodes'][key]=node
+            except (KeyError,TypeError,ValueError) as error:
+                raise ValueError(f'{key}: {error}') from error
     if operations.moved-operations.placed-operations.layout_actors:raise ValueError('Movement actor has no cast declaration: '+str(sorted(operations.moved-operations.placed-operations.layout_actors)))
     # Terminal nodes have the same declared namespace as ordinary steps.
     referenced={target for node in graph['nodes'].values() for target in event_edges(node)}

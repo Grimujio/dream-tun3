@@ -5,6 +5,7 @@ from scene_actions import actor_references,placement,target_reference,actor_pose
 from event_rewards import reward_argument
 from event_party import compile_members
 from event_resources import RESOURCE_OPERATIONS,resource_argument
+from event_contract import validate_event_node
 
 REACTION_EFFECTS=('pulse','cycle','drift')
 
@@ -278,6 +279,7 @@ class EventOperations:
         else:raise ValueError('Unsupported campaign operation: '+str(op))
         try:fields(row,required,optional)
         except ValueError as error:raise ValueError(key+': '+str(error)) from error
+        validate_event_node(node,key)
         return node
 
 
