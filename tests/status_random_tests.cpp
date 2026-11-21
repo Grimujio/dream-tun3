@@ -40,9 +40,9 @@ int main(int argc,char** argv){try{
     bool slept=false;
     for(unsigned seed=0;seed<128&&!slept;++seed){
         auto state=prepared;
-        std::array<uint8_t,8> actions{};
+        tt::BattleActions actions{};
         state.clock.markReady(0);
-        check(state.clock.queueAlly(0,0,actions),"Could not queue the ally in the sleep fixture");
+        check(state.clock.queueAlly(0,tt::BattleAttack{4},actions),"Could not queue the ally in the sleep fixture");
         const tt::ReferenceRandom random{uint8_t(seed),uint8_t(seed*7)};
         rules.resolveSkill(state,4,28,{0},random,uint8_t(seed*3));
         auto& ally=state.units[0];

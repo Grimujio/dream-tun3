@@ -13,7 +13,14 @@ int cell(int value){return value/32-(value%32<0?1:0);}
 struct Route {
     tt::WorldSession world;
     tt::Json events,progress,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
-    tt::Json tacticPolicies=tt::Json::array(),tacticCommands=tt::Json::array();
+    struct TacticPolicy {
+        unsigned character,skill;
+        std::vector<unsigned> encounters;
+        tt::BattleSkillKind kind;
+        bool self;
+    };
+    std::vector<TacticPolicy> tacticPolicies;
+    tt::Json tacticCommands=tt::Json::array();
     unsigned recoveryItem=0;
     std::optional<unsigned> stopAtBattle;
     tt::Json recoveryInputs=tt::Json::array();
@@ -40,15 +47,16 @@ struct Route {
             while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||battle.state.units[target].outOfFight()))++target;
             if(target<8)for(auto actor:battle.readyAllies()){
                 bool selected=false;
-                for(const auto& policy:tacticPolicies)if(!selected&&battle.state.party[actor].id==policy.at("character").get<unsigned>()){
-                    const auto& kinds=policy.at("kinds");
-                    if(std::find(kinds.begin(),kinds.end(),tt::Json(battle.state.kind))!=kinds.end()){
-                        const unsigned action=policy.value("action",1u),skill=policy.at("skill"),recipient=policy.at("target")=="self"?actor:target;
-                        selected=world.battleCommand({actor,action,recipient,skill});
-                        tacticCommands.push_back({{"frame",frames},{"actor",actor},{"action",action},{"skill",skill},{"target",recipient},{"accepted",selected}});
+                for(const auto& policy:tacticPolicies)if(!selected&&battle.state.party[actor].id==policy.character){
+                    const auto& encounters=policy.encounters;
+                    if(std::find(encounters.begin(),encounters.end(),battle.state.kind)!=encounters.end()){
+                        const unsigned recipient=policy.self?actor:target;
+                        selected=world.battleCommand({actor,tt::BattleSkill{policy.kind,policy.skill,recipient}});
+                        const auto kind=policy.kind==tt::BattleSkillKind::Tactic?"tactic":"special";
+                        tacticCommands.push_back({{"frame",frames},{"actor",actor},{"kind",kind},{"skill",policy.skill},{"target",recipient},{"accepted",selected}});
                     }
                 }
-                if(!selected)world.battleCommand({actor,0,target,0});
+                if(!selected)world.battleCommand({actor,tt::BattleAttack{target}});
             }
         }
         world.step(held);++frames;
@@ -252,9 +260,13 @@ struct Route {
             else if(op=="shop")shop(instruction);
             else if(op=="equip")equip(instruction);
             else if(op=="battle_tactic"){
-                const auto action=instruction.value("action",1u);
-                if((action!=1&&action!=2)||!instruction.at("kinds").is_array()||(instruction.at("target")!="self"&&instruction.at("target")!="enemy"))throw std::runtime_error("Invalid route tactic policy");
-                tacticPolicies.push_back(instruction);
+                const auto kind=instruction.value("skill_kind",std::string("tactic"));
+                const auto& target=instruction.at("target");
+                if((kind!="tactic"&&kind!="special")||(target!="self"&&target!="enemy")||instruction.contains("action"))
+                    throw std::runtime_error("Invalid route tactic policy");
+                tacticPolicies.push_back({instruction.at("character"),instruction.at("skill"),
+                    instruction.at("kinds").get<std::vector<unsigned>>(),
+                    kind=="tactic"?tt::BattleSkillKind::Tactic:tt::BattleSkillKind::Special,target=="self"});
             }
             else if(op=="field_recovery"){
                 recoveryItem=instruction.at("item").get<unsigned>();

@@ -111,7 +111,7 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         unsigned frames=0;
         if(context=="cast")Access::release(w);
         else if(context=="prepared-scene")Access::action(w,{{"op","commit_scene"}});
-        else if(context=="battle")for(;frames<30000&&w.battling()&&w.failure().empty();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,0,target,0});w.step(frames%17==0?64:0);}
+        else if(context=="battle")for(;frames<30000&&w.battling()&&w.failure().empty();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,tt::BattleAttack{target}});w.step(frames%17==0?64:0);}
         else if(context=="reaction")for(;frames<2000&&Access::activeMovement(w);++frames)Access::reactionFrame(w);
         else for(;frames<2000&&Access::activeMovement(w);++frames)Access::motionFrame(w);
         check(!w.battling()&&!w.finished()&&!Access::activeMovement(w)&&w.failure().empty(),"Context did not finish: "+context+" "+w.failure());

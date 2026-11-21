@@ -33,8 +33,8 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     std::array<bool,2> queued{};
     for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2&&runtime.error.empty();++frame){
         for(auto slot:runtime.readyAllies())if(slot<queued.size()&&!queued[slot]){
-            check(!battle.command({slot,2,4,other[slot]}),"Accepted another character's special skill");
-            queued[slot]=battle.command({slot,2,4,own[slot]});
+            check(!battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,other[slot],4}}),"Accepted another character's special skill");
+            queued[slot]=battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,own[slot],4}});
             check(queued[slot],"Rejected the character's own special skill");
         }
         battle.step();
@@ -59,10 +59,10 @@ void activeResources(const tt::Content& content,const tt::OriginalCombatRules& r
     for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished&&runtime.error.empty();++frame){
         for(auto actor:runtime.readyAllies()){
             if(!cast){
-                cast=battle.command({actor,1,actor,1});
+                cast=battle.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,actor}});
             }else{
                 const auto target=runtime.preferredTarget(actor,false);
-                if(target&&battle.command({actor,0,*target,0}))attacked=true;
+                if(target&&battle.command({actor,tt::BattleAttack{*target}}))attacked=true;
             }
         }
         const auto previousHp=runtime.state.units[0].hp;
@@ -83,6 +83,32 @@ void activeResources(const tt::Content& content,const tt::OriginalCombatRules& r
     check(party.character(1).hp==hero.hp&&party.character(1).mp==hero.mp,"Battle mutated formal HP/MP before settlement");
     battle.settle(party);
     check(party.character(1).hp==unit.hp&&party.character(1).mp==unit.mp,"Settlement did not publish active HP/MP");
+}
+void enemyCommands(const tt::Content& content){
+    tt::OriginalCombatRules rules(content);
+    const auto hero=rules.createCharacter(1,60);
+    const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{},0);
+    const unsigned enemy=prepared.units[4].enemyId;
+    const unsigned group=rules.enemy(enemy).at("ai_group");
+    rules.data["enemies"][enemy-1]["level"]=1;
+    rules.data["enemies"][enemy-1]["skills"]=tt::Json::array({1});
+    for(unsigned decision:{0u,1u,2u,3u}){
+        rules.data["enemy_ai_rows"][group]=std::vector<unsigned>(20,decision);
+        auto state=prepared;
+        state.units[4].mp=100;
+        state.clock.markReady(4);
+        tt::BattleActions actions;
+        check(rules.chooseEnemyAction(state.clock,state.units,state.party,actions,0,0)==4&&state.clock.queued(4),
+              "AI decision did not enqueue an action");
+        if(decision==0)check(std::holds_alternative<tt::BattleAttack>(actions[4]),"AI did not queue an attack");
+        if(decision==1)check(std::holds_alternative<tt::BattleWait>(actions[4]),"AI wait was reinterpreted as an attack");
+        if(decision==2)check(std::holds_alternative<tt::BattleEscape>(actions[4]),"AI did not queue escape");
+        if(decision==3){
+            const auto* cast=std::get_if<tt::BattleSkill>(&actions[4]);
+            check(cast&&cast->kind==tt::BattleSkillKind::Tactic&&cast->id==1&&!cast->target,
+                  "AI skill payload did not carry the requested skill");
+        }
+    }
 }
 }
 int main(int argc,char** argv){try{
@@ -132,7 +158,7 @@ int main(int argc,char** argv){try{
     for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished&&battle.runtime().error.empty();++frames){
         const auto& runtime=battle.runtime();unsigned target=4;
         while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].outOfFight())))++target;
-        if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,0,target,0});
+        if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,tt::BattleAttack{target}});
         battle.step(frames%17==0?64:0);
     }
     check(battle.runtime().phase==tt::BattlePhase::Finished&&battle.runtime().error.empty(),"Constructed encounter did not finish");
@@ -152,5 +178,6 @@ int main(int argc,char** argv){try{
     const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
     characterBindings(content,rules);
     activeResources(content,rules);
+    enemyCommands(content);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

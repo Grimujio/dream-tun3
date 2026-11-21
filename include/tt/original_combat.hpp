@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/battle/command.hpp"
 #include "tt/core/content.hpp"
 #include "tt/rules/random.hpp"
 #include "tt/original_character_catalog.hpp"
@@ -42,7 +43,7 @@ private:
 enum class CombatPresence {Present,Down,Escaped};
 struct CombatUnit {
     bool ally=false,active=false,rear=false;
-    uint8_t enemyId=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0,skill=0;
+    uint8_t enemyId=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0;
     uint16_t hp=0,mp=0;
     CombatAilment ailment;
     bool guarding=false;
@@ -80,11 +81,11 @@ struct CombatClock {
     uint8_t allyCount=0,enemyCount=0;
     uint8_t nextQueueRank=1,nextReadyRank=1;
     bool initialized=false,halfTime=false,menuOpen=false;
-    void step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& actions);
-    bool select(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions);
+    void step(std::array<CombatUnit,8>& units,BattleActions& actions);
+    bool select(unsigned slot,BattleAction action,BattleActions& actions);
     std::optional<unsigned> acquire();
     void remove(unsigned slot);
-    bool queueAlly(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions);
+    bool queueAlly(unsigned slot,BattleAction action,BattleActions& actions);
     bool ready(unsigned slot) const {return readyMask.test(slot);}
     bool queued(unsigned slot) const {return selectedMask.test(slot);}
     bool paused(unsigned slot) const {return disabledMask.test(slot);}
@@ -147,7 +148,7 @@ public:
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
         const ReferenceRandom& random,uint8_t raster) const;
     std::optional<unsigned> chooseEnemyAction(CombatClock& clock,std::array<CombatUnit,8>& units,
-        const std::array<CharacterCombatData,4>& party,std::array<uint8_t,8>& actions,
+        const std::array<CharacterCombatData,4>& party,BattleActions& actions,
         uint8_t accumulator,uint8_t raster,uint8_t* decodeSeed=nullptr) const;
 private:
     std::string resourceIdentity;

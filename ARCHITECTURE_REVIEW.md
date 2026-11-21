@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C14
-
-**战斗命令使用具名种类与载荷**
-
-- 目标：输入、AI、排队和执行共享命令契约，道具命令保留一次消费的预留凭据。
-- 问题：action 0..5 在输入、AI 与执行处分散解释。
-- 定位：`include/tt/original_battle.hpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
-- 方案：使用明确的命令类型和载荷，保留已有道具预留凭据；所有命令生产者与执行者同提交切换。
-- 清理：删除 action 0..5 的跨模块数字解释及彼此不匹配的载荷组合。
-- 前置：—。
-- 验收：普通攻击、技能、防御、恢复、逃跑和道具命令接线。 生产者和执行者不再解释 action 数字。
-- 提交：`refactor(battle): type action commands`。
-
 ## C15
 
 **成长计算与结果展示分离**
@@ -39,7 +26,7 @@
 - 定位：`src/battle/runtime.cpp; src/battle/runtime_escape.cpp; src/battle/runtime_outcome.cpp`。
 - 方案：按攻击、施法、逃跑和结果演出的职责整理步骤函数、阶段数据及集中转移；进入阶段统一初始化计时，删除多处写阶段和复用计数器的跳转链，保持既定帧时序与结算时点。不仅将数字替换成枚举。
 - 清理：删除依靠 stage 数字跳转、相互覆盖计数器和多职责长分支推进的旧链；只把数字改成枚举不算完成。
-- 前置：C14。
+- 前置：—。
 - 验收：攻击、施法、逃跑、胜负的代表时序；战斗组件。 步骤函数与转移入口职责清楚，无裸 stage 跳转及重复阶段写入。
 - 提交：`refactor(battle): name presentation stages`。
 
@@ -78,7 +65,7 @@
 - 定位：`include/tt/rules/random.hpp; src/rules/random.cpp; src/rules/combat_setup.cpp`。
 - 方案：在受控 RandomSource 内收口现有分布与采样顺序，规则只请求概率或范围值；新增算法另按设计处理。
 - 清理：删除规则参数中的帧字节和硬件采样细节，保留已确认分布与抽样顺序，不换随机算法。
-- 前置：C14。
+- 前置：—。
 - 验收：固定状态可重现，现有战斗分布及抽样顺序保持设计，领域不接收 raster。 规则不接收机器帧参数，不改变既定抽样顺序。
 - 提交：`refactor(rules): encapsulate combat randomness`。
 
@@ -91,7 +78,7 @@
 - 定位：`src/rules/combat_effects.cpp; src/battle/runtime.cpp; src/ui/battle_interaction.cpp`。
 - 方案：用统一 TargetPolicy 生成并验证目标，排队与执行明确处理失效目标；接入 AI 与菜单。
 - 清理：删除菜单/AI/执行各自枚举目标的重复条件链。
-- 前置：C14。
+- 前置：—。
 - 验收：死亡、逃离、全体、复活和目标失效场景；技能与菜单组件。
 - 提交：`refactor(skills): centralize target policies`。
 

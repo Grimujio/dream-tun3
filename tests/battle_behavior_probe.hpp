@@ -12,7 +12,7 @@ inline Json battleState(const OriginalBattle& battle){
     Json units=Json::array(),party=Json::array();
     for(unsigned slot=0;slot<state.party.size();++slot)party.push_back(state.participantRecord(slot));
     for(const auto& unit:state.units)units.push_back(Json::array({unit.ally,unit.active,unit.enemyId,unit.rear,unit.guarding,unit.down(),unit.escaped(),unit.unavailable(),unsigned(unit.ailment.kind()),unit.ailment.turns(),
-        unit.attackBoost,unit.attackWeaken,unit.defenseBoost,unit.defenseWeaken,unit.haste,unit.slow,unit.type,unit.skill,unit.hp,unit.mp,unit.ailment.icon()}));
+        unit.attackBoost,unit.attackWeaken,unit.defenseBoost,unit.defenseWeaken,unit.haste,unit.slow,unit.type,unit.hp,unit.mp,unit.ailment.icon()}));
     Json paused=Json::array(),ready=Json::array(),queued=Json::array();
     for(unsigned slot=0;slot<8;++slot){paused.push_back(clock.paused(slot));ready.push_back(clock.ready(slot));queued.push_back(clock.queued(slot));}
     return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},{"error",battle.error},
@@ -33,7 +33,7 @@ inline std::vector<BattleCommand> physicalCommands(const OriginalBattle& battle)
     std::vector<BattleCommand> commands;
     unsigned target=4;
     while(target<8 && (!battle.state.units[target].active || !battle.state.units[target].hp || (battle.state.units[target].outOfFight())))++target;
-    if(target<8)for(auto actor:battle.readyAllies())commands.push_back({actor,0,target,0});
+    if(target<8)for(auto actor:battle.readyAllies())commands.push_back({actor,tt::BattleAttack{target}});
     return commands;
 }
 inline std::vector<OriginalCharacter> battleRecords(const OriginalCombatRules& rules,const Json& input){

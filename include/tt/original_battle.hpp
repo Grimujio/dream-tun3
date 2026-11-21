@@ -5,7 +5,6 @@
 
 namespace tt {
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
-struct BattleCommand {unsigned actor=0,action=0,target=4,skill=0;};
 struct BattleSkillChoice {unsigned id=0,cost=0;};
 struct BattleItemChoice {
     InventoryEntryReference entry;
@@ -16,6 +15,7 @@ struct BattleCommandOptions {
     std::array<bool,6> enabled{};
     std::vector<BattleSkillChoice> tactics,special;
     std::vector<BattleItemChoice> items;
+    bool allows(BattleCommandKind kind) const {return enabled.at(unsigned(kind));}
 };
 // The original clears these five bytes at battle start, then keeps a separate
 // choice for each participant throughout that battle. They are not save data.
@@ -60,16 +60,15 @@ public:
 private:
     bool canChooseCommand(unsigned actor) const;
     bool canEscape() const;
-    std::optional<unsigned> skillCost(unsigned actor,unsigned action,unsigned skill) const;
+    std::optional<unsigned> skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const;
+    bool queueAlly(const BattleCommand& command);
     std::optional<unsigned> preferredEnemy(std::optional<unsigned> remembered)const;
-    std::optional<unsigned> resolvePartyTarget(unsigned actor,bool attack);
-    std::array<uint8_t,8> actions{};
-    std::array<unsigned,8> targets{};
+    std::optional<unsigned> resolvePartyTarget(unsigned actor,unsigned target,bool attack);
+    BattleActions actions{};
     std::optional<unsigned> active;
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
     OriginalInventory* inventory=nullptr;
-    std::array<ItemReservation,4> reserved{};
     struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false;uint8_t raster=0;bool animated=false,fullRevive=false;};
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
@@ -78,7 +77,9 @@ private:
     void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,uint8_t raster,bool fullRevive=false);
     void resolvePendingSkill();
     void refundItem(unsigned actor);
-    void executeItem(unsigned actor);
+    void releaseItem(BattleAction& action);
+    bool hasReservedItem(unsigned actor) const;
+    void executeItem(unsigned actor,BattleItem& action);
     unsigned wait=0,lastAttackTarget=8;
     unsigned resultStage=0,resultTicks=0,resultSlot=0,resultShare=0,resultRemaining=0,resultFadeSteps=0;
     unsigned resultLootIndex=0;

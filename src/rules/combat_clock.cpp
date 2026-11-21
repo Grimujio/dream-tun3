@@ -2,7 +2,7 @@
 #include <stdexcept>
 
 namespace tt {
-void CombatClock::step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& actions){
+void CombatClock::step(std::array<CombatUnit,8>& units,BattleActions& actions){
     if(allyCount>4||enemyCount>4)throw std::runtime_error("Invalid combat roster size");
     if(!initialized){delays=periods;initialized=true;}
     if(halfTime&&menuOpen)return;
@@ -24,7 +24,7 @@ void CombatClock::step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& ac
             if(unit.slow)--unit.slow;
             auto& ailment=unit.ailment;
             if((side||!ailment.has(CombatStatus::Poison))&&ailment.present()&&ailment.tick()){
-                if(ailment.has(CombatStatus::Confusion)){select(slot,0,actions);continue;}
+                if(ailment.has(CombatStatus::Confusion)){select(slot,BattleAttack{},actions);continue;}
                 if(ailment.has(CombatStatus::Sleep)){
                     meters[slot]=0;
                     continue;
@@ -34,7 +34,7 @@ void CombatClock::step(std::array<CombatUnit,8>& units,std::array<uint8_t,8>& ac
         }
     }
 }
-bool CombatClock::select(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions){
+bool CombatClock::select(unsigned slot,BattleAction action,BattleActions& actions){
     if(slot>=8)throw std::out_of_range("Combat action slot");
     if(queued(slot))return false;
     actions[slot]=action;
@@ -53,7 +53,7 @@ std::optional<unsigned> CombatClock::acquire(){
     }
     return std::nullopt;
 }
-bool CombatClock::queueAlly(unsigned slot,uint8_t action,std::array<uint8_t,8>& actions){
+bool CombatClock::queueAlly(unsigned slot,BattleAction action,BattleActions& actions){
     if(slot>=4)throw std::out_of_range("Party command slot");
     if(!ready(slot))return false;
     if(!select(slot,action,actions))return false;

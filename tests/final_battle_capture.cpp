@@ -89,7 +89,7 @@ int main(int argc,char** argv){try{
                 for(unsigned ally=0;ally<battle.state.clock.allyCount&&!selected;++ally){
                     const auto hp=battle.state.units[ally].hp,max=battle.state.party[ally].maxHp;
                     const unsigned skill=!hp?13:hp<max*3/5?5:0;
-                    if(skill&&session.command({actor,1,ally,skill})){
+                    if(skill&&session.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,skill,ally}})){
                         commands.push_back({{"actor",actor},{"skill",skill},{"tick",ticks}});selected=true;
                     }
                 }
@@ -99,10 +99,10 @@ int main(int argc,char** argv){try{
                     if(row.at("operation")=="elemental_damage"&&row.value("offensive_base_power",0u)>power
                         &&row.at("battle_mp_cost").get<unsigned>()<=battle.state.units[actor].mp){best=skill;power=row.at("offensive_base_power");}
                 }
-                if(!selected&&best&&session.command({actor,1,target,best})){
+                if(!selected&&best&&session.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,best,target}})){
                     commands.push_back({{"actor",actor},{"skill",best},{"tick",ticks}});selected=true;
                 }
-                if(!selected)session.command({actor,0,target,0});
+                if(!selected)session.command({actor,tt::BattleAttack{target}});
             }
             session.step(ticks%17==0?64:0);
         }

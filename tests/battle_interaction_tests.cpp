@@ -60,14 +60,14 @@ int main(int argc,char** argv){try{
         const auto inventory=tt::WorldScenarioTestAccess::observe(world).at("inventory");
         const auto mp=world.battle().state.units[0].mp;
         tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
-        const unsigned command=memory==0?0:memory==2?1:4;
+        const auto command=tt::battleCommandGrid[memory];
         check(world.battleMenu().command==command,"Command memory selected wrong action");
         tap(64);
-        if(command){
+        if(command!=tt::BattleCommandKind::Attack){
             check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty(),"Skill/item list did not open");
             const auto& menu=world.battleMenu();
             check(menu.listIds.size()==menu.listValues.size(),"List quantities/costs lost their entries");
-            if(command==4){
+            if(command==tt::BattleCommandKind::Item){
                 check(menu.listEntries.size()==menu.listIds.size(),"Item list lost inventory references");
                 check(menu.listEntries.back().slot==253,"Sparse inventory entry was dropped");
             }
@@ -97,15 +97,24 @@ int main(int argc,char** argv){try{
         settle();tap(64);
         const bool expected=restriction==0;
         const auto options=runtime.availableCommands(0);
-        check(options.enabled[1]==expected&&(!options.tactics.empty())==expected,"Incorrect tactic availability in the domain");
-        check((world.battleMenu().command==1)==expected,"Command menu selected an unavailable tactic or skipped an available one");
+        check(options.allows(tt::BattleCommandKind::Tactic)==expected&&(!options.tactics.empty())==expected,"Incorrect tactic availability in the domain");
+        check((world.battleMenu().command==tt::BattleCommandKind::Tactic)==expected,"Command menu selected an unavailable tactic or skipped an available one");
         if(expected){
             tap(64);
             check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty()&&
                   world.battleMenu().listIds.front()==1,
                   "Available tactic did not enter the actual list");
         }
-        check(world.battleCommand({0,1,0,1})==expected,"Menu tactic availability disagrees with command submission");
+        check(world.battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}})==expected,"Menu tactic availability disagrees with command submission");
+    }
+    {
+        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",4},{"half_time",false}};
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        settle();tap(64);
+        check(world.battleMenu().command==tt::BattleCommandKind::Guard,"Guard did not open on its menu cell");
+        tap(64);
+        for(unsigned frame=0;frame<60&&!world.battle().state.units[0].guarding;++frame)world.step(0);
+        check(world.battle().state.units[0].guarding&&world.failure().empty(),"Guard did not execute through the menu");
     }
     // Normal clocks and opponents: commands enter through held confirm only.
     // This is an isolated battle fixture, not a route or injected progress.

@@ -30,7 +30,6 @@ struct ItemDefinition {
 };
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
-struct ItemReservation {uint64_t token=0;unsigned item=0;};
 struct InventoryEntryView {
     unsigned slot=0,item=0,quantity=0;
     bool empty() const {return item==0;}

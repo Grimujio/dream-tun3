@@ -3,11 +3,19 @@
 
 namespace tt {
 enum class BattleMenuStage : unsigned {Ready,Command,List,Target};
-inline constexpr std::array<unsigned,6> battleCommandActions{0,1,4,5,3,2};
-inline constexpr std::array<unsigned,6> battleCommandGrid{0,5,1,4,2,3};
+inline constexpr std::array<BattleCommandKind,6> battleCommandGrid{
+    BattleCommandKind::Attack,BattleCommandKind::Special,BattleCommandKind::Tactic,
+    BattleCommandKind::Item,BattleCommandKind::Guard,BattleCommandKind::Escape
+};
+inline unsigned battleCommandGridIndex(BattleCommandKind kind){
+    for(unsigned i=0;i<battleCommandGrid.size();++i)
+        if(battleCommandGrid[i]==kind)return i;
+    throw std::logic_error("Battle command has no menu cell");
+}
 struct BattleMenuState {
     BattleMenuStage stage=BattleMenuStage::Ready;
-    unsigned actor=0,command=0,target=4,skillIndex=0,itemIndex=0;
+    unsigned actor=0,target=4,skillIndex=0,itemIndex=0;
+    BattleCommandKind command=BattleCommandKind::Attack;
     OriginalBattleList list;
     std::vector<unsigned> listIds,listValues;
     std::vector<InventoryEntryReference> listEntries;
