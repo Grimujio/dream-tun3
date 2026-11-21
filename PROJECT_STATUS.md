@@ -2,22 +2,21 @@
 
 ## 当前推进
 
-- 剩余架构任务及前置见 TASKS.md。下一项为 C38，组合项目检查和候选包流水线。
+- 剩余架构任务及前置见 TASKS.md。下一项为 C39，收拢日常工具入口。
 - 当前没有已确认的架构任务阻断。
 
 ## 实际验证
 
-- 按 README 使用独立 Python 环境和 `windows-mingw` 预设，从空 `build/windows-mingw` 构建全部 Release 目标。正式客户端与 4,611 个索引资源产出成功；`frame_pacer`、`resource_bundle` 两项 CTest 实际执行并通过。
-- 隔离缺 Pillow 时 CMake 显示固定版本及当前解释器的安装命令，执行该命令后在同一配置目录恢复。指定不存在的 Ninja 时 CMake 报其路径缺失，恢复到 PATH 中的 Ninja 后重新配置通过。
-- 当前主机使用 CMake 4.4.3、Ninja 1.13.2、MinGW-w64 GCC 16.2.0、Python 3.14.3、Pillow 12.1.1。实际记录见 `build/architecture/c37-*.log`。本次未执行其他工具链或完整游玩验收。
+- 本机以独立输出目录运行项目流水线，复用此前从空目录创建的 MinGW Release 构建。声明检查后，`resource_bundle`、`inventory_transaction`、`battle_session_domain`、`mainline_opening_route` 四项 CTest 全部实际运行并通过。开场路线推进 9,212 帧。
+- 通过检查后本地组装 4,619 个文件的候选包，报告记录基准提交、实际工作树输入、资源及候选清单的 SHA256。证据见 `build/architecture/c38-run/report.json` 及同目录日志。
+- 单条错误剧情操作在声明检查阶段失败，报告包含输入指纹与章节、事件、步骤位置，未配置构建也未生成候选包。证据见 `build/architecture/c38-negative/run/`。
+- 未触发远端工作流或发布候选。
 
 ## 当前指纹
 
 - 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
 - 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
 - 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
-- `CMakeLists.txt` SHA256 `669fc945a2c484d588fefd0a518d1eb309bbd45664c96f3f671d7e4bf5ff748f`
-- `CMakePresets.json` SHA256 `fe2e78a6ec3ad4996910557003a271456a91e65f603cdf56687576e9a39cb8bc`
-- `requirements.txt` SHA256 `2ddac4b49c6da9d83b53d13b6826861b0fbf72a2dc49b5e78f9ecb8e51735ad4`
-- `build/windows-mingw/tunshi_game.exe` SHA256 `3c85860727ac0e265a6b1ff03d830bbe0120435238a59da839064889d7c25f4d`
-- `build/windows-mingw/resources/build-manifest.json` SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
+- `tools/check_project.py` SHA256 `38202c4c5ab6e5ab26fc7c498ea607c47cda3a5002bdabf900cfae52ac58d85c`
+- `.github/workflows/project-check.yml` SHA256 `bb400c051472038ada965d7b77050e80f708efd5d1f31e6eeca6ecf7871ed35b`
+- `build/architecture/c38-run/candidate/package-manifest.json` SHA256 `c5f5c37845788e4c8b486eb1f86f25be2638d668434c8fa18fd07d6e08e38f32`

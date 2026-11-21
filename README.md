@@ -149,6 +149,14 @@ Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest �
 python tools/resource_build.py check
 ```
 
+本地与 GitHub Actions 使用同一条项目检查命令。它验证内容声明、编译资源、运行组件和开场路线，检查全部通过后才组装候选包。输出目录应为新目录，包含各阶段日志及记录源代码、编辑源和候选包指纹的 `report.json`。
+
+```powershell
+python tools/check_project.py --output build/project-check --build-dir build/windows-mingw
+```
+
+单独运行 CTest 或对已验收的程序与资源执行打包时，可使用下列命令。
+
 ```powershell
 ctest --preset windows-mingw
 python tools/package_game.py --executable build/windows-mingw/tunshi_game.exe --content build/windows-mingw/resources --output build/package --runtime-license third_party/runtime/COPYING.MinGW-w64-runtime.txt
