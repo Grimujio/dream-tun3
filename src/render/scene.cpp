@@ -3,19 +3,20 @@
 namespace tt {
 static std::vector<uint8_t> bytes(const ResourceBundle& resources,const std::string& name) {
     const auto data=resources.bytes(name);
-    if(data.size()>16*1024*1024)throw std::runtime_error("Invalid asset size");
+    if(data.size()>16*1024*1024)throw ResourceError("Scene asset "+name+": exceeds size limit");
     return std::vector<uint8_t>(data.begin(),data.end());
 }
 static int be16(const std::vector<uint8_t>& b,size_t i){return b.at(i)*256+b.at(i+1);}
 void Scene::load(const ResourceBundle& resources,const std::string& directory) {
+    const auto invalid=[&](const char* message){return ResourceError("Scene "+directory+" in "+resources.identity()+": "+message);};
     const auto asset=[&](const char* name){return bytes(resources,directory+"/"+name);};
-    Scene next;auto meta=asset("metadata.bin");if(meta.size()!=16)throw std::runtime_error("Bad scene metadata");
+    Scene next;auto meta=asset("metadata.bin");if(meta.size()!=16)throw invalid("Bad metadata");
     next.width=meta[0];next.height=meta[1];next.entryX=be16(meta,6);next.entryY=be16(meta,8);
     next.layout=asset("layout.bin");next.attributes=asset("attributes.bin");next.tiles=asset("tiles.bin");next.blocks=asset("blocks.bin");next.palette=asset("palette.bin");
     size_t count=size_t(next.width)*next.height;
-    if(next.width<1||next.height<1||count>16384||next.layout.size()!=count||next.attributes.size()!=count||next.tiles.empty()||next.tiles.size()%32||next.blocks.empty()||next.blocks.size()%32||next.palette.size()!=128)throw std::runtime_error("Invalid scene resource lengths");
-    for(auto block:next.layout) {if((size_t(block)+1)*32>next.blocks.size())throw std::runtime_error("Block reference out of bounds");
-        for(int j=0;j<16;++j){int tile=be16(next.blocks,size_t(block)*32+j*2)&2047;if(tile<512||size_t(tile-511)*32>next.tiles.size())throw std::runtime_error("Tile reference out of bounds");}}
+    if(next.width<1||next.height<1||count>16384||next.layout.size()!=count||next.attributes.size()!=count||next.tiles.empty()||next.tiles.size()%32||next.blocks.empty()||next.blocks.size()%32||next.palette.size()!=128)throw invalid("Invalid resource lengths");
+    for(auto block:next.layout) {if((size_t(block)+1)*32>next.blocks.size())throw invalid("Block reference out of bounds");
+        for(int j=0;j<16;++j){int tile=be16(next.blocks,size_t(block)*32+j*2)&2047;if(tile<512||size_t(tile-511)*32>next.tiles.size())throw invalid("Tile reference out of bounds");}}
     next.metadata=std::move(meta);*this=std::move(next);
 }
 std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h) const {

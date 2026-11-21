@@ -42,7 +42,6 @@ public:
     std::vector<uint16_t> soundRequests;
     BattleActionStage actionStage() const {return currentActionStage;}
     unsigned actionStageFrames() const {return actionFrames;}
-    std::string error;
     std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
     std::array<uint16_t,4> initialEnemyHp{};

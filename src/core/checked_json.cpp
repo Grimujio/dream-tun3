@@ -18,13 +18,22 @@ uint32_t checksum32(const std::string& data) {
 }
 void writeCheckedJson(const fs::path& file,const std::string& format,const std::string& identity,const Json& state) {
     Json envelope={{"format",format},{"version",1},{"campaign",identity},{"crc32",checksum32(state.dump())},{"state",state}};
-    if(!file.parent_path().empty())fs::create_directories(file.parent_path());
+    if(!file.parent_path().empty()){
+        std::error_code ec;
+        fs::create_directories(file.parent_path(),ec);
+        if(ec)throw SaveError(SaveFailure::Write,file,"Cannot create save directory: "+ec.message());
+    }
     fs::path temp=file;temp+=".tmp";
-    {std::ofstream out(temp,std::ios::binary|std::ios::trunc);if(!out)throw std::runtime_error("Cannot create save");out<<envelope.dump(2);out.flush();if(!out)throw std::runtime_error("Save write failed");}
+    {
+        std::ofstream out(temp,std::ios::binary|std::ios::trunc);
+        if(!out)throw SaveError(SaveFailure::Write,file,"Cannot create save");
+        out<<envelope.dump(2);out.close();
+        if(!out)throw SaveError(SaveFailure::Write,file,"Save write failed");
+    }
 #ifdef _WIN32
-    if(!MoveFileExW(temp.c_str(),file.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw std::runtime_error("Atomic save replacement failed");
+    if(!MoveFileExW(temp.c_str(),file.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw SaveError(SaveFailure::Write,file,"Atomic save replacement failed");
 #else
-    if(std::rename(temp.c_str(),file.c_str())!=0)throw std::runtime_error("Atomic save replacement failed");
+    if(std::rename(temp.c_str(),file.c_str())!=0)throw SaveError(SaveFailure::Write,file,"Atomic save replacement failed");
 #endif
 }
 Json readCheckedJson(const fs::path& file,const std::string& format,const std::string& identity) {

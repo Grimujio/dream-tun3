@@ -9,13 +9,16 @@ std::string hex(unsigned n,int digits){std::ostringstream s;s<<std::uppercase<<s
 }
 std::vector<uint8_t> WorldSession::readAsset(const std::string& name) const {
     const auto data=resources.bytes(name);
-    if(data.size()>16777216)throw std::runtime_error("Invalid world asset size");
+    if(data.size()>16777216)throw ResourceError("World asset "+name+": exceeds size limit");
     return std::vector<uint8_t>(data.begin(),data.end());
 }
 
-Scene WorldSession::loadScene(unsigned map,unsigned visual) const {
-    Scene s;s.load(resources,"assets/scenes/"+hex(map,4)+"_"+hex(visual,4));
-    if(s.attributes.size()>MapTerrain::workspaceSize)throw std::runtime_error("World attributes exceed supported workspace");
+Scene WorldSession::loadScene(unsigned map,unsigned visual,SceneLookup lookup) const {
+    const auto name="assets/scenes/"+hex(map,4)+"_"+hex(visual,4);
+    if(lookup==SceneLookup::SavedReference&&!resources.contains(name+"/metadata.bin"))
+        throw std::runtime_error("Saved scene is unavailable: "+name);
+    Scene s;s.load(resources,name);
+    if(s.attributes.size()>MapTerrain::workspaceSize)throw ResourceError("Scene "+name+": attributes exceed supported workspace");
     return s;
 }
 }

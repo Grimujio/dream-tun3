@@ -40,13 +40,13 @@ void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int 
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
-    for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
-    check(world.freeToMove()&&world.failure().empty(),"Opening fixture failed: "+world.failure());
+    for(unsigned frame=0;frame<8000&&!world.freeToMove();++frame)world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
+    check(world.freeToMove(),"Opening fixture failed");
     tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
     check(!world.party().inParty(3)&&!world.party().inParty(4),"Fixture did not reproduce the temporary leave state");
     const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
     bool openingCast=false,victoryCast=false;
-    for(;frames<30000&&world.failure().empty();++frames){
+    for(;frames<30000;++frames){
         if(!openingCast&&world.talking()&&world.eventNode()==u8"主线/区域17事件010/步骤013"){
             // 0xAD638 stages Cao Ren and the guards, then 0xAD660 walks Liu Bei.
             checkActor(world,u8"博望坡曹仁",43,128,192);
@@ -81,7 +81,6 @@ int main(int argc,char** argv){try{
         wasBattle=world.battling();world.step(frames%17?tt::InputActions{}:tt::InputAction::Confirm);
         if(count==2&&!world.battling()&&world.freeToMove())break;
     }
-    check(world.failure().empty(),"Bowang story failed: "+world.failure());
     check(openingCast&&victoryCast,"Did not reach both Cao Ren dialogue checkpoints");
     check(!world.sceneActors().forRole(tt::SceneActorSource::Story,u8"博望坡曹仁")
           &&!world.sceneActors().forRole(tt::SceneActorSource::Story,u8"博望坡夏侯惇"),
@@ -95,7 +94,7 @@ int main(int argc,char** argv){try{
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
     const auto liubeiBefore=world.party().character(1);
     tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false;
-    for(;arrowFrames<30000&&!world.freeToMove()&&world.failure().empty();++arrowFrames){
+    for(;arrowFrames<30000&&!world.freeToMove();++arrowFrames){
         if(world.battling()){
             if(!arrowWasBattle){
                 check(world.battle().state.kind==51,"Arrow story used the wrong battle");
@@ -107,7 +106,7 @@ int main(int argc,char** argv){try{
         }
         arrowWasBattle=world.battling();world.step(arrowFrames%17?tt::InputActions{}:tt::InputAction::Confirm);
     }
-    check(world.freeToMove()&&world.failure().empty(),"Arrow story failed: "+world.failure()+" node="+world.eventNode()+
+    check(world.freeToMove(),"Arrow story failed at "+world.eventNode()+
           " op="+world.observe().at("last_operation").dump());
     check(!world.party().inParty(1)&&tt::Json(world.party().character(1))==tt::Json(liubeiBefore),
           "Liu Bei did not leave the ordered party while retaining his permanent record");

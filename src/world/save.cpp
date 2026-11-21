@@ -33,15 +33,14 @@ bool WorldSession::canSave() const {
         return actor.lifetime==SceneActorLifetime::Transient;
     });
     const bool menu=flow==Flow::Interaction&&kind==WorldInteractionKind::Menu;
-    if((flow!=Flow::Field&&!menu)||!sceneIsStable()||nativeCastBase||temporary||!error.empty())return false;
-    try{
-        const auto& actor=leader();
-        if(actor.reference.kind!=SceneActorKind::Character
-           ||actor.reference.id!=roster.snapshot().formation[0]
-           ||actor.position.x<0||actor.position.y<0
-           ||actor.position.x>=scene.width*32||actor.position.y>=scene.height*32)return false;
-    }catch(const std::exception&){return false;}
-    return true;
+    if((flow!=Flow::Field&&!menu)||!sceneIsStable()||nativeCastBase||temporary)return false;
+    const auto name=instances.forRole(SceneActorSource::Party,formationRole(0));
+    if(!name)return false;
+    const auto& actor=instances.actor(*name);
+    return actor.reference.kind==SceneActorKind::Character
+        &&actor.reference.id==roster.snapshot().formation[0]
+        &&actor.position.x>=0&&actor.position.y>=0
+        &&actor.position.x<scene.width*32&&actor.position.y<scene.height*32;
 }
 
 Json WorldSession::saveContentIdentity() const {
@@ -85,42 +84,51 @@ Json WorldSession::checkpoint() const {
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
+    if(!canSave())throw SaveError(SaveFailure::Unavailable,file,"只能在自由行走或世界菜单中保存");
     writeCheckedJson(file,"tunshi-world-v7",resources.identity(),checkpoint());
 }
 
-std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content,const Json& checkpoint){
+void WorldSession::restoreCheckpoint(const Json& checkpoint){
     json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign","loot"});
     if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),7)!=7)
         throw std::runtime_error("Unsupported world checkpoint version");
-    auto world=std::make_unique<WorldSession>(content);
     // The bundle label is provenance, not a save compatibility gate.
     json_checks::fields(checkpoint.at("content"),{"bundle"});
     if(!checkpoint.at("content").at("bundle").is_string())throw std::runtime_error("Invalid world content label");
-    world->roster.decode(checkpoint.at("party"));
-    world->instances.decode(checkpoint.at("scene"));
-    world->inventory.restore(checkpoint.at("inventory"));
-    world->lootProgress.restore(checkpoint.at("loot"),world->inventory);
-    for(const auto& actor:world->instances.snapshot().actors)
-        if(actor.reference.kind==SceneActorKind::Character)world->roster.character(actor.reference.id);
-    world->restoreField(checkpoint.at("field"));
-    world->campaign.restore(checkpoint.at("campaign"));
-    if(!world->canSave())throw std::runtime_error("World checkpoint is not a stable field");
+    roster.decode(checkpoint.at("party"));
+    instances.decode(checkpoint.at("scene"));
+    inventory.restore(checkpoint.at("inventory"));
+    lootProgress.restore(checkpoint.at("loot"),inventory);
+    for(const auto& actor:instances.snapshot().actors)
+        if(actor.reference.kind==SceneActorKind::Character)roster.character(actor.reference.id);
+    restoreField(checkpoint.at("field"));
+    campaign.restore(checkpoint.at("campaign"));
+    if(!canSave())throw std::runtime_error("World checkpoint is not a stable field");
+}
+
+std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content,const Json& checkpoint){
+    auto world=std::make_unique<WorldSession>(content);
+    world->restoreCheckpoint(checkpoint);
     world->render();
     return world;
 }
 
 std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,const fs::path& file){
-    const auto envelope=readSaveEnvelope(file);
-    const auto format=envelope.at("format").get<std::string>();
-    if(format=="tunshi-world-v7")
-        return fromCheckpoint(content,checkedSaveState(envelope,format));
-    throw std::runtime_error("Unsupported world save format");
+    const auto state=readSaveState(file,"tunshi-world-v7");
+    auto world=std::make_unique<WorldSession>(content);
+    try{world->restoreCheckpoint(state);}
+    catch(const ResourceError&){throw;}
+    catch(const Json::exception& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
+    catch(const std::runtime_error& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
+    world->render();
+    return world;
 }
 
 void WorldSession::restoreField(const Json& value){
     sameFields(value,fieldState());
     const auto number=[&](const char* key,uint64_t high){return bounded(value.at(key),high);};
-    mapId=uint16_t(number("map",65535));visualId=uint16_t(number("visual",65535));scene=loadScene(mapId,visualId);
+    mapId=uint16_t(number("map",65535));visualId=uint16_t(number("visual",65535));
+    scene=loadScene(mapId,visualId,SceneLookup::SavedReference);
     node=value.at("node").get<std::string>();
     if(!node.empty()&&!events.at("nodes").contains(node))throw std::runtime_error("Unknown checkpoint event node");
     frame=uint32_t(number("frame",0xffffffff));commands=uint32_t(number("commands",0xffffffff));

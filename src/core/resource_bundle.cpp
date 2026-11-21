@@ -30,14 +30,19 @@ bool resourceName(const std::string& name){
     for(const auto& part:path)if(part.empty() || part=="." || part=="..")return false;
     return true;
 }
-void requireDeclared(const Json& files,const std::string& name){
-    if(!resourceName(name) || !files.contains(name))throw std::runtime_error("Undeclared resource: "+name);
+ResourceError resourceFailure(const ResourceBundleData& data,const std::string& name,const std::string& reason){
+    return ResourceError("Resource "+name+" in "+data.root.u8string()+": "+reason);
+}
+void requireDeclared(const ResourceBundleData& data,const std::string& name){
+    if(!resourceName(name)||!data.files.contains(name))throw resourceFailure(data,name,"Not declared in the bundle");
 }
 fs::path resolvePathUnlocked(const ResourceBundleData& data,const std::string& name){
     if(const auto found=data.paths.find(name);found!=data.paths.end())return found->second;
-    const auto path=fs::canonical(data.root/fs::u8path(name));
+    std::error_code ec;
+    const auto path=fs::canonical(data.root/fs::u8path(name),ec);
+    if(ec)throw resourceFailure(data,name,"Cannot locate file ("+ec.message()+")");
     const auto relative=path.lexically_relative(data.root);
-    if(relative.empty() || *relative.begin()=="..")throw std::runtime_error("Resource escapes bundle: "+name);
+    if(relative.empty() || *relative.begin()=="..")throw resourceFailure(data,name,"File escapes the bundle");
     data.paths.emplace(name,path);
     return path;
 }
@@ -48,12 +53,12 @@ std::shared_ptr<const std::string> loadBytesUnlocked(const ResourceBundleData& d
     const auto path=resolvePathUnlocked(data,name);
     std::ifstream input(path,std::ios::binary|std::ios::ate);
     if(!input || size>std::numeric_limits<size_t>::max() || size>uint64_t(std::numeric_limits<std::streamsize>::max())
-       || input.tellg()!=std::streamoff(size))throw std::runtime_error("Resource size mismatch: "+name);
+       || input.tellg()!=std::streamoff(size))throw resourceFailure(data,name,"File cannot be read or has the wrong size");
     std::string bytes(size,'\0');input.seekg(0);
     if(size)input.read(bytes.data(),std::streamsize(size));
     ++data.stats.fileReads;
     ++data.stats.checksums;
-    if(!input || sha256(bytes)!=entry.at("sha256"))throw std::runtime_error("Resource checksum mismatch: "+name);
+    if(!input || sha256(bytes)!=entry.at("sha256"))throw resourceFailure(data,name,"Checksum mismatch");
     auto result=std::make_shared<const std::string>(std::move(bytes));
     data.byteData.emplace(name,result);
     return result;
@@ -100,21 +105,30 @@ std::string sha256(std::string_view bytes){
 ResourceBundle::ResourceBundle(const fs::path& directory){
     auto candidate=std::make_shared<ResourceBundleData>();
     auto& root=candidate->root;auto& files=candidate->files;auto& contentId=candidate->contentId;
-    root=fs::canonical(directory);
-    const auto manifest=readJson(root/"build-manifest.json");
-    if(!manifest.at("schema").is_number_integer() || manifest.at("schema")!=2
-       || !manifest.at("files").is_object() || !manifest.at("inputs").is_object()
-       || !hashString(manifest.at("content_id")) || !hashString(manifest.at("source_id")))
-        throw std::runtime_error("Invalid resource manifest schema");
-    files=manifest.at("files");contentId=manifest.at("content_id");
-    // Match Python's sorted, compact, ASCII-escaped manifest fingerprints.
-    if(sha256(files.dump(-1,' ',true))!=contentId
-       || sha256(manifest.at("inputs").dump(-1,' ',true))!=manifest.at("source_id"))
-        throw std::runtime_error("Resource manifest identity mismatch");
-    for(const auto& entry:files.items()){
-        if(!resourceName(entry.key()) || entry.key()=="build-manifest.json"
-           || !entry.value().at("bytes").is_number_unsigned() || !hashString(entry.value().at("sha256")))
-            throw std::runtime_error("Invalid resource manifest entry: "+entry.key());
+    std::error_code ec;
+    root=fs::canonical(directory,ec);
+    if(ec)throw ResourceError("Resource directory "+directory.u8string()+": "+ec.message());
+    constexpr auto manifestName="build-manifest.json";
+    try{
+        const auto manifest=readJson(root/manifestName);
+        if(!manifest.at("schema").is_number_integer() || manifest.at("schema")!=2
+           || !manifest.at("files").is_object() || !manifest.at("inputs").is_object()
+           || !hashString(manifest.at("content_id")) || !hashString(manifest.at("source_id")))
+            throw std::runtime_error("Invalid resource manifest schema");
+        files=manifest.at("files");contentId=manifest.at("content_id");
+        // Match Python's sorted, compact, ASCII-escaped manifest fingerprints.
+        if(sha256(files.dump(-1,' ',true))!=contentId
+           || sha256(manifest.at("inputs").dump(-1,' ',true))!=manifest.at("source_id"))
+            throw std::runtime_error("Resource manifest identity mismatch");
+        for(const auto& entry:files.items()){
+            if(!resourceName(entry.key()) || entry.key()=="build-manifest.json"
+               || !entry.value().at("bytes").is_number_unsigned() || !hashString(entry.value().at("sha256")))
+                throw std::runtime_error("Invalid resource manifest entry: "+entry.key());
+        }
+    }catch(const Json::exception& error){
+        throw resourceFailure(*candidate,manifestName,error.what());
+    }catch(const std::runtime_error& error){
+        throw resourceFailure(*candidate,manifestName,error.what());
     }
     data=std::move(candidate);
 }
@@ -125,7 +139,7 @@ bool ResourceBundle::contains(const std::string& name) const {return data->files
 const std::string& ResourceBundle::identity() const {return data->contentId;}
 
 fs::path ResourceBundle::path(const std::string& name) const {
-    requireDeclared(data->files,name);
+    requireDeclared(*data,name);
     std::lock_guard<std::mutex> lock(data->cacheMutex);
     return resolvePathUnlocked(*data,name);
 }
@@ -133,7 +147,7 @@ const std::string& ResourceBundle::bytes(const std::string& name) const {
     return *byteData(name);
 }
 std::shared_ptr<const std::string> ResourceBundle::byteData(const std::string& name) const {
-    requireDeclared(data->files,name);
+    requireDeclared(*data,name);
     std::lock_guard<std::mutex> lock(data->cacheMutex);
     return loadBytesUnlocked(*data,name);
 }
@@ -142,7 +156,7 @@ const Json& ResourceBundle::json(const std::string& name) const {
 }
 std::shared_ptr<const Json> ResourceBundle::jsonDocument(const std::string& name) const {
     try{
-        requireDeclared(data->files,name);
+        requireDeclared(*data,name);
         std::lock_guard<std::mutex> lock(data->cacheMutex);
         if(const auto found=data->decoded.find(name);found!=data->decoded.end())return found->second;
         const auto raw=loadBytesUnlocked(*data,name);
@@ -151,7 +165,7 @@ std::shared_ptr<const Json> ResourceBundle::jsonDocument(const std::string& name
         data->decoded.emplace(name,parsed);
         return parsed;
     }
-    catch(const std::exception& error){throw std::runtime_error(name+": "+error.what());}
+    catch(const Json::exception& error){throw resourceFailure(*data,name,error.what());}
 }
 ResourceBundleStats ResourceBundle::statistics() const {
     std::lock_guard<std::mutex> lock(data->cacheMutex);

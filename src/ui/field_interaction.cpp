@@ -25,7 +25,17 @@ void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool co
     treasure.stage=reward.kind==RewardKind::Tactic?TreasureStage::Recipient:TreasureStage::Notice;
     if(fromBackup){treasure.stage=TreasureStage::Recipient;treasure.notice="请选择一名武将学习获得的计策。";}
     else if(treasure.stage==TreasureStage::Recipient)treasure.notice="发现计策，请选择学习的武将。";
-    else treasure.notice=world.claimReward(reward,0,collectWorldTreasure&&!fromBackup)?"获得了奖励。按确认继续。":"物品栏已满，暂时无法领取。";
+    else{
+        const auto result=world.claimReward(reward,0,collectWorldTreasure&&!fromBackup);
+        switch(result){
+        case RewardClaimResult::Granted:treasure.notice="获得了奖励。按确认继续。";break;
+        case RewardClaimResult::BagFull:case RewardClaimResult::KeySlotsFull:
+            treasure.notice="物品栏已满，暂时无法领取。";break;
+        case RewardClaimResult::GoldLimit:treasure.notice="金钱已达上限，暂时无法领取。";break;
+        case RewardClaimResult::AlreadyCollected:treasure.notice="已经领取过这份奖励。";break;
+        default:throw std::logic_error("Unexpected reward result without a recipient");
+        }
+    }
 }
 void FieldInteraction::step(const InputFrame& input){
     switch(request.kind){

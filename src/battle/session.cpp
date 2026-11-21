@@ -4,7 +4,7 @@
 
 namespace tt {
 void BattleSession::reset(){
-    engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.error.clear();engine.soundRequests.clear();
+    engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.soundRequests.clear();
     pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();plannedLoot.reset();engine.lootRewards.clear();
 }
 std::vector<uint16_t> BattleSession::drainSounds(){
@@ -52,7 +52,7 @@ void BattleSession::prepareLoot(const LootProgress& loot){
     plannedLoot=std::move(plan);
 }
 unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot){
-    if(!pending || engine.phase!=BattlePhase::Finished || !engine.error.empty())
+    if(!pending || engine.phase!=BattlePhase::Finished)
         throw std::runtime_error("Battle result is not ready to commit");
     if(party.encode()!=partyAtStart)throw std::runtime_error("Formal party changed during battle");
     if(engine.state.clock.allyCount!=participantCount)

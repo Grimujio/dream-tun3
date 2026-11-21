@@ -100,8 +100,8 @@ int main(int argc,char** argv){try{
     check(flow.talking()&&!flow.battling()&&!flow.freeToMove(),"Authored dialogue did not acquire input");
     flow.step(tt::InputAction::Menu);
     check(flow.talking()&&!flow.fieldInteraction().active()&&Access::position(flow)==origin,"Menu input escaped dialogue ownership");
-    for(unsigned frame=0;frame<300&&!flow.battling()&&flow.failure().empty();++frame)flow.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    check(flow.failure().empty()&&flow.battling()&&!flow.talking()&&!flow.freeToMove(),"Dialogue completion did not transfer input to battle");
+    for(unsigned frame=0;frame<300&&!flow.battling();++frame)flow.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
+    check(flow.battling()&&!flow.talking()&&!flow.freeToMove(),"Dialogue completion did not transfer input to battle");
     tt::WorldSession walking(base);Access::prepare(walking);
     Access::map(walking,262,268);
     Access::placeLeader(walking,4,3);
@@ -127,7 +127,7 @@ int main(int argc,char** argv){try{
     check(walking.terrainCell(4,4)->walkable(),"Progress did not rebuild gate collision");
     walking.step(tt::InputAction::South);
     for(unsigned frame=0;frame<32&&!walking.freeToMove();++frame)walking.step();
-    check(walking.failure().empty()&&Access::position(walking)==tt::Json::array({128,128}),"Normal walking could not cross the opened gate");
+    check(Access::position(walking)==tt::Json::array({128,128}),"Normal walking could not cross the opened gate");
     const tt::MapTerrain wall(1,1,{255});
     check(!wall.at(0,0)->walkable(tt::TravelMode::AllowConditional),"Conditional passage treated a wall as passable");
     std::cout<<"Scene transition checks passed (constructed component, no natural-route claim)\n";return 0;

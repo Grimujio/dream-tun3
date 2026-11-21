@@ -57,7 +57,7 @@ void WorldSession::newGame(){
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
     pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
-    dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();error.clear();lastOperation.clear();lastMessage.clear();
+    dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=lastAudio=0;characterPaletteShift=-7;currentMusic=-1;audioRequests.clear();
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
     freezeWalkAnimation=false;roleVisibility.clear();disabledAnimationRoles.clear();
@@ -107,7 +107,7 @@ bool WorldSession::sceneIsStable() const {
 }
 
 bool WorldSession::freeToMove() const {
-    return flow==Flow::Field&&error.empty()&&sceneIsStable();
+    return flow==Flow::Field&&sceneIsStable();
 }
 std::vector<uint16_t> WorldSession::drainSounds(){std::vector<uint16_t> result;result.swap(audioRequests);return result;}
 void WorldSession::beginBattle(uint16_t argument){
@@ -127,7 +127,6 @@ void WorldSession::battleStep(const InputFrame& input){
     combat.prepareLoot(lootProgress);
     for(auto sound:battleInput.step(input,battleDisplay!=0))requestAudio(sound);
     combat.prepareLoot(lootProgress);
-    if(!combat.runtime().error.empty())throw std::runtime_error("Battle runtime: "+combat.runtime().error);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
     settleBattle();const auto outcome=combat.runtime().outcome;
     if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){flow=Flow::Defeat;eventReady=false;return;}
@@ -185,7 +184,7 @@ void WorldSession::stepScene(const InputFrame& input){
 }
 
 void WorldSession::step(InputActions held){
-    if(!error.empty()||flow==Flow::Defeat)return;
+    if(flow==Flow::Defeat)return;
     try{
         const auto input=inputTracker.sample(held);
         const auto pressed=input.pressed;
@@ -215,6 +214,9 @@ void WorldSession::step(InputActions held){
             break;
         case Flow::Ending:case Flow::WorldMap:case Flow::Defeat:break;
         }
-    }catch(const std::exception& exception){error=exception.what();}
+    }catch(const std::exception& failure){
+        throw std::runtime_error("World step, frame "+std::to_string(frame)+", map "+std::to_string(mapId)+
+            "/"+std::to_string(visualId)+", event "+node+", operation "+lastOperation+": "+failure.what());
+    }
 }
 }

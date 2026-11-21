@@ -56,7 +56,7 @@ int main(int argc,char** argv){try{
     unsigned scenarios=0,renders=0;
     const auto settle=[&]{
         for(unsigned frame=0;frame<180;++frame){
-            world.step(tt::InputActions{});check(world.failure().empty(),"Battle menu world failure: "+world.failure());
+            world.step(tt::InputActions{});
             if(!world.battle().menuPresentation.busy())return;
         }
         throw std::runtime_error("Battle panel transition did not finish");
@@ -75,8 +75,8 @@ int main(int argc,char** argv){try{
         check(world.battleMenu().listIds==std::vector<unsigned>{id},"Authored skill missing from the real tactics menu");
         tap(tt::InputAction::Confirm);check(world.battleMenu().target==0,"Authored healing skill could not target the caster");
         tap(tt::InputAction::Confirm);
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(tt::InputActions{});
-        check(world.failure().empty()&&battle.actionsCompleted==1&&battle.state.units[0].hp>hp&&
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0;++frame)world.step(tt::InputActions{});
+        check(battle.actionsCompleted==1&&battle.state.units[0].hp>hp&&
               battle.state.units[0].mp==mp-skill.mpCost,"Authored skill did not spend MP and resolve healing");
         std::cout<<"PASS authored skill "<<id<<" menu, MP cost, reused visual and health settlement\n";
         return 0;
@@ -144,7 +144,7 @@ int main(int argc,char** argv){try{
         check(world.battleMenu().command==tt::BattleCommandKind::Guard,"Guard did not open on its menu cell");
         tap(tt::InputAction::Confirm);
         for(unsigned frame=0;frame<60&&!world.battle().state.units[0].guarding;++frame)world.step(tt::InputActions{});
-        check(world.battle().state.units[0].guarding&&world.failure().empty(),"Guard did not execute through the menu");
+        check(world.battle().state.units[0].guarding,"Guard did not execute through the menu");
     }
     for(unsigned skill:{13u,4u}){
         const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
@@ -166,8 +166,8 @@ int main(int argc,char** argv){try{
                   "Revival did not select the down ally");
             tap(tt::InputAction::Confirm);
         }
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0&&world.failure().empty();++frame)world.step(tt::InputActions{});
-        check(battle.actionsCompleted==1&&world.failure().empty(),"Targeted skill did not execute");
+        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0;++frame)world.step(tt::InputActions{});
+        check(battle.actionsCompleted==1,"Targeted skill did not execute");
         if(skill==13)check(!battle.state.units[2].down()&&battle.state.units[2].hp>0&&battle.state.units[1].hp==1,
                            "Revive changed the wrong unit");
         else check(battle.state.units[0].hp>1&&battle.state.units[1].hp>1&&battle.state.units[2].down(),
@@ -203,7 +203,7 @@ int main(int argc,char** argv){try{
         check(world.battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,4,0}}),
               "Overlay fixture command rejected");
         unsigned overlap=0;
-        for(unsigned frame=0;frame<2400&&!battle.actionsCompleted&&world.failure().empty();++frame){
+        for(unsigned frame=0;frame<2400&&!battle.actionsCompleted;++frame){
             world.step(tt::InputActions{});
             if(!battle.view.popupKind(0)||!battle.view.popupKind(1))continue;
             const auto image=world.render();
@@ -227,7 +227,7 @@ int main(int argc,char** argv){try{
             ++overlap;
         }
         if(interrupt){check(!world.battling(),"Interrupted overlay case never reached concurrent effects");continue;}
-        check(overlap>=25&&battle.actionsCompleted==1&&world.failure().empty(),
+        check(overlap>=25&&battle.actionsCompleted==1,
               "Concurrent battle overlays did not complete through the real heal command");
         check(!battle.view.popupKind(0)&&!battle.view.popupKind(1)&&status.present(),
               "Completed popups changed the independent status duration");
@@ -249,7 +249,7 @@ int main(int argc,char** argv){try{
         std::array<int,8> offsetX{},offsetY{};
         std::vector<uint8_t> atlas;
         bool cancelled=false;
-        for(;total<3000&&!battle.actionsCompleted&&world.failure().empty();++total){
+        for(;total<3000&&!battle.actionsCompleted;++total){
             if(cancel&&!activeFrames&&!summonFrames){
                 palette=battle.view.colors();
                 atlas=battle.view.tileAtlas();
@@ -276,7 +276,7 @@ int main(int argc,char** argv){try{
                 trace.push_back({total,prelude,effect,tt::test::pixelCrc(world.render())});
         }
         if(cancel){check(cancelled,"Cancellation fixture never reached an active effect");continue;}
-        check(activeFrames&&battle.actionsCompleted==1&&world.failure().empty(),"Skill effect did not complete");
+        check(activeFrames&&battle.actionsCompleted==1,"Skill effect did not complete");
         check(bool(summonFrames)==(skill==71)&&!battle.view.activeSkillEffect()&&!battle.view.summonPreludeActive(),
               "Skill effect left its presentation active");
         std::ofstream capture(output/("skill-effect-"+std::to_string(skill)+".json"));
@@ -288,8 +288,8 @@ int main(int argc,char** argv){try{
     const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
     tt::WorldScenarioTestAccess::prepare(world,input,false);
     const auto formation=world.party().snapshot().formation;
-    for(unsigned frame=0;frame<20000&&world.battling()&&world.failure().empty();++frame)world.step(tt::InputAction::Confirm);
-    check(world.failure().empty()&&!world.battling()&&world.battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
+    for(unsigned frame=0;frame<20000&&world.battling();++frame)world.step(tt::InputAction::Confirm);
+    check(!world.battling()&&world.battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
     check(world.party().snapshot().formation==formation,"Button-driven battle changed formal formation");
     world.newGame();check(world.battleMenu().stage==tt::BattleMenuStage::Ready&&world.battleMenu().listIds.empty(),"New game retained battle menu");
     std::cout<<"PASS "<<scenarios<<" constructed menu/cancel scenarios, "<<renders<<" renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";

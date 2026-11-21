@@ -111,10 +111,10 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         unsigned frames=0;
         if(context=="cast")Access::release(w);
         else if(context=="prepared-scene")Access::action(w,{{"op","commit_scene"}});
-        else if(context=="battle")for(;frames<30000&&w.battling()&&w.failure().empty();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,tt::BattleAttack{target}});w.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});}
+        else if(context=="battle")for(;frames<30000&&w.battling();++frames){unsigned target=4;while(target<8&&(!w.battle().state.units[target].active||!w.battle().state.units[target].hp||(w.battle().state.units[target].outOfFight())))++target;if(target<8)for(auto actor:w.battle().readyAllies())w.battleCommand({actor,tt::BattleAttack{target}});w.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});}
         else if(context=="reaction")for(;frames<2000&&Access::activeMovement(w);++frames)Access::reactionFrame(w);
         else for(;frames<2000&&Access::activeMovement(w);++frames)Access::motionFrame(w);
-        check(!w.battling()&&!w.finished()&&!Access::activeMovement(w)&&w.failure().empty(),"Context did not finish: "+context+" "+w.failure());
+        check(!w.battling()&&!w.finished()&&!Access::activeMovement(w),"Context did not finish: "+context+" ");
         const auto afterAction=w.party().encode(),backup=Access::formationBackup(w);
         Access::setFormation(w,alternate);Access::restoreFormation(w);const auto restored=w.party().encode();
         check(restored.at("records")==afterAction.at("records")&&
@@ -165,10 +165,9 @@ int main(int argc,char** argv){try{
         tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);
         const auto permanent=world.party().encode(),base=world.sceneActors().encode(),fixed=stationary(world.sceneActors());
         bool grid=false,pixel=false,parallel=false,choice=false;world.step(tt::InputActions{});
-        for(unsigned frame=0;frame<6000&&!world.canSave()&&world.failure().empty();++frame){
+        for(unsigned frame=0;frame<6000&&!world.canSave();++frame){
             if(world.message().choice){world.step(tt::InputActions{});world.step(chooseNo?tt::InputAction::South:tt::InputAction::North);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);choice=true;}
             else world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-            check(world.failure().empty(),world.failure());
             if(world.sceneActors().contains("演出任务/actors/姜维")){
                 check(stationary(world.sceneActors())==fixed,"Unaddressed party/NPC/guest changed during named movement");
                 check(world.party().encode()==permanent,"Ensemble changed permanent party");
@@ -185,7 +184,7 @@ int main(int argc,char** argv){try{
                 ++samples;
             }
         }
-        check(world.canSave()&&world.failure().empty()&&grid&&pixel&&parallel&&choice,"Ensemble sequence/choice did not complete");
+        check(world.canSave()&&grid&&pixel&&parallel&&choice,"Ensemble sequence/choice did not complete");
         check(world.sceneActors().encode()==base&&world.party().encode()==permanent,
               "Cast release/end did not restore original scene and permanent party: "
               +tt::Json::diff(base,world.sceneActors().encode()).dump()+" / "
@@ -327,7 +326,7 @@ int main(int argc,char** argv){try{
     auto oldPending=pendingSave;oldPending["field"]["pending_battle"]={{"set",true},{"participants",participants}};
     rejects([&]{tt::WorldSession::fromCheckpoint(content,oldPending);});
     tt::WorldScenarioTestAccess::jump(world,"演出任务/转场清理/出场");
-    for(unsigned frame=0;frame<1000&&(!frame||!world.canSave())&&world.failure().empty();++frame)world.step(tt::InputActions{});
-    check(world.canSave()&&world.failure().empty()&&!world.sceneActors().contains("演出任务/actors/姜维")&&world.party().encode()==party,"Scene transition retained transient cast or altered party");
+    for(unsigned frame=0;frame<1000&&(!frame||!world.canSave());++frame)world.step(tt::InputActions{});
+    check(world.canSave()&&!world.sceneActors().contains("演出任务/actors/姜维")&&world.party().encode()==party,"Scene transition retained transient cast or altered party");
     std::cout<<"PASS native ensemble: two characters and NPC, simultaneous grid/pixel paths incl zero, stationary guest/layout, yes/no choice, explicit/automatic release, scene cleanup, atomic target/backup failure, dynamic bystanders and clean v4 checkpoint; "<<samples<<" observed cast frames\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

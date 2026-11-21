@@ -20,6 +20,9 @@ struct FieldTacticEffect {
     bool allTargets=false;
 };
 enum class RewardKind {Item,Tactic,Cash,Key};
+enum class RewardClaimResult {
+    Granted,AlreadyCollected,BagFull,KeySlotsFull,GoldLimit,RecipientUnavailable,TacticIneligible,TacticKnown,TacticSlotsFull
+};
 struct Reward {
     RewardKind kind=RewardKind::Item;
     unsigned id=0,amount=0;

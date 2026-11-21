@@ -32,7 +32,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
         check(runtime.preferredTarget(slot,{tt::TargetSide::Ally})==slot,"Default ally target was selected using a presentation identity");
     const std::array<unsigned,2> own{84,82},other{82,84};
     std::array<bool,2> queued{};
-    for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2&&runtime.error.empty();++frame){
+    for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2;++frame){
         for(auto slot:runtime.readyAllies())if(slot<queued.size()&&!queued[slot]){
             check(!battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,other[slot],4}}),"Accepted another character's special skill");
             queued[slot]=battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,own[slot],4}});
@@ -40,7 +40,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
         }
         battle.step();
     }
-    check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2&&runtime.error.empty(),"Character specials did not run");
+    check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2,"Character specials did not run");
     runtime.render();
 }
 void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rules,unsigned startingLevel){
@@ -62,7 +62,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
     std::optional<tt::OriginalCharacter> beforeGrowth;
-    for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished&&runtime.error.empty();++frame){
+    for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished;++frame){
         for(auto actor:runtime.readyAllies()){
             if(!cast){
                 cast=battle.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,actor}});
@@ -83,7 +83,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     }
     check(cast,"Resource fixture did not submit healing");
     check(healed,"Resource fixture did not heal the active unit");
-    check(attacked&&runtime.error.empty()&&runtime.phase==tt::BattlePhase::Finished&&
+    check(attacked&&runtime.phase==tt::BattlePhase::Finished&&
           runtime.outcome==tt::BattlePhase::Victory,"Resource fixture did not finish with a victory");
     const auto& unit=runtime.state.units[0];
     check(beforeGrowth.has_value(),"Missing pre-growth resource observation");
@@ -157,10 +157,10 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
     while(runtime.phase==tt::BattlePhase::Opening)battle.step();
-    for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty()&&runtime.error.empty();++frame)battle.step();
+    for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty();++frame)battle.step();
     const auto target=runtime.preferredTarget(0,{});
     check(target&&battle.command({0,tt::BattleAttack{target}}),"Could not queue feedback fixture attack");
-    for(unsigned frame=0;frame<80&&runtime.actionStage()!=tt::BattleActionStage::SwingHit&&runtime.error.empty();++frame)battle.step();
+    for(unsigned frame=0;frame<80&&runtime.actionStage()!=tt::BattleActionStage::SwingHit;++frame)battle.step();
     check(runtime.actionStage()==tt::BattleActionStage::SwingHit,"Controlled playback did not reach contact");
     const unsigned hp=runtime.state.units[*target].hp;
     const auto formal=party.encode();
@@ -190,7 +190,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
           "Attack completed before effects feedback");
     playback.complete=true;
     battle.step();
-    check(runtime.error.empty()&&runtime.actionsCompleted==1&&party.encode()==formal,
+    check(runtime.actionsCompleted==1&&party.encode()==formal,
           "Completion feedback did not finish exactly one attack");
 }
 }
@@ -238,13 +238,13 @@ int main(int argc,char** argv){try{
     rejects([&]{battle.begin(512,0,party,random);});rejects([&]{battle.settle(party);});
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
-    for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished&&battle.runtime().error.empty();++frames){
+    for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished;++frames){
         const auto& runtime=battle.runtime();unsigned target=4;
         while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].outOfFight())))++target;
         if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,tt::BattleAttack{target}});
         battle.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
     }
-    check(battle.runtime().phase==tt::BattlePhase::Finished&&battle.runtime().error.empty(),"Constructed encounter did not finish");
+    check(battle.runtime().phase==tt::BattlePhase::Finished,"Constructed encounter did not finish");
     check(party.encode()==original,"Combat wrote through to the formal roster before commit");
     const auto baseline=party.snapshot();auto edited=party.character(2);edited.hp=edited.hp?edited.hp-1:1;party.replaceRecord(2,edited);
     const auto changed=party.encode();rejects([&]{battle.settle(party);});

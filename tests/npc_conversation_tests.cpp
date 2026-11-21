@@ -24,12 +24,12 @@ struct WorldScenarioTestAccess {
 namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 void stabilize(tt::WorldSession& world){
-    for(unsigned frame=0;frame<1000&&!world.canSave()&&world.failure().empty();++frame)world.step(tt::InputActions{});
-    check(world.failure().empty()&&world.canSave(),"Source NPC opening did not stabilize: "+world.failure());
+    for(unsigned frame=0;frame<1000&&!world.canSave();++frame)world.step(tt::InputActions{});
+    check(world.canSave(),"Source NPC opening did not stabilize");
 }
 void interact(tt::WorldSession& world){
     world.step(tt::InputAction::South);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);world.step(tt::InputActions{});
-    check(world.failure().empty()&&world.talking(),"Real interaction did not open named NPC dialogue: "+world.failure());
+    check(world.talking(),"Real interaction did not open named NPC dialogue");
 }
 }
 int main(int argc,char** argv){try{
@@ -44,13 +44,13 @@ int main(int argc,char** argv){try{
         tt::Content content(root);tt::WorldSession world(content);world.newGame();stabilize(world);
         const auto before=world.sceneActors().actor(actor).position;const auto party=world.party().encode();
         interact(world);std::set<unsigned> segments;bool choice=false,done=false;
-        for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
+        for(unsigned frame=0;frame<5000;++frame){
             if(world.talking()){++observations;segments.insert(world.message().segment);check(!world.canSave(),"NPC dialogue allowed an unstable save");}
             if(world.message().choice){world.step(tt::InputActions{});world.step(no?tt::InputAction::South:tt::InputAction::North);world.step(tt::InputActions{});world.step(tt::InputAction::Confirm);choice=true;}
             else world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
             if(!world.talking()&&world.canSave()&&(mode=="end"||Access::answer(world)!=0)){done=true;break;}
         }
-        check(world.failure().empty()&&done,world.failure().empty()?"Named NPC continuation did not finish":world.failure());
+        check(done,"Named NPC continuation did not finish");
         check(segments==std::set<unsigned>{0,1}&&choice==(mode=="choice"),"NPC segments or choice mode changed");
         check(Access::answer(world)==(mode=="end"?0u:no?2u:1u),"Named NPC follow-up chose the wrong event");
         check(Access::quantity(world)==unsigned(!no&&mode!="end"),"NPC branch reward changed");
@@ -61,7 +61,7 @@ int main(int argc,char** argv){try{
         const auto save=output/("npc-"+std::to_string(scenario)+".json");world.saveFile(save);
         auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
-        check(restored->failure().empty()&&restored->canSave()&&Access::answer(*restored)==Access::answer(world)&&Access::quantity(*restored)==Access::quantity(world),"NPC restoration lost or replayed progress");
+        check(restored->canSave()&&Access::answer(*restored)==Access::answer(world)&&Access::quantity(*restored)==Access::quantity(world),"NPC restoration lost or replayed progress");
         check(restored->sceneActors().actor(actor).position.conversation==group,"Named NPC group changed during restoration");
         if(scenario!=0)continue;
         for(unsigned service=0;service<5;++service){
@@ -74,7 +74,7 @@ int main(int argc,char** argv){try{
             const auto partyBefore=candidate.party().encode();
             const auto inventoryBefore=candidate.observe().at("inventory");
             interact(candidate);bool selected=false,shop=false,finished=false;std::set<unsigned> seen;
-            for(unsigned frame=0;frame<10000&&candidate.failure().empty();++frame){
+            for(unsigned frame=0;frame<10000;++frame){
                 if(candidate.talking()){seen.insert(candidate.message().segment);++serviceObservations;}
                 if(candidate.message().choice){candidate.step(tt::InputActions{});candidate.step(chooseNo?tt::InputAction::South:tt::InputAction::North);candidate.step(tt::InputActions{});candidate.step(tt::InputAction::Confirm);selected=true;}
                 else if(candidate.fieldInteraction().active()){
@@ -95,7 +95,7 @@ int main(int argc,char** argv){try{
                 else candidate.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
                 if(!candidate.talking()&&candidate.canSave()){finished=true;break;}
             }
-            check(candidate.failure().empty()&&finished,"Named service did not finish: "+candidate.failure());
+            check(finished,"Named service did not finish");
             check(shop==(service==1)&&selected==(service>=2),"Named service selected the wrong interaction");
             if(service==0)check(seen==std::set<unsigned>{0,1},"Multi-segment service lost continuation");
             if(service>=2){
@@ -115,9 +115,9 @@ int main(int argc,char** argv){try{
         check(Access::stage(progression,progressGroup)==u8"初次","Conversation did not start at its declared first stage");
         interact(progression);
         check(progression.message().profile.at("segments").size()==1,"First stage chose the wrong profile");
-        for(unsigned frame=0;frame<5000&&!progression.canSave()&&progression.failure().empty();++frame)
+        for(unsigned frame=0;frame<5000&&!progression.canSave();++frame)
             progression.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-        check(progression.canSave()&&progression.failure().empty()&&Access::stage(progression,progressGroup)==u8"再次",
+        check(progression.canSave()&&Access::stage(progression,progressGroup)==u8"再次",
               "Conversation event failed to advance the named stage");
         const auto progressionSave=output/"progression.json";
         progression.saveFile(progressionSave);

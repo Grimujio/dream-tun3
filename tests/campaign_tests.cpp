@@ -45,11 +45,11 @@ void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(m
 template<class Operation>void rejects(Operation action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid campaign state accepted");}
 unsigned value(const tt::WorldSession& world,const std::string& key){return world.storyProgress().variable(u8"补给任务/"+key);}
 void finishTask(tt::WorldSession& world){
-    for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
+    for(unsigned frame=0;frame<5000;++frame){
         world.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
         if((value(world,"领取")||value(world,"失败"))&&world.canSave())return;
     }
-    throw std::runtime_error("Independent task did not return to stable field: "+world.failure());
+    throw std::runtime_error("Independent task did not return to stable field");
 }
 }
 int main(int argc,char** argv){try{
@@ -74,12 +74,12 @@ int main(int argc,char** argv){try{
     bad=checkpoint;bad["version"]=1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
     // Stable input activates the spatial interaction trigger, then ordinary combat runs.
     tt::WorldScenarioTestAccess::faceEntry(*restored);restored->step(tt::InputActions{});restored->step(tt::InputAction::Confirm);restored->step(tt::InputActions{});check(restored->battling(),"Named battle event did not enter battle");
-    for(unsigned frame=0;frame<30000&&(!restored->canSave()||!value(*restored,"战果"))&&restored->failure().empty();++frame)restored->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    check(restored->failure().empty()&&restored->canSave()&&value(*restored,"战果")==1,"Normal-clock task battle did not follow victory branch: "+restored->failure());
+    for(unsigned frame=0;frame<30000&&(!restored->canSave()||!value(*restored,"战果"));++frame)restored->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
+    check(restored->canSave()&&value(*restored,"战果")==1,"Normal-clock task battle did not follow victory branch: ");
     auto defeat=tt::WorldSession::fromCheckpoint(content,checkpoint);tt::WorldScenarioTestAccess::faceEntry(*defeat);defeat->step(tt::InputActions{});defeat->step(tt::InputAction::Confirm);defeat->step(tt::InputActions{});check(defeat->battling(),"Defeat fixture did not enter battle");
     tt::WorldScenarioTestAccess::battleCase(*defeat,true);
-    for(unsigned frame=0;frame<5000&&!defeat->canSave()&&defeat->failure().empty();++frame)defeat->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    check(defeat->failure().empty()&&defeat->canSave()&&value(*defeat,"战果")==2&&!defeat->finished(),"Explicit task defeat did not resume configured branch");
+    for(unsigned frame=0;frame<5000&&!defeat->canSave();++frame)defeat->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
+    check(defeat->canSave()&&value(*defeat,"战果")==2&&!defeat->finished(),"Explicit task defeat did not resume configured branch");
     tt::WorldSession full(content);tt::WorldScenarioTestAccess::prepare(full,true);finishTask(full);
     check(value(full,"领取")==0&&value(full,"失败")==1&&tt::WorldScenarioTestAccess::quantity(full,45)==0,"Full bag incorrectly completed/rewarded task");
     tt::WorldSession conditions(content);tt::WorldScenarioTestAccess::prepare(conditions);

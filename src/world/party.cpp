@@ -3,40 +3,52 @@
 #include <algorithm>
 
 namespace tt {
-bool WorldSession::claimReward(const Reward& reward,CharacterId characterId,bool collectTreasure){
+RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId characterId,bool collectTreasure){
     const auto oldRoster=roster.snapshot();auto candidate=oldRoster;
     const auto oldInventory=inventory;auto candidateInventory=oldInventory;
     const auto oldGold=gold;auto candidateGold=oldGold;
-    try{
-        bool success=false;
-        if(reward.kind==RewardKind::Item)success=candidateInventory.add(reward.id);
-        else if(reward.kind==RewardKind::Tactic){
-            const unsigned id=reward.id;
-            if(!characterId || id>=256)return false;
-            const auto found=candidate.records.find(characterId);
-            if(found==candidate.records.end() || !candidateInventory.canLearn(characterId,id))return false;
-            auto& tactics=found->second.tactics;if(std::find(tactics.begin(),tactics.end(),id)!=tactics.end())return false;
-            const auto empty=std::find(tactics.begin(),tactics.end(),0);if(empty==tactics.end())return false;*empty=uint8_t(id);success=true;
-        }else if(reward.kind==RewardKind::Cash){
-            if(candidateGold>9999999u||reward.amount>9999999u-candidateGold)return false;
-            candidateGold+=reward.amount;success=true;
-        }else success=candidateInventory.addKey(reward.id);
-        if(success){
-            if(collectTreasure){
-                for(const auto& chest:candidateInventory.worldTreasures(mapId)){
-                    if(chest.cell!=interactionCell)continue;
-                    if(chest.collected)return false;
-                    candidateInventory.collectWorldTreasure(mapId,interactionCell);
-                    break;
-                }
-            }
-            inventory=std::move(candidateInventory);
-            gold=candidateGold;
-            roster.restore(std::move(candidate));
-            applyProgress();
+
+    switch(reward.kind){
+    case RewardKind::Item:
+        if(!candidateInventory.add(reward.id))return RewardClaimResult::BagFull;
+        break;
+    case RewardKind::Tactic:{
+        const unsigned id=reward.id;
+        if(!id||id>=256)throw std::logic_error("Invalid reward tactic identity");
+        const auto found=candidate.records.find(characterId);
+        if(found==candidate.records.end())return RewardClaimResult::RecipientUnavailable;
+        if(!candidateInventory.canLearn(characterId,id))return RewardClaimResult::TacticIneligible;
+        auto& tactics=found->second.tactics;
+        if(std::find(tactics.begin(),tactics.end(),id)!=tactics.end())return RewardClaimResult::TacticKnown;
+        const auto empty=std::find(tactics.begin(),tactics.end(),0);
+        if(empty==tactics.end())return RewardClaimResult::TacticSlotsFull;
+        *empty=uint8_t(id);
+        break;}
+    case RewardKind::Cash:
+        if(candidateGold>9999999u||reward.amount>9999999u-candidateGold)return RewardClaimResult::GoldLimit;
+        candidateGold+=reward.amount;
+        break;
+    case RewardKind::Key:
+        if(!candidateInventory.addKey(reward.id))return RewardClaimResult::KeySlotsFull;
+        break;
+    default:
+        throw std::logic_error("Unknown reward kind");
+    }
+    if(collectTreasure){
+        const auto chests=candidateInventory.worldTreasures(mapId);
+        const auto chest=std::find_if(chests.begin(),chests.end(),[&](const auto& entry){return entry.cell==interactionCell;});
+        if(chest!=chests.end()){
+            if(chest->collected)return RewardClaimResult::AlreadyCollected;
+            candidateInventory.collectWorldTreasure(mapId,interactionCell);
         }
-        return success;
+    }
+    try{
+        inventory=std::move(candidateInventory);
+        gold=candidateGold;
+        roster.restore(std::move(candidate));
+        applyProgress();
     }catch(...){inventory=oldInventory;gold=oldGold;roster.restore(oldRoster);throw;}
+    return RewardClaimResult::Granted;
 }
 bool WorldSession::changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement){
     if(!roster.inParty(actor))return false;

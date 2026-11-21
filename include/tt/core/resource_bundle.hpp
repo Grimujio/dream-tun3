@@ -1,9 +1,15 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include <stdexcept>
 #include <string_view>
 
 namespace tt {
 std::string sha256(std::string_view bytes);
+
+class ResourceError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
 
 struct ResourceBundleStats {
     std::uint64_t fileReads=0;

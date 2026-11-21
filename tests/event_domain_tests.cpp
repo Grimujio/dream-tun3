@@ -26,8 +26,8 @@ struct WorldScenarioTestAccess {
     static void fieldEncounterTransition(WorldSession& w){
         fresh(w);const auto palette=w.livePalette;
         w.field.contact=true;w.step(tt::InputActions{});
-        if(!w.battling()||w.battle().phase!=BattlePhase::Opening||!w.failure().empty())
-            throw std::runtime_error("Field contact exposed an intermediate field frame: "+w.failure());
+        if(!w.battling()||w.battle().phase!=BattlePhase::Opening)
+            throw std::runtime_error("Field contact exposed an intermediate field frame: ");
         if(w.livePalette!=palette)throw std::runtime_error("Encounter blackened the field before starting battle");
         w.render();
     }
@@ -62,12 +62,12 @@ struct WorldScenarioTestAccess {
     }
     static void andingCast(WorldSession& w){
         fresh(w);w.startEvent(w.eventEntrance(0,31));
-        for(unsigned i=0;i<3000&&w.failure().empty();++i){
+        for(unsigned i=0;i<3000;++i){
             w.step(i%17?tt::InputActions{}:tt::InputAction::Confirm);
             if(w.talking()&&w.node==u8"主线/区域00事件031/步骤010")break;
         }
-        if(!w.failure().empty()||!w.talking())
-            throw std::runtime_error("Anding dialogue fixture failed: "+w.failure());
+        if(!w.talking())
+            throw std::runtime_error("Anding dialogue fixture failed");
         const auto guest=w.instances.forRole(SceneActorSource::Story,u8"客人");
         if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(SceneActorSource::Story,u8"场景人物1"))
             throw std::runtime_error("Anding guard was not removed for Xiahou Yuan");
@@ -104,7 +104,7 @@ struct WorldScenarioTestAccess {
         fresh(w);auto position=w.leader().position;position.pose=4;position.direction=1;
         w.instances.setPosition(w.leader().name,position);w.startEvent(w.eventEntrance(0,42));
         bool first=false,second=false;
-        for(unsigned frame=0;frame<16000&&w.failure().empty();++frame){
+        for(unsigned frame=0;frame<16000;++frame){
             if(w.battling()){
                 auto& battle=const_cast<OriginalBattle&>(w.battle());
                 for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].knockOut();battle.state.units[i].active=false;}
@@ -127,8 +127,8 @@ struct WorldScenarioTestAccess {
             }
             if(first&&second&&w.freeToMove())break;
         }
-        if(!first||!second||!w.canSave()||!w.failure().empty()||w.presentedPartyRoles!=std::set<std::string>{w.formationRole(0)})
-            throw std::runtime_error("Zhang Liao scene failed to restore field presentation: "+w.failure());
+        if(!first||!second||!w.canSave()||w.presentedPartyRoles!=std::set<std::string>{w.formationRole(0)})
+            throw std::runtime_error("Zhang Liao scene failed to restore field presentation: ");
     }
     static auto& sequence(WorldSession& w){return w.sceneSequence;}
     static auto& falling(WorldSession& w){return w.falling;}
@@ -268,7 +268,7 @@ int main(int argc,char** argv){try{
     Access::fresh(world);const auto profile=Access::conversations(world).begin().value().at("profiles").begin().value();
     Access::message(world,profile);check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
     for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    check(!world.talking()&&world.failure().empty(),"Authored dialogue did not return cleanly");
+    check(!world.talking(),"Authored dialogue did not return cleanly");
     Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
     check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
     auto tap=[&](tt::InputAction key){world.step(tt::InputActions{});world.step(key);};
@@ -317,9 +317,9 @@ int main(int argc,char** argv){try{
     check(world.observe()==before,"A leader listed as its own follower changed movement state");
     Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",tt::Json::array()}});
     check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
-    for(unsigned i=0;i<100&&!world.freeToMove()&&world.failure().empty();++i)world.step(tt::InputActions{});
+    for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
     const auto& walked=Access::leader(world).position;
-    check(world.freeToMove()&&world.failure().empty()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
+    check(world.freeToMove()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
     world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
     Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x809a}});
     check(world.drainSounds()==std::vector<uint16_t>{music.get<uint16_t>(),0x809a},"Music/sound actions did not publish ordered domain requests");

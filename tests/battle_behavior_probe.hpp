@@ -16,7 +16,7 @@ inline Json battleState(const OriginalBattle& battle){
         unit.attackBoost,unit.attackWeaken,unit.defenseBoost,unit.defenseWeaken,unit.haste,unit.slow,unit.type,unit.hp,unit.mp,unit.ailment.icon()}));
     Json paused=Json::array(),ready=Json::array(),queued=Json::array();
     for(unsigned slot=0;slot<8;++slot){paused.push_back(clock.paused(slot));ready.push_back(clock.ready(slot));queued.push_back(clock.queued(slot));}
-    return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},{"error",battle.error},
+    return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},
         {"elapsed",battle.elapsed},{"completed",battle.actionsCompleted},{"gold",battle.goldReward},{"xp",battle.xpReward},
         {"random",battle.random.snapshot()},{"sounds",battle.soundRequests},
         {"party",party},{"identities",state.characterOrder()},{"units",units},

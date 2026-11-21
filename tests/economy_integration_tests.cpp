@@ -29,7 +29,7 @@ struct WorldScenarioTestAccess {
     static void step(WorldSession& w,InputAction action){w.stepFieldInteraction({InputActions{},action});}
     static void stabilize(WorldSession& w){
         w.newGame();
-        for(unsigned frame=0;frame<4000&&!w.freeToMove()&&w.failure().empty();++frame)w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
+        for(unsigned frame=0;frame<4000&&!w.freeToMove();++frame)w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
         check(w.freeToMove()&&w.canSave(),"Opening did not stabilize for economy fixture");
         test::installInventorySlots(w.inventory,{});w.gold=100;
     }
@@ -51,11 +51,11 @@ struct WorldScenarioTestAccess {
         if(!playResult){w.combat.prepareLoot(w.lootProgress);
             if(!w.combat.lootReceipt().empty()){runtime.view.resultLoot(w.combat.lootReceipt().front());lastLootImage=w.render();}}
         w.step(tt::InputActions{});
-        if(playResult)for(unsigned frame=0;frame<2000&&w.battling()&&w.failure().empty();++frame){
+        if(playResult)for(unsigned frame=0;frame<2000&&w.battling();++frame){
             if(runtime.view.lootNotice()&&lastLootImage.empty())lastLootImage=w.render();
             w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
         }
-        check(w.failure().empty()&&!w.battling(),"World settlement failed");
+        check(!w.battling(),"World settlement failed");
         if(!playResult)check(runtime.random.snapshot()==random.snapshot(),"Loot changed combat random");
         return count;
     }

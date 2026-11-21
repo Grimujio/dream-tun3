@@ -2,20 +2,22 @@
 
 ## 当前推进
 
-- 剩余架构任务及前置见 TASKS.md。下一项为 C40，区分领域拒绝、坏数据和程序错误。
+- 剩余架构任务及前置见 TASKS.md。下一项为 C41，类型化音乐与音效请求。
 - 当前没有已确认的架构任务阻断。
 
 ## 实际验证
 
-- 从项目根目录运行声明检查，683 张场景的声明与引用通过。运行开场正式输入路线，9,212 帧通过。使用该工程内的已验收程序和资源组装本地包，清单记录 4,619 个文件。
-- 35 项 Python 检查中 34 项通过，覆盖资源转换、项目路径边界、安装恢复、数据比较与打包。Windows 符号链接用例因当前主机权限跳过，实际 junction 检查通过。
-- 日常脚本、测试和说明中已无停用入口引用，输出保护根据本工程与明确输入选择。证据见 `build/architecture/c39-*.log`；本次未运行外部参考工程或发布。
+- 全部 MinGW Release 目标构建完成。14 项定向 CTest 实际执行并通过，包括 `field_treasure`、`inventory_transaction`、`resource_bundle`、`windows_records`、`party_save`、开场路线、场景和战斗。
+- 满背包领取显示原有提示并保持状态，腾出位置后只领取一次。损坏存档保留当前会话，其他槽仍可读。损坏资源诊断包含包路径、文件名和校验原因。
+- 注入缺失的运行中事件后，异常抵达正式调用边界，包含帧、地图、事件名和底层错误。记录见 `build/architecture/c40-ctest.log`。未运行异机或完整游玩验收。
 
 ## 当前指纹
 
 - 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
 - 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
 - 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
-- `tools/resource_pipeline.py` SHA256 `8448833169953fad86fc62f0ada7e6ee6b85c973f312aa158fa90a7198d734d3`
-- `tools/resource_build.py` SHA256 `1ffc2a4cd406dbb8ff80025cebe85bfe9dbfcdb553e36f4ab23221a5549e0ef3`
-- `build/architecture/c39-package/package-manifest.json` SHA256 `00e13714211f96d5817f6e808ae5e956176a02d34d23b4704b596e39c0142f64`
+- `src/world/session.cpp` SHA256 `ab12735bcdb1ee86326252ab34dffbed1d56152c9a98f2436120e0f2ec0a6bf5`
+- `src/world/party.cpp` SHA256 `862dcd5bc321c9f6e0476b112e244afe9d6d510d5ee120c4828aa15f3f787c25`
+- `src/world/save_slots.cpp` SHA256 `e12382011b18f2860c16e51e075e6782da0725cbbd53039eb6c7d8a40ae564f1`
+- `src/core/resource_bundle.cpp` SHA256 `17db290cbeca101d7b77fb60ecb568ceb1abb8f20968f347a42b033354423427`
+- `build/windows-mingw/tunshi_game.exe` SHA256 `1ee5015327e619a315082cc5d894da063b00e2211e3be995d5109bc28bbd4e01`

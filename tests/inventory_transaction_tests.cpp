@@ -18,7 +18,7 @@ struct WorldScenarioTestAccess {
         const auto tap=[&](tt::InputAction button){world.step(button);world.step(tt::InputActions{});};
         const auto visit=[&](uint16_t map,unsigned event,const std::vector<unsigned>& expected){
             world.newGame();
-            for(unsigned frame=0;frame<8000&&!world.freeToMove()&&world.failure().empty();++frame)
+            for(unsigned frame=0;frame<8000&&!world.freeToMove();++frame)
                 world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
             check(world.freeToMove(),"Opening did not settle before shop fixture");
             // Start the merchant's actual continuation as an isolated fixture.

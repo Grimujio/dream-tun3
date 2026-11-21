@@ -11,7 +11,7 @@ Json readJson(const fs::path& path) {
     std::ifstream file(path);
     if(!file) throw std::runtime_error("Cannot open: "+path.u8string());
     try { Json value; file>>value; return value; }
-    catch(const std::exception& e) { throw std::runtime_error(path.u8string()+": "+e.what()); }
+    catch(const Json::exception& e) { throw std::runtime_error(path.u8string()+": "+e.what()); }
 }
 Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
     const ResourceBundle resources(root);

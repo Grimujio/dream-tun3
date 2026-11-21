@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "tt/app/keyboard.hpp"
 #include "tt/app/frame_pacer.hpp"
+#include "tt/core/save_file.hpp"
 #include "tt/world/session.hpp"
 #include "tt/world/save_slots.hpp"
 #include "../platform/win32_audio.hpp"
@@ -74,7 +75,6 @@ class WindowsApplication {
     }
     void stepWorld(tt::InputActions held){
         world->step(held);
-        if(!world->failure().empty())throw std::runtime_error(world->failure());
         if(recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::Root)returnToTitle();
         recordIO();
         collect();
@@ -86,7 +86,7 @@ class WindowsApplication {
             haveRecordPreviews=true;
             world->setRecordPreviews(recordPreviews);world->recordFeedback(true,"已保存");return true;
         }
-        catch(const std::exception& e){world->recordFeedback(false,e.what());return false;}
+        catch(const tt::SaveError& e){world->recordFeedback(false,e.detail());return false;}
     }
     bool loadSlot(bool emptyStartsNewGame=false){
         if(pendingLoad.valid())return false;
@@ -102,8 +102,8 @@ class WindowsApplication {
             audio.stop();pending.clear();world=std::move(next);recordsFromTitle=false;suppressConfirm=true;pacer.reset();
             world->recordFeedback(true,"已读取");collect();
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
-        }catch(const std::exception& e){
-            if(world)world->recordFeedback(false,e.what());collect();
+        }catch(const tt::SaveError& e){
+            if(world)world->recordFeedback(false,e.detail());collect();
             pacer.reset();suppressConfirm=true;
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 无法读取该存档");
         }

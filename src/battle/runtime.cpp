@@ -7,7 +7,7 @@ OriginalBattle::OriginalBattle(const Content& c,BattlePresentationDriver* driver
     :rules(c.combatCatalog()),view(c),presentationOverride(driver){}
 void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
-    actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};error.clear();goldReward=xpReward=0;elapsed=actionsCompleted=0;
+    actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};goldReward=xpReward=0;elapsed=actionsCompleted=0;
     phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;
     inventory=nullptr;lootRewards.clear();soundRequests.clear();enterActionStage(BattleActionStage::Idle);lastAttackTarget=8;
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
@@ -518,7 +518,7 @@ void OriginalBattle::stepActionRecovery(unsigned actor){
     enterActionStage(BattleActionStage::Retreat);
 }
 void OriginalBattle::step(InputActions pressed){
-    if(!error.empty()||phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
+    if(phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
     try{
         ++elapsed;random.clockStep();
         if(phase==BattlePhase::Opening){if(!view.stepOpening())phase=BattlePhase::Running;return;}
@@ -539,7 +539,8 @@ void OriginalBattle::step(InputActions pressed){
         else stepPresentation(*active);
     }catch(const std::exception& e){
         view.end();
-        error=e.what();
+        throw std::runtime_error("Battle step, formation "+std::to_string(state.kind)+
+            ", frame "+std::to_string(elapsed)+": "+e.what());
     }
 }
 

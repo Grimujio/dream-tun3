@@ -158,16 +158,16 @@ int main(int argc,char** argv){try{
     const std::array<int,7> declared{-1,-1,4,-1,0,-1,8},expected{0,0,4,4,0,0,8};tt::Json turns=tt::Json::array();
     for(size_t i=0;i<declared.size();++i){tt::Json turn={{"end_event",i+1<declared.size()?255:0},{"tokens",tt::Json::array({glyph})}};if(declared[i]>=0)turn["speaker_id"]=declared[i];turns.push_back(turn);}
     Access::dialogue(dialogueWorld,{{"segments",turns}});size_t shown=0;
-    for(unsigned tick=0;tick<1000&&dialogueWorld.talking()&&dialogueWorld.failure().empty();++tick){
+    for(unsigned tick=0;tick<1000&&dialogueWorld.talking();++tick){
         dialogueWorld.step(tick%2?tt::InputAction::Confirm:tt::InputActions{});const auto& dialogue=dialogueWorld.message();if(!dialogueWorld.talking())break;
         check(dialogue.speaker==expected.at(size_t(dialogue.segment)),"Speaker inheritance/reset changed");
         if(size_t(dialogue.segment)==shown&&dialogue.count){check(dialogue.glyphs[0]==glyph.at("value"),"Turn lost its glyph");++shown;}
     }
-    check(shown==expected.size()&&!dialogueWorld.talking()&&dialogueWorld.failure().empty(),"Speaker dialogue did not finish");
+    check(shown==expected.size()&&!dialogueWorld.talking(),"Speaker dialogue did not finish");
     for(bool no:{false,true}){
         Access::message(dialogueWorld,message,true);
         for(unsigned tick=0;tick<12000&&dialogueWorld.talking()&&!dialogueWorld.message().choice;++tick)dialogueWorld.step(tick%2?tt::InputAction::Confirm:tt::InputActions{});
-        check(dialogueWorld.message().choice&&dialogueWorld.failure().empty(),"Dialogue did not reach choice");
+        check(dialogueWorld.message().choice,"Dialogue did not reach choice");
         dialogueWorld.step(tt::InputActions{});dialogueWorld.step(no?tt::InputAction::South:tt::InputAction::North);dialogueWorld.step(tt::InputActions{});dialogueWorld.step(tt::InputAction::Confirm);
         for(unsigned tick=0;tick<12&&dialogueWorld.talking();++tick)dialogueWorld.step(tt::InputActions{});
         check(!dialogueWorld.talking()&&dialogueWorld.observe().at("selector")==unsigned(no),"Choice did not consume selected input");

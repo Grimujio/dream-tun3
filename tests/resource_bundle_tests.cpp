@@ -35,7 +35,15 @@ int main(int argc,char** argv){try{
     check(bundle.contains("sample.json")&&!bundle.contains("undeclared.json"),"Resource presence did not follow declaration");
     write(root/"undeclared.json",data);rejects([&]{bundle.json("undeclared.json");});
     write(root/"sample.json","{\"value\":43}");check(bundle.json("sample.json").at("value")==42,"Loaded JSON was replaced by a cache miss");
-    rejects([&]{tt::ResourceBundle fresh(root);fresh.json("sample.json");});
+    bool located=false;
+    try{tt::ResourceBundle fresh(root);fresh.json("sample.json");}
+    catch(const tt::ResourceError& error){
+        const std::string message=error.what();
+        located=message.find("sample.json")!=std::string::npos&&message.find("Checksum mismatch")!=std::string::npos
+            &&message.find(root.filename().u8string())!=std::string::npos;
+        if(located)std::cout<<message<<'\n';
+    }
+    check(located,"Corrupt resource diagnostic lost its filename, bundle or reason");
     write(root/"sample.json",data+" ");check(bundle.json("sample.json").at("value")==42,"Loaded JSON checksum ran on a cache hit");
     rejects([&]{tt::ResourceBundle fresh(root);fresh.json("sample.json");});
     write(root/"sample.json",data);

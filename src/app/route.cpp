@@ -90,7 +90,6 @@ struct Route {
             const auto state=world.observe();
             trace.push_back({{"frame",frames},{"scheduler_position",lastNode},{"last_operation",state.at("last_operation")},{"map",state.at("map")}});
         }
-        if(!world.failure().empty())throw std::runtime_error(world.failure());
         if(world.finished())throw std::runtime_error("World finished before the requested route completed");
     }
     void settle(bool stopAtShop=false){

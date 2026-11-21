@@ -48,6 +48,25 @@ struct WorldScenarioTestAccess {
     static void discardSlot(WorldSession& world,unsigned slot){world.inventory.discard(slot);}
     static bool pendingInteraction(const WorldSession& world){return world.pendingEvent.has_value();}
     static bool eventFinished(const WorldSession& world){return !world.eventRunning&&!world.interactions.active();}
+    static void internalFailure(WorldSession& world){
+        prepare(world,0x0402,0x0404,228,384,288);
+        world.flow=WorldSession::Flow::Field;
+        world.node="missing-internal-event";
+        world.eventRunning=world.eventReady=true;
+        world.pendingEvent.reset();
+        try{world.step();}
+        catch(const std::runtime_error& error){
+            const std::string message=error.what();
+            if(message.find("World step, frame ")!=std::string::npos&&
+               message.find("map 1026/1028")!=std::string::npos&&
+               message.find("event missing-internal-event")!=std::string::npos){
+                std::cout<<"internal failure: "<<message<<'\n';
+                return;
+            }
+            throw;
+        }
+        throw std::runtime_error("Invalid running event was silently ignored");
+    }
     static void fullBagRetryScenario(WorldSession& world){
         const unsigned cell=228;
         prepare(world,0x0402,0x0404,cell,384,288);
@@ -60,6 +79,8 @@ struct WorldScenarioTestAccess {
         if(!pendingInteraction(world))throw std::runtime_error("Full-bag treasure interaction did not reach its event");
         world.step(tt::InputActions{});
         if(!world.interactions.active())throw std::runtime_error("Full-bag treasure interaction did not open");
+        if(world.interactions.treasureState().notice!="物品栏已满，暂时无法领取。")
+            throw std::runtime_error("Full-bag refusal did not present the inventory notice");
         if(inventory(world)!=before)throw std::runtime_error("Full-bag claim changed inventory state");
         if(collected(world,cell))throw std::runtime_error("Full-bag claim marked the treasure collected");
         world.step(tt::InputAction::Confirm);
@@ -121,6 +142,7 @@ int main(int argc,char** argv){
         }
         // Full-bag claim keeps the treasure unclaimed; a freed slot retries once; repeat interaction finds nothing left.
         tt::WorldScenarioTestAccess::fullBagRetryScenario(world);
+        tt::WorldScenarioTestAccess::internalFailure(world);
         std::cout<<"PASS two field maps, real treasure interaction, closed/open sprites\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

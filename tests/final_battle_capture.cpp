@@ -69,7 +69,7 @@ int main(int argc,char** argv){try{
         std::set<std::string> signatures;std::map<int,unsigned> capturedPhases;
         std::map<unsigned,unsigned> capturedEffects;
         tt::Json captures=tt::Json::array(),commands=tt::Json::array();unsigned ticks=0;
-        for(;ticks<60000&&session.runtime().phase!=tt::BattlePhase::Finished&&session.runtime().error.empty();++ticks){
+        for(;ticks<60000&&session.runtime().phase!=tt::BattlePhase::Finished;++ticks){
             session.prepareLoot(loot);
             const auto& battle=session.runtime();
             const auto signature=tt::Json({int(battle.phase),battle.view.actorFrames(),battle.view.actorOffsetX(),battle.view.actorOffsetY(),
@@ -107,8 +107,8 @@ int main(int argc,char** argv){try{
             }
             session.step(ticks%17==0?tt::InputAction::Confirm:tt::InputActions{});
         }
-        const auto& battle=session.runtime();const bool won=battle.phase==tt::BattlePhase::Finished&&battle.outcome==tt::BattlePhase::Victory&&battle.error.empty();
-        report["battles"].push_back({{"kind",kind},{"ticks",ticks},{"victory",won},{"error",battle.error},
+        const auto& battle=session.runtime();const bool won=battle.phase==tt::BattlePhase::Finished&&battle.outcome==tt::BattlePhase::Victory;
+        report["battles"].push_back({{"kind",kind},{"ticks",ticks},{"victory",won},
             {"actions_completed",battle.actionsCompleted},{"commands",commands},{"captures",captures}});passed=passed&&won;
         if(won)session.settle(party,&loot);
         // Restore only fixture health between independent final-phase samples.

@@ -50,7 +50,7 @@ int main(int argc,char** argv){try{
         if(full)tt::WorldScenarioTestAccess::fullBag(world);
         const auto before=tt::WorldScenarioTestAccess::inventory(world);const auto gold=tt::WorldScenarioTestAccess::gold(world);
         bool done=false,sawTactic=false;
-        for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
+        for(unsigned frame=0;frame<5000;++frame){
             const auto& ui=world.fieldInteraction();
             if(ui.active()){
                 ++observations;
@@ -60,7 +60,7 @@ int main(int argc,char** argv){try{
             world.step(pressed);
             if(world.canSave()&&tt::WorldScenarioTestAccess::state(world).at("state").at("主线/领取")==1){done=true;break;}
         }
-        check(world.failure().empty(),world.failure());check(done&&sawTactic,"Authored reward route did not finish");
+        check(done&&sawTactic,"Authored reward route did not finish");
         const auto after=tt::WorldScenarioTestAccess::inventory(world);
         check(tt::WorldScenarioTestAccess::quantity(world)==unsigned(!full),"Reward full-bag behavior changed");
         check(tt::WorldScenarioTestAccess::gold(world)==gold+cash,"Authored cash reward changed amount");
@@ -74,7 +74,7 @@ int main(int argc,char** argv){try{
         const auto checkpoint=world.checkpoint();const auto save=output/("reward-"+std::to_string(scenario)+".json");
         world.saveFile(save);auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
-        check(restored->canSave()&&restored->failure().empty(),"Reward save did not remain stable");
+        check(restored->canSave(),"Reward save did not remain stable");
         check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
         check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");
     }

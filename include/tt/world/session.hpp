@@ -61,7 +61,6 @@ public:
     void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
     bool battling() const {return flow==Flow::Battle;}
     bool viewingWorldMap() const {return flow==Flow::WorldMap;}
-    const std::string& failure() const {return error;}
     const std::string& eventNode() const {return node;}
     Json observe() const;
     std::vector<uint32_t> render();
@@ -99,7 +98,7 @@ public:
     std::vector<unsigned> craftingMaterials(unsigned first=0) const;
     unsigned craftingMaterialQuantity(unsigned item,unsigned other=0) const;
     InventoryResult craftAtMerchant(unsigned first,unsigned second);
-    bool claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
+    RewardClaimResult claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
 private:
     friend struct WorldScenarioTestAccess;
     friend class InterfaceView;
@@ -150,7 +149,7 @@ private:
     std::array<uint16_t,64> targetPalette{},livePalette{};
     WorldDialogue dialogue;
     unsigned battleDisplay=0;
-    std::string node,error,lastOperation;
+    std::string node,lastOperation;
     uint16_t mapId=0,visualId=0,interactionCell=0;
     uint32_t frame=0,commands=0,gold=0;
     std::set<std::string> visibleSceneObjects;
@@ -181,7 +180,8 @@ private:
     std::optional<SceneOverlay> overlay;
     std::vector<uint8_t> frameArt,choiceArt,reactionArt,fieldContainerArt;
     std::vector<uint8_t> readAsset(const std::string& name) const;
-    Scene loadScene(unsigned map,unsigned visual) const;
+    enum class SceneLookup {Required,SavedReference};
+    Scene loadScene(unsigned map,unsigned visual,SceneLookup lookup=SceneLookup::Required) const;
     void applyMetadata(const Scene& scene,SceneActors& actors,SceneCamera& camera) const;
     void loadNpcs(unsigned map);
     SceneActors planNpcLayout(unsigned map,const SceneActors& actors) const;
@@ -256,6 +256,7 @@ private:
     void restoreEventFormation();
     Json saveContentIdentity() const;
     Json fieldState() const;
+    void restoreCheckpoint(const Json& checkpoint);
     void restoreField(const Json& field);
 };
 }
