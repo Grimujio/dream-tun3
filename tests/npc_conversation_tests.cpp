@@ -29,7 +29,7 @@ void stabilize(tt::WorldSession& world){
 }
 void interact(tt::WorldSession& world){
     world.step(2);world.step(0);world.step(64);world.step(0);
-    check(world.failure().empty()&&world.message().active,"Real interaction did not open named NPC dialogue: "+world.failure());
+    check(world.failure().empty()&&world.talking(),"Real interaction did not open named NPC dialogue: "+world.failure());
 }
 }
 int main(int argc,char** argv){try{
@@ -45,10 +45,10 @@ int main(int argc,char** argv){try{
         const auto before=world.sceneActors().actor(actor).position;const auto party=world.party().encode();
         interact(world);std::set<unsigned> segments;bool choice=false,done=false;
         for(unsigned frame=0;frame<5000&&world.failure().empty();++frame){
-            if(world.message().active){++observations;segments.insert(world.message().segment);check(!world.canSave(),"NPC dialogue allowed an unstable save");}
+            if(world.talking()){++observations;segments.insert(world.message().segment);check(!world.canSave(),"NPC dialogue allowed an unstable save");}
             if(world.message().choice){world.step(0);world.step(no?2:1);world.step(0);world.step(64);choice=true;}
             else world.step(frame%17==0?64:0);
-            if(!world.message().active&&world.canSave()&&(mode=="end"||Access::answer(world)!=0)){done=true;break;}
+            if(!world.talking()&&world.canSave()&&(mode=="end"||Access::answer(world)!=0)){done=true;break;}
         }
         check(world.failure().empty()&&done,world.failure().empty()?"Named NPC continuation did not finish":world.failure());
         check(segments==std::set<unsigned>{0,1}&&choice==(mode=="choice"),"NPC segments or choice mode changed");
@@ -75,7 +75,7 @@ int main(int argc,char** argv){try{
             const auto inventoryBefore=candidate.observe().at("inventory");
             interact(candidate);bool selected=false,shop=false,finished=false;std::set<unsigned> seen;
             for(unsigned frame=0;frame<10000&&candidate.failure().empty();++frame){
-                if(candidate.message().active){seen.insert(candidate.message().segment);++serviceObservations;}
+                if(candidate.talking()){seen.insert(candidate.message().segment);++serviceObservations;}
                 if(candidate.message().choice){candidate.step(0);candidate.step(chooseNo?2:1);candidate.step(0);candidate.step(64);selected=true;}
                 else if(candidate.fieldInteraction().active()){
                     if(!shop&&service==1){
@@ -93,7 +93,7 @@ int main(int argc,char** argv){try{
                     shop=true;candidate.step(frame%4==0?16:0);
                 }
                 else candidate.step(frame%17==0?64:0);
-                if(!candidate.message().active&&candidate.canSave()){finished=true;break;}
+                if(!candidate.talking()&&candidate.canSave()){finished=true;break;}
             }
             check(candidate.failure().empty()&&finished,"Named service did not finish: "+candidate.failure());
             check(shop==(service==1)&&selected==(service>=2),"Named service selected the wrong interaction");

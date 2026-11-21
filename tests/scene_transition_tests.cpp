@@ -5,10 +5,19 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static void prepare(WorldSession& w){
-        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;
+        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.pendingEvent=w.delay=0;
         w.livePalette=w.targetPalette;
     }
     static void action(WorldSession& w,const Json& ins){std::string next;if(!w.executeEventAction(ins,0,next))throw std::runtime_error("Unknown fixture action");}
+    static void dialogueThenBattle(WorldSession& world){
+        world.events["nodes"]["flow.dialogue"]={{"op","dialogue"},{"next","flow.battle"},
+            {"profile",{{"segments",Json::array({{{"end_event",0},{"tokens",Json::array()}}})}}}};
+        world.events["nodes"]["flow.battle"]={{"op","battle"},{"value",0},{"next","flow.end"},
+            {"outcomes",{{"victory","flow.end"},{"defeat","flow.end"}}}};
+        world.events["nodes"]["flow.end"]={{"op","end"}};
+        world.node="flow.dialogue";
+        world.eventRunning=world.eventReady=true;
+    }
     static Json live(const WorldSession& w){return {{"world",w.observe()},{"scene",w.scene.metadata},{"layout",w.scene.layout},{"attributes",w.attributes},{"generation",w.instances.generation()},{"party",w.roster.encode()},{"cast",bool(w.nativeCastBase)}};}
     static auto& pending(WorldSession& w){return w.preparedScene;}
     static auto& npcMaps(WorldSession& w){return w.npcScenes["maps"];}
@@ -61,5 +70,22 @@ int main(int argc,char** argv){try{
     const auto camera=world.observe().at("camera"),position=Access::position(world);
     Access::action(world,{{"op","commit_scene"}});
     check(world.observe().at("camera")==camera&&Access::position(world)==position,"Current-scene refresh reapplied entry placement");
+    // The transition fixture has a ready trigger that intentionally outranks menu entry.
+    tt::Content base(tt::fs::u8path(argv[1]));
+    tt::WorldSession flow(base);Access::prepare(flow);
+    const auto origin=Access::position(flow);
+    flow.step(32);
+    check(flow.interaction().kind==tt::WorldInteractionKind::Menu&&!flow.freeToMove(),"Field did not transfer input to the menu");
+    flow.step(8);
+    flow.step(16);
+    check(flow.freeToMove()&&Access::position(flow)==origin,"Menu cancel did not return control to the field");
+    flow.step(0);
+    Access::dialogueThenBattle(flow);
+    flow.step(0);
+    check(flow.talking()&&!flow.battling()&&!flow.freeToMove(),"Authored dialogue did not acquire input");
+    flow.step(32);
+    check(flow.talking()&&!flow.fieldInteraction().active()&&Access::position(flow)==origin,"Menu input escaped dialogue ownership");
+    for(unsigned frame=0;frame<300&&!flow.battling()&&flow.failure().empty();++frame)flow.step(frame%17==0?64:0);
+    check(flow.failure().empty()&&flow.battling()&&!flow.talking()&&!flow.freeToMove(),"Dialogue completion did not transfer input to battle");
     std::cout<<"Scene transition checks passed (constructed component, no natural-route claim)\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

@@ -8,12 +8,12 @@ uint32_t rgb(unsigned c){auto expand=[](unsigned v){return(v<<5)|(v<<2)|(v>>1);}
 }
 std::vector<uint32_t> WorldSession::render(){
     if(viewingWorldMap())return worldMapPixels;
-    if(gameOver)return std::vector<uint32_t>(320*224,0);
-    if(credits.active)return credits.render();
-    if(narration.active)return narration.render(content);
+    if(flow==Flow::Defeat)return std::vector<uint32_t>(320*224,0);
+    if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
+    if(flow==Flow::Narration)return narration.render(content);
     if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(*this);
     if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(*this);
-    if(inBattle)return interfaceView.battle(combat.runtime(),battleInput.state());
+    if(battling())return interfaceView.battle(combat.runtime(),battleInput.state());
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift=characterPaletteShift;options.palette=livePalette;
     const auto waveLines=fieldWave.displacements(field.definitions.at("field_sine_quarter"));
@@ -77,7 +77,7 @@ std::vector<uint32_t> WorldSession::render(){
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it){unsigned attr,width,height;int ox,oy;if((*it)[2]<7){size_t at=1156+size_t((*it)[2])*10;attr=unsigned(be16(reactionArt,at+6));width=(((reactionArt.at(at+4)>>2)&3)+1)*8;height=((reactionArt.at(at+4)&3)+1)*8;ox=signedWord(be16(reactionArt,at+8));oy=signedWord(be16(reactionArt,at+2));}else{const auto& spec=events.at("reaction_prefix_templates").at((*it)[2]-7);attr=spec.at("attribute");width=spec.at("width");height=spec.at("height");ox=spec.at("x");oy=spec.at("y");}int left=(*it)[0]+ox,top=(*it)[1]+oy;for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;unsigned sx=(attr&0x800)?width-1-x:x,sy=(attr&0x1000)?height-1-y:y,tile=(attr&2047)+(sx/8)*(height/8)+sy/8;if(tile<0x500||tile>=0x524)continue;unsigned value=reactionArt.at(4+(tile-0x500)*32+(sy%8)*4+(sx%8)/2);value=sx&1?value&15:value>>4;if(value&&(!priority(px,py)||(attr&0x8000)))put(px,py,(attr>>13)&3,value);}}
     const auto fallingCommands=falling.commands();
     for(auto command=fallingCommands.rbegin();command!=fallingCommands.rend();++command)drawScenery(*command);
-    if(dialogue.active){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}
+    if(talking()){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}
         for(int y=0;y<=height;++y)for(int x=0;x<=33;++x){bool edge=x==0||x==33;unsigned tile=(y==0||y==height)?(edge?0:1):(edge?2:3);for(unsigned py=0;py<8;++py)for(unsigned px=0;px<8;++px){unsigned sx=x==33?7-px:px,sy=y==height?7-py:py,value=frameArt.at(tile*32+sy*4+sx/2);value=sx&1?value&15:value>>4;if(value)put((x+3)*8+int(px),(top+y)*8+int(py),2,value);}}
         if(!dialogue.opening&&!(dialogue.closing&&!dialogue.waiting))for(size_t i=0;i<48;++i){int glyph=dialogue.glyphs[i];if(glyph<0)continue;const auto& rows=content.dialogueGlyphRows(unsigned(glyph));int row=(int(i/16)+3-dialogue.origin)%3;
             for(int y=0;y<16;++y){unsigned bits=unsigned(std::stoul(rows.at(y).get<std::string>(),nullptr,16));for(int x=0;x<16;++x)put(32+int(i%16)*16+x,(top+1)*8+row*16+y,2,(bits&(1u<<(15-x)))?dialogue.ink[i]:9);}

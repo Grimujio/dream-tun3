@@ -46,14 +46,14 @@ int main(int argc,char** argv){try{
     const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
     bool openingCast=false,victoryCast=false;
     for(;frames<30000&&world.failure().empty();++frames){
-        if(!openingCast&&world.message().active&&world.eventNode()==u8"主线/区域17事件010/步骤013"){
+        if(!openingCast&&world.talking()&&world.eventNode()==u8"主线/区域17事件010/步骤013"){
             // 0xAD638 stages Cao Ren and the guards, then 0xAD660 walks Liu Bei.
             checkActor(world,u8"博望坡曹仁",43,128,192);
             checkActor(world,u8"博望坡曹军士卒一",8,96,224);
             checkActor(world,u8"博望坡曹军士卒二",8,160,224);
             openingCast=true;
         }
-        if(!victoryCast&&world.message().active&&world.eventNode()==u8"主线/区域17事件010/步骤078"){
+        if(!victoryCast&&world.talking()&&world.eventNode()==u8"主线/区域17事件010/步骤078"){
             // 0xAD7F2 sets these positions. Both actors remain for message 148.
             checkActor(world,u8"博望坡曹仁",43,160,128);
             checkActor(world,u8"博望坡夏侯惇",27,192,128);

@@ -9,7 +9,7 @@ void WorldSession::startEvent(uint16_t map,unsigned event) {
     node=entries.at(region).at(trigger);lastEvent=event;commands=0;eventRunning=eventReady=true;savedCameraSpeed=uint8_t(camera.speed());
 }
 void WorldSession::pollEvent() {
-    if(!eventRunning||!eventReady||authoredScriptWalk||motion.busy()||pendingMotion)return;
+    if(flow!=Flow::Field||!eventRunning||!eventReady||authoredScriptWalk||motion.busy()||pendingMotion)return;
     for(int budget=0;budget<256;++budget){
         const auto& ins=events.at("nodes").at(node);lastOperation=ins.at("op");const auto& op=lastOperation;unsigned value=ins.value("value",0u);bool immediate=false;
         if(op=="end"){clearStoryActors();eventRunning=false;pendingEvent=0;camera.setSpeed(savedCameraSpeed);walkSpeed=2;restoreRetainedParty();return;}

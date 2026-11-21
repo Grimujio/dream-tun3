@@ -30,10 +30,10 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="full_screen_message"){
         auto definitions=resources.json("original_narration.json");
         if(definitions.at("schema")!=1)throw std::runtime_error("Unsupported narration schema");
-        narration.begin(definitions.at("messages").at(std::to_string(value)));lastMessage="narration/"+std::to_string(value);eventReady=false;
+        narration.begin(definitions.at("messages").at(std::to_string(value)));lastMessage="narration/"+std::to_string(value);flow=Flow::Narration;eventReady=false;
     }
-    else if(op=="credits"){credits.begin();eventReady=false;}
-    else if(op=="ending_card"){clearStoryActors();restoreRetainedParty();credits.beginEnding();completed=true;eventReady=false;}
+    else if(op=="credits"){credits.begin();flow=Flow::Credits;eventReady=false;}
+    else if(op=="ending_card"){clearStoryActors();restoreRetainedParty();credits.beginEnding();flow=Flow::Ending;eventReady=false;}
     else if(op=="treasure"||op=="select_party_tactic"){
         presentReward(decodeReward(ins.at("reward")),op=="select_party_tactic");
     }
@@ -102,7 +102,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         auto actors=instances;auto nextCamera=camera;
         if(preparedScene){
             if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot commit a scene during movement");
-            clearStoryActors();actors=instances;applyMetadata(candidate,actors,nextCamera);
+            removeStoryCast(actors);applyMetadata(candidate,actors,nextCamera);
         }
         auto npcs=planNpcLayout(destination,actors);
         // Keep the unused workspace tail, as the original transition did.
@@ -111,6 +111,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         const auto palette=WorldView::palette(candidate);
         // All fallible resource/planning work precedes publication. A rejected
         // commit retains the prepared scene so a corrected resource can retry.
+        if(preparedScene)finishStoryCast();
         scene=std::move(candidate);preparedScene.reset();instances=std::move(npcs);camera=std::move(nextCamera);
         mapId=uint16_t(destination);visualId=uint16_t(visual);
         attributes=std::move(terrain);field=std::move(nextField);targetPalette=palette;

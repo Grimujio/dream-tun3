@@ -32,7 +32,7 @@ Json WorldSession::observe() const {
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},{"reaction",reaction.snapshot()},{"visible_scene_objects",visibleSceneObjects},{"screen_overlay",screenOverlay},{"field",field.snapshot()},{"wave",fieldWave.snapshot()},{"pulse",palettePulse.snapshot()},
         {"flash",flash.snapshot()},{"live_palette",livePalette},{"target_palette",targetPalette},{"fade",Json::array({fadeMode,fadeStep,fadeMask,fadeRate,characterPaletteShift})},
         {"audio",audioRequests},{"last_audio",lastAudio},{"music",currentMusic},{"inventory",inventory.snapshot()},
-        {"dialogue",{{"active",dialogue.active},{"from_event",dialogue.fromEvent},{"segment",dialogue.segment},{"token",dialogue.token},{"opening",dialogue.opening},
+        {"dialogue",{{"active",talking()},{"from_event",dialogue.fromEvent},{"segment",dialogue.segment},{"token",dialogue.token},{"opening",dialogue.opening},
             {"closing",dialogue.closing},{"close_frame",dialogue.closeFrame},{"waiting",dialogue.waiting},{"choice",dialogue.choice},{"count",dialogue.count},{"origin",dialogue.origin},
             {"speed",dialogue.speed},{"speaker",dialogue.speaker},{"npc_actor",dialogue.npcActor},{"placement",dialogue.placement},
             {"glyphs",dialogue.glyphs},{"ink",dialogue.ink},{"text_ink",textInk}}}};

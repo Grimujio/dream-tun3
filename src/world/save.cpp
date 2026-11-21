@@ -27,18 +27,13 @@ void sameFields(const Json& value,const Json& shape){
 }
 
 bool WorldSession::canSave() const {
-    if(viewingWorldMap())return false;
     const auto kind=interaction().kind;
     const auto& sceneActors=instances.snapshot().actors;
     const bool temporary=std::any_of(sceneActors.begin(),sceneActors.end(),[](const SceneActor& actor){
         return actor.lifetime==SceneActorLifetime::Transient;
     });
-    const bool stable=(kind==WorldInteractionKind::None||kind==WorldInteractionKind::Menu)
-        &&!preparedScene&&!nativeCastBase&&!temporary&&!pendingMotion&&!motion.busy()
-        &&!gameOver&&!inBattle&&!narration.active&&!credits.active&&!completed&&error.empty()
-        &&!dialogue.active&&!reaction.active()&&!eventRunning&&!camera.busy()
-        &&!fadeMode&&!scriptWalking&&!authoredScriptWalk;
-    if(!stable)return false;
+    const bool menu=flow==Flow::Interaction&&kind==WorldInteractionKind::Menu;
+    if((flow!=Flow::Field&&!menu)||!sceneIsStable()||nativeCastBase||temporary||!error.empty())return false;
     try{
         const auto& actor=leader();
         if(actor.reference.kind!=SceneActorKind::Character

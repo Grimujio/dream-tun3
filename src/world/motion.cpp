@@ -9,7 +9,7 @@ constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
 void WorldSession::beginScriptedWalk(const Json& instruction){
-    if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptWalking||camera.busy()||fadeMode||inBattle)
+    if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptWalking||camera.busy()||fadeMode||battling())
         throw std::runtime_error("Cannot begin leader walking during a scene operation");
     const auto x=int(json_checks::bounded(instruction.at("x"),255));
     const auto y=int(json_checks::bounded(instruction.at("y"),255));

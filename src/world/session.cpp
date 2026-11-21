@@ -66,7 +66,7 @@ void WorldSession::newGame(){
     previousInput=pressed=0;screenOverlay=false;overlay.reset();scriptWalkActors.clear();
     reaction.reset();
     inventory.reset();lootProgress={};field.reset();fieldWave={};palettePulse={};falling={};sceneSequence={};narration.reset();credits.reset();
-    inBattle=gameOver=completed=false;
+    flow=Flow::Field;
     const auto& start=events.at("start");mapId=start.at("map");visualId=start.at("visual");gold=start.at("gold");visibleSceneObjects.clear();
     for(const auto& value:start.at("visible_objects")){
         const auto name=value.get<std::string>();decorations.object(name);
@@ -101,9 +101,13 @@ void WorldSession::applyProgressTo(std::vector<uint8_t>& target,unsigned map,con
         if(treasure.collected)target[treasure.cell]=0x50;
     }
 }
+bool WorldSession::sceneIsStable() const {
+    return !preparedScene&&!reaction.active()&&!eventRunning&&!camera.busy()&&!fadeMode
+        &&!scriptWalking&&!authoredScriptWalk&&!pendingMotion&&!motion.busy();
+}
+
 bool WorldSession::freeToMove() const {
-    return !viewingWorldMap() && !gameOver && !interactions.active() && !inBattle && !narration.active && !credits.active && !completed && error.empty()
-        && !dialogue.active && !reaction.active() && !eventRunning && !camera.busy() && !fadeMode && !scriptWalking && !authoredScriptWalk && !pendingMotion && !motion.busy();
+    return flow==Flow::Field&&error.empty()&&sceneIsStable();
 }
 std::vector<uint16_t> WorldSession::drainSounds(){std::vector<uint16_t> result;result.swap(audioRequests);return result;}
 void WorldSession::beginBattle(uint16_t argument){
@@ -112,7 +116,7 @@ void WorldSession::beginBattle(uint16_t argument){
     if(pendingBattleFormation)combat.beginScripted(mapId,argument,roster,*pendingBattleFormation,seed,&inventory);
     else combat.begin(mapId,argument,roster,seed,&inventory);
     pendingBattleFormation.reset();palettePulse.enabled=false;battleInput.reset();
-    inBattle=true;eventReady=false;requestAudio(combat.runtime().state.music);
+    flow=Flow::Battle;eventReady=false;requestAudio(combat.runtime().state.music);
 }
 void WorldSession::settleBattle(){
     const auto reward=combat.settle(roster,&lootProgress);
@@ -126,57 +130,90 @@ void WorldSession::battleStep(uint8_t held){
     if(!combat.runtime().error.empty())throw std::runtime_error("Battle runtime: "+combat.runtime().error);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
     settleBattle();const auto outcome=combat.runtime().outcome;
-    if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){inBattle=false;gameOver=true;eventReady=false;return;}
+    if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){flow=Flow::Defeat;eventReady=false;return;}
     if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
-    inBattle=false;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));
+    flow=Flow::Field;eventReady=true;requestAudio(events.at("map_music").at(std::to_string(mapId)));
     scene=loadScene(mapId,visualId);std::fill(attributes.begin(),attributes.end(),0);std::copy(scene.attributes.begin(),scene.attributes.end(),attributes.begin());applyProgress();
     targetPalette=WorldView::palette(scene);livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
 }
+void WorldSession::openWorldMap(){
+    const auto atlas=mapId==0?scene:loadScene(0,0);
+    const auto position=mapId==0?std::optional<std::array<int,2>>({leader().position.x,leader().position.y}):std::nullopt;
+    worldMapPixels=renderWorldMap(atlas,position);
+    flow=Flow::WorldMap;
+}
+
+void WorldSession::stepFieldPresentation(uint8_t held){
+    updateMotion();updateNpcRoaming();updateReactions();
+    FieldContext context;context.frame=frame;
+    if(const auto name=instances.forRole(SceneActorSource::Party,formationRole(0))){
+        const auto& player=instances.actor(*name).position;
+        context.player=std::array<uint16_t,2>{uint16_t(player.x),uint16_t(player.y)};
+    }else if(!eventRunning)throw std::runtime_error("Field has no leader outside an event");
+    context.width=unsigned(scene.width);context.height=unsigned(scene.height);context.walkSpeed=walkSpeed;context.held=held;context.eventRunning=eventRunning;context.attributes=&attributes;
+    field.step(context);
+    fieldWave.step(camera.verticalScroll());if(falling.step())requestAudio(0x809f);sceneSequence.step();
+}
+
+void WorldSession::stepScene(uint8_t held){
+    updateCamera();
+    updateEffects();
+    palettePulse.step(uint16_t(frame),targetPalette,livePalette);
+    if(talking())dialogueStep();
+    if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
+    pollEvent();
+    if(flow==Flow::Battle||flow==Flow::Interaction)return;
+    if(freeToMove()){
+        if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||((pressed&64)&&tryCampaignTrigger("interact")))return;
+        if(pressed&64)interact();
+        else if(pressed&32){openFieldMenu();return;}
+        else playerInput(held);
+    }
+    if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
+    if(!eventRunning&&field.contact){
+        field.contact=false;
+        palettePulse.enabled=false;
+        pendingBattleFormation.reset();
+        node=events.at("system_battle");
+        commands=0;
+        eventRunning=eventReady=true;
+        pollEvent();
+        if(battling())return;
+    }
+    stepFieldPresentation(held);
+}
+
 void WorldSession::step(uint8_t held){
-    if(!error.empty() || gameOver)return;
+    if(!error.empty()||flow==Flow::Defeat)return;
     try{
-        pressed=uint8_t(held&~previousInput);previousInput=held;
+        pressed=uint8_t(held&~previousInput);
+        previousInput=held;
         if(viewingWorldMap()){
-            if(pressed&(128|64|32|16)){worldMapPixels.clear();requestAudio(0x806b);}
+            if(pressed&(128|64|32|16)){
+                worldMapPixels.clear();
+                flow=Flow::Field;
+                requestAudio(0x806b);
+            }
             return;
         }
         ++frame;
-        if((pressed&128)&&freeToMove()){
-            const auto atlas=mapId==0?scene:loadScene(0,0);
-            const auto position=mapId==0?std::optional<std::array<int,2>>({leader().position.x,leader().position.y}):std::nullopt;
-            worldMapPixels=renderWorldMap(atlas,position);requestAudio(0x806b);return;
+        switch(flow){
+        case Flow::Field:
+            if((pressed&128)&&freeToMove()){openWorldMap();return;}
+            stepScene(held);break;
+        case Flow::Dialogue:stepScene(held);break;
+        case Flow::Interaction:stepFieldInteraction(held,pressed);break;
+        case Flow::Battle:battleStep(held);break;
+        case Flow::Narration:
+            narration.step();
+            if(!narration.active){flow=Flow::Field;eventReady=true;}
+            break;
+        case Flow::Credits:
+            credits.step(uint16_t(frame));
+            if(!credits.active){flow=Flow::Field;eventReady=true;}
+            break;
+        case Flow::Ending:case Flow::WorldMap:case Flow::Defeat:break;
         }
-        if(inBattle){battleStep(held);return;}
-        if(narration.active){narration.step();if(!narration.active)eventReady=true;return;}
-        if(credits.active){credits.step(uint16_t(frame));if(!credits.active)eventReady=true;return;}
-        if(interactions.active()){stepFieldInteraction(held,pressed);return;}
-        updateCamera();updateEffects();palettePulse.step(uint16_t(frame),targetPalette,livePalette);dialogueStep();
-        if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
-        pollEvent();
-        if(inBattle || interactions.active())return;
-        if(freeToMove()){
-            if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||((pressed&64)&&tryCampaignTrigger("interact")))return;
-            if(pressed&64)interact();
-            else if(pressed&32){openFieldMenu();return;}
-            else playerInput(held);
-        }
-        if(pendingEvent&&!eventRunning)startEvent(mapId,pendingEvent);
-        if(!eventRunning && field.contact){
-            field.contact=false;palettePulse.enabled=false;
-            pendingBattleFormation.reset();
-            node=events.at("system_battle");commands=0;eventRunning=eventReady=true;
-            pollEvent();
-            if(inBattle)return;
-        }
-        updateMotion();updateNpcRoaming();updateReactions();
-        FieldContext context;context.frame=frame;
-        if(const auto name=instances.forRole(SceneActorSource::Party,formationRole(0))){
-            const auto& player=instances.actor(*name).position;
-            context.player=std::array<uint16_t,2>{uint16_t(player.x),uint16_t(player.y)};
-        }else if(!eventRunning)throw std::runtime_error("Field has no leader outside an event");
-        context.width=unsigned(scene.width);context.height=unsigned(scene.height);context.walkSpeed=walkSpeed;context.held=held;context.eventRunning=eventRunning;context.attributes=&attributes;
-        field.step(context);
-        fieldWave.step(camera.verticalScroll());if(falling.step())requestAudio(0x809f);sceneSequence.step();
     }catch(const std::exception& exception){error=exception.what();}
 }
 }

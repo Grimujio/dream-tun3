@@ -28,7 +28,7 @@ void WorldSession::queueRoleMovement(const Json& instruction){
     if(instruction.at("follow_formation")!=true)
         throw std::runtime_error("Scene movement needs an explicit party following policy");
     MovementRequest request;
-    std::optional<SceneActorSource> participantSource;
+    std::set<SceneActorSource> participantSources;
     request.kind=space=="grid"?SceneMotionKind::Grid:SceneMotionKind::Pixel;
     request.options.speed=walkSpeed;
     request.options.freezeGridAnimation=freezeWalkAnimation;
@@ -38,16 +38,14 @@ void WorldSession::queueRoleMovement(const Json& instruction){
         if(!targeted.insert(role).second)throw std::runtime_error("Duplicate movement role: "+role);
         const auto actor=actorForScriptRole(role);
         if(!actor)throw std::runtime_error("Unknown scene movement role: "+role);
-        const auto source=instances.actor(*actor).source;
-        if(participantSource&&*participantSource!=source)throw std::runtime_error("Scene movement mixes actor sources");
-        participantSource=source;
+        participantSources.insert(instances.actor(*actor).source);
         const auto& position=path.at("position");
         if(!position.is_array()||position.size()!=3)throw std::runtime_error("Invalid role movement target");
         request.targets.push_back({*actor,position[0].get<int>(),position[1].get<int>(),position[2].get<uint8_t>()});
     }
     if(request.kind==SceneMotionKind::Grid){
         for(const auto& actor:instances.snapshot().actors)
-            if(participantSource&&actor.source==*participantSource&&actor.followsParty)
+            if(participantSources.count(actor.source)&&actor.followsParty)
                 request.participants.push_back(actor.name);
         for(const auto& target:request.targets)
             if(std::find(request.participants.begin(),request.participants.end(),target.actor)==request.participants.end())

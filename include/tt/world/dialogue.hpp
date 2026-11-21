@@ -4,7 +4,7 @@
 
 namespace tt {
 struct WorldDialogue {
-    bool active=false,fromEvent=false,closing=false,waiting=false,choice=false;
+    bool fromEvent=false,closing=false,waiting=false,choice=false;
     int segment=0,token=0,opening=0,closeFrame=0,count=0,origin=0,speed=0,resultEvent=0;
     int speaker=0,previousPose=0,previousDirection=0,placement=0;
     std::string npcActor;

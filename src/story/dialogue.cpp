@@ -16,7 +16,7 @@ void WorldSession::beginDialogueSegment() {
 }
 
 void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::string& npcActor) {
-    dialogue=WorldDialogue{};dialogue.profile=profile;dialogue.active=true;dialogue.fromEvent=fromEvent;dialogue.speed=fromEvent?3:0;dialogue.npcActor=npcActor;
+    dialogue=WorldDialogue{};dialogue.profile=profile;dialogue.fromEvent=fromEvent;dialogue.speed=fromEvent?3:0;dialogue.npcActor=npcActor;
     if(!npcActor.empty()){
         const auto& npc=instances.actor(npcActor);
         if(npc.reference.kind!=SceneActorKind::Npc)throw std::runtime_error("Dialogue speaker is not an NPC");
@@ -30,17 +30,17 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
     }
     if(fromEvent)eventReady=false;
     beginDialogueSegment();
+    flow=Flow::Dialogue;
 }
 
 void WorldSession::dialogueStep() {
-    if(!dialogue.active)return;
     bool confirm=(pressed&64)!=0;
     if(dialogue.choice){if(pressed&1)selector=0;else if(pressed&2)selector=1;if(!confirm)return;dialogue.choice=false;dialogue.closing=true;dialogue.closeFrame=0;return;}
     if(dialogue.waiting){if(!confirm)return;dialogue.waiting=false;}
     if(dialogue.closing){if(++dialogue.closeFrame<7)return;
         const auto& segment=dialogue.profile.at("segments").at(dialogue.segment);int event=segment.at("end_event");
         if(event==255){++dialogue.segment;beginDialogueSegment();return;}
-        dialogue.active=false;dialogue.resultEvent=event;eventReady=true;
+        flow=Flow::Field;dialogue.resultEvent=event;eventReady=true;
         if(!dialogue.npcActor.empty()){
             auto position=instances.actor(dialogue.npcActor).position;
             position.pose=uint8_t(dialogue.previousPose);position.direction=uint8_t(dialogue.previousDirection);

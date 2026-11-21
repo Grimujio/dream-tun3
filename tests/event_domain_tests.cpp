@@ -62,9 +62,9 @@ struct WorldScenarioTestAccess {
         fresh(w);w.startEvent(0,31);
         for(unsigned i=0;i<3000&&w.failure().empty();++i){
             w.step(i%17?0:64);
-            if(w.dialogue.active&&w.node==u8"主线/区域00事件031/步骤010")break;
+            if(w.talking()&&w.node==u8"主线/区域00事件031/步骤010")break;
         }
-        if(!w.failure().empty()||!w.dialogue.active)
+        if(!w.failure().empty()||!w.talking())
             throw std::runtime_error("Anding dialogue fixture failed: "+w.failure());
         const auto guest=w.instances.forRole(SceneActorSource::Story,u8"客人");
         if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(SceneActorSource::Story,u8"场景人物1"))
@@ -103,13 +103,13 @@ struct WorldScenarioTestAccess {
         w.instances.setPosition(w.leader().name,position);w.startEvent(0,42);
         bool first=false,second=false;
         for(unsigned frame=0;frame<16000&&w.failure().empty();++frame){
-            if(w.inBattle){
+            if(w.battling()){
                 auto& battle=const_cast<OriginalBattle&>(w.battle());
                 for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].knockOut();battle.state.units[i].active=false;}
                 battle.phase=BattlePhase::Finished;battle.outcome=BattlePhase::Victory;
             }
             w.step(frame%17?0:64);
-            if(w.dialogue.active&&(w.node==u8"主线/区域00事件042/步骤018"||w.node==u8"主线/区域00事件042/步骤020")){
+            if(w.talking()&&(w.node==u8"主线/区域00事件042/步骤018"||w.node==u8"主线/区域00事件042/步骤020")){
                 const auto& guard=w.actorForRole(u8"场景人物1");const auto& general=w.actorForRole(u8"同伴5");
                 if(guard.reference.kind!=SceneActorKind::Npc||guard.reference.id!=8||guard.position.x!=128||guard.position.y!=192
                    ||general.reference.kind!=SceneActorKind::Npc||general.reference.id!=27||general.position.x!=160
@@ -262,9 +262,9 @@ int main(int argc,char** argv){try{
     Access::fullBag(world);const auto full=Access::quantity(world,1);
     check(Access::action(world,grant)=="full"&&Access::quantity(world,1)==full,"Full bag grant changed stock or followed success");
     Access::fresh(world);const auto profile=Access::conversations(world).begin().value().at("profiles").begin().value();
-    Access::action(world,{{"op","dialogue"},{"profile",profile}});check(world.message().active&&!world.canSave(),"Authored dialogue did not hold its context");
-    for(unsigned i=0;i<2000&&world.message().active;++i)world.step(i%17==0?64:0);
-    check(!world.message().active&&world.failure().empty(),"Authored dialogue did not return cleanly");
+    Access::action(world,{{"op","dialogue"},{"profile",profile}});check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
+    for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?64:0);
+    check(!world.talking()&&world.failure().empty(),"Authored dialogue did not return cleanly");
     Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
     check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
     auto tap=[&](uint8_t key){world.step(0);world.step(key);};

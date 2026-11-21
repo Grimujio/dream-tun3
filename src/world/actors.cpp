@@ -53,10 +53,27 @@ void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& 
     scene.restore(std::move(candidate));
 }
 
-void WorldSession::clearStoryActors(){
-    restoreNativeCast();
-    for(const auto& name:storyActorNames)if(instances.contains(name))instances.remove(SceneActorSource::Story,name);
+void WorldSession::removeStoryCast(SceneActors& candidate) const {
+    if(nativeCastBase){
+        if(motion.busy()||pendingMotion)throw std::runtime_error("Cannot restore a cast during movement");
+        restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
+    }
+    for(const auto& name:storyActorNames)
+        if(!nativeCastNames.count(name)&&candidate.contains(name))candidate.remove(SceneActorSource::Story,name);
+}
+
+void WorldSession::finishStoryCast(){
+    nativeCastBase.reset();
+    nativeCastNames.clear();
     storyActorNames.clear();
+}
+
+void WorldSession::clearStoryActors(){
+    if(!nativeCastBase&&storyActorNames.empty())return;
+    auto candidate=instances;
+    removeStoryCast(candidate);
+    instances=std::move(candidate);
+    finishStoryCast();
 }
 void WorldSession::restoreRetainedParty(){
     auto candidate=instances;

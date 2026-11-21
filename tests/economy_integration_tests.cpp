@@ -35,7 +35,7 @@ struct WorldScenarioTestAccess {
     // Explicit outcome fixture: the production world/battle commit path is used.
     static unsigned finishBattle(WorldSession& w,BattlePhase outcome,unsigned kind=0,unsigned choice=0,std::optional<uint32_t> seed=std::nullopt,bool enemyEscaped=false,bool playResult=false){
         if(seed)w.lootProgress.random=*seed;
-        w.combat.beginScripted(512,uint16_t(kind),w.roster,{1,0,0,0},CombatRandom::fromRecordedState(uint16_t(choice),0),&w.inventory);w.inBattle=true;
+        w.combat.beginScripted(512,uint16_t(kind),w.roster,{1,0,0,0},CombatRandom::fromRecordedState(uint16_t(choice),0),&w.inventory);w.flow=WorldSession::Flow::Battle;
         auto& runtime=const_cast<OriginalBattle&>(w.battle());
         if(playResult)while(runtime.phase==BattlePhase::Opening)w.combat.step();
         runtime.phase=playResult?BattlePhase::Running:BattlePhase::Finished;runtime.outcome=playResult?BattlePhase::Inactive:outcome;
@@ -50,11 +50,11 @@ struct WorldScenarioTestAccess {
         if(!playResult){w.combat.prepareLoot(w.lootProgress);
             if(!w.combat.lootReceipt().empty()){runtime.view.resultLoot(w.combat.lootReceipt().front());lastLootImage=w.render();}}
         w.step(0);
-        if(playResult)for(unsigned frame=0;frame<2000&&w.inBattle&&w.failure().empty();++frame){
+        if(playResult)for(unsigned frame=0;frame<2000&&w.battling()&&w.failure().empty();++frame){
             if(runtime.view.lootNotice()&&lastLootImage.empty())lastLootImage=w.render();
             w.step(frame%17?0:64);
         }
-        check(w.failure().empty()&&!w.inBattle,"World settlement failed");
+        check(w.failure().empty()&&!w.battling(),"World settlement failed");
         if(!playResult)check(runtime.random.snapshot()==random.snapshot(),"Loot changed combat random");
         return count;
     }

@@ -24,6 +24,7 @@ namespace tt {
 // The roster owns persistent characters. Named scene instances own all active
 // geometry; movement and presentation refer to those instances by name.
 class WorldSession {
+    enum class Flow {Field,Dialogue,Interaction,Battle,Narration,Credits,Ending,WorldMap,Defeat};
 public:
     explicit WorldSession(const Content& content);
     WorldSession(const WorldSession&)=delete;
@@ -39,7 +40,7 @@ public:
     void openLoadRecords();
     void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
-    bool finished() const {return gameOver||completed;}
+    bool finished() const {return flow==Flow::Defeat||flow==Flow::Ending;}
     void step(uint8_t held);
     bool freeToMove() const;
     const PartyRoster& party() const {return roster;}
@@ -48,14 +49,15 @@ public:
     const Campaign& storyProgress() const {return campaign;}
     std::vector<uint8_t> terrainWithStoryProgress() const;
     const WorldDialogue& message() const {return dialogue;}
+    bool talking() const {return flow==Flow::Dialogue;}
     const OriginalBattle& battle() const {return combat.runtime();}
     const WorldInteraction& interaction() const {return interactions.current();}
     const FieldInteraction& fieldInteraction() const {return interactions;}
     const BattleMenuState& battleMenu() const {return battleInput.state();}
     std::optional<RecordRequest> takeRecordRequest(){return interactions.takeRecordRequest();}
     void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
-    bool battling() const {return inBattle;}
-    bool viewingWorldMap() const {return !worldMapPixels.empty();}
+    bool battling() const {return flow==Flow::Battle;}
+    bool viewingWorldMap() const {return flow==Flow::WorldMap;}
     const std::string& failure() const {return error;}
     const std::string& eventNode() const {return node;}
     Json observe() const;
@@ -164,7 +166,7 @@ private:
     uint16_t delay=0,pendingEvent=0;
     bool eventRunning=false,eventReady=true;
     bool scriptWalking=false,authoredScriptWalk=false;
-    bool inBattle=false,gameOver=false,completed=false;
+    Flow flow=Flow::Field;
     uint8_t previousInput=0,pressed=0;
     bool screenOverlay=false;
     std::set<std::string> scriptWalkActors;
@@ -213,6 +215,8 @@ private:
     void queueRoleMovement(const Json& instruction);
     void queueRoleStep(const Json& instruction);
     void clearStoryActors();
+    void removeStoryCast(SceneActors& candidate) const;
+    void finishStoryCast();
     void stageNativeCast(const Json& operations);
     void restoreNativeCast();
     void beginNamedMovement(const Json& instruction);
@@ -236,6 +240,10 @@ private:
     void openMerchant(const std::string& shelfId);
     void presentReward(const Reward& reward,bool fromBackup=false,bool collectTreasure=true);
     void stepFieldInteraction(uint8_t held,uint8_t pressed);
+    void openWorldMap();
+    void stepScene(uint8_t held);
+    void stepFieldPresentation(uint8_t held);
+    bool sceneIsStable() const;
     bool changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement);
     void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);

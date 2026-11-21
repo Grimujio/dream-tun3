@@ -5,33 +5,39 @@
 namespace tt {
 void WorldSession::openFieldMenu(){
     interactions.openMenu();
+    flow=Flow::Interaction;
     palettePulse.suspend();
 }
 
 void WorldSession::openLoadRecords(){
     interactions.openLoadRecords();
+    flow=Flow::Interaction;
     palettePulse.suspend();
 }
 
 void WorldSession::openRecords(RecordAction action){
     interactions.openRecords(action);
+    flow=Flow::Interaction;
     palettePulse.suspend();
 }
 
 void WorldSession::openMerchant(const std::string& shelfId){
     interactions.openShop(shelfId);
+    flow=Flow::Interaction;
     eventReady=false;
 }
 
 void WorldSession::presentReward(const Reward& reward,bool fromBackup,bool collectTreasure){
     eventReady=false;
     interactions.openTreasure(reward,fromBackup,collectTreasure);
+    flow=Flow::Interaction;
 }
 
 void WorldSession::stepFieldInteraction(uint8_t held,uint8_t pressed){
     const auto kind=interactions.current().kind;
     interactions.step(held,pressed);
     if(interactions.active())return;
+    flow=Flow::Field;
     switch(kind){
     case WorldInteractionKind::Menu:palettePulse.resume();break;
     case WorldInteractionKind::Shop:

@@ -26,11 +26,11 @@ int main(int argc,char** argv){try{
     bool spoke=false,returned=false;unsigned frame=0;
     for(;frame<5000&&world.failure().empty();++frame){
         world.step(frame%17==0?64:0);
-        if(world.message().active&&tt::WorldScenarioTestAccess::lastMessage(world)==dialogue){
+        if(world.talking()&&tt::WorldScenarioTestAccess::lastMessage(world)==dialogue){
             check(world.message().profile==graph.at("dialogues").at(dialogue),"Edited opening resolved wrong dialogue");
             check(world.render().size()==320*224,"Edited opening cannot render");spoke=true;
         }
-        if(spoke&&!world.message().active&&world.eventNode().find(u8"/改编开场/")==std::string::npos){returned=true;break;}
+        if(spoke&&!world.talking()&&world.eventNode().find(u8"/改编开场/")==std::string::npos){returned=true;break;}
     }
     check(world.failure().empty(),world.failure());check(spoke&&returned,"Named opening did not speak/wait/return");
     check(world.party().snapshot().formation[0]==1&&!world.party().inParty(8),"Opening edit injected recruitment");

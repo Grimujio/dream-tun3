@@ -89,7 +89,7 @@ void WorldSession::togglePartyRank(size_t seat){
     publishPartyRoster(std::move(candidate));
 }
 void WorldSession::setEventFormation(const Json& members){
-    if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptWalking||camera.busy()||reaction.active()||inBattle)throw std::runtime_error("Cannot change formal formation during a scene operation");
+    if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptWalking||camera.busy()||reaction.active()||battling())throw std::runtime_error("Cannot change formal formation during a scene operation");
     if(!members.is_array()||members.size()!=PartyRoster::formationCapacity)throw std::runtime_error("Invalid event formation");
     std::array<CharacterId,PartyRoster::formationCapacity> formation{};
     for(size_t seat=0;seat<formation.size();++seat)formation[seat]=unsigned(json_checks::bounded(members.at(seat),255));
