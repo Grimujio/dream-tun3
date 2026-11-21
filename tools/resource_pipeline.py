@@ -19,11 +19,19 @@ def safe(root, relative):
     return path
 
 
-def output_directory(path, source, *, allow_existing=False):
+def protect_project_inputs(path, *inputs):
     path = path.resolve()
-    for protected in (ROOT / 'content', ROOT.parent / 'handoff', source.resolve()):
-        if path == protected or path.is_relative_to(protected) or protected.is_relative_to(path):
+    project = ('content', 'editable_assets', 'src', 'include', 'tools', 'tests',
+               'docs', 'schemas', 'patches', 'third_party', '.git', '.github')
+    protected = [ROOT / name for name in project] + [entry.resolve() for entry in inputs]
+    for entry in protected:
+        if path.is_relative_to(entry) or entry.is_relative_to(path):
             raise ValueError(f'Output overlaps protected source: {path}')
+    return path
+
+
+def output_directory(path, source, *, allow_existing=False):
+    path = protect_project_inputs(path, source)
     if not allow_existing and path.exists() and any(path.iterdir()):
         raise ValueError(f'Output must be empty: {path}')
     return path

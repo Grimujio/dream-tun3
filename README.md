@@ -164,7 +164,7 @@ python tools/package_game.py --executable build/windows-mingw/tunshi_game.exe --
 
 打包工具把程序、编译资源和许可文件整理到新目录，并生成 `package-manifest.json`。MinGW 静态运行库通知通过 `--runtime-license` 随包收录。
 
-`tunshi_inspect` 提供资源与规则检查入口；`tunshi_route` 执行普通游戏输入路线并生成状态与战斗报告；`final_battle_capture` 提供高等级最终战构造采样。`tools/t9_verify.py` 按指定层和计划组织验收检查。Windows 冒烟检查使用各自输出目录保存截图、报告与测试存档。
+`tunshi_inspect` 提供资源与规则检查入口；`tunshi_route` 执行普通游戏输入路线并生成状态与战斗报告；`final_battle_capture` 提供高等级最终战构造采样。Windows 冒烟检查使用各自输出目录保存截图、报告与测试存档。
 
 开发目标见 [TASKS.md](TASKS.md)，单提交架构执行规则见 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)，实现、验证范围与资源指纹见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。第三方组件的版权与许可证位于 [third_party/](third_party/)，并由资源与打包流程整理到交付目录。
 

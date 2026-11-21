@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import resource_pipeline as pipeline
@@ -37,6 +38,17 @@ class PipelineTests(unittest.TestCase):
             (root / 'keep').write_text('user edits')
             with self.assertRaises(ValueError):
                 pipeline.output_directory(root, pipeline.ROOT / 'editable_assets/graphics')
+
+    def test_output_path_depends_on_project_and_selected_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            project = root / 'checkout'
+            selected = root / 'selected-assets'
+            with patch.object(pipeline, 'ROOT', project):
+                for forbidden in (project / '.git/resources', project / 'schemas/output', selected/'nested'):
+                    with self.assertRaisesRegex(ValueError, 'protected source'):
+                        pipeline.output_directory(forbidden, selected, allow_existing=True)
+                self.assertEqual(pipeline.output_directory(root/'handoff', selected), root/'handoff')
 
     def make_source(self, root):
         data = bytes(range(32))

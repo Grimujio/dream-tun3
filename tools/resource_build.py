@@ -10,7 +10,7 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
-from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_directory
+from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_directory, protect_project_inputs
 from editable_assets import compiled_files
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
@@ -449,8 +449,7 @@ def real_directory_target(path, label):
 
 def install(build_dir,target):
     target=real_directory_target(target, 'Install target');build_dir=build_dir.resolve()
-    for protected in (ROOT/'content',ROOT/'editable_assets',ROOT/'src',ROOT/'include',ROOT/'tools',ROOT/'tests',ROOT/'docs',ROOT/'patches',ROOT.parent/'.git',ROOT.parent/'handoff',build_dir):
-        if target==protected or target.is_relative_to(protected) or protected.is_relative_to(target):raise ValueError('Install target overlaps protected source/build')
+    target=protect_project_inputs(target, build_dir)
     manifest_bytes=(build_dir/'build-manifest.json').read_bytes()
     manifest=validated_manifest(json.loads(manifest_bytes))
     staging=target.parent/(target.name+'.staging-'+uuid.uuid4().hex)
@@ -484,8 +483,7 @@ def rollback(receipt_path):
     receipt=read_json(receipt_path);target=real_directory_target(receipt['target'], 'Rollback target')
     if receipt.get('schema')!=1 or receipt_path.parent.resolve()!=target.parent or receipt_path.name!=target.name+'.install-receipt.json':
         raise ValueError('Receipt does not belong to the named install target')
-    for protected in (ROOT/'content',ROOT/'editable_assets',ROOT/'src',ROOT/'include',ROOT/'tools',ROOT/'tests',ROOT/'docs',ROOT/'patches',ROOT.parent/'.git',ROOT.parent/'handoff'):
-        if target==protected or target.is_relative_to(protected) or protected.is_relative_to(target):raise ValueError('Rollback overlaps protected source')
+    target=protect_project_inputs(target)
     backup=real_directory_target(receipt['backup'], 'Rollback backup') if receipt['backup'] else None
     if backup is not None and (backup.parent!=target.parent or not backup.name.startswith(target.name+'.backup-') or not backup.is_dir()):
         raise ValueError('No valid previous install to restore')
