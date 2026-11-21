@@ -19,7 +19,6 @@ void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& 
         x+=width;
     }
 }
-Json panelNumber(const std::string& text){Json glyphs=Json::array();for(unsigned char c:text)glyphs.push_back(0x10000u+c);return glyphs;}
 void characterSprite(std::vector<uint32_t>& out,const SpriteBank& images,const std::string& frame,int left,int top,const std::vector<bool>* foreground=nullptr){
     for(const auto& part:images.frame(frame).at("parts"))for(unsigned y=0;y<part.at("height").get<unsigned>();++y)for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
         const int dx=left+part.at("x").get<int>()+int(x),dy=top+part.at("y").get<int>()+int(y);
@@ -67,6 +66,82 @@ struct Plane {
     void name(unsigned id,unsigned tile){if(id&&id<data.at("item_names").size())text(data.at("item_names").at(id),tile);}
     void item(unsigned id,unsigned quantity,unsigned tile,int x,int y,bool muted=false){name(id,tile);unsigned type=id<512?data.at("shop").at("types").at(id).get<unsigned>()&15:0;if(id&&type&&type<=12)map(data.at("shop").at("icons"),2,2,x,y,(type-1)*4,muted&&!(type>=10&&type<=11)?0x2000:0);if(quantity)number(quantity,2,x+11,y,muted&&!(type>=10&&type<=11)?1:0,true);}
 };
+
+class ShopCanvas {
+public:
+    enum class Caption {Actions,Stock,BuyQuantity,SellQuantity,Total};
+    enum class Comparison {Increase,Same,Decrease};
+
+    ShopCanvas(const Content& content,const Json& definitions,
+               const std::map<std::string,std::vector<uint8_t>>& banks,bool forge=false)
+        :plane(content,definitions,banks,true),shop(definitions.at("shop")),numberBank(forge?1u:0u){}
+
+    void frame(int x,int y,unsigned width,unsigned height){
+        plane.frame(column(x),row(y),width/8,height/8);
+    }
+    void clear(int x,int y,unsigned width,unsigned height){
+        plane.clear(column(x),row(y),width/8,height/8);
+    }
+    void caption(Caption caption,int x,int y){
+        const auto& words=shop.at("maps");
+        switch(caption){
+        case Caption::Actions:plane.map(words,6,2,column(x),row(y));break;
+        case Caption::Stock:plane.map(words,6,2,column(x),row(y),12);break;
+        case Caption::BuyQuantity:plane.map(words,8,2,column(x),row(y),40);break;
+        case Caption::SellQuantity:plane.map(words,8,2,column(x),row(y),64);break;
+        case Caption::Total:plane.map(words,4,2,column(x),row(y),56);break;
+        }
+    }
+    void currency(int x,int y){plane.map(shop.at("currency"),1,2,column(x),row(y));}
+    void minus(int x,int y){plane.map(plane.data.at("menu").at("minus"),1,2,column(x),row(y));}
+    void number(unsigned value,unsigned digits,int right,int y){
+        plane.number(value,digits,column(right),row(y),numberBank);
+    }
+    void itemIcon(unsigned encodedType,int x,int y){
+        const unsigned type=encodedType&15;
+        if(type&&type<=12)plane.map(shop.at("icons"),2,2,column(x),row(y),(type-1)*4);
+    }
+    void comparison(Comparison result,int x,int y){
+        plane.map(shop.at("compare"),2,2,column(x),row(y),static_cast<unsigned>(result)*4);
+    }
+    void listName(unsigned item,unsigned visibleRow,int x,int y){
+        plane.name(item,0x200+visibleRow*16);
+        plane.map(shop.at("list_map"),8,2,column(x),row(y),visibleRow*16);
+    }
+    void quantityName(unsigned item,int x,int y){
+        plane.name(item,0x260);
+        plane.map(shop.at("quantity_map"),8,2,column(x),row(y));
+    }
+    std::vector<uint32_t> render() const{return plane.render();}
+    std::vector<bool> foreground() const{
+        std::vector<bool> result(256*224,false);
+        for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){
+            const unsigned attr=plane.front[(y/8)*32+x/8];
+            result[y*256+x]=(attr&0x8000)&&plane.pixel(attr,x&7,y&7);
+        }
+        return result;
+    }
+    void portrait(std::vector<uint32_t>& image,const SpriteBank& sprite,const char* name,int x,int y,
+                  const std::vector<bool>& foreground)const{
+        characterSprite(image,sprite,name,x-32,y,&foreground);
+    }
+    void text(std::vector<uint32_t>& image,const Json& glyphs,int x,int y,bool selectedMaterial=false)const{
+        panelText(plane.content,image,glyphs,x,y,selectedMaterial?0xffdf70:plane.palette[2]);
+    }
+    void multiplier(std::vector<uint32_t>& image,int x,int y)const{
+        text(image,Json::array({0x10000u+'x'}),x,y);
+    }
+    void cursor(std::vector<uint32_t>& image,int x,int y,unsigned frame,bool blink=true)const{
+        plane.cursor(image,x-32,y,frame,blink);
+    }
+private:
+    static int column(int x){return (x-32)/8;}
+    static int row(int y){return y/8;}
+    Plane plane;
+    const Json& shop;
+    unsigned numberBank;
+};
+
 }
 InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBundle(c).json("original_interface.json")),characterResources(c.characterResources()){
     const ResourceBundle resources(c);
@@ -220,84 +295,154 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     if(menu.page==MenuPage::Tactics&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+12&&(w.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,114+((menu.armed-menu.first)/2)*16,w.frame,false);
     return out;
 }
-std::vector<uint32_t> InterfaceView::shop(const WorldSession& w)const{
-    const auto& shop=w.interactions.shopState();
-    if(shop.forge&&shop.stage!=ShopStage::Action)return crafting(w);
-    Plane v(content,definitions,banks,true);const auto& a=definitions.at("shop");v.frame(1,1,15,3);v.frame(17,1,13,3);v.frame(1,5,29,3);v.frame(1,9,21,11);v.frame(23,9,7,11);v.frame(1,21,29,5);v.map(a.at("maps"),6,2,3,2);v.map(a.at("maps"),6,2,24,10,12);v.number(w.gold,7,28,2);v.map(a.at("currency"),1,2,29,2);
-        auto rows=w.interactions.shopRows();unsigned first=shop.first,id=w.interactions.shopItem();if((shop.stage!=ShopStage::Action)){for(unsigned i=0;i<5&&first+i<rows.size();++i){unsigned value=shop.sell?w.bagEntry(rows[first+i]).item:rows[first+i];const auto item=value?w.inventory.items().find(value):w.inventory.items().end();v.name(value,0x200+i*16);v.map(a.at("list_map"),8,2,5,10+i*2,i*16);if(item!=w.inventory.items().end()){unsigned type=item->second.type&15;if(type&&type<=12)v.map(a.at("icons"),2,2,3,10+i*2,(type-1)*4);v.number(item->second.price>>(shop.sell?1:0),5,19,10+i*2);v.map(a.at("currency"),1,2,20,10+i*2);}}v.number(id?w.inventory.quantity(id):0,5,29,12);}
-    if(shop.stage==ShopStage::Quantity){v.clear(3,10,18,10);v.name(id,0x260);v.map(a.at("quantity_map"),8,2,5,10);unsigned type=id?a.at("types").at(id).get<unsigned>()&15:0;if(type&&type<=12)v.map(a.at("icons"),2,2,3,10,(type-1)*4);v.map(a.at("maps"),8,2,3,13,40+(shop.sell?24:0));v.map(a.at("maps"),4,2,3,16,56);v.number(w.interactions.shopPrice(),5,19,10);v.number(shop.quantity,2,20,13);v.number(w.interactions.shopPrice()*shop.quantity,7,19,16);v.map(a.at("currency"),1,2,20,10);v.map(a.at("currency"),1,2,20,16);}
-    unsigned mask=shop.stage==ShopStage::Action||!id?0:id<=48?127:id<=352?a.at("definitions").at(id*12+11).get<unsigned>():0;
-    std::array<uint8_t,8> actorIds{};
-    for(unsigned i=0;i<8;++i)actorIds[i]=w.formalSprite(i);
-    const unsigned spacing=imageSpacing(actorIds);
-    auto highlighted=[&](size_t seat){
-        const auto characterId=w.rewardRecipient(seat,false);
-        if(!characterId)return false;
-        const unsigned profile=w.inventory.equipmentActor(characterId);
-        return profile<=32 && (mask&(1u<<(profile-1)))!=0;
-    };
-    auto defense=[&](unsigned item){return a.at("definitions").at(item*12+2).get<unsigned>()*256+a.at("definitions").at(item*12+3).get<unsigned>();};
-    if((shop.stage!=ShopStage::Action)&&id>48&&id<=352)for(unsigned i=0;i<8;++i){const auto* character=w.formalCharacter(i);if(!character||!highlighted(i))continue;const auto& gear=character->equipment;int comparison=2;if(id<=176)comparison=id==gear[0]?0:id>gear[0]?1:-1;else if(id<=336){unsigned field=id<=240?1:id<=288?2:3;unsigned old=defense(gear[field]),value=defense(id);comparison=value==old?0:value>old?1:-1;}else if(id==gear[4]||id==gear[5])comparison=0;if(comparison!=2)v.map(a.at("compare"),2,2,2+(i*spacing)/8,24,comparison>0?0:comparison==0?4:8);}
-    auto out=v.render();std::vector<bool> foreground(256*224,false);
-    for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){const unsigned attr=v.front[(y/8)*32+x/8];foreground[y*256+x]=(attr&0x8000)&&v.pixel(attr,x&7,y&7);}
-    for(unsigned i=0;i<8;++i){
-        const unsigned actor=w.formalSprite(i);
-        const bool alt=highlighted(i)&&((w.frame&15)>7);
-        if(const auto* images=imagesForWorld(actor))characterSprite(out,*images,alt?"shop_second":"shop_first",16+i*spacing,176-(alt?2:0),&foreground);
+std::vector<uint32_t> InterfaceView::shop(const WorldSession& world)const{
+    const auto& state=world.interactions.shopState();
+    if(state.forge&&state.stage!=ShopStage::Action)return crafting(world);
+
+    using Caption=ShopCanvas::Caption;
+    using Comparison=ShopCanvas::Comparison;
+    ShopCanvas view(content,definitions,banks);
+    const auto& assets=definitions.at("shop");
+    view.frame(40,8,120,24);
+    view.frame(168,8,104,24);
+    view.frame(40,40,232,24);
+    view.frame(40,72,168,88);
+    view.frame(216,72,56,88);
+    view.frame(40,168,232,40);
+    view.caption(Caption::Actions,56,16);
+    view.caption(Caption::Stock,224,80);
+    view.number(world.gold,7,256,16);
+    view.currency(264,16);
+
+    const auto rows=world.interactions.shopRows();
+    const unsigned first=state.first,selected=world.interactions.shopItem();
+    if(state.stage!=ShopStage::Action){
+        for(unsigned row=0;row<5&&first+row<rows.size();++row){
+            const unsigned item=state.sell?world.bagEntry(rows[first+row]).item:rows[first+row];
+            const auto info=item?world.inventory.items().find(item):world.inventory.items().end();
+            const int y=80+16*int(row);
+            view.listName(item,row,72,y);
+            if(info==world.inventory.items().end())continue;
+            view.itemIcon(info->second.type,56,y);
+            view.number(info->second.price>>(state.sell?1:0),5,184,y);
+            view.currency(192,y);
+        }
+        view.number(selected?world.inventory.quantity(selected):0,5,264,96);
     }
-    const auto& labels=w.economy.labels();
-    panelText(content,out,labels.at("forge"),120,16,v.palette[2]);
-    panelText(content,out,labels.at("cost"),176,16,v.palette[2]);
-    v.cursor(out,shop.forge?72:8+(shop.sell?32:0),16,w.frame,shop.stage==ShopStage::Action);
-    if(shop.stage==ShopStage::Items)v.cursor(out,8,80+(shop.row-first)*16,w.frame);
-    return out;
+    if(state.stage==ShopStage::Quantity){
+        const unsigned price=world.interactions.shopPrice();
+        view.clear(56,80,144,80);
+        view.quantityName(selected,72,80);
+        view.itemIcon(selected?assets.at("types").at(selected).get<unsigned>():0,56,80);
+        view.caption(state.sell?Caption::SellQuantity:Caption::BuyQuantity,56,104);
+        view.caption(Caption::Total,56,128);
+        view.number(price,5,184,80);
+        view.number(state.quantity,2,192,104);
+        view.number(price*state.quantity,7,184,128);
+        view.currency(192,80);
+        view.currency(192,128);
+    }
+
+    const unsigned mask=state.stage==ShopStage::Action||!selected?0:selected<=48?127:
+        selected<=352?assets.at("definitions").at(selected*12+11).get<unsigned>():0;
+    std::array<uint8_t,8> actors{};
+    for(unsigned i=0;i<actors.size();++i)actors[i]=world.formalSprite(i);
+    const unsigned spacing=imageSpacing(actors);
+    const auto highlighted=[&](size_t seat){
+        const auto character=world.rewardRecipient(seat,false);
+        if(!character)return false;
+        const unsigned profile=world.inventory.equipmentActor(character);
+        return profile<=32&&(mask&(1u<<(profile-1)))!=0;
+    };
+    const auto defense=[&](unsigned item){
+        return assets.at("definitions").at(item*12+2).get<unsigned>()*256+
+               assets.at("definitions").at(item*12+3).get<unsigned>();
+    };
+    if(state.stage!=ShopStage::Action&&selected>48&&selected<=352){
+        for(unsigned i=0;i<actors.size();++i){
+            const auto* character=world.formalCharacter(i);
+            if(!character||!highlighted(i))continue;
+            const auto& gear=character->equipment;
+            unsigned value=selected,current=gear[0];
+            if(selected>176&&selected<=336){
+                const unsigned field=selected<=240?1:selected<=288?2:3;
+                value=defense(selected);
+                current=defense(gear[field]);
+            }else if(selected>336){
+                if(selected!=gear[4]&&selected!=gear[5])continue;
+                current=selected;
+            }
+            const auto comparison=value==current?Comparison::Same:
+                value>current?Comparison::Increase:Comparison::Decrease;
+            view.comparison(comparison,48+i*spacing,192);
+        }
+    }
+    auto image=view.render();
+    const auto foreground=view.foreground();
+    for(unsigned i=0;i<actors.size();++i){
+        const bool alternate=highlighted(i)&&((world.frame&15)>7);
+        if(const auto* sprite=imagesForWorld(actors[i]))
+            view.portrait(image,*sprite,alternate?"shop_second":"shop_first",
+                          48+i*spacing,176-(alternate?2:0),foreground);
+    }
+    const auto& labels=world.economy.labels();
+    view.text(image,labels.at("forge"),120,16);
+    view.text(image,labels.at("cost"),176,16);
+    view.cursor(image,state.forge?104:state.sell?72:40,16,world.frame,state.stage==ShopStage::Action);
+    if(state.stage==ShopStage::Items)view.cursor(image,40,80+16*int(state.row-first),world.frame);
+    return image;
 }
-std::vector<uint32_t> InterfaceView::crafting(const WorldSession& w)const {
-    const auto& state=w.interactions.shopState();const auto& economy=w.economy;const auto& labels=economy.labels();
-    const auto first=w.craftingMaterials();
-    const auto second=w.craftingMaterials(state.firstMaterial);
+
+std::vector<uint32_t> InterfaceView::crafting(const WorldSession& world)const{
+    const auto& state=world.interactions.shopState();
+    const auto& economy=world.economy;
+    const auto& labels=economy.labels();
+    const auto first=world.craftingMaterials();
+    const auto second=world.craftingMaterials(state.firstMaterial);
     const auto* recipe=economy.recipeForPair(state.firstMaterial,state.secondMaterial);
-    Plane plane(content,definitions,banks,true);plane.frame(1,1,14,15);plane.frame(16,1,14,15);plane.frame(1,16,29,8);plane.frame(1,24,29,4);
+    ShopCanvas view(content,definitions,banks,true);
+    view.frame(40,8,112,120);
+    view.frame(160,8,112,120);
+    view.frame(40,128,232,64);
+    view.frame(40,192,232,32);
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
-        plane.number(w.craftingMaterialQuantity(first[i]),3,13,5+int(i-state.first)*2,1);
+        view.number(world.craftingMaterialQuantity(first[i]),3,136,40+int(i-state.first)*16);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
-        plane.number(w.craftingMaterialQuantity(second[i],state.firstMaterial),3,29,5+int(i-state.secondFirst)*2,1);
+        view.number(world.craftingMaterialQuantity(second[i],state.firstMaterial),3,264,40+int(i-state.secondFirst)*16);
     if(state.firstMaterial&&state.secondMaterial){
-        plane.number(recipe?recipe->product.quantity:2,2,21,17,1);
+        view.number(recipe?recipe->product.quantity:2,2,200,136);
         if(recipe){
             const auto& stats=definitions.at("shop").at("definitions");
             const unsigned base=recipe->product.item*12;
-            auto stat=[&](unsigned offset){return stats.at(base+offset).get<unsigned>();};
-            plane.number(stat(0)*256+stat(1),2,7,21,1);
-            plane.number(stat(2)*256+stat(3),3,14,21,1);
+            const auto stat=[&](unsigned offset){return stats.at(base+offset).get<unsigned>();};
+            view.number(stat(0)*256+stat(1),2,88,168);
+            view.number(stat(2)*256+stat(3),3,144,168);
             const int intelligence=int8_t(stat(4)),speed=int8_t(stat(5));
-            plane.number(unsigned(std::abs(intelligence)),2,21,21,1);
-            plane.number(unsigned(std::abs(speed)),2,29,21,1);
-            if(intelligence<0)plane.map(definitions.at("menu").at("minus"),1,2,19,21);
-            if(speed<0)plane.map(definitions.at("menu").at("minus"),1,2,26,21);
-            if(state.stage==ShopStage::CraftConfirm)plane.number(recipe->gold,5,15,25,1);
+            view.number(unsigned(std::abs(intelligence)),2,200,168);
+            view.number(unsigned(std::abs(speed)),2,264,168);
+            if(intelligence<0)view.minus(184,168);
+            if(speed<0)view.minus(240,168);
+            if(state.stage==ShopStage::CraftConfirm)view.number(recipe->gold,5,152,200);
         }
     }
-    auto out=plane.render();
-    auto text=[&](const Json& glyphs,int x,int y){panelText(content,out,glyphs,x,y,plane.palette[2]);};
+
+    auto image=view.render();
+    const auto text=[&](const Json& glyphs,int x,int y){view.text(image,glyphs,x,y);};
     text(labels.at("material_one"),48,16);
     text(labels.at("material_two"),168,16);
-    auto entry=[&](unsigned item,int x,int y,bool locked){
-        panelText(content,out,definitions.at("item_names").at(item),x,y,locked?0xffdf70:plane.palette[2]);
-    };
+    const auto& names=definitions.at("item_names");
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
-        entry(first[i],48,40+int(i-state.first)*16,state.firstMaterial==first[i]);
+        view.text(image,names.at(first[i]),48,40+int(i-state.first)*16,state.firstMaterial==first[i]);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
-        entry(second[i],168,40+int(i-state.secondFirst)*16,state.secondMaterial==second[i]);
-    if(state.stage==ShopStage::Items)plane.cursor(out,0,40+int(state.row-state.first)*16,w.frame);
-    if(state.stage==ShopStage::CraftSecond)plane.cursor(out,120,40+int(state.secondRow-state.secondFirst)*16,w.frame);
+        view.text(image,names.at(second[i]),168,40+int(i-state.secondFirst)*16,state.secondMaterial==second[i]);
+    if(state.stage==ShopStage::Items)view.cursor(image,32,40+int(state.row-state.first)*16,world.frame);
+    if(state.stage==ShopStage::CraftSecond)view.cursor(image,152,40+int(state.secondRow-state.secondFirst)*16,world.frame);
     if(state.firstMaterial&&state.secondMaterial){
         const unsigned product=recipe?recipe->product.item:12;
         text(labels.at("result"),48,136);
-        text(definitions.at("item_names").at(product),104,136);
-        text(panelNumber("x"),176,136);
-        const auto& description=definitions.at("item_descriptions").at(product);
-        text(description,48,152);
+        text(names.at(product),104,136);
+        view.multiplier(image,176,136);
+        text(definitions.at("item_descriptions").at(product),48,152);
         if(recipe){
             text(labels.at("attack"),48,168);
             text(labels.at("defense"),96,168);
@@ -306,9 +451,12 @@ std::vector<uint32_t> InterfaceView::crafting(const WorldSession& w)const {
         }
     }
     if(state.stage==ShopStage::CraftNotice)text(labels.at(state.notice),48,200);
-    else if(state.stage==ShopStage::CraftConfirm){text(labels.at("execute"),64,200);text(labels.at("cancel"),184,200);plane.cursor(out,state.operation?136:16,200,w.frame);}
-    else text(labels.at("craft_hint"),48,200);
-    return out;
+    else if(state.stage==ShopStage::CraftConfirm){
+        text(labels.at("execute"),64,200);
+        text(labels.at("cancel"),184,200);
+        view.cursor(image,state.operation?168:48,200,world.frame);
+    }else text(labels.at("craft_hint"),48,200);
+    return image;
 }
 void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor)const{
     const auto& treasure=w.interactions.treasureState();

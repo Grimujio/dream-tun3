@@ -2,21 +2,19 @@
 
 ## 当前任务
 
-- 下一项 C30，整理菜单族的绘制接口和布局调用，通过定向截图核对现有界面。
+- 下一项 C31，整理战斗弹字和状态图标的生命周期，核对并行效果与退出清理。
 
 ## 验证与阻断
 
-- 13 份剧情章节统一链接成事件图 schema 3。所有 CMake 目标已构建，空目录编译的 4,611 项资源与隔离包文件一致。正式源码、链接清单和包已移除独立剧情程序及加载器。
-- 逐项对照 C33，7,593 个事件节点、311 份对白、23 条条件出场及走位和 5 处条件对白保持原内容。开场、场景和菜单的实测画面指纹与 C33 一致。运行隔离包达到 2,000 帧，剧情组件覆盖姜维不在队、在队和后备等 6 种组合。
-- 当前源夹具及 13 项 CTest 通过，另直接运行 `event_domain` 通过。修正该夹具用队伍角色查找临时演员和用剧情角色查找领队的问题；初次失败留在 `c28-event-domain*.log`。
-- 46 项定向 Python 检查通过。源声明检查覆盖 683 个场景；JSON 夹具验证新增章节、按章检查、坏跨章链接的文件/事件/步骤定位以及废弃字段拒绝。日志见 `build/architecture/c28-*.log`，未运行全量 CTest 或全量 Python 工具测试。
+- Windows Release 游戏及受影响测试目标已构建。`economy_integration`、`world_view`、`win32_presentation` 全部实际执行并通过。
+- 商店和锻造使用同一像素绘制接口。比较改造前后的 17 张原尺寸截图与对应 17 张 Win32 两倍整数缩放截图，逐字节一致。覆盖商店动作、买卖列表和数量、锻造确认与取消/成功/失败界面。手形光标、数量与价格的数字字形、文字对齐和确认材料颜色均保持。
+- 经济夹具首次基线因直接推进界面而遗漏 WorldSession 的退出状态切换。改用正式会话交互后，基线和改造后检查均通过。日志见 `build/architecture/c30-*.log`，截图见 `build/architecture/test-output/c30-*`。未运行全量 CTest。
 
 ## 当前指纹
 
 - 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
 - 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
 - 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
-- `tools/story_chapters.py` SHA256 `ff997e6a26bbfcaacad8796dac1565430b16c18591ac34cf470c376846e35f98`
-- `schemas/event_operations.json` SHA256 `eda67e3cd121ad9854588e4d58159a5e2b0483b335efdf800b1d5f2b70ed0d64`
-- `build/architecture/resources-c28-final/original_events.json` SHA256 `72433dc00dd5edd661a44469fa768bd733a49ea8d523b2af8bd2fa3cc719028e`
-- `build/architecture/tunshi_game.exe` SHA256 `2475f9f83ce6d71c4bb4f18f9e4666009aae35a5616c39f0706bfc4fc0195011`
+- `src/render/interface_view.cpp` SHA256 `a04c5c25ac274449150a355e807f4f3bdc5a426682887f9a84003c225b4fe932`
+- `tests/economy_integration_tests.cpp` SHA256 `4edc10310dd998fe71515098d587554306328fab32aebfd2927b554399dd513e`
+- `build/architecture/tunshi_game.exe` SHA256 `07e157ac59f7688e18af0e1d9940d5e8c987a83b8a6781c5a228b1b246fd5f75`
