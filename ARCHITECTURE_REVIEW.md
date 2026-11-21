@@ -4,19 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C12
-
-**战斗 HP/MP 只保留一份活动状态**
-
-- 目标：CombatUnit 拥有战斗当前值，规则/表现统一查询，战后一次生成正式人物结果。
-- 问题：CombatUnit 与战斗 party 记录保存两份活动资源值。
-- 定位：`include/tt/original_combat.hpp; src/rules/combat_settlement.cpp; src/battle/runtime_outcome.cpp`。
-- 方案：战斗单位唯一持有当前 HP/MP；人物定义与成长记录供查询，提交时生成持久结果，删除持续同步赋值。
-- 清理：删除规则、升级、恢复和表现间持续同步两份 HP/MP 的赋值链。
-- 前置：无。
-- 验收：伤害、治疗、复活、升级恢复、结算及渲染一致。 只有一份活动 HP/MP，无持续双写。
-- 提交：`refactor(battle): own combat resource state`。
-
 ## C13
 
 **分清异常状态与行动标志**
@@ -26,7 +13,7 @@
 - 定位：`src/battle/runtime.cpp; src/rules/combat_effects.cpp; src/rules/combat_clock.cpp`。
 - 方案：建立命名状态集合与施加/清除/行动限制操作，统一 AI、时钟、菜单和表现查询。
 - 清理：删除领域调用者散落的魔数掩码；内部可保留具名位集合，不要求一位一对象。
-- 前置：C12。
+- 前置：—。
 - 验收：各状态施加/清除、倒下、逃离及行动中断；状态与交互组件。 领域调用者无裸异常/行动掩码。
 - 提交：`refactor(battle): name status transitions`。
 
@@ -52,7 +39,7 @@
 - 定位：`src/characters/progression.cpp; src/battle/runtime_outcome.cpp`。
 - 方案：成长规则返回等级与属性变化及通知；结果页面消费结果，保留既定展示节奏。
 - 清理：删除结果页面直接增加等级、属性与恢复的重复公式。
-- 前置：C12。
+- 前置：—。
 - 验收：跨多级、最高级、经验余量和恢复；实际结算与成长创建一致。
 - 提交：`refactor(progression): share battle growth rules`。
 
@@ -91,7 +78,7 @@
 - 定位：`src/rules/combat_settlement.cpp; src/rules/combat_spells.cpp; src/rules/combat_effects.cpp`。
 - 方案：解码边界处理存储符号；将寄存器式临时变量和反复截断改为表达伤害、差值、倍率等含义的中间量与独立计算步骤，明确精度、取整、上下限及已确认回绕语义。先列出代表输入的结果对照，任何结果变化须有设计依据。
 - 清理：删除以 d0/d1、word 写回、符号位补丁表达公式的活动逻辑；已确认回绕若影响玩法，收在具名数值规则并说明，不能静默改变结果。
-- 前置：C12,C15。
+- 前置：C15。
 - 验收：合法数值边界及溢出输入；结果变化逐条有设计依据。 具名中间量可读、精度和取整明确；不以换名模拟寄存器写回。
 - 提交：`refactor(rules): make arithmetic semantics explicit`。
 

@@ -97,7 +97,7 @@ int main(int argc,char** argv){try{
                 for(auto skill:battle.state.party[actor].tactics)if(skill){
                     const auto& row=rules.data.at("skills").at(skill);
                     if(row.at("operation")=="elemental_damage"&&row.value("offensive_base_power",0u)>power
-                        &&row.at("battle_mp_cost").get<unsigned>()<=battle.state.party[actor].mp){best=skill;power=row.at("offensive_base_power");}
+                        &&row.at("battle_mp_cost").get<unsigned>()<=battle.state.units[actor].mp){best=skill;power=row.at("offensive_base_power");}
                 }
                 if(!selected&&best&&session.command({actor,1,target,best})){
                     commands.push_back({{"actor",actor},{"skill",best},{"tick",ticks}});selected=true;

@@ -2,7 +2,7 @@
 
 ## 当前实现
 
-战斗运行时统一决定命令是否可选，菜单和绘制使用同一查询。命令提交复核行动资格、技能和物品；延迟入队再次检查行动资格与施法条件。下一项为 C12。
+战斗当前 HP/MP 由单位持有，伤害、施法、恢复和界面读取同一份值。人物成长及装备数据保留在参战者记录中，结算时按人物身份生成正式记录。下一项为 C13。
 
 ## 当前阻断
 
@@ -10,15 +10,17 @@
 
 ## 实际验证范围
 
-- MinGW Release 构建通过。`battle_interaction`、`battle_session_domain`、`inventory_transaction` 实际运行，3 项均通过，见 `build/architecture/c10-ctest.log`。
-- 核对可施法、缺 MP 和沉默三种受控状态的真实战斗菜单与命令提交，覆盖取消、背包物品预留和按键驱动胜利回场。最终战截图工具已编译，未采集截图。未运行完整自然路线及打包。
+- MinGW Release 构建通过。`battle_session_domain`、`battle_interaction`、`status_random`、`bowang_party`、`equipment_effect`、`armor_crafting`、`accessory_stacking`、`economy_integration` 共 8 项均通过。
+- 实际提交治疗命令，核对 HP 增加、MP 扣减、战斗渲染、胜利升级恢复及正式队伍写回；伤害和反射由装备组件检查。首次运行的低血量治疗夹具未完成闭环，记录在 `build/architecture/c12-initial-failure.log`。改用可存活的受伤人物后通过。
+- `campaign`、`unified_event` 及最终战截图工具仅构建。未运行完整自然路线或打包。
 
 ## 当前指纹
 
 - 资源输入身份 `134e9ce3cd1d4f2eba3150820cea37cd00fa547c001cd9eacb778ab51beadb94`
 - 资源内容身份 `dc82f72b7e10d15786612662f7a471dfa3f43ee176c19dcbe126f76932813f3d`
 - 资源清单 SHA256 `b8df9f3d2c5abc4da8be9e70f1877515c126746343b32cf519b478b245d2e47a`
-- `src/battle/runtime.cpp` SHA256 `ebca8877e3b42fc94ac5c53bf871cc5b46624c697aebb26ab81fd2ca23244ba8`
-- `src/ui/battle_interaction.cpp` SHA256 `973a4f3e73a0934a9fface5172c635572bfd13ec5fab2cbc97427f9985f1ad45`
-- `src/render/interface_view.cpp` SHA256 `a8f38faba9a9eccd066dc5ca3b53f7332100bb34f4439158f0e537b67180ca0f`
-- `tests/battle_interaction_tests.cpp` SHA256 `22901a84bce2fe6d11c54174e3cd2bb5ae8547d1996ac9aaf5607e3e571c3bea`
+- `include/tt/original_combat.hpp` SHA256 `004c8b49f9eea9f04ef7d91be53458f1bfee18e0aa134619e64ff0cb425da983`
+- `src/battle/runtime.cpp` SHA256 `85c428360ebb685c7964034cdbf70a64cfc72d17cb72588adbc9454ecb3dbdff`
+- `src/battle/runtime_outcome.cpp` SHA256 `8985cf076f2fb0c1168782440a4389d4c9d66918aa56650a1808a8744f195d67`
+- `src/rules/combat_settlement.cpp` SHA256 `a6ba5807a07d217720ebde14061195900a3ccc89bf140108367d542276ad9f09`
+- `tests/battle_session_domain_tests.cpp` SHA256 `668b8b03417c9ce9f1d9fd30c0e2a28015df856484f130a3f078124c619f06df`

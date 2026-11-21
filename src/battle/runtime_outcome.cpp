@@ -10,8 +10,8 @@ void OriginalBattle::beginOutcome(BattlePhase result){
     else {resultStage=7;resultTicks=8;view.resultNotice(BattleNotice::Escaped);}
 }
 void OriginalBattle::stepOutcome(uint8_t pressed){
-    auto finish=[&]{if(outcome!=BattlePhase::Victory)for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].flags&64)state.party[i].hp=1;refundItems();phase=BattlePhase::Finished;};
-    if(resultStage==7){if(--resultTicks)return;resultStage=9;resultTicks=7;resultFadeSteps=7;for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].flags&64){refundItem(i);state.units[i].flags&=0xe0;state.units[i].statusFrame=0;state.party[i].hp=state.units[i].hp=1;}return;}
+    auto finish=[&]{if(outcome!=BattlePhase::Victory)for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].flags&64)state.units[i].hp=1;refundItems();phase=BattlePhase::Finished;};
+    if(resultStage==7){if(--resultTicks)return;resultStage=9;resultTicks=7;resultFadeSteps=7;for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].flags&64){refundItem(i);state.units[i].flags&=0xe0;state.units[i].statusFrame=0;state.units[i].hp=1;}return;}
     if(resultStage==9){if(!resultFadeSteps){finish();return;}for(unsigned i=0;i<state.clock.allyCount;++i)if(!(state.units[i].flags&64))view.offsetX[i]+=3;if(!--resultTicks){resultTicks=8;view.fadeOut();--resultFadeSteps;}return;}
     if(resultStage==6){if(!--resultTicks){view.fadeOut();resultTicks=3;if(!--resultFadeSteps)finish();}return;}
     if(resultStage==5){if(--resultTicks&&(!(pressed&0xf0)||resultTicks>178))return;resultStage=6;resultTicks=1;resultFadeSteps=8;return;}
@@ -32,10 +32,10 @@ void OriginalBattle::stepOutcome(uint8_t pressed){
         resultStage=2;return;
     }
     while(resultSlot<state.clock.allyCount){auto& c=state.party[resultSlot];auto& unit=state.units[resultSlot];
-        if(unit.flags&64)c.hp=unit.hp=1;
+        if(unit.flags&64)unit.hp=1;
         else if(c.level<99){
             if(c.remainingXp<=resultRemaining){c.xp+=c.remainingXp;resultRemaining-=c.remainingXp;resultGrew=true;resultStage=3;return;}
-            if(resultGrew){c.hp=unit.hp=c.maxHp;c.mp=unit.mp=c.maxMp;resultGrew=false;}
+            if(resultGrew){unit.hp=c.maxHp;unit.mp=c.maxMp;resultGrew=false;}
             c.remainingXp=uint16_t(c.remainingXp-resultRemaining);c.xp+=resultRemaining;refundItem(resultSlot);
         }
         ++resultSlot;resultRemaining=resultShare;

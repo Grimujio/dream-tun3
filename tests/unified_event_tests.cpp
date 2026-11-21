@@ -10,7 +10,7 @@ struct WorldScenarioTestAccess {
     static void defeatFixture(WorldSession& w){
         // Explicit losing-battle fixture only; no progress, rules or opponents changed.
         auto& battle=const_cast<OriginalBattle&>(w.battle());
-        for(unsigned i=0;i<4;++i)if(battle.state.party[i].id){battle.state.party[i].hp=0;battle.state.units[i].hp=0;battle.state.units[i].flags|=64;}
+        for(unsigned i=0;i<4;++i)if(battle.state.party[i].id){battle.state.units[i].hp=0;battle.state.units[i].flags|=64;}
     }
 };
 }

@@ -61,7 +61,7 @@ int main(int argc,char** argv){try{
         tt::AttackScratch geared{1,0,600,0},equivalent=geared;tt::ReferenceRandom one{},two{};
         auto defender=unit,control=unit;
         rules.damage(defender,&character,one,geared,0);rules.damage(control,&flat,two,equivalent,0);
-        check(geared.damage==rules.equipmentDamage(character,equivalent.damage,false),"New armor defense did not reach physical damage calculation");
+        check(geared.damage==rules.equipmentDamage(character,unit.hp,equivalent.damage,false),"New armor defense did not reach physical damage calculation");
         character.equipment[field]=0;check(!rules.equipmentEffect(character,effect),"Unequipping armor retained passive");
     }
     // An equipped mount is consumed only when the other input, capacity and fee fit.

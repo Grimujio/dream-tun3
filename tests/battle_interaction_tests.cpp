@@ -17,7 +17,7 @@ struct WorldScenarioTestAccess {
         while(battle.phase==BattlePhase::Opening)w.combat.step();
         w.combat.drainSounds();if(!controlled)return;
         auto& clock=battle.state.clock;clock.disabledMask=255;clock.readyMask=7;clock.selectedMask=0;clock.readyRanks={1,2,3,0};
-        auto& record=battle.state.party[0];record.mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
+        auto& record=battle.state.party[0];battle.state.units[0].mp=500;record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
         tt::test::installInventorySlots(w.inventory,{{0,{1,1}},{1,{2,2}},{2,{3,3}},{3,{4,4}},{4,{5,5}},{5,{6,6}},{6,{7,7}},{7,{8,8}},{253,{1,255}}});
         battle.menuMemory[0].command=input.at("memory_command");w.battleDisplay=input.at("half_time").get<bool>()?1:0;
     }
@@ -30,7 +30,7 @@ struct WorldScenarioTestAccess {
     }
     static void input(WorldSession& w,const Json& operation){
         w.audioRequests.clear();if(operation.is_number())w.step(operation.get<uint8_t>());
-        else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].hp=b.state.party[actor].hp=0;b.state.units[actor].flags|=64;}
+        else{auto& b=runtime(w);const unsigned actor=operation.at("ko");b.state.units[actor].hp=0;b.state.units[actor].flags|=64;}
     }
 };
 }
@@ -57,7 +57,7 @@ int main(int argc,char** argv){try{
         tt::WorldScenarioTestAccess::prepare(world,input);settle();
         const auto permanent=world.party().encode();
         const auto inventory=tt::WorldScenarioTestAccess::observe(world).at("inventory");
-        const auto mp=world.battle().state.party[0].mp;
+        const auto mp=world.battle().state.units[0].mp;
         tap(64);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
         const unsigned command=memory==0?0:memory==2?1:4;
         check(world.battleMenu().command==command,"Command memory selected wrong action");
@@ -81,7 +81,7 @@ int main(int argc,char** argv){try{
         tap(16);check(world.battleMenu().stage==tt::BattleMenuStage::Ready,"Command cancel did not return to ready actors");
         check(world.party().encode()==permanent,"Menu changed permanent records before settlement");
         check(tt::WorldScenarioTestAccess::observe(world).at("inventory")==inventory,"Cancelled menu consumed inventory");
-        check(world.battle().state.party[0].mp==mp,"Cancelled menu consumed MP");
+        check(world.battle().state.units[0].mp==mp,"Cancelled menu consumed MP");
         check(world.battle().state.clock.halfTime==halfTime,"Menu lost selected clock mode");
         const auto image=world.render();check(image.size()==320*224,"Battle menu surface dimensions changed");++renders;
         ++scenarios;
@@ -91,7 +91,7 @@ int main(int argc,char** argv){try{
         tt::WorldScenarioTestAccess::prepare(world,input);
         auto& runtime=tt::WorldScenarioTestAccess::runtime(world);
         runtime.state.party[0].tactics.fill(1);
-        if(restriction==1)runtime.state.party[0].mp=runtime.state.units[0].mp=0;
+        if(restriction==1)runtime.state.units[0].mp=0;
         if(restriction==2)runtime.state.units[0].flags|=16;
         settle();tap(64);
         const bool expected=restriction==0;

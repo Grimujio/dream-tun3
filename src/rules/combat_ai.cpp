@@ -3,7 +3,7 @@
 
 namespace tt {
 std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatClock& clock,
-    std::array<CombatUnit,8>& units,const std::array<OriginalCharacter,4>& party,
+    std::array<CombatUnit,8>& units,const std::array<CharacterCombatData,4>& party,
     std::array<uint8_t,8>& actions,uint8_t accumulator,uint8_t raster,uint8_t* decodeSeed) const {
     const unsigned ready=clock.readyMask&0xf0,chosen=clock.selectedMask&0xf0;
     if(!ready||ready==chosen)return std::nullopt;

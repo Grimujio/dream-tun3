@@ -118,19 +118,19 @@ int main(int argc,char** argv){try{
     baseAccessoryDefinitions(rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
-    check(rules.equipmentDamage(character,100,false)==95&&rules.equipmentDamage(character,1,false)==1,"Physical reduction or minimum damage incorrect");
-    character.equipment[2]=386;check(rules.equipmentDamage(character,100,false)==95,"Same physical passive stacked");
-    character.equipment[3]=397;check(rules.equipmentDamage(character,1000,false)==922,"Distinct passive rates did not compose before rounding");
-    character.equipment[2]=379;character.hp=300;check(rules.equipmentDamage(character,1000,false)==850,"Critical HP boundary/cap incorrect");
-    character.hp=301;check(rules.equipmentDamage(character,1000,false)==922,"Critical reduction applied above 30% HP");
+    check(rules.equipmentDamage(character,character.hp,100,false)==95&&rules.equipmentDamage(character,character.hp,1,false)==1,"Physical reduction or minimum damage incorrect");
+    character.equipment[2]=386;check(rules.equipmentDamage(character,character.hp,100,false)==95,"Same physical passive stacked");
+    character.equipment[3]=397;check(rules.equipmentDamage(character,character.hp,1000,false)==922,"Distinct passive rates did not compose before rounding");
+    character.equipment[2]=379;character.hp=300;check(rules.equipmentDamage(character,character.hp,1000,false)==850,"Critical HP boundary/cap incorrect");
+    character.hp=301;check(rules.equipmentDamage(character,character.hp,1000,false)==922,"Critical reduction applied above 30% HP");
     character.equipment={};character.equipment[1]=376;character.hp=1000;
-    check(rules.equipmentDamage(character,100,true)==95&&rules.equipmentDamage(character,100,false)==100,"Spell passive affected physical damage");
+    check(rules.equipmentDamage(character,character.hp,100,true)==95&&rules.equipmentDamage(character,character.hp,100,false)==100,"Spell passive affected physical damage");
     character.equipment={};character.equipment[2]=387;
-    check(rules.equipmentDamage(character,100,true,1)==95&&rules.equipmentDamage(character,100,true,0)==100,"Five-element passive affected non-elemental damage");
+    check(rules.equipmentDamage(character,character.hp,100,true,1)==95&&rules.equipmentDamage(character,character.hp,100,true,0)==100,"Five-element passive affected non-elemental damage");
     const std::vector<std::pair<unsigned,unsigned>> elements{{374,1},{371,2},{373,3},{372,4},{370,5}};
     for(const auto& entry:elements){character.equipment={};character.equipment[1]=uint16_t(entry.first);
-        check(rules.equipmentDamage(character,100,true,entry.second)==90,"Element-specific passive not applied");
-        check(rules.equipmentDamage(character,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
+        check(rules.equipmentDamage(character,character.hp,100,true,entry.second)==90,"Element-specific passive not applied");
+        check(rules.equipmentDamage(character,character.hp,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
     // Real spell amount kernel: armor and original mount grant a single 50% resistance.
     auto setup=rules.prepareBattle(512,0,{{character,0,false}},{},0);
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
@@ -178,7 +178,7 @@ int main(int argc,char** argv){try{
     battle.state.clock.meters[4]=32;battle.state.clock.delays[4]=1;battle.state.clock.initialized=true;
     for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500&&battle.error.empty();++frame)battle.step();
     check(battle.error.empty(),"Reflection runtime failed");
-    const unsigned lost=999-battle.state.party[0].hp;
+    const unsigned lost=999-battle.state.units[0].hp;
     check(lost>=20&&500-battle.state.units[4].hp==lost*5/100,"Reflection did not use actual physical HP loss exactly once");
     battle.view.resultLoot({{178,0xfffffffeu},false});const auto first=battle.render();
     battle.view.resultLoot({{178,0xffffffffu},false});

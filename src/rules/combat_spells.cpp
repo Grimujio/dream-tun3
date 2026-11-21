@@ -4,8 +4,8 @@
 
 namespace tt {
 std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
-    const OriginalCharacter* character,const std::vector<CombatUnit>& targets,
-    const std::vector<OriginalCharacter>& targetCharacters,bool fromItem) const {
+    const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
+    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem) const {
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell target count");
     const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
     const bool heal=operation=="heal_hp";
@@ -44,7 +44,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
             }
             if(half)value>>=1;
             if(element&&c.equipment[3])value=resistance(data.at("skill_equipment_rows").at(std::to_string(c.equipment[3])).at("type"),value);
-            value=equipmentDamage(c,value,true,element,half);
+            value=equipmentDamage(c,target.hp,value,true,element,half);
         }else if(element&&target.type)value=resistance(target.type,value);
         result.push_back(uint16_t(std::min(value,999u)));
     }

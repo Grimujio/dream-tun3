@@ -44,12 +44,12 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     }
     const auto& definition=data.at("skills").at(skill);const std::string operation=definition.at("operation");
     auto& caster=state.units[casterSlot];SpellResolution result;
-    auto character=[&](unsigned slot)->OriginalCharacter&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
+    auto character=[&](unsigned slot)->CharacterCombatData&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
     auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.enemyId).at("level").get<unsigned>();};
     auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.enemyId).at("level").get<unsigned>();};
     auto wears=[&](unsigned slot,unsigned id){if(!state.units[slot].ally)return false;const auto& c=character(slot);return c.equipment[4]==id||c.equipment[5]==id;};
     if(operation=="heal_hp"||operation=="elemental_damage"){
-        std::vector<CombatUnit> units;std::vector<OriginalCharacter> characters;
+        std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
         auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem);
         for(unsigned i=0;i<targets.size();++i)if(amounts[i])result.changes.push_back({targets[i],amounts[i],operation=="heal_hp"?CombatChange::HealHp:CombatChange::DamageHp});
@@ -93,10 +93,10 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     if(operation=="drain_hp"||operation=="drain_mp"){
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
-        unsigned amount=operation=="drain_hp"?(target.ally?character(slot).hp:target.hp):(target.ally?character(slot).mp:target.mp);
+        unsigned amount=operation=="drain_hp"?target.hp:target.mp;
         if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random,raster)){result.misses.push_back(slot);return result;}
         amount=amount*30/100;
-        if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),amount,true);
+        if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
         result.changes.push_back({casterSlot,uint16_t(amount),operation=="drain_hp"?CombatChange::HealHp:CombatChange::HealMp});
         result.changes.push_back({slot,uint16_t(amount),operation=="drain_hp"?CombatChange::DamageHp:CombatChange::DamageMp});
         return result;
@@ -104,7 +104,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     if(operation=="instant_ko"){
         for(auto slot:targets){const auto& target=state.units[slot];
             if(target.ally&&equipmentImmune(character(slot),operation))continue;
-            unsigned hp=target.ally?character(slot).hp:target.hp;
+            unsigned hp=target.hp;
             // The enemy-target branch clears D0 and loads the target ID after
             // loading the caster level. Preserve this original register quirk.
             unsigned level=target.ally?casterLevel():target.enemyId;

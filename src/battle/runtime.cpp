@@ -78,7 +78,7 @@ std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,unsigned action
     if(definition.at("operation")=="unavailable")return std::nullopt;
     const auto& character=state.party[actor];
     const unsigned cost=definition.at("battle_mp_cost");
-    if(cost>character.mp)return std::nullopt;
+    if(cost>state.units[actor].mp)return std::nullopt;
     if(action==2){
         if(character.recoveryMeter<33)return std::nullopt;
         const auto moves=rules.specialSkills(character);
@@ -234,9 +234,9 @@ void OriginalBattle::execute(unsigned actor){
     if(!unit.ally&&action==1)return; // Original enemy action 1 is RTS (10292C).
     if((unit.ally&&(action==1||action==2))||(!unit.ally&&action==3)){
         const auto& skill=rules.data.at("skills").at(unit.skill);
-        unsigned cost=skill.at("battle_mp_cost");auto& mp=unit.ally?state.party[actor].mp:unit.mp;
-        if(mp<cost)return;
-        mp=uint16_t(mp-cost);unit.mp=mp;
+        unsigned cost=skill.at("battle_mp_cost");
+        if(unit.mp<cost)return;
+        unit.mp=uint16_t(unit.mp-cost);
         if(unit.ally&&action==2){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
         const std::string operation=skill.at("operation");
         bool beneficial=operation=="heal_hp"||operation=="cure_status"||operation=="revive"||operation=="smoke_escape";

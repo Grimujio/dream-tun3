@@ -5,13 +5,16 @@
 #include <array>
 #include <optional>
 namespace tt {
-struct OriginalCharacter {
+struct CharacterCombatData {
     uint8_t id=0,level=1;
-    uint16_t intelligence=0,speed=0,hp=0,maxHp=0,mp=0,maxMp=0,strength=0,defense=0,remainingXp=0;
+    uint16_t intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0,remainingXp=0;
     uint32_t xp=0;
     std::array<uint16_t,6> equipment{};
     std::array<uint8_t,30> tactics{};
     uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;
+};
+struct OriginalCharacter : CharacterCombatData {
+    uint16_t hp=0,mp=0;
 };
 void to_json(Json& json,const OriginalCharacter& character);
 void from_json(const Json& json,OriginalCharacter& character);
@@ -45,8 +48,12 @@ enum class CombatChange:uint8_t {HealHp=0x81,DamageHp=0x82,HealMp=0x83,DamageMp=
 struct CombatSetup {
     CombatClock clock;
     std::array<CombatUnit,8> units{};
-    // Ally records are keyed by combat slot and retain their character identity.
-    std::array<OriginalCharacter,4> party{};
+    // Character data follows each ally slot. Current HP and MP live in units.
+    std::array<CharacterCombatData,4> party{};
+    OriginalCharacter participantRecord(unsigned slot) const {
+        const auto& unit=units.at(slot);
+        return {party.at(slot),unit.hp,unit.mp};
+    }
     std::array<uint8_t,4> characterOrder() const {
         return {party[0].id,party[1].id,party[2].id,party[3].id};
     }
@@ -62,33 +69,33 @@ public:
     explicit OriginalCombatRules(const Content& content);
     const Json& enemy(unsigned id) const;
     const Json& equipment(unsigned id) const;
-    EquipmentStats equipmentStats(const OriginalCharacter& character) const;
-    unsigned equipmentEffect(const OriginalCharacter& character,const std::string& effect) const;
-    bool equipmentImmune(const OriginalCharacter& character,const std::string& operation) const;
-    bool equipmentHalfResistance(const OriginalCharacter& character,unsigned element) const;
-    unsigned equipmentDamage(const OriginalCharacter& character,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
+    EquipmentStats equipmentStats(const CharacterCombatData& character) const;
+    unsigned equipmentEffect(const CharacterCombatData& character,const std::string& effect) const;
+    bool equipmentImmune(const CharacterCombatData& character,const std::string& operation) const;
+    bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
+    unsigned equipmentDamage(const CharacterCombatData& character,unsigned currentHp,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
     unsigned draw(uint8_t seed,uint8_t raster,unsigned low,unsigned bound,unsigned stride=1) const;
-    void partyPower(const OriginalCharacter& character,CombatUnit& unit,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
+    void partyPower(const CharacterCombatData& character,CombatUnit& unit,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
     void enemyPower(CombatUnit& unit,unsigned targetLevel,ReferenceRandom& random,AttackScratch& result,uint8_t raster) const;
-    void damage(CombatUnit& defender,const OriginalCharacter* character,ReferenceRandom& random,AttackScratch& result,uint8_t raster,uint8_t defenderTypeSeed=0) const;
-    unsigned atbPeriod(const OriginalCharacter* character,const CombatUnit& unit) const;
+    void damage(CombatUnit& defender,const CharacterCombatData* character,ReferenceRandom& random,AttackScratch& result,uint8_t raster,uint8_t defenderTypeSeed=0) const;
+    unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const;
     OriginalCharacter createCharacter(unsigned id) const;
     OriginalCharacter createCharacter(unsigned id,unsigned level) const;
     const OriginalCharacterCatalog& characterCatalog() const {return catalog;}
     const std::string& bundleIdentity() const {return resourceIdentity;}
     const Json& characterDefinition(unsigned id) const {return catalog.at(id).rules;}
-    std::vector<unsigned> specialSkills(const OriginalCharacter& character) const;
+    std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
     unsigned gainExperience(OriginalCharacter& character,uint16_t share) const;
-    bool settle(CombatUnit& unit,OriginalCharacter* character,uint16_t amount,CombatChange kind) const;
-    std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const OriginalCharacter* character,
-        const std::vector<CombatUnit>& targets,const std::vector<OriginalCharacter>& targetCharacters,bool fromItem=false) const;
+    bool settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const;
+    std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
+        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false) const;
     bool escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
         const ReferenceRandom& random,uint8_t raster,bool fromItem=false) const;
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
         const ReferenceRandom& random,uint8_t raster) const;
     std::optional<unsigned> chooseEnemyAction(CombatClock& clock,std::array<CombatUnit,8>& units,
-        const std::array<OriginalCharacter,4>& party,std::array<uint8_t,8>& actions,
+        const std::array<CharacterCombatData,4>& party,std::array<uint8_t,8>& actions,
         uint8_t accumulator,uint8_t raster,uint8_t* decodeSeed=nullptr) const;
 private:
     std::string resourceIdentity;

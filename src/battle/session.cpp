@@ -60,7 +60,7 @@ unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot){
     auto candidate=party.snapshot();
     for(unsigned slot=0;slot<participantCount;++slot){
         const auto id=participants[slot];
-        const auto& record=engine.state.party[slot];
+        const auto record=engine.state.participantRecord(slot);
         if(!id || record.id!=id)
             throw std::runtime_error("Battle result character identity mismatch");
         candidate.records.at(id)=record;

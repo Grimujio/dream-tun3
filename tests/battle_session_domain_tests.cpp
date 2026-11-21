@@ -42,6 +42,48 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2&&runtime.error.empty(),"Character specials did not run");
     runtime.render();
 }
+void activeResources(const tt::Content& content,const tt::OriginalCombatRules& rules){
+    tt::PartyRoster party(rules);
+    party.recruit(1);
+    auto hero=rules.createCharacter(1,30);
+    const unsigned healCost=rules.data.at("skills").at(1).at("battle_mp_cost");
+    hero.hp=hero.maxHp/2;
+    hero.remainingXp=1;
+    hero.tactics[0]=1;
+    party.replaceRecord(1,hero);
+    tt::BattleSession battle(content);
+    battle.begin(512,0,party,{},0);
+    const auto& runtime=battle.runtime();
+    check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
+    bool cast=false,healed=false,attacked=false;
+    for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished&&runtime.error.empty();++frame){
+        for(auto actor:runtime.readyAllies()){
+            if(!cast){
+                cast=battle.command({actor,1,actor,1});
+            }else{
+                const auto target=runtime.preferredTarget(actor,false);
+                if(target&&battle.command({actor,0,*target,0}))attacked=true;
+            }
+        }
+        const auto previousHp=runtime.state.units[0].hp;
+        battle.step(frame%17==0?64:0);
+        if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
+            healed=true;
+            check(runtime.state.units[0].mp==hero.mp-healCost,"Healing did not spend MP from the active unit");
+            check(runtime.render().size()==320*224,"Battle with updated HP/MP did not render");
+        }
+    }
+    check(cast,"Resource fixture did not submit healing");
+    check(healed,"Resource fixture did not heal the active unit");
+    check(attacked&&runtime.error.empty()&&runtime.phase==tt::BattlePhase::Finished&&
+          runtime.outcome==tt::BattlePhase::Victory,"Resource fixture did not finish with a victory");
+    const auto& unit=runtime.state.units[0];
+    const auto& growth=runtime.state.party[0];
+    check(growth.level>hero.level&&unit.hp==growth.maxHp&&unit.mp==growth.maxMp,"Level-up did not restore the active unit");
+    check(party.character(1).hp==hero.hp&&party.character(1).mp==hero.mp,"Battle mutated formal HP/MP before settlement");
+    battle.settle(party);
+    check(party.character(1).hp==unit.hp&&party.character(1).mp==unit.mp,"Settlement did not publish active HP/MP");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
@@ -103,11 +145,12 @@ int main(int argc,char** argv){try{
     check(battle.settle(party)==expectedReward&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,
           "Settlement changed formation, rank policy or rewards");
     for(unsigned index=0;index<result.state.clock.allyCount;++index){
-        const auto& record=result.state.party[index];const auto id=record.id;
+        const auto record=result.state.participantRecord(index);const auto id=record.id;
         check(tt::Json(party.character(id))==tt::Json(record),"Commit did not address participant by persistent identity");
     }
     check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
     const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
     characterBindings(content,rules);
+    activeResources(content,rules);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

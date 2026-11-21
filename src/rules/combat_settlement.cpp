@@ -2,11 +2,11 @@
 #include <stdexcept>
 
 namespace tt {
-bool OriginalCombatRules::settle(CombatUnit& unit,OriginalCharacter* character,uint16_t amount,CombatChange kind) const {
+bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const {
     if(unit.ally&&!character)throw std::runtime_error("Missing character for battle settlement");
     if(!amount||(unit.flags&64))return false;
-    auto& hp=unit.ally?character->hp:unit.hp;
-    auto& mp=unit.ally?character->mp:unit.mp;
+    auto& hp=unit.hp;
+    auto& mp=unit.mp;
     bool knockout=false;
     if(kind==CombatChange::HealMp){
         const unsigned max=unit.ally?character->maxMp:enemy(unit.enemyId).at("max_mp").get<unsigned>();
@@ -35,7 +35,6 @@ bool OriginalCombatRules::settle(CombatUnit& unit,OriginalCharacter* character,u
             unit.statusTurns=unit.defenseBoost=unit.defenseWeaken=unit.attackBoost=unit.attackWeaken=unit.haste=unit.slow=0;
         }else hp=uint16_t(hp-amount);
     }else throw std::runtime_error("Unknown battle settlement kind");
-    if(unit.ally){unit.hp=character->hp;unit.mp=character->mp;}
     return knockout;
 }
 }
