@@ -135,8 +135,14 @@ def audit(reference, current):
             original = migrate_field_reference(original)
             entry["reference_mapping"] = "mode 0/255 -> wander/stationary; direction low two bits -> facing; cardinal 0..3 -> walking; identity derived from map/x/y/kind"
             entry["objects"] = sum(len(scene["objects"]) for scene in original["maps"].values())
+        current_document = json.loads(b_bytes)
+        if name == "original_combat.json":
+            from resource_codecs import decode_combat_equipment
+            for document in (original, current_document):
+                if document.get("schema") == 1:
+                    decode_combat_equipment(document)
         a = project(original, contract["omit"], removed=a_removed)
-        b = project(json.loads(b_bytes), contract["omit"], removed=b_removed)
+        b = project(current_document, contract["omit"], removed=b_removed)
         changes = list(differences(a, b))
         results.append({**entry, "reference_sha256": digest(a_bytes), "current_sha256": digest(b_bytes),
                         "reference_projection": describe(a), "current_projection": describe(b),

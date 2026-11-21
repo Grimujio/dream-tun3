@@ -58,7 +58,8 @@ int main(int argc,char** argv){try{
         flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+stats.at("intelligence").get<int>());
         check(rules.spellAmounts(1,unit,&character,{unit},{character})==rules.spellAmounts(1,unit,&flat,{unit},{flat}),"New armor intelligence was not used by spell amounts");
         flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+stats.at("defense").get<unsigned>());
-        tt::AttackScratch geared{1,0,600,0},equivalent=geared;tt::ReferenceRandom one{},two{};
+        tt::AttackScratch geared;geared.hit=true;geared.power=600;
+        tt::AttackScratch equivalent=geared;tt::ReferenceRandom one{},two{};
         auto defender=unit,control=unit;
         rules.damage(defender,&character,one,geared,0);rules.damage(control,&flat,two,equivalent,0);
         check(geared.damage==rules.equipmentDamage(character,unit.hp,equivalent.damage,false),"New armor defense did not reach physical damage calculation");

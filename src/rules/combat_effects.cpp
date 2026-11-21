@@ -1,13 +1,20 @@
 #include "tt/original_combat.hpp"
+#include "tt/rules/combat_arithmetic.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
 namespace {
-bool effectHits(const Json& data,unsigned level,unsigned opponent,uint8_t penalty,unsigned roll){
-    if(level>99||opponent>99)throw std::runtime_error("Escape level outside source table");
-    unsigned score=data.at("escape_score_rows").at(opponent/10).at(level/10);
-    score=score>penalty?score-penalty:1;
-    return score>data.at("escape_roll_thresholds").at(roll).get<unsigned>();
+unsigned levelBand(unsigned level){
+    if(level>99)throw std::runtime_error("Effect level outside source table");
+    return level/10;
+}
+bool effectHits(const Json& data,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned roll){
+    const auto& scores=data.at("escape_score_rows").at(defenseBand);
+    if(attackBand>=scores.size())throw std::runtime_error("Effect chance band outside source table");
+    const unsigned score=scores.at(attackBand);
+    const unsigned penalized=score>penalty?score-penalty:1;
+    return penalized>data.at("escape_roll_thresholds").at(roll).get<unsigned>();
 }
 // ROM 165402 visits each target; 1686AC and 101D20 read the live VDP
 // counter for hit and duration. A batch must not reuse one frozen input.
@@ -27,7 +34,7 @@ public:
 };
 }
 bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const ReferenceRandom& random,uint8_t raster) const {
-    return effectHits(data,level,opponent,penalty,draw(random.frame,raster,0,20));
+    return effectHits(data,levelBand(level),levelBand(opponent),penalty,draw(random.frame,raster,0,20));
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
     const std::vector<unsigned>& targets,const ReferenceRandom& random,uint8_t raster,bool fromItem) const {
@@ -83,7 +90,8 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         for(auto slot:targets){auto& unit=state.units[slot];if(!unit.down())continue;
             if(!unit.ally)throw std::runtime_error("Original revival only resolves party records");
             unit.revive();state.clock.resume(slot);
-            unsigned amount=character(slot).maxHp;if(skill!=13)amount>>=1;if(!amount)amount=1;
+            const unsigned maximum=character(slot).maxHp;
+            const unsigned amount=std::max(1u,skill==13?maximum:maximum/2);
             result.changes.push_back({slot,uint16_t(amount),CombatChange::HealHp});
         }
         return result;
@@ -93,7 +101,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         unsigned slot=targets[0];const auto& target=state.units[slot];
         unsigned amount=operation=="drain_hp"?target.hp:target.mp;
         if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random,raster)){result.misses.push_back(slot);return result;}
-        amount=amount*30/100;
+        amount=combat_arithmetic::percent(amount,30);
         if(operation=="drain_hp"&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
         result.changes.push_back({casterSlot,uint16_t(amount),operation=="drain_hp"?CombatChange::HealHp:CombatChange::HealMp});
         result.changes.push_back({slot,uint16_t(amount),operation=="drain_hp"?CombatChange::DamageHp:CombatChange::DamageMp});
@@ -102,12 +110,13 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     if(operation=="instant_ko"){
         for(auto slot:targets){const auto& target=state.units[slot];
             if(target.ally&&equipmentImmune(character(slot),operation))continue;
-            unsigned hp=target.hp;
-            // The enemy-target branch clears D0 and loads the target ID after
-            // loading the caster level. Preserve this original register quirk.
-            unsigned level=target.ally?casterLevel():target.enemyId;
-            if((target.ally&&wears(slot,347))||(!target.ally&&hp>999)||!escapeRoll(level,targetLevel(slot),7,random,raster)){result.misses.push_back(slot);continue;}
-            result.changes.push_back({slot,uint16_t(hp),CombatChange::DamageHp});
+            if((target.ally&&wears(slot,347))||(!target.ally&&target.hp>999)){result.misses.push_back(slot);continue;}
+            // Against enemies, the authored source behavior selects the
+            // chance column by enemy ID band. Target level selects the row.
+            const unsigned attackBand=target.ally?levelBand(casterLevel()):target.enemyId/10;
+            const unsigned roll=draw(random.frame,raster,0,20);
+            if(!effectHits(data,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
+            result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
         }
         return result;
     }
@@ -123,7 +132,8 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     for(auto slot:targets){auto& unit=state.units[slot];if(unit.ailment.present())continue;
         if(unit.ally&&equipmentImmune(character(slot),operation))continue;
         if(wears(slot,349)||(status==CombatStatus::Sleep&&wears(slot,352))||
-           (status==CombatStatus::Confusion&&wears(slot,351))||!effectHits(data,casterLevel(),targetLevel(slot),uint8_t(penalty),rolls.sample(20))){result.misses.push_back(slot);continue;}
+           (status==CombatStatus::Confusion&&wears(slot,351))||
+           !effectHits(data,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.sample(20))){result.misses.push_back(slot);continue;}
         unit.ailment.apply(status,uint8_t(3+rolls.sample(18)),data.at("status_initial_frames").at(unsigned(status)).get<uint16_t>());
         if(unit.ailment.blocksChoice()){
             unit.guarding=false;

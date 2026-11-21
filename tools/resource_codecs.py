@@ -90,6 +90,17 @@ def validate_field(document):
             fields(graphic,('id','destination_tile'));number(graphic['id'],65535);number(graphic['destination_tile'],368)
 
 
+def decode_combat_equipment(document):
+    if document['schema'] != 1:
+        raise ValueError('Unknown editable combat schema')
+    for identity, row in document['skill_equipment_rows'].items():
+        value = row['intelligence']
+        if type(value) is not int or not 0 <= value <= 255:
+            raise ValueError(f'original_combat.json/skill_equipment_rows/{identity}/intelligence: expected encoded byte')
+        row['intelligence'] = value if value <= 127 else value - 256
+    document['schema'] = 2
+
+
 def compiled_documents(source):
     from unicode_font import register
     documents={};glyphs={}
@@ -106,6 +117,8 @@ def compiled_documents(source):
             for effect in doc['skill_effects'].values():
                 for row in effect.get('panel_fonts',[]):row[0]=character(row[0],name+'/panel_fonts')
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
+        elif name=='original_combat.json':
+            decode_combat_equipment(doc)
         elif name=='original_field.json':
             validate_field(doc)
         elif name=='original_decorations.json':

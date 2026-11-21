@@ -47,6 +47,14 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertTrue(pack['glyphs'])
   self.assertEqual(json.loads(files['original_combat.json']),json.loads(self.files['original_combat.json']))
 
+ def test_combat_equipment_intelligence_decodes_signed_bytes(self):
+  document=json.loads(self.files['original_combat.json'])
+  self.assertEqual(document['schema'],2)
+  self.assertEqual(document['skill_equipment_rows']['7']['intelligence'],-1)
+  invalid={'schema':1,'skill_equipment_rows':{'7':{'intelligence':256}}}
+  with self.assertRaisesRegex(ValueError,'skill_equipment_rows/7/intelligence'):
+   codecs.decode_combat_equipment(invalid)
+
  def test_missing_reference_rejected_with_location(self):
   files=dict(self.files);del files['assets/credits/staff-tiles.bin']
   with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)

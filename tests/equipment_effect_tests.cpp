@@ -15,6 +15,50 @@ struct WorldScenarioTestAccess {
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
+void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
+    auto character=rules.createCharacter(1);
+    character.equipment={};character.equipment[0]=7;
+    character.maxHp=65500;character.maxMp=65000;
+    character.intelligence=0;
+    tt::CombatUnit unit;unit.ally=unit.active=true;
+    check(rules.equipmentStats(character).intelligence==-1,"Encoded equipment intelligence lost its sign");
+    check(rules.spellAmounts(1,unit,&character,{unit},{}).front()==49,"Signed equipment changed healing potency");
+    character.equipment={};character.intelligence=17;
+    check(rules.spellAmounts(4,unit,&character,{unit,unit,unit},{}).front()==55,"Group healing no longer rounds down");
+    unit.hp=65400;
+    rules.settle(unit,&character,100,tt::CombatChange::HealHp);
+    check(unit.hp==65500,"Healing ignored its maximum");
+    unit.hp=65400;
+    rules.settle(unit,&character,300,tt::CombatChange::HealHp);
+    check(unit.hp==164,"Wrapped healing sum did not preserve its source behavior");
+    unit.mp=7;
+    rules.settle(unit,&character,8,tt::CombatChange::DamageMp);
+    check(unit.mp==0,"Mana damage underflow restored mana");
+    unit.mp=60000;
+    rules.settle(unit,&character,2000,tt::CombatChange::DamageMp);
+    check(unit.mp==0,"Signed mana remainder changed above the signed limit");
+    unit.hp=10000;
+    character.recoveryCarry=10;
+    rules.settle(unit,&character,6553,tt::CombatChange::DamageHp);
+    check(character.recoveryQueue==0&&character.recoveryCarry==4,"Recovery carry changed at the rollover boundary");
+    tt::AttackScratch attack;attack.hit=true;attack.power=65535;
+    tt::ReferenceRandom random{};
+    rules.damage(unit,&character,random,attack,0);
+    check(attack.damage==999,"Direct damage exceeded its cap");
+    auto battle=rules.prepareBattle(512,0,{{character,0,false}},{},0);
+    // Exercise an enemy ID band beyond the chance table without changing the
+    // authored target's HP or enemy database entry.
+    battle.units[4].enemyId=100;
+    battle.units[4].hp=20;
+    const auto& skills=rules.data.at("skills");
+    unsigned skill=0;
+    while(skill<skills.size()&&skills.at(skill).at("operation")!="instant_ko")++skill;
+    check(skill<skills.size(),"Assassination skill missing");
+    bool rejected=false;
+    try{rules.resolveSkill(battle,0,skill,{4},{},0);}
+    catch(const std::runtime_error& error){rejected=std::string(error.what())=="Effect chance band outside source table";}
+    check(rejected,"Assassination read beyond the source chance table");
+}
 void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalCombatRules& rules){
     tt::OriginalInventory inventory(content);
     std::vector<unsigned> actors;
@@ -61,11 +105,11 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
     check(after.defense-before.defense==3&&after.attack==before.attack&&after.intelligence==before.intelligence&&after.speed==before.speed,
           "Shared equipment stats did not isolate the authored defense contribution");
     tt::CombatUnit defender;defender.ally=defender.active=true;
-    tt::AttackScratch attack;attack.flags=1;attack.power=999;
+    tt::AttackScratch attack;attack.hit=true;attack.power=999;
     tt::ReferenceRandom random;
     rules.damage(defender,&character,random,attack,0,0);
     check(attack.damage==999-uint16_t(character.defense+after.defense),"Damage did not consume shared base defense");
-    attack={};attack.flags=1;attack.power=999;defender.defenseBoost=1;
+    attack={};attack.hit=true;attack.power=999;defender.defenseBoost=1;
     rules.damage(defender,&character,random,attack,0,0);
     check(attack.damage==999-uint16_t((character.defense+after.defense)*120/100),"Battle defense boost changed the shared base contribution");
 
@@ -113,6 +157,7 @@ void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content);
+    arithmeticBoundaries(rules);
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);
     baseAccessoryDefinitions(rules);

@@ -1,38 +1,62 @@
 #include "tt/original_combat.hpp"
+#include "tt/rules/combat_arithmetic.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
+namespace {
+using namespace combat_arithmetic;
+constexpr unsigned recoveryLimit=33;
+uint16_t restoredResource(unsigned current,unsigned amount,unsigned maximum){
+    return uint16_t(std::min(maximum,cyclicValue(int64_t(current)+amount)));
+}
+uint16_t remainingMana(unsigned current,unsigned damage){
+    // Mana damage uses a signed remainder. Values outside its positive range
+    // represent depletion, including a negative result after a normal drain.
+    const unsigned remainder=cyclicValue(int64_t(current)-damage);
+    return remainder<=signedLimit?uint16_t(remainder):0;
+}
+void chargeRecovery(CharacterCombatData& character,unsigned damage,const Json& rules){
+    if(character.recoveryMeter>=recoveryLimit)return;
+    const auto& thresholds=rules.at("recovery_level_thresholds");
+    const auto band=std::find_if(thresholds.begin(),thresholds.end(),[&](const Json& limit){
+        return character.level<=limit.get<unsigned>();
+    });
+    if(band==thresholds.end())throw std::runtime_error("Recovery level outside source table");
+    const unsigned divisor=rules.at("recovery_divisors").at(size_t(band-thresholds.begin()));
+    if(!divisor||divisor>255)throw std::runtime_error("Recovery divisor outside source byte range");
+    const unsigned scaledDamage=damage*10;
+    // Fractional credit rolls over within its recovery block, leaving the
+    // complete blocks earned by this hit unchanged.
+    const unsigned blocks=scaledDamage/valueCycle;
+    const unsigned credit=cyclicValue(scaledDamage%valueCycle+character.recoveryCarry);
+    const unsigned points=blocks*valueCycle+credit;
+    const unsigned queued=cyclicValue(points/divisor+character.recoveryQueue);
+    character.recoveryQueue=uint8_t(std::min(queued,recoveryLimit-character.recoveryMeter));
+    character.recoveryCarry=uint8_t(points%divisor);
+}
+}
 bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const {
     if(unit.ally&&!character)throw std::runtime_error("Missing character for battle settlement");
     if(!amount||unit.outOfFight())return false;
-    auto& hp=unit.hp;
-    auto& mp=unit.mp;
-    bool knockout=false;
-    if(kind==CombatChange::HealMp){
-        const unsigned max=unit.ally?character->maxMp:enemy(unit.enemyId).at("max_mp").get<unsigned>();
-        unsigned value=uint16_t(mp+amount);mp=uint16_t(value>max?max:value);
-    }else if(kind==CombatChange::DamageMp){
-        auto value=uint16_t(mp-amount);mp=(value&32768)?0:value;
-    }else if(kind==CombatChange::HealHp){
-        const unsigned max=unit.ally?character->maxHp:enemy(unit.enemyId).at("hp").get<unsigned>();
-        unsigned value=uint16_t(hp+amount);hp=uint16_t(value>max?max:value);
-    }else if(kind==CombatChange::DamageHp){
-        if(unit.ally&&character->recoveryMeter<33){
-            unsigned row=0;const auto& thresholds=data.at("recovery_level_thresholds");
-            while(row<10&&character->level>thresholds.at(row).get<unsigned>())++row;
-            if(row==10)throw std::runtime_error("Recovery level outside source table");
-            unsigned divisor=data.at("recovery_divisors").at(row);
-            if(!divisor)throw std::runtime_error("Zero recovery divisor");
-            uint32_t product=uint32_t(amount)*10;
-            uint32_t dividend=(product&0xffff0000u)|uint16_t(product+character->recoveryCarry);
-            unsigned sum=uint16_t(dividend/divisor+character->recoveryQueue),capacity=33-character->recoveryMeter;
-            character->recoveryQueue=uint8_t(sum>=capacity?capacity:sum);
-            character->recoveryCarry=uint8_t(dividend%divisor);
-        }
-        if(hp<=amount){
-            unit.knockOut();knockout=true;
-        }else hp=uint16_t(hp-amount);
-    }else throw std::runtime_error("Unknown battle settlement kind");
-    return knockout;
+    switch(kind){
+    case CombatChange::HealMp:{
+        const unsigned maximum=unit.ally?character->maxMp:enemy(unit.enemyId).at("max_mp").get<unsigned>();
+        unit.mp=restoredResource(unit.mp,amount,maximum);
+        return false;
+    }
+    case CombatChange::DamageMp:unit.mp=remainingMana(unit.mp,amount);return false;
+    case CombatChange::HealHp:{
+        const unsigned maximum=unit.ally?character->maxHp:enemy(unit.enemyId).at("hp").get<unsigned>();
+        unit.hp=restoredResource(unit.hp,amount,maximum);
+        return false;
+    }
+    case CombatChange::DamageHp:
+        if(unit.ally)chargeRecovery(*character,amount,data);
+        if(amount>=unit.hp){unit.knockOut();return true;}
+        unit.hp=uint16_t(unit.hp-amount);
+        return false;
+    }
+    throw std::runtime_error("Unknown battle settlement kind");
 }
 }

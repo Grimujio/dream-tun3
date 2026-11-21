@@ -75,7 +75,7 @@ private:
     CombatPresence presence=CombatPresence::Present;
     bool leaving=false;
 };
-struct AttackScratch {uint8_t flags=0,type=0;uint16_t power=0,damage=0;};
+struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint16_t power=0,damage=0;};
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
     unsigned periodReduction=0;

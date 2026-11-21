@@ -281,7 +281,7 @@ void OriginalBattle::execute(unsigned actor){
     else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).at("level").get<unsigned>(),random,scratch,raster);
     rules.damage(defender,defender.ally?&state.party[target]:nullptr,random,scratch,raster);
     lastAttackTarget=target;
-    if(scratch.flags&1){
+    if(scratch.hit){
         const unsigned lost=std::min<unsigned>(defender.hp,scratch.damage);
         const unsigned reflection=!unit.ally&&defender.ally?lost*rules.equipmentEffect(state.party[target],"reflect")/100:0;
         view.attackImpact(state,actor,target);change({target,scratch.damage,CombatChange::DamageHp});

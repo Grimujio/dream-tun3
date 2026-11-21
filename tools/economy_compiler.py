@@ -149,7 +149,6 @@ def compile_economy(source, files):
         interface['item_descriptions'][identity] = [register(char,font['glyphs'],'equipment description') for char in item['description']]
         row = {**item['battle'],'type':0,'hit_group':0,'critical_group':0,'passive':effect}
         for table in ('equipment','skill_equipment_rows','weapon_attack_rows'):combat[table][str(identity)] = copy.deepcopy(row)
-        combat['skill_equipment_rows'][str(identity)]['intelligence'] &= 255
         words = interface['shop']['definitions']
         while len(words)<(identity+1)*12:words.append(0)
         stats = item['menu']

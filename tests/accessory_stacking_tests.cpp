@@ -50,14 +50,14 @@ int main(int argc,char** argv){try{
     for(unsigned seed=0;seed<256&&!attackChecked;++seed){
         tt::ReferenceRandom a{uint8_t(seed),uint8_t(seed)},b=a;tt::AttackScratch actual,expected;auto u=unit,v=unit;
         rules.partyPower(attack,u,a,actual,uint8_t(seed));rules.partyPower(attackControl,v,b,expected,uint8_t(seed));
-        check(actual.flags==expected.flags&&actual.power==expected.power,"Attack kernel omitted second accessory");
-        attackChecked=actual.flags&1;
+        check(actual.hit==expected.hit&&actual.critical==expected.critical&&actual.power==expected.power,"Attack kernel omitted second accessory");
+        attackChecked=actual.hit;
     }
     check(attackChecked,"No successful attack comparison");
     for(const auto pair: {std::pair<unsigned,unsigned>{341,341},{342,342},{341,342},{342,341}}){
         const auto character=dressed(pair.first,pair.second);auto control=base;
         control.defense+=unsigned(rules.equipmentStats(character).defense-without.defense);
-        tt::ReferenceRandom a{19,23},b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.flags=expected.flags=1;actual.power=expected.power=200;
+        tt::ReferenceRandom a{19,23},b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.hit=expected.hit=true;actual.power=expected.power=200;
         rules.damage(u,&character,a,actual,0);rules.damage(v,&control,b,expected,0);
         check(actual.damage==expected.damage,"Damage kernel omitted accessory defense");
     }
