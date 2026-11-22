@@ -173,7 +173,7 @@ def build(source, cache=None):
 
 
 def check_content(source, chapter=None):
-    from character_packages import read_source
+    from character_packages import compile_ui_names, read_source
     from character_source import compile_character
     from combat_compiler import validate_combat
     from editable_assets import scene_trigger_inputs
@@ -186,8 +186,9 @@ def check_content(source, chapter=None):
     files = {}
     compile_declarations(source, files, documents)
     validate_combat(documents)
-    packages = read_source(source, 'characters/packages.json')['packages']
-    for package in packages:
+    manifest = read_source(source, 'characters/packages.json')
+    compile_ui_names(manifest)
+    for package in manifest['packages']:
         path = package['definition']['source']
         compile_character(read_source(source, path), package, documents['original_combat.json'])
     scenes = [(f'assets/scenes/{scene.name}', scene) for scene in sorted((source/'scenes').iterdir())]

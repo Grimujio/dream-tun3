@@ -66,25 +66,52 @@ def validate_asset_sources(selected,spec):
             hashlib.sha256(source_file(selected,name).read_bytes()).hexdigest() for name in sorted(names)}
 
 
-def compile_ui_names(presentations):
-    """Normalize optional plaintext names without changing image ownership."""
+def compile_ui_names(manifest):
+    """Validate name declarations and generate the runtime glyphs and tile maps."""
     from unicode_font import register
-    glyphs={}
-    for key,presentation in presentations.items():
-        ui=presentation['ui']
-        if 'name_glyphs' in ui:raise ValueError(f'{key}/ui: write a plaintext name; glyph IDs are generated')
-        if 'name' not in ui:raise ValueError(f'{key}/ui: plaintext name is required')
-        name=ui['name']
-        if not isinstance(name,str) or not 1<=len(name)<=2:raise ValueError(f'{key}/ui/name: character name must fit the two original display cells')
-        ui['name_glyphs']=[register(char,glyphs,f'{key}/ui/name/{i}') for i,char in enumerate(name.ljust(2,'　'))]
-        del ui['name']
-    return glyphs
+    if manifest.get('schema') != 2 or not isinstance(manifest.get('packages'), list):
+        raise ValueError('Invalid character package manifest')
+    presentations = dict(manifest.get('presentations', {}))
+    for package in manifest['packages']:
+        if 'assets' in package:
+            key = package['presentation']
+            if key in presentations:
+                raise ValueError(f'Duplicate character presentation: {key}')
+            presentations[key] = package['resources']
+
+    glyphs, names, tile_owners = {}, {}, {}
+    for key, presentation in presentations.items():
+        location = f'{key}/ui'
+        ui = presentation['ui']
+        for field in ('name_glyphs', 'name_map', 'name_tile'):
+            if field in ui:
+                raise ValueError(f'{location}/{field}: declare a name and glyph_tiles instead')
+        name = ui.get('name')
+        if not isinstance(name, str) or not 1 <= len(name) <= 2:
+            raise ValueError(f'{location}/name: character name must fit the two original display cells')
+        tiles = ui.get('glyph_tiles')
+        if not isinstance(tiles, list) or len(tiles) != 2 or any(type(tile) is not int or not 0 <= tile <= 2044 for tile in tiles):
+            raise ValueError(f'{location}/glyph_tiles: expected two starting tiles in the range 0 to 2044')
+        for field, minimum, maximum in (('battle_name_background', 0, 15), ('shop_spacing', 1, 32), ('record_spacing', 1, 32)):
+            value = ui.get(field)
+            if type(value) is not int or not minimum <= value <= maximum:
+                raise ValueError(f'{location}/{field}: expected an integer in the range {minimum} to {maximum}')
+
+        name_glyphs = [register(char, glyphs, f'{location}/name/{i}') for i, char in enumerate(name.ljust(2, '　'))]
+        for base, glyph in zip(tiles, name_glyphs):
+            for tile in range(base, base + 4):
+                owner_base, owner_glyph, owner = tile_owners.setdefault(tile, (base, glyph, key))
+                if (base, glyph) != (owner_base, owner_glyph):
+                    raise ValueError(f'{location}/glyph_tiles: tile {tile} overlaps the name tiles of {owner}')
+        left, right = tiles
+        name_map = [left, left + 1, right, right + 1, left + 2, left + 3, right + 2, right + 3]
+        names[key] = {'name_glyphs': name_glyphs, 'name_map': name_map}
+    return glyphs, names
 
 
 def compile_packages(source,documents,resource_files):
     manifest=read_source(source,'characters/packages.json')
-    if manifest.get('schema')!=2 or not isinstance(manifest.get('packages'),list):
-        raise ValueError('Invalid character package manifest')
+    name_glyphs, names = compile_ui_names(manifest)
     roots=[(source/name).resolve() for name in manifest.get('asset_roots',[])]
     if len(set(roots))!=len(roots):raise ValueError('Duplicate character asset root')
     additions={};replacements={};keys=set()
@@ -183,7 +210,6 @@ def compile_packages(source,documents,resource_files):
             shared_data=encode({'schema':1,'original_count':16,'colors':shared})
             for name,data in products.items():put(name,data)
             presentation=copy.deepcopy(package['resources'])
-            if package['presentation'] in presentations:raise ValueError('Duplicate character presentation')
             for area in ('world','battle','ui'):
                 presentation[area]['format']='rgba8'
                 presentation[area].pop('tiles',None)
@@ -191,8 +217,10 @@ def compile_packages(source,documents,resource_files):
     if any(row['presentation'] not in presentations for row in characters):raise ValueError('Missing character presentation reference')
     if shared_data is not None:put('assets/shared_party_palette.json',shared_data)
     # Frame libraries have explicit owners.
-    libraries=set();name_glyphs=compile_ui_names(presentations)
+    libraries=set()
     for key,presentation in presentations.items():
+        presentation['ui'].update(names[key])
+        del presentation['ui']['name']
         battle=presentation['battle']
         if battle['format']!='rgba8':raise ValueError('Unsupported battle frame format')
         if battle['library'] in libraries:raise ValueError('Duplicate battle frame library')

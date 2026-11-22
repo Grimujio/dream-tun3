@@ -148,20 +148,13 @@ InterfaceView::InterfaceView(const Content& c):content(c),definitions(ResourceBu
     for(const auto& group:{"menu","shop"})for(const auto& entry:definitions.at(group).items())if(entry.value().is_object()&&entry.value().contains("file")){
         std::string path=entry.value().at("file");const auto raw=resources.bytes(path);auto& bytes=banks[path];bytes.assign(raw.begin(),raw.end());if(bytes.size()!=entry.value().at("bytes").get<size_t>())throw std::runtime_error("Invalid interface asset "+path);
     }
-    std::map<unsigned,Json> fontOwners;
     for(const auto& character:characterResources->characters()){
         const unsigned actor=character.at("world_actor_id");
         const auto& ui=uiForWorld(actor);
         const std::string file=ui.at("file");
         if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(*characterResources,file));
-        const auto& glyphs=ui.at("name_glyphs");const auto& tiles=ui.at("glyph_tiles");
-        if(glyphs.size()!=2||tiles.size()!=2)throw std::runtime_error("Character name requires two cells");
-        for(unsigned i=0;i<2;++i){const unsigned base=tiles.at(i);if(base>2044)throw std::runtime_error("Character name tile outside interface");
-            for(unsigned tile=base;tile<base+4;++tile){auto [found,inserted]=fontOwners.emplace(tile,glyphs.at(i));
-                if(!inserted&&found->second!=glyphs.at(i))throw std::runtime_error("Overlapping character name glyphs");}}
-        Json name=ui.at("name_map");if(name.size()!=8)throw std::runtime_error("Invalid character name layout");
-        partyNames[actor]=glyphs;
-        menuNames.emplace(actor,std::move(name));
+        partyNames.emplace(actor,ui.at("name_glyphs"));
+        menuNames.emplace(actor,ui.at("name_map"));
     }
 }
 const Json& InterfaceView::uiForWorld(unsigned actor) const {

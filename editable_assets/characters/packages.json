@@ -230,16 +230,6 @@
             1088,
             1092
           ],
-          "name_map": [
-            1088,
-            1089,
-            1092,
-            1093,
-            1090,
-            1091,
-            1094,
-            1095
-          ],
           "battle_name_background": 11,
           "shop_spacing": 28,
           "record_spacing": 28,
@@ -275,16 +265,6 @@
           4,
           56
         ],
-        "name_map": [
-          4,
-          5,
-          56,
-          57,
-          6,
-          7,
-          58,
-          59
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32,
@@ -309,16 +289,6 @@
         "glyph_tiles": [
           12,
           16
-        ],
-        "name_map": [
-          12,
-          13,
-          16,
-          17,
-          14,
-          15,
-          18,
-          19
         ],
         "battle_name_background": 11,
         "shop_spacing": 32,
@@ -345,16 +315,6 @@
           20,
           24
         ],
-        "name_map": [
-          20,
-          21,
-          24,
-          25,
-          22,
-          23,
-          26,
-          27
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32,
@@ -379,16 +339,6 @@
         "glyph_tiles": [
           28,
           32
-        ],
-        "name_map": [
-          28,
-          29,
-          32,
-          33,
-          30,
-          31,
-          34,
-          35
         ],
         "battle_name_background": 11,
         "shop_spacing": 32,
@@ -415,16 +365,6 @@
           68,
           72
         ],
-        "name_map": [
-          68,
-          69,
-          72,
-          73,
-          70,
-          71,
-          74,
-          75
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32,
@@ -450,16 +390,6 @@
           176,
           180
         ],
-        "name_map": [
-          176,
-          177,
-          180,
-          181,
-          178,
-          179,
-          182,
-          183
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32,
@@ -484,16 +414,6 @@
         "glyph_tiles": [
           184,
           220
-        ],
-        "name_map": [
-          184,
-          185,
-          220,
-          221,
-          186,
-          187,
-          222,
-          223
         ],
         "battle_name_background": 11,
         "shop_spacing": 32,

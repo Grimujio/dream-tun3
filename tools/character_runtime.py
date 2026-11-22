@@ -250,7 +250,7 @@ def normalize(registry, files):
                 name_map, glyph_tiles = resource['name_map'], resource['glyph_tiles']
                 descriptor.update(name_glyphs=glyphs, glyph_tiles=glyph_tiles, name_map=name_map,
                                   battle_name_background=resource['battle_name_background'],
-                                  shop_spacing=resource.get('shop_spacing', 32), record_spacing=resource.get('record_spacing', 32))
+                                  shop_spacing=resource['shop_spacing'], record_spacing=resource['record_spacing'])
             presentation[area] = descriptor
         compiled_presentations.add(key)
         previous = character['definition_file'];character['definition_file'] = root + '/definition.json'

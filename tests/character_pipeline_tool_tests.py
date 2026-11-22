@@ -7,14 +7,33 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from character_packages import compile_packages, read_source
 from character_runtime import authored, compose_flare, UNBOUND
+from resource_build import check_content
 from resource_pipeline import open_indices, pack_tiles
 
 
 class CharacterPipelineTests(unittest.TestCase):
+    def test_missing_name_background_fails_check_and_compilation(self):
+        source = Path(__file__).resolve().parents[1] / 'editable_assets'
+        path = 'characters/packages.json'
+        manifest = read_source(source, path)
+        character = next(package for package in manifest['packages'] if package['key'] == 'jiangwei')
+        del character['resources']['ui']['battle_name_background']
+
+        def read_without_background(root, name):
+            return manifest if name == path else read_source(root, name)
+
+        with patch('character_packages.read_source', side_effect=read_without_background):
+            with self.assertRaisesRegex(ValueError, 'jiangwei/ui/battle_name_background'):
+                check_content(source)
+            with self.assertRaisesRegex(ValueError, 'jiangwei/ui/battle_name_background'):
+                compile_packages(source, {}, {})
+
     def test_original_flare_frames_include_visible_shared_art(self):
         source = Path(__file__).resolve().parents[1] / 'editable_assets'
         art = json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8'))
