@@ -21,7 +21,7 @@ class RuntimeSourceFixtures(unittest.TestCase):
             row=copy.deepcopy(package);row['definition_file']=row.pop('definition')['output'];rows.append(row)
             definition,_,_=compile_character(read_source(root,package['definition']['source']),package,documents['original_combat.json'])
             files[row['definition_file']]=encode(definition)
-        files['character_packages.json']=encode({'schema':2,'characters':rows})
+        files['character_packages.json']=encode({'schema':3,'experience':read_source(root,'characters/experience.json'),'characters':rows})
         before=dict(files)
         cls.products=compile_runtime_fixtures(root,files,documents)
         if files!=before:raise AssertionError('Fixture compiler changed candidate inputs')
@@ -32,7 +32,7 @@ class RuntimeSourceFixtures(unittest.TestCase):
         ensemble=self.products['ensemble.json']['resources']
         guest=next(row for row in ensemble['character_packages.json']['characters'] if row['id']==42)
         self.assertEqual((guest['world_actor_id'],guest['battle_actor_id']),(42,42))
-        self.assertEqual(ensemble[guest['definition_file']]['initial']['identity_byte'],42)
+        self.assertEqual(ensemble[guest['definition_file']]['actor_id'],42)
         probe=self.products['story-probe/definition.json']['resources']
         self.assertEqual(probe['original_events.json']['schema'],COMPILED_STORY_SCHEMA)
         actions=[row['operation'] for node in probe['original_events.json']['nodes'].values()

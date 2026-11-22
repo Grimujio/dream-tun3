@@ -134,7 +134,7 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
     foreground.assign(64*32,0);
     for(unsigned y=0;y<2;++y)for(unsigned x=0;x<25;++x)foreground[(y+1)*64+x+6]=uint16_t(0x8000|effect.at("panel_tiles").at(y*25+x).get<unsigned>());
     const auto& hidden=effect.at("hidden_enemies");bool secret=std::find(hidden.begin(),hidden.end(),Json(unit.enemyId))!=hidden.end();
-    for(unsigned field=0;field<2;++field){unsigned value=field?unit.mp:unit.hp,x=field?20:11;
+    for(unsigned field=0;field<2;++field){const auto value=field?unit.mp:unit.hp;unsigned x=field?20:11;
         for(unsigned digit=0,divisor=100;digit<3;++digit,divisor/=10){
             unsigned tile=secret||value>999?effect.at("unavailable_digits").at(digit).get<unsigned>():0x4a2+((value/divisor)%10)*2;
             foreground[64+x+digit]=uint16_t(0x8000|tile);foreground[128+x+digit]=uint16_t(0x8000|(secret||value>999?effect.at("unavailable_digits").at(3+digit).get<unsigned>():tile+1));

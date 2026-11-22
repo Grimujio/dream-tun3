@@ -160,9 +160,14 @@ def compile_rgba_art(source, directory, prefix, inputs, battle_art, resource_fil
 
 
 def compile_packages(source,documents,resource_files):
+    from character_source import compile_character, validate_experience
     manifest_path='characters/packages.json'
     manifest=read_character_manifest(source)
+    experience=read_source(source,'characters/experience.json')
+    validate_experience(experience)
     name_glyphs, names = compile_ui_names(manifest)
+    from unicode_font import register
+    for suffix in 'KMBTPE':register(suffix,name_glyphs,'character number units')
     manifest_digest=hashlib.sha256(source_file(source,manifest_path).read_bytes()).hexdigest()
     additions={};replacements={};keys=set()
     characters=[];presentations={}
@@ -191,10 +196,9 @@ def compile_packages(source,documents,resource_files):
         dependencies[key]={'asset_root':assets['source'] if assets else None, 'files':inputs, 'documents':document_digests}
         definition=package['definition']
         codec=definition['codec']
-        if codec!='native-v1':raise ValueError('Unknown character definition codec: '+codec)
+        if codec!='v13':raise ValueError('Unknown character definition codec: '+codec)
         definition_source=definition['source']
         inputs['editable/'+definition_source]=hashlib.sha256(source_file(source,definition_source).read_bytes()).hexdigest()
-        from character_source import compile_character
         compiled,progression,excluded=compile_character(read_source(source,definition_source),package,documents['original_combat.json'])
         for field,seen,maximum in [('id',used_ids,255),('world_actor_id',world_ids,127),
                                    ('battle_actor_id',battle_ids,127)]:
@@ -202,10 +206,7 @@ def compile_packages(source,documents,resource_files):
             if type(value) is not int or value<1 or value>maximum or value in seen:
                 raise ValueError(f'Invalid or duplicate character {field}: {value}')
             seen.add(value)
-        recruitment,inventory=package['recruitment'],package['inventory']
-        level=recruitment['minimum_level']
-        if type(level) is not int or not 1<=level<=99 or type(recruitment['follow_active_level']) is not bool:
-            raise ValueError('Invalid character recruitment policy')
+        inventory=package['inventory']
         for field,maximum in (('equipment_profile',255),('tactic_compatibility_mask',0xffffffff)):
             value=inventory[field]
             if type(value) is not int or not 0<=value<=maximum:
@@ -216,9 +217,9 @@ def compile_packages(source,documents,resource_files):
         if len(definition_output.parts)!=3 or definition_output.parts[0]!='characters' or definition_output.name!='definition.json':
             raise ValueError(f'Invalid character definition namespace: {key}')
         put(definition_output.as_posix(),encode(compiled))
-        entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation','recruitment','inventory')}
+        entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation','inventory')}
         entry['definition_file']=definition['output']
-        entry.update(definition_format='character-rules-v2',special_progression=progression,
+        entry.update(definition_format='character-rules-v3',special_progression=progression,
             excluded_skills=excluded)
         characters.append(entry)
         if assets is None:
@@ -259,7 +260,7 @@ def compile_packages(source,documents,resource_files):
             if identity in bank and bank[identity]!=rows:raise ValueError('Conflicting character-name Unicode bitmap: '+identity)
             bank[identity]=rows
         replacements['font_glyphs.json']=encode(font)
-    registry={'schema':2,'characters':characters,'presentations':presentations}
+    registry={'schema':3,'characters':characters,'presentations':presentations,'experience':experience}
     registry['source_dependencies']=dependencies
     interface=copy.deepcopy(documents['original_interface.json'])
     for field in ('portraits','portrait_map','names','record_portraits','record_palette'):
@@ -276,11 +277,14 @@ def compile_packages(source,documents,resource_files):
 
 def validate_registry(registry,files):
     """Check descriptor references and local frames independently of their owner."""
+    from character_source import VALUE_MAX, validate_experience, validate_growth
+    from story_schema import fields
     def integer(value,minimum,maximum,field):
         if type(value) is not int or not minimum<=value<=maximum:
             raise ValueError(f'Invalid character definition field: {field}')
         return value
-    if registry.get('schema')!=2:raise ValueError('Invalid character registry schema')
+    if registry.get('schema')!=3:raise ValueError('Invalid character registry schema')
+    validate_experience(registry['experience'])
     if 'source_rom_sha256' in registry:raise ValueError('Character registry cannot use ROM identity')
     libraries=set()
     seen_ids={'id':set(),'world_actor_id':set(),'battle_actor_id':set()}
@@ -318,36 +322,24 @@ def validate_registry(registry,files):
         for field in ('id','world_actor_id','battle_actor_id'):
             if character[field] in seen_ids[field]:raise ValueError(f'Duplicate character {field}: {character[field]}')
             seen_ids[field].add(character[field])
-        if {'storage_row','rules_metadata'} & character.keys():raise ValueError('Character registry contains legacy binding metadata')
-        if character.get('definition_format')!='character-rules-v2' or 'definition_file' not in character:raise ValueError('Missing unified character definition')
+        if {'storage_row','rules_metadata','recruitment'} & character.keys():raise ValueError('Character registry contains legacy binding metadata')
+        if character.get('definition_format')!='character-rules-v3' or 'definition_file' not in character:raise ValueError('Missing unified character definition')
         if character['presentation'] not in registry['presentations']:raise ValueError('Missing character presentation reference')
         if 'definition_file' in character and character['definition_file'] not in files:raise ValueError('Missing character definition reference')
         definition=json.loads(files[character['definition_file']])
-        if (definition.get('schema')!=2 or definition.get('actor_id')!=character['id']
-                or {'storage_row','source_rom_sha256','raw_record_hex','growth_source'} & definition.keys()
-                or 'raw_record_hex' in definition.get('initial',{})):
+        fields(definition,('schema','actor_id','name','initial','growth','special_progression','special_notifications','excluded_skills'))
+        if definition.get('schema')!=3 or definition.get('actor_id')!=character['id']:
             raise ValueError('Invalid native character definition')
         initial=definition['initial']
-        initial_level=integer(initial.get('level'),1,99,f'{identity}/initial.level')
-        integer(definition.get('actor_id'),character['id'],character['id'],f'{identity}/actor_id')
-        integer(initial.get('identity_byte'),character['id'],character['id'],f'{identity}/initial.identity_byte')
-        recruitment=character['recruitment']
-        integer(recruitment.get('minimum_level'),initial_level,99,f'{identity}/recruitment.minimum_level')
-        for field in ('intelligence','speed','hp','max_hp','mp','max_mp','strength','defense','remaining_xp_word'):
-            integer(initial.get(field),0,65535,f'{identity}/initial.{field}')
-        integer(initial.get('xp'),0,0xffffffff,f'{identity}/initial.xp')
+        fields(initial,('level','equipment_ids','tactic_slots'))
+        integer(initial.get('level'),1,VALUE_MAX,f'{identity}/initial.level')
         for field,count in (('equipment_ids',6),('tactic_slots',30)):
             values=initial.get(field)
             if not isinstance(values,list) or len(values)!=count:
                 raise ValueError(f'Invalid character definition array: {identity}/initial.{field}')
             maximum=skill_maximum if field=='tactic_slots' else 65535
             for value in values:integer(value,0,maximum,f'{identity}/initial.{field}')
-        growth=definition.get('growth_by_level')
-        if not isinstance(growth,list) or len(growth)!=99:
-            raise ValueError(f'Character growth must define 99 levels: {identity}')
-        for index,row in enumerate(growth,1):
-            if integer(row.get('level'),1,99,f'{identity}/growth.level')!=index:
-                raise ValueError(f'Character growth level ordering mismatch: {identity}')
+        validate_growth(definition['growth'])
         progression=character['special_progression']
         if not isinstance(progression,list) or not progression:
             raise ValueError(f'Missing character special progression: {identity}')

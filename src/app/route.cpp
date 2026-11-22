@@ -273,7 +273,7 @@ struct Route {
         size_t slot=0;while(slot<bag.size()&&bag[slot][0]!=item)++slot;
         const auto formation=world.party().snapshot().formation;const auto found=std::find(formation.begin(),formation.end(),id);
         if(!id||slot==bag.size()||found==formation.end()||found-formation.begin()>=4)throw std::runtime_error("Invalid route field item selection");
-        const unsigned hp=world.party().character(id).hp,stock=quantity(item);const auto begin=frames;
+        const auto hp=world.party().character(id).hp;const auto stock=quantity(item);const auto begin=frames;
         tap(tt::InputAction::Menu);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
         for(size_t i=0;i<slot/2;++i)tap(tt::InputAction::South);
         if(slot&1)tap(tt::InputAction::East);
@@ -298,7 +298,8 @@ struct Route {
             }
             else if(op=="repeat_until_level"){
                 const auto& members=instruction.at("characters");
-                const unsigned wanted=instruction.at("level"),maximum=instruction.at("max_repeats");
+                const uint64_t wanted=instruction.at("level");
+                const unsigned maximum=instruction.at("max_repeats");
                 if(!members.is_array()||members.empty()||!wanted||!maximum||!instruction.at("steps").is_array()||instruction.at("steps").empty())
                     throw std::runtime_error("Training needs characters, a target level and bounded ordinary input steps");
                 const auto trained=[&]{
@@ -315,7 +316,7 @@ struct Route {
                     run({{"steps",instruction.at("steps")}});++repeats;
                     if(repeats%10==0){
                         std::cout<<"Training "<<repeats<<" circuits, "<<frames<<" input frames; levels";
-                        for(const auto& member:members)std::cout<<' '<<unsigned(world.party().character(member.get<unsigned>()).level);
+                        for(const auto& member:members)std::cout<<' '<<world.party().character(member.get<unsigned>()).level;
                         std::cout<<std::endl;
                     }
                 }

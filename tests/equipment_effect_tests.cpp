@@ -45,6 +45,23 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     tt::CombatRandom random{};
     rules.damage(unit,&character,random.attack(),attack);
     check(attack.damage==999,"Direct damage exceeded its cap");
+    const auto extended=tt::CombatRuleSet::ExtendedProgression;
+    auto veteran=rules.createCharacter(8,10000);
+    veteran.equipment={};
+    tt::CombatUnit veteranUnit;veteranUnit.ally=veteranUnit.active=true;
+    veteranUnit.hp=veteran.maxHp-10000;veteranUnit.mp=veteran.maxMp;
+    const auto originalHp=veteranUnit.hp;
+    tt::CombatUnit defender;defender.active=true;defender.enemyId=1;
+    tt::AttackScratch strong;strong.hit=true;strong.power=80000;
+    rules.damage(defender,nullptr,random.attack(),strong,0,extended);
+    check(strong.damage>UINT16_MAX,"Extended physical damage narrowed before settlement");
+    const auto healing=rules.spellAmounts(1,veteranUnit,&veteran,{veteranUnit},{},false,extended).front();
+    check(healing>UINT16_MAX,"Extended healing narrowed or kept the 999 cap");
+    rules.settle(veteranUnit,&veteran,healing,tt::CombatChange::HealHp,extended);
+    check(veteranUnit.hp==veteran.maxHp&&veteranUnit.hp>originalHp,"Extended healing could not reach maximum HP");
+    rules.settle(veteranUnit,&veteran,70000,tt::CombatChange::DamageMp,extended);
+    check(veteranUnit.mp==veteran.maxMp-70000,"Extended mana loss narrowed during settlement");
+    check(rules.specialSkills(veteran)==rules.specialSkills(rules.createCharacter(8,99)),"Extended level lost existing special moves");
     auto battle=rules.prepareBattle(512,0,{{character,0,false}},{});
     // Exercise an enemy ID band beyond the chance table without changing the
     // authored target's HP or enemy database entry.

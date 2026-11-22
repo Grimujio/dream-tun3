@@ -4,6 +4,7 @@
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/combat_catalog.hpp"
+#include "tt/rules/combat_arithmetic.hpp"
 #include <array>
 #include <bitset>
 #include <optional>
@@ -33,7 +34,7 @@ enum class CombatPresence {Present,Down,Escaped};
 struct CombatUnit {
     bool ally=false,active=false,rear=false;
     uint8_t enemyId=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0;
-    uint16_t hp=0,mp=0;
+    uint64_t hp=0,mp=0;
     CombatAilment ailment;
     bool guarding=false;
     bool down() const {return presence==CombatPresence::Down;}
@@ -55,7 +56,7 @@ private:
     CombatPresence presence=CombatPresence::Present;
     bool leaving=false;
 };
-struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint16_t power=0,damage=0;};
+struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0;};
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
     unsigned periodReduction=0;
@@ -89,6 +90,7 @@ private:
 enum class CombatChange:uint8_t {HealHp=0x81,DamageHp=0x82,HealMp=0x83,DamageMp=0x84};
 struct CombatSetup {
     CombatClock clock;
+    CombatRuleSet ruleSet=CombatRuleSet::LegacyCompatible;
     std::array<CombatUnit,8> units{};
     // Character data follows each ally slot. Current HP and MP live in units.
     std::array<CharacterCombatData,4> party{};
@@ -104,7 +106,7 @@ struct CombatSetup {
     uint8_t kind=0,choice=0;
     MusicId music{};
 };
-struct SpellEvent {unsigned target=0;uint16_t amount=0;CombatChange kind=CombatChange::DamageHp;};
+struct SpellEvent {unsigned target=0;uint64_t amount=0;CombatChange kind=CombatChange::DamageHp;};
 struct SpellResolution {std::vector<SpellEvent> changes;bool escaped=false;std::vector<unsigned> misses;};
 class OriginalCombatRules {
 public:
@@ -121,22 +123,22 @@ public:
     unsigned equipmentEffect(const CharacterCombatData& character,EquipmentPassive effect) const;
     bool equipmentImmune(const CharacterCombatData& character,SkillOperation operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
-    unsigned equipmentDamage(const CharacterCombatData& character,unsigned currentHp,unsigned damage,bool spell,unsigned element=0,bool halfResistance=false) const;
-    void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result) const;
-    void enemyPower(CombatUnit& unit,unsigned targetLevel,CombatRandom::Attack samples,AttackScratch& result) const;
-    void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0) const;
-    unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const;
+    uint64_t equipmentDamage(const CharacterCombatData& character,uint64_t currentHp,uint64_t damage,bool spell,unsigned element=0,bool halfResistance=false) const;
+    void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    void enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
     OriginalCharacter createCharacter(unsigned id) const;
-    OriginalCharacter createCharacter(unsigned id,unsigned level) const;
+    OriginalCharacter createCharacter(unsigned id,uint64_t level) const;
     const OriginalCharacterCatalog& characterCatalog() const {return catalog->characters;}
     const std::string& bundleIdentity() const {return catalog->resourceIdentity;}
     const OriginalCharacterDefinition& characterDefinition(unsigned id) const {return catalog->characters.at(id);}
     std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
-    CharacterGrowth gainExperience(const CharacterCombatData& character,uint16_t share) const;
-    bool settle(CombatUnit& unit,CharacterCombatData* character,uint16_t amount,CombatChange kind) const;
-    std::vector<uint16_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
-        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false) const;
-    bool escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const;
+    CharacterGrowth gainExperience(const CharacterCombatData& character,uint64_t share) const;
+    bool settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    std::vector<uint64_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
+        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    bool escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const;
     TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
         const CombatRandom& random,bool fromItem=false) const;

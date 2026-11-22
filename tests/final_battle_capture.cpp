@@ -109,8 +109,9 @@ int main(int argc,char** argv){try{
             session.step(ticks%17==0?tt::InputAction::Confirm:tt::InputActions{});
         }
         const auto& battle=session.runtime();const bool won=battle.phase==tt::BattlePhase::Finished&&battle.outcome==tt::BattlePhase::Victory;
+        if(kind==73&&won&&battle.xpReward!=130000)throw std::runtime_error("Sima Shi and Sima Zhao did not award 130,000 combined XP");
         report["battles"].push_back({{"kind",kind},{"ticks",ticks},{"victory",won},
-            {"actions_completed",battle.actionsCompleted},{"commands",commands},{"captures",captures}});passed=passed&&won;
+            {"actions_completed",battle.actionsCompleted},{"xp_reward",battle.xpReward},{"commands",commands},{"captures",captures}});passed=passed&&won;
         if(won)session.settle(party,&loot);
         // Restore only fixture health between independent final-phase samples.
         for(auto id:ids){auto record=party.character(id);record.hp=record.maxHp;record.mp=record.maxMp;party.replaceRecord(id,record);}

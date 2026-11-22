@@ -1,55 +1,128 @@
 #include "tt/original_combat.hpp"
+#include "tt/rules/checked_unsigned.hpp"
+#include <cmath>
 #include <stdexcept>
 
 namespace tt {
 namespace {
-void advanceLevel(CharacterCombatData& character,const std::vector<CharacterLevelDefinition>& growth){
-    character.xp+=character.remainingXp;
-    ++character.level;
-    const auto& row=growth.at(character.level-1);
-    character.maxHp=uint16_t(character.maxHp+row.maxHp);
-    character.maxMp=uint16_t(character.maxMp+row.maxMp);
-    character.strength=uint16_t(character.strength+row.strength);
-    character.defense=uint16_t(character.defense+row.defense);
-    character.intelligence=uint16_t(character.intelligence+row.intelligence);
-    character.speed=uint16_t(character.speed+row.speed);
-    character.remainingXp=uint16_t(row.experience);
+constexpr double pi=3.14159265358979323846;
+
+double integratedShape(GrowthShape shape,double t,double width){
+    if(t<=0)return 0;
+    const double z=t/width;
+    switch(shape){
+    case GrowthShape::Erf:return t-0.5*std::sqrt(pi)*width*std::erf(z);
+    case GrowthShape::Exponential:return t+width*std::expm1(-z);
+    case GrowthShape::Logarithm:return t-width*std::log1p(z);
+    case GrowthShape::Square:return t-width*std::atan(z);
+    case GrowthShape::Arctangent:return (2/pi)*(t*std::atan(z)-0.5*width*std::log1p(z*z));
+    case GrowthShape::HyperbolicTangent:return width*(z+std::log1p(std::exp(-2*z))-std::log(2.0));
+    case GrowthShape::Root:return t-2*width*(std::sqrt(1+z)-1);
+    case GrowthShape::InverseSquare:return t-width*t/(width+t);
+    }
+    throw std::logic_error("Unknown character growth shape");
 }
-std::optional<unsigned> learnedAt(const std::vector<CharacterSkillNotice>& notifications,unsigned level){
+
+uint64_t roundGrowthValue(double value){
+    const double rounded=std::floor(value+0.5);
+    if(!std::isfinite(rounded)||rounded<0||rounded>=std::ldexp(1.0,64))
+        throw std::overflow_error("Growth value exceeds 64 bits");
+    return static_cast<uint64_t>(rounded);
+}
+
+void applyLevel(CharacterCombatData& character,uint64_t level,const CharacterGrowthCurve& curve){
+    const auto attributes=curve.at(level);
+    character.maxHp=checkedAdd(attributes.maxHp,character.bonusHp);
+    character.maxMp=checkedAdd(attributes.maxMp,character.bonusMp);
+    character.strength=attributes.strength;
+    character.defense=attributes.defense;
+    character.intelligence=attributes.intelligence;
+    character.speed=attributes.speed;
+    character.level=level;
+}
+
+std::optional<unsigned> learnedAt(const std::vector<CharacterSkillNotice>& notifications,uint64_t level){
     for(const auto& entry:notifications)
         if(entry.level==level)return entry.name;
     return std::nullopt;
 }
 }
+
+CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
+    if(!level)throw std::invalid_argument("Character level must be positive");
+    const auto attribute=[&](const CharacterStatGrowth& stat){
+        if(level==1)return stat.atLevelOne;
+        if(level==15)return stat.atLevelFifteen;
+        if(level<15){
+            const double x=static_cast<double>(level-1);
+            return roundGrowthValue(stat.atLevelOne+stat.initialSlope*x+0.5*stat.acceleration*x*x);
+        }
+        const double t=static_cast<double>(level-15);
+        const double afterMiddle=level>middleLevel?static_cast<double>(level-middleLevel):0;
+        const double afterSixtyFive=level>65?static_cast<double>(level-65):0;
+        return roundGrowthValue(stat.atLevelFifteen+stat.slopeAtFifteen*t
+            +stat.growthAfterFifteen*integratedShape(shape,t,stat.widthAfterFifteen)
+            +stat.growthAfterMiddle*integratedShape(shape,afterMiddle,stat.widthAfterMiddle)
+            +stat.growthAfterSixtyFive*integratedShape(shape,afterSixtyFive,tailWidth));
+    };
+    return {attribute(stats[0]),attribute(stats[1]),attribute(stats[2]),
+            attribute(stats[3]),attribute(stats[4]),attribute(stats[5])};
+}
+
+uint64_t CharacterExperienceCurve::toNextLevel(uint64_t level) const {
+    if(!level)throw std::invalid_argument("Character level must be positive");
+    if(level<=requirements.size())return requirements.at(level-1);
+    const auto value=requirements.at(extensionAnchorLevel-1)*
+        std::pow(static_cast<double>(level)/extensionAnchorLevel,extensionExponent);
+    return checkedMultiply(roundGrowthValue(value/10),10);
+}
+
+uint64_t CharacterExperienceCurve::atLevel(uint64_t level) const {
+    toNextLevel(level);
+    if(level>requirements.size()){
+        // The final half alone must fit before summing the complete curve.
+        const auto halfway=level/2;
+        checkedMultiply(level-halfway,toNextLevel(halfway));
+    }
+    uint64_t total=0;
+    for(uint64_t current=1;current<level;++current)total=checkedAdd(total,toNextLevel(current));
+    return total;
+}
+
 OriginalCharacter OriginalCombatRules::createCharacter(unsigned id) const {
-    return characterDefinition(id).initial;
+    return createCharacter(id,characterDefinition(id).initial.level);
 }
-OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,unsigned level) const {
-    auto c=createCharacter(id);
-    if(level<c.level||level>99)throw std::runtime_error("Invalid character creation level");
-    const auto& growth=characterDefinition(c.id).growth;
-    while(c.level<level)advanceLevel(c,growth);
-    c.hp=c.maxHp;c.mp=c.maxMp;
-    return c;
+
+OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,uint64_t level) const {
+    const auto& definition=characterDefinition(id);
+    const auto& experience=characterCatalog().experience();
+    auto character=definition.initial;
+    character.xp=experience.atLevel(level);
+    character.remainingXp=experience.toNextLevel(level);
+    applyLevel(character,level,definition.growth);
+    character.hp=character.maxHp;
+    character.mp=character.maxMp;
+    return character;
 }
-CharacterGrowth OriginalCombatRules::gainExperience(const CharacterCombatData& character,uint16_t share) const {
-    if(!character.level||character.level>99)throw std::runtime_error("Invalid growth level");
+
+CharacterGrowth OriginalCombatRules::gainExperience(const CharacterCombatData& character,uint64_t share) const {
+    const auto& experience=characterCatalog().experience();
+    if(!character.remainingXp||character.remainingXp>experience.toNextLevel(character.level))
+        throw std::runtime_error("Invalid remaining character experience");
+    const auto targetXp=checkedAdd(character.xp,share);
     CharacterGrowth result{character,{},false};
     auto& next=result.character;
     const auto& definition=characterDefinition(character.id);
-    const auto& growth=definition.growth;
-    const auto& notifications=definition.skillNotices;
-    while(next.level<99&&next.remainingXp<=share){
-        share=uint16_t(share-next.remainingXp);
-        advanceLevel(next,growth);
-        result.levels.push_back({next,learnedAt(notifications,next.level)});
+    while(next.remainingXp<=share){
+        share-=next.remainingXp;
+        next.xp=targetXp-share;
+        applyLevel(next,checkedAdd(next.level,1),definition.growth);
+        next.remainingXp=experience.toNextLevel(next.level);
+        result.levels.push_back({next,learnedAt(definition.skillNotices,next.level)});
     }
-    // At level 99 the source skips the remaining share and recovery branch.
-    if(next.level<99){
-        next.remainingXp=uint16_t(next.remainingXp-share);
-        next.xp+=share;
-        result.restoreResources=!result.levels.empty();
-    }
+    next.remainingXp-=share;
+    next.xp=targetXp;
+    result.restoreResources=!result.levels.empty();
     return result;
 }
 }

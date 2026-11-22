@@ -6,7 +6,8 @@
 
 namespace tt {
 struct BattlePopup {
-    unsigned kind=0,amount=0;
+    unsigned kind=0;
+    uint64_t amount=0;
     int xOffset=0,y=0,depth=0;
 };
 
@@ -15,7 +16,7 @@ public:
     explicit BattleOverlays(const Json& presentation);
     void begin();
     void end() noexcept;
-    void showPopup(unsigned slot,unsigned amount,unsigned kind,bool waitingForImpact,
+    void showPopup(unsigned slot,uint64_t amount,unsigned kind,bool waitingForImpact,
                    const std::array<int,4>& bounds,std::array<uint16_t,64>& palette);
     void stepPopup(unsigned slot,bool impactActive,const std::array<int,4>& bounds,
                    std::array<uint16_t,64>& palette);

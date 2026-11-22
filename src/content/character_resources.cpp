@@ -4,6 +4,7 @@ namespace tt {
 
 OriginalCharacterResources::OriginalCharacterResources(const Content& content)
     :bundle(content),document(bundle.jsonDocument("character_packages.json")){
+    if(document->at("schema")!=3)throw std::runtime_error("Unsupported character registry schema");
     for(const auto& character:document->at("characters")){
         const unsigned id=character.at("id");
         const unsigned world=character.at("world_actor_id");

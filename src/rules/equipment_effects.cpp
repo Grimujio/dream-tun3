@@ -25,10 +25,10 @@ bool OriginalCombatRules::equipmentHalfResistance(const CharacterCombatData& cha
         EquipmentPassive::ThunderHalf,EquipmentPassive::WindHalf,EquipmentPassive::FireHalf};
     return element&&element<=5&&equipmentEffect(character,effects[element]);
 }
-unsigned OriginalCombatRules::equipmentDamage(const CharacterCombatData& character,unsigned currentHp,unsigned damage,bool spell,unsigned element,bool halfResistance) const {
+uint64_t OriginalCombatRules::equipmentDamage(const CharacterCombatData& character,uint64_t currentHp,uint64_t damage,bool spell,unsigned element,bool halfResistance) const {
     if(!damage)return 0;
     std::vector<unsigned> rates{equipmentEffect(character,EquipmentPassive::All)};
-    if(currentHp&&uint64_t(currentHp)*100<=uint64_t(character.maxHp)*30)
+    if(currentHp&&currentHp<=combat_arithmetic::percent(character.maxHp,30))
         rates.push_back(equipmentEffect(character,EquipmentPassive::Critical));
     if(spell){
         rates.push_back(equipmentEffect(character,EquipmentPassive::Spell));
@@ -42,6 +42,8 @@ unsigned OriginalCombatRules::equipmentDamage(const CharacterCombatData& charact
     uint64_t numerator=1,denominator=1;
     for(auto rate:rates)if(rate){numerator*=100-std::min(rate,100u);denominator*=100;}
     const auto reduction=std::min(denominator-numerator,denominator*15/100);
-    return std::max(1u,damage-unsigned(uint64_t(damage)*reduction/denominator));
+    const auto whole=checkedMultiply(damage/denominator,reduction);
+    const auto fraction=checkedMultiply(damage%denominator,reduction)/denominator;
+    return std::max<uint64_t>(1,damage-whole-fraction);
 }
 }

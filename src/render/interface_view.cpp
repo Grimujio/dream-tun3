@@ -36,6 +36,7 @@ struct Plane {
     std::array<uint8_t,65536> tiles{};
     std::array<uint16_t,1024> front{};
     std::array<uint32_t,64> palette{};
+    unsigned nextNumberTile=0x700;
     Plane(const Content& c,const Json& d,const std::map<std::string,std::vector<uint8_t>>& b,bool shop):content(c),data(d),banks(b){
         const auto& colors=data.at(shop?"shop":"menu").at("palette");for(unsigned i=0;i<64;++i)palette[i]=color(colors.at(i));
         load(data.at("shop").at("ui_tiles"),0x140);load(data.at("shop").at("back_tiles"),0x500);
@@ -55,8 +56,99 @@ struct Plane {
     }
     void frame(int x,int y,unsigned w,unsigned h){for(unsigned row=0;row<=h;++row)for(unsigned col=0;col<=w;++col){unsigned v=0;if(!row)v=col==0?0x8144:col==w?0x8944:0x8145;else if(row==h)v=col==0?0x9144:col==w?0x9944:0x9145;else if(!col)v=0x8146;else if(col==w)v=0x8946;if(v&&x+int(col)<32&&y+int(row)<32)front[(y+row)*32+x+col]=uint16_t(v);}}
     void clear(int x,int y,unsigned w,unsigned h){for(unsigned row=0;row<h;++row)for(unsigned col=0;col<w;++col)front[(y+row)*32+x+col]=0;}
-    void number(unsigned value,unsigned width,int right,int y,unsigned bank=0,bool zeroes=false){const auto& digits=data.at("shop").at("digit_map");for(unsigned i=0;i<width;++i){unsigned digit=value%10;front[y*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2).get<unsigned>()|bank*0x2000:0);front[(y+1)*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2+1).get<unsigned>()|bank*0x2000:0);value/=10;}}
-    void small(unsigned value,unsigned width,int right,int y,unsigned bank=0){const auto& digits=data.at("menu").at("small_digits");for(unsigned i=0;i<width;++i){front[y*32+right-i]=uint16_t((value||!i)?digits.at(value%10).get<unsigned>()|bank*0x2000:0);value/=10;}}
+    unsigned reserveNumberTiles(unsigned count){
+        const auto start=nextNumberTile;
+        nextNumberTile+=count;
+        if(nextNumberTile>0x780)throw std::logic_error("Too many packed numbers in interface");
+        return start;
+    }
+    void abbreviateNumber(std::string& decimal,unsigned capacity) const {
+        if(decimal.size()<=capacity)return;
+        constexpr char units[]=" KMBTPE";
+        const auto group=(decimal.size()-1)/3;
+        decimal.resize(decimal.size()-group*3);
+        decimal+=units[group];
+    }
+    template<class Glyph>
+    unsigned packedNumber(std::string decimal,unsigned width,unsigned rows,Glyph glyph){
+        const auto pixels=width*8;
+        abbreviateNumber(decimal,pixels/3);
+        const auto start=reserveNumberTiles(width*rows);
+        const auto advance=std::min<unsigned>(8,pixels/unsigned(decimal.size()));
+        const auto left=pixels-advance*unsigned(decimal.size());
+        for(unsigned row=0;row<rows;++row){
+            const auto background=rawPixel(glyph(0,row),0,0);
+            unsigned ink=background;
+            for(unsigned y=0;y<8&&ink==background;++y)for(unsigned x=0;x<8&&ink==background;++x)
+                ink=rawPixel(glyph(8,row),x,y);
+            for(unsigned y=0;y<8;++y)for(unsigned x=0;x<pixels;++x){
+                unsigned color=background;
+                if(x>=left){
+                    const auto letter=decimal[(x-left)/advance];
+                    const auto first=(x-left)%advance*8/advance;
+                    const auto last=((x-left)%advance+1)*8/advance;
+                    if(letter>='0'&&letter<='9'){
+                        for(unsigned src=first;src<last;++src){
+                            const auto sample=rawPixel(glyph(unsigned(letter-'0'),row),src,y);
+                            if(sample!=background){color=sample;break;}
+                        }
+                    }else{
+                        const auto& glyphRows=content.dialogueGlyphRows(0x10000u+unsigned(letter));
+                        const auto bits=std::stoul(glyphRows.at(rows==1?2*y:8*row+y).template get<std::string>(),nullptr,16);
+                        for(unsigned src=first;src<last;++src)if(bits&(1u<<(11-src))){color=ink;break;}
+                    }
+                }
+                auto& byte=tiles[(start+row*width+x/8)*32+y*4+(x%8)/2];
+                byte=uint8_t(x&1?(byte&0xf0)|color:color<<4);
+            }
+        }
+        return start;
+    }
+    void number(uint64_t value,unsigned width,int right,int y,unsigned bank=0,bool zeroes=false){
+        const auto& digits=data.at("shop").at("digit_map");
+        const auto decimal=std::to_string(value);
+        if(decimal.size()>width){
+            const auto start=packedNumber(decimal,width,2,[&](unsigned digit,unsigned row){return digits.at(digit*2+row).get<unsigned>();});
+            for(unsigned row=0;row<2;++row)for(unsigned i=0;i<width;++i)
+                front[(y+row)*32+right-int(width)+1+i]=uint16_t((start+row*width+i)|bank*0x2000);
+            return;
+        }
+        for(unsigned i=0;i<width;++i){unsigned digit=value%10;front[y*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2).get<unsigned>()|bank*0x2000:0);front[(y+1)*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2+1).get<unsigned>()|bank*0x2000:0);value/=10;}
+    }
+    void small(uint64_t value,unsigned width,int right,int y,unsigned bank=0){
+        const auto& digits=data.at("menu").at("small_digits");
+        auto decimal=std::to_string(value);
+        if(decimal.size()>width){
+            // Sample the original digit strokes and keep a blank pixel between digits.
+            // Five four-pixel digits and four gaps fit the 24-pixel maximum field.
+            constexpr std::array<unsigned,4> columns{1,3,4,6};
+            constexpr std::array<unsigned,4> oneColumns{2,3,4,6};
+            constexpr unsigned advance=5;
+            abbreviateNumber(decimal,(8*width+1)/advance);
+            const auto start=reserveNumberTiles(width);
+            std::fill_n(tiles.begin()+start*32,width*32,0);
+            auto x=8*width+1-advance*unsigned(decimal.size());
+            for(char character:decimal){
+                const bool digit=character>='0'&&character<='9';
+                const auto tile=digit?digits.at(unsigned(character-'0')).get<unsigned>():0;
+                const auto& sourceColumns=character=='1'?oneColumns:columns;
+                for(unsigned row=0;row<8;++row){
+                    const auto bits=digit?0:std::stoul(content.dialogueGlyphRows(0x10000u+unsigned(character)).at(2*row).get<std::string>(),nullptr,16);
+                    for(unsigned column=0;column<columns.size();++column){
+                        const auto pixelX=x+column;
+                        const auto color=digit?rawPixel(tile,sourceColumns[column],row):((bits&(1u<<(10-2*column)))?13u:0u);
+                        auto& byte=tiles[(start+pixelX/8)*32+row*4+(pixelX%8)/2];
+                        byte|=uint8_t(pixelX&1?color:color<<4);
+                    }
+                }
+                x+=advance;
+            }
+            for(unsigned i=0;i<width;++i)front[y*32+right-int(width)+1+i]=uint16_t((start+i)|bank*0x2000);
+            return;
+        }
+        for(unsigned i=0;i<width;++i){front[y*32+right-i]=uint16_t((value||!i)?digits.at(value%10).get<unsigned>()|bank*0x2000:0);value/=10;}
+    }
+    unsigned rawPixel(unsigned tile,unsigned x,unsigned y)const{const auto byte=tiles[(tile&2047)*32+y*4+x/2];return x&1?byte&15:byte>>4;}
     unsigned pixel(unsigned attr,unsigned x,unsigned y)const{if(attr&0x800)x=7-x;if(attr&0x1000)y=7-y;unsigned v=tiles[(attr&2047)*32+y*4+x/2];v=x&1?v&15:v>>4;return v?((attr>>13)&3)*16+v:0;}
     std::vector<uint32_t> render()const{std::vector<uint32_t> out(320*224,0);const auto& back=data.at("shop").at("back_map");for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){unsigned v=pixel(front[(y/8)*32+x/8],x&7,y&7);if(!v)v=pixel(back.at((y/8)*32+x/8),x&7,y&7);out[y*320+x+32]=palette[v];}return out;}
     void sprite(std::vector<uint32_t>& out,const std::vector<uint8_t>& bytes,unsigned at,int left,int top,unsigned width,unsigned height,unsigned bank,bool high=false,bool flip=false,bool flipY=false)const{
@@ -201,7 +293,20 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     struct Portrait {const SpriteBank* images;int x,y;};std::vector<Portrait> portraits;
     auto portrait=[&](unsigned id,int x,int y){if(const auto* images=imagesForWorld(id))portraits.push_back({images,x*8,y*8});};
     auto finish=[&]{auto out=v.render();for(const auto& p:portraits)characterSprite(out,*p.images,"menu",p.x,p.y);return out;};
-    auto summary=[&](size_t seat,int x,int y){const auto* character=w.formalCharacter(seat);if(!character)return;const auto& c=*character;v.map(uiForWorld(w.formalSprite(seat)).at("name_map"),4,2,x,y);v.map(a.at("status"),7,3,x,y+2);unsigned dim=!c.hp;v.small(c.level,2,x+5,y+2,dim);v.small(c.hp,3,x+5,y+3,dim);v.small(c.maxHp,3,x+9,y+3,dim);v.small(c.mp,3,x+5,y+4,dim);v.small(c.maxMp,3,x+9,y+4,dim);};
+    auto summary=[&](size_t seat,int x,int y){
+        const auto* character=w.formalCharacter(seat);
+        if(!character)return;
+        const auto& c=*character;
+        v.map(uiForWorld(w.formalSprite(seat)).at("name_map"),4,2,x,y);
+        v.map(a.at("status"),7,3,x,y+2);
+        const unsigned dim=!c.hp;
+        // The two label tiles end at x+1. The slash uses x+6, and the frame starts at x+10.
+        v.small(c.level,4,x+5,y+2,dim);
+        v.small(c.hp,4,x+5,y+3,dim);
+        v.small(c.maxHp,3,x+9,y+3,dim);
+        v.small(c.mp,4,x+5,y+4,dim);
+        v.small(c.maxMp,3,x+9,y+4,dim);
+    };
     auto root=[&]{v.frame(2,1,5,19);v.frame(2,22,9,3);v.frame(12,1,18,24);v.map(a.at("root_map"),4,18,3,2);v.number(w.gold,7,9,23);v.map(s.at("currency"),1,2,10,23);for(unsigned i=0;i<4;++i){if(!w.formalCharacter(i))break;int y=2+i*6;portrait(w.formalSprite(i),w.formalRear(i)?15:13,y);summary(i,20,y);}};
     int arrowX=8,arrowY=16+int(menu.row)*16;bool showArrow=true;
     unsigned actor=w.formalSprite(menu.actor);const OriginalCharacter* c=w.formalCharacter(menu.actor);
@@ -216,7 +321,7 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     }
     if(menu.page==MenuPage::Root||menu.page==MenuPage::Formation||menu.choosingActor){root();if(menu.page==MenuPage::Formation||menu.choosingActor){arrowX=136;arrowY=16+int(menu.choosingActor?menu.actor:menu.row)*48;}}
     else if(menu.page==MenuPage::Status&&c){
-        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(menu.actor,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);const auto gear=w.rules.equipmentStats(*c);const unsigned base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
+        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(menu.actor,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);const auto gear=w.rules.equipmentStats(*c);const uint64_t base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
         unsigned skillTile=0x210;
         const auto& skillGlyphs=definitions.at("battle").at("skill_names");
         for(auto skill:w.rules.specialSkills(*c)){
@@ -254,7 +359,7 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
             const auto* reserve=w.formalCharacter(i+4);if(!reserve)break;
             portrait(id,20,2+i*6);v.map(uiForWorld(id).at("name_map"),4,2,26,2+i*6);
             v.map(a.at("status"),7,3,26,4+i*6);
-            v.small(reserve->level,2,30,4+i*6);v.small(reserve->maxHp,3,30,5+i*6);v.small(reserve->maxMp,3,30,6+i*6);
+            v.small(reserve->level,3,30,4+i*6);v.small(reserve->maxHp,3,30,5+i*6);v.small(reserve->maxMp,3,30,6+i*6);
         }
         arrowX=menu.partyFrom==255?48:192;arrowY=16+int(menu.row)*48;
     }
@@ -514,8 +619,25 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
             v.glyph(presentation->at("ui").at("name_glyphs").at(j),tile,ink,presentation->at("ui").at("battle_name_background"));}
 
         unsigned d=28+i*44;right[d]=0x21d;right[d+1]=0x21e;right[d+5]=0x21a;right[d+6]=0x21c;right[d+10]=0x21b;right[d+11]=0x21c;compact[14+i*18]=0x21a;compact[23+i*18]=0x21b;
-        auto number=[&](unsigned value,unsigned threshold,const Json& offsets,unsigned at,bool level){unsigned base=!value?0x205:value<=threshold?0x210:0x206;int dest=int16_t(offsets.at(at).get<unsigned>())/2,simple=int16_t(offsets.at(at+1).get<unsigned>())/2;unsigned digits[3]={base+value/100%10,base+value/10%10,base+value%10};for(unsigned j=level?1:0;j<3;++j){right.at(dest+j-(level?1:0))=digits[j];if(!level)compact.at(simple+j)=digits[j];}};
-        number(unit.hp,c.maxHp*30/100,a.at("number_offsets"),i*2,false);number(unit.mp,c.maxMp*30/100,a.at("number_offsets"),8+i*2,false);number(c.level,0,a.at("level_offsets"),i*2,true);
+        auto number=[&](uint64_t value,uint64_t threshold,const Json& offsets,unsigned at,bool level){
+            const unsigned base=!value?0x205:value<=threshold?0x210:0x206;
+            const int dest=int16_t(offsets.at(at).get<unsigned>())/2,simple=int16_t(offsets.at(at+1).get<unsigned>())/2;
+            const unsigned width=level?2:3;
+            const auto decimal=std::to_string(value);
+            if(decimal.size()>width){
+                const auto start=v.packedNumber(decimal,width,1,[&](unsigned digit,unsigned){return base+digit;});
+                for(unsigned j=0;j<width;++j){right.at(dest+j)=start+j;if(!level)compact.at(simple+j)=start+j;}
+                return;
+            }
+            for(unsigned j=0;j<width;++j){
+                const auto digit=unsigned(value%10);value/=10;
+                right.at(dest+width-1-j)=base+digit;
+                if(!level)compact.at(simple+width-1-j)=base+digit;
+            }
+        };
+        number(unit.hp,combat_arithmetic::percent(c.maxHp,30),a.at("number_offsets"),i*2,false);
+        number(unit.mp,combat_arithmetic::percent(c.maxMp,30),a.at("number_offsets"),8+i*2,false);
+        number(c.level,0,a.at("level_offsets"),i*2,true);
         for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:state.clock.meters[i];Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
     }
     if(commands){

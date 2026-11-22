@@ -90,7 +90,7 @@ bool WorldSession::useBagItem(unsigned slot,size_t seat){
 bool WorldSession::canPrepareFieldTactic(CharacterId actor,unsigned skill) const {
     const auto effect=inventory.fieldTactic(skill);
     const auto mp=roster.character(actor).mp;
-    return skill<=5&&effect&&mp<32768&&effect->mpCost<=mp;
+    return skill<=5&&effect&&effect->mpCost<=mp;
 }
 
 bool WorldSession::useFieldTactic(CharacterId actor,unsigned row,size_t seat){

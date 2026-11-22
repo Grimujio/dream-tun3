@@ -1,5 +1,6 @@
 #include "tt/battle/session.hpp"
 #include "tt/characters/character_record.hpp"
+#include "tt/render/interface_view.hpp"
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -49,16 +50,15 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     auto hero=rules.createCharacter(1,startingLevel);
     const unsigned healCost=rules.skill(1).mpCost;
     hero.hp=hero.maxHp/2;
-    if(startingLevel<99)hero.remainingXp=1;
+    if(startingLevel<=99)
+        static_cast<tt::CharacterCombatData&>(hero)=rules.gainExperience(hero,hero.remainingXp-1).character;
     hero.tactics[0]=1;
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
     battle.begin({512,0,{}},party,{});
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
-    if(startingLevel==25){
-        // A controlled XP bonus makes the real victory sequence display multiple levels.
-        runtime.xpReward=uint16_t(rules.characterDefinition(1).growth.at(25).experience+37);
-    }
+    check(runtime.state.ruleSet==(startingLevel>99?tt::CombatRuleSet::ExtendedProgression:tt::CombatRuleSet::LegacyCompatible),
+          "Battle prepared the wrong progression rules");
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
     std::optional<tt::OriginalCharacter> beforeGrowth;
@@ -78,7 +78,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
         if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
             healed=true;
             check(runtime.state.units[0].mp==hero.mp-healCost,"Healing did not spend MP from the active unit");
-            check(runtime.render().size()==320*224,"Battle with updated HP/MP did not render");
+            check(tt::InterfaceView(content).battle(runtime,{},false).size()==320*224,"Battle with updated HP/MP did not render");
         }
     }
     check(cast,"Resource fixture did not submit healing");
@@ -94,9 +94,10 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
           expected.defense==created.defense&&expected.intelligence==created.intelligence&&expected.speed==created.speed,
           "Victory and character creation used different attribute growth");
     if(startingLevel==25){
-        check(growth.levels.size()>=2&&growth.levels.front().learnedSkill==86&&growth.restoreResources,
-              "Cross-level fixture did not produce multiple levels, a skill notification and recovery");
-    }else check(expected.level==99&&!growth.restoreResources,"Level cap did not preserve resource recovery policy");
+        check(!growth.levels.empty()&&growth.levels.front().learnedSkill==86&&growth.restoreResources,
+              "Level 26 did not produce a skill notification and recovery");
+    }else if(startingLevel<=99)check(expected.level==startingLevel+1&&growth.restoreResources,"Victory could not grow through level 99");
+    else check(expected.level==startingLevel&&!growth.restoreResources,"Victory without a level-up restored resources");
     const tt::OriginalCharacter record{expected,growth.restoreResources?expected.maxHp:beforeGrowth->hp,
                                        growth.restoreResources?expected.maxMp:beforeGrowth->mp};
     check(tt::Json(runtime.state.participantRecord(0))==tt::Json(record),"Victory did not apply the prepared growth result");
@@ -260,7 +261,7 @@ int main(int argc,char** argv){try{
     check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
     const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
     characterBindings(content,rules);
-    for(unsigned level:{25u,98u,99u})battleGrowth(content,rules,level);
+    for(unsigned level:{25u,98u,99u,5000u})battleGrowth(content,rules,level);
     enemyCommands(content);
     presentationFeedback(content,rules);
     presentationFeedback(content,rules,true);

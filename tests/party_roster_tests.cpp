@@ -44,7 +44,7 @@ int main(int argc,char** argv){
         check(!party.inParty(8)&&party.character(8).id==8,"Leaving the order deleted a permanent record");
         check(party.recruit(42)==tt::RecruitmentResult::Joined,"New extension character could not join");
         check(party.snapshot().records.size()==9&&party.snapshot().formation[7]==42,"Record count widened formation");
-        check(party.character(42).id==42&&party.character(42).level>=40,"New character used storage/actor identity");
+        check(party.character(42).id==42&&party.character(42).level==50,"New character used storage/actor identity");
 
         auto injured=party.character(42);injured.hp=1;
         party.replaceRecord(42,injured);party.setRear(42,true);
@@ -82,7 +82,7 @@ int main(int argc,char** argv){
 
         tt::PartyRoster returning(rules);
         returning.recruit(1);
-        auto preserved=returning.character(1);preserved.level=61;preserved.hp=1;preserved.xp+=19;
+        auto preserved=rules.createCharacter(1,101);preserved.hp=1;
         returning.replaceRecord(1,preserved);returning.setFormation({});
         check(!returning.inParty(1)&&returning.snapshot().records.size()==1,"Clearing order deleted a permanent record");
         returning.recruit(1);
@@ -96,7 +96,7 @@ int main(int argc,char** argv){
         auto slots=follower.snapshot().formation;
         slots[4]=slots[1];slots[1]=0;follower.setFormation(slots);
         follower.recruit(42);
-        check(follower.character(42).level==60,"Recruitment followed reserve level instead of active members");
+        check(follower.character(42).level==50,"First recruitment did not use the authored fixed level");
         auto snapshot=follower.snapshot();
         snapshot.records.emplace(8,rules.createCharacter(8));
         follower.restore(snapshot);

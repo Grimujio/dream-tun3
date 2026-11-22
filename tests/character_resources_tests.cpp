@@ -39,7 +39,7 @@ int main(int argc,char** argv){
         const auto root=tt::fs::absolute(tt::fs::u8path(argv[2]));
         auto registry=tt::readJson(content.root/"character_packages.json");
         auto probe=tt::readJson(content.root/"characters/jiangwei/definition.json");
-        probe["actor_id"]=42;probe["initial"]["identity_byte"]=42;
+        probe["actor_id"]=42;
         auto entry=registry.at("characters").back();
         entry["id"]=42;entry["world_actor_id"]=11;
         entry["battle_actor_id"]=12;

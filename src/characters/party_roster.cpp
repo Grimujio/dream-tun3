@@ -36,13 +36,11 @@ RecruitmentResult PartyRoster::recruit(CharacterId id){
     if(inParty(id))return RecruitmentResult::AlreadyInParty;
     const auto empty=std::find(state.formation.begin(),state.formation.end(),0);
     if(empty==state.formation.end())return RecruitmentResult::PartyFull;
-    std::vector<unsigned> levels;
-    for(CharacterId member:activeMembers())levels.push_back(character(member).level);
     auto candidate=state;
     // Returning characters keep their permanent records; only a new extension
     // character receives an initial record.
     if(!candidate.records.count(id))
-        candidate.records[id]=rules->createCharacter(id,rules->characterCatalog().joiningLevel(id,levels));
+        candidate.records[id]=rules->createCharacter(id);
     candidate.rear.erase(id);
     candidate.formation[size_t(empty-state.formation.begin())]=id;
     restore(std::move(candidate));
@@ -106,8 +104,9 @@ void PartyRoster::assemble(const std::array<CharacterId,8>& members,const std::v
 
 void PartyRoster::validateRecord(CharacterId id,const OriginalCharacter& record) const {
     rules->characterCatalog().at(id);
-    if(record.id!=id || !record.level || record.level>99 || record.hp>record.maxHp
-       || record.mp>record.maxMp || record.recoveryMeter>33)
+    if(record.id!=id || !record.level || !record.maxHp || record.hp>record.maxHp
+       || record.mp>record.maxMp || record.bonusHp>record.maxHp || record.bonusMp>record.maxMp || record.recoveryMeter>33
+       || !record.remainingXp || record.remainingXp>rules->characterCatalog().experience().toNextLevel(record.level))
         throw std::runtime_error("Invalid character record identity or state");
     for(unsigned item:record.equipment)
         if(item && !rules->definitions().equipment.count(item))

@@ -23,13 +23,13 @@ std::set<CharacterId> identities(const Json& array){
 Json PartyRoster::encode() const {
     Json records=Json::array();
     for(const auto& entry:state.records)records.push_back(entry.second);
-    return {{"format","tunshi.party"},{"version",3},
+    return {{"format","tunshi.party"},{"version",4},
         {"content",{{"bundle",rules->bundleIdentity()}}},
         {"records",records},{"formation",state.formation},{"rear",state.rear}};
 }
 void PartyRoster::decode(const Json& document){
     fields(document,{"format","version","content","records","formation","rear"});
-    if(document.at("format")!="tunshi.party" || bounded(document.at("version"),0xffffffff)!=3)
+    if(document.at("format")!="tunshi.party" || bounded(document.at("version"),0xffffffff)!=4)
         throw std::runtime_error("Unsupported party save format/version");
     const auto& content=document.at("content");
     fields(content,{"bundle"});

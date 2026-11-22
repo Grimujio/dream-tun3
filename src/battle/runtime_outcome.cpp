@@ -83,8 +83,8 @@ void OriginalBattle::stepGrowthResult(){
         auto& character=state.party[resultSlot];
         auto& unit=state.units[resultSlot];
         if(unit.down())unit.hp=1;
-        else{
-            if(!resultGrowth)resultGrowth=rules.gainExperience(character,uint16_t(resultShare));
+        else if(!unit.outOfFight()){
+            if(!resultGrowth)resultGrowth=rules.gainExperience(character,resultShare);
             if(resultGrowthLevel<resultGrowth->levels.size()){
                 character.xp=resultGrowth->levels[resultGrowthLevel].character.xp;
                 enterResultStage(ResultStage::LevelNotice,60);
@@ -92,7 +92,7 @@ void OriginalBattle::stepGrowthResult(){
             }
             character=resultGrowth->character;
             if(resultGrowth->restoreResources){unit.hp=character.maxHp;unit.mp=character.maxMp;}
-            if(character.level<99)refundItem(resultSlot);
+            refundItem(resultSlot);
             resultGrowth.reset();
             resultGrowthLevel=0;
         }

@@ -4,36 +4,38 @@
 #include <stdexcept>
 
 namespace tt {
-std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
+std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
-    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem) const {
+    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode) const {
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell target count");
     const auto& definition=this->skill(skill);
     const bool heal=definition.operation==SkillOperation::Heal;
     if(!heal&&definition.operation!=SkillOperation::ElementalDamage)throw std::runtime_error("Spell does not use an amount kernel");
-    int64_t intelligence=0;
+    uint64_t intelligence=0;
+    int64_t equipmentIntelligence=0;
     if(!caster.ally)intelligence=enemy(caster.enemyId).intelligence;
     else if(heal||!fromItem){
         if(!character)throw std::runtime_error("Missing spell caster character");
-        intelligence=int64_t(character->intelligence)+equipmentStats(*character).intelligence;
+        intelligence=character->intelligence;
+        equipmentIntelligence=equipmentStats(*character).intelligence;
     }
     const unsigned potency=heal?definition.healingPower:definition.offensivePower;
-    const unsigned total=combat_arithmetic::cyclicValue(intelligence+potency);
+    const auto total=combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency,mode);
     const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
-    const unsigned perTarget=all?total/unsigned(targets.size()):total;
+    const auto perTarget=all?total/targets.size():total;
     const unsigned element=heal?0:definition.element;
-    auto resistance=[&](unsigned group,unsigned value){
+    auto resistance=[&](unsigned group,uint64_t value){
         if(!element||!group)return value;
         if(element>5||group>5)throw std::runtime_error("Spell element out of range");
         const unsigned affinity=catalog->elementalDefense.at(group-1).at(element-1);
-        if(affinity==2)return combat_arithmetic::boosted(value,30);
+        if(affinity==2)return combat_arithmetic::boosted(value,30,mode);
         if(affinity)return combat_arithmetic::reduced(value,30);
         return value;
     };
-    std::vector<uint16_t> result;
+    std::vector<uint64_t> result;
     for(unsigned i=0;i<targets.size();++i){
-        const auto& target=targets[i];unsigned value=perTarget;
+        const auto& target=targets[i];auto value=perTarget;
         if(heal){if(!all&&caster.ally&&target.outOfFight())value=0;}
         else if(!caster.ally){
             if(targetCharacters.size()!=targets.size())throw std::runtime_error("Missing spell target characters");
@@ -48,7 +50,7 @@ std::vector<uint16_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
             if(element&&c.equipment[3])value=resistance(equipment(c.equipment[3]).spellElement,value);
             value=equipmentDamage(c,target.hp,value,true,element,half);
         }else if(element&&target.type)value=resistance(target.type,value);
-        result.push_back(uint16_t(std::min(value,999u)));
+        result.push_back(mode==CombatRuleSet::LegacyCompatible?std::min<uint64_t>(value,999):value);
     }
     return result;
 }

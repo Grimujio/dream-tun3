@@ -6,12 +6,11 @@ namespace tt {
 struct WorldScenarioTestAccess {
     static SceneActors presentedActors(const WorldSession& world){return world.actorsForPresentation();}
     static void beginBowang(WorldSession& world){
-        // Constructed story-entry fixture. Zhang Fei and Kongming still have
+        // Isolated level-99 story-entry fixture. Zhang Fei and Kongming have
         // protagonist records but are not in the ordered party yet.
         auto party=world.roster;
         party.recruit(2);
-        for(unsigned id=1;id<=2;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
-        for(unsigned id=3;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,50));
+        for(unsigned id=1;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
         world.startEvent(world.eventEntrance(4355,10));
     }

@@ -10,6 +10,7 @@ class OriginalCharacterResources {
 public:
     explicit OriginalCharacterResources(const Content& content);
     const Json& characters() const {return (*document).at("characters");}
+    const Json& experience() const {return document->at("experience");}
     const Json& presentations() const {return (*document).at("presentations");}
     const Json* forCharacter(unsigned id) const;
     const Json* forWorldActor(unsigned id) const;

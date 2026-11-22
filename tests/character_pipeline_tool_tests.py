@@ -27,7 +27,9 @@ class CharacterPipelineTests(unittest.TestCase):
         del character['assets']['native_frames']
         for declaration, message in ((legacy, 'schema 3'), (missing_frames, 'jiangwei: PNG assets require native_frames')):
             with self.subTest(message=message):
-                with patch('character_packages.read_source', return_value=declaration):
+                def read_manifest(root, name):
+                    return declaration if name == 'characters/packages.json' else read_source(root, name)
+                with patch('character_packages.read_source', side_effect=read_manifest):
                     with self.assertRaisesRegex(ValueError, message):
                         compile_packages(source, {}, {})
 

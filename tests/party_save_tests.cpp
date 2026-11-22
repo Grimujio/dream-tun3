@@ -22,7 +22,7 @@ int main(int argc,char** argv){
         check(argc==3,"Expected content and isolated output directory");
         tt::Content content(tt::fs::u8path(argv[1]));
         auto ninth=tt::readJson(content.root/"characters/jiangwei/definition.json");
-        ninth["actor_id"]=42;ninth["initial"]["identity_byte"]=42;
+        ninth["actor_id"]=42;
         auto initialEntry=tt::readJson(content.root/"character_packages.json").at("characters").back();
         initialEntry["id"]=42;initialEntry["world_actor_id"]=11;initialEntry["battle_actor_id"]=12;
         initialEntry["presentation"]="fixture.ninth";
@@ -32,14 +32,14 @@ int main(int argc,char** argv){
         for(unsigned id=1;id<=8;++id)party.recruit(id);
         auto formation=party.snapshot().formation;formation[7]=0;party.setFormation(formation);
         party.recruit(42);
-        auto injured=party.character(42);injured.hp=1;injured.xp=0xffffffffu;
+        auto injured=rules.createCharacter(42,5000);injured.hp=1;
         party.replaceRecord(42,injured);party.setRear(42,true);
         formation=party.snapshot().formation;formation[1]=0;formation[7]=42;party.setFormation(formation);
         const auto expected=party.encode();
         tt::PartyRoster restored(rules);
         restored.decode(expected);
         check(restored.encode()==expected,"Nine-character memory roundtrip changed state");
-        check(restored.character(42).xp==0xffffffffu && restored.isRear(42),"Record widths/rank did not persist");
+        check(restored.character(42).xp==injured.xp&&injured.xp>UINT32_MAX&&restored.character(42).maxMp>UINT16_MAX&&restored.isRear(42),"Record widths/rank did not persist");
         check(restored.snapshot().formation[1]==0 && restored.snapshot().records.size()==9,"Holes or extra records lost");
         check(tt::Json(tt::Json(restored.character(42)).get<tt::OriginalCharacter>())==tt::Json(restored.character(42)),"Current JSON codec lost a ninth character");
         auto record=tt::Json(rules.createCharacter(1));
@@ -73,9 +73,9 @@ int main(int argc,char** argv){
         changed=expected;changed["content"].erase("bundle");bad(changed);
         changed=expected;changed["records"].back()["id"]=298;bad(changed);
         changed=expected;changed["records"].back()["hp"]=-1;bad(changed);
-        changed=expected;changed["records"].back()["hp"]=65536;bad(changed);
-        changed=expected;changed["records"].back()["hp"]=65535;bad(changed);
-        changed=expected;changed["records"].back()["xp"]=uint64_t(0x100000000ull);bad(changed);
+        changed=expected;changed["records"].back()["hp"]=injured.maxHp+1;bad(changed);
+        changed=expected;changed["records"].back()["xp"]=-1;bad(changed);
+        changed=expected;changed["records"].back()["remaining_xp"]=0;bad(changed);
         changed=expected;changed["records"].back()["equipment"]=tt::Json::array({1});bad(changed);
         changed=expected;changed["records"].back()["equipment"][0]=65535;bad(changed);
         changed=expected;changed["records"].back()["tactics"][0]=255;bad(changed);

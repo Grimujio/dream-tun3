@@ -31,7 +31,7 @@ void BattleOverlays::end() noexcept{
 
 void BattleOverlays::FloatingNumber::reveal(const std::array<int,4>& bounds){
     const int offset=sprite.kind==5?20:int(std::to_string(sprite.amount).size()*4);
-    sprite.xOffset=int(int8_t(uint8_t(bounds[2]/2-offset)));
+    sprite.xOffset=bounds[2]/2-offset;
     sprite.depth=bounds[1]+((bounds[3]+1)&255);
     sprite.y=sprite.depth-9;
     visible=true;
@@ -53,7 +53,7 @@ void BattleOverlays::reveal(FloatingNumber& number,const std::array<int,4>& boun
     }
 }
 
-void BattleOverlays::showPopup(unsigned slot,unsigned amount,unsigned kind,bool waitingForImpact,
+void BattleOverlays::showPopup(unsigned slot,uint64_t amount,unsigned kind,bool waitingForImpact,
                                const std::array<int,4>& bounds,std::array<uint16_t,64>& palette){
     if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
     auto& track=popups.at(slot);

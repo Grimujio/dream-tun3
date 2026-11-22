@@ -1,9 +1,9 @@
 #include "tt/original_character_catalog.hpp"
-#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
-OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> source){
+OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> source,CharacterExperienceCurve experience)
+    :experienceCurve(std::move(experience)){
     for(auto& definition:source){
         const auto id=definition.id;
         worldActors.emplace(definition.worldActorId,id);
@@ -29,14 +29,5 @@ const OriginalCharacterDefinition& OriginalCharacterCatalog::byBattleActor(unsig
 }
 unsigned OriginalCharacterCatalog::battleActorForWorld(unsigned id) const {
     return id?byWorldActor(id).battleActorId:0;
-}
-unsigned OriginalCharacterCatalog::joiningLevel(unsigned id,const std::vector<unsigned>& activeLevels) const {
-    const auto& definition=at(id);
-    unsigned result=definition.minimumJoinLevel;
-    if(definition.followActiveLevel)for(auto level:activeLevels){
-        if(!level||level>99)throw std::runtime_error("Active character level out of range");
-        result=std::max(result,level);
-    }
-    return result;
 }
 }

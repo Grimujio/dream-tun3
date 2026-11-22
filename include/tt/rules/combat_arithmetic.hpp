@@ -1,6 +1,12 @@
 #pragma once
+#include "tt/rules/checked_unsigned.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <limits>
+
+namespace tt {
+enum class CombatRuleSet {LegacyCompatible,ExtendedProgression};
+}
 
 namespace tt::combat_arithmetic {
 inline constexpr unsigned valueCycle=unsigned(std::numeric_limits<uint16_t>::max())+1;
@@ -11,13 +17,24 @@ constexpr unsigned cyclicValue(int64_t value){
     const auto remainder=value%valueCycle;
     return unsigned(remainder<0?remainder+valueCycle:remainder);
 }
-constexpr unsigned percent(unsigned base,unsigned rate){
-    return unsigned(uint64_t(base)*rate/100);
+inline uint64_t percent(uint64_t base,unsigned rate){
+    return checkedAdd(checkedMultiply(base/100,rate),checkedMultiply(base%100,rate)/100);
 }
-constexpr unsigned boosted(unsigned base,unsigned rate){
-    return cyclicValue(int64_t(base)+percent(base,rate));
+inline uint64_t boosted(uint64_t base,unsigned rate,CombatRuleSet mode){
+    if(mode==CombatRuleSet::LegacyCompatible)return cyclicValue(int64_t(base%valueCycle)+int64_t(percent(base,rate)%valueCycle));
+    return checkedAdd(base,percent(base,rate));
 }
-constexpr unsigned reduced(unsigned base,unsigned rate){
+inline uint64_t reduced(uint64_t base,unsigned rate){
     return base-percent(base,rate);
+}
+inline uint64_t adjusted(uint64_t base,int64_t delta,CombatRuleSet mode){
+    if(mode==CombatRuleSet::LegacyCompatible)return cyclicValue(int64_t(base%valueCycle)+delta%valueCycle);
+    if(delta>=0)return checkedAdd(base,static_cast<uint64_t>(delta));
+    const auto magnitude=uint64_t(-(delta+1))+1;
+    return base>magnitude?base-magnitude:0;
+}
+inline uint64_t restored(uint64_t current,uint64_t amount,uint64_t maximum){
+    if(current>=maximum)return maximum;
+    return current+std::min(maximum-current,amount);
 }
 }

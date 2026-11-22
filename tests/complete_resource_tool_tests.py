@@ -66,10 +66,10 @@ class CompleteResourceTests(unittest.TestCase):
   registry=json.loads(files['character_packages.json'])
   valid_registry=copy.deepcopy(registry)
   definition_name=registry['characters'][0]['definition_file']
-  definition=json.loads(files[definition_name]);definition['growth_by_level'][0]['level']=99
+  definition=json.loads(files[definition_name]);definition['growth']['parameters_by_stat'][0]['T2']=0
   files[definition_name]=builder.encode_json(definition)
-  with self.assertRaisesRegex(ValueError,'growth level ordering'):builder.validate_static_content(files)
-  definition['growth_by_level'][0]['level']=1;files[definition_name]=builder.encode_json(definition)
+  with self.assertRaisesRegex(ValueError,'Invalid V13 growth parameter'):builder.validate_static_content(files)
+  files[definition_name]=self.files[definition_name]
   registry['characters'][1]['id']=registry['characters'][0]['id']
   files['character_packages.json']=builder.encode_json(registry)
   with self.assertRaisesRegex(ValueError,'Duplicate character id'):builder.validate_static_content(files)

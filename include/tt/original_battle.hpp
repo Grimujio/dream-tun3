@@ -37,14 +37,15 @@ public:
     CombatSetup state;
     CombatRandom random;
     BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
-    uint16_t goldReward=0,xpReward=0;
+    uint16_t goldReward=0;
+    uint64_t xpReward=0;
     unsigned elapsed=0,actionsCompleted=0;
     std::vector<PlaybackRequest> audioRequests;
     BattleActionStage actionStage() const {return currentActionStage;}
     unsigned actionStageFrames() const {return actionFrames;}
     std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
-    std::array<uint16_t,4> initialEnemyHp{};
+    std::array<uint64_t,4> initialEnemyHp{};
     bool targetMenuInitialized=false;
     uint8_t menuConfirmRepeat=0;
     OriginalBattleCursor menuCursor,enemyCursor;
@@ -97,7 +98,8 @@ private:
     unsigned actionFrames=0,lastAttackTarget=8;
     enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
     ResultStage resultStage=ResultStage::VictoryNotice;
-    unsigned resultTicks=0,resultSlot=0,resultShare=0,resultFadeSteps=0;
+    unsigned resultTicks=0,resultSlot=0,resultFadeSteps=0;
+    uint64_t resultShare=0;
     unsigned resultLootIndex=0;
     std::optional<CharacterGrowth> resultGrowth;
     unsigned resultGrowthLevel=0;

@@ -6,14 +6,15 @@
 
 namespace tt {
 struct CharacterCombatData {
-    uint8_t id=0,level=1;
-    uint16_t intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0,remainingXp=0;
-    uint32_t xp=0;
+    uint8_t id=0;
+    uint64_t level=1,intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0;
+    uint64_t remainingXp=0,xp=0;
+    uint64_t bonusHp=0,bonusMp=0;
     std::array<uint16_t,6> equipment{};
     std::array<uint8_t,30> tactics{};
     uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;
 };
-struct OriginalCharacter : CharacterCombatData {uint16_t hp=0,mp=0;};
+struct OriginalCharacter : CharacterCombatData {uint64_t hp=0,mp=0;};
 struct CharacterLevelGrowth {
     CharacterCombatData character;
     std::optional<unsigned> learnedSkill;
@@ -23,8 +24,28 @@ struct CharacterGrowth {
     std::vector<CharacterLevelGrowth> levels;
     bool restoreResources=false;
 };
-struct CharacterLevelDefinition {
-    unsigned level=0,experience=0,maxHp=0,maxMp=0,strength=0,defense=0,intelligence=0,speed=0;
+struct CharacterAttributes {
+    uint64_t maxHp=0,maxMp=0,strength=0,defense=0,intelligence=0,speed=0;
+};
+enum class GrowthShape {Erf,Exponential,Logarithm,Square,Arctangent,HyperbolicTangent,Root,InverseSquare};
+struct CharacterStatGrowth {
+    uint64_t atLevelOne=0,atLevelFifteen=0;
+    double initialSlope=0,acceleration=0,slopeAtFifteen=0,widthAfterFifteen=0,widthAfterMiddle=0;
+    double growthAfterFifteen=0,growthAfterMiddle=0,growthAfterSixtyFive=0;
+};
+struct CharacterGrowthCurve {
+    GrowthShape shape{};
+    unsigned middleLevel=0;
+    double tailWidth=0;
+    std::array<CharacterStatGrowth,6> stats{};
+    CharacterAttributes at(uint64_t level) const;
+};
+struct CharacterExperienceCurve {
+    std::array<uint64_t,1000> requirements{};
+    unsigned extensionAnchorLevel=0;
+    double extensionExponent=0;
+    uint64_t toNextLevel(uint64_t level) const;
+    uint64_t atLevel(uint64_t level) const;
 };
 struct CharacterSpecialTier {unsigned levelLimit=0,skill=0;};
 struct CharacterSkillNotice {unsigned level=0,name=0;};

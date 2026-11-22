@@ -31,14 +31,14 @@ public:
     void hurt(const CombatSetup& setup,unsigned slot,bool landed);
     void hit(const CombatSetup& setup,unsigned slot,unsigned kind);
     void attackImpact(const CombatSetup& setup,unsigned actor,unsigned target);
-    void popup(const CombatSetup& setup,unsigned slot,unsigned amount,unsigned kind);
+    void popup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind);
     unsigned popupKind(unsigned slot)const{
         const auto* popup=overlays.popup(slot);
         return popup?popup->kind:0;
     }
     void castNotice(unsigned identity,bool item,bool enemy);
     void clearNotice(){bannerKind=-1;}
-    void resultNotice(BattleNotice notice,unsigned actor=0,unsigned value=0,unsigned skill=0,bool enemy=false);
+    void resultNotice(BattleNotice notice,unsigned actor=0,uint64_t value=0,unsigned skill=0,bool enemy=false);
     void resultLoot(const LootLine& reward);
     const std::optional<LootLine>& lootNotice() const {return currentLoot;}
     void fadeOut();

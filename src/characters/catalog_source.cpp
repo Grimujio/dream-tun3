@@ -4,31 +4,42 @@
 
 namespace tt {
 namespace {
+CharacterGrowthCurve decodeGrowth(const Json& raw){
+    static const std::map<std::string,GrowthShape> shapes={
+        {"erf",GrowthShape::Erf},{"exp",GrowthShape::Exponential},{"log",GrowthShape::Logarithm},
+        {"square",GrowthShape::Square},{"arctan",GrowthShape::Arctangent},{"tanh",GrowthShape::HyperbolicTangent},
+        {"root",GrowthShape::Root},{"inverse-square",GrowthShape::InverseSquare}};
+    CharacterGrowthCurve result;
+    result.shape=shapes.at(raw.at("shape").get<std::string>());
+    result.middleLevel=raw.at("middle_level");
+    result.tailWidth=raw.at("tail_width");
+    const auto& one=raw.at("base_level_1");
+    const auto& fifteen=raw.at("level_15");
+    const auto& parameters=raw.at("parameters_by_stat");
+    if(one.size()!=result.stats.size()||fifteen.size()!=result.stats.size()||parameters.size()!=result.stats.size())
+        throw std::runtime_error("Unsupported character growth dimensions");
+    for(size_t i=0;i<result.stats.size();++i){
+        const auto& row=parameters.at(i);
+        result.stats[i]={one.at(i),fifteen.at(i),row.at("initialSlope"),row.at("slopeAcceleration_1to15"),
+            row.at("slopeAt15"),row.at("T2"),row.at("T3"),row.at("k2"),row.at("k3"),row.at("tail")};
+    }
+    return result;
+}
 OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
+    if(raw.at("schema")!=3)throw std::runtime_error("Unsupported character definition schema");
     OriginalCharacterDefinition result;
     result.id=entry.at("id");
     result.worldActorId=entry.at("world_actor_id");
     result.battleActorId=entry.at("battle_actor_id");
     result.presentation=entry.at("presentation");
-    result.minimumJoinLevel=entry.at("recruitment").at("minimum_level");
-    result.followActiveLevel=entry.at("recruitment").at("follow_active_level").get<bool>();
     result.equipmentProfile=entry.at("inventory").at("equipment_profile");
     result.tacticCompatibilityMask=entry.at("inventory").at("tactic_compatibility_mask");
     auto& character=result.initial;
     const auto& initial=raw.at("initial");
     character.id=uint8_t(result.id);character.level=initial.at("level");
-    character.intelligence=initial.at("intelligence");character.speed=initial.at("speed");
-    character.hp=initial.at("hp");character.maxHp=initial.at("max_hp");
-    character.mp=initial.at("mp");character.maxMp=initial.at("max_mp");
-    character.strength=initial.at("strength");character.defense=initial.at("defense");
-    character.xp=initial.at("xp");character.remainingXp=initial.at("remaining_xp_word");
     character.equipment=initial.at("equipment_ids").get<decltype(character.equipment)>();
     character.tactics=initial.at("tactic_slots").get<decltype(character.tactics)>();
-    for(const auto& row:raw.at("growth_by_level")){
-        const auto& gains=row.at("attribute_gains");
-        result.growth.push_back({row.at("level"),row.at("xp_requirement_table_word"),gains.at("max_hp"),
-            gains.at("max_mp"),gains.at("strength"),gains.at("defense"),gains.at("intelligence"),gains.at("speed")});
-    }
+    result.growth=decodeGrowth(raw.at("growth"));
     for(const auto& row:entry.at("special_progression"))
         result.specialProgression.push_back({row.at("level_upper_bound"),row.at("skill")});
     for(const auto& row:raw.at("special_notifications"))
@@ -45,6 +56,13 @@ OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& co
         const auto raw=bundle.json(entry.at("definition_file").get<std::string>());
         definitions.push_back(decode(raw,entry));
     }
-    return OriginalCharacterCatalog(std::move(definitions));
+    const auto& rawExperience=resources->experience();
+    CharacterExperienceCurve experience;
+    if(rawExperience.at("schema")!=1||rawExperience.at("requirements").size()!=experience.requirements.size())
+        throw std::runtime_error("Unsupported character experience table");
+    rawExperience.at("requirements").get_to(experience.requirements);
+    experience.extensionAnchorLevel=rawExperience.at("extension_anchor_level");
+    experience.extensionExponent=rawExperience.at("extension_exponent");
+    return OriginalCharacterCatalog(std::move(definitions),std::move(experience));
 }
 }

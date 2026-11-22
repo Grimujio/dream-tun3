@@ -27,7 +27,7 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
     }
     bannerKind=3;
 }
-void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,unsigned value,unsigned skill,bool enemy){
+void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,unsigned skill,bool enemy){
     currentLoot.reset();
     static const char* names[]={"victory","experience","gold","level","learned","defeat","escape_attempt","escape_failed","escaped","enemy_departure"};
     const auto& fonts=definitions.at("presentation").at("result_fonts");
@@ -36,7 +36,7 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,unsigne
     commands(fonts.at(names[unsigned(notice)]));
     if(notice==BattleNotice::Experience||notice==BattleNotice::Gold){
         const auto& digits=definitions.at("presentation").at("reward_digits");unsigned tile=notice==BattleNotice::Experience?0x443:0x43f;
-        std::string decimal=std::to_string(uint16_t(value));for(char digit:decimal){unsigned from=unsigned(digit-'0')*64;for(unsigned i=0;i<32;++i){atlas[tile*32+i]=digits.at(from+i);atlas[(tile+2)*32+i]=digits.at(from+32+i);}if(!(tile&1))tile+=2;++tile;}
+        const auto decimal=std::to_string(value);for(char digit:decimal){unsigned from=unsigned(digit-'0')*64;for(unsigned i=0;i<32;++i){atlas[tile*32+i]=digits.at(from+i);atlas[(tile+2)*32+i]=digits.at(from+32+i);}if(!(tile&1))tile+=2;++tile;}
     }
     if(notice==BattleNotice::Learned){const auto& name=definitions.at("presentation").at("skill_names").at(skill);for(unsigned i=0;i<4;++i)loadNameGlyph(name.at(i),0x437+i*4,4,11);}
     bannerKind=notice==BattleNotice::Defeat||notice==BattleNotice::Escaped?2:

@@ -357,22 +357,24 @@ bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>&
     const auto& effect=found->second.use;
     if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return false;
     if(targets.empty()||std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))return false;
-    auto restore=[](uint16_t& value,uint16_t maximum,unsigned amount){unsigned next=uint16_t(value+amount);value=uint16_t(next>maximum?maximum:next);};
+    using combat_arithmetic::restored;
     bool changed=false;
     if(effect.kind==ItemUseEffect::Kind::Restore){
         for(const auto* target:targets)
             changed|=(effect.hp&&target->hp!=target->maxHp)||(effect.mp&&target->mp!=target->maxMp);
         if(!changed)return false;
         for(auto* target:targets){
-            restore(target->hp,target->maxHp,effect.hp);
-            restore(target->mp,target->maxMp,effect.mp);
+            target->hp=restored(target->hp,effect.hp,target->maxHp);
+            target->mp=restored(target->mp,effect.mp,target->maxMp);
         }
     }else{
         auto* target=targets.front();
-        changed=(effect.maxHp&&target->maxHp!=999)||(effect.maxMp&&target->maxMp!=999);
-        if(!changed)return false;
-        if(effect.maxHp)target->maxHp=uint16_t(std::min(999u,unsigned(uint16_t(target->maxHp+effect.maxHp))));
-        if(effect.maxMp)target->maxMp=uint16_t(std::min(999u,unsigned(uint16_t(target->maxMp+effect.maxMp))));
+        const auto maxHp=checkedAdd(target->maxHp,effect.maxHp);
+        const auto maxMp=checkedAdd(target->maxMp,effect.maxMp);
+        const auto bonusHp=checkedAdd(target->bonusHp,effect.maxHp);
+        const auto bonusMp=checkedAdd(target->bonusMp,effect.maxMp);
+        target->maxHp=maxHp;target->maxMp=maxMp;
+        target->bonusHp=bonusHp;target->bonusMp=bonusMp;
     }
     consume(slot);return true;
 }
@@ -382,13 +384,14 @@ bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const
     const auto effect=fieldTactic(skill);
     if(!effect||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
     const unsigned cost=effect->mpCost;
-    if((caster.mp&32768)||cost>caster.mp)return false;
+    if(cost>caster.mp)return false;
     if(!effect->allTargets&&targets.size()!=1)return false;
     if(std::none_of(targets.begin(),targets.end(),[](const auto* target){return target&&target->hp!=target->maxHp;}))return false;
-    unsigned amount=uint16_t(caster.intelligence+effect->hp);
-    if(effect->allTargets)amount/=unsigned(targets.size());
-    for(auto* target:targets){if(!target)throw std::runtime_error("Missing field tactic recipient");unsigned next=uint16_t(target->hp+amount);target->hp=uint16_t(std::min(next,unsigned(target->maxHp)));}
-    caster.mp=uint16_t(caster.mp-cost);return true;
+    if(std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))throw std::runtime_error("Missing field tactic recipient");
+    auto amount=checkedAdd(caster.intelligence,effect->hp);
+    if(effect->allTargets)amount/=targets.size();
+    for(auto* target:targets)target->hp=combat_arithmetic::restored(target->hp,amount,target->maxHp);
+    caster.mp-=cost;return true;
 }
 void OriginalInventory::restore(const Json& j){
     if(!reservations.empty())throw std::runtime_error("Cannot restore inventory with reserved items");

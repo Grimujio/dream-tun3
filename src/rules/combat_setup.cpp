@@ -5,6 +5,9 @@
 
 namespace tt {
 namespace {
+bool needsExtendedProgression(const OriginalCharacter& character){
+    return character.level>99||character.maxHp>combat_arithmetic::signedLimit||character.maxMp>combat_arithmetic::signedLimit;
+}
 void randomizeOpening(CombatSetup& setup,OpeningSamples samples){
     // A battle-local stream gives each combatant a separate draw without consuming
     // action or loot randomness. The same encounter input remains reproducible.
@@ -29,6 +32,8 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     const CombatRandom& random) const {
     CombatSetup result;
     if(participants.empty()||participants.size()>4)throw std::runtime_error("Invalid combat participant count");
+    if(std::any_of(participants.begin(),participants.end(),[](const auto& participant){return needsExtendedProgression(participant.character);}))
+        result.ruleSet=CombatRuleSet::ExtendedProgression;
     std::set<unsigned> identities;unsigned previousPosition=0;bool first=true;
     for(const auto& participant:participants){
         if(participant.formationPosition>=4||(!first&&participant.formationPosition<=previousPosition)
@@ -53,7 +58,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.party[slot]=character;
         unit.hp=character.hp;unit.mp=character.mp;
         result.x[slot]=uint16_t(0x130+participant.formationPosition*12+(participant.rear?8:0));result.y[slot]=uint16_t(160+participant.formationPosition*24);
-        result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
+        result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit,result.ruleSet));
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");
     result.clock.enemyCount=uint8_t(members.size());
@@ -61,7 +66,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         const auto& member=members[i];
         auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
         unit.active=true;unit.enemyId=uint8_t(member.enemy);unit.type=uint8_t(definition.element);
-        unit.hp=uint16_t(definition.hp);unit.mp=uint16_t(definition.maxMp);
+        unit.hp=definition.hp;unit.mp=definition.maxMp;
         result.loadEnemyArt[i]=member.loadArt;
         result.y[i+4]=uint16_t(member.y);result.x[i+4]=uint16_t(member.x);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));

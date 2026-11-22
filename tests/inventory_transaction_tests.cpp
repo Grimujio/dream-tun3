@@ -212,7 +212,7 @@ struct WorldScenarioTestAccess {
         check(world.fieldInteraction().menuState().stage==MenuStage::Recipient,"Available field skill did not open targeting");
         tap(tt::InputAction::Confirm);
         const auto& after=world.party().character(caster.id);
-        check(after.hp==std::min(unsigned(after.maxHp),1u+50u+caster.intelligence)&&after.mp+5==caster.mp,
+        check(after.hp==std::min(after.maxHp,1u+50u+caster.intelligence)&&after.mp+5==caster.mp,
               "Menu field tactic did not settle healing and MP");
         check(world.inventory.snapshot()==stock,"Field tactic altered the bag");
     }
@@ -300,6 +300,17 @@ int main(int argc,char** argv){try{
     {
         tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
         check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
+    }
+    {
+        tt::OriginalInventory field(content);auto character=rules.createCharacter(3,5000);
+        const auto tonic=std::find_if(field.items().begin(),field.items().end(),[](const auto& item){return item.second.use.maxHp!=0;});
+        check(tonic!=field.items().end(),"No permanent HP item in the field catalog");
+        const auto previous=character;
+        const auto bonus=tonic->second.use.maxHp;
+        check(field.add(tonic->first)&&field.use(0,character)&&character.maxHp==previous.maxHp+bonus&&character.hp==previous.hp,
+              "Permanent HP increase reused the 999 cap or changed current HP");
+        const auto growth=rules.gainExperience(character,character.remainingXp);
+        check(growth.character.maxHp==rules.createCharacter(3,5001).maxHp+bonus,"V13 growth discarded the permanent HP bonus");
     }
     tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::rejectedShopTrades(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);tt::WorldScenarioTestAccess::menuFieldTactic(world);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field item and tactic use, and battle reservation lifecycles (isolated fixtures)\n";

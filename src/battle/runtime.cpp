@@ -1,4 +1,5 @@
 #include "tt/original_battle.hpp"
+#include "tt/rules/checked_unsigned.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -212,7 +213,7 @@ void OriginalBattle::resolvePendingItem(){
     if(!pendingItem||!reached(BattleCue::SkillImpact))return;
     auto pending=std::move(*pendingItem);pendingItem.reset();
     const auto& definition=*rules.battleItem(pending.identity);
-    const auto operation=definition.operation;const auto amount=uint16_t(definition.amount);
+    const auto operation=definition.operation;const auto amount=definition.amount;
     for(auto target:pending.targets)if(!state.units[target].outOfFight()){
         if(operation!=BattleItemOperation::HealMana)change({target,amount,CombatChange::HealHp});
         if(operation!=BattleItemOperation::HealHealth)change({target,amount,CombatChange::HealMp});
@@ -250,11 +251,11 @@ void OriginalBattle::resolvePendingSkill(){
 void OriginalBattle::change(const SpellEvent& event){
     view.popup(state,event.target,event.amount,unsigned(event.kind)&127);
     if(event.kind==CombatChange::DamageHp)view.hurt(state,event.target,true);
-    auto& unit=state.units.at(event.target);bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind);
+    auto& unit=state.units.at(event.target);bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[event.target]:nullptr,event.amount,event.kind,state.ruleSet);
     if(wasDead&&!dead)view.pose(state,event.target,"idle");
     if(dead){view.ko(event.target);state.clock.remove(event.target);if(!unit.ally){
         goldReward=uint16_t(goldReward+rules.enemy(unit.enemyId).goldReward);
-        xpReward=uint16_t(xpReward+rules.enemy(unit.enemyId).xpReward);unit.active=false;
+        xpReward=checkedAdd(xpReward,rules.enemy(unit.enemyId).xpReward);unit.active=false;
     }else refundItem(event.target);}
 }
 void OriginalBattle::execute(unsigned actor){
@@ -267,7 +268,7 @@ void OriginalBattle::execute(unsigned actor){
         const auto& skill=rules.skill(cast->id);
         unsigned cost=skill.mpCost;
         if(unit.mp<cost)return;
-        unit.mp=uint16_t(unit.mp-cost);
+        unit.mp-=cost;
         if(cast->kind==BattleSkillKind::Special){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
         const auto policy=rules.skillTargetPolicy(cast->id);
         const auto selected=resolveTargets(actor,policy,cast->target);
@@ -293,23 +294,23 @@ void OriginalBattle::execute(unsigned actor){
         target=eligible[samples.targetIndex(unsigned(eligible.size()),confused)];
     }
     auto& defender=state.units[target];
-    if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch);
-    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).level,samples,scratch);
-    rules.damage(defender,defender.ally?&state.party[target]:nullptr,samples,scratch);
+    if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch,state.ruleSet);
+    else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).level,samples,scratch,state.ruleSet);
+    rules.damage(defender,defender.ally?&state.party[target]:nullptr,samples,scratch,0,state.ruleSet);
     lastAttackTarget=target;
     if(scratch.hit){
-        const unsigned lost=std::min<unsigned>(defender.hp,scratch.damage);
-        const unsigned reflection=!unit.ally&&defender.ally?lost*rules.equipmentEffect(state.party[target],EquipmentPassive::Reflect)/100:0;
+        const auto lost=std::min(defender.hp,scratch.damage);
+        const auto reflection=!unit.ally&&defender.ally?combat_arithmetic::percent(lost,rules.equipmentEffect(state.party[target],EquipmentPassive::Reflect)):0;
         view.attackImpact(state,actor,target);change({target,scratch.damage,CombatChange::DamageHp});
         // Reflection uses actual HP loss and enters settlement directly, so it cannot reflect again.
-        if(reflection&&unit.hp&&!unit.outOfFight())change({actor,uint16_t(reflection),CombatChange::DamageHp});
+        if(reflection&&unit.hp&&!unit.outOfFight())change({actor,reflection,CombatChange::DamageHp});
     }
     else {view.hurt(state,target,false);view.popup(state,target,0,5);}
 }
 void OriginalBattle::finishAction(unsigned actor){
     auto& unit=state.units[actor];
     if(unit.ailment.has(CombatStatus::Poison)&&!unit.outOfFight()){
-        if(unit.ailment.tick())change({actor,uint16_t(random.poisonDamage()),CombatChange::DamageHp});
+        if(unit.ailment.tick())change({actor,random.poisonDamage(),CombatChange::DamageHp});
     }
     state.clock.complete(actor);
     actions[actor]=BattleWait{};

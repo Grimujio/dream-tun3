@@ -43,7 +43,6 @@ inline fs::path withCharacterDefinition(const fs::path& source,const fs::path& o
     auto registry=readJson(output/"character_packages.json");
     const auto id=entry.at("id").get<unsigned>();
     definition["actor_id"]=id;
-    definition["initial"]["identity_byte"]=id;
     entry["definition_file"]="characters/fixture/definition.json";
     const std::string presentation=entry.at("presentation");
     if(!registry.at("presentations").contains(presentation)){

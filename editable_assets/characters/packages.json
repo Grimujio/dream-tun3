@@ -7,16 +7,12 @@
       "world_actor_id": 1,
       "battle_actor_id": 1,
       "presentation": "original:1",
-      "recruitment": {
-        "minimum_level": 1,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 1,
         "tactic_compatibility_mask": 1
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/liubei.json",
         "output": "characters/liubei/definition.json"
       },
@@ -47,16 +43,12 @@
       "world_actor_id": 2,
       "battle_actor_id": 2,
       "presentation": "original:2",
-      "recruitment": {
-        "minimum_level": 1,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 2,
         "tactic_compatibility_mask": 2
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/guanyu.json",
         "output": "characters/guanyu/definition.json"
       },
@@ -87,16 +79,12 @@
       "world_actor_id": 3,
       "battle_actor_id": 3,
       "presentation": "original:3",
-      "recruitment": {
-        "minimum_level": 1,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 3,
         "tactic_compatibility_mask": 4
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/zhangfei.json",
         "output": "characters/zhangfei/definition.json"
       },
@@ -127,16 +115,12 @@
       "world_actor_id": 4,
       "battle_actor_id": 7,
       "presentation": "original:4",
-      "recruitment": {
-        "minimum_level": 30,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 4,
         "tactic_compatibility_mask": 8
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/kongming.json",
         "output": "characters/kongming/definition.json"
       },
@@ -167,16 +151,12 @@
       "world_actor_id": 5,
       "battle_actor_id": 5,
       "presentation": "original:5",
-      "recruitment": {
-        "minimum_level": 15,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 5,
         "tactic_compatibility_mask": 16
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/zhaoyun.json",
         "output": "characters/zhaoyun/definition.json"
       },
@@ -207,16 +187,12 @@
       "world_actor_id": 6,
       "battle_actor_id": 6,
       "presentation": "original:6",
-      "recruitment": {
-        "minimum_level": 35,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 6,
         "tactic_compatibility_mask": 32
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/machao.json",
         "output": "characters/machao/definition.json"
       },
@@ -247,16 +223,12 @@
       "world_actor_id": 7,
       "battle_actor_id": 4,
       "presentation": "original:7",
-      "recruitment": {
-        "minimum_level": 40,
-        "follow_active_level": false
-      },
       "inventory": {
         "equipment_profile": 7,
         "tactic_compatibility_mask": 64
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/huangzhong.json",
         "output": "characters/huangzhong/definition.json"
       },
@@ -287,16 +259,12 @@
       "world_actor_id": 8,
       "battle_actor_id": 8,
       "presentation": "jiangwei",
-      "recruitment": {
-        "minimum_level": 40,
-        "follow_active_level": true
-      },
       "inventory": {
         "equipment_profile": 5,
         "tactic_compatibility_mask": 24
       },
       "definition": {
-        "codec": "native-v1",
+        "codec": "v13",
         "source": "characters/jiangwei.json",
         "output": "characters/jiangwei/definition.json"
       },

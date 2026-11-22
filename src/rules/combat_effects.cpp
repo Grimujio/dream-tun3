@@ -5,9 +5,8 @@
 
 namespace tt {
 namespace {
-unsigned levelBand(unsigned level){
-    if(level>99)throw std::runtime_error("Effect level outside source table");
-    return level/10;
+unsigned levelBand(uint64_t level){
+    return unsigned(std::min<uint64_t>(level,99)/10);
 }
 bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned roll){
     const auto& scores=catalog.effectScores.at(defenseBand);
@@ -17,7 +16,7 @@ bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigne
     return penalized>catalog.effectThresholds.at(roll);
 }
 }
-bool OriginalCombatRules::escapeRoll(unsigned level,unsigned opponent,uint8_t penalty,const CombatRandom& random) const {
+bool OriginalCombatRules::escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const {
     return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
@@ -31,13 +30,13 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     const auto& definition=this->skill(skill);const auto operation=definition.operation;
     auto& caster=state.units[casterSlot];SpellResolution result;
     auto character=[&](unsigned slot)->CharacterCombatData&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
-    auto casterLevel=[&](){return caster.ally?unsigned(character(casterSlot).level):enemy(caster.enemyId).level;};
-    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?unsigned(character(slot).level):enemy(unit.enemyId).level;};
+    auto casterLevel=[&](){return caster.ally?character(casterSlot).level:enemy(caster.enemyId).level;};
+    auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?character(slot).level:enemy(unit.enemyId).level;};
     auto wears=[&](unsigned slot,unsigned id){if(!state.units[slot].ally)return false;const auto& c=character(slot);return c.equipment[4]==id||c.equipment[5]==id;};
     if(operation==SkillOperation::Heal||operation==SkillOperation::ElementalDamage){
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
-        auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem);
+        auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem,state.ruleSet);
         for(unsigned i=0;i<targets.size();++i)if(amounts[i])result.changes.push_back({targets[i],amounts[i],operation==SkillOperation::Heal?CombatChange::HealHp:CombatChange::DamageHp});
         return result;
     }
@@ -70,21 +69,21 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         for(auto slot:targets){auto& unit=state.units[slot];if(!unit.down())continue;
             if(!unit.ally)throw std::runtime_error("Original revival only resolves party records");
             unit.revive();state.clock.resume(slot);
-            const unsigned maximum=character(slot).maxHp;
-            const unsigned amount=std::max(1u,definition.fullRevival?maximum:maximum/2);
-            result.changes.push_back({slot,uint16_t(amount),CombatChange::HealHp});
+            const auto maximum=character(slot).maxHp;
+            const auto amount=std::max<uint64_t>(1,definition.fullRevival?maximum:maximum/2);
+            result.changes.push_back({slot,amount,CombatChange::HealHp});
         }
         return result;
     }
     if(operation==SkillOperation::DrainHealth||operation==SkillOperation::DrainMana){
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
-        unsigned amount=operation==SkillOperation::DrainHealth?target.hp:target.mp;
+        uint64_t amount=operation==SkillOperation::DrainHealth?target.hp:target.mp;
         if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
         amount=combat_arithmetic::percent(amount,30);
         if(operation==SkillOperation::DrainHealth&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
-        result.changes.push_back({casterSlot,uint16_t(amount),operation==SkillOperation::DrainHealth?CombatChange::HealHp:CombatChange::HealMp});
-        result.changes.push_back({slot,uint16_t(amount),operation==SkillOperation::DrainHealth?CombatChange::DamageHp:CombatChange::DamageMp});
+        result.changes.push_back({casterSlot,amount,operation==SkillOperation::DrainHealth?CombatChange::HealHp:CombatChange::HealMp});
+        result.changes.push_back({slot,amount,operation==SkillOperation::DrainHealth?CombatChange::DamageHp:CombatChange::DamageMp});
         return result;
     }
     if(operation==SkillOperation::Assassinate){
