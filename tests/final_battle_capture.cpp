@@ -23,7 +23,7 @@ int main(int argc,char** argv){try{
     if(!isolated||tt::fs::exists(output))throw std::runtime_error("Use a fresh isolated test-output directory");
     tt::fs::create_directories(output);
     const tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
-    tt::InterfaceView interfaceView(content);const tt::BattleMenuState menu;
+    tt::InterfaceView interfaceView(content);
     tt::PartyRoster party(rules);tt::OriginalInventory inventory(content,rules.characterCatalog());
     tt::Json members=tt::Json::array();
     const std::array<unsigned,4> ids{1,2,3,8};
@@ -65,6 +65,7 @@ int main(int argc,char** argv){try{
     bool passed=true;
     for(unsigned kind:{73u,74u}){
         tt::BattleSession session(content);session.beginScripted(1792,kind,party,ids,{},&inventory);
+        const tt::BattleInteraction controls(session);
         tt::LootProgress loot;
         std::set<std::string> signatures;std::map<int,unsigned> capturedPhases;
         std::map<unsigned,unsigned> capturedEffects;
@@ -81,7 +82,7 @@ int main(int argc,char** argv){try{
                 ++capturedPhases[phase];
                 if(additionalEffect)++capturedEffects[effect];
                 const auto name="battle-"+std::to_string(kind)+"-"+std::to_string(ticks)+".ppm";
-                frame(output/name,interfaceView.battle(battle,menu,false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
+                frame(output/name,interfaceView.battle(battle,controls.state(),false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
                     {"frame_ids",battle.view.actorFrames()},{"skill_effect",battle.view.activeSkillEffect()}});
             }
             unsigned target=4;while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].outOfFight())))++target;

@@ -8,12 +8,6 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     auto requestAudio=[&](SoundId sound){sounds.push_back(sound);};
 
     auto& ui=battle.menuPresentation;
-    if(!ui.managed){
-        ui.managed=true;
-        ui.panel=menu.stage>=BattleMenuStage::List&&menu.command!=BattleCommandKind::Attack?OriginalBattlePanel::List:(menu.stage!=BattleMenuStage::Ready)?OriginalBattlePanel::Command:OriginalBattlePanel::Enemy;
-        ui.from=ui.to=ui.panel;ui.listTextReady=ui.panel==OriginalBattlePanel::List;ui.displayedList=ui.pendingList=menu.list;
-        ui.readyMarker.visible=menu.stage!=BattleMenuStage::Ready;ui.readyMarker.actor=menu.actor;
-    }
     ui.readyMarker.step();
     ui.arrows.step(ui.listClockOpen()&&!(ui.completing()&&ui.to!=OriginalBattlePanel::List),uint8_t(menu.list.first),uint8_t(menu.listIds.size()));
     const bool target=menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized;

@@ -86,16 +86,24 @@ int main(int argc,char** argv){try{
     // clock modes. Old state/pixel snapshots are not architecture acceptance.
     for(bool halfTime:{false,true})for(unsigned memory:{0u,2u,3u}){
         const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",memory},{"half_time",halfTime}};
-        tt::WorldScenarioTestAccess::prepare(world,input);settle();
+        tt::WorldScenarioTestAccess::prepare(world,input);
+        check(world.battle().menuPresentation.panel==tt::OriginalBattlePanel::Enemy&&
+              !world.battle().menuPresentation.busy(),"Battle began without a stable enemy panel");
+        const auto firstMenu=world.render();
+        check(firstMenu.size()==320*224,"First battle menu frame could not render");++renders;
+        settle();
         const auto permanent=world.party().encode();
         const auto inventory=tt::WorldScenarioTestAccess::observe(world).at("inventory");
         const auto mp=world.battle().state.units[0].mp;
         tap(tt::InputAction::Confirm);check(world.battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
+        check(world.render()!=firstMenu,"Opening the command panel left the first menu frame unchanged");++renders;
         const auto command=tt::battleCommandGrid[memory];
         check(world.battleMenu().command==command,"Command memory selected wrong action");
         tap(tt::InputAction::Confirm);
         if(command!=tt::BattleCommandKind::Attack){
             check(world.battleMenu().stage==tt::BattleMenuStage::List&&!world.battleMenu().listIds.empty(),"Skill/item list did not open");
+            check(world.battle().menuPresentation.listTextReady&&world.render().size()==320*224,
+                  "Interaction did not publish a renderable list");++renders;
             const auto& menu=world.battleMenu();
             check(menu.listIds.size()==menu.listValues.size(),"List quantities/costs lost their entries");
             if(command==tt::BattleCommandKind::Item){

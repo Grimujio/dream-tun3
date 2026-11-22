@@ -473,8 +473,11 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
     const auto& ui=runtime.menuPresentation;
     auto ready=runtime.readyAllies();
-    bool commands=ui.managed?(ui.panel==OriginalBattlePanel::Command||(ui.busy()&&(ui.from==OriginalBattlePanel::Command||ui.to==OriginalBattlePanel::Command))):!ready.empty()&&(menu.stage==BattleMenuStage::Command||(menu.stage==BattleMenuStage::Target&&menu.command==BattleCommandKind::Attack));
-    bool listing=ui.managed?(ui.panel==OriginalBattlePanel::List||(ui.busy()&&(ui.from==OriginalBattlePanel::List||ui.to==OriginalBattlePanel::List))):!ready.empty()&&menu.stage>=BattleMenuStage::List&&menu.command!=BattleCommandKind::Attack;
+    const auto includesPanel=[&](OriginalBattlePanel panel){
+        return ui.panel==panel||(ui.busy()&&(ui.from==panel||ui.to==panel));
+    };
+    const bool commands=includesPanel(OriginalBattlePanel::Command);
+    const bool listing=includesPanel(OriginalBattlePanel::List);
     Json enemy=a.at("enemy_window"),command=a.at("command_window"),right=a.at("party_window"),compact=a.at("compact_window");
     for(unsigned i=0;i<state.clock.allyCount;++i){const auto& c=state.party[i];const auto& unit=state.units[i];
         for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=characterResources->forCharacter(c.id);
@@ -498,22 +501,14 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
-    unsigned selected=0,first=0;
-    if(listing){std::vector<unsigned> ids=menu.listIds,costs=menu.listValues;auto display=ui.managed?ui.displayedList:menu.list;
-        if(ui.managed)display.cursor=menu.list.cursor;
-        if(ids.empty()){
-            const auto options=runtime.availableCommands(menu.actor);
-            if(menu.command==BattleCommandKind::Item){
-                for(const auto& item:options.items){ids.push_back(item.id);costs.push_back(item.quantity);}
-            }else{
-                for(const auto& skill:menu.command==BattleCommandKind::Special?options.special:options.tactics){ids.push_back(skill.id);costs.push_back(skill.cost);}
-            }
-            display.begin(menu.command==BattleCommandKind::Item?menu.itemIndex:menu.skillIndex,unsigned(ids.size()));}
-        selected=display.cursor;first=0;
+    if(listing){
+        const auto& ids=menu.listIds;
+        const auto& costs=menu.listValues;
+        const auto& display=ui.displayedList;
         v.map(compact,9,9,0,18);v.map(a.at("list_window"),22,9,10,18);listPlain=v.front;
-        if(!ui.managed||ui.listTextReady){
+        if(ui.listTextReady){
             Json textMap=a.at("list_map");
-            if(ui.managed&&ui.ring)for(auto& entry:textMap){unsigned attr=entry.get<unsigned>(),tile=attr&2047;
+            if(ui.ring)for(auto& entry:textMap){unsigned attr=entry.get<unsigned>(),tile=attr&2047;
                 if(tile>=0x184&&tile<0x1e4){unsigned relative=tile-0x184;tile=0x184+((relative/16+ui.ring*2)%6)*16+relative%16;}
                 else if(tile>=0x1e4&&tile<0x1fc){unsigned relative=tile-0x1e4;tile=0x1e4+((relative/4+ui.ring*2)%6)*4+relative%4;}
                 entry=(attr&~2047u)|tile;
@@ -522,35 +517,31 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
         }
         listPlane=v.front;
         std::fill(v.tiles.begin()+0x184*32,v.tiles.begin()+0x1fc*32,0xbb);const auto& digits=a.at("list_digits").get_ref<const std::string&>();
-        for(unsigned logical=0;logical<6;++logical){unsigned row=ui.managed?(logical+ui.ring*2)%6:logical;int entry=display.rows[logical];if(entry<0||unsigned(entry)>=ids.size())continue;unsigned id=ids[unsigned(entry)];const auto& names=a.at(menu.command==BattleCommandKind::Item?"item_names":"skill_names");for(unsigned j=0;j<4;++j)font(names.at(id*4+j),0x184+row*16+j*4,2);unsigned value=costs[unsigned(entry)];if(value)for(unsigned j=0;j<2;++j){unsigned digit=j?value%10:value/10;for(unsigned k=0;k<64;++k)v.tiles[(0x1e4+row*4+j*2)*32+k]=uint8_t(std::stoul(digits.substr(digit*128+k*2,2),nullptr,16));}}
+        for(unsigned logical=0;logical<6;++logical){unsigned row=(logical+ui.ring*2)%6;int entry=display.rows[logical];if(entry<0||unsigned(entry)>=ids.size())continue;unsigned id=ids[unsigned(entry)];const auto& names=a.at(menu.command==BattleCommandKind::Item?"item_names":"skill_names");for(unsigned j=0;j<4;++j)font(names.at(id*4+j),0x184+row*16+j*4,2);unsigned value=costs[unsigned(entry)];if(value)for(unsigned j=0;j<2;++j){unsigned digit=j?value%10:value/10;for(unsigned k=0;k<64;++k)v.tiles[(0x1e4+row*4+j*2)*32+k]=uint8_t(std::stoul(digits.substr(digit*128+k*2,2),nullptr,16));}}
     }
-    if(ui.managed){
-        auto panel=[&](OriginalBattlePanel kind,bool plain)->const std::array<uint16_t,1024>&{return kind==OriginalBattlePanel::Enemy?enemyPlane:kind==OriginalBattlePanel::Command?commandPlane:plain?listPlain:listPlane;};
-        if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
-        else v.front=panel(ui.panel,false);
-    }else v.front=listing?listPlane:commands?commandPlane:enemyPlane;
+    auto panel=[&](OriginalBattlePanel kind,bool plain)->const std::array<uint16_t,1024>&{return kind==OriginalBattlePanel::Enemy?enemyPlane:kind==OriginalBattlePanel::Command?commandPlane:plain?listPlain:listPlane;};
+    if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
+    else v.front=panel(ui.panel,false);
     for(unsigned y=144;y<216;++y)for(unsigned x=0;x<256;++x){unsigned p=v.pixel(v.front[(y/8)*32+x/8],x&7,y&7);out[y*320+x+32]=v.palette[p];}
     if(!withCursors)return out;
     auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,runtime.view.tileAtlas(),tile*32,x,y,16,16,0,true,flip);};
     // Target selection retains a static copy of the command/list cursor
     // (10402A/1042BC/1046B8), while the active cursor has its own clock.
-    bool commandCursor=commands,listCursor=listing;
-    if(ui.managed){
-        commandCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&menu.stage!=BattleMenuStage::Ready)||
-            (ui.busy()&&ui.to==OriginalBattlePanel::List&&!ui.completing())||
-            (ui.completing()&&ui.to==OriginalBattlePanel::Command&&ui.from!=OriginalBattlePanel::List)||
-            ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
-        listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&menu.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
-    }
-    const bool pendingTarget=ui.managed&&menu.stage==BattleMenuStage::Target&&!runtime.targetMenuInitialized;
+    const bool commandCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&menu.stage!=BattleMenuStage::Ready)||
+        (ui.busy()&&ui.to==OriginalBattlePanel::List&&!ui.completing())||
+        (ui.completing()&&ui.to==OriginalBattlePanel::Command&&ui.from!=OriginalBattlePanel::List)||
+        ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
+    const bool listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&menu.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
+    const bool pendingTarget=menu.stage==BattleMenuStage::Target&&!runtime.targetMenuInitialized;
     if(commandCursor){unsigned index=battleCommandGridIndex(menu.command);const bool animate=menu.stage==BattleMenuStage::Command||pendingTarget||(ui.busy()&&ui.to==OriginalBattlePanel::List);cursor(0x7c8,a.at("command_xy").at(index*2).get<int>()-128,a.at("command_xy").at(index*2+1).get<int>()-128-(animate&&runtime.menuCursor.alternate?2:0));}
-    if(listCursor)cursor(0x7c4,76+int((selected-first)&1)*88-((menu.stage==BattleMenuStage::List||pendingTarget)&&runtime.menuCursor.alternate?2:0),152+int((selected-first)/2)*24);
-    if(!ready.empty()&&(!ui.managed||!ui.busy())&&menu.stage==BattleMenuStage::Target&&(!ui.managed||runtime.targetMenuInitialized)){unsigned slot=menu.target;if(slot<8){auto position=runtime.view.targetCursorPosition(state,slot);const bool alternate=state.units[slot].ally?runtime.menuCursor.alternate:runtime.enemyCursor.alternate;cursor(0x7c4,position[0]-128-(alternate?2:0),position[1]-128,!state.units[slot].ally);}}
-    if(ui.managed){
-        if(ui.arrows.down)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
-        if(ui.arrows.up)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
-        if(ui.readyMarker.visible&&ui.readyMarker.actor<state.clock.allyCount){unsigned slot=ui.readyMarker.actor;v.sprite(out,runtime.view.tileAtlas(),(0x7cc+(ui.readyMarker.alternate?2:0))*32,int(state.x[slot])-120,int(state.y[slot])-135,16,8,0,true);}
+    if(listCursor){
+        const int selected=menu.list.cursor;
+        cursor(0x7c4,76+(selected&1)*88-((menu.stage==BattleMenuStage::List||pendingTarget)&&runtime.menuCursor.alternate?2:0),152+(selected/2)*24);
     }
+    if(!ready.empty()&&!ui.busy()&&menu.stage==BattleMenuStage::Target&&runtime.targetMenuInitialized){unsigned slot=menu.target;if(slot<8){auto position=runtime.view.targetCursorPosition(state,slot);const bool alternate=state.units[slot].ally?runtime.menuCursor.alternate:runtime.enemyCursor.alternate;cursor(0x7c4,position[0]-128-(alternate?2:0),position[1]-128,!state.units[slot].ally);}}
+    if(ui.arrows.down)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
+    if(ui.arrows.up)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
+    if(ui.readyMarker.visible&&ui.readyMarker.actor<state.clock.allyCount){unsigned slot=ui.readyMarker.actor;v.sprite(out,runtime.view.tileAtlas(),(0x7cc+(ui.readyMarker.alternate?2:0))*32,int(state.x[slot])-120,int(state.y[slot])-135,16,8,0,true);}
     return out;
 }
 }

@@ -9,7 +9,7 @@ inline Json menuObservation(const OriginalBattle& battle,const OriginalInventory
     return {{"runtime",battleState(battle)},{"inventory",inventory.snapshot()},{"controls",controls},{"list",menuList(list)},
         {"memory",memory},{"target_initialized",battle.targetMenuInitialized},{"confirm_repeat",battle.menuConfirmRepeat},
         {"cursor",{battle.menuCursor.remaining,battle.menuCursor.alternate,battle.enemyCursor.remaining,battle.enemyCursor.alternate}},
-        {"presentation",{{"managed",p.managed},{"text",p.listTextReady},{"scroll",p.scrollPending},{"ring",p.ring},{"pending_ring",p.pendingRing},
+        {"presentation",{{"text",p.listTextReady},{"scroll",p.scrollPending},{"ring",p.ring},{"pending_ring",p.pendingRing},
             {"panel",unsigned(p.panel)},{"from",unsigned(p.from)},{"to",unsigned(p.to)},{"stage",unsigned(p.stage)},
             {"window",{p.window.phase,p.window.paired}},{"displayed",menuList(p.displayedList)},{"pending",menuList(p.pendingList)},
             {"marker",{p.readyMarker.remaining,p.readyMarker.visible,p.readyMarker.alternate,p.readyMarker.selecting,p.readyMarker.actor}},

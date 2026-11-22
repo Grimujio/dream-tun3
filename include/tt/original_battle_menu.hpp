@@ -84,7 +84,7 @@ enum class OriginalBattlePanel {Enemy,Command,List};
 // preparation precedes the two video transfers; scrolling transfers once.
 struct OriginalBattleMenuPresentation {
     enum class Stage {Stable,ListInitialize,ListBuild,ListRequest,ListFirstUpload,ListSecondUpload,Window,CommandInitialize};
-    bool managed=false,listTextReady=false,scrollPending=false;
+    bool listTextReady=false,scrollPending=false;
     unsigned ring=0,pendingRing=0;
     OriginalBattlePanel panel=OriginalBattlePanel::Enemy,from=OriginalBattlePanel::Enemy,to=OriginalBattlePanel::Enemy;
     Stage stage=Stage::Stable;
