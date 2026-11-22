@@ -4,6 +4,8 @@
 
 建设适合长期扩展的单机 2D RPG 工程：领域定义明确、状态归属唯一、接口职责清楚、内容编辑及构建验证可重复。当前游戏设计、数值、美术和操作约定沿用用户确认。
 
+面向工程内二次开发。新增地图和剧情通过声明、编译、正式入口验收。新增玩法可在 C++ 中独立组织领域状态和规则，由现有内容、会话和交互接口接入。
+
 保留现有目录与主要类，优先完善逻辑、数据结构与操作边界；不以目录重建、批量改名或框架层数为任务。具体方案见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。本表只保留剩余工作。每个编号对应一次实现提交；详细问题、解决方案及定向验收见 [ARCHITECTURE_REVIEW.md](ARCHITECTURE_REVIEW.md)。执行和文档更新规则见 [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)，当前进行项与实际验证见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
 ## 剩余提交

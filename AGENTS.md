@@ -6,6 +6,14 @@
 
 有 .codegraph/ 时优先使用已有 CodeGraph 定位代码，projectPath 使用当前工程的绝对路径。索引更新按用户要求执行。
 
+## 原版 BIN 数据验收与 REA 逆向
+
+- 验收或确认原版数据时，以项目根目录 `吞食天地3.bin` 为唯一事实基准；当前基准 SHA256 为 `bec5c182a166cd7862e9e2fbacf75d5115a6cd8cbd4d308a84e2e02c0746f6a9`。`吞食天地3穿墙版.bin` 只可用于辅助导航观察，不得作为原版数值、布局、文本或时序证据。
+- 逆向原版 BIN 优先使用 REA。当前 Windows/raw M68K 组合应使用 REA 的 `execute-rizin-command` 通道（Rizin 设置 `io.va=false`、`asm.arch=m68k`、`asm.bits=32`），不要依赖 REA 默认 `open_binary/read_bytes` provider。
+- REA 导出或验收结论必须记录原版 BIN SHA256、ROM offset、字节长度、执行命令、解码规则、导出数据和与当前资源的逐项 diff；不得只写“已核对一致”。REA 能力不可用时先记录工具阻断和替代读取方式，不得用猜测或穿墙版替代。
+- 已导出到 `editable_assets/documents/json/` 的原版数据表是当前可复用解码头表；后续开发优先复用、补齐和版本化这些导出，避免重复逆向。包含用户确认新增设计的“当前有效表”不得误当作纯原版 baseline，比较时必须使用纯原版导出或明确列出新增/修改路径。新增可复用导出应进入明确受版本管理的数据/审计入口，并写清来源与指纹，不得散落在临时报告或聊天记录中。
+- 生成纯原版字节与 REA evidence 使用 `python tools/export_original_bin_rea.py`；生成从 BIN 直接解码的保守语义表使用 `python tools/export_original_bin_tables.py`。后续表解码必须先扩展现两个导出器并保持 manifest 中的 decoded/unresolved 状态，不得绕过它们直接信任 `editable_assets` 或历史 native 目录。
+
 ## 工程重构最高优先级规则
 
 ### 核心原则
