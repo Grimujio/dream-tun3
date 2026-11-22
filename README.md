@@ -150,7 +150,7 @@ Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest �
 python tools/resource_build.py check
 ```
 
-本地与 GitHub Actions 使用同一条项目检查命令。它验证内容声明、编译资源、运行组件和开场路线，检查全部通过后才组装候选包。输出目录应为新目录，包含各阶段日志及记录源代码、编辑源和候选包指纹的 `report.json`。
+本地与 GitHub Actions 使用同一条项目检查命令。一次运行完成声明检查、编译、CTest、候选包核验、隔离启动和长路线。单项失败后继续运行其余可执行检查，最后按名称列出失败和受前置条件阻断的项目。长路线使用包内资源，在黄巾山寨决战前以隔离夹具为参战队伍设定 99 级。新输出目录包含各阶段日志及记录结果和指纹的 `report.json`。
 
 ```powershell
 python tools/check_project.py --output build/project-check --build-dir build/windows-mingw

@@ -124,6 +124,9 @@
       "map": 512
     },
     {
+      "op": "prepare_level_99_party"
+    },
+    {
       "op": "walk",
       "x": 0,
       "y": 7

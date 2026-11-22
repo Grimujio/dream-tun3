@@ -89,7 +89,8 @@ class Driver {
         const auto latency=now()-before;
         report[choice?"continue_input_ns":"start_input_ns"]=latency;
         require(latency<100000000,"Title input blocked on session preparation");
-        wait([&]{return app.session()!=nullptr;},"Title did not publish a session");
+        if(app.session())require(step()==0,"Published session skipped its frame-clock reset");
+        else wait([&]{return app.session()!=nullptr;},"Title did not publish a session");
     }
 
     void tap(tt::InputAction action){
