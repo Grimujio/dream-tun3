@@ -4,6 +4,7 @@
 #include <stdexcept>
 namespace tt {
 struct WorldScenarioTestAccess {
+    static SceneActors presentedActors(const WorldSession& world){return world.actorsForPresentation();}
     static void beginBowang(WorldSession& world){
         // Constructed story-entry fixture. Zhang Fei and Kongming still have
         // protagonist records but are not in the ordered party yet.
@@ -37,6 +38,18 @@ void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int 
           std::string("Staged actor is using a party role: ")+role);
     check(actor.position.x==x&&actor.position.y==y,std::string("Wrong staged actor position: ")+role);
 }
+void checkSingleCast(const tt::WorldSession& world,std::initializer_list<unsigned> characters){
+    const auto presented=tt::WorldScenarioTestAccess::presentedActors(world);
+    for(const auto id:characters){
+        unsigned count=0;
+        for(const auto& actor:presented.snapshot().actors)
+            if(actor.reference.kind==tt::SceneActorKind::Character&&actor.reference.id==id){
+                check(actor.source==tt::SceneActorSource::Story,"Formal party competed with the story cast");
+                ++count;
+            }
+        check(count==1,"Expected one staged actor for character "+std::to_string(id));
+    }
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
@@ -58,6 +71,7 @@ int main(int argc,char** argv){try{
             // 0xAD7F2 sets these positions. Both actors remain for message 148.
             checkActor(world,u8"博望坡曹仁",43,160,128);
             checkActor(world,u8"博望坡夏侯惇",27,192,128);
+            checkSingleCast(world,{1,2,3,4});
             victoryCast=true;
         }
         if(world.battling()){
@@ -93,13 +107,21 @@ int main(int argc,char** argv){try{
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
     const auto liubeiBefore=world.party().character(1);
-    tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false;
+    tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false,arrowCast=false;
     for(;arrowFrames<30000&&!world.freeToMove();++arrowFrames){
+        if(!arrowCast&&world.talking()&&world.eventNode()==u8"主线/区域00事件026/步骤009"){
+            checkSingleCast(world,{1,2,3,4,5});
+            arrowCast=true;
+        }
         if(world.battling()){
             if(!arrowWasBattle){
                 check(world.battle().state.kind==51,"Arrow story used the wrong battle");
                 check(world.battle().state.characterOrder()==std::array<uint8_t,4>{2,3,4,5},
                       "Arrow story battle did not follow the non-Liu formal team order");
+                const auto& view=world.battle().view;
+                check(view.frameLibrary(0)=="guanyu"&&view.frameLibrary(1)=="zhangfei"
+                      &&view.frameLibrary(2)=="kongming"&&view.frameLibrary(3)=="zhaoyun",
+                      "Hanzhong battle presentation does not match its four participants");
             }
             for(auto actor:world.battle().readyAllies())if(const auto target=world.battle().preferredTarget(actor,{}))
                 world.battleCommand({actor,tt::BattleAttack{*target}});
@@ -108,6 +130,7 @@ int main(int argc,char** argv){try{
     }
     check(world.freeToMove(),"Arrow story failed at "+world.eventNode()+
           " op="+world.observe().at("last_operation").dump());
+    check(arrowCast,"Did not reach the Hanzhong pre-battle cast");
     check(!world.party().inParty(1)&&tt::Json(world.party().character(1))==tt::Json(liubeiBefore),
           "Liu Bei did not leave the ordered party while retaining his permanent record");
     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{4,2,3,5,6,7,0,0},

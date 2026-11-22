@@ -20,6 +20,27 @@ std::optional<std::string> WorldSession::actorForScriptRole(const std::string& r
     return instances.forRole(SceneActorSource::Party,role);
 }
 const SceneActor& WorldSession::leader() const {return actorForRole(formationRole(0));}
+SceneActors WorldSession::actorsForPresentation() const {
+    auto scene=instances;
+    auto presentation=instances.snapshot();
+    const auto& partyRoles=events.at("party_roles");
+    std::set<std::string> stagedRoles;
+    std::set<CharacterId> stagedCharacters;
+    for(const auto& actor:presentation.actors){
+        if(actor.source!=SceneActorSource::Story ||
+           std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))==partyRoles.end())continue;
+        stagedRoles.insert(actor.role);
+        if(actor.reference.kind==SceneActorKind::Character)stagedCharacters.insert(actor.reference.id);
+    }
+    presentation.actors.erase(std::remove_if(presentation.actors.begin(),presentation.actors.end(),[&](const SceneActor& actor){
+        if(actor.source==SceneActorSource::Party &&
+           (stagedRoles.count(actor.role)||stagedCharacters.count(actor.reference.id)))return true;
+        return std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))!=partyRoles.end()
+            &&!presentedPartyRoles.count(actor.role);
+    }),presentation.actors.end());
+    scene.restore(std::move(presentation));
+    return scene;
+}
 std::vector<std::string> WorldSession::partyInstances() const {
     std::vector<std::string> result;
     for(const auto& actor:instances.snapshot().actors)

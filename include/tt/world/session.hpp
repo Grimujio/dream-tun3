@@ -214,6 +214,7 @@ private:
     void interact();
     const SceneActor& leader() const;
     const SceneActor& actorForRole(const std::string& role) const;
+    SceneActors actorsForPresentation() const;
     std::optional<std::string> actorForScriptRole(const std::string& role) const;
     std::string formationRole(size_t seat) const;
     SceneActorVisibility visibilityForRole(const std::string& role) const;

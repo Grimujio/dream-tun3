@@ -42,15 +42,7 @@ std::vector<uint32_t> WorldSession::render(){
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
     const auto sequence=sceneSequence.commands();
     for(auto command=sequence.rbegin();command!=sequence.rend();++command)drawScenery(*command);
-    auto visibleActors=instances;
-    auto presentation=instances.snapshot();
-    const auto& partyRoles=events.at("party_roles");
-    presentation.actors.erase(std::remove_if(presentation.actors.begin(),presentation.actors.end(),[&](const SceneActor& actor){
-        return std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))!=partyRoles.end()
-            &&!presentedPartyRoles.count(actor.role);
-    }),presentation.actors.end());
-    visibleActors.restore(std::move(presentation));
-    view.drawActors(pixels,scene,visibleActors,options);
+    view.drawActors(pixels,scene,actorsForPresentation(),options);
     const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it){
         int identity=(*it)[2];if(identity<0x75||identity>0x98)throw std::runtime_error("Field sprite identity outside imported templates");
