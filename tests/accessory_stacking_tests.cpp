@@ -17,7 +17,7 @@ int main(int argc,char** argv){try{
     check(argc==2,"Expected content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     const auto base=rules.createCharacter(1);
     auto dressed=[&](unsigned first,unsigned second){
-        auto character=base;tt::OriginalInventory inventory(content,rules.characterCatalog());
+        auto character=base;tt::OriginalInventory inventory(content);
         if(first)equip(inventory,character,4,first);
         if(second)equip(inventory,character,5,second);
         return character;

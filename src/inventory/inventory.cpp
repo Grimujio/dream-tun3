@@ -1,5 +1,6 @@
 #include "tt/original_inventory.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/rules/combat_catalog.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <map>
@@ -36,15 +37,37 @@ Reward decodeReward(const Json& value){
     return result;
 }
 
-OriginalInventory::OriginalInventory(const Content& c)
-    :OriginalInventory(c,c.combatCatalog()->characters){}
-OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCatalog& catalog)
-    :definitions(ResourceBundle(c).json("original_inventory.json")),
-     characters(std::make_shared<const OriginalCharacterCatalog>(catalog)){
+struct InventoryCatalog {
+    struct Treasure {
+        unsigned cell,x,y,group,bit;
+        Reward reward;
+    };
+    explicit InventoryCatalog(const Content& content);
+    std::shared_ptr<const OriginalCombatCatalog> combat;
+    std::map<unsigned,ItemDefinition> items;
+    std::map<unsigned,FieldTacticEffect> fieldTactics;
+    std::map<unsigned,std::array<uint32_t,6>> equipmentSlots;
+    std::vector<std::array<unsigned,6>> equipmentCategories;
+    std::vector<unsigned> tacticCompatibility;
+    std::map<unsigned,std::vector<Treasure>> treasures;
+};
+
+std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
+    std::call_once(*inventoryOnce,[&]{inventoryCache=std::make_shared<const InventoryCatalog>(*this);});
+    return inventoryCache;
+}
+OriginalInventory::OriginalInventory(const Content& content):catalog(content.inventoryCatalog()){}
+const std::map<unsigned,ItemDefinition>& OriginalInventory::items() const {return catalog->items;}
+const ItemDefinition* OriginalInventory::itemDefinition(unsigned item) const {
+    const auto found=items().find(item);
+    return found==items().end()?nullptr:&found->second;
+}
+
+InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combatCatalog()){
+    const auto& definitions=ResourceBundle(content).json("original_inventory.json");
     if(definitions.at("schema")!=2)throw std::runtime_error("Invalid inventory resource schema");
     const auto& rows=definitions.at("item_definitions");
     if(!rows.is_object()||rows.empty())throw std::runtime_error("Missing item definition directory");
-    std::map<unsigned,ItemDefinition> decoded;
     for(auto entry=rows.begin();entry!=rows.end();++entry){
         const auto id=identifier(entry.key());
         const auto& row=entry.value();
@@ -75,21 +98,30 @@ OriginalInventory::OriginalInventory(const Content& c,const OriginalCharacterCat
             if(definition.use.kind==ItemUseEffect::Kind::IncreaseMaximum&&!definition.use.maxHp&&!definition.use.maxMp)
                 throw std::runtime_error("Maximum increase item has no effect amount");
         }
-        if(!decoded.emplace(id,definition).second)throw std::runtime_error("Duplicate item definition");
+        if(!items.emplace(id,definition).second)throw std::runtime_error("Duplicate item definition");
     }
-    itemDefinitions=std::make_shared<const std::map<unsigned,ItemDefinition>>(std::move(decoded));
-    std::map<unsigned,FieldTacticEffect> tactics;
     for(const auto& entry:definitions.at("field_tactic_effects").items()){
         const auto id=identifier(entry.key());
         const auto& row=entry.value();
         FieldTacticEffect effect{row.at("hp").get<unsigned>(),
             definitions.at("field_tactic_costs").at(id).get<unsigned>(),row.at("all_targets").get<bool>()};
-        if(!effect.hp||!tactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
+        if(!effect.hp||!fieldTactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
     }
-    fieldTactics=std::make_shared<const std::map<unsigned,FieldTacticEffect>>(std::move(tactics));
-    for(const auto& entry:catalog.entries()){
+    for(const auto& entry:definitions.at("equipment_items").items())
+        equipmentSlots.emplace(identifier(entry.key()),entry.value().at("slots").get<std::array<uint32_t,6>>());
+    equipmentCategories=definitions.at("equipment_categories").get<std::vector<std::array<unsigned,6>>>();
+    tacticCompatibility=definitions.at("tactic_compatibility").get<std::vector<unsigned>>();
+    for(const auto& object:definitions.at("treasures").at("objects")){
+        const auto group=object.at("collection_group").get<unsigned>();
+        const auto bit=object.at("collection_bit").get<unsigned>();
+        if(group>=OriginalInventory::collectionGroups||bit>=32)throw std::runtime_error("Treasure collection record out of range");
+        treasures[object.at("map_id").get<unsigned>()].push_back({
+            object.at("cell_index").get<unsigned>(),object.value("x",0xff00u),object.value("y",0xff00u),
+            group,bit,decodeReward(object.at("reward"))});
+    }
+    for(const auto& entry:combat->characters.entries()){
         const auto profile=entry.second.equipmentProfile;
-        if(!profile||profile>definitions.at("equipment_categories").size())
+        if(!profile||profile>equipmentCategories.size())
             throw std::runtime_error("Character equipment profile is outside inventory definitions");
     }
 }
@@ -129,7 +161,7 @@ void OriginalInventory::commitCandidate(const OriginalInventory& candidate) noex
 }
 bool OriginalInventory::add(unsigned item){
     if(!reservations.empty())return false;
-    if(!itemDefinitions->count(item))throw std::runtime_error("Inventory item outside definition directory");
+    if(!items().count(item))throw std::runtime_error("Inventory item outside definition directory");
     for(auto& stack:bag)if(stack.id==item&&stack.quantity<99){++stack.quantity;++bagGeneration;return true;}
     for(auto& stack:bag)if(!stack.id){stack={uint16_t(item),1};++bagGeneration;return true;}
     return false;
@@ -138,14 +170,14 @@ bool OriginalInventory::consume(unsigned slot){if(!reservations.empty())return f
 void OriginalInventory::discard(unsigned slot){if(!reservations.empty())throw std::runtime_error("Inventory has reserved items");bag.at(slot)={};++bagGeneration;}
 bool OriginalInventory::sort(){
     if(!reservations.empty())return false;
-    std::vector<unsigned> totals(itemDefinitions->rbegin()->first+1,0);for(const auto& stack:bag)totals.at(stack.id)+=stack.quantity;
+    std::vector<unsigned> totals(items().rbegin()->first+1,0);for(const auto& stack:bag)totals.at(stack.id)+=stack.quantity;
     std::array<ItemStack,254> sorted{};unsigned slot=0;
     for(unsigned item=1;item<totals.size();++item)while(totals[item]){if(slot==sorted.size())return false;unsigned count=std::min(99u,totals[item]);sorted[slot++]={uint16_t(item),uint8_t(count)};totals[item]-=count;}
     bag=sorted;++bagGeneration;return true;
 }
 unsigned OriginalInventory::buyCapacity(unsigned item) const {
-    const auto found=itemDefinitions->find(item);
-    if(found==itemDefinitions->end()||!found->second.purchasable)return 0;
+    const auto found=items().find(item);
+    if(found==items().end()||!found->second.purchasable)return 0;
     for(const auto& stack:bag)if(stack.id==item)return uint8_t(99-stack.quantity);
     for(const auto& stack:bag)if(!stack.id)return 99;
     return 0;
@@ -172,7 +204,7 @@ InventoryResult OriginalInventory::transact(const std::vector<ItemAmount>& costs
     std::map<unsigned,uint64_t> removed,added;
     auto collect=[&](const std::vector<ItemAmount>& entries,std::map<unsigned,uint64_t>& totals){
         for(const auto& entry:entries){
-            if(!entry.item||entry.item>65535||!itemDefinitions->count(entry.item))return InventoryResult::InvalidItem;
+            if(!entry.item||entry.item>65535||!items().count(entry.item))return InventoryResult::InvalidItem;
             if(!entry.quantity)return InventoryResult::InvalidQuantity;
             // No bag can hold more than 254 stacks of 99, even with duplicate entries.
             auto& total=totals[entry.item];total+=entry.quantity;
@@ -230,30 +262,27 @@ void OriginalInventory::spend(ItemReservation reservation){
     ++bagGeneration;
 }
 bool OriginalInventory::eligible(unsigned actor,unsigned field,unsigned item) const {
-    if(!characters->contains(actor)||field>=6||!item)return false;
+    if(!catalog->combat->characters.contains(actor)||field>=6||!item)return false;
     actor=equipmentActor(actor);
-    const auto& equipment=definitions.at("equipment_items");
-    const auto found=equipment.find(std::to_string(item));
-    if(found==equipment.end()||!actor)return false;
-    const auto& definition=found.value();
-    return bool(definition.at("slots").at(field).get<uint32_t>()&(1u<<(actor-1)));
+    const auto found=catalog->equipmentSlots.find(item);
+    return found!=catalog->equipmentSlots.end()&&actor<=32&&(found->second.at(field)&(1u<<(actor-1)));
 }
 bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
-    if(!characters->contains(actor)||tactic>=definitions.at("tactic_compatibility").size())return false;
-    const auto& definition=characters->at(actor);
+    if(!catalog->combat->characters.contains(actor)||tactic>=catalog->tacticCompatibility.size())return false;
+    const auto& definition=catalog->combat->characters.at(actor);
     if(std::find(definition.excludedSkills.begin(),definition.excludedSkills.end(),tactic)!=definition.excludedSkills.end())return false;
-    return bool(definitions.at("tactic_compatibility").at(tactic).get<unsigned>()&definition.tacticCompatibilityMask);
+    return bool(catalog->tacticCompatibility.at(tactic)&definition.tacticCompatibilityMask);
 }
 const ItemUseEffect* OriginalInventory::useEffect(unsigned item) const {
-    const auto found=itemDefinitions->find(item);
-    if(found==itemDefinitions->end())return nullptr;
+    const auto found=items().find(item);
+    if(found==items().end())return nullptr;
     const auto& effect=found->second.use;
     if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return nullptr;
     return &effect;
 }
 const FieldTacticEffect* OriginalInventory::fieldTactic(unsigned skill) const {
-    const auto found=fieldTactics->find(skill);
-    return found==fieldTactics->end()?nullptr:&found->second;
+    const auto found=catalog->fieldTactics.find(skill);
+    return found==catalog->fieldTactics.end()?nullptr:&found->second;
 }
 void OriginalInventory::reset(){
     bag.fill({});keys.fill(0);collected.fill(0);reservations.clear();nextReservation=1;++bagGeneration;
@@ -267,14 +296,11 @@ bool OriginalInventory::addKey(unsigned key){
 }
 std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const {
     std::vector<WorldTreasure> result;
-    for(const auto& object:definitions.at("treasures").at("objects")){
-        if(object.at("map_id").get<unsigned>()!=map)continue;
-        const unsigned group=object.at("collection_group").get<unsigned>();
-        const unsigned bit=object.at("collection_bit").get<unsigned>();
-        if(group>=collected.size()||bit>=32)throw std::runtime_error("Treasure collection record out of range");
-        const unsigned x=object.value("x",0xff00u),y=object.value("y",0xff00u);
-        result.push_back({object.at("cell_index").get<unsigned>(),x,y,x!=0xff00&&y!=0xff00,bool(collected[group]&(1u<<bit)),decodeReward(object.at("reward"))});
-    }
+    const auto found=catalog->treasures.find(map);
+    if(found==catalog->treasures.end())return result;
+    for(const auto& entry:found->second)
+        result.push_back({entry.cell,entry.x,entry.y,entry.x!=0xff00&&entry.y!=0xff00,
+            bool(collected[entry.group]&(1u<<entry.bit)),entry.reward});
     return result;
 }
 std::vector<KeyItemView> OriginalInventory::keyItems() const {
@@ -284,22 +310,21 @@ std::vector<KeyItemView> OriginalInventory::keyItems() const {
     return result;
 }
 bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
-    for(const auto& object:definitions.at("treasures").at("objects")){
-        if(object.at("map_id").get<unsigned>()!=map||object.at("cell_index").get<unsigned>()!=cell)continue;
-        const unsigned group=object.at("collection_group").get<unsigned>();
-        const unsigned bit=object.at("collection_bit").get<unsigned>();
-        if(group>=collected.size()||bit>=32)throw std::runtime_error("Treasure collection record out of range");
-        collected[group]|=1u<<bit;
+    const auto found=catalog->treasures.find(map);
+    if(found==catalog->treasures.end())return false;
+    for(const auto& entry:found->second){
+        if(entry.cell!=cell)continue;
+        collected[entry.group]|=1u<<entry.bit;
         return true;
     }
     return false;
 }
 unsigned OriginalInventory::equipmentActor(unsigned characterId) const {
-    return characters->at(characterId).equipmentProfile;
+    return catalog->combat->characters.at(characterId).equipmentProfile;
 }
 bool OriginalInventory::canUnequip(const OriginalCharacter& character,unsigned field) const {
     return field<character.equipment.size()&&character.equipment[field]&&
-        definitions.at("equipment_categories").at(equipmentActor(character.id)-1).at(field)==9;
+        catalog->equipmentCategories.at(equipmentActor(character.id)-1).at(field)==9;
 }
 std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,unsigned field) const {
     std::vector<std::optional<InventoryEntryView>> result;
@@ -327,8 +352,8 @@ bool OriginalInventory::changeEquipment(OriginalCharacter& character,unsigned fi
 bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>& targets){
     if(!reservations.empty())return false;
     const auto& stack=bag.at(slot);if(!stack.id||!stack.quantity)return false;
-    const auto found=itemDefinitions->find(stack.id);
-    if(found==itemDefinitions->end())throw std::runtime_error("Item stack outside definition directory");
+    const auto found=items().find(stack.id);
+    if(found==items().end())throw std::runtime_error("Item stack outside definition directory");
     const auto& effect=found->second.use;
     if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return false;
     if(targets.empty()||std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))return false;
@@ -370,7 +395,7 @@ void OriginalInventory::restore(const Json& j){
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
     if(j.at("bag").size()!=254||j.at("keys").size()!=36||j.at("collected").size()!=43)throw std::runtime_error("Inventory save shape mismatch");
     std::array<ItemStack,254> loaded{};std::array<uint8_t,36> loadedKeys{};std::array<uint32_t,43> loadedFlags{};
-    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),255))};if(loaded[i].id&&!itemDefinitions->count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
+    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),255))};if(loaded[i].id&&!items().count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
     for(unsigned i=0;i<36;++i)loadedKeys[i]=uint8_t(read(j.at("keys").at(i),255));
     for(unsigned i=0;i<43;++i)loadedFlags[i]=uint32_t(read(j.at("collected").at(i),0xffffffff));
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;

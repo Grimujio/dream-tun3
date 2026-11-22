@@ -14,6 +14,8 @@ using Json = nlohmann::json;
 namespace fs = std::filesystem;
 class ResourceBundle;
 class Economy;
+struct InventoryCatalog;
+struct InterfaceAssets;
 class OriginalCharacterResources;
 struct OriginalCombatCatalog;
 struct ResourceBundleData;
@@ -26,6 +28,8 @@ struct Content {
     explicit Content(const fs::path& directory);
     const Json& dialogueGlyphRows(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
+    std::shared_ptr<const InventoryCatalog> inventoryCatalog() const;
+    std::shared_ptr<const InterfaceAssets> interfaceAssets() const;
     const Economy& economy() const;
     const Json& storyEvents() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
@@ -36,6 +40,10 @@ private:
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
+    mutable std::unique_ptr<std::once_flag> inventoryOnce=std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::once_flag> interfaceOnce=std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const InventoryCatalog> inventoryCache;
+    mutable std::shared_ptr<const InterfaceAssets> interfaceCache;
     mutable std::shared_ptr<const Economy> economyCache;
     mutable std::shared_ptr<const Json> storyEventsCache;
     mutable std::unique_ptr<std::once_flag> combatOnce=std::make_unique<std::once_flag>();

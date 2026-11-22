@@ -24,7 +24,7 @@ int main(int argc,char** argv){try{
     tt::fs::create_directories(output);
     const tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
     tt::InterfaceView interfaceView(content);
-    tt::PartyRoster party(rules);tt::OriginalInventory inventory(content,rules.characterCatalog());
+    tt::PartyRoster party(rules);tt::OriginalInventory inventory(content);
     tt::Json members=tt::Json::array();
     const std::array<unsigned,4> ids{1,2,3,8};
     for(unsigned index=0;index<ids.size();++index){

@@ -4,14 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C63 共享物品与界面静态目录
-
-- **问题** `ResourceBundle` 缓存了已解析 JSON，但 `OriginalInventory` 仍持有公开可写的定义副本，并按实例解码物品和场外术法。库存候选也复制此定义。`InterfaceView` 按会话复制静态菜单定义和界面资源。
-- **定位** `include/tt/original_inventory.hpp`、`src/inventory/inventory.cpp`、`src/inventory/economy.cpp`、`src/render/interface_view.cpp`、`src/core/content.cpp`、`tests/armor_crafting_tests.cpp`。
-- **方案** 复用 Content 的共享构造边界，物品与界面静态定义装配一次。库存仅拥有运行状态及共享只读引用，测试通过具名查询读取装备规则。运行时需要编辑的界面画面数据由当前画面持有，静态资源由渲染资源持有。
-- **前置与验收** 无。确认同一 Content 的多个库存和界面复用定义，库存候选失败后原状态完好。覆盖商店、换装、锻造、战斗道具与领取宝物的正式路径。
-- **提交标题** `refactor(content): share inventory and interface definitions`
-
 ## C64 统一剧情战斗的参战请求
 
 - **问题** 普通战斗从队伍取前四席，剧情还可用 `formation_from_backup` 或 `formation_from_party` 留下一份 `pendingBattleFormation`，开战时再走显式阵容接口。活动剧情有 38 处参战来源指令，备份来源有实际用途。
@@ -33,5 +25,5 @@
 - **问题** 现有候选包入口只选取四项 CTest。当前待清理的资源工具、剧情、呈现、音频和发布后启动没有被这一入口覆盖。项目状态里的长路线失败仍来自上一次验收。
 - **定位** `tools/check_project.py`、`CMakeLists.txt`、`.github/workflows/`、`PROJECT_STATUS.md`。
 - **方案** 在同一项目检查入口接入此次收拢涉及的现有定向测试和包内隔离启动。逐项核对被替代入口、资源键、构建目标和夹具引用退出，以新输出重跑代表流程与现有长路线。按当前结果记录覆盖范围、失败位置和输入指纹。
-- **前置与验收** C63 至 C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
+- **前置与验收** C64 至 C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
 - **提交标题** `test(project): verify consolidated runtime paths in candidate builds`

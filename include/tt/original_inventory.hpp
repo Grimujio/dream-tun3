@@ -55,10 +55,9 @@ struct KeyItemView {
 };
 class OriginalInventory {
 public:
-    Json definitions;
-    const std::map<unsigned,ItemDefinition>& items() const {return *itemDefinitions;}
+    const std::map<unsigned,ItemDefinition>& items() const;
+    const ItemDefinition* itemDefinition(unsigned item) const;
     explicit OriginalInventory(const Content& content);
-    OriginalInventory(const Content& content,const OriginalCharacterCatalog& catalog);
     bool add(unsigned item);
     bool addKey(unsigned key);
     void reset();
@@ -103,11 +102,11 @@ private:
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};
-    std::array<uint32_t,43> collected{};
+    static constexpr unsigned collectionGroups=43;
+    std::array<uint32_t,collectionGroups> collected{};
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
-    std::shared_ptr<const OriginalCharacterCatalog> characters;
-    std::shared_ptr<const std::map<unsigned,ItemDefinition>> itemDefinitions;
-    std::shared_ptr<const std::map<unsigned,FieldTacticEffect>> fieldTactics;
+    friend struct InventoryCatalog;
+    std::shared_ptr<const InventoryCatalog> catalog;
 };
 }

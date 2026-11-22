@@ -19,11 +19,7 @@ public:
     void treasure(const WorldSession& world,std::vector<uint32_t>& pixels,const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor) const;
 private:
     const Content& content;
-    Json definitions;
-    std::shared_ptr<const OriginalCharacterResources> characterResources;
-    std::map<std::string,SpriteBank> characterImages;
-    std::map<unsigned,Json> menuNames,partyNames;
-    std::map<std::string,std::vector<uint8_t>> banks;
+    std::shared_ptr<const InterfaceAssets> assets;
     const Json& uiForWorld(unsigned actor) const;
     const SpriteBank* imagesForWorld(unsigned actor) const;
     unsigned imageSpacing(const std::array<uint8_t,8>& actors,const char* field="shop_spacing") const;

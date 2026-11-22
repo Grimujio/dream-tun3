@@ -34,9 +34,8 @@ int main(int argc,char** argv){try{
         check(inventory.quantity(recipe.product.item)==1&&gold==20000-recipe.gold,"Authored product count or fee incorrect");
         for(const auto& cost:recipe.materials)check(inventory.quantity(cost.item)==0,"Authored crafting left unconsumed input");
         auto character=party.character(1);unsigned slot=0;for(const auto& entry:inventory.entries())if(entry.item==recipe.product.item){slot=entry.slot;break;}
-        const auto& metadata=inventory.definitions.at("equipment_items").at(std::to_string(recipe.product.item));
-        const auto& slots=metadata.at("slots");unsigned field=6;
-        for(unsigned index=0;index<slots.size();++index)if(slots.at(index).get<uint32_t>())field=index;
+        unsigned field=0;
+        while(field<character.equipment.size()&&!inventory.eligible(character.id,field,recipe.product.item))++field;
         check(field<6,"New armor has no explicit equipment slot");
         check(inventory.changeEquipment(character,field,inventory.referenceAt(slot))&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
         party.replaceRecord(1,character);tt::PartyRoster restored(rules);restored.decode(party.encode());

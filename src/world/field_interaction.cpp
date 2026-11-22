@@ -159,9 +159,9 @@ const std::vector<unsigned>& WorldSession::merchantStock(const std::string& shel
 }
 
 std::optional<unsigned> WorldSession::merchantPrice(unsigned item,bool selling) const {
-    const auto found=inventory.items().find(item);
-    if(found==inventory.items().end())return {};
-    return found->second.price>>(selling?1:0);
+    const auto* definition=inventory.itemDefinition(item);
+    if(!definition)return {};
+    return definition->price>>(selling?1:0);
 }
 
 unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {

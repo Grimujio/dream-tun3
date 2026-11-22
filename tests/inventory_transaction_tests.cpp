@@ -248,6 +248,11 @@ struct WorldScenarioTestAccess {
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));
     tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
+    const tt::OriginalInventory secondInventory(content),candidate(inventory);
+    check(inventory.itemDefinition(1)&&inventory.itemDefinition(1)==secondInventory.itemDefinition(1)&&
+          inventory.itemDefinition(1)==candidate.itemDefinition(1),"Inventory catalog was decoded again");
+    check(content.interfaceAssets()==content.interfaceAssets()&&content.interfaceAssets(),
+          "Content did not retain the shared interface assets");
     auto unchanged=[&](auto action,R expected){const auto before=inventory.snapshot();const auto cash=gold;
         check(action()==expected,"Unexpected transaction failure reason");check(inventory.snapshot()==before&&gold==cash,"Failed transaction changed inventory or gold");};
     installInventorySlots(inventory,{{128,{1,3}}});
