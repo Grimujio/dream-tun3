@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from character_runtime import rgb, tile_pixel
+from enemy_art import enemy_images
 from resource_pipeline import ROOT, compiled_graphics, read_json
 from text_sources import hydrate_text
 
@@ -21,6 +22,7 @@ class EnemyGallery:
         self.experience = {row["id"]: row["xp_reward"] for row in combat["enemies"]}
         self.bosses = {row["enemy"] for row in read_json(source / "economy" / "economy.json")["first_wins"]}
         self.enemies = {int(key): value for key, value in self.art["enemies"].items()}
+        self.replacements = {int(identity): image for identity, _, image in enemy_images(source, self.art["enemies"])}
         self.names = {}
         self.frame_sources = {}
         for identity, enemy in self.enemies.items():
@@ -40,6 +42,9 @@ class EnemyGallery:
         return frame, enemy if "tiles" in enemy else self.frame_sources.get(frame)
 
     def render(self, identity, scale=1):
+        if identity in self.replacements:
+            image = self.replacements[identity]
+            return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
         frame, source = self.idle_source(identity)
         if source is None:
             return None
@@ -76,6 +81,8 @@ class EnemyGallery:
     def reuse_groups(self):
         groups = defaultdict(list)
         for identity in sorted(self.enemies):
+            if identity in self.replacements:
+                continue
             frame, source = self.idle_source(identity)
             if source is not None:
                 signature = (frame, source["tiles"], source["tile_base"], source["palette_offset"], tuple(source["palette"]))

@@ -71,6 +71,12 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     }
     sharedPartyBase=colors.get<std::vector<uint16_t>>();
     sharedPartyPalette=sharedPartyBase;
+    for(const auto& enemy:definitions.at("enemies")){
+        if(!enemy.contains("sprite"))continue;
+        const std::string library=enemy.at("sprite");
+        if(!characterBanks.count(library))
+            characterBanks.emplace(library,SpriteBank(*characterResources,library));
+    }
 }
 unsigned OriginalBattleView::normalHitKind(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
@@ -95,7 +101,9 @@ const Json& OriginalBattleView::animation(const CombatSetup& setup,unsigned slot
 void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
     const auto& unit=setup.units.at(slot);if(!unit.ally&&name!="idle")throw std::runtime_error("Enemy pose has no imported clip");
     modes[slot]=name;standingTicks[slot]=name=="standing"?1:0;
-    frameLibraries[slot]=unit.ally?characterLibraries.at(setup.party.at(slot).id):std::string{};
+    frameLibraries[slot]=unit.ally
+        ?characterLibraries.at(setup.party.at(slot).id)
+        :definitions.at("enemies").at(std::to_string(unit.enemyId)).value("sprite",std::string{});
     const auto& frames=animation(setup,slot).at("frames");if(frames.empty())throw std::runtime_error("Empty combat pose");
     frameIndices[slot]=signalCounts[slot]=0;stopped[slot]=false;frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
 }
@@ -115,7 +123,9 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     for(unsigned i=0;i<16;++i){palette[i]=sharedPartyBase[i];palette[16+i]=bg.at("palette").at(i);}
     for(unsigned i=0;i<10;++i)palette[32+i]=definitions.at("enemy_palette").at(i);
     for(unsigned i=0;i<setup.clock.enemyCount;++i)if(setup.loadEnemyArt[i]){
-        const auto& entry=definitions.at("enemies").at(std::to_string(setup.units[i+4].enemyId));loadBank(entry.at("tiles"),entry.at("tile_base"));unsigned offset=entry.at("palette_offset");
+        const auto& entry=definitions.at("enemies").at(std::to_string(setup.units[i+4].enemyId));
+        if(!entry.contains("sprite"))loadBank(entry.at("tiles"),entry.at("tile_base"));
+        unsigned offset=entry.at("palette_offset");
         for(unsigned j=0;j<entry.at("palette").size();++j)palette.at(32+offset+j)=entry.at("palette").at(j);
     }
     for(unsigned slot=0;slot<8;++slot)if(setup.units[slot].active)pose(setup,slot,"idle");
@@ -307,10 +317,21 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     }
     struct Sprite{unsigned frame=0,delta=0;int x=0,y=0,depth=0;bool silhouette=false,dying=false;unsigned age=0;int popup=-1;bool white=false,recolor=false;std::string library{};};std::vector<Sprite> sprites;
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];bool ghost=koPending[slot]||koTicks[slot];if((!unit.active&&!ghost)||!frameIds[slot]||(layer&&(layer->partyHidden[slot]||(layer->effectCasterHidden&&slot==layer->effectCaster))))continue;unsigned age=koTicks[slot]?49-koTicks[slot]:0;if(koTicks[slot]&&(age>=48||(age>=28&&((((age-28)/2)&1)==0))))continue;
-        if(!frameLibraries[slot].empty()){sprites.push_back({frameIds[slot],0,int(setup.x[slot])+offsetX[slot]+recoil[slot],int(setup.y[slot])+offsetY[slot],layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(setup.y[slot])+offsetY[slot]+40,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],bool(layer&&layer->effectTint[slot]),frameLibraries[slot]});continue;}
-        unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.enemyId)).at("height").get<unsigned>();const auto& frame=definitions.at("frames").at(std::to_string(frameIds[slot]));
-        unsigned delta=frame.at("group").get<unsigned>()?(slot-4)*50+frame.at("tile_offset").get<unsigned>():0;
-        sprites.push_back({frameIds[slot],delta,int(setup.x[slot])+offsetX[slot]+recoil[slot],int(setup.y[slot])+offsetY[slot],layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(setup.y[slot]+offsetY[slot]+height)),flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],bool(layer&&layer->effectTint[slot])});
+        const unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.enemyId)).at("height").get<unsigned>();
+        unsigned delta=0;
+        if(frameLibraries[slot].empty()){
+            const auto& frame=definitions.at("frames").at(std::to_string(frameIds[slot]));
+            if(frame.at("group").get<unsigned>())delta=(slot-4)*50+frame.at("tile_offset").get<unsigned>();
+        }
+        const int x=int(setup.x[slot])+offsetX[slot]+recoil[slot];
+        int y=int(setup.y[slot])+offsetY[slot];
+        if(!unit.ally&&!frameLibraries[slot].empty()){
+            const auto& sprite=characterBanks.at(frameLibraries[slot]).frame(std::to_string(frameIds[slot]));
+            const int top=sprite.at("parts").at(0).at("y").get<int>();
+            y=std::max(y,128-top);
+        }
+        const int depth=layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(y+height));
+        sprites.push_back({frameIds[slot],delta,x,y,depth,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,-1,flashWhite[slot],bool(layer&&layer->effectTint[slot]),frameLibraries[slot]});
     }
     for(unsigned slot=0;slot<8;++slot)if(const auto* popup=overlays.popup(slot))
         sprites.push_back({popup->kind==5?101u:0u,0,int(setup.x[slot])+offsetX[slot]+recoil[slot]+popup->xOffset,

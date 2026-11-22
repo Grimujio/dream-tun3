@@ -146,6 +146,8 @@ def build(source, cache=None):
     files,documents=source_data(source, cache)
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
+    from enemy_art import compile_enemy_art
+    files.update(compile_enemy_art(source, documents['original_battle_art.json']))
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     def opening():
