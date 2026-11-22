@@ -4,14 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C58 清理失效工具、孤立测试与旧夹具
-
-- **问题** 一次性工具 `tools/make_boss_saves.cpp` 仍依赖已移除的规则和会话成员，MinGW 语法检查已确认编译失败。旧 `character-source-v1` 仍声明 `name_tile`，静态 `native-character` 夹具仍记录旧底色。当前人物 CTest 读取从当前资源生成的夹具。
-- **定位** `tools/make_boss_saves.cpp`、`tools/resource_identity.py`、`tools/verify_windows_package.ps1`、`tools/export_character_growth_csv.py`、`tests/character_growth_design_tests.py`、`tests/fixtures/`、`tests/current_source_fixtures.py`、`CMakeLists.txt`。成长检查实跑缺少 `build/report-boss-growth/data.json`，同一临时报告也是成长 CSV 导出的硬编码输入。资源 CRC 辅助模块未找到调用者，旧验收脚本要求的 kit 清单未找到生成入口。
-- **方案** 按 CMake 目标、CTest 注册、Python 测试发现、夹具生成、独立命令和文档核对候选项。把已失效的临时工具、重复快照和历史检查移出活动目录；仍有独立价值的检查使用受版本管理的输入或现行生成入口。历史证据归档并标注证据用途。
-- **前置与验收** 无。逐项记录去留依据，验证当前夹具生成、人物资源检查及涉及的开发入口。检查剩余测试的输入在干净检出可获得，保留 Python 自动发现的有效测试。
-- **提交标题** `chore(tools): remove obsolete helper and fixtures`
-
 ## C59 收拢剧情静态校验与共享资源
 
 - **问题** 编译器已校验条件对白和演出参与者。每次构造 `WorldSession` 仍会复制剧情、NPC 和地图进度 JSON，并重新遍历对白和事件节点做静态语义检查。`validateEventNodeShape` 也随正式核心编译，实际调用者是测试。
@@ -73,5 +65,5 @@
 - **问题** 现有候选包入口只选取四项 CTest。当前待清理的资源工具、剧情、呈现、音频和发布后启动没有被这一入口覆盖。项目状态里的长路线失败仍来自上一次验收。
 - **定位** `tools/check_project.py`、`CMakeLists.txt`、`.github/workflows/`、`PROJECT_STATUS.md`。
 - **方案** 在同一项目检查入口接入此次收拢涉及的现有定向测试和包内隔离启动。逐项核对被替代入口、资源键、构建目标和夹具引用退出，以新输出重跑代表流程与现有长路线。按当前结果记录覆盖范围、失败位置和输入指纹。
-- **前置与验收** C58 至 C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
+- **前置与验收** C59 至 C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
 - **提交标题** `test(project): verify consolidated runtime paths in candidate builds`

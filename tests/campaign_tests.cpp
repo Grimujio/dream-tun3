@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/world/save_slots.hpp"
 #include "source_fixture_bundle.hpp"
 #include "inventory_fixture.hpp"
 #include <functional>
@@ -59,7 +60,7 @@ int main(int argc,char** argv){try{
     tt::Content content(root);tt::WorldSession world(content);tt::WorldScenarioTestAccess::prepare(world);const auto party=world.party().encode();
     finishTask(world);check(value(world,"领取")==1&&value(world,"失败")==0,"Named condition/reward branch failed");
     check(tt::WorldScenarioTestAccess::quantity(world,45)==1,"Task reward was lost or duplicated");check(world.party().encode()==party,"Task altered permanent formation/records");
-    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
+    const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==tt::worldSaveVersion&&checkpoint.at("campaign").at("consumed").size()==1,"Campaign checkpoint version/once trigger missing");
     const auto consumed=checkpoint.at("campaign").at("consumed").at(0).get<std::string>();
     check(world.storyProgress().triggerConsumed(consumed),"Ready event did not consume its named trigger");
     world.saveFile(output/"task.json");auto restored=tt::WorldSession::fromSave(content,output/"task.json");
@@ -86,5 +87,5 @@ int main(int argc,char** argv){try{
     check(!tt::WorldScenarioTestAccess::characterCondition(conditions,false)&&tt::WorldScenarioTestAccess::characterCondition(conditions,true),"Campaign two-character ownership/active conditions bypassed permanent roster");
     check(tt::readJson(root/"character_packages.json")==originalRegistry,"Independent task changed character-package manifest");
     world.newGame();check(value(world,"领取")==0&&!world.storyProgress().triggerConsumed(consumed),"New game retained task progress");
-    std::cout<<"PASS constructed named task, dialogue, scene transition, rewards/failure, normal battle victory, explicit defeat, v7 save and once-trigger restoration; no natural-route claim\n";
+    std::cout<<"PASS constructed named task, dialogue, scene transition, rewards/failure, normal battle victory, explicit defeat, checkpoint and once-trigger restoration; no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

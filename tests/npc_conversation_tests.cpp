@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/world/save_slots.hpp"
 #include "source_fixture_bundle.hpp"
 #include <iostream>
 #include <set>
@@ -57,7 +58,7 @@ int main(int argc,char** argv){try{
         const auto after=world.sceneActors().actor(actor).position;
         check(after.pose==before.pose&&after.direction==before.direction&&after.conversation==group,"NPC closing lost facing or group identity");
         check(world.party().encode()==party,"NPC dialogue changed permanent party records");
-        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==7&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"NPC world save did not bind the complete resource bundle");
+        const auto checkpoint=world.checkpoint();check(checkpoint.at("version")==tt::worldSaveVersion&&checkpoint.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content).identity()}},"NPC world save did not record the current bundle and version");
         const auto save=output/("npc-"+std::to_string(scenario)+".json");world.saveFile(save);
         auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
@@ -127,6 +128,6 @@ int main(int argc,char** argv){try{
         check(resumed->message().profile.at("segments").size()==2,"NPC did not use the advanced stage on the next interaction");
         // Static continuation and reward references are rejected at resource compilation.
     }
-    std::cout<<"PASS constructed named NPC choice/direct/end, services, v7 restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
+    std::cout<<"PASS constructed named NPC choice/direct/end, services, checkpoint restore and rejection; "<<observations<<" dialogue and "<<serviceObservations<<" service observations; not a natural route\n";
     return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

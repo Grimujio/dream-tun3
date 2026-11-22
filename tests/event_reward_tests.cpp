@@ -78,5 +78,5 @@ int main(int argc,char** argv){try{
         check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
         check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");
     }
-    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation and v7 saves; "<<observations<<" UI observations; not a natural full route\n";
+    std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation and checkpoint restoration; "<<observations<<" UI observations; not a natural full route\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
