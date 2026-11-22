@@ -33,7 +33,7 @@ struct WorldScenarioTestAccess {
     static void cast(WorldSession& w){w.stageNativeCast(Json::array({{{"op","place_actor"},{"actor","fixture.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{96,128,0}}}}));}
     static Json metadata(const WorldSession& w){return w.scene.metadata;}
     static Json position(const WorldSession& w){return {w.leader().position.x,w.leader().position.y};}
-    static void moving(WorldSession& w,bool value){w.scriptWalking=value;}
+    static void moving(WorldSession& w,bool value){if(value)w.scriptedWalk.emplace();else w.scriptedWalk.reset();}
 };
 }
 namespace {

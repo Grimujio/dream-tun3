@@ -172,12 +172,15 @@ private:
     uint16_t delay=0;
     std::optional<MapEventTarget> pendingEvent;
     bool eventRunning=false,eventReady=true;
-    bool scriptWalking=false,authoredScriptWalk=false;
+    struct LeaderWalk {
+        int targetX=0,targetY=0;
+        std::vector<std::string> actors;
+        bool awaitArrival=false;
+    };
+    std::optional<LeaderWalk> scriptedWalk;
     Flow flow=Flow::Field;
     InputTracker inputTracker;
     bool screenOverlay=false;
-    std::set<std::string> scriptWalkActors;
-    int scriptTargetX=0,scriptTargetY=0;
     SceneReaction reaction;
     SceneCamera camera;
     SceneFlash flash;

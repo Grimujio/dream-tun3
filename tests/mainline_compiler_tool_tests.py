@@ -201,14 +201,29 @@ class MainlineCompilerTests(unittest.TestCase):
                 self.compile()
 
     def test_scene_commands_require_complete_operands(self):
-        for op,missing in (('position_actor','x'),('position_actor','y'),('walk_to','x'),('walk_to','y'),('select','targets')):
+        for op,missing in (('position_actor','x'),('position_actor','y'),('walk_leader','position'),('select','targets')):
             self.source=copy.deepcopy(type(self).source)
             _,row=self.rows(op)[0];del row[missing]
             with self.subTest(op=op,missing=missing),self.assertRaises(ValueError):self.compile()
 
+    def test_conditional_cast_rejects_bad_operands_during_compilation(self):
+        for bad in ('scene_actions', 'reference_field', 'duplicate_actor', 'wrong_operation'):
+            self.source=copy.deepcopy(type(self).source)
+            row=next(row for event in self.source['events'].values() for row in event['steps'] if row.get('participants'))
+            if bad=='scene_actions':
+                row['scene_actions']=[]
+            elif bad=='reference_field':
+                row['participants'][0]['reference']={'kind':'npc','id':1}
+            elif bad=='duplicate_actor':
+                row['participants'].append(copy.deepcopy(row['participants'][0]))
+            else:
+                row.update(op='wait',ticks=1)
+            with self.subTest(bad=bad),self.assertRaises(ValueError):self.compile()
+
     def test_scene_commands_reject_unexecutable_speed_coordinates_and_choices(self):
         for op,field,value in (('set_walk_speed','speed',3),('set_walk_speed','speed',256),
-                               ('walk_to','x',256),('walk_to','y',256),
+                               ('walk_leader','position',[256,0]),('walk_leader','position',[0,256]),
+                               ('walk_leader','followers','unknown'),('walk_leader','await_arrival',1),
                                ('select','targets',{}),('select','targets',{'256':'$end'}),
                                ('select','targets',{'01':'$end'})):
             self.source=copy.deepcopy(type(self).source)

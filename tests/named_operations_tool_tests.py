@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from event_operations import EventOperations
-from event_contract import validate_event_node
+from event_contract import COMPILED_STORY_SCHEMA, validate_event_node
 from resource_build import validate_story_graphs
 
 
@@ -28,7 +28,7 @@ class NamedAnimationCompilerTests(unittest.TestCase):
                     'op': 'move_actor', 'actor': 'fixture/guest', 'position': [1, 0, 4]}}]}
         nodes = {'move': move, 'end': {'op': 'end'}}
         documents = {'original_events.json': {
-            'schema': 4, 'nodes': nodes, 'campaign': {'triggers': []}, 'entries': {}}}
+            'schema': COMPILED_STORY_SCHEMA, 'nodes': nodes, 'campaign': {'triggers': []}, 'entries': {}}}
         with self.assertRaisesRegex(ValueError, 'conditional movement has no conditional cast for fixture/guest'):
             validate_story_graphs(documents, {})
         nodes['cast'] = {'op': 'stage_roles', 'next': 'move', 'actors': [],

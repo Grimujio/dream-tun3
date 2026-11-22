@@ -353,11 +353,11 @@ def validate_audio_catalogues(documents, files):
 
 
 def validate_story_graphs(documents, files):
-    from event_contract import validate_event_node
+    from event_contract import COMPILED_STORY_SCHEMA, validate_event_node
     from event_operations import event_edges
     events=documents['original_events.json']
-    if events['schema'] != 4:
-        raise ValueError('original_events.json: expected chapter event schema 4')
+    if events['schema'] != COMPILED_STORY_SCHEMA:
+        raise ValueError(f'original_events.json: expected chapter event schema {COMPILED_STORY_SCHEMA}')
     targets = events['nodes']
     participant_cast = {}
     participant_movements = {}

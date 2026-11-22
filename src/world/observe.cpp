@@ -26,7 +26,7 @@ Json WorldSession::observe() const {
         {"event",Json::array({eventRunning,eventReady,delay,pendingEvent?pendingEvent->number:0})},
         {"motion",{{"kind",unsigned(motion.snapshot().kind)},{"status",unsigned(motion.snapshot().status)},{"paths",motionPaths},
             {"participants",participants},{"pending",pending},{"remaining",motion.snapshot().remaining},{"pixel_ticks",motion.snapshot().pixelTicks},
-            {"script_walking",scriptWalking}}},
+            {"script_walking",bool(scriptedWalk)}}},
         {"speed",Json::array({walkSpeed,camera.speed(),savedCameraSpeed})},{"actors",instances.encode().at("actors")},
         {"remembered_formation",rememberedFormation},{"characters",characters},
         {"animation",{{"frozen",freezeWalkAnimation},{"disabled",disabledAnimationRoles}}},

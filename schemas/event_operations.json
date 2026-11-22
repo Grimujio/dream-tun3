@@ -79,7 +79,6 @@
     "treasure": {"executor": "event", "required": {"next": "string", "reward": "object"}, "optional": {}},
     "unsupported": {"executor": "control", "required": {"reason": "string"}, "optional": {"next": "string"}},
     "wait": {"executor": "event", "required": {"next": "string", "value": "integer"}, "optional": {}},
-    "walk_leader": {"executor": "event", "required": {"next": "string", "x": "integer", "y": "integer", "speed": "integer"}, "optional": {"followers": "array"}},
-    "walk_to": {"executor": "event", "required": {"next": "string", "x": "integer", "y": "integer"}, "optional": {}}
+    "walk_leader": {"executor": "event", "required": {"next": "string", "x": "integer", "y": "integer", "followers": "object", "await_arrival": "boolean"}, "optional": {"speed": "integer"}}
   }
 }

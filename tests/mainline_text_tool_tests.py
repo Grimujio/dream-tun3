@@ -15,6 +15,9 @@ class MainlineTextTests(unittest.TestCase):
         for invalid, message in (
             ({**variant, 'mode': 'unknown'}, 'conditional dialogue replacement'),
             ({**variant, 'when': {'in_party': 'missing'}}, 'Unknown condition character'),
+            ({**variant, 'when': {'owned': 250}}, 'Unsupported campaign condition'),
+            ({**variant, 'turns': [{'text': '乙', 'speaker': 'missing'}]}, 'Unknown dialogue speaker'),
+            ({**variant, 'turns': [{'text': '乙', 'end_event': 78}]}, 'fields'),
         ):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 compile_dialogue({**profile, 'variants': [invalid]}, origin, None, {}, 'fixture/dialogue')

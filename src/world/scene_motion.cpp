@@ -21,7 +21,7 @@ void WorldSession::queueRoleStep(const Json& instruction){
         {"paths",Json::array({{{"actor",role},{"position",{x,y,index*4}}}})}});
 }
 void WorldSession::queueRoleMovement(const Json& instruction){
-    if(pendingMotion||motion.busy()||scriptWalking)
+    if(pendingMotion||motion.busy()||scriptedWalk)
         throw std::runtime_error("Cannot replace an active scene movement");
     const auto space=instruction.at("space").get<std::string>();
     if(space!="grid"&&space!="pixel")throw std::runtime_error("Unknown scene movement space");

@@ -1673,9 +1673,11 @@
         },
         {
           "name": "步骤096",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤097",
@@ -3288,9 +3290,11 @@
         },
         {
           "name": "步骤005",
-          "op": "walk_to",
-          "x": 6,
-          "y": 5
+          "op": "walk_leader",
+          "position": [6, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤006",

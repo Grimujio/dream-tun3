@@ -1820,9 +1820,11 @@
         },
         {
           "name": "步骤004",
-          "op": "walk_to",
-          "x": 7,
-          "y": 5
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤005",
@@ -2104,9 +2106,11 @@
         },
         {
           "name": "步骤004",
-          "op": "walk_to",
-          "x": 7,
-          "y": 5
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤005",
@@ -2982,9 +2986,11 @@
         },
         {
           "name": "步骤006",
-          "op": "walk_to",
-          "x": 7,
-          "y": 5
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤007",

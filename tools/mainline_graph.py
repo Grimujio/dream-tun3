@@ -6,7 +6,7 @@ from mainline_text import compile_dialogue
 from scene_actions import placement, actor_pose
 from event_operations import EventOperations,shared_operation,event_edges,compile_condition,REACTION_EFFECTS
 
-from event_contract import OPERATIONS,operand_fields,validate_event_node
+from event_contract import COMPILED_STORY_SCHEMA,OPERATIONS,operand_fields,validate_event_node
 
 # Scalar action parameters.
 SCALARS={'wait':'ticks','set_walk_speed':'speed','inn_restore':'fee'}
@@ -24,8 +24,6 @@ def validate_operands(node,location):
                 if op=='position_actor' and field in ('x','y'):pixel_coordinate(node[field])
                 else:number(node[field],65535)
         if op=='set_walk_speed' and node['value'] not in (0,1,2,4):raise ValueError('Unsupported scene movement speed')
-        if op=='walk_to':
-            number(node['x'],255);number(node['y'],255)
         if op=='select':
             targets=node['targets']
             if not isinstance(targets,dict) or not 1<=len(targets)<=256:raise ValueError('Invalid scene selection table')
@@ -101,7 +99,7 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
     if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
     if not isinstance(world['retained_party_members'],list) or any(id not in character_ids.values() for id in world['retained_party_members']):raise ValueError('Unknown retained party member')
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
-    graph.update(schema=4,nodes={},entries={},start=copy.deepcopy(world['start']),dialogues={},roles=list(source['actors']))
+    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=copy.deepcopy(world['start']),dialogues={},roles=list(source['actors']))
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
     selected = source['events']

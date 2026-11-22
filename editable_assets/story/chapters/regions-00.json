@@ -1691,9 +1691,11 @@
         },
         {
           "name": "步骤031",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤032",
@@ -3020,9 +3022,11 @@
         },
         {
           "name": "步骤017",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤018",
@@ -3805,9 +3809,11 @@
         },
         {
           "name": "步骤016",
-          "op": "walk_to",
-          "x": 5,
-          "y": 3
+          "op": "walk_leader",
+          "position": [5, 3],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤017",
@@ -4350,9 +4356,11 @@
         },
         {
           "name": "步骤055",
-          "op": "walk_to",
-          "x": 5,
-          "y": 3
+          "op": "walk_leader",
+          "position": [5, 3],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤056",
@@ -4720,9 +4728,11 @@
         },
         {
           "name": "步骤031",
-          "op": "walk_to",
-          "x": 5,
-          "y": 3
+          "op": "walk_leader",
+          "position": [5, 3],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤032",
@@ -4978,9 +4988,11 @@
         },
         {
           "name": "步骤023",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤024",
@@ -5375,9 +5387,11 @@
         },
         {
           "name": "步骤035",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤036",
@@ -6009,9 +6023,11 @@
         },
         {
           "name": "步骤033",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤034",
@@ -6544,9 +6560,11 @@
         },
         {
           "name": "步骤021",
-          "op": "walk_to",
-          "x": 5,
-          "y": 4
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤022",
@@ -8480,9 +8498,11 @@
         },
         {
           "name": "步骤058",
-          "op": "walk_to",
-          "x": 6,
-          "y": 3
+          "op": "walk_leader",
+          "position": [6, 3],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤059",
@@ -9145,9 +9165,11 @@
         },
         {
           "name": "步骤007",
-          "op": "walk_to",
-          "x": 10,
-          "y": 7
+          "op": "walk_leader",
+          "position": [10, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤008",
@@ -9514,9 +9536,11 @@
         },
         {
           "name": "步骤004",
-          "op": "walk_to",
-          "x": 9,
-          "y": 12
+          "op": "walk_leader",
+          "position": [9, 12],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤005",
@@ -10143,9 +10167,11 @@
         },
         {
           "name": "步骤005",
-          "op": "walk_to",
-          "x": 10,
-          "y": 7
+          "op": "walk_leader",
+          "position": [10, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤006",
@@ -12295,9 +12321,11 @@
         },
         {
           "name": "步骤004",
-          "op": "walk_to",
-          "x": 7,
-          "y": 5
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤005",
@@ -12681,9 +12709,11 @@
         },
         {
           "name": "步骤004",
-          "op": "walk_to",
-          "x": 7,
-          "y": 5
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
         },
         {
           "name": "步骤005",

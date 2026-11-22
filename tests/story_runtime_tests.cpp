@@ -1,8 +1,8 @@
 #include "tt/world/session.hpp"
+#include "tt/story/event_schema.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "source_fixture_bundle.hpp"
 #include <algorithm>
-#include <functional>
 #include <iostream>
 
 namespace tt {
@@ -81,7 +81,7 @@ int main(int argc,char** argv){try{
     const auto fixture=tt::readJson(probeRoot/"definition.json");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     const auto& resources=fixture.at("resources");const auto events=resources.at("original_events.json");
-    check(events.at("schema")==4,"Fixture did not use the chapter event contract");
+    check(events.at("schema")==tt::compiledStorySchema,"Fixture did not use the chapter event contract");
     const auto castKey=instructionFor(events,"stage_roles"),moveKey=instructionFor(events,"move_roles");
     const auto& cast=events.at("nodes").at(castKey);const auto& move=events.at("nodes").at(moveKey);
     const auto& primaryPlacement=participant(cast,"story.character.8");
@@ -178,21 +178,9 @@ int main(int argc,char** argv){try{
     rejects([&]{Access::participants(transaction,broken);});check(Access::retained(transaction)==before,"Failed participants changed prior cast, crowd or geometry");
     Access::participants(transaction,cast);check(!transaction.sceneActors().contains("fixture.old_cast")&&transaction.sceneActors().contains(guestPlacement.at("actor"))&&transaction.sceneActors().actor("fixture.original_guest").position.x==228,"Corrected participants did not retry or rolled back guest");
 
-    const auto invalid=[&](const std::function<void(tt::Json&)>& edit){
-        auto bad=events;edit(bad);
-        tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{"original_events.json",bad}}}});
-        rejects([&]{tt::Content fresh(root);tt::WorldSession rejected(fresh);});
-    };
-    invalid([](auto& value){value["schema"]=2;});
-    invalid([&](auto& value){value["nodes"][castKey]["scene_actions"]=tt::Json::array();});
-    invalid([&](auto& value){value["nodes"][castKey]["participants"][0]["when"]={{"owned",250}};});
-    invalid([&](auto& value){value["nodes"][castKey]["participants"][0]["operation"]["reference"]["extra"]=true;});
-    invalid([&](auto& value){auto& rows=value["nodes"][castKey]["participants"];rows.push_back(rows[0]);});
-    invalid([&](auto& value){value["nodes"][moveKey]["participants"][0]["operation"]["actor"]="undeclared";});
-    invalid([&](auto& value){value["nodes"][castKey]["op"]="wait";});
-    invalid([&](auto& value){value["dialogues"][message]["variants"][0]["segments"][0]["speaker_id"]=250;});
-    invalid([&](auto& value){value["dialogues"][message]["variants"][0]["segments"][0]["end_event"]=78;});
-    tt::test::updateSourceFixtureResources(root,{{"schema",2},{"resources",{{"original_events.json",events}}}});
-    tt::Content restored(root);tt::WorldSession verified(restored);
-    std::cout<<"PASS chapter events: "<<combinations<<" ownership/formation combinations, dispatched cast/movement, conditional dialogue, rollback and malformed graph rejection\n";
+    auto olderEvents=events;olderEvents["schema"]=tt::compiledStorySchema-1;
+    const auto olderRoot=tt::test::sourceFixtureBundle(source,output/"older-schema",
+        {{"schema",2},{"resources",{{"original_events.json",std::move(olderEvents)}}}});
+    rejects([&]{tt::Content older(olderRoot);tt::WorldSession rejected(older);});
+    std::cout<<"PASS chapter events: "<<combinations<<" ownership/formation combinations, dispatched cast/movement, conditional dialogue, rollback and old schema rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

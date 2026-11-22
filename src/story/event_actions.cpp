@@ -42,11 +42,11 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         if(!restorePartyHealth(op=="inn_restore"?value:0))requestAudio(SoundId::Rejected);
     }
     else if(op=="set_walk_speed")walkSpeed=uint8_t(value);
-    else if(op=="walk_to"||op=="walk_leader")beginScriptedWalk(ins);
+    else if(op=="walk_leader")beginScriptedWalk(ins);
     else if(op=="pan_camera"){
         const auto policy=ins.at("policy").get<std::string>();
         if(policy!="start"&&policy!="retarget")throw std::runtime_error("Unknown camera pan policy");
-        if(scriptWalking||(policy=="start"&&camera.busy()))throw std::runtime_error("Cannot replace an active camera operation");
+        if(scriptedWalk||(policy=="start"&&camera.busy()))throw std::runtime_error("Cannot replace an active camera operation");
         const bool asynchronous=ins.at("asynchronous").get<bool>();
         camera.panTo(ins.at("x"),ins.at("y"),ins.at("speed"),asynchronous);
         if(!asynchronous)eventReady=false;
@@ -102,7 +102,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         auto candidate=preparedScene?preparedScene->scene:loadScene(destination,visual);
         auto actors=instances;auto nextCamera=camera;
         if(preparedScene){
-            if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot commit a scene during movement");
+            if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot commit a scene during movement");
             removeStoryCast(actors);applyMetadata(candidate,actors,nextCamera);
         }
         auto npcs=planNpcLayout(destination,actors);

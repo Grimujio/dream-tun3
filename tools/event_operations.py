@@ -127,12 +127,18 @@ class EventOperations:
             if type(interval) is not int or interval not in (1,2,4,8,16,32,64,128,256):raise ValueError('Fade interval must be a power of two through 256: '+key)
             node.update(mask=sum(1<<bank for bank in selected),rate=interval-1)
         elif op=='walk_leader':
-            required.add('position');optional|={'speed','followers'};at=row['position'];speed=row.get('speed',2)
+            required.add('position');optional|={'speed','followers','await_arrival'}
+            at=row['position'];speed=row.get('speed',2);followers=row.get('followers',[])
+            await_arrival=row.get('await_arrival',True)
             if not isinstance(at,list) or len(at)!=2:raise ValueError('Leader walk needs two grid coordinates: '+key)
-            if type(speed) is not int or speed not in (1,2,4):raise ValueError('Unsupported leader walk speed: '+key)
-            node.update(x=number(at[0],255),y=number(at[1],255),speed=speed)
-            if 'followers' in row:
-                followers=row['followers']
+            if type(await_arrival) is not bool:raise ValueError('Invalid leader walk wait policy: '+key)
+            node.update(x=number(at[0],255),y=number(at[1],255),await_arrival=await_arrival)
+            if speed!='current':
+                if type(speed) is not int or speed not in (1,2,4):raise ValueError('Unsupported leader walk speed: '+key)
+                node['speed']=speed
+            if followers=='party':
+                node['followers']={'kind':'party'}
+            else:
                 if not isinstance(followers,list) or len(followers)>7:
                     raise ValueError('Expected at most seven walk followers: '+key)
                 identities=[]
@@ -142,7 +148,7 @@ class EventOperations:
                     identity=number(characters[alias],255,1)
                     if identity in identities:raise ValueError('Duplicate walk follower: '+key)
                     identities.append(identity)
-                node['followers']=identities
+                node['followers']={'kind':'selected','ids':identities}
         elif op=='pan_camera':
             required.add('position');optional|={'speed','asynchronous','policy'}
             at=row['position'];speed=row.get('speed',2);asynchronous=row.get('asynchronous',False)

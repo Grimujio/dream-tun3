@@ -329,13 +329,24 @@ int main(int argc,char** argv){try{
     before=world.observe();rejects([&]{Access::action(world,{{"op","undeclared_action"}});});check(world.observe()==before,"Unknown action changed state");
     Access::fresh(world);const auto origin=Access::leader(world).position;
     const int destinationX=origin.x/32+1,destinationY=origin.y/32;
-    before=world.observe();rejects([&]{Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",{1}}});});
+    const auto walkWith=[&](tt::Json followers){
+        Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"await_arrival",true},
+                              {"followers",{{"kind","selected"},{"ids",std::move(followers)}}}});
+    };
+    before=world.observe();rejects([&]{walkWith({1});});
     check(world.observe()==before,"A leader listed as its own follower changed movement state");
-    Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"followers",tt::Json::array()}});
+    walkWith(tt::Json::array());
     check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
     for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
     const auto& walked=Access::leader(world).position;
     check(world.freeToMove()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
+    Access::fresh(world);Access::fixtureMembers(world);
+    const auto followerStart=world.sceneActors().actor("party/2").position;
+    walkWith({2});
+    for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
+    const auto& followerEnd=world.sceneActors().actor("party/2").position;
+    check(world.freeToMove()&&followerEnd.x==followerStart.x+32&&followerEnd.y==followerStart.y,
+          "Selected walking follower did not preserve its offset");
     world.drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
     Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x9a}});
     check(world.drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");

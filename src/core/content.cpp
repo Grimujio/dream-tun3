@@ -4,6 +4,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/rules/combat_catalog.hpp"
+#include "tt/story/event_schema.hpp"
 #include <fstream>
 #include <stdexcept>
 
@@ -30,7 +31,7 @@ const Json& Content::storyEvents() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
     if(!storyEventsCache){
         auto events=ResourceBundle(*this).jsonDocument("original_events.json");
-        if(events->at("schema")!=4||events->contains("source_rom_sha256")||events->contains("source_bank_sha256"))
+        if(events->at("schema")!=compiledStorySchema||events->contains("source_rom_sha256")||events->contains("source_bank_sha256"))
             throw std::runtime_error("Unsupported world event schema");
         const auto& progress=events->at("campaign");
         json_checks::fields(progress,{"state","triggers"});

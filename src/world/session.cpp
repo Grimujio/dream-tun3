@@ -60,8 +60,8 @@ void WorldSession::newGame(){
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
     freezeWalkAnimation=false;roleVisibility.clear();disabledAnimationRoles.clear();
     delay=0;pendingEvent.reset();selector=fadeStep=0;fadeMask=15;fadeRate=1;fadeMode=2;
-    eventRunning=eventReady=scriptWalking=authoredScriptWalk=false;
-    inputTracker.reset();screenOverlay=false;overlay.reset();scriptWalkActors.clear();
+    eventRunning=eventReady=false;scriptedWalk.reset();
+    inputTracker.reset();screenOverlay=false;overlay.reset();
     reaction.reset();
     inventory.reset();lootProgress={};field.reset();fieldWave={};palettePulse={};falling={};sceneSequence={};narration.reset();credits.reset();
     flow=Flow::Field;
@@ -101,7 +101,7 @@ MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,unsig
 }
 bool WorldSession::sceneIsStable() const {
     return !preparedScene&&!reaction.active()&&!eventRunning&&!camera.busy()&&!fadeMode
-        &&!scriptWalking&&!authoredScriptWalk&&!pendingMotion&&!motion.busy();
+        &&!scriptedWalk&&!pendingMotion&&!motion.busy();
 }
 
 bool WorldSession::freeToMove() const {

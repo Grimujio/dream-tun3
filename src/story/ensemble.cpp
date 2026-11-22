@@ -3,7 +3,7 @@
 
 namespace tt {
 void WorldSession::stageNativeCast(const Json& operations){
-    if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot replace a cast during movement");
+    if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot replace a cast during movement");
     auto candidate=instances;
     if(nativeCastBase)restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
     for(const auto& name:nativeCastNames)storyActorNames.erase(name);
@@ -27,7 +27,7 @@ void WorldSession::beginReaction(ReactionKind kind,const std::vector<std::array<
 }
 
 void WorldSession::releaseNamedActors(const Json& instruction){
-    if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot release actors during movement");
+    if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot release actors during movement");
     auto candidate=instances;
     for(const auto& target:instruction.at("targets")){
         const auto& actor=namedSceneActor(candidate,target);
@@ -38,7 +38,7 @@ void WorldSession::releaseNamedActors(const Json& instruction){
     instances=std::move(candidate);
 }
 void WorldSession::applyNamedActorState(const Json& instruction){
-    if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot edit actor state during movement");
+    if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot edit actor state during movement");
     std::vector<std::pair<std::string,ScenePosition>> changes;
     for(const auto& target:instruction.at("targets")){
         const auto& actor=namedSceneActor(instances,target);changes.emplace_back(actor.name,namedActorPosition(target,actor.position));
@@ -51,7 +51,7 @@ void WorldSession::beginNamedReaction(const Json& instruction){
     beginReaction(reactionKind(instruction.at("effect")),positions);
 }
 void WorldSession::beginNamedMovement(const Json& instruction){
-    if(motion.busy()||pendingMotion||scriptWalking)throw std::runtime_error("Cannot replace an active movement batch");
+    if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot replace an active movement batch");
     auto candidateActors=instances;auto candidateMotion=motion;std::vector<SceneMotionTarget> targets;std::vector<std::string> participants;
     for(const auto& row:instruction.at("targets")){
         const auto& actor=namedSceneActor(candidateActors,row);const auto& at=row.at("position");

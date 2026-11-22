@@ -5,6 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 import resource_codecs as codecs
 import text_sources as text
+from event_contract import COMPILED_STORY_SCHEMA
 from resource_pipeline import read_json,write_json
 
 
@@ -33,7 +34,7 @@ class CompleteResourceTests(unittest.TestCase):
    self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
   for name in ('characters/jiangwei/definition.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json','assets/shared_party_palette.json'):self.assertIn(name,files)
   events=json.loads(files['original_events.json'])
-  self.assertEqual(events['schema'],4)
+  self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
   self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),23)
   self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),5)
   self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))

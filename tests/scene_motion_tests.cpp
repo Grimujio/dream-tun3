@@ -23,7 +23,7 @@ struct WorldScenarioTestAccess {
         world.newGame();
         world.eventRunning=false;world.pendingEvent.reset();world.fadeMode=0;
         world.instances.clear();world.motion.cancel();world.pendingMotion.reset();
-        world.scriptWalking=false;world.walkSpeed=2;
+        world.scriptedWalk.reset();world.walkSpeed=2;
         world.freezeWalkAnimation=false;world.disabledAnimationRoles.clear();
         auto hero=actor("hero",32,32);hero.followsParty=true;world.instances.place(std::move(hero));
         world.instances.place(actor("guide",32,64));
