@@ -26,7 +26,7 @@ int main(int argc,char** argv){try{
     check(roster.snapshot().formation.size()==8&&roster.snapshot().formation[0]==42,"Native ninth expanded or lost formal slots");
     roster.saveFile(output/"native-party.json");tt::PartyRoster restored(rules);restored.loadFile(output/"native-party.json");
     check(restored.encode()==roster.encode(),"Native ninth party save changed content identity or records");
-    tt::BattleSession battle(content);battle.begin(512,0,restored,{});
+    tt::BattleSession battle(content);battle.begin({512,0,{}},restored,{});
     check(battle.runtime().state.party[0].id==42&&battle.runtime().state.party[0].strength==rules.createCharacter(42).strength,"Battle preparation lost declared character identity");
     std::cout<<"PASS source character edit, distinct ninth identity, 60 growth levels, recruitment, party save and battle preparation; explicit component fixture\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

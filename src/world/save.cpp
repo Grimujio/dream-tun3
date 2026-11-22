@@ -67,8 +67,7 @@ Json WorldSession::fieldState() const {
         {"falling_effect",falling.snapshot()},{"scene_sequence",sceneSequence.snapshot()},
         {"reaction",reaction.snapshot()},
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},
-        {"pending_event",pendingEvent?Json{{"node",pendingEvent->node},{"number",pendingEvent->number}}:Json(nullptr)},{"delay",delay},{"event_ready",eventReady},{"interaction_cell",interactionCell},
-        {"pending_battle",pendingBattleFormation?Json(*pendingBattleFormation):Json(nullptr)}};
+        {"pending_event",pendingEvent?Json{{"node",pendingEvent->node},{"number",pendingEvent->number}}:Json(nullptr)},{"delay",delay},{"event_ready",eventReady},{"interaction_cell",interactionCell}};
     result.update(campaign.encodeWorldProgress());
     return result;
 }
@@ -218,14 +217,6 @@ void WorldSession::restoreField(const Json& value){
         if(!nodes.contains(target)||nodes.at(target).at("op")=="invalid"||nodes.at(target).at("op")=="unsupported")
             throw std::runtime_error("Checkpoint pending event has no executable root");
         pendingEvent=MapEventTarget{target,uint16_t(bounded(pending.at("number"),65535))};
-    }
-    const auto& battle=value.at("pending_battle");
-    pendingBattleFormation.reset();
-    if(!battle.is_null()){
-        std::array<CharacterId,4> participants{};
-        numbers(battle,participants,255);
-        for(const auto id:participants)if(id)roster.character(id);
-        pendingBattleFormation=participants;
     }
     const auto& player=leader();
     if(player.reference.kind!=SceneActorKind::Character||player.reference.id!=roster.snapshot().formation[0]

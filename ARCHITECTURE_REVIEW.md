@@ -4,14 +4,6 @@
 
 目标设计见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。保留现有目录与主要类，完善逻辑、数据结构和真实调用；不以搬目录、批量改名或新增分层框架为验收。方案依据当前工作树核对；文件位置是定位入口，执行前复核真实调用者。已存在的领域能力优先复用，但不得为旧接口保留长期兼容路径。静态判断不作为运行验证结果，涉及数值或操作行为变化时按用户设计确认。
 
-## C64 统一剧情战斗的参战请求
-
-- **问题** 普通战斗从队伍取前四席，剧情还可用 `formation_from_backup` 或 `formation_from_party` 留下一份 `pendingBattleFormation`，开战时再走显式阵容接口。活动剧情有 38 处参战来源指令，备份来源有实际用途。
-- **定位** `schemas/event_operations.json`、`editable_assets/story/chapters/`、`src/story/scene_actions.cpp`、`src/world/session.cpp`、`src/battle/session.cpp` 及战斗构造夹具。
-- **方案** 逐处追踪参战来源指令到实际开战节点，核对期间是否改动队伍或备份。用统一的战斗请求表达参战来源和已确认的取样时点，普通遇敌使用同一入口。保留独立的剧情备份用途，移除仅用于开战的旧操作码及平行入口。涉及直接依赖的检查点字段时按当前格式契约整理。
-- **前置与验收** 无。对比全部 38 处操作的参战来源，抽查当前与备份队伍不同的剧情战、普通遇敌及博望坡两场战斗。核对席位、前后排、经验归属和备份取样时点。
-- **提交标题** `refactor(battle): unify encounter participant requests`
-
 ## C65 统一剧情测试夹具的前置编译
 
 - **问题** NPC 会话的 Python 测试直接把资源源文档交给夹具编译器，缺少由经济编译器生成的 `item_definitions`。CTest 的夹具生成入口手工调用经济编译器，两个入口因此对同一夹具得到不同结果。已实际复现 `Missing item definition directory`。
@@ -25,5 +17,5 @@
 - **问题** 现有候选包入口只选取四项 CTest。当前待清理的资源工具、剧情、呈现、音频和发布后启动没有被这一入口覆盖。项目状态里的长路线失败仍来自上一次验收。
 - **定位** `tools/check_project.py`、`CMakeLists.txt`、`.github/workflows/`、`PROJECT_STATUS.md`。
 - **方案** 在同一项目检查入口接入此次收拢涉及的现有定向测试和包内隔离启动。逐项核对被替代入口、资源键、构建目标和夹具引用退出，以新输出重跑代表流程与现有长路线。按当前结果记录覆盖范围、失败位置和输入指纹。
-- **前置与验收** C64 至 C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
+- **前置与验收** C65。从空目录完成资源编译、Release 构建、定向检查和包清单核对。用实际候选包隔离启动，核对源码、资源和交付指纹。如长路线仍提前结束，按当前复现证据登记独立问题。
 - **提交标题** `test(project): verify consolidated runtime paths in candidate builds`

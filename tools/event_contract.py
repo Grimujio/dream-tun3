@@ -13,7 +13,7 @@ IMPLEMENTATIONS = {
     'scene': 'src/story/scene_actions.cpp',
 }
 FIELD_KINDS = {'integer', 'boolean', 'string', 'array', 'object', 'condition'}
-COMPILED_STORY_SCHEMA = 5
+COMPILED_STORY_SCHEMA = 6
 
 
 def read_contract(path=SOURCE):
@@ -53,6 +53,8 @@ def validate_event_node(node, location):
         raise ValueError(f'{location}/{key}: missing {op} field')
     kinds = {'integer': (int,), 'boolean': (bool,), 'string': (str,), 'array': (list,),
              'object': (dict,), 'condition': (bool, dict)}
+    if op == 'battle' and node.get('party_source', 'party') not in ('party', 'backup'):
+        raise ValueError(f'{location}/party_source: expected party or backup')
     for key, kind in sorted((required | optional).items()):
         if key in node and type(node[key]) not in kinds[kind]:
             raise ValueError(f'{location}/{key}: {op} expects {kind}')

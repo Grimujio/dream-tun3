@@ -1125,11 +1125,13 @@
         },
         {
           "name": "步骤017",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤018",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_000"
         },
         {
@@ -1587,11 +1589,13 @@
         },
         {
           "name": "步骤022",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤023",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_001"
         },
         {
@@ -2119,11 +2123,13 @@
         },
         {
           "name": "步骤010",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤011",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_002"
         },
         {
@@ -2941,11 +2947,13 @@
         },
         {
           "name": "步骤012",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤013",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_003"
         },
         {
@@ -3314,11 +3322,13 @@
         },
         {
           "name": "步骤015",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤016",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_004"
         },
         {
@@ -4639,11 +4649,13 @@
         },
         {
           "name": "步骤022",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤023",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_008"
         },
         {
@@ -4916,11 +4928,13 @@
         },
         {
           "name": "步骤015",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤016",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_009"
         },
         {
@@ -5236,11 +5250,13 @@
         },
         {
           "name": "步骤015",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤016",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_010"
         },
         {
@@ -5871,11 +5887,13 @@
         },
         {
           "name": "步骤015",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤016",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_011"
         },
         {
@@ -6459,11 +6477,13 @@
         },
         {
           "name": "步骤012",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤013",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_012"
         },
         {
@@ -9327,11 +9347,13 @@
         },
         {
           "name": "步骤020",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤021",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_014"
         },
         {
@@ -10494,11 +10516,13 @@
         },
         {
           "name": "步骤029",
-          "op": "formation_from_party"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤030",
           "op": "battle",
+          "party_source": "party",
           "battle": "battles_015"
         },
         {
@@ -10831,11 +10855,13 @@
         },
         {
           "name": "步骤059",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤060",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_016"
         },
         {
@@ -13114,11 +13140,13 @@
         },
         {
           "name": "步骤048",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤049",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_017"
         },
         {

@@ -91,12 +91,6 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         if(!positions.empty())beginReaction(reactionKind(instruction.at("effect")),positions);
     }
     else if(op=="read_facing")selector=uint8_t(leader().position.pose>>2);
-    else if(op=="formation_from_backup"||op=="formation_from_party"){
-        const auto& formation=op=="formation_from_backup"?rememberedFormation:roster.snapshot().formation;
-        std::array<CharacterId,4> participants{};
-        std::copy_n(formation.begin(),participants.size(),participants.begin());
-        pendingBattleFormation=participants;
-    }
     else if(op=="restore_party"){
         clearStoryActors();
         auto candidate=instances;

@@ -18,7 +18,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     party.setFormation({6,7,4,8,0,0,0,0});
     party.setRear(7,true);
     tt::BattleSession battle(content);
-    battle.begin(4355,27,party,{});
+    battle.begin({4355,27,{}},party,{});
     const auto& runtime=battle.runtime();
     check(runtime.state.characterOrder()==std::array<uint8_t,4>{6,7,4,8},"Battle replaced character IDs with actor numbers");
     check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
@@ -53,7 +53,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     hero.tactics[0]=1;
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
-    battle.begin(512,0,party,{});
+    battle.begin({512,0,{}},party,{});
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     if(startingLevel==25){
         // A controlled XP bonus makes the real victory sequence display multiple levels.
@@ -153,7 +153,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     party.replaceRecord(1,rules.createCharacter(1,60));
     ControlledPlayback playback;
     tt::BattleSession battle(content,&playback);
-    battle.begin(512,0,party,{});
+    battle.begin({512,0,{}},party,{});
     auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
     for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
     while(runtime.phase==tt::BattlePhase::Opening)battle.step();
@@ -230,12 +230,12 @@ int main(int argc,char** argv){try{
     rejects([&]{rules.prepareBattle(512,0,{},random);});
     tt::BattleSession battle(content);
     rejects([&]{battle.settle(party);});
-    rejects([&]{battle.beginScripted(512,0,party,{8,8,0,0},random);});
-    rejects([&]{battle.beginScripted(512,0,party,{255,0,0,0},random);});
+    rejects([&]{battle.begin({512,0,std::array<tt::CharacterId,4>{8,8,0,0}},party,random);});
+    rejects([&]{battle.begin({512,0,std::array<tt::CharacterId,4>{255,0,0,0}},party,random);});
     check(party.encode()==original&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
-    battle.begin(512,0,party,random);
+    battle.begin({512,0,{}},party,random);
     check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
-    rejects([&]{battle.begin(512,0,party,random);});rejects([&]{battle.settle(party);});
+    rejects([&]{battle.begin({512,0,{}},party,random);});rejects([&]{battle.settle(party);});
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
     for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished;++frames){

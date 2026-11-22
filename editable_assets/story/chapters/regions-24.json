@@ -367,11 +367,13 @@
         },
         {
           "name": "步骤026",
-          "op": "formation_from_backup"
+          "op": "wait",
+          "ticks": 1
         },
         {
           "name": "步骤027",
           "op": "battle",
+          "party_source": "backup",
           "battle": "battles_031"
         },
         {

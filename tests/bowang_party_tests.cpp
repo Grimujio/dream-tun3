@@ -15,6 +15,27 @@ struct WorldScenarioTestAccess {
         party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
         world.startEvent(world.eventEntrance(4355,10));
     }
+    static void checkBackupEncounter(WorldSession& world){
+        auto party=world.roster;
+        party.setFormation({2,0,3,1,0,0,0,0});
+        world.commitPartyChange(party.snapshot());
+        world.rememberEventFormation();
+        party.setFormation({1,4,2,6,0,0,0,0});
+        party.setRear(2,true);
+        world.commitPartyChange(party.snapshot());
+        // Enter the actual arrow-story wait immediately before its backup battle.
+        world.startEvent({u8"主线/区域00事件026/步骤010",26});
+        world.step(InputActions{});
+        if(world.battling()||world.eventNode()!=u8"主线/区域00事件026/步骤011")
+            throw std::runtime_error("Backup battle lost its one-frame lead-in");
+        world.step(InputActions{});
+        if(!world.battling())throw std::runtime_error("Backup encounter did not begin");
+        const auto& setup=world.battle().state;
+        if(setup.characterOrder()!=std::array<uint8_t,4>{2,3,1,0}||!setup.units[0].rear||setup.y[1]!=208)
+            throw std::runtime_error("Backup encounter did not use saved seats and live rows");
+        if(world.party().snapshot().formation!=party.snapshot().formation)
+            throw std::runtime_error("Backup encounter replaced the formal formation");
+    }
     static void beginArrow(WorldSession& world){
         // The wound story removes its staged Liu Bei actor even when the formal
         // leader has already changed; exercise that independent state.
@@ -135,5 +156,6 @@ int main(int argc,char** argv){try{
           "Liu Bei did not leave the ordered party while retaining his permanent record");
     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{4,2,3,5,6,7,0,0},
           "Post-illness team order still contains Liu Bei or loses the treatment party");
+    tt::WorldScenarioTestAccess::checkBackupEncounter(world);
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

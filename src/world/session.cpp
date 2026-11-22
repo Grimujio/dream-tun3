@@ -53,7 +53,7 @@ void WorldSession::newGame(){
     terrain={};
     presentedPartyRoles={formationRole(0)};
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
-    pendingBattleFormation.reset();rememberedFormation={};preparedScene.reset();combat.reset();
+    rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=0;characterPaletteShift=-7;currentMusic.reset();lastPlayback.reset();audioRequests.clear();
@@ -108,12 +108,16 @@ bool WorldSession::freeToMove() const {
     return flow==Flow::Field&&sceneIsStable();
 }
 std::vector<PlaybackRequest> WorldSession::drainAudio(){std::vector<PlaybackRequest> result;result.swap(audioRequests);return result;}
-void WorldSession::beginBattle(uint16_t argument){
+void WorldSession::beginBattle(uint16_t argument,BattlePartySource source){
     restoreNativeCast();
     const CombatRandom seed(uint16_t(frame%65536));
-    if(pendingBattleFormation)combat.beginScripted(mapId,argument,roster,*pendingBattleFormation,seed,&inventory);
-    else combat.begin(mapId,argument,roster,seed,&inventory);
-    pendingBattleFormation.reset();palettePulse.enabled=false;battleInput.reset();
+    BattleRequest request{mapId,argument,{}};
+    if(source==BattlePartySource::Backup){
+        auto& seats=request.seats.emplace();
+        std::copy_n(rememberedFormation.begin(),seats.size(),seats.begin());
+    }
+    combat.begin(request,roster,seed,&inventory);
+    palettePulse.enabled=false;battleInput.reset();
     flow=Flow::Battle;eventReady=false;requestAudio(combat.runtime().state.music);
 }
 void WorldSession::settleBattle(){
@@ -171,7 +175,6 @@ void WorldSession::stepScene(const InputFrame& input){
     if(!eventRunning&&field.contact){
         field.contact=false;
         palettePulse.enabled=false;
-        pendingBattleFormation.reset();
         node=events.at("system_battle");
         commands=0;
         eventRunning=eventReady=true;

@@ -12,26 +12,24 @@ std::vector<PlaybackRequest> BattleSession::drainAudio(){
     events.swap(engine.audioRequests);
     return events;
 }
-void BattleSession::begin(uint16_t map,uint16_t argument,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory){
-    std::array<CharacterId,4> selected{};
-    std::copy_n(party.snapshot().formation.begin(),selected.size(),selected.begin());
-    beginScripted(map,argument,party,selected,seed,inventory);
-}
-void BattleSession::beginScripted(uint16_t map,uint16_t argument,const PartyRoster& party,const std::array<CharacterId,4>& selected,CombatRandom seed,OriginalInventory* inventory){
+void BattleSession::begin(const BattleRequest& request,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory){
     if(pending)throw std::runtime_error("Previous battle has not been committed");
     const auto stamp=party.encode();
     // Validate rule/content identities against this session before preparing art
     // or allowing any mutable runtime state to change.
     PartyRoster validated(engine.rules);validated.decode(stamp);
+    std::array<CharacterId,PartyRoster::activeCapacity> selected{};
+    if(request.seats)selected=*request.seats;
+    else std::copy_n(party.snapshot().formation.begin(),selected.size(),selected.begin());
     std::vector<BattleParticipant> selectedCharacters;
     std::set<CharacterId> used;
     for(size_t slot=0;slot<PartyRoster::activeCapacity;++slot){
         const auto id=selected[slot];
         if(!id)continue;
-        if(!used.insert(id).second)throw std::runtime_error("Duplicate scripted battle participant");
+        if(!used.insert(id).second)throw std::runtime_error("Duplicate battle participant");
         selectedCharacters.push_back({party.character(id),unsigned(slot),party.isRear(id)});
     }
-    auto setup=engine.rules.prepareBattle(map,argument,selectedCharacters,seed);
+    auto setup=engine.rules.prepareBattle(request.map,request.argument,selectedCharacters,seed);
     std::array<CharacterId,4> bindings{};
     for(unsigned slot=0;slot<setup.clock.allyCount;++slot)bindings[slot]=setup.party[slot].id;
     const unsigned count=setup.clock.allyCount;

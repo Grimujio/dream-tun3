@@ -4,6 +4,11 @@
 #include "tt/economy.hpp"
 
 namespace tt {
+struct BattleRequest {
+    uint16_t map,argument;
+    // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
+    std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
+};
 // A fight takes its participants from the formal roster, never scene instances.
 // Four ally/enemy slots remain fixed while persistent records can exceed eight.
 class BattleSession {
@@ -11,9 +16,7 @@ public:
     explicit BattleSession(const Content& content,BattlePresentationDriver* driver=nullptr)
         :engine(content,driver),economy(content.economy()){}
     void reset();
-    void begin(uint16_t map,uint16_t argument,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory=nullptr);
-    // Scripted events update the formal roster first; battles consume its order.
-    void beginScripted(uint16_t map,uint16_t argument,const PartyRoster& party,const std::array<CharacterId,4>& participants,CombatRandom seed,OriginalInventory* inventory=nullptr);
+    void begin(const BattleRequest& request,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory=nullptr);
     const OriginalBattle& runtime() const {return engine;}
     bool command(const BattleCommand& command,bool defer=false){return engine.command(command,defer);}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool defer=false){return engine.commandItem(actor,target,entry,defer);}

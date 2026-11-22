@@ -102,7 +102,7 @@ struct WorldScenarioTestAccess {
     static void battle(WorldSession& world){
         world.newGame();
         for(unsigned id:{1u,2u})world.roster.recruit(id);
-        world.combat.beginScripted(512,0,world.roster,{1,2,0,0},{},&world.inventory);
+        world.combat.begin({512,0,std::array<tt::CharacterId,4>{1,2,0,0}},world.roster,{},&world.inventory);
         auto& battle=const_cast<OriginalBattle&>(world.battle());
         while(battle.phase==BattlePhase::Opening)world.combat.step();
         auto ready=[&]{

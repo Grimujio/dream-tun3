@@ -10,7 +10,12 @@ namespace tt {
 bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string& next) {
     const auto op=ins.at("op").get<std::string>();
     if(op=="wait"){delay=uint16_t(value);eventReady=false;}
-    else if(op=="battle"){battleOutcomes=ins.value("outcomes",Json::object());beginBattle(uint16_t(value));}
+    else if(op=="battle"){
+        const auto source=ins.value("party_source",std::string("party"));
+        if(source!="party"&&source!="backup")throw std::runtime_error("Invalid battle party source");
+        beginBattle(uint16_t(value),source=="backup"?BattlePartySource::Backup:BattlePartySource::Party);
+        battleOutcomes=ins.value("outcomes",Json::object());
+    }
     else if(op=="message")beginMessage(ins.at("dialogue"),ins.value("choice",false));
     else if(op=="set_variable")campaign.setVariable(ins.at("key"),value);
     else if(op=="increment_variable")campaign.incrementVariable(ins.at("key"),value);

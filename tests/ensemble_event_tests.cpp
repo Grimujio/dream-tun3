@@ -52,7 +52,6 @@ struct WorldScenarioTestAccess {
     static bool ordinaryWalk(WorldSession& w){for(const auto key:{tt::InputAction::East,tt::InputAction::West,tt::InputAction::South,tt::InputAction::North}){w.playerInput(key,TravelMode::Normal);if(w.motion.busy())return true;}return false;}
     static bool activeMovement(const WorldSession& w){return moving(w)||w.scriptedWalk||w.camera.busy()||w.reaction.active();}
     static void motionFrame(WorldSession& w){++w.frame;w.updateCamera();w.updateMotion();}
-    static auto battleFormation(const WorldSession& w){return w.pendingBattleFormation.value();}
     static ScenePosition moveGuest(WorldSession& w){const auto actor=w.instances.actor("fixture.guest");auto at=actor.position;at.x+=4;w.instances.setPosition(actor.name,at);return actor.position;}
     static void restoreGuest(WorldSession& w,ScenePosition old){w.instances.setPosition("fixture.guest",old);}
     static auto castBackup(const WorldSession& w){return w.nativeCastBase;}
@@ -320,16 +319,7 @@ int main(int argc,char** argv){try{
           "Assembled team order did not enlist an existing protagonist without replacing records");
     rejects([&]{tt::WorldScenarioTestAccess::action(*restored,{{"op","assemble_formation"},{"members",{42,42,0,0,0,0,0,0}},{"retain",tt::Json::array()}});});
     check(restored->party().encode()==enlisted,"Rejected assembled team order changed the roster");
-    tt::WorldScenarioTestAccess::sceneAction(*restored,{{"op","formation_from_party"}});
-    const auto participants=tt::WorldScenarioTestAccess::battleFormation(*restored);
-    check(tt::Json(participants)==tt::Json::array({42,3,0,0}),"Pending battle did not follow the formal team order");
-    check(stable.at("field").at("pending_battle").is_null(),"Stable world retained an inactive battle participant list");
-    const auto pendingSave=restored->checkpoint();
-    check(pendingSave.at("field").at("pending_battle")==tt::Json(participants),"Pending battle saved a second activity flag");
-    const auto pendingRestored=tt::WorldSession::fromCheckpoint(content,pendingSave);
-    check(tt::WorldScenarioTestAccess::battleFormation(*pendingRestored)==participants&&pendingRestored->checkpoint()==pendingSave,"Pending participants did not round trip");
-    auto oldPending=pendingSave;oldPending["field"]["pending_battle"]={{"set",true},{"participants",participants}};
-    rejects([&]{tt::WorldSession::fromCheckpoint(content,oldPending);});
+    check(!stable.at("field").contains("pending_battle"),"Checkpoint retained obsolete battle selection");
     tt::WorldScenarioTestAccess::jump(world,"演出任务/转场清理/出场");
     for(unsigned frame=0;frame<1000&&(!frame||!world.canSave());++frame)world.step(tt::InputActions{});
     check(world.canSave()&&!world.sceneActors().contains("演出任务/actors/姜维")&&world.party().encode()==party,"Scene transition retained transient cast or altered party");

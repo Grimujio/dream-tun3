@@ -263,6 +263,11 @@ class EventOperations:
             required.add('battle')
             if 'battle' not in row:raise ValueError('Battle action requires a named declaration')
             node['value']=resource_argument(source,'battles',row['battle'])
+            optional.add('party_source')
+            if 'party_source' in row:
+                if row['party_source'] not in ('party','backup'):
+                    raise ValueError('Battle party_source must be party or backup')
+                node['party_source']=row['party_source']
             if 'victory' in row or 'defeat' in row:
                 required|={'victory','defeat'}
                 if 'victory' not in row or 'defeat' not in row:raise ValueError('Battle outcomes require both victory and defeat')
