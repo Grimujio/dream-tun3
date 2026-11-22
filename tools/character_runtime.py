@@ -247,13 +247,9 @@ def normalize(registry, files):
                 descriptor.update(library=name, hit_kind=resource.get('actor', 0), finish_attack_clip=resource.get('finish_attack_clip', False))
             elif area == 'ui':
                 glyphs = resource['name_glyphs']
-                if 'name_map' in resource:
-                    name_map=resource['name_map'];glyph_tiles=resource['glyph_tiles']
-                else:
-                    base = resource['name_tile'];name_map = [base + n for n in (0,1,4,5,2,3,6,7)]
-                    glyph_tiles = [base, base + 4]
+                name_map, glyph_tiles = resource['name_map'], resource['glyph_tiles']
                 descriptor.update(name_glyphs=glyphs, glyph_tiles=glyph_tiles, name_map=name_map,
-                                  battle_name_background=resource.get('battle_name_background',0),
+                                  battle_name_background=resource['battle_name_background'],
                                   shop_spacing=resource.get('shop_spacing', 32), record_spacing=resource.get('record_spacing', 32))
             presentation[area] = descriptor
         compiled_presentations.add(key)

@@ -226,7 +226,21 @@
         "ui": {
           "format": "tiled4",
           "file": "characters/jiangwei/ui.json",
-          "name_tile": 1088,
+          "glyph_tiles": [
+            1088,
+            1092
+          ],
+          "name_map": [
+            1088,
+            1089,
+            1092,
+            1093,
+            1090,
+            1091,
+            1094,
+            1095
+          ],
+          "battle_name_background": 11,
           "shop_spacing": 28,
           "record_spacing": 28,
           "name": "姜维"
