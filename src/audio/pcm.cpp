@@ -1,28 +1,47 @@
 #include "tt/original_pcm.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/core/validated_json.hpp"
 #include <stdexcept>
 namespace tt {
-OriginalPcm::OriginalPcm(const fs::path& content){
-    const ResourceBundle resources(content);auto metadata=resources.json("original_pcm.json");
-    if(metadata.at("schema")!=2||metadata.contains("source_rom_sha256")||metadata.at("samples").size()!=127||metadata.at("z80_clock")!=3579545)throw std::runtime_error("PCM source mismatch");
-    for(unsigned i=0;i<127;++i){const auto& entry=metadata.at("samples").at(i);auto& c=clips[i];auto path=fs::path(entry.at("file").get<std::string>());
-        if(path.is_absolute()||path.parent_path()!=fs::path("assets/pcm"))throw std::runtime_error("Invalid PCM asset path");
-        if(entry.at("id")!=i+1)throw std::runtime_error("Invalid PCM sample index");
-        unsigned length=entry.at("length");c.delay=entry.at("delay");c.next=entry.at("next_code");
-        if(!length||length>65535||!c.delay||c.delay>255||c.next)throw std::runtime_error("Invalid PCM descriptor");
-        const auto data=resources.bytes(path.generic_u8string());
-        if(data.size()!=length)throw std::runtime_error("PCM asset length mismatch");
-        c.bytes.assign(data.begin(),data.end());
-    }
+OriginalPcm::OriginalPcm(const ResourceBundle& resources){
+    constexpr auto name="original_pcm.json";
+    using json_checks::bounded;
+    try{
+        const auto& metadata=resources.json(name);
+        const auto& samples=metadata.at("samples");
+        if(metadata.at("schema")!=2||metadata.contains("source_rom_sha256")||metadata.at("z80_clock")!=3579545
+           ||!samples.is_array()||samples.empty()||samples.size()>127)
+            throw std::runtime_error("Invalid PCM declaration");
+        clips.reserve(samples.size());
+        for(const auto& entry:samples){
+            const auto id=clips.size()+1;
+            const auto path=fs::u8path(entry.at("file").get<std::string>());
+            if(path.is_absolute()||path.parent_path()!=fs::path("assets/pcm"))
+                throw std::runtime_error("Sample "+std::to_string(id)+": invalid asset path");
+            const auto length=bounded(entry.at("length"),65535);
+            const auto delay=bounded(entry.at("delay"),255);
+            if(entry.at("id")!=id||!length||!delay||bounded(entry.at("next_code"),255))
+                throw std::runtime_error("Sample "+std::to_string(id)+": invalid descriptor");
+            const auto& data=resources.bytes(path.generic_u8string());
+            if(data.size()!=length)
+                throw std::runtime_error("Sample "+std::to_string(id)+": asset length mismatch");
+            clips.push_back({std::vector<uint8_t>(data.begin(),data.end()),unsigned(delay),0});
+        }
+    }catch(const ResourceError&){throw;}
+    catch(const Json::exception& error){throw ResourceError(std::string(name)+": "+error.what());}
+    catch(const std::runtime_error& error){throw ResourceError(std::string(name)+": "+error.what());}
     reset();
+}
+bool OriginalPcm::supportsCode(unsigned code) const {
+    return !code||(code<=255&&(code&127)!=0&&(code&127)<=clips.size());
 }
 void OriginalPcm::reset(){phase=Phase::Poll;now=emitted=0;nextTick=46;pending=parameter=latchedCode=clip=index=volume=0;active=priority=false;dac=nextDac=128;}
 void OriginalPcm::request(unsigned code,unsigned attenuation){
-    if(code>255||(code&&!(code&127))||attenuation>4)throw std::runtime_error("Invalid PCM request");
+    if(!supportsCode(code)||attenuation>4)throw std::runtime_error("Invalid PCM request");
     pending=code;parameter=attenuation;
 }
 void OriginalPcm::request(unsigned code){
-    if(code>255||(code&&!(code&127)))throw std::runtime_error("Invalid PCM request");
+    if(!supportsCode(code))throw std::runtime_error("Invalid PCM request");
     pending=code;
 }
 void OriginalPcm::setAttenuation(unsigned attenuation){

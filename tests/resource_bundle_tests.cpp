@@ -1,6 +1,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/original_audio.hpp"
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -177,6 +178,48 @@ int main(int argc,char** argv){try{
         }
         write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
     }
+    // The standard pack does not reference the final PCM descriptor. A new
+    // effect can use a new PSG program with this shorter sample catalog.
+    auto psg=compiled.json("original_psg.json");
+    auto descriptors=compiled.json("original_pcm.json");
+    const auto sound=tt::SoundId(psg.at("commands").size());
+    const auto program=psg.at("programs").size();
+    const unsigned removedSample=descriptors.at("samples").back().at("id");
+    descriptors["samples"].erase(descriptors.at("samples").size()-1);
+    psg["commands"].push_back({{"operation","psg"},{"voice",0},{"priority",15},{"program",program}});
+    const tt::Json instructions={{{"op","volume"},{"value",0}},{{"op","write"},{"first",5},{"second",3}},{{"op","end"}}};
+    psg["programs"].push_back({{"instructions",instructions}});
+    const auto replaceAudio=[&](const std::string& name,const std::string& bytes){
+        write(audioRoot/tt::fs::u8path(name),bytes);
+        audioFiles[name]=entry(bytes);
+    };
+    replaceAudio("original_psg.json",psg.dump());
+    replaceAudio("original_pcm.json",descriptors.dump());
+    manifest(audioRoot,audioFiles);
+    tt::OriginalAudio dynamic(audioRoot);
+    dynamic.play(sound);
+    std::fill(samples.begin(),samples.end(),0);
+    dynamic.render(samples.data(),735);
+    check(std::any_of(samples.begin(),samples.end(),[](int16_t pcm){return pcm!=0;}),"Added PSG program did not play");
+
+    psg["commands"].back()={{"operation","pcm"},{"code",removedSample},{"parameter",1}};
+    replaceAudio("original_psg.json",psg.dump());
+    manifest(audioRoot,audioFiles);
+    bool missingSample=false;
+    try{tt::OriginalAudio invalid(audioRoot);}
+    catch(const tt::ResourceError& error){
+        const std::string reason=error.what();
+        missingSample=reason.find("original_psg.json/commands/")!=std::string::npos&&
+            reason.find("Unknown PCM sample reference")!=std::string::npos;
+        if(missingSample)std::cout<<reason<<'\n';
+    }
+    check(missingSample,"Bad PCM reference did not identify the broken command");
+
+    replaceAudio("original_psg.json",compiled.bytes("original_psg.json"));
+    replaceAudio("original_pcm.json",compiled.bytes("original_pcm.json"));
+    manifest(audioRoot,audioFiles);
+    tt::OriginalAudio restored(audioRoot);
+    rejects([&]{restored.play(sound);});
     auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
     rejects([&]{tt::OriginalAudio invalid(audioRoot);invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
     const auto clip=compiled.json("original_pcm.json").at("samples").at(0).at("file").get<std::string>();

@@ -5,13 +5,29 @@ from pathlib import Path
 from resource_pipeline import digest, safe, read_json
 
 
+def validate_pcm_code(value, sample_count, location):
+    if type(value) is not int or not 0 <= value <= 255 or value and not 1 <= (value & 127) <= sample_count:
+        raise ValueError(f'{location}: unknown PCM sample reference {value!r}')
+
+
+def pcm_descriptors(metadata):
+    samples = metadata.get('samples')
+    if (metadata.get('schema') != 2 or 'source_rom_sha256' in metadata or metadata.get('z80_clock') != 3579545
+            or not isinstance(samples, list) or not 1 <= len(samples) <= 127):
+        raise ValueError('original_pcm.json: invalid PCM resource schema or sample declaration')
+    for index, entry in enumerate(samples, 1):
+        if (type(entry['id']) is not int or entry['id'] != index or type(entry['delay']) is not int
+                or not 1 <= entry['delay'] <= 255 or type(entry['next_code']) is not int or entry['next_code'] != 0):
+            raise ValueError(f'original_pcm.json/samples/{index - 1}: invalid id/delay/next_code')
+    return samples
+
+
 def compile_pcm(source):
     manifest = read_json(source / 'manifest.json')
     if manifest['schema'] != 1 or manifest['encoding'] != 'unsigned8-mono':
         raise ValueError('Unsupported PCM source schema/encoding')
     metadata = copy.deepcopy(read_json(source / 'original_pcm.json'))
-    if metadata['schema'] != 2 or 'source_rom_sha256' in metadata or metadata['z80_clock'] != 3579545 or len(metadata['samples']) != 127:
-        raise ValueError('Current runtime requires 127 PCM descriptors and the original driver clock')
+    samples = pcm_descriptors(metadata)
     compiled = {}
     for name, entry in manifest['files'].items():
         path = safe(source, entry['source'])
@@ -27,9 +43,7 @@ def compile_pcm(source):
                 raise ValueError(f'{path}: sample length must be 1..65535 complete frames')
         compiled[name] = data
     used = set()
-    for index, entry in enumerate(metadata['samples']):
-        if entry['id'] != index + 1 or type(entry['delay']) is not int or not 1 <= entry['delay'] <= 255 or entry['next_code'] != 0:
-            raise ValueError(f'samples/{index}: invalid id/delay/next_code')
+    for index, entry in enumerate(samples):
         name = entry['file']
         if name not in compiled:
             raise ValueError(f'samples/{index}/file: missing WAV source {name}')

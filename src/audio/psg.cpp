@@ -1,10 +1,64 @@
 #include "tt/original_psg.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/core/validated_json.hpp"
+#include "tt/original_pcm.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalPsgDriver::OriginalPsgDriver(const fs::path& content):definitions(ResourceBundle(content).json("original_psg.json")){
-    if(definitions.at("schema")!=2||definitions.contains("source_rom_sha256")||definitions.at("commands").size()!=177||definitions.at("programs").size()!=121)throw std::runtime_error("PSG content source mismatch");
+OriginalPsgDriver::OriginalPsgDriver(const ResourceBundle& resources,const OriginalPcm& pcm){
+    using json_checks::bounded;
+    constexpr auto name="original_psg.json";
+    const auto& definitions=resources.json(name);
+    std::string location=name;
+    try{
+        const auto& commandRows=definitions.at("commands");
+        const auto& programRows=definitions.at("programs");
+        if(definitions.at("schema")!=2||definitions.contains("source_rom_sha256")
+           ||!commandRows.is_array()||commandRows.empty()||commandRows.size()>32768
+           ||!programRows.is_array()||programRows.empty())
+            throw std::runtime_error("Invalid PSG declaration");
+        commands.reserve(commandRows.size());
+        programs.reserve(programRows.size());
+        for(const auto& row:commandRows){
+            location=std::string(name)+"/commands/"+std::to_string(commands.size());
+            const auto& operation=row.at("operation");
+            if(operation=="psg"){
+                commands.emplace_back(ToneCommand{unsigned(bounded(row.at("voice"),2)),
+                    unsigned(bounded(row.at("priority"),15)),unsigned(bounded(row.at("program"),programRows.size()-1))});
+            }else if(operation=="pcm"){
+                const auto code=unsigned(bounded(row.at("code"),255));
+                if(!pcm.supportsCode(code))throw std::runtime_error("Unknown PCM sample reference");
+                commands.emplace_back(PcmCommand{code,unsigned(bounded(row.at("parameter"),4))});
+            }else throw std::runtime_error("Unknown sound operation");
+        }
+        for(const auto& row:programRows){
+            const auto& instructions=row.at("instructions");
+            location=std::string(name)+"/programs/"+std::to_string(programs.size())+"/instructions";
+            if(!instructions.is_array()||instructions.empty())throw std::runtime_error("Expected a nonempty program");
+            auto& program=programs.emplace_back();
+            unsigned budget=0;
+            for(const auto& input:instructions){
+                location=std::string(name)+"/programs/"+std::to_string(programs.size()-1)+"/instructions/"+std::to_string(program.size());
+                if(++budget>1024)throw std::runtime_error("Instruction budget exceeded before yielding");
+                const auto& op=input.at("op");
+                if(op=="end"){
+                    if(program.size()+1!=instructions.size())throw std::runtime_error("Instructions after end");
+                    program.push_back({Opcode::End});budget=0;
+                }else if(op=="rest"){
+                    program.push_back({Opcode::Rest});budget=0;
+                }else if(op=="volume"){
+                    program.push_back({Opcode::Volume,unsigned(bounded(input.at("value"),15))});
+                }else if(op=="sound"){
+                    program.push_back({Opcode::Sound,unsigned(bounded(input.at("command"),commands.size()-1))});
+                }else if(op=="write"){
+                    program.push_back({Opcode::Write,unsigned(bounded(input.at("first"),126)),unsigned(bounded(input.at("second"),255))});
+                    budget=0;
+                }else throw std::runtime_error("Unknown PSG instruction");
+            }
+            if(program.back().opcode!=Opcode::End)throw std::runtime_error("Program has no end instruction");
+        }
+    }catch(const Json::exception& error){throw ResourceError(location+": "+error.what());}
+    catch(const std::runtime_error& error){throw ResourceError(location+": "+error.what());}
     reset();
 }
 void OriginalPsgDriver::reset(){voices={};writes.clear();pcmRequests.clear();}
@@ -15,32 +69,34 @@ void OriginalPsgDriver::onMusicRequest(){
     voices[0].priority=0;
 }
 void OriginalPsgDriver::request(unsigned command){
-    if(command>=definitions.at("commands").size())throw std::runtime_error("Invalid PSG sound command");
-    const auto& definition=definitions.at("commands").at(command);
-    if(definition.at("operation")=="pcm"){pcmRequests.push_back({definition.at("code"),definition.at("parameter")});return;}
-    auto& voice=voices.at(definition.at("voice").get<unsigned>());unsigned priority=definition.at("priority");
-    if((voice.priority&8)?priority<=voice.priority:priority<voice.priority)return;
-    voice.priority=priority;voice.pending=definition.at("program");
+    if(command>=commands.size())throw std::runtime_error("Unknown sound ID "+std::to_string(command));
+    const auto& definition=commands[command];
+    if(const auto pcm=std::get_if<PcmCommand>(&definition)){pcmRequests.push_back(*pcm);return;}
+    const auto& tone=std::get<ToneCommand>(definition);
+    auto& voice=voices[tone.voice];
+    if((voice.priority&8)?tone.priority<=voice.priority:tone.priority<voice.priority)return;
+    voice.priority=tone.priority;voice.pending=tone.program;
 }
 void OriginalPsgDriver::step(){
     writes.clear();
     for(unsigned i=0;i<3;++i){auto& voice=voices[i];unsigned pending=voice.pending;voice.pending=0;
         if(pending||voice.active){
             if(pending){voice.program=pending;voice.cursor=voice.volume=0;voice.active=true;}
-            const auto& ops=definitions.at("programs").at(voice.program).at("instructions");unsigned cursor=voice.cursor;
+            const auto& ops=programs.at(voice.program);unsigned cursor=voice.cursor;
             bool yielded=false;
             auto silence=[&]{writes.push_back(uint8_t(i==2?0xff:0x9f+i*32));};
             for(unsigned budget=0;budget<1024&&!yielded;++budget){
-                const auto& op=ops.at(cursor++);const auto name=op.at("op").get<std::string>();
-                if(name=="volume")voice.volume=op.at("value");
-                else if(name=="sound")request(op.at("command"));
-                else if(name=="end"){voice.active=false;silence();yielded=true;}
-                else if(name=="rest"){silence();voice.cursor=cursor;yielded=true;}
-                else if(name=="write"){
-                    writes.push_back(uint8_t(op.at("first").get<unsigned>()|(0x80+i*32)));
-                    writes.push_back(uint8_t(op.at("second").get<unsigned>()));
-                    writes.push_back(uint8_t((i==2?0xf0:0x90+i*32)|voice.volume));voice.cursor=cursor;yielded=true;
-                }else throw std::runtime_error("Unsupported PSG instruction");
+                const auto& op=ops.at(cursor++);
+                switch(op.opcode){
+                case Opcode::Volume:voice.volume=op.first;break;
+                case Opcode::Sound:request(op.first);break;
+                case Opcode::End:voice.active=false;silence();yielded=true;break;
+                case Opcode::Rest:silence();voice.cursor=cursor;yielded=true;break;
+                case Opcode::Write:
+                    writes.push_back(uint8_t(op.first|(0x80+i*32)));
+                    writes.push_back(uint8_t(op.second));
+                    writes.push_back(uint8_t((i==2?0xf0:0x90+i*32)|voice.volume));voice.cursor=cursor;yielded=true;break;
+                }
             }
             if(!yielded)throw std::runtime_error("PSG instruction budget exhausted");
         }

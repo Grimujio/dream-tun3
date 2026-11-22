@@ -14,7 +14,7 @@ from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_
 from editable_assets import compiled_files
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
-from pcm_assets import compile_pcm
+from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
 from resource_cache import ResourceCache
 from resource_inputs import compiler_inputs
 
@@ -53,7 +53,6 @@ def source_data(source, cache=None):
             safe(source, name)
             target = documents if isinstance(value, dict) else files
             target[name] = value
-    validate_psg(documents['original_psg.json'])
     return files, documents
 
 
@@ -180,7 +179,8 @@ def check_content(source, chapter=None):
 
     documents = dict(document_declarations(source/'documents'))
     documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
-    validate_psg(documents['original_psg.json'])
+    samples = pcm_descriptors(read_source(source, 'pcm/original_pcm.json'))
+    validate_psg(documents['original_psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
     validate_combat(documents)
@@ -242,6 +242,7 @@ def validate_static_content(files):
         try:documents[name]=json.loads(data,object_pairs_hook=unique_object)
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
+    validate_audio_catalogues(documents, files)
     sound_count = len(documents['original_psg.json']['commands'])
     art = documents['original_battle_art.json']
     if art['schema'] != 4:
@@ -274,39 +275,6 @@ def validate_static_content(files):
             validate_text_glyphs(doc, glyphs, name)
         for pointer,target in references(doc):
             if target not in files:raise ValueError(f'{name}{pointer}: missing {target}')
-    for name in documents:
-        if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
-            doc=documents[name]
-            if type(doc.get('schema')) is not int or doc['schema']!=2 or 'source_rom_sha256' in doc:
-                raise ValueError(f'{name}: invalid audio resource schema')
-    manifest=documents['assets/audio/manifest.json']
-    commands=set()
-    for index,track in enumerate(manifest['tracks']):
-        if track['command'] in commands:raise ValueError('Duplicate audio command')
-        commands.add(track['command'])
-        target='assets/audio/'+track['file']
-        if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
-        score=documents[target]
-        if score['command']!=track['command']:raise ValueError('Score command mismatch')
-        for field in ('frames','loop_frame'):
-            if score[field]!=track[field]:raise ValueError(f'{target}: manifest {field} mismatch')
-    if 'pcm_parameters' in manifest:
-        target='assets/audio/'+manifest['pcm_parameters']
-        if target not in files:raise ValueError(f'pcm_parameters: missing {target}')
-        parameters=documents[target]
-        if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
-            raise ValueError('pcm_parameters: invalid schema or frame rate')
-        scores={track['command']:track for track in manifest['tracks']};seen=set()
-        for track in parameters['tracks']:
-            command=track['command']
-            if type(command) is not int or command not in scores or command in seen or track['frames']!=scores[command]['frames']:
-                raise ValueError('pcm_parameters: duplicate or mismatched track')
-            seen.add(command);previous=0
-            for row in track['writes']:
-                if not isinstance(row,list) or len(row)!=2 or any(type(x) is not int for x in row) or not previous<=row[0]<track['frames'] or not 0<=row[1]<=4:
-                    raise ValueError('pcm_parameters: invalid ordered attenuation write')
-                previous=row[0]
-        if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
     validate_story_graphs(documents, files)
 
     scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
@@ -329,6 +297,58 @@ def validate_static_content(files):
         for item in rows:
             if item>=len(interface['item_names']):
                 raise ValueError(f'original_inventory.json/shops/{identity}: missing item name {item}')
+
+
+def validate_audio_catalogues(documents, files):
+    for name in documents:
+        if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
+            doc=documents[name]
+            if type(doc.get('schema')) is not int or doc['schema']!=2 or 'source_rom_sha256' in doc:
+                raise ValueError(f'{name}: invalid audio resource schema')
+    samples=pcm_descriptors(documents['original_pcm.json'])
+    validate_psg(documents['original_psg.json'],len(samples))
+    for index,sample in enumerate(samples):
+        path=sample['file']
+        if path not in files or sample['length']!=len(files[path]) or sample['sha256']!=digest(files[path]):
+            raise ValueError(f'original_pcm.json/samples/{index}: invalid compiled sample {path}')
+    manifest=documents['assets/audio/manifest.json']
+    if not isinstance(manifest['tracks'],list) or not manifest['tracks']:
+        raise ValueError('assets/audio/manifest.json: expected music tracks')
+    commands=set()
+    for index,track in enumerate(manifest['tracks']):
+        if type(track['command']) is not int or not 0<=track['command']<=32767:
+            raise ValueError(f'assets/audio/manifest.json/tracks/{index}: invalid music ID')
+        if track['command'] in commands:raise ValueError('Duplicate audio command')
+        commands.add(track['command'])
+        target='assets/audio/'+track['file']
+        if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
+        score=documents[target]
+        if score['command']!=track['command']:raise ValueError(f'{target}: score command mismatch')
+        for position,row in enumerate(score['pcm_requests']):
+            location=f'{target}/pcm_requests/{position}'
+            if (not isinstance(row,list) or len(row)!=3 or any(type(value) is not int for value in row)
+                    or not 0<=row[0]<score['frames'] or not 0<=row[2]<=4):
+                raise ValueError(f'{location}: invalid PCM request')
+            validate_pcm_code(row[1],len(samples),location)
+        for field in ('frames','loop_frame'):
+            if score[field]!=track[field]:raise ValueError(f'{target}: manifest {field} mismatch')
+    if 'pcm_parameters' in manifest:
+        target='assets/audio/'+manifest['pcm_parameters']
+        if target not in files:raise ValueError(f'pcm_parameters: missing {target}')
+        parameters=documents[target]
+        if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
+            raise ValueError('pcm_parameters: invalid schema or frame rate')
+        scores={track['command']:track for track in manifest['tracks']};seen=set()
+        for track in parameters['tracks']:
+            command=track['command']
+            if type(command) is not int or command not in scores or command in seen or track['frames']!=scores[command]['frames']:
+                raise ValueError('pcm_parameters: duplicate or mismatched track')
+            seen.add(command);previous=0
+            for row in track['writes']:
+                if not isinstance(row,list) or len(row)!=2 or any(type(x) is not int for x in row) or not previous<=row[0]<track['frames'] or not 0<=row[1]<=4:
+                    raise ValueError('pcm_parameters: invalid ordered attenuation write')
+                previous=row[0]
+        if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
 
 
 def validate_story_graphs(documents, files):

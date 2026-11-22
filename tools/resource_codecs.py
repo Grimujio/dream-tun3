@@ -128,28 +128,54 @@ def compiled_documents(source):
         yield name, doc
 
 
-def validate_psg(doc):
-    if doc.get('schema')!=2 or 'source_rom_sha256' in doc:raise ValueError('Invalid PSG resource schema')
-    commands,programs=doc['commands'],doc['programs']
-    if len(commands)!=177 or len(programs)!=121:raise ValueError('Current PSG loader requires 177 commands/121 programs')
-    for i,c in enumerate(commands):
-        if c['operation']=='psg':
-            if not 0<=c['voice']<=2 or not 0<=c['priority']<=15 or not 0<=c['program']<len(programs):raise ValueError(f'commands/{i}: invalid PSG reference')
-        elif c['operation']=='pcm':
-            if not 0<=c['code']<=255 or (c['code'] and not c['code']&127) or not 0<=c['parameter']<=4:raise ValueError(f'commands/{i}: invalid PCM request')
-        else:raise ValueError(f'commands/{i}: unknown operation')
-    for i,p in enumerate(programs):
-        if not p['instructions'] or p['instructions'][-1]['op']!='end':raise ValueError(f'programs/{i}: unterminated program')
-        budget=0
-        for j,op in enumerate(p['instructions']):
-            name=op['op'];budget+=1
-            if budget>1024:raise ValueError(f'programs/{i}/instructions/{j}: instruction budget exceeded before yielding')
-            if name in ('write','rest','end'):budget=0
-            if name=='end' and j!=len(p['instructions'])-1:raise ValueError(f'programs/{i}/instructions/{j}: unreachable instructions after end')
-            if name=='volume' and not 0<=op['value']<=15:raise ValueError('PSG volume outside 0..15')
-            if name=='sound' and not 0<=op['command']<len(commands):raise ValueError('PSG command reference missing')
-            if name=='write' and (not 0<=op['first']<127 or not 0<=op['second']<=255):raise ValueError('Invalid PSG tone data')
-            if name not in ('end','rest','volume','sound','write'):raise ValueError('Unknown PSG operation')
+def validate_psg(doc, sample_count):
+    from pcm_assets import validate_pcm_code
+
+    def bounded(value, low, high, location):
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError(f'{location}: invalid PSG reference or operand {value!r}')
+
+    if doc.get('schema') != 2 or 'source_rom_sha256' in doc:
+        raise ValueError('original_psg.json: invalid audio resource schema')
+    commands, programs = doc['commands'], doc['programs']
+    if not isinstance(commands, list) or not 1 <= len(commands) <= 32768 or not isinstance(programs, list) or not programs:
+        raise ValueError('original_psg.json: expected nonempty command and program tables')
+    for index, command in enumerate(commands):
+        location = f'original_psg.json/commands/{index}'
+        if command['operation'] == 'psg':
+            bounded(command['voice'], 0, 2, location+'/voice')
+            bounded(command['priority'], 0, 15, location+'/priority')
+            bounded(command['program'], 0, len(programs)-1, location+'/program')
+        elif command['operation'] == 'pcm':
+            validate_pcm_code(command['code'], sample_count, location+'/code')
+            bounded(command['parameter'], 0, 4, location+'/parameter')
+        else:
+            raise ValueError(f'{location}: unknown operation')
+    for index, program in enumerate(programs):
+        instructions = program['instructions']
+        location = f'original_psg.json/programs/{index}/instructions'
+        if not isinstance(instructions, list) or not instructions or instructions[-1]['op'] != 'end':
+            raise ValueError(f'{location}: unterminated program')
+        budget = 0
+        for position, instruction in enumerate(instructions):
+            at = f'{location}/{position}'
+            op = instruction['op']
+            budget += 1
+            if budget > 1024:
+                raise ValueError(f'{at}: instruction budget exceeded before yielding')
+            if op in ('write', 'rest', 'end'):
+                budget = 0
+            if op == 'end' and position != len(instructions)-1:
+                raise ValueError(f'{at}: unreachable instructions after end')
+            if op == 'volume':
+                bounded(instruction['value'], 0, 15, at+'/value')
+            elif op == 'sound':
+                bounded(instruction['command'], 0, len(commands)-1, at+'/command')
+            elif op == 'write':
+                bounded(instruction['first'], 0, 126, at+'/first')
+                bounded(instruction['second'], 0, 255, at+'/second')
+            elif op not in ('end', 'rest'):
+                raise ValueError(f'{at}: unknown PSG operation')
 
 
 def compiled_scores(source):

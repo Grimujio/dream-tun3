@@ -1,14 +1,15 @@
 #pragma once
-#include "tt/core/content.hpp"
-#include <array>
+
 #include <cstdint>
 #include <vector>
 namespace tt {
+class ResourceBundle;
 // Native sample player. Typed timing phases, imported bytes; no Z80 execution.
 class OriginalPcm {
 public:
     struct DacWrite {uint64_t cycle;uint8_t value;};
-    explicit OriginalPcm(const fs::path& content);
+    explicit OriginalPcm(const ResourceBundle& resources);
+    bool supportsCode(unsigned code) const;
     void reset();
     void request(unsigned code,unsigned attenuation);
     void request(unsigned code); // Code-only bus write preserves attenuation.
@@ -21,7 +22,7 @@ public:
 private:
     struct Clip {std::vector<uint8_t> bytes;unsigned delay=1,next=0;};
     enum class Phase {Poll,PriorityCheck,Check,ReadCode,Start,StartStatus,Parameter,Sample,Output,Finish,FinishClear,FinishStatus};
-    std::array<Clip,127> clips;
+    std::vector<Clip> clips;
     Phase phase=Phase::Poll;
     uint64_t now=0,nextTick=46,emitted=0;
     unsigned pending=0,parameter=0,latchedCode=0,clip=0,index=0,volume=0;
