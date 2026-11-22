@@ -1,112 +1,111 @@
-#!/usr/bin/env python3
-"""把 polished_dialogue/ 的润色稿应用回可编辑资源包。
-
-资源包通过 text_sources/manifest.json 的 streams[].source 指向 NNNN.json，
-文件名即唯一标识；覆盖同名文件后，资源编译自动读取新台词，manifest 无需改动。
-
-用法：
-    python tools/apply_polished_dialogue.py            # 预览（默认，不写入）
-    python tools/apply_polished_dialogue.py --apply     # 真正覆盖（自动备份）
-    python tools/apply_polished_dialogue.py --apply --no-backup
-
-覆盖前会校验：文件在 manifest 中已登记、JSON 结构合法、control 符与原文一致。
-"""
+"""Preview and apply dialogue edits from an explicit directory and CSV mapping."""
 import argparse
+from collections import defaultdict
 import csv
-import glob
+from datetime import datetime
 import json
 import os
+from pathlib import Path
 import shutil
-import sys
-from collections import defaultdict
-from datetime import datetime
+import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "editable_assets", "text_sources")
-CSV = os.path.join(ROOT, "polished_dialogue", "台词对照表.csv")
+from resource_pipeline import ROOT, read_json, safe
 
 
-def load():
-    manifest = json.load(open(os.path.join(SRC, "manifest.json"), encoding="utf-8"))
-    registered = {e["source"] for e in manifest["streams"]}
-    rows = list(csv.reader(open(CSV, encoding="utf-8-sig")))
-    # 找出实际有改动的文件（右列 != 左列），跳过表头
-    changed = defaultdict(list)
-    for r in rows:
-        if len(r) >= 5 and r[3] != "文本流" and r[1] != r[0]:
-            changed[r[3]].append((r[0], r[1]))
-    # 定位每个改动文件所在的润色稿路径
-    polished = {}
-    for p in glob.glob(os.path.join(ROOT, "polished_dialogue", "ch*", "[0-9]*.json")):
-        polished[os.path.basename(p)] = p
-    return registered, changed, polished
+def prepare(source, drafts, mapping):
+    registered = {entry["source"] for entry in read_json(source / "manifest.json")["streams"]}
+    changes = defaultdict(list)
+    with mapping.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.reader(stream):
+            if len(row) >= 5 and row[3] != "文本流" and row[1] != row[0]:
+                changes[row[3]].append(row[1])
+    candidates = {}
+    for path in sorted(drafts.glob("ch*/[0-9]*.json")):
+        if path.name not in changes:
+            continue
+        if path.name in candidates and candidates[path.name].read_bytes() != path.read_bytes():
+            raise ValueError(f"多份润色稿使用相同文件名 {path.name}")
+        candidates.setdefault(path.name, path)
+
+    plan = []
+    for name, lines in sorted(changes.items()):
+        if name not in registered:
+            raise ValueError(f"{name} 未在文本清单登记")
+        if name not in candidates:
+            raise ValueError(f"{name} 缺少润色稿")
+        destination = safe(source, name)
+        draft = candidates[name]
+        before, after = destination.read_bytes(), draft.read_bytes()
+        old, new = json.loads(before), json.loads(after)
+        old_parts, new_parts = old["parts"], new["parts"]
+        controls = lambda parts: [("control", part) if "control" in part else ("text", None) for part in parts]
+        if any(old.get(field) != new.get(field) for field in ("schema", "name", "shape")) or controls(old_parts) != controls(new_parts):
+            raise ValueError(f"{name} 的控制符或段落结构已改变")
+        texts = [part["text"] for part in new_parts if "text" in part]
+        for line in lines:
+            if not any(line in text or text in line for text in texts):
+                raise ValueError(f"{name} 的润色稿缺少对照表台词 {line[:30]!r}")
+        plan.append((destination, draft, before, after, len(lines)))
+    return plan
 
 
-def check(fn, changed_rows, polished):
-    """返回 (dst, src, error)；error 为 None 表示校验通过。"""
-    if fn not in registered_all:
-        return None, None, f"{fn}: 未在 manifest 登记"
-    if fn not in polished:
-        return None, None, f"{fn}: 找不到润色稿文件"
-    dst = os.path.join(SRC, fn)
-    if not os.path.exists(dst):
-        return None, None, f"{fn}: 原资源包中不存在"
+def replace_text(path, data):
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
+    staging = Path(name)
     try:
-        new = json.load(open(polished[fn], encoding="utf-8"))
-        old = json.load(open(dst, encoding="utf-8"))
-    except Exception as e:
-        return None, None, f"{fn}: JSON 解析失败 {e}"
-    # control 结构必须一致
-    co = [p for p in old.get("parts", []) if "control" in p]
-    cn = [p for p in new.get("parts", []) if "control" in p]
-    if co != cn or len(old.get("parts", [])) != len(new.get("parts", [])):
-        return None, None, f"{fn}: control/parts 结构与原文不一致"
-    # 新文本必须确实包含 CSV 记录的新台词
-    new_texts = [p["text"] for p in new.get("parts", []) if "text" in p]
-    for _, new_line in changed_rows:
-        if not any(new_line in t or t in new_line for t in new_texts):
-            return None, None, f"{fn}: 润色稿未包含 CSV 新台词 {new_line[:30]!r}"
-    return dst, polished[fn], None
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(data)
+        shutil.copymode(path, staging)
+        os.replace(staging, path)
+    finally:
+        staging.unlink(missing_ok=True)
+
+
+def apply(plan, backup):
+    if backup is not None:
+        backup.mkdir(parents=True, exist_ok=False)
+        for destination, _, before, _, _ in plan:
+            (backup / destination.name).write_bytes(before)
+    published = []
+    try:
+        for destination, _, before, after, _ in plan:
+            if destination.read_bytes() != before:
+                raise ValueError(f"原文在校验后有改动 {destination}")
+            replace_text(destination, after)
+            published.append((destination, before))
+    except (OSError, ValueError):
+        for destination, before in reversed(published):
+            replace_text(destination, before)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--drafts", required=True, type=Path)
+    parser.add_argument("--mapping", type=Path)
+    parser.add_argument("--source", type=Path, default=ROOT / "editable_assets")
+    parser.add_argument("--apply", action="store_true", help="确认覆盖，默认仅预览")
+    parser.add_argument("--no-backup", action="store_true", help="应用时跳过持久备份")
+    args = parser.parse_args()
+    drafts = args.drafts.resolve()
+    mapping = args.mapping or drafts / "台词对照表.csv"
+    try:
+        plan = prepare(args.source / "text_sources", drafts, mapping)
+        if not args.apply:
+            for destination, draft, _, _, count in plan:
+                print(f"{destination.name}  {count} 句  {draft.parent.name}")
+            print(f"共 {len(plan)} 个文件待覆盖")
+            return
+        if plan:
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+            directory = None if args.no_backup else ROOT / "build" / "dialogue-backups" / stamp
+            apply(plan, directory)
+            if directory is not None:
+                print(f"备份目录 {directory}")
+        print(f"已覆盖 {len(plan)} 个文件")
+    except (OSError, ValueError, KeyError) as error:
+        parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--apply", action="store_true", help="真正覆盖（默认仅预览）")
-    ap.add_argument("--no-backup", action="store_true", help="覆盖时不备份")
-    args = ap.parse_args()
-
-    registered_all, changed, polished = load()
-    print(f"润色稿实际改动文件: {len(changed)} 个\n")
-
-    plan, errors = [], []
-    for fn in sorted(changed):
-        dst, src, err = check(fn, changed[fn], polished)
-        if err:
-            errors.append(err)
-        else:
-            plan.append((fn, src, dst, len(changed[fn])))
-
-    if errors:
-        print("校验失败，已中止：")
-        for e in errors:
-            print("  -", e)
-        sys.exit(1)
-
-    if not args.apply:
-        print("以下为预览（未写入），加 --apply 才会覆盖：")
-        for fn, src, dst, n in plan:
-            print(f"  {fn}: {n} 句  {os.path.basename(os.path.dirname(src))} -> text_sources/")
-        print(f"\n共 {len(plan)} 个文件待覆盖。")
-        sys.exit(0)
-
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup = os.path.join(ROOT, "polished_dialogue", f"_backup_{ts}")
-    os.makedirs(backup, exist_ok=True)
-    for fn, src, dst, n in plan:
-        if not args.no_backup:
-            shutil.copy2(dst, os.path.join(backup, fn))
-        shutil.copy2(src, dst)
-    print(f"已覆盖 {len(plan)} 个文件。")
-    if not args.no_backup:
-        print(f"原文件备份于: {backup}")
-    print("下一步：重新运行资源编译即可生效。")
+    main()

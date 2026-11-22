@@ -1,214 +1,155 @@
-#!/usr/bin/env python3
-"""Render all original battle enemies from editable_assets data.
+"""Build a gallery or compare reused battle art from the editable resource tree."""
+import argparse
+from collections import defaultdict
+import os
+from pathlib import Path
 
-Faithfully reproduces the C++ OriginalBattleView sprite pipeline in
-src/render/battle_view.cpp:
-  - atlas tile sample: byte = data[tile*32 + y*4 + x//2]; hi nibble if x even
-  - part tile index  : (attr & 2047) + (sx//8)*(height//8) + sy//8
-  - flip             : attr&0x800 -> horizontal, attr&0x1000 -> vertical
-  - palette bank     : (attr>>13)&3, enemy sprites use bank 2 -> palette[32+color]
-  - enemy palette    : palette[32:42] = enemy_palette, then overridden by
-                       enemy.palette at 32+palette_offset
-  - rgb              : 3-bit channel v -> (v<<5)|(v<<2)|(v>>1), B/G/R from c bits
-
-No image generation is used; every pixel comes from the shipped ROM-derived
-bank PNGs and JSON definitions.
-"""
-import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = r"D:\code\dream_tun3"
-ART = os.path.join(ROOT, "editable_assets", "documents", "json", "original_battle_art.json")
-GFX = os.path.join(ROOT, "editable_assets", "graphics", "battle")
-MD = os.path.join(ROOT, "analysis", "battle-data-reference.md")
-OUT = os.path.join(ROOT, "analysis", "enemy-gallery")
+from character_runtime import rgb, tile_pixel
+from resource_pipeline import ROOT, compiled_graphics, read_json
+from text_sources import hydrate_text
 
-d = json.load(open(ART, encoding="utf-8"))
-banks = d["banks"]
-enemies = d["enemies"]
-frames = d["frames"]
-enemy_palette = d["enemy_palette"]
 
-# ---- final names + exp from battle-data-reference.md (user-confirmed) ----
-names, exp, bosses = {}, {}, {}
-for line in open(MD, encoding="utf-8"):
-    m = re.match(r"\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|", line)
-    if not m:
-        continue
-    i = int(m.group(1))
-    if i in (1,) and "黄巾贼" not in m.group(2):
-        continue
-    cols = [c.strip() for c in line.strip().strip("|").split("|")]
-    if len(cols) < 10 or not cols[0].isdigit():
-        continue
-    names[i] = cols[1]
-    try:
-        exp[i] = int(cols[8])
-    except ValueError:
-        pass
-    bosses[i] = "★" in cols[10] if len(cols) > 10 else False
+class EnemyGallery:
+    def __init__(self, source):
+        documents = source / "documents" / "json"
+        self.art = read_json(documents / "original_battle_art.json")
+        battle_ui = read_json(documents / "original_interface.json")["battle"]
+        name_cells = hydrate_text(battle_ui["enemy_names"], source, {})
+        combat = read_json(documents / "original_combat.json")
+        self.experience = {row["id"]: row["xp_reward"] for row in combat["enemies"]}
+        self.bosses = {row["enemy"] for row in read_json(source / "economy" / "economy.json")["first_wins"]}
+        self.enemies = {int(key): value for key, value in self.art["enemies"].items()}
+        self.names = {}
+        self.frame_sources = {}
+        for identity, enemy in self.enemies.items():
+            cells = name_cells[identity * 3:identity * 3 + 3]
+            self.names[identity] = "".join(chr(cell - 0x10000) for cell in cells if cell).strip()
+            if enemy["idle"]["frames"] and "tiles" in enemy:
+                self.frame_sources.setdefault(enemy["idle"]["frames"][0][0], enemy)
+        bank_names = {bank["file"] for bank in self.art["banks"].values()}
+        self.banks = {name: data for name, data, _ in compiled_graphics(source / "graphics") if name in bank_names}
 
-# ---- bank cache: bytes per 8x8 tile (4bpp) ----
-_bank_cache = {}
-def bank_bytes(key):
-    if key in _bank_cache:
-        return _bank_cache[key]
-    b = banks[key]
-    p = os.path.join(GFX, key + ".png")
-    im = Image.open(p).convert("P")
-    w, h = im.size
-    assert w % 8 == 0 and h % 8 == 0, (key, im.size)
-    px = im.load()
-    data = bytearray()
-    for ty in range(h // 8):
-        for tx in range(w // 8):
-            # pack 8x8 into 32 bytes, row-major, hi nibble at even x
-            row = bytearray(32)
-            for y in range(8):
-                for x in range(8):
-                    v = px[tx * 8 + x, ty * 8 + y] & 15
-                    if x & 1:
-                        row[y * 4 + x // 2] |= v
-                    else:
-                        row[y * 4 + x // 2] |= v << 4
-            data += row
-    _bank_cache[key] = bytes(data)
-    return _bank_cache[key]
+    def idle_source(self, identity):
+        enemy = self.enemies[identity]
+        frames = enemy["idle"]["frames"]
+        if not frames:
+            return None, None
+        frame = frames[0][0]
+        return frame, enemy if "tiles" in enemy else self.frame_sources.get(frame)
 
-def sample(data, tile, x, y):
-    if x < 0 or x > 7 or y < 0 or y > 7:
-        return 0
-    byte = data[tile * 32 + y * 4 + x // 2]
-    return (byte & 15) if (x & 1) else (byte >> 4)
+    def render(self, identity, scale=1):
+        frame, source = self.idle_source(identity)
+        if source is None:
+            return None
+        art = self.art["frames"].get(str(frame))
+        if art is None:
+            return None
+        enemy = self.enemies[identity]
+        bank = self.banks[self.art["banks"][source["tiles"]]["file"]]
+        palette = [0] * 64
+        palette[32:42] = self.art["enemy_palette"][:10]
+        offset = 32 + source["palette_offset"]
+        palette[offset:offset + len(source["palette"])] = source["palette"]
+        width, height = enemy["width"], enemy["height"]
+        image = Image.new("RGBA", (width, height))
+        pixels = image.load()
+        for part in art["parts"]:
+            attribute = part["attribute"]
+            part_width, part_height = part["width"], part["height"]
+            palette_base = ((attribute >> 13) & 3) * 16
+            first_tile = (attribute & 2047) - source["tile_base"]
+            for y in range(part_height):
+                for x in range(part_width):
+                    sx = part_width - 1 - x if attribute & 0x800 else x
+                    sy = part_height - 1 - y if attribute & 0x1000 else y
+                    tile = first_tile + (sx // 8) * (part_height // 8) + sy // 8
+                    color = tile_pixel(bank, tile, sx & 7, sy & 7)
+                    dx, dy = part["x"] + x, part["y"] + y
+                    if color and 0 <= dx < width and 0 <= dy < height:
+                        pixels[dx, dy] = (*rgb(palette[palette_base + color]), 255)
+        if scale != 1:
+            image = image.resize((width * scale, height * scale), Image.Resampling.NEAREST)
+        return image
 
-def expand(v):
-    return (v << 5) | (v << 2) | (v >> 1)
+    def reuse_groups(self):
+        groups = defaultdict(list)
+        for identity in sorted(self.enemies):
+            frame, source = self.idle_source(identity)
+            if source is not None:
+                signature = (frame, source["tiles"], source["tile_base"], source["palette_offset"], tuple(source["palette"]))
+                groups[signature].append(identity)
+        return [(key, ids) for key, ids in groups.items() if len(ids) > 1 and self.bosses.intersection(ids)]
 
-def rgb(c):
-    r = expand((c >> 1) & 7)
-    g = expand((c >> 5) & 7)
-    b = expand((c >> 9) & 7)
-    return (r, g, b)
+    def caption(self, identity):
+        suffix = " *" if identity in self.bosses else ""
+        return f"#{identity:03d} {self.names[identity]}{suffix}"
 
-def palette_for(entry):
-    pal = [0] * 64
-    for i in range(16):
-        # party_palette not needed for enemy rendering (bank 2 only), keep 0
-        pass
-    for i in range(10):
-        pal[32 + i] = enemy_palette[i]
-    off = entry["palette_offset"]
-    for j, c in enumerate(entry["palette"]):
-        pal[32 + off + j] = c
-    return pal
 
-# Some enemies have no own tiles/palette; they reuse the bank of another
-# enemy sharing the same idle frame (verified from original_battle_art.json).
-_frame_source = {}
-for _k, _v in enemies.items():
-    if "tiles" not in _v:
-        continue
-    _fid = _v.get("idle", {}).get("frames", [[None]])[0][0]
-    _frame_source.setdefault(_fid, _v)
-
-def render_enemy(eid, scale=1):
-    entry = enemies[str(eid)]
-    clip = entry["idle"]
-    fclip = clip["frames"]
-    fid = fclip[0][0] if fclip else None
-    if fid is None or str(fid) not in frames:
-        return None
-    frame = frames[str(fid)]
-    W, H = entry["width"], entry["height"]
-    src = entry if "tiles" in entry else _frame_source.get(fid)
-    if src is None:
-        return None
-    data = bank_bytes(src["tiles"])
-    tile_base = src["tile_base"]
-    pal = palette_for(src)
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pix = img.load()
-    for part in frame["parts"]:
-        attr = part["attribute"]
-        pw, ph = part["width"], part["height"]
-        px, py = part["x"], part["y"]
-        flip_h = bool(attr & 0x800)
-        flip_v = bool(attr & 0x1000)
-        bank = (attr >> 13) & 3
-        base_tile = attr & 2047
-        for yy in range(ph):
-            for xx in range(pw):
-                sx = pw - 1 - xx if flip_h else xx
-                sy = ph - 1 - yy if flip_v else yy
-                tile = base_tile + (sx // 8) * (ph // 8) + sy // 8
-                color = sample(data, tile - tile_base, sx & 7, sy & 7)
-                if not color:
-                    continue
-                idx = bank * 16 + color
-                cval = pal[idx] if idx < len(pal) else 0
-                r, g, b = rgb(cval)
-                tx, ty = px + xx, py + yy
-                if 0 <= tx < W and 0 <= ty < H:
-                    pix[tx, ty] = (r, g, b, 255)
-    if scale > 1:
-        img = img.resize((W * scale, H * scale), Image.NEAREST)
-    return img
-
-def draw_grid(ids, cols, cellw, cellh, title, path, scale):
-    rows = (len(ids) + cols - 1) // cols
-    header = 46
-    sheet = Image.new("RGB", (cols * cellw, header + rows * cellh), (245, 245, 247))
-    dr = ImageDraw.Draw(sheet)
-    try:
-        font = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 15)
-        fsm = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 12)
-        ft = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 20)
-    except Exception:
-        font = fsm = ft = ImageFont.load_default()
-    dr.text((12, 10), title, fill=(28, 28, 34), font=ft)
-    for n, eid in enumerate(ids):
-        r, c = divmod(n, cols)
-        x0, y0 = c * cellw, header + r * cellh
-        dr.rectangle([x0 + 2, y0 + 2, x0 + cellw - 3, y0 + cellh - 3],
-                     outline=(205, 205, 212), width=1)
-        im = render_enemy(eid, scale=scale)
-        if im is None:
-            dr.text((x0 + 8, y0 + 8), f"#{eid} no-frame", fill=(180, 60, 60), font=fsm)
-            continue
-        # sprite area = whole cell minus a fixed bottom label band
-        label_h = 46
-        area_h = cellh - label_h
-        ax = x0 + (cellw - im.width) // 2
-        ay = y0 + (area_h - im.height) // 2
-        sheet.paste(im, (ax, ay), im)
-        nm = names.get(eid, "?")
-        ex = exp.get(eid, "?")
-        star = " ★" if bosses.get(eid) else ""
-        dr.rectangle([x0 + 2, y0 + area_h, x0 + cellw - 3, y0 + cellh - 3],
-                     fill=(238, 238, 242))
-        dr.text((x0 + 8, y0 + area_h + 3), f"#{eid:03d}  {nm}{star}",
-                fill=(24, 24, 30), font=font)
-        dr.text((x0 + 8, y0 + area_h + 24), f"EXP {ex}", fill=(110, 110, 120), font=fsm)
+def draw_sheet(gallery, rows, title, path, font_file, scale):
+    width, height, header = 340, 310, 38
+    columns = max(len(row) for row in rows)
+    sheet = Image.new("RGB", (columns * width, header + len(rows) * height), "#f5f5f7")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype(str(font_file), 16) if font_file else ImageFont.load_default(size=16)
+    draw.text((12, 10), title, fill="#202028", font=font)
+    for row, identities in enumerate(rows):
+        for column, identity in enumerate(identities):
+            x, y = column * width, header + row * height
+            draw.rectangle((x + 2, y + 2, x + width - 3, y + height - 3), outline="#ced0d7")
+            art = gallery.render(identity, scale)
+            if art is not None:
+                left = x + (width - art.width) // 2
+                top = y + (height - 42 - art.height) // 2
+                sheet.paste(art, (left, top), art)
+            draw.text((x + 8, y + height - 37), gallery.caption(identity), fill="#202028", font=font)
+            draw.text((x + 8, y + height - 20), f"EXP {gallery.experience[identity]}", fill="#575764", font=font)
     sheet.save(path)
-    print("wrote", path, sheet.size)
+
+
+def export_gallery(gallery, output, font):
+    identities = sorted(gallery.enemies)
+    for identity in identities:
+        art = gallery.render(identity, 2)
+        if art is not None:
+            art.save(output / f"enemy-{identity:03d}.png")
+    for first in range(0, len(identities), 30):
+        page = identities[first:first + 30]
+        rows = [page[index:index + 5] for index in range(0, len(page), 5)]
+        draw_sheet(gallery, rows, f"Enemy gallery {page[0]:03d}-{page[-1]:03d}",
+                   output / f"gallery-{first // 30 + 1}.png", font, 2)
+
+
+def export_duplicates(gallery, output, font):
+    groups = gallery.reuse_groups()
+    lines = ["# 首胜 BOSS 共用的战斗图像", "", "* 表示首胜 BOSS。", "",
+             "| 帧 | 图块 | 敌人 |", "|---|---|---|"]
+    for (frame, bank, *_), identities in groups:
+        captions = " / ".join(gallery.caption(identity) for identity in identities)
+        lines.append(f"| {frame} | {bank} | {captions} |")
+    (output / "duplicate-bosses.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if groups:
+        draw_sheet(gallery, [identities for _, identities in groups], "Shared boss artwork",
+                   output / "duplicate-bosses.png", font, 1)
+
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    ids = sorted(int(k) for k in enemies)
-    # single sprites first (2x for readability)
-    for eid in ids:
-        im = render_enemy(eid, scale=2)
-        if im:
-            im.save(os.path.join(OUT, f"enemy-{eid:03d}-{names.get(eid,'?')}.png"))
-    # overview pages: 5 cols x 6 rows = 30 per page, big cells fit 320x256 sprites
-    per = 30
-    pages = (len(ids) + per - 1) // per
-    for p in range(pages):
-        chunk = ids[p * per:(p + 1) * per]
-        draw_grid(chunk, 5, 340, 320,
-                  f"吞食天地III 全怪物图鉴  {p+1}/{pages}  (ID {min(chunk)}-{max(chunk)})",
-                  os.path.join(OUT, f"gallery-{p+1}.png"), scale=2)
-    print("total enemies", len(ids), "pages", pages)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("gallery", "duplicates"))
+    parser.add_argument("--source", type=Path, default=ROOT / "editable_assets")
+    parser.add_argument("--output", type=Path, required=True)
+    windows_font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "msyh.ttc"
+    parser.add_argument("--font", type=Path, default=windows_font if windows_font.is_file() else None)
+    args = parser.parse_args()
+    try:
+        gallery = EnemyGallery(args.source.resolve())
+        args.output.mkdir(parents=True, exist_ok=True)
+        export = export_gallery if args.mode == "gallery" else export_duplicates
+        export(gallery, args.output, args.font)
+    except (OSError, ValueError, KeyError) as error:
+        parser.exit(1, f"{error}\n")
+
 
 if __name__ == "__main__":
     main()
