@@ -45,9 +45,11 @@ class CompleteResourceTests(unittest.TestCase):
 
  def test_combat_equipment_intelligence_decodes_signed_bytes(self):
   document=json.loads(self.files['original_combat.json'])
-  self.assertEqual(document['schema'],2)
-  self.assertEqual(document['skill_equipment_rows']['7']['intelligence'],-1)
-  invalid={'schema':1,'skill_equipment_rows':{'7':{'intelligence':256}}}
+  self.assertEqual(document['schema'],3)
+  self.assertEqual(document['equipment']['7']['intelligence'],-1)
+  self.assertTrue({'weapon_attack_rows','skill_equipment_rows','accessory_element_resistance'}.isdisjoint(document))
+  invalid=read_json(self.source/'documents/json/original_combat.json')
+  invalid['skill_equipment_rows']['7']['intelligence']=256
   with self.assertRaisesRegex(ValueError,'skill_equipment_rows/7/intelligence'):
    codecs.decode_combat_equipment(invalid)
 

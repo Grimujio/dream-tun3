@@ -51,7 +51,7 @@ EnemyDefinition readEnemy(const Json& row){
             row.at("hit_probability_group"),row.at("critical_probability_group"),row.at("ai_group"),
             row.at("gold_reward"),row.at("xp_reward"),row.at("skills").get<std::vector<unsigned>>()};
 }
-EquipmentBattleDefinition readEquipment(const Json& row,const Json& weapon,const Json& spell,unsigned half){
+EquipmentBattleDefinition readEquipment(const Json& row){
     static const std::map<std::string,EquipmentPassive> passives{
         {"all",EquipmentPassive::All},{"critical",EquipmentPassive::Critical},{"physical",EquipmentPassive::Physical},
         {"spell",EquipmentPassive::Spell},{"elements",EquipmentPassive::Elements},{"reflect",EquipmentPassive::Reflect},
@@ -64,10 +64,10 @@ EquipmentBattleDefinition readEquipment(const Json& row,const Json& weapon,const
         {"immune_sleep_confusion",EquipmentPassive::ImmuneSleepConfusion}
     };
     EquipmentBattleDefinition result;
-    result.attack=weapon.at("attack");result.hitGroup=weapon.at("hit_group");result.criticalGroup=weapon.at("critical_group");
-    result.weaponElement=weapon.at("type");result.spellElement=spell.at("type");result.halfElement=half;
-    result.intelligence=spell.at("intelligence");result.defense=row.at("defense");result.speed=row.at("speed");
-    result.element=row.at("type");
+    result.attack=row.at("attack");result.hitGroup=row.at("hit_group");result.criticalGroup=row.at("critical_group");
+    result.weaponElement=row.at("weapon_element");result.spellElement=row.at("spell_element");result.halfElement=row.at("half_element");
+    result.intelligence=row.at("intelligence");result.defense=row.at("defense");result.speed=row.at("speed");
+    result.element=row.at("element");
     if(row.contains("bonus")){
         const auto& bonus=row.at("bonus");
         result.bonusAttack=bonus.value("attack",0);result.bonusDefense=bonus.value("defense",0);
@@ -104,19 +104,13 @@ BattleItemDefinition readBattleItem(const Json& row,const std::vector<SkillDefin
 OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(OriginalCharacterCatalog::fromContent(content)){
     const ResourceBundle resources(content);
     const auto data=resources.json("original_combat.json");
-    if(data.at("schema")!=2)throw std::runtime_error("Invalid compiled combat schema");
+    if(data.at("schema")!=3)throw std::runtime_error("Invalid compiled combat schema");
     resourceIdentity=resources.identity();
     const auto cureStatuses=data.at("cure_status_bits").get<std::vector<unsigned>>();
     for(const auto& row:data.at("skills"))skills.push_back(readSkill(row,cureStatuses));
     for(const auto& row:data.at("enemies"))enemies.push_back(readEnemy(row));
-    const auto& weapons=data.at("weapon_attack_rows");
-    const auto& spells=data.at("skill_equipment_rows");
-    const auto& half=data.at("accessory_element_resistance");
-    for(const auto& entry:data.at("equipment").items()){
-        const unsigned id=unsigned(std::stoul(entry.key()));
-        const auto element=id>=337&&id<337+half.size()?half.at(id-337).get<unsigned>():0;
-        equipment.emplace(id,readEquipment(entry.value(),weapons.at(entry.key()),spells.at(entry.key()),element));
-    }
+    for(const auto& entry:data.at("equipment").items())
+        equipment.emplace(unsigned(std::stoul(entry.key())),readEquipment(entry.value()));
     const auto inventory=resources.json("original_inventory.json");
     for(const auto& row:inventory.at("battle_items"))items.push_back(readBattleItem(row,skills));
     const auto& encounters=data.at("formations");

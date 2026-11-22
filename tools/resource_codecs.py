@@ -77,12 +77,37 @@ def validate_field(document):
 def decode_combat_equipment(document):
     if document['schema'] != 1:
         raise ValueError('Unknown editable combat schema')
-    for identity, row in document['skill_equipment_rows'].items():
-        value = row['intelligence']
-        if type(value) is not int or not 0 <= value <= 255:
+    equipment = document['equipment']
+    weapons = document.pop('weapon_attack_rows')
+    spells = document.pop('skill_equipment_rows')
+    half_elements = document.pop('accessory_element_resistance')
+    if equipment.keys() != weapons.keys() or equipment.keys() != spells.keys():
+        raise ValueError('original_combat.json: equipment, weapon and skill selectors must match')
+    compiled = {}
+    for identity, row in equipment.items():
+        weapon, spell = weapons[identity], spells[identity]
+        intelligence = spell['intelligence']
+        if type(intelligence) is not int or not 0 <= intelligence <= 255:
             raise ValueError(f'original_combat.json/skill_equipment_rows/{identity}/intelligence: expected encoded byte')
-        row['intelligence'] = value if value <= 127 else value - 256
-    document['schema'] = 2
+        accessory = int(identity) - 337
+        entry = {
+            'attack': weapon['attack'],
+            'defense': row['defense'],
+            'intelligence': intelligence if intelligence <= 127 else intelligence - 256,
+            'speed': row['speed'],
+            'hit_group': weapon['hit_group'],
+            'critical_group': weapon['critical_group'],
+            'element': row['type'],
+            'weapon_element': weapon['type'],
+            'spell_element': spell['type'],
+            'half_element': half_elements[accessory] if 0 <= accessory < len(half_elements) else 0,
+        }
+        for field in ('bonus', 'passive'):
+            if field in row:
+                entry[field] = row[field]
+        compiled[identity] = entry
+    document['equipment'] = compiled
+    document['schema'] = 3
 
 
 def document_declarations(source):

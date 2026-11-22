@@ -38,6 +38,18 @@ def compile_skill_presentations(documents):
 
 def validate_combat(documents):
     combat = documents["original_combat.json"]
+    if combat.get("schema") != 3 or {"weapon_attack_rows", "skill_equipment_rows", "accessory_element_resistance"} & combat.keys():
+        raise ValueError("original_combat.json: expected schema 3 with unified equipment definitions")
+    for identity, equipment in combat["equipment"].items():
+        path = f"original_combat.json/equipment/{identity}"
+        for field in ("attack", "defense"):
+            number(equipment.get(field), 65535, f"{path}/{field}")
+        for field in ("hit_group", "critical_group", "element", "weapon_element", "spell_element", "half_element"):
+            number(equipment.get(field), 255, f"{path}/{field}")
+        for field, maximum in (("intelligence", 127), ("speed", 255)):
+            value = equipment.get(field)
+            if type(value) is not int or not -128 <= value <= maximum:
+                raise ValueError(f"{path}/{field}: expected integer -128..{maximum}")
     skills = combat["skills"]
     if not skills or len(skills) > 256:
         raise ValueError("original_combat.json/skills: expected 1..256 indexed skills")
