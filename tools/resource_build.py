@@ -95,7 +95,7 @@ def compile_declarations(source, files, documents):
 
 
 def compile_story_project(source, files, documents, chapter=None):
-    from character_packages import read_source
+    from character_packages import read_character_manifest
     from story_chapters import load_chapters
     from event_linker import EventLinker
     from event_rewards import validate_rewards
@@ -108,9 +108,7 @@ def compile_story_project(source, files, documents, chapter=None):
         raise ValueError(f'Unknown chapter {chapter!r}')
     active_namespaces = [space for space in project.namespaces.values() if space['events']]
     linker = EventLinker(active_namespaces)
-    characters = read_source(source, 'characters/packages.json')
-    if characters['schema'] != 2:
-        raise ValueError('Character declarations must use the current schema')
+    characters = read_character_manifest(source)
     known = {package['id'] for package in characters['packages']}
     glyphs = documents['font_glyphs.json']['glyphs']
     if chapter is not None:
@@ -173,7 +171,7 @@ def build(source, cache=None):
 
 
 def check_content(source, chapter=None):
-    from character_packages import compile_ui_names, read_source
+    from character_packages import compile_ui_names, read_character_manifest, read_source
     from character_source import compile_character
     from combat_compiler import validate_combat
     from editable_assets import scene_trigger_inputs
@@ -186,7 +184,7 @@ def check_content(source, chapter=None):
     files = {}
     compile_declarations(source, files, documents)
     validate_combat(documents)
-    manifest = read_source(source, 'characters/packages.json')
+    manifest = read_character_manifest(source)
     compile_ui_names(manifest)
     for package in manifest['packages']:
         path = package['definition']['source']

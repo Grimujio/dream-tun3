@@ -1,8 +1,5 @@
 {
-  "schema": 2,
-  "asset_roots": [
-    "characters/art/jiangwei/selected"
-  ],
+  "schema": 3,
   "packages": [
     {
       "key": "liubei",
@@ -22,6 +19,26 @@
         "codec": "native-v1",
         "source": "characters/liubei.json",
         "output": "characters/liubei/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/liubei"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            4,
+            56
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "刘备"
+        }
       }
     },
     {
@@ -42,6 +59,26 @@
         "codec": "native-v1",
         "source": "characters/guanyu.json",
         "output": "characters/guanyu/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/guanyu"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            12,
+            16
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "关羽"
+        }
       }
     },
     {
@@ -62,6 +99,26 @@
         "codec": "native-v1",
         "source": "characters/zhangfei.json",
         "output": "characters/zhangfei/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/zhangfei"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            20,
+            24
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "张飞"
+        }
       }
     },
     {
@@ -82,6 +139,26 @@
         "codec": "native-v1",
         "source": "characters/kongming.json",
         "output": "characters/kongming/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/kongming"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            28,
+            32
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "孔明"
+        }
       }
     },
     {
@@ -102,6 +179,26 @@
         "codec": "native-v1",
         "source": "characters/zhaoyun.json",
         "output": "characters/zhaoyun/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/zhaoyun"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            68,
+            72
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "赵云"
+        }
       }
     },
     {
@@ -122,6 +219,26 @@
         "codec": "native-v1",
         "source": "characters/machao.json",
         "output": "characters/machao/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/machao"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            176,
+            180
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "马超"
+        }
       }
     },
     {
@@ -142,6 +259,26 @@
         "codec": "native-v1",
         "source": "characters/huangzhong.json",
         "output": "characters/huangzhong/definition.json"
+      },
+      "assets": {
+        "format": "rgba8",
+        "source": "characters/raster/huangzhong"
+      },
+      "resources": {
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": false
+        },
+        "ui": {
+          "glyph_tiles": [
+            184,
+            220
+          ],
+          "battle_name_background": 11,
+          "shop_spacing": 32,
+          "record_spacing": 32,
+          "name": "黄忠"
+        }
       }
     },
     {
@@ -164,8 +301,8 @@
         "output": "characters/jiangwei/definition.json"
       },
       "assets": {
+        "format": "png_frames",
         "source": "characters/art/jiangwei/selected",
-        "output": "characters/jiangwei",
         "native_frames": "native-battle/manifest.json",
         "palette_words": [
           0,
@@ -218,14 +355,11 @@
         }
       },
       "resources": {
-        "world": {
-          "format": "tiled4",
-          "file": "characters/jiangwei/world.json",
-          "template_slot": 7
+        "battle": {
+          "hit_kind": 0,
+          "finish_attack_clip": true
         },
         "ui": {
-          "format": "tiled4",
-          "file": "characters/jiangwei/ui.json",
           "glyph_tiles": [
             1088,
             1092
@@ -234,192 +368,8 @@
           "shop_spacing": 28,
           "record_spacing": 28,
           "name": "姜维"
-        },
-        "battle": {
-          "format": "tiled8",
-          "file": "characters/jiangwei/battle.json",
-          "library": "jiangwei",
-          "finish_attack_clip": true,
-          "legacy_effect_actor": 8
         }
       }
     }
-  ],
-  "presentations": {
-    "original:1": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/liubei/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/liubei/battle.json",
-        "library": "liubei",
-        "hit_kind": 1,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/liubei/ui.json",
-        "glyph_tiles": [
-          4,
-          56
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "刘备"
-      }
-    },
-    "original:2": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/guanyu/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/guanyu/battle.json",
-        "library": "guanyu",
-        "hit_kind": 2,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/guanyu/ui.json",
-        "glyph_tiles": [
-          12,
-          16
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "关羽"
-      }
-    },
-    "original:3": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/zhangfei/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/zhangfei/battle.json",
-        "library": "zhangfei",
-        "hit_kind": 3,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/zhangfei/ui.json",
-        "glyph_tiles": [
-          20,
-          24
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "张飞"
-      }
-    },
-    "original:4": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/kongming/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/kongming/battle.json",
-        "library": "kongming",
-        "hit_kind": 7,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/kongming/ui.json",
-        "glyph_tiles": [
-          28,
-          32
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "孔明"
-      }
-    },
-    "original:5": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/zhaoyun/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/zhaoyun/battle.json",
-        "library": "zhaoyun",
-        "hit_kind": 5,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/zhaoyun/ui.json",
-        "glyph_tiles": [
-          68,
-          72
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "赵云"
-      }
-    },
-    "original:6": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/machao/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/machao/battle.json",
-        "library": "machao",
-        "hit_kind": 4,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/machao/ui.json",
-        "glyph_tiles": [
-          176,
-          180
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "马超"
-      }
-    },
-    "original:7": {
-      "world": {
-        "format": "rgba8",
-        "file": "source/characters/huangzhong/world.json"
-      },
-      "battle": {
-        "format": "rgba8",
-        "file": "source/characters/huangzhong/battle.json",
-        "library": "huangzhong",
-        "hit_kind": 6,
-        "finish_attack_clip": false
-      },
-      "ui": {
-        "format": "rgba8",
-        "file": "source/characters/huangzhong/ui.json",
-        "glyph_tiles": [
-          184,
-          220
-        ],
-        "battle_name_background": 11,
-        "shop_spacing": 32,
-        "record_spacing": 32,
-        "name": "黄忠"
-      }
-    }
-  }
+  ]
 }

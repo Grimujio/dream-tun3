@@ -83,11 +83,10 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
-def authored(selected, spec, shared):
+def authored(selected, spec, shared, root):
     """Compile PNG authoring directly; RGBA input has no tile/color-count restriction."""
     from PIL import Image
     import hashlib
-    root = spec['output']
     products = {}
     world = Sprites(root + '/world')
     for pose in range(17):
@@ -220,39 +219,3 @@ def replace_world_sheet(files, prefix, data, layouts=None):
         for part in frame['parts']:part['offset']+=base
         sprites.frames['16']=frame
     return sprites.finish()
-
-
-def normalize(registry, files):
-    """Publish declared RGBA character resources."""
-    result = {}
-    namespaces=set();compiled_presentations=set()
-    for character in registry['characters']:
-        key = character['presentation'];presentation = registry['presentations'][key]
-        # Stable human-readable namespaces follow the source definition, not actor IDs.
-        parts=character['definition_file'].split('/')
-        name=parts[-2] if parts[-1]=='definition.json' else parts[-1].removesuffix('.json');root='characters/'+name
-        if root in namespaces:raise ValueError('Duplicate character image namespace: '+root)
-        namespaces.add(root)
-        for area in (() if key in compiled_presentations else ('world','battle','ui')):
-            resource = presentation[area];prefix = root + '/' + area
-            if resource['format'] == 'rgba8':
-                descriptor=json.loads(files[resource['file']]);product={}
-                for field,suffix in [('pixels','.rgba'),('bindings','.roles')]:
-                    product[prefix+suffix]=files[descriptor[field]];descriptor[field]=prefix+suffix
-                product[prefix+'.json']=encode(descriptor)
-            else:raise ValueError('Unknown source character image format: '+resource['format'])
-            result.update(product)
-            descriptor = dict(format='rgba8', file=prefix + '.json')
-            if area == 'battle':
-                descriptor.update(library=name, hit_kind=resource.get('actor', 0), finish_attack_clip=resource.get('finish_attack_clip', False))
-            elif area == 'ui':
-                glyphs = resource['name_glyphs']
-                name_map, glyph_tiles = resource['name_map'], resource['glyph_tiles']
-                descriptor.update(name_glyphs=glyphs, glyph_tiles=glyph_tiles, name_map=name_map,
-                                  battle_name_background=resource['battle_name_background'],
-                                  shop_spacing=resource['shop_spacing'], record_spacing=resource['record_spacing'])
-            presentation[area] = descriptor
-        compiled_presentations.add(key)
-        previous = character['definition_file'];character['definition_file'] = root + '/definition.json'
-        result[character['definition_file']] = files[previous]
-    return result

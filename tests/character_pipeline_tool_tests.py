@@ -18,6 +18,19 @@ from resource_pipeline import open_indices, pack_tiles
 
 
 class CharacterPipelineTests(unittest.TestCase):
+    def test_character_manifest_requires_package_owned_assets_and_png_frame_manifest(self):
+        source = Path(__file__).resolve().parents[1] / 'editable_assets'
+        manifest = read_source(source, 'characters/packages.json')
+        legacy = {**manifest, 'schema': 2, 'presentations': {}}
+        missing_frames = copy.deepcopy(manifest)
+        character = next(package for package in missing_frames['packages'] if package['key'] == 'jiangwei')
+        del character['assets']['native_frames']
+        for declaration, message in ((legacy, 'schema 3'), (missing_frames, 'jiangwei: PNG assets require native_frames')):
+            with self.subTest(message=message):
+                with patch('character_packages.read_source', return_value=declaration):
+                    with self.assertRaisesRegex(ValueError, message):
+                        compile_packages(source, {}, {})
+
     def test_missing_name_background_fails_check_and_compilation(self):
         source = Path(__file__).resolve().parents[1] / 'editable_assets'
         path = 'characters/packages.json'
@@ -72,7 +85,8 @@ class CharacterPipelineTests(unittest.TestCase):
             image=Image.open(frame).convert('RGBA');image.putpixel((40,20),(17,98,203,128));image.save(frame)
             native['frames']['idle']['sha256']=hashlib.sha256(frame.read_bytes()).hexdigest()
             (source/spec['native_frames']).write_text(json.dumps(native),encoding='utf-8')
-            files,_=authored(source,spec,list(shared));prefix=spec['output']
+            prefix='characters/jiangwei'
+            files,_=authored(source,spec,list(shared),prefix)
             descriptor=json.loads(files[prefix+'/world.json']);part=descriptor['frames']['0']['parts'][0]
             self.assertEqual(files[descriptor['pixels']][part['offset']*4:part['offset']*4+4],bytes((17,98,203,128)))
             self.assertEqual(int.from_bytes(files[descriptor['bindings']][:2],'big'),UNBOUND)
