@@ -17,6 +17,8 @@ from resource_codecs import compiled_remaining,compiled_documents,compiled_score
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
 from resource_cache import ResourceCache
 from resource_inputs import compiler_inputs
+from resource_pack import (INDEX_NAME, PACK_FORMAT, PACK_VERSION, check_file, check_file_list,
+                           fingerprint, validated_manifest)
 
 
 def encode_json(document):
@@ -381,10 +383,6 @@ def validate_event_scene(node, files, location):
             raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
 
 
-def fingerprint(entries):
-    return digest(json.dumps(entries,sort_keys=True,separators=(',',':')).encode('utf-8'))
-
-
 def linked(path):
     info = path.lstat()
     reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
@@ -406,8 +404,9 @@ def tree_files(root):
 def build_manifest(files,source):
     inputs=input_fingerprints(source)
     outputs={name:{'sha256':digest(data),'bytes':len(data)} for name,data in sorted(files.items())}
-    return {'schema':2,'content_id':fingerprint(outputs),'source_id':fingerprint(inputs),
-            'inputs':inputs,'files':outputs}
+    return validated_manifest({'schema':PACK_VERSION,'format':PACK_FORMAT,
+                               'content_id':fingerprint(outputs),'source_id':fingerprint(inputs),
+                               'inputs':inputs,'files':outputs})
 
 
 def write_build(files,output,source):
@@ -415,14 +414,6 @@ def write_build(files,output,source):
     output.mkdir(parents=True,exist_ok=True)
     for name,data in sorted(files.items()):
         p=safe(output,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-    return manifest
-
-
-def validated_manifest(manifest):
-    if (manifest.get('schema') != 2 or manifest.get('content_id') != fingerprint(manifest['files'])
-            or manifest.get('source_id') != fingerprint(manifest['inputs'])
-            or 'build-manifest.json' in manifest['files']):
-        raise ValueError('Invalid build manifest identity')
     return manifest
 
 
@@ -443,17 +434,15 @@ def publish_build(files, output, source, expected_inputs=None):
         manifest = write_build(files, staging, source)
         if expected_inputs is not None and manifest['inputs'] != expected_inputs:
             raise ValueError('Resource inputs changed during compilation; run the build again')
-        write_json(staging/'build-manifest.json', manifest)
+        write_json(staging/INDEX_NAME, manifest)
+        check_file_list({path.relative_to(staging).as_posix() for path in tree_files(staging)}, manifest)
         if output.exists():
             previous_files = {path.relative_to(output).as_posix() for path in tree_files(output)}
             if previous_files:
-                previous = validated_manifest(read_json(output/'build-manifest.json'))
-                if previous_files != previous['files'].keys() | {'build-manifest.json'}:
-                    raise ValueError(f'Build output contains files outside its manifest: {output}')
+                previous = validated_manifest(read_json(output/INDEX_NAME))
+                check_file_list(previous_files, previous)
                 for name, entry in previous['files'].items():
-                    path = safe(output, name)
-                    if path.stat().st_size != entry['bytes'] or digest(path.read_bytes()) != entry['sha256']:
-                        raise ValueError(f'Existing build output was modified: {name}')
+                    check_file(name, safe(output, name).read_bytes(), entry)
             output.rename(backup)
         try:
             staging.rename(output)
@@ -490,7 +479,7 @@ def real_directory_target(path, label):
 def install(build_dir,target):
     target=real_directory_target(target, 'Install target');build_dir=build_dir.resolve()
     target=protect_project_inputs(target, build_dir)
-    manifest_bytes=(build_dir/'build-manifest.json').read_bytes()
+    manifest_bytes=(build_dir/INDEX_NAME).read_bytes()
     manifest=validated_manifest(json.loads(manifest_bytes))
     staging=target.parent/(target.name+'.staging-'+uuid.uuid4().hex)
     backup=target.parent/(target.name+'.backup-'+uuid.uuid4().hex)
@@ -499,7 +488,7 @@ def install(build_dir,target):
         data=safe(build_dir,name).read_bytes()
         if digest(data)!=entry['sha256'] or len(data)!=entry['bytes']:raise ValueError(f'Build modified after verification: {name}')
         p=safe(staging,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-    (staging/'build-manifest.json').write_bytes(manifest_bytes)
+    (staging/INDEX_NAME).write_bytes(manifest_bytes)
     existed=target.exists()
     receipt={'schema':1,'target':str(target),'backup':str(backup) if existed else None,'manifest_sha256':digest(manifest_bytes)}
     receipt_path=target.parent/(target.name+'.install-receipt.json')

@@ -29,7 +29,7 @@ struct OriginalAudio::Impl {
     unsigned frame=0,row=0,pcmRow=0,parameterRow=0,frameSamples=0;
     uint64_t phase=0,pcmClock=0,pcmTime=0;std::array<int32_t,2> sample{};
     unsigned timerValue=0,timerControl=0,scoreTick=0;uint64_t timerElapsed=0;bool timerFlag=false,skipTimerAdvance=true;
-    explicit Impl(const fs::path& content):resources(content),pcm(resources),effects(resources,pcm){
+    explicit Impl(const ResourceBundle& bundle):resources(bundle),pcm(resources),effects(resources,pcm){
         readTracks();
         chip->reset();initializePsg();
     }
@@ -190,7 +190,7 @@ struct OriginalAudio::Impl {
         effects.step();for(auto value:effects.writes)psg.write(value);flushEffects();
     }
 };
-OriginalAudio::OriginalAudio(const fs::path& path):impl(std::make_unique<Impl>(path)){}
+OriginalAudio::OriginalAudio(const ResourceBundle& resources):impl(std::make_unique<Impl>(resources)){}
 OriginalAudio::~OriginalAudio()=default;
 void OriginalAudio::play(MusicId music){impl->select(music);}
 void OriginalAudio::play(SoundId sound){impl->effects.request(unsigned(sound));impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}

@@ -96,9 +96,9 @@ v7 存档保存人物记录、八槽在队排序、前后排、具名场景、�
 
 战斗技能声明在 `editable_assets/documents/json/original_combat.json` 的 `skills` 列表中。新增技能使用下一个连续 ID，可用 `presentation_skill` 复用具有相同效果的现有技能名称和演出，再将新 ID 写入人物定义的战术或专属技能列表。编译会核对技能定义和引用，战斗、AI 和菜单共用加载后的只读目录。
 
-编译产物通过 `build-manifest.json` 记录输入身份、内容身份、文件大小及 SHA256。`ResourceBundle` 根据清单向游戏模块提供经过校验的资源。人物产物位于 `characters/<名称>/`，NPC 图像位于 `npcs/`，场景和声音资源位于 `assets/`。
+编译资源包以版本 3 的 `build-manifest.json` 为唯一索引。索引记录编辑输入身份、内容身份及每个资源的相对路径、大小和 SHA256。人物产物位于 `characters/<名称>/`，NPC 图像位于 `npcs/`，场景和声音资源位于 `assets/`。打包核对实际文件与索引完全一致，并验证复制后的文件大小和 SHA256。
 
-`Content` 持有一份已校验的资源清单，同一上下文中的模块和读档候选会话共享该清单及不可变的 JSON 解码结果。首次读取资源文件时检查大小与 SHA256，后续命中共享缓存不再读盘。静态字段、引用和目录语义在资源编译阶段统一检查。
+`Content` 持有一份已校验的索引，标题、音频、游戏会话与读档候选共享该索引和资源缓存。首次读取资源文件时检查大小与 SHA256，后续命中共享缓存直接返回内存数据。静态字段、引用和目录语义在资源编译阶段统一检查。
 
 | 目录 | 用途 |
 |---|---|
@@ -122,7 +122,7 @@ cmake --build --preset windows-mingw --parallel 4
 .\build\windows-mingw\tunshi_game.exe --content build/windows-mingw/resources
 ```
 
-资源转换使用依赖文件固定的 Pillow 版本。使用其他 Python 环境时，向配置命令传入 `-DPython3_EXECUTABLE=<解释器路径>`。默认构建通过 `tunshi_resources` 生成 `build/windows-mingw/resources/build-manifest.json` 及其索引的资源。只更新资源时使用 `cmake --build --preset windows-mingw --target tunshi_resources`。修改编辑源会触发更新，未变化的素材转换按类别复用。用 `-DTUNSHI_RESOURCE_SOURCE=<目录>` 配置隔离编辑源。
+资源转换使用依赖文件固定的 Pillow 版本。使用其他 Python 环境时，向配置命令传入 `-DPython3_EXECUTABLE=<解释器路径>`。默认构建通过 `tunshi_resources` 生成 `build/windows-mingw/resources/build-manifest.json` 及其索引的资源。旧版输出需使用空构建目录重新编译，例如用 `cmake --preset windows-mingw -B build/windows-current` 配置并从该目录构建。只更新资源时构建 `tunshi_resources`。修改编辑源会触发更新，未变化的素材转换按类别复用。用 `-DTUNSHI_RESOURCE_SOURCE=<目录>` 配置隔离编辑源。
 
 Windows 冒烟检查独立构建为 `tunshi_windows_checks.exe`，通过 CTest 运行 `windows_startup`、`windows_opening`、`windows_world`、`windows_records` 和 `windows_audio`。检查指定交付包时，使用 `tunshi_windows_checks.exe launch <包内客户端> <检查输出>` 验证正式消息循环，或使用 `tunshi_windows_checks.exe records <包内 content> <检查输出>` 测试隔离存档。检查程序只用于开发与验收。
 

@@ -19,7 +19,7 @@ void write(const tt::fs::path& file,const std::string& data){
 }
 void manifest(const tt::fs::path& root,tt::Json files){
     const tt::Json inputs={{"editable.txt",tt::sha256("authoring input")}};
-    write(root/"build-manifest.json",tt::Json{{"schema",2},{"inputs",inputs},{"files",files},
+    write(root/"build-manifest.json",tt::Json{{"schema",3},{"format","tunshi-resource-pack"},{"inputs",inputs},{"files",files},
         {"source_id",tt::sha256(inputs.dump())},{"content_id",tt::sha256(files.dump())}}.dump());
 }
 tt::Json entry(const std::string& data){return {{"bytes",data.size()},{"sha256",tt::sha256(data)}};}
@@ -57,8 +57,12 @@ int main(int argc,char** argv){try{
         auto changed=original;changed[field]=std::string(64,'0');write(root/"build-manifest.json",changed.dump());
         rejects([&]{tt::ResourceBundle invalid(root);});
     }
-    auto old=original;old["schema"]=1;write(root/"build-manifest.json",old.dump());
-    rejects([&]{tt::ResourceBundle invalid(root);});
+    auto old=original;old["schema"]=2;old.erase("format");write(root/"build-manifest.json",old.dump());
+    try{tt::ResourceBundle invalid(root);throw std::logic_error("Old resource pack accepted");}
+    catch(const tt::ResourceError& error){
+        check(std::string(error.what()).find("Unsupported resource pack format or version")!=std::string::npos,
+              "Old resource pack did not identify the unsupported version");
+    }
     manifest(root,{{"absent.json",entry(data)}});
     check(tt::ResourceBundle(root).contains("absent.json"),"Missing declared file silently disabled resource");
     rejects([&]{tt::ResourceBundle(root).bytes("absent.json");});
@@ -162,7 +166,7 @@ int main(int argc,char** argv){try{
             write(audioRoot/tt::fs::u8path(name),compiled.bytes(name));audioFiles[name]=row.value();
         }
     }
-    manifest(audioRoot,audioFiles);tt::OriginalAudio standalone(audioRoot);
+    manifest(audioRoot,audioFiles);tt::OriginalAudio standalone{tt::ResourceBundle(audioRoot)};
     standalone.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
     std::vector<int16_t> samples(1470);standalone.render(samples.data(),735);
     const std::string score="assets/audio/"+audio.at("tracks").at(0).at("file").get<std::string>();
@@ -174,7 +178,7 @@ int main(int argc,char** argv){try{
             if(oldSchema)invalid["schema"]=1;else invalid["source_rom_sha256"]="unused";
             const auto data=invalid.dump();write(audioRoot/tt::fs::u8path(name),data);
             audioFiles[name]=entry(data);manifest(audioRoot,audioFiles);
-            rejects([&]{tt::OriginalAudio rejected(audioRoot);rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
+            rejects([&]{tt::OriginalAudio rejected{tt::ResourceBundle(audioRoot)};rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
         }
         write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
     }
@@ -196,7 +200,7 @@ int main(int argc,char** argv){try{
     replaceAudio("original_psg.json",psg.dump());
     replaceAudio("original_pcm.json",descriptors.dump());
     manifest(audioRoot,audioFiles);
-    tt::OriginalAudio dynamic(audioRoot);
+    tt::OriginalAudio dynamic{tt::ResourceBundle(audioRoot)};
     dynamic.play(sound);
     std::fill(samples.begin(),samples.end(),0);
     dynamic.render(samples.data(),735);
@@ -206,7 +210,7 @@ int main(int argc,char** argv){try{
     replaceAudio("original_psg.json",psg.dump());
     manifest(audioRoot,audioFiles);
     bool missingSample=false;
-    try{tt::OriginalAudio invalid(audioRoot);}
+    try{tt::OriginalAudio invalid{tt::ResourceBundle(audioRoot)};}
     catch(const tt::ResourceError& error){
         const std::string reason=error.what();
         missingSample=reason.find("original_psg.json/commands/")!=std::string::npos&&
@@ -218,12 +222,12 @@ int main(int argc,char** argv){try{
     replaceAudio("original_psg.json",compiled.bytes("original_psg.json"));
     replaceAudio("original_pcm.json",compiled.bytes("original_pcm.json"));
     manifest(audioRoot,audioFiles);
-    tt::OriginalAudio restored(audioRoot);
+    tt::OriginalAudio restored{tt::ResourceBundle(audioRoot)};
     rejects([&]{restored.play(sound);});
     auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
-    rejects([&]{tt::OriginalAudio invalid(audioRoot);invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
+    rejects([&]{tt::OriginalAudio invalid{tt::ResourceBundle(audioRoot)};invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
     const auto clip=compiled.json("original_pcm.json").at("samples").at(0).at("file").get<std::string>();
     auto pcm=compiled.bytes(clip);pcm[0]^=1;write(audioRoot/tt::fs::u8path(clip),pcm);
-    rejects([&]{tt::OriginalAudio invalid(audioRoot);});
+    rejects([&]{tt::OriginalAudio invalid{tt::ResourceBundle(audioRoot)};});
     std::cout<<"PASS SHA256 vectors; declared/modified/missing/unsafe resources; Python manifest identity; standalone audio without story/ROM binding; score and PCM corruption rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

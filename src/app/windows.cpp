@@ -25,10 +25,7 @@ Options options(){
     wchar_t executable[32768]{};const auto length=GetModuleFileNameW(nullptr,executable,32768);
     if(!length||length==32768)throw std::runtime_error("Cannot locate game directory");
     const auto base=tt::fs::path(executable).parent_path();result.saves=base;
-    if(result.content.empty()){
-        result.content=base/"content";
-        if(!tt::fs::exists(result.content/"build-manifest.json"))result.content=base.parent_path()/"content";
-    }
+    if(result.content.empty())result.content=base/"content";
     result.content=tt::fs::absolute(result.content);
     return result;
 }

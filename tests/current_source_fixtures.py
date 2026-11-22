@@ -14,6 +14,7 @@ from unified_event_fixture import compile_fixture as unified_fixture
 from event_reward_fixture import compile_fixture as reward_fixture
 from resource_build import source_data,encode_json
 from resource_pipeline import read_json
+from resource_pack import INDEX_NAME, check_file, validated_manifest
 from runtime_source_fixtures import compile_runtime_fixtures
 
 
@@ -26,14 +27,12 @@ def main():
     if not output.is_relative_to(ROOT) or not output.relative_to(ROOT).parts[0].startswith('build'):
         parser.error('Use an isolated build output')
     base = args.base.resolve()
-    manifest_record = read_json(base/'build-manifest.json')
-    if manifest_record.get('schema')!=2:raise ValueError('Candidate bundle must use schema 2')
+    manifest_record = validated_manifest(read_json(base/INDEX_NAME))
     manifest = manifest_record['files']
     files = {}
     for name, entry in manifest.items():
         raw = (base/name).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != entry['sha256']:
-            raise ValueError('Candidate resource changed: '+name)
+        check_file(name, raw, entry)
         files[name] = raw
     font=json.loads(files['font_glyphs.json'])
     if set(font)!={'schema','glyphs'} or font['schema']!=1 or not isinstance(font['glyphs'],dict):

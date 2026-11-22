@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import package_game
+from resource_build import publish_build
+from resource_pack import INDEX_NAME, PACK_FORMAT, PACK_VERSION
 
 
 class PackagingTests(unittest.TestCase):
@@ -27,10 +29,12 @@ class PackagingTests(unittest.TestCase):
         self.executable_bytes[128:132] = b'PE\0\0'
         self.exe.write_bytes(self.executable_bytes)
         self.content = self.root / 'compiled'
-        self.content.mkdir()
-        (self.content / 'font_glyphs.json').write_bytes(b'{"schema":1,"glyphs":{}}')
-        (self.content / 'assets').mkdir()
-        (self.content / 'assets/data.bin').write_bytes(bytes(range(256)))
+        source = self.root / 'source'
+        source.mkdir()
+        (source / 'sample.txt').write_bytes(b'authoring fixture')
+        self.index = publish_build({'font_glyphs.json': b'{"schema":1,"glyphs":{}}',
+                                    'opening.json': b'{}', 'assets/data.bin': bytes(range(256))},
+                                   self.content, source)
         self.output = self.root / 'output'
         self.sentinel = self.root / 'published/keep.bin'
         self.sentinel.parent.mkdir()
@@ -62,6 +66,9 @@ class PackagingTests(unittest.TestCase):
         self.assertIn('explicit.dll', expected)
         self.assertIn('licenses/runtime-license.txt', expected)
         self.assertNotIn('unselected.dll', expected)
+        self.assertEqual(manifest['resource_pack'], {
+            'format': PACK_FORMAT, 'schema': PACK_VERSION, 'source_id': self.index['source_id'],
+            'content_id': self.index['content_id']})
         for row in manifest['files']:
             data = (self.output / row['path']).read_bytes()
             self.assertEqual(len(data), row['bytes'])
@@ -79,6 +86,31 @@ class PackagingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'font_glyphs'):
             self.stage()
         self.assert_unpublished()
+
+    def test_pack_index_rejects_loose_old_and_modified_content(self):
+        index = self.content / INDEX_NAME
+        original = index.read_bytes()
+        data = self.content / 'assets/data.bin'
+        payload = data.read_bytes()
+        loose = self.content / 'editable.json'
+        for path, replacement, message in (
+            (index, None, INDEX_NAME),
+            (index, json.dumps(self.index | {'schema': 2}).encode(), 'Unsupported resource pack'),
+            (loose, b'{}', 'extra:.*editable.json'),
+            (data, None, 'missing:.*assets/data.bin'),
+            (data, payload[::-1], 'checksum mismatch: assets/data.bin'),
+        ):
+            with self.subTest(path=path.name, message=message):
+                if replacement is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(replacement)
+                with self.assertRaisesRegex(ValueError, message):
+                    self.stage()
+                self.assert_unpublished()
+                index.write_bytes(original)
+                data.write_bytes(payload)
+                loose.unlink(missing_ok=True)
 
     def test_file_directory_types_and_non_windows_executable(self):
         for args in ({'content': self.exe}, {'executable': self.content}):

@@ -12,7 +12,7 @@ class NativeAudioDevice {
     bool paused=true,lastMuted=false;
     unsigned submitted=0,effectsSubmitted=0,rendered=0,backpressureResets=0;
 public:
-    explicit NativeAudioDevice(const std::filesystem::path& content):synth(content){
+    explicit NativeAudioDevice(const tt::ResourceBundle& resources):synth(resources){
         WAVEFORMATEX format{};format.wFormatTag=WAVE_FORMAT_PCM;format.nChannels=2;format.nSamplesPerSec=44100;format.wBitsPerSample=16;format.nBlockAlign=4;format.nAvgBytesPerSec=176400;
         if(waveOutOpen(&device,WAVE_MAPPER,&format,0,0,CALLBACK_NULL)!=MMSYSERR_NOERROR){device=nullptr;return;}
         for(auto& b:buffers){b.header.lpData=reinterpret_cast<LPSTR>(b.samples.data());b.header.dwBufferLength=DWORD(b.samples.size()*sizeof(int16_t));

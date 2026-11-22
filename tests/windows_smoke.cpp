@@ -349,7 +349,7 @@ tt::Json launchCheck(const tt::fs::path& executable){
 }
 
 tt::Json audioCheck(const tt::fs::path& content){
-    NativeAudioDevice audio(content);
+    NativeAudioDevice audio{tt::ResourceBundle(content)};
     tt::FramePacer pacer;
     std::vector<tt::PlaybackRequest> pending{tt::MusicId(4),tt::SoundId::Progress,tt::SoundId::Falling};
     bool muted=false,pauseVerified=false;

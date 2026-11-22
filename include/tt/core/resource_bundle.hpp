@@ -24,7 +24,6 @@ public:
     explicit ResourceBundle(const fs::path& directory);
     explicit ResourceBundle(const Content& content);
     bool contains(const std::string& name) const;
-    fs::path path(const std::string& name) const;
     const std::string& bytes(const std::string& name) const;
     const Json& json(const std::string& name) const;
     std::shared_ptr<const std::string> byteData(const std::string& name) const;

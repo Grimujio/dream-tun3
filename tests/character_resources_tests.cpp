@@ -61,8 +61,8 @@ int main(int argc,char** argv){
         // Registry and definition semantics are rejected by resource_build's
         // static boundary; runtime assembly only resolves compiled identities.
         tt::ResourceBundle verified(content.root);
-        rejects([&]{verified.path("C:/unexpected.json");},"Absolute resource path accepted");
-        rejects([&]{verified.path("assets/../unexpected.json");},"Noncanonical resource path accepted");
+        rejects([&]{verified.bytes("C:/unexpected.json");},"Absolute resource path accepted");
+        rejects([&]{verified.bytes("assets/../unexpected.json");},"Noncanonical resource path accepted");
         std::cout<<"Character resource mappings, bundle identity and isolated rejection checks passed\n";
         return 0;
     }catch(const std::exception& error){

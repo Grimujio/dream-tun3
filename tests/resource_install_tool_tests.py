@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 from resource_pipeline import read_json,write_json
+from resource_pack import PACK_VERSION
 
 
 def junction(link,target):
@@ -71,7 +72,7 @@ class InstallContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);build=self.build(root)
             manifest=read_json(build/'build-manifest.json')
-            self.assertEqual(manifest['schema'],2)
+            self.assertEqual(manifest['schema'],PACK_VERSION)
             self.assertIn('sample.txt',manifest['inputs'])
             self.assertEqual(set(manifest['files']),{'sample.json'})
             manifest['files']['sample.json']['bytes']=999
@@ -83,7 +84,7 @@ class InstallContractTests(unittest.TestCase):
     def test_first_install_can_restore_original_absence(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);target=root/'content';receipt=builder.install(self.build(root),target)
-            self.assertEqual(read_json(target/'build-manifest.json')['schema'],2)
+            self.assertEqual(read_json(target/'build-manifest.json')['schema'],PACK_VERSION)
             self.assertEqual((target/'build-manifest.json').read_bytes(),(root/'build/build-manifest.json').read_bytes())
             withdrawn=builder.rollback(receipt)
             self.assertFalse(target.exists());self.assertEqual((withdrawn/'sample.json').read_bytes(),b'{}')

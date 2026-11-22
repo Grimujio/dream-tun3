@@ -124,7 +124,7 @@ class WindowsApplication {
 public:
     WindowsApplication(const tt::fs::path& contentRoot,const tt::fs::path& saveDirectory,
                        const tt::fs::path& checkpoint={})
-        :content(contentRoot),slots(content,saveDirectory),title(contentRoot),audio(contentRoot){
+        :content(contentRoot),slots(content,saveDirectory),title(tt::ResourceBundle(content)),audio(tt::ResourceBundle(content)){
         prepareRecordPreviews();
         if(checkpoint.empty())prepareStart();
         else {

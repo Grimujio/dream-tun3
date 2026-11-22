@@ -6,7 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from resource_build import ROOT, fingerprint, input_fingerprints
+from resource_build import ROOT, input_fingerprints
+from resource_pack import INDEX_NAME, fingerprint, validated_manifest
 from resource_pipeline import digest
 
 
@@ -58,8 +59,8 @@ def check(source, build, output, jobs):
                           f'-DTUNSHI_TEST_CONTENT={resources}'])
         run('build', ['cmake', '--build', build, '--parallel', jobs, '--target',
                       'tunshi_resources', 'tunshi_game', *CHECKS.values()])
-        manifest_path = resources/'build-manifest.json'
-        manifest = json.loads(manifest_path.read_bytes())
+        manifest_path = resources/INDEX_NAME
+        manifest = validated_manifest(json.loads(manifest_path.read_bytes()))
         if manifest['source_id'] != report['resource_source_id']:
             raise ValueError('Built resources do not match the checked inputs')
         report['resource_content_id'] = manifest['content_id']

@@ -11,7 +11,6 @@ struct ResourceBundleData {
     Json files;
     std::string contentId;
     mutable std::mutex cacheMutex;
-    mutable std::map<std::string,fs::path> paths;
     mutable std::map<std::string,std::shared_ptr<const std::string>> byteData;
     mutable std::map<std::string,std::shared_ptr<const Json>> decoded;
     mutable ResourceBundleStats stats;
@@ -36,21 +35,19 @@ ResourceError resourceFailure(const ResourceBundleData& data,const std::string& 
 void requireDeclared(const ResourceBundleData& data,const std::string& name){
     if(!resourceName(name)||!data.files.contains(name))throw resourceFailure(data,name,"Not declared in the bundle");
 }
-fs::path resolvePathUnlocked(const ResourceBundleData& data,const std::string& name){
-    if(const auto found=data.paths.find(name);found!=data.paths.end())return found->second;
+fs::path resolvePath(const ResourceBundleData& data,const std::string& name){
     std::error_code ec;
     const auto path=fs::canonical(data.root/fs::u8path(name),ec);
     if(ec)throw resourceFailure(data,name,"Cannot locate file ("+ec.message()+")");
     const auto relative=path.lexically_relative(data.root);
     if(relative.empty() || *relative.begin()=="..")throw resourceFailure(data,name,"File escapes the bundle");
-    data.paths.emplace(name,path);
     return path;
 }
 std::shared_ptr<const std::string> loadBytesUnlocked(const ResourceBundleData& data,const std::string& name){
     if(const auto found=data.byteData.find(name);found!=data.byteData.end())return found->second;
     const auto& entry=data.files.at(name);
     const auto size=entry.at("bytes").get<uint64_t>();
-    const auto path=resolvePathUnlocked(data,name);
+    const auto path=resolvePath(data,name);
     std::ifstream input(path,std::ios::binary|std::ios::ate);
     if(!input || size>std::numeric_limits<size_t>::max() || size>uint64_t(std::numeric_limits<std::streamsize>::max())
        || input.tellg()!=std::streamoff(size))throw resourceFailure(data,name,"File cannot be read or has the wrong size");
@@ -111,8 +108,10 @@ ResourceBundle::ResourceBundle(const fs::path& directory){
     constexpr auto manifestName="build-manifest.json";
     try{
         const auto manifest=readJson(root/manifestName);
-        if(!manifest.at("schema").is_number_integer() || manifest.at("schema")!=2
-           || !manifest.at("files").is_object() || !manifest.at("inputs").is_object()
+        if(!manifest.contains("schema") || !manifest["schema"].is_number_integer() || manifest["schema"]!=3
+           || !manifest.contains("format") || manifest["format"]!="tunshi-resource-pack")
+            throw std::runtime_error("Unsupported resource pack format or version");
+        if(!manifest.at("files").is_object() || !manifest.at("inputs").is_object()
            || !hashString(manifest.at("content_id")) || !hashString(manifest.at("source_id")))
             throw std::runtime_error("Invalid resource manifest schema");
         files=manifest.at("files");contentId=manifest.at("content_id");
@@ -138,11 +137,6 @@ ResourceBundle::ResourceBundle(const Content& content):data(content.resourceData
 bool ResourceBundle::contains(const std::string& name) const {return data->files.contains(name);}
 const std::string& ResourceBundle::identity() const {return data->contentId;}
 
-fs::path ResourceBundle::path(const std::string& name) const {
-    requireDeclared(*data,name);
-    std::lock_guard<std::mutex> lock(data->cacheMutex);
-    return resolvePathUnlocked(*data,name);
-}
 const std::string& ResourceBundle::bytes(const std::string& name) const {
     return *byteData(name);
 }

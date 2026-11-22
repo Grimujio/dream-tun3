@@ -1,5 +1,6 @@
 #include "tt/original_audio.hpp"
 #include "tt/core/content.hpp"
+#include "tt/core/resource_bundle.hpp"
 #include "tt/world/session.hpp"
 #include <algorithm>
 #include <fstream>
@@ -16,7 +17,8 @@ struct WorldScenarioTestAccess {
 }
 int main(int argc,char** argv){try{
     const auto testOutput=tt::fs::u8path(argv[argc-1]);tt::fs::create_directories(testOutput);
-    tt::fs::path content=argc>1?argv[1]:"content";tt::OriginalAudio audio(content);std::vector<int16_t> pcm(44100*2*3);tt::Json results=tt::Json::array();
+    tt::fs::path content=argc>1?argv[1]:"content";tt::Content data(content);const tt::ResourceBundle resources(data);
+    tt::OriginalAudio audio(resources);std::vector<int16_t> pcm(44100*2*3);tt::Json results=tt::Json::array();
     // The original music clear overlaps only the first PSG priority byte;
     // pending programs survive, while a subsequent lower-priority voice0 wins.
     std::vector<int16_t> transition(735*2*6),transitionReference(transition.size());
@@ -56,7 +58,7 @@ int main(int argc,char** argv){try{
     audio.stop();audio.play(tt::MusicId(4));unsigned offset=0;constexpr unsigned chunks[]={1,17,735,1024,3,4096};unsigned chunk=0;
     while(offset<pcm.size()/2){unsigned frames=std::min(chunks[chunk++%6],unsigned(pcm.size()/2)-offset);audio.render(pcm.data()+offset*2,frames);offset+=frames;}
     check(reference==pcm,"Audio buffer partition changed FM/PCM/PSG output");
-    auto manifest=tt::readJson(content/"assets/audio/manifest.json");unsigned loopCases=0;
+    const auto& manifest=resources.json("assets/audio/manifest.json");unsigned loopCases=0;
     tt::Json loopResults=tt::Json::array();std::set<unsigned> availableMusic;
     for(const auto& track:manifest.at("tracks")){
         unsigned command=track.at("command"),duration=track.at("frames");availableMusic.insert(command);
@@ -68,7 +70,7 @@ int main(int argc,char** argv){try{
         loopResults.push_back({{"command",command},{"score_frames",duration},{"post_loop_frames",180},{"post_loop_nonzero_samples",loopNonzero},{"pcm_writes_before_loop",pcmBeforeLoop},{"pcm_writes_after_loop",audio.pcmWrites()}});
     }
     audio.stop();std::fill(pcm.begin(),pcm.end(),1);audio.render(pcm.data(),100);check(std::all_of(pcm.begin(),pcm.begin()+200,[](auto x){return x==0;}),"Stopped music not silent");
-    tt::Content data(content);tt::WorldSession world(data);world.newGame();const auto events=tt::readJson(content/"original_events.json");
+    tt::WorldSession world(data);world.newGame();const auto& events=resources.json("original_events.json");
     const unsigned openingMusic=events.at("map_music").at(std::to_string(world.observe().at("map").get<unsigned>()));
     auto& queue=tt::WorldScenarioTestAccess::audio(world);
     check(world.observe().at("music")==int(openingMusic)&&queue==std::vector<tt::PlaybackRequest>{tt::MusicId(openingMusic)},"New game omitted or duplicated its opening map music");
@@ -78,7 +80,7 @@ int main(int argc,char** argv){try{
     std::set<unsigned> requiredMusic{0x13};
     for(const auto& item:events.at("map_music").items())requiredMusic.insert(item.value().get<unsigned>());
     for(const auto& node:events.at("nodes").items())if(node.value().at("op")=="music")requiredMusic.insert(node.value().at("value").get<unsigned>());
-    const auto combat=tt::readJson(content/"original_combat.json");
+    const auto& combat=resources.json("original_combat.json");
     for(const auto& command:combat.at("battle_music"))requiredMusic.insert(command.get<unsigned>());
     for(auto command:requiredMusic)check(availableMusic.count(command)!=0,"Authored map/event/battle music missing from manifest");
     tt::Json report={{"passed",true},{"fm_commands",results},{"sample_rate",44100},{"buffer_partition_invariant",true},{"full_loop_cases",loopCases},{"full_loops",loopResults},{"required_map_event_battle_music",requiredMusic},{"native_pcm_sample_playback",true},{"z80_dac_executed",false},{"full_audio_complete",false}};report["ordered_music_pcm_cases"]=68;report["music_setup_applied_before_later_effects"]=true;report["music_pending_program_preserved"]=true;report["music_first_priority_handover"]=true;report["music_other_priority_preservation_cases"]=2;std::ofstream out(testOutput/"original-audio-report.json");out<<report.dump(2)<<'\n';std::cout<<report.dump(2)<<'\n';return 0;

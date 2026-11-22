@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import stat
 import tempfile
+from resource_pack import INDEX_NAME, check_file_list, validated_manifest
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -38,8 +39,17 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
     executable = executable.absolute()
     content = content.absolute()
     destination = destination.absolute()
+    content_files = {path.relative_to(content).as_posix(): path for path in inventory(content)}
+    if INDEX_NAME not in content_files:
+        raise ValueError(f'Compiled content is missing {INDEX_NAME}')
+    index_bytes = content_files[INDEX_NAME].read_bytes()
+    index = validated_manifest(json.loads(index_bytes))
+    for name in ('font_glyphs.json', 'opening.json'):
+        if name not in index['files']:
+            raise ValueError(f'Compiled content index is missing {name}')
+    check_file_list(content_files.keys(), index)
     inputs = [(executable, Path('tunshi_game.exe'))]
-    inputs += [(path, Path('content') / path.relative_to(content)) for path in inventory(content)]
+    inputs += [(content_files[name], Path('content') / name) for name in [INDEX_NAME, *index['files']]]
     inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
     inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
     inputs += [(PROJECT / 'third_party/ymfm/LICENSE', Path('licenses/ymfm.txt')),
@@ -47,8 +57,6 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
                (PROJECT / 'third_party/unifont/OFL-1.1.txt', Path('licenses/unifont/OFL-1.1.txt')),
                (PROJECT / 'third_party/unifont/COPYING', Path('licenses/unifont/COPYING')),
                (PROJECT / 'README.md', Path('README.md'))]
-    if not (content / 'font_glyphs.json').is_file():
-        raise ValueError('Compiled content is missing font_glyphs.json')
     # Do not replace any existing output or let an output contain an input.
     if destination.exists() or destination.is_symlink():
         raise ValueError('Package destination already exists: ' + str(destination))
@@ -87,9 +95,17 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
             output.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, output)
             data = output.read_bytes()
-            records.append({'path': target.as_posix(), 'bytes': len(data),
-                            'sha256': hashlib.sha256(data).hexdigest()})
+            record = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+            if target.parts[0] == 'content':
+                name = target.relative_to('content').as_posix()
+                if name == INDEX_NAME:
+                    if data != index_bytes:
+                        raise ValueError('Resource pack index changed during packaging')
+                elif any(record[key] != index['files'][name][key] for key in record):
+                    raise ValueError(f'Resource pack size or checksum mismatch: {name}')
+            records.append({'path': target.as_posix(), **record})
         manifest = {'schema': 1, 'revision_label': revision,
+                    'resource_pack': {key: index[key] for key in ('format', 'schema', 'source_id', 'content_id')},
                     'validation': 'not performed by packaging',
                     'files': sorted(records, key=lambda row: row['path'])}
         (staging / 'package-manifest.json').write_text(

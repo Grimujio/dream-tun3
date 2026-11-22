@@ -1,12 +1,14 @@
 #pragma once
 #include <windows.h>
 #include <gdiplus.h>
+#include <shlwapi.h>
 #include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <limits>
 #include <stdexcept>
 #include <variant>
 
@@ -14,7 +16,14 @@
 class TitleScreen {
     static constexpr unsigned menuIdleFrames=600;
     ULONG_PTR token=0;
-    std::unique_ptr<Gdiplus::Bitmap> background,start,continuation,movie;
+    struct StreamRelease {void operator()(IStream* stream) const {stream->Release();}};
+    struct Image {
+        // The stream must outlive the bitmap, including animated frame reads.
+        std::unique_ptr<IStream,StreamRelease> stream;
+        std::unique_ptr<Gdiplus::Bitmap> bitmap;
+        void reset(){bitmap.reset();stream.reset();}
+    };
+    Image background,start,continuation,movie;
     std::vector<uint32_t> frameEnds;
     unsigned shown=unsigned(-1);
     struct Attract {unsigned ticks;};
@@ -23,13 +32,17 @@ class TitleScreen {
     std::variant<Attract,Transition,Menu> state=Attract{0};
     std::array<unsigned,8> levels{};
     std::array<unsigned,7> fadeOut{},fadeIn{};
-    std::unique_ptr<Gdiplus::Bitmap> load(const tt::ResourceBundle& resources,const std::string& name){
-        resources.bytes(name);
-        const auto path=resources.path(name);
-        auto image=std::make_unique<Gdiplus::Bitmap>(path.wstring().c_str());
+    Image load(const tt::ResourceBundle& resources,const std::string& name){
+        const auto& bytes=resources.bytes(name);
+        if(bytes.size()>std::numeric_limits<UINT>::max())
+            throw std::runtime_error("Title image too large: "+name);
+        std::unique_ptr<IStream,StreamRelease> stream(
+            SHCreateMemStream(reinterpret_cast<const BYTE*>(bytes.data()),UINT(bytes.size())));
+        if(!stream)throw std::runtime_error("Cannot open title image stream: "+name);
+        auto image=std::make_unique<Gdiplus::Bitmap>(stream.get());
         if(image->GetLastStatus()!=Gdiplus::Ok||image->GetWidth()!=320||image->GetHeight()!=224)
-            throw std::runtime_error("Cannot load title image: "+path.u8string());
-        return image;
+            throw std::runtime_error("Cannot load title image: "+name);
+        return {std::move(stream),std::move(image)};
     }
 public:
     unsigned choice=0;
@@ -48,11 +61,11 @@ public:
             if(++menu->idleFrames>=menuIdleFrames)resetAttract();
         }
     }
-    explicit TitleScreen(const tt::fs::path& content){
+    explicit TitleScreen(const tt::ResourceBundle& resources){
         Gdiplus::GdiplusStartupInput input;
         if(Gdiplus::GdiplusStartup(&token,&input,nullptr)!=Gdiplus::Ok)throw std::runtime_error("Cannot initialize title decoder");
         try{
-            const tt::ResourceBundle resources(content);const auto definition=resources.json("opening.json");
+            const auto& definition=resources.json("opening.json");
             tt::json_checks::fields(definition,{"schema","images","channel_levels","menu_transition"});
             if(tt::json_checks::bounded(definition.at("schema"),1)!=1)throw std::runtime_error("Unsupported title presentation schema");
             const auto ordered=[&](const tt::Json& values,auto& target,unsigned maximum){
@@ -68,11 +81,11 @@ public:
             const auto& images=definition.at("images");tt::json_checks::fields(images,{"background","start","continue","attract"});
             background=load(resources,images.at("background"));start=load(resources,images.at("start"));
             continuation=load(resources,images.at("continue"));movie=load(resources,images.at("attract"));
-            const unsigned count=movie->GetFrameCount(&Gdiplus::FrameDimensionTime);
-            const unsigned size=movie->GetPropertyItemSize(PropertyTagFrameDelay);
+            const unsigned count=movie.bitmap->GetFrameCount(&Gdiplus::FrameDimensionTime);
+            const unsigned size=movie.bitmap->GetPropertyItemSize(PropertyTagFrameDelay);
             if(!count||size<sizeof(Gdiplus::PropertyItem))throw std::runtime_error("Title animation timing missing");
             std::vector<uint8_t> property(size);auto* item=reinterpret_cast<Gdiplus::PropertyItem*>(property.data());
-            if(movie->GetPropertyItem(PropertyTagFrameDelay,size,item)!=Gdiplus::Ok||item->length!=count*sizeof(uint32_t))throw std::runtime_error("Invalid title animation timing");
+            if(movie.bitmap->GetPropertyItem(PropertyTagFrameDelay,size,item)!=Gdiplus::Ok||item->length!=count*sizeof(uint32_t))throw std::runtime_error("Invalid title animation timing");
             const auto* delays=static_cast<const uint32_t*>(item->value);uint32_t end=0;
             for(unsigned i=0;i<count;++i){end+=std::max(1u,delays[i]);frameEnds.push_back(end);}
         }catch(...){close();throw;}
@@ -89,13 +102,13 @@ public:
             Gdiplus::Graphics graphics(&target);graphics.Clear(Gdiplus::Color(255,0,0,0));
             graphics.SetInterpolationMode(Gdiplus::InterpolationModeNearestNeighbor);
             const Gdiplus::Rect rect(0,0,320,224);
-            if(menuReady()||(transition&&transition->frame>=fadeIn.front())){graphics.DrawImage(background.get(),rect,0,0,320,224,Gdiplus::UnitPixel);graphics.DrawImage(choice?continuation.get():start.get(),rect,0,0,320,224,Gdiplus::UnitPixel);}
+            if(menuReady()||(transition&&transition->frame>=fadeIn.front())){graphics.DrawImage(background.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);graphics.DrawImage(choice?continuation.bitmap.get():start.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);}
             else{
                 const auto ticks=transition?transition->attractTicks:std::get<Attract>(state).ticks;
                 const auto time=uint32_t((uint64_t(ticks)*100/60)%frameEnds.back());
                 const unsigned index=unsigned(std::upper_bound(frameEnds.begin(),frameEnds.end(),time)-frameEnds.begin());
-                if(index!=shown){if(movie->SelectActiveFrame(&Gdiplus::FrameDimensionTime,index)!=Gdiplus::Ok)throw std::runtime_error("Cannot select title frame");shown=index;}
-                graphics.DrawImage(movie.get(),rect,0,0,320,224,Gdiplus::UnitPixel);
+                if(index!=shown){if(movie.bitmap->SelectActiveFrame(&Gdiplus::FrameDimensionTime,index)!=Gdiplus::Ok)throw std::runtime_error("Cannot select title frame");shown=index;}
+                graphics.DrawImage(movie.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);
             }
         }
         Gdiplus::BitmapData data{};Gdiplus::Rect rect(0,0,320,224);

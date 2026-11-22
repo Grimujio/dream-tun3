@@ -1,14 +1,13 @@
 #pragma once
 #include "tt/audio/requests.hpp"
 #include <optional>
-#include <filesystem>
 #include <memory>
-#include <vector>
 namespace tt {
+class ResourceBundle;
 // Editable, offline-extracted FM register score; no ROM/CPU at runtime.
 class OriginalAudio {
 public:
-    explicit OriginalAudio(const std::filesystem::path& content);
+    explicit OriginalAudio(const ResourceBundle& resources);
     ~OriginalAudio();
     OriginalAudio(const OriginalAudio&)=delete;
     OriginalAudio& operator=(const OriginalAudio&)=delete;
