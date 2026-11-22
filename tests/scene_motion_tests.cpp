@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "source_fixture_bundle.hpp"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -24,8 +25,6 @@ struct WorldScenarioTestAccess {
         world.instances.clear();world.motion.cancel();world.pendingMotion.reset();
         world.scriptWalking=false;world.walkSpeed=2;
         world.freezeWalkAnimation=false;world.disabledAnimationRoles.clear();
-        world.events["roles"]={"hero","guide","later"};
-        world.events["following_roles"]={"hero"};
         auto hero=actor("hero",32,32);hero.followsParty=true;world.instances.place(std::move(hero));
         world.instances.place(actor("guide",32,64));
         world.storyActorNames={"hero","guide","later"};
@@ -123,8 +122,14 @@ struct WorldScenarioTestAccess {
 }
 
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected current compiled resources");
-    tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
+    check(argc==3,"Expected current compiled resources and isolated output");
+    const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
+    auto events=tt::ResourceBundle(source).json("original_events.json");
+    events["roles"]={"hero","guide","later"};
+    events["following_roles"]={"hero"};
+    const auto root=tt::test::sourceFixtureBundle(source,output/"content",
+        {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}});
+    tt::Content content(root);tt::OriginalCombatRules rules(content.combatCatalog());
     tt::SceneActors scene(rules.characterCatalog());
     // Dynamic declaration order and population must not act as identity.
     for(unsigned i=0;i<24;++i)scene.place(actor("background/"+std::to_string(i),0,0,4));

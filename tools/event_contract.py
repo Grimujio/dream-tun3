@@ -64,12 +64,10 @@ def generate(output):
         actual = set(re.findall(r'\bop\s*==\s*"([a-z_]+)"', implementation))
         if expected != actual:
             raise ValueError(f'{path}: missing handlers {sorted(expected - actual)}, undeclared handlers {sorted(actual - expected)}')
-    def fields(operands):
-        return '{' + ', '.join(f'{{"{field}", FieldKind::{kind.title()}}}' for field, kind in operands.items()) + '}'
     rows = ['// Generated from schemas/event_operations.json.']
     for op, entry in sorted(OPERATIONS.items()):
         executor = entry['executor'].title()
-        rows.append(f'{{"{op}", {{EventExecutor::{executor}, {fields(entry["required"])}, {fields(entry["optional"])}}}}},')
+        rows.append(f'{{"{op}", EventExecutor::{executor}}},')
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text('\n'.join(rows)+'\n', encoding='utf-8')
 

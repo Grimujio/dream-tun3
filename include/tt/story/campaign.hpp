@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
 #include "tt/original_inventory.hpp"
+#include <functional>
 #include <map>
 #include <set>
 
@@ -8,8 +9,7 @@ namespace tt {
 // Data and persistent progress only. All event execution uses WorldSession::pollEvent.
 class Campaign {
 public:
-    void load(const Json& progress);
-    bool enabled() const {return definition&&!definition->empty();}
+    explicit Campaign(std::reference_wrapper<const Json> progress);
     void reset();
     bool matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const;
     unsigned variable(const std::string& key) const {return variables.at(key);}
@@ -29,7 +29,7 @@ public:
     Json encode() const;
     void restore(const Json& state);
 private:
-    std::shared_ptr<const Json> definition=std::make_shared<const Json>(Json::object());
+    std::reference_wrapper<const Json> definition;
     std::map<std::string,unsigned> variables;
     std::set<std::string> consumedTriggers;
     std::set<std::string> mapFlags;

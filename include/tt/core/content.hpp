@@ -27,6 +27,7 @@ struct Content {
     const Json& dialogueGlyphRows(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
     const Economy& economy() const;
+    const Json& storyEvents() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
 private:
     friend class ResourceBundle;
@@ -36,6 +37,7 @@ private:
     mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
     mutable std::shared_ptr<const Economy> economyCache;
+    mutable std::shared_ptr<const Json> storyEventsCache;
     mutable std::unique_ptr<std::once_flag> combatOnce=std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const OriginalCombatCatalog> combatCache;
 };

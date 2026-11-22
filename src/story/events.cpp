@@ -32,7 +32,6 @@ void WorldSession::pollEvent() {
 }
 
 bool WorldSession::tryCampaignTrigger(const std::string& on){
-    if(!campaign.enabled())return false;
     const auto& player=leader().position;
     int x=player.x/32,y=player.y/32;
     if(on=="interact"){

@@ -135,8 +135,10 @@ private:
     FieldInteraction interactions;
     BattleInteraction battleInput;
     InterfaceView interfaceView;
-    Json events;
-    Json npcScenes,npcDialogues,mapProgress;
+    const Json& events;
+    const Json& npcScenes;
+    const Json& npcDialogues;
+    const Json& mapProgress;
     const std::shared_ptr<const Json> mapTriggerDefinitions;
     Campaign campaign;
     Json battleOutcomes=Json::object();
@@ -232,7 +234,6 @@ private:
     void applyNamedActorState(const Json& instruction);
     void releaseNamedActors(const Json& instruction);
     void beginReaction(ReactionKind kind,const std::vector<std::array<int,2>>& positions);
-    void validateStoryContent() const;
     void applySceneParticipants(const Json& instruction);
     void restoreRetainedParty();
     void recruitForEvent(CharacterId id,bool inheritLeader=false);

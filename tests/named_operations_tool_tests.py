@@ -6,9 +6,37 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from event_operations import EventOperations
+from event_contract import validate_event_node
+from resource_build import validate_story_graphs
 
 
 class NamedAnimationCompilerTests(unittest.TestCase):
+    def test_operand_shape_rejected_at_compile_boundary(self):
+        move = {'op': 'move_actors', 'next': 'end', 'space': 'grid', 'speed': 2, 'targets': []}
+        validate_event_node(move, 'fixture/move')
+        for broken in (
+            {**move, 'targets': True},
+            {key: value for key, value in move.items() if key != 'speed'},
+            {**move, 'unexpected': 0},
+        ):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                validate_event_node(broken, 'fixture/move')
+
+    def test_conditional_movement_requires_a_declared_cast(self):
+        move = {'op': 'move_roles', 'next': 'end', 'space': 'grid', 'paths': [], 'follow_formation': True,
+                'participants': [{'when': True, 'operation': {
+                    'op': 'move_actor', 'actor': 'fixture/guest', 'position': [1, 0, 4]}}]}
+        nodes = {'move': move, 'end': {'op': 'end'}}
+        documents = {'original_events.json': {
+            'schema': 4, 'nodes': nodes, 'campaign': {'triggers': []}, 'entries': {}}}
+        with self.assertRaisesRegex(ValueError, 'conditional movement has no conditional cast for fixture/guest'):
+            validate_story_graphs(documents, {})
+        nodes['cast'] = {'op': 'stage_roles', 'next': 'move', 'actors': [],
+                         'participants': [{'when': True, 'operation': {
+                             'op': 'place_actor', 'actor': 'fixture/guest', 'position': [0, 0, 0],
+                             'reference': {'kind': 'character', 'id': 8}}}]}
+        validate_story_graphs(documents, {})
+
     def source(self, mainline):
         return {'package': 'fixture', 'characters': {'hero': 8}, 'maps': {}, 'npcs': {'sprite': 12},
                 'npc_placements': {'placed': {'npc': 'sprite'}},

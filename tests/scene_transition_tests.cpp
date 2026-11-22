@@ -10,11 +10,6 @@ struct WorldScenarioTestAccess {
     }
     static void action(WorldSession& w,const Json& ins){std::string next;if(!w.executeEventAction(ins,0,next))throw std::runtime_error("Unknown fixture action");}
     static void dialogueThenBattle(WorldSession& world){
-        world.events["dialogues"]["flow.message"]={{"segments",Json::array({{{"end_event",0},{"tokens",Json::array()}}})}};
-        world.events["nodes"]["flow.dialogue"]={{"op","message"},{"next","flow.battle"},{"dialogue","flow.message"}};
-        world.events["nodes"]["flow.battle"]={{"op","battle"},{"value",0},{"next","flow.end"},
-            {"outcomes",{{"victory","flow.end"},{"defeat","flow.end"}}}};
-        world.events["nodes"]["flow.end"]={{"op","end"}};
         world.node="flow.dialogue";
         world.eventRunning=world.eventReady=true;
     }
@@ -35,7 +30,6 @@ struct WorldScenarioTestAccess {
     }
     static Json live(const WorldSession& w){return {{"world",w.observe()},{"scene",w.scene.metadata},{"layout",w.scene.layout},{"attributes",w.terrain.sourceAttributes()},{"generation",w.instances.generation()},{"party",w.roster.encode()},{"cast",bool(w.nativeCastBase)}};}
     static auto& pending(WorldSession& w){return w.preparedScene;}
-    static auto& npcMaps(WorldSession& w){return w.npcScenes["maps"];}
     static void cast(WorldSession& w){w.stageNativeCast(Json::array({{{"op","place_actor"},{"actor","fixture.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{96,128,0}}}}));}
     static Json metadata(const WorldSession& w){return w.scene.metadata;}
     static Json position(const WorldSession& w){return {w.leader().position.x,w.leader().position.y};}
@@ -45,11 +39,21 @@ struct WorldScenarioTestAccess {
 namespace {
 void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid transition accepted");}
+tt::Json flowFixture(const tt::ResourceBundle& resources){
+    auto events=resources.json("original_events.json");
+    events["dialogues"]["flow.message"]={{"segments",tt::Json::array({{{"end_event",0},{"tokens",tt::Json::array()}}})}};
+    events["nodes"]["flow.dialogue"]={{"op","message"},{"next","flow.battle"},{"dialogue","flow.message"}};
+    events["nodes"]["flow.battle"]={{"op","battle"},{"value",0},{"next","flow.end"},
+        {"outcomes",{{"victory","flow.end"},{"defeat","flow.end"}}}};
+    events["nodes"]["flow.end"]={{"op","end"}};
+    return {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}};
+}
 }
 int main(int argc,char** argv){try{
     check(argc==4,"Expected candidate, current source fixture and isolated output");
+    const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[3]);
     const auto fixture=tt::readJson(tt::fs::u8path(argv[2]));
-    const auto root=tt::test::sourceFixtureBundle(tt::fs::u8path(argv[1]),tt::fs::u8path(argv[3])/"content",fixture);
+    const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     tt::Content content(root);tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;Access::prepare(world);
     Access::action(world,{{"op","scene_overlay"},{"kind","door"}});Access::cast(world);
     const auto before=Access::live(world);const auto pixels=world.render();
@@ -64,10 +68,19 @@ int main(int argc,char** argv){try{
     rejects([&]{Access::action(world,{{"op","commit_scene"}});});
     check(Access::pending(world)&&Access::live(world)==before&&world.render()==pixels,"Metadata failure partially published transition");
     Access::pending(world)->scene.metadata=metadata;
-    auto& maps=Access::npcMaps(world);const auto npcs=maps.at("512");maps.erase("512");
-    rejects([&]{Access::action(world,{{"op","commit_scene"}});});
-    check(Access::pending(world)&&Access::live(world)==before&&world.render()==pixels,"NPC failure partially published transition");
-    maps["512"]=npcs;
+    {
+        auto npcScenes=tt::ResourceBundle(root).json("npc_scenes.json");
+        check(npcScenes.at("maps").erase("512")==1,"Missing NPC setup fixture");
+        const auto invalid=tt::test::sourceFixtureBundle(root,output/"missing-npc",
+            {{"schema",2},{"resources",{{"npc_scenes.json",std::move(npcScenes)}}}});
+        tt::Content invalidContent(invalid);tt::WorldSession candidate(invalidContent);Access::prepare(candidate);
+        Access::action(candidate,{{"op","prepare_scene"},{"map",512},{"visual",512}});
+        const auto beforeNpc=Access::live(candidate);
+        const auto beforeNpcPixels=candidate.render();
+        rejects([&]{Access::action(candidate,{{"op","commit_scene"}});});
+        check(Access::pending(candidate)&&Access::live(candidate)==beforeNpc&&candidate.render()==beforeNpcPixels,
+              "NPC failure partially published transition");
+    }
     Access::moving(world,true);const auto moving=Access::live(world);
     rejects([&]{Access::action(world,{{"op","commit_scene"}});});
     check(Access::live(world)==moving&&Access::pending(world),"Movement refusal altered transition");Access::moving(world,false);
@@ -86,7 +99,8 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","commit_scene"}});
     check(world.observe().at("camera")==camera&&Access::position(world)==position,"Current-scene refresh reapplied entry placement");
     // The transition fixture has a ready trigger that intentionally outranks menu entry.
-    tt::Content base(tt::fs::u8path(argv[1]));
+    const auto flowRoot=tt::test::sourceFixtureBundle(source,output/"flow",flowFixture(tt::ResourceBundle(source)));
+    tt::Content base(flowRoot);
     tt::WorldSession flow(base);Access::prepare(flow);
     const auto origin=Access::position(flow);
     flow.step(tt::InputAction::Menu);

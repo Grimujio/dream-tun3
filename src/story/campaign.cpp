@@ -3,16 +3,12 @@
 #include <algorithm>
 
 namespace tt {
-void Campaign::load(const Json& progress){
-    json_checks::fields(progress,{"state","triggers"});
-    if(!progress.at("state").is_object()||!progress.at("triggers").is_array())
-        throw std::runtime_error("Invalid chapter progress declaration");
-    definition=std::make_shared<const Json>(progress);
+Campaign::Campaign(std::reference_wrapper<const Json> progress):definition(progress){
     reset();
 }
 
 void Campaign::reset(){
-    variables=enabled()?definition->at("state").get<decltype(variables)>():decltype(variables){};
+    variables=definition.get().at("state").get<decltype(variables)>();
     consumedTriggers.clear();
     mapFlags.clear();
     conversationStages.clear();
@@ -57,8 +53,7 @@ void Campaign::incrementVariable(const std::string& key,unsigned amount){
 }
 
 std::string Campaign::trigger(const std::string& on,unsigned map,int x,int y,const PartyRoster& party,const OriginalInventory& inventory){
-    if(!enabled())return {};
-    for(const auto& row:definition->at("triggers")){
+    for(const auto& row:definition.get().at("triggers")){
         const auto key=row.at("name").get<std::string>();
         if(row.at("on")!=on||row.at("map")!=map||(row.at("once").get<bool>()&&triggerConsumed(key))||!matches(row.at("when"),party,inventory))continue;
         if(row.contains("at")&&(row.at("at")[0]!=x||row.at("at")[1]!=y))continue;
@@ -80,7 +75,7 @@ void Campaign::restore(const Json& state){
         json_checks::bounded(entry.value(),65535);
     }
     std::set<std::string> known,restored;
-    for(const auto& trigger:definition->value("triggers",Json::array()))
+    for(const auto& trigger:definition.get().at("triggers"))
         if(trigger.at("once").get<bool>())known.insert(trigger.at("name").get<std::string>());
     if(!state.at("consumed").is_array()||state.at("consumed").size()>known.size())
         throw std::runtime_error("Invalid campaign trigger checkpoint");

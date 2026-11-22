@@ -26,14 +26,8 @@ int main(int argc,char** argv){try{
     const auto source=tt::fs::u8path(argv[1]);const auto definition=tt::readJson(tt::fs::u8path(argv[2])/"definition.json");
     const auto& nodes=definition.at("resources").at("original_events.json").at("nodes");
     const auto& move=nodes.at(u8"主线/主线扩展/并行");
-    check(tt::validateEventNodeShape(move)=="move_actors"&&tt::eventExecutor("move_actors")==tt::EventExecutor::Event,
+    check(move.at("op")=="move_actors"&&tt::eventExecutor("move_actors")==tt::EventExecutor::Event,
           "Generated movement contract did not match the compiled story");
-    auto invalid=move;invalid["targets"]=true;
-    rejects([&]{tt::validateEventNodeShape(invalid);});
-    invalid=move;invalid.erase("speed");
-    rejects([&]{tt::validateEventNodeShape(invalid);});
-    invalid=move;invalid["unexpected"]=0;
-    rejects([&]{tt::validateEventNodeShape(invalid);});
     const auto output=tt::fs::u8path(argv[3]);
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     const auto originalNodes=tt::ResourceBundle(source).json("original_events.json").at("nodes");

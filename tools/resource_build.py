@@ -95,7 +95,7 @@ def compile_declarations(source, files, documents):
 
 
 def compile_story_project(source, files, documents, chapter=None):
-    from character_packages import read_character_manifest
+    from character_packages import read_character_manifest, read_source
     from story_chapters import load_chapters
     from event_linker import EventLinker
     from event_rewards import validate_rewards
@@ -359,6 +359,8 @@ def validate_story_graphs(documents, files):
     if events['schema'] != 4:
         raise ValueError('original_events.json: expected chapter event schema 4')
     targets = events['nodes']
+    participant_cast = {}
+    participant_movements = {}
     for key, node in targets.items():
         location = f'original_events.json/nodes/{key}'
         validate_event_node(node, location)
@@ -366,6 +368,18 @@ def validate_story_graphs(documents, files):
             if target not in targets:
                 raise ValueError(f'{location}: unknown event target {target!r}')
         validate_event_scene(node, files, location)
+        for participant in node.get('participants', []):
+            operation = participant['operation']
+            actor = operation['actor']
+            if operation['op'] == 'place_actor':
+                reference = operation['reference']
+                if participant_cast.setdefault(actor, reference) != reference:
+                    raise ValueError(f'{location}: inconsistent conditional cast reference for {actor}')
+            else:
+                participant_movements[actor] = location
+    for actor, location in participant_movements.items():
+        if actor not in participant_cast:
+            raise ValueError(f'{location}: conditional movement has no conditional cast for {actor}')
     for trigger in events['campaign']['triggers']:
         if trigger['entry'] not in targets:
             raise ValueError(f"Unknown trigger node: {trigger['name']}")

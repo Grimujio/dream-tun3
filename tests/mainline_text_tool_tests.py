@@ -4,10 +4,21 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from mainline_text import compile_segment
+from mainline_text import compile_dialogue, compile_segment
 
 
 class MainlineTextTests(unittest.TestCase):
+    def test_conditional_dialogue_validates_mode_and_reference_during_compile(self):
+        origin = {'package': 'fixture', 'characters': {'hero': 8}}
+        profile = {'segments': [{'text': '甲', 'end_event': 0}]}
+        variant = {'when': {'in_party': 'hero'}, 'mode': 'insert', 'before': 0, 'turns': [{'text': '乙'}]}
+        for invalid, message in (
+            ({**variant, 'mode': 'unknown'}, 'conditional dialogue replacement'),
+            ({**variant, 'when': {'in_party': 'missing'}}, 'Unknown condition character'),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                compile_dialogue({**profile, 'variants': [invalid]}, origin, None, {}, 'fixture/dialogue')
+
     def test_plaintext_preserves_callback_and_metadata(self):
         original = {'end_event': 78, 'speaker_id': 4, 'tokens': [{'type': 'newline'}]}
         bank = {}

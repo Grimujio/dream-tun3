@@ -1,6 +1,6 @@
 #include "tt/world/session.hpp"
-#include "tt/story/event_schema.hpp"
 #include "inventory_fixture.hpp"
+#include "source_fixture_bundle.hpp"
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
@@ -8,7 +8,7 @@
 namespace tt {
 struct WorldScenarioTestAccess {
     static const SceneActor& leader(const WorldSession& world){return world.leader();}
-    static void message(WorldSession& world,const Json& profile){world.events["dialogues"]["fixture.message"]=profile;action(world,{{"op","message"},{"dialogue","fixture.message"}});}
+    static void message(WorldSession& world){action(world,{{"op","message"},{"dialogue","fixture.message"}});}
     static void fresh(WorldSession& w){
         // Constructed action context, not a route or a modified production resource.
         w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
@@ -149,9 +149,10 @@ struct WorldScenarioTestAccess {
     static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}
     static std::string conversation(const WorldSession& w,const std::string& group){return w.storyProgress().conversationStage(group,conversations(w).at(group));}
     static Json visibleNpcs(const WorldSession& w){Json result=Json::array();for(const auto& actor:w.instances.snapshot().actors)if(actor.reference.kind==SceneActorKind::Npc)result.push_back(actor.name);return result;}
-    static void program(WorldSession& w,const Json& nodes,const std::string& entry){
-        for(const auto& node:nodes)validateEventNodeShape(node);
-        w.events["nodes"].update(nodes);w.node=entry;w.eventRunning=w.eventReady=true;
+    static void program(WorldSession& w,const std::string& entry){w.node=entry;w.eventRunning=w.eventReady=true;}
+    static bool sharesStory(const WorldSession& a,const WorldSession& b){
+        return &a.events==&b.events && &a.npcScenes==&b.npcScenes &&
+               &a.npcDialogues==&b.npcDialogues && &a.mapProgress==&b.mapProgress;
     }
     static void poll(WorldSession& w){w.pollEvent();}
     static bool running(const WorldSession& w){return w.eventRunning;}
@@ -160,12 +161,30 @@ struct WorldScenarioTestAccess {
 namespace {
 void check(bool ok,const char* text){if(!ok)throw std::runtime_error(text);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid event domain action accepted");}
+
+tt::Json storyFixture(const tt::ResourceBundle& resources){
+    auto events=resources.json("original_events.json");
+    const auto counter=events.at("campaign").at("state").begin().key();
+    const auto& conversations=resources.json("npc_dialogues.json").at("groups");
+    events["dialogues"]["fixture.message"]=conversations.begin().value().at("profiles").begin().value();
+    events["nodes"].update(tt::Json{
+        {"component.condition",{{"op","condition"},{"when",{{"state",{{"name",counter},{"equals",0}}}}},{"yes","component.yes"},{"no","component.no"},{"next","component.done"}}},
+        {"component.select",{{"op","select"},{"targets",{{"0","component.yes"},{"1","component.no"}}}}},
+        {"component.loop",{{"op","jump"},{"next","component.loop"}}},
+        {"component.yes",{{"op","set_variable"},{"key",counter},{"value",1},{"next","component.done"}}},
+        {"component.no",{{"op","set_variable"},{"key",counter},{"value",2},{"next","component.done"}}},
+        {"component.done",{{"op","end"}}}});
+    return {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}};
+}
 }
 int main(int argc,char** argv){try{
-    check(argc==2||argc==3,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::ResourceBundle resources(content.root);
+    check(argc==3||argc==4,"Expected current compiled content, isolated output and optional screenshot");
+    const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
+    const auto root=tt::test::sourceFixtureBundle(source,output/"content",storyFixture(tt::ResourceBundle(source)));
+    tt::Content content(root);const tt::ResourceBundle resources(content);
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
     Access::dialoguePacing(world);const auto mapImage=Access::worldMapControls(world);
-    if(argc==3){std::ofstream image(argv[2],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
+    if(argc==4){std::ofstream image(argv[3],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
     Access::fieldFollowers(world);
     Access::fieldEncounterTransition(world);
     Access::andingCast(world);
@@ -235,38 +254,35 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",tt::Json::array()}});
     Access::fresh(world);
     const auto counter=Access::variables(world).begin().key();
+    tt::WorldSession independentSession(content);
+    const auto independentState=Access::variables(independentSession);
+    check(Access::sharesStory(world,independentSession),"Sessions copied the same static story resources");
     Access::action(world,{{"op","set_variable"},{"key",counter},{"value",7}});Access::action(world,{{"op","increment_variable"},{"key",counter},{"value",2}});
     check(Access::variables(world).at(counter)==9,"Named campaign counter did not set/increment");
+    check(Access::variables(independentSession)==independentState,"A shared story resource leaked session progress");
     const auto variables=Access::variables(world);rejects([&]{Access::action(world,{{"op","set_variable"},{"key","undeclared"},{"value",1}});});check(Access::variables(world)==variables,"Unknown variable changed declared counters");
-    const tt::Json program={
-        {"component.condition",{{"op","condition"},{"when",{{"state",{{"name",counter},{"equals",0}}}}},{"yes","component.yes"},{"no","component.no"},{"next","component.done"}}},
-        {"component.yes",{{"op","set_variable"},{"key",counter},{"value",1},{"next","component.done"}}},
-        {"component.no",{{"op","set_variable"},{"key",counter},{"value",2},{"next","component.done"}}},
-        {"component.done",{{"op","end"}}}};
     for(unsigned start:{0u,1u}){
-        Access::action(world,{{"op","set_variable"},{"key",counter},{"value",start}});Access::program(world,program,"component.condition");
+        Access::action(world,{{"op","set_variable"},{"key",counter},{"value",start}});Access::program(world,"component.condition");
         for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
         check(!Access::running(world)&&Access::variables(world).at(counter)==(start?2:1),"Scheduler did not execute the selected condition arm");
     }
-    auto selection=program;selection.erase("component.condition");
-    selection["component.select"]={{"op","select"},{"targets",{{"0","component.yes"},{"1","component.no"}}}};
     for(unsigned facing:{0u,1u}){
         Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",facing*4}});Access::action(world,{{"op","read_facing"}});
-        Access::program(world,selection,"component.select");for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
+        Access::program(world,"component.select");for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
         check(!Access::running(world)&&Access::variables(world).at(counter)==(facing?2:1),"Selector did not execute its declared arm");
     }
     Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",8}});Access::action(world,{{"op","read_facing"}});
-    Access::program(world,selection,"component.select");const auto selectedState=Access::variables(world);
+    Access::program(world,"component.select");const auto selectedState=Access::variables(world);
     rejects([&]{Access::poll(world);});check(Access::variables(world)==selectedState,"Unknown selector arm changed named state");
-    Access::program(world,{{"component.loop",{{"op","jump"},{"next","component.loop"}}}},"component.loop");
+    Access::program(world,"component.loop");
     const auto loopState=Access::variables(world);rejects([&]{Access::poll(world);});check(Access::variables(world)==loopState,"Instruction budget guard altered named progress");
     Access::fresh(world);
     const tt::Json grant={{"op","grant_item"},{"value",1},{"success","awarded"},{"failure","full"}};
     check(Access::action(world,grant)=="awarded"&&Access::quantity(world,1)==1,"Grant did not follow its success branch");
     Access::fullBag(world);const auto full=Access::quantity(world,1);
     check(Access::action(world,grant)=="full"&&Access::quantity(world,1)==full,"Full bag grant changed stock or followed success");
-    Access::fresh(world);const auto profile=Access::conversations(world).begin().value().at("profiles").begin().value();
-    Access::message(world,profile);check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
+    Access::fresh(world);
+    Access::message(world);check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
     for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});
     check(!world.talking(),"Authored dialogue did not return cleanly");
     Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
