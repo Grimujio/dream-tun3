@@ -206,6 +206,8 @@ def validate_psg(doc, sample_count):
 def compiled_scores(source):
     manifest=read_json(source/'manifest.json')
     if manifest.get('schema')!=2 or 'source_rom_sha256' in manifest:raise ValueError('Invalid audio manifest schema')
+    parameters = read_json(source.parent / 'documents/json/assets/audio' / manifest['pcm_parameters'])
+    parameter_writes = {track['command']: track['writes'] for track in parameters['tracks']}
     for t in manifest['tracks']:
         d=read_json(safe(source,t['file']))
         if d['schema']!=2 or 'source_rom_sha256' in d or not 2<=d['frames']<=18001 or not 0<=d['loop_frame']<d['frames']-1:raise ValueError(f'{t["file"]}: invalid loop/duration')
@@ -223,6 +225,19 @@ def compiled_scores(source):
                 elif not 0<=row[1]<=255 or (row[1] and not row[1]&127) or not 0<=row[2]<=4:raise ValueError('Invalid sequenced PCM request')
             d[target_field]=rows
         if len(d['register_writes'])>200000:raise ValueError('FM write budget exceeded')
+        fm = d['register_writes']
+        pcm = d['pcm_requests']
+        if fm[:3] != [[0, 0, 0x26, 255], [0, 0, 0x27, 0x2f], [0, 0, 0x2b, 128]]:
+            raise ValueError(f'{t["file"]}: invalid captured FM initialization')
+        if pcm[:2] != [[0, 0, 0], [0, 1, 0]]:
+            raise ValueError(f'{t["file"]}: invalid captured PCM selection')
+        ticks = sorted({frame for frame, port, register, _ in fm if frame and port == 0 and register == 0x27})
+        loop_tick = next((index for index, frame in enumerate(ticks) if frame > d['loop_frame']), None)
+        if loop_tick is None:
+            raise ValueError(f'{t["file"]}: missing timer updates at loop boundary')
+        d.update(schema=3, cold_fm=[row[1:] for row in fm[:3]], register_writes=fm[3:],
+                 selection_pcm=pcm[1][1], pcm_requests=pcm[2:], tick_frames=ticks, loop_tick=loop_tick,
+                 parameter_start=int(parameter_writes[t['command']][:1] == [[0, 0]]))
         t['frames']=d['frames'];t['loop_frame']=d['loop_frame'];t['writes']=len(d['register_writes'])
         yield 'assets/audio/'+t['file'],d
     yield 'assets/audio/manifest.json',manifest

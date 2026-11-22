@@ -15,7 +15,7 @@ struct OriginalAudio::Impl {
     struct Write {unsigned frame,port,reg,value;};
     struct PcmRequest {unsigned frame,code,volume;};
     struct ParameterWrite {unsigned frame,value;};
-    struct Score {unsigned frames=0,loop=0,loopTick=0;std::vector<Write> writes;std::vector<PcmRequest> pcm;std::vector<ParameterWrite> parameters;std::vector<unsigned> ticks;bool legacyPcmPrologue=false,legacyFmPrologue=false;};
+    struct Score {unsigned frames=0,loopTick=0,parameterStart=0,selectionPcm=0;std::vector<Write> coldFm,writes;std::vector<PcmRequest> pcm;std::vector<ParameterWrite> parameters;std::vector<unsigned> ticks;};
     struct Track {std::string resource;unsigned frames,loop;std::vector<ParameterWrite> parameters;};
     ResourceBundle resources;
     OriginalPcm pcm;
@@ -102,10 +102,10 @@ struct OriginalAudio::Impl {
             const auto& track=found->second;
             const auto& data=resources.json(track.resource);
             Score parsed;
-            if(data.at("schema")!=2||data.contains("source_rom_sha256")||data.at("command")!=unsigned(id)
+            if(data.at("schema")!=3||data.contains("source_rom_sha256")||data.at("command")!=unsigned(id)
                ||data.at("frames")!=track.frames||data.at("loop_frame")!=track.loop)
                 throw ResourceError(track.resource+": score does not match the music catalog");
-            parsed.frames=track.frames;parsed.loop=track.loop;parsed.parameters=track.parameters;
+            parsed.frames=track.frames;parsed.parameters=track.parameters;
             if(!data.at("register_writes").is_array()||data.at("register_writes").size()>200000)
                 throw ResourceError(track.resource+": invalid FM register writes");
             unsigned previous=0;
@@ -115,7 +115,13 @@ struct OriginalAudio::Impl {
                 if(w.frame<previous||w.frame>=parsed.frames||w.port>1||w.reg>255||w.value>255)throw std::runtime_error("Invalid FM register data");
                 previous=w.frame;parsed.writes.push_back(w);
             }
-            if(parsed.writes.size()>=3){const auto& a=parsed.writes[0];const auto& b=parsed.writes[1];const auto& c=parsed.writes[2];parsed.legacyFmPrologue=a.frame==0&&a.port==0&&a.reg==0x26&&a.value==255&&b.frame==0&&b.port==0&&b.reg==0x27&&b.value==0x2f&&c.frame==0&&c.port==0&&c.reg==0x2b&&c.value==128;}
+            const auto& coldFm=data.at("cold_fm");
+            if(!coldFm.is_array()||coldFm.size()>256)throw ResourceError(track.resource+": invalid FM initialization");
+            using json_checks::bounded;
+            for(const auto& r:coldFm){
+                if(!r.is_array()||r.size()!=3)throw ResourceError(track.resource+": invalid FM initialization row");
+                parsed.coldFm.push_back({0,unsigned(bounded(r[0],1)),unsigned(bounded(r[1],255)),unsigned(bounded(r[2],255))});
+            }
             previous=0;
             for(const auto& r:data.at("pcm_requests")){
                 if(!r.is_array()||r.size()!=3)throw std::runtime_error("Invalid PCM score row");
@@ -123,27 +129,29 @@ struct OriginalAudio::Impl {
                 if(request.frame<previous||request.frame>=parsed.frames||!pcm.supportsCode(request.code)||request.volume>4)throw ResourceError(track.resource+": invalid PCM score request or unknown sample");
                 previous=request.frame;parsed.pcm.push_back(request);
             }
-            if(parsed.pcm.size()>=2){const auto& a=parsed.pcm[0];const auto& b=parsed.pcm[1];parsed.legacyPcmPrologue=a.frame==0&&a.code==0&&a.volume==0&&b.frame==0&&b.code==1&&b.volume==0;}
-            if(parsed.legacyFmPrologue){
-                // Each original Timer B update acknowledges register27. Keep
-                // these musical updates separate from their cold60Hz capture
-                // positions, so a warm request can inherit the timer remainder.
-                // The final capture frame establishes the repeated driver
-                // state after performing its writes; it must execute once.
-                for(const auto& w:parsed.writes)if(w.frame&&w.frame<parsed.frames&&w.port==0&&w.reg==0x27&&(parsed.ticks.empty()||parsed.ticks.back()!=w.frame))parsed.ticks.push_back(w.frame);
-                parsed.loopTick=unsigned(std::lower_bound(parsed.ticks.begin(),parsed.ticks.end(),parsed.loop+1)-parsed.ticks.begin());
-                if(parsed.ticks.empty()||parsed.loopTick>=parsed.ticks.size())throw std::runtime_error("Invalid FM timer loop");
+            parsed.selectionPcm=unsigned(bounded(data.at("selection_pcm"),255));
+            if(!pcm.supportsCode(parsed.selectionPcm))throw ResourceError(track.resource+": invalid PCM selection");
+            parsed.parameterStart=unsigned(bounded(data.at("parameter_start"),parsed.parameters.size()));
+            const auto& ticks=data.at("tick_frames");
+            if(!ticks.is_array()||ticks.empty())throw ResourceError(track.resource+": missing timer updates");
+            previous=0;
+            for(const auto& tick:ticks){
+                const auto frame=unsigned(bounded(tick,parsed.frames-1));
+                if(frame<=previous)throw ResourceError(track.resource+": unordered timer updates");
+                parsed.ticks.push_back(frame);
+                previous=frame;
             }
+            parsed.loopTick=unsigned(bounded(data.at("loop_tick"),parsed.ticks.size()-1));
             cache.emplace(id,std::move(parsed));
         }
         const bool warm=score!=nullptr;
         effects.onMusicRequest();score=&cache.at(id);current=id;frame=row=pcmRow=parameterRow=scoreTick=0;
-        if(!warm){frameSamples=0;phase=0;sample={};chip=std::make_unique<ymfm::ym2612>(interface);chip->reset();write(0,0x2a,128);skipTimerAdvance=true;}
-        else if(score->legacyFmPrologue)row=3;
-        // The first three legacy FM rows are global Timer B/DAC setup, not
-        // music selection. A warm request preserves chip/envelope/sample-clock
-        // state and the pending timer tick. Its update cadence uses the actual
-        // inherited Timer B remainder rather than restarting a cold score.
+        if(!warm){
+            frameSamples=0;phase=0;sample={};chip=std::make_unique<ymfm::ym2612>(interface);chip->reset();
+            write(0,0x2a,128);skipTimerAdvance=true;
+            for(const auto& w:score->coldFm)write(w.port,w.reg,w.value);
+        }
+        parameterRow=score->parameterStart;
         applyScoreFrame(true);
     }
     void flushEffects(){
@@ -152,39 +160,22 @@ struct OriginalAudio::Impl {
     }
     void applyScoreFrame(bool selecting=false){
         while(row<score->writes.size()&&score->writes[row].frame<=frame){const auto& w=score->writes[row++];write(w.port,w.reg,w.value);}
-        if(selecting&&score->legacyPcmPrologue){
-            // Legacy frame0 includes global hardware initialization (code0,
-            // parameter0) followed by the music request's code1-only write.
-            // Initialization belongs to stop/reset, not every track switch.
-            pcmRow=2;pcm.request(1);
-            if(!score->parameters.empty()&&score->parameters[0].frame==0&&score->parameters[0].value==0)parameterRow=1;
-        }
+        if(selecting)pcm.request(score->selectionPcm);
         while(parameterRow<score->parameters.size()&&score->parameters[parameterRow].frame<=frame){const auto& p=score->parameters[parameterRow++];pcm.setAttenuation(p.value);}
         while(pcmRow<score->pcm.size()&&score->pcm[pcmRow].frame<=frame){const auto& r=score->pcm[pcmRow++];pcm.request(r.code,r.volume);}
     }
     void beginFrame(){
         if(score){
-            if(score->legacyFmPrologue){
-                if(skipTimerAdvance)skipTimerAdvance=false;
-                else if(timerControl&2){timerElapsed+=7670454;uint64_t period=uint64_t(256-timerValue)*16*144*60;if(timerElapsed>=period){timerElapsed%=period;if(timerControl&8)timerFlag=true;}}
-                if(timerFlag){
-                    if(scoreTick>=score->ticks.size()){
-                        scoreTick=score->loopTick;unsigned restart=score->ticks[scoreTick];
-                        row=unsigned(std::lower_bound(score->writes.begin(),score->writes.end(),restart,[](const Write& w,unsigned f){return w.frame<f;})-score->writes.begin());
-                        pcmRow=unsigned(std::lower_bound(score->pcm.begin(),score->pcm.end(),restart,[](const PcmRequest& w,unsigned f){return w.frame<f;})-score->pcm.begin());
-                        parameterRow=unsigned(std::lower_bound(score->parameters.begin(),score->parameters.end(),restart,[](const ParameterWrite& w,unsigned f){return w.frame<f;})-score->parameters.begin());
-                    }
-                    frame=score->ticks[scoreTick++];applyScoreFrame();
+            if(skipTimerAdvance)skipTimerAdvance=false;
+            else if(timerControl&2){timerElapsed+=7670454;uint64_t period=uint64_t(256-timerValue)*16*144*60;if(timerElapsed>=period){timerElapsed%=period;if(timerControl&8)timerFlag=true;}}
+            if(timerFlag){
+                if(scoreTick>=score->ticks.size()){
+                    scoreTick=score->loopTick;unsigned restart=score->ticks[scoreTick];
+                    row=unsigned(std::lower_bound(score->writes.begin(),score->writes.end(),restart,[](const Write& w,unsigned f){return w.frame<f;})-score->writes.begin());
+                    pcmRow=unsigned(std::lower_bound(score->pcm.begin(),score->pcm.end(),restart,[](const PcmRequest& w,unsigned f){return w.frame<f;})-score->pcm.begin());
+                    parameterRow=unsigned(std::lower_bound(score->parameters.begin(),score->parameters.end(),restart,[](const ParameterWrite& w,unsigned f){return w.frame<f;})-score->parameters.begin());
                 }
-            }else{
-            if(frame>=score->frames-1){
-                frame=score->loop+1;
-                row=unsigned(std::lower_bound(score->writes.begin(),score->writes.end(),frame,[](const Write& w,unsigned f){return w.frame<f;})-score->writes.begin());
-                pcmRow=unsigned(std::lower_bound(score->pcm.begin(),score->pcm.end(),frame,[](const PcmRequest& w,unsigned f){return w.frame<f;})-score->pcm.begin());
-                parameterRow=unsigned(std::lower_bound(score->parameters.begin(),score->parameters.end(),frame,[](const ParameterWrite& w,unsigned f){return w.frame<f;})-score->parameters.begin());
-            }
-            applyScoreFrame();
-            ++frame;
+                frame=score->ticks[scoreTick++];applyScoreFrame();
             }
         }
         effects.step();for(auto value:effects.writes)psg.write(value);flushEffects();

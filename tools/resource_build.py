@@ -44,7 +44,7 @@ def source_data(source, cache=None):
         ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
         ('documents', ('documents',), lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
-        ('scores', ('scores',), lambda: compiled_scores(source/'scores')),
+        ('scores', ('scores', 'documents'), lambda: compiled_scores(source/'scores')),
     )
     files, documents = {}, {}
     for category, roots, read in groups:
@@ -304,7 +304,8 @@ def validate_audio_catalogues(documents, files):
     for name in documents:
         if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
             doc=documents[name]
-            if type(doc.get('schema')) is not int or doc['schema']!=2 or 'source_rom_sha256' in doc:
+            is_score = name.startswith('assets/audio/') and 'register_writes' in doc
+            if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2) or 'source_rom_sha256' in doc:
                 raise ValueError(f'{name}: invalid audio resource schema')
     samples=pcm_descriptors(documents['original_pcm.json'])
     validate_psg(documents['original_psg.json'],len(samples))
@@ -325,6 +326,7 @@ def validate_audio_catalogues(documents, files):
         if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
         score=documents[target]
         if score['command']!=track['command']:raise ValueError(f'{target}: score command mismatch')
+        validate_pcm_code(score['selection_pcm'],len(samples),f'{target}/selection_pcm')
         for position,row in enumerate(score['pcm_requests']):
             location=f'{target}/pcm_requests/{position}'
             if (not isinstance(row,list) or len(row)!=3 or any(type(value) is not int for value in row)
