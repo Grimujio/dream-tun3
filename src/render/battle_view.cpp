@@ -14,7 +14,7 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c.characterResources()),
      overlays(definitions.at("presentation")){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
-    if(definitions.at("schema")!=3)throw std::runtime_error("Invalid battle art schema");
+    if(definitions.at("schema")!=4)throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
     // The presentation document retains its original layout and animation data.
     const auto interface=ResourceBundle(c).json("original_interface.json");
@@ -169,7 +169,10 @@ void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink
     const auto& rows=content.dialogueGlyphRows(glyph?glyph:0x13000);
     for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=unsigned(std::stoul(rows.at((t/2)*8+y).get<std::string>(),nullptr,16));for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?ink:paper)<<4|((bits&(1u<<(shift-1)))?ink:paper));}}
 }
-unsigned OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{return setup.units.at(slot).ally?definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<unsigned>():0x805e;}
+SoundId OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
+    if(!setup.units.at(slot).ally)return SoundId::EnemyAttack;
+    return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<SoundId>();
+}
 bool OriginalBattleView::busy()const{
     if((skillPlayback&&skillPlayback->active())||overlays.hasPopups())return true;
     for(unsigned i=0;i<8;++i)if(effects[i].active||hurtPending[i]||hurtTicks[i]||koPending[i]||koTicks[i])return true;
@@ -258,7 +261,7 @@ void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
         overlays.stepIcon(slot,unit.active&&!unit.outOfFight()?unit.ailment.icon():0);
         auto& effect=effects[slot];if(effect.active){const auto& clip=definitions.at("hits").at(effect.kind).at("animation");if(advanceBattleAnimation(clip,effect.index,effect.ticks,effect.frame,effect.stopped))effect.active=false;}
         if(overlays.hasPopup(slot))overlays.stepPopup(slot,effect.active,bounds(setup,slot),palette);
-        if(koPending[slot]&&!overlays.hasPopup(slot)){koPending[slot]=false;hurtTicks[slot]=0;hurtPending[slot]=false;recoil[slot]=0;if(unit.ally)pose(setup,slot,"ko");else {koTicks[slot]=49;soundRequests.push_back(0x807c);}}
+        if(koPending[slot]&&!overlays.hasPopup(slot)){koPending[slot]=false;hurtTicks[slot]=0;hurtPending[slot]=false;recoil[slot]=0;if(unit.ally)pose(setup,slot,"ko");else {koTicks[slot]=49;soundRequests.push_back(SoundId::EnemyDefeated);}}
         else if(koTicks[slot])--koTicks[slot];
     }
     if(skillPlayback){

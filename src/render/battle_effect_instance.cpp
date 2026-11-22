@@ -285,7 +285,7 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
         effectAnchorX=setup.units[target].ally?256:128;
         for(unsigned i=0;i<15;++i)view.palette[33+i]=view.palette[49+i];
         for(auto slot:selected)effectTint[slot]=true;
-        paletteFlash.begin(effect.at("flash_colors").get<std::vector<uint16_t>>(),true);view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        paletteFlash.begin(effect.at("flash_colors").get<std::vector<uint16_t>>(),true);view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         skillStage=SkillStage::SnowDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,3);return;
     }
     if(family==Family::WindField){
@@ -447,7 +447,7 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
         else {particle.x=x+placement.at(1).get<int>();particle.y=middle+placement.at(2).get<int>();particle.depth=bottom;}
         particle.frame=frames.at(0).at(0);particle.ticks=frames.at(0).at(1);
     }
-    view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+    view.soundRequests.push_back(effect.at("sound").get<SoundId>());
 }
 void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setup,uint8_t raster){
     const auto& effect=*definition;
@@ -459,7 +459,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(paletteFade.active())return;
         columnScrollActive=true;backgroundColumns={};effectTicks=128;pulseCount=1;effectAnchorY=0;view.palette[0]=0x600;
         for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=place.at(0);p.y=p.originY=p.depth=place.at(1);p.frame=place.at(2);p.delay=place.at(3);p.period=place.at(4);p.hidden=true;}
-        paletteFade.begin(16,effect.at("white_colors").get<std::vector<uint16_t>>(),10,3);skillStage=SkillStage::SerpentRise;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+        paletteFade.begin(16,effect.at("white_colors").get<std::vector<uint16_t>>(),10,3);skillStage=SkillStage::SerpentRise;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::SerpentRise||skillStage==SkillStage::SerpentBrighten){
         for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.delay){--p.delay;continue;}p.hidden=!p.hidden;p.y-=int(p.period);if(p.y<=128)p.y=p.originY;}
@@ -489,7 +489,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 if(!paletteBurst.active())for(unsigned color=0;color<15;++color)effectRestoreColors[color]=view.palette[17+color];
                 paletteBurst.begin(17,effect.at("bright_colors").get<std::vector<uint16_t>>(),1,5);}
         }
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){targetShake.requestStop();effectTicks=112;skillStage=SkillStage::SwordHide;return;}
     }
     if(skillStage==SkillStage::SwordHide){
@@ -510,7 +510,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::QueenWhite){
         if(paletteFade.active())return;
         foreground.assign(64*32,0);for(unsigned y=0;y<24;++y)for(unsigned x=0;x<64;++x)foreground[y*64+x]=uint16_t(0x8000|effect.at("portrait").at((y%8)*8+x%8).get<unsigned>());
-        effectAnchorX=0;effectTicks=48;pulseCount=64;windowFlash.begin();paletteFade.begin(16,std::vector<uint16_t>(effectScenePalette.begin()+16,effectScenePalette.end()),8,8);skillStage=SkillStage::QueenSlide;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+        effectAnchorX=0;effectTicks=48;pulseCount=64;windowFlash.begin();paletteFade.begin(16,std::vector<uint16_t>(effectScenePalette.begin()+16,effectScenePalette.end()),8,8);skillStage=SkillStage::QueenSlide;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::QueenSlide){
         if(effectTicks){if(!--effectTicks)windowFlash.requestStop();}
@@ -535,7 +535,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         const auto& first=effect.at("animation").at("frames").at(0);const auto& path=effect.at("trajectory");
         for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=place.at(0);p.y=p.depth=place.at(1);p.delay=place.at(2);p.frame=first.at(0);p.ticks=first.at(1);p.active=p.hidden=true;
             OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),3,3,uint8_t(p.delay));}
-        effectSpritesRunning=effectPathsRunning=true;skillStage=SkillStage::WindPortraitMotes;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        effectSpritesRunning=effectPathsRunning=true;skillStage=SkillStage::WindPortraitMotes;view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::WindPortraitMotes&&!effectSpritesRunning&&!effectPathsRunning){
         skillStage=SkillStage::WindPortraitBlack;paletteFade.begin(16,std::vector<uint16_t>(32,0),6,4);return;
@@ -560,7 +560,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::MonkRise){
         foregroundVertical-=8;if(--effectTicks)return;
         auto& p=particles[0];p.x=272;p.y=184;p.depth=272;p.frame=516;p.period=24;p.countdown=24;
-        targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(6));skillStage=SkillStage::MonkHold;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(6));skillStage=SkillStage::MonkHold;view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::MonkHold){
         auto& p=particles[0];if(p.period){--p.period;return;}p.hidden=!p.hidden;if(--p.countdown)return;
@@ -573,7 +573,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             if(!targetShake.active())targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());
             const auto& path=effect.at("trajectory");OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),2,2,0,bool(p.countdown&2),bool(p.countdown&1));effectPathsRunning=true;
         }
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any)skillStage=SkillStage::MonkPaths;
     }else if(skillStage==SkillStage::MonkPaths&&!effectPathsRunning){
         targetShake.requestStop();paletteFade.begin(51,std::vector<uint16_t>(13,0xeee),8,5);skillStage=SkillStage::MonkParticleWhite;return;
@@ -604,7 +604,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::SkyDescend){
         auto& main=particles[0];if(--main.period)return;main.period=2;if(++main.y<192)return;main.y=192;main.period=1;main.countdown=35;main.motion=0;main.originX=31;
-        effectScenePalette=view.palette;windowFlash.begin();paletteFade.begin(16,effect.at("bright_colors").get<std::vector<uint16_t>>(),14,8);skillStage=SkillStage::SkyRows;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+        effectScenePalette=view.palette;windowFlash.begin();paletteFade.begin(16,effect.at("bright_colors").get<std::vector<uint16_t>>(),14,8);skillStage=SkillStage::SkyRows;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::SkyRows){
         auto& main=particles[0];if(!--main.period){
@@ -633,7 +633,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(family==Family::RowStorm){
         if(rowShearActive)for(unsigned row=0;row<18;++row)for(unsigned line=0;line<8;++line)foregroundWipe[row*8+line]=uint16_t(foregroundWipe[row*8+line]+effect.at("row_deltas").at(row).get<int>());
-        if(rowShearActive){bool sounded=false;for(unsigned i=0;i<28;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;sounded=true;}}if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+        if(rowShearActive){bool sounded=false;for(unsigned i=0;i<28;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;sounded=true;}}if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
     }
     if(skillStage==SkillStage::StormDarken){
         if(paletteFade.active())return;
@@ -689,7 +689,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 debris.path.begin(std::move(clip),2,2,place.at(5),bool(flags&2),bool(flags&1));effectPathsRunning=true;
             }
         }
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(finished==8)skillStage=SkillStage::RockWait;
     }else if(skillStage==SkillStage::RockWait&&!effectSpritesRunning&&!effectPathsRunning&&!targetShake.active()){
         skillStage=SkillStage::RockRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;
@@ -737,7 +737,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             if(!targetShake.active())targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());
             sounded=true;effectSpritesRunning=true;lastActive=((19-i)*48)&255;
         }
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!lastActive)skillStage=SkillStage::IceFinish;
     }else if(skillStage==SkillStage::IceFinish&&!effectSpritesRunning){
         targetShake.requestStop();
@@ -755,7 +755,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         effectSpritesRunning=true;targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());skillStage=SkillStage::PortraitImpacts;
     }else if(skillStage==SkillStage::PortraitImpacts){
         bool sounded=false;for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;sounded=true;}}
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!effectSpritesRunning){targetShake.requestStop();skillStage=SkillStage::PortraitSlide;effectTicks=9;pulseCount=0;return;}
     }else if(skillStage==SkillStage::PortraitSlide){
         pulseCount+=8;foregroundWipe.fill(int(pulseCount));
@@ -784,7 +784,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         effectSpritesRunning=true;effectTicks=20;pulseCount=0;pulseOn=false;skillStage=SkillStage::SceneFrames;
         paletteFade.begin(16,std::vector<uint16_t>(effectScenePalette.begin()+16,effectScenePalette.end()),3,8);
     }else if(skillStage==SkillStage::SceneFrames){
-        for(unsigned i=0;i<11;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}}
+        for(unsigned i=0;i<11;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}}
         if(!pulseOn&&!paletteFade.active()){
             for(unsigned i=0;i<15;++i)effectRestoreColors[i]=view.palette[17+i];
             palettePulse.begin(17,std::vector<uint16_t>(15,0xeee),1,6,6);pulseOn=true;
@@ -824,7 +824,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         auto& p=particles[0];p.y+=12;if(p.y<p.depth)return;p.y=p.depth;++p.frame;
         unsigned target=effectTargets.front();auto& clone=particles[1];clone.x=int(setup.x[target])+view.offsetX[target]+view.recoil[target];clone.y=int(setup.y[target])+view.offsetY[target];clone.depth=clone.y+view.bounds(setup,target)[3];clone.frame=view.frameIds[target];clone.library=view.frameLibraries[target];clone.recolor=true;clone.period=8;clone.countdown=16;
         for(unsigned i=50;i<64;++i)view.palette[i]=6;
-        targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(2));skillStage=SkillStage::DiveKnock;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+        targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(2));skillStage=SkillStage::DiveKnock;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::DiveKnock){
         unsigned target=effectTargets.front();auto& clone=particles[1];
@@ -871,7 +871,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 if(p.period){if(--p.period)continue;p.hidden=false;sounded=true;}
                 p.x+=effectAnchorX*12;if(!--p.countdown)p.frame=0;
             }
-            if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+            if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
             if(!any){skillStage=SkillStage::WindHold;pulseCount=8;}
         }else if(!--pulseCount){
             particles={};skillStage=SkillStage::WindRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;
@@ -899,7 +899,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 if(!targetShake.active())targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(1));
             }
         }
-        if(landed)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any)skillStage=SkillStage::OrbsFinish;
     }else if(skillStage==SkillStage::OrbsFinish&&!effectSpritesRunning){
         skillStage=SkillStage::OrbsRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;
@@ -911,7 +911,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         effectCasterHidden=true;skillStage=SkillStage::FlareWindup;
         const auto& hero=view.definitions.at("party").at(std::to_string(effectCasterId));
         auto& p=particles[0];const auto& first=hero.at("flare").at("frames").at(0);p.library=view.frameLibraries.at(effectCaster);p.active=true;p.frame=first.at(0);p.ticks=first.at(1);effectSpritesRunning=true;
-        view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }else if(skillStage==SkillStage::FlareWindup&&!effectSpritesRunning){
         skillStage=SkillStage::FlareImpact;const auto& first=effect.at("animation").at("frames").at(0);int depth=particles[1].depth;
         for(unsigned i=0;i<5;++i){auto& p=particles[i+1];p.x=effectAnchorX+effect.at("placements").at(i).at(0).get<int>();p.y=effectAnchorY+effect.at("placements").at(i).at(1).get<int>();p.depth=depth;p.delay=1+i*4;p.hidden=true;p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
@@ -930,7 +930,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             const auto& move=effect.at("motion").at(p.motion++);int dx=move.at(0).get<int>(),dy=int(int8_t(uint8_t(move.at(1).get<int>()*2)));
             if(!--p.countdown){p.countdown=p.period;p.x+=p.originX?-dx:dx;}p.y+=dy;if(p.y<=80){p.frame=0;p.active=false;}
         }
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){
             particles={};for(unsigned i=0;i<20;++i){auto& p=particles[i];p.x=effect.at("impacts").at(i).at(0);p.depth=p.originY=effect.at("impacts").at(i).at(1);p.y=128;p.frame=0x18a;p.delay=1+i*6;p.hidden=true;}
             skillStage=SkillStage::ShowerFall;targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());return;
@@ -941,7 +941,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             p.hidden=false;p.y+=8;if(p.y<p.originY)continue;
             p.y=p.originY;p.motion=1;p.active=true;const auto& first=effect.at("impact_animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);landed=true;effectSpritesRunning=true;
         }
-        if(landed)view.soundRequests.push_back(effect.at("impact_sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("impact_sound").get<SoundId>());
         if(!any)skillStage=SkillStage::ShowerFinish;
     }else if(skillStage==SkillStage::ShowerFinish&&!effectSpritesRunning){
         targetShake.requestStop();skillStage=SkillStage::ShowerRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;
@@ -968,7 +968,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         }
     }else if(skillStage==SkillStage::RiderImpacts){
         bool sounded=false;for(unsigned i=1;i<=6;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;sounded=true;}}
-        if(sounded)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!effectSpritesRunning){skillStage=SkillStage::RiderRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,4);return;}
     }
     if(skillStage==SkillStage::RiderRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
@@ -982,7 +982,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(!--pulseCount){
             view.palette[49]=view.palette[50]=0;for(unsigned i=0;i<13;++i)view.palette[51+i]=effect.at("palette").at(i);
             effectTint={};auto& p=particles[0];p.x=effectAnchorX;p.y=effectAnchorY;p.depth=int(effectTicks);p.frame=effect.at("frame");p.period=32;p.countdown=16;
-            view.soundRequests.push_back(effect.at("sound").get<uint16_t>());skillStage=SkillStage::FrostHold;
+            view.soundRequests.push_back(effect.at("sound").get<SoundId>());skillStage=SkillStage::FrostHold;
         }else {pulseOn=!pulseOn;paletteFade.begin(50,pulseOn?effect.at("pulse_colors").get<std::vector<uint16_t>>():std::vector<uint16_t>(effectBasePalette.begin()+34,effectBasePalette.begin()+48),2,7);}return;
     }
     if(skillStage==SkillStage::FrostHold){
@@ -1004,7 +1004,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }else if(skillStage==SkillStage::DrainStreams){
         unsigned finished=0;
         for(unsigned i=0;i<3;++i){auto& p=particles[i*5];if(p.delay)continue;
-            if(!p.motion){p.motion=1;p.line.begin(effectAnchorX,effectAnchorY,6,false);view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+            if(!p.motion){p.motion=1;p.line.begin(effectAnchorX,effectAnchorY,6,false);view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
             else if(!p.line.active())++finished;
             else {
                 for(unsigned tail=4;tail>0;--tail){particles[i*5+tail]=particles[i*5+tail-1];particles[i*5+tail].line.clear();}
@@ -1024,7 +1024,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::InspectDarken){if(!paletteFade.active())skillStage=SkillStage::InspectClones;return;}
     if(skillStage==SkillStage::InspectClones){
         bool any=false;for(auto& p:particles){if(!p.frame)continue;any=true;
-            if(p.delay){if(--p.delay)continue;p.hidden=false;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+            if(p.delay){if(--p.delay)continue;p.hidden=false;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
             if(!--p.countdown)p.frame=0;
         }
         if(!any)skillStage=SkillStage::InspectInfo;
@@ -1042,7 +1042,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         for(unsigned i=0;i<effectTicks;++i){auto& p=particles[i];p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
         skillStage=SkillStage::PoisonParticles;paletteFade.begin(51,effect.at("palette").get<std::vector<uint16_t>>(),6,8);
     }else if(skillStage==SkillStage::PoisonParticles){
-        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
         if(!paletteFade.active()&&!effectSpritesRunning){auto colors=effect.at("black_background").get<std::vector<uint16_t>>();colors.resize(13);skillStage=SkillStage::PoisonFadeSprites;paletteFade.begin(51,colors,3,8);return;}
     }
     if(skillStage==SkillStage::PoisonFadeSprites){
@@ -1053,7 +1053,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(paletteFade.active())return;
         skillStage=SkillStage::QuakeShake;
         targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),effect.at("cycles").get<uint8_t>());
-        view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+        view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::QuakeShake){
         if(!targetShake.active()){skillStage=SkillStage::QuakeRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);}return;
@@ -1061,7 +1061,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::QuakeRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
     if(skillStage==SkillStage::SparksStart){
         skillStage=SkillStage::SparksFall;
-        if(effect.at("sound").get<unsigned>())view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(const auto sound=effect.at("sound").get<SoundId>();sound!=SoundId{})view.soundRequests.push_back(sound);
         if(effect.at("group").get<bool>())targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());
         return;
     }
@@ -1077,7 +1077,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 const auto& first=effect.at("animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);landed=true;
             }else if(p.frame>=217)p.y-=3;
         }
-        if(landed)view.soundRequests.push_back(effect.at("impact_sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("impact_sound").get<SoundId>());
         if(!any){const bool group=effect.at("group");if(group)targetShake.requestStop();skillStage=SkillStage::SparksRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),group?5:4,group?3:2);return;}
     }
     if(skillStage==SkillStage::SparksRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
@@ -1088,9 +1088,9 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());
         for(unsigned i=0;i<15;++i)effectRestoreColors[i]=view.palette[17+i];
         palettePulse.begin(17,effect.at("pulse_colors").get<std::vector<uint16_t>>(),2,4,3);
-        if(effect.at("start_sound").get<unsigned>())view.soundRequests.push_back(effect.at("start_sound").get<uint16_t>());
+        if(const auto sound=effect.at("start_sound").get<SoundId>();sound!=SoundId{})view.soundRequests.push_back(sound);
     }else if(skillStage==SkillStage::TempestAnimation){
-        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
         if(!effectSpritesRunning){targetShake.requestStop();palettePulse.requestStop();skillStage=SkillStage::TempestWait;return;}
     }
     if(skillStage==SkillStage::TempestWait){
@@ -1123,9 +1123,9 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(effect.at("fixed_depth").get<bool>()){
             const int x=particles[1].originX,y=particles[1].originY,depth=particles[1].depth;
             for(unsigned i=0;i<5;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i+1];p={};p.x=x+place.at(1).get<int>();p.y=y+place.at(2).get<int>();p.depth=depth;p.delay=place.at(0);p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
-        }else {auto& p=particles[1];p.index=0;p.stopped=false;p.active=true;p.frame=first.at(0);p.ticks=first.at(1);view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+        }else {auto& p=particles[1];p.index=0;p.stopped=false;p.active=true;p.frame=first.at(0);p.ticks=first.at(1);view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
     }else if(skillStage==SkillStage::ChargedImpact){
-        if(effect.at("fixed_depth").get<bool>())for(unsigned i=1;i<=5;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}}
+        if(effect.at("fixed_depth").get<bool>())for(unsigned i=1;i<=5;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}}
         if(!effectSpritesRunning){effectCasterHidden=false;particles[0].frame=0;skillStage=SkillStage::ChargedRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),1,2);return;}
     }
     if(skillStage==SkillStage::ChargedGroupTravel){
@@ -1133,7 +1133,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         for(unsigned i=0;i<effectTargets.size();++i){auto& p=particles[i+1];if(p.motion)continue;waiting=true;if(p.line.active())continue;
             p.motion=1;p.active=true;p.stopped=false;p.index=0;p.blink=false;const auto& first=effect.at("impact_animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);landed=true;effectSpritesRunning=true;
         }
-        if(landed)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!waiting)skillStage=SkillStage::ChargedGroupWait;
     }else if(skillStage==SkillStage::ChargedGroupWait&&!effectSpritesRunning){
         effectCasterHidden=false;particles[0].frame=0;skillStage=SkillStage::ChargedRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),1,3);return;
@@ -1152,7 +1152,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
                 p.period=24;p.countdown=16;continue;}
             if(p.period){--p.period;continue;}if(!--p.countdown)p.frame=0;else p.hidden=!p.hidden;
         }
-        if(landed)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){skillStage=SkillStage::VolleyRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;}
     }
     if(skillStage==SkillStage::VolleyRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
@@ -1170,7 +1170,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(!carrier.countdown){carrier.countdown=2;carrier.y+=up?-1:1;
             if(up?carrier.originY>=carrier.y:carrier.originY<carrier.y){
                 particles={};for(unsigned i=0;i<15;++i)view.palette[49+i]=view.palette[33+i];effectTint[effectTargets.front()]=true;pulseCount=7;pulseOn=false;
-                skillStage=SkillStage::UtilityPulse;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());return;
+                skillStage=SkillStage::UtilityPulse;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
             }}
         for(unsigned i=0;i<2;++i){auto& p=particles[i+2];int angle=int(p.angle)+(i?-8:8);if(angle<0)angle+=360;else if(angle>=360)angle-=360;p.angle=uint16_t(angle);
             auto xy=originalEffectOrbit(view.orbitSine,p.angle,20);p.x=carrier.x+int(int16_t(xy[0]));p.y=carrier.y+int(int16_t(xy[1]));}
@@ -1188,7 +1188,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         for(unsigned i=0;i<effectTicks;++i){auto& p=particles[i];p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
         if(!smoke)targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>());
     }else if(skillStage==SkillStage::MeteorAnimation||skillStage==SkillStage::SmokeAnimation){
-        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+        for(auto& p:particles)if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
         if(!effectSpritesRunning){bool smoke=skillStage==SkillStage::SmokeAnimation;if(!smoke)targetShake.requestStop();skillStage=smoke?SkillStage::SmokeRestore:SkillStage::MeteorRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,smoke?3:1);return;}
     }else if(skillStage==SkillStage::FallAnimation){
         bool any=false,landed=false;
@@ -1196,7 +1196,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             p.y+=6;if(p.originY>p.y)continue;
             p.y=p.originY;p.motion=1;p.index=0;p.stopped=false;p.active=true;const auto& first=effect.at("impact_animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);landed=true;
         }
-        if(landed)view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(landed)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){targetShake.requestStop();skillStage=SkillStage::FallRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;}
     }
     if(skillStage==SkillStage::MeteorRestore||skillStage==SkillStage::FallRestore||skillStage==SkillStage::SmokeRestore){if(!paletteFade.active()&&(skillStage!=SkillStage::FallRestore||!targetShake.active()))skillEffectRunning=false;return;}
@@ -1210,7 +1210,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::GustMotion){
         bool any=false;
         for(auto& p:particles){if(!p.frame)continue;any=true;
-            if(p.delay){if(--p.delay)continue;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}
+            if(p.delay){if(--p.delay)continue;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
             if(p.motion){--p.motion;p.x+=effectAnchorX==112?8:-8;}
             else if(!--p.countdown)p.frame=0;else p.x+=effectAnchorX==112?32:-32;
         }
@@ -1221,9 +1221,9 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(family!=Family::RisingFlare&&paletteFade.active())return;
         skillStage=SkillStage::BurstAnimation;
         for(unsigned i=0;i<effectTicks;++i){auto& p=particles[i];const auto& clip=effect.contains("animations")?effect.at("animations").at(i&1):effect.at("animation");const auto& first=clip.at("frames").at(0);p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
-        if(!effect.contains("delayed_sound_limit"))view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        if(!effect.contains("delayed_sound_limit"))view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }else if(skillStage==SkillStage::BurstAnimation){
-        for(unsigned i=0;i<effect.value("delayed_sound_limit",0u);++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<uint16_t>());}}
+        for(unsigned i=0;i<effect.value("delayed_sound_limit",0u);++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}}
         bool finished=!effectSpritesRunning;
         if(effect.value("drift_when_blink",false)){
             finished=true;for(auto& p:particles)if(p.frame){finished=false;if(p.blink)--p.y;}
@@ -1236,7 +1236,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(paletteFade.active())return;
         skillStage=SkillStage::ImpactMotion;effectTicks=0;newImpact=true;const auto& first=effect.at("animation").at("frames").at(0);
         for(unsigned i=0;i<effectTargets.size();++i){auto& p=particles[i];p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
-        view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::ImpactMotion&&!newImpact){
         if(effectSpritesRunning){const auto& path=effect.at("motion_xy");const auto& delta=path.at(effectTicks++%path.size());
@@ -1259,7 +1259,7 @@ void OriginalBattleView::EffectInstance::stepRecoveryOrbit(const CombatSetup&,ui
         for(unsigned i=0;i<effect.at("placements").size();++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i+1];
             p.active=true;p.delay=place.at(3);p.hidden=true;p.x=p.originX=effectAnchorX+place.at(0).get<int>();p.y=p.originY=effectAnchorY+place.at(1).get<int>();p.depth=effectAnchorY+place.at(2).get<int>();
             p.frame=frames.at(0).at(0);p.ticks=frames.at(0).at(1);}
-        paletteCycle.begin(52,7,1);view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        paletteCycle.begin(52,7,1);view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::ItemOrbit&&!newOrbit){
         bool any=false;for(unsigned i=1;i<=7;++i){auto& p=particles[i];if(!p.frame)continue;any=true;if(p.delay)continue;
@@ -1276,7 +1276,7 @@ void OriginalBattleView::EffectInstance::stepGroupHealing(const CombatSetup&,uin
         if(!paletteFade.active()){
             for(auto& particle:particles)particle.recolor=false;
             for(auto slot:effectTargets)effectTint[slot]=true;
-            paletteFlash.begin(effect.at("flash_colors").get<std::vector<uint16_t>>());view.soundRequests.push_back(effect.at("sound").get<uint16_t>());skillStage=SkillStage::GroupFlash;
+            paletteFlash.begin(effect.at("flash_colors").get<std::vector<uint16_t>>());view.soundRequests.push_back(effect.at("sound").get<SoundId>());skillStage=SkillStage::GroupFlash;
         }
         return;
     }
@@ -1291,7 +1291,7 @@ void OriginalBattleView::EffectInstance::stepRevival(const CombatSetup&,uint8_t)
         if(paletteFade.active())return;
         skillStage=SkillStage::ReviveAnimation;auto& p=particles[0];p.active=true;p.x=effectAnchorX;p.y=p.depth=effectAnchorY;
         p.frame=effect.at("animation").at("frames").at(0).at(0);p.ticks=effect.at("animation").at("frames").at(0).at(1);
-        view.soundRequests.push_back(effect.at("sound").get<uint16_t>());
+        view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }else if(skillStage==SkillStage::ReviveAnimation&&!effectSpritesRunning){
         for(unsigned i=0;i<16;++i)view.palette[48+i]=view.definitions.at("party_palette").at(i);
         effectTint[effectTargets.front()]=true;pulseCount=9;pulseOn=false;skillStage=SkillStage::RevivePulse;return;

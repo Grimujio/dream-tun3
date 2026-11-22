@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/music_id.hpp"
 #include "tt/original_character_catalog.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/random.hpp"
@@ -64,7 +65,8 @@ struct OriginalCombatCatalog {
     std::vector<std::vector<EnemyDecision>> enemyDecisions;
     std::vector<std::vector<unsigned>> elementalDefense,recoveryRows,effectScores;
     std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,effectThresholds,statusFrames;
-    std::vector<unsigned> formationChoices,battleMusic,escapeAllowed;
+    std::vector<unsigned> formationChoices,escapeAllowed;
+    std::vector<MusicId> battleMusic;
     unsigned maxDefenseGap=65535;
 };
 }

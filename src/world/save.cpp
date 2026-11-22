@@ -1,4 +1,5 @@
-#include "tt/world/session.hpp"
+#include "tt/world/save_slots.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/core/save_file.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
@@ -52,7 +53,7 @@ Json WorldSession::fieldState() const {
     for(const auto& entry:roleVisibility)
         roles[entry.first]=entry.second==SceneActorVisibility::Visible?"visible":entry.second==SceneActorVisibility::Hidden?"hidden":"blink";
     Json result={{"frame",frame},{"map",mapId},{"visual",visualId},{"node",node},{"commands",commands},{"transitions",transitions},
-        {"last_operation",lastOperation},{"last_event",lastEvent},{"last_message",lastMessage},{"last_audio",lastAudio},{"current_music",currentMusic},
+        {"last_operation",lastOperation},{"last_event",lastEvent},{"last_message",lastMessage},{"current_music",currentMusic?Json(unsigned(*currentMusic)):Json(nullptr)},
         {"camera",camera.snapshot()},{"walk_speed",walkSpeed},
         {"freeze_walk_animation",freezeWalkAnimation},{"role_visibility",roles},
         {"disabled_animation_roles",disabledAnimationRoles},
@@ -78,19 +79,19 @@ Json WorldSession::checkpoint() const {
     if(interaction().kind==WorldInteractionKind::Menu){
         auto pulse=palettePulse;pulse.resume();field["palette_pulse"]=pulse.snapshot();
     }
-    return {{"format","tunshi.world"},{"version",7},{"content",saveContentIdentity()},
+    return {{"format","tunshi.world"},{"version",worldSaveVersion},{"content",saveContentIdentity()},
         {"party",roster.encode()},{"scene",instances.encode()},{"inventory",inventory.snapshot()},
         {"field",std::move(field)},{"campaign",campaign.encode()},{"loot",lootProgress.encode()}};
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
     if(!canSave())throw SaveError(SaveFailure::Unavailable,file,"只能在自由行走或世界菜单中保存");
-    writeCheckedJson(file,"tunshi-world-v7",resources.identity(),checkpoint());
+    writeCheckedJson(file,worldSaveEnvelope,resources.identity(),checkpoint());
 }
 
 void WorldSession::restoreCheckpoint(const Json& checkpoint){
     json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign","loot"});
-    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),7)!=7)
+    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),worldSaveVersion)!=worldSaveVersion)
         throw std::runtime_error("Unsupported world checkpoint version");
     // The bundle label is provenance, not a save compatibility gate.
     json_checks::fields(checkpoint.at("content"),{"bundle"});
@@ -114,7 +115,7 @@ std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& conten
 }
 
 std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,const fs::path& file){
-    const auto state=readSaveState(file,"tunshi-world-v7");
+    const auto state=readSaveState(file,worldSaveEnvelope);
     auto world=std::make_unique<WorldSession>(content);
     try{world->restoreCheckpoint(state);}
     catch(const ResourceError&){throw;}
@@ -136,11 +137,12 @@ void WorldSession::restoreField(const Json& value){
     lastOperation=value.at("last_operation").get<std::string>();
     if(lastOperation.size()>128)throw std::runtime_error("Invalid checkpoint operation");
     lastEvent=unsigned(number("last_event",65535));lastMessage=value.at("last_message").get<std::string>();
-    lastAudio=unsigned(number("last_audio",65535));
     if(lastMessage.size()>512)throw std::runtime_error("Invalid checkpoint dialogue name");
-    currentMusic=signedNumber(value.at("current_music"),-1,19);
-    if(currentMusic>15&&currentMusic!=19)throw std::runtime_error("Invalid checkpoint music");
-    if(currentMusic<0)currentMusic=events.at("map_music").at(std::to_string(mapId));
+    const auto& music=value.at("current_music");
+    currentMusic=readMusicId(music.is_null()?events.at("map_music").at(std::to_string(mapId)):music);
+    const auto& tracks=resources.json("assets/audio/manifest.json").at("tracks");
+    if(std::none_of(tracks.begin(),tracks.end(),[&](const auto& track){return track.at("command")==unsigned(*currentMusic);}))
+        throw std::runtime_error("Unknown checkpoint music");
     camera.restore(value.at("camera"));savedCameraSpeed=uint8_t(camera.speed());
     walkSpeed=uint8_t(number("walk_speed",4));
     if(walkSpeed!=1&&walkSpeed!=2&&walkSpeed!=4)throw std::runtime_error("Invalid checkpoint walk speed");
@@ -230,6 +232,6 @@ void WorldSession::restoreField(const Json& value){
        ||player.position.x<0||player.position.y<0
        ||player.position.x>=scene.width*32||player.position.y>=scene.height*32)
         throw std::runtime_error("Checkpoint leader outside map");
-    if(currentMusic>=0)audioRequests.push_back(uint16_t(currentMusic));
+    audioRequests.push_back(*currentMusic);
 }
 }

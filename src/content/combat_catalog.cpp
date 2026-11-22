@@ -1,4 +1,5 @@
 #include "tt/rules/combat_catalog.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <stdexcept>
 
@@ -151,7 +152,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     effectThresholds=data.at("escape_roll_thresholds").get<Row>();
     statusFrames=data.at("status_initial_frames").get<Row>();
     formationChoices=data.at("formation_choice_counts").get<Row>();
-    battleMusic=data.at("battle_music").get<Row>();
+    for(const auto& music:data.at("battle_music"))battleMusic.push_back(readMusicId(music));
     escapeAllowed=data.at("smoke_escape_allowed").get<Row>();
     maxDefenseGap=data.at("max_low_damage_defense_gap");
 }

@@ -242,6 +242,26 @@ def validate_static_content(files):
         try:documents[name]=json.loads(data,object_pairs_hook=unique_object)
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
+    sound_count = len(documents['original_psg.json']['commands'])
+    art = documents['original_battle_art.json']
+    if art['schema'] != 4:
+        raise ValueError('original_battle_art.json: expected battle art schema 4')
+    def check_sounds(node, location):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                path = location + '/' + key
+                if key in ('sound', 'impact_sound', 'start_sound', 'attack_sound') and type(value) is int:
+                    if not 0 <= value < sound_count:
+                        raise ValueError(f'{path}: unknown sound ID {value}')
+                else:
+                    check_sounds(value, path)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                check_sounds(value, f'{location}/{index}')
+    check_sounds(art, 'original_battle_art.json')
+    for name, document in documents.items():
+        if name.startswith('characters/') and name.endswith('/battle.json'):
+            check_sounds(document, name)
     from combat_compiler import validate_combat
     validate_combat(documents)
     validate_font(documents)
@@ -315,8 +335,8 @@ def validate_story_graphs(documents, files):
     from event_contract import validate_event_node
     from event_operations import event_edges
     events=documents['original_events.json']
-    if events['schema'] != 3:
-        raise ValueError('original_events.json: expected chapter event schema 3')
+    if events['schema'] != 4:
+        raise ValueError('original_events.json: expected chapter event schema 4')
     targets = events['nodes']
     for key, node in targets.items():
         location = f'original_events.json/nodes/{key}'

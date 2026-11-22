@@ -21,7 +21,7 @@ void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool co
     treasure={};treasure.reward=reward;treasure.fromBackup=fromBackup;
     treasure.collectWorldTreasure=collectWorldTreasure;
     request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,reward};
-    if(!fromBackup)world.playFieldSound(0x807b);
+    if(!fromBackup)world.playFieldSound(SoundId::TreasureOpen);
     treasure.stage=reward.kind==RewardKind::Tactic?TreasureStage::Recipient:TreasureStage::Notice;
     if(fromBackup){treasure.stage=TreasureStage::Recipient;treasure.notice="请选择一名武将学习获得的计策。";}
     else if(treasure.stage==TreasureStage::Recipient)treasure.notice="发现计策，请选择学习的武将。";

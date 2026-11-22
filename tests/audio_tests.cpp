@@ -10,8 +10,8 @@
 namespace {void check(bool c,const char* m){if(!c)throw std::runtime_error(m);}void word(std::ofstream& f,uint32_t v,unsigned n){for(unsigned i=0;i<n;++i)f.put(char(v>>(i*8)));}}
 namespace tt {
 struct WorldScenarioTestAccess {
-    static std::vector<uint16_t>& audio(WorldSession& w){return w.audioRequests;}
-    static void request(WorldSession& w,unsigned command){w.requestAudio(command);}
+    static std::vector<PlaybackRequest>& audio(WorldSession& w){return w.audioRequests;}
+    static void request(WorldSession& w,PlaybackRequest request){w.requestAudio(request);}
 };
 }
 int main(int argc,char** argv){try{
@@ -20,61 +20,61 @@ int main(int argc,char** argv){try{
     // The original music clear overlaps only the first PSG priority byte;
     // pending programs survive, while a subsequent lower-priority voice0 wins.
     std::vector<int16_t> transition(735*2*6),transitionReference(transition.size());
-    audio.stop();audio.select(4);audio.sound(98);audio.select(5);audio.render(transition.data(),735*6);
-    audio.stop();audio.select(5);audio.sound(98);audio.render(transitionReference.data(),735*6);
+    audio.stop();audio.play(tt::MusicId(4));audio.play(tt::SoundId(98));audio.play(tt::MusicId(5));audio.render(transition.data(),735*6);
+    audio.stop();audio.play(tt::MusicId(5));audio.play(tt::SoundId(98));audio.render(transitionReference.data(),735*6);
     check(transition==transitionReference,"Music selection discarded a pending PSG program");
-    audio.stop();audio.select(4);audio.sound(98);audio.select(5);audio.sound(97);audio.render(transition.data(),735*6);
-    audio.stop();audio.select(5);audio.sound(97);audio.render(transitionReference.data(),735*6);
+    audio.stop();audio.play(tt::MusicId(4));audio.play(tt::SoundId(98));audio.play(tt::MusicId(5));audio.play(tt::SoundId(97));audio.render(transition.data(),735*6);
+    audio.stop();audio.play(tt::MusicId(5));audio.play(tt::SoundId(97));audio.render(transitionReference.data(),735*6);
     check(transition==transitionReference,"Old PSG priority blocked an effect after music selection");
     for(auto pair:std::vector<std::pair<unsigned,unsigned>>{{2,67},{3,74}}){
-        audio.stop();audio.select(4);audio.sound(pair.first);audio.select(5);audio.sound(pair.second);audio.render(transition.data(),735*6);
-        audio.stop();audio.select(5);audio.render(transitionReference.data(),735*6);
+        audio.stop();audio.play(tt::MusicId(4));audio.play(tt::SoundId(pair.first));audio.play(tt::MusicId(5));audio.play(tt::SoundId(pair.second));audio.render(transition.data(),735*6);
+        audio.stop();audio.play(tt::MusicId(5));audio.render(transitionReference.data(),735*6);
         check(transition==transitionReference,"Music selection cleared another PSG voice's priority");
     }
     std::vector<int16_t> ordered(735*2),orderedReference(ordered.size());
     for(unsigned index=0;index<17;++index){unsigned music=index<16?index:19;
-        audio.stop();audio.select(music);audio.render(orderedReference.data(),735);
+        audio.stop();audio.play(tt::MusicId(music));audio.render(orderedReference.data(),735);
         for(unsigned effect:{5u,145u}){
-            audio.stop();audio.sound(effect);audio.select(music);audio.render(ordered.data(),735);
+            audio.stop();audio.play(tt::SoundId(effect));audio.play(tt::MusicId(music));audio.render(ordered.data(),735);
             // Code1 contains one sample. Its inherited attenuation can shift
             // DAC timing, so a fresh parameter0 waveform is not a valid golden.
             check(audio.pcmWrites()==1,"A later music request did not replace queued PCM");
-            audio.stop();audio.select(music);audio.sound(effect);audio.render(ordered.data(),735);
+            audio.stop();audio.play(tt::MusicId(music));audio.play(tt::SoundId(effect));audio.render(ordered.data(),735);
             check(ordered!=orderedReference,"Deferred music setup overwrote a later PCM effect");
             check(audio.pcmWrites()>1,"Post-music PCM request did not play its actual sample");
         }
     }
     for(unsigned index=0;index<17;++index){unsigned command=index<16?index:0x13;
-        audio.stop();audio.select(command);audio.render(pcm.data(),unsigned(pcm.size()/2));check(audio.pcmWrites()>0,"Music score did not execute PCM commands");unsigned nonzero=0,peak=0;
+        audio.stop();audio.play(tt::MusicId(command));audio.render(pcm.data(),unsigned(pcm.size()/2));check(audio.pcmWrites()>0,"Music score did not execute PCM commands");unsigned nonzero=0,peak=0;
         for(auto sample:pcm){nonzero+=sample!=0;peak=std::max(peak,unsigned(std::abs(int(sample))));}
         check(nonzero>1000&&peak>100,"Music score produced no audible signal");
-        auto first=pcm;audio.stop();audio.select(command);audio.render(pcm.data(),unsigned(pcm.size()/2));check(first==pcm,"Audio reset/replay is not deterministic");
+        auto first=pcm;audio.stop();audio.play(tt::MusicId(command));audio.render(pcm.data(),unsigned(pcm.size()/2));check(first==pcm,"Audio reset/replay is not deterministic");
         results.push_back({{"command",command},{"nonzero_samples",nonzero},{"peak",peak}});
         if(command==4){tt::fs::create_directories(testOutput/"build");std::ofstream f(testOutput/"build/fm-music4-preview.wav",std::ios::binary);f.write("RIFF",4);word(f,36+uint32_t(pcm.size()*2),4);f.write("WAVEfmt ",8);word(f,16,4);word(f,1,2);word(f,2,2);word(f,44100,4);word(f,176400,4);word(f,4,2);word(f,16,2);f.write("data",4);word(f,uint32_t(pcm.size()*2),4);for(auto sample:pcm)word(f,uint16_t(sample),2);}
     }
-    audio.stop();audio.select(4);audio.render(pcm.data(),unsigned(pcm.size()/2));auto reference=pcm;
-    audio.stop();audio.select(4);unsigned offset=0;constexpr unsigned chunks[]={1,17,735,1024,3,4096};unsigned chunk=0;
+    audio.stop();audio.play(tt::MusicId(4));audio.render(pcm.data(),unsigned(pcm.size()/2));auto reference=pcm;
+    audio.stop();audio.play(tt::MusicId(4));unsigned offset=0;constexpr unsigned chunks[]={1,17,735,1024,3,4096};unsigned chunk=0;
     while(offset<pcm.size()/2){unsigned frames=std::min(chunks[chunk++%6],unsigned(pcm.size()/2)-offset);audio.render(pcm.data()+offset*2,frames);offset+=frames;}
     check(reference==pcm,"Audio buffer partition changed FM/PCM/PSG output");
     auto manifest=tt::readJson(content/"assets/audio/manifest.json");unsigned loopCases=0;
     tt::Json loopResults=tt::Json::array();std::set<unsigned> availableMusic;
     for(const auto& track:manifest.at("tracks")){
         unsigned command=track.at("command"),duration=track.at("frames");availableMusic.insert(command);
-        audio.stop();audio.select(command);
+        audio.stop();audio.play(tt::MusicId(command));
         check(duration>0,"Missing audio loop case");std::vector<int16_t> scratch(735*2);
         uint64_t pcmBeforeLoop=0;unsigned loopNonzero=0;
         for(unsigned frame=0;frame<duration+180;++frame){audio.render(scratch.data(),735);if(frame+1==duration)pcmBeforeLoop=audio.pcmWrites();if(frame>=duration)for(auto sample:scratch)loopNonzero+=sample!=0;}
-        check(audio.command()==command,"Music stopped at loop boundary");check(loopNonzero>1000,"Music became silent after loop boundary");++loopCases;
+        check(audio.currentMusic()==tt::MusicId(command),"Music stopped at loop boundary");check(loopNonzero>1000,"Music became silent after loop boundary");++loopCases;
         loopResults.push_back({{"command",command},{"score_frames",duration},{"post_loop_frames",180},{"post_loop_nonzero_samples",loopNonzero},{"pcm_writes_before_loop",pcmBeforeLoop},{"pcm_writes_after_loop",audio.pcmWrites()}});
     }
     audio.stop();std::fill(pcm.begin(),pcm.end(),1);audio.render(pcm.data(),100);check(std::all_of(pcm.begin(),pcm.begin()+200,[](auto x){return x==0;}),"Stopped music not silent");
     tt::Content data(content);tt::WorldSession world(data);world.newGame();const auto events=tt::readJson(content/"original_events.json");
     const unsigned openingMusic=events.at("map_music").at(std::to_string(world.observe().at("map").get<unsigned>()));
     auto& queue=tt::WorldScenarioTestAccess::audio(world);
-    check(world.observe().at("music")==int(openingMusic)&&queue==std::vector<uint16_t>{uint16_t(openingMusic)},"New game omitted or duplicated its opening map music");
-    audio.stop();audio.select(queue.front());audio.render(pcm.data(),unsigned(pcm.size()/2));
+    check(world.observe().at("music")==int(openingMusic)&&queue==std::vector<tt::PlaybackRequest>{tt::MusicId(openingMusic)},"New game omitted or duplicated its opening map music");
+    audio.stop();audio.play(std::get<tt::MusicId>(queue.front()));audio.render(pcm.data(),unsigned(pcm.size()/2));
     check(std::count_if(pcm.begin(),pcm.end(),[](int16_t sample){return sample!=0;})>1000,"Opening map music is silent");
-    queue.clear();tt::WorldScenarioTestAccess::request(world,4);tt::WorldScenarioTestAccess::request(world,4);check(queue.size()==2,"Repeated music request was lost");tt::WorldScenarioTestAccess::request(world,0x8077);check(world.observe().at("music")==4&&queue.size()==3,"Sound effect replaced current music");for(unsigned i=0;i<1000;++i)tt::WorldScenarioTestAccess::request(world,0x8077);check(queue.size()==256,"Undrained audio queue not bounded");
+    queue.clear();tt::WorldScenarioTestAccess::request(world,tt::MusicId(4));tt::WorldScenarioTestAccess::request(world,tt::MusicId(4));check(queue.size()==2,"Repeated music request was lost");tt::WorldScenarioTestAccess::request(world,tt::SoundId::Progress);check(world.observe().at("music")==4&&queue.size()==3,"Sound effect replaced current music");for(unsigned i=0;i<1000;++i)tt::WorldScenarioTestAccess::request(world,tt::SoundId::Progress);check(queue.size()==256,"Undrained audio queue not bounded");
     std::set<unsigned> requiredMusic{0x13};
     for(const auto& item:events.at("map_music").items())requiredMusic.insert(item.value().get<unsigned>());
     for(const auto& node:events.at("nodes").items())if(node.value().at("op")=="music")requiredMusic.insert(node.value().at("value").get<unsigned>());

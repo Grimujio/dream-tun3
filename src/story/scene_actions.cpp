@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <stdexcept>
@@ -55,8 +56,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
                 throw std::runtime_error("Unknown or duplicate counted progress flag");
             count+=unsigned(campaign.mapFlag(flag));
         }
-        const auto sound=unsigned(json_checks::bounded(instruction.at("sound"),65535));
-        if(!(sound&0x8000))throw std::runtime_error("Progress count sound is not a sound command");
+        const auto sound=readSoundId(instruction.at("sound"));
         selector=uint8_t(count);requestAudio(sound);
     }
     else if(op=="set_pose"||op=="position_actor"){

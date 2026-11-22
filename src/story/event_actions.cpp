@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/scene/ensemble.hpp"
 #include <algorithm>
 #include <stdexcept>
@@ -38,7 +39,7 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     }
     else if(op=="shop")openMerchant(ins.at("shop").get_ref<const std::string&>());
     else if(op=="restore_health"||op=="inn_restore"){
-        if(!restorePartyHealth(op=="inn_restore"?value:0))requestAudio(0x807e);
+        if(!restorePartyHealth(op=="inn_restore"?value:0))requestAudio(SoundId::Rejected);
     }
     else if(op=="set_walk_speed")walkSpeed=uint8_t(value);
     else if(op=="walk_to"||op=="walk_leader")beginScriptedWalk(ins);
@@ -82,8 +83,9 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
         falling.begin(events.at("falling_effect_delays"));
     }
     else if(op=="fade_settings"){fadeMask=ins.at("mask");fadeRate=ins.at("rate");}
-    else if(op=="music"||op=="sound")requestAudio(value);
-    else if(op=="request_map_music")requestAudio(events.at("map_music").at(std::to_string(mapId)));
+    else if(op=="music")requestAudio(readMusicId(ins.at("value")));
+    else if(op=="sound")requestAudio(readSoundId(ins.at("value")));
+    else if(op=="request_map_music")requestAudio(readMusicId(events.at("map_music").at(std::to_string(mapId))));
     else if(op=="prepare_scene"){
         if(preparedScene)throw std::runtime_error("Uncommitted original scene");
         const auto destination=ins.at("map").get<unsigned>();

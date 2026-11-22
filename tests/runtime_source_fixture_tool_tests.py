@@ -37,7 +37,7 @@ class RuntimeSourceFixtures(unittest.TestCase):
         self.assertEqual((guest['world_actor_id'],guest['battle_actor_id']),(42,42))
         self.assertEqual(ensemble[guest['definition_file']]['initial']['identity_byte'],42)
         probe=self.products['story-probe/definition.json']['resources']
-        self.assertEqual(probe['original_events.json']['schema'],3)
+        self.assertEqual(probe['original_events.json']['schema'],4)
         actions=[row['operation'] for node in probe['original_events.json']['nodes'].values()
                  for row in node.get('participants',[]) if row['operation']['actor']=='fixture.conditional_guest']
         self.assertEqual(len(actions),2)

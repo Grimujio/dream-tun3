@@ -141,11 +141,11 @@ struct OriginalAudio::Impl {
 };
 OriginalAudio::OriginalAudio(const fs::path& path):impl(std::make_unique<Impl>(path)){}
 OriginalAudio::~OriginalAudio()=default;
-void OriginalAudio::select(unsigned command){impl->select(command);}
-void OriginalAudio::sound(unsigned command){impl->effects.request(command&0x7fff);impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}
+void OriginalAudio::play(MusicId music){impl->select(unsigned(music));}
+void OriginalAudio::play(SoundId sound){impl->effects.request(unsigned(sound));impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}
 void OriginalAudio::stop(){impl->pcm.reset();impl->pcmTime=impl->pcmClock=impl->phase=0;impl->frameSamples=0;impl->sample={};impl->effects.reset();impl->initializePsg();impl->score=nullptr;impl->current=65535;impl->chip->reset();impl->timerValue=impl->timerControl=impl->scoreTick=0;impl->timerElapsed=0;impl->timerFlag=false;impl->skipTimerAdvance=true;}
 uint64_t OriginalAudio::pcmWrites()const{return impl->pcm.writeCount();}
-unsigned OriginalAudio::command()const{return impl->current;}
+std::optional<MusicId> OriginalAudio::currentMusic()const{if(!impl->score)return {};return MusicId(impl->current);}
 void OriginalAudio::render(int16_t* stereo,unsigned frames){
     auto& p=*impl;
     for(unsigned i=0;i<frames;++i){

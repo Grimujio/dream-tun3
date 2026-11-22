@@ -52,10 +52,7 @@ void WorldSession::chooseBattleDisplayMode(unsigned mode){
     battleDisplay=mode;
 }
 
-void WorldSession::playFieldSound(uint16_t sound){
-    if(!(sound&0x8000))throw std::logic_error("Field interaction requires a sound command");
-    requestAudio(sound);
-}
+void WorldSession::playFieldSound(SoundId sound){requestAudio(sound);}
 
 unsigned WorldSession::characterSprite(CharacterId id) const {
     return id?rules.characterCatalog().at(id).worldActorId:0;

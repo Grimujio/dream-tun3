@@ -20,7 +20,7 @@ public:
     void finishMenuCommand(){engine.finishMenuCommand();}
     void step(InputActions pressed={}){engine.step(pressed);}
     void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
-    std::vector<uint16_t> drainSounds();
+    std::vector<PlaybackRequest> drainAudio();
     unsigned settle(PartyRoster& party,LootProgress* loot=nullptr);
     void prepareLoot(const LootProgress& loot);
     const std::vector<LootLine>& lootReceipt() const {return engine.lootRewards;}

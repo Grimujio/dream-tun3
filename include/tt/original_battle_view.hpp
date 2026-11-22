@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/audio/requests.hpp"
 #include "tt/battle/presentation.hpp"
 #include "tt/original_combat.hpp"
 #include "tt/original_inventory.hpp"
@@ -48,8 +49,8 @@ public:
     unsigned activeSkillEffect()const;
     unsigned activeItemEffect()const;
     void ko(unsigned slot){koPending.at(slot)=true;}
-    std::vector<uint16_t> soundRequests;
-    unsigned attackSound(const CombatSetup& setup,unsigned slot)const;
+    std::vector<SoundId> soundRequests;
+    SoundId attackSound(const CombatSetup& setup,unsigned slot)const;
     const std::string& frameLibrary(unsigned slot) const {return frameLibraries.at(slot);}
     const std::vector<uint8_t>& tileAtlas() const {return atlas;}
     const std::array<uint16_t,64>& colors() const {return palette;}

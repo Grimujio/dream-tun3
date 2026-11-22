@@ -146,7 +146,7 @@ class MainlineCompilerTests(unittest.TestCase):
             self.assertEqual(node['actor'],row['actor']);self.assertEqual(node['direction'],row['direction'])
         for event,row in self.rows('count_progress'):
             node=self.baseline['nodes'][self.key(event,row)]
-            self.assertEqual(node['flags'],row['flags']);self.assertEqual(node['sound'],0x8077)
+            self.assertEqual(node['flags'],row['flags']);self.assertEqual(node['sound'],0x77)
         increments=self.rows('increment_variable');self.assertTrue(increments)
         for event,row in increments:
             node=self.baseline['nodes'][self.key(event,row)]

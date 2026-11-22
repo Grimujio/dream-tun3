@@ -2,22 +2,23 @@
 
 ## 当前推进
 
-- 剩余架构任务及前置见 TASKS.md。下一项为 C41，类型化音乐与音效请求。
+- 剩余架构任务及前置见 TASKS.md。下一项为 C42，按声明装配音频目录。
 - 当前没有已确认的架构任务阻断。
 
 ## 实际验证
 
-- 全部 MinGW Release 目标构建完成。14 项定向 CTest 实际执行并通过，包括 `field_treasure`、`inventory_transaction`、`resource_bundle`、`windows_records`、`party_save`、开场路线、场景和战斗。
-- 满背包领取显示原有提示并保持状态，腾出位置后只领取一次。损坏存档保留当前会话，其他槽仍可读。损坏资源诊断包含包路径、文件名和校验原因。
-- 注入缺失的运行中事件后，异常抵达正式调用边界，包含帧、地图、事件名和底层错误。记录见 `build/architecture/c40-ctest.log`。未运行异机或完整游玩验收。
+- MinGW Release 全部构建。11 项 CTest 实际执行并最终通过，覆盖音频、Windows 设备暂停和静音切换、场景音乐、战斗、开场路线、章节及存档。首轮存档测试夹具填错资源身份结构，已纠正并定向重跑通过。30 项 Python 检查通过。
+- 改造前后音频报告与曲目 4 的 WAV 字节一致。Windows 设备提交 60 帧，暂停期间采样位置增量为 0，恢复后实测播放 13,397 个采样。音频、暂停与菜单路径的最新证据见 `build/architecture/c41-*.log`。
+- 4,611 项资源中仅 11 项为音频请求类型化而变化。核对所有章节节点、战斗美术和人物动作音效的等值转换，旧编译资源已由新客户端拒绝。
+- 存档使用 v8，存储当前曲目 ID，继续忽略资源身份差异。实测拒绝旧格式和不存在的曲目。未执行人工听感或完整游玩。
 
 ## 当前指纹
 
 - 资源输入身份 `400067da7d05cf214410943e64e4dedaf7c956f623b394fe1836b63c96f6e422`
 - 资源内容身份 `0ec6589a4dfe8c8c334013c60a30bfa8cc57f2c1b2100483bdb07b54f65a6e4c`
 - 资源清单 SHA256 `be0d798eaf80df7942d967f13aad77b8c2cafbc8752948f7b4a1a8407afcf543`
-- `src/world/session.cpp` SHA256 `ab12735bcdb1ee86326252ab34dffbed1d56152c9a98f2436120e0f2ec0a6bf5`
-- `src/world/party.cpp` SHA256 `862dcd5bc321c9f6e0476b112e244afe9d6d510d5ee120c4828aa15f3f787c25`
-- `src/world/save_slots.cpp` SHA256 `e12382011b18f2860c16e51e075e6782da0725cbbd53039eb6c7d8a40ae564f1`
-- `src/core/resource_bundle.cpp` SHA256 `17db290cbeca101d7b77fb60ecb568ceb1abb8f20968f347a42b033354423427`
-- `build/windows-mingw/tunshi_game.exe` SHA256 `1ee5015327e619a315082cc5d894da063b00e2211e3be995d5109bc28bbd4e01`
+- `include/tt/audio/requests.hpp` SHA256 `0362a64790af1b10d955cc0243c63fe91e715a9b2c651b8699f488964ef177fc`
+- `include/tt/music_id.hpp` SHA256 `aa70d826061ba75122a3c0176f5a098a23f865b5b070d837670942e505d86136`
+- `src/audio/synthesis.cpp` SHA256 `148950417c80a811d86d10403fadfb88bd3721c9b5100e9cbbf6a24e4899f3a5`
+- `build/windows-mingw/resources/build-manifest.json` SHA256 `9231287ec478fa69d0c412d4bf21b9f6f84bd381b236a333b79fca41ae8340e3`
+- `build/windows-mingw/tunshi_game.exe` SHA256 `ef3eb1b6ac7d7962cada30fd567718bb8529252668bdc9fc37658b62842213dd`

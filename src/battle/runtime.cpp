@@ -9,7 +9,7 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};goldReward=xpReward=0;elapsed=actionsCompleted=0;
     phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;
-    inventory=nullptr;lootRewards.clear();soundRequests.clear();enterActionStage(BattleActionStage::Idle);lastAttackTarget=8;
+    inventory=nullptr;lootRewards.clear();audioRequests.clear();enterActionStage(BattleActionStage::Idle);lastAttackTarget=8;
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
@@ -198,7 +198,7 @@ void OriginalBattle::executeItem(unsigned actor,BattleItem& action){
     if(operation==BattleItemOperation::HealHealth||operation==BattleItemOperation::HealMana||operation==BattleItemOperation::HealBoth){
         pendingItem=PendingItem{item,selected};
         if(selected.size()==1&&view.itemEffect(state,item,selected.front())){
-            for(auto sound:view.soundRequests)emitSound(sound);
+            for(auto sound:view.soundRequests)requestAudio(sound);
             view.soundRequests.clear();return;
         }
         resolvePendingItem();return;
@@ -222,7 +222,7 @@ void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vecto
     const unsigned visual=rules.skill(skill).visual;
     pendingSkill=PendingSkill{actor,skill,selected,fromItem,fullRevive};
     if((!fromItem&&view.summonedSkillEffect(state,visual,selected,actor))||view.skillEffect(state,visual,selected,actor)){
-        for(auto sound:view.soundRequests)emitSound(sound);
+        for(auto sound:view.soundRequests)requestAudio(sound);
         view.soundRequests.clear();return;
     }
     resolvePendingSkill();
@@ -330,9 +330,9 @@ void OriginalBattle::checkOutcome(){
         beginOutcome(BattlePhase::Victory);
     }
 }
-void OriginalBattle::emitSound(unsigned sound){
-    if(soundRequests.size()==256)soundRequests.erase(soundRequests.begin());
-    soundRequests.push_back(uint16_t(sound));
+void OriginalBattle::requestAudio(PlaybackRequest request){
+    if(audioRequests.size()==256)audioRequests.erase(audioRequests.begin());
+    audioRequests.push_back(request);
 }
 void OriginalBattle::enterActionStage(BattleActionStage stage){
     currentActionStage=stage;
@@ -391,7 +391,7 @@ void OriginalBattle::stepAttackMotion(unsigned actor){
         enterActionStage(BattleActionStage::StartSwing);
         return;
     }
-    emitSound(view.attackSound(state,actor));
+    requestAudio(view.attackSound(state,actor));
     execute(actor);
     enterActionStage(BattleActionStage::Effects);
 }
@@ -410,7 +410,7 @@ void OriginalBattle::stepAttack(unsigned actor){
         return;
     case BattleActionStage::SwingSound:
         if(reached(BattleCue::AttackSound,actor)){
-            emitSound(view.attackSound(state,actor));
+            requestAudio(view.attackSound(state,actor));
             enterActionStage(BattleActionStage::SwingHit);
         }
         return;
@@ -522,7 +522,7 @@ void OriginalBattle::step(InputActions pressed){
     try{
         ++elapsed;random.clockStep();
         if(phase==BattlePhase::Opening){if(!view.stepOpening())phase=BattlePhase::Running;return;}
-        view.step(state,random.presentationPhase());for(auto sound:view.soundRequests)emitSound(sound);view.soundRequests.clear();
+        view.step(state,random.presentationPhase());for(auto sound:view.soundRequests)requestAudio(sound);view.soundRequests.clear();
         if(phase!=BattlePhase::Running){stepOutcome(pressed);return;}
         for(unsigned i=0;i<state.clock.allyCount;++i)if(hasReservedItem(i)){
             const bool closingMenu=menuCommand&&menuCommand->actor==i;

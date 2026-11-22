@@ -351,7 +351,7 @@ tt::Json launchCheck(const tt::fs::path& executable){
 tt::Json audioCheck(const tt::fs::path& content){
     NativeAudioDevice audio(content);
     tt::FramePacer pacer;
-    std::vector<uint16_t> pending{4,0x8077,0x809f};
+    std::vector<tt::PlaybackRequest> pending{tt::MusicId(4),tt::SoundId::Progress,tt::SoundId::Falling};
     bool muted=false,pauseVerified=false;
     unsigned frames=0;
     uint64_t pauseDelta=0;
@@ -359,7 +359,7 @@ tt::Json audioCheck(const tt::fs::path& content){
     while(frames<60){
         const auto timestamp=now();
         for(unsigned i=0,count=pacer.due(timestamp,true);i<count&&frames<60;++i){
-            if(frames==10)pending.push_back(0x13);
+            if(frames==10)pending.push_back(tt::MusicId::Victory);
             if(frames==20||frames==40)muted=!muted;
             audio.pump(pending,true,muted);
             const auto rendered=audio.framesRendered();
@@ -369,12 +369,12 @@ tt::Json audioCheck(const tt::fs::path& content){
             if(frames==30){
                 audio.pump(pending,false,muted,false);
                 const auto sample=audio.playedSamples();
-                pending.push_back(0x8077);
+                pending.push_back(tt::SoundId::Progress);
                 std::this_thread::sleep_for(150ms);
                 audio.pump(pending,false,muted,false);
                 const auto current=audio.playedSamples();
                 pauseDelta=current>=sample?current-sample:UINT64_MAX;
-                require(pauseDelta<=735&&pending==std::vector<uint16_t>{0x8077},"Pause advanced audio or consumed queued effects");
+                require(pauseDelta<=735&&pending==std::vector<tt::PlaybackRequest>{tt::SoundId::Progress},"Pause advanced audio or consumed queued effects");
                 pauseVerified=true;
                 pacer.reset();
                 break;

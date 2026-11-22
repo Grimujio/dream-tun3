@@ -20,7 +20,7 @@ class WindowsApplication {
     NativeAudioDevice audio;
     Win32ClientSurface surface;
     tt::FramePacer pacer;
-    std::vector<uint16_t> pending{10};
+    std::vector<tt::PlaybackRequest> pending{tt::MusicId::Title};
     bool recordsFromTitle=false,suppressConfirm=false,muted=false;
     unsigned slot=0;
     HWND currentWindow=nullptr;
@@ -32,7 +32,7 @@ class WindowsApplication {
     uint64_t previewRevision=0,previewReadRevision=0;
     bool haveRecordPreviews=false;
     std::optional<bool> requestedStart;
-    void collect(){if(world){auto requests=world->drainSounds();pending.insert(pending.end(),requests.begin(),requests.end());}}
+    void collect(){if(world){auto requests=world->drainAudio();pending.insert(pending.end(),requests.begin(),requests.end());}}
     void prepareRecordPreviews(){
         if(preparedPreviews.valid())return;
         previewReadRevision=previewRevision;
@@ -69,7 +69,7 @@ class WindowsApplication {
         completeStart();
     }
     void returnToTitle(){
-        world.reset();recordsFromTitle=false;title.showMenu(1);suppressConfirm=true;audio.stop();pending={10};
+        world.reset();recordsFromTitle=false;title.showMenu(1);suppressConfirm=true;audio.stop();pending={tt::MusicId::Title};
         haveRecordPreviews=false;
         prepareStart();
     }

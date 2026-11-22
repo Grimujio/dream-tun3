@@ -1,4 +1,5 @@
 #include "tt/core/resource_bundle.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/original_audio.hpp"
 #include <fstream>
 #include <iostream>
@@ -161,7 +162,7 @@ int main(int argc,char** argv){try{
         }
     }
     manifest(audioRoot,audioFiles);tt::OriginalAudio standalone(audioRoot);
-    standalone.select(audio.at("tracks").at(0).at("command"));
+    standalone.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
     std::vector<int16_t> samples(1470);standalone.render(samples.data(),735);
     const std::string score="assets/audio/"+audio.at("tracks").at(0).at("file").get<std::string>();
     for(const std::string name:{std::string("original_pcm.json"),std::string("original_psg.json"),
@@ -172,12 +173,12 @@ int main(int argc,char** argv){try{
             if(oldSchema)invalid["schema"]=1;else invalid["source_rom_sha256"]="unused";
             const auto data=invalid.dump();write(audioRoot/tt::fs::u8path(name),data);
             audioFiles[name]=entry(data);manifest(audioRoot,audioFiles);
-            rejects([&]{tt::OriginalAudio rejected(audioRoot);rejected.select(audio.at("tracks").at(0).at("command"));});
+            rejects([&]{tt::OriginalAudio rejected(audioRoot);rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
         }
         write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
     }
     auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
-    rejects([&]{tt::OriginalAudio invalid(audioRoot);invalid.select(audio.at("tracks").at(0).at("command"));});
+    rejects([&]{tt::OriginalAudio invalid(audioRoot);invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
     const auto clip=compiled.json("original_pcm.json").at("samples").at(0).at("file").get<std::string>();
     auto pcm=compiled.bytes(clip);pcm[0]^=1;write(audioRoot/tt::fs::u8path(clip),pcm);
     rejects([&]{tt::OriginalAudio invalid(audioRoot);});

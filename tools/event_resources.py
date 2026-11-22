@@ -24,7 +24,7 @@ def resource_argument(source,table,alias):
     if table in ('scene_objects','shops'):
         return name(declarations[alias])
     value=number(declarations[alias],32767 if table in ('music','sounds') else 65535)
-    return value|0x8000 if table=='sounds' else value
+    return value
 
 
 def validate_scene_objects(definitions):
@@ -72,7 +72,7 @@ def validate_resources(source,documents):
             if table=='music':
                 manifest=documents['assets/audio/manifest.json']
                 if not any(track['command']==value for track in manifest['tracks']):raise ValueError('Missing music resource: '+alias)
-            elif table=='sounds':number(value&32767,len(documents['original_psg.json']['commands'])-1)
+            elif table=='sounds':number(value,len(documents['original_psg.json']['commands'])-1)
             elif table=='shops':
                 if value not in shelves:
                     raise ValueError('Unknown shop shelf: '+alias+' -> '+value)

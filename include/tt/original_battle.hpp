@@ -39,7 +39,7 @@ public:
     BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
     uint16_t goldReward=0,xpReward=0;
     unsigned elapsed=0,actionsCompleted=0;
-    std::vector<uint16_t> soundRequests;
+    std::vector<PlaybackRequest> audioRequests;
     BattleActionStage actionStage() const {return currentActionStage;}
     unsigned actionStageFrames() const {return actionFrames;}
     std::vector<LootLine> lootRewards;
@@ -117,7 +117,7 @@ private:
     void stepEscape(unsigned actor);
     void completePresentation(unsigned actor);
     bool tryEscape(unsigned actor)const;
-    void emitSound(unsigned sound);
+    void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
     void change(const SpellEvent& event);
     void finishAction(unsigned actor);

@@ -2828,7 +2828,7 @@
       "terminal": 255,
       "blink_from": -1
     },
-    "attack_sound": 32935
+    "attack_sound": 167
   },
   "hit": {
     "x": 24,

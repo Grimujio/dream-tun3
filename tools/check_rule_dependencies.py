@@ -7,6 +7,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL_HEADERS = {
     'include/tt/original_combat.hpp',
+    'include/tt/music_id.hpp',
     'include/tt/original_character_catalog.hpp',
     'include/tt/characters/combat_data.hpp',
     'include/tt/battle/command.hpp',

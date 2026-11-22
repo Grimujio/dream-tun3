@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "tt/characters/character_record.hpp"
 
 namespace tt {
@@ -33,7 +34,7 @@ Json WorldSession::observe() const {
         {"selector",selector},{"gold",gold},{"loot",lootProgress.encode()},{"attributes_crc32",attributesCrc},
         {"overlay",overlay?overlay->snapshot():Json(nullptr)},{"reaction",reaction.snapshot()},{"visible_scene_objects",visibleSceneObjects},{"screen_overlay",screenOverlay},{"field",field.snapshot()},{"wave",fieldWave.snapshot()},{"pulse",palettePulse.snapshot()},
         {"flash",flash.snapshot()},{"live_palette",livePalette},{"target_palette",targetPalette},{"fade",Json::array({fadeMode,fadeStep,fadeMask,fadeRate,characterPaletteShift})},
-        {"audio",audioRequests},{"last_audio",lastAudio},{"music",currentMusic},{"inventory",inventory.snapshot()},
+        {"audio",audioRequests},{"last_audio",lastPlayback?Json(*lastPlayback):Json(nullptr)},{"music",currentMusic?Json(unsigned(*currentMusic)):Json(nullptr)},{"inventory",inventory.snapshot()},
         {"dialogue",{{"active",talking()},{"from_event",dialogue.fromEvent},{"segment",dialogue.segment},{"token",dialogue.token},{"opening",dialogue.opening},
             {"closing",dialogue.closing},{"close_frame",dialogue.closeFrame},{"waiting",dialogue.waiting},{"choice",dialogue.choice},{"count",dialogue.count},{"origin",dialogue.origin},
             {"speed",dialogue.speed},{"speaker",dialogue.speaker},{"npc_actor",dialogue.npcActor},{"placement",dialogue.placement},

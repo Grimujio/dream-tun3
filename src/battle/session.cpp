@@ -4,12 +4,12 @@
 
 namespace tt {
 void BattleSession::reset(){
-    engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.soundRequests.clear();
+    engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.audioRequests.clear();
     pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();plannedLoot.reset();engine.lootRewards.clear();
 }
-std::vector<uint16_t> BattleSession::drainSounds(){
-    std::vector<uint16_t> events;
-    events.swap(engine.soundRequests);
+std::vector<PlaybackRequest> BattleSession::drainAudio(){
+    std::vector<PlaybackRequest> events;
+    events.swap(engine.audioRequests);
     return events;
 }
 void BattleSession::begin(uint16_t map,uint16_t argument,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory){

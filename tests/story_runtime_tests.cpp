@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "source_fixture_bundle.hpp"
 #include <algorithm>
 #include <functional>
@@ -80,7 +81,7 @@ int main(int argc,char** argv){try{
     const auto fixture=tt::readJson(probeRoot/"definition.json");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     const auto& resources=fixture.at("resources");const auto events=resources.at("original_events.json");
-    check(events.at("schema")==3,"Fixture did not use the chapter event contract");
+    check(events.at("schema")==4,"Fixture did not use the chapter event contract");
     const auto castKey=instructionFor(events,"stage_roles"),moveKey=instructionFor(events,"move_roles");
     const auto& cast=events.at("nodes").at(castKey);const auto& move=events.at("nodes").at(moveKey);
     const auto& primaryPlacement=participant(cast,"story.character.8");

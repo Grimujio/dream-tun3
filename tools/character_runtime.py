@@ -140,7 +140,7 @@ def authored(selected, spec, shared):
         if not poses or len(poses)!=len(ticks) or any(type(t)is not int or not 1<=t<=255 for t in ticks):raise ValueError('Invalid character clip timing')
         clips[name]=dict(frames=[[ids[p],t] for p,t in zip(poses,ticks)],signals=[3,5] if name=='attack' else [],
                          loop=name in ('idle','retreat','cast_walk','cast','hurt','guard','ko','victory'),terminal=249,blink_from=-1)
-    clips['attack']['signal_frames']={'sound':'sweep','damage':'bridge_b'};clips['attack_sound']=0x804f
+    clips['attack']['signal_frames']={'sound':'sweep','damage':'bridge_b'};clips['attack_sound']=0x4f
     for key,value in spec.get('clip_overrides',{}).items():
         if key not in clips:raise ValueError('Unknown character clip override')
         if key=='attack_sound':clips[key]=value

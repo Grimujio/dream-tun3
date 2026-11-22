@@ -205,10 +205,10 @@ int main(int argc,char** argv){try{
     for(unsigned i=0;i<100&&Access::falling(world).active;++i)Access::falling(world).step();check(!Access::falling(world).active,"Falling action never completed");
     Access::fresh(world);const auto first=Access::flags(world).at(0),second=Access::flags(world).at(1);
     Access::action(world,{{"op","set_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x809a}});check(Access::selector(world)==2,"Named progress count did not include both flags");
+    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(world)==2,"Named progress count did not include both flags");
     Access::action(world,{{"op","clear_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x809a}});check(Access::selector(world)==0,"Named progress clear/toggle did not remove flags");
-    before=world.observe();rejects([&]{Access::action(world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x809a}});});check(world.observe()==before,"Duplicate progress count changed state");
+    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(world)==0,"Named progress clear/toggle did not remove flags");
+    before=world.observe();rejects([&]{Access::action(world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x9a}});});check(world.observe()==before,"Duplicate progress count changed state");
     for(const auto& row:Access::conversations(world).items())if(row.value().at("order").size()>1){
         const auto& order=row.value().at("order");Access::action(world,{{"op","increment_conversation"},{"group",row.key()}});check(Access::conversation(world,row.key())==order.at(1),"Conversation increment did not use declared order");
         Access::action(world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world.observe();
@@ -320,9 +320,9 @@ int main(int argc,char** argv){try{
     for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
     const auto& walked=Access::leader(world).position;
     check(world.freeToMove()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
-    world.drainSounds();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
-    Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x809a}});
-    check(world.drainSounds()==std::vector<uint16_t>{music.get<uint16_t>(),0x809a},"Music/sound actions did not publish ordered domain requests");
+    world.drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
+    Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x9a}});
+    check(world.drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
     Access::fresh(world);
     Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
     const auto partyBeforeBattle=world.party().encode();

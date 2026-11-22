@@ -27,7 +27,7 @@ public:
     explicit BattleInteraction(BattleSession& session):session(session){}
     void reset(){menu={};}
     const BattleMenuState& state() const {return menu;}
-    std::vector<uint16_t> step(const InputFrame& input,bool halfTime);
+    std::vector<PlaybackRequest> step(const InputFrame& input,bool halfTime);
 private:
     friend struct WorldScenarioTestAccess;
     BattleSession& session;

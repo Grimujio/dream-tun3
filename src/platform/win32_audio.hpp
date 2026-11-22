@@ -30,12 +30,20 @@ public:
     uint64_t playedSamples()const{MMTIME time{};time.wType=TIME_SAMPLES;if(!device||waveOutGetPosition(device,&time,sizeof time)!=MMSYSERR_NOERROR)return 0;if(time.wType==TIME_SAMPLES)return time.u.sample;if(time.wType==TIME_BYTES)return time.u.cb/4;return 0;}
     void close(){if(device){waveOutReset(device);for(auto& b:buffers)if(b.header.dwFlags&WHDR_PREPARED)waveOutUnprepareHeader(device,&b.header,sizeof b.header);waveOutClose(device);device=nullptr;}}
     void stop(){if(device){waveOutReset(device);waveOutPause(device);}synth.stop();paused=true;}
-    void pump(std::vector<uint16_t>& commands,bool enabled,bool muted=false,bool advance=true){
+    void pump(std::vector<tt::PlaybackRequest>& requests,bool enabled,bool muted=false,bool advance=true){
         if(!enabled){if(device&&!paused)waveOutPause(device);paused=true;return;}
         if(device&&muted!=lastMuted){waveOutReset(device);if(!paused)waveOutRestart(device);}lastMuted=muted;
         if(!advance)return;
-        for(auto command:commands){if(!(command&0x8000)){if(device){waveOutReset(device);if(!paused)waveOutRestart(device);}synth.select(command);}else {synth.sound(command);++effectsSubmitted;}}
-        commands.clear();
+        for(const auto& request:requests){
+            if(const auto music=std::get_if<tt::MusicId>(&request)){
+                if(device){waveOutReset(device);if(!paused)waveOutRestart(device);}
+                synth.play(*music);
+            }else{
+                synth.play(std::get<tt::SoundId>(request));
+                ++effectsSubmitted;
+            }
+        }
+        requests.clear();
         if(!device)return;
         if(paused){waveOutRestart(device);paused=false;}
         Buffer* next=nullptr;for(auto& b:buffers)if(!(b.header.dwFlags&WHDR_INQUEUE)){next=&b;break;}

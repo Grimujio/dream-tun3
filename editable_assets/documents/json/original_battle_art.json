@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "banks": {
     "10D392-00": {
       "file": "assets/battle/10D392-00.bin",
@@ -46374,7 +46374,7 @@
         "blink_from": -1
       },
       "guard_tiles": "156046-00",
-      "attack_sound": 32935,
+      "attack_sound": 167,
       "victory": {
         "source": 1054194,
         "frames": [
@@ -46686,7 +46686,7 @@
         "blink_from": -1
       },
       "guard_tiles": "1561E8-00",
-      "attack_sound": 32935,
+      "attack_sound": 167,
       "victory": {
         "source": 1054201,
         "frames": [
@@ -46982,7 +46982,7 @@
         "blink_from": -1
       },
       "guard_tiles": "1563DC-00",
-      "attack_sound": 32935,
+      "attack_sound": 167,
       "victory": {
         "source": 1054208,
         "frames": [
@@ -47310,7 +47310,7 @@
         "blink_from": -1
       },
       "guard_tiles": "15659E-00",
-      "attack_sound": 32847,
+      "attack_sound": 79,
       "victory": {
         "source": 1054233,
         "frames": [
@@ -47614,7 +47614,7 @@
         "blink_from": -1
       },
       "guard_tiles": "156752-00",
-      "attack_sound": 32847,
+      "attack_sound": 79,
       "victory": {
         "source": 1054240,
         "frames": [
@@ -47898,7 +47898,7 @@
         "blink_from": -1
       },
       "guard_tiles": "156904-00",
-      "attack_sound": 32935,
+      "attack_sound": 167,
       "victory": {
         "source": 1054247,
         "frames": [
@@ -48182,7 +48182,7 @@
         "blink_from": -1
       },
       "guard_tiles": "156ABE-00",
-      "attack_sound": 32935,
+      "attack_sound": 167,
       "victory": {
         "source": 1054251,
         "frames": [
@@ -74956,7 +74956,7 @@
           0
         ]
       ],
-      "sound": 32835,
+      "sound": 67,
       "motion_y": [
         1,
         1,
@@ -75129,7 +75129,7 @@
           0
         ]
       ],
-      "sound": 32835,
+      "sound": 67,
       "motion_y": [
         1,
         1,
@@ -75302,7 +75302,7 @@
           0
         ]
       ],
-      "sound": 32835,
+      "sound": 67,
       "motion_y": [
         1,
         1,
@@ -75429,7 +75429,7 @@
           4
         ]
       ],
-      "sound": 32835,
+      "sound": 67,
       "frame": 207,
       "flash_colors": [
         3822,
@@ -75548,7 +75548,7 @@
           4
         ]
       ],
-      "sound": 32835,
+      "sound": 67,
       "frame": 207,
       "flash_colors": [
         3822,
@@ -75667,7 +75667,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "7": {
       "family": "cure_sparkles",
@@ -75769,7 +75769,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "8": {
       "family": "cure_sparkles",
@@ -75871,7 +75871,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "9": {
       "family": "cure_sparkles",
@@ -75973,7 +75973,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "10": {
       "family": "cure_sparkles",
@@ -76075,7 +76075,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "11": {
       "family": "cure_sparkles",
@@ -76177,7 +76177,7 @@
           4
         ]
       ],
-      "sound": 32870
+      "sound": 102
     },
     "12": {
       "family": "revival",
@@ -76291,7 +76291,7 @@
           4
         ]
       ],
-      "sound": 32866,
+      "sound": 98,
       "black_background": [
         0,
         0,
@@ -76426,7 +76426,7 @@
           4
         ]
       ],
-      "sound": 32866,
+      "sound": 98,
       "black_background": [
         0,
         0,
@@ -76515,7 +76515,7 @@
           16
         ]
       ],
-      "sound": 32857,
+      "sound": 89,
       "black_background": [
         0,
         0,
@@ -76616,7 +76616,7 @@
           16
         ]
       ],
-      "sound": 32857,
+      "sound": 89,
       "black_background": [
         0,
         0,
@@ -76747,7 +76747,7 @@
           4
         ]
       ],
-      "sound": 32931,
+      "sound": 163,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -76908,7 +76908,7 @@
           4
         ]
       ],
-      "sound": 32856,
+      "sound": 88,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -77069,7 +77069,7 @@
           4
         ]
       ],
-      "sound": 32931,
+      "sound": 163,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -77230,7 +77230,7 @@
           4
         ]
       ],
-      "sound": 32856,
+      "sound": 88,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -77419,7 +77419,7 @@
           4
         ]
       ],
-      "sound": 32844,
+      "sound": 76,
       "copies": 1,
       "drift_when_blink": false,
       "restore_cycles": 5,
@@ -77540,7 +77540,7 @@
           -8
         ]
       ],
-      "sound": 32842,
+      "sound": 74,
       "black_background": [
         0,
         0,
@@ -77835,7 +77835,7 @@
           4
         ]
       ],
-      "sound": 32894,
+      "sound": 126,
       "copies": 1,
       "drift_when_blink": true,
       "restore_cycles": 2,
@@ -77953,7 +77953,7 @@
           4
         ]
       ],
-      "sound": 32931,
+      "sound": 163,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -78114,7 +78114,7 @@
           4
         ]
       ],
-      "sound": 32856,
+      "sound": 88,
       "carrier_animation": {
         "source": 1470074,
         "frames": [
@@ -78379,7 +78379,7 @@
           248
         ]
       ],
-      "sound": 32839,
+      "sound": 71,
       "black_background": [
         32,
         32,
@@ -78670,7 +78670,7 @@
           4
         ]
       ],
-      "sound": 32851,
+      "sound": 83,
       "copies": 2,
       "animations": [
         {
@@ -79162,7 +79162,7 @@
           352
         ]
       ],
-      "sound": 32856,
+      "sound": 88,
       "black_background": [
         0,
         0,
@@ -79253,7 +79253,7 @@
           7
         ]
       ],
-      "sound": 32892,
+      "sound": 124,
       "copies": 2,
       "delayed_sound_limit": 2,
       "drift_when_blink": false,
@@ -79398,7 +79398,7 @@
           0
         ]
       ],
-      "sound": 32901,
+      "sound": 133,
       "black_background": [
         0,
         0,
@@ -79739,7 +79739,7 @@
           4
         ]
       ],
-      "sound": 32889,
+      "sound": 121,
       "black_background": [
         14,
         14,
@@ -79838,9 +79838,9 @@
           0
         ]
       ],
-      "sound": 32903,
+      "sound": 135,
       "frame": 214,
-      "impact_sound": 32905,
+      "impact_sound": 137,
       "group": false,
       "black_background": [
         14,
@@ -80040,7 +80040,7 @@
           4
         ]
       ],
-      "sound": 32889,
+      "sound": 121,
       "black_background": [
         14,
         14,
@@ -80231,7 +80231,7 @@
       ],
       "sound": 0,
       "frame": 214,
-      "impact_sound": 32905,
+      "impact_sound": 137,
       "group": true,
       "black_background": [
         14,
@@ -80407,7 +80407,7 @@
           4
         ]
       ],
-      "sound": 32849,
+      "sound": 81,
       "black_background": [
         0,
         0,
@@ -80556,9 +80556,9 @@
           0
         ]
       ],
-      "sound": 32838,
+      "sound": 70,
       "relative": true,
-      "start_sound": 32849,
+      "start_sound": 81,
       "black_background": [
         0,
         0,
@@ -80750,7 +80750,7 @@
           4
         ]
       ],
-      "sound": 32849,
+      "sound": 81,
       "black_background": [
         0,
         0,
@@ -80969,7 +80969,7 @@
           216
         ]
       ],
-      "sound": 32838,
+      "sound": 70,
       "relative": false,
       "start_sound": 0,
       "black_background": [
@@ -81071,7 +81071,7 @@
           0
         ]
       ],
-      "sound": 32887,
+      "sound": 119,
       "black_background": [
         0,
         0,
@@ -81178,7 +81178,7 @@
           -2
         ]
       ],
-      "sound": 32887,
+      "sound": 119,
       "black_background": [
         0,
         0,
@@ -81297,7 +81297,7 @@
           4
         ]
       ],
-      "sound": 32902,
+      "sound": 134,
       "cycles": 40,
       "black_background": [
         0,
@@ -81423,7 +81423,7 @@
           10
         ]
       ],
-      "sound": 32849,
+      "sound": 81,
       "black_background": [
         0,
         0,
@@ -81980,7 +81980,7 @@
           -2
         ]
       ],
-      "sound": 32840,
+      "sound": 72,
       "impact_animation": {
         "source": 1482616,
         "frames": [
@@ -82120,7 +82120,7 @@
           4
         ]
       ],
-      "sound": 32895,
+      "sound": 127,
       "frame": 275,
       "black_background": [
         3584,
@@ -82218,7 +82218,7 @@
           -2
         ]
       ],
-      "sound": 32840,
+      "sound": 72,
       "impact_animation": {
         "source": 1482616,
         "frames": [
@@ -82348,7 +82348,7 @@
           256
         ]
       ],
-      "sound": 32917,
+      "sound": 149,
       "black_background": [
         3584,
         3584,
@@ -82755,7 +82755,7 @@
           -2
         ]
       ],
-      "sound": 32912,
+      "sound": 144,
       "animations": [
         {
           "source": 1484862,
@@ -82978,7 +82978,7 @@
           -7
         ]
       ],
-      "sound": 32912,
+      "sound": 144,
       "animations": [
         {
           "source": 1484862,
@@ -83251,7 +83251,7 @@
           16
         ]
       ],
-      "sound": 32912,
+      "sound": 144,
       "black_background": [
         0,
         0,
@@ -83414,7 +83414,7 @@
           224
         ]
       ],
-      "sound": 32912,
+      "sound": 144,
       "frame": 266,
       "black_background": [
         0,
@@ -83552,7 +83552,7 @@
           264
         ]
       ],
-      "sound": 32849,
+      "sound": 81,
       "black_background": [
         0,
         0,
@@ -86427,7 +86427,7 @@
           94
         ]
       ],
-      "sound": 32931,
+      "sound": 163,
       "restore_cycles": 5,
       "black_background": [
         0,
@@ -86718,7 +86718,7 @@
           124
         ]
       ],
-      "sound": 32843,
+      "sound": 75,
       "splash_animation": {
         "source": 1490768,
         "frames": [
@@ -87892,7 +87892,7 @@
           150
         ]
       ],
-      "sound": 32915,
+      "sound": 147,
       "black_background": [
         0,
         0,
@@ -88775,7 +88775,7 @@
           510
         ]
       ],
-      "sound": 32902,
+      "sound": 134,
       "restore_delay": 5,
       "black_background": [
         14,
@@ -89629,7 +89629,7 @@
           2
         ]
       ],
-      "sound": 32927,
+      "sound": 159,
       "bright_colors": [
         3822,
         3822,
@@ -90565,7 +90565,7 @@
           121
         ]
       ],
-      "sound": 32888,
+      "sound": 120,
       "black_background": [
         0,
         0,
@@ -90951,7 +90951,7 @@
           4
         ]
       ],
-      "sound": 32900,
+      "sound": 132,
       "white_colors": [
         3584,
         3584,
@@ -91309,7 +91309,7 @@
           6
         ]
       ],
-      "sound": 32928,
+      "sound": 160,
       "white_colors": [
         3584,
         3584,
@@ -91771,7 +91771,7 @@
           264
         ]
       ],
-      "sound": 32927,
+      "sound": 159,
       "restore_cycles": 2,
       "black_background": [
         0,
@@ -92075,7 +92075,7 @@
         "blink_from": -1
       },
       "placements": [],
-      "sound": 32853,
+      "sound": 85,
       "fixed_depth": false,
       "impact_animation": {
         "source": 1499948,
@@ -92178,7 +92178,7 @@
           -8
         ]
       ],
-      "sound": 32853,
+      "sound": 85,
       "fixed_depth": false,
       "impact_animation": {
         "source": 1499948,
@@ -92319,7 +92319,7 @@
           16
         ]
       ],
-      "sound": 32927,
+      "sound": 159,
       "fixed_depth": true,
       "impact_animation": {
         "source": 1501450,
@@ -92430,7 +92430,7 @@
           -8
         ]
       ],
-      "sound": 32887,
+      "sound": 119,
       "black_background": [
         0,
         0,
@@ -92634,7 +92634,7 @@
           1
         ]
       ],
-      "sound": 32897,
+      "sound": 129,
       "impact_animation": {
         "source": 1502868,
         "frames": [
@@ -92668,7 +92668,7 @@
         "terminal": 251,
         "blink_from": -1
       },
-      "impact_sound": 32905,
+      "impact_sound": 137,
       "black_background": [
         14,
         14,
@@ -93187,7 +93187,7 @@
           4
         ]
       ],
-      "sound": 32853,
+      "sound": 85,
       "black_background": [
         0,
         0,
@@ -93308,7 +93308,7 @@
           -20
         ]
       ],
-      "sound": 32889,
+      "sound": 121,
       "black_background": [
         14,
         14,
@@ -93407,7 +93407,7 @@
           20
         ]
       ],
-      "sound": 32927,
+      "sound": 159,
       "impact_animation": {
         "source": 1505370,
         "frames": [
@@ -93601,7 +93601,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "2": {
       "family": "recovery_orbits",
@@ -93721,7 +93721,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "3": {
       "family": "recovery_orbits",
@@ -93841,7 +93841,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "4": {
       "family": "recovery_orbits",
@@ -93961,7 +93961,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "5": {
       "family": "recovery_orbits",
@@ -94081,7 +94081,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "6": {
       "family": "recovery_orbits",
@@ -94201,7 +94201,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "7": {
       "family": "recovery_orbits",
@@ -94321,7 +94321,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "8": {
       "family": "recovery_orbits",
@@ -94441,7 +94441,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "9": {
       "family": "recovery_orbits",
@@ -94561,7 +94561,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "10": {
       "family": "recovery_orbits",
@@ -94681,7 +94681,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     },
     "11": {
       "family": "recovery_orbits",
@@ -94801,7 +94801,7 @@
         0,
         0
       ],
-      "sound": 32835
+      "sound": 67
     }
   },
   "party_palette": [

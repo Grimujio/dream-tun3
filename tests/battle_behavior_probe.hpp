@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/content/audio_requests.hpp"
 #include "tt/characters/character_record.hpp"
 #include "character_test_records.hpp"
 
@@ -18,7 +19,7 @@ inline Json battleState(const OriginalBattle& battle){
     for(unsigned slot=0;slot<8;++slot){paused.push_back(clock.paused(slot));ready.push_back(clock.ready(slot));queued.push_back(clock.queued(slot));}
     return {{"phase",unsigned(battle.phase)},{"outcome",unsigned(battle.outcome)},
         {"elapsed",battle.elapsed},{"completed",battle.actionsCompleted},{"gold",battle.goldReward},{"xp",battle.xpReward},
-        {"random",battle.random.snapshot()},{"sounds",battle.soundRequests},
+        {"random",battle.random.snapshot()},{"sounds",battle.audioRequests},
         {"party",party},{"identities",state.characterOrder()},{"units",units},
         {"x",state.x},{"y",state.y},{"enemy_art",state.loadEnemyArt},{"kind",state.kind},{"choice",state.choice},{"music",state.music},
         {"clock",{{"periods",clock.periods},{"delays",clock.delays},{"meters",clock.meters},{"queue",clock.queueRanks},

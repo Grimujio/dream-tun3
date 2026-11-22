@@ -42,7 +42,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         kind=found->second;
     }
     if(kind>=catalog->battleMusic.size())throw std::runtime_error("Battle kind out of range");
-    result.kind=uint8_t(kind);result.music=uint8_t(catalog->battleMusic.at(kind));
+    result.kind=uint8_t(kind);result.music=catalog->battleMusic.at(kind);
     const unsigned choices=catalog->formationChoices.at(kind);
     if(choices)result.choice=uint8_t(random.formationChoice(choices));
     const auto& members=catalog->formation(kind,result.choice).members;

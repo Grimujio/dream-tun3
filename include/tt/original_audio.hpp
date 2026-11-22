@@ -1,5 +1,6 @@
 #pragma once
-#include <cstdint>
+#include "tt/audio/requests.hpp"
+#include <optional>
 #include <filesystem>
 #include <memory>
 #include <vector>
@@ -11,11 +12,11 @@ public:
     ~OriginalAudio();
     OriginalAudio(const OriginalAudio&)=delete;
     OriginalAudio& operator=(const OriginalAudio&)=delete;
-    void select(unsigned command);
+    void play(MusicId music);
     void stop();
-    void sound(unsigned command);
+    void play(SoundId sound);
     void render(int16_t* stereo,unsigned frames);
-    unsigned command() const;
+    std::optional<MusicId> currentMusic() const;
     uint64_t pcmWrites() const;
 private:
     struct Impl;std::unique_ptr<Impl> impl;

@@ -11,7 +11,7 @@ void OriginalBattle::beginOutcome(BattlePhase result){
     resultGrowth.reset();
     if(result==BattlePhase::Victory){
         enterResultStage(ResultStage::VictoryNotice,16);
-        emitSound(0x13);
+        requestAudio(MusicId::Victory);
         view.resultNotice(BattleNotice::Victory);
         for(unsigned i=0;i<state.clock.allyCount;++i)if(!state.units[i].outOfFight()){
             state.units[i].ailment.clear();

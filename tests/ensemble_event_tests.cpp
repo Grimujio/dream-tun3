@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "source_fixture_bundle.hpp"
 #include <iostream>
 #include <functional>

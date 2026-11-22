@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/music_id.hpp"
 #include "tt/battle/command.hpp"
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"
@@ -100,7 +101,8 @@ struct CombatSetup {
     }
     std::array<uint16_t,8> x{},y{};
     std::array<bool,4> loadEnemyArt{};
-    uint8_t kind=0,choice=0,music=0;
+    uint8_t kind=0,choice=0;
+    MusicId music{};
 };
 struct SpellEvent {unsigned target=0;uint16_t amount=0;CombatChange kind=CombatChange::DamageHp;};
 struct SpellResolution {std::vector<SpellEvent> changes;bool escaped=false;std::vector<unsigned> misses;};

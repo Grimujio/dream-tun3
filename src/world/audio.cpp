@@ -1,9 +1,10 @@
 #include "tt/world/session.hpp"
 
 namespace tt {
-void WorldSession::requestAudio(unsigned command){
-    lastAudio=command;if(!(command&0x8000))currentMusic=int(command);
+void WorldSession::requestAudio(PlaybackRequest request){
+    lastPlayback=request;
+    if(const auto music=std::get_if<MusicId>(&request))currentMusic=*music;
     if(audioRequests.size()==256)audioRequests.erase(audioRequests.begin());
-    audioRequests.push_back(uint16_t(command));
+    audioRequests.push_back(request);
 }
 }

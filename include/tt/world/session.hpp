@@ -58,13 +58,13 @@ public:
     const FieldInteraction& fieldInteraction() const {return interactions;}
     const BattleMenuState& battleMenu() const {return battleInput.state();}
     std::optional<RecordRequest> takeRecordRequest(){return interactions.takeRecordRequest();}
-    void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?0x806b:0x807e);}
+    void recordFeedback(bool success,std::string notice){interactions.recordFeedback(std::move(notice));requestAudio(success?SoundId::Confirm:SoundId::Rejected);}
     bool battling() const {return flow==Flow::Battle;}
     bool viewingWorldMap() const {return flow==Flow::WorldMap;}
     const std::string& eventNode() const {return node;}
     Json observe() const;
     std::vector<uint32_t> render();
-    std::vector<uint16_t> drainSounds();
+    std::vector<PlaybackRequest> drainAudio();
     bool battleCommand(const BattleCommand& command){return combat.command(command);}
     const OriginalCharacter* formalCharacter(size_t seat) const;
     unsigned characterSprite(CharacterId id) const;
@@ -87,7 +87,7 @@ public:
     void togglePartyRank(size_t seat);
     unsigned battleDisplayMode() const {return battleDisplay;}
     void chooseBattleDisplayMode(unsigned mode);
-    void playFieldSound(uint16_t sound);
+    void playFieldSound(SoundId sound);
     const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
     std::optional<unsigned> merchantPrice(unsigned item,bool selling) const;
     unsigned merchantPurchaseCapacity(unsigned item,bool checkFunds) const;
@@ -155,10 +155,12 @@ private:
     std::set<std::string> visibleSceneObjects;
     // Scene staging controls who is presented; roster membership does not imply visibility.
     std::set<std::string> presentedPartyRoles;
-    unsigned transitions=0,lastEvent=0,lastAudio=0;
+    unsigned transitions=0,lastEvent=0;
     std::string lastMessage;
-    int currentMusic=-1,characterPaletteShift=0;
-    std::vector<uint16_t> audioRequests;
+    std::optional<MusicId> currentMusic;
+    std::optional<PlaybackRequest> lastPlayback;
+    int characterPaletteShift=0;
+    std::vector<PlaybackRequest> audioRequests;
     uint8_t walkSpeed=2,savedCameraSpeed=2;
     uint8_t textInk=15;
     bool freezeWalkAnimation=false;
@@ -188,7 +190,7 @@ private:
     void updateNpcRoaming();
     void applyProgress();
     MapTerrain planTerrain(const Scene& destination,unsigned map,unsigned visual,const Campaign& progress,bool keepWorkspaceTail=false) const;
-    void requestAudio(unsigned command);
+    void requestAudio(PlaybackRequest request);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);
     MapEventTarget eventEntrance(uint16_t map,unsigned number) const;

@@ -78,10 +78,10 @@ struct WorldScenarioTestAccess {
         action(world,{{"op","set_progress"},{"flag",flags.at(0)}});
         action(world,{{"op","set_progress"},{"flag",flags.at(2)}});
         const auto chosen=Json::array({flags.at(0),flags.at(1),flags.at(2)});
-        action(world,{{"op","count_progress"},{"flags",chosen},{"sound",0x8077}});
-        check(world.selector==2&&world.lastAudio==0x8077,"Named progress count or sound changed");
+        action(world,{{"op","count_progress"},{"flags",chosen},{"sound",0x77}});
+        check(world.selector==2&&world.lastPlayback==tt::PlaybackRequest(tt::SoundId::Progress),"Named progress count or sound changed");
         const auto before=world.selector;const auto audio=world.audioRequests;
-        rejects([&]{action(world,{{"op","count_progress"},{"flags",{flags.at(0),flags.at(0)}},{"sound",0x8077}});});
+        rejects([&]{action(world,{{"op","count_progress"},{"flags",{flags.at(0),flags.at(0)}},{"sound",0x77}});});
         check(world.selector==before&&world.audioRequests==audio,"Rejected progress count mutated output");
     }
     static void drawingOrder(WorldSession& world){
