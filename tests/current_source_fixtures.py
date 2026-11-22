@@ -12,7 +12,7 @@ from native_character_fixture import compile_fixture as native_fixture
 from npc_conversation_fixture import compile_fixture as npc_fixture
 from unified_event_fixture import compile_fixture as unified_fixture
 from event_reward_fixture import compile_fixture as reward_fixture
-from resource_build import source_data,encode_json
+from source_fixture_project import prepare_fixture_declarations
 from resource_pipeline import read_json
 from resource_pack import INDEX_NAME, check_file, validated_manifest
 from runtime_source_fixtures import compile_runtime_fixtures
@@ -37,11 +37,7 @@ def main():
     font=json.loads(files['font_glyphs.json'])
     if set(font)!={'schema','glyphs'} or font['schema']!=1 or not isinstance(font['glyphs'],dict):
         raise ValueError('Recompile the candidate with the current font resource')
-    _, documents = source_data(ROOT/'editable_assets')
-    from economy_compiler import compile_economy
-    economy_inputs = {**files, **{name: encode_json(doc) for name, doc in documents.items()}}
-    for name, data in compile_economy(ROOT/'editable_assets', economy_inputs).items():
-        if name in documents:documents[name] = json.loads(data)
+    _, documents = prepare_fixture_declarations(ROOT/'editable_assets')
     products = {'native-character/definition.json': native_fixture(
         ROOT/'editable_assets', files, documents),
         'unified-events/definition.json': unified_fixture(ROOT/'editable_assets', files, documents),

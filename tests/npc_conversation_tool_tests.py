@@ -3,13 +3,14 @@ import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from character_packages import encode
-from resource_build import ROOT,source_data
+from resource_build import ROOT
+from source_fixture_project import prepare_fixture_declarations
 from npc_conversation_fixture import sources,compile_fixture
 
 class NpcConversationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.root=ROOT/'editable_assets';files,cls.documents=source_data(cls.root)
+        cls.root=ROOT/'editable_assets';files,cls.documents=prepare_fixture_declarations(cls.root)
         cls.files={**files,**{name:encode(doc) for name,doc in cls.documents.items()}}
         manifest=json.loads((cls.root/'characters/packages.json').read_text(encoding='utf-8'))
         cls.files['character_packages.json']=encode({'characters':[{'id':row['id']} for row in manifest['packages']]})
@@ -24,7 +25,7 @@ class NpcConversationTests(unittest.TestCase):
         start=graph['start'];self.assertEqual(graph['entries'][str(start['map']//256)][str(start['event'])],'主线/问话开场/结束')
         self.assertNotIn('roots',graph);self.assertNotIn('root',case)
         self.assertNotIn('reference_catalog.json',resources)
-        self.assertEqual(sum(len(node.get('scene_actions',[])) for node in graph['nodes'].values()),23)
+        self.assertEqual(sum(len(node.get('participants',[])) for node in graph['nodes'].values()),23)
     def test_all_continuation_modes_and_segments_compile(self):
         for mode,case in self.cases.items():
             profile=case['resources']['npc_dialogues.json']['groups'][case['group']]['profiles'][case['stage']]

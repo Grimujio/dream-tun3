@@ -2,7 +2,7 @@
 import copy
 from chapter_test_source import authored_story
 from character_packages import read_source
-from source_fixture_project import compile_project
+from source_fixture_project import compile_project,prepare_fixture_declarations
 
 
 def sources(root):
@@ -61,6 +61,5 @@ def sources(root):
 def compile_fixture(root,files,documents=None,declarations=None):
     declaration=copy.deepcopy(declarations if declarations is not None else sources(root))
     if documents is None:
-        from resource_build import source_data
-        _,documents=source_data(root)
+        _,documents=prepare_fixture_declarations(root)
     return compile_project(root,files,documents,declaration['mainline'],declaration['modules'])

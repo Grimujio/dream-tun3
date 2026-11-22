@@ -1,7 +1,8 @@
 import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from resource_build import ROOT,build,source_data
+from resource_build import ROOT,build
+from source_fixture_project import prepare_fixture_declarations
 from unified_event_fixture import sources,compile_fixture
 from event_linker import EventLinker
 from event_resources import battle_argument
@@ -11,10 +12,7 @@ class UnifiedEventTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root=ROOT/'editable_assets';cls.files=build(cls.root)
-        _,cls.documents=source_data(cls.root)
-        inventory=json.loads(cls.files['original_inventory.json'])
-        inventory['cash_rewards']=cls.documents['original_inventory.json']['cash_rewards']
-        cls.documents['original_inventory.json']=inventory
+        _,cls.documents=prepare_fixture_declarations(cls.root)
     def setUp(self):
         self.declarations=sources(self.root)
         self.main=self.declarations['mainline'];self.modules=self.declarations['modules']

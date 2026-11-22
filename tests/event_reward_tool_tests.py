@@ -2,6 +2,7 @@ import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from resource_build import ROOT,build
+from source_fixture_project import prepare_fixture_declarations
 from event_rewards import encode_reward,validate_rewards
 from event_reward_fixture import sources,compile_fixture
 
@@ -10,10 +11,7 @@ class EventRewardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root=ROOT/'editable_assets';cls.files=build(cls.root)
-        from resource_build import source_data
-        _,cls.documents=source_data(cls.root)
-        inventory=cls.documents['original_inventory.json']
-        inventory['item_definitions']=json.loads(cls.files['original_inventory.json'])['item_definitions']
+        _,cls.documents=prepare_fixture_declarations(cls.root)
     def test_original_rewards_no_longer_depend_on_compatibility_symbol_table(self):
         main=sources(self.root,self.files)['mainline']
         validate_rewards(main,self.documents['original_inventory.json'])

@@ -2,10 +2,10 @@
 import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from resource_build import ROOT,source_data
+from resource_build import ROOT
+from source_fixture_project import prepare_fixture_declarations
 from character_packages import encode,read_source
 from event_operations import event_edges
-from economy_compiler import compile_economy
 import unified_event_fixture as linked
 import event_reward_fixture as rewards
 import npc_conversation_fixture as merchants
@@ -13,11 +13,8 @@ import npc_conversation_fixture as merchants
 class SourceProjectFixtures(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.root=ROOT/'editable_assets';files,cls.documents=source_data(cls.root)
+        cls.root=ROOT/'editable_assets';files,cls.documents=prepare_fixture_declarations(cls.root)
         cls.files={**files,**{name:encode(value) for name,value in cls.documents.items()}}
-        for name,data in compile_economy(cls.root,cls.files).items():
-            cls.files[name]=data
-            if name in cls.documents:cls.documents[name]=json.loads(data)
         manifest=read_source(cls.root,'characters/packages.json')
         cls.files['character_packages.json']=encode({'characters':[{'id':row['id']} for row in manifest['packages']]})
     def test_mainline_and_independent_packages_link_without_entry_bindings(self):

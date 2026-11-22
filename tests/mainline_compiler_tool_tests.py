@@ -10,10 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 from chapter_test_source import authored_story
 from character_packages import read_source
+from source_fixture_project import prepare_fixture_declarations
 from mainline_graph import compile_graph
 from event_operations import event_edges
 from event_rewards import validate_rewards
-from economy_compiler import compile_economy
 from map_progress import compile_map_progress
 
 
@@ -48,10 +48,7 @@ class MainlineCompilerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root=builder.ROOT/'editable_assets'
-        files,cls.documents=builder.source_data(cls.root)
-        inputs={**files,**{name:builder.encode_json(doc) for name,doc in cls.documents.items()}}
-        for name,data in compile_economy(cls.root,inputs).items():
-            if name in cls.documents:cls.documents[name]=json.loads(data)
+        _,cls.documents=prepare_fixture_declarations(cls.root)
         cls.source=authored_story(cls.root)
         validate_rewards(cls.source,cls.documents['original_inventory.json'])
         cls.npcs=read_source(cls.root,'story/npc_scenes.json')

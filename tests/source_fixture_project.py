@@ -2,7 +2,13 @@
 import copy,json,shutil,tempfile
 from pathlib import Path
 from character_packages import read_source,encode
-from resource_build import compile_story_project
+from resource_build import compile_declarations,compile_story_project,source_data
+
+
+def prepare_fixture_declarations(root):
+    files,documents=source_data(root)
+    compile_declarations(root,files,documents)
+    return files,documents
 
 
 def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc_dialogues=None,resource_overrides=None,character_manifest=None):

@@ -1,8 +1,9 @@
 import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from resource_build import ROOT,source_data
-from character_packages import read_source,encode
+from resource_build import ROOT
+from source_fixture_project import prepare_fixture_declarations
+from character_packages import read_character_manifest,read_source,encode
 from character_source import compile_character
 from native_character_fixture import compile_fixture
 
@@ -10,13 +11,13 @@ from native_character_fixture import compile_fixture
 class NativeCharacterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.root=ROOT/'editable_assets';cls.files,cls.documents=source_data(cls.root)
-        cls.manifest=read_source(cls.root,'characters/packages.json')
+        cls.root=ROOT/'editable_assets';cls.files,cls.documents=prepare_fixture_declarations(cls.root)
+        cls.manifest=read_character_manifest(cls.root)
         cls.source=read_source(cls.root,'characters/jiangwei.json')
         cls.files['character_packages.json']=encode({'schema':2,'characters':[
             {**row,'definition_file':row['definition']['output']} for row in cls.manifest['packages']]})
     def test_all_eight_use_same_source_without_storage_or_old_source_addresses(self):
-        self.assertEqual(self.manifest['schema'],2);self.assertEqual(len(self.manifest['packages']),8)
+        self.assertEqual(len(self.manifest['packages']),8)
         for package in self.manifest['packages']:
             self.assertNotIn('storage_row',package);self.assertEqual(package['definition']['codec'],'native-v1')
             source=read_source(self.root,package['definition']['source'])

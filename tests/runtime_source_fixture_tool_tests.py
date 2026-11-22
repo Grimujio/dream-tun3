@@ -2,10 +2,10 @@
 import copy,json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from resource_build import ROOT,source_data
+from resource_build import ROOT
+from source_fixture_project import prepare_fixture_declarations
 from character_packages import encode,read_source
 from character_source import compile_character
-from economy_compiler import compile_economy
 from event_contract import COMPILED_STORY_SCHEMA
 from runtime_source_fixtures import compile_runtime_fixtures
 from unicode_font import register
@@ -14,12 +14,8 @@ from unicode_font import register
 class RuntimeSourceFixtures(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        root=ROOT/'editable_assets';raw,documents=source_data(root)
+        root=ROOT/'editable_assets';raw,documents=prepare_fixture_declarations(root)
         files={**raw,**{name:encode(value) for name,value in documents.items()}}
-        economy=compile_economy(root,files)
-        files.update(economy)
-        for name,raw in economy.items():
-            if name in documents:documents[name]=json.loads(raw)
         rows=[]
         for package in read_source(root,'characters/packages.json')['packages']:
             row=copy.deepcopy(package);row['definition_file']=row.pop('definition')['output'];rows.append(row)
