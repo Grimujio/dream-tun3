@@ -53,7 +53,7 @@ struct Route {
     unsigned map() const {return world.observe().at("map");}
     void tick(tt::InputActions held={}){
         if(frames>=limit)throw std::runtime_error("Route frame budget exhausted");
-        usedB=usedB||held.has(tt::InputAction::Cancel);usedBNavigation=usedBNavigation||(world.freeToMove()&&held.has(tt::InputAction::Cancel)&&held.any(tt::directionActions));
+        usedB=usedB||(held.has(tt::InputAction::Cancel));usedBNavigation=usedBNavigation||(world.freeToMove()&&held.has(tt::InputAction::Cancel)&&(held.any(tt::directionActions)));
         const bool wasBattling=world.battling();
         if(world.battling()){
             const auto& battle=world.battle();unsigned target=4;
@@ -125,15 +125,15 @@ struct Route {
         std::vector<int> result;for(int at=goal;at!=start;at=previous[at])result.push_back(direction[at]);
         std::reverse(result.begin(),result.end());return result;
     }
-    void walk(int x,int y){
-        settle();const auto origin=map();unsigned blockedFrames=0;
+    void walk(int x,int y,bool stopAtShop=false){
+        settle(stopAtShop);const auto origin=map();unsigned blockedFrames=0;
         std::vector<int> route;size_t step=0;
         while(cell(position().x)!=x||cell(position().y)!=y){
             if(step==route.size()){
                 try{route=path(x,y);step=0;}
                 catch(const std::runtime_error& error){
                     if(std::string(error.what())!="No trigger-free walking path to requested cell"||blockedFrames>=128)throw;
-                    tick();++blockedFrames;settle();
+                    tick();++blockedFrames;settle(stopAtShop);
                     if(map()!=origin)return;
                     continue;
                 }
@@ -141,7 +141,8 @@ struct Route {
             const int direction=route[step];
             const int nextX=cell(position().x)+dx[direction],nextY=cell(position().y)+dy[direction];
             const auto traceBefore=trace.size();
-            tick(tt::inputDirections[direction]);settle();
+            tick(tt::inputDirections[direction]);settle(stopAtShop);
+            if(stopAtShop&&world.interaction().kind==tt::WorldInteractionKind::Shop)return; // Walking into a merchant opens the shop.
             if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
             if(map()!=origin)return; // The requested event cell caused a real transition.
             if(nextX==x&&nextY==y&&trace.size()>traceBefore)return; // An explicit trigger may move the party on this map.
@@ -160,14 +161,25 @@ struct Route {
         }
     }
     void approach(int x,int y,bool confirm,bool stopAtShop=false){
-        settle();
+        settle(stopAtShop);
         std::vector<int> best;int facing=-1;
-        for(int d=0;d<4;++d)try{auto candidate=path(x-dx[d],y-dy[d]);if(facing<0||candidate.size()<best.size()){best=std::move(candidate);facing=d;}}catch(const std::exception&){}
-        if(facing<0)throw std::runtime_error("Target has no reachable interaction side");
-        walk(x-dx[facing],y-dy[facing]);tick(tt::inputDirections[facing]);tick();if(confirm)tick(tt::InputAction::Confirm);settle(stopAtShop);
+        std::string diagnostics;
+        unsigned retries=0;
+        while(facing<0){
+            for(int d=0;d<4;++d)try{
+                auto candidate=path(x-dx[d],y-dy[d]);
+                if(facing<0||candidate.size()<best.size()){best=std::move(candidate);facing=d;}
+            }catch(const std::exception& error){diagnostics=" ["+std::to_string(x-dx[d])+","+std::to_string(y-dy[d])+"] "+error.what();}
+            if(facing>=0)break;
+            if(retries>=128)throw std::runtime_error("Target has no reachable interaction side at "+std::to_string(x)+","+std::to_string(y)+diagnostics);
+            tick();++retries;settle(stopAtShop);
+        }
+        walk(x-dx[facing],y-dy[facing],stopAtShop);
+        if(stopAtShop&&world.interaction().kind==tt::WorldInteractionKind::Shop)return; // The conversation already opened the shop.
+        tick(tt::inputDirections[facing]);tick();if(confirm)tick(tt::InputAction::Confirm);settle(stopAtShop);
     }
     void talk(const std::string& name,bool stopAtShop=false){
-        settle();const auto actor=world.sceneActors().actor(name);
+        settle(stopAtShop);const auto actor=world.sceneActors().actor(name);
         if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.position.conversation.empty())throw std::runtime_error("Target is not a conversational NPC");
         approach(cell(actor.position.x),cell(actor.position.y),true,stopAtShop);
     }
@@ -195,7 +207,17 @@ struct Route {
             tap(tt::InputAction::Confirm);
             if(quantity(item)!=before+amount||world.observe().at("gold").get<unsigned>()!=gold-price*amount)throw std::runtime_error("Purchase did not exchange gold for the requested stock");
         }
-        tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);settle();
+        for(unsigned i=0;world.fieldInteraction().active()&&i<5;++i)tap(tt::InputAction::Cancel);
+        if(world.fieldInteraction().active())throw std::runtime_error("Shop did not close");
+        // The merchant conversation continues after the shop closes and can open it again.
+        for(unsigned attempt=0;attempt<4&&!world.freeToMove();++attempt){
+            if(world.interaction().kind==tt::WorldInteractionKind::Shop){
+                for(unsigned i=0;world.fieldInteraction().active()&&i<5;++i)tap(tt::InputAction::Cancel);
+                if(world.fieldInteraction().active())throw std::runtime_error("Shop did not close");
+                continue;
+            }
+            settle(true);
+        }
     }
     void equip(const tt::Json& input){
         settle();const unsigned id=input.at("character"),field=input.at("field"),item=input.at("item"),row=input.value("row",0u);
@@ -204,11 +226,30 @@ struct Route {
         tap(tt::InputAction::Menu);tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);
         for(unsigned i=0;i<unsigned(found-formation.begin());++i)tap(tt::InputAction::South);
         tap(tt::InputAction::Confirm);
+        if(world.fieldInteraction().menuState().page!=tt::MenuPage::Equipment||world.fieldInteraction().menuState().choosingActor)
+            throw std::runtime_error("Equipment menu did not select the requested character");
         for(unsigned i=0;i<field;++i)tap(tt::InputAction::East);
+        if(world.fieldInteraction().menuState().field!=field)
+            throw std::runtime_error("Equipment menu did not select the requested field");
         tap(tt::InputAction::Confirm);
+        if(world.fieldInteraction().menuState().stage!=tt::MenuStage::List)
+            throw std::runtime_error("Equipment menu did not open the candidate list");
+        unsigned candidateRow=0;bool candidateFound=false;
+        for(unsigned candidate=0;candidate<world.fieldInteraction().equipmentCandidateCount(field);++candidate)
+            if(world.fieldInteraction().equipmentCandidateItem(field,candidate)==item){candidateRow=candidate;candidateFound=true;break;}
+        if(!candidateFound)throw std::runtime_error("Requested equipment candidate is not eligible for this character");
+        if(row!=candidateRow)throw std::runtime_error("Equipment candidate row moved; declared="+std::to_string(row)+" actual="+std::to_string(candidateRow));
         for(unsigned i=0;i<row;++i)tap(tt::InputAction::South);
+        if(world.fieldInteraction().menuState().row!=row)
+            throw std::runtime_error("Equipment menu did not select the requested candidate row");
         tap(tt::InputAction::Confirm);
-        if(world.party().character(id).equipment.at(field)!=item)throw std::runtime_error("Equipment menu did not equip the requested item");
+        if(world.fieldInteraction().menuState().stage!=tt::MenuStage::Overview)
+            throw std::runtime_error("Equipment candidate confirmation did not settle");
+        tick();
+        if(world.party().character(id).equipment.at(field)!=item){
+            throw std::runtime_error("Equipment menu did not equip the requested item; requested="+std::to_string(item)
+                +" actual="+std::to_string(world.party().character(id).equipment.at(field)));
+        }
         for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(tt::InputAction::Cancel);
         if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Equipment menu did not close");
         settle();
@@ -225,6 +266,7 @@ struct Route {
         tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
         for(size_t i=0;i<size_t(found-formation.begin());++i)tap(tt::InputAction::South);
         tap(tt::InputAction::Confirm);
+        tick();
         if(quantity(item)+1!=stock||world.party().character(id).hp<=hp)throw std::runtime_error("Field item did not consume stock and restore health");
         for(unsigned i=0;world.interaction().kind!=tt::WorldInteractionKind::None&&i<5;++i)tap(tt::InputAction::Cancel);
         if(world.interaction().kind!=tt::WorldInteractionKind::None)throw std::runtime_error("Field item menu did not close");

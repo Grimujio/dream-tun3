@@ -20,6 +20,8 @@ public:
     bool active() const {return request.kind!=WorldInteractionKind::None;}
     const WorldInteraction& current() const {return request;}
     const MenuState& menuState() const {return menu;}
+    unsigned equipmentCandidateCount(unsigned field) const;
+    unsigned equipmentCandidateItem(unsigned field,unsigned row) const;
     const ShopState& shopState() const {return shop;}
     unsigned shopPrice() const;
     const TreasureState& treasureState() const {return treasure;}

@@ -300,7 +300,8 @@
       "op": "equip",
       "character": 1,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "equip",
@@ -312,7 +313,8 @@
       "op": "equip",
       "character": 2,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "equip",
@@ -324,7 +326,8 @@
       "op": "equip",
       "character": 3,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "walk",

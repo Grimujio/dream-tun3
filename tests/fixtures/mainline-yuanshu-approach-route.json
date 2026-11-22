@@ -300,7 +300,8 @@
       "op": "equip",
       "character": 1,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "equip",
@@ -312,7 +313,8 @@
       "op": "equip",
       "character": 2,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "equip",
@@ -324,7 +326,8 @@
       "op": "equip",
       "character": 3,
       "field": 1,
-      "item": 179
+      "item": 179,
+      "row": 2
     },
     {
       "op": "walk",
@@ -402,7 +405,7 @@
         },
         {
           "item": 1,
-          "quantity": 30
+          "quantity": 7
         }
       ]
     },
@@ -419,37 +422,43 @@
       "op": "equip",
       "character": 1,
       "field": 2,
-      "item": 242
+      "item": 242,
+      "row": 1
     },
     {
       "op": "equip",
       "character": 1,
       "field": 3,
-      "item": 290
+      "item": 290,
+      "row": 0
     },
     {
       "op": "equip",
       "character": 2,
       "field": 2,
-      "item": 242
+      "item": 242,
+      "row": 1
     },
     {
       "op": "equip",
       "character": 2,
       "field": 3,
-      "item": 290
+      "item": 290,
+      "row": 0
     },
     {
       "op": "equip",
       "character": 3,
       "field": 2,
-      "item": 242
+      "item": 242,
+      "row": 1
     },
     {
       "op": "equip",
       "character": 3,
       "field": 3,
-      "item": 290
+      "item": 290,
+      "row": 0
     },
     {
       "op": "enter",
