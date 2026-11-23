@@ -586,7 +586,14 @@ void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,co
     const auto& banks=this->assets->banks;
     const auto& treasure=w.interactions.treasureState();
     Plane v(content,definitions,banks,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=color(w.livePalette[i]);const auto& a=definitions.at("treasure");
-    auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047,p=tile>=0x5a0&&tile<0x5c0?((attr>>13)&3)*16+9:v.pixel(attr,x&7,y&7);if(p)out[(top+y)*320+left+x]=v.palette[p];}};
+    auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){
+        for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){
+            const unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047;
+            const bool textArea=(tile>=0x540&&tile<0x558)||(tile>=0x5a0&&tile<0x5c0);
+            const unsigned p=textArea?((attr>>13)&3)*16+9:v.pixel(attr,x&7,y&7);
+            if(p)out[(top+y)*320+left+x]=v.palette[p];
+        }
+    };
     auto text=[&](const Json& glyphs,unsigned left,unsigned top,unsigned limit){for(unsigned i=0;i<std::min(unsigned(glyphs.size()),limit);++i){v.glyph(glyphs.at(i),0x100,15);for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned p=v.pixel(0x100+(y/8)*2+x/8,x&7,y&7);out[(top+y)*320+left+i*16+x]=v.palette[32+(p?p:9)];}}};
     panel(a.at("popup"),14,4,104,32);const auto& reward=treasure.reward;Json glyphs;
     if(reward.kind==RewardKind::Cash)glyphs=definitions.at("skill_names").at(reward.id);

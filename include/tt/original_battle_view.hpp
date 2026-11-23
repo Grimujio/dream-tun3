@@ -37,6 +37,7 @@ public:
         return popup?popup->kind:0;
     }
     void castNotice(unsigned identity,bool item,bool enemy);
+    void criticalNotice(bool enemy);
     void clearNotice(){bannerKind=-1;}
     void resultNotice(BattleNotice notice,unsigned actor=0,uint64_t value=0,unsigned skill=0,bool enemy=false);
     void resultLoot(const LootLine& reward);
@@ -107,6 +108,7 @@ private:
     int bannerKind=-1;
     void loadBank(const std::string& key,unsigned tile);
     void loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper);
+    void actionNotice(const Json& glyphs,bool enemy);
     const Json& animation(const CombatSetup& setup,unsigned slot) const;
     std::array<int,4> bounds(const CombatSetup& setup,unsigned slot)const;
 };

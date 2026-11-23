@@ -28,6 +28,8 @@ class PackagingTests(unittest.TestCase):
         self.executable_bytes[60:64] = (128).to_bytes(4, 'little')
         self.executable_bytes[128:132] = b'PE\0\0'
         self.exe.write_bytes(self.executable_bytes)
+        self.keyboard_settings = self.root / 'settings.exe'
+        self.keyboard_settings.write_bytes(self.executable_bytes)
         self.content = self.root / 'compiled'
         source = self.root / 'source'
         source.mkdir()
@@ -42,7 +44,8 @@ class PackagingTests(unittest.TestCase):
 
     def stage(self, **overrides):
         args = dict(executable=self.exe, content=self.content,
-                    destination=self.output, runtime_files=[], revision='fixture')
+                    destination=self.output, runtime_files=[], revision='fixture',
+                    keyboard_settings=self.keyboard_settings)
         args.update(overrides)
         return package_game.package(**args)
 
@@ -63,6 +66,7 @@ class PackagingTests(unittest.TestCase):
         actual = {p.relative_to(self.output).as_posix()
                   for p in self.output.rglob('*') if p.is_file()}
         self.assertEqual(actual, expected | {'package-manifest.json'})
+        self.assertIn('tunshi_keyboard_settings.exe', expected)
         self.assertIn('explicit.dll', expected)
         self.assertIn('licenses/runtime-license.txt', expected)
         self.assertNotIn('unselected.dll', expected)

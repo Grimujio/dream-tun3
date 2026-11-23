@@ -35,8 +35,22 @@ def inventory(directory):
     return sorted(result)
 
 
-def package(executable, content, destination, runtime_files, revision, runtime_licenses=()):
+def require_windows_executable(executable):
+    with executable.open('rb') as stream:
+        header = stream.read(64)
+        if len(header) != 64 or header[:2] != b'MZ':
+            raise ValueError('Expected a Windows executable')
+        pe_offset = int.from_bytes(header[60:64], 'little')
+        if pe_offset < 64 or pe_offset > executable.stat().st_size - 24:
+            raise ValueError('Expected a Windows executable')
+        stream.seek(pe_offset)
+        if stream.read(4) != b'PE\0\0':
+            raise ValueError('Expected a Windows executable')
+
+
+def package(executable, content, destination, runtime_files, revision, runtime_licenses=(), *, keyboard_settings):
     executable = executable.absolute()
+    keyboard_settings = keyboard_settings.absolute()
     content = content.absolute()
     destination = destination.absolute()
     content_files = {path.relative_to(content).as_posix(): path for path in inventory(content)}
@@ -48,7 +62,8 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
         if name not in index['files']:
             raise ValueError(f'Compiled content index is missing {name}')
     check_file_list(content_files.keys(), index)
-    inputs = [(executable, Path('tunshi_game.exe'))]
+    inputs = [(executable, Path('tunshi_game.exe')),
+              (keyboard_settings, Path('tunshi_keyboard_settings.exe'))]
     inputs += [(content_files[name], Path('content') / name) for name in [INDEX_NAME, *index['files']]]
     inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
     inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
@@ -74,16 +89,8 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
     names = [target.as_posix().casefold() for _, target in inputs]
     if len(set(names)) != len(names):
         raise ValueError('Duplicate package filename (case insensitive)')
-    with executable.open('rb') as stream:
-        header = stream.read(64)
-        if len(header) != 64 or header[:2] != b'MZ':
-            raise ValueError('Expected a Windows executable')
-        pe_offset = int.from_bytes(header[60:64], 'little')
-        if pe_offset < 64 or pe_offset > executable.stat().st_size - 24:
-            raise ValueError('Expected a Windows executable')
-        stream.seek(pe_offset)
-        if stream.read(4) != b'PE\0\0':
-            raise ValueError('Expected a Windows executable')
+    require_windows_executable(executable)
+    require_windows_executable(keyboard_settings)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # This owns only a fresh temporary directory; it never cleans a release tree.
     with tempfile.TemporaryDirectory(prefix='.tunshi-package-', dir=destination.parent) as temporary:
@@ -118,6 +125,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable', required=True, type=Path)
+    parser.add_argument('--keyboard-settings', required=True, type=Path)
     parser.add_argument('--content', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--runtime-file', action='append', default=[], type=Path)
@@ -127,7 +135,7 @@ def main():
     args = parser.parse_args()
     try:
         result = package(args.executable, args.content, args.output, args.runtime_file,
-                         args.revision, args.runtime_license)
+                         args.revision, args.runtime_license, keyboard_settings=args.keyboard_settings)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + '\n')
     print(result)

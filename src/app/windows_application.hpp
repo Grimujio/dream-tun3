@@ -20,6 +20,7 @@ class WindowsApplication {
     NativeAudioDevice audio;
     Win32ClientSurface surface;
     tt::FramePacer pacer;
+    tt::KeyboardBindings keyboard;
     std::vector<tt::PlaybackRequest> pending{tt::MusicId::Title};
     bool recordsFromTitle=false,suppressConfirm=false,muted=false;
     unsigned slot=0;
@@ -137,30 +138,41 @@ public:
     const NativeAudioDevice& audioDevice() const {return audio;}
     bool loading() const {return pendingLoad.valid();}
     std::vector<uint32_t> render(){return loading()?std::vector<uint32_t>(320*224,0):world?world->render():title.render();}
-    void key(WPARAM code){
-        if(code==VK_F10){muted=!muted;return;}
+    const tt::KeyboardBindings& bindings() const {return keyboard;}
+    void setBindings(const tt::KeyboardBindings& bindings){keyboard=bindings;}
+    void key(unsigned code){
+        using tt::KeyAction;
+        if(keyboard.matches(KeyAction::Mute,code)){muted=!muted;return;}
         if(requestedStart||pendingLoad.valid())return;
         if(!world){
-            if(title.attracting()){if(tt::KeyboardBindings::titleConfirm(unsigned(code)))title.activateMenu();return;}
+            if(title.attracting()){if(keyboard.titleConfirm(code))title.activateMenu();return;}
             if(title.transitioning())return;
-            if(code==VK_UP||code=='W'){title.noteMenuInput();title.choice=0;}
-            else if(code==VK_DOWN||code=='S'){title.noteMenuInput();title.choice=1;}
-            else if(tt::KeyboardBindings::titleConfirm(unsigned(code)))start(title.choice==1);
-            else if(tt::KeyboardBindings::titleCancel(unsigned(code)))title.resetAttract();
-        }else if(code==VK_F1||(world->finished()&&(code==VK_RETURN||code=='J')))start();
-        else if((code==VK_F5||code==VK_F9)&&world->canSave()){
-            world->openRecords(code==VK_F5?tt::RecordAction::Save:tt::RecordAction::Load);recordIO();
+            if(keyboard.matches(KeyAction::North,code)){title.noteMenuInput();title.choice=0;}
+            else if(keyboard.matches(KeyAction::South,code)){title.noteMenuInput();title.choice=1;}
+            else if(keyboard.titleConfirm(code))start(title.choice==1);
+            else if(keyboard.matches(KeyAction::Cancel,code))title.resetAttract();
+        }else if(keyboard.matches(KeyAction::Restart,code)
+                 ||(world->finished()&&keyboard.matches(KeyAction::Confirm,code)))start();
+        else if(world->canSave()){
+            if(keyboard.matches(KeyAction::Save,code)){world->openRecords(tt::RecordAction::Save);recordIO();}
+            else if(keyboard.matches(KeyAction::Load,code)){world->openRecords(tt::RecordAction::Load);recordIO();}
         }
     }
     void click(int x,int y,int width,int height){
-        if(world||requestedStart)return;const int scale=std::max(1,std::min(width/320,height/224));
-        x=(x-(width-320*scale)/2)/scale;y=(y-(height-224*scale)/2)/scale;
-        if(x<0||x>=320||y<0||y>=224)return;
+        if(world||requestedStart||!clientToGame(x,y,width,height))return;
         if(title.attracting())title.activateMenu();else if(title.menuReady()&&y>=132&&y<166){title.choice=y<149?0:1;start(title.choice==1);}
     }
-    void paint(HWND window,HDC target){RECT bounds{};GetClientRect(window,&bounds);const auto image=render();surface.present(target,bounds.right,bounds.bottom,nullptr,320,224,&image);if(pendingLoad.valid())loadBlackPresented=true;}
+    void paint(HWND window,HDC target){
+        RECT bounds{};GetClientRect(window,&bounds);
+        const auto image=render();
+        const auto interaction=world&&!loading()?world->interaction().kind:tt::WorldInteractionKind::None;
+        // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
+        const bool menuPlane=interaction==tt::WorldInteractionKind::Menu||interaction==tt::WorldInteractionKind::Shop;
+        surface.present(target,bounds.right,bounds.bottom,nullptr,320,224,&image,menuPlane?256:320);
+        if(pendingLoad.valid())loadBlackPresented=true;
+    }
     void focus(bool active){pacer.reset();if(!active)audio.pump(pending,false,muted,false);}
-    unsigned tick(HWND window,uint64_t timestamp,bool enabled,tt::InputActions held,bool spaceDown){
+    unsigned tick(HWND window,uint64_t timestamp,bool enabled,tt::InputActions held){
         currentWindow=window;
         completeStart();
         completeLoad();
@@ -170,7 +182,7 @@ public:
         }
         const unsigned count=pacer.due(timestamp,enabled);
         if(suppressConfirm){
-            if(!held.any(tt::battleConfirmActions)&&!spaceDown)suppressConfirm=false;
+            if(!held.any(tt::battleConfirmActions))suppressConfirm=false;
             held=held.without(tt::battleConfirmActions);
         }
         for(unsigned i=0;i<count;++i){

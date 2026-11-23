@@ -41,7 +41,8 @@ public:
     void openLoadRecords();
     void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews){interactions.setRecordPreviews(std::move(previews));}
-    bool finished() const {return flow==Flow::Defeat||flow==Flow::Ending;}
+    bool ending() const {return flow==Flow::Ending;}
+    bool finished() const {return flow==Flow::Defeat||ending();}
     void step(InputActions held={});
     bool freeToMove() const;
     const PartyRoster& party() const {return roster;}
@@ -226,6 +227,7 @@ private:
     void synchronizeFormation(const PartySnapshot& party,SceneActors& scene,ScenePosition insertedOrigin={},bool useInsertedOrigin=false) const;
     void queueRoleMovement(const Json& instruction);
     void queueRoleStep(const Json& instruction);
+    void regroupSceneParty();
     void clearStoryActors();
     void removeStoryCast(SceneActors& candidate) const;
     void finishStoryCast();
@@ -242,7 +244,7 @@ private:
     void assembleEventFormation(const Json& members,const Json& retained);
     enum class BattlePartySource {Party, Backup};
     void beginBattle(uint16_t argument,BattlePartySource source);
-    void settleBattle();
+    void settleBattle(BattleExit exit=BattleExit::Field);
     void battleStep(const InputFrame& input);
     unsigned formalSprite(size_t slot) const;
     bool formalRear(size_t seat) const;

@@ -91,13 +91,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         if(!positions.empty())beginReaction(reactionKind(instruction.at("effect")),positions);
     }
     else if(op=="read_facing")selector=uint8_t(leader().position.pose>>2);
-    else if(op=="restore_party"){
-        clearStoryActors();
-        auto candidate=instances;
-        synchronizeFormation(roster.snapshot(),candidate);
-        instances=std::move(candidate);
-        presentedPartyRoles={formationRole(0)};
-    }
+    else if(op=="restore_party")regroupSceneParty();
     else if(op=="grid_walk_animation"){
         if(!instruction.at("frozen").is_boolean())throw std::runtime_error("Invalid grid walk animation policy");
         freezeWalkAnimation=instruction.at("frozen").get<bool>();

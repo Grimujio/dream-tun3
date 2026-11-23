@@ -6,7 +6,7 @@
 namespace tt {
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
 enum class BattleActionStage {
-    Idle,AttackWindup,Leap,StartSwing,SwingSound,SwingHit,SwingEnd,Recoil,EnemyStrike,
+    Idle,AttackWindup,AttackNotice,Leap,StartSwing,SwingSound,SwingHit,SwingEnd,Recoil,EnemyStrike,
     CastWindup,CastNotice,CastApproach,CastImpact,EnemyCast,CastEffects,
     Retreat,Effects,Wait,EscapeWindup,EscapeNotice,EscapeRoll,PartyDeparture,
     EnemyDepartureNotice,EnemyDeparture,EscapeRecoil,EscapeFailed
@@ -113,7 +113,10 @@ private:
     void enterActionStage(BattleActionStage stage);
     void stepPresentation(unsigned actor);
     void stepAttack(unsigned actor);
+    void startAttackMotion(unsigned actor);
     void stepAttackMotion(unsigned actor);
+    void prepareAttack(unsigned actor);
+    void applyAttackImpact(unsigned actor);
     void stepCast(unsigned actor);
     void stepActionRecovery(unsigned actor);
     void stepEscape(unsigned actor);

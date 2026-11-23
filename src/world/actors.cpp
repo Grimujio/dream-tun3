@@ -26,7 +26,10 @@ SceneActors WorldSession::actorsForPresentation() const {
     const auto& partyRoles=events.at("party_roles");
     std::set<std::string> stagedRoles;
     std::set<CharacterId> stagedCharacters;
+    std::set<std::pair<std::string,unsigned>> stagedNpcs;
     for(const auto& actor:presentation.actors){
+        if(actor.source==SceneActorSource::Story&&actor.reference.kind==SceneActorKind::Npc&&!actor.role.empty())
+            stagedNpcs.emplace(actor.role,actor.reference.id);
         if(actor.source!=SceneActorSource::Story ||
            std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))==partyRoles.end())continue;
         stagedRoles.insert(actor.role);
@@ -35,6 +38,8 @@ SceneActors WorldSession::actorsForPresentation() const {
     presentation.actors.erase(std::remove_if(presentation.actors.begin(),presentation.actors.end(),[&](const SceneActor& actor){
         if(actor.source==SceneActorSource::Party &&
            (stagedRoles.count(actor.role)||stagedCharacters.count(actor.reference.id)))return true;
+        if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc&&
+           stagedNpcs.count({actor.role,actor.reference.id}))return true;
         return std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))!=partyRoles.end()
             &&!presentedPartyRoles.count(actor.role);
     }),presentation.actors.end());
@@ -87,6 +92,26 @@ void WorldSession::finishStoryCast(){
     nativeCastBase.reset();
     nativeCastNames.clear();
     storyActorNames.clear();
+}
+
+void WorldSession::regroupSceneParty(){
+    const auto leaderRole=formationRole(0);
+    const auto stagedLeader=instances.forRole(SceneActorSource::Story,leaderRole);
+    auto candidate=instances;
+    removeStoryCast(candidate);
+    synchronizeFormation(roster.snapshot(),candidate);
+    if(stagedLeader){
+        auto endpoint=instances.actor(*stagedLeader).position;
+        endpoint.conversation.clear();
+        std::vector<std::pair<std::string,ScenePosition>> placements;
+        for(const auto& actor:candidate.snapshot().actors)
+            if(actor.source==SceneActorSource::Party&&(actor.role==leaderRole||actor.followsParty))
+                placements.emplace_back(actor.name,endpoint);
+        candidate.applyPositions(placements);
+    }
+    instances=std::move(candidate);
+    finishStoryCast();
+    presentedPartyRoles={leaderRole};
 }
 
 void WorldSession::clearStoryActors(){

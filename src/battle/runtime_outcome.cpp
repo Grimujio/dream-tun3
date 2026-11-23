@@ -26,8 +26,6 @@ void OriginalBattle::beginOutcome(BattlePhase result){
     }
 }
 void OriginalBattle::finishOutcome(){
-    if(outcome!=BattlePhase::Victory)
-        for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].down())state.units[i].hp=1;
     refundItems();
     view.end();
     phase=BattlePhase::Finished;
@@ -39,7 +37,6 @@ void OriginalBattle::stepResultExit(InputActions pressed){
         for(unsigned i=0;i<state.clock.allyCount;++i)if(state.units[i].down()){
             refundItem(i);
             state.units[i].ailment.clear();
-            state.units[i].hp=1;
         }
         resultFadeSteps=7;
         enterResultStage(ResultStage::WalkOff,7);
@@ -82,8 +79,7 @@ void OriginalBattle::stepGrowthResult(){
     while(resultSlot<state.clock.allyCount){
         auto& character=state.party[resultSlot];
         auto& unit=state.units[resultSlot];
-        if(unit.down())unit.hp=1;
-        else if(!unit.outOfFight()){
+        if(!unit.outOfFight()){
             if(!resultGrowth)resultGrowth=rules.gainExperience(character,resultShare);
             if(resultGrowthLevel<resultGrowth->levels.size()){
                 character.xp=resultGrowth->levels[resultGrowthLevel].character.xp;

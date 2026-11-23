@@ -28,7 +28,7 @@ REQUIRED_CHECKS = {
 }
 
 
-def verify_candidate(candidate, resource_manifest, executable_sha256, revision):
+def verify_candidate(candidate, resource_manifest, executables, revision):
     index = json.loads((candidate/'package-manifest.json').read_bytes())
     if index['schema'] != 1 or index['revision_label'] != revision:
         raise ValueError('Candidate package revision does not match the build')
@@ -46,7 +46,8 @@ def verify_candidate(candidate, resource_manifest, executable_sha256, revision):
     content = candidate/'content'
     check_file_list({name.removeprefix('content/') for name in entries if name.startswith('content/')}, resource_manifest)
     if (validated_manifest(json.loads((content/INDEX_NAME).read_bytes())) != resource_manifest
-            or entries['tunshi_game.exe']['sha256'] != executable_sha256):
+            or any(entries.get(path.name, {}).get('sha256') != checksum
+                   for path, checksum in executables.items())):
         raise ValueError('Candidate executable or resource manifest does not match the build')
     for name, entry in entries.items():
         data = (candidate/name).read_bytes()
@@ -136,13 +137,17 @@ def check(source, build, output, jobs):
 
         candidate = output/'candidate'
         executable = build/'tunshi_game.exe'
+        keyboard_settings = build/'tunshi_keyboard_settings.exe'
         remaining.remove('package')
         run('package', [sys.executable, ROOT/'tools/package_game.py', '--executable', executable,
-                        '--content', resources, '--output', candidate, '--revision', report['revision'],
+                        '--keyboard-settings', keyboard_settings, '--content', resources, '--output', candidate, '--revision', report['revision'],
                         '--runtime-license', ROOT/'third_party/runtime/COPYING.MinGW-w64-runtime.txt'])
         report['executable_sha256'] = digest(executable.read_bytes())
+        report['keyboard_settings_sha256'] = digest(keyboard_settings.read_bytes())
         report['candidate_manifest_sha256'] = digest((candidate/'package-manifest.json').read_bytes())
-        report['candidate_files'] = verify_candidate(candidate, manifest, report['executable_sha256'], report['revision'])
+        report['candidate_files'] = verify_candidate(
+            candidate, manifest, {executable: report['executable_sha256'],
+                                  keyboard_settings: report['keyboard_settings_sha256']}, report['revision'])
         def launch_candidate():
             launch_cwd = output/'launch-cwd'
             launch_cwd.mkdir()

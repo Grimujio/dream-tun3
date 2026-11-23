@@ -282,6 +282,29 @@ def weapon_row_offset(index: int) -> int:
     return 0x189168 + selector * 12
 
 
+def decode_zhang_fei_flare(data: bytes) -> dict:
+    actor_id = 3
+    clip_offset = be32(data, 0x16F500 + (actor_id - 1) * 4)
+    clip = data[clip_offset:clip_offset + 19]
+    if clip[6] != 0xFD or clip[14] != 0xFC or clip[18] != 0xF9:
+        raise ValueError("Unexpected Zhang Fei flare sequence")
+
+    def frame(at):
+        return [be16(clip, at), clip[at + 2]]
+
+    frames = [frame(0), frame(3), *([frame(8), frame(11)] * clip[7]), frame(15)]
+    return {"rows": [{
+        "battle_actor_id": actor_id,
+        "clip_rom_offset": clip_offset,
+        "actor_bank_rom_offset": be32(data, 0x187192 + (actor_id - 1) * 4),
+        "clip_raw_hex": clip.hex(),
+        "frames": frames,
+        "hold_last_pose": True,
+        "approach_steps": data[0x10382D],
+        "caster_wait_after_palette_ticks": data[0x16F345],
+    }]}
+
+
 TABLE_DECODERS = {
     "shop_catalogs": lambda r: {
         "rows": [
@@ -510,6 +533,22 @@ TABLE_DECODERS = {
             for row in range(20)
         ]
     },
+    "zhang_fei_flare": decode_zhang_fei_flare,
+    "critical_attack_notices": lambda r: {
+        "rows": [
+            {
+                "side": side,
+                "delay_rom_offset": timer,
+                "encoded_delay": r[timer],
+                "notice_ticks": r[timer] & 0x7F,
+                "font_command_offset": font,
+                "font_commands": [[be16(r, at), be16(r, at + 2)] for at in range(font, font + 16, 4)],
+                "banner_index": banner,
+                "tile_box": list(r[0x101808 + 8 * banner:0x10180C + 8 * banner]),
+            }
+            for side, timer, font, banner in (("party", 0x102C9D, 0x1063D6, 0), ("enemy", 0x1025BD, 0x1063E8, 1))
+        ]
+    },
     "probability_critical_rows": lambda r: {
         "rows": [
             {
@@ -615,6 +654,8 @@ TABLE_META = {
     "treasure_records": {"offset": 0x9EC12, "length": 232 * 8, "keys": ["treasure_index"]},
     "npc_conversation_pointer_words": {"offset": 0xA3BD0, "length": 176 * 2, "keys": ["conversation_group"]},
     "probability_hit_rows": {"offset": 0x122478, "length": 20 * 20, "keys": ["attacker_level_band", "defender_level_band"]},
+    "zhang_fei_flare": {"offset": 0x10382A, "length": 0x18719E - 0x10382A, "keys": ["battle_actor_id"]},
+    "critical_attack_notices": {"offset": 0x101808, "length": 0x1063FA - 0x101808, "keys": ["side"]},
     "probability_critical_rows": {"offset": 0x122608, "length": 20 * 20, "keys": ["attacker_level_band", "defender_level_band"]},
     "probability_party_level_rolls": {"offset": 0x1222E8, "length": 10 * 20, "keys": ["level_band", "roll"]},
     "probability_enemy_level_rolls": {"offset": 0x1223B0, "length": 10 * 20, "keys": ["level_band", "roll"]},

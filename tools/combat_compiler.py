@@ -89,8 +89,9 @@ def validate_combat(documents):
         path = f"original_combat.json/enemies/{identity}"
         if enemy.get("id") != identity:
             raise ValueError(f"{path}/id: must equal its catalog index")
-        for name in ("hp", "max_mp", "attack", "defense", "intelligence", "speed", "xp_reward", "gold_reward"):
+        for name in ("hp", "max_mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
             number(enemy.get(name), 65535, f"{path}/{name}")
+        number(enemy.get("xp_reward"), 0xFFFF_FFFF, path + "/xp_reward")
         number(enemy.get("level"), 99, path + "/level")
         number(enemy.get("type"), 5, path + "/type")
         number(enemy.get("ai_group"), len(decisions) - 1, path + "/ai_group")

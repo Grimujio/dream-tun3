@@ -167,13 +167,20 @@ unsigned OriginalBattleView::activeSkillEffect() const{return skillPlayback?skil
 unsigned OriginalBattleView::activeItemEffect() const{return skillPlayback?skillPlayback->skillId(true):0;}
 unsigned OriginalBattleView::windowPosition() const{return skillPlayback?skillPlayback->windowFlash.position():144;}
 
-void OriginalBattleView::popup(const CombatSetup& setup,unsigned slot,unsigned amount,unsigned kind){
+void OriginalBattleView::popup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind){
     overlays.showPopup(slot,amount,kind,effects.at(slot).active,bounds(setup,slot),palette);
 }
 void OriginalBattleView::castNotice(unsigned identity,bool item,bool enemy){
     const auto& names=definitions.at("presentation").at(item?"item_names":"skill_names");
-    const auto& name=names.at(identity);bannerKind=enemy?1:0;
-    for(unsigned glyph=0;glyph<4;++glyph){const unsigned id=name.at(glyph);loadNameGlyph(id,0x41b+glyph*4,2,11);}
+    actionNotice(names.at(identity),enemy);
+}
+void OriginalBattleView::criticalNotice(bool enemy){
+    const auto& labels=definitions.at("presentation").at("critical_notices");
+    actionNotice(labels.at(enemy?"enemy":"party"),enemy);
+}
+void OriginalBattleView::actionNotice(const Json& glyphs,bool enemy){
+    bannerKind=enemy?1:0;
+    for(unsigned i=0;i<4;++i)loadNameGlyph(glyphs.at(i),0x41b+i*4,2,11);
 }
 void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
     const auto& rows=content.dialogueGlyphRows(glyph?glyph:0x13000);
@@ -394,7 +401,9 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         const auto* popup=sprite.popup>=0?overlays.popup(unsigned(sprite.popup)):nullptr;
         if(popup&&popup->kind!=5){
             const auto digits=std::to_string(popup->amount);
-            for(unsigned i=0;i<digits.size();++i)part(sprite,0x67d0+unsigned(digits[i]-'0'),int(i*8),0,8,8);
+            auto position=sprite;
+            if(digits.size()>3)position.x=std::clamp(position.x,128,384-int(digits.size()*8));
+            for(unsigned i=0;i<digits.size();++i)part(position,0x67d0+unsigned(digits[i]-'0'),int(i*8),0,8,8);
         }
         else for(const auto& p:definitions.at("frames").at(std::to_string(sprite.frame)).at("parts"))part(sprite,(p.at("attribute").get<unsigned>()+sprite.delta)&65535,p.at("x"),p.at("y"),p.at("width"),p.at("height"));
     }

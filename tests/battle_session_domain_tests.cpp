@@ -1,6 +1,8 @@
 #include "tt/battle/session.hpp"
 #include "tt/characters/character_record.hpp"
 #include "tt/render/interface_view.hpp"
+#include "tt/ui/battle_interaction.hpp"
+#include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -194,9 +196,73 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     check(runtime.actionsCompleted==1&&party.encode()==formal,
           "Completion feedback did not finish exactly one attack");
 }
+void criticalAttackNotice(const tt::Content& content,bool enemy,const tt::fs::path& screenshots){
+    auto catalog=std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
+    tt::OriginalBattle battle(content);
+    battle.rules=tt::OriginalCombatRules(catalog);
+    tt::PartyRoster party(battle.rules);
+    // A level-99 party and deterministic accuracy isolate the presentation path.
+    party.recruit(1);
+    auto fighter=battle.rules.createCharacter(1,99);
+    fighter.hp=std::min<uint64_t>(fighter.hp,999);
+    fighter.mp=std::min<uint64_t>(fighter.mp,999);
+    party.replaceRecord(1,fighter);
+    const auto& hero=party.character(1);
+    auto& weapon=catalog->equipment.at(hero.equipment[0]);
+    weapon.hitGroup=weapon.criticalGroup=1;
+    for(auto* table:{&catalog->accuracy.hit,&catalog->accuracy.critical,&catalog->accuracy.partyLevel,&catalog->accuracy.enemyLevel})
+        for(auto& row:*table)std::fill(row.begin(),row.end(),1);
+    auto setup=battle.rules.prepareBattle(512,0,{{hero,0,false}},{});
+    auto& opponent=catalog->enemies.at(setup.units[4].enemyId-1);
+    opponent.hitGroup=opponent.criticalGroup=1;
+    auto& decisions=catalog->enemyDecisions.at(opponent.aiGroup);
+    std::fill(decisions.begin(),decisions.end(),tt::EnemyDecision(0));
+    const unsigned actor=enemy?4:0,target=enemy?0:4;
+    for(unsigned slot=0;slot<setup.units.size();++slot)if(slot!=actor)setup.clock.pause(slot);
+    battle.beginPrepared(std::move(setup),{});
+    while(battle.phase==tt::BattlePhase::Opening)battle.step();
+    std::ofstream recording;
+    std::optional<tt::InterfaceView> view;
+    const std::string name=enemy?"enemy-critical":"party-critical";
+    if(!screenshots.empty()){
+        tt::fs::create_directories(screenshots);
+        recording.open(screenshots/(name+".rgb"),std::ios::binary);
+        check(bool(recording),"Could not open critical attack recording");
+        view.emplace(content);
+    }
+    const auto capture=[&](std::ostream& file){
+        for(auto pixel:view->battle(battle,{}))for(unsigned shift:{16u,8u,0u})file.put(char(pixel>>shift));
+        check(bool(file),"Could not write the critical attack capture");
+    };
+    const auto advance=[&]{
+        if(view)capture(recording);
+        battle.step();
+    };
+    battle.state.clock.markReady(actor);
+    if(!enemy)check(battle.command({actor,tt::BattleAttack{target}}),"Could not queue critical attack fixture");
+    const auto hp=battle.state.units[target].hp;
+    for(unsigned tick=0;tick<60&&battle.actionStage()!=tt::BattleActionStage::AttackNotice;++tick)advance();
+    check(battle.actionStage()==tt::BattleActionStage::AttackNotice,"Critical attack did not open its notice");
+    if(view){
+        std::ofstream file(screenshots/(name+".ppm"),std::ios::binary);
+        file<<"P6\n320 224\n255\n";
+        capture(file);
+    }
+    for(unsigned tick=0;tick<32;++tick){
+        check(battle.actionStage()==tt::BattleActionStage::AttackNotice&&battle.state.units[target].hp==hp,
+              "Critical notice did not keep the original pre-attack delay");
+        advance();
+    }
+    check(battle.actionStage()==(enemy?tt::BattleActionStage::EnemyStrike:tt::BattleActionStage::Leap),
+          "Attack motion did not start after the critical notice");
+    for(unsigned tick=0;tick<200&&battle.state.units[target].hp==hp;++tick)advance();
+    check(battle.state.units[target].hp<hp,"Critical attack did not apply its damage at impact");
+    if(view)for(unsigned tick=0;tick<45;++tick)advance();
+}
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected candidate content");tt::Content content(tt::fs::u8path(argv[1]));
+    check(argc==2||argc==3,"Expected candidate content and optional screenshot directory");
+    tt::Content content(tt::fs::u8path(argv[1]));
     tt::OriginalCombatRules rules(content.combatCatalog());tt::PartyRoster party(rules);
     party.recruit(1);party.recruit(8);party.recruit(2);party.setRear(8,true);
     party.setFormation({8,0,0,1,0,0,0,0});
@@ -265,5 +331,8 @@ int main(int argc,char** argv){try{
     enemyCommands(content);
     presentationFeedback(content,rules);
     presentationFeedback(content,rules,true);
+    const auto screenshots=argc==3?tt::fs::u8path(argv[2]):tt::fs::path{};
+    criticalAttackNotice(content,false,screenshots);
+    criticalAttackNotice(content,true,screenshots);
     std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

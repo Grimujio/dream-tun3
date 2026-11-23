@@ -304,7 +304,6 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
     if(family==Family::HeroFlare){
         if(caster>=setup.clock.allyCount)throw std::runtime_error("Hero flare requires an explicit party caster");
         effectCaster=caster;effectCasterId=setup.units[caster].ally?setup.party.at(caster).id:0;effectCasterHidden=false;
-        auto b=view.bounds(setup,caster);auto& p=particles[0];p.x=int(setup.x[caster])+view.offsetX[caster]+view.recoil[caster];p.y=int(setup.y[caster])+view.offsetY[caster];p.depth=p.y+b[3];
         effectAnchorX=x;effectAnchorY=middle;effectTicks=16;particles[1].depth=bottom+1;
         skillStage=SkillStage::FlareDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,1);return;
     }
@@ -910,7 +909,11 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         if(effectTicks){--effectTicks;return;}
         effectCasterHidden=true;skillStage=SkillStage::FlareWindup;
         const auto& hero=view.definitions.at("party").at(std::to_string(effectCasterId));
-        auto& p=particles[0];const auto& first=hero.at("flare").at("frames").at(0);p.library=view.frameLibraries.at(effectCaster);p.active=true;p.frame=first.at(0);p.ticks=first.at(1);effectSpritesRunning=true;
+        auto& p=particles[0];
+        p.x=int(setup.x[effectCaster])+view.offsetX[effectCaster]+view.recoil[effectCaster];
+        p.y=int(setup.y[effectCaster])+view.offsetY[effectCaster];
+        p.depth=p.y+view.bounds(setup,effectCaster)[3];
+        const auto& first=hero.at("flare").at("frames").at(0);p.library=view.frameLibraries.at(effectCaster);p.active=true;p.frame=first.at(0);p.ticks=first.at(1);effectSpritesRunning=true;
         view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }else if(skillStage==SkillStage::FlareWindup&&!effectSpritesRunning){
         skillStage=SkillStage::FlareImpact;const auto& first=effect.at("animation").at("frames").at(0);int depth=particles[1].depth;

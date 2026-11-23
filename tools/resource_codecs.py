@@ -120,6 +120,11 @@ def document_declarations(source):
         from text_sources import hydrate_text
         doc=hydrate_text(doc,source.parent,glyphs)
         if name=='original_battle_art.json':
+            notices=doc['presentation']['critical_notices']
+            if set(notices)!={'party','enemy'} or any(not isinstance(text,str) or len(text)!=4 for text in notices.values()):
+                raise ValueError(f'{name}/critical_notices: expected four characters for each side')
+            for side,text in notices.items():
+                notices[side]=[character(char,name+'/critical_notices/'+side) for char in text]
             for key,rows in doc['presentation']['result_fonts'].items():
                 for row in (rows if key!='level_names' else [p for n in rows for p in n]):
                     row[0]=character(row[0],name+'/result_fonts/'+key)

@@ -8749,7 +8749,7 @@
         250,
         0
       ],
-      "xp_reward": 8000,
+      "xp_reward": 8700,
       "gold_reward": 3000,
       "max_mp": 180,
       "sprite_width": 88,
@@ -8779,7 +8779,7 @@
         251,
         0
       ],
-      "xp_reward": 10000,
+      "xp_reward": 10900,
       "gold_reward": 5000,
       "max_mp": 300,
       "sprite_width": 112,
@@ -8808,7 +8808,7 @@
         253,
         0
       ],
-      "xp_reward": 9000,
+      "xp_reward": 9800,
       "gold_reward": 4500,
       "max_mp": 300,
       "sprite_width": 104,
@@ -8837,7 +8837,7 @@
         255,
         0
       ],
-      "xp_reward": 9000,
+      "xp_reward": 9800,
       "gold_reward": 4500,
       "max_mp": 300,
       "sprite_width": 80,
@@ -8866,7 +8866,7 @@
         256,
         0
       ],
-      "xp_reward": 9000,
+      "xp_reward": 10400,
       "gold_reward": 4500,
       "max_mp": 300,
       "sprite_width": 80,
@@ -8896,7 +8896,7 @@
         251,
         0
       ],
-      "xp_reward": 14000,
+      "xp_reward": 16300,
       "gold_reward": 8000,
       "max_mp": 500,
       "sprite_width": 112,
@@ -8925,7 +8925,7 @@
         144,
         0
       ],
-      "xp_reward": 15000,
+      "xp_reward": 17400,
       "gold_reward": 9000,
       "max_mp": 500,
       "sprite_width": 88,
@@ -8955,7 +8955,7 @@
         257,
         0
       ],
-      "xp_reward": 16000,
+      "xp_reward": 18600,
       "gold_reward": 10000,
       "max_mp": 530,
       "sprite_width": 120,
@@ -8984,7 +8984,7 @@
         259,
         260
       ],
-      "xp_reward": 20000,
+      "xp_reward": 26000,
       "gold_reward": 20000,
       "max_mp": 560,
       "sprite_width": 128,
@@ -9013,7 +9013,7 @@
         257,
         0
       ],
-      "xp_reward": 16000,
+      "xp_reward": 20800,
       "gold_reward": 10000,
       "max_mp": 530,
       "sprite_width": 128,
@@ -9039,7 +9039,7 @@
         262,
         0
       ],
-      "xp_reward": 8000,
+      "xp_reward": 8700,
       "gold_reward": 3000,
       "max_mp": 0,
       "sprite_width": 80,
@@ -9509,7 +9509,7 @@
         150,
         0
       ],
-      "xp_reward": 16000,
+      "xp_reward": 19900,
       "gold_reward": 20000,
       "max_mp": 500,
       "sprite_width": 112,
@@ -9541,7 +9541,7 @@
         272,
         0
       ],
-      "xp_reward": 6000,
+      "xp_reward": 7500,
       "gold_reward": 10000,
       "max_mp": 300,
       "sprite_width": 64,
@@ -9571,7 +9571,7 @@
         19,
         0
       ],
-      "xp_reward": 12000,
+      "xp_reward": 14900,
       "gold_reward": 30000,
       "max_mp": 400,
       "sprite_width": 72,
@@ -9601,7 +9601,7 @@
         19,
         0
       ],
-      "xp_reward": 19000,
+      "xp_reward": 23600,
       "gold_reward": 40000,
       "max_mp": 500,
       "sprite_width": 72,
@@ -9632,7 +9632,7 @@
         274,
         0
       ],
-      "xp_reward": 20000,
+      "xp_reward": 24900,
       "gold_reward": 50000,
       "max_mp": 1000,
       "sprite_width": 72,
@@ -9663,7 +9663,7 @@
         232,
         0
       ],
-      "xp_reward": 22000,
+      "xp_reward": 27300,
       "gold_reward": 60000,
       "max_mp": 1000,
       "sprite_width": 96,
@@ -10265,7 +10265,7 @@
         23,
         0
       ],
-      "xp_reward": 20000,
+      "xp_reward": 25300,
       "gold_reward": 10000,
       "max_mp": 900,
       "sprite_width": 72,
@@ -10294,7 +10294,7 @@
         75,
         140
       ],
-      "xp_reward": 20000,
+      "xp_reward": 25300,
       "gold_reward": 20000,
       "max_mp": 900,
       "sprite_width": 104,
@@ -10324,7 +10324,7 @@
         50,
         0
       ],
-      "xp_reward": 22000,
+      "xp_reward": 27800,
       "gold_reward": 30000,
       "max_mp": 900,
       "sprite_width": 64,
@@ -10354,7 +10354,7 @@
         23,
         0
       ],
-      "xp_reward": 22000,
+      "xp_reward": 27800,
       "gold_reward": 40000,
       "max_mp": 900,
       "sprite_width": 72,
@@ -10384,7 +10384,7 @@
         259,
         260
       ],
-      "xp_reward": 14000,
+      "xp_reward": 17700,
       "gold_reward": 20000,
       "max_mp": 900,
       "sprite_width": 128,
@@ -10413,7 +10413,7 @@
         257,
         0
       ],
-      "xp_reward": 14000,
+      "xp_reward": 17700,
       "gold_reward": 21000,
       "max_mp": 1000,
       "sprite_width": 128,
@@ -10447,7 +10447,7 @@
         132,
         0
       ],
-      "xp_reward": 24000,
+      "xp_reward": 30400,
       "gold_reward": 50000,
       "max_mp": 1000,
       "sprite_width": 144,
@@ -10479,7 +10479,7 @@
         287,
         0
       ],
-      "xp_reward": 26000,
+      "xp_reward": 32900,
       "gold_reward": 60000,
       "max_mp": 900,
       "sprite_width": 72,
@@ -10514,7 +10514,7 @@
         288,
         0
       ],
-      "xp_reward": 36000,
+      "xp_reward": 45500,
       "gold_reward": 60000,
       "max_mp": 900,
       "sprite_width": 64,
@@ -10951,7 +10951,7 @@
         259,
         299
       ],
-      "xp_reward": 60000,
+      "xp_reward": 74200,
       "gold_reward": 50000,
       "max_mp": 900,
       "sprite_width": 120,
@@ -11038,7 +11038,7 @@
         304,
         0
       ],
-      "xp_reward": 63000,
+      "xp_reward": 77900,
       "gold_reward": 40000,
       "max_mp": 900,
       "sprite_width": 88,
@@ -11070,7 +11070,7 @@
         303,
         0
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 50000,
       "max_mp": 900,
       "sprite_width": 120,
@@ -11103,7 +11103,7 @@
         22,
         306
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 60000,
       "max_mp": 900,
       "sprite_width": 88,
@@ -11135,7 +11135,7 @@
         36,
         0
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 50000,
       "max_mp": 900,
       "sprite_width": 128,
@@ -11168,7 +11168,7 @@
         232,
         0
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 60000,
       "max_mp": 900,
       "sprite_width": 96,
@@ -11194,7 +11194,7 @@
         22,
         307
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 0,
       "max_mp": 0,
       "sprite_width": 96,
@@ -11226,7 +11226,7 @@
         22,
         308
       ],
-      "xp_reward": 65000,
+      "xp_reward": 80300,
       "gold_reward": 0,
       "max_mp": 900,
       "sprite_width": 72,

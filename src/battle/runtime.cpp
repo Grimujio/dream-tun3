@@ -278,7 +278,11 @@ void OriginalBattle::execute(unsigned actor){
         presentSkill(actor,cast->id,selected,false);
         return;
     }
-    const auto& attack=std::get<BattleAttack>(action);
+}
+void OriginalBattle::prepareAttack(unsigned actor){
+    auto& unit=state.units[actor];
+    const auto& attack=std::get<BattleAttack>(actions[actor]);
+    scratch={};
     auto samples=random.attack();
     bool confused=unit.ailment.has(CombatStatus::Confusion);unsigned target;
     TargetPolicy attackTargets;
@@ -293,11 +297,24 @@ void OriginalBattle::execute(unsigned actor){
         if(eligible.empty())return;
         target=eligible[samples.targetIndex(unsigned(eligible.size()),confused)];
     }
-    auto& defender=state.units[target];
+    const auto& defender=state.units[target];
     if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch,state.ruleSet);
     else rules.enemyPower(unit,defender.ally?state.party[target].level:rules.enemy(defender.enemyId).level,samples,scratch,state.ruleSet);
-    rules.damage(defender,defender.ally?&state.party[target]:nullptr,samples,scratch,0,state.ruleSet);
     lastAttackTarget=target;
+}
+void OriginalBattle::applyAttackImpact(unsigned actor){
+    if(lastAttackTarget>=state.units.size())return;
+    auto& unit=state.units[actor];
+    TargetPolicy policy;
+    const bool confused=unit.ailment.has(CombatStatus::Confusion);
+    if(confused)policy.side=TargetSide::Ally;
+    const auto selected=selectTarget(actor,policy,lastAttackTarget);
+    if(!selected){lastAttackTarget=unsigned(state.units.size());return;}
+    const auto target=*selected;
+    lastAttackTarget=target;
+    if(unit.ally&&!confused)menuMemory[actor].targetSlot=target;
+    auto& defender=state.units[target];
+    rules.damage(defender,defender.ally?&state.party[target]:nullptr,random.attack(),scratch,0,state.ruleSet);
     if(scratch.hit){
         const auto lost=std::min(defender.hp,scratch.damage);
         const auto reflection=!unit.ally&&defender.ally?combat_arithmetic::percent(lost,rules.equipmentEffect(state.party[target],EquipmentPassive::Reflect)):0;
@@ -349,6 +366,7 @@ void OriginalBattle::startPresentation(unsigned actor){
     else enterActionStage(BattleActionStage::Wait);
 }
 void OriginalBattle::completePresentation(unsigned actor){
+    if(phase==BattlePhase::Running)view.clearNotice();
     finishAction(actor);
     checkOutcome();
     enterActionStage(BattleActionStage::Idle);
@@ -365,7 +383,7 @@ void OriginalBattle::stepPresentation(unsigned actor){
         return;
     }
     switch(currentActionStage){
-    case BattleActionStage::AttackWindup:case BattleActionStage::Leap:case BattleActionStage::StartSwing:
+    case BattleActionStage::AttackWindup:case BattleActionStage::AttackNotice:case BattleActionStage::Leap:case BattleActionStage::StartSwing:
     case BattleActionStage::SwingSound:case BattleActionStage::SwingHit:case BattleActionStage::SwingEnd:
     case BattleActionStage::EnemyStrike:stepAttack(actor);return;
     case BattleActionStage::CastWindup:case BattleActionStage::CastNotice:case BattleActionStage::CastApproach:
@@ -385,6 +403,10 @@ void OriginalBattle::stepPresentation(unsigned actor){
     case BattleActionStage::Idle:throw std::logic_error("An active battle action has no presentation");
     }
 }
+void OriginalBattle::startAttackMotion(unsigned actor){
+    enterActionStage(state.units[actor].ally?BattleActionStage::Leap:BattleActionStage::EnemyStrike);
+    stepAttackMotion(actor);
+}
 void OriginalBattle::stepAttackMotion(unsigned actor){
     const auto motion=currentActionStage==BattleActionStage::Leap?BattleMotion::Leap:BattleMotion::EnemyStrike;
     if(playback().advanceMotion(motion,state,actor)!=BattleMotionProgress::Complete)return;
@@ -393,15 +415,24 @@ void OriginalBattle::stepAttackMotion(unsigned actor){
         return;
     }
     requestAudio(view.attackSound(state,actor));
-    execute(actor);
+    applyAttackImpact(actor);
     enterActionStage(BattleActionStage::Effects);
 }
 void OriginalBattle::stepAttack(unsigned actor){
     switch(currentActionStage){
     case BattleActionStage::AttackWindup:
         if(++actionFrames==10){
-            enterActionStage(state.units[actor].ally?BattleActionStage::Leap:BattleActionStage::EnemyStrike);
-            stepAttackMotion(actor);
+            prepareAttack(actor);
+            if(scratch.hit&&scratch.critical){
+                view.criticalNotice(!state.units[actor].ally);
+                enterActionStage(BattleActionStage::AttackNotice);
+            }else startAttackMotion(actor);
+        }
+        return;
+    case BattleActionStage::AttackNotice:
+        if(++actionFrames==32){
+            view.clearNotice();
+            startAttackMotion(actor);
         }
         return;
     case BattleActionStage::Leap:case BattleActionStage::EnemyStrike:stepAttackMotion(actor);return;
@@ -420,7 +451,7 @@ void OriginalBattle::stepAttack(unsigned actor){
         if(contact!=BattleFeedback::Pending){
             const bool finishClip=contact==BattleFeedback::FollowThrough;
             if(!finishClip)view.pose(state,actor,"idle");
-            execute(actor);
+            applyAttackImpact(actor);
             enterActionStage(finishClip?BattleActionStage::SwingEnd:BattleActionStage::Recoil);
         }
         return;
@@ -449,7 +480,6 @@ void OriginalBattle::stepCast(unsigned actor){
         if(++actionFrames==32){
             view.clearNotice();
             if(unit.ally){
-                view.pose(state,actor,"cast_walk");
                 enterActionStage(BattleActionStage::CastApproach);
             }else{
                 view.markEnemyCaster(actor);
@@ -458,6 +488,7 @@ void OriginalBattle::stepCast(unsigned actor){
         }
         return;
     case BattleActionStage::CastApproach:
+        if(actionFrames++==0){view.pose(state,actor,"cast_walk");return;}
         if(playback().advanceMotion(BattleMotion::CastApproach,state,actor)==BattleMotionProgress::Complete){
             view.pose(state,actor,"cast");
             enterActionStage(BattleActionStage::CastImpact);

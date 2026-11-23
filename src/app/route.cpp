@@ -7,8 +7,19 @@
 
 namespace tt {
 struct WorldScenarioTestAccess {
-    static void prepareLevel99Party(WorldSession& world){
+    static void prepareLevel99Party(WorldSession& world,const Json& members){
         auto party=world.roster;
+        if(!members.empty()){
+            std::array<CharacterId,PartyRoster::formationCapacity> order{};
+            if(!members.is_array()||members.size()>order.size())
+                throw std::runtime_error("Invalid staged party");
+            for(size_t seat=0;seat<members.size();++seat){
+                const auto id=members.at(seat).get<CharacterId>();
+                party.recruit(id);
+                order[seat]=id;
+            }
+            party.setFormation(order);
+        }
         for(auto id:party.activeMembers()){
             auto character=world.rules.createCharacter(id,99);
             character.equipment=party.character(id).equipment;
@@ -16,6 +27,7 @@ struct WorldScenarioTestAccess {
         }
         world.commitPartyChange(party.snapshot());
     }
+    static void startStory(WorldSession& world,const MapEventTarget& entry){world.startEvent(entry);}
 };
 }
 
@@ -52,10 +64,12 @@ struct Route {
     std::optional<unsigned> stopAtBattle;
     tt::Json recoveryInputs=tt::Json::array();
     std::set<std::string> observedNodes;
+    std::vector<std::string> stagedEntries;
     unsigned frames=0,limit;
     bool usedB=false,usedBNavigation=false,level99Party=false;
+    const bool requireEnding;
     std::string leaderRole,lastNode;
-    Route(const tt::Content& content,unsigned maximum):world(content),limit(maximum){
+    Route(const tt::Content& content,unsigned maximum,bool endingRequired):world(content),limit(maximum),requireEnding(endingRequired){
         tt::ResourceBundle resources(content);events=resources.json("original_events.json");
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
@@ -104,11 +118,13 @@ struct Route {
             const auto state=world.observe();
             trace.push_back({{"frame",frames},{"scheduler_position",lastNode},{"last_operation",state.at("last_operation")},{"map",state.at("map")}});
         }
-        if(world.finished())throw std::runtime_error("World finished before the requested route completed");
+        if(world.finished()&&!(requireEnding&&world.ending()))
+            throw std::runtime_error("World finished before the requested route completed");
     }
     void settle(bool stopAtShop=false){
         do {
             while(!world.freeToMove()){
+                if(world.ending())return;
                 if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
                 if(world.interaction().kind==tt::WorldInteractionKind::Shop){if(stopAtShop)return;throw std::runtime_error("Shop needs explicit route inputs");}
                 tick(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
@@ -293,8 +309,20 @@ struct Route {
             if(op=="settle")settle();
             else if(op=="prepare_level_99_party"){
                 if(level99Party||!world.freeToMove())throw std::runtime_error("Level-99 fixture requires a single stable field entry");
-                tt::WorldScenarioTestAccess::prepareLevel99Party(world);
+                tt::WorldScenarioTestAccess::prepareLevel99Party(world,instruction.value("members",tt::Json::array()));
                 level99Party=true;
+            }
+            else if(op=="stage_story"){
+                if(!world.freeToMove())throw std::runtime_error("Staged story requires a stable field");
+                const auto entry=instruction.at("entry").get<std::string>();
+                std::optional<unsigned> number;
+                for(const auto& region:events.at("entries"))
+                    for(const auto& row:region.items())
+                        if(row.value()==entry){number=std::stoul(row.key());break;}
+                if(!number)throw std::runtime_error("Unknown declared story entrance: "+entry);
+                stagedEntries.push_back(entry);
+                tt::WorldScenarioTestAccess::startStory(world,{entry,uint16_t(*number)});
+                settle();
             }
             else if(op=="repeat_until_level"){
                 const auto& members=instruction.at("characters");
@@ -374,22 +402,30 @@ struct Route {
             steps.push_back({{"input",instruction},{"frames",frames-begin},{"state",world.observe()}});
         }
     }
+    void verifyEnding(){
+        if(!requireEnding)return;
+        if(stopAtBattle)throw std::runtime_error("Clear verification cannot stop at a battle entrance");
+        settle();
+        if(!world.ending())throw std::runtime_error("Route ended before reaching the game's ending");
+    }
     tt::Json report(bool passed,const std::string& error) const {
         return {{"passed",passed},{"error",error},{"frames",frames},{"steps",steps},{"trace",trace},{"battles",battles},{"tactic_commands",tacticCommands},{"field_recovery_inputs",recoveryInputs},{"observed_scheduler_positions",observedNodes},
-            {"world",world.observe()},{"natural_new_game",!level99Party},{"progress_injected",level99Party},{"fixture_party_level",level99Party?tt::Json(99):tt::Json(nullptr)},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
+            {"world",world.observe()},{"natural_new_game",!level99Party&&stagedEntries.empty()},{"progress_injected",level99Party||!stagedEntries.empty()},{"staged_story_entries",stagedEntries},{"fixture_party_level",level99Party?tt::Json(99):tt::Json(nullptr)},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
             {"active_battle",world.battling()},{"stop_at_battle",stopAtBattle?tt::Json(*stopAtBattle):tt::Json()},
-            {"full_game_verified",false},{"scope","New-game inputs, a declared level-99 party fixture when requested, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
+            {"ending_reached",world.ending()},{"full_game_verified",passed&&requireEnding&&world.ending()&&stagedEntries.empty()},{"scope","New-game inputs, a declared level-99 party fixture when requested, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
     }
 };
 }
 int main(int argc,char** argv){try{
-    if(argc!=4)throw std::runtime_error("Usage: tunshi_route content route.json isolated-test-output");
+    const bool requireEnding=argc==5&&std::string(argv[4])=="--require-ending";
+    if(argc!=4&&!requireEnding)
+        throw std::runtime_error("Usage: tunshi_route content route.json isolated-test-output [--require-ending]");
     const auto output=tt::fs::absolute(tt::fs::u8path(argv[3]));bool isolated=false;
     for(const auto& part:output)if(part=="test-output")isolated=true;
     if(!isolated)throw std::runtime_error("Route output must be inside isolated test-output");
     tt::fs::create_directories(output);const auto plan=tt::readJson(tt::fs::u8path(argv[2]));
-    const tt::Content content(tt::fs::u8path(argv[1]));Route route(content,plan.value("max_frames",100000u));
-    bool passed=true;std::string error;try{route.run(plan);}catch(const std::exception& failure){passed=false;error=failure.what();}
+    const tt::Content content(tt::fs::u8path(argv[1]));Route route(content,plan.value("max_frames",100000u),requireEnding);
+    bool passed=true;std::string error;try{route.run(plan);route.verifyEnding();}catch(const std::exception& failure){passed=false;error=failure.what();}
     auto report=route.report(passed,error);report["content_id"]=tt::ResourceBundle(content).identity();report["route_sha256"]=tt::sha256(plan.dump());
     std::ofstream file(output/"report.json");file<<report.dump(2)<<'\n';if(!file)throw std::runtime_error("Cannot write route report");
     if(route.world.canSave())route.world.saveFile(output/"checkpoint.json");

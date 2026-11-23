@@ -72797,6 +72797,10 @@
     }
   ],
   "presentation": {
+    "critical_notices": {
+      "party": "会心一击",
+      "enemy": "愤怒一击"
+    },
     "target_shake": [
       [
         0,

@@ -120,8 +120,8 @@ void WorldSession::beginBattle(uint16_t argument,BattlePartySource source){
     palettePulse.enabled=false;battleInput.reset();
     flow=Flow::Battle;eventReady=false;requestAudio(combat.runtime().state.music);
 }
-void WorldSession::settleBattle(){
-    const auto reward=combat.settle(roster,&lootProgress);
+void WorldSession::settleBattle(BattleExit exit){
+    const auto reward=combat.settle(roster,&lootProgress,exit);
     if(combat.runtime().outcome==BattlePhase::Victory)
         gold=uint32_t(std::min<uint64_t>(9999999u,uint64_t(gold)+reward));
 }
@@ -130,12 +130,21 @@ void WorldSession::battleStep(const InputFrame& input){
     for(auto sound:battleInput.step(input,battleDisplay!=0))requestAudio(sound);
     combat.prepareLoot(lootProgress);
     if(combat.runtime().phase!=BattlePhase::Finished)return;
-    settleBattle();const auto outcome=combat.runtime().outcome;
-    if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){flow=Flow::Defeat;eventReady=false;return;}
-    if(!battleOutcomes.empty()){node=battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat");battleOutcomes=Json::object();}
-    flow=Flow::Field;eventReady=true;requestAudio(readMusicId(events.at("map_music").at(std::to_string(mapId))));
-    scene=loadScene(mapId,visualId);terrain=planTerrain(scene,mapId,visualId,campaign);
-    targetPalette=WorldView::palette(scene);livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
+    const auto outcome=combat.runtime().outcome;
+    if(outcome==BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind!=3 && combat.runtime().state.kind!=0x43){
+        settleBattle(BattleExit::GameOver);flow=Flow::Defeat;eventReady=false;return;
+    }
+    auto nextScene=loadScene(mapId,visualId);
+    auto nextTerrain=planTerrain(nextScene,mapId,visualId,campaign);
+    const auto palette=WorldView::palette(nextScene);
+    const auto music=readMusicId(events.at("map_music").at(std::to_string(mapId)));
+    const bool branches=!battleOutcomes.empty();
+    auto nextNode=branches?battleOutcomes.at(outcome==BattlePhase::Victory?"victory":"defeat").get<std::string>():std::string{};
+    settleBattle(BattleExit::Field);
+    if(branches){node=std::move(nextNode);battleOutcomes=Json::object();}
+    scene=std::move(nextScene);terrain=std::move(nextTerrain);
+    targetPalette=palette;livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
+    flow=Flow::Field;eventReady=true;requestAudio(music);
 }
 void WorldSession::openWorldMap(){
     const auto atlas=mapId==0?scene:loadScene(0,0);
@@ -165,23 +174,22 @@ void WorldSession::stepScene(const InputFrame& input){
     if(pendingEvent&&!eventRunning)startEvent(*pendingEvent);
     pollEvent();
     if(flow==Flow::Battle||flow==Flow::Interaction)return;
-    if(freeToMove()){
+    if(!field.contact&&freeToMove()){
         if(tryCampaignTrigger("ready")||tryCampaignTrigger("step")||(pressed.has(InputAction::Confirm)&&tryCampaignTrigger("interact")))return;
         if(pressed.has(InputAction::Confirm))interact();
         else if(pressed.has(InputAction::Menu)){openFieldMenu();return;}
         else playerInput(input.held,input.isHeld(InputAction::Cancel)?TravelMode::AllowConditional:TravelMode::Normal);
     }
     if(pendingEvent&&!eventRunning)startEvent(*pendingEvent);
-    if(!eventRunning&&field.contact){
-        field.contact=false;
+    stepFieldPresentation(input.held);
+    if(!eventRunning&&field.contact&&!motion.busy()&&!pendingMotion){
         palettePulse.enabled=false;
         node=events.at("system_battle");
         commands=0;
         eventRunning=eventReady=true;
         pollEvent();
-        if(battling())return;
+        if(battling())field.consumeContact();
     }
-    stepFieldPresentation(input.held);
 }
 
 void WorldSession::step(InputActions held){

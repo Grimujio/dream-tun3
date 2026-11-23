@@ -4,7 +4,7 @@
   "shape": "tokens",
   "parts": [
     {
-      "text": "孔明：刘大人还记得"
+      "text": "孔明：主公还记得"
     },
     {
       "control": {
@@ -12,7 +12,7 @@
       }
     },
     {
-      "text": "襄阳城"
+      "text": "襄阳"
     },
     {
       "control": {

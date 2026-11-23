@@ -152,6 +152,23 @@ def export_outputs(source: Path, staging: Path, rizin: Path) -> list[dict]:
             "command": f"{common}; izzj > {rizin_path_literal(staging / 'provider-strings.json')}",
             "required": False,
         },
+        *[
+            {
+                "name": name,
+                "file": f"{name}.txt",
+                "kind": "linear-disassembly",
+                "format": "text",
+                "coverage": {"offset": offset, "length": length},
+                "command": f"{common}; pD {length} @ {offset} > {rizin_path_literal(staging / f'{name}.txt')}",
+                "required": True,
+            }
+            for name, offset, length in (
+                ("critical-notice-party", 0x102C62, 128),
+                ("critical-notice-enemy", 0x10259C, 126),
+                ("cast-approach", 0x1037DA, 242),
+                ("hero-flare-callback", 0x16F2FA, 488),
+            )
+        ],
     ]
 
     disassembly_dir = staging / "m68k-linear-disassembly"

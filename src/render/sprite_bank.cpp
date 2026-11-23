@@ -28,11 +28,12 @@ SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::st
 }
 uint32_t SpriteBank::rgba(const Json& part,unsigned x,unsigned y)const{
     const size_t at=(part.at("offset").get<size_t>()+y*part.at("width").get<unsigned>()+x)*4;
-    return uint32_t(pixels->at(at+3))<<24|uint32_t(pixels->at(at))<<16|uint32_t(pixels->at(at+1))<<8|pixels->at(at+2);
+    const auto channel=[&](size_t offset){return uint32_t(uint8_t(pixels->at(at+offset)));};
+    return (channel(3)<<24)|(channel(0)<<16)|(channel(1)<<8)|channel(2);
 }
 uint16_t SpriteBank::binding(const Json& part,unsigned x,unsigned y)const{
     const size_t at=(part.at("offset").get<size_t>()+y*part.at("width").get<unsigned>()+x)*2;
-    return uint16_t(unsigned(bindings->at(at))*256+bindings->at(at+1));
+    return uint16_t((unsigned(uint8_t(bindings->at(at)))<<8)|uint8_t(bindings->at(at+1)));
 }
 uint32_t SpriteBank::color(const Json& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
     auto value=rgba(part,x,y);const unsigned role=binding(part,x,y)&1023;

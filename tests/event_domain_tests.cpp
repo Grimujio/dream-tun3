@@ -31,6 +31,42 @@ struct WorldScenarioTestAccess {
         if(w.livePalette!=palette)throw std::runtime_error("Encounter blackened the field before starting battle");
         w.render();
     }
+    static void battleExitHealth(WorldSession& w,bool gameOver){
+        fresh(w);
+        scene(w,512,512);
+        // Isolated level-99 party for the Huang Turban field encounter.
+        auto party=w.roster;
+        for(CharacterId id:{1u,2u}){
+            party.recruit(id);
+            party.replaceRecord(id,w.rules.createCharacter(id,99));
+        }
+        w.commitPartyChange(party.snapshot());
+        w.beginBattle(0,WorldSession::BattlePartySource::Party);
+        auto& battle=const_cast<OriginalBattle&>(w.battle());
+        const auto knockOut=[&](unsigned slot){
+            auto& unit=battle.state.units[slot];
+            if(!battle.rules.settle(unit,&battle.state.party[slot],unit.hp,CombatChange::DamageHp))
+                throw std::runtime_error("Yellow Turban exit fixture did not defeat an ally");
+            battle.state.clock.remove(slot);
+        };
+        knockOut(1);
+        if(gameOver)knockOut(0);
+        const auto outcome=gameOver?BattlePhase::Defeat:BattlePhase::Victory;
+        bool resultShown=false;
+        for(unsigned tick=0;tick<10000&&w.battling();++tick){
+            if(!gameOver)for(const auto actor:battle.readyAllies())
+                if(const auto target=battle.preferredTarget(actor,{}))w.battleCommand({actor,BattleAttack{target}});
+            w.step(tick%17?InputActions{}:InputAction::Confirm);
+            if(w.battling()&&battle.phase==outcome){
+                resultShown=true;
+                if(battle.state.units[1].hp!=0)
+                    throw std::runtime_error("Yellow Turban results revived a fallen ally while still on screen");
+            }
+        }
+        if(!resultShown||w.battling()||w.finished()!=gameOver||battle.state.units[1].hp!=0||
+           w.party().character(2).hp!=(gameOver?0:1))
+            throw std::runtime_error("Yellow Turban battle exit published the wrong fallen ally HP");
+    }
     static void dialoguePacing(WorldSession& w){
         Json tokens=Json::array();for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
         const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
@@ -99,6 +135,33 @@ struct WorldScenarioTestAccess {
         for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
             if(actor.position.x!=entry.x||actor.position.y!=entry.y)
                 throw std::runtime_error("Map entry left a follower at the old map position");
+    }
+    static void regroupedPartyKeepsStagedEndpoint(WorldSession& w){
+        fresh(w);
+        // Isolated level-99 formation for the scene-to-field handoff.
+        auto party=w.roster;
+        for(CharacterId id:{1u,2u,3u}){
+            party.recruit(id);
+            party.replaceRecord(id,w.rules.createCharacter(id,99));
+        }
+        w.commitPartyChange(party.snapshot());
+        const auto role=w.formationRole(0);
+        const auto before=w.leader().position;
+        action(w,{{"op","stage_roles"},{"actors",Json::array({
+            {{"actor",role},{"reference",{{"kind","character"},{"id",1}}},
+             {"position",{before.x,before.y,0}},{"facing",0},{"conversation",""}}
+        })}});
+        action(w,{{"op","position_actor"},{"actor",role},{"x",before.x+32},{"y",before.y}});
+        action(w,{{"op","set_pose"},{"actor",role},{"pose",4}});
+        action(w,{{"op","restore_party"}});
+        if(w.sceneActors().forRole(SceneActorSource::Story,role))
+            throw std::runtime_error("Party regroup kept the staged leader active");
+        for(const auto& actor:w.sceneActors().snapshot().actors){
+            if(actor.source!=SceneActorSource::Party||(!actor.followsParty&&actor.role!=role))continue;
+            const auto& at=actor.position;
+            if(at.x!=before.x+32||at.y!=before.y||at.pose!=4||at.direction!=255)
+                throw std::runtime_error("Party regroup lost the staged leader endpoint or facing");
+        }
     }
     static void zhangLiaoEntrance(WorldSession& w){
         fresh(w);auto position=w.leader().position;position.pose=4;position.direction=1;
@@ -186,7 +249,10 @@ int main(int argc,char** argv){try{
     Access::dialoguePacing(world);const auto mapImage=Access::worldMapControls(world);
     if(argc==4){std::ofstream image(argv[3],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
     Access::fieldFollowers(world);
+    Access::regroupedPartyKeepsStagedEndpoint(world);
     Access::fieldEncounterTransition(world);
+    Access::battleExitHealth(world,false);
+    Access::battleExitHealth(world,true);
     Access::andingCast(world);
     Access::zhangLiaoEntrance(world);
     Access::fresh(world);

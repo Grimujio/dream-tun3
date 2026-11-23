@@ -49,7 +49,7 @@ void BattleSession::prepareLoot(const LootProgress& loot){
     engine.lootRewards=std::move(plan.receipt);
     plannedLoot=std::move(plan);
 }
-unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot){
+unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot,BattleExit exit){
     if(!pending || engine.phase!=BattlePhase::Finished)
         throw std::runtime_error("Battle result is not ready to commit");
     if(party.encode()!=partyAtStart)throw std::runtime_error("Formal party changed during battle");
@@ -58,9 +58,10 @@ unsigned BattleSession::settle(PartyRoster& party,LootProgress* loot){
     auto candidate=party.snapshot();
     for(unsigned slot=0;slot<participantCount;++slot){
         const auto id=participants[slot];
-        const auto record=engine.state.participantRecord(slot);
+        auto record=engine.state.participantRecord(slot);
         if(!id || record.id!=id)
             throw std::runtime_error("Battle result character identity mismatch");
+        if(exit==BattleExit::Field&&engine.state.units[slot].down())record.hp=1;
         candidate.records.at(id)=record;
     }
     const bool victory=engine.outcome==BattlePhase::Victory;

@@ -9,6 +9,7 @@ struct BattleRequest {
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
     std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
 };
+enum class BattleExit {Field, GameOver};
 // A fight takes its participants from the formal roster, never scene instances.
 // Four ally/enemy slots remain fixed while persistent records can exceed eight.
 class BattleSession {
@@ -24,7 +25,7 @@ public:
     void step(InputActions pressed={}){engine.step(pressed);}
     void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
     std::vector<PlaybackRequest> drainAudio();
-    unsigned settle(PartyRoster& party,LootProgress* loot=nullptr);
+    unsigned settle(PartyRoster& party,LootProgress* loot=nullptr,BattleExit exit=BattleExit::Field);
     void prepareLoot(const LootProgress& loot);
     const std::vector<LootLine>& lootReceipt() const {return engine.lootRewards;}
 private:

@@ -28,10 +28,12 @@ public:
     void reset();
     void load(unsigned map);
     void step(const FieldContext& context);
+    void consumeContact();
     std::vector<std::array<int,3>> drawCommands(uint16_t cameraX,uint16_t cameraY) const;
     Json snapshot() const;
     void restore(const Json& state,unsigned map);
 private:
+    std::optional<size_t> contactedActor;
     ResourceBundle resources;
     struct MovementRules {unsigned step,chaseDistance;FieldTerrainPolicy terrain;};
     std::vector<MovementRules> movement;

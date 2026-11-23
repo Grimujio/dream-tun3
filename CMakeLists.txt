@@ -154,11 +154,21 @@ add_executable(tunshi_inspect src/app/inspect.cpp)
 target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
 
 if(WIN32)
+  enable_language(RC)
+  add_library(tunshi_keyboard_preferences STATIC src/platform/keyboard_preferences.cpp)
+  target_include_directories(tunshi_keyboard_preferences PUBLIC include)
+  target_compile_definitions(tunshi_keyboard_preferences PRIVATE NOMINMAX)
+  add_executable(tunshi_keyboard_settings WIN32
+    src/platform/keyboard_settings.cpp src/platform/keyboard_settings.rc)
+  target_link_libraries(tunshi_keyboard_settings PRIVATE tunshi_keyboard_preferences user32)
+  target_compile_definitions(tunshi_keyboard_settings PRIVATE UNICODE _UNICODE NOMINMAX)
+
   add_executable(tunshi_game WIN32 src/app/windows.cpp)
-  target_link_libraries(tunshi_game PRIVATE tunshi_core user32 gdi32 gdiplus winmm shell32 shlwapi)
+  target_link_libraries(tunshi_game PRIVATE tunshi_core tunshi_keyboard_preferences user32 gdi32 gdiplus winmm shell32 shlwapi)
   target_compile_definitions(tunshi_game PRIVATE UNICODE _UNICODE NOMINMAX)
   if(MINGW)
     target_link_options(tunshi_game PRIVATE -static -municode)
+    target_link_options(tunshi_keyboard_settings PRIVATE -static -municode)
   endif()
 endif()
 

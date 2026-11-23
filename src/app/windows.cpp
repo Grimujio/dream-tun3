@@ -3,6 +3,7 @@
 #include <shellapi.h>
 #include "windows_application.hpp"
 #include "../platform/win32_frame_timer.hpp"
+#include "../platform/keyboard_preferences.hpp"
 #include <chrono>
 
 namespace {
@@ -22,9 +23,7 @@ Options options(){
             (arg==L"--content"?result.content:result.load)=tt::fs::path(values[i]);
         }else throw std::runtime_error("Unknown startup argument");
     }
-    wchar_t executable[32768]{};const auto length=GetModuleFileNameW(nullptr,executable,32768);
-    if(!length||length==32768)throw std::runtime_error("Cannot locate game directory");
-    const auto base=tt::fs::path(executable).parent_path();result.saves=base;
+    const auto base=windowsExecutableDirectory();result.saves=base;
     if(result.content.empty())result.content=base/"content";
     result.content=tt::fs::absolute(result.content);
     return result;
@@ -38,13 +37,13 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp){
         auto* limits=reinterpret_cast<MINMAXINFO*>(lp);
         limits->ptMinTrackSize={minimum.right-minimum.left,minimum.bottom-minimum.top};return 0;}
     case WM_SIZE:InvalidateRect(window,nullptr,FALSE);return 0;
-    case WM_KEYDOWN:active->key(wp);InvalidateRect(window,nullptr,FALSE);return 0;
+    case WM_KEYDOWN:if(!(lp&(1L<<30)))active->key(unsigned(wp));InvalidateRect(window,nullptr,FALSE);return 0;
     case WM_LBUTTONDOWN:{RECT r{};GetClientRect(window,&r);active->click(GET_X_LPARAM(lp),GET_Y_LPARAM(lp),r.right,r.bottom);InvalidateRect(window,nullptr,FALSE);return 0;}
     case WM_ACTIVATEAPP:active->focus(wp!=0);return 0;
     case WM_TIMER:{
         const auto down=[](int code){return (GetAsyncKeyState(code)&0x8000)!=0;};
         const auto count=active->tick(window,now(),GetForegroundWindow()==window,
-                                      tt::KeyboardBindings::actions(down),down(VK_SPACE));
+                                      active->bindings().actions(down));
         if(count||active->loading())InvalidateRect(window,nullptr,FALSE);
         return 0;}
     case WM_PAINT:{PAINTSTRUCT paint;HDC dc=BeginPaint(window,&paint);try{active->paint(window,dc);}catch(...){EndPaint(window,&paint);throw;}EndPaint(window,&paint);return 0;}
@@ -62,6 +61,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
             auto setDpi=reinterpret_cast<BOOL(WINAPI*)(long long)>(entry);dpiAware=entry&&setDpi&&setDpi(-4);
         }
         if(!dpiAware)SetProcessDPIAware();WindowsApplication app(config.content,config.saves,config.load);active=&app;
+        app.setBindings(loadKeyboardSettings(config.saves/keyboardSettingsFilename));
         WNDCLASSW cls{};cls.lpfnWndProc=procedure;cls.hInstance=instance;cls.lpszClassName=L"TunshiRefactored";cls.hCursor=LoadCursor(nullptr,IDC_ARROW);
         if(!RegisterClassW(&cls))throw std::runtime_error("Cannot register game window");
         constexpr DWORD style=WS_OVERLAPPEDWINDOW;

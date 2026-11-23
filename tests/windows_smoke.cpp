@@ -45,7 +45,7 @@ class Driver {
 
     unsigned step(tt::InputActions held={},bool active=true){
         timestamp+=16666667;
-        const auto count=app.tick(window.handle,timestamp,active,held,false);
+        const auto count=app.tick(window.handle,timestamp,active,held);
         frames+=count;
         return count;
     }

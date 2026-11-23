@@ -1,0 +1,9 @@
+{
+  "name": "最终战与结局剧情夹具",
+  "max_frames": 300000,
+  "steps": [
+    {"op": "settle"},
+    {"op": "prepare_level_99_party", "members": [1, 2, 3, 8]},
+    {"op": "stage_story", "entry": "主线/最终战前集结/步骤000"}
+  ]
+}

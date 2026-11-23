@@ -1,0 +1,6 @@
+#pragma once
+#define IDD_KEYBOARD_SETTINGS 101
+#define IDC_KEY_LIST 1001
+#define IDC_CHANGE_KEY 1002
+#define IDC_RESET_KEYS 1003
+#define IDC_KEY_STATUS 1004

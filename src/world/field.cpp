@@ -44,7 +44,7 @@ OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).jso
     for(const auto& row:definitions.at("definitions"))
         movement.push_back({row.at("step"),row.at("chase_distance"),FieldTerrainPolicy(row.at("terrain_limit"))});
 }
-void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;std::fill(tiles.begin(),tiles.end(),0);}
+void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();std::fill(tiles.begin(),tiles.end(),0);}
 void OriginalField::load(unsigned map){
     const auto& row=definitions.at("maps").at(std::to_string(map));
     std::vector<FieldActor> planned;std::set<std::string> names;
@@ -66,7 +66,7 @@ void OriginalField::load(unsigned map){
         if(data.size()!=4608)throw std::runtime_error("Invalid field graphics length");
         std::copy(data.begin(),data.end(),graphicsTiles.begin()+dest*32);
     }
-    actors=std::move(planned);tiles=std::move(graphicsTiles);
+    actors=std::move(planned);tiles=std::move(graphicsTiles);contact=false;contactedActor.reset();
 }
 unsigned OriginalField::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
 bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
@@ -117,8 +117,9 @@ unsigned OriginalField::frame(uint32_t animationFrame,const FieldActor& a) const
 void OriginalField::step(const FieldContext& c){
     if(!c.terrain||!c.terrain->valid()||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");
     animationFrame=c.frame;
-    for(auto& a:actors){
-        if(!a.active)continue;
+    for(size_t index=0;index<actors.size();++index){
+        auto& a=actors[index];
+        if(!a.active||contactedActor==index)continue;
         if(!a.id||a.id>definitions.at("definitions").size()||a.bank>=definitions.at("frame_bases").size())throw std::runtime_error("Invalid field actor identity/bank");
         const auto& rules=movement.at(a.id-1);
         direction(c,a,rules);move(c,a,rules.step);
@@ -127,9 +128,14 @@ void OriginalField::step(const FieldContext& c){
             bool overlap=true;
             if(a.x>playerX){if(a.x>uint16_t(playerX+28))overlap=false;}else if(uint16_t(a.x+28)<=playerX)overlap=false;
             if(a.y>playerY){if(sw(a.y)>=sw(uint16_t(playerY+28)))overlap=false;}else if(uint16_t(a.y+28)<=playerY)overlap=false;
-            if(overlap&&!c.eventRunning){contact=true;a.walking=false;a.active=false;continue;}
+            if(overlap&&!c.eventRunning){contact=true;a.walking=false;contactedActor=index;}
         }
     }
+}
+void OriginalField::consumeContact(){
+    if(contactedActor)actors.at(*contactedActor).active=false;
+    contactedActor.reset();
+    contact=false;
 }
 std::vector<std::array<int,3>> OriginalField::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
     std::vector<std::array<int,3>> result;

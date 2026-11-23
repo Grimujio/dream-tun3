@@ -243,7 +243,9 @@ int main(int argc,char** argv){try{
     attributes[3*64+4]=0;terrain=tt::MapTerrain(64,64,attributes);context.player.reset();field.load(60002);field.rng=0;field.actors[0].behavior=tt::FieldBehavior::Chase;field.step(context);
     check(field.actors[0].behavior==tt::FieldBehavior::Wander&&field.actors[0].x==97&&field.rng==3,"Missing player did not return pursuit to ordinary wandering");
     context.player=std::array<uint16_t,2>{100,96};context.eventRunning=false;field.load(60002);field.rng=0;field.contact=false;field.step(context);
-    check(field.contact&&!field.actors[0].active&&!field.actors[0].walking&&field.actors[0].behavior==tt::FieldBehavior::Chase,"Contact retained a numeric disabled behavior or moving actor");
+    check(field.contact&&field.actors[0].active&&!field.actors[0].walking&&field.actors[0].behavior==tt::FieldBehavior::Chase,"Contact removed the enemy before the battle transition");
+    field.consumeContact();
+    check(!field.contact&&!field.actors[0].active,"Battle transition did not consume the contacted enemy");
     field.definitions["maps"]["60002"]["objects"][0]["behavior"]="stationary";field.load(60002);field.rng=0;context.eventRunning=true;field.step(context);
     check(field.actors[0].x==96&&!field.actors[0].walking&&field.rng==0,"Stationary object moved or consumed randomness");
     tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;Access::fixture(world);
