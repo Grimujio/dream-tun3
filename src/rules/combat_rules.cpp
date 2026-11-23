@@ -113,10 +113,9 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
     if(unit.ailment.has(CombatStatus::Poison))defense=reduced(defense,30);
 
     constexpr uint64_t directDamageThreshold=10;
-    constexpr uint64_t damageCap=999;
     const auto margin=result.power>defense?result.power-defense:0;
     uint64_t inflicted=0;
-    if(margin>directDamageThreshold)inflicted=mode==CombatRuleSet::LegacyCompatible?std::min(margin,damageCap):margin;
+    if(margin>directDamageThreshold)inflicted=margin;
     else{
         const auto defenseGap=defense>result.power?defense-result.power:0;
         if(mode==CombatRuleSet::LegacyCompatible&&defenseGap>catalog->maxDefenseGap)

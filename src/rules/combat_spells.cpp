@@ -1,6 +1,5 @@
 #include "tt/original_combat.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
-#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
@@ -50,7 +49,7 @@ std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
             if(element&&c.equipment[3])value=resistance(equipment(c.equipment[3]).spellElement,value);
             value=equipmentDamage(c,target.hp,value,true,element,half);
         }else if(element&&target.type)value=resistance(target.type,value);
-        result.push_back(mode==CombatRuleSet::LegacyCompatible?std::min<uint64_t>(value,999):value);
+        result.push_back(value);
     }
     return result;
 }

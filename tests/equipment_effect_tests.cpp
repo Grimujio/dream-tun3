@@ -44,7 +44,11 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     tt::AttackScratch attack;attack.hit=true;attack.power=65535;
     tt::CombatRandom random{};
     rules.damage(unit,&character,random.attack(),attack);
-    check(attack.damage==999,"Direct damage exceeded its cap");
+    check(attack.damage==attack.power-character.defense,"Direct damage was truncated");
+    character.intelligence=1200;
+    check(rules.spellAmounts(1,unit,&character,{unit},{}).front()==1250,"Healing was truncated");
+    tt::CombatUnit spellTarget;spellTarget.active=true;spellTarget.enemyId=1;
+    check(rules.spellAmounts(30,unit,&character,{spellTarget},{}).front()==1213,"Spell damage was truncated");
     const auto extended=tt::CombatRuleSet::ExtendedProgression;
     auto veteran=rules.createCharacter(8,10000);
     veteran.equipment={};
