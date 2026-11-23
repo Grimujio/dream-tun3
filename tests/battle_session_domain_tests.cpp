@@ -12,18 +12,18 @@ void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message)
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid battle transaction accepted");}
 void characterBindings(const tt::Content& content,const tt::OriginalCombatRules& rules){
     tt::PartyRoster party(rules);
-    for(auto id:{6u,7u,4u,8u}){
+    for(auto id:{7u,6u,4u,8u}){
         party.recruit(id);
         auto character=rules.createCharacter(id,60);
         character.recoveryMeter=33;
         party.replaceRecord(id,character);
     }
-    party.setFormation({6,7,4,8,0,0,0,0});
-    party.setRear(7,true);
+    party.setFormation({7,6,4,8,0,0,0,0});
+    party.setRear(6,true);
     tt::BattleSession battle(content);
     battle.begin({4355,27,{}},party,{});
     const auto& runtime=battle.runtime();
-    check(runtime.state.characterOrder()==std::array<uint8_t,4>{6,7,4,8},"Battle replaced character IDs with actor numbers");
+    check(runtime.state.characterOrder()==std::array<uint8_t,4>{7,6,4,8},"Battle replaced character IDs with actor numbers");
     check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
     check(runtime.view.frameLibrary(0)=="machao"&&runtime.view.frameLibrary(1)=="huangzhong"&&runtime.view.frameLibrary(2)=="kongming",
           "Battle art was not selected by character");

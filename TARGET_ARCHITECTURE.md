@@ -8,7 +8,7 @@
 | --- | --- |
 | `Content` / `ResourceBundle` | 同一内容上下文共享资源索引、只读目录与按需载入的素材 |
 | `WorldSession` | 装配一局游戏，协调自由行走、交互、转场、剧情、战斗和金币操作 |
-| `Campaign` / `StoryRuntime` | 剧情定义与执行，长期进度、触发记录、地图标志和会话阶段 |
+| `Campaign` / `WorldSession` 事件路径 | 剧情定义与执行，长期进度、触发记录、地图标志和会话阶段 |
 | `SceneActors` / `SceneMotion` | 场景实例与移动，区分地图演员、队伍投影和演出实例 |
 | `PartyRoster` | 按人物 ID 管理永久角色记录、队伍席位和前后排 |
 | `OriginalInventory` / `Economy` / `LootProgress` | 库存、关键物、宝物领取、配方、掉落、待领奖励与首胜记录 |

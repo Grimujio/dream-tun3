@@ -235,7 +235,7 @@
             {
               "actor": "同伴5",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 128,
@@ -248,7 +248,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "黄忠"
+                "character": "马超"
               },
               "position": [
                 128,
@@ -443,7 +443,7 @@
             {
               "actor": "同伴5",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 256,
@@ -456,7 +456,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "黄忠"
+                "character": "马超"
               },
               "position": [
                 256,
@@ -660,8 +660,8 @@
             "张飞",
             "孔明",
             "赵云",
-            "马超",
             "黄忠",
+            "马超",
             null
           ],
           "retain": [
@@ -2628,7 +2628,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 128,
@@ -2641,7 +2641,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "character": "黄忠"
+                "character": "马超"
               },
               "position": [
                 128,
@@ -3080,7 +3080,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 160,
@@ -3093,7 +3093,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "character": "黄忠"
+                "character": "马超"
               },
               "position": [
                 192,
@@ -3855,7 +3855,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 352,
@@ -3868,7 +3868,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "character": "黄忠"
+                "character": "马超"
               },
               "position": [
                 352,

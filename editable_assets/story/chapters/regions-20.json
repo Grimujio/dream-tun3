@@ -603,7 +603,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 128,
@@ -912,7 +912,7 @@
         {
           "name": "步骤029",
           "op": "recruit_character",
-          "character": "马超",
+          "character": "黄忠",
           "inherit_leader": false
         },
         {
@@ -1431,7 +1431,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "character": "马超"
+                "character": "黄忠"
               },
               "position": [
                 160,

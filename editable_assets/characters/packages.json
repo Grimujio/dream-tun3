@@ -183,8 +183,8 @@
     },
     {
       "key": "machao",
-      "id": 6,
-      "world_actor_id": 6,
+      "id": 7,
+      "world_actor_id": 7,
       "battle_actor_id": 6,
       "presentation": "original:6",
       "inventory": {
@@ -219,8 +219,8 @@
     },
     {
       "key": "huangzhong",
-      "id": 7,
-      "world_actor_id": 7,
+      "id": 6,
+      "world_actor_id": 6,
       "battle_actor_id": 4,
       "presentation": "original:7",
       "inventory": {
