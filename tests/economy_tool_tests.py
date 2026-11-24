@@ -1,6 +1,7 @@
 """Economy resource contracts; recipes here are explicitly isolated fixtures."""
 import copy
 import csv
+import hashlib
 import json
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else ROOT / 'build/local/resources'
+MATERIALS = ROOT / 'tests/fixtures/economy'
 sys.path.insert(0, str(ROOT / 'tools'))
 from economy_compiler import compile_economy
 from resource_build import encode_json, source_data
@@ -116,10 +118,17 @@ class EconomyCompilerTests(unittest.TestCase):
         data = copy.deepcopy(self.valid);data['drops'][0]['entries'] *= 2
         with self.assertRaises(ValueError):self.compile(data)
 
+    def test_reference_source_fingerprints(self):
+        manifest = json.loads((MATERIALS / 'sources.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(manifest), {'armor-v3.xlsx', 'recipes-v4.csv', 'drops-v2.csv', 'first-wins-v2.csv'})
+        for name, source in manifest.items():
+            with self.subTest(source=source['source']):
+                self.assertEqual(hashlib.sha256((MATERIALS / name).read_bytes()).hexdigest(), source['sha256'])
+
     def test_production_drops_match_user_csv(self):
         source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
         actual = {(table['enemy'], entry['item']): entry['chance'] for table in source['drops'] for entry in table['entries']}
-        with next(ROOT.glob('*V2_*明细.csv')).open(encoding='utf-8-sig') as stream:
+        with (MATERIALS / 'drops-v2.csv').open(encoding='utf-8-sig') as stream:
             rows = list(csv.DictReader(stream))
         expected = {(int(row['怪物ID']), int(row['原版物品ID'])):
                     int(Decimal(row['概率百分比'].rstrip('%')) * 100) for row in rows}
@@ -129,7 +138,7 @@ class EconomyCompilerTests(unittest.TestCase):
 
     def test_first_wins_match_user_csv(self):
         source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
-        with next(ROOT.glob('*BOSS*候选.csv')).open(encoding='gbk') as stream:
+        with (MATERIALS / 'first-wins-v2.csv').open(encoding='gbk') as stream:
             rows = list(csv.reader(stream))[1:]
         expected = [{'enemy': int(row[0]), 'item': int(row[4]), 'quantity': int(row[8])}
                     for row in rows if row[4].strip() and row[8].strip()]
@@ -162,7 +171,7 @@ class EconomyCompilerTests(unittest.TestCase):
     def test_authored_json_matches_v3_workbook_cells(self):
         # Independent read-only OpenXML extraction, not the importer used to prepare the JSON.
         namespace = {'x':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-        with zipfile.ZipFile(next(ROOT.glob('*防具*V3*.xlsx'))) as archive:
+        with zipfile.ZipFile(MATERIALS / 'armor-v3.xlsx') as archive:
             relations = ET.fromstring(archive.read('xl/_rels/workbook.xml.rels'))
             targets = {row.attrib['Id']:row.attrib['Target'] for row in relations}
             shared = []
@@ -196,7 +205,7 @@ class EconomyCompilerTests(unittest.TestCase):
             self.assertEqual(item['compatibility'],int(row[13]))
             self.assertEqual(item['effect']['id'],row[14])
             self.assertEqual(item['effect']['percent'],100 if row[16]=='完全免疫' else int(row[16].rstrip('%')))
-        with next(ROOT.glob('*V4*42*csv')).open(encoding='utf-8-sig') as stream:
+        with (MATERIALS / 'recipes-v4.csv').open(encoding='utf-8-sig') as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(len(rows),42)
         recipes = {recipe['id']:recipe for recipe in source['recipes']}
