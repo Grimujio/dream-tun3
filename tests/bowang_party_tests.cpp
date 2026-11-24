@@ -1,53 +1,47 @@
 #include "tt/world/session.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include "tt/characters/character_record.hpp"
 #include <iostream>
 #include <stdexcept>
-namespace tt {
-struct WorldScenarioTestAccess {
-    static SceneActors presentedActors(const WorldSession& world){return world.actorsForPresentation();}
-    static void beginBowang(WorldSession& world){
-        // Isolated level-99 story-entry fixture. Zhang Fei and Kongming have
-        // protagonist records but are not in the ordered party yet.
-        auto party=world.roster;
-        party.recruit(2);
-        for(unsigned id=1;id<=4;++id)party.replaceRecord(id,world.rules.createCharacter(id,99));
-        party.setFormation({1,2,0,0,0,0,0,0});world.commitPartyChange(party.snapshot());
-        world.startEvent(world.eventEntrance(4355,10));
-    }
-    static void checkBackupEncounter(WorldSession& world){
-        auto party=world.roster;
-        party.setFormation({2,0,3,1,0,0,0,0});
-        world.commitPartyChange(party.snapshot());
-        world.rememberEventFormation();
-        party.setFormation({1,4,2,6,0,0,0,0});
-        party.setRear(2,true);
-        world.commitPartyChange(party.snapshot());
-        // Enter the actual arrow-story wait immediately before its backup battle.
-        world.startEvent({u8"主线/区域00事件026/步骤010",26});
-        world.step(InputActions{});
-        if(world.battling()||world.eventNode()!=u8"主线/区域00事件026/步骤011")
-            throw std::runtime_error("Backup battle lost its one-frame lead-in");
-        world.step(InputActions{});
-        if(!world.battling())throw std::runtime_error("Backup encounter did not begin");
-        const auto& setup=world.battle().state;
-        if(setup.characterOrder()!=std::array<uint8_t,4>{2,3,1,0}||!setup.units[0].rear||setup.y[1]!=208)
-            throw std::runtime_error("Backup encounter did not use saved seats and live rows");
-        if(world.party().snapshot().formation!=party.snapshot().formation)
-            throw std::runtime_error("Backup encounter replaced the formal formation");
-    }
-    static void beginArrow(WorldSession& world){
-        // The wound story removes its staged Liu Bei actor even when the formal
-        // leader has already changed; exercise that independent state.
-        auto party=world.roster;party.setFormation({2,3,4,5,1,0,0,0});
-        for(const unsigned id:{2,3,4,5}){
-            party.replaceRecord(id,world.rules.createCharacter(id,99));
-        }
-        world.commitPartyChange(party.snapshot());
-        world.startEvent(world.eventEntrance(0,26));
-    }
-};
-}
 namespace {
+using namespace tt;
+void beginBowang(WorldSession& world){
+    // Guan Yu and Zhang Fei start at level 5000. Zhang Fei and Kongming have
+    // protagonist records but are not in the ordered party yet.
+    auto party=world.party();
+    party.recruit(2);
+    for(const CharacterId id:{2u,3u})party.replaceRecord(id,party.characterAtLevel(id,5000));
+    party.setFormation({1,2,0,0,0,0,0,0});world.commitParty(party.snapshot());
+    world.startEvent(world.eventEntrance(4355,10));
+}
+void checkBackupEncounter(WorldSession& world){
+    auto party=world.party();
+    party.setFormation({2,0,3,1,0,0,0,0});
+    world.commitParty(party.snapshot());
+    world.rememberFormation();
+    party.setFormation({1,4,2,6,0,0,0,0});
+    party.setRear(2,true);
+    world.commitParty(party.snapshot());
+    // Enter the actual arrow-story wait immediately before its backup battle.
+    world.startEvent({u8"主线/区域00事件026/步骤010",26});
+    world.step(InputActions{});
+    if(world.battling()||world.eventNode()!=u8"主线/区域00事件026/步骤011")
+        throw std::runtime_error("Backup battle lost its one-frame lead-in");
+    world.step(InputActions{});
+    if(!world.battling())throw std::runtime_error("Backup encounter did not begin");
+    const auto& setup=world.battle().state;
+    if(setup.characterOrder()!=std::array<uint8_t,4>{2,3,1,0}||!setup.units[0].rear||setup.y[1]!=208)
+        throw std::runtime_error("Backup encounter did not use saved seats and live rows");
+    if(world.party().snapshot().formation!=party.snapshot().formation)
+        throw std::runtime_error("Backup encounter replaced the formal formation");
+}
+void beginArrow(WorldSession& world){
+    // The wound story removes its staged Liu Bei actor even when the formal
+    // leader has already changed; exercise that independent state.
+    auto party=world.party();party.setFormation({2,3,4,5,1,0,0,0});
+    world.commitParty(party.snapshot());
+    world.startEvent(world.eventEntrance(0,26));
+}
 void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}
 void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int x,int y){
     const auto& scene=world.sceneActors();
@@ -59,7 +53,7 @@ void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int 
     check(actor.position.x==x&&actor.position.y==y,std::string("Wrong staged actor position: ")+role);
 }
 void checkSingleCast(const tt::WorldSession& world,std::initializer_list<unsigned> characters){
-    const auto presented=tt::WorldScenarioTestAccess::presentedActors(world);
+    const auto presented=world.actorsForPresentation();
     for(const auto id:characters){
         unsigned count=0;
         for(const auto& actor:presented.snapshot().actors)
@@ -72,10 +66,8 @@ void checkSingleCast(const tt::WorldSession& world,std::initializer_list<unsigne
 }
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));tt::WorldSession world(content);world.newGame();
-    for(unsigned frame=0;frame<8000&&!world.freeToMove();++frame)world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
-    check(world.freeToMove(),"Opening fixture failed");
-    tt::WorldScenarioTestAccess::beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
+    check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));auto session=tt::test::stableNewGameSession(content);auto& world=*session;
+    beginBowang(world);unsigned count=0,frames=0;bool wasBattle=false;
     check(!world.party().inParty(3)&&!world.party().inParty(4),"Fixture did not reproduce the temporary leave state");
     const auto zhangFeiBefore=world.party().character(3),kongmingBefore=world.party().character(4);
     bool openingCast=false,victoryCast=false;
@@ -127,7 +119,7 @@ int main(int argc,char** argv){try{
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
     const auto liubeiBefore=world.party().character(1);
-    tt::WorldScenarioTestAccess::beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false,arrowCast=false;
+    beginArrow(world);unsigned arrowFrames=0;bool arrowWasBattle=false,arrowCast=false;
     for(;arrowFrames<30000&&!world.freeToMove();++arrowFrames){
         if(!arrowCast&&world.talking()&&world.eventNode()==u8"主线/区域00事件026/步骤009"){
             checkSingleCast(world,{1,2,3,4,5});
@@ -155,6 +147,6 @@ int main(int argc,char** argv){try{
           "Liu Bei did not leave the ordered party while retaining his permanent record");
     check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{4,2,3,5,6,7,0,0},
           "Post-illness team order still contains Liu Bei or loses the treatment party");
-    tt::WorldScenarioTestAccess::checkBackupEncounter(world);
+    checkBackupEncounter(world);
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -171,8 +171,8 @@ def check(source, build, output, jobs):
             route = json.loads(route_path.read_bytes())
             if route['content_id'] != report['resource_content_id'] or route['passed'] != (report['steps'][-1]['exit_code'] == 0):
                 raise ValueError(f'{name}: route report does not match its run')
-            if route['fixture_party_level'] != 99:
-                raise ValueError(f'{name}: route did not exercise the level-99 party fixture')
+            if route['fixture_party_level'] != 5000 or route['fixture_party_members'] != [2, 3]:
+                raise ValueError(f'{name}: route did not exercise the level-5000 Guan Yu/Zhang Fei fixture')
             report['routes'][name] = {'passed': route['passed'], 'frames': route['frames'], 'error': route['error'],
                                       'fixture_party_level': route['fixture_party_level'],
                                       'report': route_path.relative_to(output).as_posix(), 'sha256': digest(route_path.read_bytes())}

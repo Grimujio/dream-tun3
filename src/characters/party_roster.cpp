@@ -1,5 +1,6 @@
 #include "tt/characters/party_roster.hpp"
 #include <algorithm>
+#include <map>
 #include <stdexcept>
 
 namespace tt {
@@ -10,6 +11,10 @@ const OriginalCharacter& PartyRoster::character(CharacterId id) const {
     const auto found=state.records.find(id);
     if(found==state.records.end())throw std::runtime_error("Missing character record");
     return found->second;
+}
+OriginalCharacter PartyRoster::characterAtLevel(CharacterId id,uint64_t level) const {
+    rules->characterCatalog().at(id);
+    return rules->createCharacter(id,level);
 }
 bool PartyRoster::isRear(CharacterId id) const {
     character(id);
@@ -51,6 +56,16 @@ void PartyRoster::replaceRecord(CharacterId id,const OriginalCharacter& record){
     character(id);
     validateRecord(id,record);
     state.records.at(id)=record;
+}
+bool PartyRoster::changeEquipment(OriginalInventory& inventory,CharacterId id,unsigned field,
+                                  std::optional<InventoryEntryReference> replacement){
+    if(!inParty(id))return false;
+    auto character=this->character(id);
+    auto candidate=inventory;
+    if(!candidate.changeEquipment(character,field,replacement))return false;
+    replaceRecord(id,character);
+    inventory.commitCandidate(candidate);
+    return true;
 }
 void PartyRoster::setRear(CharacterId id,bool rear){
     if(!inParty(id))throw std::runtime_error("Cannot change rank of a character outside the party");
@@ -130,5 +145,31 @@ void PartyRoster::restore(PartySnapshot candidate){
     validate(candidate);
     using std::swap;
     swap(state,candidate);
+}
+unsigned PartyRoster::equippedMountCount(unsigned item) const {
+    if(!item)return 0;
+    unsigned count=0;
+    for(auto id:state.formation)if(id)
+        for(unsigned slot:{4u,5u})if(state.records.at(id).equipment[slot]==item)++count;
+    return count;
+}
+bool PartyRoster::consumeEquippedMounts(const std::vector<ItemAmount>& mounts){
+    std::map<unsigned,unsigned> requested;
+    for(const auto& mount:mounts){
+        if(!mount.item||!mount.quantity)return false;
+        requested[mount.item]+=mount.quantity;
+        if(requested[mount.item]>equippedMountCount(mount.item))return false;
+    }
+    if(requested.empty())return true;
+    auto candidate=state;
+    for(auto& [item,remaining]:requested)
+        for(auto id:candidate.formation)if(id&&remaining)
+            for(unsigned slot:{4u,5u})
+                if(candidate.records.at(id).equipment[slot]==item){
+                    candidate.records.at(id).equipment[slot]=0;--remaining;
+                }
+    for(const auto& [item,remaining]:requested)if(remaining)return false;
+    restore(std::move(candidate));
+    return true;
 }
 }

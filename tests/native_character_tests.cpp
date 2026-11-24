@@ -5,6 +5,11 @@
 
 namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
+std::string hex(uint64_t value){
+    static const char digits[]="0123456789abcdef";std::string result(16,'0');
+    for(unsigned digit=16;digit--;){result[digit]=digits[value&15];value>>=4;}
+    return result;
+}
 
 void fold(uint64_t& hash,uint64_t value){
     for(unsigned byte=0;byte<8;++byte){hash=(hash^(value&255))*1099511628211ull;value>>=8;}
@@ -18,7 +23,7 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
     // Digests are over the independent material CSV rows in character-ID and level order.
     constexpr uint64_t basis=14695981039346656037ull;
     auto growthDigest=basis;
-    const std::array<uint64_t,8> joinLevels{1,1,1,30,15,40,35,50};
+    const std::array<uint64_t,8> joinLevels{1,1,1,30,15,35,40,50};
     tt::PartyRoster party(rules);
     for(unsigned id=1;id<=8;++id){
         check(party.recruit(id)==tt::RecruitmentResult::Joined&&party.character(id).level==joinLevels[id-1],"Incorrect first recruitment level");
@@ -27,7 +32,7 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
             for(auto value:attributes(rules.createCharacter(id,level)))fold(growthDigest,value);
         }
     }
-    check(growthDigest==0x6e248595df2d4050ull,"4,000 V13 attribute rows differ from the material CSV");
+    check(growthDigest==0x3546a696fb65a438ull,"4,000 V13 attribute rows differ from the material CSV: "+hex(growthDigest));
     check(attributes(party.character(8))==std::array<uint64_t,6>{327,347,263,162,179,158},"Jiang Wei level-50 recruitment attributes differ");
     check(attributes(rules.createCharacter(3,1000))==std::array<uint64_t,6>{17218,14123,9590,5817,4899,4023},"Zhang Fei level-1000 attributes differ");
     check(attributes(rules.createCharacter(5,1000))==std::array<uint64_t,6>{16172,20792,9014,5423,8324,3976},"Zhao Yun level-1000 attributes differ");

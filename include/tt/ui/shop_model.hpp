@@ -1,0 +1,29 @@
+#pragma once
+#include "tt/ui/field_state.hpp"
+#include <array>
+#include <optional>
+#include <vector>
+
+namespace tt {
+struct ShopItemRow {
+    unsigned item=0;
+    std::optional<ItemDefinition> definition;
+};
+enum class ShopComparison : uint8_t {Same,Increase,Decrease};
+struct ShopActor {
+    bool present=false,highlighted=false;
+    uint8_t sprite=0;
+    std::optional<ShopComparison> comparison;
+};
+struct ShopPresentation {
+    ShopState state;
+    uint32_t gold=0,frame=0;
+    std::vector<ShopItemRow> rows;
+    unsigned selected=0,price=0,selectedQuantity=0;
+    std::array<ShopActor,8> actors;
+    Json labels;
+    std::vector<unsigned> firstMaterials,secondMaterials;
+    std::vector<unsigned> firstQuantities,secondQuantities;
+    std::optional<CraftRecipe> recipe;
+};
+}

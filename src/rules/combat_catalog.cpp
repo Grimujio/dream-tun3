@@ -1,4 +1,5 @@
 #include "tt/rules/combat_catalog.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
@@ -10,5 +11,9 @@ const SkillDefinition& OriginalCombatCatalog::skill(unsigned id) const{return sk
 const EquipmentBattleDefinition& OriginalCombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
 const EnemyFormation& OriginalCombatCatalog::formation(unsigned kind,unsigned choice) const {
     return formations.at(formationIndex.at({kind,choice}));
+}
+const TraitDefinition* OriginalCombatCatalog::trait(unsigned id) const {
+    const auto found=std::find_if(traits.begin(),traits.end(),[&](const TraitDefinition& row){return row.id==id;});
+    return found==traits.end()?nullptr:&*found;
 }
 }

@@ -9,6 +9,11 @@ struct BattleRequest {
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
     std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
 };
+struct BattlePrepared {
+    CombatSetup setup;
+    CombatRandom random;
+    std::array<BattleMenuMemory,4> menuMemory{};
+};
 enum class BattleExit {Field, GameOver};
 // A fight takes its participants from the formal roster, never scene instances.
 // Four ally/enemy slots remain fixed while persistent records can exceed eight.
@@ -18,6 +23,7 @@ public:
         :engine(content,driver),economy(content.economy()){}
     void reset();
     void begin(const BattleRequest& request,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory=nullptr);
+    void beginPrepared(const PartyRoster& party,const BattlePrepared& prepared,OriginalInventory* inventory=nullptr);
     const OriginalBattle& runtime() const {return engine;}
     bool command(const BattleCommand& command,bool defer=false){return engine.command(command,defer);}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool defer=false){return engine.commandItem(actor,target,entry,defer);}

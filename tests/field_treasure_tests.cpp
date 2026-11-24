@@ -1,128 +1,113 @@
 #include "tt/world/session.hpp"
-#include "inventory_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 
-namespace tt {
-struct WorldScenarioTestAccess {
-    static void prepare(WorldSession& world,unsigned map,unsigned visual,unsigned cell,unsigned x,unsigned y){
-        world.newGame();
-        world.mapId=uint16_t(map);world.visualId=uint16_t(visual);world.interactionCell=uint16_t(cell);
-        world.scene=world.loadScene(world.mapId,world.visualId);
-        world.camera.reset(int(x)-64,int(y)-64);
-        world.livePalette=WorldView::palette(world.scene);
-        world.instances.clear();world.field.reset();world.visibleSceneObjects.clear();
-        world.fadeMode=0;world.flash.reset();world.interactions.reset();
-        world.dialogue=WorldDialogue{};
+namespace {
+using namespace tt;
+void check(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
+
+std::unique_ptr<WorldSession> treasureSession(const Content& content,unsigned map,unsigned visual,unsigned cell,
+                                             unsigned x,unsigned y,bool fullBag=false){
+    auto world=test::stableNewGameSession(content);
+    std::string next;
+    world->executeEventAction({{"op","prepare_scene"},{"map",map},{"visual",visual}},0,next);
+    world->executeEventAction({{"op","commit_scene"}},0,next);
+    const auto width=unsigned(world->map().width);
+    auto checkpoint=test::faceLeader(world->checkpoint(),int(cell%width)*32+16,int(cell/width+1)*32+16,0);
+    SceneCamera camera;
+    camera.reset(int(x)-64,int(y)-64);
+    checkpoint["field"]["camera"]=camera.snapshot();
+    checkpoint["field"]["palette"]=checkpoint["field"].at("target_palette");
+    checkpoint["field"]["character_palette_shift"]=0;
+    if(fullBag)checkpoint=test::fullBagFixture(std::move(checkpoint));
+    return WorldSession::fromCheckpoint(content,checkpoint);
+}
+
+WorldTreasure treasure(const Content& content,const WorldSession& world,unsigned map,unsigned cell){
+    OriginalInventory inventory(content);
+    inventory.restore(world.observe().at("inventory"));
+    for(const auto& treasure:inventory.worldTreasures(map))
+        if(treasure.cell==cell)return treasure;
+    throw std::runtime_error("Sample treasure is missing");
+}
+
+void interactWithTreasure(WorldSession& world){
+    world.step(InputAction::Confirm);
+    for(unsigned frame=0;frame<120&&!world.fieldInteraction().active();++frame)world.step();
+    check(world.interaction().kind==WorldInteractionKind::Treasure,"Treasure interaction did not open");
+}
+
+void finishTreasure(WorldSession& world){
+    world.step();
+    for(unsigned frame=0;frame<120&&!world.freeToMove();++frame)
+        world.step(frame%2?InputActions{}:InputAction::Confirm);
+    check(world.freeToMove(),"Treasure event did not return to the field");
+}
+
+void internalFailure(const Content& content){
+    auto world=treasureSession(content,0x0402,0x0404,228,384,288);
+    world->startEvent({"missing-internal-event",0});
+    try{world->step();}
+    catch(const std::runtime_error& error){
+        const std::string message=error.what();
+        if(message.find("World step, frame ")!=std::string::npos&&
+           message.find("map 1026/1028")!=std::string::npos&&
+           message.find("event missing-internal-event")!=std::string::npos)return;
+        throw;
     }
-    static void collect(WorldSession& world,unsigned cell){
-        const auto treasures=world.inventory.worldTreasures(world.mapId);
-        const auto found=std::find_if(treasures.begin(),treasures.end(),[&](const auto& treasure){return treasure.cell==cell;});
-        if(found==treasures.end())throw std::runtime_error("Sample treasure fixture is missing: map="+std::to_string(world.mapId)
-            +" cell="+std::to_string(cell)+" cells="+std::to_string(treasures.size()));
-        world.presentReward(found->reward);
-        world.stepFieldInteraction({tt::InputAction::Confirm,tt::InputAction::Confirm});
-    }
-    static bool collected(const WorldSession& world,unsigned cell){
-        for(const auto& treasure:world.inventory.worldTreasures(world.mapId))
-            if(treasure.cell==cell)return treasure.collected;
-        throw std::runtime_error("Sample treasure is missing");
-    }
-    static Reward treasureReward(const WorldSession& world,unsigned cell){
-        for(const auto& treasure:world.inventory.worldTreasures(world.mapId))
-            if(treasure.cell==cell)return treasure.reward;
-        throw std::runtime_error("Sample treasure is missing");
-    }
-    static void standFacingCell(WorldSession& world,unsigned cell){
-        // Mirror a settled map after its opening event: derived attributes from the loaded scene plus progress.
-        world.eventRunning=false;world.eventReady=true;world.pendingEvent.reset();
-        world.applyProgress();
-        const unsigned width=world.scene.width;
-        const int x=int(cell%width),y=int(cell/width);
-        world.synchronizeFormation(world.roster.snapshot(),world.instances,
-            ScenePosition{x*32+16,(y+1)*32+16,0,0},true);
-    }
-    static Json inventory(const WorldSession& world){return world.inventory.snapshot();}
-    static unsigned quantity(const WorldSession& world,unsigned item){return world.inventory.quantity(item);}
-    static void discardSlot(WorldSession& world,unsigned slot){world.inventory.discard(slot);}
-    static bool pendingInteraction(const WorldSession& world){return world.pendingEvent.has_value();}
-    static bool eventFinished(const WorldSession& world){return !world.eventRunning&&!world.interactions.active();}
-    static void internalFailure(WorldSession& world){
-        prepare(world,0x0402,0x0404,228,384,288);
-        world.flow=WorldSession::Flow::Field;
-        world.node="missing-internal-event";
-        world.eventRunning=world.eventReady=true;
-        world.pendingEvent.reset();
-        try{world.step();}
-        catch(const std::runtime_error& error){
-            const std::string message=error.what();
-            if(message.find("World step, frame ")!=std::string::npos&&
-               message.find("map 1026/1028")!=std::string::npos&&
-               message.find("event missing-internal-event")!=std::string::npos){
-                std::cout<<"internal failure: "<<message<<'\n';
-                return;
-            }
-            throw;
-        }
-        throw std::runtime_error("Invalid running event was silently ignored");
-    }
-    static void fullBagRetryScenario(WorldSession& world){
-        const unsigned cell=228;
-        prepare(world,0x0402,0x0404,cell,384,288);
-        const auto& reward=treasureReward(world,cell);
-        if(reward.kind!=RewardKind::Item||reward.id!=2)throw std::runtime_error("Sample item treasure changed its reward");
-        tt::test::fillInventorySlots(world.inventory,1,99);
-        standFacingCell(world,cell);
-        const auto before=inventory(world);
-        world.interact();
-        if(!pendingInteraction(world))throw std::runtime_error("Full-bag treasure interaction did not reach its event");
-        world.step(tt::InputActions{});
-        if(!world.interactions.active())throw std::runtime_error("Full-bag treasure interaction did not open");
-        if(world.interactions.treasureState().notice!="物品栏已满，暂时无法领取。")
-            throw std::runtime_error("Full-bag refusal did not present the inventory notice");
-        if(inventory(world)!=before)throw std::runtime_error("Full-bag claim changed inventory state");
-        if(collected(world,cell))throw std::runtime_error("Full-bag claim marked the treasure collected");
-        world.step(tt::InputAction::Confirm);
-        world.step(tt::InputActions{});
-        if(!eventFinished(world))throw std::runtime_error("Full-bag treasure event did not finish");
-        discardSlot(world,0);
-        const auto freed=inventory(world);
-        world.interact();
-        if(!pendingInteraction(world))throw std::runtime_error("Freed-slot retry did not reach its event");
-        world.step(tt::InputActions{});
-        if(!collected(world,cell))throw std::runtime_error("Freed-slot retry did not commit collection");
-        if(quantity(world,reward.id)!=1)throw std::runtime_error("Freed-slot retry did not award exactly one item (got "+std::to_string(quantity(world,reward.id))+")");
-        if(freed==inventory(world))throw std::runtime_error("Freed-slot retry did not change the inventory");
-        world.step(tt::InputAction::Confirm);
-        world.step(tt::InputActions{});
-        if(!eventFinished(world))throw std::runtime_error("Freed-slot treasure event did not finish");
-        const auto awarded=inventory(world);
-        world.interact();
-        if(pendingInteraction(world)||world.interactions.active())throw std::runtime_error("Repeat interaction reopened a collected treasure");
-        if(inventory(world)!=awarded||!collected(world,cell))
-            throw std::runtime_error("Repeat interaction changed committed treasure state");
-        std::cout<<"full-bag retry: rejection left no trace, retry committed once, repeat interaction stayed closed\n";
-    }
-};
+    throw std::runtime_error("Invalid running event was silently ignored");
+}
+
+void fullBagRetryScenario(const Content& content){
+    constexpr unsigned map=0x0402,cell=228;
+    auto session=treasureSession(content,map,0x0404,cell,384,288,true);
+    auto& world=*session;
+    const auto reward=treasure(content,world,map,cell).reward;
+    check(reward.kind==RewardKind::Item&&reward.id==2,"Sample item treasure changed its reward");
+    const auto before=world.observe().at("inventory");
+    interactWithTreasure(world);
+    check(world.fieldInteraction().treasureState().notice=="物品栏已满，暂时无法领取。",
+          "Full-bag refusal did not present the inventory notice");
+    check(world.observe().at("inventory")==before&&!treasure(content,world,map,cell).collected,
+          "Full-bag claim changed inventory or marked the treasure collected");
+    finishTreasure(world);
+    world.discardBagEntry(0);
+    world.step();
+    interactWithTreasure(world);
+    check(treasure(content,world,map,cell).collected&&test::inventoryQuantity(world,reward.id)==1,
+          "Freed-slot retry did not award exactly one item and commit collection");
+    finishTreasure(world);
+    world.step();
+    const auto awarded=world.observe().at("inventory");
+    world.step(InputAction::Confirm);
+    world.step();
+    check(world.freeToMove()&&world.observe().at("inventory")==awarded&&treasure(content,world,map,cell).collected,
+          "Repeat interaction reopened the collected treasure or changed the inventory");
+    std::cout<<"PASS full-bag refusal and single-claim retry\n";
+}
 }
 
 int main(int argc,char** argv){
     try{
         if(argc!=2&&argc!=3)throw std::runtime_error("Expected compiled resource directory and optional preview prefix");
         const tt::Content content(tt::fs::u8path(argv[1]));
-        tt::WorldSession world(content);
         const struct Sample {unsigned map,visual,cell,x,y;const char* label;} samples[]={
             {0x0200,0x0200,534,704,512,"yellow-turban"},
             {0x0402,0x0404,228,384,288,"second-field"}
         };
         for(const auto& sample:samples){
-            tt::WorldScenarioTestAccess::prepare(world,sample.map,sample.visual,sample.cell,sample.x,sample.y);
-            if(tt::WorldScenarioTestAccess::collected(world,sample.cell))throw std::runtime_error("Fresh treasure is already collected");
-            const auto closed=world.render();
-            tt::WorldScenarioTestAccess::collect(world,sample.cell);
-            if(!tt::WorldScenarioTestAccess::collected(world,sample.cell))throw std::runtime_error("Treasure interaction did not commit collection");
-            const auto opened=world.render();
+            auto world=treasureSession(content,sample.map,sample.visual,sample.cell,sample.x,sample.y);
+            auto sameScene=world->checkpoint();
+            check(!treasure(content,*world,sample.map,sample.cell).collected,"Fresh treasure is already collected");
+            const auto closed=world->render();
+            interactWithTreasure(*world);
+            finishTreasure(*world);
+            check(treasure(content,*world,sample.map,sample.cell).collected,"Treasure interaction did not commit collection");
+            // Compare the two inventory states against the same scene and frame.
+            sameScene.at("inventory")=world->checkpoint().at("inventory");
+            const auto opened=WorldSession::fromCheckpoint(content,sameScene)->render();
             unsigned changed=0;
             for(int y=0;y<224;++y)for(int x=0;x<320;++x){
                 if(closed[size_t(y)*320+x]==opened[size_t(y)*320+x])continue;
@@ -141,8 +126,8 @@ int main(int argc,char** argv){
             write(closed,"-closed");write(opened,"-open");
         }
         // Full-bag claim keeps the treasure unclaimed; a freed slot retries once; repeat interaction finds nothing left.
-        tt::WorldScenarioTestAccess::fullBagRetryScenario(world);
-        tt::WorldScenarioTestAccess::internalFailure(world);
+        fullBagRetryScenario(content);
+        internalFailure(content);
         std::cout<<"PASS two field maps, real treasure interaction, closed/open sprites\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

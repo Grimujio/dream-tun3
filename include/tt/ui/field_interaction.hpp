@@ -23,14 +23,15 @@ public:
     unsigned equipmentCandidateCount(unsigned field) const;
     unsigned equipmentCandidateItem(unsigned field,unsigned row) const;
     const ShopState& shopState() const {return shop;}
+    std::vector<unsigned> shopRows() const;
+    unsigned shopItem() const;
     unsigned shopPrice() const;
     const TreasureState& treasureState() const {return treasure;}
+    unsigned treasureSprite(unsigned slot) const;
     std::optional<RecordRequest> takeRecordRequest();
     void recordFeedback(std::string notice){menu.notice=std::move(notice);}
     Json observe() const;
 private:
-    friend class InterfaceView;
-    friend struct WorldScenarioTestAccess;
     WorldSession& world;
     WorldInteraction request;
     MenuState menu;
@@ -42,10 +43,7 @@ private:
     void shopStep(const InputFrame& input);
     void craftStep(InputActions pressed);
     void treasureStep(InputActions pressed);
-    unsigned treasureSprite(unsigned slot) const;
     CharacterId treasureCharacter(size_t seat) const;
-    std::vector<unsigned> shopRows() const;
-    unsigned shopItem() const;
     unsigned shopCapacity() const;
 };
 }

@@ -30,8 +30,8 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="recruit_character")recruitForEvent(value,ins.value("inherit_leader",false));
     else if(op=="set_formation")setEventFormation(ins.at("members"));
     else if(op=="assemble_formation")assembleEventFormation(ins.at("members"),ins.at("retain"));
-    else if(op=="remember_formation")rememberEventFormation();
-    else if(op=="restore_formation")restoreEventFormation();
+    else if(op=="remember_formation")rememberFormation();
+    else if(op=="restore_formation")restoreFormation();
     else if(op=="full_screen_message"){
         auto definitions=resources.json("original_narration.json");
         if(definitions.at("schema")!=1)throw std::runtime_error("Unsupported narration schema");

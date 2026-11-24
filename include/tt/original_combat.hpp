@@ -4,6 +4,7 @@
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/combat_catalog.hpp"
+#include "tt/rules/combat_traits.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
 #include <array>
 #include <bitset>
@@ -81,6 +82,9 @@ struct CombatClock {
     bool paused(unsigned slot) const {return disabledMask.test(slot);}
     void pause(unsigned slot){disabledMask.set(slot);}
     void resume(unsigned slot){disabledMask.reset(slot);}
+    // A legal ATB adjustment: advances a waiting unit to the readiness
+    // threshold without touching queue, ready or disabled masks.
+    void hurry(unsigned slot);
     void markReady(unsigned slot);
     void complete(unsigned slot);
     void interrupt(unsigned slot);
@@ -103,6 +107,12 @@ struct CombatSetup {
     }
     std::array<uint16_t,8> x{},y{};
     std::array<bool,4> loadEnemyArt{};
+    // Configured trait ids per unit slot, bound at battle preparation from the
+    // character and enemy trait tables. Enemies stay unbound until their
+    // configuration exists; the slots themselves are unit-generic.
+    std::array<std::array<uint16_t,2>,8> unitTraits{};
+    // Battle-local trait state with the same lifetime as this setup.
+    std::array<TraitUnitState,8> traitState{};
     uint8_t kind=0,choice=0;
     MusicId music{};
 };
@@ -126,7 +136,7 @@ public:
     uint64_t equipmentDamage(const CharacterCombatData& character,uint64_t currentHp,uint64_t damage,bool spell,unsigned element=0,bool halfResistance=false) const;
     void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
     void enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
-    void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0,CombatRuleSet mode=CombatRuleSet::LegacyCompatible,const DamageModifiers& modifiers={}) const;
     unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
     OriginalCharacter createCharacter(unsigned id) const;
     OriginalCharacter createCharacter(unsigned id,uint64_t level) const;

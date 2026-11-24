@@ -29,7 +29,6 @@ public:
     const BattleMenuState& state() const {return menu;}
     std::vector<PlaybackRequest> step(const InputFrame& input,bool halfTime);
 private:
-    friend struct WorldScenarioTestAccess;
     BattleSession& session;
     BattleMenuState menu;
 };

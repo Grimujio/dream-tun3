@@ -97,6 +97,7 @@ private:
     friend class Economy;
     friend class VictoryLootPlan;
     friend class WorldSession;
+    friend class PartyRoster;
     bool canUnequip(const OriginalCharacter& character,unsigned field) const;
     void commitCandidate(const OriginalInventory& candidate) noexcept;
     uint64_t bagGeneration=0;

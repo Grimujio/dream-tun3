@@ -1,61 +1,106 @@
 #include "tt/world/session.hpp"
-#include "inventory_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include "source_fixture_bundle.hpp"
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
 
 namespace tt {
-struct WorldScenarioTestAccess {
-    static const SceneActor& leader(const WorldSession& world){return world.leader();}
-    static void message(WorldSession& world){action(world,{{"op","message"},{"dialogue","fixture.message"}});}
-    static void fresh(WorldSession& w){
-        // Constructed action context, not a route or a modified production resource.
-        w.newGame();w.eventRunning=false;w.eventReady=true;w.fadeMode=0;w.livePalette=w.targetPalette;
+struct EventScenarioObservation {
+    static auto sequence(const WorldSession& world){return world.sceneSequence.commands();}
+    static bool falling(const WorldSession& world){return world.falling.active;}
+    static bool narration(const WorldSession& world){return world.narration.active;}
+    static bool credits(const WorldSession& world){return world.credits.active;}
+    static bool sharesStory(const WorldSession& a,const WorldSession& b){
+        return &a.events==&b.events && &a.npcScenes==&b.npcScenes &&
+               &a.npcDialogues==&b.npcDialogues && &a.mapProgress==&b.mapProgress;
     }
+};
+}
+
+namespace {
+using namespace tt;
+struct EventFixture {
+    static const SceneActor& leader(const WorldSession& world){return world.sceneActors().actor("party/"+std::to_string(world.party().activeMembers().front()));}
+    static void message(WorldSession& world){action(world,{{"op","message"},{"dialogue","fixture.message"}});}
     static std::string action(WorldSession& w,Json input){
         std::string next=input.value("next",std::string());bool immediate=false;
         if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
             throw std::runtime_error("Unknown component action");
         return next;
     }
-    static void scene(WorldSession& w,unsigned map,unsigned visual){action(w,{{"op","prepare_scene"},{"map",map},{"visual",visual}});action(w,{{"op","commit_scene"}});w.livePalette=w.targetPalette;}
-    static void effects(WorldSession& w){++w.frame;w.updateEffects();}
-    static auto& pulse(WorldSession& w){return w.palettePulse;}
-    static void openMenu(WorldSession& w){w.openFieldMenu();}
-    static void fieldEncounterTransition(WorldSession& w){
-        fresh(w);const auto palette=w.livePalette;
-        w.field.contact=true;w.step(tt::InputActions{});
-        if(!w.battling()||w.battle().phase!=BattlePhase::Opening)
-            throw std::runtime_error("Field contact exposed an intermediate field frame: ");
-        if(w.livePalette!=palette)throw std::runtime_error("Encounter blackened the field before starting battle");
-        w.render();
+    static void scene(WorldSession& world,unsigned map,unsigned visual){
+        action(world,{{"op","prepare_scene"},{"map",map},{"visual",visual}});
+        action(world,{{"op","commit_scene"}});
     }
-    static void battleExitHealth(WorldSession& w,bool gameOver){
-        fresh(w);
+    static void fieldEncounterTransition(const Content& content){
+        auto session=test::stableNewGameSession(content);
+        scene(*session,512,512);
+        auto checkpoint=session->checkpoint();
+        auto& field=checkpoint.at("field");
+        field["palette"]=field.at("target_palette");
+        const auto enemies=field.at("field_state").at("actors");
+        const auto enemy=std::find_if(enemies.begin(),enemies.end(),[](const auto& actor){
+            return actor.at("active")==true;
+        });
+        if(enemy==enemies.end())throw std::runtime_error("Yellow Turban field has no active enemy");
+        checkpoint=test::faceLeader(std::move(checkpoint),enemy->at("x"),enemy->at("y"));
+        auto encounter=WorldSession::fromCheckpoint(content,checkpoint);
+        const auto palette=encounter->observe().at("live_palette");
+        encounter->step();
+        if(!encounter->battling()||encounter->battle().phase!=BattlePhase::Opening)
+            throw std::runtime_error("Yellow Turban field contact exposed an intermediate field frame");
+        if(encounter->observe().at("live_palette")!=palette)
+            throw std::runtime_error("Yellow Turban field contact blackened the scene before battle");
+        encounter->render();
+    }
+    static void battleExitHealth(const Content& content,bool gameOver){
+        auto session=test::stableNewGameSession(content);auto& w=*session;
         scene(w,512,512);
-        // Isolated level-99 party for the Huang Turban field encounter.
-        auto party=w.roster;
-        for(CharacterId id:{1u,2u}){
+        // Isolated Yellow Turban battle with level-5000 Guan Yu and Zhang Fei.
+        auto party=w.party();
+        for(CharacterId id:{2u,3u}){
             party.recruit(id);
-            party.replaceRecord(id,w.rules.createCharacter(id,99));
+            party.replaceRecord(id,party.characterAtLevel(id,5000));
         }
-        w.commitPartyChange(party.snapshot());
-        w.beginBattle(0,WorldSession::BattlePartySource::Party);
-        auto& battle=const_cast<OriginalBattle&>(w.battle());
-        const auto knockOut=[&](unsigned slot){
-            auto& unit=battle.state.units[slot];
-            if(!battle.rules.settle(unit,&battle.state.party[slot],unit.hp,CombatChange::DamageHp))
-                throw std::runtime_error("Yellow Turban exit fixture did not defeat an ally");
-            battle.state.clock.remove(slot);
-        };
-        knockOut(1);
-        if(gameOver)knockOut(0);
+        if(gameOver){
+            for(const CharacterId id:{1u,2u,3u}){
+                auto record=party.character(id);record.hp=0;party.replaceRecord(id,record);
+            }
+        }else{
+            auto fallen=party.character(2);fallen.hp=0;party.replaceRecord(2,fallen);
+        }
+        w.commitParty(party.snapshot());
+        std::vector<BattleParticipant> participants;
+        for(unsigned slot=0;slot<4;++slot){
+            const auto id=party.snapshot().formation[slot];
+            if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
+        }
+        BattlePrepared prepared;
+        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,0,participants,prepared.random);
+        for(unsigned slot=4;slot<4u+prepared.setup.clock.enemyCount;++slot){
+            prepared.setup.units[slot].hp=1;
+            prepared.setup.clock.pause(slot);
+        }
+        if(!gameOver){
+            prepared.setup.units[1].knockOut();
+            prepared.setup.clock.remove(1);
+            prepared.setup.clock.markReady(0);
+        }else for(unsigned slot=4;slot<4u+prepared.setup.clock.enemyCount;++slot)prepared.setup.clock.markReady(slot);
+        if(gameOver)for(unsigned slot=0;slot<prepared.setup.clock.allyCount;++slot){
+            prepared.setup.units[slot].knockOut();
+            prepared.setup.clock.remove(slot);
+        }
+        w.beginPreparedBattle(prepared);
         const auto outcome=gameOver?BattlePhase::Defeat:BattlePhase::Victory;
         bool resultShown=false;
+        const auto& battle=w.battle();
         for(unsigned tick=0;tick<10000&&w.battling();++tick){
-            if(!gameOver)for(const auto actor:battle.readyAllies())
-                if(const auto target=battle.preferredTarget(actor,{}))w.battleCommand({actor,BattleAttack{target}});
+            if(!gameOver){
+                unsigned target=4;
+                while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||battle.state.units[target].outOfFight()))++target;
+                if(target<8)for(const auto actor:battle.readyAllies())w.battleCommand({actor,BattleAttack{target}});
+            }
             w.step(tick%17?InputActions{}:InputAction::Confirm);
             if(w.battling()&&battle.phase==outcome){
                 resultShown=true;
@@ -65,24 +110,42 @@ struct WorldScenarioTestAccess {
         }
         if(!resultShown||w.battling()||w.finished()!=gameOver||battle.state.units[1].hp!=0||
            w.party().character(2).hp!=(gameOver?0:1))
-            throw std::runtime_error("Yellow Turban battle exit published the wrong fallen ally HP");
+            throw std::runtime_error("Yellow Turban battle exit published the wrong fallen ally HP; gameOver="+
+                std::to_string(gameOver?1:0)+", resultShown="+std::to_string(resultShown?1:0)+
+                ", battling="+std::to_string(w.battling()?1:0)+", finished="+std::to_string(w.finished()?1:0)+
+                ", unitHp="+std::to_string(battle.state.units[1].hp)+
+                ", recordHp="+std::to_string(w.party().character(2).hp)+
+                ", phase="+std::to_string(unsigned(battle.phase))+
+                ", outcome="+std::to_string(unsigned(battle.outcome)));
     }
-    static void dialoguePacing(WorldSession& w){
-        Json tokens=Json::array();for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
-        const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
+    static void dialoguePacing(const Content& content){
         for(bool scripted:{false,true}){
-            fresh(w);w.startDialogue(profile,scripted);
-            for(unsigned i=0;i<9;++i)w.step(tt::InputActions{});
-            if(w.message().count)throw std::runtime_error("Dialogue opening timing changed");
-            for(unsigned i=0;i<8;++i)w.step(tt::InputActions{});
-            if(w.message().count!=(scripted?4:16))throw std::runtime_error("Dialogue reveal is not twice the original rate");
+            auto session=test::stableNewGameSession(content);
+            if(scripted)action(*session,{{"op","message"},{"dialogue","fixture.pacing"}});
+            else{
+                auto checkpoint=session->checkpoint();
+                auto actors=session->sceneActors();
+                actors.place({"fixture.pacing",SceneActorReference::npc(2),{32,32,0,255,"fixture.pacing"}});
+                checkpoint.at("scene")=actors.encode();
+                checkpoint=test::faceLeader(std::move(checkpoint),32,0);
+                session=WorldSession::fromCheckpoint(content,checkpoint);
+                session->step(InputAction::Confirm);
+            }
+            auto& world=*session;
+            if(!world.talking())throw std::runtime_error("Pacing dialogue did not open");
+            for(unsigned i=0;i<9;++i)world.step();
+            if(world.message().count)throw std::runtime_error("Dialogue opening timing changed");
+            for(unsigned i=0;i<8;++i)world.step();
+            if(world.message().count!=(scripted?4:16))throw std::runtime_error("Dialogue reveal is not twice the original rate");
+            if(!scripted){
+                for(unsigned i=0;i<80;++i)world.step();
+                if(world.message().count!=48||!world.message().waiting)
+                    throw std::runtime_error("Faster text skipped the page barrier");
+            }
         }
-        fresh(w);w.startDialogue(profile,false);
-        for(unsigned i=0;i<80;++i)w.step(tt::InputActions{});
-        if(w.message().count!=48||!w.message().waiting)throw std::runtime_error("Faster text skipped the page barrier");
     }
-    static std::vector<uint32_t> worldMapControls(WorldSession& w){
-        fresh(w);w.step(tt::InputAction::WorldMap);
+    static std::vector<uint32_t> worldMapControls(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& w=*session;w.step(tt::InputAction::WorldMap);
         if(!w.viewingWorldMap()||w.freeToMove()||w.canSave())throw std::runtime_error("World map did not open from town");
         const auto image=w.render();const auto before=w.observe();
         for(unsigned i=0;i<10;++i){w.render();w.step(tt::InputAction::WorldMap);}
@@ -96,57 +159,61 @@ struct WorldScenarioTestAccess {
         if(w.viewingWorldMap()||w.sceneActors().encode()!=original)throw std::runtime_error("Map toggle changed actors");
         return outdoor;
     }
-    static void andingCast(WorldSession& w){
-        fresh(w);w.startEvent(w.eventEntrance(0,31));
+    static void andingCast(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& w=*session;w.startEvent(w.eventEntrance(0,31));
         for(unsigned i=0;i<3000;++i){
             w.step(i%17?tt::InputActions{}:tt::InputAction::Confirm);
-            if(w.talking()&&w.node==u8"主线/区域00事件031/步骤010")break;
+            if(w.talking()&&w.eventNode()==u8"主线/区域00事件031/步骤010")break;
         }
         if(!w.talking())
             throw std::runtime_error("Anding dialogue fixture failed");
-        const auto guest=w.instances.forRole(SceneActorSource::Story,u8"客人");
-        if(!guest||w.instances.actor(*guest).reference.id!=28||w.instances.forRole(SceneActorSource::Story,u8"场景人物1"))
+        const auto guest=w.sceneActors().forRole(SceneActorSource::Story,u8"客人");
+        if(!guest||w.sceneActors().actor(*guest).reference.id!=28||w.sceneActors().forRole(SceneActorSource::Story,u8"场景人物1"))
             throw std::runtime_error("Anding guard was not removed for Xiahou Yuan");
-        for(const auto& actor:w.instances.snapshot().actors)
+        for(const auto& actor:w.sceneActors().snapshot().actors)
             if(actor.reference.kind==SceneActorKind::Npc&&actor.position.x==160&&actor.position.y==192&&actor.name!=*guest)
                 throw std::runtime_error("Another NPC obscures Xiahou Yuan");
     }
-    static void fieldFollowers(WorldSession& w){
-        fresh(w);w.recruitForEvent(2,true);w.recruitForEvent(8,true);
-        w.terrain=MapTerrain(w.scene.width,w.scene.height,std::vector<uint8_t>(MapTerrain::workspaceSize,0));
-        auto checkLeaderOnly=[&]{
-            const auto image=w.render();const auto all=w.instances.snapshot();auto single=all;
-            single.actors.erase(std::remove_if(single.actors.begin(),single.actors.end(),[&](const SceneActor& actor){
-                return actor.followsParty&&actor.role!=w.formationRole(0);
-            }),single.actors.end());
-            w.instances.restore(std::move(single));const auto expected=w.render();w.instances.restore(all);
-            if(image!=expected)throw std::runtime_error("Field view draws companions through the leader");
+    static void fieldFollowers(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& world=*session;
+        action(world,{{"op","recruit_character"},{"value",2},{"inherit_leader",true}});
+        action(world,{{"op","recruit_character"},{"value",8},{"inherit_leader",true}});
+        const auto checkLeaderOnly=[&]{
+            const auto presented=world.actorsForPresentation();
+            for(const auto& actor:presented.snapshot().actors)
+                if(actor.source==SceneActorSource::Party&&actor.reference.id!=1)
+                    throw std::runtime_error("Field view draws companions through the leader");
         };
         checkLeaderOnly();
-        const auto origin=w.leader().position;
-        w.playerInput(tt::InputAction::East,TravelMode::Normal);
-        for(unsigned i=0;i<32&&w.motion.busy();++i){++w.frame;w.updateMotion();}
-        for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
-            if(actor.position.x!=origin.x+32||actor.position.y!=origin.y)
-                throw std::runtime_error("Field walking left a party member behind");
+        const auto origin=leader(world).position;
+        const std::array<InputAction,4> keys={InputAction::East,InputAction::West,InputAction::South,InputAction::North};
+        const std::array<int,4> dx={1,-1,0,0},dy={0,0,1,-1};
+        size_t direction=0;
+        for(;direction<keys.size();++direction){
+            const int x=origin.x/32+dx[direction],y=origin.y/32+dy[direction];
+            const auto* tile=world.terrainCell(x,y);
+            if(tile&&tile->walkable()&&!world.npcOccupiesCell(x,y)&&!world.mapTrigger(x,y,MapTriggerKind::Step))break;
+        }
+        if(direction==keys.size())throw std::runtime_error("Field follower fixture has no valid step");
+        world.step(keys.at(direction));
+        for(unsigned frame=0;frame<32&&!world.freeToMove();++frame)world.step();
+        for(const auto& actor:world.sceneActors().snapshot().actors)if(actor.followsParty)
+            if(actor.position.x!=origin.x+32*dx[direction]||actor.position.y!=origin.y+32*dy[direction])
+                throw std::runtime_error("Field walking left a member behind");
         checkLeaderOnly();
-        w.applyMetadata(w.scene,w.instances,w.camera);
-        const auto entry=w.leader().position;
-        for(const auto& actor:w.instances.snapshot().actors)if(actor.followsParty)
+        scene(world,262,269);
+        const auto entry=leader(world).position;
+        for(const auto& actor:world.sceneActors().snapshot().actors)if(actor.followsParty)
             if(actor.position.x!=entry.x||actor.position.y!=entry.y)
                 throw std::runtime_error("Map entry left a follower at the old map position");
     }
-    static void regroupedPartyKeepsStagedEndpoint(WorldSession& w){
-        fresh(w);
-        // Isolated level-99 formation for the scene-to-field handoff.
-        auto party=w.roster;
-        for(CharacterId id:{1u,2u,3u}){
-            party.recruit(id);
-            party.replaceRecord(id,w.rules.createCharacter(id,99));
-        }
-        w.commitPartyChange(party.snapshot());
-        const auto role=w.formationRole(0);
-        const auto before=w.leader().position;
+    static void regroupedPartyKeepsStagedEndpoint(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& w=*session;
+        auto party=w.party();
+        for(CharacterId id:{2u,3u})party.recruit(id);
+        w.commitParty(party.snapshot());
+        const auto role=content.storyEvents().at("party_roles").at(0).get<std::string>();
+        const auto before=leader(w).position;
         action(w,{{"op","stage_roles"},{"actors",Json::array({
             {{"actor",role},{"reference",{{"kind","character"},{"id",1}}},
              {"position",{before.x,before.y,0}},{"facing",0},{"conversation",""}}
@@ -163,73 +230,88 @@ struct WorldScenarioTestAccess {
                 throw std::runtime_error("Party regroup lost the staged leader endpoint or facing");
         }
     }
-    static void zhangLiaoEntrance(WorldSession& w){
-        fresh(w);auto position=w.leader().position;position.pose=4;position.direction=1;
-        w.instances.setPosition(w.leader().name,position);w.startEvent(w.eventEntrance(0,42));
+    static void zhangLiaoEntrance(const Content& content){
+        auto session=test::stableNewGameSession(content);
+        auto party=session->party();
+        for(const CharacterId id:{2u,3u}){party.recruit(id);party.replaceRecord(id,party.characterAtLevel(id,5000));}
+        session->commitParty(party.snapshot());
+        const auto origin=leader(*session).position;
+        auto candidate=test::faceLeader(session->checkpoint(),origin.x,origin.y);
+        auto world=WorldSession::fromCheckpoint(content,candidate);
+        auto& w=*world;
+        w.startEvent(w.eventEntrance(0,42));
         bool first=false,second=false;
         for(unsigned frame=0;frame<16000;++frame){
-            if(w.battling()){
-                auto& battle=const_cast<OriginalBattle&>(w.battle());
-                for(unsigned i=4;i<4u+battle.state.clock.enemyCount;++i){battle.state.units[i].knockOut();battle.state.units[i].active=false;}
-                battle.phase=BattlePhase::Finished;battle.outcome=BattlePhase::Victory;
-            }
-            w.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
-            if(w.talking()&&(w.node==u8"主线/区域00事件042/步骤018"||w.node==u8"主线/区域00事件042/步骤020")){
-                const auto guardName=w.actorForScriptRole(u8"场景人物1"),generalName=w.actorForScriptRole(u8"同伴5");
+            if(w.battling())for(const auto actor:w.battle().readyAllies())
+                if(const auto target=w.battle().preferredTarget(actor,{}))w.battleCommand({actor,BattleAttack{*target}});
+            w.step(frame%17?InputActions{}:InputAction::Confirm);
+            if(w.talking()&&(w.eventNode()==u8"主线/区域00事件042/步骤018"||w.eventNode()==u8"主线/区域00事件042/步骤020")){
+                const auto scene=w.actorsForPresentation();
+                const auto visibleRole=[&](const std::string& role){
+                    for(const auto source:{SceneActorSource::Story,SceneActorSource::Map,SceneActorSource::Party})
+                        if(const auto name=scene.forRole(source,role))return name;
+                    return std::optional<std::string>{};
+                };
+                const auto guardName=visibleRole(u8"场景人物1");
+                const auto generalName=visibleRole(u8"同伴5");
                 if(!guardName||!generalName)throw std::runtime_error("Zhang Liao scene cast is missing");
-                const auto& guard=w.instances.actor(*guardName);const auto& general=w.instances.actor(*generalName);
+                const auto& guard=scene.actor(*guardName);const auto& general=scene.actor(*generalName);
                 if(guard.reference.kind!=SceneActorKind::Npc||guard.reference.id!=8||guard.position.x!=128||guard.position.y!=192
-                   ||general.reference.kind!=SceneActorKind::Npc||general.reference.id!=27||general.position.x!=160
-                   ||!w.presentedPartyRoles.count(u8"同伴5"))throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
-                if(w.node==u8"主线/区域00事件042/步骤018"){
-                    if(general.position.y!=160)throw std::runtime_error("Zhang Liao first entrance position differs");first=true;
+                   ||general.reference.kind!=SceneActorKind::Npc||general.reference.id!=27||general.position.x!=160)
+                    throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
+                if(w.eventNode()==u8"主线/区域00事件042/步骤018"){
+                    if(general.position.y!=160)throw std::runtime_error("Zhang Liao first entrance position differs");
+                    first=true;
                 }else{
-                    if(general.position.y!=192)throw std::runtime_error("Zhang Liao approach did not complete");second=true;
+                    if(general.position.y!=192)throw std::runtime_error("Zhang Liao approach did not complete");
+                    second=true;
                 }
                 w.render();
             }
             if(first&&second&&w.freeToMove())break;
         }
-        if(!first||!second||!w.canSave()||w.presentedPartyRoles!=std::set<std::string>{w.formationRole(0)})
-            throw std::runtime_error("Zhang Liao scene failed to restore field presentation: ");
+        const auto roles=content.storyEvents().at("party_roles").at(0);
+        if(!first||!second||!w.canSave()||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
+            throw std::runtime_error("Zhang Liao scene failed to restore field presentation");
     }
-    static auto& sequence(WorldSession& w){return w.sceneSequence;}
-    static auto& falling(WorldSession& w){return w.falling;}
-    static bool overlay(const WorldSession& w){return w.screenOverlay;}
-    static bool ready(const WorldSession& w){return w.eventReady;}
-    static unsigned fade(const WorldSession& w){return w.fadeMode;}
-    static int shift(const WorldSession& w){return w.characterPaletteShift;}
-    static unsigned selector(const WorldSession& w){return w.selector;}
-    static bool narration(const WorldSession& w){return w.narration.active;}
-    static bool credits(const WorldSession& w){return w.credits.active;}
-    static bool camera(const WorldSession& w){return w.camera.busy();}
-    static bool moving(const WorldSession& w){return w.motion.busy()||w.reaction.active();}
-    static Json variables(const WorldSession& w){return w.campaign.encode().at("state");}
-    static unsigned quantity(const WorldSession& w,unsigned item){return w.inventory.quantity(item);}
-    static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,255);}
-    static void fixtureMembers(WorldSession& w){auto party=w.roster;party.recruit(2);w.commitPartyChange(party.snapshot());}
-    static const Json& flags(const WorldSession& w){return w.mapProgress.at("flags");}
-    static const Json& conversations(const WorldSession& w){return w.npcDialogues.at("groups");}
-    static std::string conversation(const WorldSession& w,const std::string& group){return w.storyProgress().conversationStage(group,conversations(w).at(group));}
-    static Json visibleNpcs(const WorldSession& w){Json result=Json::array();for(const auto& actor:w.instances.snapshot().actors)if(actor.reference.kind==SceneActorKind::Npc)result.push_back(actor.name);return result;}
-    static void program(WorldSession& w,const std::string& entry){w.node=entry;w.eventRunning=w.eventReady=true;}
-    static bool sharesStory(const WorldSession& a,const WorldSession& b){
-        return &a.events==&b.events && &a.npcScenes==&b.npcScenes &&
-               &a.npcDialogues==&b.npcDialogues && &a.mapProgress==&b.mapProgress;
+    static bool overlay(const WorldSession& w){return w.observe().at("screen_overlay").get<bool>();}
+    static bool ready(const WorldSession& w){return w.observe().at("event").at(1).get<bool>();}
+    static unsigned fade(const WorldSession& w){return w.observe().at("fade").at(0);}
+    static int shift(const WorldSession& w){return w.observe().at("fade").at(4);}
+    static unsigned selector(const WorldSession& w){return w.observe().at("selector");}
+    static bool camera(const WorldSession& w){SceneCamera camera;camera.restore(w.observe().at("camera"));return camera.busy();}
+    static bool moving(const WorldSession& w){
+        const auto state=w.observe();
+        const auto& motion=state.at("motion");
+        return motion.at("status")==unsigned(SceneMotionStatus::Running)||!motion.at("pending").empty()
+            ||state.at("reaction").at("kind")!="none";
     }
-    static void poll(WorldSession& w){w.pollEvent();}
-    static bool running(const WorldSession& w){return w.eventRunning;}
+    static Json variables(const WorldSession& w){return w.storyProgress().encode().at("state");}
+    static unsigned quantity(const WorldSession& w,unsigned item){return test::inventoryQuantity(w,item);}
+    static void fixtureMembers(WorldSession& w){auto party=w.party();party.recruit(2);w.commitParty(party.snapshot());}
+    static Json visibleNpcs(const WorldSession& w){
+        Json names=Json::array();
+        for(const auto& actor:w.sceneActors().snapshot().actors)
+            if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc)names.push_back(actor.name);
+        return names;
+    }
+    static void program(WorldSession& w,const std::string& entry){w.startEvent({entry,0});}
+    static bool running(const WorldSession& w){return w.observe().at("event").at(0).get<bool>();}
 };
-}
-namespace {
 void check(bool ok,const char* text){if(!ok)throw std::runtime_error(text);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid event domain action accepted");}
 
 tt::Json storyFixture(const tt::ResourceBundle& resources){
     auto events=resources.json("original_events.json");
     const auto counter=events.at("campaign").at("state").begin().key();
-    const auto& conversations=resources.json("npc_dialogues.json").at("groups");
+    auto npcDialogues=resources.json("npc_dialogues.json");
+    const auto& conversations=npcDialogues.at("groups");
     events["dialogues"]["fixture.message"]=conversations.begin().value().at("profiles").begin().value();
+    Json tokens=Json::array();
+    for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
+    const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
+    events["dialogues"]["fixture.pacing"]=profile;
+    npcDialogues["groups"]["fixture.pacing"]={{"initial","default"},{"order",{"default"}},{"profiles",{{"default",profile}}}};
     events["nodes"].update(tt::Json{
         {"component.condition",{{"op","condition"},{"when",{{"state",{{"name",counter},{"equals",0}}}}},{"yes","component.yes"},{"no","component.no"},{"next","component.done"}}},
         {"component.select",{{"op","select"},{"targets",{{"0","component.yes"},{"1","component.no"}}}}},
@@ -237,7 +319,7 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
         {"component.yes",{{"op","set_variable"},{"key",counter},{"value",1},{"next","component.done"}}},
         {"component.no",{{"op","set_variable"},{"key",counter},{"value",2},{"next","component.done"}}},
         {"component.done",{{"op","end"}}}});
-    return {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}};
+    return {{"schema",2},{"resources",{{"original_events.json",std::move(events)},{"npc_dialogues.json",std::move(npcDialogues)}}}};
 }
 }
 int main(int argc,char** argv){try{
@@ -245,194 +327,201 @@ int main(int argc,char** argv){try{
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",storyFixture(tt::ResourceBundle(source)));
     tt::Content content(root);const tt::ResourceBundle resources(content);
-    tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;
-    Access::dialoguePacing(world);const auto mapImage=Access::worldMapControls(world);
+    auto world=tt::test::stableNewGameSession(content);using Access=EventFixture;
+    using Observation=tt::EventScenarioObservation;
+    Access::dialoguePacing(content);const auto mapImage=Access::worldMapControls(content);
     if(argc==4){std::ofstream image(argv[3],std::ios::binary);image<<"P6\n320 224\n255\n";for(auto pixel:mapImage){const char rgb[3]={char(pixel>>16),char(pixel>>8),char(pixel)};image.write(rgb,3);}}
-    Access::fieldFollowers(world);
-    Access::regroupedPartyKeepsStagedEndpoint(world);
-    Access::fieldEncounterTransition(world);
-    Access::battleExitHealth(world,false);
-    Access::battleExitHealth(world,true);
-    Access::andingCast(world);
-    Access::zhangLiaoEntrance(world);
-    Access::fresh(world);
-    for(const auto* mode:{"grow","shrink","off"}){Access::action(world,{{"op","field_wave"},{"mode",mode}});check(world.observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
-    const auto wave=world.observe();rejects([&]{Access::action(world,{{"op","field_wave"},{"mode","unknown"}});});check(world.observe()==wave,"Bad wave action changed the world");
-    Access::action(world,{{"op","palette_pulse"},{"enabled",true}});check(Access::pulse(world).enabled,"Palette pulse did not enable");
-    Access::action(world,{{"op","toggle_palette_pulse"}});check(!Access::pulse(world).enabled,"Palette pulse toggle did not disable");
-    Access::action(world,{{"op","palette_pulse"},{"enabled",false}});
-    Access::action(world,{{"op","flash"}});check(world.observe().at("flash")=="queued","Flash did not queue");
-    Access::effects(world);check(world.observe().at("flash")=="visible","Flash did not become visible on update");
-    Access::effects(world);check(world.observe().at("flash")=="off","Flash did not finish");
+    Access::fieldFollowers(content);
+    Access::regroupedPartyKeepsStagedEndpoint(content);
+    Access::fieldEncounterTransition(content);
+    Access::battleExitHealth(content,false);
+    Access::battleExitHealth(content,true);
+    Access::andingCast(content);
+    Access::zhangLiaoEntrance(content);
+    world=tt::test::stableNewGameSession(content);
+    for(const auto* mode:{"grow","shrink","off"}){Access::action(*world,{{"op","field_wave"},{"mode",mode}});check(world->observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
+    const auto wave=world->observe();rejects([&]{Access::action(*world,{{"op","field_wave"},{"mode","unknown"}});});check(world->observe()==wave,"Bad wave action changed the world");
+    Access::action(*world,{{"op","palette_pulse"},{"enabled",true}});check(world->observe().at("pulse").at("enabled").get<bool>(),"Palette pulse did not enable");
+    Access::action(*world,{{"op","toggle_palette_pulse"}});check(!world->observe().at("pulse").at("enabled").get<bool>(),"Palette pulse toggle did not disable");
+    Access::action(*world,{{"op","palette_pulse"},{"enabled",false}});
+    Access::action(*world,{{"op","flash"}});check(world->observe().at("flash")=="queued","Flash did not queue");
+    world->step();check(world->observe().at("flash")=="visible","Flash did not become visible on update");
+    world->step();check(world->observe().at("flash")=="off","Flash did not finish");
     for(const auto* op:{"fade_out","fade_in","fade_white","fade_from_white"}){
-        Access::action(world,{{"op","fade_settings"},{"mask",15},{"rate",1}});Access::action(world,{{"op",op}});
-        check(Access::fade(world)&&!Access::ready(world),"Fade did not hold its event");
-        unsigned ticks=0;while(Access::fade(world)&&ticks++<40)Access::effects(world);
-        check(!Access::fade(world)&&Access::ready(world),"Fade did not complete and release its event");
+        Access::action(*world,{{"op","fade_settings"},{"mask",15},{"rate",1}});Access::action(*world,{{"op",op}});
+        check(Access::fade(*world)&&!Access::ready(*world),"Fade did not hold its event");
+        unsigned ticks=0;while(Access::fade(*world)&&ticks++<40)world->step();
+        check(!Access::fade(*world)&&Access::ready(*world),"Fade did not complete and release its event");
     }
-    check(Access::shift(world)==0,"Fade from white did not restore the character palette shift");
+    check(Access::shift(*world)==0,"Fade from white did not restore the character palette shift");
     // Maps are actual declarations used by the corresponding authored effects.
-    Access::scene(world,4355,4358);
-    Access::action(world,{{"op","screen_overlay"},{"enabled",true}});check(Access::overlay(world),"Screen overlay did not enable");
-    Access::action(world,{{"op","toggle_screen_overlay"}});check(!Access::overlay(world),"Screen overlay did not toggle off");
+    Access::scene(*world,4355,4358);
+    Access::action(*world,{{"op","screen_overlay"},{"enabled",true}});check(Access::overlay(*world),"Screen overlay did not enable");
+    Access::action(*world,{{"op","toggle_screen_overlay"}});check(!Access::overlay(*world),"Screen overlay did not toggle off");
     const auto scenery=resources.json("original_decorations.json").at("objects").at(0).at("name");
-    Access::action(world,{{"op","scene_object"},{"object",scenery},{"visible",true}});
-    auto visible=world.observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)!=visible.end(),"Named scene object did not become visible");
-    Access::action(world,{{"op","toggle_scene_object"},{"object",scenery}});
-    visible=world.observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)==visible.end(),"Named scene object toggle did not hide it");
-    auto before=world.observe();rejects([&]{Access::action(world,{{"op","scene_object"},{"object","undeclared"},{"visible",true}});});check(world.observe()==before,"Bad scene object changed state");
-    Access::scene(world,1798,1792);
-    Access::action(world,{{"op","scene_sequence"},{"enabled",true},{"phase",28}});
-    check(Access::sequence(world).commands().at(1).at(2)==0x52,"Scene sequence action did not display the requested phase");
-    before=world.observe();rejects([&]{Access::action(world,{{"op","scene_sequence"},{"enabled",true},{"phase",31}});});check(world.observe()==before,"Invalid sequence phase changed state");
-    Access::action(world,{{"op","scene_sequence"},{"enabled",false},{"phase",0}});check(Access::sequence(world).commands().empty(),"Disabled sequence retained commands");
-    Access::scene(world,1800,1792);Access::action(world,{{"op","falling_effect"}});check(Access::falling(world).active,"Falling action did not start");
-    for(unsigned i=0;i<100&&Access::falling(world).active;++i)Access::falling(world).step();check(!Access::falling(world).active,"Falling action never completed");
-    Access::fresh(world);const auto first=Access::flags(world).at(0),second=Access::flags(world).at(1);
-    Access::action(world,{{"op","set_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(world)==2,"Named progress count did not include both flags");
-    Access::action(world,{{"op","clear_progress"},{"flag",first}});Access::action(world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(world)==0,"Named progress clear/toggle did not remove flags");
-    before=world.observe();rejects([&]{Access::action(world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x9a}});});check(world.observe()==before,"Duplicate progress count changed state");
-    for(const auto& row:Access::conversations(world).items())if(row.value().at("order").size()>1){
-        const auto& order=row.value().at("order");Access::action(world,{{"op","increment_conversation"},{"group",row.key()}});check(Access::conversation(world,row.key())==order.at(1),"Conversation increment did not use declared order");
-        Access::action(world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world.observe();
-        rejects([&]{Access::action(world,{{"op","increment_conversation"},{"group",row.key()}});});check(world.observe()==before,"Conversation overflow changed state");break;
+    Access::action(*world,{{"op","scene_object"},{"object",scenery},{"visible",true}});
+    auto visible=world->observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)!=visible.end(),"Named scene object did not become visible");
+    Access::action(*world,{{"op","toggle_scene_object"},{"object",scenery}});
+    visible=world->observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)==visible.end(),"Named scene object toggle did not hide it");
+    auto before=world->observe();rejects([&]{Access::action(*world,{{"op","scene_object"},{"object","undeclared"},{"visible",true}});});check(world->observe()==before,"Bad scene object changed state");
+    Access::scene(*world,1798,1792);
+    Access::action(*world,{{"op","scene_sequence"},{"enabled",true},{"phase",28}});
+    check(Observation::sequence(*world).at(1).at(2)==0x52,"Scene sequence action did not display the requested phase");
+    before=world->observe();rejects([&]{Access::action(*world,{{"op","scene_sequence"},{"enabled",true},{"phase",31}});});check(world->observe()==before,"Invalid sequence phase changed state");
+    Access::action(*world,{{"op","scene_sequence"},{"enabled",false},{"phase",0}});check(Observation::sequence(*world).empty(),"Disabled sequence retained commands");
+    Access::scene(*world,1800,1792);Access::action(*world,{{"op","falling_effect"}});check(Observation::falling(*world),"Falling action did not start");
+    for(unsigned i=0;i<100&&Observation::falling(*world);++i)world->step();check(!Observation::falling(*world),"Falling action never completed");
+    world=tt::test::stableNewGameSession(content);const auto first=resources.json("map_progress.json").at("flags").at(0),second=resources.json("map_progress.json").at("flags").at(1);
+    Access::action(*world,{{"op","set_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
+    Access::action(*world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(*world)==2,"Named progress count did not include both flags");
+    Access::action(*world,{{"op","clear_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
+    Access::action(*world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(*world)==0,"Named progress clear/toggle did not remove flags");
+    before=world->observe();rejects([&]{Access::action(*world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x9a}});});check(world->observe()==before,"Duplicate progress count changed state");
+    for(const auto& row:resources.json("npc_dialogues.json").at("groups").items())if(row.value().at("order").size()>1){
+        const auto& order=row.value().at("order");Access::action(*world,{{"op","increment_conversation"},{"group",row.key()}});check(world->storyProgress().conversationStage(row.key(),row.value())==order.at(1),"Conversation increment did not use declared order");
+        Access::action(*world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world->observe();
+        rejects([&]{Access::action(*world,{{"op","increment_conversation"},{"group",row.key()}});});check(world->observe()==before,"Conversation overflow changed state");break;
     }
-    const auto npcs=Access::visibleNpcs(world);check(!npcs.empty(),"NPC visibility fixture has no declared NPCs");
-    Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",tt::Json::array()}});
-    for(const auto& name:npcs)check(world.sceneActors().actor(name).visibility==tt::SceneActorVisibility::Hidden,"NPC action left a layout actor visible");
-    Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",npcs}});
-    before=world.observe();rejects([&]{Access::action(world,{{"op","set_npc_visibility"},{"map",262},{"visible",{"undeclared"}}});});check(world.observe()==before,"Bad NPC visibility changed state");
+    const auto npcMap=world->observe().at("map");
+    const auto npcs=Access::visibleNpcs(*world);check(!npcs.empty(),"NPC visibility fixture has no declared NPCs");
+    Access::action(*world,{{"op","set_npc_visibility"},{"map",npcMap},{"visible",tt::Json::array()}});
+    for(const auto& name:npcs)check(world->sceneActors().actor(name).visibility==tt::SceneActorVisibility::Hidden,"NPC action left a layout actor visible");
+    Access::action(*world,{{"op","set_npc_visibility"},{"map",npcMap},{"visible",npcs}});
+    before=world->observe();rejects([&]{Access::action(*world,{{"op","set_npc_visibility"},{"map",npcMap},{"visible",{"undeclared"}}});});check(world->observe()==before,"Bad NPC visibility changed state");
     const auto roles=resources.json("original_events.json").at("party_roles");
-    Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});check(world.observe().at("animation").at("frozen")==true,"Grid animation policy did not freeze");
-    Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",{roles.at(0)}}});check(world.observe().at("animation").at("disabled")==tt::Json::array({roles.at(0)}),"Pixel animation did not use named roles");
-    Access::action(world,{{"op","grid_walk_animation"},{"frozen",false}});Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
+    Access::action(*world,{{"op","grid_walk_animation"},{"frozen",true}});check(world->observe().at("animation").at("frozen")==true,"Grid animation policy did not freeze");
+    Access::action(*world,{{"op","pixel_walk_animation"},{"disabled_roles",{roles.at(0)}}});check(world->observe().at("animation").at("disabled")==tt::Json::array({roles.at(0)}),"Pixel animation did not use named roles");
+    Access::action(*world,{{"op","grid_walk_animation"},{"frozen",false}});Access::action(*world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
     for(const auto& invalid:tt::Json::array({
         {{"op","stage_roles"},{"actors",tt::Json::array({{{"actor",roles.at(0)},{"reference",{{"kind","unknown"},{"id",1}}},{"position",{0,0,0}},{"facing",0},{"conversation",""}}})}},
         {{"op","pixel_walk_animation"},{"disabled_roles",{"undeclared"}}},
         {{"op","set_hidden_party"},{"hidden_roles",{"undeclared"}}},
         {{"op","set_progress"},{"flag","undeclared"}}})){
-        before=world.observe();rejects([&]{Access::action(world,invalid);});check(world.observe()==before,"Rejected named-domain declaration changed world state");
+        before=world->observe();rejects([&]{Access::action(*world,invalid);});check(world->observe()==before,"Rejected named-domain declaration changed world state");
     }
-    Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",{roles.at(0)}}});
-    check(Access::leader(world).visibility==tt::SceneActorVisibility::Hidden,"Hidden-role policy did not apply to the active named actor");
-    Access::action(world,{{"op","set_hidden_party"},{"hidden_roles",tt::Json::array()}});
-    Access::fresh(world);
-    const auto counter=Access::variables(world).begin().key();
+    Access::action(*world,{{"op","set_hidden_party"},{"hidden_roles",{roles.at(0)}}});
+    check(Access::leader(*world).visibility==tt::SceneActorVisibility::Hidden,"Hidden-role policy did not apply to the active named actor");
+    Access::action(*world,{{"op","set_hidden_party"},{"hidden_roles",tt::Json::array()}});
+    world=tt::test::stableNewGameSession(content);
+    const auto counter=Access::variables(*world).begin().key();
     tt::WorldSession independentSession(content);
     const auto independentState=Access::variables(independentSession);
-    check(Access::sharesStory(world,independentSession),"Sessions copied the same static story resources");
-    Access::action(world,{{"op","set_variable"},{"key",counter},{"value",7}});Access::action(world,{{"op","increment_variable"},{"key",counter},{"value",2}});
-    check(Access::variables(world).at(counter)==9,"Named campaign counter did not set/increment");
+    check(Observation::sharesStory(*world,independentSession),"Sessions copied the same static story resources");
+    Access::action(*world,{{"op","set_variable"},{"key",counter},{"value",7}});Access::action(*world,{{"op","increment_variable"},{"key",counter},{"value",2}});
+    check(Access::variables(*world).at(counter)==9,"Named campaign counter did not set/increment");
     check(Access::variables(independentSession)==independentState,"A shared story resource leaked session progress");
-    const auto variables=Access::variables(world);rejects([&]{Access::action(world,{{"op","set_variable"},{"key","undeclared"},{"value",1}});});check(Access::variables(world)==variables,"Unknown variable changed declared counters");
+    const auto variables=Access::variables(*world);rejects([&]{Access::action(*world,{{"op","set_variable"},{"key","undeclared"},{"value",1}});});check(Access::variables(*world)==variables,"Unknown variable changed declared counters");
     for(unsigned start:{0u,1u}){
-        Access::action(world,{{"op","set_variable"},{"key",counter},{"value",start}});Access::program(world,"component.condition");
-        for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
-        check(!Access::running(world)&&Access::variables(world).at(counter)==(start?2:1),"Scheduler did not execute the selected condition arm");
+        Access::action(*world,{{"op","set_variable"},{"key",counter},{"value",start}});Access::program(*world,"component.condition");
+        for(unsigned i=0;i<4&&Access::running(*world);++i)world->step();
+        check(!Access::running(*world)&&Access::variables(*world).at(counter)==(start?2:1),"Scheduler did not execute the selected condition arm");
     }
     for(unsigned facing:{0u,1u}){
-        Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",facing*4}});Access::action(world,{{"op","read_facing"}});
-        Access::program(world,"component.select");for(unsigned i=0;i<4&&Access::running(world);++i)Access::poll(world);
-        check(!Access::running(world)&&Access::variables(world).at(counter)==(facing?2:1),"Selector did not execute its declared arm");
+        Access::action(*world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",facing*4}});Access::action(*world,{{"op","read_facing"}});
+        Access::program(*world,"component.select");for(unsigned i=0;i<4&&Access::running(*world);++i)world->step();
+        check(!Access::running(*world)&&Access::variables(*world).at(counter)==(facing?2:1),"Selector did not execute its declared arm");
     }
-    Access::action(world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",8}});Access::action(world,{{"op","read_facing"}});
-    Access::program(world,"component.select");const auto selectedState=Access::variables(world);
-    rejects([&]{Access::poll(world);});check(Access::variables(world)==selectedState,"Unknown selector arm changed named state");
-    Access::program(world,"component.loop");
-    const auto loopState=Access::variables(world);rejects([&]{Access::poll(world);});check(Access::variables(world)==loopState,"Instruction budget guard altered named progress");
-    Access::fresh(world);
+    Access::action(*world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",8}});Access::action(*world,{{"op","read_facing"}});
+    Access::program(*world,"component.select");const auto selectedState=Access::variables(*world);
+    rejects([&]{world->step();});check(Access::variables(*world)==selectedState,"Unknown selector arm changed named state");
+    Access::program(*world,"component.loop");
+    const auto loopState=Access::variables(*world);rejects([&]{world->step();});check(Access::variables(*world)==loopState,"Instruction budget guard altered named progress");
+    world=tt::test::stableNewGameSession(content);
     const tt::Json grant={{"op","grant_item"},{"value",1},{"success","awarded"},{"failure","full"}};
-    check(Access::action(world,grant)=="awarded"&&Access::quantity(world,1)==1,"Grant did not follow its success branch");
-    Access::fullBag(world);const auto full=Access::quantity(world,1);
-    check(Access::action(world,grant)=="full"&&Access::quantity(world,1)==full,"Full bag grant changed stock or followed success");
-    Access::fresh(world);
-    Access::message(world);check(world.talking()&&!world.canSave(),"Authored dialogue did not hold its context");
-    for(unsigned i=0;i<2000&&world.talking();++i)world.step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    check(!world.talking(),"Authored dialogue did not return cleanly");
-    Access::fresh(world);Access::action(world,{{"op","shop"},{"shop","shop_000"}});
-    check(world.interaction().kind==tt::WorldInteractionKind::Shop&&!world.canSave(),"Shop did not hold a stable-save gate");
-    auto tap=[&](tt::InputAction key){world.step(tt::InputActions{});world.step(key);};
+    check(Access::action(*world,grant)=="awarded"&&Access::quantity(*world,1)==1,"Grant did not follow its success branch");
+    world=tt::WorldSession::fromCheckpoint(content,tt::test::fullBagFixture(world->checkpoint()));const auto full=Access::quantity(*world,1);
+    check(Access::action(*world,grant)=="full"&&Access::quantity(*world,1)==full,"Full bag grant changed stock or followed success");
+    world=tt::test::stableNewGameSession(content);
+    Access::message(*world);check(world->talking()&&!world->canSave(),"Authored dialogue did not hold its context");
+    for(unsigned i=0;i<2000&&world->talking();++i)world->step(i%17==0?tt::InputAction::Confirm:tt::InputActions{});
+    check(!world->talking(),"Authored dialogue did not return cleanly");
+    world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","shop"},{"shop","shop_000"}});
+    check(world->interaction().kind==tt::WorldInteractionKind::Shop&&!world->canSave(),"Shop did not hold a stable-save gate");
+    auto tap=[&](tt::InputAction key){world->step(tt::InputActions{});world->step(key);};
     const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("shops").at("shop_000").at(0),price=inventory.at("prices").at(item);
-    const auto gold=world.observe().at("gold").get<unsigned>();
+    const auto gold=world->observe().at("gold").get<unsigned>();
     tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
-    check(Access::quantity(world,item)==1&&world.observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
-    tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);check(world.interaction().kind==tt::WorldInteractionKind::None&&Access::ready(world),"Shop exit did not release its event");
+    check(Access::quantity(*world,item)==1&&world->observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
+    tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);check(world->interaction().kind==tt::WorldInteractionKind::None&&Access::ready(*world),"Shop exit did not release its event");
     for(const auto* operation:{"reward","treasure"}){
-        Access::fresh(world);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"id",3},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
-        const auto old=world.observe().at("gold").get<unsigned>();Access::action(world,input);
-        check(world.observe().at("gold")==old+1000,"Reward action changed its declared cash amount");
-        check(world.fieldInteraction().treasureState().collectWorldTreasure==(std::string(operation)=="treasure"),"Source reward incorrectly collected a map treasure");
+        world=tt::test::stableNewGameSession(content);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"id",3},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
+        const auto old=world->observe().at("gold").get<unsigned>();Access::action(*world,input);
+        check(world->observe().at("gold")==old+1000,"Reward action changed its declared cash amount");
+        check(world->fieldInteraction().treasureState().collectWorldTreasure==(std::string(operation)=="treasure"),"Source reward incorrectly collected a map treasure");
     }
-    Access::fresh(world);Access::action(world,{{"op","remember_formation"}});Access::action(world,{{"op","select_party_tactic"},{"reward",{{"kind","tactic"},{"id",1}}}});
-    check(world.interaction().kind==tt::WorldInteractionKind::TacticRecipient&&world.fieldInteraction().treasureState().fromBackup,"Party tactic selection lost remembered-party context");
-    Access::fresh(world);Access::fixtureMembers(world);Access::action(world,{{"op","set_formation"},{"members",{1,2,0,0,0,0,0,0}}});Access::action(world,{{"op","remember_formation"}});
-    Access::action(world,{{"op","set_formation"},{"members",{2,1,0,0,0,0,0,0}}});Access::action(world,{{"op","restore_formation"}});
-    check(world.party().snapshot().formation[0]==1&&world.party().snapshot().formation[1]==2,"Formation restore did not restore remembered identities");
-    Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",{2}}});
-    check(world.party().snapshot().formation[1]==2,"Assembled formation did not retain its declared member");
-    const auto base=world.sceneActors().encode();
-    const auto at=Access::leader(world).position;
-    Access::action(world,{{"op","cast_actors"},{"operations",tt::Json::array({{{"op","place_actor"},{"actor","component.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{at.x,at.y,0}}}})}});
-    Access::action(world,{{"op","move_actors"},{"space","pixel"},{"speed",2},{"targets",tt::Json::array({{{"actor","component.cast"},{"position",{at.x+4,at.y,4}}}})}});
-    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(tt::InputActions{});
-    check(!Access::moving(world)&&world.sceneActors().actor("component.cast").position.x==at.x+4,"Named actor move did not complete");
-    Access::action(world,{{"op","actor_state"},{"targets",tt::Json::array({{{"actor","component.cast"},{"pose",8}}})}});
-    check(world.sceneActors().actor("component.cast").position.pose==8,"Actor state action lost its pose");
-    Access::action(world,{{"op","actor_reaction"},{"effect","pulse"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});
-    for(unsigned i=0;i<100&&Access::moving(world);++i)world.step(tt::InputActions{});
-    check(!Access::moving(world),"Named actor reaction did not finish");
-    Access::action(world,{{"op","release_actors"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});Access::action(world,{{"op","release_cast"}});
-    check(world.sceneActors().encode()==base,"Release actions did not restore displaced actors");
-    Access::action(world,{{"op","position_actor"},{"actor","领队"},{"x",at.x+4},{"y",at.y}});
-    check(Access::leader(world).position.x==at.x+4,"Position action did not address a named role");
-    const auto camera=world.observe().at("camera");
-    Access::action(world,{{"op","pan_camera"},{"x",camera.at("x").get<int>()/32+1},{"y",camera.at("y").get<int>()/32},{"speed",4},{"asynchronous",true},{"policy","start"}});Access::action(world,{{"op","await_camera"}});
-    check(!Access::ready(world),"Await camera did not attach to the asynchronous operation");
-    for(unsigned i=0;i<100&&Access::camera(world);++i)world.step(tt::InputActions{});
-    check(!Access::camera(world)&&Access::ready(world),"Awaited camera did not complete and release");
-    before=world.observe();rejects([&]{Access::action(world,{{"op","undeclared_action"}});});check(world.observe()==before,"Unknown action changed state");
-    Access::fresh(world);const auto origin=Access::leader(world).position;
+    world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","remember_formation"}});Access::action(*world,{{"op","select_party_tactic"},{"reward",{{"kind","tactic"},{"id",1}}}});
+    check(world->interaction().kind==tt::WorldInteractionKind::TacticRecipient&&world->fieldInteraction().treasureState().fromBackup,"Party tactic selection lost remembered-party context");
+    world=tt::test::stableNewGameSession(content);Access::fixtureMembers(*world);Access::action(*world,{{"op","set_formation"},{"members",{1,2,0,0,0,0,0,0}}});Access::action(*world,{{"op","remember_formation"}});
+    Access::action(*world,{{"op","set_formation"},{"members",{2,1,0,0,0,0,0,0}}});Access::action(*world,{{"op","restore_formation"}});
+    check(world->party().snapshot().formation[0]==1&&world->party().snapshot().formation[1]==2,"Formation restore did not restore remembered identities");
+    Access::action(*world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",{2}}});
+    check(world->party().snapshot().formation[1]==2,"Assembled formation did not retain its declared member");
+    const auto castLayout=[&]{
+        auto actors=world->sceneActors().encode().at("actors");
+        actors.erase(std::remove_if(actors.begin(),actors.end(),[](const auto& actor){return actor.at("source")=="map";}),actors.end());
+        return actors;
+    };
+    const auto base=castLayout();
+    const auto at=Access::leader(*world).position;
+    Access::action(*world,{{"op","cast_actors"},{"operations",tt::Json::array({{{"op","place_actor"},{"actor","component.cast"},{"reference",{{"kind","character"},{"id",1}}},{"position",{at.x,at.y,0}}}})}});
+    Access::action(*world,{{"op","move_actors"},{"space","pixel"},{"speed",2},{"targets",tt::Json::array({{{"actor","component.cast"},{"position",{at.x+4,at.y,4}}}})}});
+    for(unsigned i=0;i<100&&Access::moving(*world);++i)world->step(tt::InputActions{});
+    check(!Access::moving(*world)&&world->sceneActors().actor("component.cast").position.x==at.x+4,"Named actor move did not complete");
+    Access::action(*world,{{"op","actor_state"},{"targets",tt::Json::array({{{"actor","component.cast"},{"pose",8}}})}});
+    check(world->sceneActors().actor("component.cast").position.pose==8,"Actor state action lost its pose");
+    Access::action(*world,{{"op","actor_reaction"},{"effect","pulse"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});
+    for(unsigned i=0;i<100&&Access::moving(*world);++i)world->step(tt::InputActions{});
+    check(!Access::moving(*world),"Named actor reaction did not finish");
+    Access::action(*world,{{"op","release_actors"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});Access::action(*world,{{"op","release_cast"}});
+    check(castLayout()==base,"Release actions did not restore displaced actors");
+    Access::action(*world,{{"op","position_actor"},{"actor","领队"},{"x",at.x+4},{"y",at.y}});
+    check(Access::leader(*world).position.x==at.x+4,"Position action did not address a named role");
+    const auto camera=world->observe().at("camera");
+    Access::action(*world,{{"op","pan_camera"},{"x",camera.at("x").get<int>()/32+1},{"y",camera.at("y").get<int>()/32},{"speed",4},{"asynchronous",true},{"policy","start"}});Access::action(*world,{{"op","await_camera"}});
+    check(!Access::ready(*world),"Await camera did not attach to the asynchronous operation");
+    for(unsigned i=0;i<100&&Access::camera(*world);++i)world->step(tt::InputActions{});
+    check(!Access::camera(*world)&&Access::ready(*world),"Awaited camera did not complete and release");
+    before=world->observe();rejects([&]{Access::action(*world,{{"op","undeclared_action"}});});check(world->observe()==before,"Unknown action changed state");
+    world=tt::test::stableNewGameSession(content);const auto origin=Access::leader(*world).position;
     const int destinationX=origin.x/32+1,destinationY=origin.y/32;
     const auto walkWith=[&](tt::Json followers){
-        Access::action(world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"await_arrival",true},
+        Access::action(*world,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},{"await_arrival",true},
                               {"followers",{{"kind","selected"},{"ids",std::move(followers)}}}});
     };
-    before=world.observe();rejects([&]{walkWith({1});});
-    check(world.observe()==before,"A leader listed as its own follower changed movement state");
+    before=world->observe();rejects([&]{walkWith({1});});
+    check(world->observe()==before,"A leader listed as its own follower changed movement state");
     walkWith(tt::Json::array());
-    check(!world.freeToMove()&&!world.canSave(),"Authored walking did not hold movement/save gates");
-    for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
-    const auto& walked=Access::leader(world).position;
-    check(world.freeToMove()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
-    Access::fresh(world);Access::fixtureMembers(world);
-    const auto followerStart=world.sceneActors().actor("party/2").position;
+    check(!world->freeToMove()&&!world->canSave(),"Authored walking did not hold movement/save gates");
+    for(unsigned i=0;i<100&&!world->freeToMove();++i)world->step(tt::InputActions{});
+    const auto& walked=Access::leader(*world).position;
+    check(world->freeToMove()&&walked.x==destinationX*32&&walked.y==destinationY*32,"Authored leader walk did not reach its cell");
+    world=tt::test::stableNewGameSession(content);Access::fixtureMembers(*world);
+    const auto followerStart=world->sceneActors().actor("party/2").position;
     walkWith({2});
-    for(unsigned i=0;i<100&&!world.freeToMove();++i)world.step(tt::InputActions{});
-    const auto& followerEnd=world.sceneActors().actor("party/2").position;
-    check(world.freeToMove()&&followerEnd.x==followerStart.x+32&&followerEnd.y==followerStart.y,
+    for(unsigned i=0;i<100&&!world->freeToMove();++i)world->step(tt::InputActions{});
+    const auto& followerEnd=world->sceneActors().actor("party/2").position;
+    check(world->freeToMove()&&followerEnd.x==followerStart.x+32&&followerEnd.y==followerStart.y,
           "Selected walking follower did not preserve its offset");
-    world.drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
-    Access::action(world,{{"op","music"},{"value",music}});Access::action(world,{{"op","sound"},{"value",0x9a}});
-    check(world.drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
-    Access::fresh(world);
-    Access::action(world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
-    const auto partyBeforeBattle=world.party().encode();
-    Access::action(world,{{"op","battle"},{"value",0}});
-    check(world.battling()&&!world.canSave()&&world.battle().state.clock.allyCount==1&&world.battle().state.party[0].id==1&&world.party().encode()==partyBeforeBattle,
+    world->drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
+    Access::action(*world,{{"op","music"},{"value",music}});Access::action(*world,{{"op","sound"},{"value",0x9a}});
+    check(world->drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
+    world=tt::test::stableNewGameSession(content);
+    Access::action(*world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
+    const auto partyBeforeBattle=world->party().encode();
+    Access::action(*world,{{"op","battle"},{"value",0}});
+    check(world->battling()&&!world->canSave()&&world->battle().state.clock.allyCount==1&&world->battle().state.party[0].id==1&&world->party().encode()==partyBeforeBattle,
           "Battle did not consume the assembled team order without changing the roster");
-    Access::fresh(world);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
-    Access::action(world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Access::narration(world)&&!Access::ready(world),"Narration did not hold its event");
-    Access::fresh(world);Access::action(world,{{"op","credits"}});check(Access::credits(world)&&!Access::ready(world),"Credits did not hold its event");
-    Access::fresh(world);Access::action(world,{{"op","ending_card"}});check(world.finished()&&Access::credits(world)&&!world.canSave(),"Ending action did not enter its terminal state");
-    Access::fresh(world);Access::openMenu(world);
-    auto recordTap=[&](tt::InputAction key){world.step(tt::InputActions{});world.step(key);};
+    world=tt::test::stableNewGameSession(content);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
+    Access::action(*world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Observation::narration(*world)&&!Access::ready(*world),"Narration did not hold its event");
+    world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","credits"}});check(Observation::credits(*world)&&!Access::ready(*world),"Credits did not hold its event");
+    world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","ending_card"}});check(world->finished()&&Observation::credits(*world)&&!world->canSave(),"Ending action did not enter its terminal state");
+    world=tt::test::stableNewGameSession(content);world->step(tt::InputAction::Menu);
+    auto recordTap=[&](tt::InputAction key){world->step(tt::InputActions{});world->step(key);};
     for(unsigned i=0;i<8;++i)recordTap(tt::InputAction::South);
-    recordTap(tt::InputAction::Confirm);check(world.fieldInteraction().menuState().page==tt::MenuPage::Records,"Three-slot save menu did not open");
+    recordTap(tt::InputAction::Confirm);check(world->fieldInteraction().menuState().page==tt::MenuPage::Records,"Three-slot save menu did not open");
     recordTap(tt::InputAction::East);recordTap(tt::InputAction::Confirm);recordTap(tt::InputAction::South);recordTap(tt::InputAction::South);recordTap(tt::InputAction::Confirm);
-    const auto request=world.takeRecordRequest();
+    const auto request=world->takeRecordRequest();
     check(request&&request->action==tt::RecordAction::Load&&request->slot==2,"Three-slot save menu did not request the selected slot");
-    check(world.fieldInteraction().menuState().stage==tt::MenuStage::Overview,"Save menu did not return to actions");
+    check(world->fieldInteraction().menuState().stage==tt::MenuStage::Overview,"Save menu did not return to actions");
     std::cout<<"PASS constructed event domain effects, field followers, map entry, three-slot request and narration/end states; no natural-route or BIN claim\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

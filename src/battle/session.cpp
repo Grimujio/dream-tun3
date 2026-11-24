@@ -3,6 +3,17 @@
 #include <stdexcept>
 
 namespace tt {
+namespace {
+bool sameCombatData(const CharacterCombatData& left,const CharacterCombatData& right){
+    return left.id==right.id&&left.level==right.level&&left.intelligence==right.intelligence&&
+           left.speed==right.speed&&left.maxHp==right.maxHp&&left.maxMp==right.maxMp&&
+           left.strength==right.strength&&left.defense==right.defense&&left.remainingXp==right.remainingXp&&
+           left.xp==right.xp&&left.bonusHp==right.bonusHp&&left.bonusMp==right.bonusMp&&
+           left.equipment==right.equipment&&left.tactics==right.tactics&&
+           left.recoveryQueue==right.recoveryQueue&&left.recoveryCarry==right.recoveryCarry&&
+           left.recoveryMeter==right.recoveryMeter;
+}
+}
 void BattleSession::reset(){
     engine.refundItems();engine.view.end();engine.state={};engine.phase=engine.outcome=BattlePhase::Inactive;engine.audioRequests.clear();
     pending=false;partyAtStart=Json{};participants={};participantCount=0;inventory=nullptr;enemyIds.clear();plannedLoot.reset();engine.lootRewards.clear();
@@ -38,6 +49,47 @@ void BattleSession::begin(const BattleRequest& request,const PartyRoster& party,
     if(inventory)engine.bindInventory(*inventory);
     this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
     participants=bindings;participantCount=count;partyAtStart=stamp;pending=true;
+}
+void BattleSession::beginPrepared(const PartyRoster& party,const BattlePrepared& prepared,OriginalInventory* inventory){
+    if(pending)throw std::runtime_error("Previous battle has not been committed");
+    const auto& setup=prepared.setup;
+    if(!setup.clock.allyCount||setup.clock.allyCount>4||setup.clock.enemyCount>4)
+        throw std::runtime_error("Invalid prepared battle slot count");
+    const auto stamp=party.encode();
+    PartyRoster validated(engine.rules);validated.decode(stamp);
+    std::set<CharacterId> used;
+    std::array<CharacterId,4> bindings{};
+    for(unsigned slot=0;slot<setup.clock.allyCount;++slot){
+        const auto& unit=setup.units.at(slot);
+        const auto& record=setup.party.at(slot);
+        if(!record.id||!used.insert(record.id).second||!unit.ally||!unit.active||unit.enemyId)
+            throw std::runtime_error("Invalid prepared ally identity or slot");
+        const auto& formal=validated.character(record.id);
+        if(!sameCombatData(record,formal))
+            throw std::runtime_error("Prepared ally does not match the formal roster");
+        if(unit.hp!=formal.hp||unit.mp!=formal.mp)
+            throw std::runtime_error("Prepared ally resources do not match its record");
+        bindings[slot]=record.id;
+    }
+    for(unsigned slot=4;slot<4u+setup.clock.enemyCount;++slot){
+        const auto& unit=setup.units.at(slot);
+        if(unit.ally||!unit.enemyId||unit.enemyId>engine.rules.definitions().enemies.size())
+            throw std::runtime_error("Invalid prepared enemy identity or slot");
+    }
+    for(const auto& bound:setup.unitTraits)
+        for(unsigned id:bound)
+            if(id&&!engine.rules.definitions().trait(id))
+                throw std::runtime_error("Prepared battle binds an unknown trait");
+    for(const auto& memory:prepared.menuMemory){
+        if(memory.targetSlot&&*memory.targetSlot>=8)throw std::runtime_error("Prepared menu target is outside battle slots");
+    }
+    std::vector<unsigned> enemies;
+    for(unsigned slot=4;slot<4u+setup.clock.enemyCount;++slot)enemies.push_back(setup.units[slot].enemyId);
+    engine.beginPrepared(setup,prepared.random);
+    engine.menuMemory=prepared.menuMemory;
+    if(inventory)engine.bindInventory(*inventory);
+    this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
+    participants=bindings;participantCount=setup.clock.allyCount;partyAtStart=stamp;pending=true;
 }
 void BattleSession::prepareLoot(const LootProgress& loot){
     if(plannedLoot||!pending||!inventory||engine.outcome!=BattlePhase::Victory||

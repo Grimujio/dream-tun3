@@ -27,6 +27,12 @@ inline uint64_t boosted(uint64_t base,unsigned rate,CombatRuleSet mode){
 inline uint64_t reduced(uint64_t base,unsigned rate){
     return base-percent(base,rate);
 }
+// Signed damage and power scaling for trait effects; never wraps or underflows.
+inline uint64_t scaled(uint64_t base,int rate){
+    if(rate>=0)return checkedAdd(base,percent(base,unsigned(rate)));
+    const auto magnitude=percent(base,unsigned(-rate));
+    return base>magnitude?base-magnitude:0;
+}
 inline uint64_t adjusted(uint64_t base,int64_t delta,CombatRuleSet mode){
     if(mode==CombatRuleSet::LegacyCompatible)return cyclicValue(int64_t(base%valueCycle)+delta%valueCycle);
     if(delta>=0)return checkedAdd(base,static_cast<uint64_t>(delta));

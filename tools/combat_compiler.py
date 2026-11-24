@@ -7,6 +7,32 @@ OPERATIONS = {
     "status_confusion", "status_silence",
 }
 MODIFIERS = {"attack_boost", "attack_weaken", "defense_boost", "defense_weaken", "haste", "slow"}
+TRAIT_EVENTS = {
+    "battle_start", "action_start", "attack_resolving", "attack_landed",
+    "attack_received", "heal_cast", "action_end", "enemy_down",
+}
+TRAIT_EFFECTS = {
+    "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
+    "element_enchant", "lifesteal_percent", "reflect_percent",
+    "recovery_percent", "free_strike", "counter_strike", "combo_strike",
+    "guard_substitute", "kill_hurry",
+}
+# Each effect kind only binds to the trigger events whose settlement stage
+# provides the data the effect needs.
+TRAIT_EFFECT_EVENTS = {
+    "free_strike": {"battle_start", "action_end"},
+    "combo_strike": {"attack_landed"},
+    "counter_strike": {"attack_received"},
+    "guard_substitute": {"attack_resolving"},
+    "kill_hurry": {"enemy_down"},
+    "lifesteal_percent": {"attack_landed"},
+    "reflect_percent": {"attack_received"},
+    "recovery_percent": {"heal_cast"},
+    "attack_power_percent": {"action_start", "attack_resolving"},
+    "defense_pierce_percent": {"action_start", "attack_resolving"},
+    "final_damage_percent": {"action_start", "attack_resolving"},
+    "element_enchant": {"action_start", "attack_resolving"},
+}
 
 
 def number(value, maximum, location):
@@ -110,3 +136,58 @@ def validate_combat(documents):
             path = f"original_inventory.json/battle_items/{identity}/skill"
             if not skill_reference(skills, item.get("skill"), path):
                 raise ValueError(f"{path}: item needs a skill")
+    validate_traits(documents)
+
+
+def validate_traits(documents):
+    doc = documents["battle_traits.json"]
+    if doc.get("schema") != 1:
+        raise ValueError("battle_traits.json: expected schema 1")
+    defined = set()
+    for row in doc["traits"]:
+        path = f"battle_traits.json/traits/{row.get('id')}"
+        identity = row.get("id")
+        if type(identity) is not int or not 1 <= identity <= 65535 or identity in defined:
+            raise ValueError(f"{path}: expected a unique trait id 1..65535")
+        defined.add(identity)
+        effect = row.get("effect")
+        if effect not in TRAIT_EFFECTS:
+            raise ValueError(f"{path}/effect: unknown battle trait effect {effect!r}")
+        event = row.get("event")
+        if event not in TRAIT_EVENTS:
+            raise ValueError(f"{path}/event: unknown battle trait event {event!r}")
+        if event not in TRAIT_EFFECT_EVENTS[effect]:
+            raise ValueError(f"{path}: effect {effect!r} cannot trigger on {event!r}")
+        for name, maximum in (("owner_hp_below_percent", 100), ("probability", 100)):
+            number(row.get(name, 100), maximum, f"{path}/{name}")
+        if row.get("probability", 100) < 1:
+            raise ValueError(f"{path}/probability: expected 1..100")
+        for name in ("primary", "secondary"):
+            value = row.get(name, 0)
+            if type(value) is not int or not -65535 <= value <= 65535:
+                raise ValueError(f"{path}/{name}: expected integer -65535..65535")
+        number(row.get("max_uses", 0), 255, path + "/max_uses")
+        number(row.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
+        value = row.get("priority", 0)
+        if type(value) is not int or not -128 <= value <= 127:
+            raise ValueError(f"{path}/priority: expected integer -128..127")
+        for name in ("name", "description"):
+            if name in row and not isinstance(row[name], str):
+                raise ValueError(f"{path}/{name}: expected a string")
+
+    def bindings(table, label):
+        enemy_count = len(documents["original_combat.json"]["enemies"])
+        for owner, ids in doc[table].items():
+            path = f"battle_traits.json/{table}/{owner}"
+            if not owner.isdigit() or int(owner) < 1:
+                raise ValueError(f"{path}: expected a positive numeric owner id")
+            if table == "enemies" and int(owner) > enemy_count:
+                raise ValueError(f"{path}: unknown enemy id")
+            if not isinstance(ids, list) or not 1 <= len(ids) <= 2:
+                raise ValueError(f"{path}: expected one or two trait ids")
+            for index, identity in enumerate(ids):
+                if identity not in defined:
+                    raise ValueError(f"{path}/{index}: unknown battle trait {identity!r}")
+
+    bindings("characters", "character")
+    bindings("enemies", "enemy")

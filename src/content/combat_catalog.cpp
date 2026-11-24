@@ -149,5 +149,109 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     for(const auto& music:data.at("battle_music"))battleMusic.push_back(readMusicId(music));
     escapeAllowed=data.at("smoke_escape_allowed").get<Row>();
     maxDefenseGap=data.at("max_low_damage_defense_gap");
+    const auto traitData=resources.json("battle_traits.json");
+    if(traitData.at("schema")!=1)throw std::runtime_error("Invalid battle trait schema");
+    static const std::map<std::string,TraitEvent> traitEvents{
+        {"battle_start",TraitEvent::BattleStart},{"action_start",TraitEvent::ActionStart},
+        {"attack_resolving",TraitEvent::AttackResolving},{"attack_landed",TraitEvent::AttackLanded},
+        {"attack_received",TraitEvent::AttackReceived},{"heal_cast",TraitEvent::HealCast},
+        {"action_end",TraitEvent::ActionEnd},{"enemy_down",TraitEvent::EnemyDown}};
+    static const std::map<std::string,TraitEffectKind> traitEffects{
+        {"attack_power_percent",TraitEffectKind::AttackPowerPercent},
+        {"defense_pierce_percent",TraitEffectKind::DefensePiercePercent},
+        {"final_damage_percent",TraitEffectKind::FinalDamagePercent},
+        {"element_enchant",TraitEffectKind::ElementEnchant},
+        {"lifesteal_percent",TraitEffectKind::LifestealPercent},
+        {"reflect_percent",TraitEffectKind::ReflectPercent},
+        {"recovery_percent",TraitEffectKind::RecoveryPercent},
+        {"free_strike",TraitEffectKind::FreeStrike},
+        {"counter_strike",TraitEffectKind::CounterStrike},
+        {"combo_strike",TraitEffectKind::ComboStrike},
+        {"guard_substitute",TraitEffectKind::GuardSubstitute},
+        {"kill_hurry",TraitEffectKind::KillHurry}};
+    for(const auto& row:traitData.at("traits")){
+        TraitDefinition definition;
+        const unsigned identity=row.at("id");
+        definition.name=row.value("name",std::string());
+        definition.description=row.value("description",std::string());
+        definition.event=namedValue(row.at("event"),traitEvents);
+        definition.ownerHpBelowPercent=row.value("owner_hp_below_percent",0u);
+        definition.effect=namedValue(row.at("effect"),traitEffects);
+        const int primary=row.value("primary",0),secondary=row.value("secondary",0);
+        if(primary<-65535||primary>65535||secondary<-65535||secondary>65535)
+            throw std::runtime_error("Battle trait effect parameters out of range");
+        definition.primary=primary;
+        definition.secondary=secondary;
+        const unsigned probability=row.value("probability",100u);
+        const unsigned maxUses=row.value("max_uses",0u);
+        const unsigned cooldown=row.value("cooldown_steps",0u);
+        const int priority=row.value("priority",0);
+        if(identity>65535||!identity)throw std::runtime_error("Battle trait id out of range");
+        definition.id=uint16_t(identity);
+        if(probability<1||probability>100)throw std::runtime_error("Battle trait probability out of range");
+        if(maxUses>255)throw std::runtime_error("Battle trait max_uses out of range");
+        if(cooldown>65535)throw std::runtime_error("Battle trait cooldown out of range");
+        if(priority<-128||priority>127)throw std::runtime_error("Battle trait priority out of range");
+        if(definition.ownerHpBelowPercent>100)throw std::runtime_error("Battle trait hp threshold out of range");
+        definition.probability=uint8_t(probability);
+        definition.maxUses=uint8_t(maxUses);
+        definition.cooldownSteps=uint16_t(cooldown);
+        definition.priority=int8_t(priority);
+        // Every effect kind is bound to the trigger events whose settlement
+        // stage provides the data the effect needs.
+        auto eventCompatible=[&]() -> bool {
+            switch(definition.effect){
+            case TraitEffectKind::FreeStrike:
+                return definition.event==TraitEvent::BattleStart||definition.event==TraitEvent::ActionEnd;
+            case TraitEffectKind::ComboStrike:return definition.event==TraitEvent::AttackLanded;
+            case TraitEffectKind::CounterStrike:return definition.event==TraitEvent::AttackReceived;
+            case TraitEffectKind::GuardSubstitute:return definition.event==TraitEvent::AttackResolving;
+            case TraitEffectKind::KillHurry:return definition.event==TraitEvent::EnemyDown;
+            case TraitEffectKind::LifestealPercent:return definition.event==TraitEvent::AttackLanded;
+            case TraitEffectKind::ReflectPercent:return definition.event==TraitEvent::AttackReceived;
+            case TraitEffectKind::RecoveryPercent:return definition.event==TraitEvent::HealCast;
+            case TraitEffectKind::AttackPowerPercent:
+            case TraitEffectKind::DefensePiercePercent:
+            case TraitEffectKind::FinalDamagePercent:
+            case TraitEffectKind::ElementEnchant:
+                return definition.event==TraitEvent::ActionStart||definition.event==TraitEvent::AttackResolving;
+            }
+            return false;
+        }();
+        if(!eventCompatible)throw std::runtime_error("Battle trait effect is incompatible with its trigger event");
+        traits.push_back(definition);
+    }
+    auto readTraitBindings=[&](const Json& table,const char* label){
+        std::map<unsigned,std::array<uint16_t,2>> result;
+        for(const auto& entry:table.items()){
+            unsigned owner=0;
+            try{
+                size_t used=0;
+                owner=unsigned(std::stoul(entry.key(),&used));
+                if(used!=entry.key().size()||owner>65535)throw std::runtime_error("owner out of range");
+            }
+            catch(const std::exception&){throw std::runtime_error(std::string(label)+" trait binding owner is not numeric");}
+            const auto& ids=entry.value();
+            if(!ids.is_array()||ids.empty()||ids.size()>2)
+                throw std::runtime_error(std::string(label)+" trait binding expects one or two trait ids");
+            std::array<uint16_t,2> bound{};
+            for(size_t i=0;i<ids.size();++i){
+                const unsigned id=ids.at(i);
+                if(!trait(id))throw std::runtime_error(std::string(label)+" trait binding references unknown trait "+std::to_string(id));
+                bound.at(i)=uint16_t(id);
+            }
+            if(!result.emplace(owner,bound).second)
+                throw std::runtime_error(std::string(label)+" trait binding duplicates owner "+entry.key());
+        }
+        return result;
+    };
+    characterTraits=readTraitBindings(traitData.at("characters"),"character");
+    for(const auto& binding:characterTraits)
+        if(!characters.contains(binding.first))
+            throw std::runtime_error("Character trait binding references unknown character "+std::to_string(binding.first));
+    enemyTraits=readTraitBindings(traitData.at("enemies"),"enemy");
+    for(const auto& binding:enemyTraits)
+        if(!binding.first||binding.first>enemies.size())
+            throw std::runtime_error("Enemy trait binding references unknown enemy "+std::to_string(binding.first));
 }
 }

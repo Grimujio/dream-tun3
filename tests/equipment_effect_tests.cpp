@@ -2,19 +2,14 @@
 #include "tt/original_inventory.hpp"
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include <iostream>
-
-namespace tt {
-struct WorldScenarioTestAccess {
-    static void installArmor(WorldSession& world){tt::test::installInventorySlots(world.inventory,{{0,{177,1}}});}
-    static void openMenu(WorldSession& world){world.openFieldMenu();}
-    static void menuKey(WorldSession& world,tt::InputAction key){world.stepFieldInteraction({tt::InputActions{},key});}
-    static const MenuState& menuState(const WorldSession& world){return world.interactions.menuState();}
-};
-}
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
+void openMenu(tt::WorldSession& world){world.step(tt::InputAction::Menu);}
+void menuKey(tt::WorldSession& world,tt::InputAction key){world.step(tt::InputActions{});world.step(key);}
+const tt::MenuState& menuState(const tt::WorldSession& world){return world.fieldInteraction().menuState();}
 void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     auto character=rules.createCharacter(1);
     character.equipment={};character.equipment[0]=7;
@@ -134,23 +129,26 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
     rules.damage(defender,&character,random.attack(),attack,0);
     check(attack.damage==999-uint16_t((character.defense+after.defense)*120/100),"Battle defense boost changed the shared base contribution");
 
-    tt::WorldSession world(content);world.newGame();
-    tt::WorldScenarioTestAccess::installArmor(world);
-    tt::WorldScenarioTestAccess::openMenu(world);
-    const auto tap=[&](tt::InputAction button){tt::WorldScenarioTestAccess::menuKey(world,button);};
+    // The armor reaches the bag through a checkpoint fixture, so the session
+    // only ever sees a published inventory candidate.
+    auto checkpoint=tt::test::stableNewGameCheckpoint(content);
+    checkpoint=tt::test::bagFixture(std::move(checkpoint),{{0,177,1}});
+    auto world=tt::WorldSession::fromCheckpoint(content,std::move(checkpoint));
+    openMenu(*world);
+    const auto tap=[&](tt::InputAction button){menuKey(*world,button);};
     tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);
     tap(tt::InputAction::Confirm);
-    if(tt::WorldScenarioTestAccess::menuState(world).page!=tt::MenuPage::Status)
-        throw std::runtime_error("Status menu did not open: page="+std::to_string(unsigned(tt::WorldScenarioTestAccess::menuState(world).page))
-            +" row="+std::to_string(tt::WorldScenarioTestAccess::menuState(world).rootRow));
-    world.render();
+    if(menuState(*world).page!=tt::MenuPage::Status)
+        throw std::runtime_error("Status menu did not open: page="+std::to_string(unsigned(menuState(*world).page))
+            +" row="+std::to_string(menuState(*world).rootRow));
+    world->render();
     tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);
-    tt::WorldScenarioTestAccess::openMenu(world);
+    openMenu(*world);
     tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
-    check(tt::WorldScenarioTestAccess::menuState(world).page==tt::MenuPage::Equipment
-          &&tt::WorldScenarioTestAccess::menuState(world).stage==tt::MenuStage::List,
+    check(menuState(*world).page==tt::MenuPage::Equipment
+          &&menuState(*world).stage==tt::MenuStage::List,
           "Equipment preview menu did not open");
-    world.render();
+    world->render();
 }
 void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
     auto character=rules.createCharacter(1);character.equipment={};
@@ -237,14 +235,18 @@ int main(int argc,char** argv){try{
     // Production runtime attack -> actual HP loss -> one reflected settlement.
     tt::OriginalBattle battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
     character.equipment={};character.equipment[3]=410;
-    battle.beginPrepared(rules.prepareBattle(512,0,{{character,0,false}},{}),{});
-    while(battle.phase==tt::BattlePhase::Opening)battle.step();
-    // Explicit isolated attacker-strength fixture.
+    // Assemble the attacker and its initial turn before publishing the battle.
     auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
     fixture->enemies[0].attack=200;
     battle.rules=tt::OriginalCombatRules(std::move(fixture));
-    battle.state.units[4].hp=500;for(unsigned slot=0;slot<8;++slot)if(slot!=4)battle.state.clock.pause(slot);
-    battle.state.clock.meters[4]=32;battle.state.clock.delays[4]=1;battle.state.clock.initialized=true;
+    auto reflection=battle.rules.prepareBattle(512,0,{{character,0,false}},{});
+    reflection.units[4].hp=500;
+    for(unsigned slot=0;slot<8;++slot)if(slot!=4)reflection.clock.pause(slot);
+    reflection.clock.meters[4]=32;
+    reflection.clock.delays[4]=1;
+    reflection.clock.initialized=true;
+    battle.beginPrepared(std::move(reflection),{});
+    while(battle.phase==tt::BattlePhase::Opening)battle.step();
     for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500;++frame)battle.step();
     const unsigned lost=999-battle.state.units[0].hp;
     check(lost>=20&&500-battle.state.units[4].hp==lost*5/100,"Reflection did not use actual physical HP loss exactly once");

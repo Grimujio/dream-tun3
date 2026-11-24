@@ -58,7 +58,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
     battle.begin({512,0,{}},party,{});
-    auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
+    const auto& runtime=battle.runtime();
     check(runtime.state.ruleSet==(startingLevel>99?tt::CombatRuleSet::ExtendedProgression:tt::CombatRuleSet::LegacyCompatible),
           "Battle prepared the wrong progression rules");
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
@@ -156,9 +156,15 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     party.replaceRecord(1,rules.createCharacter(1,60));
     ControlledPlayback playback;
     tt::BattleSession battle(content,&playback);
-    battle.begin({512,0,{}},party,{});
-    auto& runtime=const_cast<tt::OriginalBattle&>(battle.runtime());
-    for(unsigned enemy=4;enemy<8;++enemy)runtime.state.clock.pause(enemy);
+    tt::BattlePrepared prepared;
+    prepared.setup=rules.prepareBattle(512,0,{{party.character(1),0,false}},prepared.random);
+    for(unsigned enemy=4;enemy<8;++enemy)prepared.setup.clock.pause(enemy);
+    if(targetFalls){
+        prepared.setup.units[4].knockOut();
+        prepared.setup.clock.remove(4);
+    }
+    battle.beginPrepared(party,prepared);
+    const auto& runtime=battle.runtime();
     while(runtime.phase==tt::BattlePhase::Opening)battle.step();
     for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty();++frame)battle.step();
     const auto target=runtime.preferredTarget(0,{});
@@ -175,13 +181,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.snapshot()==random.snapshot()&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
           "Rendering advanced the controlled battle");
     auto impact=target;
-    if(targetFalls){
-        runtime.state.units[*target].knockOut();
-        runtime.state.units[*target].active=false;
-        runtime.state.clock.remove(*target);
-        impact=runtime.preferredTarget(0,{});
-        check(impact&&impact!=target,"Knockout fixture had no eligible replacement");
-    }
+    if(targetFalls)check(impact&&impact!=4,"Knockout fixture had no eligible replacement");
     const auto impactHp=runtime.state.units[*impact].hp;
     playback.contact=true;
     playback.complete=false;

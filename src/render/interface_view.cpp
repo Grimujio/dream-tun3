@@ -235,38 +235,6 @@ private:
 };
 
 }
-struct InterfaceAssets {
-    explicit InterfaceAssets(const Content& content);
-    std::shared_ptr<const Json> definitions;
-    std::shared_ptr<const OriginalCharacterResources> characterResources;
-    std::map<std::string,SpriteBank> characterImages;
-    std::map<std::string,std::vector<uint8_t>> banks;
-};
-
-InterfaceAssets::InterfaceAssets(const Content& content)
-    :definitions(ResourceBundle(content).jsonDocument("original_interface.json")),
-     characterResources(content.characterResources()){
-    const ResourceBundle resources(content);
-    for(const auto& group:{"menu","shop"})for(const auto& entry:definitions->at(group).items())if(entry.value().is_object()&&entry.value().contains("file")){
-        const std::string path=entry.value().at("file");
-        if(banks.count(path))continue;
-        const auto raw=resources.bytes(path);
-        if(raw.size()!=entry.value().at("bytes").get<size_t>())throw std::runtime_error("Invalid interface asset "+path);
-        banks.emplace(path,std::vector<uint8_t>(raw.begin(),raw.end()));
-    }
-    for(const auto& character:characterResources->characters()){
-        const unsigned actor=character.at("world_actor_id");
-        const auto* presentation=characterResources->forWorldActor(actor);
-        if(!presentation)throw std::runtime_error("Unknown character interface actor");
-        const std::string file=presentation->at("ui").at("file");
-        if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(*characterResources,file));
-    }
-}
-
-std::shared_ptr<const InterfaceAssets> Content::interfaceAssets() const {
-    std::call_once(*interfaceOnce,[&]{interfaceCache=std::make_shared<const InterfaceAssets>(*this);});
-    return interfaceCache;
-}
 InterfaceView::InterfaceView(const Content& content):content(content),assets(content.interfaceAssets()){}
 const Json& InterfaceView::uiForWorld(unsigned actor) const {
     const auto* presentation=assets->characterResources->forWorldActor(actor);
@@ -282,10 +250,10 @@ unsigned InterfaceView::imageSpacing(const std::array<uint8_t,8>& actors,const c
     for(unsigned actor:actors)if(imagesForWorld(actor))spacing=std::min(spacing,uiForWorld(actor).at(field).get<unsigned>());
     return spacing;
 }
-std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
+std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)const{
     const auto& definitions=*this->assets->definitions;
     const auto& banks=this->assets->banks;
-    const auto& menu=w.interactions.menuState();
+    const auto& menu=presentation.state;
     Plane v(content,definitions,banks,false);const auto& a=definitions.at("menu");const auto& s=definitions.at("shop");
     for(const auto& presentation:assets->characterResources->presentations()){
         const auto& ui=presentation.at("ui");for(unsigned i=0;i<2;++i)v.glyph(ui.at("name_glyphs").at(i),ui.at("glyph_tiles").at(i));
@@ -294,10 +262,10 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
     auto portrait=[&](unsigned id,int x,int y){if(const auto* images=imagesForWorld(id))portraits.push_back({images,x*8,y*8});};
     auto finish=[&]{auto out=v.render();for(const auto& p:portraits)characterSprite(out,*p.images,"menu",p.x,p.y);return out;};
     auto summary=[&](size_t seat,int x,int y){
-        const auto* character=w.formalCharacter(seat);
-        if(!character)return;
-        const auto& c=*character;
-        v.map(uiForWorld(w.formalSprite(seat)).at("name_map"),4,2,x,y);
+        const auto& character=presentation.actors[seat];
+        if(!character.present)return;
+        const auto& c=character;
+        v.map(uiForWorld(character.sprite).at("name_map"),4,2,x,y);
         v.map(a.at("status"),7,3,x,y+2);
         const unsigned dim=!c.hp;
         // The two label tiles end at x+1. The slash uses x+6, and the frame starts at x+10.
@@ -307,24 +275,25 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
         v.small(c.mp,4,x+5,y+4,dim);
         v.small(c.maxMp,3,x+9,y+4,dim);
     };
-    auto root=[&]{v.frame(2,1,5,19);v.frame(2,22,9,3);v.frame(12,1,18,24);v.map(a.at("root_map"),4,18,3,2);v.number(w.gold,7,9,23);v.map(s.at("currency"),1,2,10,23);for(unsigned i=0;i<4;++i){if(!w.formalCharacter(i))break;int y=2+i*6;portrait(w.formalSprite(i),w.formalRear(i)?15:13,y);summary(i,20,y);}};
+    auto root=[&]{v.frame(2,1,5,19);v.frame(2,22,9,3);v.frame(12,1,18,24);v.map(a.at("root_map"),4,18,3,2);v.number(presentation.gold,7,9,23);v.map(s.at("currency"),1,2,10,23);for(unsigned i=0;i<4;++i){if(!presentation.actors[i].present)break;int y=2+i*6;portrait(presentation.actors[i].sprite,presentation.actors[i].rear?15:13,y);summary(i,20,y);}};
     int arrowX=8,arrowY=16+int(menu.row)*16;bool showArrow=true;
-    unsigned actor=w.formalSprite(menu.actor);const OriginalCharacter* c=w.formalCharacter(menu.actor);
+    const auto actorSeat=std::min<size_t>(menu.actor,presentation.actors.size()-1);
+    const unsigned actor=presentation.actors[actorSeat].sprite;
+    const MenuActor* c=presentation.actors[actorSeat].present?&presentation.actors[actorSeat]:nullptr;
     if((menu.page==MenuPage::Items||menu.page==MenuPage::Tactics)&&menu.stage==MenuStage::Recipient){
         root();v.clear(2,1,10,25);v.frame(2,1,9,3);v.frame(2,5,3,3);unsigned quantity=0;
-        if(menu.page==MenuPage::Items){const auto entry=w.bagEntry(menu.row);v.name(entry.item,0x358);quantity=entry.quantity;}
+        if(menu.page==MenuPage::Items){const auto& entry=presentation.selectedEntry;v.name(entry.item,0x358);quantity=entry.quantity;}
         else if(c){unsigned id=c->tactics[menu.row];if(id&&id<75){v.text(definitions.at("tactic_names").at(id),0x358);quantity=definitions.at("tactics").at("costs").at(id);}}
-        v.map(a.at("use_name"),8,2,3,2);v.number(quantity,2,4,6,0,true);auto out=finish();const auto selected=w.bagEntry(menu.row);
-        const auto itemEffect=w.inventory.useEffect(selected.item);const auto tacticEffect=c?w.inventory.fieldTactic(c->tactics[menu.row]):nullptr;
-        const bool group=menu.page==MenuPage::Items?itemEffect&&itemEffect->allTargets:tacticEffect&&tacticEffect->allTargets;
-        if(group){for(unsigned i=0;i<4&&w.formalSprite(i);++i)v.cursor(out,136,16+i*48,w.frame);}else v.cursor(out,136,16+menu.recipient*48,w.frame);return out;
+        v.map(a.at("use_name"),8,2,3,2);v.number(quantity,2,4,6,0,true);auto out=finish();
+        const bool group=menu.page==MenuPage::Items?presentation.selectedItemGroup:presentation.selectedTacticGroup;
+        if(group){for(unsigned i=0;i<4&&presentation.actors[i].sprite;++i)v.cursor(out,136,16+i*48,presentation.frame);}else v.cursor(out,136,16+menu.recipient*48,presentation.frame);return out;
     }
     if(menu.page==MenuPage::Root||menu.page==MenuPage::Formation||menu.choosingActor){root();if(menu.page==MenuPage::Formation||menu.choosingActor){arrowX=136;arrowY=16+int(menu.choosingActor?menu.actor:menu.row)*48;}}
     else if(menu.page==MenuPage::Status&&c){
-        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(menu.actor,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);const auto gear=w.rules.equipmentStats(*c);const uint64_t base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
+        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(actorSeat,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);const auto gear=c->equipmentStats;const uint64_t base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
         unsigned skillTile=0x210;
         const auto& skillGlyphs=definitions.at("battle").at("skill_names");
-        for(auto skill:w.rules.specialSkills(*c)){
+        for(auto skill:c->specialSkills){
             if(skillTile>=0x260)break;
             for(unsigned i=0;i<4;++i)v.glyph(skillGlyphs.at(skill*4+i),skillTile+i*4);
             skillTile+=16;
@@ -332,34 +301,33 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
         showArrow=false;
     }else if(menu.page==MenuPage::Items){
         v.frame(1,1,5,3);v.frame(7,1,23,3);v.frame(1,5,29,3);v.frame(1,9,29,17);v.map(a.at("root_map"),4,2,2,2);v.map(a.at("actions"),18,2,10,2);v.map(a.at("description"),28,2,2,6);v.map(a.at("bag_map"),22,16,5,10);
-        const auto entries=w.bagEntries();unsigned first=menu.first;
+        const auto& entries=presentation.bagEntries;unsigned first=menu.first;
         for(unsigned i=0;i<16&&first+i<entries.size();++i){const auto& entry=entries[first+i];v.item(entry.item,entry.quantity,0x200+i*16,3+(i&1)*14,10+(i/2)*2,true);}
         if(menu.stage==MenuStage::Overview){arrowX=64+int(menu.action)*56;arrowY=16;}else{unsigned index=menu.row;arrowX=8+int(index&1)*112;arrowY=80+int((index-first)/2)*16;unsigned id=entries.at(index).item;if(menu.stage==MenuStage::Confirm)v.text(definitions.at("prompts").at(0),0x320,14);else if(id&&id<definitions.at("item_descriptions").size())v.text(definitions.at("item_descriptions").at(id),0x320,14);}
     }else if(menu.page==MenuPage::Equipment&&c){
-        v.frame(1,1,29,7);v.frame(1,9,29,3);v.frame(1,13,29,13);v.map(a.at("equipment"),20,6,4,2);v.map(a.at("attributes"),10,11,17,14);v.map(a.at("description"),28,2,2,10);for(unsigned i=0;i<6;++i){unsigned id=c->equipment[i],type=id<512?s.at("types").at(id).get<unsigned>()&15:0;v.name(id,0x358+i*16);if(id&&type&&type<=12)v.map(s.at("icons"),2,2,a.at("icon_xy").at(i*2),a.at("icon_xy").at(i*2+1),(type-1)*4);}const auto gear=w.rules.equipmentStats(*c);const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(contributions[i])),3,25,14+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,23,23);}arrowX=a.at("cursor_xy").at(menu.field*2).get<int>()-128;arrowY=a.at("cursor_xy").at(menu.field*2+1).get<int>()-128;
-        unsigned id=c->equipment[menu.field];
+        v.frame(1,1,29,7);v.frame(1,9,29,3);v.frame(1,13,29,13);v.map(a.at("equipment"),20,6,4,2);v.map(a.at("attributes"),10,11,17,14);v.map(a.at("description"),28,2,2,10);for(unsigned i=0;i<6;++i){unsigned id=c->equipmentItems[i],type=id<512?s.at("types").at(id).get<unsigned>()&15:0;v.name(id,0x358+i*16);if(id&&type&&type<=12)v.map(s.at("icons"),2,2,a.at("icon_xy").at(i*2),a.at("icon_xy").at(i*2+1),(type-1)*4);}const auto gear=c->equipmentStats;const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(contributions[i])),3,25,14+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,23,23);}arrowX=a.at("cursor_xy").at(menu.field*2).get<int>()-128;arrowY=a.at("cursor_xy").at(menu.field*2+1).get<int>()-128;
+        unsigned id=c->equipmentItems[menu.field];
         if((menu.stage!=MenuStage::Overview)){
-            const auto rows=w.equipmentOptions(c->id,menu.field);
+            const auto& rows=c->equipmentOptions;
             v.map(a.at("candidate_map"),8,12,5,14);for(unsigned i=0;i<6&&menu.first+i<rows.size();++i)if(rows[menu.first+i])v.item(rows[menu.first+i]->item,rows[menu.first+i]->quantity,0x200+i*16,3,14+i*2);
-            if(menu.row<rows.size()){const auto entry=rows[menu.row];id=entry?entry->item:0;auto preview=*c;preview.equipment[menu.field]=uint16_t(id);const auto candidate=w.rules.equipmentStats(preview);const int values[]={candidate.attack,candidate.defense,candidate.intelligence,candidate.speed},current[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(values[i])),3,29,14+i*3,values[i]<current[i]?1:values[i]>current[i]?2:0);if(values[i]<0)v.map(a.at("minus"),1,2,27,23);}}
+            if(menu.row<rows.size()){const auto entry=rows[menu.row];id=entry?entry->item:0;const auto candidate=c->equipmentPreview?*c->equipmentPreview:gear;const int values[]={candidate.attack,candidate.defense,candidate.intelligence,candidate.speed},current[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(unsigned(std::abs(values[i])),3,29,14+i*3,values[i]<current[i]?1:values[i]>current[i]?2:0);if(values[i]<0)v.map(a.at("minus"),1,2,27,23);}}
             arrowX=8;arrowY=112+int(menu.row-menu.first)*16;
         }
         if(id&&id<definitions.at("item_descriptions").size())v.text(definitions.at("item_descriptions").at(id),0x320,14);
     }else if(menu.page==MenuPage::Tactics&&c){
-        v.frame(1,1,5,7);v.frame(7,1,23,7);v.frame(1,9,29,3);v.frame(1,13,29,13);v.map(definitions.at("tactics").at("actions"),4,6,2,2);portrait(actor,9,3);summary(menu.actor,15,3);v.map(a.at("description"),28,2,2,10);v.map(a.at("bag_map"),22,12,5,14);const auto& skills=c->tactics;unsigned first=menu.first;
+        v.frame(1,1,5,7);v.frame(7,1,23,7);v.frame(1,9,29,3);v.frame(1,13,29,13);v.map(definitions.at("tactics").at("actions"),4,6,2,2);portrait(actor,9,3);summary(actorSeat,15,3);v.map(a.at("description"),28,2,2,10);v.map(a.at("bag_map"),22,12,5,14);const auto& skills=c->tactics;unsigned first=menu.first;
         for(unsigned i=0;i<12&&i+first<skills.size();++i){unsigned id=skills[i+first],kind=id<80?definitions.at("tactics").at("types").at(id).get<unsigned>()&3:0,cost=id<76?definitions.at("tactics").at("costs").at(id).get<unsigned>():0;v.text(definitions.at("tactic_names").at(id),0x200+i*16,4,!kind&&cost<=c->mp?2:3);if(id){v.map(definitions.at("tactics").at("icons"),2,2,3+(i&1)*14,14+(i/2)*2,kind*4);v.number(cost,2,14+(i&1)*14,14+(i/2)*2,kind||cost>c->mp?1:0,true);}}
         if(menu.stage==MenuStage::Overview){arrowX=0;arrowY=16+int(menu.action)*16;}else{arrowX=8+int(menu.row&1)*112;arrowY=112+int((menu.row-first)/2)*16;if(menu.stage==MenuStage::Confirm||menu.prompt)v.text(definitions.at("prompts").at(menu.stage==MenuStage::Confirm?0:menu.prompt),0x320,14);else if(menu.row<skills.size()&&skills[menu.row]<75)v.text(definitions.at("tactic_descriptions").at(skills[menu.row]),0x320,14);}
-        if(menu.action==1&&(menu.stage!=MenuStage::Overview)){v.clear(8,2,6,6);v.frame(7,1,7,7);unsigned row=0;for(unsigned i=0;i<4;++i){if(w.formalCharacter(i)&&i!=menu.actor){v.map(uiForWorld(w.formalSprite(i)).at("name_map"),4,2,8,2+row*2);++row;}}if(menu.stage==MenuStage::Transfer){arrowX=48;arrowY=16+int(menu.recipient)*16;}}
-    }else if(menu.page==MenuPage::Keys){v.frame(1,1,29,25);v.map(a.at("key_map"),28,24,2,2);for(const auto& item:w.inventory.keyItems())if(!item.empty()&&item.id<10)v.text(definitions.at("key_names").at(item.id),0x200+item.position*16);showArrow=false;}
+        if(menu.action==1&&(menu.stage!=MenuStage::Overview)){v.clear(8,2,6,6);v.frame(7,1,7,7);unsigned row=0;for(unsigned i=0;i<4;++i){if(presentation.actors[i].present&&i!=actorSeat){v.map(uiForWorld(presentation.actors[i].sprite).at("name_map"),4,2,8,2+row*2);++row;}}if(menu.stage==MenuStage::Transfer){arrowX=48;arrowY=16+int(menu.recipient)*16;}}
+    }else if(menu.page==MenuPage::Keys){v.frame(1,1,29,25);v.map(a.at("key_map"),28,24,2,2);for(const auto& item:presentation.keyItems)if(!item.empty()&&item.id<10)v.text(definitions.at("key_names").at(item.id),0x200+item.position*16);showArrow=false;}
     else if(menu.page==MenuPage::Reserve){
         root();for(auto& p:portraits)p.x-=96;auto saved=v.front;v.front={};
         for(unsigned y=0;y<26;++y)for(unsigned x=0;x<=18;++x)v.front[y*32+x]=saved[y*32+x+12];
         for(unsigned i=0;i<4;++i){
-            const unsigned id=w.formalSprite(i+4);
-            const auto* reserve=w.formalCharacter(i+4);if(!reserve)break;
-            portrait(id,20,2+i*6);v.map(uiForWorld(id).at("name_map"),4,2,26,2+i*6);
+            const auto& reserve=presentation.actors[i+4];if(!reserve.present)break;
+            portrait(reserve.sprite,20,2+i*6);v.map(uiForWorld(reserve.sprite).at("name_map"),4,2,26,2+i*6);
             v.map(a.at("status"),7,3,26,4+i*6);
-            v.small(reserve->level,3,30,4+i*6);v.small(reserve->maxHp,3,30,5+i*6);v.small(reserve->maxMp,3,30,6+i*6);
+            v.small(reserve.level,3,30,4+i*6);v.small(reserve.maxHp,3,30,5+i*6);v.small(reserve.maxMp,3,30,6+i*6);
         }
         arrowX=menu.partyFrom==255?48:192;arrowY=16+int(menu.row)*48;
     }
@@ -388,13 +356,14 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
 
         const auto& record=menu.recordPreviews[slot];
 
-        const unsigned spacing=imageSpacing(w.interactions.previewSprites(record),"record_spacing");
+        const auto& recordActors=presentation.recordActors[slot];
+        const unsigned spacing=imageSpacing(recordActors,"record_spacing");
 
         if(!record.valid)continue;
 
         for(unsigned i=0;i<8;++i){
 
-            const unsigned actor=w.interactions.previewSprites(record)[i];
+            const unsigned actor=recordActors[i];
 
             if(const auto* images=imagesForWorld(actor))characterSprite(out,*images,"record",16+i*spacing,(7+slot*8)*8);
 
@@ -402,23 +371,23 @@ std::vector<uint32_t> InterfaceView::menu(const WorldSession& w)const{
 
     }
 
-    if(menu.choosingActor)v.cursor(out,8,16+menu.rootRow*16,w.frame,false);
-    if(menu.page==MenuPage::Items&&(menu.stage!=MenuStage::Overview))v.cursor(out,64+menu.action*56,16,w.frame,false);
-    if(menu.page==MenuPage::Equipment&&(menu.stage!=MenuStage::Overview))v.cursor(out,a.at("cursor_xy").at(menu.field*2).get<int>()-128,a.at("cursor_xy").at(menu.field*2+1).get<int>()-128,w.frame,false);
-    if(menu.page==MenuPage::Tactics&&(menu.stage!=MenuStage::Overview)&&menu.stage!=MenuStage::Recipient){v.cursor(out,0,16+menu.action*16,w.frame,false);if(menu.stage==MenuStage::Transfer)v.cursor(out,8+(menu.row&1)*112,112+((menu.row-menu.first)/2)*16,w.frame,false);}
-    if(menu.page==MenuPage::Reserve&&menu.partyFrom!=255&&(w.frame&1))v.cursor(out,48,16+menu.partyFrom*48,w.frame,false);
-    if(menu.page==MenuPage::Display)v.cursor(out,8,16+menu.rootRow*16,w.frame,false);
-    if(menu.page==MenuPage::Records&&(menu.stage!=MenuStage::Overview))v.cursor(out,menu.action*48,8,w.frame,false);
-    if(showArrow)v.cursor(out,arrowX,arrowY,w.frame);
-    if(menu.page==MenuPage::Items&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+16&&(w.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,82+((menu.armed-menu.first)/2)*16,w.frame,false);
-    if(menu.page==MenuPage::Tactics&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+12&&(w.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,114+((menu.armed-menu.first)/2)*16,w.frame,false);
+    if(menu.choosingActor)v.cursor(out,8,16+menu.rootRow*16,presentation.frame,false);
+    if(menu.page==MenuPage::Items&&(menu.stage!=MenuStage::Overview))v.cursor(out,64+menu.action*56,16,presentation.frame,false);
+    if(menu.page==MenuPage::Equipment&&(menu.stage!=MenuStage::Overview))v.cursor(out,a.at("cursor_xy").at(menu.field*2).get<int>()-128,a.at("cursor_xy").at(menu.field*2+1).get<int>()-128,presentation.frame,false);
+    if(menu.page==MenuPage::Tactics&&(menu.stage!=MenuStage::Overview)&&menu.stage!=MenuStage::Recipient){v.cursor(out,0,16+menu.action*16,presentation.frame,false);if(menu.stage==MenuStage::Transfer)v.cursor(out,8+(menu.row&1)*112,112+((menu.row-menu.first)/2)*16,presentation.frame,false);}
+    if(menu.page==MenuPage::Reserve&&menu.partyFrom!=255&&(presentation.frame&1))v.cursor(out,48,16+menu.partyFrom*48,presentation.frame,false);
+    if(menu.page==MenuPage::Display)v.cursor(out,8,16+menu.rootRow*16,presentation.frame,false);
+    if(menu.page==MenuPage::Records&&(menu.stage!=MenuStage::Overview))v.cursor(out,menu.action*48,8,presentation.frame,false);
+    if(showArrow)v.cursor(out,arrowX,arrowY,presentation.frame);
+    if(menu.page==MenuPage::Items&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+16&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,82+((menu.armed-menu.first)/2)*16,presentation.frame,false);
+    if(menu.page==MenuPage::Tactics&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+12&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,114+((menu.armed-menu.first)/2)*16,presentation.frame,false);
     return out;
 }
-std::vector<uint32_t> InterfaceView::shop(const WorldSession& world)const{
+std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)const{
     const auto& definitions=*this->assets->definitions;
     const auto& banks=this->assets->banks;
-    const auto& state=world.interactions.shopState();
-    if(state.forge&&state.stage!=ShopStage::Action)return crafting(world);
+    const auto& state=presentation.state;
+    if(state.forge&&state.stage!=ShopStage::Action)return crafting(presentation);
 
     using Caption=ShopCanvas::Caption;
     using Comparison=ShopCanvas::Comparison;
@@ -432,26 +401,26 @@ std::vector<uint32_t> InterfaceView::shop(const WorldSession& world)const{
     view.frame(40,168,232,40);
     view.caption(Caption::Actions,56,16);
     view.caption(Caption::Stock,224,80);
-    view.number(world.gold,7,256,16);
+    view.number(presentation.gold,7,256,16);
     view.currency(264,16);
 
-    const auto rows=world.interactions.shopRows();
-    const unsigned first=state.first,selected=world.interactions.shopItem();
+    const auto& rows=presentation.rows;
+    const unsigned first=state.first,selected=presentation.selected;
     if(state.stage!=ShopStage::Action){
         for(unsigned row=0;row<5&&first+row<rows.size();++row){
-            const unsigned item=state.sell?world.bagEntry(rows[first+row]).item:rows[first+row];
-            const auto* info=world.inventory.itemDefinition(item);
+            const auto& item=rows[first+row];
+            const auto* info=item.definition?&*item.definition:nullptr;
             const int y=80+16*int(row);
-            view.listName(item,row,72,y);
+            view.listName(item.item,row,72,y);
             if(!info)continue;
             view.itemIcon(info->type,56,y);
             view.number(info->price>>(state.sell?1:0),5,184,y);
             view.currency(192,y);
         }
-        view.number(selected?world.inventory.quantity(selected):0,5,264,96);
+        view.number(selected?presentation.selectedQuantity:0,5,264,96);
     }
     if(state.stage==ShopStage::Quantity){
-        const unsigned price=world.interactions.shopPrice();
+        const unsigned price=presentation.price;
         view.clear(56,80,144,80);
         view.quantityName(selected,72,80);
         view.itemIcon(selected?assets.at("types").at(selected).get<unsigned>():0,56,80);
@@ -464,74 +433,47 @@ std::vector<uint32_t> InterfaceView::shop(const WorldSession& world)const{
         view.currency(192,128);
     }
 
-    const unsigned mask=state.stage==ShopStage::Action||!selected?0:selected<=48?127:
-        selected<=352?assets.at("definitions").at(selected*12+11).get<unsigned>():0;
     std::array<uint8_t,8> actors{};
-    for(unsigned i=0;i<actors.size();++i)actors[i]=world.formalSprite(i);
+    for(unsigned i=0;i<actors.size();++i)actors[i]=presentation.actors[i].sprite;
     const unsigned spacing=imageSpacing(actors);
-    const auto highlighted=[&](size_t seat){
-        const auto character=world.rewardRecipient(seat,false);
-        if(!character)return false;
-        const unsigned profile=world.inventory.equipmentActor(character);
-        return profile<=32&&(mask&(1u<<(profile-1)))!=0;
-    };
-    const auto defense=[&](unsigned item){
-        return assets.at("definitions").at(item*12+2).get<unsigned>()*256+
-               assets.at("definitions").at(item*12+3).get<unsigned>();
-    };
-    if(state.stage!=ShopStage::Action&&selected>48&&selected<=352){
-        for(unsigned i=0;i<actors.size();++i){
-            const auto* character=world.formalCharacter(i);
-            if(!character||!highlighted(i))continue;
-            const auto& gear=character->equipment;
-            unsigned value=selected,current=gear[0];
-            if(selected>176&&selected<=336){
-                const unsigned field=selected<=240?1:selected<=288?2:3;
-                value=defense(selected);
-                current=defense(gear[field]);
-            }else if(selected>336){
-                if(selected!=gear[4]&&selected!=gear[5])continue;
-                current=selected;
-            }
-            const auto comparison=value==current?Comparison::Same:
-                value>current?Comparison::Increase:Comparison::Decrease;
-            view.comparison(comparison,48+i*spacing,192);
-        }
+    for(unsigned i=0;i<actors.size();++i){
+        const auto& actor=presentation.actors[i];
+        if(actor.comparison)
+            view.comparison(static_cast<Comparison>(*actor.comparison),48+i*spacing,192);
     }
     auto image=view.render();
     const auto foreground=view.foreground();
     for(unsigned i=0;i<actors.size();++i){
-        const bool alternate=highlighted(i)&&((world.frame&15)>7);
+        const bool alternate=presentation.actors[i].highlighted&&((presentation.frame&15)>7);
         if(const auto* sprite=imagesForWorld(actors[i]))
             view.portrait(image,*sprite,alternate?"shop_second":"shop_first",
                           48+i*spacing,176-(alternate?2:0),foreground);
     }
-    const auto& labels=world.economy.labels();
+    const auto& labels=presentation.labels;
     view.text(image,labels.at("forge"),120,16);
     view.text(image,labels.at("cost"),176,16);
-    view.cursor(image,state.forge?104:state.sell?72:40,16,world.frame,state.stage==ShopStage::Action);
-    if(state.stage==ShopStage::Items)view.cursor(image,40,80+16*int(state.row-first),world.frame);
+    view.cursor(image,state.forge?104:state.sell?72:40,16,presentation.frame,state.stage==ShopStage::Action);
+    if(state.stage==ShopStage::Items)view.cursor(image,40,80+16*int(state.row-first),presentation.frame);
     return image;
 }
 
-std::vector<uint32_t> InterfaceView::crafting(const WorldSession& world)const{
+std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentation)const{
     const auto& definitions=*this->assets->definitions;
     const auto& banks=this->assets->banks;
-    const auto& state=world.interactions.shopState();
-    const auto& economy=world.economy;
-    const auto& labels=economy.labels();
-    const auto first=world.craftingMaterials();
-    const auto second=world.craftingMaterials(state.firstMaterial);
-    const auto* recipe=economy.recipeForPair(state.firstMaterial,state.secondMaterial);
+    const auto& state=presentation.state;
+    const auto& labels=presentation.labels;
+    const auto& first=presentation.firstMaterials;
+    const auto& second=presentation.secondMaterials;
+    const auto* recipe=presentation.recipe?&*presentation.recipe:nullptr;
     ShopCanvas view(content,definitions,banks,true);
     view.frame(40,8,112,120);
     view.frame(160,8,112,120);
     view.frame(40,128,232,64);
     view.frame(40,192,232,32);
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
-        view.number(world.craftingMaterialQuantity(first[i]),3,136,40+int(i-state.first)*16);
+        view.number(presentation.firstQuantities[i],3,136,40+int(i-state.first)*16);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
-        view.number(world.craftingMaterialQuantity(second[i],state.firstMaterial),3,264,40+int(i-state.secondFirst)*16);
+        view.number(presentation.secondQuantities[i],3,264,40+int(i-state.secondFirst)*16);
     if(state.firstMaterial&&state.secondMaterial){
         view.number(recipe?recipe->product.quantity:2,2,200,136);
         if(recipe){
@@ -558,8 +500,8 @@ std::vector<uint32_t> InterfaceView::crafting(const WorldSession& world)const{
         view.text(image,names.at(first[i]),48,40+int(i-state.first)*16,state.firstMaterial==first[i]);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
         view.text(image,names.at(second[i]),168,40+int(i-state.secondFirst)*16,state.secondMaterial==second[i]);
-    if(state.stage==ShopStage::Items)view.cursor(image,32,40+int(state.row-state.first)*16,world.frame);
-    if(state.stage==ShopStage::CraftSecond)view.cursor(image,152,40+int(state.secondRow-state.secondFirst)*16,world.frame);
+    if(state.stage==ShopStage::Items)view.cursor(image,32,40+int(state.row-state.first)*16,presentation.frame);
+    if(state.stage==ShopStage::CraftSecond)view.cursor(image,152,40+int(state.secondRow-state.secondFirst)*16,presentation.frame);
     if(state.firstMaterial&&state.secondMaterial){
         const unsigned product=recipe?recipe->product.item:12;
         text(labels.at("result"),48,136);
@@ -577,15 +519,16 @@ std::vector<uint32_t> InterfaceView::crafting(const WorldSession& world)const{
     else if(state.stage==ShopStage::CraftConfirm){
         text(labels.at("execute"),64,200);
         text(labels.at("cancel"),184,200);
-        view.cursor(image,state.operation?168:48,200,world.frame);
+        view.cursor(image,state.operation?168:48,200,presentation.frame);
     }else text(labels.at("craft_hint"),48,200);
     return image;
 }
-void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor)const{
+void InterfaceView::treasure(const TreasurePresentation& presentation,std::vector<uint32_t>& out,
+                             const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor)const{
     const auto& definitions=*this->assets->definitions;
     const auto& banks=this->assets->banks;
-    const auto& treasure=w.interactions.treasureState();
-    Plane v(content,definitions,banks,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=color(w.livePalette[i]);const auto& a=definitions.at("treasure");
+    const auto& treasure=presentation.state;
+    Plane v(content,definitions,banks,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=color(presentation.palette[i]);const auto& a=definitions.at("treasure");
     auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){
         for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){
             const unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047;
@@ -602,7 +545,7 @@ void InterfaceView::treasure(const WorldSession& w,std::vector<uint32_t>& out,co
         for(auto glyph:names.at(reward.id))glyphs.push_back(glyph);
     }
     text(glyphs,112,40,6);
-    if((treasure.stage==TreasureStage::Recipient)){panel(a.at("selection"),6,10,136,64);for(unsigned i=0;i<4;++i){unsigned id=w.interactions.treasureSprite(i);if(imagesForWorld(id))text(uiForWorld(id).at("name_glyphs"),144,72+i*16,2);}for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,p=cursor.at(tile*32+(y%8)*4+(x%8)/2);p=x&1?p&15:p>>4;if(p)out[(72+treasure.recipient*16+y)*320+128+((w.frame&15)>7?4:0)+x]=v.palette[32+p];}}
+    if((treasure.stage==TreasureStage::Recipient)){panel(a.at("selection"),6,10,136,64);for(unsigned i=0;i<4;++i){unsigned id=presentation.recipientSprites[i];if(imagesForWorld(id))text(uiForWorld(id).at("name_glyphs"),144,72+i*16,2);}for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,p=cursor.at(tile*32+(y%8)*4+(x%8)/2);p=x&1?p&15:p>>4;if(p)out[(72+treasure.recipient*16+y)*320+128+((presentation.frame&15)>7?4:0)+x]=v.palette[32+p];}}
 }
 
 std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const BattleMenuState& menu,bool withCursors)const{

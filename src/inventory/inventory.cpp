@@ -398,7 +398,7 @@ void OriginalInventory::restore(const Json& j){
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
     if(j.at("bag").size()!=254||j.at("keys").size()!=36||j.at("collected").size()!=43)throw std::runtime_error("Inventory save shape mismatch");
     std::array<ItemStack,254> loaded{};std::array<uint8_t,36> loadedKeys{};std::array<uint32_t,43> loadedFlags{};
-    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),255))};if(loaded[i].id&&!items().count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
+    for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),99))};if(loaded[i].id&&!items().count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
     for(unsigned i=0;i<36;++i)loadedKeys[i]=uint8_t(read(j.at("keys").at(i),255));
     for(unsigned i=0;i<43;++i)loadedFlags[i]=uint32_t(read(j.at("collected").at(i),0xffffffff));
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;

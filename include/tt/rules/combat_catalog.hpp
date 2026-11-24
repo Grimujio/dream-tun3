@@ -2,6 +2,7 @@
 #include "tt/music_id.hpp"
 #include "tt/original_character_catalog.hpp"
 #include "tt/rules/combat_targets.hpp"
+#include "tt/rules/combat_traits.hpp"
 #include "tt/rules/random.hpp"
 #include <array>
 
@@ -51,6 +52,7 @@ struct OriginalCombatCatalog {
     const SkillDefinition& skill(unsigned id) const;
     const EquipmentBattleDefinition& equipmentItem(unsigned id) const;
     const EnemyFormation& formation(unsigned kind,unsigned choice) const;
+    const TraitDefinition* trait(unsigned id) const;
 
     std::string resourceIdentity;
     OriginalCharacterCatalog characters;
@@ -68,5 +70,10 @@ struct OriginalCombatCatalog {
     std::vector<unsigned> formationChoices,escapeAllowed;
     std::vector<MusicId> battleMusic;
     unsigned maxDefenseGap=65535;
+    // Data-driven battle traits: definitions plus the per-unit bindings
+    // resolved at battle preparation. The enemy table stays empty until enemy
+    // traits are configured; the binding shape is unit-generic.
+    std::vector<TraitDefinition> traits;
+    std::map<unsigned,std::array<uint16_t,2>> characterTraits,enemyTraits;
 };
 }

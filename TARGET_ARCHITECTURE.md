@@ -6,19 +6,24 @@
 
 | 模块 | 职责 |
 | --- | --- |
-| `Content` / `ResourceBundle` | 同一内容上下文共享资源索引、只读目录与按需载入的素材 |
+| `Content` / `ResourceBundle` | 同一内容上下文共享资源索引、只读目录与按需载入的素材；界面静态资源由内容侧 `InterfaceAssets` 装配和缓存 |
 | `WorldSession` | 装配一局游戏，协调自由行走、交互、转场、剧情、战斗和金币操作 |
 | `Campaign` / `WorldSession` 事件路径 | 剧情定义与执行，长期进度、触发记录、地图标志和会话阶段 |
 | `SceneActors` / `SceneMotion` | 场景实例与移动，区分地图演员、队伍投影和演出实例 |
-| `PartyRoster` | 按人物 ID 管理永久角色记录、队伍席位和前后排 |
-| `OriginalInventory` / `Economy` / `LootProgress` | 库存、关键物、宝物领取、配方、掉落、待领奖励与首胜记录 |
-| `OriginalCombatRules` / `BattleSession` | 战斗规则查询、参战者、行动阶段及战斗结果提交 |
-| `FieldInteraction` / `BattleInteraction` / 各视图 | 接收操作意图、读取领域状态、绘制界面和播放演出 |
+| `PartyRoster` | 按人物 ID 管理永久角色记录、队伍席位、前后排，以及跨背包装备变更的候选事务 |
+| `OriginalInventory` / `Economy` / `LootProgress` | 库存、关键物、宝物领取、配方、掉落、待领奖励与首胜记录；经济配方通过人物领域接口查询和消耗已装备坐骑 |
+| `OriginalCombatRules` / `BattleSession` | 战斗规则查询、参战者、显式 `BattlePrepared` setup、行动阶段及战斗结果提交 |
+| `CombatTraits` | 数据驱动特性定义、战斗事件触发条件、本场局部状态与派生行动请求 |
+| `FieldInteraction` / `BattleInteraction` / 各视图 | 接收操作意图、读取领域状态、绘制界面和播放演出；菜单、商店 / 锻造和宝器视图分别消费 `MenuPresentation`、`ShopPresentation`、`TreasurePresentation` 只读模型 |
 | Windows 平台与存储 | 输入动作、客户区呈现、程序目录解析与存档读写 |
 
 人物 ID、敌人 ID、场景实例、队伍席位和战斗槽各有独立含义。界面通过具名查询读取状态，通过领域操作提交意图。金币、背包、装备、宝物和战斗奖励先验证候选结果，再提交关联状态。随机选择、奖励准备和结果确认分别归入对应的领域规则。
 
+战斗特性由 `battle_traits.json` 定义，人物与敌人 ID 只用于查找绑定，不决定行为。`combat_traits` 在明确的战斗事件上评估触发条件、维护本场次数与冷却，并产出伤害修正或派生行动请求；额外攻击、反击和连击由战斗运行时在主行动之间排队演出，不递归调用主行动，也不消耗 ATB 或重复结算奖励。无特性绑定时，所有挂钩保持空操作且不消耗随机数。
+
 Windows 入口将物理按键转换为命名动作，将游戏画面拉伸至客户区。存档的选择与状态反馈由界面呈现，读写、完整性和失败保护由存储模块完成。读取候选会话在黑屏期间装配，验证成功后才替换当前局。
+
+剧情验收通过已声明的事件入口、正常输入和正式领域操作推进。隔离夹具通过 `PartyRoster` 组装人物和队伍，通过已校验的 checkpoint 恢复场景起点，通过 `BattlePrepared` 声明战斗起始条件。测试观察会话快照和领域查询，场景事务检查同时验证角色归属和演员布局。
 
 ## 内容编译与扩展
 

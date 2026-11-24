@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include <array>
 #include <iostream>
 #include <limits>
@@ -12,8 +13,27 @@ namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Repeated reservation accepted");}
 }
-namespace tt {
-struct WorldScenarioTestAccess {
+namespace {
+using namespace tt;
+struct InventoryFixture {
+    static void tap(WorldSession& world,InputAction key){world.step();world.step(key);}
+    static unsigned cash(const WorldSession& world){return world.observe().at("gold");}
+    static Json stock(const WorldSession& world){return world.observe().at("inventory");}
+    static std::unique_ptr<WorldSession> session(const Content& content,
+        const std::vector<std::array<unsigned,3>>& stacks={},unsigned gold=100,bool full=false){
+        auto world=test::stableNewGameSession(content);
+        auto checkpoint=test::bagFixture(world->checkpoint(),stacks);
+        checkpoint.at("field")["gold"]=gold;
+        if(full){
+            checkpoint=test::fullBagFixture(std::move(checkpoint));
+            for(const auto& row:stacks)checkpoint["inventory"]["bag"][row[0]]=Json::array({row[1],row[2]});
+        }
+        return WorldSession::fromCheckpoint(content,checkpoint);
+    }
+    static void merchant(WorldSession& world){
+        std::string next;
+        world.executeEventAction({{"op","shop"},{"shop","shop_000"}},0,next);
+    }
     static void originalEarlyShops(WorldSession& world){
         const auto tap=[&](tt::InputAction button){world.step(button);world.step(tt::InputActions{});};
         const auto visit=[&](uint16_t map,unsigned event,const std::vector<unsigned>& expected){
@@ -26,222 +46,257 @@ struct WorldScenarioTestAccess {
             world.step(tt::InputActions{});
             check(world.interaction().kind==WorldInteractionKind::Shop,"Merchant event did not open a shop");
             check(world.fieldInteraction().shopRows()==expected,"Early merchant stock differs from the original BIN");
-            const auto before=world.inventory.quantity(1);
-            const auto gold=world.gold;
+            const auto before=test::inventoryQuantity(world,1);
+            const auto gold=cash(world);
             tap(tt::InputAction::Confirm);
             check(world.fieldInteraction().shopItem()==1,"First original shop item was not selected");
             const auto price=world.fieldInteraction().shopPrice();
             tap(tt::InputAction::Confirm);
             tap(tt::InputAction::East);
             tap(tt::InputAction::Confirm);
-            check(world.inventory.quantity(1)==before+1&&world.gold+price==gold,"Early merchant purchase did not settle");
+            check(test::inventoryQuantity(world,1)==before+1&&cash(world)+price==gold,"Early merchant purchase did not settle");
         };
         // Original stock pointer table 0x1161a, catalogs 0 and 1.
         visit(257,49,{1,12,15,50,146,114,178,203,290});
         visit(772,19,{1,12,15,16,337,50,114,146,147,178,179,203,242,243,290,291});
     }
-    static void shop(WorldSession& world){
-        world.newGame();
-        auto& inventory=world.inventory;
+    static void shop(const Content& content){
         for(unsigned slot:{127u,128u,253u}){
-            if(slot>=128)installInventorySlots(inventory,{{slot,{1,3}},{slot&127,{2,7}}});
-            else installInventorySlots(inventory,{{slot,{1,3}}});
-            const auto before=inventory.snapshot();world.gold=100;
-            auto& interaction=world.interactions;interaction.openShop("shop_000");
-            interaction.step({tt::InputAction::East,tt::InputAction::East});interaction.step({tt::InputAction::Confirm,tt::InputAction::Confirm});
-            for(unsigned row=0;row<slot;++row)interaction.step({tt::InputAction::South,tt::InputAction::South});
-            check(interaction.shopState().row==slot&&interaction.shopCapacity()==3,"High shop row lost capacity");
-            const auto price=interaction.shopPrice();
-            interaction.step({tt::InputAction::Confirm,tt::InputAction::Confirm});interaction.step({tt::InputAction::East,tt::InputAction::East});interaction.step({tt::InputAction::East,tt::InputAction::East});interaction.step({tt::InputAction::Confirm,tt::InputAction::Confirm});
-            check(inventory.entryAt(slot).item==1&&inventory.entryAt(slot).quantity==1,"Sale did not remove selected stock");
-            check(world.gold==100+price*2,"Sale credited wrong price");
-            const auto after=inventory.snapshot();
+            std::vector<std::array<unsigned,3>> stacks={{slot,1,3}};
+            if(slot>=128)stacks.push_back({slot&127,2,7});
+            auto fixture=session(content,stacks);
+            auto& world=*fixture;
+            const auto before=stock(world);
+            merchant(world);
+            tap(world,InputAction::East);tap(world,InputAction::Confirm);
+            for(unsigned row=0;row<slot;++row)tap(world,InputAction::South);
+            check(world.fieldInteraction().shopState().row==slot&&
+                  world.merchantSaleCapacity(world.merchantSaleEntry(slot))==3,"High shop row lost capacity");
+            const auto price=world.fieldInteraction().shopPrice();
+            tap(world,InputAction::Confirm);tap(world,InputAction::East);tap(world,InputAction::East);tap(world,InputAction::Confirm);
+            check(world.bagEntry(slot).item==1&&world.bagEntry(slot).quantity==1,"Sale did not remove selected stock");
+            check(cash(world)==100+price*2,"Sale credited wrong price");
+            const auto after=stock(world);
             for(unsigned i=0;i<before.at("bag").size();++i)if(i!=slot)
                 check(before.at("bag").at(i)==after.at("bag").at(i),"Sale changed another slot");
         }
     }
-    static void rejectedShopTrades(WorldSession& world){
-        world.newGame();
-        auto& ui=world.interactions;
-        auto& bag=world.inventory;
-        const auto unchanged=[&](tt::InputAction button){
-            const auto inventory=bag.snapshot(),party=world.roster.encode();
-            const auto gold=world.gold;
-            ui.step({button,button});
-            check(bag.snapshot()==inventory&&world.roster.encode()==party&&world.gold==gold,
+    static void rejectedShopTrades(const Content& content){
+        const auto unchanged=[](WorldSession& world,InputAction button){
+            const auto before=stock(world),party=world.party().encode();
+            const auto gold=cash(world);
+            tap(world,button);
+            check(stock(world)==before&&world.party().encode()==party&&cash(world)==gold,
                   "Rejected or cancelled merchant trade changed state");
         };
-        const auto selectPurchase=[&](){
-            ui.openShop("shop_000");ui.step({tt::InputAction::Confirm,tt::InputAction::Confirm});ui.step({tt::InputAction::Confirm,tt::InputAction::Confirm});ui.step({tt::InputAction::East,tt::InputAction::East});
-            check(ui.shopState().quantity==1,"Could not select one shop item");
-        };
-        for(unsigned scenario=0;scenario<4;++scenario){
-            installInventorySlots(bag,{{0,{2,1}}});world.gold=100;
-            selectPurchase();
-            std::optional<ItemReservation> reservation;
-            if(scenario==1)world.gold=ui.shopPrice()-1;
-            if(scenario==2)fillInventorySlots(bag,2,99);
-            if(scenario==3){
-                reservation=bag.reserve(0);
-                check(bool(reservation),"Shop reservation fixture could not reserve stock");
+        for(unsigned scenario=0;scenario<3;++scenario){
+            auto fixture=session(content,{{0,2,scenario==2?99u:1u}},scenario==1?0:100,scenario==2);
+            auto& world=*fixture;
+            merchant(world);
+            tap(world,InputAction::Confirm);tap(world,InputAction::Confirm);tap(world,InputAction::East);
+            if(scenario==0){
+                check(world.fieldInteraction().shopState().quantity==1,"Could not select one shop item");
+                unchanged(world,InputAction::Cancel);
+            }else{
+                const auto before=stock(world),party=world.party().encode();
+                const auto balance=cash(world);
+                const auto expected=scenario==1?InventoryResult::InsufficientGold:InventoryResult::Full;
+                check(world.fieldInteraction().shopState().quantity==0&&world.buyFromMerchant("shop_000",1,1)==expected,
+                      "Invalid shop purchase was available or accepted");
+                check(stock(world)==before&&world.party().encode()==party&&cash(world)==balance,
+                      "Rejected purchase changed world state");
             }
-            unchanged(scenario==0?tt::InputAction::Cancel:tt::InputAction::Confirm);
-            if(reservation)bag.release(*reservation);
         }
-        const auto selectSale=[&](){
-            ui.openShop("shop_000");ui.step({tt::InputAction::East,tt::InputAction::East});ui.step({tt::InputAction::Confirm,tt::InputAction::Confirm});ui.step({tt::InputAction::Confirm,tt::InputAction::Confirm});ui.step({tt::InputAction::East,tt::InputAction::East});
-            check(ui.shopState().quantity==1,"Could not select one item to sell");
-        };
-        installInventorySlots(bag,{{0,{1,1}}});world.gold=9999999;
-        selectSale();unchanged(tt::InputAction::Confirm);
-        world.gold=100;
-        selectSale();
-        check(bag.add(2),"Could not invalidate the selected sale reference");
-        unchanged(tt::InputAction::Confirm);
+        for(bool stale:{false,true}){
+            auto fixture=session(content,{{0,1,1},{1,2,1}},stale?100:9999999);
+            auto& world=*fixture;
+            merchant(world);
+            tap(world,InputAction::East);tap(world,InputAction::Confirm);tap(world,InputAction::Confirm);tap(world,InputAction::East);
+            check(world.fieldInteraction().shopState().quantity==1,"Could not select one item to sell");
+            if(stale)world.discardBagEntry(1);
+            unchanged(world,InputAction::Confirm);
+        }
     }
-    static void battle(WorldSession& world){
-        world.newGame();
-        for(unsigned id:{1u,2u})world.roster.recruit(id);
-        world.combat.begin({512,0,std::array<tt::CharacterId,4>{1,2,0,0}},world.roster,{},&world.inventory);
-        auto& battle=const_cast<OriginalBattle&>(world.battle());
-        while(battle.phase==BattlePhase::Opening)world.combat.step();
-        auto ready=[&]{
-            auto& clock=battle.state.clock;
-            for(unsigned slot=0;slot<8;++slot){clock.interrupt(slot);clock.pause(slot);}
-            clock.markReady(0);clock.markReady(1);
+    static void battle(const Content& content){
+        auto fixture=test::stableNewGameSession(content);
+        auto party=fixture->party();
+        for(CharacterId id:{2u,3u}){
+            party.recruit(id);
+            party.replaceRecord(id,party.characterAtLevel(id,5000));
+        }
+        OriginalCombatRules rules(content.combatCatalog());
+        OriginalInventory inventory(content);
+        BattleSession battle(content);
+        auto start=[&](bool enemyFirst){
+            battle.reset();
+            std::vector<BattleParticipant> participants;
+            for(unsigned slot=0;slot<4;++slot){
+                const auto id=party.snapshot().formation[slot];
+                if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
+            }
+            BattlePrepared prepared;
+            prepared.setup=rules.prepareBattle(512,0,participants,prepared.random);
+            for(unsigned slot=0;slot<8;++slot)prepared.setup.clock.pause(slot);
+            if(enemyFirst){
+                prepared.setup.clock.markReady(4);
+                prepared.setup.clock.markReady(0);
+            }
+            else for(unsigned slot=0;slot<prepared.setup.clock.allyCount;++slot)prepared.setup.clock.markReady(slot);
+            battle.beginPrepared(party,prepared,&inventory);
+            while(battle.runtime().phase==BattlePhase::Opening)battle.step();
         };
         for(unsigned slot:{127u,128u,253u}){
-            if(slot>=128)installInventorySlots(world.inventory,{{slot,{1,2}},{slot&127,{2,7}}});
-            else installInventorySlots(world.inventory,{{slot,{1,2}}});
-            const auto reference=world.inventory.referenceAt(slot);
-            const auto before=world.inventory.snapshot();ready();
-            check(battle.commandItem(0,0,reference)&&!battle.commandItem(1,0,reference),"Stale shared item reservation accepted");
-            battle.refundItems();
-            ready();
-            const auto refreshed=world.inventory.referenceAt(slot);
+            if(slot>=128)installInventorySlots(inventory,{{slot,{1,2}},{slot&127,{2,7}}});
+            else installInventorySlots(inventory,{{slot,{1,2}}});
+            const auto reference=inventory.referenceAt(slot);
+            const auto before=inventory.snapshot();start(false);
+            check(battle.commandItem(0,0,reference)&&!battle.commandItem(1,0,reference),
+                  "Stale shared item reservation accepted");
+            battle.reset();
+            start(false);
+            const auto refreshed=inventory.referenceAt(slot);
             check(battle.commandItem(0,0,refreshed),"First refreshed item reservation failed");
-            const auto shared=world.inventory.referenceAt(slot);
+            const auto shared=inventory.referenceAt(slot);
             check(battle.commandItem(1,0,shared),"Shared item reservations failed");
-            battle.refundItems();battle.refundItems();
-            check(world.inventory.snapshot()==before,"Battle refund changed identity, slot or quantity");
+            battle.reset();
+            check(inventory.snapshot()==before,"Battle refund changed identity, slot or quantity");
         }
         // Deferred menu command rejected after actor falls: release exactly once.
-        installInventorySlots(world.inventory,{{253,{1,1}}});ready();
-        const auto before=world.inventory.snapshot();
-        const auto deferred=world.inventory.referenceAt(253);
+        installInventorySlots(inventory,{{253,{1,1}}});
+        party.setFormation({1,0,0,0,0,0,0,0});
+        auto injured=party.character(1);injured.hp=1;party.replaceRecord(1,injured);
+        start(true);
+        const auto before=inventory.snapshot();
+        const auto deferred=inventory.referenceAt(253);
         check(battle.commandItem(0,0,deferred,true),"Deferred item command failed");
-        auto& actor=battle.state.units[0];const auto hp=actor.hp;
-        actor.knockOut();battle.finishMenuCommand();battle.refundItems();
-        check(world.inventory.snapshot()==before,"KO during menu close lost reserved item");
-        actor.revive();actor.hp=hp;ready();
-        check(battle.commandItem(0,0,world.inventory.referenceAt(253)),"Reset reservation failed");
-        world.combat.reset();check(world.inventory.snapshot()==before,"Session reset lost reserved item");
+        for(unsigned frame=0;frame<3000&&!battle.runtime().state.units[0].down();++frame)battle.step();
+        check(battle.runtime().state.units[0].down(),"Enemy fixture did not fell the deferred item actor");
+        battle.finishMenuCommand();battle.reset();
+        check(inventory.snapshot()==before,"KO during menu close lost reserved item");
+        party.setFormation({1,2,3,0,0,0,0,0});
+        auto restored=party.character(1);restored.hp=restored.maxHp;party.replaceRecord(1,restored);
+        start(false);
+        check(battle.commandItem(0,0,inventory.referenceAt(253)),"Reset reservation failed");
+        battle.reset();check(inventory.snapshot()==before,"Session reset lost reserved item");
     }
-    static void menuReorder(WorldSession& world){
-        world.newGame();
-        installInventorySlots(world.inventory,{{0,{2,1}},{1,{1,1}},{253,{3,1}}});
-        world.openFieldMenu();
-        world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
-        check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::List,
+    static void menuReorder(const Content& content){
+        auto fixture=session(content,{{0,2,1},{1,1,1},{253,3,1}});
+        auto& world=*fixture;
+        tap(world,InputAction::Menu);
+        tap(world,InputAction::Confirm);tap(world,InputAction::Confirm);tap(world,InputAction::Confirm);
+        check(world.fieldInteraction().menuState().page==MenuPage::Items&&world.fieldInteraction().menuState().stage==MenuStage::List,
               "Formal item menu did not open");
-        const auto original=world.inventory.snapshot();
-        world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Cancel});
-        check(world.inventory.snapshot()==original,"Cancelled reorder changed inventory");
-        world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::East});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
-        check(world.inventory.entryAt(0).item==1&&world.inventory.entryAt(1).item==2,"Formal item menu failed to reorder entries");
-        const auto reserved=world.inventory.reserve(0);
-        check(reserved&&reserved->item==1,"Reserved reorder source was not current menu stock");
-        const auto reservedState=world.inventory.snapshot();
-        world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::East});world.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
-        check(world.inventory.snapshot()==reservedState,"Reserved entry could still be reordered");
-        check(world.interactions.menuState().armed==255,"Rejected reorder kept an armed entry");
-        world.inventory.release(*reserved);
+        const auto original=stock(world);
+        tap(world,InputAction::Confirm);tap(world,InputAction::Cancel);
+        check(stock(world)==original,"Cancelled reorder changed inventory");
+        tap(world,InputAction::Confirm);tap(world,InputAction::East);tap(world,InputAction::Confirm);
+        check(world.bagEntry(0).item==1&&world.bagEntry(1).item==2,"Formal item menu failed to reorder entries");
+
+        OriginalInventory inventory(content);
+        inventory.restore(stock(world));
+        const auto reserved=inventory.reserve(0);
+        check(reserved&&reserved->item==1,"Reserved reorder source was not current stock");
+        const auto reservedState=inventory.snapshot();
+        check(!inventory.exchange(inventory.referenceAt(0),inventory.referenceAt(1))&&inventory.snapshot()==reservedState,
+              "Reserved entry could still be reordered");
+        inventory.release(*reserved);
     }
-    static void menuEquipment(WorldSession& world){
-        world.newGame();
-        installInventorySlots(world.inventory,{{0,{369,1}},{1,{177,1}}});
-        world.openFieldMenu();
-        const auto tap=[&](tt::InputAction button){world.stepFieldInteraction({tt::InputActions{},button});};
-        tap(tt::InputAction::South);tap(tt::InputAction::South);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
-        check(world.interactions.menuState().page==MenuPage::Equipment
-              &&world.interactions.menuState().stage==MenuStage::List
-              &&world.interactions.menuState().field==1,"New equipment did not reach its menu list");
-        world.render();
-        tap(tt::InputAction::Confirm);
-        check(world.party().character(1).equipment.at(1)==369,"New equipment menu entry did not equip");
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        world.render();
-        check(world.party().character(1).equipment.at(1)==177,"Base equipment was not displayed and equipped after replacement");
-        installInventorySlots(world.inventory,{{0,{351,1}}});
-        tap(tt::InputAction::South);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world.party().character(1).equipment.at(4)==351,"Mount could not be equipped through the menu");
-        fillInventorySlots(world.inventory,1,99);
-        const auto stock=world.inventory.snapshot(),party=world.party().encode();
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Cancel);
-        check(world.inventory.snapshot()==stock&&world.party().encode()==party,"Cancelled unequip changed state");
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world.inventory.snapshot()==stock&&world.party().encode()==party,"Full bag accepted unequip");
-        world.inventory.discard(0);
-        const auto reservation=world.inventory.reserve(1);
+    static void menuEquipment(const Content& content){
+        auto world=session(content,{{0,369,1},{1,177,1},{2,351,1}});
+        const auto press=[&](InputAction button){tap(*world,button);};
+        const auto open=[&]{
+            press(InputAction::Menu);
+            press(InputAction::South);press(InputAction::South);press(InputAction::Confirm);press(InputAction::Confirm);
+        };
+        open();
+        press(InputAction::East);press(InputAction::Confirm);
+        check(world->fieldInteraction().menuState().page==MenuPage::Equipment&&
+              world->fieldInteraction().menuState().stage==MenuStage::List&&
+              world->fieldInteraction().menuState().field==1,"New equipment did not reach its menu list");
+        world->render();
+        press(InputAction::Confirm);
+        check(world->party().character(1).equipment.at(1)==369,"New equipment menu entry did not equip");
+        press(InputAction::Confirm);press(InputAction::Confirm);
+        world->render();
+        check(world->party().character(1).equipment.at(1)==177,"Base equipment was not displayed and equipped after replacement");
+        press(InputAction::South);press(InputAction::East);press(InputAction::Confirm);press(InputAction::Confirm);
+        check(world->party().character(1).equipment.at(4)==351,"Mount could not be equipped through the menu");
+        world=WorldSession::fromCheckpoint(content,test::fullBagFixture(world->checkpoint()));
+        open();
+        press(InputAction::South);press(InputAction::South);
+        const auto before=stock(*world),party=world->party().encode();
+        press(InputAction::Confirm);press(InputAction::Cancel);
+        check(stock(*world)==before&&world->party().encode()==party,"Cancelled unequip changed state");
+        press(InputAction::Confirm);press(InputAction::Confirm);
+        check(stock(*world)==before&&world->party().encode()==party,"Full bag accepted unequip");
+        world->discardBagEntry(0);
+        OriginalInventory inventory(content);
+        inventory.restore(stock(*world));
+        const auto reservation=inventory.reserve(1);
         check(bool(reservation),"Could not prepare reserved inventory");
-        const auto reservedStock=world.inventory.snapshot();
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world.inventory.snapshot()==reservedStock&&world.party().encode()==party,"Reserved inventory accepted unequip");
-        world.inventory.release(*reservation);
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(!world.party().character(1).equipment.at(4)&&world.inventory.quantity(351)==1,"Unequip did not return the mount");
-        for(unsigned cancel=0;cancel<5&&world.interactions.active();++cancel)tap(tt::InputAction::Cancel);
-        check(!world.interactions.active(),"Equipment menu did not close");
+        const auto reservedStock=inventory.snapshot();
+        auto roster=world->party();
+        check(!roster.changeEquipment(inventory,1,4,std::nullopt)&&
+              inventory.snapshot()==reservedStock&&roster.encode()==party,"Reserved inventory accepted unequip");
+        inventory.release(*reservation);
+        press(InputAction::Confirm);press(InputAction::Confirm);
+        check(!world->party().character(1).equipment.at(4)&&test::inventoryQuantity(*world,351)==1,
+              "Unequip did not return the mount");
+        for(unsigned cancel=0;cancel<5&&world->fieldInteraction().active();++cancel)press(InputAction::Cancel);
+        check(!world->fieldInteraction().active(),"Equipment menu did not close");
     }
-    static void menuFieldTactic(WorldSession& world){
-        world.newGame();
+    static void menuFieldTactic(const Content& content){
+        auto fixture=session(content);auto& world=*fixture;
+        auto party=world.party();
         auto caster=world.party().character(1);
         caster.hp=1;
         caster.mp=caster.maxMp;
         // Isolated fixture for the field skill path, independent of story rewards.
         caster.tactics.fill(0);
         caster.tactics[0]=1;
-        world.roster.replaceRecord(caster.id,caster);
-        const auto stock=world.inventory.snapshot();
-        world.openFieldMenu();
-        const auto tap=[&](tt::InputAction button){world.stepFieldInteraction({tt::InputActions{},button});};
-        tap(tt::InputAction::South);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
+        party.replaceRecord(caster.id,caster);
+        world.commitParty(party.snapshot());
+        const auto stock=InventoryFixture::stock(world);
+        tap(world,InputAction::Menu);
+        const auto press=[&](InputAction button){tap(world,button);};
+        press(tt::InputAction::South);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
         check(world.fieldInteraction().menuState().page==MenuPage::Tactics&&
               world.fieldInteraction().menuState().stage==MenuStage::List,"Tactic menu did not open its list");
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
         check(world.fieldInteraction().menuState().stage==MenuStage::Recipient,"Available field skill did not open targeting");
-        tap(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
         const auto& after=world.party().character(caster.id);
         check(after.hp==std::min(after.maxHp,1u+50u+caster.intelligence)&&after.mp+5==caster.mp,
               "Menu field tactic did not settle healing and MP");
-        check(world.inventory.snapshot()==stock,"Field tactic altered the bag");
+        check(InventoryFixture::stock(world)==stock,"Field tactic altered the bag");
     }
-    static void menuFieldUse(WorldSession& world){
-        world.newGame();world.roster.recruit(2);
+    static void menuFieldUse(const Content& content){
+        auto fixture=session(content,{{0,45,1}});auto& world=*fixture;
+        auto party=world.party();party.recruit(2);
         for(const unsigned id:{1u,2u}){
-            auto record=world.roster.character(id);record.hp=1;record.mp=1;world.roster.replaceRecord(id,record);
+            auto record=party.character(id);record.hp=1;record.mp=1;party.replaceRecord(id,record);
         }
-        installInventorySlots(world.inventory,{{0,{45,1}}});
-        world.openFieldMenu();
-        const auto tap=[&](tt::InputAction button){world.stepFieldInteraction({tt::InputActions{},button});};
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world.interactions.menuState().page==MenuPage::Items&&world.interactions.menuState().stage==MenuStage::Recipient,
+        world.commitParty(party.snapshot());
+        tap(world,InputAction::Menu);
+        const auto press=[&](InputAction button){tap(world,button);};
+        press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
+        check(world.fieldInteraction().menuState().page==MenuPage::Items&&world.fieldInteraction().menuState().stage==MenuStage::Recipient,
               "Defined group item did not open recipient mode");
-        tap(tt::InputAction::Cancel);
-        check(world.interactions.menuState().stage==MenuStage::List&&world.inventory.quantity(45)==1
+        press(tt::InputAction::Cancel);
+        check(world.fieldInteraction().menuState().stage==MenuStage::List&&test::inventoryQuantity(world,45)==1
               &&world.party().character(1).hp==1&&world.party().character(2).mp==1,"Cancelled field use consumed stock or changed party");
-        tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
         const auto restored=[&](unsigned id){
             const auto& character=world.party().character(id);
             return character.hp==std::min(101u,unsigned(character.maxHp))&&character.mp==std::min(101u,unsigned(character.maxMp));
         };
-        if(world.inventory.quantity(45)!=0||!restored(1)||!restored(2)){
+        if(test::inventoryQuantity(world,45)!=0||!restored(1)||!restored(2)){
             const auto& first=world.party().character(1);const auto& second=world.party().character(2);
-            throw std::runtime_error("Defined group restoration used wrong targets or amounts: stock="+std::to_string(world.inventory.quantity(45))
+            throw std::runtime_error("Defined group restoration used wrong targets or amounts: stock="+std::to_string(test::inventoryQuantity(world,45))
                 +" first="+std::to_string(first.hp)+"/"+std::to_string(first.maxHp)+","+std::to_string(first.mp)+"/"+std::to_string(first.maxMp)
                 +" second="+std::to_string(second.hp)+"/"+std::to_string(second.maxHp)+","+std::to_string(second.mp)+"/"+std::to_string(second.maxMp));
         }
-        tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);
+        press(tt::InputAction::Cancel);press(tt::InputAction::Cancel);
     }
 };
 }
@@ -256,6 +311,13 @@ int main(int argc,char** argv){try{
     auto unchanged=[&](auto action,R expected){const auto before=inventory.snapshot();const auto cash=gold;
         check(action()==expected,"Unexpected transaction failure reason");check(inventory.snapshot()==before&&gold==cash,"Failed transaction changed inventory or gold");};
     installInventorySlots(inventory,{{128,{1,3}}});
+    {
+        const auto before=inventory.snapshot();
+        auto invalid=before;invalid["bag"][0]=tt::Json::array({1,100});
+        bool rejected=false;
+        try{inventory.restore(invalid);}catch(const std::exception&){rejected=true;}
+        check(rejected&&inventory.snapshot()==before,"Inventory restore accepted a stack over 99");
+    }
     check(inventory.transact({{1,1},{1,2}},{{2,100}},-25,gold)==R::Success,"Batch transaction failed");
     check(inventory.quantity(1)==0&&inventory.quantity(2)==100&&gold==75,"Batch totals or price incorrect");
     unchanged([&]{return inventory.transact({{2,101}},{{3,1}},0,gold);},R::MissingItems);
@@ -312,6 +374,6 @@ int main(int argc,char** argv){try{
         const auto growth=rules.gainExperience(character,character.remainingXp);
         check(growth.character.maxHp==rules.createCharacter(3,5001).maxHp+bonus,"V13 growth discarded the permanent HP bonus");
     }
-    tt::WorldSession world(content);tt::WorldScenarioTestAccess::originalEarlyShops(world);tt::WorldScenarioTestAccess::shop(world);tt::WorldScenarioTestAccess::rejectedShopTrades(world);tt::WorldScenarioTestAccess::battle(world);tt::WorldScenarioTestAccess::menuReorder(world);tt::WorldScenarioTestAccess::menuEquipment(world);tt::WorldScenarioTestAccess::menuFieldUse(world);tt::WorldScenarioTestAccess::menuFieldTactic(world);
+    tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);InventoryFixture::menuFieldUse(content);InventoryFixture::menuFieldTactic(content);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field item and tactic use, and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

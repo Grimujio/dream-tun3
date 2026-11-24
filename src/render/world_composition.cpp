@@ -11,8 +11,8 @@ std::vector<uint32_t> WorldSession::render(){
     if(flow==Flow::Defeat)return std::vector<uint32_t>(320*224,0);
     if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
     if(flow==Flow::Narration)return narration.render(content);
-    if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(*this);
-    if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(*this);
+    if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(menuPresentation());
+    if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(shopPresentation());
     if(battling())return interfaceView.battle(combat.runtime(),battleInput.state());
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift=characterPaletteShift;options.palette=livePalette;
@@ -77,7 +77,7 @@ std::vector<uint32_t> WorldSession::render(){
         if(dialogue.choice){int cx=(frame&15)>7?36:32,cy=176+selector*16;if(dialogue.placement&1)cy-=144;for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,value=choiceArt.at(tile*32+(y%8)*4+(x%8)/2);value=x&1?value&15:value>>4;if(value)put(cx+int(x),cy+int(y),2,value);}}
     }
     if(interactions.current().kind==WorldInteractionKind::Treasure || interactions.current().kind==WorldInteractionKind::TacticRecipient)
-        interfaceView.treasure(*this,pixels,frameArt,choiceArt);
+        interfaceView.treasure(treasurePresentation(),pixels,frameArt,choiceArt);
     return pixels;
 }
 }

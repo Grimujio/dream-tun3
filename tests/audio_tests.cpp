@@ -9,12 +9,6 @@
 #include <stdexcept>
 #include <vector>
 namespace {void check(bool c,const char* m){if(!c)throw std::runtime_error(m);}void word(std::ofstream& f,uint32_t v,unsigned n){for(unsigned i=0;i<n;++i)f.put(char(v>>(i*8)));}}
-namespace tt {
-struct WorldScenarioTestAccess {
-    static std::vector<PlaybackRequest>& audio(WorldSession& w){return w.audioRequests;}
-    static void request(WorldSession& w,PlaybackRequest request){w.requestAudio(request);}
-};
-}
 int main(int argc,char** argv){try{
     const auto testOutput=tt::fs::u8path(argv[argc-1]);tt::fs::create_directories(testOutput);
     tt::fs::path content=argc>1?argv[1]:"content";tt::Content data(content);const tt::ResourceBundle resources(data);
@@ -72,11 +66,20 @@ int main(int argc,char** argv){try{
     audio.stop();std::fill(pcm.begin(),pcm.end(),1);audio.render(pcm.data(),100);check(std::all_of(pcm.begin(),pcm.begin()+200,[](auto x){return x==0;}),"Stopped music not silent");
     tt::WorldSession world(data);world.newGame();const auto& events=resources.json("original_events.json");
     const unsigned openingMusic=events.at("map_music").at(std::to_string(world.observe().at("map").get<unsigned>()));
-    auto& queue=tt::WorldScenarioTestAccess::audio(world);
+    // Audio is published through the authored event vocabulary and read back
+    // through the session's public audio port.
+    const auto request=[&](const tt::Json& instruction){std::string next;world.executeEventAction(instruction,0,next);};
+    auto queue=world.drainAudio();
     check(world.observe().at("music")==int(openingMusic)&&queue==std::vector<tt::PlaybackRequest>{tt::MusicId(openingMusic)},"New game omitted or duplicated its opening map music");
     audio.stop();audio.play(std::get<tt::MusicId>(queue.front()));audio.render(pcm.data(),unsigned(pcm.size()/2));
     check(std::count_if(pcm.begin(),pcm.end(),[](int16_t sample){return sample!=0;})>1000,"Opening map music is silent");
-    queue.clear();tt::WorldScenarioTestAccess::request(world,tt::MusicId(4));tt::WorldScenarioTestAccess::request(world,tt::MusicId(4));check(queue.size()==2,"Repeated music request was lost");tt::WorldScenarioTestAccess::request(world,tt::SoundId::Progress);check(world.observe().at("music")==4&&queue.size()==3,"Sound effect replaced current music");for(unsigned i=0;i<1000;++i)tt::WorldScenarioTestAccess::request(world,tt::SoundId::Progress);check(queue.size()==256,"Undrained audio queue not bounded");
+    world.drainAudio();request({{"op","music"},{"value",4}});request({{"op","music"},{"value",4}});
+    queue=world.drainAudio();check(queue.size()==2,"Repeated music request was lost");
+    request({{"op","sound"},{"value",unsigned(tt::SoundId::Progress)}});
+    const auto mixed=world.drainAudio();
+    check(world.observe().at("music")==4&&mixed.size()==1&&std::get<tt::SoundId>(mixed.front())==tt::SoundId::Progress,"Sound effect replaced current music");
+    for(unsigned i=0;i<1000;++i)request({{"op","sound"},{"value",unsigned(tt::SoundId::Progress)}});
+    check(world.drainAudio().size()==256,"Undrained audio queue not bounded");
     std::set<unsigned> requiredMusic{0x13};
     for(const auto& item:events.at("map_music").items())requiredMusic.insert(item.value().get<unsigned>());
     for(const auto& node:events.at("nodes").items())if(node.value().at("op")=="music")requiredMusic.insert(node.value().at("value").get<unsigned>());

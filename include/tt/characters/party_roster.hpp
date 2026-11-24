@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_combat.hpp"
+#include "tt/original_inventory.hpp"
 #include "tt/core/content.hpp"
 #include <memory>
 #include <set>
@@ -26,12 +26,17 @@ public:
     const PartySnapshot& snapshot() const {return state;}
     bool inParty(CharacterId id) const;
     const OriginalCharacter& character(CharacterId id) const;
+    // The permanent record for a character rebuilt at an explicit level. The
+    // definition owns the starting equipment; the roster owns the record.
+    OriginalCharacter characterAtLevel(CharacterId id,uint64_t level) const;
     bool isRear(CharacterId id) const;
     std::vector<CharacterId> activeMembers() const;
     std::vector<CharacterId> reserveMembers() const;
 
     RecruitmentResult recruit(CharacterId id);
     void replaceRecord(CharacterId id,const OriginalCharacter& record);
+    bool changeEquipment(OriginalInventory& inventory,CharacterId id,unsigned field,
+                         std::optional<InventoryEntryReference> replacement);
     void setRear(CharacterId id,bool rear);
     void setFormation(const std::array<CharacterId,8>& formation);
     void exchange(size_t first,size_t second);
@@ -42,6 +47,8 @@ public:
     void decode(const Json& document);
     void saveFile(const fs::path& file) const;
     void loadFile(const fs::path& file);
+    unsigned equippedMountCount(unsigned item) const;
+    bool consumeEquippedMounts(const std::vector<ItemAmount>& mounts);
 private:
     std::shared_ptr<const OriginalCombatRules> rules;
     PartySnapshot state;

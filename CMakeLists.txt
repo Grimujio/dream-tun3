@@ -60,6 +60,7 @@ add_library(tunshi_core
   src/content/text.cpp
   src/content/character_resources.cpp
   src/content/combat_catalog.cpp
+  src/content/interface_assets.cpp
   src/characters/catalog.cpp
   src/characters/catalog_source.cpp
   src/characters/progression.cpp
@@ -79,6 +80,9 @@ add_library(tunshi_core
   src/render/world_composition.cpp
   src/render/interface_view.cpp
   src/ui/field_interaction.cpp
+  src/ui/menu_model.cpp
+  src/ui/shop_model.cpp
+  src/ui/treasure_model.cpp
   src/ui/battle_interaction.cpp
   src/ui/menu.cpp
   src/ui/shop.cpp
@@ -126,6 +130,7 @@ add_library(tunshi_core
   src/rules/combat_settlement.cpp
   src/rules/combat_spells.cpp
   src/rules/combat_effects.cpp
+  src/rules/combat_traits.cpp
   src/rules/combat_targets.cpp
   src/inventory/inventory.cpp
   src/inventory/economy.cpp
@@ -314,6 +319,12 @@ if(BUILD_TESTING)
     target_link_options(battle_interaction_tests PRIVATE -static)
   endif()
   add_test(NAME battle_interaction COMMAND battle_interaction_tests "${test_content}" "test-output/battle-interaction")
+  add_executable(battle_traits_tests tests/battle_traits_tests.cpp)
+  target_link_libraries(battle_traits_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(battle_traits_tests PRIVATE -static)
+  endif()
+  add_test(NAME battle_traits COMMAND battle_traits_tests "${test_content}")
   if(TUNSHI_RESOURCE_TOOL_TESTS)
     set(resource_test_tmp "${CMAKE_CURRENT_BINARY_DIR}/test-output/resource-tools")
     file(MAKE_DIRECTORY "${resource_test_tmp}")

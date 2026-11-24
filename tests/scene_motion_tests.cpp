@@ -1,5 +1,7 @@
 #include "tt/world/session.hpp"
 #include "source_fixture_bundle.hpp"
+#include "story_checkpoint_fixture.hpp"
+#include "tt/content/audio_requests.hpp"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -16,21 +18,17 @@ tt::SceneActor actor(std::string name,int x,int y,uint8_t pose=16){
 }
 }
 
-namespace tt {
-// Constructed domain fixtures; they do not represent a gameplay route.
-struct WorldScenarioTestAccess {
-    static void fixture(WorldSession& world){
-        world.newGame();
-        world.eventRunning=false;world.pendingEvent.reset();world.fadeMode=0;
-        world.instances.clear();world.motion.cancel();world.pendingMotion.reset();
-        world.scriptedWalk.reset();world.walkSpeed=2;
-        world.freezeWalkAnimation=false;world.disabledAnimationRoles.clear();
-        auto hero=actor("hero",32,32);hero.followsParty=true;world.instances.place(std::move(hero));
-        world.instances.place(actor("guide",32,64));
-        world.storyActorNames={"hero","guide","later"};
+namespace {
+using namespace tt;
+struct MotionFixture {
+    static void stage(WorldSession& world,const char* role,int x,int y){
+        action(world,{{"op","stage_roles"},{"actors",Json::array({{{"actor",role},
+            {"reference",{{"kind","npc"},{"id",1}}},{"position",{x,y,16}},
+            {"facing",255},{"conversation",""}}})}});
     }
-    static bool ownsHero(WorldSession& world){
-        return world.storyActorNames.count("hero")&&world.instances.actor("hero").source==SceneActorSource::Story;
+    static bool moving(const WorldSession& world){
+        const auto state=world.observe().at("motion");
+        return state.at("status")==unsigned(SceneMotionStatus::Running)||!state.at("pending").empty();
     }
     static void action(WorldSession& world,const Json& instruction){
         bool immediate=false;check(world.executeSceneAction(instruction,immediate),"Action has no scene executor");
@@ -38,56 +36,57 @@ struct WorldScenarioTestAccess {
     static void event(WorldSession& world,const Json& instruction){
         std::string next;check(world.executeEventAction(instruction,instruction.value("value",0u),next),"Action has no shared executor");
     }
-    static const std::set<std::string>& objects(const WorldSession& world){return world.visibleSceneObjects;}
+    static auto objects(const WorldSession& world){return world.observe().at("visible_scene_objects").get<std::set<std::string>>();}
     static void participants(WorldSession& world){
         const Json placement={{"op","place_actor"},{"actor","inline.probe"},
             {"reference",{{"kind","npc"},{"id",1}}},{"position",{32,64,0}}};
         const auto declaration=[&](bool when){return Json{{"when",when},{"operation",placement}};};
         world.applySceneParticipants({{"participants",Json::array({declaration(false)})}});
-        check(!world.instances.contains("inline.probe"),"False inline condition placed an actor");
+        check(!world.sceneActors().contains("inline.probe"),"False inline condition placed an actor");
         world.applySceneParticipants({{"participants",Json::array({declaration(true)})}});
-        check(world.instances.contains("inline.probe"),"Inline participants were not placed");
+        check(world.sceneActors().contains("inline.probe"),"Inline participants were not placed");
         move(world,"grid","hero",5,4,12);
         world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",{{"op","move_actor"},{"actor","inline.probe"},{"position",{3,2,4}}}}}})}});
-        check(world.pendingMotion&&world.pendingMotion->targets.size()==2,"Inline movement did not extend the current batch");
-        const auto before=world.instances.encode();const auto count=world.pendingMotion->targets.size();
+        check(world.observe().at("motion").at("pending").size()==2,"Inline movement did not extend the current batch");
+        const auto before=world.sceneActors().encode();const auto count=world.observe().at("motion").at("pending").size();
         auto bad=placement;bad["reference"]["kind"]="missing";
         rejects([&]{world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",bad}}})}});});
-        check(world.instances.encode()==before&&world.pendingMotion->targets.size()==count,"Rejected inline placement changed cast or pending movement");
-        finish(world);world.clearStoryActors();
-        check(!world.instances.contains("inline.probe"),"Inline participants outlived scene cleanup");
+        check(world.sceneActors().encode()==before&&world.observe().at("motion").at("pending").size()==count,"Rejected inline placement changed cast or pending movement");
+        finish(world);world.startEvent({"fixture.motion.end",0});world.step();
+        check(!world.sceneActors().contains("inline.probe"),"Inline participants outlived scene cleanup");
     }
-    static void counter(WorldSession& world){
+    static void counter(WorldSession& world,const Content& content){
         const std::string key=u8"主线/循环通道相遇次数";
         event(world,{{"op","set_variable"},{"key",key},{"value",0}});
         const Json condition={{"state",{{"name",key},{"at_least",3}}}};
+        OriginalInventory inventory(content);
         for(unsigned visits=1;visits<=3;++visits){
             event(world,{{"op","increment_variable"},{"key",key},{"value",1}});
-            check(world.campaign.matches(condition,world.roster,world.inventory)==(visits>=3),"Named visit counter threshold changed");
+            check(world.storyProgress().matches(condition,world.party(),inventory)==(visits>=3),"Named visit counter threshold changed");
         }
-        const auto saved=world.campaign.encode();world.campaign.restore(saved);
-        check(world.campaign.encode()==saved,"Named counter did not round trip with campaign state");
+        auto campaign=world.storyProgress();const auto saved=campaign.encode();campaign.restore(saved);
+        check(campaign.encode()==saved,"Named counter did not round trip with campaign state");
         event(world,{{"op","set_variable"},{"key",key},{"value",65535}});
-        const auto before=world.campaign.encode();
+        const auto before=world.storyProgress().encode();
         rejects([&]{event(world,{{"op","increment_variable"},{"key",key},{"value",1}});});
-        check(world.campaign.encode()==before,"Rejected counter overflow changed state");
+        check(world.storyProgress().encode()==before,"Rejected counter overflow changed state");
     }
-    static void progress(WorldSession& world){
-        const auto& flags=world.mapProgress.at("flags");
+    static void progress(WorldSession& world,const Content& content){
+        const auto& flags=ResourceBundle(content).json("map_progress.json").at("flags");
         action(world,{{"op","set_progress"},{"flag",flags.at(0)}});
         action(world,{{"op","set_progress"},{"flag",flags.at(2)}});
         const auto chosen=Json::array({flags.at(0),flags.at(1),flags.at(2)});
         action(world,{{"op","count_progress"},{"flags",chosen},{"sound",0x77}});
-        check(world.selector==2&&world.lastPlayback==tt::PlaybackRequest(tt::SoundId::Progress),"Named progress count or sound changed");
-        const auto before=world.selector;const auto audio=world.audioRequests;
+        check(world.observe().at("selector")==2&&world.observe().at("last_audio")==Json(PlaybackRequest(SoundId::Progress)),"Named progress count or sound changed");
+        const auto before=world.observe();
         rejects([&]{action(world,{{"op","count_progress"},{"flags",{flags.at(0),flags.at(0)}},{"sound",0x77}});});
-        check(world.selector==before&&world.audioRequests==audio,"Rejected progress count mutated output");
+        check(world.observe()==before,"Rejected progress count mutated output");
     }
-    static void drawingOrder(WorldSession& world){
+    static void drawingOrder(const Content& content){
         const std::set<std::string> shown={"map-1792-object-160-192-frame-98","map-1792-object-160-192-frame-99"};
-        const auto commands=world.decorations.commands(1792,0,0,shown);
+        const auto commands=OriginalDecorations(content).commands(1792,0,0,shown);
         check(commands.size()==2&&commands[0][2]==98&&commands[1][2]==99,"Named objects changed overlap precedence");
-        SceneActors actors(world.rules.characterCatalog());
+        SceneActors actors(content.combatCatalog()->characters);
         actors.place(actor("before",0,0));
         actors.place({"formal",SceneActorReference::character(1),{32,32,4,255,{}}});
         actors.place(actor("after",64,64));
@@ -108,15 +107,14 @@ struct WorldScenarioTestAccess {
         action(world,{{"op","move_roles"},{"space",space},{"follow_formation",true},
                       {"paths",Json::array({{{"actor",role},{"position",{x,y,pose}}}})}});
     }
-    static void tick(WorldSession& world){++world.frame;world.updateMotion();}
-    static const ScenePosition& position(const WorldSession& world,const std::string& name){return world.instances.actor(name).position;}
-    static const std::set<std::string>& disabled(const WorldSession& world){return world.disabledAnimationRoles;}
-    static bool frozen(const WorldSession& world){return world.freezeWalkAnimation;}
-    static void placeLater(WorldSession& world){world.instances.place(actor("later",96,64));}
+    static void tick(WorldSession& world){world.step();}
+    static const ScenePosition& position(const WorldSession& world,const std::string& name){return world.sceneActors().actor("role/"+name).position;}
+    static auto disabled(const WorldSession& world){return world.observe().at("animation").at("disabled");}
+    static bool frozen(const WorldSession& world){return world.observe().at("animation").at("frozen").get<bool>();}
     static void finish(WorldSession& world){
         unsigned budget=256;
-        while((world.pendingMotion||world.motion.busy())&&budget--)tick(world);
-        check(!world.pendingMotion&&!world.motion.busy(),"Named movement did not complete");
+        while(moving(world)&&budget--)tick(world);
+        check(!moving(world),"Named movement did not complete");
     }
 };
 }
@@ -125,7 +123,8 @@ int main(int argc,char** argv){try{
     check(argc==3,"Expected current compiled resources and isolated output");
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
     auto events=tt::ResourceBundle(source).json("original_events.json");
-    events["roles"]={"hero","guide","later"};
+    for(const char* role:{"hero","guide","later"})events["roles"].push_back(role);
+    events["nodes"]["fixture.motion.end"]={{"op","end"}};
     events["following_roles"]={"hero"};
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",
         {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}});
@@ -248,8 +247,12 @@ int main(int argc,char** argv){try{
     check(!field.contact&&!field.actors[0].active,"Battle transition did not consume the contacted enemy");
     field.definitions["maps"]["60002"]["objects"][0]["behavior"]="stationary";field.load(60002);field.rng=0;context.eventRunning=true;field.step(context);
     check(field.actors[0].x==96&&!field.actors[0].walking&&field.rng==0,"Stationary object moved or consumed randomness");
-    tt::WorldSession world(content);using Access=tt::WorldScenarioTestAccess;Access::fixture(world);
-    check(Access::ownsHero(world),"Story motion fixture did not own its named actor");
+    auto session=tt::test::stableNewGameSession(content);auto& world=*session;
+    using Access=MotionFixture;
+    Access::stage(world,"hero",32,32);
+    Access::stage(world,"guide",32,64);
+    check(world.sceneActors().forRole(tt::SceneActorSource::Story,"hero")==std::optional<std::string>("role/hero"),
+          "Story motion fixture did not own its named actor");
     Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});
     Access::move(world,"grid","hero",2,1,12);Access::tick(world);
     check(Access::position(world,"hero").pose==16,"World grid policy was not passed to named motion");
@@ -265,14 +268,14 @@ int main(int argc,char** argv){try{
     }
     Access::move(world,"pixel","hero",96,32,8);Access::tick(world);
     check(Access::position(world,"hero").pose==12,"World pixel policy was not passed to named motion");Access::finish(world);
-    Access::placeLater(world);Access::move(world,"pixel","later",128,64,8);Access::tick(world);
+    Access::stage(world,"later",96,64);Access::move(world,"pixel","later",128,64,8);Access::tick(world);
     check(Access::position(world,"later").pose==16,"Policy failed for a role placed after declaration");Access::finish(world);
     Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
     Access::move(world,"pixel","hero",128,32,12);Access::tick(world);
     check(Access::position(world,"hero").pose==12,"Clearing pixel policy did not resume walking animation");Access::finish(world);
     Access::action(world,{{"op","step_actor"},{"actor","hero"},{"direction","south"}});Access::finish(world);
     check(Access::position(world,"hero").y==64&&Access::position(world,"hero").pose==4,"Named scripted step changed direction or distance");
-    Access::counter(world);Access::progress(world);Access::drawingOrder(world);Access::participants(world);
+    Access::counter(world,content);Access::progress(world,content);Access::drawingOrder(content);Access::participants(world);
     const std::string object="map-2308-object-224-136-frame-57";
     Access::event(world,{{"op","scene_object"},{"object",object},{"visible",true}});
     check(Access::objects(world).count(object),"Named object did not become visible");

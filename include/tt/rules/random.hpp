@@ -54,6 +54,7 @@ public:
     unsigned enemyDecision(unsigned count) const;
     unsigned spellTarget(unsigned count) const;
     unsigned effectChanceIndex() const;
+    unsigned traitChanceIndex() const;
     unsigned poisonDamage() const;
     unsigned enemyRecoveryIndex(unsigned count) const;
     uint8_t presentationPhase() const {return sequence;}

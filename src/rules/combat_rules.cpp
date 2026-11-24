@@ -88,7 +88,7 @@ void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,Comba
     result.type=unit.type;
 }
 void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,CombatRandom::Attack samples,
-                                 AttackScratch& result,uint8_t typeSeed,CombatRuleSet mode) const {
+                                 AttackScratch& result,uint8_t typeSeed,CombatRuleSet mode,const DamageModifiers& modifiers) const {
     if(!result.hit)return;
     uint64_t defense=0;
     unsigned element=typeSeed;
@@ -101,6 +101,9 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         defense=enemy(unit.enemyId).defense;
         element=unit.type;
     }
+    // Trait defense pierce applies to the raw defense before every other
+    // defensive modifier.
+    if(modifiers.defensePiercePercent)defense=reduced(defense,modifiers.defensePiercePercent);
     if(element&&result.type){
         if(element>5||result.type>5)throw std::runtime_error("Elemental type out of range");
         const unsigned affinity=catalog->elementalDefense.at(result.type-1).at(element-1);
@@ -123,6 +126,20 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         inflicted=samples.glancingDamage(uint8_t(defenseGap%256));
     }
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
+    // Trait elemental bonus: a fixed portion of the base damage carries the
+    // recorded element and scales with the defender's affinity for it.
+    if(modifiers.bonusElement&&inflicted){
+        if(modifiers.bonusElement>5)throw std::runtime_error("Elemental type out of range");
+        auto bonus=percent(inflicted,modifiers.bonusElementPercent);
+        if(element){
+            const unsigned affinity=catalog->elementalDefense.at(modifiers.bonusElement-1).at(element-1);
+            if(affinity==2)bonus=boosted(bonus,30,mode);
+            else if(affinity)bonus=reduced(bonus,30);
+        }
+        inflicted=checkedAdd(inflicted,bonus);
+    }
+    if(modifiers.finalPercent>0)inflicted=checkedAdd(inflicted,percent(inflicted,unsigned(modifiers.finalPercent)));
+    else if(modifiers.finalPercent<0)inflicted=reduced(inflicted,unsigned(-modifiers.finalPercent));
     result.damage=inflicted;
 }
 unsigned OriginalCombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode) const {

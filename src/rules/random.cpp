@@ -64,6 +64,7 @@ unsigned CombatRandom::formationChoice(unsigned count) const{
 unsigned CombatRandom::enemyDecision(unsigned count) const{return sample(sequence,cadence(),0,count);}
 unsigned CombatRandom::spellTarget(unsigned count) const{return sample(timeline,cadence(),0,count);}
 unsigned CombatRandom::effectChanceIndex() const{return sample(timeline,cadence(),0,20);}
+unsigned CombatRandom::traitChanceIndex() const{return sample(sequence,cadence(),0,20);}
 unsigned CombatRandom::poisonDamage() const{return sample(timeline,cadence(),3,21);}
 unsigned CombatRandom::enemyRecoveryIndex(unsigned count) const{return sample(sequence,cadence(),0,count);}
 bool CombatRandom::Attack::blindStrikeCanHit() const{return (cadence%2)!=0;}

@@ -1,0 +1,32 @@
+#pragma once
+#include "tt/ui/field_state.hpp"
+#include <array>
+#include <optional>
+#include <vector>
+
+namespace tt {
+struct MenuActor {
+    bool present=false,rear=false;
+    uint8_t sprite=0;
+    uint64_t level=0;
+    uint64_t hp=0,maxHp=0,mp=0,maxMp=0;
+    uint64_t strength=0,defense=0,intelligence=0,speed=0;
+    uint64_t xp=0,remainingXp=0;
+    std::vector<uint8_t> tactics;
+    std::array<unsigned,6> equipmentItems{};
+    EquipmentStats equipmentStats;
+    std::vector<unsigned> specialSkills;
+    std::vector<std::optional<InventoryEntryView>> equipmentOptions;
+    std::optional<EquipmentStats> equipmentPreview;
+};
+struct MenuPresentation {
+    MenuState state;
+    uint32_t gold=0,frame=0;
+    std::array<MenuActor,8> actors;
+    std::vector<InventoryEntryView> bagEntries;
+    InventoryEntryView selectedEntry;
+    bool selectedItemGroup=false,selectedTacticGroup=false;
+    std::vector<KeyItemView> keyItems;
+    std::array<std::array<uint8_t,8>,3> recordActors{};
+};
+}

@@ -5,34 +5,32 @@
 #include <queue>
 #include <set>
 
-namespace tt {
-struct WorldScenarioTestAccess {
-    static void prepareLevel99Party(WorldSession& world,const Json& members){
-        auto party=world.roster;
-        if(!members.empty()){
-            std::array<CharacterId,PartyRoster::formationCapacity> order{};
-            if(!members.is_array()||members.size()>order.size())
-                throw std::runtime_error("Invalid staged party");
-            for(size_t seat=0;seat<members.size();++seat){
-                const auto id=members.at(seat).get<CharacterId>();
-                party.recruit(id);
-                order[seat]=id;
-            }
-            party.setFormation(order);
-        }
-        for(auto id:party.activeMembers()){
-            auto character=world.rules.createCharacter(id,99);
-            character.equipment=party.character(id).equipment;
-            party.replaceRecord(id,character);
-        }
-        world.commitPartyChange(party.snapshot());
-    }
-    static void startStory(WorldSession& world,const MapEventTarget& entry){world.startEvent(entry);}
-};
-}
-
 namespace {
 constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
+void prepareVanguardParty(tt::WorldSession& world,const tt::Json& members){
+    // Acceptance fixtures put Guan Yu and Zhang Fei at level 5000 while every
+    // other member keeps the level and attributes the story assigned. The
+    // party domain owns the records and the ordered formation.
+    auto party=world.party();
+    if(!members.empty()){
+        std::array<tt::CharacterId,tt::PartyRoster::formationCapacity> order{};
+        if(!members.is_array()||members.size()>order.size())
+            throw std::runtime_error("Invalid staged party");
+        for(size_t seat=0;seat<members.size();++seat){
+            const auto id=members.at(seat).get<tt::CharacterId>();
+            party.recruit(id);
+            order[seat]=id;
+        }
+        party.setFormation(order);
+    }
+    for(auto id:{tt::CharacterId(2),tt::CharacterId(3)}){
+        if(!party.inParty(id))throw std::runtime_error("Vanguard fixture needs Guan Yu and Zhang Fei");
+        auto character=party.characterAtLevel(id,5000);
+        character.equipment=party.character(id).equipment;
+        party.replaceRecord(id,character);
+    }
+    world.commitParty(party.snapshot());
+}
 tt::InputActions routeActions(const tt::Json& names){
     static const std::map<std::string,tt::InputAction> actions{
         {"north",tt::InputAction::North},{"south",tt::InputAction::South},
@@ -66,7 +64,7 @@ struct Route {
     std::set<std::string> observedNodes;
     std::vector<std::string> stagedEntries;
     unsigned frames=0,limit;
-    bool usedB=false,usedBNavigation=false,level99Party=false;
+    bool usedB=false,usedBNavigation=false,vanguardParty=false;
     const bool requireEnding;
     std::string leaderRole,lastNode;
     Route(const tt::Content& content,unsigned maximum,bool endingRequired):world(content),limit(maximum),requireEnding(endingRequired){
@@ -307,21 +305,18 @@ struct Route {
         for(const auto& instruction:plan.at("steps")){
             const auto begin=frames;const auto op=instruction.at("op").get<std::string>();
             if(op=="settle")settle();
-            else if(op=="prepare_level_99_party"){
-                if(level99Party||!world.freeToMove())throw std::runtime_error("Level-99 fixture requires a single stable field entry");
-                tt::WorldScenarioTestAccess::prepareLevel99Party(world,instruction.value("members",tt::Json::array()));
-                level99Party=true;
+            else if(op=="prepare_vanguard_party"){
+                if(vanguardParty||!world.freeToMove())throw std::runtime_error("Vanguard fixture requires a single stable field entry");
+                prepareVanguardParty(world,instruction.value("members",tt::Json::array()));
+                vanguardParty=true;
             }
             else if(op=="stage_story"){
                 if(!world.freeToMove())throw std::runtime_error("Staged story requires a stable field");
                 const auto entry=instruction.at("entry").get<std::string>();
-                std::optional<unsigned> number;
-                for(const auto& region:events.at("entries"))
-                    for(const auto& row:region.items())
-                        if(row.value()==entry){number=std::stoul(row.key());break;}
-                if(!number)throw std::runtime_error("Unknown declared story entrance: "+entry);
+                const auto target=world.eventEntranceByNode(entry);
+                if(!target)throw std::runtime_error("Unknown declared story entrance: "+entry);
                 stagedEntries.push_back(entry);
-                tt::WorldScenarioTestAccess::startStory(world,{entry,uint16_t(*number)});
+                world.startEvent(*target);
                 settle();
             }
             else if(op=="repeat_until_level"){
@@ -410,9 +405,9 @@ struct Route {
     }
     tt::Json report(bool passed,const std::string& error) const {
         return {{"passed",passed},{"error",error},{"frames",frames},{"steps",steps},{"trace",trace},{"battles",battles},{"tactic_commands",tacticCommands},{"field_recovery_inputs",recoveryInputs},{"observed_scheduler_positions",observedNodes},
-            {"world",world.observe()},{"natural_new_game",!level99Party&&stagedEntries.empty()},{"progress_injected",level99Party||!stagedEntries.empty()},{"staged_story_entries",stagedEntries},{"fixture_party_level",level99Party?tt::Json(99):tt::Json(nullptr)},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
+            {"world",world.observe()},{"natural_new_game",!vanguardParty&&stagedEntries.empty()},{"progress_injected",vanguardParty||!stagedEntries.empty()},{"staged_story_entries",stagedEntries},{"fixture_party_level",vanguardParty?tt::Json(5000):tt::Json(nullptr)},{"fixture_party_members",vanguardParty?tt::Json::array({2,3}):tt::Json::array()},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
             {"active_battle",world.battling()},{"stop_at_battle",stopAtBattle?tt::Json(*stopAtBattle):tt::Json()},
-            {"ending_reached",world.ending()},{"full_game_verified",passed&&requireEnding&&world.ending()&&stagedEntries.empty()},{"scope","New-game inputs, a declared level-99 party fixture when requested, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
+            {"ending_reached",world.ending()},{"full_game_verified",passed&&requireEnding&&world.ending()&&stagedEntries.empty()},{"scope","New-game inputs, a declared level-5000 Guan Yu/Zhang Fei vanguard fixture when requested, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
     }
 };
 }

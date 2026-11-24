@@ -69,28 +69,34 @@ unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& invent
         const auto* recipe=recipeForPair(other,item);
         if(!recipe||recipe->equippedMaterial!=item)return count;
     }
-    for(auto id:party->snapshot().formation)if(id)
-        for(unsigned slot:{4u,5u})if(party->character(id).equipment[slot]==item)++count;
-    return count;
+    return count+party->equippedMountCount(item);
 }
 InventoryResult Economy::craft(const std::string& identity,OriginalInventory& inventory,uint32_t& gold,PartyRoster* party) const {
     const auto recipe=std::find_if(crafting.begin(),crafting.end(),[&](const auto& candidate){return candidate.id==identity;});
     if(recipe==crafting.end())return InventoryResult::InvalidItem;
     if(!party)return inventory.transact(recipe->materials,{recipe->product},-int64_t(recipe->gold),gold);
-    auto roster=party->snapshot();auto candidate=inventory;auto cash=gold;
+    auto candidate=inventory;auto cash=gold;
     std::map<unsigned,unsigned> materials;for(const auto& item:recipe->materials)materials[item.item]+=item.quantity;
     std::vector<ItemAmount> bagCosts;
+    std::vector<ItemAmount> equippedCosts;
     for(const auto& item:materials){
         const auto fromBag=std::min(item.second,inventory.quantity(item.first));
         if(fromBag)bagCosts.push_back({item.first,fromBag});
         auto remaining=item.second-fromBag;
-        if(item.first==recipe->equippedMaterial)for(auto id:roster.formation)if(id)for(unsigned slot:{4u,5u})
-            if(remaining&&roster.records.at(id).equipment[slot]==item.first){roster.records.at(id).equipment[slot]=0;--remaining;}
-        if(remaining)return InventoryResult::MissingItems;
+        if(remaining){
+            if(item.first!=recipe->equippedMaterial||party->equippedMountCount(item.first)<remaining)
+                return InventoryResult::MissingItems;
+            equippedCosts.push_back({item.first,remaining});
+        }
     }
     const auto result=candidate.transact(bagCosts,{recipe->product},-int64_t(recipe->gold),cash);
-    if(result!=InventoryResult::Success)return result;
-    party->restore(std::move(roster));inventory.commitCandidate(candidate);gold=cash;return result;
+    if(result!=InventoryResult::Success){
+        return result;
+    }
+    if(!party->consumeEquippedMounts(equippedCosts)){
+        return InventoryResult::MissingItems;
+    }
+    inventory.commitCandidate(candidate);gold=cash;return result;
 }
 std::vector<ItemAmount> Economy::roll(const std::vector<unsigned>& defeated,uint32_t& random) const {
     std::vector<ItemAmount> result;

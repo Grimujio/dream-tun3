@@ -70,6 +70,13 @@ void CombatClock::markReady(unsigned slot){
 void CombatClock::complete(unsigned slot){
     selectedMask.reset(slot);readyMask.reset(slot);meters.at(slot)=0;
 }
+void CombatClock::hurry(unsigned slot){
+    if(slot>=8)throw std::out_of_range("Combat action slot");
+    if(paused(slot)||ready(slot)||queued(slot))return;
+    meters.at(slot)=32;
+    // The next gauge tick must release the advanced meter immediately.
+    delays.at(slot)=1;
+}
 void CombatClock::interrupt(unsigned slot){
     if(slot<4&&ready(slot)){
         auto rank=readyRanks[slot];

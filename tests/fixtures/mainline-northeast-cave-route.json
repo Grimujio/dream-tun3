@@ -61,6 +61,9 @@
       "character": 3
     },
     {
+      "op": "prepare_vanguard_party"
+    },
+    {
       "op": "walk",
       "x": 6,
       "y": 9
@@ -124,9 +127,6 @@
       "map": 512
     },
     {
-      "op": "prepare_level_99_party"
-    },
-    {
       "op": "walk",
       "x": 0,
       "y": 7
@@ -144,7 +144,7 @@
         },
         {
           "kind": 3,
-          "outcome": "defeat"
+          "outcome": "victory"
         },
         {
           "kind": 2,
@@ -359,7 +359,7 @@
         },
         {
           "kind": 3,
-          "outcome": "defeat"
+          "outcome": "victory"
         },
         {
           "kind": 2,

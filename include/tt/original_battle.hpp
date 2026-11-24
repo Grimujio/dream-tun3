@@ -87,7 +87,7 @@ private:
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
     std::optional<PendingItem> pendingItem;
-    void resolvePendingItem();
+    void resolvePendingItem(unsigned actor);
     void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive=false);
     void resolvePendingSkill();
     void refundItem(unsigned actor);
@@ -124,9 +124,23 @@ private:
     bool tryEscape(unsigned actor)const;
     void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
-    void change(const SpellEvent& event);
+    bool change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8);
     void finishAction(unsigned actor);
     void checkOutcome();
     std::vector<unsigned> living(bool allies) const;
+    // Derived battle actions: trait effects enqueue strike requests instead of
+    // recursing into the attack flow. The queue runs between main actions, so
+    // only one action presents at any time; each entry records its originating
+    // action serial for cancellation and a depth that blocks further strikes.
+    struct PendingDerived {DerivedStrike strike;std::optional<BattleAction> stashed;};
+    static constexpr unsigned maxDerivedDepth=3;
+    std::vector<DerivedStrike> derivedStrikes;
+    std::optional<PendingDerived> performing;
+    unsigned actionSerial=0,actingSerial=0,actingDepth=0;
+    DamageModifiers actionModifiers{};
+    // Kill-triggered ATB advances apply after the acting unit's gauge is
+    // completed, so the regular completion cannot overwrite them.
+    std::optional<unsigned> pendingHurry;
+    bool startDerivedStrikes();
 };
 }

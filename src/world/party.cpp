@@ -1,6 +1,7 @@
 #include "tt/world/session.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
+#include <stdexcept>
 
 namespace tt {
 RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId characterId,bool collectTreasure){
@@ -51,13 +52,18 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
     return RewardClaimResult::Granted;
 }
 bool WorldSession::changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement){
-    if(!roster.inParty(actor))return false;
+    return roster.changeEquipment(inventory,actor,field,replacement);
+}
+EquipmentStats WorldSession::equipmentPreview(CharacterId actor,unsigned field,
+                                               const std::optional<InventoryEntryView>& choice) const {
     auto character=roster.character(actor);
-    auto candidate=inventory;
-    if(!candidate.changeEquipment(character,field,replacement))return false;
-    roster.replaceRecord(actor,character);
-    inventory.commitCandidate(candidate);
-    return true;
+    if(choice){
+        const auto selected=inventory.entry(inventory.referenceAt(choice->slot));
+        if(!selected||!inventory.eligible(actor,field,selected->item))
+            throw std::logic_error("Invalid equipment preview candidate");
+        character.equipment[field]=uint16_t(selected->item);
+    }
+    return rules.equipmentStats(character);
 }
 InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
@@ -76,12 +82,12 @@ void WorldSession::assembleEventFormation(const Json& members,const Json& retain
     auto candidate=roster;candidate.assemble(order,retainedMembers);
     publishPartyRoster(std::move(candidate));
 }
-void WorldSession::rememberEventFormation(){
+void WorldSession::rememberFormation(){
     const auto members=roster.snapshot().formation;if(!members[0])throw std::runtime_error("Cannot remember a formation without a leader");
     rememberedFormation=members;
 }
-void WorldSession::restoreEventFormation(){setEventFormation(Json(rememberedFormation));}
-void WorldSession::commitPartyChange(PartySnapshot candidate){
+void WorldSession::restoreFormation(){setEventFormation(Json(rememberedFormation));}
+void WorldSession::commitParty(PartySnapshot candidate){
     auto party=roster;party.restore(std::move(candidate));
     publishPartyRoster(std::move(party));
 }

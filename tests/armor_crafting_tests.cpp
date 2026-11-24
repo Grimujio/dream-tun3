@@ -33,19 +33,20 @@ int main(int argc,char** argv){try{
         check(economy.craftPair(recipe.materials[1].item,recipe.materials[0].item,inventory,gold,&party)==tt::InventoryResult::Success,"Authored recipe failed in reverse order");
         check(inventory.quantity(recipe.product.item)==1&&gold==20000-recipe.gold,"Authored product count or fee incorrect");
         for(const auto& cost:recipe.materials)check(inventory.quantity(cost.item)==0,"Authored crafting left unconsumed input");
-        auto character=party.character(1);unsigned slot=0;for(const auto& entry:inventory.entries())if(entry.item==recipe.product.item){slot=entry.slot;break;}
+        unsigned slot=0;for(const auto& entry:inventory.entries())if(entry.item==recipe.product.item){slot=entry.slot;break;}
         unsigned field=0;
-        while(field<character.equipment.size()&&!inventory.eligible(character.id,field,recipe.product.item))++field;
+        while(field<party.character(1).equipment.size()&&!inventory.eligible(1,field,recipe.product.item))++field;
         check(field<6,"New armor has no explicit equipment slot");
-        check(inventory.changeEquipment(character,field,inventory.referenceAt(slot))&&character.equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
-        party.replaceRecord(1,character);tt::PartyRoster restored(rules);restored.decode(party.encode());
+        check(party.changeEquipment(inventory,1,field,inventory.referenceAt(slot))&&
+              party.character(1).equipment[field]==recipe.product.item,"Forged armor cannot be equipped");
+        tt::PartyRoster restored(rules);restored.decode(party.encode());
         check(restored.character(1).equipment[field]==recipe.product.item,"Forged equipment identity lost in roster restore");
         // Return to the original roster so each recipe gets an independent equipment/material state.
         party.decode(roster);++crafted;
     }
     for(const auto& item:definitions.at("items")){
         const auto id=item.at("id").get<unsigned>();const auto field=item.at("slot").get<unsigned>();
-        auto character=party.character(1);character.equipment={};character.equipment[field]=uint16_t(id);
+        auto character=rules.createCharacter(1);character.equipment={};character.equipment[field]=uint16_t(id);
         check(inventory.eligible(1,field,id)&&!inventory.eligible(1,0,id),"New armor slot compatibility is incorrect");
         const auto effect=rules.equipment(id).passive;
         check(rules.equipmentEffect(character,effect)==item.at("effect").at("percent").get<unsigned>(),"New armor passive is not live");
@@ -67,12 +68,17 @@ int main(int argc,char** argv){try{
     // An equipped mount is consumed only when the other input, capacity and fee fit.
     installInventorySlots(inventory,{});uint32_t gold=10000;
     check(inventory.add(254),"Horse fixture input failed");
-    auto mounted=party.character(1);mounted.equipment[4]=351;party.replaceRecord(1,mounted);
+    check(inventory.add(351),"Equipped mount fixture input failed");
+    unsigned mountSlot=0;for(const auto& entry:inventory.entries())if(entry.item==351){mountSlot=entry.slot;break;}
+    check(party.changeEquipment(inventory,1,4,inventory.referenceAt(mountSlot)),"Equipped mount fixture rejected");
     check(economy.materialQuantity(351,inventory,&party)==1,"Equipped mount not visible to recipe");
     check(economy.craftPair(351,254,inventory,gold,&party)==tt::InventoryResult::Success,"Equipped mount recipe failed");
     check(!party.character(1).equipment[4]&&inventory.quantity(381)==1&&!inventory.quantity(351),"Mount was not consumed/unequipped exactly once");
     fillInventorySlots(inventory,1,99);overlayInventorySlots(inventory,{{0,{254,99}}});
-    mounted=party.character(1);mounted.equipment[4]=351;party.replaceRecord(1,mounted);
+    installInventorySlots(inventory,{});
+    check(inventory.add(351),"Second equipped mount fixture input failed");
+    check(party.changeEquipment(inventory,1,4,inventory.referenceAt(0)),"Second equipped mount fixture rejected");
+    fillInventorySlots(inventory,1,99);overlayInventorySlots(inventory,{{0,{254,99}}});
     const auto before=inventory.snapshot(),roster=party.encode();
     check(economy.craftPair(254,351,inventory,gold,&party)==tt::InventoryResult::Full,"Full horse recipe was accepted");
     check(inventory.snapshot()==before&&party.encode()==roster&&gold==8600,"Failed horse recipe lost equipped mount/materials");

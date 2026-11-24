@@ -146,6 +146,13 @@ void WorldSession::battleStep(const InputFrame& input){
     targetPalette=palette;livePalette.fill(0);overlay.reset();camera.resetVerticalOrigin();
     flow=Flow::Field;eventReady=true;requestAudio(music);
 }
+void WorldSession::beginPreparedBattle(const BattlePrepared& prepared){
+    combat.beginPrepared(roster,prepared,&inventory);
+    battleInput.reset();
+    flow=Flow::Battle;
+    while(combat.runtime().phase==BattlePhase::Opening)combat.step();
+    combat.drainAudio();
+}
 void WorldSession::openWorldMap(){
     const auto atlas=mapId==0?scene:loadScene(0,0);
     const auto position=mapId==0?std::optional<std::array<int,2>>({leader().position.x,leader().position.y}):std::nullopt;

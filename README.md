@@ -49,12 +49,19 @@ cmake --build --preset windows-mingw
 | [editable_assets/story/](editable_assets/story/) | 主线章节、NPC 场景与会话、地图进度规则 |
 | [editable_assets/characters/](editable_assets/characters/) | 人物定义、成长和表现资源声明 |
 | [战斗数据表](editable_assets/documents/json/original_combat.json) | 敌人属性、经验奖励、编队、装备与技能 |
+| [特性数据表](editable_assets/documents/json/battle_traits.json) | 战斗特性定义与人物、敌人绑定 |
 | [editable_assets/economy/](editable_assets/economy/) | 商店、配方和掉落等经济规则输入 |
 | [editable_assets/scenes/](editable_assets/scenes/)、[editable_assets/graphics/](editable_assets/graphics/)、[editable_assets/scores/](editable_assets/scores/) | 场景、图像和音乐资源 |
 | [src/](src/)、[include/tt/](include/tt/) | Windows 入口、游戏规则、界面、渲染和音频 |
 | [tools/](tools/)、[tests/](tests/) | 资源编译、打包、检查工具和测试源码 |
 
 修改编辑源后重建资源。想先检查资源输入和引用，可以运行 `python tools/resource_build.py validate`。
+
+### 扩展战斗特性
+
+每个参战单位最多绑定两个特性。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
+
+添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的计策元素附魔写 `action_start + element_enchant` 并读取系统自动记录的上一次攻击型计策元素和伤害。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。
 
 ## 检查与打包
 

@@ -8,6 +8,18 @@ MapEventTarget WorldSession::eventEntrance(uint16_t map,unsigned event) const {
     if(!entries.contains(region)||!entries.at(region).contains(trigger))throw std::runtime_error("Undefined world event entrance: "+region+"/"+trigger);
     return {entries.at(region).at(trigger).get<std::string>(),uint16_t(event)};
 }
+std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::string& node) const {
+    const auto& entries=events.at("entries");
+    for(const auto& region:entries){
+        for(const auto& entry:region.items()){
+            if(entry.value().get<std::string>()!=node)continue;
+            const auto number=std::stoul(entry.key());
+            if(number>65535)continue;
+            return MapEventTarget{node,uint16_t(number)};
+        }
+    }
+    return std::nullopt;
+}
 void WorldSession::startEvent(const MapEventTarget& target){
     if(nativeCastBase||!storyActorNames.empty())clearStoryActors();
     node=target.node;lastEvent=target.number;commands=0;eventRunning=eventReady=true;savedCameraSpeed=uint8_t(camera.speed());

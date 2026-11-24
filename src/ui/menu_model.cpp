@@ -1,0 +1,65 @@
+#include "tt/world/session.hpp"
+
+#include <algorithm>
+
+namespace tt {
+MenuPresentation WorldSession::menuPresentation() const {
+    MenuPresentation result;
+    result.state=interactions.menuState();
+    result.gold=gold;
+    result.frame=frame;
+    result.bagEntries=bagEntries();
+    result.keyItems=inventory.keyItems();
+
+    for(size_t seat=0;seat<result.actors.size();++seat){
+        auto& actor=result.actors[seat];
+        const auto* character=formalCharacter(seat);
+        actor.present=character!=nullptr;
+        actor.sprite=formalSprite(seat);
+        actor.rear=formalRear(seat);
+        if(!character)continue;
+        actor.level=character->level;
+        actor.hp=character->hp;
+        actor.maxHp=character->maxHp;
+        actor.mp=character->mp;
+        actor.maxMp=character->maxMp;
+        actor.strength=character->strength;
+        actor.defense=character->defense;
+        actor.intelligence=character->intelligence;
+        actor.speed=character->speed;
+        actor.xp=character->xp;
+        actor.remainingXp=character->remainingXp;
+        actor.tactics.assign(character->tactics.begin(),character->tactics.end());
+        for(size_t field=0;field<actor.equipmentItems.size();++field)
+            actor.equipmentItems[field]=character->equipment[field];
+        actor.equipmentStats=rules.equipmentStats(*character);
+        actor.specialSkills=rules.specialSkills(*character);
+    }
+
+    const auto menuActor=std::min<size_t>(result.state.actor,result.actors.size()-1);
+    auto& selected=result.actors[menuActor];
+    if(selected.present&&result.state.page==MenuPage::Equipment){
+        const auto* character=formalCharacter(menuActor);
+        const auto field=std::min<unsigned>(result.state.field,unsigned(selected.equipmentItems.size()-1));
+        selected.equipmentOptions=equipmentOptions(character->id,field);
+        if(result.state.row<selected.equipmentOptions.size()){
+            const auto& choice=selected.equipmentOptions[result.state.row];
+            if(choice)selected.equipmentPreview=equipmentPreview(character->id,field,choice);
+        }
+    }
+
+    if(result.state.page==MenuPage::Items&&result.state.row<result.bagEntries.size()){
+        result.selectedEntry=result.bagEntries[result.state.row];
+        if(const auto* effect=inventory.useEffect(result.selectedEntry.item))
+            result.selectedItemGroup=effect->allTargets;
+    }
+    if(selected.present&&result.state.page==MenuPage::Tactics&&result.state.row<selected.tactics.size()){
+        const auto skill=selected.tactics[result.state.row];
+        if(const auto* effect=inventory.fieldTactic(skill))
+            result.selectedTacticGroup=effect->allTargets;
+    }
+    for(size_t slot=0;slot<result.recordActors.size();++slot)
+        result.recordActors[slot]=interactions.previewSprites(result.state.recordPreviews[slot]);
+    return result;
+}
+}

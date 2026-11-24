@@ -3,10 +3,10 @@
 
 namespace tt::test {
 inline Json menuList(const OriginalBattleList& list){return Json::array({list.cursor,list.first,list.repeat,list.rows});}
-inline Json menuObservation(const OriginalBattle& battle,const OriginalInventory& inventory,const Json& controls,const OriginalBattleList& list){
+inline Json menuObservation(const OriginalBattle& battle,const Json& inventory,const Json& controls,const OriginalBattleList& list){
     const auto& p=battle.menuPresentation;
     Json memory=Json::array();for(const auto& m:battle.menuMemory)memory.push_back(Json::array({m.command,m.targetSlot?Json(*m.targetSlot):Json(nullptr),m.skill,m.item,{{"slot",m.itemEntry.slot},{"generation",m.itemEntry.generation}}}));
-    return {{"runtime",battleState(battle)},{"inventory",inventory.snapshot()},{"controls",controls},{"list",menuList(list)},
+    return {{"runtime",battleState(battle)},{"inventory",inventory},{"controls",controls},{"list",menuList(list)},
         {"memory",memory},{"target_initialized",battle.targetMenuInitialized},{"confirm_repeat",battle.menuConfirmRepeat},
         {"cursor",{battle.menuCursor.remaining,battle.menuCursor.alternate,battle.enemyCursor.remaining,battle.enemyCursor.alternate}},
         {"presentation",{{"text",p.listTextReady},{"scroll",p.scrollPending},{"ring",p.ring},{"pending_ring",p.pendingRing},

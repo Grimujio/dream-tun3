@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "documents": [
+    "battle_traits.json",
     "campaign.json",
     "original_battle_art.json",
     "original_combat.json",

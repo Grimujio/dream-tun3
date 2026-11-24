@@ -6,11 +6,13 @@ void WorldSession::stageNativeCast(const Json& operations){
     if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot replace a cast during movement");
     auto candidate=instances;
     if(nativeCastBase)restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
-    for(const auto& name:nativeCastNames)storyActorNames.erase(name);
+    auto owned=storyActorNames;
+    for(const auto& name:nativeCastNames)owned.erase(name);
     auto displaced=placeSceneActors(candidate,operations);std::set<std::string> names;
     for(const auto& operation:operations)names.insert(operation.at("actor").get<std::string>());
+    owned.insert(names.begin(),names.end());
     instances=std::move(candidate);nativeCastBase=std::move(displaced);nativeCastNames=std::move(names);
-    storyActorNames.insert(nativeCastNames.begin(),nativeCastNames.end());
+    storyActorNames=std::move(owned);
 }
 void WorldSession::restoreNativeCast(){
     if(!nativeCastBase)return;
@@ -29,13 +31,15 @@ void WorldSession::beginReaction(ReactionKind kind,const std::vector<std::array<
 void WorldSession::releaseNamedActors(const Json& instruction){
     if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot release actors during movement");
     auto candidate=instances;
+    auto owned=storyActorNames;
     for(const auto& target:instruction.at("targets")){
         const auto& actor=namedSceneActor(candidate,target);
         if(actor.lifetime!=SceneActorLifetime::Transient||!nativeCastNames.count(actor.name))throw std::runtime_error("Actor does not belong to the current cast");
         const auto name=actor.name;candidate.remove(SceneActorSource::Story,name);
-        storyActorNames.erase(name);
+        owned.erase(name);
     }
     instances=std::move(candidate);
+    storyActorNames=std::move(owned);
 }
 void WorldSession::applyNamedActorState(const Json& instruction){
     if(motion.busy()||pendingMotion||scriptedWalk)throw std::runtime_error("Cannot edit actor state during movement");

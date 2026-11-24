@@ -17,6 +17,9 @@
 #include "tt/original_narration.hpp"
 #include "tt/original_credits.hpp"
 #include "tt/ui/field_interaction.hpp"
+#include "tt/ui/menu_model.hpp"
+#include "tt/ui/shop_model.hpp"
+#include "tt/ui/treasure_model.hpp"
 #include "tt/ui/battle_interaction.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/story/campaign.hpp"
@@ -49,6 +52,21 @@ public:
     const SceneActors& sceneActors() const {return instances;}
     const Scene& map() const {return scene;}
     const Campaign& storyProgress() const {return campaign;}
+    // Party domain: publishes a validated party candidate to the roster and
+    // to the scene actors that follow it.
+    void commitParty(PartySnapshot candidate);
+    // Story domain: the authored event entrances and action vocabulary the
+    // game itself runs. Acceptance tooling drives the same runtime.
+    MapEventTarget eventEntrance(uint16_t map,unsigned event) const;
+    std::optional<MapEventTarget> eventEntranceByNode(const std::string& node) const;
+    void startEvent(const MapEventTarget& target);
+    bool executeEventAction(const Json& instruction,unsigned value,std::string& next);
+    bool executeSceneAction(const Json& instruction,bool& immediate);
+    void applySceneParticipants(const Json& instruction);
+    void rememberFormation();
+    void restoreFormation();
+    // Read-only view of the actors the world presents right now.
+    SceneActors actorsForPresentation() const;
     const TerrainCell* terrainCell(int x,int y) const {return terrain.at(x,y);}
     const MapEventTarget* mapTrigger(int x,int y,MapTriggerKind on) const {return terrain.trigger(x,y,on);}
     bool npcOccupiesCell(int x,int y) const;
@@ -67,6 +85,9 @@ public:
     std::vector<uint32_t> render();
     std::vector<PlaybackRequest> drainAudio();
     bool battleCommand(const BattleCommand& command){return combat.command(command);}
+    // Battle domain: publish a prepared battle setup and hand the field flow
+    // over to it.
+    void beginPreparedBattle(const BattlePrepared& prepared);
     const OriginalCharacter* formalCharacter(size_t seat) const;
     unsigned characterSprite(CharacterId id) const;
     CharacterId rewardRecipient(size_t seat,bool fromBackup) const;
@@ -84,6 +105,10 @@ public:
     TacticTransferResult transferTactic(CharacterId actor,unsigned row,CharacterId target);
     std::vector<std::optional<InventoryEntryView>> equipmentOptions(CharacterId actor,unsigned field) const;
     bool equipFromBag(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice);
+    EquipmentStats equipmentPreview(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice) const;
+    MenuPresentation menuPresentation() const;
+    ShopPresentation shopPresentation() const;
+    TreasurePresentation treasurePresentation() const;
     void exchangePartySlots(size_t first,size_t second);
     void togglePartyRank(size_t seat);
     unsigned battleDisplayMode() const {return battleDisplay;}
@@ -101,8 +126,7 @@ public:
     InventoryResult craftAtMerchant(unsigned first,unsigned second);
     RewardClaimResult claimReward(const Reward& reward,CharacterId recipient,bool collectTreasure);
 private:
-    friend struct WorldScenarioTestAccess;
-    friend class InterfaceView;
+    friend struct EventScenarioObservation;
     std::vector<uint32_t> worldMapPixels;
     const Content& content;
     const Economy& economy;
@@ -198,11 +222,7 @@ private:
     void requestAudio(PlaybackRequest request);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);
-    MapEventTarget eventEntrance(uint16_t map,unsigned number) const;
-    void startEvent(const MapEventTarget& target);
     void pollEvent();
-    bool executeEventAction(const Json& instruction,unsigned value,std::string& next);
-    bool executeSceneAction(const Json& instruction,bool& immediate);
     bool tryCampaignTrigger(const std::string& on);
     void beginDialogueSegment();
     void startDialogue(const Json& profile,bool fromEvent,const std::string& npcActor={});
@@ -219,7 +239,6 @@ private:
     void interact();
     const SceneActor& leader() const;
     const SceneActor& actorForRole(const std::string& role) const;
-    SceneActors actorsForPresentation() const;
     std::optional<std::string> actorForScriptRole(const std::string& role) const;
     std::string formationRole(size_t seat) const;
     SceneActorVisibility visibilityForRole(const std::string& role) const;
@@ -238,7 +257,6 @@ private:
     void applyNamedActorState(const Json& instruction);
     void releaseNamedActors(const Json& instruction);
     void beginReaction(ReactionKind kind,const std::vector<std::array<int,2>>& positions);
-    void applySceneParticipants(const Json& instruction);
     void restoreRetainedParty();
     void recruitForEvent(CharacterId id,bool inheritLeader=false);
     void assembleEventFormation(const Json& members,const Json& retained);
@@ -259,10 +277,7 @@ private:
     void stepFieldPresentation(InputActions held);
     bool sceneIsStable() const;
     bool changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement);
-    void commitPartyChange(PartySnapshot candidate);
     void setEventFormation(const Json& members);
-    void rememberEventFormation();
-    void restoreEventFormation();
     Json saveContentIdentity() const;
     Json fieldState() const;
     void restoreCheckpoint(const Json& checkpoint);

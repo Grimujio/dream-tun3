@@ -1,30 +1,29 @@
 #include "tt/world/session.hpp"
 #include "source_fixture_bundle.hpp"
-#include "inventory_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include <algorithm>
 #include <iostream>
 
-namespace tt {
-struct WorldScenarioTestAccess {
-    static Json state(const WorldSession& w){return w.campaign.encode();}
-    static Json inventory(const WorldSession& w){return w.inventory.snapshot();}
-    static unsigned gold(const WorldSession& w){return w.gold;}
-    static void fullBag(WorldSession& w){tt::test::fillInventorySlots(w.inventory,1,99);}
-    static unsigned quantity(const WorldSession& w){return w.inventory.quantity(45);}
-    static std::vector<KeyItemView> keyItems(const WorldSession& w){return w.inventory.keyItems();}
-    static std::vector<uint32_t> keyPage(WorldSession& w){
-        w.openFieldMenu();
-        for(unsigned step=0;step<4;++step)w.stepFieldInteraction({tt::InputActions{},tt::InputAction::South});
-        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Confirm});
-        auto pixels=w.render();
-        w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Cancel});w.stepFieldInteraction({tt::InputActions{},tt::InputAction::Cancel});
-        return pixels;
-    }
-};
-}
 namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 bool learned(const tt::WorldSession& world,unsigned tactic){const auto& slots=world.party().character(1).tactics;return std::find(slots.begin(),slots.end(),tactic)!=slots.end();}
+tt::Json inventorySnapshot(const tt::WorldSession& world){return world.observe().at("inventory");}
+unsigned gold(const tt::WorldSession& world){return world.observe().at("gold").get<unsigned>();}
+void fullBag(tt::WorldSession& world){
+    for(const auto item:world.merchantStock("shop_000")){
+        if(world.buyFromMerchant("shop_000",item,99)!=tt::InventoryResult::Success)
+            throw std::runtime_error("Free merchant fixture could not fill the bag; item="+std::to_string(item));
+    }
+}
+std::vector<std::uint32_t> keyPage(tt::WorldSession& world){
+    world.step(tt::InputAction::Menu);
+    for(unsigned step=0;step<4;++step)world.step(tt::InputAction::South);
+    world.step(tt::InputAction::Confirm);
+    auto pixels=world.render();
+    world.step(tt::InputAction::Cancel);
+    world.step(tt::InputAction::Cancel);
+    return pixels;
+}
 }
 int main(int argc,char** argv){try{
     check(argc==4,"Expected content reward-definition isolated-output");
@@ -38,17 +37,29 @@ int main(int argc,char** argv){try{
     // Explicit chest collision fixture, part of this scenario's resource identity.
     auto inventory=tt::ResourceBundle(source).json("original_inventory.json");
     inventory["treasures"]["objects"].push_back({{"map_id",graph.at("start").at("map")},{"cell_index",0},{"collection_group",42},{"collection_bit",31},{"reward",{{"kind","item"},{"id",45}}}});
+    tt::Json freeItems=tt::Json::array();
+    for(auto item=inventory.at("item_definitions").begin();item!=inventory.at("item_definitions").end();++item){
+        if(freeItems.size()>=254)break;
+        const auto id=unsigned(std::stoul(item.key()));
+        if(id!=45&&item.value().at("purchasable").get<bool>()){
+            freeItems.push_back(id);
+            inventory["prices"].at(id)=0;
+            inventory["item_definitions"].at(item.key()).at("price")=0;
+        }
+    }
+    check(freeItems.size()==254,"Free merchant fixture lacks distinct stock");
+    inventory["shops"].at("shop_000")=std::move(freeItems);
     definition["resources"]["original_inventory.json"]=inventory;
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     tt::Content content(root);const unsigned tactic=definition.at("rewards").at("新计策").at("id");
     tt::WorldSession withoutKey(content);withoutKey.newGame();
-    const auto emptyKeyPage=tt::WorldScenarioTestAccess::keyPage(withoutKey);
+    const auto emptyKeyPage=keyPage(withoutKey);
     unsigned observations=0;
     for(unsigned scenario=0;scenario<3;++scenario){
         const bool cancel=scenario==1,full=scenario==2;
         tt::WorldSession world(content);world.newGame();
-        if(full)tt::WorldScenarioTestAccess::fullBag(world);
-        const auto before=tt::WorldScenarioTestAccess::inventory(world);const auto gold=tt::WorldScenarioTestAccess::gold(world);
+        if(full)fullBag(world);
+        const auto before=inventorySnapshot(world);const auto cashBefore=gold(world);
         bool done=false,sawTactic=false;
         for(unsigned frame=0;frame<5000;++frame){
             const auto& ui=world.fieldInteraction();
@@ -58,16 +69,16 @@ int main(int argc,char** argv){try{
             }
             const auto pressed=(frame%4==0&&ui.active())?(cancel&&ui.current().reward.kind==tt::RewardKind::Tactic?tt::InputAction::Cancel:tt::InputAction::Confirm):tt::InputActions{};
             world.step(pressed);
-            if(world.canSave()&&tt::WorldScenarioTestAccess::state(world).at("state").at("主线/领取")==1){done=true;break;}
+            if(world.canSave()&&world.storyProgress().encode().at("state").at("主线/领取")==1){done=true;break;}
         }
         check(done&&sawTactic,"Authored reward route did not finish");
-        const auto after=tt::WorldScenarioTestAccess::inventory(world);
-        check(tt::WorldScenarioTestAccess::quantity(world)==unsigned(!full),"Reward full-bag behavior changed");
-        check(tt::WorldScenarioTestAccess::gold(world)==gold+cash,"Authored cash reward changed amount");
-        const auto keys=tt::WorldScenarioTestAccess::keyItems(world);
+        const auto after=inventorySnapshot(world);
+        check(tt::test::inventoryQuantity(world,45)==unsigned(!full),"Reward full-bag behavior changed");
+        check(gold(world)==cashBefore+cash,"Authored cash reward changed amount");
+        const auto keys=world.menuPresentation().keyItems;
         check(keys.size()==36&&!keys.front().empty()&&keys.front().id==1,"Authored key reward missing from the key-item view");
-        const auto keyPage=tt::WorldScenarioTestAccess::keyPage(world);
-        check(keyPage.size()==emptyKeyPage.size()&&std::mismatch(emptyKeyPage.begin(),emptyKeyPage.end(),keyPage.begin()).first!=emptyKeyPage.end(),
+        const auto authoredKeyPage=keyPage(world);
+        check(authoredKeyPage.size()==emptyKeyPage.size()&&std::mismatch(emptyKeyPage.begin(),emptyKeyPage.end(),authoredKeyPage.begin()).first!=emptyKeyPage.end(),
               "Key-item page did not display the authored key");
         check(learned(world,tactic)==!cancel,"Tactic recipient accept/cancel behavior changed");
         check(after.at("collected")==before.at("collected"),"Task reward consumed an unrelated world treasure");
@@ -75,8 +86,8 @@ int main(int argc,char** argv){try{
         world.saveFile(save);auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
         check(restored->canSave(),"Reward save did not remain stable");
-        check(tt::WorldScenarioTestAccess::inventory(*restored)==after&&tt::WorldScenarioTestAccess::gold(*restored)==gold+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
-        check(tt::WorldScenarioTestAccess::state(*restored)==checkpoint.at("campaign"),"Reward progress changed on restoration");
+        check(inventorySnapshot(*restored)==after&&gold(*restored)==cashBefore+cash&&learned(*restored,tactic)==!cancel,"Reward replayed or was lost after restoring");
+        check(restored->storyProgress().encode()==checkpoint.at("campaign"),"Reward progress changed on restoration");
     }
     std::cout<<"PASS source-authored mainline/task item, cash, key and tactic rewards, real recipient/cancel input, full-bag fixture, synthetic chest collision isolation and checkpoint restoration; "<<observations<<" UI observations; not a natural full route\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
