@@ -93,15 +93,8 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(files[descriptor['pixels']][part['offset']*4:part['offset']*4+4],bytes((17,98,203,128)))
             self.assertEqual(int.from_bytes(files[descriptor['bindings']][:2],'big'),UNBOUND)
             descriptor=json.loads(files[prefix+'/battle.json']);part=descriptor['frames'][str(spec['frame_base'])]['parts'][0]
-            width,height=part['width'],part['height']
-            self.assertEqual((width,height),(102,67))
-            x=next(x for x in range(width) if (2*x+1)*96//(2*width)==40)
-            y=next(y for y in range(height) if (2*y+1)*64//(2*height)==20)
-            offset=(part['offset']+y*width+x)*4
+            offset=(part['offset']+20*96+40)*4
             self.assertEqual(files[descriptor['pixels']][offset:offset+4],bytes((17,98,203,128)))
-            impact_id=descriptor['hit']['animation']['frames'][0][0]
-            impact=descriptor['frames'][str(impact_id)]['parts'][0]
-            self.assertEqual((impact['width'],impact['height']),(96,64))
             self.assertEqual(set(descriptor['clips'])-{'attack_sound'},set(json.loads((source/'battle/manifest.json').read_text(encoding='utf-8'))['actions'])-set(spec['exclude_actions']))
 
 

@@ -97,17 +97,6 @@ def authored(selected, spec, shared, root):
     native = json.loads((selected / spec['native_frames']).read_text(encoding='utf-8'))
     actions = json.loads((selected / 'battle/manifest.json').read_text(encoding='utf-8'))
     battle = Sprites(root + '/battle');ids = {}
-    source_width, source_height = 96, 64
-    sprite_size = spec.get('battle_sprite_size', {'width': source_width, 'height': source_height})
-    if (not isinstance(sprite_size, dict) or sprite_size.keys() != {'width', 'height'}
-            or any(type(size) is not int or not 1 <= size <= 512 for size in sprite_size.values())):
-        raise ValueError('Battle sprite size must have integer width and height in 1..512')
-    width, height = sprite_size['width'], sprite_size['height']
-    # Scale around the party slot's horizontal center and the authored foot line.
-    left = 16 + round((-40 - 16) * width / source_width)
-    top = 41 + round((-13 - 41) * height / source_height)
-    source_x = [(2*x+1)*source_width//(2*width) for x in range(width)]
-    source_y = [(2*y+1)*source_height//(2*height) for y in range(height)]
     words = spec['palette_words'];mapping = [0]
     for word in words[1:]:
         if word not in shared[1:]:shared.append(word)
@@ -117,16 +106,15 @@ def authored(selected, spec, shared, root):
         if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('Battle image escapes source')
         if hashlib.sha256(path.read_bytes()).hexdigest()!=record['sha256']:raise ValueError('Battle frame checksum mismatch: '+name)
         image=Image.open(path);rgba=image.convert('RGBA')
-        if image.size!=(source_width,source_height):raise ValueError('Battle frame must be 96x64')
+        if image.size!=(96,64):raise ValueError('Battle frame must be 96x64')
         def sample(x,y):
-            pixel=(source_x[x],source_y[y])
             if image.mode=='P':
-                index=image.getpixel(pixel)
+                index=image.getpixel((x,y))
                 if index>=len(words):raise ValueError('Battle color outside declared palette')
                 return (*rgb(words[index]),255 if index else 0),mapping[index]|0x4000
-            return rgba.getpixel(pixel),UNBOUND|0x4000
+            return rgba.getpixel((x,y)),UNBOUND|0x4000
         identity=spec['frame_base']+len(ids);ids[name]=identity
-        battle.frames[str(identity)]=dict(name=name,parts=[battle.image(width,height,sample,**{'x':left,'y':top,'cost':6})])
+        battle.frames[str(identity)]=dict(name=name,parts=[battle.image(96,64,sample,**{'x':-40,'y':-13,'cost':6})])
     hit_colors=[(255,255,255),(255,255,182),(255,219,73),(255,146,36),(182,36,0),
                 (0,0,255),(73,182,255),(0,36,109),(0,73,182),(146,219,255),
                 (255,219,146),(109,36,36),(0,0,0),(109,0,146),(182,182,182)]

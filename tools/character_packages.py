@@ -86,7 +86,7 @@ def compile_ui_names(manifest):
             optional = set()
             if format == 'png_frames':
                 required |= {'native_frames', 'palette_words', 'frame_base', 'impact_root', 'exclude_actions', 'ui_images'}
-                optional.update({'clip_overrides', 'battle_sprite_size'})
+                optional.add('clip_overrides')
                 if not isinstance(assets.get('native_frames'), str) or not assets['native_frames']:
                     raise ValueError(f"{package['key']}: PNG assets require native_frames")
             elif format != 'rgba8':

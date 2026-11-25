@@ -272,10 +272,6 @@
         "format": "png_frames",
         "source": "characters/art/jiangwei/selected",
         "native_frames": "native-battle/manifest.json",
-        "battle_sprite_size": {
-          "width": 102,
-          "height": 67
-        },
         "palette_words": [
           0,
           0,
