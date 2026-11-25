@@ -9,7 +9,7 @@
   "frames": {
     "idle": {
       "file": "frames/idle.png",
-      "sha256": "6ce52da4a1fdae2a71378daf919f9c65771e48f4aa772c5e6e8499e544cac241"
+      "sha256": "13fdcb9e821148d90706fc327598ee23f2ca14f368e0189fdc392631cff44600"
     },
     "guard": {
       "file": "frames/guard.png",
@@ -33,7 +33,7 @@
     },
     "retreat_a": {
       "file": "frames/retreat_a.png",
-      "sha256": "5f6c489eb492e14ddf1850cbc402837fe1c4b41aa3d5317102b31d7e4901b18a"
+      "sha256": "495d64579434313efeefb4916219e50fcdfc9305d483e0f4d27ed4e092941a35"
     },
     "retreat_b": {
       "file": "frames/retreat_b.png",
@@ -75,10 +75,6 @@
       "file": "frames/ko.png",
       "sha256": "abe4c28bb1a6e917589c3b541b1a7cef865bfe46730aab4e79ffd85e46483671"
     },
-    "victory_a": {
-      "file": "frames/victory_a.png",
-      "sha256": "d0e6708dc780c7cd2605871805fcb9d5c4eb774dfd39a4b37b1bb3552cbbf6d5"
-    },
     "victory_b": {
       "file": "frames/victory_b.png",
       "sha256": "a8f411ad04833e56201e76efd8001426ed88fe3a35f875cff2aca20d77d3dc48"
@@ -110,7 +106,7 @@
     74,
     2056
   ],
-  "walk_policy": "idle/B/idle/C at3ticks each; retreat exact horizontal mirror about x56, same temporal order; other20 frames unchanged",
+  "walk_policy": "idle/B/idle/C at 3 ticks per frame; retreat mirrors the same frames horizontally about x56",
   "approval_revision": "jiangwei-approved-2026-11-12",
   "attack_revision": "idle-based-seven-2026-11-12",
   "attack_source": "reviewed draft-v10 after face, contour and connection repairs",
@@ -143,11 +139,10 @@
     "retreat_c",
     "rising_cut",
     "sweep",
-    "victory_a",
     "victory_b",
     "windup"
   ],
-  "idle_shadow_revision": "2026-11-13-bottom-only-plus16",
+  "idle_shadow_revision": "expanded-standing-frame",
   "hurt_revision": "2026-11-13-repaired-armor-complete-spear",
   "hurt_policy": "Repaired A with complete held spear; B exact(+4,0) copy;3ticks each."
 }

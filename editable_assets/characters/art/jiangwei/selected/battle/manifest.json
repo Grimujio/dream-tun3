@@ -10,7 +10,7 @@
   "frames": {
     "idle": {
       "path": "../native-battle/frames/idle.png",
-      "sha256": "6ce52da4a1fdae2a71378daf919f9c65771e48f4aa772c5e6e8499e544cac241"
+      "sha256": "13fdcb9e821148d90706fc327598ee23f2ca14f368e0189fdc392631cff44600"
     },
     "guard": {
       "path": "../native-battle/frames/guard.png",
@@ -34,7 +34,7 @@
     },
     "retreat_a": {
       "path": "../native-battle/frames/retreat_a.png",
-      "sha256": "5f6c489eb492e14ddf1850cbc402837fe1c4b41aa3d5317102b31d7e4901b18a"
+      "sha256": "495d64579434313efeefb4916219e50fcdfc9305d483e0f4d27ed4e092941a35"
     },
     "retreat_b": {
       "path": "../native-battle/frames/retreat_b.png",
@@ -75,10 +75,6 @@
     "ko": {
       "path": "../native-battle/frames/ko.png",
       "sha256": "abe4c28bb1a6e917589c3b541b1a7cef865bfe46730aab4e79ffd85e46483671"
-    },
-    "victory_a": {
-      "path": "../native-battle/frames/victory_a.png",
-      "sha256": "d0e6708dc780c7cd2605871805fcb9d5c4eb774dfd39a4b37b1bb3552cbbf6d5"
     },
     "victory_b": {
       "path": "../native-battle/frames/victory_b.png",
@@ -184,7 +180,7 @@
       ],
       "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
       "foot_depth_revision": "v3",
-      "source": "2026-11-12 selected battle idle plus accepted latest B/C"
+      "source": "shared battle idle plus approved B/C"
     },
     "cast": {
       "label": "稳定施法",
@@ -249,7 +245,7 @@
     "victory": {
       "label": "胜利",
       "frames": [
-        "victory_a",
+        "idle",
         "victory_b"
       ],
       "ticks_60hz": [
@@ -286,7 +282,6 @@
     "retreat_c",
     "rising_cut",
     "sweep",
-    "victory_a",
     "victory_b",
     "windup"
   ],

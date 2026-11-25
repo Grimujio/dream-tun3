@@ -10,7 +10,7 @@
 
 ## 当前构建与验证
 
-- 姜维施法前行第 2 帧采用已确认的蓝靴抬脚和枪尾阴影，第 4 帧采用已确认的迈腿、靴口与甲裙。退回第 2、4 帧沿用逐像素镜像，原节拍保持。Windows 资源编译通过（4,615 项），四帧的编译像素与源 PNG 一致，定向 `character_resources` 通过。资源源 ID `cd88b7f8905acb83d72e340248cc575c81450e10606208fc1325505420e3cbd6`，内容 ID `db3c5637b15b84ec8568edc731a83eb14e04a98c7cef889ceddcc13d3417d57c`。
+- 姜维采用确认的放大待机。胜利第 1 帧与施法前行第 1、3 帧共用待机，退回第 1、3 帧共用待机的逐像素镜像，前行第 2、4 帧沿用已确认的迈腿。逐帧核对胜利 B、收招和前行、退回衔接。Windows 资源编译通过（4,615 项），18 个战斗姿势与源 PNG 逐像素一致，动作节拍和普通攻击信号复核通过。定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`），人物资源工具测试 8/8 通过。资源源 ID `7a6029547c92b6fc698983976bc08714eaeb98bf636250709140303c9faaed0a`，内容 ID `e863e34fd03bdb7cba4dd08dd5677126ee1d9ba892bbd5727233979ac3263f5c`。
 - 八名武将均在普通攻击动画结束时结算命中。姜维的结束信号在第 55 个动画节拍，50 级单人遭遇战夹具覆盖普通攻击和混乱自击，两条路径均在收招结束后扣血一次并完成行动。Windows 开发目标构建成功，定向 CTest 6/6 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`、`character_resources`）。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `0232977441be2097149a49858f7b10276a73d18e941111e7f9f7a95193a0155b`。
 - 资源编译通过，共 4,615 项。内容 ID `be1e197d791e4e04032b09fe60dfcd3b77a396e3d76030dc37fe9ddfcdab22a4`，源 ID `7778d5da11795153e7342710113726bd73557cd05ab137a5a7b3ba456d0161b3`。
 - 人物装备变更统一由 `PartyRoster` 的候选事务完成；`Economy` 通过人物领域接口查询并消耗已装备坐骑，不再直接修改人物装备数组。库存恢复拒绝单格数量大于 99 的候选。
