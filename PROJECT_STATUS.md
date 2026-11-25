@@ -11,7 +11,8 @@
 ## 当前构建与验证
 
 - 八名武将均在普通攻击动画结束时结算命中。姜维的结束信号在第 55 个动画节拍，50 级单人遭遇战夹具覆盖普通攻击和混乱自击，两条路径均在收招结束后扣血一次并完成行动。Windows 开发目标构建成功，定向 CTest 6/6 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`、`character_resources`）。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `0232977441be2097149a49858f7b10276a73d18e941111e7f9f7a95193a0155b`。
-- 资源编译通过，共 4,615 项。内容 ID `be1e197d791e4e04032b09fe60dfcd3b77a396e3d76030dc37fe9ddfcdab22a4`，源 ID `7778d5da11795153e7342710113726bd73557cd05ab137a5a7b3ba456d0161b3`。
+- 姜维战斗人物帧以赵云为参照放大，待机可见轮廓由 25×38 调整为 26×40 像素，脚底位置保持原位。四魑魅遭遇夹具中，关羽和张飞为 5000 级，赵云 15 级，姜维 55 级。游戏渲染器生成的待机截图比对仅姜维像素发生变化。资源编译和 Windows 开发目标构建通过，人物资源工具测试 4/4 和定向 CTest 3/3（`battle_interaction`、`battle_session_domain`、`character_resources`）通过。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `04c8c14eb209ec8bb365d47ab216c99eb4e1bbb86a84cd59260275fa9e2146b9`。
+- 资源编译通过，共 4,615 项。内容 ID `f284a669af554304dcd2895b0a126f31e738c5c40391e47e7886939ccd429e46`，源 ID `a35ce5e751d78b342288031f51411a055644d291aec9ead61cf75ba338846d62`。
 - 人物装备变更统一由 `PartyRoster` 的候选事务完成；`Economy` 通过人物领域接口查询并消耗已装备坐骑，不再直接修改人物装备数组。库存恢复拒绝单格数量大于 99 的候选。
 - 装备菜单候选属性通过 `WorldSession::equipmentPreview` 读取，渲染层不再复制人物记录或写入装备槽。
 - 商店与锻造渲染通过 `ShopPresentation` 只读模型读取候选、数量、人物比较结果和标签；`InterfaceView::shop` / `crafting` 不再接收 `WorldSession`。
