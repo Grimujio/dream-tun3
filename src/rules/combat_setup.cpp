@@ -71,16 +71,13 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.y[i+4]=uint16_t(member.y);result.x[i+4]=uint16_t(member.x);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
     }
-    auto bindTraits=[&](unsigned slot,const std::array<uint16_t,2>& bound){
-        if(bound[0]||bound[1])result.unitTraits.at(slot)=bound;
-    };
     for(unsigned slot=0;slot<result.clock.allyCount;++slot){
         const auto found=catalog->characterTraits.find(result.party[slot].id);
-        if(found!=catalog->characterTraits.end())bindTraits(slot,found->second);
+        if(found!=catalog->characterTraits.end())result.unitTraits[slot]=found->second;
     }
     for(unsigned i=0;i<result.clock.enemyCount;++i){
         const auto found=catalog->enemyTraits.find(result.units[i+4].enemyId);
-        if(found!=catalog->enemyTraits.end())bindTraits(i+4,found->second);
+        if(found!=catalog->enemyTraits.end())result.unitTraits[i+4]=found->second;
     }
     randomizeOpening(result,random.opening());
     return result;

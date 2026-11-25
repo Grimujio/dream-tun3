@@ -175,7 +175,7 @@ def validate_traits(documents):
             if name in row and not isinstance(row[name], str):
                 raise ValueError(f"{path}/{name}: expected a string")
 
-    def bindings(table, label):
+    def bindings(table, capacity):
         enemy_count = len(documents["original_combat.json"]["enemies"])
         for owner, ids in doc[table].items():
             path = f"battle_traits.json/{table}/{owner}"
@@ -183,11 +183,11 @@ def validate_traits(documents):
                 raise ValueError(f"{path}: expected a positive numeric owner id")
             if table == "enemies" and int(owner) > enemy_count:
                 raise ValueError(f"{path}: unknown enemy id")
-            if not isinstance(ids, list) or not 1 <= len(ids) <= 2:
-                raise ValueError(f"{path}: expected one or two trait ids")
+            if not isinstance(ids, list) or not 1 <= len(ids) <= capacity:
+                raise ValueError(f"{path}: expected 1..{capacity} trait ids")
             for index, identity in enumerate(ids):
                 if identity not in defined:
                     raise ValueError(f"{path}/{index}: unknown battle trait {identity!r}")
 
-    bindings("characters", "character")
-    bindings("enemies", "enemy")
+    bindings("characters", 2)
+    bindings("enemies", 3)

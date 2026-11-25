@@ -110,7 +110,7 @@ struct CombatSetup {
     // Configured trait ids per unit slot, bound at battle preparation from the
     // character and enemy trait tables. Enemies stay unbound until their
     // configuration exists; the slots themselves are unit-generic.
-    std::array<std::array<uint16_t,2>,8> unitTraits{};
+    std::array<TraitBindings,8> unitTraits{};
     // Battle-local trait state with the same lifetime as this setup.
     std::array<TraitUnitState,8> traitState{};
     uint8_t kind=0,choice=0;

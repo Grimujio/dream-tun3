@@ -66,7 +66,7 @@ struct Harness {
         result.mp=result.maxMp;
         return result;
     }
-    void bind(unsigned characterId,std::array<uint16_t,2> ids){catalog->characterTraits[characterId]=ids;}
+    void bind(unsigned characterId,tt::TraitBindings ids){catalog->characterTraits[characterId]=ids;}
     void makeDeterministic(uint64_t enemyHp){
         auto& accuracy=catalog->accuracy;
         for(auto* table:{&accuracy.hit,&accuracy.partyLevel,&accuracy.enemyLevel})
@@ -308,6 +308,22 @@ void openingStrike(const tt::Content& content){
     fixture.ready(0);
     check(fixture.battleCommand(0,4),"Runtime was stuck after a derived action");
     fixture.run([&]{return fixture.battle.actionsCompleted>0;},4000,"Normal action did not run after a derived action");
+}
+
+void enemyThirdTrait(const tt::Content& content){
+    Harness fixture(content);
+    fixture.singleFormation();
+    fixture.catalog->traits.push_back(trait(9301,tt::TraitEvent::BattleStart,tt::TraitEffectKind::FreeStrike));
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={0,0,9301};
+    const auto hero=fixture.character();
+    const auto setup=fixture.prepare({{hero,0,false}});
+    check(setup.unitTraits[4][2]==9301,"Battle preparation lost the third enemy trait");
+    fixture.runOpening();
+    fixture.run([&]{return fixture.battle.state.units[0].hp<hero.hp;},400,
+                "Third enemy trait did not land its opening strike");
+    const auto& slots=fixture.battle.state.traitState[4].slots;
+    check(slots[0].uses==0&&slots[1].uses==0&&slots[2].uses==1,"Third enemy trait used the wrong slot counter");
+    check(fixture.battle.actionsCompleted==0,"Third enemy trait consumed a main action");
 }
 
 void counterStrikes(const tt::Content& content){
@@ -575,6 +591,7 @@ int main(int argc,char** argv){try{
     attackModifiers(content);
     recoveryModifiers(content);
     openingStrike(content);
+    enemyThirdTrait(content);
     counterStrikes(content);
     guardAndTwoTraits(content);
     elementMemory(content);

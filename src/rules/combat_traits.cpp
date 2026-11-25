@@ -48,7 +48,6 @@ template<class Apply>
 void forEachTrigger(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                     unsigned slot,TraitEvent event,unsigned elapsed,unsigned depth,EffectScope scope,
                     Apply apply){
-    if(!state.unitTraits[slot][0]&&!state.unitTraits[slot][1])return;
     for(const auto& ready:readyTraits(state,slot,catalog)){
         const auto& definition=*ready.definition;
         if(definition.event!=event)continue;

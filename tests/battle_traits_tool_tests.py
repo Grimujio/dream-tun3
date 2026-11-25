@@ -27,6 +27,12 @@ class BattleTraitDocumentTests(unittest.TestCase):
     def test_valid_document_passes(self):
         validate(document())
 
+    def test_enemy_accepts_three_traits(self):
+        data = document()
+        data['traits'].append(dict(data['traits'][0], id=3))
+        data['enemies'] = {'138': [1, 2, 3]}
+        validate(data)
+
     def test_rejects_schema_effect_and_event_mismatch(self):
         cases = []
         base = document()
@@ -62,7 +68,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             validate(duplicate)
         for table, value in (
             ('characters', [3]), ('characters', []), ('characters', [1, 2, 3]),
-            ('enemies', '2'),
+            ('enemies', '2'), ('enemies', [1, 2, 1, 2]),
         ):
             broken = document()
             broken[table] = {'1': value}

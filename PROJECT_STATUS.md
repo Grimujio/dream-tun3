@@ -2,8 +2,10 @@
 
 ## 战斗特性交接
 
-- 当前项 `TRAIT-01`（敌人第三槽）。五张设计输入已归档为 [版本化对照夹具](tests/fixtures/battle_traits/sources.json)。已核对 16 项人物特性、35 项敌方定义、138 个连续敌人 ID 及其槽位名称与引用。敌人七项基础属性与当前战斗数据逐项一致。下一步是扩展绑定容量并执行定向构建与验证。
-- 后续待核对 E26 重创和 E27 扰乱的结算口径。模拟附表缺失，当前可按主表和正式战斗数据开发与验收。
+- 下一项 `TRAIT-02`（武将按等级解锁）。从 `tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/rules/combat_setup.cpp` 接续，按武将实际等级筛选绑定，覆盖等级边界及旧表。正式表将在 `TRAIT-08` 启用。
+- 已验收 `TRAIT-01`。编译器与内容解码限制武将两槽、敌人三槽，战斗准备与本场触发计数遍历全部槽位。第三槽开场攻击、独立计数和空绑定随机序列已通过定向验证。五张设计输入见 [版本化对照夹具](tests/fixtures/battle_traits/sources.json)，16 项人物特性、35 项敌方定义、138 个连续敌人 ID 及槽位引用均已核对，敌人七项基础属性与当前战斗数据逐项一致。
+- `python -B tests/battle_traits_tool_tests.py` 6/6 通过。Windows MinGW 客户端和定向测试目标构建通过，资源共 4,615 项。 `ctest --preset windows-mingw -R '^(battle_traits|battle_session_domain|battle_interaction)$'` 3/3 通过。源码输入指纹 `caaf4eb7434922a580b794747341f63966a883f5e2e0a2e5ac287c8f5d59a4dd`，资源源 ID `0fe26f64a2d3085dfdb1fac06e6148d27b8b33f173ea212200a18d88ef820457`，内容 ID `3b91a260aa426e909f6365b08c13a4c29e9b943fbe5b2b1ac75c332554e5cdcb`。本轮验证范围为开发构建和定向检查。
+- E26 重创和 E27 扰乱的结算口径已获用户确认，见 TASKS.md。模拟附表缺失，当前可按主表和正式战斗数据开发与验收。
 
 ## 当前玩法
 
@@ -11,7 +13,7 @@
 - 普通攻击、法术伤害和治疗可超过 999；队伍菜单沿用原 LV、HP、MP 标签位置并支持五位数字。
 - 雅雀林东南入口（map 4097 第 715–718 格）在江夏旗标点亮后统一触发吕布剧情。
 - 57 个普通怪和 34 个 BOSS 的战斗经验按 ID 配置；原版 0 经验的剧情战沿用 0。
-- 战斗特性底座可用：`battle_traits.json` 支持 8 种触发事件、12 种效果和每人两个特性，可作用于人物与敌人。当前正式表为空，未配置八名武将特性，默认战斗行为不变。
+- 战斗特性底座可用：`battle_traits.json` 支持 8 种触发事件、12 种效果、武将两槽和敌人三槽。当前正式表为空。
 
 ## 当前构建与验证
 

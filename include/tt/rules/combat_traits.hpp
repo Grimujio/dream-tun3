@@ -10,6 +10,10 @@ class CombatRandom;
 struct SkillDefinition;
 struct SpellResolution;
 
+constexpr unsigned characterTraitCapacity=2;
+constexpr unsigned enemyTraitCapacity=3;
+using TraitBindings=std::array<uint16_t,enemyTraitCapacity>;
+
 // Trait triggers are typed battle events evaluated at explicit call sites in
 // the battle flow; there is no generic event dispatch. Character and enemy
 // ids only select configurations, never trait behavior.
@@ -65,7 +69,7 @@ struct CombatSpellMemory {
     uint8_t hits=0;
 };
 struct TraitUnitState {
-    std::array<TraitSlotState,2> slots{};
+    std::array<TraitSlotState,enemyTraitCapacity> slots{};
     CombatSpellMemory spellMemory;
 };
 

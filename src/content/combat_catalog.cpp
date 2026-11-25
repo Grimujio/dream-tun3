@@ -221,8 +221,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(!eventCompatible)throw std::runtime_error("Battle trait effect is incompatible with its trigger event");
         traits.push_back(definition);
     }
-    auto readTraitBindings=[&](const Json& table,const char* label){
-        std::map<unsigned,std::array<uint16_t,2>> result;
+    auto readTraitBindings=[&](const Json& table,const char* label,unsigned capacity){
+        std::map<unsigned,TraitBindings> result;
         for(const auto& entry:table.items()){
             unsigned owner=0;
             try{
@@ -232,9 +232,9 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             }
             catch(const std::exception&){throw std::runtime_error(std::string(label)+" trait binding owner is not numeric");}
             const auto& ids=entry.value();
-            if(!ids.is_array()||ids.empty()||ids.size()>2)
-                throw std::runtime_error(std::string(label)+" trait binding expects one or two trait ids");
-            std::array<uint16_t,2> bound{};
+            if(!ids.is_array()||ids.empty()||ids.size()>capacity)
+                throw std::runtime_error(std::string(label)+" trait binding exceeds its capacity or is empty");
+            TraitBindings bound{};
             for(size_t i=0;i<ids.size();++i){
                 const unsigned id=ids.at(i);
                 if(!trait(id))throw std::runtime_error(std::string(label)+" trait binding references unknown trait "+std::to_string(id));
@@ -245,11 +245,11 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         }
         return result;
     };
-    characterTraits=readTraitBindings(traitData.at("characters"),"character");
+    characterTraits=readTraitBindings(traitData.at("characters"),"character",characterTraitCapacity);
     for(const auto& binding:characterTraits)
         if(!characters.contains(binding.first))
             throw std::runtime_error("Character trait binding references unknown character "+std::to_string(binding.first));
-    enemyTraits=readTraitBindings(traitData.at("enemies"),"enemy");
+    enemyTraits=readTraitBindings(traitData.at("enemies"),"enemy",enemyTraitCapacity);
     for(const auto& binding:enemyTraits)
         if(!binding.first||binding.first>enemies.size())
             throw std::runtime_error("Enemy trait binding references unknown enemy "+std::to_string(binding.first));

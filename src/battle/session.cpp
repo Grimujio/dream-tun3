@@ -80,6 +80,9 @@ void BattleSession::beginPrepared(const PartyRoster& party,const BattlePrepared&
         for(unsigned id:bound)
             if(id&&!engine.rules.definitions().trait(id))
                 throw std::runtime_error("Prepared battle binds an unknown trait");
+    for(unsigned slot=0;slot<setup.clock.allyCount;++slot)
+        if(setup.unitTraits[slot][characterTraitCapacity])
+            throw std::runtime_error("Prepared ally exceeds its trait capacity");
     for(const auto& memory:prepared.menuMemory){
         if(memory.targetSlot&&*memory.targetSlot>=8)throw std::runtime_error("Prepared menu target is outside battle slots");
     }
