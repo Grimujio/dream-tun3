@@ -29,7 +29,7 @@
     },
     "cast_walk_c": {
       "file": "frames/cast_walk_c.png",
-      "sha256": "2a0b6a4f6c6932c4e9a233a368152df325e891184e4d98fc33bf2dd60757bc6e"
+      "sha256": "20287545797b7c4bf850d9ff60c8f3f1018112e0748df93dc803acfd86d18642"
     },
     "retreat_a": {
       "file": "frames/retreat_a.png",
@@ -41,7 +41,7 @@
     },
     "retreat_c": {
       "file": "frames/retreat_c.png",
-      "sha256": "ed495dd7dbbfa5a733d31cdecb77c08e388d4a70cfc48da0987e9bdc66c1ec2a"
+      "sha256": "1ab6bf3f2e5acdebaa2fa064c17d7e051dcd88ba31f145c828966b809c211b52"
     },
     "windup": {
       "file": "frames/windup.png",

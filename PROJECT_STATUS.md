@@ -10,6 +10,7 @@
 
 ## 当前构建与验证
 
+- 姜维施法前行第 4 帧采用已确认的迈腿、靴口与甲裙，退回第 4 帧沿用镜像。Windows 资源编译通过（4,615 项），两帧的编译像素与源 PNG 逐像素一致，定向 `character_resources` 通过。资源源 ID `41e1fa43778d6d1f036e6d1bbd0a08ea448451f08706b4ea2c9353dba7d8da1a`，内容 ID `1443ca93c6cb875326053bf04f093a857867144cdf9b6f46e7f216d3309934d8`。
 - 八名武将均在普通攻击动画结束时结算命中。姜维的结束信号在第 55 个动画节拍，50 级单人遭遇战夹具覆盖普通攻击和混乱自击，两条路径均在收招结束后扣血一次并完成行动。Windows 开发目标构建成功，定向 CTest 6/6 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`、`character_resources`）。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `0232977441be2097149a49858f7b10276a73d18e941111e7f9f7a95193a0155b`。
 - 资源编译通过，共 4,615 项。内容 ID `be1e197d791e4e04032b09fe60dfcd3b77a396e3d76030dc37fe9ddfcdab22a4`，源 ID `7778d5da11795153e7342710113726bd73557cd05ab137a5a7b3ba456d0161b3`。
 - 人物装备变更统一由 `PartyRoster` 的候选事务完成；`Economy` 通过人物领域接口查询并消耗已装备坐骑，不再直接修改人物装备数组。库存恢复拒绝单格数量大于 99 的候选。
