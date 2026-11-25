@@ -10,6 +10,7 @@
 
 ## 当前构建与验证
 
+- 姜维受击采用已确认的直帽缘、缩短的右帽角、贴近帽檐的眼影与脚底阴影。B 为 A 向右 4 像素的精确平移，两帧各 3 节拍。Windows 资源编译通过（4,615 项），两帧编译像素与源 PNG 一致，定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`）。资源源 ID `dd18ff81afba59563dcea89dd6ae77bcca60d735cf3fdc3a787ccc5e43911c8f`，内容 ID `2154900e2b7589a7927e9b0133ed9a3210b575d652d6ac4293b6352a6a9b4ece`。
 - 姜维防御采用已确认的金边短甲裙、鞋底白点修正和贴地阴影。Windows 资源编译通过（4,615 项），防御的编译像素与确认预览一致，保留 36 节拍；定向 `character_resources` 通过。资源源 ID `30b4666fe7081ef45048e4c1924fca0e5fa1c90beab72e4b4c7819f07f0d4f78`，内容 ID `c591ee238ddb1ccde5e61b7c490330b20410ea7128b6399c23cb9491f7004e3c`。
 - 姜维采用确认的放大待机。胜利第 1 帧与施法前行第 1、3 帧共用待机，退回第 1、3 帧共用待机的逐像素镜像，前行第 2、4 帧沿用已确认的迈腿。逐帧核对胜利 B、收招和前行、退回衔接。Windows 资源编译通过（4,615 项），18 个战斗姿势与源 PNG 逐像素一致，动作节拍和普通攻击信号复核通过。定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`），人物资源工具测试 8/8 通过。资源源 ID `7a6029547c92b6fc698983976bc08714eaeb98bf636250709140303c9faaed0a`，内容 ID `e863e34fd03bdb7cba4dd08dd5677126ee1d9ba892bbd5727233979ac3263f5c`。
 - 八名武将均在普通攻击动画结束时结算命中。姜维的结束信号在第 55 个动画节拍，50 级单人遭遇战夹具覆盖普通攻击和混乱自击，两条路径均在收招结束后扣血一次并完成行动。Windows 开发目标构建成功，定向 CTest 6/6 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`、`character_resources`）。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `0232977441be2097149a49858f7b10276a73d18e941111e7f9f7a95193a0155b`。

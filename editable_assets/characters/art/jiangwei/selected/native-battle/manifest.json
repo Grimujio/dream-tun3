@@ -65,11 +65,11 @@
     },
     "hurt_a": {
       "file": "frames/hurt_a.png",
-      "sha256": "74087bf45c1e2fadef68e84e55fc0876b5b115edcc2ba039ea27d10fba75dfc7"
+      "sha256": "8fc2a01ba4ce5fe9569b58e99ef3a7d5e943cd7cc2c91f023a01884bc189a18f"
     },
     "hurt_b": {
       "file": "frames/hurt_b.png",
-      "sha256": "e4b68ba0b19f001d0ed2596a133889f64dee3bd6a03ad71fda2d5d106387bf10"
+      "sha256": "13a682e76dab6814d3f9645edf00a34c3f2bab448a335e423776b07c365a9ae8"
     },
     "ko": {
       "file": "frames/ko.png",
@@ -143,6 +143,6 @@
     "windup"
   ],
   "idle_shadow_revision": "expanded-standing-frame",
-  "hurt_revision": "2026-11-13-repaired-armor-complete-spear",
-  "hurt_policy": "Repaired A with complete held spear; B exact(+4,0) copy;3ticks each."
+  "hurt_revision": "short-cap-contact-shadow",
+  "hurt_policy": "Approved short cap, shaded eye and contact shadow; B is A shifted 4 pixels right; 3 ticks per frame."
 }
