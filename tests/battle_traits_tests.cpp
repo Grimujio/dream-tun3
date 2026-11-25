@@ -1,4 +1,5 @@
 #include "tt/core/content.hpp"
+#include "tt/characters/party_roster.hpp"
 #include "tt/original_battle.hpp"
 #include "tt/original_inventory.hpp"
 #include "inventory_fixture.hpp"
@@ -66,7 +67,9 @@ struct Harness {
         result.mp=result.maxMp;
         return result;
     }
-    void bind(unsigned characterId,tt::TraitBindings ids){catalog->characterTraits[characterId]=ids;}
+    void bind(unsigned characterId,std::array<uint16_t,tt::characterTraitCapacity> ids){
+        catalog->characterTraits[characterId]={tt::CharacterTraitBinding{ids[0]},tt::CharacterTraitBinding{ids[1]}};
+    }
     void makeDeterministic(uint64_t enemyHp){
         auto& accuracy=catalog->accuracy;
         for(auto* table:{&accuracy.hit,&accuracy.partyLevel,&accuracy.enemyLevel})
@@ -308,6 +311,37 @@ void openingStrike(const tt::Content& content){
     fixture.ready(0);
     check(fixture.battleCommand(0,4),"Runtime was stuck after a derived action");
     fixture.run([&]{return fixture.battle.actionsCompleted>0;},4000,"Normal action did not run after a derived action");
+}
+
+void characterTraitUnlock(const tt::Content& content){
+    Harness fixture(content);
+    fixture.catalog->traits.push_back(trait(9302,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,20));
+    fixture.catalog->traits.push_back(trait(9303,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,10));
+    fixture.catalog->characterTraits[1]={tt::CharacterTraitBinding{9302,18},tt::CharacterTraitBinding{9303}};
+    fixture.catalog->characterTraits[7]={tt::CharacterTraitBinding{9302,40}};
+    tt::PartyRoster party(fixture.rules);
+    party.recruit(1);
+    party.recruit(7);
+    party.setFormation({7,1,0,0,0,0,0,0});
+    party.replaceRecord(1,party.characterAtLevel(1,17));
+
+    const auto prepare=[&]{
+        return fixture.rules.prepareBattle(512,0,{{party.character(7),0,false},{party.character(1),1,false}},{});
+    };
+    const auto before=prepare();
+    check(before.party[0].level==40&&before.unitTraits[0]==tt::TraitBindings{9302,0,0},
+          "Newly recruited level-40 Ma Chao lacked his unlocked trait");
+    check(before.unitTraits[1]==tt::TraitBindings{0,9303,0},
+          "Level-17 Liu Bei activated the gated trait or lost the ungated slot");
+
+    const auto& record=party.character(1);
+    const auto growth=fixture.rules.gainExperience(record,record.remainingXp);
+    party.replaceRecord(1,tt::OriginalCharacter{growth.character,growth.character.maxHp,growth.character.maxMp});
+    const auto after=prepare();
+    check(after.party[1].level==18&&after.unitTraits[1]==tt::TraitBindings{9302,9303,0},
+          "A new encounter at level 18 failed to activate Liu Bei's trait");
+    check(before.unitTraits[1]==tt::TraitBindings{0,9303,0}&&after.traitState[1].slots[0].uses==0,
+          "Unlock changed a previous encounter or inherited its trigger state");
 }
 
 void enemyThirdTrait(const tt::Content& content){
@@ -591,6 +625,7 @@ int main(int argc,char** argv){try{
     attackModifiers(content);
     recoveryModifiers(content);
     openingStrike(content);
+    characterTraitUnlock(content);
     enemyThirdTrait(content);
     counterStrikes(content);
     guardAndTwoTraits(content);

@@ -2,6 +2,7 @@
 #include "tt/content/audio_requests.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <stdexcept>
+#include <type_traits>
 
 namespace tt {
 namespace {
@@ -221,8 +222,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(!eventCompatible)throw std::runtime_error("Battle trait effect is incompatible with its trigger event");
         traits.push_back(definition);
     }
-    auto readTraitBindings=[&](const Json& table,const char* label,unsigned capacity){
-        std::map<unsigned,TraitBindings> result;
+    auto readTraitBindings=[&](const Json& table,const char* label,auto& bindings,auto readSlot){
+        using Slots=typename std::decay_t<decltype(bindings)>::mapped_type;
         for(const auto& entry:table.items()){
             unsigned owner=0;
             try{
@@ -232,24 +233,30 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             }
             catch(const std::exception&){throw std::runtime_error(std::string(label)+" trait binding owner is not numeric");}
             const auto& ids=entry.value();
-            if(!ids.is_array()||ids.empty()||ids.size()>capacity)
+            Slots bound{};
+            if(!ids.is_array()||ids.empty()||ids.size()>bound.size())
                 throw std::runtime_error(std::string(label)+" trait binding exceeds its capacity or is empty");
-            TraitBindings bound{};
-            for(size_t i=0;i<ids.size();++i){
-                const unsigned id=ids.at(i);
-                if(!trait(id))throw std::runtime_error(std::string(label)+" trait binding references unknown trait "+std::to_string(id));
-                bound.at(i)=uint16_t(id);
-            }
-            if(!result.emplace(owner,bound).second)
+            for(size_t i=0;i<ids.size();++i)bound[i]=readSlot(ids.at(i));
+            if(!bindings.emplace(owner,bound).second)
                 throw std::runtime_error(std::string(label)+" trait binding duplicates owner "+entry.key());
         }
-        return result;
     };
-    characterTraits=readTraitBindings(traitData.at("characters"),"character",characterTraitCapacity);
+    auto readTraitId=[&](const Json& value){
+        if(!value.is_number_unsigned()||value.get<uint64_t>()>UINT16_MAX||!trait(value.get<unsigned>()))
+            throw std::runtime_error("Battle trait binding references an invalid trait ID");
+        return value.get<uint16_t>();
+    };
+    readTraitBindings(traitData.at("characters"),"character",characterTraits,[&](const Json& slot){
+        if(!slot.is_object())return CharacterTraitBinding{readTraitId(slot)};
+        const auto& level=slot.at("min_level");
+        if(slot.size()!=2||!level.is_number_unsigned()||level.get<uint64_t>()==0)
+            throw std::runtime_error("Invalid character trait unlock level");
+        return CharacterTraitBinding{readTraitId(slot.at("id")),level.get<uint64_t>()};
+    });
     for(const auto& binding:characterTraits)
         if(!characters.contains(binding.first))
             throw std::runtime_error("Character trait binding references unknown character "+std::to_string(binding.first));
-    enemyTraits=readTraitBindings(traitData.at("enemies"),"enemy",enemyTraitCapacity);
+    readTraitBindings(traitData.at("enemies"),"enemy",enemyTraits,readTraitId);
     for(const auto& binding:enemyTraits)
         if(!binding.first||binding.first>enemies.size())
             throw std::runtime_error("Enemy trait binding references unknown enemy "+std::to_string(binding.first));

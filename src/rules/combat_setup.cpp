@@ -72,8 +72,13 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
     }
     for(unsigned slot=0;slot<result.clock.allyCount;++slot){
-        const auto found=catalog->characterTraits.find(result.party[slot].id);
-        if(found!=catalog->characterTraits.end())result.unitTraits[slot]=found->second;
+        const auto& character=result.party[slot];
+        const auto found=catalog->characterTraits.find(character.id);
+        if(found==catalog->characterTraits.end())continue;
+        for(unsigned index=0;index<found->second.size();++index){
+            const auto& binding=found->second[index];
+            if(character.level>=binding.minLevel)result.unitTraits[slot][index]=binding.id;
+        }
     }
     for(unsigned i=0;i<result.clock.enemyCount;++i){
         const auto found=catalog->enemyTraits.find(result.units[i+4].enemyId);

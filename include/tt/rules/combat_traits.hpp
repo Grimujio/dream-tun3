@@ -14,6 +14,11 @@ constexpr unsigned characterTraitCapacity=2;
 constexpr unsigned enemyTraitCapacity=3;
 using TraitBindings=std::array<uint16_t,enemyTraitCapacity>;
 
+struct CharacterTraitBinding {
+    uint16_t id=0;
+    uint64_t minLevel=1;
+};
+
 // Trait triggers are typed battle events evaluated at explicit call sites in
 // the battle flow; there is no generic event dispatch. Character and enemy
 // ids only select configurations, never trait behavior.

@@ -2,9 +2,10 @@
 
 ## 战斗特性交接
 
-- 下一项 `TRAIT-02`（武将按等级解锁）。从 `tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/rules/combat_setup.cpp` 接续，按武将实际等级筛选绑定，覆盖等级边界及旧表。正式表将在 `TRAIT-08` 启用。
+- 下一项 `TRAIT-03`（命中、伤害和防御阶段）。从 `src/rules/combat_traits.cpp`、`src/rules/combat_rules.cpp`、`src/rules/combat_spells.cpp` 和 `src/battle/runtime.cpp` 核对普通攻击、计策及道具的结算顺序。
+- 已验收 `TRAIT-02`。武将的等级门槛由资源编译及解码校验，`prepareBattle` 按实际等级筛选绑定，保留槽位顺序。验证刘备 17 级未启用、升至 18 级后下一场启用、马超 40 级入队即启用，以及混合旧整数 ID 的隔离包解码。正式表将在 `TRAIT-08` 启用。
 - 已验收 `TRAIT-01`。编译器与内容解码限制武将两槽、敌人三槽，战斗准备与本场触发计数遍历全部槽位。第三槽开场攻击、独立计数和空绑定随机序列已通过定向验证。五张设计输入见 [版本化对照夹具](tests/fixtures/battle_traits/sources.json)，16 项人物特性、35 项敌方定义、138 个连续敌人 ID 及槽位引用均已核对，敌人七项基础属性与当前战斗数据逐项一致。
-- `python -B tests/battle_traits_tool_tests.py` 6/6 通过。Windows MinGW 客户端和定向测试目标构建通过，资源共 4,615 项。 `ctest --preset windows-mingw -R '^(battle_traits|battle_session_domain|battle_interaction)$'` 3/3 通过。源码输入指纹 `caaf4eb7434922a580b794747341f63966a883f5e2e0a2e5ac287c8f5d59a4dd`，资源源 ID `0fe26f64a2d3085dfdb1fac06e6148d27b8b33f173ea212200a18d88ef820457`，内容 ID `3b91a260aa426e909f6365b08c13a4c29e9b943fbe5b2b1ac75c332554e5cdcb`。本轮验证范围为开发构建和定向检查。
+- TRAIT-02 的 Windows MinGW 客户端和定向测试目标构建通过，资源共 4,615 项。`python -B tests/battle_traits_tool_tests.py` 8/8 通过，`ctest --preset windows-mingw -R '^(battle_traits|battle_session_domain)$'` 2/2 通过。源码输入指纹 `da40016207a79d6734dc63059ef74f5c01a845e1bb7f31f02e7c1a3e9810800f`，资源源 ID `0fe26f64a2d3085dfdb1fac06e6148d27b8b33f173ea212200a18d88ef820457`，内容 ID `3b91a260aa426e909f6365b08c13a4c29e9b943fbe5b2b1ac75c332554e5cdcb`。本轮验证范围为开发构建和定向检查。
 - E26 重创和 E27 扰乱的结算口径已获用户确认，见 TASKS.md。模拟附表缺失，当前可按主表和正式战斗数据开发与验收。
 
 ## 当前玩法

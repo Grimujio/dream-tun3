@@ -186,7 +186,14 @@ def validate_traits(documents):
             if not isinstance(ids, list) or not 1 <= len(ids) <= capacity:
                 raise ValueError(f"{path}: expected 1..{capacity} trait ids")
             for index, identity in enumerate(ids):
-                if identity not in defined:
+                slot = f"{path}/{index}"
+                if table == "characters" and isinstance(identity, dict):
+                    if identity.keys() != {"id", "min_level"}:
+                        raise ValueError(f"{slot}: expected id and min_level")
+                    if not number(identity["min_level"], (1 << 64) - 1, f"{slot}/min_level"):
+                        raise ValueError(f"{slot}/min_level: expected a positive level")
+                    identity = identity["id"]
+                if type(identity) is not int or identity not in defined:
                     raise ValueError(f"{path}/{index}: unknown battle trait {identity!r}")
 
     bindings("characters", 2)

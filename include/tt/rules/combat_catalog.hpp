@@ -74,6 +74,7 @@ struct OriginalCombatCatalog {
     // resolved at battle preparation. The enemy table stays empty until enemy
     // traits are configured; the binding shape is unit-generic.
     std::vector<TraitDefinition> traits;
-    std::map<unsigned,TraitBindings> characterTraits,enemyTraits;
+    std::map<unsigned,std::array<CharacterTraitBinding,characterTraitCapacity>> characterTraits;
+    std::map<unsigned,TraitBindings> enemyTraits;
 };
 }
