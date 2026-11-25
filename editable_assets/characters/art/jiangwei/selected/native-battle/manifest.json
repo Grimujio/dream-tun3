@@ -17,11 +17,11 @@
     },
     "chant-closed": {
       "file": "frames/chant-closed.png",
-      "sha256": "b184ae8f6f314d6e4e6b474144ea609ba05bb9f22f98925c14d37ba0cce03756"
+      "sha256": "14f881d8d46fd05a5a8a5b88203e60ec3581c30298ae8609bc283f6e96cefb28"
     },
     "chant-open": {
       "file": "frames/chant-open.png",
-      "sha256": "a8a50885b10c1ffe69578ad16150640d8d63efeaa5b1059e7859d2145e03675e"
+      "sha256": "4cacf9cb15b0b946ca28d4a4d456580762ac3098f438d135591c37c525461b11"
     },
     "cast_walk_b": {
       "file": "frames/cast_walk_b.png",
