@@ -10,8 +10,8 @@
 
 ## 当前构建与验证
 
-- 姜维混乱后攻击自己时，受击动作中断攻击动画，战斗继续处理受击和回位。姜维 50 级单人遭遇战的隔离夹具在修复前稳定卡在攻击收招，修复后验证自击只扣血一次且行动完成。Windows 客户端构建成功，定向 CTest 5/5 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`）；未执行完整 CTest 或发布检查。验证工作树输入指纹 `9a303cb10d5262845fbbd2d4fb308e2326fb4759b82fe2cf13699e6b86d17fb0`，资源内容 ID `efd4a5d94c62581cebeadf7b217aafa969745744f6b7c90c30a02e812616366e`。
-- 资源构建通过 `resource_build.py validate`，共 4,615 项；内容 ID `efd4a5d94c62581cebeadf7b217aafa969745744f6b7c90c30a02e812616366e`，源 ID `cf4581d0a79a2ec47fde3dd77465ba12e096bfabe03c9326457a19fb8ddbc1d7`。
+- 八名武将均在普通攻击动画结束时结算命中。姜维的结束信号在第 55 个动画节拍，50 级单人遭遇战夹具覆盖普通攻击和混乱自击，两条路径均在收招结束后扣血一次并完成行动。Windows 开发目标构建成功，定向 CTest 6/6 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`、`character_resources`）。本轮未执行完整 CTest 或发布检查。验证工作树输入指纹 `0232977441be2097149a49858f7b10276a73d18e941111e7f9f7a95193a0155b`。
+- 资源编译通过，共 4,615 项。内容 ID `be1e197d791e4e04032b09fe60dfcd3b77a396e3d76030dc37fe9ddfcdab22a4`，源 ID `7778d5da11795153e7342710113726bd73557cd05ab137a5a7b3ba456d0161b3`。
 - 人物装备变更统一由 `PartyRoster` 的候选事务完成；`Economy` 通过人物领域接口查询并消耗已装备坐骑，不再直接修改人物装备数组。库存恢复拒绝单格数量大于 99 的候选。
 - 装备菜单候选属性通过 `WorldSession::equipmentPreview` 读取，渲染层不再复制人物记录或写入装备槽。
 - 商店与锻造渲染通过 `ShopPresentation` 只读模型读取候选、数量、人物比较结果和标签；`InterfaceView::shop` / `crafting` 不再接收 `WorldSession`。

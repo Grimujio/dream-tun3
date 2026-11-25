@@ -307,11 +307,11 @@
           "attack": {
             "signals": [
               2,
-              4
+              7
             ],
             "signal_frames": {
               "sound": "sweep",
-              "damage": "rising_cut"
+              "damage": "idle"
             }
           }
         },
@@ -325,7 +325,7 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": true
+          "finish_attack_clip": false
         },
         "ui": {
           "glyph_tiles": [

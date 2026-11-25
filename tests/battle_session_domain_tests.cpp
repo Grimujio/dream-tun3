@@ -196,7 +196,7 @@ void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRul
     check(runtime.actionsCompleted==1&&party.encode()==formal,
           "Completion feedback did not finish exactly one attack");
 }
-void confusedSelfAttack(const tt::Content& content,const tt::OriginalCombatRules& rules){
+void jiangWeiAttackTiming(const tt::Content& content,const tt::OriginalCombatRules& rules,bool confused){
     constexpr tt::CharacterId jiangWei=8;
     constexpr auto confusion=tt::CombatStatus::Confusion;
     tt::PartyRoster party(rules);
@@ -204,24 +204,37 @@ void confusedSelfAttack(const tt::Content& content,const tt::OriginalCombatRules
     party.replaceRecord(jiangWei,rules.createCharacter(jiangWei,50));
     const auto& fighter=party.character(jiangWei);
 
-    // Jiang Wei is the sole ally and starts confused so the normal timer
-    // selects his self-attack. Pause enemies to isolate the hit reaction.
+    // Pause enemies to isolate the attack. When confused, Jiang Wei is the
+    // sole eligible ally and the normal timer selects his self-attack.
     tt::BattlePrepared prepared;
     prepared.setup=rules.prepareBattle(512,0,{{fighter,0,false}},prepared.random);
-    prepared.setup.units[0].ailment.apply(confusion,3,rules.definitions().statusFrames.at(unsigned(confusion)));
+    if(confused)prepared.setup.units[0].ailment.apply(confusion,3,rules.definitions().statusFrames.at(unsigned(confusion)));
     for(unsigned slot=4;slot<8;++slot)prepared.setup.clock.pause(slot);
     tt::BattleSession battle(content);
     battle.beginPrepared(party,prepared);
     const auto& runtime=battle.runtime();
-    for(unsigned frame=0;frame<2000&&runtime.actionStage()!=tt::BattleActionStage::SwingEnd;++frame)battle.step();
-    check(runtime.actionStage()==tt::BattleActionStage::SwingEnd,"Confused Jiang Wei did not reach attack follow-through");
-    const auto hpAfterHit=runtime.state.units[0].hp;
-    check(hpAfterHit>0&&hpAfterHit<fighter.hp,"Confused Jiang Wei did not land a nonlethal self-hit");
+    const unsigned target=confused?0:4;
+    const auto hpBeforeHit=runtime.state.units[target].hp;
+    for(unsigned frame=0;frame<2000&&runtime.actionStage()!=tt::BattleActionStage::SwingSound;++frame){
+        if(!confused&&!runtime.readyAllies().empty())
+            check(battle.command({0,tt::BattleAttack{target}}),"Could not queue Jiang Wei's normal attack");
+        battle.step();
+    }
+    check(runtime.actionStage()==tt::BattleActionStage::SwingSound,"Jiang Wei did not start his attack animation");
+    constexpr unsigned attackClipTicks=55;
+    for(unsigned tick=1;tick<attackClipTicks;++tick){
+        battle.step();
+        check(runtime.state.units[target].hp==hpBeforeHit,"Jiang Wei hit before his attack animation finished");
+    }
+    battle.step();
+    const auto hpAfterHit=runtime.state.units[target].hp;
+    check(hpAfterHit<hpBeforeHit&&runtime.actionStage()==tt::BattleActionStage::Recoil,
+          "Jiang Wei did not hit and enter recoil when his attack animation finished");
+    if(confused)check(hpAfterHit>0,"Jiang Wei's self-hit fixture was lethal");
     for(unsigned frame=0;frame<300&&runtime.actionsCompleted==0;++frame)battle.step();
     check(runtime.actionsCompleted==1&&runtime.actionStage()==tt::BattleActionStage::Idle,
-          "Jiang Wei's self-hit left the battle waiting for the attack clip");
-    check(runtime.state.units[0].hp==hpAfterHit&&runtime.phase==tt::BattlePhase::Running,
-          "Confused self-hit dealt damage twice or ended the encounter");
+          "Jiang Wei's attack did not complete");
+    check(runtime.state.units[target].hp==hpAfterHit,"Jiang Wei's attack dealt damage twice");
 }
 void criticalAttackNotice(const tt::Content& content,bool enemy,const tt::fs::path& screenshots){
     auto catalog=std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
@@ -358,7 +371,8 @@ int main(int argc,char** argv){try{
     enemyCommands(content);
     presentationFeedback(content,rules);
     presentationFeedback(content,rules,true);
-    confusedSelfAttack(content,rules);
+    jiangWeiAttackTiming(content,rules,false);
+    jiangWeiAttackTiming(content,rules,true);
     const auto screenshots=argc==3?tt::fs::u8path(argv[2]):tt::fs::path{};
     criticalAttackNotice(content,false,screenshots);
     criticalAttackNotice(content,true,screenshots);
