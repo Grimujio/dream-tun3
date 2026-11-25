@@ -49,6 +49,7 @@ enum class TraitEvent : uint8_t {
     OpeningAtb,
     AilmentDuration,
     EnemyAttackTarget,
+    NormalAttackHit,
 };
 
 enum class TraitEffectKind : uint8_t {
@@ -107,6 +108,7 @@ enum class TraitEffectKind : uint8_t {
     PoisonOnHit,
     DrainSpecialGauge,
     PreferLowHpTarget,
+    SealCombatTraits,
 };
 
 enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Splash,AdditionalPhysical,Tactic,Special,Item,ElementalFollowup};
@@ -177,9 +179,19 @@ public:
     std::optional<TacticMark> markedOpponent;
     std::optional<ElementalAttackMemory> storedTactic;
     uint64_t storedNormalDamage=0;
+    bool sealed() const {return seal.has_value();}
+    bool canBeSealed() const {return !seal&&!waitingForRecoveryAction;}
+    void applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned alliedActions);
+    void advanceSeal(bool ownAction,bool actorIsAlly,unsigned action);
 private:
+    struct Seal {
+        bool sourceIsAlly;
+        unsigned sourceAction,alliedActionsRemaining;
+    };
     std::vector<uint16_t> activeTraits;
     std::map<std::tuple<uint16_t,TraitEvent,TraitEffectKind>,TraitEffectState> activationsByEffect;
+    std::optional<Seal> seal;
+    bool waitingForRecoveryAction=false;
 };
 
 enum class RecoverySource : uint8_t {None,Spell,Special,Item};
@@ -248,6 +260,9 @@ unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,C
                        unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers);
 bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed);
+void sealOnNormalHit(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                     unsigned attacker,unsigned defender,unsigned elapsed,unsigned action);
+void advanceTraitSeals(CombatSetup& state,unsigned actor,unsigned action);
 unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                               unsigned defender,unsigned elapsed);
 uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,

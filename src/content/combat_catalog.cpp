@@ -166,7 +166,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"ally_active_attack",TraitEvent::AllyActiveAttack},{"effective_ally_treatment",TraitEvent::EffectiveAllyTreatment},
         {"attack_item_power",TraitEvent::AttackItemPower},{"offensive_action_hit",TraitEvent::OffensiveActionHit},
         {"action_memory",TraitEvent::ActionMemory},{"opening_atb",TraitEvent::OpeningAtb},
-        {"ailment_duration",TraitEvent::AilmentDuration},{"enemy_attack_target",TraitEvent::EnemyAttackTarget}};
+        {"ailment_duration",TraitEvent::AilmentDuration},{"enemy_attack_target",TraitEvent::EnemyAttackTarget},
+        {"normal_attack_hit",TraitEvent::NormalAttackHit}};
     static const std::map<std::string,TraitEffectKind> traitEffects{
         {"attack_power_percent",TraitEffectKind::AttackPowerPercent},
         {"defense_pierce_percent",TraitEffectKind::DefensePiercePercent},
@@ -215,7 +216,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"refund_kill_atb",TraitEffectKind::RefundKillAtb},{"cleanse_on_action_end",TraitEffectKind::CleanseOnActionEnd},
         {"shorten_ailment",TraitEffectKind::ShortenAilment},{"regenerate_on_action_end",TraitEffectKind::RegenerateOnActionEnd},
         {"poison_on_hit",TraitEffectKind::PoisonOnHit},{"drain_special_gauge",TraitEffectKind::DrainSpecialGauge},
-        {"prefer_low_hp_target",TraitEffectKind::PreferLowHpTarget}};
+        {"prefer_low_hp_target",TraitEffectKind::PreferLowHpTarget},
+        {"seal_combat_traits",TraitEffectKind::SealCombatTraits}};
     static const std::map<std::string,DamageFilter> damageFilters{
         {"any_direct",DamageFilter::AnyDirect},{"physical",DamageFilter::Physical},
         {"physical_or_tactic",DamageFilter::PhysicalOrTactic},{"tactic",DamageFilter::Tactic},
@@ -308,6 +310,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if((definition.effect==TraitEffectKind::ShortenAilment||definition.effect==TraitEffectKind::RegenerateOnActionEnd||
             definition.effect==TraitEffectKind::PreferLowHpTarget)&&(primary<1||primary>100))
             throw std::runtime_error("Invalid trait duration, regeneration or target percentage");
+        if(definition.effect==TraitEffectKind::SealCombatTraits&&primary<1)
+            throw std::runtime_error("Trait seal needs a positive allied action limit");
         if((!probability&&!definition.lowHpGuardProbability)||probability>100)
             throw std::runtime_error("Battle trait probability out of range");
         if(maxUses>255)throw std::runtime_error("Battle trait max_uses out of range");
@@ -350,6 +354,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::InitialAtb:return definition.event==TraitEvent::OpeningAtb;
             case TraitEffectKind::ShortenAilment:return definition.event==TraitEvent::AilmentDuration;
             case TraitEffectKind::PreferLowHpTarget:return definition.event==TraitEvent::EnemyAttackTarget;
+            case TraitEffectKind::SealCombatTraits:return definition.event==TraitEvent::NormalAttackHit;
             case TraitEffectKind::CleanseOnActionEnd:
             case TraitEffectKind::RegenerateOnActionEnd:return definition.event==TraitEvent::ActionEnd;
             case TraitEffectKind::HitReroll:return definition.event==TraitEvent::AttackMissed;

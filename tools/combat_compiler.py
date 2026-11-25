@@ -14,7 +14,7 @@ TRAIT_EVENTS = {
     "direct_damage_received", "offensive_tactic_landed", "tactic_cost",
     "ally_active_attack", "effective_ally_treatment", "attack_item_power",
     "offensive_action_hit", "action_memory",
-    "opening_atb", "ailment_duration", "enemy_attack_target",
+    "opening_atb", "ailment_duration", "enemy_attack_target", "normal_attack_hit",
 }
 TRAIT_EFFECTS = {
     "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
@@ -33,6 +33,7 @@ TRAIT_EFFECTS = {
     "weaken_next_tactic", "exchange_attack_element",
     "initial_atb", "drain_atb", "refund_kill_atb", "cleanse_on_action_end", "shorten_ailment",
     "regenerate_on_action_end", "poison_on_hit", "drain_special_gauge", "prefer_low_hp_target",
+    "seal_combat_traits",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -92,6 +93,7 @@ TRAIT_EFFECT_EVENTS = {
     "poison_on_hit": {"attack_landed"},
     "drain_special_gauge": {"attack_landed"},
     "prefer_low_hp_target": {"enemy_attack_target"},
+    "seal_combat_traits": {"normal_attack_hit"},
 }
 DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
@@ -288,6 +290,8 @@ def validate_effect(entry, path):
     if effect in {"shorten_ailment", "regenerate_on_action_end", "prefer_low_hp_target"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
+    if effect == "seal_combat_traits" and entry.get("primary", 0) < 1:
+        raise ValueError(f"{path}/primary: trait seal needs a positive allied action limit")
     number(entry.get("max_uses", 0), 255, path + "/max_uses")
     if effect == "survive_lethal_damage" and (entry.get("primary", 0) < 1 or entry.get("max_uses") != 1):
         raise ValueError(f"{path}: lethal damage protection needs retained HP and exactly one use")

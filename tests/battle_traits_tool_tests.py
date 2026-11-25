@@ -194,6 +194,17 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
+    def test_normal_hit_trait_seal_contract(self):
+        data = document()
+        data['traits'][0].update(event='normal_attack_hit', effect='seal_combat_traits', primary=3, probability=40)
+        validate(data)
+        for key,value in (('event','attack_landed'),('primary',0)):
+            previous=data['traits'][0][key]
+            data['traits'][0][key]=value
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                validate(data)
+            data['traits'][0][key]=previous
+
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
             ('hit_reroll', 'attack_missed', 0, 0),

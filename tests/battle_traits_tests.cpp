@@ -742,6 +742,109 @@ void poisonDurationAndEndOfActionRecovery(const tt::Content& content){
           "Action-end cleansing or capped regeneration failed");
 }
 
+void traitSealActsOnTheOpeningHit(const tt::Content& content){
+    constexpr uint16_t opening=9216,seal=9217,defenses=9218;
+    const auto setup=[&](Harness& fixture,bool storySpecial,uint64_t hp=1){
+        fixture.singleFormation();
+        fixture.catalog->traits.push_back(trait(opening,Event::BattleStart,Effect::FreeStrike));
+        fixture.catalog->traits.push_back(trait(seal,Event::NormalAttackHit,Effect::SealCombatTraits,3));
+        auto endure=traitEffect(Event::LethalDamage,Effect::SurviveLethalDamage,1);
+        endure.maxUses=1;
+        fixture.catalog->traits.push_back({defenses,"Seal fixture","Final damage, lethal protection and counter",{
+            traitEffect(Event::DamageTaken,Effect::DamagePercent,-50),endure,
+            traitEffect(Event::AttackReceived,Effect::CounterStrike,60)}});
+        for(const auto& enemy:fixture.catalog->enemies){
+            fixture.catalog->enemyTraits[enemy.id]={defenses};
+            if(storySpecial)fixture.catalog->storySpecialEnemies.insert(enemy.id);
+        }
+        fixture.bind(7,{opening,seal});
+        BattleFixtureSetup initial;
+        initial.enemyHp=hp;
+        initial.enemyAction=tt::EnemyDecision::Wait;
+        fixture.prepare({{fixture.rules.createCharacter(7),0,false}},0x5eed,initial);
+    };
+    Harness vulnerable(content),protectedScene(content);
+    setup(vulnerable,false);
+    vulnerable.run([&]{return vulnerable.battle.phase==tt::BattlePhase::Victory;});
+    const auto& battle=vulnerable.battle;
+    const auto& opponent=battle.state.traitsFor(4);
+    check(battle.actionsCompleted==0&&battle.state.units[4].down()&&
+          battle.state.traitsFor(0).activations(seal,Event::NormalAttackHit,Effect::SealCombatTraits)==1&&
+          opponent.activations(defenses,Event::DamageTaken,Effect::DamagePercent)==0&&
+          opponent.activations(defenses,Event::LethalDamage,Effect::SurviveLethalDamage)==0,
+          "Opening seal did not suppress final damage and lethal protection on the triggering hit");
+    setup(protectedScene,true);
+    protectedScene.run([&]{
+        return protectedScene.battle.state.traitsFor(4).activations(defenses,Event::LethalDamage,Effect::SurviveLethalDamage)==1;
+    });
+    check(protectedScene.enemyHp()==1&&!protectedScene.battle.state.traitsFor(4).sealed()&&
+          protectedScene.battle.state.traitsFor(0).activations(seal,Event::NormalAttackHit,Effect::SealCombatTraits)==0,
+          "A story-special enemy lost protection to the seal");
+
+    Harness nextAction(content);
+    setup(nextAction,false,1000000);
+    nextAction.run([&]{return nextAction.battle.state.traitsFor(4).sealed();});
+    check(nextAction.battle.actionsCompleted==0,"Opening attack consumed a main action");
+    nextAction.run([&]{return nextAction.battle.actionsCompleted==1;});
+    const auto& after=nextAction.battle.state.traitsFor(4);
+    check(!after.sealed()&&!after.canBeSealed(),"The target's first active turn did not end the opening seal");
+}
+
+void traitSealExpiryAndRecovery(const tt::Content& content){
+    constexpr uint16_t seal=9219,defenses=9220;
+    Harness fixture(content);
+    fixture.singleFormation();
+    fixture.catalog->traits.push_back(trait(seal,Event::NormalAttackHit,Effect::SealCombatTraits,3));
+    fixture.catalog->traits.push_back({defenses,"Seal recovery fixture","Resistance and counter",{
+        traitEffect(Event::PhysicalDefense,Effect::PhysicalDefensePercent,60),
+        traitEffect(Event::AttackReceived,Effect::CounterStrike,60),
+        traitEffect(Event::ActionEnd,Effect::CleanseOnActionEnd)}});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={defenses};
+    fixture.bind(7,{seal});
+    for(auto& row:fixture.catalog->effectScores)std::fill(row.begin(),row.end(),100);
+    std::fill(fixture.catalog->effectThresholds.begin(),fixture.catalog->effectThresholds.end(),0);
+    auto battle=fixture.prepare({{fixture.rules.createCharacter(7),0,false},{fixture.rules.createCharacter(5),1,false}});
+    const auto& catalog=fixture.rules.definitions();
+    tt::CombatRandom random;
+    auto rolls=random.statuses();
+    check(fixture.rules.tryAilment(battle,0,4,tt::SkillOperation::Poison,rolls)==tt::AilmentAttempt::Applied,
+          "The seal fixture could not establish an existing poison status");
+    const auto hit=[&](unsigned action){tt::combat_traits::sealOnNormalHit(battle,catalog,random,0,4,0,action);};
+    const auto finish=[&](unsigned actor,unsigned action){tt::combat_traits::advanceTraitSeals(battle,actor,action);};
+    const auto& opponent=battle.traitsFor(4);
+    const auto uses=[&]{return battle.traitsFor(0).activations(seal,Event::NormalAttackHit,Effect::SealCombatTraits);};
+    hit(10);
+    finish(0,10);
+    finish(1,11);
+    finish(1,12);
+    hit(12);
+    check(opponent.sealed()&&uses()==1&&tt::combat_traits::physicalDefenseBonus(battle,catalog,random,4,0)==0,
+          "Seal counted the triggering turn, refreshed from a hit or left defense active");
+    std::vector<tt::DerivedAction> reactions;
+    uint64_t reflected=0;
+    tt::combat_traits::attackReceived(battle,catalog,random,4,0,50,tt::StrikeOrigin::ActiveAttack,0,12,reflected,reactions);
+    tt::combat_traits::actionEnd(battle,catalog,random,4,0,13,reactions);
+    check(reactions.empty()&&battle.units[4].ailment.has(tt::CombatStatus::Poison),
+          "Seal allowed a counter or removed an existing ailment");
+
+    finish(4,13);
+    hit(14);
+    check(!opponent.sealed()&&!opponent.canBeSealed()&&uses()==1&&
+          tt::combat_traits::physicalDefenseBonus(battle,catalog,random,4,0)==60,
+          "Target action did not expire the seal or allowed immediate reapplication");
+    finish(4,15);
+    hit(16);
+    finish(0,16);
+    finish(1,17);
+    hit(18);
+    finish(1,18);
+    finish(0,19);
+    check(!opponent.sealed()&&!opponent.canBeSealed()&&uses()==2,
+          "The third subsequent allied action did not expire the unrefreshed seal");
+    finish(4,20);
+    check(opponent.canBeSealed(),"Target did not recover reapplication eligibility after another action");
+}
+
 void openingStrike(const tt::Content& content){
     Harness fixture(content);
     fixture.catalog->traits.push_back(trait(9300,tt::TraitEvent::BattleStart,tt::TraitEffectKind::FreeStrike));
@@ -1555,6 +1658,8 @@ int main(int argc,char** argv){try{
     atbAndSpecialGaugeTraits(content);
     enemyTargetAndKillRefund(content);
     poisonDurationAndEndOfActionRecovery(content);
+    traitSealActsOnTheOpeningHit(content);
+    traitSealExpiryAndRecovery(content);
     openingStrike(content);
     characterTraitUnlock(content);
     enemyThirdTrait(content);

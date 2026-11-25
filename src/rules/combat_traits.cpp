@@ -4,6 +4,22 @@
 #include <stdexcept>
 
 namespace tt {
+void CombatantTraits::applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned alliedActions){
+    if(alliedActions&&canBeSealed())seal=Seal{sourceIsAlly,sourceAction,alliedActions};
+}
+
+void CombatantTraits::advanceSeal(bool ownAction,bool actorIsAlly,unsigned action){
+    if(!seal){
+        if(ownAction)waitingForRecoveryAction=false;
+        return;
+    }
+    const bool otherAlliedAction=actorIsAlly==seal->sourceIsAlly&&action!=seal->sourceAction;
+    if(ownAction||(otherAlliedAction&&--seal->alliedActionsRemaining==0)){
+        seal.reset();
+        waitingForRecoveryAction=true;
+    }
+}
+
 namespace combat_traits {
 namespace {
 using Effect=TraitEffectKind;
@@ -36,6 +52,7 @@ bool inScope(const TraitEffect& definition,EffectScope scope){
 std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const OriginalCombatCatalog& catalog,
                                      TraitEvent event,EffectScope scope){
     std::vector<ReadyEffect> result;
+    if(traits.sealed())return result;
     for(const auto id:traits.bindings()){
         const auto* definition=catalog.trait(id);
         if(!definition)throw std::runtime_error("Bound battle trait is missing from the catalog: "+std::to_string(id));
@@ -259,6 +276,25 @@ bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatR
         if(definition.effect==Effect::HitReroll)retry=true;
     });
     return retry;
+}
+
+void sealOnNormalHit(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                     unsigned attacker,unsigned defender,unsigned elapsed,unsigned action){
+    const auto& source=state.units[attacker];
+    const auto& target=state.units[defender];
+    if(source.ally==target.ally||!target.active||target.unavailable()||
+       (!target.ally&&catalog.storySpecialEnemies.count(target.enemyId)))return;
+    auto& traits=state.traitsFor(defender);
+    if(!traits.canBeSealed())return;
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::NormalAttackHit,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){traits.applySeal(source.ally,action,unsigned(effect.primary));},
+        [&](const TraitEffect&){return traits.canBeSealed();});
+}
+
+void advanceTraitSeals(CombatSetup& state,unsigned actor,unsigned action){
+    const bool actorIsAlly=state.units[actor].ally;
+    for(unsigned combatant=0;combatant<state.units.size();++combatant)
+        state.traitsFor(combatant).advanceSeal(combatant==actor,actorIsAlly,action);
 }
 
 unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,

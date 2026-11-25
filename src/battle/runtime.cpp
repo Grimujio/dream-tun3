@@ -432,6 +432,7 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
     auto& defender=state.units[target];
     const auto beforeHp=defender.hp;
     if(scratch.hit){
+        combat_traits::sealOnNormalHit(state,rules.definitions(),random,actor,target,elapsed,actingSerial);
         const DamageContext hit{actor,target,performing?DamageOrigin::DerivedAttack:DamageOrigin::NormalAttack,scratch.type,false,
                                 performing?std::nullopt:std::optional<unsigned>{actingSerial}};
         resolvePhysicalDamage(hit,scratch);
@@ -562,6 +563,7 @@ void OriginalBattle::finishAction(unsigned actor){
         state.clock.meters[actor]=uint8_t(random.enemyRecoveryIndex(bound));
     }
     applyAtbRewards();
+    combat_traits::advanceTraitSeals(state,actor,actingSerial);
     ++actionsCompleted;active.reset();pendingSkill.reset();pendingItem.reset();
 }
 void OriginalBattle::checkOutcome(){

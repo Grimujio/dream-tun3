@@ -75,6 +75,8 @@ cmake --build --preset windows-mingw
 
 ATB 特性可在开场加点、命中扣点或击杀后返还点数。已排队的行动保留。`shorten_ailment` 按比例缩短异常回合，向下取整并至少保留一回合。普攻中毒沿用计策的异常命中与装备免疫规则。
 
+`normal_attack_hit + seal_combat_traits` 在普通攻击命中后、伤害结算前暂时封锁目标特性。`primary` 指定施加方随后完成的主动行动次数，目标自身先结束行动时提前解除。已经生效的异常仍按原规则持续，剧情特殊敌人免疫特性封锁。
+
 每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
 
 添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的计策元素附魔写 `action_start + element_enchant` 并读取系统自动记录的上一次攻击型计策元素和伤害。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。
