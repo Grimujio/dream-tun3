@@ -37,6 +37,65 @@ class BattleTraitDocumentTests(unittest.TestCase):
         data['characters']['1'] = [1, {'id': 2, 'min_level': 18}]
         validate(data)
 
+    def test_grouped_effects(self):
+        effects = [
+            {'event': 'attack_missed', 'effect': 'hit_reroll', 'max_uses': 1},
+            {'event': 'attack_resolving', 'effect': 'critical_chance_points', 'primary': 35, 'cooldown_steps': 5},
+        ]
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': effects}
+        validate(data)
+        for invalid in ([], [effects[0], effects[0]], [{'effect': 'hit_reroll', 'event': 'heal_cast'}]):
+            with self.subTest(effects=invalid), self.assertRaises(ValueError):
+                data['traits'][0]['effects'] = invalid
+                validate(data)
+        data['traits'][0].update(effects=effects, probability=50)
+        with self.assertRaises(ValueError):
+            validate(data)
+
+    def test_rejects_duplicate_trait_binding(self):
+        data = document()
+        data['characters']['1'] = [1, {'id': 1, 'min_level': 18}]
+        with self.assertRaises(ValueError):
+            validate(data)
+
+    def test_damage_stage_contract(self):
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'physical_defense', 'effect': 'physical_defense_percent', 'primary': 60},
+            {'event': 'damage_taken', 'effect': 'owner_high_hp_damage', 'damage_filter': 'physical_or_tactic',
+             'primary': -45, 'secondary': 50},
+            {'event': 'damage_dealt', 'effect': 'elemental_damage', 'primary': 10, 'secondary': 15},
+        ]}
+        validate(data)
+        effect = data['traits'][0]['effects'][1]
+        for name, value in (('event', 'damage_dealt'), ('damage_filter', 'spells'), ('primary', -101), ('secondary', 101)):
+            original = effect[name]
+            with self.subTest(field=name), self.assertRaises(ValueError):
+                effect[name] = value
+                validate(data)
+            effect[name] = original
+
+    def test_accuracy_and_pierce_effects(self):
+        for effect, event, first, second in (
+            ('hit_reroll', 'attack_missed', 0, 0),
+            ('critical_chance_points', 'attack_resolving', 35, 0),
+            ('critical_damage_percent', 'attack_resolving', 15, 0),
+            ('capped_defense_pierce', 'attack_resolving', 15, 10),
+            ('critical_defense_pierce', 'attack_resolving', 35, 55),
+        ):
+            with self.subTest(effect=effect):
+                data = document()
+                data['traits'][0].update(effect=effect, event=event, primary=first, secondary=second)
+                validate(data)
+                data['traits'][0]['event'] = 'heal_cast'
+                with self.assertRaises(ValueError):
+                    validate(data)
+        data = document()
+        data['traits'][0].update(effect='critical_defense_pierce', event='attack_resolving', primary=55, secondary=35)
+        with self.assertRaises(ValueError):
+            validate(data)
+
     def test_rejects_invalid_character_unlock(self):
         slots = [{'id': 2}, {'id': 3, 'min_level': 18}, {'id': True, 'min_level': 18}]
         slots.extend({'id': 2, 'min_level': level}

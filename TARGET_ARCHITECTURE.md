@@ -13,7 +13,7 @@
 | `PartyRoster` | 按人物 ID 管理永久角色记录、队伍席位、前后排，以及跨背包装备变更的候选事务 |
 | `OriginalInventory` / `Economy` / `LootProgress` | 库存、关键物、宝物领取、配方、掉落、待领奖励与首胜记录；经济配方通过人物领域接口查询和消耗已装备坐骑 |
 | `OriginalCombatRules` / `BattleSession` | 战斗规则查询、参战者、显式 `BattlePrepared` setup、行动阶段及战斗结果提交 |
-| `CombatTraits` | 数据驱动特性定义、战斗事件触发条件、本场局部状态与派生行动请求 |
+| `CombatantTraits` / `combat_traits` | 已生效的参战特性、各效果的本场状态、事件触发条件与派生行动请求 |
 | `FieldInteraction` / `BattleInteraction` / 各视图 | 接收操作意图、读取领域状态、绘制界面和播放演出；菜单、商店 / 锻造和宝器视图分别消费 `MenuPresentation`、`ShopPresentation`、`TreasurePresentation` 只读模型 |
 | Windows 平台与存储 | 输入动作、客户区呈现、程序目录解析与存档读写 |
 

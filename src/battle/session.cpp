@@ -76,13 +76,15 @@ void BattleSession::beginPrepared(const PartyRoster& party,const BattlePrepared&
         if(unit.ally||!unit.enemyId||unit.enemyId>engine.rules.definitions().enemies.size())
             throw std::runtime_error("Invalid prepared enemy identity or slot");
     }
-    for(const auto& bound:setup.unitTraits)
-        for(unsigned id:bound)
-            if(id&&!engine.rules.definitions().trait(id))
-                throw std::runtime_error("Prepared battle binds an unknown trait");
-    for(unsigned slot=0;slot<setup.clock.allyCount;++slot)
-        if(setup.unitTraits[slot][characterTraitCapacity])
-            throw std::runtime_error("Prepared ally exceeds its trait capacity");
+    for(unsigned combatant=0;combatant<setup.units.size();++combatant){
+        const auto& bound=setup.traitsFor(combatant).bindings();
+        const auto capacity=setup.units[combatant].ally?characterTraitCapacity:enemyTraitCapacity;
+        if(bound.size()>capacity)throw std::runtime_error("Prepared combatant exceeds its trait capacity");
+        std::set<uint16_t> unique;
+        for(const auto id:bound)
+            if(!engine.rules.definitions().trait(id)||!unique.insert(id).second)
+                throw std::runtime_error("Prepared battle binds an unknown or duplicate trait");
+    }
     for(const auto& memory:prepared.menuMemory){
         if(memory.targetSlot&&*memory.targetSlot>=8)throw std::runtime_error("Prepared menu target is outside battle slots");
     }

@@ -9,13 +9,19 @@ OPERATIONS = {
 MODIFIERS = {"attack_boost", "attack_weaken", "defense_boost", "defense_weaken", "haste", "slow"}
 TRAIT_EVENTS = {
     "battle_start", "action_start", "attack_resolving", "attack_landed",
-    "attack_received", "heal_cast", "action_end", "enemy_down",
+    "attack_received", "attack_missed", "heal_cast", "action_end", "enemy_down",
+    "physical_defense", "damage_dealt", "damage_taken",
 }
 TRAIT_EFFECTS = {
     "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
     "element_enchant", "lifesteal_percent", "reflect_percent",
     "recovery_percent", "free_strike", "counter_strike", "combo_strike",
     "guard_substitute", "kill_hurry",
+    "capped_defense_pierce", "critical_defense_pierce", "hit_reroll",
+    "critical_chance_points", "critical_damage_percent",
+    "physical_defense_percent", "damage_percent", "owner_hp_at_most_damage",
+    "owner_low_hp_damage", "owner_high_hp_damage", "target_low_hp_damage", "target_ailment_damage",
+    "owner_hp_scaled_damage", "target_atb_scaled_damage", "formation_damage", "elemental_damage",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -32,7 +38,24 @@ TRAIT_EFFECT_EVENTS = {
     "defense_pierce_percent": {"action_start", "attack_resolving"},
     "final_damage_percent": {"action_start", "attack_resolving"},
     "element_enchant": {"action_start", "attack_resolving"},
+    "capped_defense_pierce": {"attack_resolving"},
+    "critical_defense_pierce": {"attack_resolving"},
+    "hit_reroll": {"attack_missed"},
+    "critical_chance_points": {"attack_resolving"},
+    "critical_damage_percent": {"attack_resolving"},
+    "physical_defense_percent": {"physical_defense"},
+    "damage_percent": {"damage_dealt", "damage_taken"},
+    "owner_low_hp_damage": {"damage_dealt", "damage_taken"},
+    "owner_high_hp_damage": {"damage_taken"},
+    "formation_damage": {"damage_taken"},
+    "owner_hp_at_most_damage": {"damage_dealt"},
+    "target_low_hp_damage": {"damage_dealt"},
+    "target_ailment_damage": {"damage_dealt"},
+    "owner_hp_scaled_damage": {"damage_dealt"},
+    "target_atb_scaled_damage": {"damage_dealt"},
+    "elemental_damage": {"damage_dealt"},
 }
+DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
 
 def number(value, maximum, location):
@@ -139,6 +162,52 @@ def validate_combat(documents):
     validate_traits(documents)
 
 
+def validate_effect(entry, path):
+    if not isinstance(entry, dict):
+        raise ValueError(f"{path}: expected an effect object")
+    effect = entry.get("effect")
+    if not isinstance(effect, str) or effect not in TRAIT_EFFECTS:
+        raise ValueError(f"{path}/effect: unknown battle trait effect {effect!r}")
+    event = entry.get("event")
+    if not isinstance(event, str) or event not in TRAIT_EVENTS:
+        raise ValueError(f"{path}/event: unknown battle trait event {event!r}")
+    if event not in TRAIT_EFFECT_EVENTS[effect]:
+        raise ValueError(f"{path}: effect {effect!r} cannot trigger on {event!r}")
+    for name, maximum in (("owner_hp_below_percent", 100), ("probability", 100)):
+        number(entry.get(name, 100), maximum, f"{path}/{name}")
+    if entry.get("probability", 100) < 1:
+        raise ValueError(f"{path}/probability: expected 1..100")
+    for name in ("primary", "secondary"):
+        value = entry.get(name, 0)
+        if type(value) is not int or not -65535 <= value <= 65535:
+            raise ValueError(f"{path}/{name}: expected integer -65535..65535")
+    damage_event = event in {"damage_dealt", "damage_taken"}
+    if "damage_filter" in entry:
+        mode = entry["damage_filter"]
+        if not damage_event or not isinstance(mode, str) or mode not in DAMAGE_FILTERS:
+            raise ValueError(f"{path}/damage_filter: expected a known filter on a damage event")
+    if damage_event:
+        if not -100 <= entry.get("primary", 0) <= 100:
+            raise ValueError(f"{path}/primary: expected a percentage -100..100")
+        number(entry.get("secondary", 0), 100, f"{path}/secondary")
+    if effect in {"physical_defense_percent", "owner_hp_scaled_damage", "target_atb_scaled_damage",
+                  "formation_damage", "elemental_damage"}:
+        number(entry.get("primary", 0), 100, f"{path}/primary")
+    pierce_pair = effect in {"capped_defense_pierce", "critical_defense_pierce"}
+    if pierce_pair or effect in {"critical_chance_points", "critical_damage_percent"}:
+        number(entry.get("primary", 0), 100, f"{path}/primary")
+    if pierce_pair:
+        secondary = number(entry.get("secondary", 0), 100, f"{path}/secondary")
+        if effect == "critical_defense_pierce" and secondary < entry.get("primary", 0):
+            raise ValueError(f"{path}/secondary: must be at least the normal pierce rate")
+    number(entry.get("max_uses", 0), 255, path + "/max_uses")
+    number(entry.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
+    value = entry.get("priority", 0)
+    if type(value) is not int or not -128 <= value <= 127:
+        raise ValueError(f"{path}/priority: expected integer -128..127")
+    return event, effect
+
+
 def validate_traits(documents):
     doc = documents["battle_traits.json"]
     if doc.get("schema") != 1:
@@ -150,30 +219,25 @@ def validate_traits(documents):
         if type(identity) is not int or not 1 <= identity <= 65535 or identity in defined:
             raise ValueError(f"{path}: expected a unique trait id 1..65535")
         defined.add(identity)
-        effect = row.get("effect")
-        if effect not in TRAIT_EFFECTS:
-            raise ValueError(f"{path}/effect: unknown battle trait effect {effect!r}")
-        event = row.get("event")
-        if event not in TRAIT_EVENTS:
-            raise ValueError(f"{path}/event: unknown battle trait event {event!r}")
-        if event not in TRAIT_EFFECT_EVENTS[effect]:
-            raise ValueError(f"{path}: effect {effect!r} cannot trigger on {event!r}")
-        for name, maximum in (("owner_hp_below_percent", 100), ("probability", 100)):
-            number(row.get(name, 100), maximum, f"{path}/{name}")
-        if row.get("probability", 100) < 1:
-            raise ValueError(f"{path}/probability: expected 1..100")
-        for name in ("primary", "secondary"):
-            value = row.get(name, 0)
-            if type(value) is not int or not -65535 <= value <= 65535:
-                raise ValueError(f"{path}/{name}: expected integer -65535..65535")
-        number(row.get("max_uses", 0), 255, path + "/max_uses")
-        number(row.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
-        value = row.get("priority", 0)
-        if type(value) is not int or not -128 <= value <= 127:
-            raise ValueError(f"{path}/priority: expected integer -128..127")
         for name in ("name", "description"):
             if name in row and not isinstance(row[name], str):
                 raise ValueError(f"{path}/{name}: expected a string")
+
+        if "effects" not in row:
+            validate_effect(row, path)
+            continue
+        if row.keys() - {"id", "name", "description", "effects"}:
+            raise ValueError(f"{path}: grouped effects cannot have top-level effect fields")
+        effects = row["effects"]
+        if not isinstance(effects, list) or not effects:
+            raise ValueError(f"{path}/effects: expected one or more effects")
+        keys = set()
+        for index, entry in enumerate(effects):
+            effect_path = f"{path}/effects/{index}"
+            key = validate_effect(entry, effect_path)
+            if key in keys:
+                raise ValueError(f"{effect_path}: duplicate effect for the same event")
+            keys.add(key)
 
     def bindings(table, capacity):
         enemy_count = len(documents["original_combat.json"]["enemies"])
@@ -185,16 +249,20 @@ def validate_traits(documents):
                 raise ValueError(f"{path}: unknown enemy id")
             if not isinstance(ids, list) or not 1 <= len(ids) <= capacity:
                 raise ValueError(f"{path}: expected 1..{capacity} trait ids")
+            unique = set()
             for index, identity in enumerate(ids):
-                slot = f"{path}/{index}"
+                binding = f"{path}/{index}"
                 if table == "characters" and isinstance(identity, dict):
                     if identity.keys() != {"id", "min_level"}:
-                        raise ValueError(f"{slot}: expected id and min_level")
-                    if not number(identity["min_level"], (1 << 64) - 1, f"{slot}/min_level"):
-                        raise ValueError(f"{slot}/min_level: expected a positive level")
+                        raise ValueError(f"{binding}: expected id and min_level")
+                    if not number(identity["min_level"], (1 << 64) - 1, f"{binding}/min_level"):
+                        raise ValueError(f"{binding}/min_level: expected a positive level")
                     identity = identity["id"]
                 if type(identity) is not int or identity not in defined:
-                    raise ValueError(f"{path}/{index}: unknown battle trait {identity!r}")
+                    raise ValueError(f"{binding}: unknown battle trait {identity!r}")
+                if identity in unique:
+                    raise ValueError(f"{binding}: duplicate trait binding {identity}")
+                unique.add(identity)
 
     bindings("characters", 2)
     bindings("enemies", 3)

@@ -57,7 +57,7 @@ private:
     CombatPresence presence=CombatPresence::Present;
     bool leaving=false;
 };
-struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0;};
+struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0,rawAttack=0;};
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
     unsigned periodReduction=0;
@@ -107,14 +107,12 @@ struct CombatSetup {
     }
     std::array<uint16_t,8> x{},y{};
     std::array<bool,4> loadEnemyArt{};
-    // Configured trait ids per unit slot, bound at battle preparation from the
-    // character and enemy trait tables. Enemies stay unbound until their
-    // configuration exists; the slots themselves are unit-generic.
-    std::array<TraitBindings,8> unitTraits{};
-    // Battle-local trait state with the same lifetime as this setup.
-    std::array<TraitUnitState,8> traitState{};
+    CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
+    const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
     uint8_t kind=0,choice=0;
     MusicId music{};
+private:
+    std::array<CombatantTraits,8> combatantTraits{};
 };
 struct SpellEvent {unsigned target=0;uint64_t amount=0;CombatChange kind=CombatChange::DamageHp;};
 struct SpellResolution {std::vector<SpellEvent> changes;bool escaped=false;std::vector<unsigned> misses;};
@@ -134,10 +132,14 @@ public:
     bool equipmentImmune(const CharacterCombatData& character,SkillOperation operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
     uint64_t equipmentDamage(const CharacterCombatData& character,uint64_t currentHp,uint64_t damage,bool spell,unsigned element=0,bool halfResistance=false) const;
-    void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
-    void enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,AttackScratch& result,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    void partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,AttackScratch& result,
+                    CombatRuleSet mode=CombatRuleSet::LegacyCompatible,unsigned criticalChancePoints=0) const;
+    void enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,AttackScratch& result,
+                    CombatRuleSet mode=CombatRuleSet::LegacyCompatible,unsigned criticalChancePoints=0) const;
     void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,uint8_t defenderTypeSeed=0,CombatRuleSet mode=CombatRuleSet::LegacyCompatible,const DamageModifiers& modifiers={}) const;
     unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+    unsigned spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
+                           const CharacterCombatData* defender) const;
     OriginalCharacter createCharacter(unsigned id) const;
     OriginalCharacter createCharacter(unsigned id,uint64_t level) const;
     const OriginalCharacterCatalog& characterCatalog() const {return catalog->characters;}

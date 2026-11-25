@@ -1,7 +1,9 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <map>
 #include <string>
+#include <tuple>
 #include <vector>
 namespace tt {
 struct CombatSetup;
@@ -12,8 +14,6 @@ struct SpellResolution;
 
 constexpr unsigned characterTraitCapacity=2;
 constexpr unsigned enemyTraitCapacity=3;
-using TraitBindings=std::array<uint16_t,enemyTraitCapacity>;
-
 struct CharacterTraitBinding {
     uint16_t id=0;
     uint64_t minLevel=1;
@@ -26,16 +26,25 @@ enum class TraitEvent : uint8_t {
     BattleStart,     // Opening finished, before regular scheduling
     ActionStart,     // The holder's own action formally starts
     AttackResolving, // The holder's attack resolves, damage not yet applied
+    AttackMissed,   // The initial normal-attack accuracy check failed
     AttackLanded,    // The holder's attack applied damage; actual loss readable
     AttackReceived,  // The holder was hit and the damage applied
     HealCast,        // The holder's spell or item healing is being applied
     ActionEnd,       // The holder's action fully completed
     EnemyDown,       // The holder defeated an enemy
+    PhysicalDefense, // Base defense is being assembled for a physical hit
+    DamageDealt,     // Scale outgoing damage before defender traits
+    DamageTaken,     // Scale incoming damage before HP changes
 };
 
 enum class TraitEffectKind : uint8_t {
     AttackPowerPercent,   // Scale the attack power before settlement
     DefensePiercePercent, // Pierce part of the raw defender defense
+    CappedDefensePierce,  // Defense pierce capped by raw attacker power
+    CriticalDefensePierce, // Select a distinct pierce rate for a critical hit
+    HitReroll,             // Recheck normal-attack accuracy once
+    CriticalChancePoints, // Add percentage points to a critical chance
+    CriticalDamagePercent, // Final physical damage bonus on a critical hit
     FinalDamagePercent,   // Adjust the final damage
     ElementEnchant,       // Add recorded spell element damage to normal attacks
     LifestealPercent,     // Recover HP by the actual HP loss dealt
@@ -46,11 +55,29 @@ enum class TraitEffectKind : uint8_t {
     ComboStrike,          // Derived follow-up attack on the struck target
     GuardSubstitute,      // Take an attack aimed at an ally
     KillHurry,            // Advance the holder's ATB after a kill
+    PhysicalDefensePercent,
+    DamagePercent,
+    OwnerHpAtMostDamage,
+    OwnerLowHpDamage,
+    OwnerHighHpDamage,
+    TargetLowHpDamage,
+    TargetAilmentDamage,
+    OwnerHpScaledDamage,
+    TargetAtbScaledDamage,
+    FormationDamage,
+    ElementalDamage,
 };
 
-struct TraitDefinition {
-    uint16_t id=0;
-    std::string name,description;
+enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Tactic,Special,Item,ElementalFollowup};
+enum class DamageFilter : uint8_t {AnyDirect,Physical,PhysicalOrTactic,Tactic,NormalAttack,Elemental};
+struct DamageContext {
+    unsigned attacker,defender;
+    DamageOrigin origin;
+    unsigned element=0;
+    bool weakness=false;
+};
+
+struct TraitEffect {
     TraitEvent event=TraitEvent::ActionEnd;
     uint8_t ownerHpBelowPercent=0; // 0 keeps the trigger unconditional
     TraitEffectKind effect=TraitEffectKind::FreeStrike;
@@ -58,10 +85,17 @@ struct TraitDefinition {
     uint8_t probability=100;       // percent chance per qualifying event
     uint8_t maxUses=0;             // 0 = unlimited activations per battle
     uint16_t cooldownSteps=0;      // elapsed battle steps between activations
-    int8_t priority=0;             // higher evaluates first, ties keep slot order
+    int8_t priority=0;             // higher evaluates first, ties keep declaration order
+    DamageFilter damageFilter=DamageFilter::AnyDirect;
 };
 
-struct TraitSlotState {
+struct TraitDefinition {
+    uint16_t id=0;
+    std::string name,description;
+    std::vector<TraitEffect> effects;
+};
+
+struct TraitEffectState {
     uint32_t uses=0;           // activations in this battle
     uint64_t lastActivation=0; // elapsed step of the last activation
 };
@@ -73,9 +107,21 @@ struct CombatSpellMemory {
     std::array<uint64_t,4> damage{};
     uint8_t hits=0;
 };
-struct TraitUnitState {
-    std::array<TraitSlotState,enemyTraitCapacity> slots{};
+class CombatantTraits {
+public:
+    const std::vector<uint16_t>& bindings() const {return activeTraits;}
+    void bind(uint16_t id){activeTraits.push_back(id);}
+    TraitEffectState& effectState(uint16_t id,TraitEvent event,TraitEffectKind effect){
+        return activationsByEffect[{id,event,effect}];
+    }
+    uint32_t activations(uint16_t id,TraitEvent event,TraitEffectKind effect) const {
+        const auto found=activationsByEffect.find({id,event,effect});
+        return found==activationsByEffect.end()?0:found->second.uses;
+    }
     CombatSpellMemory spellMemory;
+private:
+    std::vector<uint16_t> activeTraits;
+    std::map<std::tuple<uint16_t,TraitEvent,TraitEffectKind>,TraitEffectState> activationsByEffect;
 };
 
 enum class RecoverySource : uint8_t {None,Spell,Item};
@@ -89,6 +135,10 @@ struct DamageModifiers {
     uint8_t bonusElement=0;         // 0 = no elemental bonus
     uint32_t bonusElementPercent=0; // portion of the base damage added as elemental damage
     int32_t finalPercent=0;         // applied after equipment reduction and the elemental bonus
+    uint8_t cappedPiercePercent=0, pierceAttackCapPercent=0;
+    uint8_t criticalPiercePercent=0, criticalChancePoints=0;
+    int32_t criticalDamagePercent=0;
+    unsigned physicalDefensePercent=0;
 };
 
 // A derived action request produced by trait effects. The battle layer owns
@@ -115,6 +165,12 @@ DamageModifiers actionStart(CombatSetup& state,const OriginalCombatCatalog& cata
 // modifiers into the given settlement context.
 unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                        unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers);
+bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                 unsigned attacker,unsigned elapsed);
+unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                              unsigned defender,unsigned elapsed);
+uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                      const DamageContext& hit,unsigned elapsed,uint64_t amount);
 // The holder's attack applied actual HP loss; emits lifesteal and follow-up strikes.
 void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                   unsigned attacker,unsigned defender,uint64_t lost,unsigned depth,unsigned elapsed,unsigned serial,

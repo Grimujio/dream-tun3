@@ -56,7 +56,7 @@ uint64_t finalAttackPower(uint64_t attack,bool critical,const CombatUnit& unit,u
 }
 }
 void OriginalCombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,
-                                     AttackScratch& result,CombatRuleSet mode) const {
+                                     AttackScratch& result,CombatRuleSet mode,unsigned criticalChancePoints) const {
     const auto& probabilities=catalog->accuracy;
     const auto& weapon=equipment(character.equipment[0]);
     result.hit=false;
@@ -66,14 +66,15 @@ void OriginalCombatRules::partyPower(const CharacterCombatData& character,Combat
     if(!levelAccuracy(probabilities,probabilities.partyLevel,character.level,samples))return;
     result.hit=true;
     const auto equipped=adjusted(character.strength,equipmentStats(character).attack,mode);
+    result.rawAttack=equipped;
     const auto stance=unit.rear?reduced(equipped,10):equipped;
     const auto attack=modifiedAttack(stance,unit,mode);
-    result.critical=samples.probability(probabilities,weapon.criticalGroup,CombatProbability::Critical);
+    result.critical=samples.critical(probabilities,weapon.criticalGroup,criticalChancePoints);
     result.power=finalAttackPower(attack,result.critical,unit,samples.variation(),mode);
     result.type=weapon.weaponElement;
 }
 void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,
-                                     AttackScratch& result,CombatRuleSet mode) const {
+                                     AttackScratch& result,CombatRuleSet mode,unsigned criticalChancePoints) const {
     const auto& definition=enemy(unit.enemyId);
     const auto& probabilities=catalog->accuracy;
     result.hit=false;
@@ -82,8 +83,9 @@ void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,Comba
     if(unit.ailment.has(CombatStatus::Blind)&&!samples.blindStrikeCanHit())return;
     if(!levelAccuracy(probabilities,probabilities.enemyLevel,targetLevel,samples))return;
     result.hit=true;
+    result.rawAttack=definition.attack;
     const auto attack=modifiedAttack(definition.attack,unit,mode);
-    result.critical=samples.probability(probabilities,definition.criticalGroup,CombatProbability::Critical);
+    result.critical=samples.critical(probabilities,definition.criticalGroup,criticalChancePoints);
     result.power=finalAttackPower(attack,result.critical,unit,samples.variation(),mode);
     result.type=unit.type;
 }
@@ -101,9 +103,14 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         defense=enemy(unit.enemyId).defense;
         element=unit.type;
     }
-    // Trait defense pierce applies to the raw defense before every other
-    // defensive modifier.
-    if(modifiers.defensePiercePercent)defense=reduced(defense,modifiers.defensePiercePercent);
+    defense=checkedAdd(defense,percent(defense,modifiers.physicalDefensePercent));
+    // Pierce applies to base defense, including trait bonuses to the stat.
+    const auto pierce=std::min(100u,unsigned(modifiers.defensePiercePercent)+
+                              (result.critical?modifiers.criticalPiercePercent:0u));
+    const auto ignored=percent(defense,pierce);
+    const auto capped=std::min(percent(defense,modifiers.cappedPiercePercent),
+                               percent(result.rawAttack,modifiers.pierceAttackCapPercent));
+    defense-=ignored+std::min(capped,defense-ignored);
     if(element&&result.type){
         if(element>5||result.type>5)throw std::runtime_error("Elemental type out of range");
         const unsigned affinity=catalog->elementalDefense.at(result.type-1).at(element-1);
@@ -138,8 +145,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         }
         inflicted=checkedAdd(inflicted,bonus);
     }
-    if(modifiers.finalPercent>0)inflicted=checkedAdd(inflicted,percent(inflicted,unsigned(modifiers.finalPercent)));
-    else if(modifiers.finalPercent<0)inflicted=reduced(inflicted,unsigned(-modifiers.finalPercent));
+    inflicted=scaled(inflicted,modifiers.finalPercent+(result.critical?modifiers.criticalDamagePercent:0));
     result.damage=inflicted;
 }
 unsigned OriginalCombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode) const {

@@ -30,16 +30,20 @@ public:
     class Attack {
     public:
         bool probability(const CombatProbabilityTables& tables,unsigned group,CombatProbability chance);
-        bool blindStrikeCanHit() const;
+        bool critical(const CombatProbabilityTables& tables,unsigned group,unsigned bonusPoints);
+        bool blindStrikeCanHit();
         unsigned accuracyIndex();
         unsigned variation() const;
         unsigned glancingDamage(unsigned defenseGap);
         unsigned targetIndex(unsigned count,bool confused) const;
     private:
         friend class CombatRandom;
-        explicit Attack(CombatRandom& random):source(random),cadence(random.cadence()){}
+        explicit Attack(CombatRandom& random,bool retry=false):source(random),cadence(random.cadence()){
+            if(retry)retrySamples=random.statuses();
+        }
         CombatRandom& source;
         uint8_t cadence;
+        std::optional<StatusSamples> retrySamples;
     };
     CombatRandom()=default;
     explicit CombatRandom(uint16_t state);
@@ -48,13 +52,14 @@ public:
     uint16_t snapshot() const;
     void clockStep();
     Attack attack(){return Attack(*this);}
+    Attack attackRetry(){return Attack(*this,true);}
     unsigned formationChoice(unsigned count) const;
     OpeningSamples opening() const;
     StatusSamples statuses() const;
     unsigned enemyDecision(unsigned count) const;
     unsigned spellTarget(unsigned count) const;
     unsigned effectChanceIndex() const;
-    unsigned traitChanceIndex() const;
+    unsigned traitChanceIndex(unsigned salt=0) const;
     unsigned poisonDamage() const;
     unsigned enemyRecoveryIndex(unsigned count) const;
     uint8_t presentationPhase() const {return sequence;}

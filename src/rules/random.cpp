@@ -1,4 +1,5 @@
 #include "tt/rules/random.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
@@ -64,13 +65,18 @@ unsigned CombatRandom::formationChoice(unsigned count) const{
 unsigned CombatRandom::enemyDecision(unsigned count) const{return sample(sequence,cadence(),0,count);}
 unsigned CombatRandom::spellTarget(unsigned count) const{return sample(timeline,cadence(),0,count);}
 unsigned CombatRandom::effectChanceIndex() const{return sample(timeline,cadence(),0,20);}
-unsigned CombatRandom::traitChanceIndex() const{return sample(sequence,cadence(),0,20);}
+unsigned CombatRandom::traitChanceIndex(unsigned salt) const{
+    const auto seed=independentSeed()^(uint32_t(salt)*0x85ebca6bu);
+    return StatusSamples(seed?seed:1).index(100);
+}
 unsigned CombatRandom::poisonDamage() const{return sample(timeline,cadence(),3,21);}
 unsigned CombatRandom::enemyRecoveryIndex(unsigned count) const{return sample(sequence,cadence(),0,count);}
-bool CombatRandom::Attack::blindStrikeCanHit() const{return (cadence%2)!=0;}
+bool CombatRandom::Attack::blindStrikeCanHit(){
+    return retrySamples?retrySamples->index(2)!=0:(cadence%2)!=0;
+}
 unsigned CombatRandom::Attack::variation() const{return source.sequence%8;}
 unsigned CombatRandom::Attack::accuracyIndex(){
-    const unsigned index=sample(source.sequence,cadence,0,20,3);
+    const unsigned index=retrySamples?retrySamples->index(20):sample(source.sequence,cadence,0,20,3);
     source.sequence=uint8_t(source.sequence+index);
     return index;
 }
@@ -80,6 +86,18 @@ bool CombatRandom::Attack::probability(const CombatProbabilityTables& tables,uns
     if(group>20)throw std::runtime_error("Probability group out of range");
     const auto& table=chance==CombatProbability::Critical?tables.critical:tables.hit;
     return table.at(group-1).at(accuracyIndex())!=0;
+}
+bool CombatRandom::Attack::critical(const CombatProbabilityTables& tables,unsigned group,unsigned bonusPoints){
+    if(!bonusPoints)return probability(tables,group,CombatProbability::Critical);
+    group%=256;
+    if(group>tables.critical.size())throw std::runtime_error("Critical probability group out of range");
+    unsigned chance=bonusPoints;
+    if(group){
+        const auto& row=tables.critical.at(group-1);
+        const auto hits=std::count_if(row.begin(),row.end(),[](unsigned value){return value!=0;});
+        chance+=unsigned(hits)*100/unsigned(row.size());
+    }
+    return source.traitChanceIndex()<std::min(chance,100u);
 }
 unsigned CombatRandom::Attack::targetIndex(unsigned count,bool confused) const{
     return sample(confused?source.sequence:source.timeline,cadence,0,count);

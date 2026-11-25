@@ -252,9 +252,20 @@ void OriginalBattle::resolvePendingSkill(){
     // Item-driven skills are not tactic casts and leave that memory untouched.
     if(!pending.fromItem)
         combat_traits::recordSpell(state,pending.actor,rules.skill(pending.skill),result);
-    const bool heal=rules.skill(pending.skill).operation==SkillOperation::Heal;
+    const auto& skill=rules.skill(pending.skill);
+    const bool heal=skill.operation==SkillOperation::Heal;
+    const auto* cast=std::get_if<BattleSkill>(&actions[pending.actor]);
+    const auto origin=pending.fromItem?DamageOrigin::Item:
+        cast&&cast->kind==BattleSkillKind::Special?DamageOrigin::Special:DamageOrigin::Tactic;
     bool defeatedEnemy=false;
-    for(const auto& effect:result.changes){
+    for(auto effect:result.changes){
+        if(skill.operation==SkillOperation::ElementalDamage&&effect.kind==CombatChange::DamageHp){
+            const auto& defender=state.units[effect.target];
+            const auto affinity=rules.spellAffinity(skill.element,state.units[pending.actor],defender,
+                                                    defender.ally?&state.party[effect.target]:nullptr);
+            const DamageContext hit{pending.actor,effect.target,origin,skill.element,affinity==2};
+            effect.amount=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,effect.amount);
+        }
         defeatedEnemy=change(effect,heal?(pending.fromItem?RecoverySource::Item:RecoverySource::Spell):RecoverySource::None,
                              pending.actor)||defeatedEnemy;
     }
@@ -322,8 +333,16 @@ void OriginalBattle::prepareAttack(unsigned actor){
     const unsigned substituted=combat_traits::resolveAttack(state,rules.definitions(),random,actor,target,elapsed,resolved);
     actionModifiers=resolved;
     const auto& defender=state.units[substituted];
-    if(unit.ally)rules.partyPower(state.party[actor],unit,samples,scratch,state.ruleSet);
-    else rules.enemyPower(unit,defender.ally?state.party[substituted].level:rules.enemy(defender.enemyId).level,samples,scratch,state.ruleSet);
+    const auto checkAttack=[&](CombatRandom::Attack attempt){
+        if(unit.ally)
+            rules.partyPower(state.party[actor],unit,attempt,scratch,state.ruleSet,resolved.criticalChancePoints);
+        else{
+            const auto level=defender.ally?state.party[substituted].level:rules.enemy(defender.enemyId).level;
+            rules.enemyPower(unit,level,attempt,scratch,state.ruleSet,resolved.criticalChancePoints);
+        }
+    };
+    checkAttack(samples);
+    if(!scratch.hit&&combat_traits::retryAttack(state,rules.definitions(),random,actor,elapsed))checkAttack(random.attackRetry());
     if(resolved.powerPercent)scratch.power=combat_arithmetic::scaled(scratch.power,resolved.powerPercent);
     lastAttackTarget=substituted;
 }
@@ -340,8 +359,12 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
     if(unit.ally&&!confused)menuMemory[actor].targetSlot=target;
     auto& defender=state.units[target];
     const auto beforeHp=defender.hp;
-    rules.damage(defender,defender.ally?&state.party[target]:nullptr,random.attack(),scratch,0,state.ruleSet,actionModifiers);
     if(scratch.hit){
+        auto modifiers=actionModifiers;
+        modifiers.physicalDefensePercent=combat_traits::physicalDefenseBonus(state,rules.definitions(),random,target,elapsed);
+        rules.damage(defender,defender.ally?&state.party[target]:nullptr,random.attack(),scratch,0,state.ruleSet,modifiers);
+        const DamageContext hit{actor,target,performing?DamageOrigin::DerivedAttack:DamageOrigin::NormalAttack,scratch.type};
+        scratch.damage=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,scratch.damage);
         const auto lost=std::min(beforeHp,scratch.damage);
         const auto reflection=!unit.ally&&defender.ally?combat_arithmetic::percent(lost,rules.equipmentEffect(state.party[target],EquipmentPassive::Reflect)):0;
         view.attackImpact(state,actor,target);

@@ -75,14 +75,13 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         const auto& character=result.party[slot];
         const auto found=catalog->characterTraits.find(character.id);
         if(found==catalog->characterTraits.end())continue;
-        for(unsigned index=0;index<found->second.size();++index){
-            const auto& binding=found->second[index];
-            if(character.level>=binding.minLevel)result.unitTraits[slot][index]=binding.id;
-        }
+        for(const auto& binding:found->second)
+            if(character.level>=binding.minLevel)result.traitsFor(slot).bind(binding.id);
     }
     for(unsigned i=0;i<result.clock.enemyCount;++i){
         const auto found=catalog->enemyTraits.find(result.units[i+4].enemyId);
-        if(found!=catalog->enemyTraits.end())result.unitTraits[i+4]=found->second;
+        if(found!=catalog->enemyTraits.end())
+            for(const auto id:found->second)result.traitsFor(i+4).bind(id);
     }
     randomizeOpening(result,random.opening());
     return result;

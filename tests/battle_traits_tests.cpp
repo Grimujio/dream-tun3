@@ -4,6 +4,7 @@
 #include "tt/original_inventory.hpp"
 #include "inventory_fixture.hpp"
 #include "tt/rules/combat_traits.hpp"
+#include "tt/rules/combat_arithmetic.hpp"
 #include <algorithm>
 #include <iostream>
 #include <memory>
@@ -14,18 +15,22 @@
 namespace {
 void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
 
-tt::TraitDefinition trait(unsigned id,tt::TraitEvent event,tt::TraitEffectKind effect,
-                          int primary=0,int secondary=0,uint8_t probability=100){
-    tt::TraitDefinition definition;
-    definition.id=uint16_t(id);
-    definition.name="fixture trait";
-    definition.description="battle trait architecture fixture";
-    definition.event=event;
-    definition.effect=effect;
-    definition.primary=primary;
-    definition.secondary=secondary;
-    definition.probability=probability;
-    return definition;
+using Event=tt::TraitEvent;
+using Effect=tt::TraitEffectKind;
+
+tt::TraitEffect traitEffect(Event event,Effect kind,int primary=0,int secondary=0,uint8_t probability=100){
+    tt::TraitEffect effect;
+    effect.event=event;
+    effect.effect=kind;
+    effect.primary=primary;
+    effect.secondary=secondary;
+    effect.probability=probability;
+    return effect;
+}
+
+tt::TraitDefinition trait(unsigned id,Event event,Effect effect,int primary=0,int secondary=0,uint8_t probability=100){
+    return {uint16_t(id),"fixture trait","battle trait architecture fixture",
+            {traitEffect(event,effect,primary,secondary,probability)}};
 }
 
 class InstantPlayback final : public tt::BattlePresentationDriver {
@@ -45,6 +50,8 @@ struct BattleFixtureSetup {
     uint64_t enemyHp=1000000000;
     std::optional<uint64_t> allyHp;
     unsigned allyPeriod=0,allyDelay=0;
+    bool attacksAlwaysMiss=false;
+    unsigned enemyDefense=0;
 };
 
 struct Harness {
@@ -58,7 +65,7 @@ struct Harness {
          battle(content,instant?&playback:nullptr),rules(catalog){battle.rules=rules;}
 
     tt::OriginalCharacter character(unsigned id=1) const {
-        auto result=battle.rules.createCharacter(id,99);
+        auto result=battle.rules.createCharacter(id,(id==2||id==3)?5000:99);
         result.tactics={1,30};
         for(unsigned slot=1;slot<result.equipment.size();++slot)result.equipment[slot]=0;
         result.maxHp=std::max<uint64_t>(result.maxHp,100000);
@@ -67,8 +74,10 @@ struct Harness {
         result.mp=result.maxMp;
         return result;
     }
-    void bind(unsigned characterId,std::array<uint16_t,tt::characterTraitCapacity> ids){
-        catalog->characterTraits[characterId]={tt::CharacterTraitBinding{ids[0]},tt::CharacterTraitBinding{ids[1]}};
+    void bind(unsigned characterId,std::initializer_list<uint16_t> ids){
+        auto& bindings=catalog->characterTraits[characterId];
+        bindings.clear();
+        for(auto id:ids)bindings.push_back({id});
     }
     void makeDeterministic(uint64_t enemyHp){
         auto& accuracy=catalog->accuracy;
@@ -87,6 +96,9 @@ struct Harness {
     tt::CombatSetup prepare(const std::vector<tt::BattleParticipant>& source,uint32_t seed=0x5eed,
                             BattleFixtureSetup fixture={}){
         makeDeterministic(fixture.enemyHp);
+        for(auto& enemy:catalog->enemies)enemy.defense=fixture.enemyDefense;
+        if(fixture.attacksAlwaysMiss)
+            for(auto& row:catalog->accuracy.hit)std::fill(row.begin(),row.end(),0);
         auto participants=source;
         if(fixture.allyHp)participants.front().character.hp=*fixture.allyHp;
         const auto random=tt::CombatRandom::fromRecordedState(seed,0);
@@ -157,8 +169,8 @@ void lockstepWithoutTraits(const tt::Content& content,unsigned level){
     const BattleFixtureSetup fixture{enemyHp};
     plain.prepare(participants,0x1234u+level,fixture);
     augmented.prepare(participants,0x1234u+level,fixture);
-    check(plain.battle.state.unitTraits==decltype(plain.battle.state.unitTraits){}&&
-          augmented.battle.state.unitTraits==decltype(augmented.battle.state.unitTraits){},
+    check(plain.battle.state.traitsFor(0).bindings().empty()&&plain.battle.state.traitsFor(4).bindings().empty()&&
+          augmented.battle.state.traitsFor(0).bindings().empty()&&augmented.battle.state.traitsFor(4).bindings().empty(),
           "Unbound battle traits were activated for units");
     plain.runOpening();
     augmented.runOpening();
@@ -195,7 +207,7 @@ void lockstepWithoutTraits(const tt::Content& content,unsigned level){
 void attackModifiers(const tt::Content& content){
     Harness baseline(content),modified(content);
     modified.catalog->traits.push_back(trait(9100,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
-    modified.bind(1,{9100,0});
+    modified.bind(1,{9100});
     const auto hero=baseline.character();
     baseline.prepare({{hero,0,false}});
     modified.prepare({{hero,0,false}});
@@ -230,17 +242,74 @@ void attackModifiers(const tt::Content& content){
     check(piercedScratch.damage>plainScratch.damage,"Defense piercing did not weaken the defense stage");
 }
 
+void accuracyAndPierce(const tt::Content& content){
+    Harness fixture(content);
+    fixture.catalog->traits.push_back(trait(9101,tt::TraitEvent::AttackMissed,tt::TraitEffectKind::HitReroll));
+    fixture.bind(1,{9101});
+    BattleFixtureSetup setup;
+    setup.attacksAlwaysMiss=true;
+    fixture.prepare({{fixture.character(),0,false}},0x5eed,setup);
+    const auto enemyHp=fixture.enemyHp();
+    bool submitted=false;
+    fixture.run([&]{
+        if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+        return submitted&&fixture.battle.state.traitsFor(0).activations(9101,Event::AttackMissed,Effect::HitReroll)!=0&&
+               fixture.battle.actionStage()==tt::BattleActionStage::Idle;
+    });
+    check(fixture.enemyHp()==enemyHp&&fixture.battle.state.traitsFor(0).activations(9101,Event::AttackMissed,Effect::HitReroll)==1,
+          "A failed normal attack must retry once without applying damage on a second miss");
+
+    auto criticalTables=fixture.catalog->accuracy;
+    std::fill(criticalTables.critical[0].begin(),criticalTables.critical[0].end(),1);
+    unsigned procs=0;
+    for(unsigned seed=0;seed<1000;++seed){
+        auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*37),0);
+        check(random.attack().critical(criticalTables,1,35),"Critical chance above 100 percent did not cap");
+        procs+=random.attack().critical(criticalTables,0,35);
+    }
+    check(procs>290&&procs<410,"Critical bonus was not applied in percentage points to a zero-chance attack");
+    {
+        auto random=tt::CombatRandom::fromRecordedState(0,0);
+        check(random.attack().accuracyIndex()==0&&random.attackRetry().accuracyIndex()!=0,
+              "An initial zero roll must not cause the retry to repeat the same roll");
+    }
+
+    auto defender=fixture.battle.state.units[4];
+    fixture.catalog->enemies.at(defender.enemyId-1).defense=200;
+    const auto damage=[&](tt::DamageModifiers modifiers,bool critical){
+        auto target=defender;
+        auto random=tt::CombatRandom::fromRecordedState(12,0);
+        tt::AttackScratch attack;
+        attack.hit=true;
+        attack.critical=critical;
+        attack.power=1000;
+        attack.rawAttack=100;
+        fixture.rules.damage(target,nullptr,random.attack(),attack,0,tt::CombatRuleSet::LegacyCompatible,modifiers);
+        return attack.damage;
+    };
+    tt::DamageModifiers capped;
+    capped.cappedPiercePercent=15;
+    capped.pierceAttackCapPercent=10;
+    check(damage(capped,false)==810,"Defense pierce exceeded 10 percent of raw attack");
+    tt::DamageModifiers criticalPierce;
+    criticalPierce.defensePiercePercent=35;
+    criticalPierce.criticalPiercePercent=20;
+    criticalPierce.criticalDamagePercent=15;
+    check(damage(criticalPierce,false)==870&&damage(criticalPierce,true)==1046,
+          "Critical pierce did not select the higher tier or critical damage applied to an ordinary hit");
+}
+
 void recoveryModifiers(const tt::Content& content){
     Harness baseline(content,false),boosted(content,false);
     boosted.catalog->traits.push_back(trait(9200,tt::TraitEvent::HealCast,tt::TraitEffectKind::RecoveryPercent,100));
-    boosted.bind(1,{9200,0});
+    boosted.bind(1,{9200});
     auto hero=baseline.character();
     hero.tactics={1};
     hero.hp=hero.maxHp-10000;
     const std::vector<tt::BattleParticipant> participants{{hero,0,false}};
     baseline.prepare(participants);
     boosted.prepare(participants);
-    check(boosted.battle.state.unitTraits[0][0]==9200,"Recovery trait was not bound to the fixture caster");
+    check(boosted.battle.state.traitsFor(0).bindings()==std::vector<uint16_t>{9200},"Recovery trait was not bound to the fixture caster");
     for(auto* harness:{&baseline,&boosted}){
         harness->runOpening();
         harness->pauseAll();
@@ -250,7 +319,7 @@ void recoveryModifiers(const tt::Content& content){
         check(harness->battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}}),"Could not queue fixture heal");
         harness->run([&]{return harness->battle.actionsCompleted>0;},4000,"Fixture spell heal timed out");
         check(harness->battle.state.units[0].mp==mp-cost,"Healing spent MP more than once");
-        check(harness->battle.state.traitState[0].slots[0].uses==(harness==&boosted?1:0),
+        check(harness->battle.state.traitsFor(0).activations(9200,Event::HealCast,Effect::RecoveryPercent)==(harness==&boosted?1:0),
               "Recovery trait activation was not recorded");
     }
     const auto plain=baseline.battle.state.units[0].hp-(baseline.battle.state.party[0].maxHp-10000);
@@ -260,7 +329,7 @@ void recoveryModifiers(const tt::Content& content){
 
     Harness itemPlain(content,false),itemBoosted(content,false);
     itemBoosted.catalog->traits.push_back(trait(9201,tt::TraitEvent::HealCast,tt::TraitEffectKind::RecoveryPercent,100));
-    itemBoosted.bind(1,{9201,0});
+    itemBoosted.bind(1,{9201});
     auto itemHero=itemPlain.character();
     itemHero.hp=itemHero.maxHp-1000;
     tt::OriginalInventory plainBag(content),boostedBag(content);
@@ -289,7 +358,7 @@ void recoveryModifiers(const tt::Content& content){
 void openingStrike(const tt::Content& content){
     Harness fixture(content);
     fixture.catalog->traits.push_back(trait(9300,tt::TraitEvent::BattleStart,tt::TraitEffectKind::FreeStrike));
-    fixture.bind(1,{9300,0});
+    fixture.bind(1,{9300});
     fixture.prepare({{fixture.character(),0,false}});
     fixture.runOpening();
     const auto meter=fixture.battle.state.clock.meters[0];
@@ -329,18 +398,18 @@ void characterTraitUnlock(const tt::Content& content){
         return fixture.rules.prepareBattle(512,0,{{party.character(7),0,false},{party.character(1),1,false}},{});
     };
     const auto before=prepare();
-    check(before.party[0].level==40&&before.unitTraits[0]==tt::TraitBindings{9302,0,0},
+    check(before.party[0].level==40&&before.traitsFor(0).bindings()==std::vector<uint16_t>{9302},
           "Newly recruited level-40 Ma Chao lacked his unlocked trait");
-    check(before.unitTraits[1]==tt::TraitBindings{0,9303,0},
-          "Level-17 Liu Bei activated the gated trait or lost the ungated slot");
+    check(before.traitsFor(1).bindings()==std::vector<uint16_t>{9303},
+          "Level-17 Liu Bei activated the gated trait or lost the ungated trait");
 
     const auto& record=party.character(1);
     const auto growth=fixture.rules.gainExperience(record,record.remainingXp);
     party.replaceRecord(1,tt::OriginalCharacter{growth.character,growth.character.maxHp,growth.character.maxMp});
     const auto after=prepare();
-    check(after.party[1].level==18&&after.unitTraits[1]==tt::TraitBindings{9302,9303,0},
+    check(after.party[1].level==18&&after.traitsFor(1).bindings()==std::vector<uint16_t>{9302,9303},
           "A new encounter at level 18 failed to activate Liu Bei's trait");
-    check(before.unitTraits[1]==tt::TraitBindings{0,9303,0}&&after.traitState[1].slots[0].uses==0,
+    check(before.traitsFor(1).bindings()==std::vector<uint16_t>{9303}&&after.traitsFor(1).activations(9302,Event::ActionStart,Effect::FinalDamagePercent)==0,
           "Unlock changed a previous encounter or inherited its trigger state");
 }
 
@@ -348,23 +417,27 @@ void enemyThirdTrait(const tt::Content& content){
     Harness fixture(content);
     fixture.singleFormation();
     fixture.catalog->traits.push_back(trait(9301,tt::TraitEvent::BattleStart,tt::TraitEffectKind::FreeStrike));
-    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={0,0,9301};
+    fixture.catalog->traits.push_back(trait(9350,Event::HealCast,Effect::RecoveryPercent,10));
+    fixture.catalog->traits.push_back(trait(9351,Event::AttackMissed,Effect::HitReroll));
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={9350,9351,9301};
     const auto hero=fixture.character();
     const auto setup=fixture.prepare({{hero,0,false}});
-    check(setup.unitTraits[4][2]==9301,"Battle preparation lost the third enemy trait");
+    check(setup.traitsFor(4).bindings()==std::vector<uint16_t>{9350,9351,9301},"Battle preparation lost the third enemy trait");
     fixture.runOpening();
     fixture.run([&]{return fixture.battle.state.units[0].hp<hero.hp;},400,
                 "Third enemy trait did not land its opening strike");
-    const auto& slots=fixture.battle.state.traitState[4].slots;
-    check(slots[0].uses==0&&slots[1].uses==0&&slots[2].uses==1,"Third enemy trait used the wrong slot counter");
+    const auto& traits=fixture.battle.state.traitsFor(4);
+    check(traits.activations(9350,Event::HealCast,Effect::RecoveryPercent)==0&&
+          traits.activations(9351,Event::AttackMissed,Effect::HitReroll)==0&&
+          traits.activations(9301,Event::BattleStart,Effect::FreeStrike)==1,"Opening attack used the wrong effect counter");
     check(fixture.battle.actionsCompleted==0,"Third enemy trait consumed a main action");
 }
 
 void counterStrikes(const tt::Content& content){
     Harness fixture(content);
     fixture.catalog->traits.push_back(trait(9400,tt::TraitEvent::AttackReceived,tt::TraitEffectKind::CounterStrike));
-    fixture.bind(1,{9400,0});
-    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={9400,0};
+    fixture.bind(1,{9400});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={9400};
     fixture.prepare({{fixture.character(),0,false}});
     fixture.runOpening();
     fixture.pauseAll();
@@ -406,19 +479,19 @@ void guardAndTwoTraits(const tt::Content& content){
     const bool firstHit=fixture.battle.state.units[0].hp<firstHp,secondHit=fixture.battle.state.units[1].hp<secondHp;
     check(firstHit!=secondHit,"Guard substitution did not move the attack to the protecting ally");
     check(fixture.enemyHp()<enemyHp,"Guard trait did not combine with the counter trait");
-    const auto& firstState=fixture.battle.state.traitState[0];
-    const auto& secondState=fixture.battle.state.traitState[1];
-    const bool firstCombined=firstState.slots[0].uses==1&&firstState.slots[1].uses==1;
-    const bool secondCombined=secondState.slots[0].uses==1&&secondState.slots[1].uses==1;
-    check(firstCombined!=secondCombined,("Two configured traits did not both activate for one character: "+
-        std::to_string(firstState.slots[0].uses)+"/"+std::to_string(firstState.slots[1].uses)+" vs "+
-        std::to_string(secondState.slots[0].uses)+"/"+std::to_string(secondState.slots[1].uses)).c_str());
+    const auto protectedAndCountered=[](const tt::CombatantTraits& traits){
+        return traits.activations(9500,Event::AttackResolving,Effect::GuardSubstitute)==1&&
+               traits.activations(9501,Event::AttackReceived,Effect::CounterStrike)==1;
+    };
+    check(protectedAndCountered(fixture.battle.state.traitsFor(0))!=
+          protectedAndCountered(fixture.battle.state.traitsFor(1)),
+          "Both configured traits should activate for exactly one character");
 }
 
 void elementMemory(const tt::Content& content){
     Harness plain(content,false),enchanted(content,false);
     enchanted.catalog->traits.push_back(trait(9600,tt::TraitEvent::ActionStart,tt::TraitEffectKind::ElementEnchant,100));
-    enchanted.bind(1,{9600,0});
+    enchanted.bind(1,{9600});
     auto hero=plain.character();
     hero.tactics={1,30};
     hero.hp=hero.maxHp-1000;
@@ -433,7 +506,7 @@ void elementMemory(const tt::Content& content){
         check(harness.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,30,4}}),"Could not queue elemental fixture spell");
         harness.run([&]{return harness.battle.actionsCompleted>0;},4000,"Elemental fixture spell timed out");
         const auto afterSpell=harness.enemyHp();
-        const auto& memory=harness.battle.state.traitState[0].spellMemory;
+        const auto& memory=harness.battle.state.traitsFor(0).spellMemory;
         check(memory.element==5&&memory.hits>=1,"Elemental spell was not recorded in battle-local memory");
         check(memory.damage[0]==beforeSpell-afterSpell,"Spell memory recorded the wrong damage");
         harness.ready(0);
@@ -444,16 +517,16 @@ void elementMemory(const tt::Content& content){
     const auto normal=castAndAttack(plain);
     const auto enchantedDamage=castAndAttack(enchanted);
     check(normal&&enchantedDamage==normal*2,"Element enchant did not add the recorded spell element damage");
-    check(enchanted.battle.state.traitState[0].spellMemory.element==5,"Element memory did not survive to the next action");
+    check(enchanted.battle.state.traitsFor(0).spellMemory.element==5,"Element memory did not survive to the next action");
 
     // A healing spell is not an offensive tactic and must not overwrite the
     // offensive memory established by the preceding fixture actions.
-    const auto memoryBefore=enchanted.battle.state.traitState[0].spellMemory;
+    const auto memoryBefore=enchanted.battle.state.traitsFor(0).spellMemory;
     enchanted.ready(0);
     check(enchanted.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}}),"Could not queue memory control heal");
     enchanted.run([&]{return enchanted.battle.actionsCompleted>2;},4000,"Memory control heal timed out");
-    check(enchanted.battle.state.traitState[0].spellMemory.element==memoryBefore.element&&
-          enchanted.battle.state.traitState[0].spellMemory.damage==memoryBefore.damage,
+    check(enchanted.battle.state.traitsFor(0).spellMemory.element==memoryBefore.element&&
+          enchanted.battle.state.traitsFor(0).spellMemory.damage==memoryBefore.damage,
           "Healing spell overwrote offensive element memory");
 }
 
@@ -468,7 +541,7 @@ void groupSpellMemory(const tt::Content& content){
     fixture.ready(0);
     check(fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,33,4}}),"Could not queue group fixture spell");
     fixture.run([&]{return fixture.battle.actionsCompleted>0;},4000,"Group fixture spell timed out");
-    const auto& memory=fixture.battle.state.traitState[0].spellMemory;
+    const auto& memory=fixture.battle.state.traitsFor(0).spellMemory;
     check(memory.hits==2,"One group cast did not record each target separately");
     check(memory.targets[0]==4&&memory.targets[1]==5,"Group spell memory lost target ownership");
 }
@@ -476,7 +549,7 @@ void groupSpellMemory(const tt::Content& content){
 void postDamageEffects(const tt::Content& content){
     Harness lifesteal(content),reflection(content);
     lifesteal.catalog->traits.push_back(trait(9700,tt::TraitEvent::AttackLanded,tt::TraitEffectKind::LifestealPercent,50));
-    lifesteal.bind(1,{9700,0});
+    lifesteal.bind(1,{9700});
     BattleFixtureSetup wounded;
     wounded.allyHp=100;
     lifesteal.prepare({{lifesteal.character(),0,false}},0x5eed,wounded);
@@ -488,7 +561,11 @@ void postDamageEffects(const tt::Content& content){
     check(lifesteal.battle.state.units[0].hp==100+lost/2,"Lifesteal did not recover half of the actual HP loss");
 
     reflection.catalog->traits.push_back(trait(9701,tt::TraitEvent::AttackReceived,tt::TraitEffectKind::ReflectPercent,50));
-    reflection.bind(1,{9701,0});
+    reflection.bind(1,{9701});
+    auto composed=traitEffect(Event::DamageTaken,Effect::DamagePercent,-35);
+    composed.damageFilter=tt::DamageFilter::PhysicalOrTactic;
+    reflection.catalog->traits.push_back({9702,"Composure fixture","Direct damage reduction",{composed}});
+    for(const auto& enemy:reflection.catalog->enemies)reflection.catalog->enemyTraits[enemy.id]={9702};
     reflection.prepare({{reflection.character(),0,false}});
     reflection.runOpening();
     reflection.pauseAll();
@@ -504,6 +581,8 @@ void postDamageEffects(const tt::Content& content){
     const auto taken=heroBefore-reflection.battle.state.units[0].hp;
     check(heroHits==1,"Reflect fixture allowed more than the original enemy attack");
     check(reflectedBefore-reflection.enemyHp()==taken/2,"Trait reflection did not return half of the received loss");
+    check(reflection.battle.state.traitsFor(4).activations(9702,Event::DamageTaken,Effect::DamagePercent)==0,
+          "Independent reflection triggered physical or tactic reduction");
 }
 
 void killAndDerivedRewards(const tt::Content& content){
@@ -511,7 +590,7 @@ void killAndDerivedRewards(const tt::Content& content){
     combo.singleFormation();
     deadTarget.singleFormation();
     combo.catalog->traits.push_back(trait(9800,tt::TraitEvent::AttackLanded,tt::TraitEffectKind::ComboStrike));
-    combo.bind(1,{9800,0});
+    combo.bind(1,{9800});
     BattleFixtureSetup mortal;
     mortal.enemyHp=1;
     combo.prepare({{combo.character(),0,false}},0x5eed,mortal);
@@ -526,7 +605,7 @@ void killAndDerivedRewards(const tt::Content& content){
           "Derived kill duplicated enemy rewards");
 
     deadTarget.catalog->traits.push_back(trait(9801,tt::TraitEvent::AttackLanded,tt::TraitEffectKind::ComboStrike));
-    deadTarget.bind(1,{9801,0});
+    deadTarget.bind(1,{9801});
     deadTarget.prepare({{deadTarget.character(),0,false}},0x5eed,mortal);
     deadTarget.runOpening();
     deadTarget.pauseAll();
@@ -539,7 +618,7 @@ void killAndDerivedRewards(const tt::Content& content){
 void killHurry(const tt::Content& content){
     Harness plain(content),hurried(content);
     hurried.catalog->traits.push_back(trait(9900,tt::TraitEvent::EnemyDown,tt::TraitEffectKind::KillHurry));
-    hurried.bind(1,{9900,0});
+    hurried.bind(1,{9900});
     const auto hero=plain.character();
     plain.doubleFormation();
     hurried.doubleFormation();
@@ -566,11 +645,11 @@ void killHurry(const tt::Content& content){
 void limitsProbabilityAndState(const tt::Content& content){
     Harness baseline(content),once(content),cooling(content);
     once.catalog->traits.push_back(trait(9910,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
-    once.catalog->traits.back().maxUses=1;
-    once.bind(1,{9910,0});
+    once.catalog->traits.back().effects.front().maxUses=1;
+    once.bind(1,{9910});
     cooling.catalog->traits.push_back(trait(9911,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
-    cooling.catalog->traits.back().cooldownSteps=1000;
-    cooling.bind(1,{9911,0});
+    cooling.catalog->traits.back().effects.front().cooldownSteps=1000;
+    cooling.bind(1,{9911});
     const auto hero=baseline.character();
     const std::vector<tt::BattleParticipant> participants{{hero,0,false}};
     auto twoAttacks=[&](Harness& harness){
@@ -592,7 +671,7 @@ void limitsProbabilityAndState(const tt::Content& content){
     Harness chance(content);
     chance.catalog->traits.push_back(trait(9912,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100,
                                            0,5));
-    chance.bind(1,{9912,0});
+    chance.bind(1,{9912});
     const auto setup=chance.prepare(participants);
     unsigned fired=0;
     for(unsigned seed=0;seed<100;++seed){
@@ -603,15 +682,157 @@ void limitsProbabilityAndState(const tt::Content& content){
         else check(chance.battle.random.snapshot()==before,"Failed trait chance still consumed randomness");
     }
     check(fired>0&&fired<100,"Five-percent trait chance never varied");
-    chance.catalog->traits.back().probability=100;
+    chance.catalog->traits.back().effects.front().probability=100;
     for(unsigned seed=0;seed<20;++seed){
         chance.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(uint16_t(seed*131+7),0));
         check(tt::combat_traits::actionStart(chance.battle.state,*chance.catalog,chance.battle.random,0,0).finalPercent==100,
               "Hundred-percent trait failed to activate");
-        check(chance.battle.state.traitState[0].slots[0].uses==1,"Trait activation was not recorded");
+        check(chance.battle.state.traitsFor(0).activations(9912,Event::ActionStart,Effect::FinalDamagePercent)==1,"Trait activation was not recorded");
     }
     chance.battle.beginPrepared(setup,{});
-    check(chance.battle.state.traitState[0].slots[0].uses==0,"Battle-local trait state leaked into a new battle");
+    check(chance.battle.state.traitsFor(0).activations(9912,Event::ActionStart,Effect::FinalDamagePercent)==0,"Battle-local trait state leaked into a new battle");
+}
+
+void groupedTraitEffects(const tt::Content& content){
+    constexpr uint16_t id=9913;
+    Harness fixture(content);
+    auto bonus=traitEffect(Event::ActionStart,Effect::FinalDamagePercent,100);
+    bonus.maxUses=1;
+    auto recovery=traitEffect(Event::AttackLanded,Effect::LifestealPercent,10);
+    recovery.cooldownSteps=1000;
+    auto critical=traitEffect(Event::AttackResolving,Effect::CriticalChancePoints,100);
+    fixture.catalog->traits.push_back({id,"Grouped fixture","Independent effects",{bonus,recovery,critical}});
+    fixture.bind(1,{id});
+    const auto hero=fixture.character();
+    BattleFixtureSetup initial;
+    initial.allyHp=hero.maxHp/2;
+    fixture.prepare({{hero,0,false}},0x5eed,initial);
+    unsigned submitted=0;
+    fixture.run([&]{
+        const auto& battle=fixture.battle;
+        if(submitted<2&&!battle.readyAllies().empty()&&fixture.battleCommand(0,4))++submitted;
+        return battle.state.traitsFor(0).activations(id,Event::AttackResolving,Effect::CriticalChancePoints)==2&&
+               battle.actionStage()==tt::BattleActionStage::Idle;
+    });
+    const auto& traits=fixture.battle.state.traitsFor(0);
+    check(traits.bindings()==std::vector<uint16_t>{id}&&
+          traits.activations(id,Event::ActionStart,Effect::FinalDamagePercent)==1&&
+          traits.activations(id,Event::AttackLanded,Effect::LifestealPercent)==1&&
+          traits.activations(id,Event::AttackResolving,Effect::CriticalChancePoints)==2,
+          "Effects of one trait shared uses or cooldown");
+}
+
+void damageStages(const tt::Content& content){
+    constexpr uint16_t armor=9914,alert=9915,ward=9916;
+    Harness plain(content),defended(content);
+    auto physical=traitEffect(Event::DamageTaken,Effect::DamagePercent,-25);
+    physical.damageFilter=tt::DamageFilter::Physical;
+    defended.catalog->traits.push_back({armor,"Armor fixture","Stat bonus and final physical reduction",
+        {traitEffect(Event::PhysicalDefense,Effect::PhysicalDefensePercent,60),physical}});
+    auto first=traitEffect(Event::DamageTaken,Effect::DamagePercent,-65);
+    first.maxUses=1;
+    first.damageFilter=tt::DamageFilter::PhysicalOrTactic;
+    defended.catalog->traits.push_back({alert,"Alert fixture","First valid hit",{first}});
+    auto spell=traitEffect(Event::DamageTaken,Effect::DamagePercent,-35);
+    spell.damageFilter=tt::DamageFilter::Tactic;
+    defended.catalog->traits.push_back({ward,"Ward fixture","Tactic damage only",{spell}});
+    for(const auto& enemy:defended.catalog->enemies)defended.catalog->enemyTraits[enemy.id]={armor,alert,ward};
+    BattleFixtureSetup initial;
+    initial.enemyDefense=100;
+    plain.prepare({{plain.character(),0,false}},0x5eed,initial);
+    auto isolated=defended.prepare({{defended.character(),0,false}},0x5eed,initial);
+    tt::CombatRandom random;
+    const tt::DamageContext item{0,4,tt::DamageOrigin::Item,5,true};
+    const tt::DamageContext attack{0,4,tt::DamageOrigin::NormalAttack};
+    check(tt::combat_traits::settleDamage(isolated,defended.rules.definitions(),random,attack,0,0)==0&&
+          tt::combat_traits::settleDamage(isolated,defended.rules.definitions(),random,item,0,1000)==1000&&
+          isolated.traitsFor(4).activations(alert,Event::DamageTaken,Effect::DamagePercent)==0,
+          "Zero damage or an item consumed a first physical/tactic hit");
+    const auto run=[](Harness& harness){
+        const auto startingHp=harness.enemyHp();
+        unsigned submitted=0;
+        uint64_t afterAttack=0;
+        harness.run([&]{
+            if(submitted<2&&!harness.battle.readyAllies().empty()){
+                if(!submitted){
+                    if(harness.battleCommand(0,4))++submitted;
+                }else{
+                    afterAttack=harness.enemyHp();
+                    if(harness.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,30,4}}))++submitted;
+                }
+            }
+            return submitted==2&&harness.enemyHp()<afterAttack&&harness.battle.actionStage()==tt::BattleActionStage::Idle;
+        });
+        return std::pair{startingHp-afterAttack,afterAttack-harness.enemyHp()};
+    };
+    const auto baseline=run(plain);
+    const auto modified=run(defended);
+    using tt::combat_arithmetic::reduced;
+    check(baseline.first>70&&modified.first==reduced(reduced(baseline.first-60,25),65),
+          "Physical defense stat and final reductions applied in the wrong stages");
+    check(baseline.second>0&&modified.second==reduced(baseline.second,35),
+          "Tactic reduction did not isolate the spell action");
+    check(defended.battle.state.traitsFor(4).activations(alert,Event::DamageTaken,Effect::DamagePercent)==1,
+          "First-hit reduction consumed more than one attack");
+    const auto maximum=std::numeric_limits<uint64_t>::max();
+    check(tt::combat_arithmetic::ratioPercent(maximum,40,maximum-2,maximum)==7378697629483820645ull&&
+          tt::combat_arithmetic::ratioPercent(1000,30,16,33)==145,
+          "Fractional health or ATB scaling overflowed or rounded early");
+}
+
+void conditionalDamage(const tt::Content& content){
+    constexpr uint16_t health=9917,element=9918,formation=9919,target=9920;
+    Harness fixture(content);
+    fixture.doubleFormation();
+    auto rage=traitEffect(Event::DamageDealt,Effect::OwnerHpAtMostDamage,25,50);
+    rage.damageFilter=tt::DamageFilter::Physical;
+    auto strength=traitEffect(Event::DamageDealt,Effect::OwnerHpScaledDamage,40);
+    strength.damageFilter=tt::DamageFilter::Physical;
+    auto caution=traitEffect(Event::DamageTaken,Effect::OwnerHighHpDamage,-40,50);
+    caution.damageFilter=tt::DamageFilter::PhysicalOrTactic;
+    const auto timid=traitEffect(Event::DamageTaken,Effect::OwnerLowHpDamage,-15,30);
+    fixture.catalog->traits.push_back({health,"Health fixture","Before-impact thresholds", {rage,strength,caution,timid}});
+    fixture.catalog->traits.push_back({element,"Element fixture","Attack-only weakness bonus", {
+        traitEffect(Event::DamageDealt,Effect::ElementalDamage,10,15)}});
+    fixture.catalog->traits.push_back({formation,"Formation fixture","Living companions", {
+        traitEffect(Event::DamageTaken,Effect::FormationDamage,20,40)}});
+    fixture.catalog->traits.push_back({target,"Target fixture","Current HP and ATB", {
+        traitEffect(Event::DamageDealt,Effect::TargetLowHpDamage,30,30),
+        traitEffect(Event::DamageDealt,Effect::TargetAtbScaledDamage,30)}});
+    fixture.bind(1,{health,element});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={formation,target};
+    const auto hero=fixture.character();
+    BattleFixtureSetup initial;
+    const auto prepared=[&](uint64_t hp){
+        initial.allyHp=hp;
+        return fixture.prepare({{hero,0,false}},0x5eed,initial);
+    };
+    auto half=prepared(hero.maxHp/2);
+    auto above=prepared(hero.maxHp/2+1);
+    auto low=prepared(hero.maxHp*3/10);
+    auto belowLow=prepared(hero.maxHp*3/10-1);
+    tt::CombatRandom random;
+    const auto resolve=[&](tt::CombatSetup& state,tt::DamageContext hit){
+        return tt::combat_traits::settleDamage(state,fixture.rules.definitions(),random,hit,0,1000);
+    };
+    const tt::DamageContext physical{0,4,tt::DamageOrigin::NormalAttack};
+    check(resolve(half,physical)==1200&&resolve(above,physical)==960,
+          "Physical bonuses did not use the attacker's current HP before the hit");
+    const tt::DamageContext weak{0,4,tt::DamageOrigin::Tactic,5,true};
+    const tt::DamageContext neutral{0,4,tt::DamageOrigin::Tactic,5,false};
+    const tt::DamageContext item{0,4,tt::DamageOrigin::Item,5,true};
+    check(resolve(half,weak)==1000&&resolve(half,neutral)==880&&resolve(half,item)==800,
+          "Elemental weakness bonus did not add or affected an attack item");
+    const auto atbBonus=[](const tt::CombatSetup& setup,uint64_t base){
+        return tt::combat_arithmetic::ratioPercent(base,30,33u-setup.clock.meters[0],33);
+    };
+    const tt::DamageContext incoming{4,0,tt::DamageOrigin::DerivedAttack};
+    check(resolve(half,incoming)==1000+atbBonus(half,1000)&&
+          resolve(above,incoming)==tt::combat_arithmetic::reduced(1000+atbBonus(above,1000),40),
+          "High-health protection used the wrong pre-impact threshold");
+    check(resolve(low,incoming)==1300+atbBonus(low,1300),"Low target HP or target ATB bonus used the wrong boundary");
+    check(resolve(belowLow,incoming)==tt::combat_arithmetic::reduced(1300+atbBonus(belowLow,1300),15),
+          "Strict 30 percent mitigation must apply only below the boundary");
 }
 }
 
@@ -623,6 +844,7 @@ int main(int argc,char** argv){try{
     lockstepWithoutTraits(content,99);
     lockstepWithoutTraits(content,5000);
     attackModifiers(content);
+    accuracyAndPierce(content);
     recoveryModifiers(content);
     openingStrike(content);
     characterTraitUnlock(content);
@@ -635,5 +857,8 @@ int main(int argc,char** argv){try{
     killAndDerivedRewards(content);
     killHurry(content);
     limitsProbabilityAndState(content);
+    groupedTraitEffects(content);
+    damageStages(content);
+    conditionalDamage(content);
     std::cout<<"Battle trait architecture checks passed\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

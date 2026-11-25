@@ -59,7 +59,9 @@ cmake --build --preset windows-mingw
 
 ### 扩展战斗特性
 
-武将绑定可以写成 `{"id": 2, "min_level": 18}`，由每场战斗准备时的实际等级决定是否启用。整数 ID 表示从 1 级启用，敌人绑定使用整数 ID。
+武将绑定可以写成 `{"id": 2, "min_level": 18}`，由每场战斗准备时的实际等级决定是否启用。整数 ID 表示从 1 级启用，敌人绑定使用整数 ID。一个特性可用 `effects` 描述多个效果，每个效果分别声明触发事件、概率、次数和冷却。已有的单效果定义也可直接读取。
+
+基础物理防御加成使用 `physical_defense`，最终增伤和减伤使用 `damage_dealt` 或 `damage_taken`。伤害修正可通过 `damage_filter` 限定物理、计策或元素来源。首次有效受击减伤使用 `max_uses: 1`，命中无伤害时保留次数。
 
 每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
 

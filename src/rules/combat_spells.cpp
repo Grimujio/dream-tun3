@@ -3,6 +3,16 @@
 #include <stdexcept>
 
 namespace tt {
+unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
+                                           const CharacterCombatData* defender) const {
+    if(!element)return 0;
+    unsigned group=target.type;
+    if(!caster.ally)group=defender&&defender->equipment[3]?equipment(defender->equipment[3]).spellElement:0;
+    if(!group)return 0;
+    if(element>5||group>5)throw std::runtime_error("Spell element out of range");
+    return catalog->elementalDefense.at(group-1).at(element-1);
+}
+
 std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
     const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode) const {
@@ -24,10 +34,7 @@ std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
     const auto perTarget=all?total/targets.size():total;
     const unsigned element=heal?0:definition.element;
-    auto resistance=[&](unsigned group,uint64_t value){
-        if(!element||!group)return value;
-        if(element>5||group>5)throw std::runtime_error("Spell element out of range");
-        const unsigned affinity=catalog->elementalDefense.at(group-1).at(element-1);
+    auto resistance=[&](unsigned affinity,uint64_t value){
         if(affinity==2)return combat_arithmetic::boosted(value,30,mode);
         if(affinity)return combat_arithmetic::reduced(value,30);
         return value;
@@ -46,9 +53,9 @@ std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
                 if(group&&group==element){half=true;break;}
             }
             if(half)value/=2;
-            if(element&&c.equipment[3])value=resistance(equipment(c.equipment[3]).spellElement,value);
+            value=resistance(spellAffinity(element,caster,target,&c),value);
             value=equipmentDamage(c,target.hp,value,true,element,half);
-        }else if(element&&target.type)value=resistance(target.type,value);
+        }else value=resistance(spellAffinity(element,caster,target,nullptr),value);
         result.push_back(value);
     }
     return result;
