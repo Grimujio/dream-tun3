@@ -104,6 +104,19 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         }
         return result;
     }
+    auto rolls=random.statuses();
+    for(const auto target:targets)
+        if(tryAilment(state,casterSlot,target,operation,rolls)==AilmentAttempt::Missed)
+            result.misses.push_back(target);
+    return result;
+}
+
+AilmentAttempt OriginalCombatRules::tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
+                                              StatusSamples& rolls) const {
+    auto& unit=state.units.at(target);
+    if(!unit.active||unit.outOfFight()||unit.ailment.present())return AilmentAttempt::Blocked;
+    const auto* defender=unit.ally?&state.party.at(target):nullptr;
+    if(defender&&equipmentImmune(*defender,operation))return AilmentAttempt::Blocked;
     CombatStatus status=CombatStatus::None;
     unsigned penalty=0;
     if(operation==SkillOperation::Sleep){status=CombatStatus::Sleep;penalty=2;}
@@ -111,19 +124,24 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     else if(operation==SkillOperation::Poison){status=CombatStatus::Poison;penalty=3;}
     else if(operation==SkillOperation::Confusion){status=CombatStatus::Confusion;penalty=5;}
     else if(operation==SkillOperation::Silence){status=CombatStatus::Silence;}
-    else throw std::runtime_error("Unimplemented original skill: "+std::to_string(skill));
-    auto rolls=random.statuses();
-    for(auto slot:targets){auto& unit=state.units[slot];if(unit.ailment.present())continue;
-        if(unit.ally&&equipmentImmune(character(slot),operation))continue;
-        if(wears(slot,349)||(status==CombatStatus::Sleep&&wears(slot,352))||
-           (status==CombatStatus::Confusion&&wears(slot,351))||
-           !effectHits(*catalog,levelBand(casterLevel()),levelBand(targetLevel(slot)),penalty,rolls.index(20))){result.misses.push_back(slot);continue;}
-        unit.ailment.apply(status,uint8_t(3+rolls.index(18)),uint16_t(catalog->statusFrames.at(unsigned(status))));
-        if(unit.ailment.blocksChoice()){
-            unit.guarding=false;
-            if(state.clock.ready(slot))state.clock.interrupt(slot);
-        }
+    else throw std::runtime_error("Skill operation does not apply a combat ailment");
+    const auto wears=[&](unsigned id){
+        return defender&&(defender->equipment[4]==id||defender->equipment[5]==id);
+    };
+    const auto level=[&](unsigned combatant){
+        const auto& actor=state.units.at(combatant);
+        return actor.ally?state.party.at(combatant).level:enemy(actor.enemyId).level;
+    };
+    if(wears(349)||(status==CombatStatus::Sleep&&wears(352))||
+       (status==CombatStatus::Confusion&&wears(351))||
+       !effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(20)))
+        return AilmentAttempt::Missed;
+    const auto turns=combat_traits::shortenedAilmentDuration(state,*catalog,target,3+rolls.index(18));
+    unit.ailment.apply(status,uint8_t(turns),uint16_t(catalog->statusFrames.at(unsigned(status))));
+    if(unit.ailment.blocksChoice()){
+        unit.guarding=false;
+        if(state.clock.ready(target))state.clock.interrupt(target);
     }
-    return result;
+    return AilmentAttempt::Applied;
 }
 }

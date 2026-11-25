@@ -46,6 +46,9 @@ enum class TraitEvent : uint8_t {
     AttackItemPower,
     OffensiveActionHit,
     ActionMemory,
+    OpeningAtb,
+    AilmentDuration,
+    EnemyAttackTarget,
 };
 
 enum class TraitEffectKind : uint8_t {
@@ -95,6 +98,15 @@ enum class TraitEffectKind : uint8_t {
     ItemAttackPower,
     WeakenNextTactic,
     ExchangeAttackElement,
+    InitialAtb,
+    DrainAtb,
+    RefundKillAtb,
+    CleanseOnActionEnd,
+    ShortenAilment,
+    RegenerateOnActionEnd,
+    PoisonOnHit,
+    DrainSpecialGauge,
+    PreferLowHpTarget,
 };
 
 enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Splash,AdditionalPhysical,Tactic,Special,Item,ElementalFollowup};
@@ -211,6 +223,13 @@ struct SplashStrike {
     unsigned target;
     unsigned powerPercent;
 };
+struct NormalAttackEffects {
+    uint64_t lifesteal=0;
+    bool attemptPoison=false;
+    std::vector<DerivedAction> actions;
+    std::vector<SplashStrike> splashes;
+};
+struct AtbReward {unsigned points=0;bool hurry=false;};
 
 namespace combat_traits {
 // Records the element and per-target damage of an offensive spell in the
@@ -245,9 +264,9 @@ void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catal
                            unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
                            unsigned sourceAction,std::vector<DerivedAction>& actions);
 // The holder's attack applied actual HP loss; emits lifesteal and follow-up strikes.
-void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
-                  uint64_t& lifesteal,std::vector<DerivedAction>& strikes,std::vector<SplashStrike>& splashes);
+NormalAttackEffects attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                 unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,
+                                 unsigned elapsed,unsigned serial);
 // The defender was hit and the damage applied; emits counters and trait reflection.
 void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                     unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
@@ -268,10 +287,15 @@ uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& c
 std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,
                                                        unsigned attacker,uint64_t baseDamage);
 // The holder defeated an enemy; reports whether the holder's ATB may advance.
-bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned killer,unsigned elapsed);
+AtbReward enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                    unsigned killer,unsigned elapsed);
 // The holder's action fully completed; emits end-of-action strikes.
-void actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
+uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                   unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
+void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog);
+unsigned shortenedAilmentDuration(const CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                  unsigned defender,unsigned turns);
+std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                            unsigned attacker,unsigned elapsed,const std::vector<unsigned>& eligible);
 }
 }

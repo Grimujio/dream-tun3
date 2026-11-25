@@ -14,6 +14,7 @@ TRAIT_EVENTS = {
     "direct_damage_received", "offensive_tactic_landed", "tactic_cost",
     "ally_active_attack", "effective_ally_treatment", "attack_item_power",
     "offensive_action_hit", "action_memory",
+    "opening_atb", "ailment_duration", "enemy_attack_target",
 }
 TRAIT_EFFECTS = {
     "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
@@ -30,6 +31,8 @@ TRAIT_EFFECTS = {
     "ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction",
     "team_active_damage", "heal_attack_boost", "item_attack_power",
     "weaken_next_tactic", "exchange_attack_element",
+    "initial_atb", "drain_atb", "refund_kill_atb", "cleanse_on_action_end", "shorten_ailment",
+    "regenerate_on_action_end", "poison_on_hit", "drain_special_gauge", "prefer_low_hp_target",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -80,6 +83,15 @@ TRAIT_EFFECT_EVENTS = {
     "item_attack_power": {"attack_item_power"},
     "weaken_next_tactic": {"offensive_action_hit"},
     "exchange_attack_element": {"action_memory"},
+    "initial_atb": {"opening_atb"},
+    "drain_atb": {"attack_landed"},
+    "refund_kill_atb": {"enemy_down"},
+    "cleanse_on_action_end": {"action_end"},
+    "shorten_ailment": {"ailment_duration"},
+    "regenerate_on_action_end": {"action_end"},
+    "poison_on_hit": {"attack_landed"},
+    "drain_special_gauge": {"attack_landed"},
+    "prefer_low_hp_target": {"enemy_attack_target"},
 }
 DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
@@ -270,11 +282,17 @@ def validate_effect(entry, path):
             raise ValueError(f"{path}/primary: expected a positive percentage")
         if effect == "exchange_attack_element" and not number(entry.get("secondary", 0), 100, f"{path}/secondary"):
             raise ValueError(f"{path}/secondary: expected a positive percentage")
+    if effect in {"initial_atb", "drain_atb", "refund_kill_atb", "drain_special_gauge"}:
+        if not number(entry.get("primary", 0), 33, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive gauge adjustment")
+    if effect in {"shorten_ailment", "regenerate_on_action_end", "prefer_low_hp_target"}:
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive percentage")
     number(entry.get("max_uses", 0), 255, path + "/max_uses")
     if effect == "survive_lethal_damage" and (entry.get("primary", 0) < 1 or entry.get("max_uses") != 1):
         raise ValueError(f"{path}: lethal damage protection needs retained HP and exactly one use")
     number(entry.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
-    if effect in {"tactic_mp_reduction", "team_active_damage", "exchange_attack_element"} and (entry.get("probability", 100) != 100 or any(
+    if effect in {"tactic_mp_reduction", "team_active_damage", "exchange_attack_element", "initial_atb", "shorten_ailment"} and (entry.get("probability", 100) != 100 or any(
         entry.get(field, 0) for field in ("max_uses", "cooldown_steps", "owner_hp_below_percent")
     )):
         raise ValueError(f"{path}: passive trait property must be unconditional")

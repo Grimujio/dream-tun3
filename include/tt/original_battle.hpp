@@ -118,8 +118,8 @@ private:
     void prepareAttack(unsigned actor);
     void applyAttackImpact(unsigned actor);
     void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack);
-    bool applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount);
-    bool resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength);
+    void applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount);
+    void resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength);
     void applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost);
     uint64_t combatantDefense(unsigned combatant) const;
     void stepCast(unsigned actor);
@@ -129,7 +129,8 @@ private:
     bool tryEscape(unsigned actor)const;
     void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
-    bool change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8);
+    void change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8);
+    void applyAtbRewards();
     void finishAction(unsigned actor);
     void checkOutcome();
     std::vector<unsigned> living(bool allies) const;
@@ -144,7 +145,7 @@ private:
     DamageModifiers actionModifiers{};
     // Kill-triggered ATB advances apply after the acting unit's gauge is
     // completed, so the regular completion cannot overwrite them.
-    std::optional<unsigned> pendingHurry;
+    std::array<AtbReward,8> pendingAtbRewards{};
     bool startDerivedAction();
 };
 }

@@ -1,7 +1,7 @@
 # 当前任务状态
 
-## TRAIT-06 ATB、异常与敌方选靶
+## TRAIT-07 铁骑封锁
 
-- 待开始。设计来源、扰乱的确认口径和验收门槛见 [TASKS.md](TASKS.md)。
-- 首步核对 `CombatClock` 的开场初始化、准备与排队，`CombatAilment` 的施加、持续和免疫，以及敌方普通攻击选靶。接入 E04、E07、E10、E17–E19、E21、E27、E31。
+- 待开始。设计来源和验收门槛见 [TASKS.md](TASKS.md)。
+- 核对 `applyAttackImpact` 中的命中后、防御前入口，`readyEffects` 的特性筛选和 `finishAction` 的主动行动边界。验证开场奔袭、本击抑制、队友三次行动、目标行动结束、再次施加和剧情保护。
 - 当前任务尚未有新的构建或测试记录。

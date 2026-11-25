@@ -84,6 +84,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
             for(const auto id:found->second)result.traitsFor(i+4).bind(id);
     }
     randomizeOpening(result,random.opening());
+    combat_traits::adjustOpeningAtb(result,*catalog);
     return result;
 }
 }

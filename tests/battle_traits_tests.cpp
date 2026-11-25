@@ -55,6 +55,7 @@ struct BattleFixtureSetup {
     tt::EnemyDecision enemyAction=tt::EnemyDecision::Attack;
     unsigned enemyElement=0;
     unsigned enemyStartingMp=99;
+    unsigned enemyAttack=1;
 };
 
 struct Harness {
@@ -102,6 +103,7 @@ struct Harness {
         for(auto& enemy:catalog->enemies){
             enemy.defense=fixture.enemyDefense;
             enemy.element=fixture.enemyElement;
+            enemy.attack=fixture.enemyAttack;
         }
         if(fixture.enemyAction!=tt::EnemyDecision::Attack){
             for(auto& enemy:catalog->enemies){
@@ -634,6 +636,110 @@ void elementalAttackExchange(const tt::Content& content){
     const auto expected=withWeakness(base/2)+withWeakness(tt::combat_arithmetic::percent(normalBase,25)/2);
     check(traits.storedNormalDamage==0&&group[0]==expected&&group[1]==expected,
           "The stored normal damage was not consumed and split once before elemental settlement");
+}
+
+void atbAndSpecialGaugeTraits(const tt::Content& content){
+    constexpr uint16_t pressure=9210;
+    Harness plain(content),boosted(content);
+    boosted.catalog->traits.push_back({pressure,"Pressure fixture","Opening ATB and on-hit drains",{
+        traitEffect(Event::OpeningAtb,Effect::InitialAtb,8),
+        traitEffect(Event::AttackLanded,Effect::DrainAtb,6),
+        traitEffect(Event::AttackLanded,Effect::DrainSpecialGauge,6)}});
+    for(const auto& enemy:boosted.catalog->enemies)boosted.catalog->enemyTraits[enemy.id]={pressure};
+    auto defender=plain.rules.createCharacter(5);
+    defender.recoveryMeter=3;
+    const auto baseline=plain.prepare({{defender,0,false}});
+    auto prepared=boosted.prepare({{defender,0,false}});
+    check(prepared.clock.meters[4]==std::min(33u,unsigned(baseline.clock.meters[4])+8),
+          "Opening bonus did not add to the ordinary sampled ATB");
+    tt::BattleActions commands;
+    prepared.clock.markReady(0);
+    check(prepared.clock.queueAlly(0,tt::BattleGuard{},commands),"Could not queue the gauge fixture action");
+    const auto prior=prepared.clock.meters[0];
+    tt::CombatRandom random;
+    tt::combat_traits::attackLanded(prepared,boosted.rules.definitions(),random,4,0,0,tt::StrikeOrigin::ActiveAttack,0,1);
+    check(prepared.party[0].recoveryMeter==3&&prepared.clock.meters[0]==std::max(0,int(prior)-6),
+          "A hit with no HP loss depleted special gauge or failed to adjust ATB");
+    tt::combat_traits::attackLanded(prepared,boosted.rules.definitions(),random,4,0,1,tt::StrikeOrigin::ActiveAttack,1,2);
+    check(prepared.party[0].recoveryMeter==0&&prepared.clock.queued(0)&&prepared.clock.acquire()==0&&
+          std::holds_alternative<tt::BattleGuard>(commands[0]),
+          "Gauge drain went below zero or canceled an already queued command");
+}
+
+void enemyTargetAndKillRefund(const tt::Content& content){
+    constexpr uint16_t targeting=9211,refund=9212;
+    const auto run=[&](bool withRefund){
+        Harness fixture(content);
+        fixture.singleFormation();
+        fixture.catalog->traits.push_back(trait(targeting,Event::EnemyAttackTarget,Effect::PreferLowHpTarget,50));
+        fixture.catalog->traits.push_back(trait(refund,Event::EnemyDown,Effect::RefundKillAtb,10));
+        for(const auto& enemy:fixture.catalog->enemies)
+            fixture.catalog->enemyTraits[enemy.id]=withRefund?std::vector<uint16_t>{targeting,refund}:std::vector<uint16_t>{targeting};
+        auto weak=fixture.rules.createCharacter(1);
+        const auto healthy=fixture.rules.createCharacter(5);
+        weak.hp=weak.maxHp-weak.maxHp/2;
+        BattleFixtureSetup initial;
+        initial.enemyAttack=20000;
+        auto boundary=fixture.prepare({{weak,0,false},{healthy,1,false}},0x5eed,initial);
+        tt::CombatRandom random;
+        check(tt::combat_traits::preferredEnemyTargets(boundary,fixture.rules.definitions(),random,4,0,{0,1}).empty(),
+              "The low-HP selector did not fall back at or above half HP");
+        weak.hp=1;
+        fixture.prepare({{weak,0,false},{healthy,1,false}},0x5eed,initial);
+        const auto& battle=fixture.battle;
+        fixture.run([&]{return battle.actionsCompleted==1;});
+        check(battle.state.units[0].down()&&battle.state.units[1].hp==healthy.hp&&battle.xpReward==0,
+              "The enemy failed to choose its low-health opponent or awarded party XP");
+        return battle.state.clock.meters[4];
+    };
+    const auto plain=run(false),boosted=run(true);
+    check(boosted==std::min(33u,unsigned(plain)+10),"Defeating an opponent did not refund enemy ATB after reset");
+}
+
+void poisonDurationAndEndOfActionRecovery(const tt::Content& content){
+    constexpr uint16_t venom=9213,resilience=9214,recovery=9215;
+    Harness fixture(content);
+    fixture.singleFormation();
+    fixture.catalog->traits.push_back(trait(venom,Event::AttackLanded,Effect::PoisonOnHit));
+    fixture.catalog->traits.push_back(trait(resilience,Event::AilmentDuration,Effect::ShortenAilment,50));
+    fixture.catalog->traits.push_back({recovery,"Recovery fixture","Clear ailment and regenerate at end of turn",{
+        traitEffect(Event::ActionEnd,Effect::CleanseOnActionEnd),
+        traitEffect(Event::ActionEnd,Effect::RegenerateOnActionEnd,2)}});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={venom};
+    fixture.bind(5,{resilience,recovery});
+    for(auto& row:fixture.catalog->effectScores)std::fill(row.begin(),row.end(),100);
+    std::fill(fixture.catalog->effectThresholds.begin(),fixture.catalog->effectThresholds.end(),0);
+    auto defender=fixture.rules.createCharacter(5);
+    defender.hp/=2;
+    auto immune=defender;
+    immune.equipment[4]=349;
+    auto guarded=fixture.prepare({{immune,0,false}});
+    tt::CombatRandom random;
+    auto rolls=random.statuses();
+    check(fixture.rules.tryAilment(guarded,4,0,tt::SkillOperation::Poison,rolls)!=tt::AilmentAttempt::Applied&&
+          !guarded.units[0].ailment.present(),"Venom's status path ignored ailment immunity");
+    fixture.prepare({{defender,0,false}});
+    const auto& battle=fixture.battle;
+    fixture.run([&]{return battle.actionsCompleted==1;});
+    const auto turns=battle.state.units[0].ailment.turns();
+    check(battle.state.units[0].ailment.has(tt::CombatStatus::Poison)&&turns>0&&turns<=10&&
+          tt::combat_traits::shortenedAilmentDuration(battle.state,fixture.rules.definitions(),0,3)==1,
+          "The on-hit poison missed the shared ailment rules or rounded duration incorrectly");
+    fixture.run([&]{return battle.actionsCompleted==2;});
+    check(battle.state.units[0].ailment.turns()==turns&&
+          battle.state.traitsFor(4).activations(venom,Event::AttackLanded,Effect::PoisonOnHit)==1,
+          "A second poison attack spent a roll or refreshed an existing ailment");
+    bool guarding=false;
+    uint64_t before=0;
+    fixture.run([&]{
+        if(!guarding&&!battle.readyAllies().empty()){
+            before=battle.state.units[0].hp;
+            guarding=fixture.battle.command({0,tt::BattleGuard{}});
+        }
+        return guarding&&!battle.state.units[0].ailment.present();
+    });
+    check(battle.state.units[0].hp==before+tt::combat_arithmetic::percent(defender.maxHp,2),
+          "Action-end cleansing or capped regeneration failed");
 }
 
 void openingStrike(const tt::Content& content){
@@ -1446,6 +1552,9 @@ int main(int argc,char** argv){try{
     intelligenceBoostsGroupAttackItem(content);
     tacticMarkExpiresOnMarkedAction(content);
     elementalAttackExchange(content);
+    atbAndSpecialGaugeTraits(content);
+    enemyTargetAndKillRefund(content);
+    poisonDurationAndEndOfActionRecovery(content);
     openingStrike(content);
     characterTraitUnlock(content);
     enemyThirdTrait(content);

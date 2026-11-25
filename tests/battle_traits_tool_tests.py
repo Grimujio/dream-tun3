@@ -176,6 +176,24 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
+    def test_atb_status_and_targeting_contract(self):
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'opening_atb', 'effect': 'initial_atb', 'primary': 8},
+            {'event': 'attack_landed', 'effect': 'drain_atb', 'primary': 6, 'probability': 25},
+            {'event': 'enemy_down', 'effect': 'refund_kill_atb', 'primary': 10},
+            {'event': 'action_end', 'effect': 'cleanse_on_action_end', 'probability': 40},
+            {'event': 'ailment_duration', 'effect': 'shorten_ailment', 'primary': 50},
+            {'event': 'action_end', 'effect': 'regenerate_on_action_end', 'primary': 1},
+            {'event': 'attack_landed', 'effect': 'poison_on_hit', 'probability': 20},
+            {'event': 'attack_landed', 'effect': 'drain_special_gauge', 'primary': 6, 'probability': 30},
+            {'event': 'enemy_attack_target', 'effect': 'prefer_low_hp_target', 'primary': 50, 'probability': 40},
+        ]}
+        validate(data)
+        data['traits'][0]['effects'][0]['primary'] = 34
+        with self.assertRaises(ValueError):
+            validate(data)
+
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
             ('hit_reroll', 'attack_missed', 0, 0),

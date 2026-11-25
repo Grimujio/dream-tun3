@@ -12,6 +12,7 @@
 #include <memory>
 namespace tt {
 enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
+enum class AilmentAttempt : uint8_t {Applied,Blocked,Missed};
 class CombatAilment {
 public:
     CombatStatus kind() const {return condition;}
@@ -85,6 +86,7 @@ struct CombatClock {
     // A legal ATB adjustment: advances a waiting unit to the readiness
     // threshold without touching queue, ready or disabled masks.
     void hurry(unsigned slot);
+    void adjustMeter(unsigned combatant,int points);
     void markReady(unsigned slot);
     void complete(unsigned slot);
     void interrupt(unsigned slot);
@@ -162,6 +164,8 @@ public:
         bool fromItem=false,CombatRuleSet mode=CombatRuleSet::LegacyCompatible,unsigned powerPercent=100,
         std::optional<uint64_t> itemPower={}) const;
     bool escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const;
+    AilmentAttempt tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
+                              StatusSamples& rolls) const;
     TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
         const CombatRandom& random,bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;

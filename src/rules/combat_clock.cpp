@@ -1,4 +1,5 @@
 #include "tt/original_combat.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
@@ -19,7 +20,8 @@ void CombatClock::step(std::array<CombatUnit,8>& units,BattleActions& actions){
                 delays[slot]=uint8_t(delays[slot]-8);
                 if(!delays[slot]||(delays[slot]&128))delays[slot]=1;
             }
-            if(++meters[slot]<33)continue;
+            if(meters[slot]<33)++meters[slot];
+            if(meters[slot]<33)continue;
             if(unit.haste)--unit.haste;
             if(unit.slow)--unit.slow;
             auto& ailment=unit.ailment;
@@ -76,6 +78,10 @@ void CombatClock::hurry(unsigned slot){
     meters.at(slot)=32;
     // The next gauge tick must release the advanced meter immediately.
     delays.at(slot)=1;
+}
+void CombatClock::adjustMeter(unsigned combatant,int points){
+    auto& meter=meters.at(combatant);
+    meter=uint8_t(std::clamp<int64_t>(int64_t(meter)+points,0,33));
 }
 void CombatClock::interrupt(unsigned slot){
     if(slot<4&&ready(slot)){

@@ -374,17 +374,28 @@ void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catal
         });
 }
 
-void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
-                  uint64_t& lifesteal,std::vector<DerivedAction>& strikes,std::vector<SplashStrike>& splashes){
+NormalAttackEffects attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                 unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,
+                                 unsigned elapsed,unsigned serial){
+    NormalAttackEffects result;
+    const auto& target=state.units[defender];
+    const bool opponent=state.units[attacker].ally!=target.ally&&!target.unavailable();
     forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackLanded,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         switch(definition.effect){
-        case Effect::LifestealPercent:lifesteal=checkedAdd(lifesteal,combat_arithmetic::percent(lost,definition.primary));break;
+        case Effect::LifestealPercent:
+            result.lifesteal=checkedAdd(result.lifesteal,combat_arithmetic::percent(lost,definition.primary));break;
         case Effect::Wound:
             state.traitsFor(defender).nextHealthRecoveryReduction=uint8_t(definition.primary);
             break;
+        case Effect::DrainAtb:state.clock.adjustMeter(defender,-definition.primary);break;
+        case Effect::PoisonOnHit:result.attemptPoison=true;break;
+        case Effect::DrainSpecialGauge:{
+            auto& meter=state.party[defender].recoveryMeter;
+            meter=uint8_t(std::max(0,int(meter)-definition.primary));
+            break;
+        }
         case Effect::ComboStrike:
-            strikes.push_back({StrikeOrigin::FollowUp,attacker,defender,
+            result.actions.push_back({StrikeOrigin::FollowUp,attacker,defender,
                 definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal,
                 definition.primary?unsigned(definition.primary):100,serial,std::nullopt});
             break;
@@ -392,7 +403,7 @@ void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,Combat
             auto remaining=unsigned(definition.secondary);
             for(const auto other:TargetPolicy{}.candidates(state,attacker)){
                 if(other==defender)continue;
-                splashes.push_back({other,unsigned(definition.primary)});
+                result.splashes.push_back({other,unsigned(definition.primary)});
                 if(--remaining==0)break;
             }
             break;
@@ -401,8 +412,10 @@ void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,Combat
         }
     },[&](const TraitEffect& effect){
         if(effect.effect==Effect::LifestealPercent)return lost!=0;
-        if(effect.effect==Effect::Wound)
-            return lost&&!state.units[defender].outOfFight()&&state.units[attacker].ally!=state.units[defender].ally;
+        if(effect.effect==Effect::Wound)return lost&&opponent;
+        if(effect.effect==Effect::DrainAtb)return opponent;
+        if(effect.effect==Effect::PoisonOnHit)return opponent&&!target.ailment.present();
+        if(effect.effect==Effect::DrainSpecialGauge)return lost&&opponent&&target.ally&&state.party[defender].recoveryMeter;
         if(effect.effect==Effect::SplashAttack){
             if(origin==StrikeOrigin::Counter||origin==StrikeOrigin::AfterAction||
                state.units[attacker].ally==state.units[defender].ally)return false;
@@ -411,6 +424,7 @@ void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,Combat
         }
         return effect.effect!=Effect::ComboStrike||origin==StrikeOrigin::ActiveAttack;
     });
+    return result;
 }
 
 void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
@@ -535,21 +549,76 @@ std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const
     return bonus;
 }
 
-bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned killer,unsigned elapsed){
-    bool hurry=false;
+AtbReward enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                    unsigned killer,unsigned elapsed){
+    AtbReward reward;
     forEachTrigger(state,catalog,random,killer,TraitEvent::EnemyDown,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
-        if(definition.effect==Effect::KillHurry)hurry=true;
+        if(definition.effect==Effect::KillHurry)reward.hurry=true;
+        if(definition.effect==Effect::RefundKillAtb)reward.points+=unsigned(definition.primary);
     });
-    return hurry;
+    return reward;
 }
 
-void actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes){
+uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                   unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes){
+    auto& unit=state.units[actor];
+    if(unit.actionInterrupted())return 0;
+    uint64_t restored=0;
     forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
-        if(definition.effect==Effect::FreeStrike)
+        switch(definition.effect){
+        case Effect::CleanseOnActionEnd:unit.ailment.clear();break;
+        case Effect::RegenerateOnActionEnd:
+            restored=checkedAdd(restored,combat_arithmetic::percent(maxHp(state,catalog,actor),unsigned(definition.primary)));
+            break;
+        case Effect::FreeStrike:
             strikes.push_back({StrikeOrigin::AfterAction,actor,std::nullopt,StrikeTargetPolicy::ChooseTarget,100,serial,std::nullopt});
+            break;
+        default:break;
+        }
+    },[&](const TraitEffect& effect){
+        if(effect.effect==Effect::CleanseOnActionEnd)return unit.ailment.present();
+        if(effect.effect==Effect::RegenerateOnActionEnd)return unit.hp<maxHp(state,catalog,actor);
+        return true;
     });
+    if(!restored)return 0;
+    const auto maximum=maxHp(state,catalog,actor);
+    return std::min(restored,maximum-std::min(unit.hp,maximum));
+}
+
+void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog){
+    for(unsigned combatant=0;combatant<state.units.size();++combatant){
+        const auto& unit=state.units[combatant];
+        if(!unit.active||!unit.hp)continue;
+        for(const auto& ready:readyEffects(state.traitsFor(combatant),catalog,TraitEvent::OpeningAtb,EffectScope::Any))
+            state.clock.adjustMeter(combatant,ready.effect->primary);
+    }
+}
+
+unsigned shortenedAilmentDuration(const CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                  unsigned defender,unsigned turns){
+    for(const auto& ready:readyEffects(state.traitsFor(defender),catalog,TraitEvent::AilmentDuration,EffectScope::Any))
+        turns=unsigned(combat_arithmetic::percent(turns,100-unsigned(ready.effect->primary)));
+    return std::max(1u,turns);
+}
+
+std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                            unsigned attacker,unsigned elapsed,const std::vector<unsigned>& eligible){
+    std::vector<unsigned> preferred;
+    std::vector<unsigned> matching;
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::EnemyAttackTarget,elapsed,EffectScope::Any,
+        [&](const TraitEffect&){preferred=std::move(matching);},[&](const TraitEffect& effect){
+            if(!preferred.empty())return false;
+            matching.clear();
+            for(const auto target:eligible){
+                const auto maximum=maxHp(state,catalog,target);
+                const auto rate=unsigned(effect.primary);
+                const auto limit=combat_arithmetic::percent(maximum,rate);
+                const auto hp=state.units[target].hp;
+                if(hp<limit||(hp==limit&&(maximum%100)*rate%100!=0))matching.push_back(target);
+            }
+            return !matching.empty();
+        });
+    return preferred;
 }
 }
 }
