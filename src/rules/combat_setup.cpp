@@ -67,6 +67,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
         unit.active=true;unit.enemyId=uint8_t(member.enemy);unit.type=uint8_t(definition.element);
         unit.hp=definition.hp;unit.mp=definition.maxMp;
+        if(definition.category==EnemyCategory::Boss)result.traitsFor(i+4).useBossEffects();
         result.loadEnemyArt[i]=member.loadArt;
         result.y[i+4]=uint16_t(member.y);result.x[i+4]=uint16_t(member.x);
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));

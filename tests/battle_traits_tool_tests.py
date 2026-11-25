@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from combat_compiler import validate_traits
+from battle_trait_design import expected_document, read_json
 
 
 def document():
@@ -23,6 +24,34 @@ def validate(data):
 
 
 class BattleTraitDocumentTests(unittest.TestCase):
+    def test_production_data_matches_the_versioned_design(self):
+        root = Path(__file__).resolve().parents[1]
+        data = read_json(root / "editable_assets/documents/json/battle_traits.json")
+        validate(data)
+        self.assertEqual(data, expected_document(root))
+        self.assertEqual(len(data["traits"]), 16 + 35)
+        self.assertEqual(len(data["enemy_categories"]), 138)
+        self.assertEqual(data["enemies"]["138"], [122, 124, 132])
+        special = {identity for identity, category in data["enemy_categories"].items()
+                   if category == "story_special"}
+        self.assertEqual(special, {"28", "29", "30", "129", "130"})
+        self.assertFalse(special.intersection(data["enemies"]))
+
+    def test_enemy_category_overrides_are_validated_at_binding(self):
+        data = document()
+        data["enemy_categories"] = {str(identity): "normal" for identity in range(1, 139)}
+        data["enemy_categories"].update({"3": "boss", "28": "story_special"})
+        data["traits"].append({"id": 3, "effects": [], "boss_effects": [
+            {"event": "opening_atb", "effect": "initial_atb", "primary": 8},
+        ]})
+        data["enemies"] = {"3": [3]}
+        validate(data)
+        for category in ("normal", "story_special", "unknown"):
+            with self.subTest(category=category):
+                data["enemy_categories"]["3"] = category
+                with self.assertRaises(ValueError):
+                    validate(data)
+
     def test_valid_document_passes(self):
         validate(document())
 

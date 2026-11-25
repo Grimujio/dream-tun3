@@ -139,6 +139,10 @@ struct TraitDefinition {
     uint16_t id=0;
     std::string name,description;
     std::vector<TraitEffect> effects;
+    std::optional<std::vector<TraitEffect>> bossEffects={};
+    const std::vector<TraitEffect>& effectsFor(bool boss) const {
+        return boss&&bossEffects?*bossEffects:effects;
+    }
 };
 
 struct TraitEffectState {
@@ -162,6 +166,8 @@ class CombatantTraits {
 public:
     const std::vector<uint16_t>& bindings() const {return activeTraits;}
     void bind(uint16_t id){activeTraits.push_back(id);}
+    bool usesBossEffects() const {return bossEffects;}
+    void useBossEffects(){bossEffects=true;}
     TraitEffectState& effectState(uint16_t id,TraitEvent event,TraitEffectKind effect){
         return activationsByEffect[{id,event,effect}];
     }
@@ -189,6 +195,7 @@ private:
         unsigned sourceAction,alliedActionsRemaining;
     };
     std::vector<uint16_t> activeTraits;
+    bool bossEffects=false;
     std::map<std::tuple<uint16_t,TraitEvent,TraitEffectKind>,TraitEffectState> activationsByEffect;
     std::optional<Seal> seal;
     bool waitingForRecoveryAction=false;

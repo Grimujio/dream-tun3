@@ -1,0 +1,213 @@
+"""Translate the three versioned design tables for the resource comparison."""
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+
+PLAYER_EFFECTS = {
+    "章武": (
+        ("ally_active_attack", "team_active_damage", "team_active_damage_bonus_pct"),
+        ("effective_ally_treatment", "heal_attack_boost", "heal_trigger_bonus_pct", "heal_trigger_attack_count"),
+    ),
+    "仁德": (("heal_cast", "ally_health_recovery", "heal_bonus_pct", "heal_bonus_pct_if_target_hp_lte50"),),
+    "青龙": (
+        ("attack_landed", "splash_attack", "splash_damage_pct", "splash_targets_max"),
+        ("damage_dealt", "lone_opponent_damage", "single_enemy_bonus_pct", None, {"damage_filter": "physical"}),
+    ),
+    "武圣": (("attack_landed", "combo_strike", "followup_attack_power_pct", None,
+             {"probability": "followup_chance_pct", "replace_defeated_target": True}),),
+    "豪烈": (("damage_dealt", "owner_hp_scaled_damage", "physical_damage_bonus_at_full_hp_pct", None,
+             {"damage_filter": "physical"}),),
+    "破军": (
+        ("primary_attack_settled", "remaining_hp_damage", "extra_damage_pct_of_target_current_hp",
+         "extra_damage_cap_strength_multiplier"),
+        ("primary_attack_settled", "execute_low_hp_target", "execute_max_hp_pct", "execute_strength_cap_multiplier"),
+    ),
+    "龙胆": (
+        ("damage_taken", "damage_percent", "-direct_damage_reduction_pct", None, {"damage_filter": "any_direct"}),
+        ("primary_attack_settled", "defense_attack_bonus", "normal_attack_add_total_defense_pct"),
+        ("direct_damage_received", "defense_reflection", "counter_damage_total_defense_pct"),
+    ),
+    "忠勇": (("attack_resolving", "guard_substitute", 30, "self_hp_gt_pct",
+             {"probability": "intercept_chance_pct", "low_hp_guard_probability": "intercept_chance_if_ally_hp_lte30_pct"}),),
+    "神机": (
+        ("damage_dealt", "damage_percent", "attack_spell_damage_bonus_pct", None, {"damage_filter": "tactic"}),
+        ("attack_item_power", "item_attack_power", "battle_item_effect_bonus_pct", "attack_item_add_total_intelligence_pct"),
+        ("heal_cast", "item_recovery", "battle_item_effect_bonus_pct"),
+    ),
+    "看破": (("offensive_action_hit", "weaken_next_tactic", "target_next_action_attack_spell_reduction_pct"),),
+    "烈弓": (
+        ("attack_missed", "hit_reroll"),
+        ("attack_resolving", "critical_chance_points", "critical_chance_bonus_percentage_points"),
+    ),
+    "定军": (("attack_resolving", "critical_defense_pierce", "physical_defense_ignore_pct",
+             "critical_physical_defense_ignore_pct"),),
+    "奔袭": (("battle_start", "free_strike"),
+             ("damage_dealt", "target_atb_scaled_damage", "max_normal_attack_bonus_pct", None,
+              {"damage_filter": "physical"})),
+    "铁骑": (("normal_attack_hit", "seal_combat_traits", "duration_ally_active_actions", None,
+             {"probability": "proc_chance_pct"}),),
+    "文武": (("action_memory", "exchange_attack_element", "element_spell_to_next_basic_extra_pct",
+             "basic_to_next_element_spell_extra_pct"),),
+    "志继": (("damage_dealt", "elemental_damage", "element_spell_and_wenwu_extra_damage_bonus_pct",
+             "element_weakness_extra_bonus_pct"),),
+}
+
+ENEMY_EFFECTS = {
+    "E01": (("damage_dealt", "owner_hp_at_most_damage", "{category}_physical_bonus_pct", "hp_threshold_pct",
+             {"damage_filter": "physical"}),),
+    "E02": (("attack_landed", "combo_strike", "followup_power_pct", None, {"probability": "{category}_proc_pct"}),),
+    "E03": (("attack_resolving", "capped_defense_pierce", "{category}_defense_ignore_pct",
+             "{category}_attack_power_cap_pct"),),
+    "E04": (("attack_landed", "drain_atb", "{category}_atb_reduce", None, {"probability": "{category}_proc_pct"}),),
+    "E05": (("damage_dealt", "target_low_hp_damage", "{category}_damage_bonus_pct", "target_hp_threshold_pct"),),
+    "E06": (("attack_landed", "splash_attack", "{category}_splash_pct", "splash_targets"),),
+    "E07": (("opening_atb", "initial_atb", "{category}_initial_atb_bonus"),),
+    "E08": (("attack_missed", "hit_reroll", None, None, {"probability": "{category}_miss_reroll_chance_pct"}),),
+    "E09": (("attack_resolving", "critical_damage_percent", "{category}_critical_bonus_pct"),),
+    "E10": (("enemy_down", "refund_kill_atb", "{category}_kill_atb_refund"),),
+    "E11": (("damage_taken", "damage_percent", "-{category}_physical_damage_reduction_pct", None,
+             {"damage_filter": "physical"}),),
+    "E12": (("damage_taken", "damage_percent", "-{category}_spell_damage_reduction_pct", None,
+             {"damage_filter": "tactic"}),),
+    "E13": (("attack_landed", "lifesteal_percent", "{category}_basic_attack_lifesteal_pct"),),
+    "E14": (("attack_received", "reflect_percent", "{category}_reflect_actual_physical_damage_pct",
+             "{category}_attacker_maxhp_cap_pct"),),
+    "E15": (("attack_received", "counter_strike", "counter_power_pct", None, {"probability": "proc_pct"}),),
+    "E16": (("lethal_damage", "survive_lethal_damage", "first_lethal_hit_preserve_hp", None, {"max_uses": 1}),),
+    "E17": (("action_end", "cleanse_on_action_end", None, None,
+             {"probability": "{category}_end_action_cleanse_chance_pct"}),),
+    "E18": (("ailment_duration", "shorten_ailment", "{category}_abnormal_duration_reduction_pct"),),
+    "E19": (("action_end", "regenerate_on_action_end", "{category}_end_action_regen_maxhp_pct"),),
+    "E20": (("attack_resolving", "guard_substitute", "ally_hp_threshold_pct", None,
+             {"probability": 0, "low_hp_guard_probability": "{category}_rescue_chance_pct"}),),
+    "E21": (("attack_landed", "poison_on_hit", None, None, {"probability": "{category}_poison_proc_pct"}),),
+    "E22": (("damage_dealt", "target_ailment_damage", "{category}_damage_bonus_vs_abnormal_pct"),),
+    "E23": (("damage_dealt", "damage_percent", "{category}_attack_spell_bonus_pct", None, {"damage_filter": "tactic"}),),
+    "E24": (("offensive_tactic_landed", "repeat_offensive_tactic", "followup_spell_power_pct", None,
+             {"probability": "{category}_followup_spell_chance_pct"}),),
+    "E25": (("tactic_cost", "tactic_mp_reduction", "{category}_spell_mp_cost_reduction_pct"),),
+    "E26": (("attack_landed", "wound", "{category}_next_heal_reduction_pct", None,
+             {"probability": "{category}_wound_proc_pct"}),),
+    "E27": (("attack_landed", "drain_special_gauge", "{category}_gauge_reduce", None,
+             {"probability": "{category}_special_gauge_reduce_proc_pct"}),),
+    "E28": (("heal_cast", "tactic_health_recovery", "{category}_heal_spell_bonus_pct"),),
+    "E29": (("physical_defense", "physical_defense_percent", "{category}_physical_defense_stat_bonus_pct"),),
+    "E30": (
+        ("damage_dealt", "owner_low_hp_damage", "-damage_reduction_pct", "hp_threshold_pct"),
+        ("damage_taken", "owner_low_hp_damage", "-incoming_damage_reduction_pct", "hp_threshold_pct"),
+    ),
+    "E31": (("enemy_attack_target", "prefer_low_hp_target", "target_hp_threshold_pct", None,
+             {"probability": "{category}_low_hp_target_priority_chance_pct"}),),
+    "E32": (("damage_taken", "damage_percent", "-boss_physical_and_spell_damage_reduction_pct", None,
+             {"damage_filter": "physical_or_tactic"}),),
+    "E33": (("damage_taken", "formation_damage", "per_other_alive_enemy_damage_reduction_pct", "damage_reduction_cap_pct"),),
+    "E34": (("damage_taken", "damage_percent", "-first_valid_hit_damage_reduction_pct", None,
+             {"damage_filter": "physical_or_tactic", "max_uses": 1}),),
+    "E35": (("damage_taken", "owner_high_hp_damage", "-{category}_physical_and_spell_damage_reduction_pct",
+             "self_hp_threshold_pct", {"damage_filter": "physical_or_tactic"}),),
+}
+
+
+def effects(specs, parameters, category=""):
+    def value(field):
+        if not isinstance(field, str):
+            return field
+        if field.startswith("-"):
+            return -parameters[field[1:].format(category=category)]
+        return parameters[field.format(category=category)]
+
+    result = []
+    for event, kind, *arguments in specs:
+        row = {"event": event, "effect": kind}
+        fields = dict(zip(("primary", "secondary"), arguments[:2]))
+        if len(arguments) == 3:
+            fields.update(arguments[2])
+        for field, parameter in fields.items():
+            if parameter is not None:
+                row[field] = parameter if field == "damage_filter" else value(parameter)
+        result.append(row)
+    return result
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def expected_document(root):
+    fixtures = root / "tests/fixtures/battle_traits"
+    manifest = read_json(fixtures / "sources.json")
+    assets = root / "editable_assets"
+
+    def read_table(name):
+        path = fixtures / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != manifest[name]["sha256"]:
+            raise ValueError(f"Design fixture digest changed: {name}")
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    character_ids = {
+        read_json(assets / package["definition"]["source"])["name"]: package["id"]
+        for package in read_json(assets / "characters/packages.json")["packages"]
+        if "definition" in package
+    }
+    character_ids["诸葛亮"] = character_ids["孔明"]
+    document = {"schema": 1, "traits": [], "characters": {}, "enemies": {}, "enemy_categories": {}}
+    for row in read_table("player_traits_16.csv"):
+        owner = character_ids[row["武将"]]
+        trait_id = (owner - 1) * 2 + int(row["特性槽位"])
+        name = row["特性名称"]
+        document["traits"].append({
+            "id": trait_id, "name": name, "description": row["效果说明"],
+            "effects": effects(PLAYER_EFFECTS[name], json.loads(row["参数JSON"])),
+        })
+        document["characters"].setdefault(str(owner), []).append({"id": trait_id, "min_level": int(row["解锁等级"])})
+    document["traits"].sort(key=lambda trait: trait["id"])
+
+    enemy_traits = {}
+    for row in read_table("enemy_traits_35.csv"):
+        design_id = row["特性ID"]
+        parameters = json.loads(row["参数JSON"])
+        definition = {"id": 100 + int(design_id[1:]), "name": row["特性名称"],
+                      "description": f'普通怪物：{row["普通怪物效果"]}。BOSS：{row["BOSS效果"]}。'}
+        for category, field in (("normal", "effects"), ("boss", "boss_effects")):
+            definition[field] = (
+                effects(ENEMY_EFFECTS[design_id], parameters, category)
+                if parameters.get(f"{category}_allocated", True) else []
+            )
+        document["traits"].append(definition)
+        enemy_traits[design_id] = definition
+
+    enemy_rows = read_table("enemy_assignments_138.csv")
+    source_enemies = read_json(assets / "documents/json/original_combat.json")["enemies"]
+    enemies_by_id = {str(enemy["id"]): enemy for enemy in source_enemies}
+    categories = {"普通怪物": "normal", "BOSS": "boss", "剧情特殊": "story_special"}
+    stats = {"等级": "level", "HP": "hp", "MP": "mp", "攻击": "attack", "防御": "defense",
+             "智力": "intelligence", "速度": "speed"}
+    for row in enemy_rows:
+        identity = row["EnemyID"]
+        enemy = enemies_by_id.pop(identity)
+        if any(int(row[column]) != enemy[field] for column, field in stats.items()):
+            raise ValueError(f"Enemy combat statistics disagree with the design for ID {identity}")
+        document["enemy_categories"][identity] = categories[row["敌人类别"]]
+        bound = []
+        for index in range(1, 4):
+            design_id = row[f"特性{index}_ID"]
+            if design_id:
+                definition = enemy_traits[design_id]
+                if definition["name"] != row[f"特性{index}名称"]:
+                    raise ValueError(f"Enemy trait name disagrees with {design_id} for enemy {identity}")
+                bound.append(definition["id"])
+        if len(bound) != int(row["特性数量"]):
+            raise ValueError(f"Enemy trait count disagrees for enemy {identity}")
+        if bound:
+            document["enemies"][identity] = bound
+    if enemies_by_id:
+        raise ValueError("Design assignment table does not cover all enemies")
+    return document
+
+
+if __name__ == "__main__":
+    print(json.dumps(expected_document(Path(__file__).resolve().parents[1]), ensure_ascii=False, indent=2))

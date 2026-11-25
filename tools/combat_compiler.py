@@ -316,32 +316,49 @@ def validate_traits(documents):
         type(identity) is not int or not 1 <= identity <= enemy_count for identity in story_protected
     ) or len(story_protected) != len(set(story_protected)):
         raise ValueError("battle_traits.json/story_special_enemies: expected unique enemy IDs")
-    defined = set()
+    categories = doc.get("enemy_categories", {})
+    if "enemy_categories" in doc and (
+        "story_special_enemies" in doc or not isinstance(categories, dict)
+        or categories.keys() != {str(identity) for identity in range(1, enemy_count + 1)}
+        or any(value not in ("normal", "boss", "story_special") for value in categories.values())
+    ):
+        raise ValueError("battle_traits.json/enemy_categories: expected a category for every enemy ID")
+    defined = {}
     for row in doc["traits"]:
         path = f"battle_traits.json/traits/{row.get('id')}"
         identity = row.get("id")
         if type(identity) is not int or not 1 <= identity <= 65535 or identity in defined:
             raise ValueError(f"{path}: expected a unique trait id 1..65535")
-        defined.add(identity)
         for name in ("name", "description"):
             if name in row and not isinstance(row[name], str):
                 raise ValueError(f"{path}/{name}: expected a string")
 
         if "effects" not in row:
+            if "boss_effects" in row:
+                raise ValueError(f"{path}: boss effects require grouped effects")
             validate_effect(row, path)
+            defined[identity] = (True, None)
             continue
-        if row.keys() - {"id", "name", "description", "effects"}:
+        if row.keys() - {"id", "name", "description", "effects", "boss_effects"}:
             raise ValueError(f"{path}: grouped effects cannot have top-level effect fields")
-        effects = row["effects"]
-        if not isinstance(effects, list) or not effects:
+        for field in ("effects", "boss_effects"):
+            if field not in row:
+                continue
+            effects = row[field]
+            if not isinstance(effects, list):
+                raise ValueError(f"{path}/{field}: expected an effect array")
+            keys = set()
+            for index, entry in enumerate(effects):
+                effect_path = f"{path}/{field}/{index}"
+                key = validate_effect(entry, effect_path)
+                if key in keys:
+                    raise ValueError(f"{effect_path}: duplicate effect for the same event")
+                keys.add(key)
+        normal = bool(row["effects"])
+        boss = bool(row["boss_effects"]) if "boss_effects" in row else None
+        if not normal and not boss:
             raise ValueError(f"{path}/effects: expected one or more effects")
-        keys = set()
-        for index, entry in enumerate(effects):
-            effect_path = f"{path}/effects/{index}"
-            key = validate_effect(entry, effect_path)
-            if key in keys:
-                raise ValueError(f"{effect_path}: duplicate effect for the same event")
-            keys.add(key)
+        defined[identity] = (normal, boss)
 
     def bindings(table, capacity):
         for owner, ids in doc[table].items():
@@ -350,6 +367,9 @@ def validate_traits(documents):
                 raise ValueError(f"{path}: expected a positive numeric owner id")
             if table == "enemies" and int(owner) > enemy_count:
                 raise ValueError(f"{path}: unknown enemy id")
+            category = categories.get(str(int(owner))) if table == "enemies" else None
+            if category == "story_special":
+                raise ValueError(f"{path}: story special enemies cannot have traits")
             if not isinstance(ids, list) or not 1 <= len(ids) <= capacity:
                 raise ValueError(f"{path}: expected 1..{capacity} trait ids")
             unique = set()
@@ -363,6 +383,11 @@ def validate_traits(documents):
                     identity = identity["id"]
                 if type(identity) is not int or identity not in defined:
                     raise ValueError(f"{binding}: unknown battle trait {identity!r}")
+                normal, boss = defined[identity]
+                if table == "characters" and boss is not None:
+                    raise ValueError(f"{binding}: character trait cannot have boss effects")
+                if table == "enemies" and not (boss if category == "boss" and boss is not None else normal):
+                    raise ValueError(f"{binding}: trait has no effects for the assigned category")
                 if identity in unique:
                     raise ValueError(f"{binding}: duplicate trait binding {identity}")
                 unique.add(identity)

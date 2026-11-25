@@ -56,7 +56,7 @@ std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const Origin
     for(const auto id:traits.bindings()){
         const auto* definition=catalog.trait(id);
         if(!definition)throw std::runtime_error("Bound battle trait is missing from the catalog: "+std::to_string(id));
-        for(const auto& effect:definition->effects)
+        for(const auto& effect:definition->effectsFor(traits.usesBossEffects()))
             if(effect.event==event&&inScope(effect,scope))result.push_back({id,&effect});
     }
     std::stable_sort(result.begin(),result.end(),[](const ReadyEffect& a,const ReadyEffect& b){

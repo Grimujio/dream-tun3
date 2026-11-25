@@ -19,6 +19,7 @@ enum class EquipmentPassive {
     ImmuneAssassination,ImmuneCommon,ImmuneConfusion,ImmuneSleep,ImmuneSleepConfusion
 };
 enum class EnemyDecision {Attack,Wait,Escape,Cast};
+enum class EnemyCategory {Normal,Boss,StorySpecial};
 enum class BattleItemOperation {Unavailable,HealHealth,HealMana,HealBoth,ReviveFull,Skill};
 struct SkillDefinition {
     unsigned id=0,mpCost=0,healingPower=0,offensivePower=0,element=0,visual=0;
@@ -32,6 +33,7 @@ struct EnemyDefinition {
     unsigned id=0,hp=0,maxMp=0,attack=0,defense=0,intelligence=0,speed=0,level=0,element=0;
     unsigned hitGroup=0,criticalGroup=0,aiGroup=0,goldReward=0,xpReward=0;
     std::vector<unsigned> skills;
+    EnemyCategory category=EnemyCategory::Normal;
 };
 struct EquipmentBattleDefinition {
     int attack=0,defense=0,intelligence=0,speed=0;
@@ -71,9 +73,7 @@ struct OriginalCombatCatalog {
     std::vector<unsigned> formationChoices,escapeAllowed;
     std::vector<MusicId> battleMusic;
     unsigned maxDefenseGap=65535;
-    // Data-driven battle traits: definitions plus the per-unit bindings
-    // resolved at battle preparation. The enemy table stays empty until enemy
-    // traits are configured; the binding shape is unit-generic.
+    // Battle preparation resolves bindings from these definitions.
     std::vector<TraitDefinition> traits;
     std::map<unsigned,std::vector<CharacterTraitBinding>> characterTraits;
     std::map<unsigned,std::vector<uint16_t>> enemyTraits;

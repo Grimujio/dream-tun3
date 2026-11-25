@@ -1,6 +1,1622 @@
 {
   "schema": 1,
-  "traits": [],
-  "characters": {},
-  "enemies": {}
+  "traits": [
+    {
+      "id": 1,
+      "name": "章武",
+      "description": "在场且存活时其他队友主动攻击伤害+18%；有效治疗队友后其接下来两次主动攻击额外+30%。",
+      "effects": [
+        {
+          "event": "ally_active_attack",
+          "effect": "team_active_damage",
+          "primary": 18
+        },
+        {
+          "event": "effective_ally_treatment",
+          "effect": "heal_attack_boost",
+          "primary": 30,
+          "secondary": 2
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "仁德",
+      "description": "对其他队友治疗+30%；目标HP≤50%时+50%。",
+      "effects": [
+        {
+          "event": "heal_cast",
+          "effect": "ally_health_recovery",
+          "primary": 30,
+          "secondary": 50
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "青龙",
+      "description": "普攻命中后对最多两名其他敌人造成50%溅射；仅一敌时+15%。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "splash_attack",
+          "primary": 50,
+          "secondary": 2
+        },
+        {
+          "event": "damage_dealt",
+          "effect": "lone_opponent_damage",
+          "primary": 15,
+          "damage_filter": "physical"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "武圣",
+      "description": "主动普攻命中45%概率追加一次完整普攻。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "combo_strike",
+          "primary": 100,
+          "probability": 45,
+          "replace_defeated_target": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "豪烈",
+      "description": "物理伤害按当前HP比例线性提高，满血+40%。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "owner_hp_scaled_damage",
+          "primary": 40,
+          "damage_filter": "physical"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "破军",
+      "description": "主动普攻基础伤害结算后，按目标剩余当前HP的3%造成额外伤害，上限为张飞总力量的200%；该附加伤害无视基础物理防御。基础伤害与附加伤害结算后，若目标剩余HP同时≤其最大HP的10%且≤张飞总力量的8倍，则斩杀。",
+      "effects": [
+        {
+          "event": "primary_attack_settled",
+          "effect": "remaining_hp_damage",
+          "primary": 3,
+          "secondary": 2
+        },
+        {
+          "event": "primary_attack_settled",
+          "effect": "execute_low_hp_target",
+          "primary": 10,
+          "secondary": 8
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "神机",
+      "description": "攻击计策增伤5%；战斗道具伤害及恢复+30%；攻击道具附加总智力100%伤害。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "damage_percent",
+          "primary": 5,
+          "damage_filter": "tactic"
+        },
+        {
+          "event": "attack_item_power",
+          "effect": "item_attack_power",
+          "primary": 30,
+          "secondary": 100
+        },
+        {
+          "event": "heal_cast",
+          "effect": "item_recovery",
+          "primary": 30
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "看破",
+      "description": "主动攻击计策或攻击道具命中后，目标下一次主动行动的攻击计策伤害降低20%。",
+      "effects": [
+        {
+          "event": "offensive_action_hit",
+          "effect": "weaken_next_tactic",
+          "primary": 20
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "龙胆",
+      "description": "直接伤害减免20%；主动普攻附加总防御25%伤害；受直接攻击存活后反伤总防御60%。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -20,
+          "damage_filter": "any_direct"
+        },
+        {
+          "event": "primary_attack_settled",
+          "effect": "defense_attack_bonus",
+          "primary": 25
+        },
+        {
+          "event": "direct_damage_received",
+          "effect": "defense_reflection",
+          "primary": 60
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "忠勇",
+      "description": "自身HP>40%时50%概率援护队友受到的单体物理攻击；队友HP≤30%时75%。",
+      "effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "guard_substitute",
+          "primary": 30,
+          "secondary": 40,
+          "probability": 50,
+          "low_hp_guard_probability": 75
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "烈弓",
+      "description": "普攻未命中时重判一次；会心概率+35个百分点。",
+      "effects": [
+        {
+          "event": "attack_missed",
+          "effect": "hit_reroll"
+        },
+        {
+          "event": "attack_resolving",
+          "effect": "critical_chance_points",
+          "primary": 35
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "定军",
+      "description": "普攻无视35%物理防御；会心时无视55%。",
+      "effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "critical_defense_pierce",
+          "primary": 35,
+          "secondary": 55
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "奔袭",
+      "description": "开场免费普攻；普攻增伤=30%×(1-目标ATB/33)。",
+      "effects": [
+        {
+          "event": "battle_start",
+          "effect": "free_strike"
+        },
+        {
+          "event": "damage_dealt",
+          "effect": "target_atb_scaled_damage",
+          "primary": 30,
+          "damage_filter": "physical"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "铁骑",
+      "description": "普攻命中40%概率封锁目标全部战斗特性，本击生效。",
+      "effects": [
+        {
+          "event": "normal_attack_hit",
+          "effect": "seal_combat_traits",
+          "primary": 3,
+          "probability": 40
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "文武",
+      "description": "元素攻击计策→下次命中普攻附加其基础单体伤害25%的同元素伤害；主动普攻→下次元素计策附加其基础伤害25%。",
+      "effects": [
+        {
+          "event": "action_memory",
+          "effect": "exchange_attack_element",
+          "primary": 25,
+          "secondary": 25
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "志继",
+      "description": "元素攻击计策及文武元素伤害+10%；弱点额外+15%（加算）。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "elemental_damage",
+          "primary": 10,
+          "secondary": 15
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "name": "暴躁",
+      "description": "普通怪物：自身HP≤50%时物理伤害+25%。BOSS：自身HP≤50%时物理伤害+40%。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "owner_hp_at_most_damage",
+          "primary": 25,
+          "secondary": 50,
+          "damage_filter": "physical"
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "owner_hp_at_most_damage",
+          "primary": 40,
+          "secondary": 50,
+          "damage_filter": "physical"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "迅猛",
+      "description": "普通怪物：主动普攻命中后15%概率追加60%威力普攻。BOSS：主动普攻命中后20%概率追加60%威力普攻。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "combo_strike",
+          "primary": 60,
+          "probability": 15
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "combo_strike",
+          "primary": 60,
+          "probability": 20
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "破甲",
+      "description": "普通怪物：无视8%物理防御。BOSS：无视15%物理防御。",
+      "effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "capped_defense_pierce",
+          "primary": 8,
+          "secondary": 5
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "capped_defense_pierce",
+          "primary": 15,
+          "secondary": 10
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "蛮力",
+      "description": "普通怪物：普攻命中后20%概率扣除4点ATB。BOSS：普攻命中后25%概率扣除6点ATB。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "drain_atb",
+          "primary": 4,
+          "probability": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "drain_atb",
+          "primary": 6,
+          "probability": 25
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "凶残",
+      "description": "普通怪物：对HP≤30%目标增伤20%。BOSS：对HP≤30%目标增伤30%。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "target_low_hp_damage",
+          "primary": 20,
+          "secondary": 30
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "target_low_hp_damage",
+          "primary": 30,
+          "secondary": 30
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "name": "横扫",
+      "description": "普通怪物：普攻命中对另一名对方存活单位造成20%溅射伤害。BOSS：普攻命中对另一名对方存活单位造成35%溅射伤害。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "splash_attack",
+          "primary": 20,
+          "secondary": 1
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "splash_attack",
+          "primary": 35,
+          "secondary": 1
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "敏捷",
+      "description": "普通怪物：初始ATB+4。BOSS：初始ATB+8。",
+      "effects": [
+        {
+          "event": "opening_atb",
+          "effect": "initial_atb",
+          "primary": 4
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "opening_atb",
+          "effect": "initial_atb",
+          "primary": 8
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "name": "精准",
+      "description": "普通怪物：未命中时25%概率追加一次命中判定。BOSS：未命中时50%概率追加一次命中判定。",
+      "effects": [
+        {
+          "event": "attack_missed",
+          "effect": "hit_reroll",
+          "probability": 25
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_missed",
+          "effect": "hit_reroll",
+          "probability": 50
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "name": "狠辣",
+      "description": "普通怪物：愤怒一击额外增伤10%。BOSS：愤怒一击额外增伤15%。",
+      "effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "critical_damage_percent",
+          "primary": 10
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "critical_damage_percent",
+          "primary": 15
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "name": "好斗",
+      "description": "普通怪物：击杀返还6点ATB。BOSS：击杀返还10点ATB。",
+      "effects": [
+        {
+          "event": "enemy_down",
+          "effect": "refund_kill_atb",
+          "primary": 6
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "enemy_down",
+          "effect": "refund_kill_atb",
+          "primary": 10
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "name": "坚甲",
+      "description": "普通怪物：物理伤害减免25%。BOSS：物理伤害减免40%。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -25,
+          "damage_filter": "physical"
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -40,
+          "damage_filter": "physical"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "name": "御法",
+      "description": "普通怪物：计策伤害减免35%。BOSS：计策伤害减免40%。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -35,
+          "damage_filter": "tactic"
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -40,
+          "damage_filter": "tactic"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "name": "嗜血",
+      "description": "普通怪物：普攻恢复实际造成伤害的15%。BOSS：普攻恢复实际造成伤害的20%。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "lifesteal_percent",
+          "primary": 15
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "lifesteal_percent",
+          "primary": 20
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "name": "反震",
+      "description": "普通怪物：反弹实际物理伤害5%。BOSS：反弹实际物理伤害10%。",
+      "effects": [
+        {
+          "event": "attack_received",
+          "effect": "reflect_percent",
+          "primary": 5,
+          "secondary": 8
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_received",
+          "effect": "reflect_percent",
+          "primary": 10,
+          "secondary": 15
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "name": "记仇",
+      "description": "普通怪物：受直接物理攻击后15%概率以60%普攻威力反击。BOSS：同普通怪物。",
+      "effects": [
+        {
+          "event": "attack_received",
+          "effect": "counter_strike",
+          "primary": 60,
+          "probability": 15
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_received",
+          "effect": "counter_strike",
+          "primary": 60,
+          "probability": 15
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "name": "顽强",
+      "description": "普通怪物：首次致命伤害保留1HP。BOSS：同普通怪物。",
+      "effects": [
+        {
+          "event": "lethal_damage",
+          "effect": "survive_lethal_damage",
+          "primary": 1,
+          "max_uses": 1
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "lethal_damage",
+          "effect": "survive_lethal_damage",
+          "primary": 1,
+          "max_uses": 1
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "name": "清心",
+      "description": "普通怪物：主动行动结束20%概率解除异常。BOSS：主动行动结束40%概率解除异常。",
+      "effects": [
+        {
+          "event": "action_end",
+          "effect": "cleanse_on_action_end",
+          "probability": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "action_end",
+          "effect": "cleanse_on_action_end",
+          "probability": 40
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "name": "坚毅",
+      "description": "普通怪物：异常持续时间减少30%。BOSS：异常持续时间减少50%。",
+      "effects": [
+        {
+          "event": "ailment_duration",
+          "effect": "shorten_ailment",
+          "primary": 30
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "ailment_duration",
+          "effect": "shorten_ailment",
+          "primary": 50
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "name": "再生",
+      "description": "普通怪物：主动行动结束恢复最大HP的2%。BOSS：主动行动结束恢复最大HP的1%。",
+      "effects": [
+        {
+          "event": "action_end",
+          "effect": "regenerate_on_action_end",
+          "primary": 2
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "action_end",
+          "effect": "regenerate_on_action_end",
+          "primary": 1
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "name": "忠诚",
+      "description": "普通怪物：25%概率援护濒死队友。BOSS：50%概率援护濒死队友。",
+      "effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "guard_substitute",
+          "primary": 30,
+          "probability": 0,
+          "low_hp_guard_probability": 25
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_resolving",
+          "effect": "guard_substitute",
+          "primary": 30,
+          "probability": 0,
+          "low_hp_guard_probability": 50
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "name": "剧毒",
+      "description": "普通怪物：普攻命中12%概率附加中毒。BOSS：普攻命中20%概率附加中毒。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "poison_on_hit",
+          "probability": 12
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "poison_on_hit",
+          "probability": 20
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "name": "阴毒",
+      "description": "普通怪物：对异常目标增伤15%。BOSS：对异常目标增伤25%。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "target_ailment_damage",
+          "primary": 15
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "target_ailment_damage",
+          "primary": 25
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "name": "通灵",
+      "description": "普通怪物：攻击计策增伤15%。BOSS：攻击计策增伤25%。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "damage_percent",
+          "primary": 15,
+          "damage_filter": "tactic"
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "damage_percent",
+          "primary": 25,
+          "damage_filter": "tactic"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "name": "连咒",
+      "description": "普通怪物：10%概率追加50%威力攻击计策。BOSS：20%概率追加50%威力攻击计策。",
+      "effects": [
+        {
+          "event": "offensive_tactic_landed",
+          "effect": "repeat_offensive_tactic",
+          "primary": 50,
+          "probability": 10
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "offensive_tactic_landed",
+          "effect": "repeat_offensive_tactic",
+          "primary": 50,
+          "probability": 20
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "name": "聚灵",
+      "description": "普通怪物：计策MP消耗降低20%。BOSS：计策MP消耗降低30%。",
+      "effects": [
+        {
+          "event": "tactic_cost",
+          "effect": "tactic_mp_reduction",
+          "primary": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "tactic_cost",
+          "effect": "tactic_mp_reduction",
+          "primary": 30
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "name": "重创",
+      "description": "普通怪物：20%概率使目标下次治疗效果降低25%。BOSS：30%概率使目标下次治疗效果降低35%。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "wound",
+          "primary": 25,
+          "probability": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "wound",
+          "primary": 35,
+          "probability": 30
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "扰乱",
+      "description": "普通怪物：20%概率扣除目标4点特技槽。BOSS：30%概率扣除目标6点特技槽。",
+      "effects": [
+        {
+          "event": "attack_landed",
+          "effect": "drain_special_gauge",
+          "primary": 4,
+          "probability": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "attack_landed",
+          "effect": "drain_special_gauge",
+          "primary": 6,
+          "probability": 30
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "name": "妙手",
+      "description": "普通怪物：治疗计策效果提高20%。BOSS：治疗计策效果提高30%。",
+      "effects": [
+        {
+          "event": "heal_cast",
+          "effect": "tactic_health_recovery",
+          "primary": 20
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "heal_cast",
+          "effect": "tactic_health_recovery",
+          "primary": 30
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "name": "铁壁",
+      "description": "普通怪物：物理防御属性提高30%。BOSS：物理防御属性提高60%。",
+      "effects": [
+        {
+          "event": "physical_defense",
+          "effect": "physical_defense_percent",
+          "primary": 30
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "physical_defense",
+          "effect": "physical_defense_percent",
+          "primary": 60
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "name": "胆小",
+      "description": "普通怪物：自身HP<30%时，伤害降低20%，承伤降低15%。BOSS：同普通怪物。",
+      "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "owner_low_hp_damage",
+          "primary": -20,
+          "secondary": 30
+        },
+        {
+          "event": "damage_taken",
+          "effect": "owner_low_hp_damage",
+          "primary": -15,
+          "secondary": 30
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "owner_low_hp_damage",
+          "primary": -20,
+          "secondary": 30
+        },
+        {
+          "event": "damage_taken",
+          "effect": "owner_low_hp_damage",
+          "primary": -15,
+          "secondary": 30
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "name": "狡诈",
+      "description": "普通怪物：25%概率优先攻击HP<50%的对方目标。BOSS：40%概率优先攻击HP<50%的对方目标。",
+      "effects": [
+        {
+          "event": "enemy_attack_target",
+          "effect": "prefer_low_hp_target",
+          "primary": 50,
+          "probability": 25
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "enemy_attack_target",
+          "effect": "prefer_low_hp_target",
+          "primary": 50,
+          "probability": 40
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "name": "沉着",
+      "description": "普通怪物：不分配。BOSS：物理及计策伤害减免35%。",
+      "effects": [],
+      "boss_effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -35,
+          "damage_filter": "physical_or_tactic"
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "name": "结阵",
+      "description": "普通怪物：每有一名其他存活敌人减伤20%，上限40%。BOSS：不分配。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "formation_damage",
+          "primary": 20,
+          "secondary": 40
+        }
+      ],
+      "boss_effects": []
+    },
+    {
+      "id": 134,
+      "name": "警觉",
+      "description": "普通怪物：首次有效物理或计策受击减伤65%。BOSS：不分配。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "damage_percent",
+          "primary": -65,
+          "damage_filter": "physical_or_tactic",
+          "max_uses": 1
+        }
+      ],
+      "boss_effects": []
+    },
+    {
+      "id": 135,
+      "name": "戒备",
+      "description": "普通怪物：自身HP>50%时物理及计策减伤45%。BOSS：自身HP>50%时物理及计策减伤40%。",
+      "effects": [
+        {
+          "event": "damage_taken",
+          "effect": "owner_high_hp_damage",
+          "primary": -45,
+          "secondary": 50,
+          "damage_filter": "physical_or_tactic"
+        }
+      ],
+      "boss_effects": [
+        {
+          "event": "damage_taken",
+          "effect": "owner_high_hp_damage",
+          "primary": -40,
+          "secondary": 50,
+          "damage_filter": "physical_or_tactic"
+        }
+      ]
+    }
+  ],
+  "characters": {
+    "1": [
+      {
+        "id": 1,
+        "min_level": 1
+      },
+      {
+        "id": 2,
+        "min_level": 18
+      }
+    ],
+    "2": [
+      {
+        "id": 3,
+        "min_level": 1
+      },
+      {
+        "id": 4,
+        "min_level": 26
+      }
+    ],
+    "3": [
+      {
+        "id": 5,
+        "min_level": 1
+      },
+      {
+        "id": 6,
+        "min_level": 24
+      }
+    ],
+    "5": [
+      {
+        "id": 9,
+        "min_level": 15
+      },
+      {
+        "id": 10,
+        "min_level": 28
+      }
+    ],
+    "4": [
+      {
+        "id": 7,
+        "min_level": 30
+      },
+      {
+        "id": 8,
+        "min_level": 35
+      }
+    ],
+    "6": [
+      {
+        "id": 11,
+        "min_level": 35
+      },
+      {
+        "id": 12,
+        "min_level": 35
+      }
+    ],
+    "7": [
+      {
+        "id": 13,
+        "min_level": 40
+      },
+      {
+        "id": 14,
+        "min_level": 40
+      }
+    ],
+    "8": [
+      {
+        "id": 15,
+        "min_level": 50
+      },
+      {
+        "id": 16,
+        "min_level": 50
+      }
+    ]
+  },
+  "enemies": {
+    "4": [
+      128
+    ],
+    "5": [
+      101
+    ],
+    "6": [
+      123
+    ],
+    "7": [
+      130
+    ],
+    "8": [
+      105
+    ],
+    "9": [
+      101
+    ],
+    "10": [
+      107
+    ],
+    "11": [
+      111
+    ],
+    "13": [
+      109
+    ],
+    "15": [
+      104
+    ],
+    "16": [
+      101
+    ],
+    "17": [
+      108
+    ],
+    "18": [
+      108
+    ],
+    "19": [
+      118
+    ],
+    "20": [
+      121
+    ],
+    "21": [
+      112
+    ],
+    "22": [
+      107
+    ],
+    "23": [
+      130
+    ],
+    "24": [
+      115
+    ],
+    "25": [
+      126,
+      131
+    ],
+    "26": [
+      121,
+      113
+    ],
+    "27": [
+      107,
+      102
+    ],
+    "31": [
+      111
+    ],
+    "32": [
+      102
+    ],
+    "33": [
+      131
+    ],
+    "34": [
+      108
+    ],
+    "35": [
+      108
+    ],
+    "36": [
+      109
+    ],
+    "37": [
+      133
+    ],
+    "38": [
+      125
+    ],
+    "39": [
+      111
+    ],
+    "40": [
+      104
+    ],
+    "41": [
+      111
+    ],
+    "42": [
+      108
+    ],
+    "43": [
+      107
+    ],
+    "44": [
+      112
+    ],
+    "45": [
+      112
+    ],
+    "46": [
+      121,
+      122
+    ],
+    "47": [
+      104
+    ],
+    "48": [
+      101
+    ],
+    "49": [
+      101
+    ],
+    "50": [
+      115,
+      129
+    ],
+    "51": [
+      106,
+      129
+    ],
+    "52": [
+      118,
+      132
+    ],
+    "53": [
+      123,
+      132
+    ],
+    "54": [
+      103,
+      105
+    ],
+    "55": [
+      106,
+      132
+    ],
+    "56": [
+      124,
+      112
+    ],
+    "57": [
+      111,
+      114
+    ],
+    "58": [
+      101,
+      115
+    ],
+    "59": [
+      111,
+      114
+    ],
+    "60": [
+      104
+    ],
+    "61": [
+      113,
+      105
+    ],
+    "62": [
+      107
+    ],
+    "63": [
+      112
+    ],
+    "64": [
+      130
+    ],
+    "65": [
+      105
+    ],
+    "66": [
+      112
+    ],
+    "67": [
+      107
+    ],
+    "68": [
+      104
+    ],
+    "69": [
+      133
+    ],
+    "70": [
+      108
+    ],
+    "71": [
+      133
+    ],
+    "72": [
+      114
+    ],
+    "73": [
+      111
+    ],
+    "74": [
+      123
+    ],
+    "75": [
+      123
+    ],
+    "76": [
+      120
+    ],
+    "77": [
+      102,
+      132
+    ],
+    "78": [
+      122,
+      112
+    ],
+    "79": [
+      108,
+      109
+    ],
+    "80": [
+      108,
+      109
+    ],
+    "81": [
+      124,
+      132
+    ],
+    "82": [
+      102,
+      129
+    ],
+    "83": [
+      113,
+      105
+    ],
+    "84": [
+      107
+    ],
+    "85": [
+      121,
+      122
+    ],
+    "86": [
+      134
+    ],
+    "87": [
+      102,
+      113
+    ],
+    "88": [
+      105,
+      122
+    ],
+    "89": [
+      133
+    ],
+    "90": [
+      114
+    ],
+    "91": [
+      134
+    ],
+    "92": [
+      111
+    ],
+    "93": [
+      133
+    ],
+    "94": [
+      111
+    ],
+    "95": [
+      131,
+      105
+    ],
+    "96": [
+      105
+    ],
+    "97": [
+      113,
+      101
+    ],
+    "98": [
+      107
+    ],
+    "99": [
+      111
+    ],
+    "100": [
+      112
+    ],
+    "101": [
+      133
+    ],
+    "102": [
+      116,
+      115
+    ],
+    "103": [
+      103
+    ],
+    "104": [
+      107,
+      102
+    ],
+    "105": [
+      123,
+      119
+    ],
+    "106": [
+      113,
+      129
+    ],
+    "107": [
+      107,
+      102
+    ],
+    "108": [
+      101,
+      115
+    ],
+    "109": [
+      111,
+      114
+    ],
+    "110": [
+      123,
+      112
+    ],
+    "111": [
+      123,
+      124
+    ],
+    "112": [
+      128,
+      135
+    ],
+    "113": [
+      121,
+      122
+    ],
+    "114": [
+      113,
+      105
+    ],
+    "115": [
+      107
+    ],
+    "116": [
+      108
+    ],
+    "118": [
+      131
+    ],
+    "119": [
+      112
+    ],
+    "120": [
+      114
+    ],
+    "121": [
+      112
+    ],
+    "122": [
+      102
+    ],
+    "123": [
+      103
+    ],
+    "124": [
+      133
+    ],
+    "125": [
+      103
+    ],
+    "126": [
+      111
+    ],
+    "127": [
+      102,
+      134
+    ],
+    "128": [
+      108,
+      109
+    ],
+    "131": [
+      112,
+      135
+    ],
+    "132": [
+      103,
+      115
+    ],
+    "133": [
+      122,
+      124
+    ],
+    "134": [
+      124,
+      132
+    ],
+    "135": [
+      102,
+      104
+    ],
+    "136": [
+      103,
+      132
+    ],
+    "137": [
+      122,
+      112
+    ],
+    "138": [
+      122,
+      124,
+      132
+    ]
+  },
+  "enemy_categories": {
+    "1": "normal",
+    "2": "normal",
+    "3": "normal",
+    "4": "boss",
+    "5": "boss",
+    "6": "boss",
+    "7": "normal",
+    "8": "normal",
+    "9": "normal",
+    "10": "normal",
+    "11": "normal",
+    "12": "normal",
+    "13": "normal",
+    "14": "normal",
+    "15": "normal",
+    "16": "normal",
+    "17": "normal",
+    "18": "normal",
+    "19": "normal",
+    "20": "normal",
+    "21": "normal",
+    "22": "normal",
+    "23": "boss",
+    "24": "boss",
+    "25": "boss",
+    "26": "boss",
+    "27": "boss",
+    "28": "story_special",
+    "29": "story_special",
+    "30": "story_special",
+    "31": "normal",
+    "32": "normal",
+    "33": "normal",
+    "34": "normal",
+    "35": "normal",
+    "36": "normal",
+    "37": "normal",
+    "38": "normal",
+    "39": "normal",
+    "40": "normal",
+    "41": "normal",
+    "42": "normal",
+    "43": "normal",
+    "44": "normal",
+    "45": "normal",
+    "46": "normal",
+    "47": "normal",
+    "48": "normal",
+    "49": "normal",
+    "50": "boss",
+    "51": "boss",
+    "52": "boss",
+    "53": "boss",
+    "54": "boss",
+    "55": "boss",
+    "56": "boss",
+    "57": "boss",
+    "58": "boss",
+    "59": "boss",
+    "60": "boss",
+    "61": "normal",
+    "62": "normal",
+    "63": "normal",
+    "64": "normal",
+    "65": "normal",
+    "66": "normal",
+    "67": "normal",
+    "68": "normal",
+    "69": "normal",
+    "70": "normal",
+    "71": "normal",
+    "72": "normal",
+    "73": "normal",
+    "74": "normal",
+    "75": "normal",
+    "76": "normal",
+    "77": "boss",
+    "78": "boss",
+    "79": "boss",
+    "80": "boss",
+    "81": "boss",
+    "82": "boss",
+    "83": "normal",
+    "84": "normal",
+    "85": "normal",
+    "86": "normal",
+    "87": "normal",
+    "88": "normal",
+    "89": "normal",
+    "90": "normal",
+    "91": "normal",
+    "92": "normal",
+    "93": "normal",
+    "94": "normal",
+    "95": "normal",
+    "96": "normal",
+    "97": "normal",
+    "98": "normal",
+    "99": "normal",
+    "100": "normal",
+    "101": "normal",
+    "102": "normal",
+    "103": "normal",
+    "104": "boss",
+    "105": "boss",
+    "106": "boss",
+    "107": "boss",
+    "108": "boss",
+    "109": "boss",
+    "110": "boss",
+    "111": "boss",
+    "112": "boss",
+    "113": "normal",
+    "114": "normal",
+    "115": "normal",
+    "116": "normal",
+    "117": "normal",
+    "118": "normal",
+    "119": "normal",
+    "120": "normal",
+    "121": "normal",
+    "122": "normal",
+    "123": "normal",
+    "124": "normal",
+    "125": "normal",
+    "126": "normal",
+    "127": "normal",
+    "128": "boss",
+    "129": "story_special",
+    "130": "story_special",
+    "131": "boss",
+    "132": "boss",
+    "133": "boss",
+    "134": "boss",
+    "135": "boss",
+    "136": "boss",
+    "137": "boss",
+    "138": "boss"
+  }
 }

@@ -66,7 +66,13 @@ struct Harness {
 
     explicit Harness(const tt::Content& content,bool instant=true)
         :catalog(std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog())),
-         battle(content,instant?&playback:nullptr),rules(catalog){battle.rules=rules;}
+         battle(content,instant?&playback:nullptr),rules(catalog){
+        catalog->traits.clear();
+        catalog->characterTraits.clear();
+        catalog->enemyTraits.clear();
+        catalog->storySpecialEnemies.clear();
+        battle.rules=rules;
+    }
 
     tt::OriginalCharacter character(unsigned id=1) const {
         auto result=battle.rules.createCharacter(id,(id==2||id==3)?5000:99);
@@ -1639,11 +1645,91 @@ void conditionalDamage(const tt::Content& content){
 }
 }
 
+void productionTraits(const tt::Content& content){
+    const auto catalog=content.combatCatalog();
+    const tt::OriginalCombatRules rules(catalog);
+    tt::PartyRoster party(rules);
+    for(const unsigned id:{2,3,7})party.recruit(id);
+    // Extended progression acceptance uses the two level-5000 records.
+    for(const unsigned id:{2,3})party.replaceRecord(id,party.characterAtLevel(id,5000));
+    const auto participants=[&]{
+        return std::vector<tt::BattleParticipant>{
+            {party.character(7),0,false},{party.character(2),1,false},{party.character(3),2,false}};
+    };
+    auto plain=std::make_shared<tt::OriginalCombatCatalog>(*catalog);
+    plain->enemyTraits.clear();
+    const tt::OriginalCombatRules withoutEnemyTraits(plain);
+    const auto random=tt::CombatRandom::fromRecordedState(0x5eed,0);
+    const auto verifyAgility=[&](unsigned kind,unsigned identity,unsigned bonus,const tt::CombatRandom& seed){
+        const auto setup=rules.prepareBattle(512,uint16_t(kind),participants(),seed);
+        const auto baseline=withoutEnemyTraits.prepareBattle(512,uint16_t(kind),participants(),seed);
+        bool observed=false;
+        for(unsigned combatant=4;combatant<4u+setup.clock.enemyCount;++combatant){
+            if(setup.units[combatant].enemyId!=identity||baseline.clock.meters[combatant]>33-bonus)continue;
+            check(setup.clock.meters[combatant]==baseline.clock.meters[combatant]+bonus,
+                  "Production enemy did not apply its category's Agility bonus");
+            observed=true;
+        }
+        return observed;
+    };
+    bool ordinaryAgility=false,bossAgility=false;
+    for(unsigned seed=1;seed<=256&&!(ordinaryAgility&&bossAgility);++seed){
+        const auto sample=tt::CombatRandom::fromRecordedState(seed*257,0);
+        ordinaryAgility=ordinaryAgility||verifyAgility(8,22,4,sample); // Flying cats
+        bossAgility=bossAgility||verifyAgility(13,27,8,sample);       // Zhang Liao
+    }
+    check(ordinaryAgility&&bossAgility,"Production formations did not exercise both Agility variants");
+
+    party.replaceRecord(7,party.characterAtLevel(7,39));
+    check(rules.prepareBattle(512,74,participants(),random).traitsFor(0).bindings().empty(),
+          "Ma Chao activated his traits before level 40");
+    party.replaceRecord(7,party.characterAtLevel(7,40));
+    auto boss=rules.prepareBattle(512,74,participants(),random);
+    check(boss.traitsFor(0).bindings()==std::vector<uint16_t>({13,14}),
+          "Ma Chao did not unlock both traits at level 40");
+    check(boss.units[4].enemyId==138&&boss.traitsFor(4).bindings()==std::vector<uint16_t>({122,124,132}),
+          "Sima Yi did not receive his three traits");
+    auto samples=random;
+    const tt::DamageContext normal{0,4,tt::DamageOrigin::NormalAttack};
+    const tt::DamageContext tactic{0,4,tt::DamageOrigin::Tactic};
+    const auto bonus=tt::combat_arithmetic::ratioPercent(1000,30,33u-boss.clock.meters[4],33);
+    check(tt::combat_traits::settleDamage(boss,*catalog,samples,normal,0,1000)==
+          tt::combat_arithmetic::reduced(1000+bonus,35)&&
+          tt::combat_traits::settleDamage(boss,*catalog,samples,tactic,0,1000)==650,
+          "Sima Yi did not reduce both damage kinds or Ma Chao lost his ATB attack bonus");
+    for(const unsigned kind:{3,67}){
+        auto story=rules.prepareBattle(512,uint16_t(kind),participants(),random);
+        for(unsigned target=4;target<4u+story.clock.enemyCount;++target){
+            const auto& enemy=catalog->enemy(story.units[target].enemyId);
+            check(enemy.category==tt::EnemyCategory::StorySpecial&&story.traitsFor(target).bindings().empty(),
+                  "Scripted fight classified an enemy as a trait holder");
+            const auto before=samples.snapshot();
+            tt::combat_traits::sealOnNormalHit(story,*catalog,samples,0,target,0,1);
+            check(!story.traitsFor(target).sealed()&&samples.snapshot()==before,"Ma Chao rolled a seal on a scripted enemy");
+        }
+    }
+    InstantPlayback playback;
+    tt::OriginalBattle battle(content,&playback);
+    bool sealedOnOpening=false;
+    for(unsigned trial=1;trial<=32&&!sealedOnOpening;++trial){
+        const auto seed=tt::CombatRandom::fromRecordedState(trial*257,0);
+        const auto setup=rules.prepareBattle(512,74,participants(),seed);
+        battle.beginPrepared(setup,seed);
+        for(unsigned frame=0;frame<400&&battle.actionsCompleted==0;++frame){
+            battle.step();
+            if(battle.state.units[4].hp<setup.units[4].hp&&battle.state.traitsFor(4).sealed()){
+                sealedOnOpening=battle.state.traitsFor(0).activations(13,Event::BattleStart,Effect::FreeStrike)==1;
+                break;
+            }
+        }
+    }
+    check(sealedOnOpening,"Ma Chao's opening strike did not damage and seal Sima Yi before the first main action");
+}
+
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content directory");
     tt::Content content(tt::fs::u8path(argv[1]));
-    check(content.combatCatalog()->traits.empty()&&content.combatCatalog()->characterTraits.empty()&&
-          content.combatCatalog()->enemyTraits.empty(),"Production catalog unexpectedly contains battle traits");
+    productionTraits(content);
     lockstepWithoutTraits(content,99);
     lockstepWithoutTraits(content,5000);
     attackModifiers(content);

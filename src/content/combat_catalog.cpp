@@ -391,6 +391,18 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(!eventCompatible)throw std::runtime_error("Battle trait effect is incompatible with its trigger event");
         return definition;
     };
+    const auto readEffects=[&](const Json& rows){
+        if(!rows.is_array())throw std::runtime_error("Battle trait effects must be an array");
+        std::set<std::pair<TraitEvent,TraitEffectKind>> keys;
+        std::vector<TraitEffect> effects;
+        for(const auto& row:rows){
+            const auto effect=readEffect(row);
+            if(!keys.emplace(effect.event,effect.effect).second)
+                throw std::runtime_error("Duplicate effect in battle trait");
+            effects.push_back(effect);
+        }
+        return effects;
+    };
     for(const auto& row:traitData.at("traits")){
         const auto& id=row.at("id");
         if(!id.is_number_unsigned()||id.get<uint64_t>()>UINT16_MAX||id==0)
@@ -400,20 +412,20 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(trait(definition.id))throw std::runtime_error("Duplicate battle trait ID");
         definition.name=row.value("name",std::string());
         definition.description=row.value("description",std::string());
+        const auto bossEffects=row.find("boss_effects");
         if(const auto effects=row.find("effects");effects!=row.end()){
-            if(!effects->is_array()||effects->empty())
-                throw std::runtime_error("Battle trait needs at least one effect");
             for(const auto& field:row.items())
-                if(field.key()!="id"&&field.key()!="name"&&field.key()!="description"&&field.key()!="effects")
+                if(field.key()!="id"&&field.key()!="name"&&field.key()!="description"&&
+                   field.key()!="effects"&&field.key()!="boss_effects")
                     throw std::runtime_error("Battle trait mixes grouped and top-level effect fields");
-            std::set<std::pair<TraitEvent,TraitEffectKind>> keys;
-            for(const auto& effectRow:*effects){
-                const auto effect=readEffect(effectRow);
-                if(!keys.emplace(effect.event,effect.effect).second)
-                    throw std::runtime_error("Duplicate effect in battle trait");
-                definition.effects.push_back(effect);
-            }
-        }else definition.effects.push_back(readEffect(row));
+            definition.effects=readEffects(*effects);
+            if(bossEffects!=row.end())definition.bossEffects=readEffects(*bossEffects);
+            if(definition.effects.empty()&&(!definition.bossEffects||definition.bossEffects->empty()))
+                throw std::runtime_error("Battle trait needs at least one effect");
+        }else{
+            if(bossEffects!=row.end())throw std::runtime_error("Boss effects require grouped effects");
+            definition.effects.push_back(readEffect(row));
+        }
         traits.push_back(std::move(definition));
     }
     auto readTraitBindings=[&](const Json& table,const char* label,unsigned capacity,auto& bindings,auto readBinding){
@@ -446,8 +458,21 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             throw std::runtime_error("Battle trait binding references an invalid trait ID");
         return value.get<uint16_t>();
     };
+    if(const auto categories=traitData.find("enemy_categories");categories!=traitData.end()){
+        if(!categories->is_object()||categories->size()!=enemies.size()||traitData.contains("story_special_enemies"))
+            throw std::runtime_error("Enemy categories must classify every enemy ID");
+        for(auto& definition:enemies){
+            const auto& category=categories->at(std::to_string(definition.id));
+            if(category=="boss")definition.category=EnemyCategory::Boss;
+            else if(category=="story_special"){
+                definition.category=EnemyCategory::StorySpecial;
+                storySpecialEnemies.insert(definition.id);
+            }else if(category!="normal")throw std::runtime_error("Unknown enemy category");
+        }
+    }
     readTraitBindings(traitData.at("characters"),"character",characterTraitCapacity,characterTraits,[&](const Json& binding){
         const auto id=readTraitId(binding.is_object()?binding.at("id"):binding);
+        if(trait(id)->bossEffects)throw std::runtime_error("Character trait cannot have boss effects");
         CharacterTraitBinding entry{id};
         if(binding.is_object()){
             const auto& level=binding.at("min_level");
@@ -462,9 +487,16 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             throw std::runtime_error("Character trait binding references unknown character "+std::to_string(binding.first));
     readTraitBindings(traitData.at("enemies"),"enemy",enemyTraitCapacity,enemyTraits,
                       [&](const Json& value){const auto id=readTraitId(value);return std::pair{id,id};});
-    for(const auto& binding:enemyTraits)
+    for(const auto& binding:enemyTraits){
         if(!binding.first||binding.first>enemies.size())
             throw std::runtime_error("Enemy trait binding references unknown enemy "+std::to_string(binding.first));
+        const auto category=enemy(binding.first).category;
+        if(category==EnemyCategory::StorySpecial)
+            throw std::runtime_error("Story special enemy cannot have battle traits");
+        for(const auto id:binding.second)
+            if(trait(id)->effectsFor(category==EnemyCategory::Boss).empty())
+                throw std::runtime_error("Enemy trait has no effects for the assigned category");
+    }
     if(const auto protectedEnemies=traitData.find("story_special_enemies");protectedEnemies!=traitData.end()){
         if(!protectedEnemies->is_array())throw std::runtime_error("Story special enemies must be an array of IDs");
         for(const auto& id:*protectedEnemies){
