@@ -1,0 +1,27 @@
+{
+  "README.csv": {
+    "source": "dream_tun3-local/特性/README.csv",
+    "sha256": "26ba33db3bb60b788ffcb04489b9089b121beba81401ee0d35588cac0a6e3e62",
+    "scope": "资料索引"
+  },
+  "balance_parameters.csv": {
+    "source": "dream_tun3-local/特性/balance_parameters.csv",
+    "sha256": "3bab69c14cc071c1444f60e91d406e519bba69f7defb33cc8bd9fbbc1c312956",
+    "scope": "参数对照与模拟口径"
+  },
+  "enemy_assignments_138.csv": {
+    "source": "dream_tun3-local/特性/enemy_assignments_138.csv",
+    "sha256": "7d4767c25e631c18b787b18ecec87a31e9dadd5d684d40c252b18a9e34482bf3",
+    "scope": "138 条敌人类别及槽位"
+  },
+  "enemy_traits_35.csv": {
+    "source": "dream_tun3-local/特性/enemy_traits_35.csv",
+    "sha256": "ab6f8af0beb3b0354b7f72bb2b03b81ea65586ea9c28df81bf3013866355acee",
+    "scope": "35 种敌人特性及两类参数"
+  },
+  "player_traits_16.csv": {
+    "source": "dream_tun3-local/特性/player_traits_16.csv",
+    "sha256": "391f5a8dbc4a635158ee596dd4be276476182d9536553746c2f47e0264d39172",
+    "scope": "8 名武将的 16 项特性及解锁等级"
+  }
+}
