@@ -10,6 +10,7 @@
 
 ## 当前构建与验证
 
+- 姜维闭口、张口施法采用定稿的直帽缘、前靴白点修正、双脚贴地阴影与对齐的连续紫枪。两帧各 5 节拍，逐像素只差两格嘴部。Windows 资源编译通过（4,615 项），两帧编译像素与源 PNG 一致，定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`）。资源源 ID `17513d3efb34ba4d3d6325af1a8489499a5e28f49e8cb64edc62e3556b078629`，内容 ID `85fa6f0ea7a856de7332e5e4d67ce2e975f1c215db3a4a2a480e3e397dfbd268`。
 - 姜维受击采用已确认的直帽缘、缩短的右帽角、贴近帽檐的眼影与脚底阴影。B 为 A 向右 4 像素的精确平移，两帧各 3 节拍。Windows 资源编译通过（4,615 项），两帧编译像素与源 PNG 一致，定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`）。资源源 ID `dd18ff81afba59563dcea89dd6ae77bcca60d735cf3fdc3a787ccc5e43911c8f`，内容 ID `2154900e2b7589a7927e9b0133ed9a3210b575d652d6ac4293b6352a6a9b4ece`。
 - 姜维防御采用已确认的金边短甲裙、鞋底白点修正和贴地阴影。Windows 资源编译通过（4,615 项），防御的编译像素与确认预览一致，保留 36 节拍；定向 `character_resources` 通过。资源源 ID `30b4666fe7081ef45048e4c1924fca0e5fa1c90beab72e4b4c7819f07f0d4f78`，内容 ID `c591ee238ddb1ccde5e61b7c490330b20410ea7128b6399c23cb9491f7004e3c`。
 - 姜维采用确认的放大待机。胜利第 1 帧与施法前行第 1、3 帧共用待机，退回第 1、3 帧共用待机的逐像素镜像，前行第 2、4 帧沿用已确认的迈腿。逐帧核对胜利 B、收招和前行、退回衔接。Windows 资源编译通过（4,615 项），18 个战斗姿势与源 PNG 逐像素一致，动作节拍和普通攻击信号复核通过。定向 CTest 3/3 通过（`battle_interaction`、`battle_session_domain`、`character_resources`），人物资源工具测试 8/8 通过。资源源 ID `7a6029547c92b6fc698983976bc08714eaeb98bf636250709140303c9faaed0a`，内容 ID `e863e34fd03bdb7cba4dd08dd5677126ee1d9ba892bbd5727233979ac3263f5c`。
