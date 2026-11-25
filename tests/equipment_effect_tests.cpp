@@ -17,9 +17,9 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     character.intelligence=0;
     tt::CombatUnit unit;unit.ally=unit.active=true;
     check(rules.equipmentStats(character).intelligence==-1,"Encoded equipment intelligence lost its sign");
-    check(rules.spellAmounts(1,unit,&character,{unit},{}).front()==49,"Signed equipment changed healing potency");
+    check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==49,"Signed equipment changed healing potency");
     character.equipment={};character.intelligence=17;
-    check(rules.spellAmounts(4,unit,&character,{unit,unit,unit},{}).front()==55,"Group healing no longer rounds down");
+    check(rules.spellAmounts(4,unit,&character,{unit,unit,unit},{}).perTarget.front()==55,"Group healing no longer rounds down");
     unit.hp=65400;
     rules.settle(unit,&character,100,tt::CombatChange::HealHp);
     check(unit.hp==65500,"Healing ignored its maximum");
@@ -41,9 +41,9 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     rules.damage(unit,&character,random.attack(),attack);
     check(attack.damage==attack.power-character.defense,"Direct damage was truncated");
     character.intelligence=1200;
-    check(rules.spellAmounts(1,unit,&character,{unit},{}).front()==1250,"Healing was truncated");
+    check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==1250,"Healing was truncated");
     tt::CombatUnit spellTarget;spellTarget.active=true;spellTarget.enemyId=1;
-    check(rules.spellAmounts(30,unit,&character,{spellTarget},{}).front()==1213,"Spell damage was truncated");
+    check(rules.spellAmounts(30,unit,&character,{spellTarget},{}).perTarget.front()==1213,"Spell damage was truncated");
     const auto extended=tt::CombatRuleSet::ExtendedProgression;
     auto veteran=rules.createCharacter(8,10000);
     veteran.equipment={};
@@ -54,7 +54,7 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     tt::AttackScratch strong;strong.hit=true;strong.power=80000;
     rules.damage(defender,nullptr,random.attack(),strong,0,extended);
     check(strong.damage>UINT16_MAX,"Extended physical damage narrowed before settlement");
-    const auto healing=rules.spellAmounts(1,veteranUnit,&veteran,{veteranUnit},{},false,extended).front();
+    const auto healing=rules.spellAmounts(1,veteranUnit,&veteran,{veteranUnit},{},false,extended).perTarget.front();
     check(healing>UINT16_MAX,"Extended healing narrowed or kept the 999 cap");
     rules.settle(veteranUnit,&veteran,healing,tt::CombatChange::HealHp,extended);
     check(veteranUnit.hp==veteran.maxHp&&veteranUnit.hp>originalHp,"Extended healing could not reach maximum HP");
@@ -198,7 +198,7 @@ int main(int argc,char** argv){try{
     // Real spell amount kernel: armor and original mount grant a single 50% resistance.
     auto setup=rules.prepareBattle(512,0,{{character,0,false}},{});
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
-    auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).at(0);};
+    auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
         character.equipment={};const auto baseline=spell(character,entry[2]);
         const unsigned field=entry[0]==401?1:3;character.equipment[field]=uint16_t(entry[0]);

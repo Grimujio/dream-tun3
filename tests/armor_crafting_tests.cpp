@@ -56,7 +56,7 @@ int main(int argc,char** argv){try{
         tt::CombatUnit unit;unit.ally=unit.active=true;unit.hp=character.hp;
         check(rules.atbPeriod(&character,unit)==rules.atbPeriod(&flat,unit),"New armor speed was not used by the battle clock");
         flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+stats.at("intelligence").get<int>());
-        check(rules.spellAmounts(1,unit,&character,{unit},{character})==rules.spellAmounts(1,unit,&flat,{unit},{flat}),"New armor intelligence was not used by spell amounts");
+        check(rules.spellAmounts(1,unit,&character,{unit},{character}).perTarget==rules.spellAmounts(1,unit,&flat,{unit},{flat}).perTarget,"New armor intelligence was not used by spell amounts");
         flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+stats.at("defense").get<unsigned>());
         tt::AttackScratch geared;geared.hit=true;geared.power=600;
         tt::AttackScratch equivalent=geared;tt::CombatRandom one{},two{};

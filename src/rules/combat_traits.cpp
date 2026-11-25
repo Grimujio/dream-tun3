@@ -271,12 +271,37 @@ unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& ca
 
 uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                       const DamageContext& hit,unsigned elapsed,uint64_t amount){
+    if(amount&&hit.activeAction&&state.units[hit.attacker].ally!=state.units[hit.defender].ally){
+        const bool ally=state.units[hit.attacker].ally;
+        unsigned bonus=0;
+        for(unsigned combatant=0;combatant<state.units.size();++combatant){
+            const auto& member=state.units[combatant];
+            if(combatant==hit.attacker||member.ally!=ally||!member.active||member.outOfFight())continue;
+            for(const auto& ready:readyEffects(state.traitsFor(combatant),catalog,TraitEvent::AllyActiveAttack,EffectScope::Any))
+                bonus+=unsigned(ready.effect->primary);
+        }
+        auto& boost=state.traitsFor(hit.attacker).attackBoost;
+        if(boost.appliedTo!=hit.activeAction&&boost.remainingAttacks){
+            --boost.remainingAttacks;
+            boost.appliedTo=hit.activeAction;
+        }
+        if(boost.appliedTo==hit.activeAction)bonus+=boost.percent;
+        amount=checkedAdd(amount,combat_arithmetic::percent(amount,bonus));
+    }
     const auto apply=[&](unsigned holder,TraitEvent event){
         forEachTrigger(state,catalog,random,holder,event,elapsed,EffectScope::Any,
             [&](const TraitEffect& effect){amount=scaleHit(state,catalog,holder,hit,effect,amount);},
             [&](const TraitEffect& effect){return amount&&damageCondition(state,catalog,holder,hit,effect);});
     };
     if(hit.origin!=DamageOrigin::AdditionalPhysical)apply(hit.attacker,TraitEvent::DamageDealt);
+    if(hit.origin==DamageOrigin::Tactic&&hit.activeAction){
+        unsigned reduction=0;
+        for(unsigned combatant=0;combatant<state.units.size();++combatant){
+            const auto& mark=state.traitsFor(combatant).markedOpponent;
+            if(mark&&mark->target==hit.attacker)reduction=std::max(reduction,mark->reduction);
+        }
+        amount=combat_arithmetic::reduced(amount,reduction);
+    }
     apply(hit.defender,TraitEvent::DamageTaken);
     return amount;
 }
@@ -355,6 +380,9 @@ void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,Combat
     forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackLanded,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         switch(definition.effect){
         case Effect::LifestealPercent:lifesteal=checkedAdd(lifesteal,combat_arithmetic::percent(lost,definition.primary));break;
+        case Effect::Wound:
+            state.traitsFor(defender).nextHealthRecoveryReduction=uint8_t(definition.primary);
+            break;
         case Effect::ComboStrike:
             strikes.push_back({StrikeOrigin::FollowUp,attacker,defender,
                 definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal,
@@ -373,6 +401,8 @@ void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,Combat
         }
     },[&](const TraitEffect& effect){
         if(effect.effect==Effect::LifestealPercent)return lost!=0;
+        if(effect.effect==Effect::Wound)
+            return lost&&!state.units[defender].outOfFight()&&state.units[attacker].ally!=state.units[defender].ally;
         if(effect.effect==Effect::SplashAttack){
             if(origin==StrikeOrigin::Counter||origin==StrikeOrigin::AfterAction||
                state.units[attacker].ally==state.units[defender].ally)return false;
@@ -410,11 +440,99 @@ void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,Comb
 }
 
 void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                   unsigned caster,RecoverySource source,unsigned elapsed,uint64_t& amount){
-    if(source==RecoverySource::None)return;
-    forEachTrigger(state,catalog,random,caster,TraitEvent::HealCast,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
-        if(definition.effect==Effect::RecoveryPercent)amount=checkedAdd(amount,combat_arithmetic::percent(amount,definition.primary));
-    });
+                   const RecoveryContext& recovery,unsigned elapsed,uint64_t& amount){
+    if(!amount||recovery.source==RecoverySource::None)return;
+    const auto& target=state.units[recovery.target];
+    const bool health=recovery.resource==RecoveryResource::Health;
+    const auto maximum=health?maxHp(state,catalog,recovery.target):0;
+    const bool healable=health&&!target.outOfFight()&&target.hp<maximum;
+    forEachTrigger(state,catalog,random,recovery.caster,TraitEvent::HealCast,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            unsigned rate=unsigned(effect.primary);
+            if(effect.effect==Effect::AllyHealthRecovery&&target.hp<=combat_arithmetic::percent(maximum,50))
+                rate=unsigned(effect.secondary);
+            amount=checkedAdd(amount,combat_arithmetic::percent(amount,rate));
+        },[&](const TraitEffect& effect){
+            switch(effect.effect){
+            case Effect::RecoveryPercent:return true;
+            case Effect::AllyHealthRecovery:
+                return healable&&recovery.caster!=recovery.target&&state.units[recovery.caster].ally==target.ally;
+            case Effect::TacticHealthRecovery:return healable&&recovery.source==RecoverySource::Spell;
+            case Effect::ItemRecovery:return recovery.source==RecoverySource::Item;
+            default:return false;
+            }
+        });
+    if(healable)amount=combat_arithmetic::reduced(amount,state.traitsFor(recovery.target).nextHealthRecoveryReduction);
+}
+
+void healthRecoveryCompleted(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                             const RecoveryContext& recovery,unsigned elapsed,uint64_t restored){
+    if(!restored||recovery.source==RecoverySource::None||recovery.resource!=RecoveryResource::Health)return;
+    auto& target=state.traitsFor(recovery.target);
+    target.nextHealthRecoveryReduction=0;
+    if(recovery.caster==recovery.target||state.units[recovery.caster].ally!=state.units[recovery.target].ally)return;
+    forEachTrigger(state,catalog,random,recovery.caster,TraitEvent::EffectiveAllyTreatment,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            target.attackBoost={unsigned(effect.primary),unsigned(effect.secondary),std::nullopt};
+        });
+}
+
+unsigned tacticMpCost(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,unsigned cost){
+    for(const auto& ready:readyEffects(state.traitsFor(caster),catalog,TraitEvent::TacticCost,EffectScope::Any))
+        cost=unsigned(combat_arithmetic::reduced(cost,unsigned(ready.effect->primary)));
+    return cost;
+}
+
+uint64_t itemAttackPower(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                         unsigned caster,unsigned elapsed,uint64_t base,uint64_t intelligence){
+    auto power=base;
+    forEachTrigger(state,catalog,random,caster,TraitEvent::AttackItemPower,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            power=checkedAdd(power,combat_arithmetic::percent(base,unsigned(effect.primary)));
+            power=checkedAdd(power,combat_arithmetic::percent(intelligence,unsigned(effect.secondary)));
+        });
+    return power;
+}
+
+void markOffensiveTarget(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                         unsigned caster,unsigned target,unsigned elapsed){
+    if(state.units[caster].ally==state.units[target].ally||state.units[target].outOfFight())return;
+    forEachTrigger(state,catalog,random,caster,TraitEvent::OffensiveActionHit,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            state.traitsFor(caster).markedOpponent=CombatantTraits::TacticMark{target,unsigned(effect.primary)};
+        });
+}
+
+void expireTacticMarks(CombatSetup& state,unsigned actor){
+    for(unsigned combatant=0;combatant<state.units.size();++combatant){
+        auto& mark=state.traitsFor(combatant).markedOpponent;
+        if(mark&&mark->target==actor)mark.reset();
+    }
+}
+
+uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,
+                              unsigned element,uint64_t baseDamage){
+    if(!element||!baseDamage)return 0;
+    auto& traits=state.traitsFor(caster);
+    const auto effects=readyEffects(traits,catalog,TraitEvent::ActionMemory,EffectScope::Any);
+    if(effects.empty())return 0;
+    const auto bonus=combat_arithmetic::percent(traits.storedNormalDamage,unsigned(effects.front().effect->secondary));
+    traits.storedNormalDamage=0;
+    traits.storedTactic=ElementalAttackMemory{element,baseDamage};
+    return bonus;
+}
+
+std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                                       unsigned attacker,uint64_t baseDamage){
+    if(!baseDamage)return std::nullopt;
+    auto& traits=state.traitsFor(attacker);
+    const auto effects=readyEffects(traits,catalog,TraitEvent::ActionMemory,EffectScope::Any);
+    if(effects.empty())return std::nullopt;
+    auto bonus=traits.storedTactic;
+    if(bonus)bonus->baseDamage=combat_arithmetic::percent(bonus->baseDamage,unsigned(effects.front().effect->primary));
+    traits.storedNormalDamage=baseDamage;
+    traits.storedTactic.reset();
+    return bonus;
 }
 
 bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,

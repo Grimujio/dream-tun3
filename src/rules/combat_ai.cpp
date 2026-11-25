@@ -24,7 +24,7 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& stat
         const auto& skills=definition.skills;
         if(skills.empty())throw std::runtime_error("Enemy skill action has no skill list");
         const unsigned id=skills.at(skills.size()==1?0:random.enemyDecision(unsigned(skills.size())));
-        if(skill(id).mpCost<=unit.mp&&
+        if(combat_traits::tacticMpCost(state,*catalog,slot,skill(id).mpCost)<=unit.mp&&
            !skillTargetPolicy(id).candidates(state,slot).empty())
             action=BattleSkill{BattleSkillKind::Tactic,id,std::nullopt};
     }

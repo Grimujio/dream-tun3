@@ -136,6 +136,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
         inflicted=samples.glancingDamage(uint8_t(defenseGap%256));
     }
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
+    result.baseDamage=inflicted;
     // Trait elemental bonus: a fixed portion of the base damage carries the
     // recorded element and scales with the defender's affinity for it.
     if(modifiers.bonusElement&&inflicted){

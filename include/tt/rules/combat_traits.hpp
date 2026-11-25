@@ -40,6 +40,12 @@ enum class TraitEvent : uint8_t {
     PrimaryAttackSettled, // Resolve follow-on HP changes after the main attack
     DirectDamageReceived,
     OffensiveTacticLanded,
+    TacticCost,
+    AllyActiveAttack,
+    EffectiveAllyTreatment,
+    AttackItemPower,
+    OffensiveActionHit,
+    ActionMemory,
 };
 
 enum class TraitEffectKind : uint8_t {
@@ -79,6 +85,16 @@ enum class TraitEffectKind : uint8_t {
     DefenseAttackBonus,
     DefenseReflection,
     RepeatOffensiveTactic,
+    AllyHealthRecovery,
+    TacticHealthRecovery,
+    ItemRecovery,
+    Wound,
+    TacticMpReduction,
+    TeamActiveDamage,
+    HealAttackBoost,
+    ItemAttackPower,
+    WeakenNextTactic,
+    ExchangeAttackElement,
 };
 
 enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Splash,AdditionalPhysical,Tactic,Special,Item,ElementalFollowup};
@@ -88,6 +104,7 @@ struct DamageContext {
     DamageOrigin origin;
     unsigned element=0;
     bool weakness=false;
+    std::optional<unsigned> activeAction={};
 };
 
 struct TraitEffect {
@@ -123,6 +140,10 @@ struct CombatSpellMemory {
     std::array<uint64_t,4> damage{};
     uint8_t hits=0;
 };
+struct ElementalAttackMemory {
+    unsigned element;
+    uint64_t baseDamage;
+};
 class CombatantTraits {
 public:
     const std::vector<uint16_t>& bindings() const {return activeTraits;}
@@ -135,12 +156,27 @@ public:
         return found==activationsByEffect.end()?0:found->second.uses;
     }
     CombatSpellMemory spellMemory;
+    uint8_t nextHealthRecoveryReduction=0;
+    struct AttackBoost {
+        unsigned percent=0, remainingAttacks=0;
+        std::optional<unsigned> appliedTo;
+    } attackBoost;
+    struct TacticMark {unsigned target, reduction;};
+    std::optional<TacticMark> markedOpponent;
+    std::optional<ElementalAttackMemory> storedTactic;
+    uint64_t storedNormalDamage=0;
 private:
     std::vector<uint16_t> activeTraits;
     std::map<std::tuple<uint16_t,TraitEvent,TraitEffectKind>,TraitEffectState> activationsByEffect;
 };
 
-enum class RecoverySource : uint8_t {None,Spell,Item};
+enum class RecoverySource : uint8_t {None,Spell,Special,Item};
+enum class RecoveryResource : uint8_t {Health,Mana};
+struct RecoveryContext {
+    unsigned caster,target;
+    RecoverySource source;
+    RecoveryResource resource;
+};
 
 // Stage-correct damage modifiers produced by traits and consumed by
 // OriginalCombatRules::damage. Empty values keep the original arithmetic, and
@@ -218,7 +254,19 @@ void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,Comb
                     uint64_t& reflected,std::vector<DerivedAction>& strikes);
 // A heal cast by the holder is being applied; boosts spell and item healing.
 void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                   unsigned caster,RecoverySource source,unsigned elapsed,uint64_t& amount);
+                   const RecoveryContext& recovery,unsigned elapsed,uint64_t& amount);
+void healthRecoveryCompleted(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                             const RecoveryContext& recovery,unsigned elapsed,uint64_t restored);
+unsigned tacticMpCost(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,unsigned cost);
+uint64_t itemAttackPower(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                         unsigned caster,unsigned elapsed,uint64_t base,uint64_t intelligence);
+void markOffensiveTarget(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                         unsigned caster,unsigned target,unsigned elapsed);
+void expireTacticMarks(CombatSetup& state,unsigned actor);
+uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,
+                              unsigned element,uint64_t baseDamage);
+std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                                       unsigned attacker,uint64_t baseDamage);
 // The holder defeated an enemy; reports whether the holder's ATB may advance.
 bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                unsigned killer,unsigned elapsed);

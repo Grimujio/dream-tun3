@@ -118,6 +118,7 @@ private:
     void prepareAttack(unsigned actor);
     void applyAttackImpact(unsigned actor);
     void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack);
+    bool applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount);
     bool resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength);
     void applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost);
     uint64_t combatantDefense(unsigned combatant) const;

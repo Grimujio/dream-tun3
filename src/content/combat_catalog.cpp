@@ -162,7 +162,10 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"damage_taken",TraitEvent::DamageTaken},{"lethal_damage",TraitEvent::LethalDamage},
         {"primary_attack_settled",TraitEvent::PrimaryAttackSettled},
         {"direct_damage_received",TraitEvent::DirectDamageReceived},
-        {"offensive_tactic_landed",TraitEvent::OffensiveTacticLanded}};
+        {"offensive_tactic_landed",TraitEvent::OffensiveTacticLanded},{"tactic_cost",TraitEvent::TacticCost},
+        {"ally_active_attack",TraitEvent::AllyActiveAttack},{"effective_ally_treatment",TraitEvent::EffectiveAllyTreatment},
+        {"attack_item_power",TraitEvent::AttackItemPower},{"offensive_action_hit",TraitEvent::OffensiveActionHit},
+        {"action_memory",TraitEvent::ActionMemory}};
     static const std::map<std::string,TraitEffectKind> traitEffects{
         {"attack_power_percent",TraitEffectKind::AttackPowerPercent},
         {"defense_pierce_percent",TraitEffectKind::DefensePiercePercent},
@@ -199,7 +202,14 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"execute_low_hp_target",TraitEffectKind::ExecuteLowHpTarget},
         {"defense_attack_bonus",TraitEffectKind::DefenseAttackBonus},
         {"defense_reflection",TraitEffectKind::DefenseReflection},
-        {"repeat_offensive_tactic",TraitEffectKind::RepeatOffensiveTactic}};
+        {"repeat_offensive_tactic",TraitEffectKind::RepeatOffensiveTactic},
+        {"ally_health_recovery",TraitEffectKind::AllyHealthRecovery},
+        {"tactic_health_recovery",TraitEffectKind::TacticHealthRecovery},
+        {"item_recovery",TraitEffectKind::ItemRecovery},{"wound",TraitEffectKind::Wound},
+        {"tactic_mp_reduction",TraitEffectKind::TacticMpReduction},
+        {"team_active_damage",TraitEffectKind::TeamActiveDamage},
+        {"heal_attack_boost",TraitEffectKind::HealAttackBoost},{"item_attack_power",TraitEffectKind::ItemAttackPower},
+        {"weaken_next_tactic",TraitEffectKind::WeakenNextTactic},{"exchange_attack_element",TraitEffectKind::ExchangeAttackElement}};
     static const std::map<std::string,DamageFilter> damageFilters{
         {"any_direct",DamageFilter::AnyDirect},{"physical",DamageFilter::Physical},
         {"physical_or_tactic",DamageFilter::PhysicalOrTactic},{"tactic",DamageFilter::Tactic},
@@ -266,6 +276,24 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             throw std::runtime_error("Lethal damage protection needs retained HP and exactly one use");
         const unsigned cooldown=row.value("cooldown_steps",0u);
         const int priority=row.value("priority",0);
+        if((definition.effect==TraitEffectKind::AllyHealthRecovery||definition.effect==TraitEffectKind::TacticHealthRecovery||
+            definition.effect==TraitEffectKind::ItemRecovery||definition.effect==TraitEffectKind::Wound||
+            definition.effect==TraitEffectKind::TacticMpReduction)&&(primary<1||primary>100))
+            throw std::runtime_error("Invalid recovery, wound or MP percentage");
+        if(definition.effect==TraitEffectKind::AllyHealthRecovery&&(secondary<1||secondary>100))
+            throw std::runtime_error("Invalid low-HP ally recovery percentage");
+        if((definition.effect==TraitEffectKind::TacticMpReduction||definition.effect==TraitEffectKind::TeamActiveDamage||
+            definition.effect==TraitEffectKind::ExchangeAttackElement)&&
+           (probability!=100||maxUses||cooldown||hpThreshold))
+            throw std::runtime_error("Passive trait property must be unconditional");
+        if((definition.effect==TraitEffectKind::TeamActiveDamage||definition.effect==TraitEffectKind::HealAttackBoost)&&
+           (primary<1||primary>100||(definition.effect==TraitEffectKind::HealAttackBoost&&secondary<1)))
+            throw std::runtime_error("Invalid active attack bonus or duration");
+        if(definition.effect==TraitEffectKind::ItemAttackPower&&(primary<0||primary>100||secondary<0||secondary>100))
+            throw std::runtime_error("Invalid attack item power or intelligence percentage");
+        if((definition.effect==TraitEffectKind::WeakenNextTactic||definition.effect==TraitEffectKind::ExchangeAttackElement)&&
+           (primary<1||primary>100||(definition.effect==TraitEffectKind::ExchangeAttackElement&&(secondary<1||secondary>100))))
+            throw std::runtime_error("Invalid next-tactic or attack exchange percentage");
         if((!probability&&!definition.lowHpGuardProbability)||probability>100)
             throw std::runtime_error("Battle trait probability out of range");
         if(maxUses>255)throw std::runtime_error("Battle trait max_uses out of range");
@@ -284,13 +312,23 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::FreeStrike:
                 return definition.event==TraitEvent::BattleStart||definition.event==TraitEvent::ActionEnd;
             case TraitEffectKind::ComboStrike:return definition.event==TraitEvent::AttackLanded;
+            case TraitEffectKind::Wound:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::SplashAttack:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::CounterStrike:return definition.event==TraitEvent::AttackReceived;
             case TraitEffectKind::GuardSubstitute:return definition.event==TraitEvent::AttackResolving;
             case TraitEffectKind::KillHurry:return definition.event==TraitEvent::EnemyDown;
             case TraitEffectKind::LifestealPercent:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::ReflectPercent:return definition.event==TraitEvent::AttackReceived;
-            case TraitEffectKind::RecoveryPercent:return definition.event==TraitEvent::HealCast;
+            case TraitEffectKind::RecoveryPercent:
+            case TraitEffectKind::AllyHealthRecovery:
+            case TraitEffectKind::TacticHealthRecovery:
+            case TraitEffectKind::ItemRecovery:return definition.event==TraitEvent::HealCast;
+            case TraitEffectKind::TacticMpReduction:return definition.event==TraitEvent::TacticCost;
+            case TraitEffectKind::TeamActiveDamage:return definition.event==TraitEvent::AllyActiveAttack;
+            case TraitEffectKind::HealAttackBoost:return definition.event==TraitEvent::EffectiveAllyTreatment;
+            case TraitEffectKind::ItemAttackPower:return definition.event==TraitEvent::AttackItemPower;
+            case TraitEffectKind::WeakenNextTactic:return definition.event==TraitEvent::OffensiveActionHit;
+            case TraitEffectKind::ExchangeAttackElement:return definition.event==TraitEvent::ActionMemory;
             case TraitEffectKind::HitReroll:return definition.event==TraitEvent::AttackMissed;
             case TraitEffectKind::PhysicalDefensePercent:return definition.event==TraitEvent::PhysicalDefense;
             case TraitEffectKind::SurviveLethalDamage:return definition.event==TraitEvent::LethalDamage;

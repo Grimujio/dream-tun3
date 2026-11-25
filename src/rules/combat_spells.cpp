@@ -13,9 +13,31 @@ unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& c
     return catalog->elementalDefense.at(group-1).at(element-1);
 }
 
-std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
+uint64_t OriginalCombatRules::elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,
+                                              const CharacterCombatData* defender,uint64_t amount,CombatRuleSet mode) const {
+    bool half=false;
+    if(!caster.ally){
+        if(!defender)throw std::runtime_error("Missing spell target character");
+        half=equipmentHalfResistance(*defender,element);
+        for(unsigned slot=4;slot<6&&!half;++slot){
+            const unsigned item=defender->equipment[slot];
+            if(item){
+                const unsigned group=equipment(item).halfElement;
+                half=group&&group==element;
+            }
+        }
+        if(half)amount/=2;
+    }
+    const auto affinity=spellAffinity(element,caster,target,defender);
+    if(affinity==2)amount=combat_arithmetic::boosted(amount,30,mode);
+    else if(affinity)amount=combat_arithmetic::reduced(amount,30);
+    return caster.ally?amount:equipmentDamage(*defender,target.hp,amount,true,element,half);
+}
+
+SpellAmounts OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
-    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode,unsigned powerPercent) const {
+    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode,unsigned powerPercent,
+    std::optional<uint64_t> itemPower) const {
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell target count");
     const auto& definition=this->skill(skill);
     const bool heal=definition.operation==SkillOperation::Heal;
@@ -29,35 +51,21 @@ std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
         equipmentIntelligence=equipmentStats(*character).intelligence;
     }
     const unsigned potency=heal?definition.healingPower:definition.offensivePower;
-    const auto total=combat_arithmetic::percent(combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency,mode),
-                                                powerPercent);
+    const auto base=itemPower&&fromItem&&!heal?*itemPower:
+        combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency,mode);
+    const auto total=combat_arithmetic::percent(base,powerPercent);
     const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
     const auto perTarget=all?total/targets.size():total;
-    const unsigned element=heal?0:definition.element;
-    auto resistance=[&](unsigned affinity,uint64_t value){
-        if(affinity==2)return combat_arithmetic::boosted(value,30,mode);
-        if(affinity)return combat_arithmetic::reduced(value,30);
-        return value;
-    };
-    std::vector<uint64_t> result;
+    if(!heal&&!caster.ally&&targetCharacters.size()!=targets.size())
+        throw std::runtime_error("Missing spell target characters");
+    SpellAmounts result;
+    result.unsplit=total;
     for(unsigned i=0;i<targets.size();++i){
         const auto& target=targets[i];auto value=perTarget;
         if(heal){if(!all&&caster.ally&&target.outOfFight())value=0;}
-        else if(!caster.ally){
-            if(targetCharacters.size()!=targets.size())throw std::runtime_error("Missing spell target characters");
-            const auto& c=targetCharacters[i];
-            bool half=equipmentHalfResistance(c,element);
-            for(unsigned slot=4;slot<6;++slot){
-                unsigned item=c.equipment[slot];if(!item)continue;
-                const unsigned group=equipment(item).halfElement;
-                if(group&&group==element){half=true;break;}
-            }
-            if(half)value/=2;
-            value=resistance(spellAffinity(element,caster,target,&c),value);
-            value=equipmentDamage(c,target.hp,value,true,element,half);
-        }else value=resistance(spellAffinity(element,caster,target,nullptr),value);
-        result.push_back(value);
+        else value=elementalDamage(definition.element,caster,target,caster.ally?nullptr:&targetCharacters[i],value,mode);
+        result.perTarget.push_back(value);
     }
     return result;
 }

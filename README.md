@@ -69,6 +69,10 @@ cmake --build --preset windows-mingw
 
 攻击计策可通过 `offensive_tactic_landed + repeat_offensive_tactic` 追加同一计策，`primary` 决定追加计策威力。追加计策沿用计策演出和选靶，MP 与行动计量只在原行动扣除。按防御反伤使用 `direct_damage_received + defense_reflection`，同一来源行动限触发一次。
 
+治疗效果可以限定为队友 HP、计策治疗或道具恢复。重创标记在目标实际恢复 HP 后清除。`tactic_mp_reduction` 的折扣同时用于计策菜单、敌方选招和执行扣费。攻击道具的智力附加在群体目标均分前结算。
+
+`weaken_next_tactic` 为攻击计策或攻击道具命中的一名对手添加标记，标记在该对手下一次主动行动结束时清除。`exchange_attack_element` 分别保存普攻的基础伤害和计策的基础单体伤害，等下一次有效的另一类攻击时结算附伤。
+
 每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
 
 添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的计策元素附魔写 `action_start + element_enchant` 并读取系统自动记录的上一次攻击型计策元素和伤害。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。

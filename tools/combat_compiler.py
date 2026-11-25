@@ -11,7 +11,9 @@ TRAIT_EVENTS = {
     "battle_start", "action_start", "attack_resolving", "attack_landed",
     "attack_received", "attack_missed", "heal_cast", "action_end", "enemy_down",
     "physical_defense", "damage_dealt", "damage_taken", "lethal_damage", "primary_attack_settled",
-    "direct_damage_received", "offensive_tactic_landed",
+    "direct_damage_received", "offensive_tactic_landed", "tactic_cost",
+    "ally_active_attack", "effective_ally_treatment", "attack_item_power",
+    "offensive_action_hit", "action_memory",
 }
 TRAIT_EFFECTS = {
     "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
@@ -25,6 +27,9 @@ TRAIT_EFFECTS = {
     "owner_hp_scaled_damage", "target_atb_scaled_damage", "formation_damage", "elemental_damage",
     "survive_lethal_damage", "splash_attack", "lone_opponent_damage", "remaining_hp_damage", "execute_low_hp_target",
     "defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic",
+    "ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction",
+    "team_active_damage", "heal_attack_boost", "item_attack_power",
+    "weaken_next_tactic", "exchange_attack_element",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -65,6 +70,16 @@ TRAIT_EFFECT_EVENTS = {
     "defense_attack_bonus": {"primary_attack_settled"},
     "defense_reflection": {"direct_damage_received"},
     "repeat_offensive_tactic": {"offensive_tactic_landed"},
+    "ally_health_recovery": {"heal_cast"},
+    "tactic_health_recovery": {"heal_cast"},
+    "item_recovery": {"heal_cast"},
+    "wound": {"attack_landed"},
+    "tactic_mp_reduction": {"tactic_cost"},
+    "team_active_damage": {"ally_active_attack"},
+    "heal_attack_boost": {"effective_ally_treatment"},
+    "item_attack_power": {"attack_item_power"},
+    "weaken_next_tactic": {"offensive_action_hit"},
+    "exchange_attack_element": {"action_memory"},
 }
 DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
@@ -237,10 +252,32 @@ def validate_effect(entry, path):
     if effect in {"defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
+    if effect in {"ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction"}:
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive percentage")
+    if effect == "ally_health_recovery" and not number(entry.get("secondary", 0), 100, f"{path}/secondary"):
+        raise ValueError(f"{path}/secondary: expected a positive low-HP recovery percentage")
+    if effect in {"team_active_damage", "heal_attack_boost", "item_attack_power"}:
+        primary = number(entry.get("primary", 0), 100, f"{path}/primary")
+        if not primary and effect != "item_attack_power":
+            raise ValueError(f"{path}/primary: expected a positive attack bonus percentage")
+        if effect == "heal_attack_boost" and entry.get("secondary", 0) < 1:
+            raise ValueError(f"{path}/secondary: expected a positive attack count")
+        if effect == "item_attack_power":
+            number(entry.get("secondary", 0), 100, f"{path}/secondary")
+    if effect in {"weaken_next_tactic", "exchange_attack_element"}:
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive percentage")
+        if effect == "exchange_attack_element" and not number(entry.get("secondary", 0), 100, f"{path}/secondary"):
+            raise ValueError(f"{path}/secondary: expected a positive percentage")
     number(entry.get("max_uses", 0), 255, path + "/max_uses")
     if effect == "survive_lethal_damage" and (entry.get("primary", 0) < 1 or entry.get("max_uses") != 1):
         raise ValueError(f"{path}: lethal damage protection needs retained HP and exactly one use")
     number(entry.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
+    if effect in {"tactic_mp_reduction", "team_active_damage", "exchange_attack_element"} and (entry.get("probability", 100) != 100 or any(
+        entry.get(field, 0) for field in ("max_uses", "cooldown_steps", "owner_hp_below_percent")
+    )):
+        raise ValueError(f"{path}: passive trait property must be unconditional")
     value = entry.get("priority", 0)
     if type(value) is not int or not -128 <= value <= 127:
         raise ValueError(f"{path}/priority: expected integer -128..127")

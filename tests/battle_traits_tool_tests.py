@@ -140,6 +140,42 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
+    def test_healing_wound_and_tactic_cost_contract(self):
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'heal_cast', 'effect': 'ally_health_recovery', 'primary': 30, 'secondary': 50},
+            {'event': 'heal_cast', 'effect': 'tactic_health_recovery', 'primary': 20},
+            {'event': 'tactic_cost', 'effect': 'tactic_mp_reduction', 'primary': 30},
+        ]}
+        data['traits'][1].update(event='attack_landed', effect='wound', primary=35)
+        validate(data)
+        for key, value in (('probability', 20), ('max_uses', 1), ('owner_hp_below_percent', 50)):
+            data['traits'][0]['effects'][2][key] = value
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                validate(data)
+            del data['traits'][0]['effects'][2][key]
+
+    def test_team_damage_and_attack_item_contract(self):
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'ally_active_attack', 'effect': 'team_active_damage', 'primary': 18},
+            {'event': 'effective_ally_treatment', 'effect': 'heal_attack_boost', 'primary': 30, 'secondary': 2},
+        ]}
+        data['traits'][1].update(event='attack_item_power', effect='item_attack_power', primary=30, secondary=100)
+        validate(data)
+        data['traits'][0]['effects'][1]['secondary'] = 0
+        with self.assertRaises(ValueError):
+            validate(data)
+
+    def test_attack_memory_and_tactic_mark_contract(self):
+        data = document()
+        data['traits'][0].update(event='action_memory', effect='exchange_attack_element', primary=25, secondary=25)
+        data['traits'][1].update(event='offensive_action_hit', effect='weaken_next_tactic', primary=20)
+        validate(data)
+        data['traits'][0]['probability'] = 10
+        with self.assertRaises(ValueError):
+            validate(data)
+
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
             ('hit_reroll', 'attack_missed', 0, 0),

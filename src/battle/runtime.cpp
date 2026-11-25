@@ -85,7 +85,8 @@ std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,BattleSkillKind
     const auto& definition=rules.skill(skill);
     if(definition.operation==SkillOperation::Unavailable)return std::nullopt;
     const auto& character=state.party[actor];
-    const unsigned cost=definition.mpCost;
+    const unsigned cost=kind==BattleSkillKind::Tactic?
+        combat_traits::tacticMpCost(state,rules.definitions(),actor,definition.mpCost):definition.mpCost;
     if(cost>state.units[actor].mp)return std::nullopt;
     if(kind==BattleSkillKind::Special){
         if(character.recoveryMeter<33)return std::nullopt;
@@ -246,20 +247,33 @@ void OriginalBattle::resolvePendingSkill(){
         return;
     }
     const auto power=performing?performing->action.powerPercent:100;
-    auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.fromItem,power);
+    const auto& skill=rules.skill(pending.skill);
+    const auto& caster=state.units[pending.actor];
+    std::optional<uint64_t> itemPower;
+    if(pending.fromItem&&caster.ally&&skill.operation==SkillOperation::ElementalDamage){
+        const auto& character=state.party[pending.actor];
+        const auto intelligence=combat_arithmetic::adjusted(character.intelligence,rules.equipmentStats(character).intelligence,
+                                                            state.ruleSet);
+        itemPower=combat_traits::itemAttackPower(state,rules.definitions(),random,pending.actor,elapsed,
+                                                skill.offensivePower,intelligence);
+    }
+    auto result=rules.resolveSkill(state,pending.actor,pending.skill,pending.targets,random,pending.fromItem,power,itemPower);
     for(auto target:deadTargets)if(!state.units[target].outOfFight())view.pose(state,target,"standing");
     // The caster's battle-local memory keeps the element and per-target damage
     // of the most recent offensive spell for later element enchant traits.
     // Item-driven skills are not tactic casts and leave that memory untouched.
     if(!pending.fromItem&&!performing)
         combat_traits::recordSpell(state,pending.actor,rules.skill(pending.skill),result);
-    const auto& skill=rules.skill(pending.skill);
     const bool heal=skill.operation==SkillOperation::Heal;
     const auto* cast=std::get_if<BattleSkill>(&actions[pending.actor]);
     const auto origin=pending.fromItem?DamageOrigin::Item:
         cast&&cast->kind==BattleSkillKind::Special?DamageOrigin::Special:DamageOrigin::Tactic;
+    const auto recoverySource=pending.fromItem?RecoverySource::Item:
+        origin==DamageOrigin::Special?RecoverySource::Special:RecoverySource::Spell;
     bool defeatedEnemy=false;
     std::optional<unsigned> damagedTarget;
+    struct LandedTarget {unsigned combatant;bool canTakeFollowUp;};
+    std::vector<LandedTarget> landedTargets;
     for(auto effect:result.changes){
         const bool directDamage=skill.operation==SkillOperation::ElementalDamage&&effect.kind==CombatChange::DamageHp;
         const auto before=state.units[effect.target].hp;
@@ -267,16 +281,33 @@ void OriginalBattle::resolvePendingSkill(){
             const auto& defender=state.units[effect.target];
             const auto affinity=rules.spellAffinity(skill.element,state.units[pending.actor],defender,
                                                     defender.ally?&state.party[effect.target]:nullptr);
-            const DamageContext hit{pending.actor,effect.target,origin,skill.element,affinity==2};
+            const DamageContext hit{pending.actor,effect.target,origin,skill.element,affinity==2,
+                                    performing?std::nullopt:std::optional<unsigned>{actingSerial}};
             effect.amount=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,effect.amount);
         }
-        defeatedEnemy=change(effect,heal?(pending.fromItem?RecoverySource::Item:RecoverySource::Spell):RecoverySource::None,
+        defeatedEnemy=change(effect,heal?recoverySource:RecoverySource::None,
                              pending.actor)||defeatedEnemy;
         if(directDamage){
             const auto lost=before-state.units[effect.target].hp;
             if(lost&&!damagedTarget)damagedTarget=effect.target;
+            if(!state.units[effect.target].outOfFight())
+                landedTargets.push_back({effect.target,lost&&effect.amount<before});
             applyDefenseReflection(pending.actor,effect.target,lost);
         }
+    }
+    if(damagedTarget&&!performing&&origin==DamageOrigin::Tactic&&skill.element){
+        const auto bonus=combat_traits::finishElementalTactic(state,rules.definitions(),pending.actor,skill.element,
+                                                              result.baseElementalDamage)/pending.targets.size();
+        if(bonus)for(const auto& target:landedTargets)
+            if(target.canTakeFollowUp)
+                defeatedEnemy=applyElementalFollowUp(pending.actor,target.combatant,skill.element,bonus)||defeatedEnemy;
+    }
+    if(!performing&&(origin==DamageOrigin::Tactic||origin==DamageOrigin::Item)){
+        const auto marked=std::find_if(landedTargets.begin(),landedTargets.end(),[&](const LandedTarget& target){
+            return !state.units[target.combatant].outOfFight();
+        });
+        if(marked!=landedTargets.end())
+            combat_traits::markOffensiveTarget(state,rules.definitions(),random,pending.actor,marked->combatant,elapsed);
     }
     if(damagedTarget&&!performing&&origin==DamageOrigin::Tactic&&!state.units[pending.actor].unavailable())
         combat_traits::repeatOffensiveTactic(state,rules.definitions(),random,pending.actor,pending.skill,
@@ -287,14 +318,22 @@ void OriginalBattle::resolvePendingSkill(){
 }
 bool OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsigned sourceUnit){
     SpellEvent applied=event;
+    auto& unit=state.units.at(event.target);
+    const auto beforeHp=unit.hp;
+    std::optional<RecoveryContext> recovery;
     if((event.kind==CombatChange::HealHp||event.kind==CombatChange::HealMp)&&source!=RecoverySource::None&&
-       sourceUnit<state.units.size())
-        combat_traits::recoveryBoost(state,rules.definitions(),random,sourceUnit,source,elapsed,applied.amount);
+       sourceUnit<state.units.size()){
+        recovery=RecoveryContext{sourceUnit,event.target,source,
+            event.kind==CombatChange::HealHp?RecoveryResource::Health:RecoveryResource::Mana};
+        combat_traits::recoveryBoost(state,rules.definitions(),random,*recovery,elapsed,applied.amount);
+    }
     if(applied.kind==CombatChange::DamageHp)
         applied.amount=combat_traits::protectFromLethalDamage(state,rules.definitions(),random,applied.target,elapsed,applied.amount);
     view.popup(state,applied.target,applied.amount,unsigned(applied.kind)&127);
     if(applied.kind==CombatChange::DamageHp)view.hurt(state,applied.target,true);
-    auto& unit=state.units.at(applied.target);bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[applied.target]:nullptr,applied.amount,applied.kind,state.ruleSet);
+    bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[applied.target]:nullptr,applied.amount,applied.kind,state.ruleSet);
+    if(recovery&&unit.hp>beforeHp)
+        combat_traits::healthRecoveryCompleted(state,rules.definitions(),random,*recovery,elapsed,unit.hp-beforeHp);
     if(wasDead&&!dead)view.pose(state,applied.target,"idle");
     if(dead){view.ko(applied.target);state.clock.remove(applied.target);if(!unit.ally){
         goldReward=uint16_t(goldReward+rules.enemy(unit.enemyId).goldReward);
@@ -310,13 +349,16 @@ void OriginalBattle::execute(unsigned actor){
     if(std::holds_alternative<BattleWait>(action))return;
     if(const auto* cast=std::get_if<BattleSkill>(&action)){
         const auto& skill=rules.skill(cast->id);
-        const auto cost=performing?0u:skill.mpCost;
+        const bool tactic=cast->kind==BattleSkillKind::Tactic;
+        if(tactic&&unit.ailment.has(CombatStatus::Silence))return;
+        const auto cost=performing?0u:tactic?
+            combat_traits::tacticMpCost(state,rules.definitions(),actor,skill.mpCost):skill.mpCost;
         if(unit.mp<cost)return;
-        unit.mp-=cost;
-        if(cast->kind==BattleSkillKind::Special){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
         const auto policy=rules.skillTargetPolicy(cast->id);
         const auto selected=resolveTargets(actor,policy,cast->target);
         if(selected.empty())return;
+        unit.mp-=cost;
+        if(cast->kind==BattleSkillKind::Special){auto& c=state.party[actor];c.recoveryQueue=c.recoveryCarry=c.recoveryMeter=0;}
         if(!performing&&cast->target&&policy.shape==TargetShape::Single&&*cast->target!=selected.front())
             menuMemory[actor].targetSlot=selected.front();
         presentSkill(actor,cast->id,selected,false);
@@ -379,12 +421,18 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
     auto& defender=state.units[target];
     const auto beforeHp=defender.hp;
     if(scratch.hit){
-        const DamageContext hit{actor,target,performing?DamageOrigin::DerivedAttack:DamageOrigin::NormalAttack,scratch.type};
+        const DamageContext hit{actor,target,performing?DamageOrigin::DerivedAttack:DamageOrigin::NormalAttack,scratch.type,false,
+                                performing?std::nullopt:std::optional<unsigned>{actingSerial}};
         resolvePhysicalDamage(hit,scratch);
         view.attackImpact(state,actor,target);
         bool defeated=change({target,scratch.damage,CombatChange::DamageHp});
         const auto lost=beforeHp-defender.hp;
         const bool survivedLethal=scratch.damage>=beforeHp&&defender.hp;
+        if(!performing&&lost&&unit.ally!=defender.ally){
+            const auto bonus=combat_traits::finishNormalAttack(state,rules.definitions(),actor,scratch.baseDamage);
+            if(bonus&&!defender.outOfFight()&&!survivedLethal)
+                defeated=applyElementalFollowUp(actor,target,bonus->element,bonus->baseDamage)||defeated;
+        }
         if(!performing&&!defender.outOfFight()&&!survivedLethal&&unit.ally!=defender.ally)
             defeated=resolveNormalAttackAftermath(hit,scratch.rawAttack)||defeated;
         const auto reflection=!unit.ally&&defender.ally?combat_arithmetic::percent(lost,rules.equipmentEffect(state.party[target],EquipmentPassive::Reflect)):0;
@@ -421,6 +469,17 @@ void OriginalBattle::resolvePhysicalDamage(const DamageContext& hit,AttackScratc
     modifiers.physicalDefensePercent=combat_traits::physicalDefenseBonus(state,rules.definitions(),random,hit.defender,elapsed);
     rules.damage(defender,defender.ally?&state.party[hit.defender]:nullptr,random.attack(),attack,0,state.ruleSet,modifiers);
     attack.damage=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,attack.damage);
+}
+bool OriginalBattle::applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount){
+    if(!amount||state.units[defender].outOfFight())return false;
+    const auto& caster=state.units[attacker];
+    const auto& target=state.units[defender];
+    const auto* character=target.ally?&state.party[defender]:nullptr;
+    const bool weakness=rules.spellAffinity(element,caster,target,character)==2;
+    const DamageContext hit{attacker,defender,DamageOrigin::ElementalFollowup,element,weakness};
+    amount=rules.elementalDamage(element,caster,target,character,amount,state.ruleSet);
+    amount=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,amount);
+    return change({defender,amount,CombatChange::DamageHp});
 }
 bool OriginalBattle::resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength){
     auto& target=state.units[hit.defender];
@@ -463,6 +522,7 @@ void OriginalBattle::finishAction(unsigned actor){
         if(pendingHurry){state.clock.hurry(*pendingHurry);pendingHurry.reset();}
         return;
     }
+    combat_traits::expireTacticMarks(state,actor);
     combat_traits::actionEnd(state,rules.definitions(),random,actor,elapsed,actingSerial,derivedActions);
     if(unit.ailment.has(CombatStatus::Poison)&&!unit.outOfFight()){
         if(unit.ailment.tick())change({actor,random.poisonDamage(),CombatChange::DamageHp});

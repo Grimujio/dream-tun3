@@ -20,7 +20,8 @@ bool OriginalCombatRules::escapeRoll(uint64_t level,uint64_t opponent,uint8_t pe
     return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
-    const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem,unsigned powerPercent) const {
+    const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem,unsigned powerPercent,
+    std::optional<uint64_t> itemPower) const {
     if(casterSlot>=8||!state.units[casterSlot].active)throw std::runtime_error("Inactive spell caster");
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell targets");
     const auto policy=skillTargetPolicy(skill);
@@ -37,8 +38,11 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
         auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem,state.ruleSet,
-                                  powerPercent);
-        for(unsigned i=0;i<targets.size();++i)if(amounts[i])result.changes.push_back({targets[i],amounts[i],operation==SkillOperation::Heal?CombatChange::HealHp:CombatChange::DamageHp});
+                                  powerPercent,itemPower);
+        if(operation==SkillOperation::ElementalDamage&&definition.element)result.baseElementalDamage=amounts.unsplit;
+        for(unsigned i=0;i<targets.size();++i)if(amounts.perTarget[i])
+            result.changes.push_back({targets[i],amounts.perTarget[i],
+                operation==SkillOperation::Heal?CombatChange::HealHp:CombatChange::DamageHp});
         return result;
     }
     if(operation==SkillOperation::NoEffect)return result; // Original semantic entry is RTS.

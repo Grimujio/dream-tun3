@@ -65,7 +65,7 @@ int main(int argc,char** argv){try{
         if(skill.operation==tt::SkillOperation::Heal&&skill.targets.shape==tt::TargetShape::Single){heal=skill.id;break;}
     check(heal,"No single-target healing skill");auto intelligence=base;intelligence.intelligence+=20;
     const auto doubleIntelligence=dressed(337,337);
-    check(rules.spellAmounts(heal,unit,&doubleIntelligence,{unit},{})==rules.spellAmounts(heal,unit,&intelligence,{unit},{}),"Spell kernel omitted second accessory");
+    check(rules.spellAmounts(heal,unit,&doubleIntelligence,{unit},{}).perTarget==rules.spellAmounts(heal,unit,&intelligence,{unit},{}).perTarget,"Spell kernel omitted second accessory");
     auto speed=base;speed.speed+=40;const auto doubleSpeed=dressed(340,340);
     check(rules.atbPeriod(&doubleSpeed,unit)==rules.atbPeriod(&speed,unit),"ATB speed omitted second accessory");
     const auto cloak=dressed(348,348);const auto period=rules.atbPeriod(&base,unit);

@@ -53,6 +53,8 @@ struct BattleFixtureSetup {
     bool attacksAlwaysMiss=false;
     unsigned enemyDefense=0;
     tt::EnemyDecision enemyAction=tt::EnemyDecision::Attack;
+    unsigned enemyElement=0;
+    unsigned enemyStartingMp=99;
 };
 
 struct Harness {
@@ -97,12 +99,15 @@ struct Harness {
     tt::CombatSetup prepare(const std::vector<tt::BattleParticipant>& source,uint32_t seed=0x5eed,
                             BattleFixtureSetup fixture={}){
         makeDeterministic(fixture.enemyHp);
-        for(auto& enemy:catalog->enemies)enemy.defense=fixture.enemyDefense;
+        for(auto& enemy:catalog->enemies){
+            enemy.defense=fixture.enemyDefense;
+            enemy.element=fixture.enemyElement;
+        }
         if(fixture.enemyAction!=tt::EnemyDecision::Attack){
             for(auto& enemy:catalog->enemies){
                 if(fixture.enemyAction==tt::EnemyDecision::Cast){
                     enemy.skills={30};
-                    enemy.maxMp=99;
+                    enemy.maxMp=fixture.enemyStartingMp;
                 }
                 catalog->enemyDecisions.at(enemy.aiGroup).assign(20,fixture.enemyAction);
             }
@@ -363,6 +368,272 @@ void recoveryModifiers(const tt::Content& content){
     expected[1]=runItem(itemBoosted,boostedBag);
     check(expected[0]==50&&expected[1]==100,"Recovery trait did not boost item healing by the configured amount");
     check(plainBag.quantity(1)==2&&boostedBag.quantity(1)==2,"Battle item healing consumed the wrong item count");
+}
+
+void healingSourcesAndDiscountedTactic(const tt::Content& content){
+    Harness fixture(content,false);
+    constexpr uint16_t healing=9202,discount=9203;
+    fixture.catalog->traits.push_back({healing,"Recovery fixture","Ally and tactic recovery",{
+        traitEffect(Event::HealCast,Effect::AllyHealthRecovery,30,50),
+        traitEffect(Event::HealCast,Effect::TacticHealthRecovery,20)}});
+    fixture.catalog->traits.push_back(trait(discount,Event::TacticCost,Effect::TacticMpReduction,30));
+    fixture.bind(1,{healing,discount});
+    auto healer=fixture.rules.createCharacter(1);
+    healer.tactics={1,30};
+    const auto normal=fixture.rules.skill(30).mpCost;
+    const auto reduced=unsigned(tt::combat_arithmetic::reduced(normal,30));
+    check(reduced<normal,"Discount test needs a tactic with a reducible MP cost");
+    healer.mp=reduced;
+    auto ally=fixture.rules.createCharacter(5);
+    const auto threshold=ally.maxHp/2;
+    BattleFixtureSetup initial;
+    initial.enemyAction=tt::EnemyDecision::Wait;
+    const auto evaluate=[&](uint64_t hp,tt::RecoverySource source,tt::RecoveryResource resource,unsigned target){
+        ally.hp=hp;
+        auto state=fixture.prepare({{healer,0,false},{ally,1,false}},0x5eed,initial);
+        tt::CombatRandom random;
+        uint64_t amount=100;
+        tt::combat_traits::recoveryBoost(state,fixture.rules.definitions(),random,{0,target,source,resource},0,amount);
+        return amount;
+    };
+    using Source=tt::RecoverySource;
+    using Resource=tt::RecoveryResource;
+    check(evaluate(threshold,Source::Spell,Resource::Health,1)==180&&
+          evaluate(threshold+1,Source::Spell,Resource::Health,1)==156&&
+          evaluate(threshold,Source::Item,Resource::Health,1)==150&&
+          evaluate(threshold,Source::Special,Resource::Health,1)==150&&
+          evaluate(threshold,Source::Item,Resource::Mana,1)==100,
+          "Recovery bonuses used the wrong HP threshold, source or resource");
+    check(evaluate(threshold,Source::Item,Resource::Health,0)==100,
+          "Ally-only recovery boosted the caster's own treatment");
+
+    const auto hp=fixture.enemyHp();
+    bool submitted=false;
+    fixture.run([&]{
+        const auto& battle=fixture.battle;
+        const auto ready=battle.readyAllies();
+        if(!submitted&&std::find(ready.begin(),ready.end(),0u)!=ready.end()){
+            const auto choices=battle.availableCommands(0);
+            check(std::any_of(choices.tactics.begin(),choices.tactics.end(),[&](const tt::BattleSkillChoice& choice){
+                return choice.id==30&&choice.cost==reduced;
+            }),"The tactic menu omitted an affordable discounted spell");
+            submitted=fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,30,4}});
+        }
+        return submitted&&fixture.enemyHp()<hp;
+    });
+    check(fixture.battle.state.units[0].mp==0,"Tactic execution used a different cost than the menu");
+
+    Harness enemyCaster(content,false);
+    enemyCaster.singleFormation();
+    enemyCaster.catalog->traits.push_back(trait(discount,Event::TacticCost,Effect::TacticMpReduction,30));
+    for(const auto& enemy:enemyCaster.catalog->enemies)enemyCaster.catalog->enemyTraits[enemy.id]={discount};
+    BattleFixtureSetup opponent;
+    opponent.enemyAction=tt::EnemyDecision::Cast;
+    opponent.enemyStartingMp=reduced;
+    enemyCaster.prepare({{enemyCaster.rules.createCharacter(5),0,false}},0x5eed,opponent);
+    enemyCaster.run([&]{return enemyCaster.battle.state.units[4].mp==0;},4000,
+                    "Enemy AI did not choose the tactic affordable only through its discount");
+}
+
+void woundConsumedByEffectiveTreatment(const tt::Content& content){
+    constexpr uint16_t wound=9204;
+    Harness fixture(content,false);
+    auto effect=traitEffect(Event::AttackLanded,Effect::Wound,35);
+    effect.maxUses=1;
+    fixture.catalog->traits.push_back({wound,"Wound fixture","Next effective HP treatment",{effect}});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={wound};
+    fixture.singleFormation();
+    auto hero=fixture.rules.createCharacter(4);
+    hero.hp=hero.maxHp/2;
+    fixture.prepare({{hero,0,false}});
+    const auto& battle=fixture.battle;
+    fixture.run([&]{return battle.state.traitsFor(0).nextHealthRecoveryReduction==35;});
+    auto trial=battle.state;
+    tt::CombatRandom random;
+    uint64_t mana=100;
+    tt::combat_traits::recoveryBoost(trial,fixture.rules.definitions(),random,
+        {0,0,tt::RecoverySource::Item,tt::RecoveryResource::Mana},0,mana);
+    tt::combat_traits::healthRecoveryCompleted(trial,fixture.rules.definitions(),random,
+        {0,0,tt::RecoverySource::Item,tt::RecoveryResource::Health},0,0);
+    check(mana==100&&trial.traitsFor(0).nextHealthRecoveryReduction==35,
+          "Mana restoration or a zero-healing event consumed the wound");
+
+    tt::OriginalInventory bag(content);
+    tt::test::installInventorySlots(bag,{{0,{1,2}}});
+    fixture.battle.bindInventory(bag);
+    const auto heal=[&](unsigned expected){
+        bool queued=false;
+        auto before=battle.state.units[0].hp;
+        uint64_t observed=0;
+        fixture.run([&]{
+            const auto hp=battle.state.units[0].hp;
+            if(queued&&hp>before){observed=hp-before;return true;}
+            before=hp;
+            if(!queued&&!battle.readyAllies().empty())queued=fixture.battle.commandItem(0,0,bag.referenceAt(0));
+            return false;
+        });
+        check(observed==expected,"Treatment recovered an incorrect amount with the wound state");
+    };
+    heal(unsigned(tt::combat_arithmetic::reduced(50,35)));
+    check(battle.state.traitsFor(0).nextHealthRecoveryReduction==0,"Effective HP treatment left the wound active");
+    heal(50);
+}
+
+void activeTeamDamageAfterTreatment(const tt::Content& content){
+    constexpr uint16_t leadership=9205;
+    Harness fixture(content,false);
+    fixture.doubleFormation();
+    fixture.catalog->traits.push_back({leadership,"Leadership fixture","Living aura and two attacks after treatment",{
+        traitEffect(Event::AllyActiveAttack,Effect::TeamActiveDamage,18),
+        traitEffect(Event::EffectiveAllyTreatment,Effect::HealAttackBoost,30,2)}});
+    fixture.bind(1,{leadership});
+    auto healer=fixture.rules.createCharacter(1);
+    healer.tactics={1};
+    auto friendInNeed=fixture.rules.createCharacter(5);
+    friendInNeed.hp/=2;
+    BattleFixtureSetup initial;
+    initial.enemyAction=tt::EnemyDecision::Wait;
+    fixture.prepare({{healer,0,false},{friendInNeed,1,false}},0x5eed,initial);
+    bool queued=false;
+    fixture.run([&]{
+        const auto ready=fixture.battle.readyAllies();
+        if(!queued&&std::find(ready.begin(),ready.end(),0u)!=ready.end())
+            queued=fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}});
+        return queued&&fixture.battle.state.units[1].hp>friendInNeed.hp;
+    });
+    auto observedBattle=fixture.battle.state;
+    tt::CombatRandom random;
+    const auto resolve=[&](unsigned attacker,unsigned target,std::optional<unsigned> serial){
+        const tt::DamageContext hit{attacker,target,tt::DamageOrigin::Tactic,5,false,serial};
+        return tt::combat_traits::settleDamage(observedBattle,fixture.rules.definitions(),random,hit,0,1000);
+    };
+    check(observedBattle.traitsFor(1).attackBoost.remainingAttacks==2&&resolve(1,4,std::nullopt)==1000,
+          "Effective treatment failed to grant two attacks or a derived cast spent the bonus");
+    check(resolve(1,4,1)==1480&&resolve(1,5,1)==1480&&resolve(1,4,2)==1480&&
+          resolve(1,4,3)==1180&&resolve(0,4,4)==1000,
+          "Team and treatment bonuses did not add or expired once per target instead of per action");
+}
+
+void intelligenceBoostsGroupAttackItem(const tt::Content& content){
+    constexpr uint16_t strategy=9206;
+    constexpr unsigned groupItem=27;
+    Harness fixture(content,false);
+    fixture.doubleFormation();
+    auto tactic=traitEffect(Event::DamageDealt,Effect::DamagePercent,5);
+    tactic.damageFilter=tt::DamageFilter::Tactic;
+    fixture.catalog->traits.push_back({strategy,"Item strategy fixture","Enhance the total item power before splitting",{
+        traitEffect(Event::AttackItemPower,Effect::ItemAttackPower,30,100),tactic}});
+    fixture.bind(4,{strategy});
+    const auto scholar=fixture.rules.createCharacter(4);
+    BattleFixtureSetup initial;
+    initial.enemyAction=tt::EnemyDecision::Wait;
+    fixture.prepare({{scholar,0,false}},0x5eed,initial);
+    const auto itemSkill=fixture.rules.battleItem(groupItem)->skill;
+    const auto base=fixture.rules.skill(itemSkill).offensivePower;
+    const auto intelligence=tt::combat_arithmetic::adjusted(scholar.intelligence,
+        fixture.rules.equipmentStats(scholar).intelligence,fixture.battle.state.ruleSet);
+    const auto expected=(base+tt::combat_arithmetic::percent(base,30)+intelligence)/2;
+    tt::OriginalInventory bag(content);
+    tt::test::installInventorySlots(bag,{{0,{groupItem,1}}});
+    fixture.battle.bindInventory(bag);
+    bool submitted=false;
+    const auto before=fixture.enemyHp();
+    fixture.run([&]{
+        if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battle.commandItem(0,4,bag.referenceAt(0));
+        return submitted&&fixture.enemyHp(5)<before;
+    });
+    check(before-fixture.enemyHp(4)==expected&&before-fixture.enemyHp(5)==expected&&
+          fixture.battle.state.units[0].mp==scholar.mp&&bag.quantity(groupItem)==0,
+          "Item power was not split once, used the tactic bonus or spent the wrong resources");
+}
+
+void tacticMarkExpiresOnMarkedAction(const tt::Content& content){
+    constexpr uint16_t insight=9207;
+    for(const bool useItem:{false,true}){
+        Harness fixture(content,false);
+        fixture.doubleFormation();
+        fixture.catalog->traits.push_back(trait(insight,Event::OffensiveActionHit,Effect::WeakenNextTactic,20));
+        fixture.bind(4,{insight});
+        auto scholar=fixture.rules.createCharacter(4);
+        scholar.tactics={33};
+        BattleFixtureSetup initial;
+        initial.enemyAction=tt::EnemyDecision::Wait;
+        fixture.prepare({{scholar,0,false}},0x5eed,initial);
+        tt::OriginalInventory bag(content);
+        tt::test::installInventorySlots(bag,{{0,{27,1}}});
+        fixture.battle.bindInventory(bag);
+        bool queued=false;
+        fixture.run([&]{
+            if(!queued&&!fixture.battle.readyAllies().empty())
+                queued=useItem?fixture.battle.commandItem(0,4,bag.referenceAt(0)):
+                    fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,33,4}});
+            return fixture.battle.state.traitsFor(0).markedOpponent.has_value();
+        });
+        auto trial=fixture.battle.state;
+        const auto mark=*trial.traitsFor(0).markedOpponent;
+        check(mark.target==4&&mark.reduction==20&&fixture.enemyHp(5)<initial.enemyHp,
+              "The offensive group action did not mark exactly its first surviving hit");
+        tt::CombatRandom random;
+        const auto resolve=[&](unsigned attacker,tt::DamageOrigin origin,std::optional<unsigned> serial){
+            return tt::combat_traits::settleDamage(trial,fixture.rules.definitions(),random,
+                {attacker,0,origin,5,false,serial},0,1000);
+        };
+        check(resolve(4,tt::DamageOrigin::Tactic,1)==800&&resolve(5,tt::DamageOrigin::Tactic,1)==1000&&
+              resolve(4,tt::DamageOrigin::NormalAttack,1)==1000&&resolve(4,tt::DamageOrigin::Tactic,std::nullopt)==1000,
+              "The mark modified a different combatant, attack kind or derived action");
+        tt::combat_traits::markOffensiveTarget(trial,fixture.rules.definitions(),random,0,5,0);
+        check(resolve(4,tt::DamageOrigin::Tactic,1)==1000&&resolve(5,tt::DamageOrigin::Tactic,1)==800,
+              "A new hit did not replace the original marked opponent");
+        fixture.run([&]{return !fixture.battle.state.traitsFor(0).markedOpponent;});
+    }
+}
+
+void elementalAttackExchange(const tt::Content& content){
+    constexpr uint16_t exchange=9208,elementBonus=9209;
+    Harness fixture(content,false);
+    fixture.doubleFormation();
+    fixture.catalog->traits.push_back(trait(exchange,Event::ActionMemory,Effect::ExchangeAttackElement,25,25));
+    fixture.catalog->traits.push_back(trait(elementBonus,Event::DamageDealt,Effect::ElementalDamage,10,15));
+    fixture.bind(8,{exchange,elementBonus});
+    auto jiangWei=fixture.rules.createCharacter(8);
+    jiangWei.tactics={33};
+    const auto& skill=fixture.rules.skill(33);
+    fixture.catalog->elementalDefense[0][skill.element-1]=2;
+    BattleFixtureSetup initial;
+    initial.enemyAction=tt::EnemyDecision::Wait;
+    initial.enemyElement=1;
+    const auto setup=fixture.prepare({{jiangWei,0,false}},0x5eed,initial);
+    const auto base=fixture.rules.spellAmounts(33,setup.units[0],&setup.party[0],{setup.units[4],setup.units[5]},{},
+                                               false,setup.ruleSet).unsplit;
+    const auto withWeakness=[&](uint64_t amount){
+        const auto resisted=tt::combat_arithmetic::boosted(amount,30,setup.ruleSet);
+        return resisted+tt::combat_arithmetic::percent(resisted,25);
+    };
+    const auto attack=[&](bool cast){
+        bool queued=false;
+        const std::array<uint64_t,2> before{{fixture.enemyHp(4),fixture.enemyHp(5)}};
+        fixture.run([&]{
+            if(!queued&&!fixture.battle.readyAllies().empty())
+                queued=cast?fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,33,4}}):
+                    fixture.battleCommand(0,4);
+            return queued&&fixture.enemyHp()<before[0]&&fixture.battle.actionStage()==tt::BattleActionStage::Idle;
+        });
+        return std::array<uint64_t,2>{before[0]-fixture.enemyHp(4),before[1]-fixture.enemyHp(5)};
+    };
+    const auto first=attack(true);
+    const auto& traits=fixture.battle.state.traitsFor(0);
+    check(traits.storedTactic&&traits.storedTactic->baseDamage==base&&traits.storedTactic->element==skill.element&&
+          first[0]==withWeakness(base/2)&&first[1]==first[0],
+          "The stored tactic included final affinity, trait damage or the group divisor");
+    const auto normal=attack(false);
+    const auto normalBase=traits.storedNormalDamage;
+    check(!traits.storedTactic&&normalBase&&
+          normal[0]==normalBase+withWeakness(tt::combat_arithmetic::percent(base,25))&&normal[1]==0,
+          "The follow-up on a normal attack reused final damage or applied the bonus more than once");
+    const auto group=attack(true);
+    const auto expected=withWeakness(base/2)+withWeakness(tt::combat_arithmetic::percent(normalBase,25)/2);
+    check(traits.storedNormalDamage==0&&group[0]==expected&&group[1]==expected,
+          "The stored normal damage was not consumed and split once before elemental settlement");
 }
 
 void openingStrike(const tt::Content& content){
@@ -884,7 +1155,7 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
     const auto setup=spell.prepare({{hero,0,false}},0x5eed,initial);
     const auto amount=[&](unsigned power){
         const auto raw=spell.rules.spellAmounts(30,setup.units[4],nullptr,{setup.units[0]},{setup.party[0]},false,
-                                               setup.ruleSet,power).front();
+                                               setup.ruleSet,power).perTarget.front();
         return tt::combat_arithmetic::reduced(raw,20);
     };
     unsigned hits=0;
@@ -1169,6 +1440,12 @@ int main(int argc,char** argv){try{
     attackModifiers(content);
     accuracyAndPierce(content);
     recoveryModifiers(content);
+    healingSourcesAndDiscountedTactic(content);
+    woundConsumedByEffectiveTreatment(content);
+    activeTeamDamageAfterTreatment(content);
+    intelligenceBoostsGroupAttackItem(content);
+    tacticMarkExpiresOnMarkedAction(content);
+    elementalAttackExchange(content);
     openingStrike(content);
     characterTraitUnlock(content);
     enemyThirdTrait(content);
