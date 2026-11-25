@@ -515,12 +515,13 @@ void OriginalBattle::stepAttack(unsigned actor){
         }
         return;
     }
-    case BattleActionStage::SwingEnd:
-        if(reached(BattleCue::AttackClipComplete,actor)){
-            view.pose(state,actor,"idle");
-            enterActionStage(BattleActionStage::Recoil);
-        }
+    case BattleActionStage::SwingEnd:{
+        const auto clip=playback().feedback(BattleCue::AttackClipComplete,state,actor);
+        if(clip==BattleFeedback::Pending)return;
+        if(clip!=BattleFeedback::Interrupted)view.pose(state,actor,"idle");
+        enterActionStage(BattleActionStage::Recoil);
         return;
+    }
     default:throw std::logic_error("Invalid attack presentation stage");
     }
 }

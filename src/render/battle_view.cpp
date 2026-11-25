@@ -203,7 +203,11 @@ BattleFeedback OriginalBattleView::feedback(BattleCue cue,const CombatSetup& set
         if(signalCounts.at(actor)&&finishesAttackClip(setup,actor))return BattleFeedback::FollowThrough;
         reached=signalCounts.at(actor)>0;
         break;
-    case BattleCue::AttackClipComplete:reached=stopped.at(actor);break;
+    case BattleCue::AttackClipComplete:
+        // A hit reaction can replace the attack pose before its last frame.
+        if(modes.at(actor)!="attack")return BattleFeedback::Interrupted;
+        reached=stopped.at(actor);
+        break;
     case BattleCue::RecoilComplete:reached=!hurtPending.at(actor)&&!hurtTicks.at(actor);break;
     case BattleCue::SkillImpact:reached=!skillEffectActive();break;
     case BattleCue::EffectsComplete:reached=!busy();break;

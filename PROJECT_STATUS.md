@@ -10,6 +10,7 @@
 
 ## 当前构建与验证
 
+- 姜维混乱后攻击自己时，受击动作中断攻击动画，战斗继续处理受击和回位。姜维 50 级单人遭遇战的隔离夹具在修复前稳定卡在攻击收招，修复后验证自击只扣血一次且行动完成。Windows 客户端构建成功，定向 CTest 5/5 通过（`battle_session_domain`、`battle_interaction`、`battle_traits`、`status_random`、`equipment_effect`）；未执行完整 CTest 或发布检查。验证工作树输入指纹 `9a303cb10d5262845fbbd2d4fb308e2326fb4759b82fe2cf13699e6b86d17fb0`，资源内容 ID `efd4a5d94c62581cebeadf7b217aafa969745744f6b7c90c30a02e812616366e`。
 - 资源构建通过 `resource_build.py validate`，共 4,615 项；内容 ID `efd4a5d94c62581cebeadf7b217aafa969745744f6b7c90c30a02e812616366e`，源 ID `cf4581d0a79a2ec47fde3dd77465ba12e096bfabe03c9326457a19fb8ddbc1d7`。
 - 人物装备变更统一由 `PartyRoster` 的候选事务完成；`Economy` 通过人物领域接口查询并消耗已装备坐骑，不再直接修改人物装备数组。库存恢复拒绝单格数量大于 99 的候选。
 - 装备菜单候选属性通过 `WorldSession::equipmentPreview` 读取，渲染层不再复制人物记录或写入装备槽。
