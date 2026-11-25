@@ -52,6 +52,7 @@ struct BattleFixtureSetup {
     unsigned allyPeriod=0,allyDelay=0;
     bool attacksAlwaysMiss=false;
     unsigned enemyDefense=0;
+    tt::EnemyDecision enemyAction=tt::EnemyDecision::Attack;
 };
 
 struct Harness {
@@ -97,6 +98,15 @@ struct Harness {
                             BattleFixtureSetup fixture={}){
         makeDeterministic(fixture.enemyHp);
         for(auto& enemy:catalog->enemies)enemy.defense=fixture.enemyDefense;
+        if(fixture.enemyAction!=tt::EnemyDecision::Attack){
+            for(auto& enemy:catalog->enemies){
+                if(fixture.enemyAction==tt::EnemyDecision::Cast){
+                    enemy.skills={30};
+                    enemy.maxMp=99;
+                }
+                catalog->enemyDecisions.at(enemy.aiGroup).assign(20,fixture.enemyAction);
+            }
+        }
         if(fixture.attacksAlwaysMiss)
             for(auto& row:catalog->accuracy.hit)std::fill(row.begin(),row.end(),0);
         auto participants=source;
@@ -488,6 +498,31 @@ void guardAndTwoTraits(const tt::Content& content){
           "Both configured traits should activate for exactly one character");
 }
 
+void conditionalGuard(const tt::Content& content){
+    Harness fixture(content);
+    constexpr uint16_t rescue=9502;
+    auto guard=traitEffect(Event::AttackResolving,Effect::GuardSubstitute,30,40,0);
+    guard.lowHpGuardProbability=100;
+    fixture.catalog->traits.push_back({rescue,"Guard fixture","Protect a low-health ally",{guard}});
+    fixture.bind(5,{rescue});
+    auto ally=fixture.rules.createCharacter(1);
+    auto protector=fixture.rules.createCharacter(5);
+    const auto targetAtMost=tt::combat_arithmetic::percent(ally.maxHp,30);
+    const auto protectorMinimum=tt::combat_arithmetic::percent(protector.maxHp,40);
+    const auto protectedCombatant=[&](uint64_t allyHp,uint64_t protectorHp){
+        ally.hp=allyHp;
+        protector.hp=protectorHp;
+        auto setup=fixture.prepare({{ally,0,false},{protector,1,false}});
+        tt::DamageModifiers modifiers;
+        tt::CombatRandom random;
+        return tt::combat_traits::resolveAttack(setup,fixture.rules.definitions(),random,4,0,0,modifiers);
+    };
+    check(protectedCombatant(targetAtMost,protectorMinimum+1)==1&&
+          protectedCombatant(targetAtMost+1,protectorMinimum+1)==0&&
+          protectedCombatant(targetAtMost,protectorMinimum)==0,
+          "Guard did not respect the protected ally's inclusive HP and the protector's exclusive HP thresholds");
+}
+
 void elementMemory(const tt::Content& content){
     Harness plain(content,false),enchanted(content,false);
     enchanted.catalog->traits.push_back(trait(9600,tt::TraitEvent::ActionStart,tt::TraitEffectKind::ElementEnchant,100));
@@ -546,6 +581,160 @@ void groupSpellMemory(const tt::Content& content){
     check(memory.targets[0]==4&&memory.targets[1]==5,"Group spell memory lost target ownership");
 }
 
+void followUpReplacesDefeatedTarget(const tt::Content& content){
+    constexpr uint16_t followUp=9680;
+    Harness fixture(content);
+    fixture.doubleFormation();
+    auto extra=traitEffect(Event::AttackLanded,Effect::ComboStrike,100);
+    extra.replaceDefeatedTarget=true;
+    fixture.catalog->traits.push_back({followUp,"Follow-up fixture","Retarget a defeated opponent",{extra}});
+    fixture.bind(2,{followUp});
+    BattleFixtureSetup initial;
+    initial.enemyHp=1;
+    const auto guanYu=fixture.character(2);
+    check(guanYu.level==5000,"Follow-up fixture uses level-5000 Guan Yu");
+    fixture.prepare({{guanYu,0,false}},0x5eed,initial);
+    const auto& enemy=fixture.rules.enemy(fixture.battle.state.units[4].enemyId);
+    bool submitted=false;
+    fixture.run([&]{
+        if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+        return fixture.battle.phase==tt::BattlePhase::Victory;
+    },4000,"Follow-up did not defeat the second opponent after the original target fell");
+    const auto& battle=fixture.battle;
+    check(submitted&&battle.actionsCompleted==1&&battle.xpReward==2ull*enemy.xpReward&&
+          battle.goldReward==2u*enemy.goldReward,"Two opponents did not settle once in the same main action");
+    check(battle.state.traitsFor(0).activations(followUp,Event::AttackLanded,Effect::ComboStrike)==1,
+          "A follow-up attack triggered another follow-up");
+}
+
+void splashAfterFollowUp(const tt::Content& content){
+    constexpr uint16_t cleave=9684,followUp=9685,stubborn=9686;
+    Harness fixture(content);
+    auto extra=traitEffect(Event::AttackLanded,Effect::ComboStrike,100);
+    extra.replaceDefeatedTarget=true;
+    auto survive=traitEffect(Event::LethalDamage,Effect::SurviveLethalDamage,1);
+    survive.maxUses=1;
+    fixture.catalog->traits.push_back(trait(cleave,Event::AttackLanded,Effect::SplashAttack,50,2));
+    fixture.catalog->traits.push_back({followUp,"Follow-up fixture","Replace defeated target",{extra}});
+    fixture.catalog->traits.push_back({stubborn,"Survival fixture","First fatal hit",{survive}});
+    for(auto& encounter:fixture.catalog->formations){
+        if(encounter.kind!=0||encounter.members.empty())continue;
+        const auto primary=encounter.members.front();
+        auto secondary=primary;
+        secondary.enemy=7;
+        encounter.members={primary,secondary,secondary};
+        fixture.catalog->enemyTraits[secondary.enemy]={stubborn};
+    }
+    fixture.bind(2,{cleave,followUp});
+    BattleFixtureSetup initial;
+    initial.enemyHp=1;
+    const auto guanYu=fixture.character(2);
+    check(guanYu.level==5000,"Splash fixture uses level-5000 Guan Yu");
+    fixture.prepare({{guanYu,0,false}},0x5eed,initial);
+    bool submitted=false,sawFirstSplash=false;
+    fixture.run([&]{
+        if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+        const auto& battle=fixture.battle;
+        if(battle.state.units[4].down()&&battle.state.units[5].hp==1&&battle.state.units[6].hp==1)
+            sawFirstSplash=battle.state.traitsFor(5).activations(stubborn,Event::LethalDamage,Effect::SurviveLethalDamage)==1&&
+                           battle.state.traitsFor(6).activations(stubborn,Event::LethalDamage,Effect::SurviveLethalDamage)==1;
+        return battle.phase==tt::BattlePhase::Victory;
+    });
+    const auto& battle=fixture.battle;
+    const auto& traits=battle.state.traitsFor(0);
+    check(sawFirstSplash&&battle.actionsCompleted==1&&
+          traits.activations(cleave,Event::AttackLanded,Effect::SplashAttack)==2&&
+          traits.activations(followUp,Event::AttackLanded,Effect::ComboStrike)==1,
+          "Splash was limited by main HP, recursed, or failed to trigger on the follow-up");
+}
+
+void splashUsesEachTargetsDefense(const tt::Content& content){
+    constexpr uint16_t splash=9687,armor=9688;
+    Harness fixture(content);
+    fixture.catalog->traits.push_back(trait(splash,Event::AttackLanded,Effect::SplashAttack,50,2));
+    fixture.catalog->traits.push_back(trait(armor,Event::PhysicalDefense,Effect::PhysicalDefensePercent,100));
+    for(auto& encounter:fixture.catalog->formations){
+        if(encounter.kind!=0||encounter.members.empty())continue;
+        const auto primary=encounter.members.front();
+        auto protectedTarget=primary;
+        protectedTarget.enemy=7;
+        encounter.members={primary,primary,protectedTarget};
+    }
+    fixture.catalog->enemyTraits[7]={armor};
+    fixture.bind(2,{splash});
+    BattleFixtureSetup initial;
+    initial.enemyDefense=100;
+    fixture.prepare({{fixture.character(2),0,false}},0x5eed,initial);
+    bool submitted=false;
+    fixture.run([&]{
+        if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+        return fixture.enemyHp(6)<initial.enemyHp;
+    });
+    const auto primaryLoss=initial.enemyHp-fixture.enemyHp(4);
+    const auto unarmoredLoss=initial.enemyHp-fixture.enemyHp(5);
+    const auto armoredLoss=initial.enemyHp-fixture.enemyHp(6);
+    check(unarmoredLoss==(primaryLoss+100)/2-100&&armoredLoss+100==unarmoredLoss,
+          "Splash used the primary attack's settled HP loss or skipped the secondary target's defense");
+}
+
+void derivedAttackPower(const tt::Content& content){
+    const auto run=[&](unsigned power){
+        Harness fixture(content);
+        fixture.singleFormation();
+        fixture.catalog->traits.push_back(trait(9681,Event::AttackLanded,Effect::ComboStrike,power));
+        fixture.bind(1,{9681});
+        fixture.prepare({{fixture.character(),0,false}});
+        bool submitted=false;
+        std::vector<uint64_t> losses;
+        auto previousHp=fixture.enemyHp();
+        fixture.run([&]{
+            if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+            if(const auto hp=fixture.enemyHp();hp<previousHp){
+                losses.push_back(previousHp-hp);
+                previousHp=hp;
+            }
+            return losses.size()==2&&fixture.battle.actionStage()==tt::BattleActionStage::Idle;
+        });
+        check(fixture.battle.state.traitsFor(0).activations(9681,Event::AttackLanded,Effect::ComboStrike)==1,
+              "Power fixture triggered more than one follow-up");
+        return losses;
+    };
+    const auto full=run(100),reduced=run(60);
+    check(full[0]==reduced[0]&&reduced[1]==tt::combat_arithmetic::percent(full[1],60),
+          "Derived attack power affected the main attack or failed to scale the follow-up");
+}
+
+void firstLethalHit(const tt::Content& content){
+    constexpr uint16_t stubborn=9683;
+    Harness fixture(content);
+    fixture.singleFormation();
+    auto protect=traitEffect(Event::LethalDamage,Effect::SurviveLethalDamage,1);
+    protect.maxUses=1;
+    fixture.catalog->traits.push_back({stubborn,"Survival fixture","First fatal hit",{protect}});
+    for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={stubborn};
+    BattleFixtureSetup initial;
+    initial.enemyHp=5;
+    const auto zhangFei=fixture.character(3);
+    check(zhangFei.level==5000,"Lethal-hit fixture uses level-5000 Zhang Fei");
+    fixture.prepare({{zhangFei,0,false}},0x5eed,initial);
+    const auto strikeUntil=[&](auto reached){
+        bool queued=false;
+        fixture.run([&]{
+            if(!queued&&!fixture.battle.readyAllies().empty())queued=fixture.battleCommand(0,4);
+            return queued&&reached();
+        });
+    };
+    strikeUntil([&]{return fixture.enemyHp()==1&&fixture.battle.actionStage()==tt::BattleActionStage::Idle;});
+    const auto& battle=fixture.battle;
+    check(battle.xpReward==0&&battle.goldReward==0&&battle.phase==tt::BattlePhase::Running&&
+          battle.state.traitsFor(4).activations(stubborn,Event::LethalDamage,Effect::SurviveLethalDamage)==1,
+          "First lethal attack did not preserve the opponent with no rewards");
+    strikeUntil([&]{return battle.phase==tt::BattlePhase::Victory;});
+    const auto& enemy=fixture.rules.enemy(battle.state.units[4].enemyId);
+    check(battle.xpReward==enemy.xpReward&&battle.goldReward==enemy.goldReward&&battle.state.units[4].down(),
+          "Defeat after lethal protection did not settle the opponent once");
+}
+
 void postDamageEffects(const tt::Content& content){
     Harness lifesteal(content),reflection(content);
     lifesteal.catalog->traits.push_back(trait(9700,tt::TraitEvent::AttackLanded,tt::TraitEffectKind::LifestealPercent,50));
@@ -583,6 +772,140 @@ void postDamageEffects(const tt::Content& content){
     check(reflectedBefore-reflection.enemyHp()==taken/2,"Trait reflection did not return half of the received loss");
     check(reflection.battle.state.traitsFor(4).activations(9702,Event::DamageTaken,Effect::DamagePercent)==0,
           "Independent reflection triggered physical or tactic reduction");
+
+    Harness capped(content);
+    capped.catalog->traits.push_back(trait(9703,Event::AttackReceived,Effect::ReflectPercent,10,15));
+    for(const auto& enemy:capped.catalog->enemies)capped.catalog->enemyTraits[enemy.id]={9703};
+    const auto attacker=capped.character();
+    auto prepared=capped.prepare({{attacker,0,false}});
+    uint64_t reflected=0;
+    std::vector<tt::DerivedAction> requests;
+    tt::CombatRandom random;
+    tt::combat_traits::attackReceived(prepared,capped.rules.definitions(),random,4,0,attacker.maxHp*2,
+                                    tt::StrikeOrigin::ActiveAttack,0,1,reflected,requests);
+    check(reflected==tt::combat_arithmetic::percent(attacker.maxHp,15)&&requests.empty(),
+          "Physical reflection exceeded its attacker maximum HP cap");
+}
+
+void rendingAttack(const tt::Content& content){
+    constexpr uint16_t rend=9689,stubborn=9690;
+    const auto hit=[](Harness& fixture,uint64_t targetHp){
+        fixture.singleFormation();
+        BattleFixtureSetup initial;
+        initial.enemyHp=targetHp;
+        const auto hero=fixture.character(3);
+        check(hero.level==5000,"Rending attack fixture uses level-5000 Zhang Fei");
+        fixture.prepare({{hero,0,false}},0x5eed,initial);
+        bool submitted=false;
+        fixture.run([&]{
+            if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+            return submitted&&fixture.enemyHp()<targetHp;
+        });
+        return fixture.enemyHp();
+    };
+    const auto bind=[&](Harness& fixture){
+        fixture.catalog->traits.push_back({rend,"Rending fixture","Capped follow-on and low-health execution",{
+            traitEffect(Event::PrimaryAttackSettled,Effect::RemainingHpDamage,3,2),
+            traitEffect(Event::PrimaryAttackSettled,Effect::ExecuteLowHpTarget,10,8)}});
+        fixture.bind(3,{rend});
+    };
+    Harness baseline(content),capped(content),normal(content),story(content),protectedTarget(content);
+    constexpr uint64_t highHp=1000000000;
+    const auto primary=highHp-hit(baseline,highHp);
+    bind(capped);
+    const auto hero=capped.character(3);
+    const auto strength=hero.strength+capped.rules.equipmentStats(hero).attack;
+    check(hit(capped,highHp)==highHp-primary-strength*2,"Remaining-HP bonus did not stop at twice total strength");
+    const auto woundedHp=primary+primary/20;
+    bind(normal);
+    check(hit(normal,woundedHp)==0,"Execution did not resolve below both thresholds");
+    bind(story);
+    for(const auto& enemy:story.catalog->enemies)story.catalog->storySpecialEnemies.insert(enemy.id);
+    const auto remaining=woundedHp-primary;
+    check(hit(story,woundedHp)==remaining-remaining*3/100,
+          "A story-special enemy was executed or lost its ordinary remaining-HP damage");
+    auto thresholdFixture=story.battle.state;
+    auto unprotectedCatalog=*story.catalog;
+    unprotectedCatalog.storySpecialEnemies.clear();
+    const auto afterBonus=story.enemyHp();
+    const auto minimumStrength=(afterBonus+7)/8;
+    tt::CombatRandom random;
+    check(!tt::combat_traits::executeAfterNormalAttack(thresholdFixture,unprotectedCatalog,random,0,4,minimumStrength-1,0)&&
+          tt::combat_traits::executeAfterNormalAttack(thresholdFixture,unprotectedCatalog,random,0,4,minimumStrength,0),
+          "Execution did not enforce the eight-times-strength threshold");
+    auto healthyTarget=capped.battle.state;
+    check(!tt::combat_traits::executeAfterNormalAttack(healthyTarget,capped.rules.definitions(),random,0,4,
+          std::numeric_limits<uint64_t>::max(),0),"Execution ignored the maximum HP threshold");
+    bind(protectedTarget);
+    auto survive=traitEffect(Event::LethalDamage,Effect::SurviveLethalDamage,1);
+    survive.maxUses=1;
+    protectedTarget.catalog->traits.push_back({stubborn,"Survival fixture","First lethal attack",{survive}});
+    for(const auto& enemy:protectedTarget.catalog->enemies)protectedTarget.catalog->enemyTraits[enemy.id]={stubborn};
+    check(hit(protectedTarget,woundedHp)==1&&protectedTarget.battle.xpReward==0,
+          "Execution skipped first-lethal protection or credited rewards early");
+}
+
+void defenseBonusAndRepeatedTactic(const tt::Content& content){
+    constexpr uint16_t dragon=9691,repeat=9692;
+    Harness baseline(content),modified(content),spell(content,false);
+    const auto bindDragon=[&](Harness& fixture){
+        fixture.catalog->traits.push_back({dragon,"Defense fixture","Direct reduction, extra hit and counter damage",{
+            traitEffect(Event::DamageTaken,Effect::DamagePercent,-20),
+            traitEffect(Event::PrimaryAttackSettled,Effect::DefenseAttackBonus,25),
+            traitEffect(Event::DirectDamageReceived,Effect::DefenseReflection,60)}});
+        fixture.bind(5,{dragon});
+    };
+    const auto hero=baseline.rules.createCharacter(5);
+    const auto totalDefense=baseline.rules.totalDefense(hero,tt::CombatRuleSet::LegacyCompatible);
+    const auto normalDamage=[&](Harness& fixture){
+        fixture.singleFormation();
+        BattleFixtureSetup initial;
+        initial.enemyAction=tt::EnemyDecision::Wait;
+        fixture.prepare({{hero,0,false}},0x5eed,initial);
+        bool submitted=false;
+        const auto before=fixture.enemyHp();
+        fixture.run([&]{
+            if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
+            return submitted&&fixture.enemyHp()<before;
+        });
+        return before-fixture.enemyHp();
+    };
+    bindDragon(modified);
+    const auto plainHit=normalDamage(baseline),dragonHit=normalDamage(modified);
+    const auto wanted=plainHit+tt::combat_arithmetic::percent(totalDefense,25);
+    check(dragonHit==wanted,("Defense attack damage "+std::to_string(dragonHit)+", expected "+std::to_string(wanted)).c_str());
+
+    bindDragon(spell);
+    spell.singleFormation();
+    spell.catalog->traits.push_back(trait(repeat,Event::OffensiveTacticLanded,Effect::RepeatOffensiveTactic,50));
+    for(const auto& enemy:spell.catalog->enemies)spell.catalog->enemyTraits[enemy.id]={repeat};
+    BattleFixtureSetup initial;
+    initial.enemyAction=tt::EnemyDecision::Cast;
+    const auto setup=spell.prepare({{hero,0,false}},0x5eed,initial);
+    const auto amount=[&](unsigned power){
+        const auto raw=spell.rules.spellAmounts(30,setup.units[4],nullptr,{setup.units[0]},{setup.party[0]},false,
+                                               setup.ruleSet,power).front();
+        return tt::combat_arithmetic::reduced(raw,20);
+    };
+    unsigned hits=0;
+    auto previousHp=hero.hp;
+    spell.run([&]{
+        const auto& battle=spell.battle;
+        if(const auto hp=battle.state.units[0].hp;hp<previousHp){
+            ++hits;
+            const auto expected=hits==1?amount(100):amount(50);
+            check(previousHp-hp==expected,"Tactic power or direct-damage reduction was applied at the wrong stage");
+            previousHp=hp;
+        }
+        return hits==2&&battle.actionStage()==tt::BattleActionStage::Idle;
+    });
+    const auto& battle=spell.battle;
+    check(battle.actionsCompleted==1&&battle.state.units[4].mp==setup.units[4].mp-spell.rules.skill(30).mpCost&&
+          battle.state.traitsFor(4).activations(repeat,Event::OffensiveTacticLanded,Effect::RepeatOffensiveTactic)==1,
+          "The extra tactic consumed a main action, charged MP again or recursed");
+    check(battle.state.traitsFor(0).activations(dragon,Event::DirectDamageReceived,Effect::DefenseReflection)==1&&
+          spell.enemyHp()==setup.units[4].hp-tt::combat_arithmetic::percent(totalDefense,60),
+          "Defense reflection reacted more than once to the same source action");
 }
 
 void killAndDerivedRewards(const tt::Content& content){
@@ -851,8 +1174,16 @@ int main(int argc,char** argv){try{
     enemyThirdTrait(content);
     counterStrikes(content);
     guardAndTwoTraits(content);
+    conditionalGuard(content);
     elementMemory(content);
     groupSpellMemory(content);
+    followUpReplacesDefeatedTarget(content);
+    splashAfterFollowUp(content);
+    splashUsesEachTargetsDefense(content);
+    derivedAttackPower(content);
+    firstLethalHit(content);
+    rendingAttack(content);
+    defenseBonusAndRepeatedTactic(content);
     postDamageEffects(content);
     killAndDerivedRewards(content);
     killHurry(content);

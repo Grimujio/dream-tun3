@@ -76,6 +76,70 @@ class BattleTraitDocumentTests(unittest.TestCase):
                 validate(data)
             effect[name] = original
 
+    def test_derived_attack_target_and_power(self):
+        data = document()
+        effect = data['traits'][0]
+        effect.update(event='attack_landed', effect='combo_strike', primary=60, replace_defeated_target=True)
+        validate(data)
+        effect['primary'] = 101
+        with self.assertRaises(ValueError):
+            validate(data)
+        effect.update(event='attack_received', effect='counter_strike', primary=60)
+        with self.assertRaises(ValueError):
+            validate(data)
+        del effect['replace_defeated_target']
+        validate(data)
+
+    def test_first_lethal_protection_requires_one_use(self):
+        data = document()
+        effect = data['traits'][0]
+        effect.update(event='lethal_damage', effect='survive_lethal_damage', primary=1, max_uses=1)
+        validate(data)
+        for bad in (0, 2):
+            with self.subTest(max_uses=bad), self.assertRaises(ValueError):
+                effect['max_uses'] = bad
+                validate(data)
+
+    def test_splash_and_conditional_guard_parameters(self):
+        data = document()
+        effect = data['traits'][0]
+        effect.update(event='attack_landed', effect='splash_attack', primary=50, secondary=2)
+        validate(data)
+        effect['secondary'] = 0
+        with self.assertRaises(ValueError):
+            validate(data)
+        effect.update(event='attack_resolving', effect='guard_substitute', primary=30, secondary=40,
+                      probability=0, low_hp_guard_probability=75)
+        validate(data)
+        effect['low_hp_guard_probability'] = 101
+        with self.assertRaises(ValueError):
+            validate(data)
+
+    def test_rending_attack_and_story_exclusions(self):
+        data = document()
+        data['story_special_enemies'] = [28, 29, 30, 129, 130]
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'primary_attack_settled', 'effect': 'remaining_hp_damage', 'primary': 3, 'secondary': 2},
+            {'event': 'primary_attack_settled', 'effect': 'execute_low_hp_target', 'primary': 10, 'secondary': 8},
+        ]}
+        validate(data)
+        for invalid in ([28, 28], [0], [139], [True]):
+            with self.subTest(protected=invalid), self.assertRaises(ValueError):
+                data['story_special_enemies'] = invalid
+                validate(data)
+
+    def test_defense_reaction_and_repeat_tactic_effects(self):
+        data = document()
+        data['traits'][0] = {'id': 1, 'effects': [
+            {'event': 'primary_attack_settled', 'effect': 'defense_attack_bonus', 'primary': 25},
+            {'event': 'direct_damage_received', 'effect': 'defense_reflection', 'primary': 60},
+        ]}
+        data['traits'][1].update(event='offensive_tactic_landed', effect='repeat_offensive_tactic', primary=50)
+        validate(data)
+        data['traits'][1]['primary'] = 0
+        with self.assertRaises(ValueError):
+            validate(data)
+
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
             ('hit_reroll', 'attack_missed', 0, 0),

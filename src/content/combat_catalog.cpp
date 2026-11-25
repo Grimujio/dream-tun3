@@ -159,7 +159,10 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"attack_received",TraitEvent::AttackReceived},{"heal_cast",TraitEvent::HealCast},
         {"action_end",TraitEvent::ActionEnd},{"enemy_down",TraitEvent::EnemyDown},
         {"physical_defense",TraitEvent::PhysicalDefense},{"damage_dealt",TraitEvent::DamageDealt},
-        {"damage_taken",TraitEvent::DamageTaken}};
+        {"damage_taken",TraitEvent::DamageTaken},{"lethal_damage",TraitEvent::LethalDamage},
+        {"primary_attack_settled",TraitEvent::PrimaryAttackSettled},
+        {"direct_damage_received",TraitEvent::DirectDamageReceived},
+        {"offensive_tactic_landed",TraitEvent::OffensiveTacticLanded}};
     static const std::map<std::string,TraitEffectKind> traitEffects{
         {"attack_power_percent",TraitEffectKind::AttackPowerPercent},
         {"defense_pierce_percent",TraitEffectKind::DefensePiercePercent},
@@ -188,7 +191,15 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"owner_hp_scaled_damage",TraitEffectKind::OwnerHpScaledDamage},
         {"target_atb_scaled_damage",TraitEffectKind::TargetAtbScaledDamage},
         {"formation_damage",TraitEffectKind::FormationDamage},
-        {"elemental_damage",TraitEffectKind::ElementalDamage}};
+        {"elemental_damage",TraitEffectKind::ElementalDamage},
+        {"survive_lethal_damage",TraitEffectKind::SurviveLethalDamage},
+        {"splash_attack",TraitEffectKind::SplashAttack},
+        {"lone_opponent_damage",TraitEffectKind::LoneOpponentDamage},
+        {"remaining_hp_damage",TraitEffectKind::RemainingHpDamage},
+        {"execute_low_hp_target",TraitEffectKind::ExecuteLowHpTarget},
+        {"defense_attack_bonus",TraitEffectKind::DefenseAttackBonus},
+        {"defense_reflection",TraitEffectKind::DefenseReflection},
+        {"repeat_offensive_tactic",TraitEffectKind::RepeatOffensiveTactic}};
     static const std::map<std::string,DamageFilter> damageFilters{
         {"any_direct",DamageFilter::AnyDirect},{"physical",DamageFilter::Physical},
         {"physical_or_tactic",DamageFilter::PhysicalOrTactic},{"tactic",DamageFilter::Tactic},
@@ -222,11 +233,41 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(piercePair&&(secondary<0||secondary>100||
            (definition.effect==TraitEffectKind::CriticalDefensePierce&&secondary<primary)))
             throw std::runtime_error("Invalid battle trait defense pierce parameters");
+        if((definition.effect==TraitEffectKind::ComboStrike||definition.effect==TraitEffectKind::CounterStrike||
+            definition.effect==TraitEffectKind::ReflectPercent)&&(primary<0||primary>100))
+            throw std::runtime_error("Invalid derived strike power or reflection rate");
+        if(definition.effect==TraitEffectKind::ReflectPercent&&(secondary<0||secondary>100))
+            throw std::runtime_error("Invalid reflection cap");
+        if(row.contains("replace_defeated_target")){
+            if(definition.effect!=TraitEffectKind::ComboStrike||!row.at("replace_defeated_target").is_boolean())
+                throw std::runtime_error("Replacement target option requires a combo strike");
+            definition.replaceDefeatedTarget=row.at("replace_defeated_target");
+        }
         const unsigned probability=row.value("probability",100u);
+        if(row.contains("low_hp_guard_probability")){
+            const auto& value=row.at("low_hp_guard_probability");
+            if(definition.effect!=TraitEffectKind::GuardSubstitute||!value.is_number_unsigned()||
+               value.get<uint64_t>()<1||value.get<uint64_t>()>100||primary<1||primary>100)
+                throw std::runtime_error("Invalid low-HP guard chance or threshold");
+            definition.lowHpGuardProbability=value.get<uint8_t>();
+        }
+        if(definition.effect==TraitEffectKind::GuardSubstitute&&(secondary<0||secondary>100))
+            throw std::runtime_error("Invalid protector HP threshold");
+        if(definition.effect==TraitEffectKind::SplashAttack&&(primary<1||primary>100||secondary<1||secondary>3))
+            throw std::runtime_error("Invalid splash power or target count");
+        if((definition.effect==TraitEffectKind::RemainingHpDamage||definition.effect==TraitEffectKind::ExecuteLowHpTarget)&&
+           (primary<1||primary>100||secondary<1))
+            throw std::runtime_error("Invalid remaining HP percentage or strength multiplier");
+        if((definition.effect==TraitEffectKind::DefenseAttackBonus||definition.effect==TraitEffectKind::DefenseReflection||
+            definition.effect==TraitEffectKind::RepeatOffensiveTactic)&&(primary<1||primary>100))
+            throw std::runtime_error("Invalid defense or tactic power rate");
         const unsigned maxUses=row.value("max_uses",0u);
+        if(definition.effect==TraitEffectKind::SurviveLethalDamage&&(primary<1||maxUses!=1))
+            throw std::runtime_error("Lethal damage protection needs retained HP and exactly one use");
         const unsigned cooldown=row.value("cooldown_steps",0u);
         const int priority=row.value("priority",0);
-        if(probability<1||probability>100)throw std::runtime_error("Battle trait probability out of range");
+        if((!probability&&!definition.lowHpGuardProbability)||probability>100)
+            throw std::runtime_error("Battle trait probability out of range");
         if(maxUses>255)throw std::runtime_error("Battle trait max_uses out of range");
         if(cooldown>65535)throw std::runtime_error("Battle trait cooldown out of range");
         if(priority<-128||priority>127)throw std::runtime_error("Battle trait priority out of range");
@@ -243,6 +284,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::FreeStrike:
                 return definition.event==TraitEvent::BattleStart||definition.event==TraitEvent::ActionEnd;
             case TraitEffectKind::ComboStrike:return definition.event==TraitEvent::AttackLanded;
+            case TraitEffectKind::SplashAttack:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::CounterStrike:return definition.event==TraitEvent::AttackReceived;
             case TraitEffectKind::GuardSubstitute:return definition.event==TraitEvent::AttackResolving;
             case TraitEffectKind::KillHurry:return definition.event==TraitEvent::EnemyDown;
@@ -251,6 +293,12 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::RecoveryPercent:return definition.event==TraitEvent::HealCast;
             case TraitEffectKind::HitReroll:return definition.event==TraitEvent::AttackMissed;
             case TraitEffectKind::PhysicalDefensePercent:return definition.event==TraitEvent::PhysicalDefense;
+            case TraitEffectKind::SurviveLethalDamage:return definition.event==TraitEvent::LethalDamage;
+            case TraitEffectKind::RemainingHpDamage:
+            case TraitEffectKind::DefenseAttackBonus:
+            case TraitEffectKind::ExecuteLowHpTarget:return definition.event==TraitEvent::PrimaryAttackSettled;
+            case TraitEffectKind::DefenseReflection:return definition.event==TraitEvent::DirectDamageReceived;
+            case TraitEffectKind::RepeatOffensiveTactic:return definition.event==TraitEvent::OffensiveTacticLanded;
             case TraitEffectKind::DamagePercent:
             case TraitEffectKind::OwnerLowHpDamage:return damageEvent;
             case TraitEffectKind::FormationDamage:
@@ -260,6 +308,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::TargetAilmentDamage:
             case TraitEffectKind::OwnerHpScaledDamage:
             case TraitEffectKind::TargetAtbScaledDamage:
+            case TraitEffectKind::LoneOpponentDamage:
             case TraitEffectKind::ElementalDamage:return definition.event==TraitEvent::DamageDealt;
             case TraitEffectKind::CappedDefensePierce:
             case TraitEffectKind::CriticalDefensePierce:
@@ -350,5 +399,13 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     for(const auto& binding:enemyTraits)
         if(!binding.first||binding.first>enemies.size())
             throw std::runtime_error("Enemy trait binding references unknown enemy "+std::to_string(binding.first));
+    if(const auto protectedEnemies=traitData.find("story_special_enemies");protectedEnemies!=traitData.end()){
+        if(!protectedEnemies->is_array())throw std::runtime_error("Story special enemies must be an array of IDs");
+        for(const auto& id:*protectedEnemies){
+            if(!id.is_number_unsigned()||!id.get<uint64_t>()||id.get<uint64_t>()>enemies.size()||
+               !storySpecialEnemies.insert(id.get<unsigned>()).second)
+                throw std::runtime_error("Unknown or duplicate story special enemy");
+        }
+    }
 }
 }

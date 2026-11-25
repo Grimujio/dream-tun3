@@ -10,7 +10,8 @@ MODIFIERS = {"attack_boost", "attack_weaken", "defense_boost", "defense_weaken",
 TRAIT_EVENTS = {
     "battle_start", "action_start", "attack_resolving", "attack_landed",
     "attack_received", "attack_missed", "heal_cast", "action_end", "enemy_down",
-    "physical_defense", "damage_dealt", "damage_taken",
+    "physical_defense", "damage_dealt", "damage_taken", "lethal_damage", "primary_attack_settled",
+    "direct_damage_received", "offensive_tactic_landed",
 }
 TRAIT_EFFECTS = {
     "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
@@ -22,6 +23,8 @@ TRAIT_EFFECTS = {
     "physical_defense_percent", "damage_percent", "owner_hp_at_most_damage",
     "owner_low_hp_damage", "owner_high_hp_damage", "target_low_hp_damage", "target_ailment_damage",
     "owner_hp_scaled_damage", "target_atb_scaled_damage", "formation_damage", "elemental_damage",
+    "survive_lethal_damage", "splash_attack", "lone_opponent_damage", "remaining_hp_damage", "execute_low_hp_target",
+    "defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -54,6 +57,14 @@ TRAIT_EFFECT_EVENTS = {
     "owner_hp_scaled_damage": {"damage_dealt"},
     "target_atb_scaled_damage": {"damage_dealt"},
     "elemental_damage": {"damage_dealt"},
+    "survive_lethal_damage": {"lethal_damage"},
+    "splash_attack": {"attack_landed"},
+    "lone_opponent_damage": {"damage_dealt"},
+    "remaining_hp_damage": {"primary_attack_settled"},
+    "execute_low_hp_target": {"primary_attack_settled"},
+    "defense_attack_bonus": {"primary_attack_settled"},
+    "defense_reflection": {"direct_damage_received"},
+    "repeat_offensive_tactic": {"offensive_tactic_landed"},
 }
 DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
@@ -175,7 +186,7 @@ def validate_effect(entry, path):
         raise ValueError(f"{path}: effect {effect!r} cannot trigger on {event!r}")
     for name, maximum in (("owner_hp_below_percent", 100), ("probability", 100)):
         number(entry.get(name, 100), maximum, f"{path}/{name}")
-    if entry.get("probability", 100) < 1:
+    if entry.get("probability", 100) < 1 and "low_hp_guard_probability" not in entry:
         raise ValueError(f"{path}/probability: expected 1..100")
     for name in ("primary", "secondary"):
         value = entry.get(name, 0)
@@ -200,7 +211,35 @@ def validate_effect(entry, path):
         secondary = number(entry.get("secondary", 0), 100, f"{path}/secondary")
         if effect == "critical_defense_pierce" and secondary < entry.get("primary", 0):
             raise ValueError(f"{path}/secondary: must be at least the normal pierce rate")
+    if effect in {"combo_strike", "counter_strike", "reflect_percent"}:
+        number(entry.get("primary", 0), 100, f"{path}/primary")
+    if effect == "reflect_percent":
+        number(entry.get("secondary", 0), 100, f"{path}/secondary")
+    if "replace_defeated_target" in entry and (
+        effect != "combo_strike" or type(entry["replace_defeated_target"]) is not bool
+    ):
+        raise ValueError(f"{path}/replace_defeated_target: expected a boolean on a combo strike")
+    if "low_hp_guard_probability" in entry:
+        if effect != "guard_substitute":
+            raise ValueError(f"{path}/low_hp_guard_probability: expected a guard effect")
+        if not number(entry["low_hp_guard_probability"], 100, f"{path}/low_hp_guard_probability"):
+            raise ValueError(f"{path}/low_hp_guard_probability: expected 1..100")
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive protected HP threshold")
+    if effect == "guard_substitute":
+        number(entry.get("secondary", 0), 100, f"{path}/secondary")
+    if effect == "splash_attack":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 3, f"{path}/secondary"):
+            raise ValueError(f"{path}: expected positive splash power and target count")
+    if effect in {"remaining_hp_damage", "execute_low_hp_target"}:
+        if not number(entry.get("primary", 0), 100, f"{path}/primary") or entry.get("secondary", 0) < 1:
+            raise ValueError(f"{path}: expected a positive HP percentage and strength multiplier")
+    if effect in {"defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic"}:
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive percentage")
     number(entry.get("max_uses", 0), 255, path + "/max_uses")
+    if effect == "survive_lethal_damage" and (entry.get("primary", 0) < 1 or entry.get("max_uses") != 1):
+        raise ValueError(f"{path}: lethal damage protection needs retained HP and exactly one use")
     number(entry.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
     value = entry.get("priority", 0)
     if type(value) is not int or not -128 <= value <= 127:
@@ -212,6 +251,12 @@ def validate_traits(documents):
     doc = documents["battle_traits.json"]
     if doc.get("schema") != 1:
         raise ValueError("battle_traits.json: expected schema 1")
+    enemy_count = len(documents["original_combat.json"]["enemies"])
+    story_protected = doc.get("story_special_enemies", [])
+    if not isinstance(story_protected, list) or any(
+        type(identity) is not int or not 1 <= identity <= enemy_count for identity in story_protected
+    ) or len(story_protected) != len(set(story_protected)):
+        raise ValueError("battle_traits.json/story_special_enemies: expected unique enemy IDs")
     defined = set()
     for row in doc["traits"]:
         path = f"battle_traits.json/traits/{row.get('id')}"
@@ -240,7 +285,6 @@ def validate_traits(documents):
             keys.add(key)
 
     def bindings(table, capacity):
-        enemy_count = len(documents["original_combat.json"]["enemies"])
         for owner, ids in doc[table].items():
             path = f"battle_traits.json/{table}/{owner}"
             if not owner.isdigit() or int(owner) < 1:

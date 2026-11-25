@@ -36,6 +36,9 @@ EquipmentStats OriginalCombatRules::equipmentStats(const CharacterCombatData& ch
     }
     return result;
 }
+uint64_t OriginalCombatRules::totalDefense(const CharacterCombatData& character,CombatRuleSet mode) const {
+    return combat_arithmetic::adjusted(character.defense,equipmentStats(character).defense,mode);
+}
 namespace {
 using namespace combat_arithmetic;
 bool levelAccuracy(const CombatProbabilityTables& probabilities,const std::vector<std::vector<unsigned>>& table,uint64_t level,CombatRandom::Attack samples){
@@ -96,7 +99,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
     unsigned element=typeSeed;
     if(unit.ally){
         if(!character)throw std::runtime_error("Missing defender character");
-        defense=adjusted(character->defense,equipmentStats(*character).defense,mode);
+        defense=totalDefense(*character,mode);
         if(character->equipment[3])element=equipment(character->equipment[3]).element;
         if(unit.rear)defense=boosted(defense,10,mode);
     }else{

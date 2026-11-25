@@ -52,10 +52,11 @@ std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const Origin
 // definition to the effect applier. Condition checks run before any random
 // draw, so units without configured traits never consume randomness.
 struct AllEffects {bool operator()(const TraitEffect&) const {return true;}};
-template<class Apply,class Qualifies=AllEffects>
+struct DeclaredChance {unsigned operator()(const TraitEffect& effect) const {return effect.probability;}};
+template<class Apply,class Qualifies=AllEffects,class Chance=DeclaredChance>
 void forEachTrigger(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                    unsigned slot,TraitEvent event,unsigned elapsed,unsigned depth,EffectScope scope,
-                    Apply apply,Qualifies qualifies={}){
+                    unsigned slot,TraitEvent event,unsigned elapsed,EffectScope scope,
+                    Apply apply,Qualifies qualifies={},Chance chance={},std::optional<unsigned> sourceAction={}){
     auto& traits=state.traitsFor(slot);
     for(const auto& ready:readyEffects(traits,catalog,event,scope)){
         const auto& definition=*ready.effect;
@@ -67,11 +68,8 @@ void forEachTrigger(CombatSetup& state,const OriginalCombatCatalog& catalog,Comb
             const auto& memory=traits.spellMemory;
             if(!memory.hits||!memory.element)continue;
         }
-        // Derived actions never enqueue further strikes; this is a trigger
-        // condition, so limited traits and chance rolls stay untouched.
-        if(depth&&(definition.effect==Effect::ComboStrike||definition.effect==Effect::CounterStrike||
-                   (definition.effect==Effect::FreeStrike&&definition.event==TraitEvent::ActionEnd)))continue;
         auto& activation=traits.effectState(ready.traitId,event,definition.effect);
+        if(sourceAction&&activation.lastSourceAction==sourceAction)continue;
         if(definition.maxUses&&activation.uses>=definition.maxUses)continue;
         // Cooldown counts from the first recorded activation, not from frame zero.
         if(definition.cooldownSteps&&activation.uses&&elapsed<activation.lastActivation+definition.cooldownSteps)continue;
@@ -83,9 +81,11 @@ void forEachTrigger(CombatSetup& state,const OriginalCombatCatalog& catalog,Comb
         constexpr uint32_t hashStep=257;
         const auto rollKey=((uint32_t(ready.traitId)*hashStep+uint32_t(event))*hashStep+
                             uint32_t(definition.effect))*hashStep+slot;
-        if(definition.probability<100&&random.traitChanceIndex(rollKey)>=definition.probability)continue;
+        const auto probability=chance(definition);
+        if(!probability||(probability<100&&random.traitChanceIndex(rollKey)>=probability))continue;
         activation.uses++;
         activation.lastActivation=elapsed;
+        if(sourceAction)activation.lastSourceAction=sourceAction;
         apply(definition);
     }
 }
@@ -123,7 +123,8 @@ uint64_t maxHp(const CombatSetup& state,const OriginalCombatCatalog& catalog,uns
 }
 
 bool matchesDamage(DamageFilter filter,const DamageContext& hit){
-    const bool physical=hit.origin==DamageOrigin::NormalAttack||hit.origin==DamageOrigin::DerivedAttack;
+    const bool physical=hit.origin==DamageOrigin::NormalAttack||hit.origin==DamageOrigin::DerivedAttack||
+                        hit.origin==DamageOrigin::Splash||hit.origin==DamageOrigin::AdditionalPhysical;
     switch(filter){
     case DamageFilter::AnyDirect:return true;
     case DamageFilter::Physical:return physical;
@@ -153,6 +154,9 @@ bool damageCondition(const CombatSetup& state,const OriginalCombatCatalog& catal
     case Effect::TargetLowHpDamage:return state.units[hit.defender].hp<=threshold(hit.defender);
     case Effect::TargetAilmentDamage:return state.units[hit.defender].ailment.present();
     case Effect::ElementalDamage:return matchesDamage(DamageFilter::Elemental,hit);
+    case Effect::LoneOpponentDamage:
+        return hit.origin!=DamageOrigin::Splash&&TargetPolicy{}.accepts(state,hit.attacker,hit.defender)&&
+               TargetPolicy{}.candidates(state,hit.attacker).size()==1;
     default:return true;
     }
 }
@@ -196,13 +200,13 @@ void recordSpell(CombatSetup& state,unsigned caster,const SkillDefinition& skill
 }
 
 void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                 unsigned elapsed,unsigned serial,std::vector<DerivedStrike>& strikes){
+                 unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes){
     for(unsigned slot=0;slot<state.units.size();++slot){
         const auto& unit=state.units[slot];
         if(!unit.active||unit.outOfFight())continue;
-        forEachTrigger(state,catalog,random,slot,TraitEvent::BattleStart,elapsed,0,EffectScope::Any,[&](const TraitEffect& definition){
+        forEachTrigger(state,catalog,random,slot,TraitEvent::BattleStart,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
             if(definition.effect==Effect::FreeStrike)
-                strikes.push_back({DerivedStrike::Origin::Free,slot,0,0,serial});
+                strikes.push_back({StrikeOrigin::Opening,slot,std::nullopt,StrikeTargetPolicy::ChooseTarget,100,serial,std::nullopt});
         });
     }
 }
@@ -210,7 +214,7 @@ void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatR
 DamageModifiers actionStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                             unsigned actor,unsigned elapsed){
     DamageModifiers modifiers;
-    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionStart,elapsed,0,EffectScope::Any,[&](const TraitEffect& definition){
+    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionStart,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         addAttackModifier(modifiers,definition,state.traitsFor(actor));
     });
     return modifiers;
@@ -218,22 +222,30 @@ DamageModifiers actionStart(CombatSetup& state,const OriginalCombatCatalog& cata
 
 unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                        unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers){
-    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackResolving,elapsed,0,EffectScope::Modifiers,[&](const TraitEffect& definition){
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackResolving,elapsed,EffectScope::Modifiers,[&](const TraitEffect& definition){
         addAttackModifier(modifiers,definition,state.traitsFor(attacker));
     });
     unsigned result=defender;
     const auto& target=state.units[defender];
+    if(target.ally==state.units[attacker].ally)return result;
     const unsigned first=target.ally?0u:4u;
     for(unsigned i=0;i<4;++i){
         const unsigned slot=first+i;
         if(slot==attacker||slot==defender)continue;
         const auto& unit=state.units[slot];
-        if(!unit.active||unit.outOfFight())continue;
+        if(!unit.active||unit.unavailable())continue;
         bool substituted=false;
         // Guard selection considers only guard traits: neighboring attack
         // modifiers must not be consumed by somebody else's action.
-        forEachTrigger(state,catalog,random,slot,TraitEvent::AttackResolving,elapsed,0,EffectScope::Guard,[&](const TraitEffect& definition){
+        forEachTrigger(state,catalog,random,slot,TraitEvent::AttackResolving,elapsed,EffectScope::Guard,[&](const TraitEffect& definition){
             if(definition.effect==Effect::GuardSubstitute)substituted=true;
+        },[&](const TraitEffect& effect){
+            return !substituted&&unit.hp>combat_arithmetic::percent(maxHp(state,catalog,slot),unsigned(effect.secondary));
+        },[&](const TraitEffect& effect){
+            if(effect.lowHpGuardProbability&&
+               target.hp<=combat_arithmetic::percent(maxHp(state,catalog,defender),unsigned(effect.primary)))
+                return unsigned(*effect.lowHpGuardProbability);
+            return unsigned(effect.probability);
         });
         if(substituted){result=slot;break;}
     }
@@ -243,7 +255,7 @@ unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,C
 bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed){
     bool retry=false;
-    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackMissed,elapsed,0,EffectScope::Any,[&](const TraitEffect& definition){
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackMissed,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         if(definition.effect==Effect::HitReroll)retry=true;
     });
     return retry;
@@ -252,7 +264,7 @@ bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatR
 unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                               unsigned defender,unsigned elapsed){
     unsigned percent=0;
-    forEachTrigger(state,catalog,random,defender,TraitEvent::PhysicalDefense,elapsed,0,EffectScope::Any,
+    forEachTrigger(state,catalog,random,defender,TraitEvent::PhysicalDefense,elapsed,EffectScope::Any,
                    [&](const TraitEffect& effect){percent+=unsigned(effect.primary);});
     return percent;
 }
@@ -260,47 +272,147 @@ unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& ca
 uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                       const DamageContext& hit,unsigned elapsed,uint64_t amount){
     const auto apply=[&](unsigned holder,TraitEvent event){
-        forEachTrigger(state,catalog,random,holder,event,elapsed,0,EffectScope::Any,
+        forEachTrigger(state,catalog,random,holder,event,elapsed,EffectScope::Any,
             [&](const TraitEffect& effect){amount=scaleHit(state,catalog,holder,hit,effect,amount);},
             [&](const TraitEffect& effect){return amount&&damageCondition(state,catalog,holder,hit,effect);});
     };
-    apply(hit.attacker,TraitEvent::DamageDealt);
+    if(hit.origin!=DamageOrigin::AdditionalPhysical)apply(hit.attacker,TraitEvent::DamageDealt);
     apply(hit.defender,TraitEvent::DamageTaken);
     return amount;
 }
 
+uint64_t protectFromLethalDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                 unsigned defender,unsigned elapsed,uint64_t amount){
+    const auto& unit=state.units[defender];
+    if(unit.outOfFight()||!unit.hp||amount<unit.hp)return amount;
+    forEachTrigger(state,catalog,random,defender,TraitEvent::LethalDamage,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            amount=unit.hp-std::min<uint64_t>(unit.hp,unsigned(effect.primary));
+        },[&](const TraitEffect&){return amount>=unit.hp;});
+    return amount;
+}
+
+uint64_t bonusAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                unsigned attacker,unsigned defender,uint64_t totalStrength,uint64_t totalDefense,unsigned elapsed){
+    uint64_t damage=0;
+    const auto remaining=state.units[defender].hp;
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::PrimaryAttackSettled,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            if(effect.effect==Effect::DefenseAttackBonus){
+                damage=checkedAdd(damage,combat_arithmetic::percent(totalDefense,unsigned(effect.primary)));
+                return;
+            }
+            const auto amount=combat_arithmetic::percent(remaining,unsigned(effect.primary));
+            const auto multiplier=unsigned(effect.secondary);
+            const auto cap=totalStrength>amount/multiplier?amount:totalStrength*multiplier;
+            damage=checkedAdd(damage,std::min(amount,cap));
+        },[](const TraitEffect& effect){
+            return effect.effect==Effect::RemainingHpDamage||effect.effect==Effect::DefenseAttackBonus;
+        });
+    return damage;
+}
+
+bool executeAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                              unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed){
+    const auto& target=state.units[defender];
+    if(target.ally||target.outOfFight()||catalog.storySpecialEnemies.count(target.enemyId))return false;
+    bool execute=false;
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::PrimaryAttackSettled,elapsed,EffectScope::Any,
+        [&](const TraitEffect&){execute=true;},[&](const TraitEffect& effect){
+            if(effect.effect!=Effect::ExecuteLowHpTarget||execute)return false;
+            const auto byHp=combat_arithmetic::percent(maxHp(state,catalog,defender),unsigned(effect.primary));
+            const auto multiplier=unsigned(effect.secondary);
+            const auto strengthNeeded=target.hp/multiplier+(target.hp%multiplier!=0);
+            return target.hp&&target.hp<=byHp&&totalStrength>=strengthNeeded;
+        });
+    return execute;
+}
+
+uint64_t defenseReflection(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                           unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction){
+    uint64_t reflected=0;
+    forEachTrigger(state,catalog,random,defender,TraitEvent::DirectDamageReceived,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            reflected=checkedAdd(reflected,combat_arithmetic::percent(totalDefense,unsigned(effect.primary)));
+        },AllEffects{},DeclaredChance{},sourceAction);
+    return reflected;
+}
+
+void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                           unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
+                           unsigned sourceAction,std::vector<DerivedAction>& actions){
+    forEachTrigger(state,catalog,random,caster,TraitEvent::OffensiveTacticLanded,elapsed,EffectScope::Any,
+        [&](const TraitEffect& effect){
+            actions.push_back({StrikeOrigin::FollowUp,caster,target,
+                target?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::ChooseTarget,
+                unsigned(effect.primary),sourceAction,tactic});
+        });
+}
+
 void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                  unsigned attacker,unsigned defender,uint64_t lost,unsigned depth,unsigned elapsed,unsigned serial,
-                  uint64_t& lifesteal,std::vector<DerivedStrike>& strikes){
-    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackLanded,elapsed,depth,EffectScope::Any,[&](const TraitEffect& definition){
+                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
+                  uint64_t& lifesteal,std::vector<DerivedAction>& strikes,std::vector<SplashStrike>& splashes){
+    forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackLanded,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         switch(definition.effect){
         case Effect::LifestealPercent:lifesteal=checkedAdd(lifesteal,combat_arithmetic::percent(lost,definition.primary));break;
         case Effect::ComboStrike:
-            strikes.push_back({DerivedStrike::Origin::Combo,attacker,defender,depth+1,serial});
+            strikes.push_back({StrikeOrigin::FollowUp,attacker,defender,
+                definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal,
+                definition.primary?unsigned(definition.primary):100,serial,std::nullopt});
             break;
+        case Effect::SplashAttack:{
+            auto remaining=unsigned(definition.secondary);
+            for(const auto other:TargetPolicy{}.candidates(state,attacker)){
+                if(other==defender)continue;
+                splashes.push_back({other,unsigned(definition.primary)});
+                if(--remaining==0)break;
+            }
+            break;
+        }
         default:break;
         }
+    },[&](const TraitEffect& effect){
+        if(effect.effect==Effect::LifestealPercent)return lost!=0;
+        if(effect.effect==Effect::SplashAttack){
+            if(origin==StrikeOrigin::Counter||origin==StrikeOrigin::AfterAction||
+               state.units[attacker].ally==state.units[defender].ally)return false;
+            const auto targets=TargetPolicy{}.candidates(state,attacker);
+            return std::any_of(targets.begin(),targets.end(),[&](unsigned target){return target!=defender;});
+        }
+        return effect.effect!=Effect::ComboStrike||origin==StrikeOrigin::ActiveAttack;
     });
 }
 
 void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                    unsigned defender,unsigned attacker,uint64_t lost,unsigned depth,unsigned elapsed,unsigned serial,
-                    uint64_t& reflected,std::vector<DerivedStrike>& strikes){
-    forEachTrigger(state,catalog,random,defender,TraitEvent::AttackReceived,elapsed,depth,EffectScope::Any,[&](const TraitEffect& definition){
+                    unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
+                    uint64_t& reflected,std::vector<DerivedAction>& strikes){
+    forEachTrigger(state,catalog,random,defender,TraitEvent::AttackReceived,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         switch(definition.effect){
-        case Effect::ReflectPercent:reflected=checkedAdd(reflected,combat_arithmetic::percent(lost,definition.primary));break;
+        case Effect::ReflectPercent:{
+            auto amount=combat_arithmetic::percent(lost,definition.primary);
+            if(definition.secondary){
+                const auto cap=combat_arithmetic::percent(maxHp(state,catalog,attacker),definition.secondary);
+                amount=std::min(amount,cap);
+            }
+            reflected=checkedAdd(reflected,amount);
+            break;
+        }
         case Effect::CounterStrike:
-            strikes.push_back({DerivedStrike::Origin::Counter,defender,attacker,depth+1,serial});
+            strikes.push_back({StrikeOrigin::Counter,defender,attacker,StrikeTargetPolicy::RequireOriginal,
+                definition.primary?unsigned(definition.primary):100,serial,std::nullopt});
             break;
         default:break;
         }
+    },[&](const TraitEffect& effect){
+        if(effect.effect==Effect::ReflectPercent)return lost!=0;
+        return effect.effect!=Effect::CounterStrike||origin==StrikeOrigin::ActiveAttack;
     });
 }
 
 void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                    unsigned caster,RecoverySource source,unsigned elapsed,uint64_t& amount){
     if(source==RecoverySource::None)return;
-    forEachTrigger(state,catalog,random,caster,TraitEvent::HealCast,elapsed,0,EffectScope::Any,[&](const TraitEffect& definition){
+    forEachTrigger(state,catalog,random,caster,TraitEvent::HealCast,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         if(definition.effect==Effect::RecoveryPercent)amount=checkedAdd(amount,combat_arithmetic::percent(amount,definition.primary));
     });
 }
@@ -308,17 +420,17 @@ void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
 bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                unsigned killer,unsigned elapsed){
     bool hurry=false;
-    forEachTrigger(state,catalog,random,killer,TraitEvent::EnemyDown,elapsed,0,EffectScope::Any,[&](const TraitEffect& definition){
+    forEachTrigger(state,catalog,random,killer,TraitEvent::EnemyDown,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         if(definition.effect==Effect::KillHurry)hurry=true;
     });
     return hurry;
 }
 
 void actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned actor,unsigned depth,unsigned elapsed,unsigned serial,std::vector<DerivedStrike>& strikes){
-    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,depth,EffectScope::Any,[&](const TraitEffect& definition){
+               unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes){
+    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         if(definition.effect==Effect::FreeStrike)
-            strikes.push_back({DerivedStrike::Origin::ActionEnd,actor,0,depth+1,serial});
+            strikes.push_back({StrikeOrigin::AfterAction,actor,std::nullopt,StrikeTargetPolicy::ChooseTarget,100,serial,std::nullopt});
     });
 }
 }

@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -35,6 +36,10 @@ enum class TraitEvent : uint8_t {
     PhysicalDefense, // Base defense is being assembled for a physical hit
     DamageDealt,     // Scale outgoing damage before defender traits
     DamageTaken,     // Scale incoming damage before HP changes
+    LethalDamage,    // The final HP loss would knock out the defender
+    PrimaryAttackSettled, // Resolve follow-on HP changes after the main attack
+    DirectDamageReceived,
+    OffensiveTacticLanded,
 };
 
 enum class TraitEffectKind : uint8_t {
@@ -66,9 +71,17 @@ enum class TraitEffectKind : uint8_t {
     TargetAtbScaledDamage,
     FormationDamage,
     ElementalDamage,
+    SurviveLethalDamage,
+    SplashAttack,
+    LoneOpponentDamage,
+    RemainingHpDamage,
+    ExecuteLowHpTarget,
+    DefenseAttackBonus,
+    DefenseReflection,
+    RepeatOffensiveTactic,
 };
 
-enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Tactic,Special,Item,ElementalFollowup};
+enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Splash,AdditionalPhysical,Tactic,Special,Item,ElementalFollowup};
 enum class DamageFilter : uint8_t {AnyDirect,Physical,PhysicalOrTactic,Tactic,NormalAttack,Elemental};
 struct DamageContext {
     unsigned attacker,defender;
@@ -87,6 +100,8 @@ struct TraitEffect {
     uint16_t cooldownSteps=0;      // elapsed battle steps between activations
     int8_t priority=0;             // higher evaluates first, ties keep declaration order
     DamageFilter damageFilter=DamageFilter::AnyDirect;
+    bool replaceDefeatedTarget=false;
+    std::optional<uint8_t> lowHpGuardProbability;
 };
 
 struct TraitDefinition {
@@ -98,6 +113,7 @@ struct TraitDefinition {
 struct TraitEffectState {
     uint32_t uses=0;           // activations in this battle
     uint64_t lastActivation=0; // elapsed step of the last activation
+    std::optional<unsigned> lastSourceAction;
 };
 // Battle-local memory of the holder's most recent offensive spell, maintained
 // by the battle flow itself and readable by element enchant traits.
@@ -141,13 +157,23 @@ struct DamageModifiers {
     unsigned physicalDefensePercent=0;
 };
 
-// A derived action request produced by trait effects. The battle layer owns
-// sequencing, presentation and ATB bookkeeping; strike-producing effects only
-// fire on main actions so a derived action can never enqueue another one.
-struct DerivedStrike {
-    enum class Origin : uint8_t {Free,Counter,Combo,ActionEnd} origin=Origin::Free;
-    unsigned actor=0,target=0,depth=0;
-    unsigned sourceSerial=0; // presentation serial of the originating action
+enum class StrikeOrigin : uint8_t {ActiveAttack,Opening,Counter,FollowUp,AfterAction};
+enum class StrikeTargetPolicy : uint8_t {ChooseTarget,RequireOriginal,ReplaceOriginal};
+
+// The battle layer owns sequencing, presentation and ATB bookkeeping.
+struct DerivedAction {
+    StrikeOrigin origin;
+    unsigned actor;
+    std::optional<unsigned> target;
+    StrikeTargetPolicy targetPolicy;
+    unsigned powerPercent=100;
+    unsigned sourceSerial=0;
+    std::optional<unsigned> tactic;
+};
+
+struct SplashStrike {
+    unsigned target;
+    unsigned powerPercent;
 };
 
 namespace combat_traits {
@@ -156,7 +182,7 @@ namespace combat_traits {
 void recordSpell(CombatSetup& state,unsigned caster,const SkillDefinition& skill,const SpellResolution& result);
 // Emits free strikes for every configured unit after the opening finishes.
 void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                 unsigned elapsed,unsigned serial,std::vector<DerivedStrike>& strikes);
+                 unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
 // The holder's action starts: action-scoped attack modifiers.
 DamageModifiers actionStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                             unsigned actor,unsigned elapsed);
@@ -171,14 +197,25 @@ unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& ca
                               unsigned defender,unsigned elapsed);
 uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                       const DamageContext& hit,unsigned elapsed,uint64_t amount);
+uint64_t protectFromLethalDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                 unsigned defender,unsigned elapsed,uint64_t amount);
+uint64_t bonusAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                                unsigned attacker,unsigned defender,uint64_t totalStrength,uint64_t totalDefense,unsigned elapsed);
+bool executeAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                              unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed);
+uint64_t defenseReflection(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                           unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction);
+void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                           unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
+                           unsigned sourceAction,std::vector<DerivedAction>& actions);
 // The holder's attack applied actual HP loss; emits lifesteal and follow-up strikes.
 void attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                  unsigned attacker,unsigned defender,uint64_t lost,unsigned depth,unsigned elapsed,unsigned serial,
-                  uint64_t& lifesteal,std::vector<DerivedStrike>& strikes);
+                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
+                  uint64_t& lifesteal,std::vector<DerivedAction>& strikes,std::vector<SplashStrike>& splashes);
 // The defender was hit and the damage applied; emits counters and trait reflection.
 void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-                    unsigned defender,unsigned attacker,uint64_t lost,unsigned depth,unsigned elapsed,unsigned serial,
-                    uint64_t& reflected,std::vector<DerivedStrike>& strikes);
+                    unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
+                    uint64_t& reflected,std::vector<DerivedAction>& strikes);
 // A heal cast by the holder is being applied; boosts spell and item healing.
 void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                    unsigned caster,RecoverySource source,unsigned elapsed,uint64_t& amount);
@@ -187,6 +224,6 @@ bool enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRan
                unsigned killer,unsigned elapsed);
 // The holder's action fully completed; emits end-of-action strikes.
 void actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
-               unsigned actor,unsigned depth,unsigned elapsed,unsigned serial,std::vector<DerivedStrike>& strikes);
+               unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
 }
 }

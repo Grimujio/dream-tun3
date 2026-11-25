@@ -15,7 +15,7 @@ unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& c
 
 std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
-    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode) const {
+    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,CombatRuleSet mode,unsigned powerPercent) const {
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell target count");
     const auto& definition=this->skill(skill);
     const bool heal=definition.operation==SkillOperation::Heal;
@@ -29,7 +29,8 @@ std::vector<uint64_t> OriginalCombatRules::spellAmounts(unsigned skill,const Com
         equipmentIntelligence=equipmentStats(*character).intelligence;
     }
     const unsigned potency=heal?definition.healingPower:definition.offensivePower;
-    const auto total=combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency,mode);
+    const auto total=combat_arithmetic::percent(combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency,mode),
+                                                powerPercent);
     const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
     const auto perTarget=all?total/targets.size():total;

@@ -5,6 +5,7 @@
 #include "tt/rules/combat_traits.hpp"
 #include "tt/rules/random.hpp"
 #include <array>
+#include <set>
 
 namespace tt {
 enum class SkillOperation {
@@ -76,5 +77,6 @@ struct OriginalCombatCatalog {
     std::vector<TraitDefinition> traits;
     std::map<unsigned,std::vector<CharacterTraitBinding>> characterTraits;
     std::map<unsigned,std::vector<uint16_t>> enemyTraits;
+    std::set<unsigned> storySpecialEnemies;
 };
 }

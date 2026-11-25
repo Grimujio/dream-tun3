@@ -117,6 +117,10 @@ private:
     void stepAttackMotion(unsigned actor);
     void prepareAttack(unsigned actor);
     void applyAttackImpact(unsigned actor);
+    void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack);
+    bool resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength);
+    void applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost);
+    uint64_t combatantDefense(unsigned combatant) const;
     void stepCast(unsigned actor);
     void stepActionRecovery(unsigned actor);
     void stepEscape(unsigned actor);
@@ -132,15 +136,14 @@ private:
     // recursing into the attack flow. The queue runs between main actions, so
     // only one action presents at any time; each entry records its originating
     // action serial for cancellation and a depth that blocks further strikes.
-    struct PendingDerived {DerivedStrike strike;std::optional<BattleAction> stashed;};
-    static constexpr unsigned maxDerivedDepth=3;
-    std::vector<DerivedStrike> derivedStrikes;
+    struct PendingDerived {DerivedAction action;std::optional<BattleAction> stashed;};
+    std::vector<DerivedAction> derivedActions;
     std::optional<PendingDerived> performing;
-    unsigned actionSerial=0,actingSerial=0,actingDepth=0;
+    unsigned actionSerial=0,actingSerial=0;
     DamageModifiers actionModifiers{};
     // Kill-triggered ATB advances apply after the acting unit's gauge is
     // completed, so the regular completion cannot overwrite them.
     std::optional<unsigned> pendingHurry;
-    bool startDerivedStrikes();
+    bool startDerivedAction();
 };
 }

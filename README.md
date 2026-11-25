@@ -63,6 +63,12 @@ cmake --build --preset windows-mingw
 
 基础物理防御加成使用 `physical_defense`，最终增伤和减伤使用 `damage_dealt` 或 `damage_taken`。伤害修正可通过 `damage_filter` 限定物理、计策或元素来源。首次有效受击减伤使用 `max_uses: 1`，命中无伤害时保留次数。
 
+连击和反击的 `primary` 指定追加攻击的威力百分比，缺省时使用完整威力。连击可声明 `replace_defeated_target: true`，在原目标阵亡后改打存活对手。首次致命伤害保留 1 HP 可使用 `lethal_damage + survive_lethal_damage`，取 `primary: 1` 和 `max_uses: 1`。
+
+溅射使用 `attack_landed + splash_attack`，`primary` 指定派生威力，`secondary` 指定最多影响的额外目标数。援护使用 `guard_substitute`，可用 `low_hp_guard_probability` 为低血量队友指定单独的触发概率。
+
+攻击计策可通过 `offensive_tactic_landed + repeat_offensive_tactic` 追加同一计策，`primary` 决定追加计策威力。追加计策沿用计策演出和选靶，MP 与行动计量只在原行动扣除。按防御反伤使用 `direct_damage_received + defense_reflection`，同一来源行动限触发一次。
+
 每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
 
 添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的计策元素附魔写 `action_start + element_enchant` 并读取系统自动记录的上一次攻击型计策元素和伤害。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。

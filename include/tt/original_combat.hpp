@@ -128,6 +128,7 @@ public:
         return id<catalog->items.size()?&catalog->items[id]:nullptr;
     }
     EquipmentStats equipmentStats(const CharacterCombatData& character) const;
+    uint64_t totalDefense(const CharacterCombatData& character,CombatRuleSet mode) const;
     unsigned equipmentEffect(const CharacterCombatData& character,EquipmentPassive effect) const;
     bool equipmentImmune(const CharacterCombatData& character,SkillOperation operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;
@@ -149,11 +150,12 @@ public:
     CharacterGrowth gainExperience(const CharacterCombatData& character,uint64_t share) const;
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
     std::vector<uint64_t> spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
-        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,bool fromItem=false,CombatRuleSet mode=CombatRuleSet::LegacyCompatible) const;
+        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,
+        bool fromItem=false,CombatRuleSet mode=CombatRuleSet::LegacyCompatible,unsigned powerPercent=100) const;
     bool escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const;
     TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
-        const CombatRandom& random,bool fromItem=false) const;
+        const CombatRandom& random,bool fromItem=false,unsigned powerPercent=100) const;
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
         const CombatRandom& random) const;
     std::optional<unsigned> chooseEnemyAction(CombatSetup& state,BattleActions& actions,const CombatRandom& random) const;
