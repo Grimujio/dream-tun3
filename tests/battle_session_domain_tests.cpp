@@ -221,15 +221,15 @@ void jiangWeiAttackTiming(const tt::Content& content,const tt::OriginalCombatRul
         battle.step();
     }
     check(runtime.actionStage()==tt::BattleActionStage::SwingSound,"Jiang Wei did not start his attack animation");
-    constexpr unsigned attackClipTicks=55;
-    for(unsigned tick=1;tick<attackClipTicks;++tick){
+    constexpr unsigned attackHitTicks=37;
+    for(unsigned tick=1;tick<attackHitTicks;++tick){
         battle.step();
-        check(runtime.state.units[target].hp==hpBeforeHit,"Jiang Wei hit before his attack animation finished");
+        check(runtime.state.units[target].hp==hpBeforeHit,"Jiang Wei hit before rising_cut contact");
     }
     battle.step();
     const auto hpAfterHit=runtime.state.units[target].hp;
-    check(hpAfterHit<hpBeforeHit&&runtime.actionStage()==tt::BattleActionStage::Recoil,
-          "Jiang Wei did not hit and enter recoil when his attack animation finished");
+    check(hpAfterHit<hpBeforeHit&&runtime.actionStage()==tt::BattleActionStage::SwingEnd,
+          "Jiang Wei did not hit on rising_cut and enter SwingEnd");
     if(confused)check(hpAfterHit>0,"Jiang Wei's self-hit fixture was lethal");
     for(unsigned frame=0;frame<300&&runtime.actionsCompleted==0;++frame)battle.step();
     check(runtime.actionsCompleted==1&&runtime.actionStage()==tt::BattleActionStage::Idle,

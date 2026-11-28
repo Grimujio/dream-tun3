@@ -1,0 +1,148 @@
+"""Manage editable_assets/scenes/overworld_locations.json."""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENES_DIR = ROOT / 'editable_assets' / 'scenes'
+TABLE_PATH = SCENES_DIR / 'overworld_locations.json'
+
+
+def load_table(path=TABLE_PATH):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def save_table(doc, path=TABLE_PATH):
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+def base_dimensions(doc, scenes_dir=SCENES_DIR):
+    base = json.loads((scenes_dir / doc['base_scene'] / 'scene.json').read_text(encoding='utf-8'))
+    return base['width'], base['height']
+
+
+def clamp_camera(gx, gy, width, height):
+    return {
+        'x': max(0, min(width - 10, gx - 5)),
+        'y': max(0, min(height - 7, gy - 3)),
+    }
+
+
+def cmd_list(args):
+    doc = load_table(args.table)
+    for loc in doc['locations']:
+        e = loc['entry']
+        tile = loc.get('tile')
+        extra = f" tile=({tile['x']},{tile['y']}) block={tile.get('block')} attr={tile.get('attribute')}" if tile else ''
+        print(f"visual={loc['visual']:3d} (0x{loc['visual']:04X})  name={loc['name']:10s}  grid=({e['x']//32:2d},{e['y']//32:2d})  entry=({e['x']},{e['y']}){extra}")
+
+
+def cmd_add(args):
+    doc = load_table(args.table)
+    width, height = base_dimensions(doc, args.table.parent)
+    if not (0 <= args.gx < width and 0 <= args.gy < height):
+        raise SystemExit(f'Coordinates ({args.gx},{args.gy}) outside {width}x{height}')
+    used_visuals = {loc['visual'] for loc in doc['locations']}
+    visual = args.visual if args.visual is not None else (max(used_visuals) + 1 if used_visuals else 0)
+    if visual in used_visuals:
+        raise SystemExit(f'Visual {visual} already exists')
+    if any(loc['name'] == args.name for loc in doc['locations']):
+        raise SystemExit(f'Location name {args.name!r} already exists')
+    pose = args.pose if args.pose is not None else args.direction * 4
+    loc = {
+        'visual': visual,
+        'name': args.name,
+        'entry': {'x': args.gx * 32, 'y': args.gy * 32, 'direction': args.direction, 'pose': pose},
+        'camera_cells': clamp_camera(args.gx, args.gy, width, height),
+    }
+    if args.block is not None or args.attribute is not None:
+        tx = args.tile_x if args.tile_x is not None else args.gx
+        ty = args.tile_y if args.tile_y is not None else args.gy
+        if not (0 <= tx < width and 0 <= ty < height):
+            raise SystemExit(f'Tile ({tx},{ty}) outside {width}x{height}')
+        tile = {'x': tx, 'y': ty}
+        if args.block is not None:
+            tile['block'] = args.block
+        if args.attribute is not None:
+            tile['attribute'] = args.attribute
+        loc['tile'] = tile
+    doc['locations'].append(loc)
+    doc['locations'].sort(key=lambda item: item['visual'])
+    save_table(doc, args.table)
+    print(f"Added visual={visual} (0x{visual:04X}) {args.name} at grid=({args.gx},{args.gy})")
+
+
+def cmd_move(args):
+    doc = load_table(args.table)
+    width, height = base_dimensions(doc, args.table.parent)
+    if not (0 <= args.gx < width and 0 <= args.gy < height):
+        raise SystemExit(f'Coordinates ({args.gx},{args.gy}) outside {width}x{height}')
+    matches = [loc for loc in doc['locations']
+               if (args.visual is not None and loc['visual'] == args.visual)
+               or (args.name is not None and loc['name'] == args.name)]
+    if len(matches) != 1:
+        raise SystemExit('Specify an existing location by --visual or --name')
+    loc = matches[0]
+    loc['entry']['x'] = args.gx * 32
+    loc['entry']['y'] = args.gy * 32
+    loc['camera_cells'] = clamp_camera(args.gx, args.gy, width, height)
+    if 'tile' in loc:
+        loc['tile']['x'] = args.gx
+        loc['tile']['y'] = args.gy
+    save_table(doc, args.table)
+    print(f"Moved visual={loc['visual']} {loc['name']} to grid=({args.gx},{args.gy})")
+
+
+def cmd_shift(args):
+    doc = load_table(args.table)
+    for loc in doc['locations']:
+        loc['entry']['x'] += args.dx * 32
+        loc['entry']['y'] += args.dy * 32
+        loc['camera_cells']['x'] = max(0, loc['camera_cells']['x'] + args.dx)
+        loc['camera_cells']['y'] = max(0, loc['camera_cells']['y'] + args.dy)
+        if 'tile' in loc:
+            loc['tile']['x'] += args.dx
+            loc['tile']['y'] += args.dy
+    save_table(doc, args.table)
+    print(f"Shifted {len(doc['locations'])} overworld locations by dx={args.dx}, dy={args.dy}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Manage overworld_locations.json')
+    parser.add_argument('--table', type=Path, default=TABLE_PATH)
+    sub = parser.add_subparsers(dest='command', required=True)
+
+    p_list = sub.add_parser('list', help='List all overworld locations')
+    p_list.set_defaults(func=cmd_list)
+
+    p_add = sub.add_parser('add', help='Add a new overworld location')
+    p_add.add_argument('--name', required=True)
+    p_add.add_argument('--gx', type=int, required=True, help='Entry grid X')
+    p_add.add_argument('--gy', type=int, required=True, help='Entry grid Y')
+    p_add.add_argument('--visual', type=int, default=None)
+    p_add.add_argument('--direction', type=int, default=1)
+    p_add.add_argument('--pose', type=int, default=None)
+    p_add.add_argument('--tile-x', type=int, default=None)
+    p_add.add_argument('--tile-y', type=int, default=None)
+    p_add.add_argument('--block', type=int, default=None)
+    p_add.add_argument('--attribute', type=int, default=None)
+    p_add.set_defaults(func=cmd_add)
+
+    p_move = sub.add_parser('move', help='Move an existing overworld location')
+    p_move.add_argument('--visual', type=int, default=None)
+    p_move.add_argument('--name', default=None)
+    p_move.add_argument('--gx', type=int, required=True)
+    p_move.add_argument('--gy', type=int, required=True)
+    p_move.set_defaults(func=cmd_move)
+
+    p_shift = sub.add_parser('shift', help='Shift all overworld locations when expanding the map')
+    p_shift.add_argument('--dx', type=int, default=0)
+    p_shift.add_argument('--dy', type=int, default=0)
+    p_shift.set_defaults(func=cmd_shift)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == '__main__':
+    main()

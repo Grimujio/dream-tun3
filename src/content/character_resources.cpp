@@ -23,4 +23,16 @@ const Json* OriginalCharacterResources::lookup(const std::map<unsigned,std::stri
 const Json* OriginalCharacterResources::forCharacter(unsigned id) const {return lookup(characterKeys,id);}
 const Json* OriginalCharacterResources::forWorldActor(unsigned id) const {return lookup(worldKeys,id);}
 const Json* OriginalCharacterResources::forBattleActor(unsigned id) const {return lookup(battleKeys,id);}
+const Json* OriginalCharacterResources::traitEffect(unsigned characterId,uint16_t traitId) const {
+    const Json* presentation=forCharacter(characterId);
+    if(!presentation)return nullptr;
+    const auto& battle=presentation->at("battle");
+    const auto found=battle.find("trait_effects");
+    if(found==battle.end()||!found->is_object())return nullptr;
+    const auto entry=found->find(std::to_string(traitId));
+    return entry==found->end()?nullptr:&*entry;
+}
+std::string OriginalCharacterResources::statusIconsFile() const {
+    return document->value("status_icons",std::string{});
+}
 }

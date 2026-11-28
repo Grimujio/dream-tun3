@@ -128,7 +128,8 @@ void OriginalBattleView::EffectInstance::paintForeground(const Json& tiles,unsig
     for(unsigned row=0;row<height;++row)for(unsigned col=0;col<width;++col)foreground[(row+y)*64+x+col]=uint16_t(attribute|tiles.at(row*width+col).get<unsigned>());
 }
 void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,const Json& effect){
-    const auto& unit=setup.units.at(effectTargets.front());
+    const unsigned targetSlot=effectTargets.front();
+    const auto& unit=setup.units.at(targetSlot);
     for(const auto& entry:effect.at("panel_fonts"))view.loadNameGlyph(entry.at(0),entry.at(1),2,0);
     view.loadNameGlyph(effect.at("elements").at(unit.type),0x518,2,0);
     foreground.assign(64*32,0);
@@ -139,6 +140,42 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
             unsigned tile=secret||value>999?effect.at("unavailable_digits").at(digit).get<unsigned>():0x4a2+((value/divisor)%10)*2;
             foreground[64+x+digit]=uint16_t(0x8000|tile);foreground[128+x+digit]=uint16_t(0x8000|(secret||value>999?effect.at("unavailable_digits").at(3+digit).get<unsigned>():tile+1));
         }
+    }
+    const auto& traits=setup.traitsFor(targetSlot);
+    const auto catalog=view.content.combatCatalog();
+    std::string label;
+    unsigned count=0;
+    for(const uint16_t tid:traits.bindings()){
+        if(count>=3)break;
+        if(const auto* def=catalog?catalog->trait(tid):nullptr){
+            if(def->name.empty())continue;
+            if(!label.empty())label+="、";
+            label+=def->name;
+            ++count;
+        }
+    }
+    if(label.empty())label="无特性";
+    else if(traits.sealed())label+="（封）";
+    view.lastInspectTraits=label;
+    std::vector<unsigned> glyphs;
+    for(size_t i=0;i<label.size()&&glyphs.size()<12;){
+        const uint8_t b0=uint8_t(label[i]);
+        uint32_t cp=0x3000;
+        if((b0&0x80u)==0){cp=b0;i+=1;}
+        else if((b0&0xe0u)==0xc0u&&i+1<label.size()){cp=((b0&0x1fu)<<6)|(uint8_t(label[i+1])&0x3fu);i+=2;}
+        else if((b0&0xf0u)==0xe0u&&i+2<label.size()){cp=((b0&0x0fu)<<12)|((uint8_t(label[i+1])&0x3fu)<<6)|(uint8_t(label[i+2])&0x3fu);i+=3;}
+        else if((b0&0xf8u)==0xf0u&&i+3<label.size()){cp=((b0&0x07u)<<18)|((uint8_t(label[i+1])&0x3fu)<<12)|((uint8_t(label[i+2])&0x3fu)<<6)|(uint8_t(label[i+3])&0x3fu);i+=4;}
+        else {++i;continue;}
+        glyphs.push_back(0x10000u+cp);
+    }
+    for(size_t i=0;i<glyphs.size();++i){
+        const unsigned tileBase=0x520+unsigned(i)*4;
+        view.loadNameGlyph(glyphs[i],tileBase,2,0);
+        const unsigned col=6+unsigned(i)*2;
+        foreground[3*64+col+0]=uint16_t(0x8000|(tileBase+0));
+        foreground[3*64+col+1]=uint16_t(0x8000|(tileBase+1));
+        foreground[4*64+col+0]=uint16_t(0x8000|(tileBase+2));
+        foreground[4*64+col+1]=uint16_t(0x8000|(tileBase+3));
     }
 }
 void OriginalBattleView::EffectInstance::startSummon(const CombatSetup& setup,unsigned skill,

@@ -137,19 +137,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
     }
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
     result.baseDamage=inflicted;
-    // Trait elemental bonus: a fixed portion of the base damage carries the
-    // recorded element and scales with the defender's affinity for it.
-    if(modifiers.bonusElement&&inflicted){
-        if(modifiers.bonusElement>5)throw std::runtime_error("Elemental type out of range");
-        auto bonus=percent(inflicted,modifiers.bonusElementPercent);
-        if(element){
-            const unsigned affinity=catalog->elementalDefense.at(modifiers.bonusElement-1).at(element-1);
-            if(affinity==2)bonus=boosted(bonus,30,mode);
-            else if(affinity)bonus=reduced(bonus,30);
-        }
-        inflicted=checkedAdd(inflicted,bonus);
-    }
-    inflicted=scaled(inflicted,modifiers.finalPercent+(result.critical?modifiers.criticalDamagePercent:0));
+    inflicted=scaled(inflicted,result.critical?modifiers.criticalDamagePercent:0);
     result.damage=inflicted;
 }
 unsigned OriginalCombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit,CombatRuleSet mode) const {

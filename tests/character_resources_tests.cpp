@@ -35,6 +35,10 @@ int main(int argc,char** argv){
         require(resources.forBattleActor(8)==resources.forCharacter(8),"Battle resource reference differs");
         require(!resources.forCharacter(42) && !resources.forWorldActor(49),"Unknown character has resources");
         require(resources.forCharacter(4)==resources.forBattleActor(7),"Original battle mapping changed");
+        require(resources.statusIconsFile()=="assets/battle/trait_status_icons.json","Compiled trait status icons path missing");
+        require(resources.traitEffect(1,1)!=nullptr&&resources.traitEffect(1,1)->value("silent",false),
+                "Expected silent trait VFX for Liu Bei trait 1");
+        require(resources.traitEffect(1,99)==nullptr,"Unexpected trait VFX on unbound trait");
 
         const auto root=tt::fs::absolute(tt::fs::u8path(argv[2]));
         auto registry=tt::readJson(content.root/"character_packages.json");

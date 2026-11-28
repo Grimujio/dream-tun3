@@ -52,7 +52,25 @@ void FieldInteraction::menuStep(InputActions pressed){
     const auto& character=*selectedCharacter;
     const auto actor=character.id;
     auto backActor=[&]{menu.page=MenuPage::Root;menu.choosingActor=true;menu.row=menu.rootRow;menu.stage=MenuStage::Overview;menu.first=0;menu.armed=255;};
-    if(menu.page==MenuPage::Status){if(pressed.has(InputAction::Cancel)){backActor();sound();}return;}
+    if(menu.page==MenuPage::Status){
+        const unsigned traitCount=unsigned(world.characterTraitCount(actor));
+        if(traitCount)menu.row%=traitCount;else menu.row=0;
+        if(menu.stage==MenuStage::Overview){
+            if(pressed.has(InputAction::Cancel)){backActor();sound();return;}
+            if(traitCount>1){
+                if(pressed.any(InputAction::West|InputAction::North)){menu.row=(menu.row+traitCount-1)%traitCount;sound(SoundId::Cursor);}
+                else if(pressed.any(InputAction::East|InputAction::South)){menu.row=(menu.row+1)%traitCount;sound(SoundId::Cursor);}
+            }
+            if(pressed.has(InputAction::Confirm)&&traitCount){menu.stage=MenuStage::List;sound();}
+        }else{
+            if(traitCount>1){
+                if(pressed.any(InputAction::West|InputAction::North)){menu.row=(menu.row+traitCount-1)%traitCount;sound(SoundId::Cursor);}
+                else if(pressed.any(InputAction::East|InputAction::South)){menu.row=(menu.row+1)%traitCount;sound(SoundId::Cursor);}
+            }
+            if(pressed.any(confirmCancelActions)){menu.stage=MenuStage::Overview;sound();}
+        }
+        return;
+    }
     if(menu.page==MenuPage::Items){
         const auto entries=world.bagEntries();
         if(menu.stage==MenuStage::Overview){if(pressed.has(InputAction::Cancel)){root();sound();return;}if(pressed.any(horizontalActions)){menu.action=(menu.action+(pressed.has(InputAction::West)?2:1))%3;sound(SoundId::Cursor);}if(pressed.has(InputAction::Confirm)){if(menu.action==1){if(!world.sortBag()){sound(SoundId::Rejected);return;}menu.row=0;menu.first=0;}else {menu.stage=MenuStage::List;menu.row=0;menu.first=0;}sound();}return;}

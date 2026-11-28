@@ -184,7 +184,7 @@ tt::Json snapshot(const tt::OriginalBattle& battle){
 
 void lockstepWithoutTraits(const tt::Content& content,unsigned level){
     Harness plain(content),augmented(content);
-    augmented.catalog->traits.push_back(trait(9001,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
+    augmented.catalog->traits.push_back(trait(9001,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100));
     augmented.catalog->traits.push_back(trait(9002,tt::TraitEvent::AttackReceived,tt::TraitEffectKind::CounterStrike));
     const tt::OriginalCharacter hero=plain.character();
     const std::vector<tt::BattleParticipant> participants{{hero,0,false}};
@@ -229,7 +229,7 @@ void lockstepWithoutTraits(const tt::Content& content,unsigned level){
 
 void attackModifiers(const tt::Content& content){
     Harness baseline(content),modified(content);
-    modified.catalog->traits.push_back(trait(9100,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
+    modified.catalog->traits.push_back(trait(9100,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100));
     modified.bind(1,{9100});
     const auto hero=baseline.character();
     baseline.prepare({{hero,0,false}});
@@ -324,7 +324,7 @@ void accuracyAndPierce(const tt::Content& content){
 
 void recoveryModifiers(const tt::Content& content){
     Harness baseline(content,false),boosted(content,false);
-    boosted.catalog->traits.push_back(trait(9200,tt::TraitEvent::HealCast,tt::TraitEffectKind::RecoveryPercent,100));
+    boosted.catalog->traits.push_back(trait(9200,tt::TraitEvent::HealCast,tt::TraitEffectKind::TacticHealthRecovery,100));
     boosted.bind(1,{9200});
     auto hero=baseline.character();
     hero.tactics={1};
@@ -342,7 +342,7 @@ void recoveryModifiers(const tt::Content& content){
         check(harness->battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}}),"Could not queue fixture heal");
         harness->run([&]{return harness->battle.actionsCompleted>0;},4000,"Fixture spell heal timed out");
         check(harness->battle.state.units[0].mp==mp-cost,"Healing spent MP more than once");
-        check(harness->battle.state.traitsFor(0).activations(9200,Event::HealCast,Effect::RecoveryPercent)==(harness==&boosted?1:0),
+        check(harness->battle.state.traitsFor(0).activations(9200,Event::HealCast,Effect::TacticHealthRecovery)==(harness==&boosted?1:0),
               "Recovery trait activation was not recorded");
     }
     const auto plain=baseline.battle.state.units[0].hp-(baseline.battle.state.party[0].maxHp-10000);
@@ -351,7 +351,7 @@ void recoveryModifiers(const tt::Content& content){
         std::to_string(plain)+" vs "+std::to_string(enhanced)).c_str());
 
     Harness itemPlain(content,false),itemBoosted(content,false);
-    itemBoosted.catalog->traits.push_back(trait(9201,tt::TraitEvent::HealCast,tt::TraitEffectKind::RecoveryPercent,100));
+    itemBoosted.catalog->traits.push_back(trait(9201,tt::TraitEvent::HealCast,tt::TraitEffectKind::ItemRecovery,100));
     itemBoosted.bind(1,{9201});
     auto itemHero=itemPlain.character();
     itemHero.hp=itemHero.maxHp-1000;
@@ -455,7 +455,7 @@ void woundConsumedByEffectiveTreatment(const tt::Content& content){
     hero.hp=hero.maxHp/2;
     fixture.prepare({{hero,0,false}});
     const auto& battle=fixture.battle;
-    fixture.run([&]{return battle.state.traitsFor(0).nextHealthRecoveryReduction==35;});
+    fixture.run([&]{return battle.state.traitsFor(0).woundReduction()==35;});
     auto trial=battle.state;
     tt::CombatRandom random;
     uint64_t mana=100;
@@ -463,7 +463,7 @@ void woundConsumedByEffectiveTreatment(const tt::Content& content){
         {0,0,tt::RecoverySource::Item,tt::RecoveryResource::Mana},0,mana);
     tt::combat_traits::healthRecoveryCompleted(trial,fixture.rules.definitions(),random,
         {0,0,tt::RecoverySource::Item,tt::RecoveryResource::Health},0,0);
-    check(mana==100&&trial.traitsFor(0).nextHealthRecoveryReduction==35,
+    check(mana==100&&trial.traitsFor(0).woundReduction()==35,
           "Mana restoration or a zero-healing event consumed the wound");
 
     tt::OriginalInventory bag(content);
@@ -483,7 +483,7 @@ void woundConsumedByEffectiveTreatment(const tt::Content& content){
         check(observed==expected,"Treatment recovered an incorrect amount with the wound state");
     };
     heal(unsigned(tt::combat_arithmetic::reduced(50,35)));
-    check(battle.state.traitsFor(0).nextHealthRecoveryReduction==0,"Effective HP treatment left the wound active");
+    check(battle.state.traitsFor(0).woundReduction()==0,"Effective HP treatment left the wound active");
     heal(50);
 }
 
@@ -515,7 +515,7 @@ void activeTeamDamageAfterTreatment(const tt::Content& content){
         const tt::DamageContext hit{attacker,target,tt::DamageOrigin::Tactic,5,false,serial};
         return tt::combat_traits::settleDamage(observedBattle,fixture.rules.definitions(),random,hit,0,1000);
     };
-    check(observedBattle.traitsFor(1).attackBoost.remainingAttacks==2&&resolve(1,4,std::nullopt)==1000,
+    check(observedBattle.traitsFor(1).attackBoostRemaining()==2&&resolve(1,4,std::nullopt)==1000,
           "Effective treatment failed to grant two attacks or a derived cast spent the bonus");
     check(resolve(1,4,1)==1480&&resolve(1,5,1)==1480&&resolve(1,4,2)==1480&&
           resolve(1,4,3)==1180&&resolve(0,4,4)==1000,
@@ -575,10 +575,10 @@ void tacticMarkExpiresOnMarkedAction(const tt::Content& content){
             if(!queued&&!fixture.battle.readyAllies().empty())
                 queued=useItem?fixture.battle.commandItem(0,4,bag.referenceAt(0)):
                     fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,33,4}});
-            return fixture.battle.state.traitsFor(0).markedOpponent.has_value();
+            return fixture.battle.state.traitsFor(0).tacticMark().has_value();
         });
         auto trial=fixture.battle.state;
-        const auto mark=*trial.traitsFor(0).markedOpponent;
+        const auto mark=*trial.traitsFor(0).tacticMark();
         check(mark.target==4&&mark.reduction==20&&fixture.enemyHp(5)<initial.enemyHp,
               "The offensive group action did not mark exactly its first surviving hit");
         tt::CombatRandom random;
@@ -592,7 +592,7 @@ void tacticMarkExpiresOnMarkedAction(const tt::Content& content){
         tt::combat_traits::markOffensiveTarget(trial,fixture.rules.definitions(),random,0,5,0);
         check(resolve(4,tt::DamageOrigin::Tactic,1)==1000&&resolve(5,tt::DamageOrigin::Tactic,1)==800,
               "A new hit did not replace the original marked opponent");
-        fixture.run([&]{return !fixture.battle.state.traitsFor(0).markedOpponent;});
+        fixture.run([&]{return !fixture.battle.state.traitsFor(0).tacticMark();});
     }
 }
 
@@ -630,17 +630,17 @@ void elementalAttackExchange(const tt::Content& content){
     };
     const auto first=attack(true);
     const auto& traits=fixture.battle.state.traitsFor(0);
-    check(traits.storedTactic&&traits.storedTactic->baseDamage==base&&traits.storedTactic->element==skill.element&&
+    check(traits.storedTacticMemory()&&traits.storedTacticMemory()->baseDamage==base&&traits.storedTacticMemory()->element==skill.element&&
           first[0]==withWeakness(base/2)&&first[1]==first[0],
           "The stored tactic included final affinity, trait damage or the group divisor");
     const auto normal=attack(false);
-    const auto normalBase=traits.storedNormalDamage;
-    check(!traits.storedTactic&&normalBase&&
+    const auto normalBase=traits.storedNormalAttackDamage();
+    check(!traits.storedTacticMemory()&&normalBase&&
           normal[0]==normalBase+withWeakness(tt::combat_arithmetic::percent(base,25))&&normal[1]==0,
           "The follow-up on a normal attack reused final damage or applied the bonus more than once");
     const auto group=attack(true);
     const auto expected=withWeakness(base/2)+withWeakness(tt::combat_arithmetic::percent(normalBase,25)/2);
-    check(traits.storedNormalDamage==0&&group[0]==expected&&group[1]==expected,
+    check(traits.storedNormalAttackDamage()==0&&group[0]==expected&&group[1]==expected,
           "The stored normal damage was not consumed and split once before elemental settlement");
 }
 
@@ -880,8 +880,8 @@ void openingStrike(const tt::Content& content){
 
 void characterTraitUnlock(const tt::Content& content){
     Harness fixture(content);
-    fixture.catalog->traits.push_back(trait(9302,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,20));
-    fixture.catalog->traits.push_back(trait(9303,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,10));
+    fixture.catalog->traits.push_back(trait(9302,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,20));
+    fixture.catalog->traits.push_back(trait(9303,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,10));
     fixture.catalog->characterTraits[1]={tt::CharacterTraitBinding{9302,18},tt::CharacterTraitBinding{9303}};
     fixture.catalog->characterTraits[7]={tt::CharacterTraitBinding{9302,40}};
     tt::PartyRoster party(fixture.rules);
@@ -905,7 +905,7 @@ void characterTraitUnlock(const tt::Content& content){
     const auto after=prepare();
     check(after.party[1].level==18&&after.traitsFor(1).bindings()==std::vector<uint16_t>{9302,9303},
           "A new encounter at level 18 failed to activate Liu Bei's trait");
-    check(before.traitsFor(1).bindings()==std::vector<uint16_t>{9303}&&after.traitsFor(1).activations(9302,Event::ActionStart,Effect::FinalDamagePercent)==0,
+    check(before.traitsFor(1).bindings()==std::vector<uint16_t>{9303}&&after.traitsFor(1).activations(9302,Event::DamageDealt,Effect::DamagePercent)==0,
           "Unlock changed a previous encounter or inherited its trigger state");
 }
 
@@ -913,7 +913,7 @@ void enemyThirdTrait(const tt::Content& content){
     Harness fixture(content);
     fixture.singleFormation();
     fixture.catalog->traits.push_back(trait(9301,tt::TraitEvent::BattleStart,tt::TraitEffectKind::FreeStrike));
-    fixture.catalog->traits.push_back(trait(9350,Event::HealCast,Effect::RecoveryPercent,10));
+    fixture.catalog->traits.push_back(trait(9350,Event::HealCast,Effect::TacticHealthRecovery,10));
     fixture.catalog->traits.push_back(trait(9351,Event::AttackMissed,Effect::HitReroll));
     for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={9350,9351,9301};
     const auto hero=fixture.character();
@@ -923,7 +923,7 @@ void enemyThirdTrait(const tt::Content& content){
     fixture.run([&]{return fixture.battle.state.units[0].hp<hero.hp;},400,
                 "Third enemy trait did not land its opening strike");
     const auto& traits=fixture.battle.state.traitsFor(4);
-    check(traits.activations(9350,Event::HealCast,Effect::RecoveryPercent)==0&&
+    check(traits.activations(9350,Event::HealCast,Effect::TacticHealthRecovery)==0&&
           traits.activations(9351,Event::AttackMissed,Effect::HitReroll)==0&&
           traits.activations(9301,Event::BattleStart,Effect::FreeStrike)==1,"Opening attack used the wrong effect counter");
     check(fixture.battle.actionsCompleted==0,"Third enemy trait consumed a main action");
@@ -1007,64 +1007,6 @@ void conditionalGuard(const tt::Content& content){
           protectedCombatant(targetAtMost+1,protectorMinimum+1)==0&&
           protectedCombatant(targetAtMost,protectorMinimum)==0,
           "Guard did not respect the protected ally's inclusive HP and the protector's exclusive HP thresholds");
-}
-
-void elementMemory(const tt::Content& content){
-    Harness plain(content,false),enchanted(content,false);
-    enchanted.catalog->traits.push_back(trait(9600,tt::TraitEvent::ActionStart,tt::TraitEffectKind::ElementEnchant,100));
-    enchanted.bind(1,{9600});
-    auto hero=plain.character();
-    hero.tactics={1,30};
-    hero.hp=hero.maxHp-1000;
-    const std::vector<tt::BattleParticipant> participants{{hero,0,false}};
-    plain.prepare(participants);
-    enchanted.prepare(participants);
-    auto castAndAttack=[&](Harness& harness){
-        harness.runOpening();
-        harness.pauseAll();
-        const auto beforeSpell=harness.enemyHp();
-        harness.ready(0);
-        check(harness.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,30,4}}),"Could not queue elemental fixture spell");
-        harness.run([&]{return harness.battle.actionsCompleted>0;},4000,"Elemental fixture spell timed out");
-        const auto afterSpell=harness.enemyHp();
-        const auto& memory=harness.battle.state.traitsFor(0).spellMemory;
-        check(memory.element==5&&memory.hits>=1,"Elemental spell was not recorded in battle-local memory");
-        check(memory.damage[0]==beforeSpell-afterSpell,"Spell memory recorded the wrong damage");
-        harness.ready(0);
-        check(harness.battleCommand(0,4),"Could not queue enchanted fixture attack");
-        harness.run([&]{return harness.battle.actionsCompleted>1;},4000,"Enchanted fixture attack timed out");
-        return afterSpell-harness.enemyHp();
-    };
-    const auto normal=castAndAttack(plain);
-    const auto enchantedDamage=castAndAttack(enchanted);
-    check(normal&&enchantedDamage==normal*2,"Element enchant did not add the recorded spell element damage");
-    check(enchanted.battle.state.traitsFor(0).spellMemory.element==5,"Element memory did not survive to the next action");
-
-    // A healing spell is not an offensive tactic and must not overwrite the
-    // offensive memory established by the preceding fixture actions.
-    const auto memoryBefore=enchanted.battle.state.traitsFor(0).spellMemory;
-    enchanted.ready(0);
-    check(enchanted.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}}),"Could not queue memory control heal");
-    enchanted.run([&]{return enchanted.battle.actionsCompleted>2;},4000,"Memory control heal timed out");
-    check(enchanted.battle.state.traitsFor(0).spellMemory.element==memoryBefore.element&&
-          enchanted.battle.state.traitsFor(0).spellMemory.damage==memoryBefore.damage,
-          "Healing spell overwrote offensive element memory");
-}
-
-void groupSpellMemory(const tt::Content& content){
-    Harness fixture(content,false);
-    fixture.doubleFormation();
-    auto hero=fixture.character();
-    hero.tactics={33};
-    fixture.prepare({{hero,0,false}});
-    fixture.runOpening();
-    fixture.pauseAll();
-    fixture.ready(0);
-    check(fixture.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,33,4}}),"Could not queue group fixture spell");
-    fixture.run([&]{return fixture.battle.actionsCompleted>0;},4000,"Group fixture spell timed out");
-    const auto& memory=fixture.battle.state.traitsFor(0).spellMemory;
-    check(memory.hits==2,"One group cast did not record each target separately");
-    check(memory.targets[0]==4&&memory.targets[1]==5,"Group spell memory lost target ownership");
 }
 
 void followUpReplacesDefeatedTarget(const tt::Content& content){
@@ -1424,39 +1366,12 @@ void killAndDerivedRewards(const tt::Content& content){
     check(deadTarget.battle.actionsCompleted==1,"Cancelled derived action disturbed the main action count");
 }
 
-void killHurry(const tt::Content& content){
-    Harness plain(content),hurried(content);
-    hurried.catalog->traits.push_back(trait(9900,tt::TraitEvent::EnemyDown,tt::TraitEffectKind::KillHurry));
-    hurried.bind(1,{9900});
-    const auto hero=plain.character();
-    plain.doubleFormation();
-    hurried.doubleFormation();
-    BattleFixtureSetup hasteSetup;
-    hasteSetup.enemyHp=1;
-    hasteSetup.allyPeriod=50;
-    hasteSetup.allyDelay=1;
-    plain.prepare({{hero,0,false}},0x5eed,hasteSetup);
-    hurried.prepare({{hero,0,false}},0x5eed,hasteSetup);
-    auto attackFirst=[&](Harness& harness){
-        harness.runOpening();
-        harness.pauseAll();
-        harness.resume(0);
-        harness.allyAttack(4);
-    };
-    attackFirst(plain);
-    attackFirst(hurried);
-    for(auto* harness:{&plain,&hurried})for(unsigned frame=0;frame<2;++frame)harness->battle.step();
-    check(!plain.battle.state.clock.ready(0),"Completed action immediately refilled the baseline gauge");
-    check(hurried.battle.state.clock.ready(0),"Kill haste did not advance the killer gauge");
-    check(hurried.battle.phase==tt::BattlePhase::Running,"Kill haste fixture ended before the second enemy acted");
-}
-
 void limitsProbabilityAndState(const tt::Content& content){
     Harness baseline(content),once(content),cooling(content);
-    once.catalog->traits.push_back(trait(9910,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
+    once.catalog->traits.push_back(trait(9910,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100));
     once.catalog->traits.back().effects.front().maxUses=1;
     once.bind(1,{9910});
-    cooling.catalog->traits.push_back(trait(9911,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100));
+    cooling.catalog->traits.push_back(trait(9911,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100));
     cooling.catalog->traits.back().effects.front().cooldownSteps=1000;
     cooling.bind(1,{9911});
     const auto hero=baseline.character();
@@ -1478,34 +1393,35 @@ void limitsProbabilityAndState(const tt::Content& content){
     check(cooled.first==plain.first*2&&cooled.second==plain.second,"Cooldown did not stop the second activation");
 
     Harness chance(content);
-    chance.catalog->traits.push_back(trait(9912,tt::TraitEvent::ActionStart,tt::TraitEffectKind::FinalDamagePercent,100,
+    chance.catalog->traits.push_back(trait(9912,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100,
                                            0,5));
     chance.bind(1,{9912});
     const auto setup=chance.prepare(participants);
+    const tt::DamageContext hit{0,4,tt::DamageOrigin::NormalAttack};
     unsigned fired=0;
     for(unsigned seed=0;seed<100;++seed){
         chance.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(uint16_t(seed*257+1),0));
         const auto before=chance.battle.random.snapshot();
-        const auto modifiers=tt::combat_traits::actionStart(chance.battle.state,*chance.catalog,chance.battle.random,0,0);
-        if(modifiers.finalPercent)fired++;
+        const auto settled=tt::combat_traits::settleDamage(chance.battle.state,*chance.catalog,chance.battle.random,hit,0,100);
+        if(settled==200)fired++;
         else check(chance.battle.random.snapshot()==before,"Failed trait chance still consumed randomness");
     }
     check(fired>0&&fired<100,"Five-percent trait chance never varied");
     chance.catalog->traits.back().effects.front().probability=100;
     for(unsigned seed=0;seed<20;++seed){
         chance.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(uint16_t(seed*131+7),0));
-        check(tt::combat_traits::actionStart(chance.battle.state,*chance.catalog,chance.battle.random,0,0).finalPercent==100,
+        check(tt::combat_traits::settleDamage(chance.battle.state,*chance.catalog,chance.battle.random,hit,0,100)==200,
               "Hundred-percent trait failed to activate");
-        check(chance.battle.state.traitsFor(0).activations(9912,Event::ActionStart,Effect::FinalDamagePercent)==1,"Trait activation was not recorded");
+        check(chance.battle.state.traitsFor(0).activations(9912,Event::DamageDealt,Effect::DamagePercent)==1,"Trait activation was not recorded");
     }
     chance.battle.beginPrepared(setup,{});
-    check(chance.battle.state.traitsFor(0).activations(9912,Event::ActionStart,Effect::FinalDamagePercent)==0,"Battle-local trait state leaked into a new battle");
+    check(chance.battle.state.traitsFor(0).activations(9912,Event::DamageDealt,Effect::DamagePercent)==0,"Battle-local trait state leaked into a new battle");
 }
 
 void groupedTraitEffects(const tt::Content& content){
     constexpr uint16_t id=9913;
     Harness fixture(content);
-    auto bonus=traitEffect(Event::ActionStart,Effect::FinalDamagePercent,100);
+    auto bonus=traitEffect(Event::DamageDealt,Effect::DamagePercent,100);
     bonus.maxUses=1;
     auto recovery=traitEffect(Event::AttackLanded,Effect::LifestealPercent,10);
     recovery.cooldownSteps=1000;
@@ -1525,7 +1441,7 @@ void groupedTraitEffects(const tt::Content& content){
     });
     const auto& traits=fixture.battle.state.traitsFor(0);
     check(traits.bindings()==std::vector<uint16_t>{id}&&
-          traits.activations(id,Event::ActionStart,Effect::FinalDamagePercent)==1&&
+          traits.activations(id,Event::DamageDealt,Effect::DamagePercent)==1&&
           traits.activations(id,Event::AttackLanded,Effect::LifestealPercent)==1&&
           traits.activations(id,Event::AttackResolving,Effect::CriticalChancePoints)==2,
           "Effects of one trait shared uses or cooldown");
@@ -1726,12 +1642,681 @@ void productionTraits(const tt::Content& content){
     check(sealedOnOpening,"Ma Chao's opening strike did not damage and seal Sima Yi before the first main action");
 }
 
+void structuredSettlementEvents(const tt::Content& content){
+    // 1. Healing split: baseAmount + bonusRestored == actual restored, 0 when cap reached by base.
+    {
+        Harness h(content);
+        h.catalog->traits.push_back(trait(9501,Event::HealCast,Effect::AllyHealthRecovery,30,50));
+        h.bind(1,{9501});
+        auto caster=h.character(1);
+        auto ally=h.character(2); // level 5000 Guan Yu via h.character(2)
+        caster.tactics={1};
+        BattleFixtureSetup fx;fx.enemyHp=1000000;
+        auto setup=h.prepare({{caster,0,false},{ally,1,false}},0x101,fx);
+        const uint64_t baseSpellHeal=h.battle.rules.spellAmounts(1,setup.units[0],&setup.party[0],
+            {setup.units[1]},{},false,setup.ruleSet).perTarget.at(0);
+        const uint64_t missing=baseSpellHeal+10;
+        setup.units[1].hp=setup.party[1].maxHp-missing;
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x101,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue healing event check");
+        h.run([&]{return h.battle.actionsCompleted==1;});
+        const auto heal=std::find_if(h.battle.settlementEvents().begin(),h.battle.settlementEvents().end(),
+            [](const auto& ev){return std::holds_alternative<tt::HealingSettlementEvent>(ev);});
+        check(heal!=h.battle.settlementEvents().end(),"Missing HealingSettlementEvent");
+        const auto& hs=std::get<tt::HealingSettlementEvent>(*heal);
+        check(hs.target==1&&hs.baseAmount==baseSpellHeal&&hs.bonusRestored==10&&
+              hs.baseAmount+hs.bonusRestored==missing,"Healing split did not sum to actual restored HP");
+
+        // Zero-bonus when missing HP <= base heal
+        auto setupCap=h.prepare({{caster,0,false},{ally,1,false}},0x102,fx);
+        setupCap.units[1].hp=setupCap.party[1].maxHp-20;
+        h.battle.beginPrepared(setupCap,tt::CombatRandom::fromRecordedState(0x102,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue capped healing event check");
+        h.run([&]{return h.battle.actionsCompleted==1;});
+        const auto capHeal=std::find_if(h.battle.settlementEvents().begin(),h.battle.settlementEvents().end(),
+            [](const auto& ev){return std::holds_alternative<tt::HealingSettlementEvent>(ev);});
+        check(capHeal!=h.battle.settlementEvents().end(),"Missing capped HealingSettlementEvent");
+        const auto& chs=std::get<tt::HealingSettlementEvent>(*capHeal);
+        check(chs.baseAmount==20&&chs.bonusRestored==0,"Capped heal should report 0 bonusRestored");
+    }
+    // 2. Attack guard substitution, miss retry, crit pierce, ATB/execute split.
+    {
+        Harness h(content);
+        h.catalog->traits.push_back(trait(9502,Event::AttackResolving,Effect::GuardSubstitute,30,10));
+        h.catalog->traits.push_back(trait(9503,Event::AttackMissed,Effect::HitReroll));
+        h.catalog->traits.push_back(trait(9504,Event::AttackResolving,Effect::CriticalDefensePierce,35,55));
+        h.catalog->traits.push_back(trait(9505,Event::DamageDealt,Effect::TargetAtbScaledDamage,30));
+        h.catalog->traits.push_back(trait(9506,Event::PrimaryAttackSettled,Effect::ExecuteLowHpTarget,10,8));
+        h.bind(1,{9503,9504});
+        h.bind(3,{9505,9506}); // level 5000 Zhang Fei via h.character(3)
+        h.bind(5,{9502});
+        const auto liubei=h.character(1),zhangfei=h.character(3),zhaoyun=h.character(5);
+        // 2a. Guard substitute
+        BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=50;
+        auto setup=h.prepare({{liubei,0,false},{zhaoyun,1,false}},0x202,fx);
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x202,0));
+        h.runOpening();h.pauseAll();h.ready(4);
+        h.run([&]{return h.battle.actionsCompleted==1;});
+        bool sawGuard=false;
+        for(const auto& ev:h.battle.settlementEvents())
+            if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))
+                if(atk->actor==4&&atk->guarded&&atk->originalTarget==0&&atk->actualTarget==1)sawGuard=true;
+        check(sawGuard,"AttackSettlementEvent did not record guard originalTarget/actualTarget");
+        // 2b. Miss retry + crit pierce
+        fx.attacksAlwaysMiss=true;
+        auto setupMiss=h.prepare({{liubei,0,false}},0x203,fx);
+        h.battle.beginPrepared(setupMiss,tt::CombatRandom::fromRecordedState(0x203,0));
+        h.runOpening();h.pauseAll();h.allyAttack();
+        bool sawRetry=false;
+        for(const auto& ev:h.battle.settlementEvents())
+            if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))
+                if(atk->actor==0&&atk->retriedAfterMiss&&!atk->hit)sawRetry=true;
+        check(sawRetry,"AttackSettlementEvent did not record retriedAfterMiss");
+        // 2c. ATB bonus + execute split
+        fx.attacksAlwaysMiss=false;fx.enemyHp=10000000;
+        auto setupExec=h.prepare({{zhangfei,0,false}},0x204,fx);
+        const uint64_t execStartHp=zhangfei.strength*3;
+        setupExec.units[4].hp=execStartHp;
+        setupExec.clock.meters[4]=0;
+        h.battle.beginPrepared(setupExec,tt::CombatRandom::fromRecordedState(0x204,0));
+        h.runOpening();h.pauseAll();h.allyAttack();
+        bool sawExec=false;
+        for(const auto& ev:h.battle.settlementEvents())
+            if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))
+                if(atk->actor==0&&atk->hit&&atk->executed&&atk->baseDamage>0&&atk->traitBonusDamage>0&&
+                   atk->baseDamage+atk->traitBonusDamage==execStartHp)sawExec=true;
+        check(sawExec,"AttackSettlementEvent did not record execute + ATB bonus split");
+    }
+    // 3. Skill event (item intelligence bonus + tactic mark) and enemy sudden trait trigger event.
+    {
+        Harness h(content);
+        h.catalog->traits.push_back(trait(9507,Event::AttackItemPower,Effect::ItemAttackPower,30,100));
+        h.catalog->traits.push_back(trait(9508,Event::OffensiveActionHit,Effect::WeakenNextTactic,20));
+        auto survive=trait(9509,Event::LethalDamage,Effect::SurviveLethalDamage,1);
+        survive.effects[0].maxUses=1;
+        h.catalog->traits.push_back(std::move(survive));
+        h.bind(4,{9507,9508});
+        const auto kongming=h.character(4);
+        BattleFixtureSetup fx;fx.enemyHp=100;
+        auto setup=h.prepare({{kongming,0,false}},0x303,fx);
+        setup.traitsFor(4).bind(9509);
+        tt::OriginalInventory bag(content);
+        tt::test::installInventorySlots(bag,{{0,{27,5}}});
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x303,0));
+        h.battle.bindInventory(bag);
+        h.runOpening();h.pauseAll();h.ready(0);
+        const auto choices=h.battle.availableCommands(0).items;
+        check(!choices.empty()&&h.battle.commandItem(0,4,choices.front().entry),"Could not queue attack item");
+        h.run([&]{return h.battle.actionsCompleted==1;});
+        bool sawSkill=false,sawEnemyFlash=false;
+        for(const auto& ev:h.battle.settlementEvents()){
+            if(const auto* sk=std::get_if<tt::SkillSettlementEvent>(&ev)){
+                if(sk->fromItem&&sk->markedTarget==4&&!sk->targets.empty()&&sk->targets[0].target==4&&
+                   sk->targets[0].baseDamage>0&&sk->targets[0].traitBonusDamage>0)sawSkill=true;
+            }
+            if(const auto* ef=std::get_if<tt::EnemyTraitTriggerEvent>(&ev)){
+                if(ef->combatant==4&&ef->traitId==9509)sawEnemyFlash=true;
+            }
+        }
+        check(sawSkill&&sawEnemyFlash,"SkillSettlementEvent or EnemyTraitTriggerEvent missing");
+    }
+}
+
+void vfx03LiuGuanZhang(const tt::Content& content){
+    // 1. Liu Bei (Ren De): dual heal popup when bonus > 0, single popup when bonus == 0.
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.bind(1,{1,2});
+        auto liubei=h.character(1);
+        auto guanyu=h.character(2); // level 5000 via h.character(2)
+        liubei.tactics={1};
+        BattleFixtureSetup fx;fx.enemyHp=1000000;
+        auto setup=h.prepare({{liubei,0,false},{guanyu,1,false}},0x401,fx);
+        const uint64_t baseHeal=h.battle.rules.spellAmounts(1,setup.units[0],&setup.party[0],
+            {setup.units[1]},{},false,setup.ruleSet).perTarget.at(0);
+        const uint64_t missing=baseHeal+15;
+        setup.units[1].hp=setup.party[1].maxHp-missing;
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x401,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue Ren De heal");
+        bool sawDualHeal=false;
+        unsigned frames=0;
+        while(h.battle.actionsCompleted==0&&frames<600){
+            h.battle.step();
+            const auto popups=h.battle.view.activePopups(1);
+            if(popups.size()==2&&popups[0].amount==baseHeal&&popups[1].amount==15)sawDualHeal=true;
+            ++frames;
+        }
+        check(h.battle.actionsCompleted==1&&sawDualHeal,"Ren De dual heal popup did not appear concurrently");
+
+        // Zero bonus omitted
+        auto setupCap=h.prepare({{liubei,0,false},{guanyu,1,false}},0x402,fx);
+        setupCap.units[1].hp=setupCap.party[1].maxHp-20;
+        h.battle.beginPrepared(setupCap,tt::CombatRandom::fromRecordedState(0x402,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue capped Ren De heal");
+        size_t maxPopups=0;
+        for(unsigned i=0;i<300&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            maxPopups=std::max(maxPopups,h.battle.view.activePopups(1).size());
+        }
+        check(h.battle.actionsCompleted==1&&maxPopups==1,"Capped Ren De heal should omit second popup");
+    }
+    // 2. Guan Yu (Qing Long + Wu Sheng): splash on secondary target + combo clip after target replacement.
+    {
+        bool testedCombo=false;
+        for(uint32_t seed=1;seed<40&&!testedCombo;++seed){
+            Harness h(content,false);
+            h.catalog->traits=content.combatCatalog()->traits;
+            h.doubleFormation();
+            h.bind(2,{3,4});
+            auto guanyu=h.character(2); // level 5000
+            BattleFixtureSetup fx;fx.enemyHp=1000000;
+            auto setup=h.prepare({{guanyu,0,false}},seed,fx);
+            setup.units[4].hp=1; // first hit kills enemy 0, combo must switch to enemy 1
+            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.runOpening();h.pauseAll();h.ready(0);
+            check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Guan Yu attack");
+            bool sawComboPose=false,sawComboAtPos=false;
+            unsigned firstActionFrame=0,comboPoseFrame=0;
+            for(unsigned i=0;i<500&&h.battle.actionsCompleted<2;++i){
+                h.battle.step();
+                if(h.battle.actionsCompleted==1&&!firstActionFrame)firstActionFrame=i+1;
+                if(h.battle.actionsCompleted==1&&h.battle.actionStage()==tt::BattleActionStage::StartSwing){
+                    if(h.battle.view.isAtAttackPosition(0))sawComboAtPos=true;
+                }
+                if(h.battle.view.actorFrames()[0]==37||h.battle.view.actorFrames()[0]==24)
+                    if(h.battle.actionsCompleted>=1){
+                        if(!comboPoseFrame)comboPoseFrame=i+1;
+                        sawComboPose=true;
+                    }
+            }
+            std::vector<const tt::AttackSettlementEvent*> attacks;
+            for(const auto& ev:h.battle.settlementEvents())
+                if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))attacks.push_back(atk);
+            if(attacks.size()>=2&&attacks[0]->actualTarget==4&&attacks[0]->targetDefeated&&
+               !attacks[0]->splashTargets.empty()&&attacks[1]->actualTarget==5){
+                check(sawComboAtPos&&sawComboPose,"Wu Sheng combo did not chain from attack position using combo_clip");
+                check(comboPoseFrame>=firstActionFrame&&comboPoseFrame-firstActionFrame<=2,
+                      "Wu Sheng combo stalled between first hit and second swing");
+                testedCombo=true;
+            }
+        }
+        check(testedCombo,"Could not observe Wu Sheng combo + target replacement within seed range");
+    }
+    // 3. Zhang Fei (Hao Lie + Po Jun): normal attack vs 50% bonus vs low-HP execute.
+    {
+        bool sawPlain=false,sawBonus=false;
+        for(uint32_t seed=1;seed<40&&(!sawPlain||!sawBonus);++seed){
+            Harness h(content,false);
+            h.catalog->traits=content.combatCatalog()->traits;
+            h.bind(3,{5,6});
+            auto zhangfei=h.character(3); // level 5000
+            BattleFixtureSetup fx;fx.enemyHp=10000000;
+            auto setup=h.prepare({{zhangfei,0,false}},seed,fx);
+            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.runOpening();h.pauseAll();h.ready(0);
+            check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Zhang Fei attack");
+            bool hadVfx=false,hadShake=false,hadDual=false;
+            for(unsigned i=0;i<500&&h.battle.actionsCompleted==0;++i){
+                h.battle.step();
+                if(h.battle.view.transientVfxCount()>0)hadVfx=true;
+                if(h.battle.view.battleShakeOffsetY()!=0)hadShake=true;
+                if(h.battle.view.activePopups(4).size()>=2)hadDual=true;
+            }
+            check(h.battle.actionsCompleted==1,"Zhang Fei attack did not complete");
+            const auto& evs=h.battle.settlementEvents();
+            check(!evs.empty()&&std::holds_alternative<tt::AttackSettlementEvent>(evs.back()),"Missing Zhang Fei AttackSettlementEvent");
+            const auto& atk=std::get<tt::AttackSettlementEvent>(evs.back());
+            if(atk.traitBonusDamage==0){
+                check(!hadVfx&&!hadShake&&!hadDual,"Plain Zhang Fei attack should not trigger Po Jun VFX");
+                sawPlain=true;
+            }else if(!atk.executed){
+                check(hadVfx&&hadShake&&hadDual,"Po Jun bonus attack missing ChargeRing/SparkBurst/shake/dual popup");
+                sawBonus=true;
+            }
+        }
+        check(sawPlain&&sawBonus,"Did not observe both plain and bonus Po Jun paths");
+
+        // Low-HP execute path
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(3,{5,6});
+        auto zhangfei=h.character(3);
+        BattleFixtureSetup fx;fx.enemyHp=10000000;fx.enemyDefense=2000000u;
+        auto setup=h.prepare({{zhangfei,0,false}},0x505,fx);
+        setup.units[4].hp=zhangfei.strength*7;
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x505,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Zhang Fei execute");
+        bool sawFlash=false,sawStrongShake=false,sawBurst=false;
+        for(unsigned i=0;i<500&&h.battle.phase==tt::BattlePhase::Running;++i){
+            h.battle.step();
+            if(h.battle.view.hasTargetFlash(4))sawFlash=true;
+            if(std::abs(h.battle.view.battleShakeOffsetY())>=4)sawStrongShake=true;
+            if(h.battle.view.transientVfxCount()>0)sawBurst=true;
+        }
+        if(!(h.battle.phase==tt::BattlePhase::Victory&&sawFlash&&sawStrongShake&&sawBurst)){
+            throw std::runtime_error("Po Jun execute path failed: phase="+std::to_string(int(h.battle.phase))+
+                " stage="+std::to_string(int(h.battle.actionStage()))+
+                " completed="+std::to_string(h.battle.actionsCompleted)+
+                " flash="+std::to_string(sawFlash)+" shake="+std::to_string(sawStrongShake)+
+                " burst="+std::to_string(sawBurst));
+        }
+    }
+}
+
+void vfx04ZhaoYunMaChao(const tt::Content& content){
+    // 1. Zhao Yun (Zhong Yong + Long Dan): guard leap for adjacent, 1-gap, 2-gap + counter + return; direct hit has no leap.
+    for(unsigned zhaoSlot:{1u,2u,3u}){
+        bool sawGuard=false;
+        for(uint32_t seed=1;seed<60&&!sawGuard;++seed){
+            Harness h(content,false);
+            h.catalog->traits=content.combatCatalog()->traits;
+            h.singleFormation();
+            h.bind(5,{9,10});
+            auto liubei=h.character(1);
+            auto guanyu=h.character(2); // level 5000
+            auto zhangfei=h.character(3); // level 5000
+            auto zhaoyun=h.character(5);
+            std::vector<tt::BattleParticipant> party{{liubei,0,false}};
+            if(zhaoSlot>=2)party.push_back({guanyu,1,false});
+            if(zhaoSlot>=3)party.push_back({zhangfei,2,false});
+            party.push_back({zhaoyun,zhaoSlot,false});
+            BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=5000;
+            auto setup=h.prepare(party,seed,fx);
+            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.runOpening();h.pauseAll();h.ready(4);
+            bool moved=false,sawGuardFrame=false,sawPopupWhileGuarding=false,sawCounter=false;
+            for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+                h.battle.step();
+                const bool displaced=h.battle.view.actorOffsetX()[zhaoSlot]!=0||h.battle.view.actorOffsetY()[zhaoSlot]!=0;
+                if(displaced)moved=true;
+                if(h.battle.view.actorFrames()[zhaoSlot]==41)sawGuardFrame=true;
+                if(displaced&&h.battle.view.actorFrames()[zhaoSlot]==41&&!h.battle.view.activePopups(zhaoSlot).empty())
+                    sawPopupWhileGuarding=true;
+                if(h.battle.view.actorFrames()[zhaoSlot]==22||h.battle.view.actorFrames()[zhaoSlot]==26)sawCounter=true;
+                check(!h.battle.view.activeEnemyTraitNotice(),"Ally guard must not show trait notice banner");
+            }
+            for(const auto& ev:h.battle.settlementEvents())
+                if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))
+                    if(atk->actor==4&&atk->guarded&&atk->originalTarget==0&&atk->actualTarget==zhaoSlot)sawGuard=true;
+            if(sawGuard){
+                for(unsigned i=0;i<60;++i){
+                    h.battle.step();
+                    if(h.battle.view.actorFrames()[zhaoSlot]==22||h.battle.view.actorFrames()[zhaoSlot]==26)sawCounter=true;
+                }
+                check(moved&&sawGuardFrame&&sawPopupWhileGuarding&&sawCounter,
+                      "Zhong Yong guard leap must leap, guard through damage popup, counter, and return");
+                check(h.battle.view.actorOffsetX()[zhaoSlot]==0&&h.battle.view.actorOffsetY()[zhaoSlot]==0,
+                      "Zhong Yong did not return to original slot");
+            }
+        }
+        check(sawGuard,"Could not trigger Zhong Yong guard for seat distance");
+    }
+    // Direct hit on Zhao Yun: no guard leap displacement
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(5,{9,10});
+        auto zhaoyun=h.character(5);
+        BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=50;
+        auto setup=h.prepare({{zhaoyun,0,false}},0x601,fx);
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x601,0));
+        h.runOpening();h.pauseAll();h.ready(4);
+        bool moved=false;
+        for(unsigned i=0;i<300&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            if(h.battle.view.actorOffsetY()[0]!=0)moved=true;
+        }
+        check(!moved,"Direct hit on Zhao Yun should not trigger guard leap");
+    }
+    // 2. Ma Chao (Ben Xi + Tie Qi): 7-frame flat dash + afterimages + dual popup + zero-bonus omission + seal icon coexistence.
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(7,{13,14});
+        auto machao=h.character(7);
+        BattleFixtureSetup fx;fx.enemyHp=10000000;
+        auto setup=h.prepare({{machao,0,false}},0x701,fx);
+        setup.clock.meters[4]=0;
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x701,0));
+        h.runOpening();
+        h.pauseAll();
+        bool sawActive=false,sawAfterimage=false,sawVerticalLeap=false,sawDualPopup=false;
+        for(unsigned i=0;i<400;++i){
+            h.battle.step();
+            if(h.battle.actionStage()!=tt::BattleActionStage::Idle)sawActive=true;
+            if(h.battle.actionStage()==tt::BattleActionStage::Leap&&h.battle.view.actorOffsetY()[0]!=0)
+                sawVerticalLeap=true;
+            if(h.battle.view.hasAfterimage(0))sawAfterimage=true;
+            if(h.battle.view.activePopups(4).size()>=2)sawDualPopup=true;
+            if(sawActive&&h.battle.actionStage()==tt::BattleActionStage::Idle&&h.battle.view.activePopups(4).empty())break;
+        }
+        check(sawActive&&!sawVerticalLeap&&sawAfterimage&&sawDualPopup,
+              "Ben Xi opening strike missing flat dash, afterimage, or dual popup");
+
+        // Full ATB enemy: bonus is 0 so second popup is omitted
+        h.ready(0);
+        h.battle.state.clock.meters[4]=tt::CombatClock::fullMeter;
+        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Ma Chao full-ATB attack");
+        size_t maxPopups=0;
+        uint64_t p0=0,p1=0;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            const auto pops=h.battle.view.activePopups(4);
+            if(pops.size()>=2){p0=pops[0].amount;p1=pops[1].amount;}
+            maxPopups=std::max(maxPopups,pops.size());
+        }
+        if(!(h.battle.actionsCompleted==1&&maxPopups==1)){
+            std::string msg="Ben Xi full-ATB failed: completed="+std::to_string(h.battle.actionsCompleted)+
+                " maxPopups="+std::to_string(maxPopups)+" p0="+std::to_string(p0)+" p1="+std::to_string(p1)+" evs=";
+            for(const auto& e:h.battle.settlementEvents())
+                if(const auto* a=std::get_if<tt::AttackSettlementEvent>(&e))
+                    msg+="["+std::to_string(a->actor)+":"+std::to_string(a->baseDamage)+"+"+std::to_string(a->traitBonusDamage)+"]";
+            throw std::runtime_error(msg);
+        }
+
+        // Tie Qi seal icon coexists with Poison and clears on expiry
+        bool sawSeal=false;
+        for(uint32_t seed=1;seed<40&&!sawSeal;++seed){
+            Harness hs(content,false);
+            hs.catalog->traits=content.combatCatalog()->traits;
+            hs.singleFormation();
+            hs.bind(7,{14});
+            auto mc=hs.character(7);
+            auto st=hs.prepare({{mc,0,false}},seed,fx);
+            st.traitsFor(4).bind(120);
+            st.units[4].ailment.apply(tt::CombatStatus::Poison,3,
+                uint16_t(hs.catalog->statusFrames.at(unsigned(tt::CombatStatus::Poison))));
+            hs.battle.beginPrepared(st,tt::CombatRandom::fromRecordedState(seed,0));
+            hs.runOpening();hs.pauseAll();hs.ready(0);
+            check(hs.battle.command({0,tt::BattleAttack{4}}),"Could not queue Tie Qi attack");
+            hs.run([&]{return hs.battle.actionsCompleted==1;});
+            if(hs.battle.state.traitsFor(4).sealed()){
+                sawSeal=true;
+                const auto sealedImg=hs.battle.render();
+                check(sealedImg.size()==320*224,"Failed to render sealed enemy with poison");
+                hs.battle.state.traitsFor(4).advanceSeal(true,false,99);
+                check(!hs.battle.state.traitsFor(4).sealed(),"Seal did not clear after enemy own action");
+            }
+        }
+        check(sawSeal,"Could not observe Tie Qi seal within seed range");
+    }
+}
+
+void vfx05ZhugeHuangJiang(const tt::Content& content){
+    // 1. Zhuge Liang (Shen Ji + Kan Po): item_cast shimmer, dual heal/attack item popups, star spark & 'po' mark expiry.
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(4,{7,8});
+        auto kongming=h.character(4);
+        BattleFixtureSetup fx;fx.enemyHp=1000000;
+        auto setup=h.prepare({{kongming,0,false}},0x801,fx);
+        unsigned healItemId=0;
+        for(unsigned id=1;id<64;++id){
+            if(const auto* def=h.battle.rules.battleItem(id)){
+                if(def->operation==tt::BattleItemOperation::HealHealth){healItemId=id;break;}
+            }
+        }
+        check(healItemId!=0,"Could not find a HealHealth battle item");
+        const uint64_t baseHeal=h.battle.rules.battleItem(healItemId)->amount;
+        setup.units[0].hp=setup.party[0].maxHp-(baseHeal+25);
+        tt::OriginalInventory bag(content);
+        tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{healItemId,5}}});
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x801,0));
+        h.battle.bindInventory(bag);
+        h.runOpening();h.pauseAll();h.ready(0);
+        const auto healChoice=h.battle.availableCommands(0).items[1];
+        check(h.battle.commandItem(0,0,healChoice.entry),"Could not queue Shen Ji heal item");
+        bool sawCasterFlash=false,sawDualHeal=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            if(h.battle.view.hasTargetFlash(0))sawCasterFlash=true;
+            if(h.battle.view.activePopups(0).size()>=2)sawDualHeal=true;
+        }
+        check(h.battle.actionsCompleted==1&&sawCasterFlash&&sawDualHeal,
+              "Shen Ji heal item missing cast shimmer or dual heal popup");
+
+        // Attack item: dual damage popup + Kan Po star spark + 'po' icon + expiry on enemy action
+        h.ready(0);
+        const auto atkChoice=h.battle.availableCommands(0).items[0];
+        check(h.battle.commandItem(0,4,atkChoice.entry),"Could not queue Shen Ji attack item");
+        bool sawDualDmg=false,sawStar=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==1;++i){
+            h.battle.step();
+            if(h.battle.view.activePopups(4).size()>=2)sawDualDmg=true;
+            if(h.battle.view.transientVfxCount()>0)sawStar=true;
+        }
+        check(h.battle.actionsCompleted==2&&sawDualDmg&&sawStar,
+              "Shen Ji/Kan Po attack item missing dual damage or star spark");
+        check(h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark not applied");
+        const auto markedImg=h.battle.render();
+        check(markedImg.size()==320*224,"Failed to render Kan Po 'po' status icon");
+        h.ready(4);
+        h.run([&]{return h.battle.actionsCompleted==3;});
+        check(!h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark did not expire after enemy action");
+    }
+    // 2. Huang Zhong (Lie Gong + Ding Jun): MISS in-place retry clip & critical pierce beam + warm flash.
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(6,{11,12});
+        auto huangzhong=h.character(6);
+        BattleFixtureSetup fx;fx.enemyHp=1000000;fx.attacksAlwaysMiss=true;
+        auto setup=h.prepare({{huangzhong,0,false}},0x901,fx);
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x901,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong miss-retry attack");
+        bool sawRetryFrameAtPos=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            if(h.battle.view.isAtAttackPosition(0)&&
+               (h.battle.view.actorFrames()[0]==22||h.battle.view.actorFrames()[0]==25))
+                sawRetryFrameAtPos=true;
+        }
+        const auto& ev=std::get<tt::AttackSettlementEvent>(h.battle.settlementEvents().back());
+        check(h.battle.actionsCompleted==1&&ev.retriedAfterMiss&&sawRetryFrameAtPos,
+              "Lie Gong MISS retry did not play in-place retry clip");
+
+        // Critical pierce beam + target flash
+        Harness hc(content,false);
+        hc.catalog->traits=content.combatCatalog()->traits;
+        hc.singleFormation();
+        hc.bind(6,{11,12});
+        auto hz=hc.character(6);
+        BattleFixtureSetup fxc;fxc.enemyHp=1000000;
+        auto setupC=hc.prepare({{hz,0,false}},0x902,fxc);
+        for(auto& row:hc.catalog->accuracy.critical)std::fill(row.begin(),row.end(),100);
+        hc.battle.beginPrepared(setupC,tt::CombatRandom::fromRecordedState(0x902,0));
+        hc.runOpening();hc.pauseAll();hc.ready(0);
+        check(hc.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong crit attack");
+        bool sawBeam=false,sawFlash=false;
+        for(unsigned i=0;i<400&&hc.battle.actionsCompleted==0;++i){
+            hc.battle.step();
+            if(hc.battle.view.transientVfxCount()>0)sawBeam=true;
+            if(hc.battle.view.hasTargetFlash(4))sawFlash=true;
+        }
+        const auto& cev=std::get<tt::AttackSettlementEvent>(hc.battle.settlementEvents().back());
+        check(hc.battle.actionsCompleted==1&&cev.criticalPierceTriggered&&sawBeam&&sawFlash,
+              "Ding Jun critical pierce missing beam or warm target flash");
+    }
+    // 3. Jiang Wei (Wen Wu + Zhi Ji): spear recolor + impact tint + sword qi + weakness flash.
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        h.bind(8,{15,16});
+        auto jiangwei=h.character(8);
+        unsigned elemSkill=0,elemId=0;
+        for(const auto id:jiangwei.tactics){
+            if(!id)continue;
+            const auto& sk=h.battle.rules.skill(id);
+            if(sk.operation==tt::SkillOperation::ElementalDamage&&sk.element>0){elemSkill=id;elemId=sk.element;break;}
+        }
+        check(elemSkill!=0,"Jiang Wei missing elemental tactic");
+        BattleFixtureSetup fx;fx.enemyHp=10000000;
+        // Set enemy element to trigger weakness if available, or test both paths
+        for(unsigned cand=1;cand<=5;++cand){
+            fx.enemyElement=cand;
+            auto probe=h.prepare({{jiangwei,0,false}},0xa01,fx);
+            if(h.battle.rules.spellAffinity(elemId,probe.units[0],probe.units[4],nullptr)==2)break;
+        }
+        auto setup=h.prepare({{jiangwei,0,false}},0xa01,fx);
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xa01,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,elemSkill,4}}),"Could not queue Jiang Wei tactic");
+        bool sawWeakFlash=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            if(h.battle.view.hasTargetFlash(4))sawWeakFlash=true;
+        }
+        check(h.battle.actionsCompleted==1&&h.battle.state.traitsFor(0).storedTacticMemory().has_value(),
+              "Wen Wu did not store tactic element");
+        check(sawWeakFlash,"Zhi Ji weakness hit missing 2-frame target flash");
+        const auto recoloredImg=h.battle.render();
+        check(recoloredImg.size()==320*224,"Failed to render Jiang Wei recolored spear");
+
+        // Normal attack detonates stored element: impact_tint + dual popup + spear restores
+        h.ready(0);
+        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Jiang Wei detonation attack");
+        bool sawImpactTint=false,sawDual=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==1;++i){
+            h.battle.step();
+            if(h.battle.view.transientVfxCount()>0)sawImpactTint=true;
+            if(h.battle.view.activePopups(4).size()>=2)sawDual=true;
+        }
+        check(h.battle.actionsCompleted==2&&sawImpactTint&&sawDual&&
+              !h.battle.state.traitsFor(0).storedTacticMemory().has_value(),
+              "Wen Wu normal attack detonation missing impact tint, dual popup, or spear restore");
+
+        // Tactic detonates stored normal attack: sword_qi + dual popup
+        h.ready(0);
+        check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,elemSkill,4}}),"Could not queue Jiang Wei tactic detonation");
+        bool sawSwordQi=false,sawSkillDual=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==2;++i){
+            h.battle.step();
+            if(h.battle.view.transientVfxCount()>0)sawSwordQi=true;
+            if(h.battle.view.activePopups(4).size()>=2)sawSkillDual=true;
+        }
+        check(h.battle.actionsCompleted==3&&sawSwordQi&&sawSkillDual,
+              "Wen Wu tactic detonation missing sword qi or dual popup");
+    }
+}
+
+void vfx06EnemyTraitsAndInspect(const tt::Content& content){
+    // 1. Enemy trait 120 (Zhong Cheng) uses formation_damage instead of guard_substitute.
+    {
+        const auto* t120=content.combatCatalog()->trait(120);
+        check(t120!=nullptr&&t120->effects.size()==1&&
+              t120->effects[0].effect==Effect::FormationDamage&&
+              t120->effects[0].primary==10&&t120->effects[0].secondary==30&&
+              t120->bossEffects&&t120->bossEffects->at(0).primary==15&&t120->bossEffects->at(0).secondary==45,
+              "Trait 120 Zhong Cheng did not switch to formation_damage");
+
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        for(auto& formation:h.catalog->formations){
+            if(formation.kind!=0||formation.members.empty())continue;
+            const auto member=formation.members.front();
+            formation.members.assign(3,member);
+        }
+        const auto guanyu=h.character(2); // level 5000
+        BattleFixtureSetup fx;fx.enemyHp=10000000;
+        auto setup=h.prepare({{guanyu,0,false}},0xb01,fx);
+        setup.traitsFor(4).bind(120);
+        auto setupBase=setup;
+        setupBase.traitsFor(4)=tt::CombatantTraits{};
+
+        const tt::DamageContext hit{0,4,tt::DamageOrigin::NormalAttack,0,false,1};
+        auto r1=h.battle.random,r2=h.battle.random;
+        const uint64_t baseDmg=tt::combat_traits::settleDamage(setupBase,*h.catalog,r1,hit,0,1000);
+        const uint64_t loyalDmg=tt::combat_traits::settleDamage(setup,*h.catalog,r2,hit,0,1000);
+        check(baseDmg==1000&&loyalDmg==800,"Trait 120 Zhong Cheng should reduce direct damage by 20% with 2 living allies");
+    }
+    // 2. Level-1 Liu Bei has Inspect (skill 29), and inspectPanel shows single/multi/sealed/none traits.
+    {
+        auto runInspect=[&](std::initializer_list<uint16_t> enemyTraits,bool sealed,const std::string& expected){
+            Harness h(content,false);
+            h.catalog->traits=content.combatCatalog()->traits;
+            h.singleFormation();
+            auto liubei1=h.battle.rules.createCharacter(1,1);
+            liubei1.mp=50;
+            check(std::find(liubei1.tactics.begin(),liubei1.tactics.end(),29)!=liubei1.tactics.end(),
+                  "Level-1 Liu Bei missing Inspect tactic 29");
+            BattleFixtureSetup fx;fx.enemyHp=1000;
+            auto setup=h.prepare({{liubei1,0,false}},0xb02,fx);
+            for(const auto tid:enemyTraits)setup.traitsFor(4).bind(tid);
+            if(sealed)setup.traitsFor(4).applySeal(true,1,3);
+            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xb02,0));
+            h.runOpening();h.pauseAll();h.ready(0);
+            const auto opts=h.battle.availableCommands(0);
+            check(std::any_of(opts.tactics.begin(),opts.tactics.end(),[](const auto& t){return t.id==29;}),
+                  "Level-1 Liu Bei cannot select Inspect tactic 29");
+            check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,29,4}}),"Could not queue Inspect 29");
+            bool sawTraits=false;
+            for(unsigned i=0;i<600&&h.battle.actionsCompleted==0;++i){
+                h.battle.step();
+                if(!h.battle.view.activeInspectTraits().empty()){
+                    check(h.battle.view.activeInspectTraits()==expected,"Inspect panel trait text mismatch");
+                    const auto img=h.battle.render();
+                    check(img.size()==320*224,"Inspect panel render failed");
+                    sawTraits=true;
+                }
+            }
+            check(h.battle.actionsCompleted==1&&sawTraits,"Inspect panel did not display enemy traits");
+        };
+        runInspect({101},false,"暴躁");
+        runInspect({101,102,135},false,"暴躁、迅猛、戒备");
+        runInspect({101},true,"暴躁（封）");
+        runInspect({},false,"无特性");
+    }
+    // 3. Enemy sudden trait top-left non-blocking flash (e.g. 116 Wan Qiang).
+    {
+        Harness h(content,false);
+        h.catalog->traits=content.combatCatalog()->traits;
+        h.singleFormation();
+        const auto guanyu=h.character(2); // level 5000
+        BattleFixtureSetup fx;fx.enemyHp=100;
+        auto setup=h.prepare({{guanyu,0,false}},0xb03,fx);
+        setup.traitsFor(4).bind(116);
+        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xb03,0));
+        h.runOpening();h.pauseAll();h.ready(0);
+        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue attack against Wan Qiang enemy");
+        bool sawNotice=false;
+        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
+            h.battle.step();
+            if(const auto n=h.battle.view.activeEnemyTraitNotice()){
+                check(*n=="顽强","Enemy trait notice text mismatch");
+                sawNotice=true;
+            }
+        }
+        check(h.battle.actionsCompleted==1&&sawNotice,"Enemy sudden trait top-left notice did not appear");
+        for(unsigned i=0;i<25;++i)h.battle.step();
+        check(!h.battle.view.activeEnemyTraitNotice(),"Enemy sudden trait notice did not expire");
+    }
+}
+
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content directory");
     tt::Content content(tt::fs::u8path(argv[1]));
     productionTraits(content);
     lockstepWithoutTraits(content,99);
     lockstepWithoutTraits(content,5000);
+    structuredSettlementEvents(content);
+    vfx03LiuGuanZhang(content);
+    vfx04ZhaoYunMaChao(content);
+    vfx05ZhugeHuangJiang(content);
+    vfx06EnemyTraitsAndInspect(content);
     attackModifiers(content);
     accuracyAndPierce(content);
     recoveryModifiers(content);
@@ -1752,8 +2337,6 @@ int main(int argc,char** argv){try{
     counterStrikes(content);
     guardAndTwoTraits(content);
     conditionalGuard(content);
-    elementMemory(content);
-    groupSpellMemory(content);
     followUpReplacesDefeatedTarget(content);
     splashAfterFollowUp(content);
     splashUsesEachTargetsDefense(content);
@@ -1763,7 +2346,6 @@ int main(int argc,char** argv){try{
     defenseBonusAndRepeatedTactic(content);
     postDamageEffects(content);
     killAndDerivedRewards(content);
-    killHurry(content);
     limitsProbabilityAndState(content);
     groupedTraitEffects(content);
     damageStages(content);

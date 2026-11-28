@@ -11,8 +11,8 @@ def document():
     return {
         'schema': 1,
         'traits': [
-            {'id': 1, 'event': 'action_start', 'effect': 'final_damage_percent', 'primary': 20},
-            {'id': 2, 'event': 'attack_received', 'effect': 'counter_strike', 'probability': 40},
+            {'id': 1, 'effects': [{'event': 'damage_dealt', 'effect': 'damage_percent', 'primary': 20}]},
+            {'id': 2, 'effects': [{'event': 'attack_received', 'effect': 'counter_strike', 'probability': 40}]},
         ],
         'characters': {'1': [1, 2]},
         'enemies': {'3': [2]},
@@ -107,7 +107,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_derived_attack_target_and_power(self):
         data = document()
-        effect = data['traits'][0]
+        effect = data['traits'][0]['effects'][0]
         effect.update(event='attack_landed', effect='combo_strike', primary=60, replace_defeated_target=True)
         validate(data)
         effect['primary'] = 101
@@ -121,7 +121,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_first_lethal_protection_requires_one_use(self):
         data = document()
-        effect = data['traits'][0]
+        effect = data['traits'][0]['effects'][0]
         effect.update(event='lethal_damage', effect='survive_lethal_damage', primary=1, max_uses=1)
         validate(data)
         for bad in (0, 2):
@@ -131,7 +131,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_splash_and_conditional_guard_parameters(self):
         data = document()
-        effect = data['traits'][0]
+        effect = data['traits'][0]['effects'][0]
         effect.update(event='attack_landed', effect='splash_attack', primary=50, secondary=2)
         validate(data)
         effect['secondary'] = 0
@@ -144,18 +144,24 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
-    def test_rending_attack_and_story_exclusions(self):
+    def test_rending_attack_and_legacy_format_rejection(self):
         data = document()
-        data['story_special_enemies'] = [28, 29, 30, 129, 130]
+        data['enemy_categories'] = {str(identity): 'normal' for identity in range(1, 139)}
+        for identity in (28, 29, 30, 129, 130):
+            data['enemy_categories'][str(identity)] = 'story_special'
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'primary_attack_settled', 'effect': 'remaining_hp_damage', 'primary': 3, 'secondary': 2},
             {'event': 'primary_attack_settled', 'effect': 'execute_low_hp_target', 'primary': 10, 'secondary': 8},
         ]}
         validate(data)
-        for invalid in ([28, 28], [0], [139], [True]):
-            with self.subTest(protected=invalid), self.assertRaises(ValueError):
-                data['story_special_enemies'] = invalid
-                validate(data)
+        legacy = document()
+        legacy['story_special_enemies'] = [28, 29, 30, 129, 130]
+        with self.assertRaises(ValueError):
+            validate(legacy)
+        top_level = document()
+        top_level['traits'][0] = {'id': 1, 'event': 'damage_dealt', 'effect': 'damage_percent', 'primary': 20}
+        with self.assertRaises(ValueError):
+            validate(top_level)
 
     def test_defense_reaction_and_repeat_tactic_effects(self):
         data = document()
@@ -163,9 +169,9 @@ class BattleTraitDocumentTests(unittest.TestCase):
             {'event': 'primary_attack_settled', 'effect': 'defense_attack_bonus', 'primary': 25},
             {'event': 'direct_damage_received', 'effect': 'defense_reflection', 'primary': 60},
         ]}
-        data['traits'][1].update(event='offensive_tactic_landed', effect='repeat_offensive_tactic', primary=50)
+        data['traits'][1]['effects'][0].update(event='offensive_tactic_landed', effect='repeat_offensive_tactic', primary=50)
         validate(data)
-        data['traits'][1]['primary'] = 0
+        data['traits'][1]['effects'][0]['primary'] = 0
         with self.assertRaises(ValueError):
             validate(data)
 
@@ -176,7 +182,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             {'event': 'heal_cast', 'effect': 'tactic_health_recovery', 'primary': 20},
             {'event': 'tactic_cost', 'effect': 'tactic_mp_reduction', 'primary': 30},
         ]}
-        data['traits'][1].update(event='attack_landed', effect='wound', primary=35)
+        data['traits'][1]['effects'][0].update(event='attack_landed', effect='wound', primary=35)
         validate(data)
         for key, value in (('probability', 20), ('max_uses', 1), ('owner_hp_below_percent', 50)):
             data['traits'][0]['effects'][2][key] = value
@@ -190,7 +196,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             {'event': 'ally_active_attack', 'effect': 'team_active_damage', 'primary': 18},
             {'event': 'effective_ally_treatment', 'effect': 'heal_attack_boost', 'primary': 30, 'secondary': 2},
         ]}
-        data['traits'][1].update(event='attack_item_power', effect='item_attack_power', primary=30, secondary=100)
+        data['traits'][1]['effects'][0].update(event='attack_item_power', effect='item_attack_power', primary=30, secondary=100)
         validate(data)
         data['traits'][0]['effects'][1]['secondary'] = 0
         with self.assertRaises(ValueError):
@@ -198,10 +204,10 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_attack_memory_and_tactic_mark_contract(self):
         data = document()
-        data['traits'][0].update(event='action_memory', effect='exchange_attack_element', primary=25, secondary=25)
-        data['traits'][1].update(event='offensive_action_hit', effect='weaken_next_tactic', primary=20)
+        data['traits'][0]['effects'][0].update(event='action_memory', effect='exchange_attack_element', primary=25, secondary=25)
+        data['traits'][1]['effects'][0].update(event='offensive_action_hit', effect='weaken_next_tactic', primary=20)
         validate(data)
-        data['traits'][0]['probability'] = 10
+        data['traits'][0]['effects'][0]['probability'] = 10
         with self.assertRaises(ValueError):
             validate(data)
 
@@ -225,14 +231,14 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_normal_hit_trait_seal_contract(self):
         data = document()
-        data['traits'][0].update(event='normal_attack_hit', effect='seal_combat_traits', primary=3, probability=40)
+        data['traits'][0]['effects'][0].update(event='normal_attack_hit', effect='seal_combat_traits', primary=3, probability=40)
         validate(data)
         for key,value in (('event','attack_landed'),('primary',0)):
-            previous=data['traits'][0][key]
-            data['traits'][0][key]=value
+            previous=data['traits'][0]['effects'][0][key]
+            data['traits'][0]['effects'][0][key]=value
             with self.subTest(field=key), self.assertRaises(ValueError):
                 validate(data)
-            data['traits'][0][key]=previous
+            data['traits'][0]['effects'][0][key]=previous
 
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
@@ -244,13 +250,13 @@ class BattleTraitDocumentTests(unittest.TestCase):
         ):
             with self.subTest(effect=effect):
                 data = document()
-                data['traits'][0].update(effect=effect, event=event, primary=first, secondary=second)
+                data['traits'][0]['effects'][0].update(effect=effect, event=event, primary=first, secondary=second)
                 validate(data)
-                data['traits'][0]['event'] = 'heal_cast'
+                data['traits'][0]['effects'][0]['event'] = 'heal_cast'
                 with self.assertRaises(ValueError):
                     validate(data)
         data = document()
-        data['traits'][0].update(effect='critical_defense_pierce', event='attack_resolving', primary=55, secondary=35)
+        data['traits'][0]['effects'][0].update(effect='critical_defense_pierce', event='attack_resolving', primary=55, secondary=35)
         with self.assertRaises(ValueError):
             validate(data)
 
@@ -276,23 +282,28 @@ class BattleTraitDocumentTests(unittest.TestCase):
         for field, value in (
             ('effect', 'unknown_effect'),
             ('event', 'battle_end'),
-            ('event', 'attack_received'),  # final damage cannot trigger on a hit received
+            ('event', 'attack_received'),
         ):
             broken = document()
-            broken['traits'][0][field] = value
+            broken['traits'][0]['effects'][0][field] = value
             cases.append(broken)
         for broken in cases:
             with self.assertRaises(ValueError):
                 validate(broken)
 
     def test_rejects_invalid_limits_and_parameters(self):
+        for field, value in (('id', 0), ('id', 65536)):
+            broken = document()
+            broken['traits'][0][field] = value
+            with self.assertRaises(ValueError, msg=f'{field}={value}'):
+                validate(broken)
         for field, value in (
-            ('id', 0), ('id', 65536), ('probability', 0), ('probability', 101),
+            ('probability', 0), ('probability', 101),
             ('max_uses', 256), ('cooldown_steps', 65536),
             ('owner_hp_below_percent', 101), ('primary', -65536), ('priority', -129),
         ):
             broken = document()
-            broken['traits'][0][field] = value
+            broken['traits'][0]['effects'][0][field] = value
             with self.assertRaises(ValueError, msg=f'{field}={value}'):
                 validate(broken)
 

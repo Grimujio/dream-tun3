@@ -3,7 +3,41 @@
 #include "tt/original_inventory.hpp"
 #include "tt/original_battle_menu.hpp"
 
+#include <optional>
+#include <variant>
+#include <vector>
+
 namespace tt {
+struct HealingSettlementEvent {
+    unsigned caster=8,target=0;
+    RecoverySource source=RecoverySource::None;
+    uint64_t baseAmount=0,bonusRestored=0;
+};
+struct AttackSettlementEvent {
+    unsigned actor=8,originalTarget=8,actualTarget=8;
+    bool guarded=false,hit=false,critical=false,retriedAfterMiss=false,criticalPierceTriggered=false;
+    uint64_t baseDamage=0,traitBonusDamage=0;
+    unsigned traitBonusElement=0;
+    bool weaknessHit=false,executed=false,targetDefeated=false;
+    std::vector<unsigned> splashTargets;
+};
+struct SkillSettlementEvent {
+    struct TargetResult {
+        unsigned target=0;
+        uint64_t baseDamage=0,traitBonusDamage=0;
+        bool weaknessHit=false;
+    };
+    unsigned actor=8,skill=0;
+    bool fromItem=false;
+    unsigned element=0;
+    std::optional<unsigned> markedTarget;
+    std::vector<TargetResult> targets;
+};
+struct EnemyTraitTriggerEvent {
+    unsigned combatant=8;
+    uint16_t traitId=0;
+};
+using BattleSettlementEvent=std::variant<HealingSettlementEvent,AttackSettlementEvent,SkillSettlementEvent,EnemyTraitTriggerEvent>;
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
 enum class BattleActionStage {
     Idle,AttackWindup,AttackNotice,Leap,StartSwing,SwingSound,SwingHit,SwingEnd,Recoil,EnemyStrike,
@@ -65,6 +99,7 @@ public:
     void step(InputActions pressed={});
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
+    const std::vector<BattleSettlementEvent>& settlementEvents() const {return settlementEventLog;}
 private:
     BattlePresentationDriver* presentationOverride;
     BattlePresentationDriver& playback(){return presentationOverride?*presentationOverride:view;}
@@ -96,6 +131,15 @@ private:
     void executeItem(unsigned actor,BattleItem& action);
     BattleActionStage currentActionStage=BattleActionStage::Idle;
     unsigned actionFrames=0,lastAttackTarget=8;
+    unsigned attackOriginalTarget=8;
+    bool attackGuarded=false,attackRetriedAfterMiss=false,playingRetryArrow=false;
+    AttackScratch retriedScratch{};
+    std::optional<bool> attackPreRolledBonus;
+    struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
+    std::optional<PendingGuardCounter> pendingGuardCounter;
+    bool hasQueuedFollowUp(unsigned actor) const;
+    std::vector<BattleSettlementEvent> settlementEventLog;
+    void recordSettlementEvent(BattleSettlementEvent event);
     enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
     ResultStage resultStage=ResultStage::VictoryNotice;
     unsigned resultTicks=0,resultSlot=0,resultFadeSteps=0;
@@ -117,9 +161,11 @@ private:
     void stepAttackMotion(unsigned actor);
     void prepareAttack(unsigned actor);
     void applyAttackImpact(unsigned actor);
-    void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack);
-    void applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount);
-    void resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength);
+    void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack,DamageSettlementDetail* detail=nullptr);
+    void applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount,
+                                bool* weaknessOut=nullptr,uint64_t* lostOut=nullptr);
+    void resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength,
+                                      uint64_t* bonusLostOut=nullptr,bool* executedOut=nullptr);
     void applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost);
     uint64_t combatantDefense(unsigned combatant) const;
     void stepCast(unsigned actor);
@@ -129,7 +175,7 @@ private:
     bool tryEscape(unsigned actor)const;
     void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
-    void change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8);
+    void change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8,bool showPopup=true);
     void applyAtbRewards();
     void finishAction(unsigned actor);
     void checkOutcome();
@@ -145,7 +191,7 @@ private:
     DamageModifiers actionModifiers{};
     // Kill-triggered ATB advances apply after the acting unit's gauge is
     // completed, so the regular completion cannot overwrite them.
-    std::array<AtbReward,8> pendingAtbRewards{};
+    std::array<unsigned,8> pendingAtbRewards{};
     bool startDerivedAction();
 };
 }

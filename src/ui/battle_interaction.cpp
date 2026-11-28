@@ -41,7 +41,13 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     const auto initialStage=menu.stage;
     bool confirm=!commandBecameUnavailable&&pressed.any(battleConfirmActions);
     if(!ready.empty()&&(menu.stage==BattleMenuStage::Ready)){
-        if(pressed.any(directionActions)){auto at=std::find(ready.begin(),ready.end(),menu.actor)-ready.begin();menu.actor=ready[(at+(pressed.any(InputAction::North|InputAction::West)?ready.size()-1:1))%ready.size()];requestAudio(SoundId::BattleCursor);}
+        if(pressed.any(directionActions)){
+            auto ordered=ready;
+            std::sort(ordered.begin(),ordered.end());
+            auto at=std::find(ordered.begin(),ordered.end(),menu.actor)-ordered.begin();
+            menu.actor=ordered[(at+(pressed.any(InputAction::North|InputAction::West)?ordered.size()-1:1))%ordered.size()];
+            requestAudio(SoundId::BattleCursor);
+        }
         else if(confirm||(held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8)){menu.command=battleCommandGrid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
     }
     if(menu.stage==BattleMenuStage::Command&&initialStage==BattleMenuStage::Command&&!commandBecameUnavailable){

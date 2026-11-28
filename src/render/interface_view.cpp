@@ -19,6 +19,48 @@ void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& 
         x+=width;
     }
 }
+std::vector<unsigned> utf8Glyphs(const std::string& text){
+    std::vector<unsigned> result;
+    for(size_t i=0;i<text.size();){
+        const uint8_t b0=uint8_t(text[i]);
+        uint32_t cp=0;
+        if((b0&0x80u)==0){cp=b0;i+=1;}
+        else if((b0&0xe0u)==0xc0u&&i+1<text.size()){cp=((b0&0x1fu)<<6)|(uint8_t(text[i+1])&0x3fu);i+=2;}
+        else if((b0&0xf0u)==0xe0u&&i+2<text.size()){cp=((b0&0x0fu)<<12)|((uint8_t(text[i+1])&0x3fu)<<6)|(uint8_t(text[i+2])&0x3fu);i+=3;}
+        else if((b0&0xf8u)==0xf0u&&i+3<text.size()){cp=((b0&0x07u)<<18)|((uint8_t(text[i+1])&0x3fu)<<12)|((uint8_t(text[i+2])&0x3fu)<<6)|(uint8_t(text[i+3])&0x3fu);i+=4;}
+        else{++i;continue;}
+        result.push_back(0x10000u+cp);
+    }
+    return result;
+}
+void panelUtf8Line(const Content& content,std::vector<uint32_t>& pixels,const std::string& text,int x,int y,int maxX,uint32_t ink){
+    for(const unsigned id:utf8Glyphs(text)){
+        const bool ascii=id<0x10080;const int width=ascii?8:16;
+        if(x+width>maxX)break;
+        const auto& rows=content.dialogueGlyphRows(id);
+        for(int row=0;row<16;++row){const auto bits=std::stoul(rows.at(row).get<std::string>(),nullptr,16);
+            for(int col=0;col<width;++col)if((bits&(1u<<(15-col-(ascii?4:0))))&&x+col>=0&&y+row>=0&&y+row<224)
+                pixels[(y+row)*320+x+col]=ink;
+        }
+        x+=width;
+    }
+}
+void panelUtf8Wrapped(const Content& content,std::vector<uint32_t>& pixels,const std::string& text,int leftX,int topY,int maxWidth,int maxLines,uint32_t ink){
+    int x=leftX,y=topY,line=0;
+    for(const unsigned id:utf8Glyphs(text)){
+        const bool ascii=id<0x10080;const int width=ascii?8:16;
+        if(x+width>leftX+maxWidth){
+            if(++line>=maxLines)break;
+            x=leftX;y+=16;
+        }
+        const auto& rows=content.dialogueGlyphRows(id);
+        for(int row=0;row<16;++row){const auto bits=std::stoul(rows.at(row).get<std::string>(),nullptr,16);
+            for(int col=0;col<width;++col)if((bits&(1u<<(15-col-(ascii?4:0))))&&x+col>=0&&y+row>=0&&y+row<224)
+                pixels[(y+row)*320+x+col]=ink;
+        }
+        x+=width;
+    }
+}
 void characterSprite(std::vector<uint32_t>& out,const SpriteBank& images,const std::string& frame,int left,int top,const std::vector<bool>* foreground=nullptr){
     for(const auto& part:images.frame(frame).at("parts"))for(unsigned y=0;y<part.at("height").get<unsigned>();++y)for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
         const int dx=left+part.at("x").get<int>()+int(x),dy=top+part.at("y").get<int>()+int(y);
@@ -290,7 +332,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     }
     if(menu.page==MenuPage::Root||menu.page==MenuPage::Formation||menu.choosingActor){root();if(menu.page==MenuPage::Formation||menu.choosingActor){arrowX=136;arrowY=16+int(menu.choosingActor?menu.actor:menu.row)*48;}}
     else if(menu.page==MenuPage::Status&&c){
-        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(actorSeat,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);const auto gear=c->equipmentStats;const uint64_t base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->xp,9,29,20);v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
+        v.frame(2,1,5,3);v.frame(13,1,17,24);v.frame(2,7,9,18);v.map(a.at("root_map"),4,2,3,2,24);portrait(actor,14,2);summary(actorSeat,20,2);v.map(a.at("status_map"),12,17,14,8);v.map(a.at("status_left"),8,17,3,8);v.clear(14,20,16,2);const auto gear=c->equipmentStats;const uint64_t base[]={c->strength,c->defense,c->intelligence,c->speed};const int contributions[]={gear.attack,gear.defense,gear.intelligence,gear.speed};for(unsigned i=0;i<4;++i){v.number(base[i],3,23,8+i*3);v.number(unsigned(std::abs(contributions[i])),3,29,8+i*3,contributions[i]<0?1:0);if(contributions[i]<0)v.map(a.at("minus"),1,2,27,17);}v.number(c->remainingXp,5,29,23);v.text(definitions.at("skill_names").at(11),0x200);
         unsigned skillTile=0x210;
         const auto& skillGlyphs=definitions.at("battle").at("skill_names");
         for(auto skill:c->specialSkills){
@@ -298,7 +340,18 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
             for(unsigned i=0;i<4;++i)v.glyph(skillGlyphs.at(skill*4+i),skillTile+i*4);
             skillTile+=16;
         }
-        showArrow=false;
+        if(menu.stage!=MenuStage::Overview&&!c->traits.empty()){
+            v.clear(1,11,30,16);
+            v.frame(1,11,29,15);
+            showArrow=false;
+        }else if(!c->traits.empty()){
+            const unsigned selectedTrait=menu.row%unsigned(c->traits.size());
+            arrowX=144+int(selectedTrait)*48;
+            arrowY=160;
+            showArrow=true;
+        }else{
+            showArrow=false;
+        }
     }else if(menu.page==MenuPage::Items){
         v.frame(1,1,5,3);v.frame(7,1,23,3);v.frame(1,5,29,3);v.frame(1,9,29,17);v.map(a.at("root_map"),4,2,2,2);v.map(a.at("actions"),18,2,10,2);v.map(a.at("description"),28,2,2,6);v.map(a.at("bag_map"),22,16,5,10);
         const auto& entries=presentation.bagEntries;unsigned first=menu.first;
@@ -351,6 +404,21 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
         arrowX=selecting?0:int(menu.action)*48;arrowY=selecting?40+int(menu.row)*64:8;}
 
     auto out=finish();
+    if(menu.page==MenuPage::Status&&c){
+        if(menu.stage==MenuStage::Overview){
+            panelUtf8Line(content,out,"特性",144,160,176,v.palette[2]);
+            for(size_t i=0;i<std::min<size_t>(2,c->traits.size());++i){
+                const auto& trait=c->traits[i];
+                panelUtf8Line(content,out,trait.name,192+int(i)*48,160,272,trait.unlocked?v.palette[2]:v.palette[3]);
+            }
+        }else if(!c->traits.empty()){
+            const auto& trait=c->traits[menu.row%c->traits.size()];
+            const std::string status=trait.unlocked?" 已解锁":(" "+std::to_string(trait.minLevel)+"级解锁");
+            panelUtf8Line(content,out,trait.name,48,96,272,v.palette[2]);
+            panelUtf8Line(content,out,status,48+int(utf8Glyphs(trait.name).size())*16,96,272,trait.unlocked?v.palette[2]:v.palette[3]);
+            panelUtf8Wrapped(content,out,trait.description,48,112,224,6,v.palette[2]);
+        }
+    }
 
     if(isRecordPage(menu.page))for(unsigned slot=0;slot<3;++slot){
 
@@ -375,12 +443,13 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     if(menu.page==MenuPage::Items&&(menu.stage!=MenuStage::Overview))v.cursor(out,64+menu.action*56,16,presentation.frame,false);
     if(menu.page==MenuPage::Equipment&&(menu.stage!=MenuStage::Overview))v.cursor(out,a.at("cursor_xy").at(menu.field*2).get<int>()-128,a.at("cursor_xy").at(menu.field*2+1).get<int>()-128,presentation.frame,false);
     if(menu.page==MenuPage::Tactics&&(menu.stage!=MenuStage::Overview)&&menu.stage!=MenuStage::Recipient){v.cursor(out,0,16+menu.action*16,presentation.frame,false);if(menu.stage==MenuStage::Transfer)v.cursor(out,8+(menu.row&1)*112,112+((menu.row-menu.first)/2)*16,presentation.frame,false);}
-    if(menu.page==MenuPage::Reserve&&menu.partyFrom!=255&&(presentation.frame&1))v.cursor(out,48,16+menu.partyFrom*48,presentation.frame,false);
+    if(menu.page==MenuPage::Reserve&&menu.partyFrom!=255&&(presentation.frame&3)>1)v.cursor(out,48,16+menu.partyFrom*48,presentation.frame,true);
     if(menu.page==MenuPage::Display)v.cursor(out,8,16+menu.rootRow*16,presentation.frame,false);
     if(menu.page==MenuPage::Records&&(menu.stage!=MenuStage::Overview))v.cursor(out,menu.action*48,8,presentation.frame,false);
     if(showArrow)v.cursor(out,arrowX,arrowY,presentation.frame);
-    if(menu.page==MenuPage::Items&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+16&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,82+((menu.armed-menu.first)/2)*16,presentation.frame,false);
-    if(menu.page==MenuPage::Tactics&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+12&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,114+((menu.armed-menu.first)/2)*16,presentation.frame,false);
+    if(menu.page==MenuPage::Formation&&menu.partyFrom!=255&&(presentation.frame&3)>1)v.cursor(out,140,18+menu.partyFrom*48,presentation.frame,true);
+    if(menu.page==MenuPage::Items&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+16&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,82+((menu.armed-menu.first)/2)*16,presentation.frame,true);
+    if(menu.page==MenuPage::Tactics&&menu.stage==MenuStage::List&&menu.armed!=255&&menu.armed>=menu.first&&menu.armed<menu.first+12&&(presentation.frame&3)>1)v.cursor(out,12+(menu.armed&1)*112,114+((menu.armed-menu.first)/2)*16,presentation.frame,true);
     return out;
 }
 std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)const{
@@ -597,8 +666,14 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
             for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);
         }
     }
-    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||state.units[i].outOfFight())continue;bool previous=false;for(unsigned j=4;j<i;++j)if(state.units[j].enemyId==id&&state.units[j].active&&!state.units[j].outOfFight())previous=true;if(previous)continue;unsigned length=0,count=0;for(unsigned j=4;j<4u+state.clock.enemyCount;++j)if(state.units[j].enemyId==id&&state.units[j].active&&state.units[j].hp&&!state.units[j].outOfFight())++count;
-            for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph)break;font(glyph,a.at("enemy_tiles").at(packed*3+j),2);++length;}if(count>1)enemy.at(packed*18+25-(3-length)*2)=0x206+count;++packed;}}
+    struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; };
+    std::vector<EnemyBarRow> enemyBarRows;
+    for(unsigned r=1;r<9;++r)for(unsigned c=0;c<9;++c)enemy.at(r*9+c)=0x103;
+    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||state.units[i].outOfFight())continue;
+            std::vector<unsigned> glyphs;
+            for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph||glyph==0x13000u||glyph==0x10020u)continue;glyphs.push_back(glyph);}
+            enemyBarRows.push_back({packed,i,std::move(glyphs)});
+            ++packed;}}
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
@@ -624,6 +699,102 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
     else v.front=panel(ui.panel,false);
     for(unsigned y=144;y<216;++y)for(unsigned x=0;x<256;++x){unsigned p=v.pixel(v.front[(y/8)*32+x/8],x&7,y&7);out[y*320+x+32]=v.palette[p];}
+    if(!ui.busy()&&ui.panel==OriginalBattlePanel::Enemy&&!enemyBarRows.empty()){
+        static constexpr uint8_t miniFont3[13][5]={
+            {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},{5,5,7,1,1},
+            {7,4,7,1,7},{7,4,7,5,7},{7,1,2,2,2},{7,5,7,5,7},{7,5,7,1,7},
+            {5,5,6,5,5},{5,7,5,5,5},{0,0,0,0,0}
+        };
+        static constexpr uint8_t miniFont4[13][5]={
+            {15,9,9,9,15},{2,6,2,2,7},{15,1,15,8,15},{15,1,15,1,15},{9,9,15,1,1},
+            {15,8,15,1,15},{15,8,15,9,15},{15,1,2,4,4},{15,9,15,9,15},{15,9,15,1,15},
+            {9,10,12,10,9},{9,15,15,9,9},{0,0,0,0,0}
+        };
+        auto drawMiniHp=[&](uint64_t hp,int left,int right,int top,uint32_t ink){
+            std::string label=std::to_string(hp);
+            if(label.size()>6){
+                if(hp>=1000000ull)label=std::to_string(hp/1000000ull)+"M";
+                else label=std::to_string(hp/1000ull)+"K";
+            }
+            const int n=int(label.size());
+            const int avail=right-left;
+            const bool wide=n<=4;
+            const int glyphW=wide?4:3;
+            int gap=1;
+            if(n>1){
+                const int maxGap=wide?4:2;
+                gap=std::clamp((avail-n*glyphW)/(n-1),1,maxGap);
+            }
+            const int totalW=n*glyphW+(n-1)*gap;
+            int x=left+(avail-totalW)/2;
+            for(char ch:label){
+                const int idx=(ch>='0'&&ch<='9')?(ch-'0'):(ch=='K'?10:(ch=='M'?11:12));
+                for(int r=0;r<5;++r){
+                    const uint8_t bits=wide?miniFont4[idx][r]:miniFont3[idx][r];
+                    for(int c=0;c<glyphW;++c){
+                        if(!(bits&(1u<<(glyphW-1-c))))continue;
+                        const int dx=x+c,dy=top+r;
+                        if(dx+1<256&&dy+1<224)out[unsigned(dy+1)*320+unsigned(dx+1)+32]=0x081018;
+                        if(dx>=0&&dx<256&&dy>=0&&dy<224)out[unsigned(dy)*320+unsigned(dx)+32]=ink;
+                    }
+                }
+                x+=glyphW+gap;
+            }
+        };
+        const int barLeft=49,barRight=73;
+        const int innerW=barRight-barLeft-2;
+        const uint32_t cBorder=v.palette[2],cBg=v.palette[11];
+        const uint32_t cEnemyEdge=0xd84830,cEnemyCore=0xffb868,cEnemyFullTop=0xfff0a0,cEnemyFullBot=0xff5838;
+        for(const auto& row:enemyBarRows){
+            const int y0=152+int(row.row)*16;
+            const int nameW=int(row.glyphs.size())*16;
+            const int nameX=1+(48-nameW)/2;
+            for(size_t g=0;g<row.glyphs.size();++g){
+                const auto& rows=content.dialogueGlyphRows(row.glyphs[g]);
+                const int gx=nameX+int(g)*16;
+                for(int py=0;py<16;++py){
+                    const unsigned bits=unsigned(std::stoul(rows.at(py).get<std::string>(),nullptr,16));
+                    for(int px=0;px<16;++px){
+                        if(bits&(1u<<(15-px))){
+                            const int dx=gx+px,dy=y0+py;
+                            if(dx>=0&&dx<256&&dy>=0&&dy<224)out[unsigned(dy)*320+unsigned(dx)+32]=cBorder;
+                        }
+                    }
+                }
+            }
+            const auto& unit=state.units[row.slot];
+            const uint64_t maxHp=runtime.rules.enemy(unit.enemyId).hp;
+            const uint32_t hpInk=(maxHp&&unit.hp<=combat_arithmetic::percent(maxHp,30))?0xffd060:cBorder;
+            drawMiniHp(unit.hp,barLeft,barRight,y0+1,hpInk);
+            const int barTop=y0+8;
+            const unsigned value=state.clock.meters[row.slot];
+            const bool full=value>=33;
+            const int fillW=full?innerW:int((value*unsigned(innerW))/33u);
+            for(int py=0;py<7;++py){
+                const int dy=barTop+py;
+                for(int dx=barLeft;dx<barRight;++dx){
+                    const bool leftCap=dx==barLeft,rightCap=dx==barRight-1;
+                    if((leftCap||rightCap)&&(py==0||py==6))continue;
+                    uint32_t col=cBg;
+                    if(py==0||py==6||leftCap||rightCap){
+                        col=(leftCap||rightCap)&&(py==1||py==5)?cEnemyEdge:cBorder;
+                    }else{
+                        const int ix=dx-barLeft-1;
+                        if(ix<fillW){
+                            if(full){
+                                if(py==2||py==4)col=cEnemyFullBot;
+                                else if(py==3)col=cEnemyFullTop;
+                            }else{
+                                if(py==2||py==4)col=cEnemyEdge;
+                                else if(py==3)col=cEnemyCore;
+                            }
+                        }
+                    }
+                    out[unsigned(dy)*320+unsigned(dx)+32]=col;
+                }
+            }
+        }
+    }
     if(!withCursors)return out;
     auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,runtime.view.tileAtlas(),tile*32,x,y,16,16,0,true,flip);};
     // Target selection retains a static copy of the command/list cursor

@@ -1696,7 +1696,10 @@
         {
           "name": "步骤031",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3031,7 +3034,10 @@
         {
           "name": "步骤017",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3820,7 +3826,10 @@
         {
           "name": "步骤016",
           "op": "walk_leader",
-          "position": [5, 3],
+          "position": [
+            5,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -4367,7 +4376,10 @@
         {
           "name": "步骤055",
           "op": "walk_leader",
-          "position": [5, 3],
+          "position": [
+            5,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -4741,7 +4753,10 @@
         {
           "name": "步骤031",
           "op": "walk_leader",
-          "position": [5, 3],
+          "position": [
+            5,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -5003,7 +5018,10 @@
         {
           "name": "步骤023",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -5404,7 +5422,10 @@
         {
           "name": "步骤035",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -6042,7 +6063,10 @@
         {
           "name": "步骤033",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -6581,7 +6605,10 @@
         {
           "name": "步骤021",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -8519,7 +8546,10 @@
         {
           "name": "步骤058",
           "op": "walk_leader",
-          "position": [6, 3],
+          "position": [
+            6,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -9186,7 +9216,10 @@
         {
           "name": "步骤007",
           "op": "walk_leader",
-          "position": [10, 7],
+          "position": [
+            10,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -9559,7 +9592,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [9, 12],
+          "position": [
+            9,
+            12
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -10190,7 +10226,10 @@
         {
           "name": "步骤005",
           "op": "walk_leader",
-          "position": [10, 7],
+          "position": [
+            10,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -12348,7 +12387,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -12736,7 +12778,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -13348,6 +13393,64 @@
           "name": "步骤000",
           "op": "invalid",
           "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
+        }
+      ]
+    },
+    "楼桑村出大地图": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "大地图楼桑村"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
+        }
+      ]
+    },
+    "楼桑村进入": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "楼桑村东口"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "end"
         }
       ]
     }

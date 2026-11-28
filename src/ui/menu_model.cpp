@@ -3,6 +3,11 @@
 #include <algorithm>
 
 namespace tt {
+size_t WorldSession::characterTraitCount(CharacterId id) const {
+    const auto& bindings=rules.definitions().characterTraits;
+    const auto found=bindings.find(id);
+    return found==bindings.end()?0:found->second.size();
+}
 MenuPresentation WorldSession::menuPresentation() const {
     MenuPresentation result;
     result.state=interactions.menuState();
@@ -34,6 +39,14 @@ MenuPresentation WorldSession::menuPresentation() const {
             actor.equipmentItems[field]=character->equipment[field];
         actor.equipmentStats=rules.equipmentStats(*character);
         actor.specialSkills=rules.specialSkills(*character);
+        const auto& traitBindings=rules.definitions().characterTraits;
+        if(const auto found=traitBindings.find(character->id);found!=traitBindings.end()){
+            for(const auto& binding:found->second){
+                if(const auto* def=rules.definitions().trait(binding.id)){
+                    actor.traits.push_back({binding.id,binding.minLevel,character->level>=binding.minLevel,def->name,def->description});
+                }
+            }
+        }
     }
 
     const auto menuActor=std::min<size_t>(result.state.actor,result.actors.size()-1);

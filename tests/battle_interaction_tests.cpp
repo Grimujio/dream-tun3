@@ -345,5 +345,53 @@ int main(int argc,char** argv){try{
     check(!world->battling()&&world->battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
     check(world->party().snapshot().formation==formation,"Button-driven battle changed formal formation");
     world->newGame();check(world->battleMenu().stage==tt::BattleMenuStage::Ready&&world->battleMenu().listIds.empty(),"New game retained battle menu");
+    {
+        // VFX-01 non-blocking rendering primitives: staggered dual popups, afterimages,
+        // 0..144 shake (HUD untouched), bounded target flash, transient VFX, status icons & enemy short flash.
+        const tt::Json vfxInput={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
+        world=prepare(content,vfxInput,true);
+        auto setup=world->battle().state;
+        tt::OriginalBattleView vfxView(content);
+        vfxView.begin(setup);
+        vfxView.popup(setup,4,100,2);
+        const int primaryBaseY=vfxView.activePopups(4).front().y;
+        vfxView.staggeredPopup(setup,4,25,2,9,6,0);
+        for(unsigned f=0;f<8;++f)vfxView.step(setup);
+        check(vfxView.activePopups(4).size()==1,"Staggered second popup appeared too early");
+        vfxView.step(setup);
+        check(vfxView.activePopups(4).size()==2,"Staggered second popup did not appear concurrently after delay");
+        check(vfxView.activePopups(4)[0].amount==100&&vfxView.activePopups(4)[1].amount==25,"Concurrent dual popup amounts mismatched");
+        check(vfxView.activePopups(4)[1].y==primaryBaseY,"Second dual popup should land on the same bottom row as primary");
+
+        // Non-blocking VFX must not block BattleCue::EffectsComplete.
+        vfxView.startAfterimage(0,3,2,{178,122,71},6,{140,190,235});
+        vfxView.triggerBattleShake(3,6);
+        vfxView.triggerTargetFlash(4,4,0xeee,180);
+        vfxView.spawnTransientVfx({tt::TransientVfxSpec::Kind::StarSpark,160,180,180,0,7,0xeee,0x6ee});
+        vfxView.showEnemyTraitNotice("会心一击",22);
+        vfxView.step(setup);
+        check(vfxView.hasAfterimage(0)&&vfxView.battleShakeOffsetY()!=0&&vfxView.hasTargetFlash(4)&&
+              vfxView.transientVfxCount()==1&&vfxView.activeEnemyTraitNotice()=="会心一击",
+              "Non-blocking VFX state was not activated");
+        // Verify shake only moves battle viewport 0..144 and leaves HUD 144..224 untouched.
+        const auto shaken=vfxView.render(setup);
+        auto plainView=std::make_unique<tt::OriginalBattleView>(content);
+        plainView->begin(setup);
+        const auto unshaken=plainView->render(setup);
+        check(std::equal(unshaken.begin()+144*320,unshaken.end(),shaken.begin()+144*320),
+              "Battlefield shake displaced the HUD rows >= 144");
+        check(!std::equal(unshaken.begin(),unshaken.begin()+144*320,shaken.begin()),
+              "Non-blocking VFX produced no visual change in battle viewport 0..144");
+        // Verify sealed() + tacticMark() render side-by-side status icons on target.
+        setup.traitsFor(4).applySeal(true,1,3);
+        setup.traitsFor(0).markOpponent(4,20);
+        const auto withTraitIcons=plainView->render(setup);
+        check(withTraitIcons!=unshaken,"Side-by-side trait status icons (seal/mark) did not render");
+        // Let primary popup finish (~45 frames) while enemy notice/afterimage expire automatically.
+        for(unsigned f=0;f<50;++f)vfxView.step(setup);
+        check(vfxView.feedback(tt::BattleCue::EffectsComplete,setup,0)==tt::BattleFeedback::Reached,
+              "Non-blocking VFX blocked BattleCue::EffectsComplete");
+        check(!vfxView.activeEnemyTraitNotice().has_value(),"Enemy trait notice did not auto-expire");
+    }
     std::cout<<"PASS "<<scenarios<<" constructed menu/cancel scenarios, "<<renders<<" renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

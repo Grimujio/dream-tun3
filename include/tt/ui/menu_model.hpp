@@ -5,6 +5,12 @@
 #include <vector>
 
 namespace tt {
+struct MenuTrait {
+    uint16_t id=0;
+    uint64_t minLevel=1;
+    bool unlocked=false;
+    std::string name,description;
+};
 struct MenuActor {
     bool present=false,rear=false;
     uint8_t sprite=0;
@@ -16,6 +22,7 @@ struct MenuActor {
     std::array<unsigned,6> equipmentItems{};
     EquipmentStats equipmentStats;
     std::vector<unsigned> specialSkills;
+    std::vector<MenuTrait> traits;
     std::vector<std::optional<InventoryEntryView>> equipmentOptions;
     std::optional<EquipmentStats> equipmentPreview;
 };

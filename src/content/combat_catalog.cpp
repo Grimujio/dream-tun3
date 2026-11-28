@@ -154,7 +154,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     const auto traitData=resources.json("battle_traits.json");
     if(traitData.at("schema")!=1)throw std::runtime_error("Invalid battle trait schema");
     static const std::map<std::string,TraitEvent> traitEvents{
-        {"battle_start",TraitEvent::BattleStart},{"action_start",TraitEvent::ActionStart},
+        {"battle_start",TraitEvent::BattleStart},
         {"attack_resolving",TraitEvent::AttackResolving},{"attack_missed",TraitEvent::AttackMissed},{"attack_landed",TraitEvent::AttackLanded},
         {"attack_received",TraitEvent::AttackReceived},{"heal_cast",TraitEvent::HealCast},
         {"action_end",TraitEvent::ActionEnd},{"enemy_down",TraitEvent::EnemyDown},
@@ -169,23 +169,17 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"ailment_duration",TraitEvent::AilmentDuration},{"enemy_attack_target",TraitEvent::EnemyAttackTarget},
         {"normal_attack_hit",TraitEvent::NormalAttackHit}};
     static const std::map<std::string,TraitEffectKind> traitEffects{
-        {"attack_power_percent",TraitEffectKind::AttackPowerPercent},
-        {"defense_pierce_percent",TraitEffectKind::DefensePiercePercent},
         {"capped_defense_pierce",TraitEffectKind::CappedDefensePierce},
         {"critical_defense_pierce",TraitEffectKind::CriticalDefensePierce},
         {"hit_reroll",TraitEffectKind::HitReroll},
         {"critical_chance_points",TraitEffectKind::CriticalChancePoints},
         {"critical_damage_percent",TraitEffectKind::CriticalDamagePercent},
-        {"final_damage_percent",TraitEffectKind::FinalDamagePercent},
-        {"element_enchant",TraitEffectKind::ElementEnchant},
         {"lifesteal_percent",TraitEffectKind::LifestealPercent},
         {"reflect_percent",TraitEffectKind::ReflectPercent},
-        {"recovery_percent",TraitEffectKind::RecoveryPercent},
         {"free_strike",TraitEffectKind::FreeStrike},
         {"counter_strike",TraitEffectKind::CounterStrike},
         {"combo_strike",TraitEffectKind::ComboStrike},
         {"guard_substitute",TraitEffectKind::GuardSubstitute},
-        {"kill_hurry",TraitEffectKind::KillHurry},
         {"physical_defense_percent",TraitEffectKind::PhysicalDefensePercent},
         {"damage_percent",TraitEffectKind::DamagePercent},
         {"owner_hp_at_most_damage",TraitEffectKind::OwnerHpAtMostDamage},
@@ -337,11 +331,9 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::SplashAttack:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::CounterStrike:return definition.event==TraitEvent::AttackReceived;
             case TraitEffectKind::GuardSubstitute:return definition.event==TraitEvent::AttackResolving;
-            case TraitEffectKind::KillHurry:
             case TraitEffectKind::RefundKillAtb:return definition.event==TraitEvent::EnemyDown;
             case TraitEffectKind::LifestealPercent:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::ReflectPercent:return definition.event==TraitEvent::AttackReceived;
-            case TraitEffectKind::RecoveryPercent:
             case TraitEffectKind::AllyHealthRecovery:
             case TraitEffectKind::TacticHealthRecovery:
             case TraitEffectKind::ItemRecovery:return definition.event==TraitEvent::HealCast;
@@ -380,11 +372,6 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::CriticalDefensePierce:
             case TraitEffectKind::CriticalChancePoints:
             case TraitEffectKind::CriticalDamagePercent:return definition.event==TraitEvent::AttackResolving;
-            case TraitEffectKind::AttackPowerPercent:
-            case TraitEffectKind::DefensePiercePercent:
-            case TraitEffectKind::FinalDamagePercent:
-            case TraitEffectKind::ElementEnchant:
-                return definition.event==TraitEvent::ActionStart||definition.event==TraitEvent::AttackResolving;
             }
             return false;
         }();
@@ -412,20 +399,17 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(trait(definition.id))throw std::runtime_error("Duplicate battle trait ID");
         definition.name=row.value("name",std::string());
         definition.description=row.value("description",std::string());
-        const auto bossEffects=row.find("boss_effects");
-        if(const auto effects=row.find("effects");effects!=row.end()){
-            for(const auto& field:row.items())
-                if(field.key()!="id"&&field.key()!="name"&&field.key()!="description"&&
-                   field.key()!="effects"&&field.key()!="boss_effects")
-                    throw std::runtime_error("Battle trait mixes grouped and top-level effect fields");
-            definition.effects=readEffects(*effects);
-            if(bossEffects!=row.end())definition.bossEffects=readEffects(*bossEffects);
-            if(definition.effects.empty()&&(!definition.bossEffects||definition.bossEffects->empty()))
-                throw std::runtime_error("Battle trait needs at least one effect");
-        }else{
-            if(bossEffects!=row.end())throw std::runtime_error("Boss effects require grouped effects");
-            definition.effects.push_back(readEffect(row));
-        }
+        const auto effects=row.find("effects");
+        if(effects==row.end())throw std::runtime_error("Battle trait requires grouped effects");
+        for(const auto& field:row.items())
+            if(field.key()!="id"&&field.key()!="name"&&field.key()!="description"&&
+               field.key()!="effects"&&field.key()!="boss_effects")
+                throw std::runtime_error("Battle trait mixes grouped and top-level effect fields");
+        definition.effects=readEffects(*effects);
+        if(const auto bossEffects=row.find("boss_effects");bossEffects!=row.end())
+            definition.bossEffects=readEffects(*bossEffects);
+        if(definition.effects.empty()&&(!definition.bossEffects||definition.bossEffects->empty()))
+            throw std::runtime_error("Battle trait needs at least one effect");
         traits.push_back(std::move(definition));
     }
     auto readTraitBindings=[&](const Json& table,const char* label,unsigned capacity,auto& bindings,auto readBinding){
@@ -458,8 +442,10 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             throw std::runtime_error("Battle trait binding references an invalid trait ID");
         return value.get<uint16_t>();
     };
+    if(traitData.contains("story_special_enemies"))
+        throw std::runtime_error("Battle traits must classify enemies with enemy_categories");
     if(const auto categories=traitData.find("enemy_categories");categories!=traitData.end()){
-        if(!categories->is_object()||categories->size()!=enemies.size()||traitData.contains("story_special_enemies"))
+        if(!categories->is_object()||categories->size()!=enemies.size())
             throw std::runtime_error("Enemy categories must classify every enemy ID");
         for(auto& definition:enemies){
             const auto& category=categories->at(std::to_string(definition.id));
@@ -496,14 +482,6 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         for(const auto id:binding.second)
             if(trait(id)->effectsFor(category==EnemyCategory::Boss).empty())
                 throw std::runtime_error("Enemy trait has no effects for the assigned category");
-    }
-    if(const auto protectedEnemies=traitData.find("story_special_enemies");protectedEnemies!=traitData.end()){
-        if(!protectedEnemies->is_array())throw std::runtime_error("Story special enemies must be an array of IDs");
-        for(const auto& id:*protectedEnemies){
-            if(!id.is_number_unsigned()||!id.get<uint64_t>()||id.get<uint64_t>()>enemies.size()||
-               !storySpecialEnemies.insert(id.get<unsigned>()).second)
-                throw std::runtime_error("Unknown or duplicate story special enemy");
-        }
     }
 }
 }

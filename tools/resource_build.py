@@ -90,8 +90,9 @@ def compile_declarations(source, files, documents):
     for name,data in compile_economy(source,economy_input).items():
         if name in documents:documents[name]=json.loads(data)
         else:files[name]=data
-    from combat_compiler import compile_skill_presentations
+    from combat_compiler import compile_skill_presentations, register_trait_glyphs
     compile_skill_presentations(documents)
+    register_trait_glyphs(documents)
 
 
 def compile_story_project(source, files, documents, chapter=None):
@@ -173,9 +174,9 @@ def build(source, cache=None):
 
 
 def check_content(source, chapter=None):
-    from character_packages import compile_ui_names, read_character_manifest, read_source
+    from character_packages import compile_ui_names, read_character_manifest, read_source, validate_and_resolve_trait_effects
     from character_source import compile_character, validate_experience
-    from combat_compiler import validate_combat
+    from combat_compiler import register_trait_glyphs, validate_combat
     from editable_assets import scene_trigger_inputs
     from resource_codecs import document_declarations, remaining_entries
 
@@ -185,6 +186,7 @@ def check_content(source, chapter=None):
     validate_psg(documents['original_psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
+    register_trait_glyphs(documents)
     validate_combat(documents)
     manifest = read_character_manifest(source)
     validate_experience(read_source(source,'characters/experience.json'))
@@ -192,15 +194,36 @@ def check_content(source, chapter=None):
     for package in manifest['packages']:
         path = package['definition']['source']
         compile_character(read_source(source, path), package, documents['original_combat.json'])
-    scenes = [(f'assets/scenes/{scene.name}', scene) for scene in sorted((source/'scenes').iterdir())]
-    remaining = source/'remaining'
-    scenes.extend((entry['name'], safe(remaining, entry['source']))
-                  for entry in remaining_entries(remaining) if entry['codec'] == 'scene')
-    for prefix, scene in scenes:
-        data = read_json(scene/'scene.json')
-        dimensions, attributes = scene_trigger_inputs(data, scene)
+        trait_effects = package.get('resources', {}).get('battle', {}).get('trait_effects')
+        if trait_effects is not None and package.get('assets'):
+            assets = package['assets']
+            if assets['format'] == 'rgba8':
+                descriptor = read_source(source, f"{assets['source']}/battle.json")
+                valid_ids = set(descriptor['frames'])
+                name_to_id = {f.get('name'): int(fid) for fid, f in descriptor['frames'].items() if isinstance(f.get('name'), str)}
+            else:
+                native = read_source(source, f"{assets['source']}/{assets['native_frames']}")
+                names = list(native['frames']) + [f'impact-{i:02}' for i in range(1, 4)]
+                base = assets['frame_base']
+                valid_ids = {str(base + i) for i in range(len(names))}
+                name_to_id = {name: base + i for i, name in enumerate(names)}
+            validate_and_resolve_trait_effects(
+                trait_effects, package['id'], valid_ids, name_to_id,
+                documents['battle_traits.json'], documents['original_battle_art.json'],
+                source, f"{package['key']}/resources/battle/trait_effects")
+    from editable_assets import scene_trigger_entries
+    for prefix, dimensions, attributes in scene_trigger_entries(source):
         files[f'{prefix}/metadata.bin'] = dimensions
         files[f'{prefix}/attributes.bin'] = attributes
+    remaining = source/'remaining'
+    for entry in remaining_entries(remaining):
+        if entry['codec'] != 'scene':
+            continue
+        scene = safe(remaining, entry['source'])
+        data = read_json(scene/'scene.json')
+        dimensions, attributes = scene_trigger_inputs(data, scene)
+        files[f"{entry['name']}/metadata.bin"] = dimensions
+        files[f"{entry['name']}/attributes.bin"] = attributes
     count, path = compile_story_project(source, files, documents, chapter)
     if chapter is None:
         validate_story_graphs(documents, files)

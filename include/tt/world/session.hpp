@@ -107,6 +107,7 @@ public:
     bool equipFromBag(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice);
     EquipmentStats equipmentPreview(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice) const;
     MenuPresentation menuPresentation() const;
+    size_t characterTraitCount(CharacterId id) const;
     ShopPresentation shopPresentation() const;
     TreasurePresentation treasurePresentation() const;
     void exchangePartySlots(size_t first,size_t second);

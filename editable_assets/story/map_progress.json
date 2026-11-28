@@ -270,11 +270,6 @@
         "attribute": 113
       },
       {
-        "when": true,
-        "cell": 215,
-        "attribute": 114
-      },
-      {
         "when": {
           "flag": "进度·区域01事件089·步骤077"
         },

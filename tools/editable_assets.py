@@ -86,20 +86,76 @@ def scene_trigger_inputs(data, source):
     return bytes((width, height)), byte_grid(data['attributes'], width, height)
 
 
-def compile_scene(source):
-    data = read_json(source / 'scene.json')
-    dimensions, attributes = scene_trigger_inputs(data, source)
-    width, height = dimensions
-    metadata=bytearray(16)
-    reserved=data['metadata_reserved_fields']
-    if set(reserved)!={str(i) for i in (2,3,12,13,14,15)}:raise ValueError('Scene reserved metadata offsets changed')
-    for key,value in reserved.items():metadata[int(key)]=value
-    metadata[4:6]=bytes((data['camera_cells']['x'],data['camera_cells']['y']))
-    metadata[10:12]=bytes((data['entry']['direction'],data['entry']['pose']))
+def _pack_scene_metadata(data, dimensions, entry, camera_cells):
+    metadata = bytearray(16)
+    reserved = data['metadata_reserved_fields']
+    if set(reserved) != {str(i) for i in (2, 3, 12, 13, 14, 15)}:
+        raise ValueError('Scene reserved metadata offsets changed')
+    for key, value in reserved.items():
+        metadata[int(key)] = value
+    metadata[0:2] = dimensions
+    metadata[4:6] = bytes((camera_cells['x'], camera_cells['y']))
+    metadata[6:10] = struct.pack('>HH', entry['x'], entry['y'])
+    metadata[10:12] = bytes((entry['direction'], entry['pose']))
     if len(metadata) != 16:
         raise ValueError('Scene metadata length changed')
-    metadata[0:2] = dimensions
-    metadata[6:10] = struct.pack('>HH', data['entry']['x'], data['entry']['y'])
+    return bytes(metadata)
+
+
+def _apply_location_tiles(data, locations, source_name):
+    width, height = data['width'], data['height']
+    layout = [list(row) for row in data['layout']]
+    attributes = [list(row) for row in data['attributes']]
+    for loc in locations:
+        tile = loc.get('tile')
+        if tile is None:
+            continue
+        x, y = tile['x'], tile['y']
+        if not (0 <= x < width and 0 <= y < height):
+            raise ValueError(f'{source_name}: tile override ({x},{y}) outside {width}x{height}')
+        if 'block' in tile:
+            layout[y][x] = tile['block']
+        if 'attribute' in tile:
+            attributes[y][x] = tile['attribute']
+    patched = dict(data)
+    patched['layout'] = layout
+    patched['attributes'] = attributes
+    return patched
+
+
+def _load_overworld_locations(scenes_dir):
+    table_path = scenes_dir / 'overworld_locations.json'
+    if not table_path.exists():
+        return None
+    doc = read_json(table_path)
+    if doc.get('schema') != 1:
+        raise ValueError(f'{table_path}: unsupported overworld_locations schema')
+    map_id = doc['map']
+    base_name = doc['base_scene']
+    base_dir = scenes_dir / base_name
+    if not base_dir.is_dir():
+        raise ValueError(f'{table_path}: missing base_scene {base_name}')
+    locations = doc['locations']
+    if not isinstance(locations, list) or not locations:
+        raise ValueError(f'{table_path}: locations must be a non-empty list')
+    seen = set()
+    for loc in locations:
+        vis = loc['visual']
+        if type(vis) is not int or not 0 <= vis <= 65535 or vis in seen:
+            raise ValueError(f'{table_path}: invalid or duplicate visual {vis!r}')
+        seen.add(vis)
+        derived_name = f'{map_id:04X}_{vis:04X}'
+        if derived_name != base_name and (scenes_dir / derived_name).exists():
+            raise ValueError(f'{table_path}: redundant derived scene directory {derived_name} still exists')
+    return map_id, base_name, base_dir, locations, table_path
+
+
+def compile_scene(source, data=None):
+    if data is None:
+        data = read_json(source / 'scene.json')
+    dimensions, attributes = scene_trigger_inputs(data, source)
+    width, height = dimensions
+    metadata = _pack_scene_metadata(data, dimensions, data['entry'], data['camera_cells'])
     count, columns = data['tile_count'], data['tile_sheet_columns']
     image = open_indices(source / data['tile_sheet'], (columns * 8, ((count + columns - 1) // columns) * 8))
     blocks = bytearray()
@@ -125,15 +181,48 @@ def compile_scene(source):
     for block in set(layout):
         if any(not 0 <= part['tile'] < count for part in data['blocks'][block]):
             raise ValueError('A used block refers outside the scene tile bank')
-    return {'metadata.bin': bytes(metadata), 'palette.bin': struct.pack('>64H', *data['palette_words']),
+    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64H', *data['palette_words']),
             'layout.bin': layout, 'attributes.bin': attributes,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
 
 
+def scene_trigger_entries(source):
+    scenes_dir = source / 'scenes'
+    overworld = _load_overworld_locations(scenes_dir)
+    overworld_base = overworld[1] if overworld else None
+    for scene in sorted(scenes_dir.iterdir()):
+        if not scene.is_dir() or scene.name == overworld_base:
+            continue
+        data = read_json(scene / 'scene.json')
+        dimensions, attributes = scene_trigger_inputs(data, scene)
+        yield f'assets/scenes/{scene.name}', dimensions, attributes
+    if overworld:
+        map_id, _, base_dir, locations, table_path = overworld
+        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, table_path)
+        dimensions, attributes = scene_trigger_inputs(base_data, base_dir)
+        for loc in locations:
+            yield f'assets/scenes/{map_id:04X}_{loc["visual"]:04X}', dimensions, attributes
+
+
 def compiled_files(source):
-    for scene in sorted((source / 'scenes').iterdir()):
+    scenes_dir = source / 'scenes'
+    overworld = _load_overworld_locations(scenes_dir)
+    overworld_base = overworld[1] if overworld else None
+    for scene in sorted(scenes_dir.iterdir()):
+        if not scene.is_dir() or scene.name == overworld_base:
+            continue
         for name, data in compile_scene(scene).items():
             yield f'scenes/{scene.name}/{name}', data
+    if overworld:
+        map_id, _, base_dir, locations, table_path = overworld
+        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, table_path)
+        dimensions, _ = scene_trigger_inputs(base_data, base_dir)
+        compiled_base = compile_scene(base_dir, base_data)
+        for loc in locations:
+            scene_name = f'{map_id:04X}_{loc["visual"]:04X}'
+            metadata = _pack_scene_metadata(base_data, dimensions, loc['entry'], loc['camera_cells'])
+            for name, payload in compiled_base.items():
+                yield f'scenes/{scene_name}/{name}', metadata if name == 'metadata.bin' else payload
     for path in sorted((source / 'actors').glob('*.png')):
         image = open_indices(path, (128, 128))
         pixels, data = image.load(), bytearray()

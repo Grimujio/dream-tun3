@@ -23,7 +23,19 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "1": {
+              "silent": true
+            },
+            "2": {
+              "dual_popup": {
+                "delay_frames": 9,
+                "offset_x": 6,
+                "offset_y": 0
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -59,7 +71,42 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "3": {
+              "silent": false
+            },
+            "4": {
+              "combo_clip": {
+                "frames": [
+                  [
+                    37,
+                    4
+                  ],
+                  [
+                    24,
+                    4
+                  ],
+                  [
+                    26,
+                    4
+                  ],
+                  [
+                    27,
+                    4
+                  ],
+                  [
+                    28,
+                    5
+                  ]
+                ],
+                "signals": [
+                  4,
+                  5
+                ]
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -95,7 +142,57 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "5": {
+              "silent": true
+            },
+            "6": {
+              "charge_ring": {
+                "pause_frames": 6,
+                "color": 654,
+                "radius_start": 16,
+                "radius_end": 4
+              },
+              "hitstop_frames": 4,
+              "screen_shake": {
+                "amplitude": 3,
+                "frames": 8
+              },
+              "kill_shake": {
+                "amplitude": 4,
+                "frames": 10
+              },
+              "kill_flash_frames": 2,
+              "spark_burst": {
+                "delay_frames": 9,
+                "duration_frames": 10,
+                "source_frames": [
+                  22,
+                  23
+                ],
+                "crop_rect": [
+                  0,
+                  0,
+                  32,
+                  32
+                ],
+                "normal_palette": [
+                  3748,
+                  3820
+                ],
+                "kill_palette": [
+                  686,
+                  2286
+                ]
+              },
+              "dual_popup": {
+                "delay_frames": 9,
+                "offset_x": 6,
+                "offset_y": 0
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -131,7 +228,53 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "7": {
+              "item_cast": {
+                "frames": [
+                  [
+                    31,
+                    4
+                  ],
+                  [
+                    32,
+                    4
+                  ],
+                  [
+                    31,
+                    4
+                  ],
+                  [
+                    32,
+                    4
+                  ]
+                ],
+                "tint_frames": 2,
+                "tint_color": 3818
+              },
+              "dual_popup": {
+                "delay_frames": 9,
+                "offset_x": 6,
+                "offset_y": 0
+              }
+            },
+            "8": {
+              "overlay_burst": {
+                "kind": "star_spark",
+                "duration_frames": 7,
+                "delay_frames": 0,
+                "palette": [
+                  3818,
+                  3822
+                ]
+              },
+              "status_icon": {
+                "icon": "po",
+                "height": 18
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -167,7 +310,46 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "9": {
+              "silent": true
+            },
+            "10": {
+              "guard_leap": {
+                "windup_frame": 20,
+                "approach_frames": [
+                  34,
+                  32
+                ],
+                "guard_frame": 41,
+                "counter_frames": [
+                  [
+                    20,
+                    3
+                  ],
+                  [
+                    22,
+                    3
+                  ],
+                  [
+                    26,
+                    3
+                  ]
+                ],
+                "retreat_frames": [
+                  30,
+                  28
+                ],
+                "durations_by_distance": [
+                  14,
+                  18,
+                  22
+                ],
+                "show_notice": false
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -203,7 +385,43 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "13": {
+              "dash": {
+                "frames": 7,
+                "step_x": -4,
+                "afterimage": {
+                  "layers": 3,
+                  "lag_frames": 2,
+                  "alphas": [
+                    178,
+                    122,
+                    71
+                  ],
+                  "fade_frames": 6,
+                  "tint_rgb": [
+                    140,
+                    190,
+                    235
+                  ]
+                }
+              },
+              "dual_popup": {
+                "delay_frames": 9,
+                "offset_x": 6,
+                "offset_y": 0
+              }
+            },
+            "14": {
+              "status_icon": {
+                "icon": "feng",
+                "source_effect": 26,
+                "source_frame": 327,
+                "height": 18
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -239,7 +457,55 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": false,
+          "trait_effects": {
+            "11": {
+              "retry_clip": {
+                "frames": [
+                  [
+                    22,
+                    3
+                  ],
+                  [
+                    23,
+                    3
+                  ],
+                  [
+                    24,
+                    3
+                  ],
+                  [
+                    25,
+                    3
+                  ],
+                  [
+                    26,
+                    3
+                  ]
+                ],
+                "signals": [
+                  4,
+                  5
+                ]
+              }
+            },
+            "12": {
+              "overlay_burst": {
+                "kind": "pierce_beam",
+                "duration_frames": 7,
+                "delay_frames": 0,
+                "palette": [
+                  2286,
+                  3822
+                ]
+              },
+              "target_flash": {
+                "frames": 2,
+                "color": 3820,
+                "alpha": 200
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [
@@ -303,15 +569,15 @@
           "flare"
         ],
         "clip_overrides": {
-          "attack_sound": 167,
+          "attack_sound": 79,
           "attack": {
             "signals": [
-              2,
-              7
+              4,
+              5
             ],
             "signal_frames": {
-              "sound": "sweep",
-              "damage": "idle"
+              "sound": "low_sweep",
+              "damage": "rising_cut"
             }
           }
         },
@@ -325,7 +591,80 @@
       "resources": {
         "battle": {
           "hit_kind": 0,
-          "finish_attack_clip": false
+          "finish_attack_clip": true,
+          "trait_effects": {
+            "15": {
+              "weapon_recolor": {
+                "crop_rect": [
+                  40,
+                  13,
+                  8,
+                  38
+                ],
+                "frame_rects": {
+                  "32768": [40, 13, 8, 38],
+                  "32777": [60, 15, 17, 17],
+                  "32778": [22, 32, 24, 12],
+                  "32779": [17, 37, 27, 15],
+                  "32780": [25, 15, 21, 20],
+                  "32781": [60, 19, 6, 13]
+                },
+                "element_palettes": {
+                  "1": [
+                    654,
+                    1742,
+                    2798
+                  ],
+                  "2": [
+                    3684,
+                    3752,
+                    3820
+                  ],
+                  "3": [
+                    1262,
+                    2286,
+                    3310
+                  ],
+                  "4": [
+                    1220,
+                    1766,
+                    3310
+                  ],
+                  "5": [
+                    684,
+                    1228,
+                    2254
+                  ]
+                }
+              },
+              "overlay_burst": {
+                "kind": "impact_tint",
+                "duration_frames": 9,
+                "delay_frames": 9,
+                "frames": [
+                  32786,
+                  32787,
+                  32788
+                ],
+                "palette": [
+                  2286,
+                  3822
+                ]
+              },
+              "dual_popup": {
+                "delay_frames": 9,
+                "offset_x": 6,
+                "offset_y": 0
+              }
+            },
+            "16": {
+              "target_flash": {
+                "frames": 2,
+                "color": 3822,
+                "alpha": 220
+              }
+            }
+          }
         },
         "ui": {
           "glyph_tiles": [

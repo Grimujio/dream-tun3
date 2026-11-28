@@ -26,14 +26,15 @@ void BattleOverlays::end() noexcept{
     for(auto& track:popups){
         track.current.reset();
         track.waiting.clear();
+        track.concurrent.clear();
     }
 }
 
 void BattleOverlays::FloatingNumber::reveal(const std::array<int,4>& bounds){
     const int offset=sprite.kind==5?20:int(std::to_string(sprite.amount).size()*4);
-    sprite.xOffset=bounds[2]/2-offset;
+    sprite.xOffset=bounds[2]/2-offset+staggerX;
     sprite.depth=bounds[1]+((bounds[3]+1)&255);
-    sprite.y=sprite.depth-9;
+    sprite.y=sprite.depth-9+staggerY;
     visible=true;
 }
 
@@ -66,21 +67,54 @@ void BattleOverlays::showPopup(unsigned slot,uint64_t amount,unsigned kind,bool 
     if(!waitingForImpact)reveal(*track.current,bounds,palette);
 }
 
+void BattleOverlays::showStaggeredPopup(unsigned slot,uint64_t amount,unsigned kind,unsigned delayAfterPrimary,
+                                        int offsetX,int offsetY,const std::array<int,4>& bounds,
+                                        std::array<uint16_t,64>& palette,bool nonBlocking){
+    if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
+    auto& track=popups.at(slot);
+    FloatingNumber number{{kind,amount}};
+    number.delay=delayAfterPrimary;
+    number.staggerX=offsetX;
+    number.staggerY=offsetY;
+    number.nonBlocking=nonBlocking;
+    number.waitPrimaryReveal=track.current&&!track.current->visible;
+    if(!number.waitPrimaryReveal&&number.delay==0)reveal(number,bounds,palette);
+    track.concurrent.push_back(std::move(number));
+}
+
 void BattleOverlays::stepPopup(unsigned slot,bool impactActive,const std::array<int,4>& bounds,
                                std::array<uint16_t,64>& palette){
     auto& track=popups.at(slot);
     if(!track.current){
-        if(track.waiting.empty())return;
-        track.current=track.waiting.front();
-        track.waiting.pop_front();
-        reveal(*track.current,bounds,palette);
-        return;
-    }
-    if(!track.current->visible){
+        if(!track.waiting.empty()){
+            track.current=track.waiting.front();
+            track.waiting.pop_front();
+            reveal(*track.current,bounds,palette);
+        }
+    }else if(!track.current->visible){
         if(!impactActive)reveal(*track.current,bounds,palette);
-        return;
+    }else if(!track.current->advance(path)){
+        track.current.reset();
     }
-    if(!track.current->advance(path))track.current.reset();
+    for(auto it=track.concurrent.begin();it!=track.concurrent.end();){
+        auto& item=*it;
+        if(!item.visible){
+            if(item.waitPrimaryReveal){
+                if(!track.current||track.current->visible)item.waitPrimaryReveal=false;
+                ++it;
+                continue;
+            }
+            if(item.delay&&--item.delay){
+                ++it;
+                continue;
+            }
+            reveal(item,bounds,palette);
+            ++it;
+            continue;
+        }
+        if(!item.advance(path))it=track.concurrent.erase(it);
+        else ++it;
+    }
 }
 
 const BattlePopup* BattleOverlays::popup(unsigned slot) const{
@@ -88,14 +122,31 @@ const BattlePopup* BattleOverlays::popup(unsigned slot) const{
     return current&&current->visible?&current->sprite:nullptr;
 }
 
+std::vector<BattlePopup> BattleOverlays::slotPopups(unsigned slot) const{
+    std::vector<BattlePopup> result;
+    const auto& track=popups.at(slot);
+    if(track.current&&track.current->visible)result.push_back(track.current->sprite);
+    for(const auto& item:track.concurrent)if(item.visible)result.push_back(item.sprite);
+    return result;
+}
+
+bool BattleOverlays::hasActiveTrack(unsigned slot) const{
+    const auto& track=popups.at(slot);
+    return track.current||!track.waiting.empty()||!track.concurrent.empty();
+}
+
 bool BattleOverlays::hasPopup(unsigned slot) const{
     const auto& track=popups.at(slot);
-    return track.current||!track.waiting.empty();
+    if(track.current||!track.waiting.empty())return true;
+    return std::any_of(track.concurrent.begin(),track.concurrent.end(),
+                       [](const FloatingNumber& item){return !item.nonBlocking;});
 }
 
 bool BattleOverlays::hasPopups() const{
     return std::any_of(popups.begin(),popups.end(),[](const PopupTrack& track){
-        return track.current||!track.waiting.empty();
+        if(track.current||!track.waiting.empty())return true;
+        return std::any_of(track.concurrent.begin(),track.concurrent.end(),
+                           [](const FloatingNumber& item){return !item.nonBlocking;});
     });
 }
 

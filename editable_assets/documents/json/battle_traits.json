@@ -81,13 +81,14 @@
     {
       "id": 6,
       "name": "破军",
-      "description": "主动普攻基础伤害结算后，按目标剩余当前HP的3%造成额外伤害，上限为张飞总力量的200%；该附加伤害无视基础物理防御。基础伤害与附加伤害结算后，若目标剩余HP同时≤其最大HP的10%且≤张飞总力量的8倍，则斩杀。",
+      "description": "主动普攻基础伤害结算后，50%概率按目标剩余当前HP的6%造成额外伤害，上限为张飞总力量的300%；该附加伤害无视基础物理防御。基础伤害与附加伤害结算后，若目标剩余HP同时≤其最大HP的10%且≤张飞总力量的8倍，则斩杀。",
       "effects": [
         {
           "event": "primary_attack_settled",
           "effect": "remaining_hp_damage",
-          "primary": 3,
-          "secondary": 2
+          "primary": 6,
+          "secondary": 3,
+          "probability": 50
         },
         {
           "event": "primary_attack_settled",
@@ -644,23 +645,23 @@
     {
       "id": 120,
       "name": "忠诚",
-      "description": "普通怪物：25%概率援护濒死队友。BOSS：50%概率援护濒死队友。",
+      "description": "普通怪物：每有一名其他存活同伴减免10%直接伤害，上限30%。BOSS：每有一名其他存活同伴减免15%直接伤害，上限45%。",
       "effects": [
         {
-          "event": "attack_resolving",
-          "effect": "guard_substitute",
-          "primary": 30,
-          "probability": 0,
-          "low_hp_guard_probability": 25
+          "event": "damage_taken",
+          "effect": "formation_damage",
+          "primary": 10,
+          "secondary": 30,
+          "damage_filter": "any_direct"
         }
       ],
       "boss_effects": [
         {
-          "event": "attack_resolving",
-          "effect": "guard_substitute",
-          "primary": 30,
-          "probability": 0,
-          "low_hp_guard_probability": 50
+          "event": "damage_taken",
+          "effect": "formation_damage",
+          "primary": 15,
+          "secondary": 45,
+          "damage_filter": "any_direct"
         }
       ]
     },

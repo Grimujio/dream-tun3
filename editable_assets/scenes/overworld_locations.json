@@ -1,0 +1,909 @@
+{
+  "schema": 1,
+  "map": 0,
+  "base_scene": "0000_0000",
+  "locations": [
+    {
+      "visual": 0,
+      "name": "地图103",
+      "entry": {
+        "x": 1376,
+        "y": 224,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 39,
+        "y": 4
+      }
+    },
+    {
+      "visual": 1,
+      "name": "地图117",
+      "entry": {
+        "x": 1952,
+        "y": 96,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 57,
+        "y": 0
+      }
+    },
+    {
+      "visual": 2,
+      "name": "地图155",
+      "entry": {
+        "x": 1856,
+        "y": 320,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 53,
+        "y": 7
+      }
+    },
+    {
+      "visual": 3,
+      "name": "地图044",
+      "entry": {
+        "x": 1888,
+        "y": 352,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 55,
+        "y": 8
+      }
+    },
+    {
+      "visual": 4,
+      "name": "地图140",
+      "entry": {
+        "x": 2176,
+        "y": 384,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 62,
+        "y": 9
+      }
+    },
+    {
+      "visual": 5,
+      "name": "地图111",
+      "entry": {
+        "x": 1728,
+        "y": 448,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 50,
+        "y": 11
+      }
+    },
+    {
+      "visual": 6,
+      "name": "地图116",
+      "entry": {
+        "x": 1728,
+        "y": 384,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 50,
+        "y": 9
+      }
+    },
+    {
+      "visual": 7,
+      "name": "地图046",
+      "entry": {
+        "x": 1568,
+        "y": 448,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 45,
+        "y": 11
+      }
+    },
+    {
+      "visual": 8,
+      "name": "地图157",
+      "entry": {
+        "x": 1568,
+        "y": 384,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 45,
+        "y": 9
+      }
+    },
+    {
+      "visual": 9,
+      "name": "地图158",
+      "entry": {
+        "x": 2048,
+        "y": 768,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 59,
+        "y": 21
+      }
+    },
+    {
+      "visual": 10,
+      "name": "地图047",
+      "entry": {
+        "x": 2048,
+        "y": 832,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 59,
+        "y": 23
+      }
+    },
+    {
+      "visual": 11,
+      "name": "地图162",
+      "entry": {
+        "x": 1664,
+        "y": 544,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 47,
+        "y": 14
+      }
+    },
+    {
+      "visual": 12,
+      "name": "地图163",
+      "entry": {
+        "x": 1664,
+        "y": 608,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 47,
+        "y": 16
+      }
+    },
+    {
+      "visual": 13,
+      "name": "地图174",
+      "entry": {
+        "x": 1408,
+        "y": 544,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 40,
+        "y": 14
+      }
+    },
+    {
+      "visual": 14,
+      "name": "地图120",
+      "entry": {
+        "x": 1792,
+        "y": 736,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 52,
+        "y": 20
+      }
+    },
+    {
+      "visual": 15,
+      "name": "地图125",
+      "entry": {
+        "x": 1856,
+        "y": 736,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 54,
+        "y": 20
+      }
+    },
+    {
+      "visual": 16,
+      "name": "地图126",
+      "entry": {
+        "x": 1504,
+        "y": 672,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 43,
+        "y": 18
+      }
+    },
+    {
+      "visual": 17,
+      "name": "地图133",
+      "entry": {
+        "x": 1440,
+        "y": 672,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 41,
+        "y": 18
+      }
+    },
+    {
+      "visual": 18,
+      "name": "地图189",
+      "entry": {
+        "x": 1440,
+        "y": 928,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 40,
+        "y": 26
+      }
+    },
+    {
+      "visual": 19,
+      "name": "地图190",
+      "entry": {
+        "x": 1376,
+        "y": 928,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 39,
+        "y": 26
+      }
+    },
+    {
+      "visual": 20,
+      "name": "地图159",
+      "entry": {
+        "x": 992,
+        "y": 768,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 27,
+        "y": 21
+      }
+    },
+    {
+      "visual": 21,
+      "name": "地图160",
+      "entry": {
+        "x": 1280,
+        "y": 1088,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 36,
+        "y": 31
+      }
+    },
+    {
+      "visual": 22,
+      "name": "地图161",
+      "entry": {
+        "x": 1760,
+        "y": 1120,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 51,
+        "y": 32
+      }
+    },
+    {
+      "visual": 23,
+      "name": "地图220",
+      "entry": {
+        "x": 608,
+        "y": 544,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 15,
+        "y": 14
+      }
+    },
+    {
+      "visual": 24,
+      "name": "地图246",
+      "entry": {
+        "x": 1312,
+        "y": 864,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 37,
+        "y": 24
+      }
+    },
+    {
+      "visual": 25,
+      "name": "地图273",
+      "entry": {
+        "x": 1888,
+        "y": 1056,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 54,
+        "y": 30
+      }
+    },
+    {
+      "visual": 26,
+      "name": "地图288",
+      "entry": {
+        "x": 608,
+        "y": 896,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 15,
+        "y": 25
+      }
+    },
+    {
+      "visual": 27,
+      "name": "地图299",
+      "entry": {
+        "x": 1888,
+        "y": 1344,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 54,
+        "y": 39
+      }
+    },
+    {
+      "visual": 28,
+      "name": "地图314",
+      "entry": {
+        "x": 896,
+        "y": 1344,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 24,
+        "y": 39
+      }
+    },
+    {
+      "visual": 29,
+      "name": "地图315",
+      "entry": {
+        "x": 896,
+        "y": 1280,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 24,
+        "y": 37
+      }
+    },
+    {
+      "visual": 30,
+      "name": "地图326",
+      "entry": {
+        "x": 960,
+        "y": 1152,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 26,
+        "y": 33
+      }
+    },
+    {
+      "visual": 31,
+      "name": "地图342",
+      "entry": {
+        "x": 1888,
+        "y": 1536,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 55,
+        "y": 43
+      }
+    },
+    {
+      "visual": 32,
+      "name": "地图356",
+      "entry": {
+        "x": 576,
+        "y": 1248,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 14,
+        "y": 36
+      }
+    },
+    {
+      "visual": 33,
+      "name": "地图368",
+      "entry": {
+        "x": 1632,
+        "y": 1248,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 47,
+        "y": 36
+      }
+    },
+    {
+      "visual": 34,
+      "name": "地图371",
+      "entry": {
+        "x": 576,
+        "y": 1056,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 14,
+        "y": 30
+      }
+    },
+    {
+      "visual": 35,
+      "name": "地图156",
+      "entry": {
+        "x": 96,
+        "y": 768,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 21
+      }
+    },
+    {
+      "visual": 36,
+      "name": "地图372",
+      "entry": {
+        "x": 96,
+        "y": 704,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 19
+      }
+    },
+    {
+      "visual": 37,
+      "name": "地图381",
+      "entry": {
+        "x": 320,
+        "y": 1056,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 6,
+        "y": 30
+      }
+    },
+    {
+      "visual": 38,
+      "name": "地图382",
+      "entry": {
+        "x": 320,
+        "y": 992,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 6,
+        "y": 28
+      }
+    },
+    {
+      "visual": 39,
+      "name": "地图393",
+      "entry": {
+        "x": 96,
+        "y": 448,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 11
+      }
+    },
+    {
+      "visual": 40,
+      "name": "地图394",
+      "entry": {
+        "x": 96,
+        "y": 384,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "visual": 41,
+      "name": "地图407",
+      "entry": {
+        "x": 256,
+        "y": 320,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 4,
+        "y": 7
+      }
+    },
+    {
+      "visual": 42,
+      "name": "地图408",
+      "entry": {
+        "x": 224,
+        "y": 288,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 3,
+        "y": 6
+      }
+    },
+    {
+      "visual": 43,
+      "name": "地图417",
+      "entry": {
+        "x": 352,
+        "y": 704,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 7,
+        "y": 19
+      }
+    },
+    {
+      "visual": 44,
+      "name": "地图446",
+      "entry": {
+        "x": 96,
+        "y": 576,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "visual": 45,
+      "name": "地图447",
+      "entry": {
+        "x": 96,
+        "y": 512,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 13
+      }
+    },
+    {
+      "visual": 46,
+      "name": "地图467",
+      "entry": {
+        "x": 256,
+        "y": 512,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 4,
+        "y": 13
+      }
+    },
+    {
+      "visual": 47,
+      "name": "地图495",
+      "entry": {
+        "x": 96,
+        "y": 1280,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 37
+      }
+    },
+    {
+      "visual": 48,
+      "name": "地图522",
+      "entry": {
+        "x": 64,
+        "y": 96,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "visual": 49,
+      "name": "地图034",
+      "entry": {
+        "x": 544,
+        "y": 416,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "visual": 50,
+      "name": "地图542",
+      "entry": {
+        "x": 512,
+        "y": 384,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 12,
+        "y": 9
+      }
+    },
+    {
+      "visual": 51,
+      "name": "地图549",
+      "entry": {
+        "x": 1024,
+        "y": 544,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 28,
+        "y": 14
+      }
+    },
+    {
+      "visual": 52,
+      "name": "地图534",
+      "entry": {
+        "x": 1184,
+        "y": 576,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 33,
+        "y": 15
+      }
+    },
+    {
+      "visual": 53,
+      "name": "地图560",
+      "entry": {
+        "x": 704,
+        "y": 128,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 18,
+        "y": 1
+      }
+    },
+    {
+      "visual": 54,
+      "name": "地图561",
+      "entry": {
+        "x": 704,
+        "y": 192,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 18,
+        "y": 3
+      }
+    },
+    {
+      "visual": 55,
+      "name": "地图570",
+      "entry": {
+        "x": 1056,
+        "y": 352,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 29,
+        "y": 8
+      }
+    },
+    {
+      "visual": 56,
+      "name": "地图571",
+      "entry": {
+        "x": 1056,
+        "y": 288,
+        "direction": 0,
+        "pose": 0
+      },
+      "camera_cells": {
+        "x": 29,
+        "y": 6
+      }
+    },
+    {
+      "visual": 57,
+      "name": "地图582",
+      "entry": {
+        "x": 800,
+        "y": 448,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 21,
+        "y": 11
+      }
+    },
+    {
+      "visual": 58,
+      "name": "地图619",
+      "entry": {
+        "x": 288,
+        "y": 96,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 5,
+        "y": 0
+      }
+    },
+    {
+      "visual": 59,
+      "name": "地图658",
+      "entry": {
+        "x": 1088,
+        "y": 96,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 30,
+        "y": 0
+      }
+    },
+    {
+      "visual": 60,
+      "name": "地图659",
+      "entry": {
+        "x": 1152,
+        "y": 96,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 32,
+        "y": 0
+      }
+    },
+    {
+      "visual": 61,
+      "name": "地图674",
+      "entry": {
+        "x": 736,
+        "y": 256,
+        "direction": 2,
+        "pose": 8
+      },
+      "camera_cells": {
+        "x": 19,
+        "y": 5
+      }
+    },
+    {
+      "visual": 62,
+      "name": "地图675",
+      "entry": {
+        "x": 800,
+        "y": 256,
+        "direction": 3,
+        "pose": 12
+      },
+      "camera_cells": {
+        "x": 21,
+        "y": 5
+      }
+    },
+    {
+      "visual": 63,
+      "name": "楼桑村",
+      "entry": {
+        "x": 1824,
+        "y": 128,
+        "direction": 1,
+        "pose": 4
+      },
+      "camera_cells": {
+        "x": 52,
+        "y": 1
+      },
+      "tile": {
+        "x": 57,
+        "y": 3,
+        "block": 71,
+        "attribute": 70
+      }
+    }
+  ]
+}

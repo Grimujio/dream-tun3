@@ -8,7 +8,7 @@ OPERATIONS = {
 }
 MODIFIERS = {"attack_boost", "attack_weaken", "defense_boost", "defense_weaken", "haste", "slow"}
 TRAIT_EVENTS = {
-    "battle_start", "action_start", "attack_resolving", "attack_landed",
+    "battle_start", "attack_resolving", "attack_landed",
     "attack_received", "attack_missed", "heal_cast", "action_end", "enemy_down",
     "physical_defense", "damage_dealt", "damage_taken", "lethal_damage", "primary_attack_settled",
     "direct_damage_received", "offensive_tactic_landed", "tactic_cost",
@@ -17,10 +17,9 @@ TRAIT_EVENTS = {
     "opening_atb", "ailment_duration", "enemy_attack_target", "normal_attack_hit",
 }
 TRAIT_EFFECTS = {
-    "attack_power_percent", "defense_pierce_percent", "final_damage_percent",
-    "element_enchant", "lifesteal_percent", "reflect_percent",
-    "recovery_percent", "free_strike", "counter_strike", "combo_strike",
-    "guard_substitute", "kill_hurry",
+    "lifesteal_percent", "reflect_percent",
+    "free_strike", "counter_strike", "combo_strike",
+    "guard_substitute",
     "capped_defense_pierce", "critical_defense_pierce", "hit_reroll",
     "critical_chance_points", "critical_damage_percent",
     "physical_defense_percent", "damage_percent", "owner_hp_at_most_damage",
@@ -42,14 +41,8 @@ TRAIT_EFFECT_EVENTS = {
     "combo_strike": {"attack_landed"},
     "counter_strike": {"attack_received"},
     "guard_substitute": {"attack_resolving"},
-    "kill_hurry": {"enemy_down"},
     "lifesteal_percent": {"attack_landed"},
     "reflect_percent": {"attack_received"},
-    "recovery_percent": {"heal_cast"},
-    "attack_power_percent": {"action_start", "attack_resolving"},
-    "defense_pierce_percent": {"action_start", "attack_resolving"},
-    "final_damage_percent": {"action_start", "attack_resolving"},
-    "element_enchant": {"action_start", "attack_resolving"},
     "capped_defense_pierce": {"attack_resolving"},
     "critical_defense_pierce": {"attack_resolving"},
     "hit_reroll": {"attack_missed"},
@@ -306,19 +299,37 @@ def validate_effect(entry, path):
     return event, effect
 
 
+def register_trait_glyphs(documents):
+    font = documents.get("font_glyphs.json")
+    traits_doc = documents.get("battle_traits.json")
+    if not font or not traits_doc:
+        return
+    from unicode_font import register
+    glyphs = font["glyphs"]
+    player_trait_ids = set()
+    for binds in traits_doc.get("characters", {}).values():
+        for entry in binds:
+            player_trait_ids.add(entry["id"] if isinstance(entry, dict) else entry)
+    for row in traits_doc.get("traits", []):
+        for ch in row.get("name", ""):
+            register(ch, glyphs, f"battle_traits/{row.get('id')}/name")
+        if row.get("id") in player_trait_ids:
+            for ch in row.get("description", ""):
+                register(ch, glyphs, f"battle_traits/{row.get('id')}/description")
+    for ch in "无特性（封）、已未解锁级：":
+        register(ch, glyphs, "battle_traits/inspect_labels")
+
+
 def validate_traits(documents):
     doc = documents["battle_traits.json"]
     if doc.get("schema") != 1:
         raise ValueError("battle_traits.json: expected schema 1")
     enemy_count = len(documents["original_combat.json"]["enemies"])
-    story_protected = doc.get("story_special_enemies", [])
-    if not isinstance(story_protected, list) or any(
-        type(identity) is not int or not 1 <= identity <= enemy_count for identity in story_protected
-    ) or len(story_protected) != len(set(story_protected)):
-        raise ValueError("battle_traits.json/story_special_enemies: expected unique enemy IDs")
+    if "story_special_enemies" in doc:
+        raise ValueError("battle_traits.json: use enemy_categories instead of story_special_enemies")
     categories = doc.get("enemy_categories", {})
     if "enemy_categories" in doc and (
-        "story_special_enemies" in doc or not isinstance(categories, dict)
+        not isinstance(categories, dict)
         or categories.keys() != {str(identity) for identity in range(1, enemy_count + 1)}
         or any(value not in ("normal", "boss", "story_special") for value in categories.values())
     ):
@@ -334,11 +345,7 @@ def validate_traits(documents):
                 raise ValueError(f"{path}/{name}: expected a string")
 
         if "effects" not in row:
-            if "boss_effects" in row:
-                raise ValueError(f"{path}: boss effects require grouped effects")
-            validate_effect(row, path)
-            defined[identity] = (True, None)
-            continue
+            raise ValueError(f"{path}: expected grouped effects")
         if row.keys() - {"id", "name", "description", "effects", "boss_effects"}:
             raise ValueError(f"{path}: grouped effects cannot have top-level effect fields")
         for field in ("effects", "boss_effects"):

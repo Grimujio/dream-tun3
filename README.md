@@ -25,7 +25,9 @@
 
 ### 战斗特性
 
-八名武将共可按等级解锁 16 项战斗特性。例如刘备从 1 级起可强化队友的主动攻击，马超从 40 级起可在开战时追加一次普攻，并在普攻命中时有机会暂时封锁目标特性。敌方有 35 种特性，普通敌人与 BOSS 按各自的配置触发。同名敌人在不同剧情中可能使用不同配置。剧情特殊敌人没有特性，并免疫特性封锁和「破军」的斩杀。
+八名武将共可按等级解锁 16 项战斗特性，并已全部接入对应的动作、特效、状态图标（「封」「破」）与错位并发数字演出。例如 1 级刘备初始即习得「侦敌计」，施放后可在敌方信息面板查看目标已绑定的特性及「铁骑」封锁状态；马超在开战时可疾冲追击并有机会暂时封锁目标特性；姜维施放元素计策后长枪会随元素变色并可由普攻引爆。
+
+敌方有 35 种特性，普通敌人与 BOSS 按各自的配置触发，其中「忠诚」按存活同伴数提供直接伤害减免。敌方触发顽强、连击、反击、首次受击减伤等突发关键特性时，战斗画面左上角会非阻塞短闪特性名称。同名敌人在不同剧情中可能使用不同配置。剧情特殊敌人没有特性，并免疫特性封锁和「破军」的斩杀。
 
 ## 从源码构建
 
@@ -63,7 +65,7 @@ cmake --build --preset windows-mingw
 
 ### 扩展战斗特性
 
-武将绑定可以写成 `{"id": 2, "min_level": 18}`，由每场战斗准备时的实际等级决定是否启用。整数 ID 表示从 1 级启用，敌人绑定使用整数 ID。一个特性可用 `effects` 描述多个效果，每个效果分别声明触发事件、概率、次数和冷却。已有的单效果定义也可直接读取。
+武将绑定可以写成 `{"id": 2, "min_level": 18}`，由每场战斗准备时的实际等级决定是否启用。整数 ID 表示从 1 级启用，敌人绑定使用整数 ID。每个特性通过 `effects` 数组描述一个或多个效果，每个效果分别声明触发事件、概率、次数和冷却。
 
 正式表通过 `enemy_categories` 为每个敌人 ID 声明 `normal`、`boss` 或 `story_special`。BOSS 优先使用特性中的 `boss_effects`，未声明时沿用 `effects`。空效果列表表示该变体不可用，编译器会检查敌人的绑定是否适用于其类别。剧情特殊敌人保留空绑定。
 
@@ -83,9 +85,9 @@ ATB 特性可在开场加点、命中扣点或击杀后返还点数。已排队�
 
 `normal_attack_hit + seal_combat_traits` 在普通攻击命中后、伤害结算前暂时封锁目标特性。`primary` 指定施加方随后完成的主动行动次数，目标自身先结束行动时提前解除。已经生效的异常仍按原规则持续，剧情特殊敌人免疫特性封锁。
 
-每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附魔、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀加速；编译器会拒绝事件与效果不匹配的组合。
+每名参战武将最多绑定两个特性，每名敌人最多绑定三个。特性在 [battle_traits.json](editable_assets/documents/json/battle_traits.json) 中声明触发事件、效果类型、参数、概率、次数、冷却和优先级，再通过 `characters` 或 `enemies` 表绑定到正式 ID。现有效果类型覆盖攻击强化、破甲、最终伤害、元素附伤、吸血、反伤、治疗强化、开场攻击、反击、连击、护卫和击杀返还行动计量；编译器会拒绝事件与效果不匹配的组合。
 
-添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的计策元素附魔写 `action_start + element_enchant` 并读取系统自动记录的上一次攻击型计策元素和伤害。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。
+添加已支持的效果只需编辑数据表并重建资源。例如马超式的开场普通攻击写 `battle_start + free_strike`，张飞式的受击反击写 `attack_received + counter_strike`，姜维式的普攻与元素计策互附伤写 `action_memory + exchange_attack_element`。确实需要新效果类型时，才扩展 `include/tt/rules/combat_traits.hpp` 与 `src/rules/combat_traits.cpp`，并同步更新内容解码、`tools/combat_compiler.py` 和 `tests/battle_traits_tests.cpp`；核心战斗调度与伤害结算不需要重拆。
 
 ## 检查与打包
 

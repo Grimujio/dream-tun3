@@ -20,8 +20,8 @@ void CombatClock::step(std::array<CombatUnit,8>& units,BattleActions& actions){
                 delays[slot]=uint8_t(delays[slot]-8);
                 if(!delays[slot]||(delays[slot]&128))delays[slot]=1;
             }
-            if(meters[slot]<33)++meters[slot];
-            if(meters[slot]<33)continue;
+            if(meters[slot]<fullMeter)++meters[slot];
+            if(meters[slot]<fullMeter)continue;
             if(unit.haste)--unit.haste;
             if(unit.slow)--unit.slow;
             auto& ailment=unit.ailment;
@@ -72,16 +72,9 @@ void CombatClock::markReady(unsigned slot){
 void CombatClock::complete(unsigned slot){
     selectedMask.reset(slot);readyMask.reset(slot);meters.at(slot)=0;
 }
-void CombatClock::hurry(unsigned slot){
-    if(slot>=8)throw std::out_of_range("Combat action slot");
-    if(paused(slot)||ready(slot)||queued(slot))return;
-    meters.at(slot)=32;
-    // The next gauge tick must release the advanced meter immediately.
-    delays.at(slot)=1;
-}
 void CombatClock::adjustMeter(unsigned combatant,int points){
     auto& meter=meters.at(combatant);
-    meter=uint8_t(std::clamp<int64_t>(int64_t(meter)+points,0,33));
+    meter=uint8_t(std::clamp<int64_t>(int64_t(meter)+points,0,fullMeter));
 }
 void CombatClock::interrupt(unsigned slot){
     if(slot<4&&ready(slot)){

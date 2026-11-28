@@ -22,7 +22,7 @@ PLAYER_EFFECTS = {
              {"damage_filter": "physical"}),),
     "破军": (
         ("primary_attack_settled", "remaining_hp_damage", "extra_damage_pct_of_target_current_hp",
-         "extra_damage_cap_strength_multiplier"),
+         "extra_damage_cap_strength_multiplier", {"probability": "extra_damage_chance_pct"}),
         ("primary_attack_settled", "execute_low_hp_target", "execute_max_hp_pct", "execute_strength_cap_multiplier"),
     ),
     "龙胆": (
@@ -81,8 +81,8 @@ ENEMY_EFFECTS = {
              {"probability": "{category}_end_action_cleanse_chance_pct"}),),
     "E18": (("ailment_duration", "shorten_ailment", "{category}_abnormal_duration_reduction_pct"),),
     "E19": (("action_end", "regenerate_on_action_end", "{category}_end_action_regen_maxhp_pct"),),
-    "E20": (("attack_resolving", "guard_substitute", "ally_hp_threshold_pct", None,
-             {"probability": 0, "low_hp_guard_probability": "{category}_rescue_chance_pct"}),),
+    "E20": (("damage_taken", "formation_damage", "{category}_per_other_alive_enemy_damage_reduction_pct",
+             "{category}_damage_reduction_cap_pct", {"damage_filter": "any_direct"}),),
     "E21": (("attack_landed", "poison_on_hit", None, None, {"probability": "{category}_poison_proc_pct"}),),
     "E22": (("damage_dealt", "target_ailment_damage", "{category}_damage_bonus_vs_abnormal_pct"),),
     "E23": (("damage_dealt", "damage_percent", "{category}_attack_spell_bonus_pct", None, {"damage_filter": "tactic"}),),

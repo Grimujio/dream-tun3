@@ -16,12 +16,12 @@
   },
   "enemy_traits_35.csv": {
     "source": "dream_tun3-local/特性/enemy_traits_35.csv",
-    "sha256": "ab6f8af0beb3b0354b7f72bb2b03b81ea65586ea9c28df81bf3013866355acee",
+    "sha256": "30cb78edf0b7a8d7add096b320bb7d8d6891551a77e7b04b92d5234d7eee5126",
     "scope": "35 种敌人特性及两类参数"
   },
   "player_traits_16.csv": {
     "source": "dream_tun3-local/特性/player_traits_16.csv",
-    "sha256": "391f5a8dbc4a635158ee596dd4be276476182d9536553746c2f47e0264d39172",
+    "sha256": "97344f070afa92514f412f9cac014ee28e78e1dad49d55a43639a9426475e071",
     "scope": "8 名武将的 16 项特性及解锁等级"
   }
 }

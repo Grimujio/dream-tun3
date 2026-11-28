@@ -97,5 +97,79 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(files[descriptor['pixels']][offset:offset+4],bytes((17,98,203,128)))
             self.assertEqual(set(descriptor['clips'])-{'attack_sound'},set(json.loads((source/'battle/manifest.json').read_text(encoding='utf-8'))['actions'])-set(spec['exclude_actions']))
 
+    def test_trait_effects_validation_and_status_icons_compilation(self):
+        from resource_build import build
+        source = Path(__file__).resolve().parents[1] / 'editable_assets'
+        files = build(source)
+        registry = json.loads(files['character_packages.json'])
+        self.assertEqual(registry.get('status_icons'), 'assets/battle/trait_status_icons.json')
+        icon_desc = json.loads(files['assets/battle/trait_status_icons.json'])
+        self.assertEqual(set(icon_desc['frames']), {'feng', 'po'})
+        for key in ('feng', 'po'):
+            self.assertEqual(icon_desc['frames'][key]['parts'][0]['height'], 18)
+
+        manifest = read_source(source, 'characters/packages.json')
+        documents = {
+            'battle_traits.json': json.loads((source / 'documents/json/battle_traits.json').read_text(encoding='utf-8')),
+            'original_battle_art.json': json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8')),
+            'original_combat.json': json.loads((source / 'documents/json/original_combat.json').read_text(encoding='utf-8')),
+            'original_field.json': json.loads((source / 'documents/json/original_field.json').read_text(encoding='utf-8')),
+            'original_interface.json': json.loads((source / 'documents/json/original_interface.json').read_text(encoding='utf-8')),
+        }
+
+        base_files = {k: v for k, v in files.items()
+                      if not k.startswith(('characters/', 'character_packages.json',
+                                           'assets/battle/trait_status_icons', 'assets/shared_party_palette.json'))}
+
+        def run_with_trait_effects(char_key, trait_effects):
+            edited = copy.deepcopy(manifest)
+            pkg = next(p for p in edited['packages'] if p['key'] == char_key)
+            pkg['resources']['battle']['trait_effects'] = trait_effects
+            def fake_read(root, name):
+                return edited if name == 'characters/packages.json' else read_source(root, name)
+            with patch('character_packages.read_source', side_effect=fake_read):
+                return compile_packages(source, copy.deepcopy(documents), base_files)
+
+        # Valid config on Zhang Fei (trait 6) and Jiang Wei (trait 15 with frame name resolution)
+        additions, _ = run_with_trait_effects('zhangfei', {
+            '6': {
+                'charge_ring': {'pause_frames': 6, 'color': 0x6ae, 'radius_start': 14, 'radius_end': 4},
+                'spark_burst': {
+                    'delay_frames': 9, 'duration_frames': 8,
+                    'source_frames': [22, 23], 'crop_rect': [0, 0, 32, 32],
+                    'normal_palette': [0xeee, 0xe84], 'kill_palette': [0xeee, 0x0ce],
+                },
+                'dual_popup': {'delay_frames': 9, 'offset_x': 6, 'offset_y': -12},
+            }
+        })
+        compiled_reg = json.loads(additions['character_packages.json'])
+        self.assertIn('6', compiled_reg['presentations']['original:3']['battle']['trait_effects'])
+
+        additions_jw, _ = run_with_trait_effects('jiangwei', {
+            '15': {
+                'weapon_recolor': {'crop_rect': [40, 14, 7, 36], 'element_palettes': {'1': [0x24e, 0x4ae]}},
+                'overlay_burst': {'kind': 'impact_tint', 'duration_frames': 8, 'palette': [0x4ae], 'frames': ['impact-01', 'impact-02']},
+            }
+        })
+        jw_vfx = json.loads(additions_jw['character_packages.json'])['presentations']['jiangwei']['battle']['trait_effects']['15']
+        self.assertTrue(all(isinstance(fid, int) for fid in jw_vfx['overlay_burst']['frames']))
+
+        invalid_cases = (
+            ('liubei', {'999': {'silent': True}}, 'unknown trait ID'),
+            ('liubei', {'3': {'silent': True}}, 'not bound to character'),
+            ('zhangfei', {'6': {'combo_clip': {'frames': [[9999, 4]], 'signals': []}}}, 'unknown battle frame ID'),
+            ('zhangfei', {'6': {'combo_clip': {'frames': [[22, 0]], 'signals': []}}}, 'expected integer in 1..255'),
+            ('zhangfei', {'6': {'spark_burst': {
+                'delay_frames': 9, 'duration_frames': 8, 'source_frames': [22],
+                'crop_rect': [0, 0, 0, 10], 'normal_palette': [0xeee], 'kill_palette': [0xeee]
+            }}}, 'crop size'),
+            ('zhangfei', {'6': {'charge_ring': {'pause_frames': 6, 'color': 0xfff, 'radius_start': 14, 'radius_end': 4}}}, '12-bit MD palette word'),
+            ('kongming', {'8': {'status_icon': {'icon': 'unknown'}}}, 'unknown status icon'),
+        )
+        for char_key, payload, msg in invalid_cases:
+            with self.subTest(msg=msg):
+                with self.assertRaisesRegex(ValueError, msg):
+                    run_with_trait_effects(char_key, payload)
+
 
 if __name__=='__main__':unittest.main()

@@ -18,7 +18,7 @@ E16,顽强,性格,首次致命伤害保留1HP,同普通怪物,每场一次,"{""f
 E17,清心,生物/计策,主动行动结束20%概率解除异常,主动行动结束40%概率解除异常,,"{""normal_end_action_cleanse_chance_pct"":20,""boss_end_action_cleanse_chance_pct"":40}",沿用候选配置表
 E18,坚毅,性格,异常持续时间减少30%,异常持续时间减少50%,,"{""normal_abnormal_duration_reduction_pct"":30,""boss_abnormal_duration_reduction_pct"":50}",沿用候选配置表
 E19,再生,生物/计策,主动行动结束恢复最大HP的2%,主动行动结束恢复最大HP的1%,不超过最大HP,"{""normal_end_action_regen_maxhp_pct"":2,""boss_end_action_regen_maxhp_pct"":1}",沿用候选配置表
-E20,忠诚,性格,25%概率援护濒死队友,50%概率援护濒死队友,目标HP≤30%；单次最多援护一次,"{""normal_rescue_chance_pct"":25,""boss_rescue_chance_pct"":50,""ally_hp_threshold_pct"":30,""once_per_action"":true}",沿用候选配置表
+E20,忠诚,性格,每有一名其他存活同伴减免10%直接伤害，上限30%,每有一名其他存活同伴减免15%直接伤害，上限45%,随存活数量动态计算,"{""normal_per_other_alive_enemy_damage_reduction_pct"":10,""normal_damage_reduction_cap_pct"":30,""boss_per_other_alive_enemy_damage_reduction_pct"":15,""boss_damage_reduction_cap_pct"":45}",已确认调整
 E21,剧毒,生物/计策,普攻命中12%概率附加中毒,普攻命中20%概率附加中毒,遵循原版异常命中及免疫；不刷新已有中毒,"{""normal_poison_proc_pct"":12,""boss_poison_proc_pct"":20,""does_not_refresh_existing"":true}",沿用候选配置表
 E22,阴毒,性格,对异常目标增伤15%,对异常目标增伤25%,,"{""normal_damage_bonus_vs_abnormal_pct"":15,""boss_damage_bonus_vs_abnormal_pct"":25}",沿用候选配置表
 E23,通灵,生物/计策,攻击计策增伤15%,攻击计策增伤25%,,"{""normal_attack_spell_bonus_pct"":15,""boss_attack_spell_bonus_pct"":25}",沿用候选配置表

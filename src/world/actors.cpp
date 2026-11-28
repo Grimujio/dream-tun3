@@ -24,12 +24,15 @@ SceneActors WorldSession::actorsForPresentation() const {
     auto scene=instances;
     auto presentation=instances.snapshot();
     const auto& partyRoles=events.at("party_roles");
-    std::set<std::string> stagedRoles;
+    std::set<std::string> stagedRoles,stagedNpcRoles;
     std::set<CharacterId> stagedCharacters;
-    std::set<std::pair<std::string,unsigned>> stagedNpcs;
+    std::set<std::pair<int,int>> stagedPositions;
     for(const auto& actor:presentation.actors){
-        if(actor.source==SceneActorSource::Story&&actor.reference.kind==SceneActorKind::Npc&&!actor.role.empty())
-            stagedNpcs.emplace(actor.role,actor.reference.id);
+        if(actor.source==SceneActorSource::Story){
+            stagedPositions.emplace(actor.position.x,actor.position.y);
+            if(actor.reference.kind==SceneActorKind::Npc&&!actor.role.empty())
+                stagedNpcRoles.insert(actor.role);
+        }
         if(actor.source!=SceneActorSource::Story ||
            std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))==partyRoles.end())continue;
         stagedRoles.insert(actor.role);
@@ -39,7 +42,7 @@ SceneActors WorldSession::actorsForPresentation() const {
         if(actor.source==SceneActorSource::Party &&
            (stagedRoles.count(actor.role)||stagedCharacters.count(actor.reference.id)))return true;
         if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc&&
-           stagedNpcs.count({actor.role,actor.reference.id}))return true;
+           (stagedNpcRoles.count(actor.role)||stagedPositions.count({actor.position.x,actor.position.y})))return true;
         return std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))!=partyRoles.end()
             &&!presentedPartyRoles.count(actor.role);
     }),presentation.actors.end());

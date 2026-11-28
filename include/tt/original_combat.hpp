@@ -68,6 +68,7 @@ struct BattleParticipant {OriginalCharacter character;unsigned formationPosition
 // Battle scheduling is independent of animation and input. Slots 0..3 are
 // allies and 4..7 enemies; ranks preserve the source's stable queue order.
 struct CombatClock {
+    static constexpr uint8_t fullMeter=33;
     std::array<uint8_t,8> periods{},delays{},meters{},queueRanks{};
     std::array<uint8_t,4> readyRanks{};
     uint8_t allyCount=0,enemyCount=0;
@@ -83,9 +84,6 @@ struct CombatClock {
     bool paused(unsigned slot) const {return disabledMask.test(slot);}
     void pause(unsigned slot){disabledMask.set(slot);}
     void resume(unsigned slot){disabledMask.reset(slot);}
-    // A legal ATB adjustment: advances a waiting unit to the readiness
-    // threshold without touching queue, ready or disabled masks.
-    void hurry(unsigned slot);
     void adjustMeter(unsigned combatant,int points);
     void markReady(unsigned slot);
     void complete(unsigned slot);
