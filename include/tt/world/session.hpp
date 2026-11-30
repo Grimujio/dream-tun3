@@ -114,6 +114,8 @@ public:
     void togglePartyRank(size_t seat);
     unsigned battleDisplayMode() const {return battleDisplay;}
     void chooseBattleDisplayMode(unsigned mode);
+    void setBattleDifficulty(BattleDifficulty mode){combat.setDifficulty(mode);}
+    BattleDifficulty battleDifficulty() const {return combat.difficulty();}
     void playFieldSound(SoundId sound);
     const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
     std::optional<unsigned> merchantPrice(unsigned item,bool selling) const;

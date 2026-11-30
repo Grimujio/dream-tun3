@@ -2,9 +2,7 @@
   "schema": 1,
   "documents": [
     "battle_traits.json",
-    "campaign.json",
     "original_battle_art.json",
-    "original_combat.json",
     "original_credits.json",
     "original_decorations.json",
     "original_field.json",

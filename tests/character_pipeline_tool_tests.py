@@ -111,8 +111,9 @@ class CharacterPipelineTests(unittest.TestCase):
         manifest = read_source(source, 'characters/packages.json')
         documents = {
             'battle_traits.json': json.loads((source / 'documents/json/battle_traits.json').read_text(encoding='utf-8')),
+            'items.json': json.loads((source / 'items/items.json').read_text(encoding='utf-8')),
+            'skills.json': json.loads((source / 'skills/skills.json').read_text(encoding='utf-8')),
             'original_battle_art.json': json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8')),
-            'original_combat.json': json.loads((source / 'documents/json/original_combat.json').read_text(encoding='utf-8')),
             'original_field.json': json.loads((source / 'documents/json/original_field.json').read_text(encoding='utf-8')),
             'original_interface.json': json.loads((source / 'documents/json/original_interface.json').read_text(encoding='utf-8')),
         }

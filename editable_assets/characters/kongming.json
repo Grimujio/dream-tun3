@@ -1,8 +1,11 @@
 {
   "schema": 2,
   "name": "孔明",
+  "weapon_types": [
+    "sword"
+  ],
   "initial": {
-    "level": 30,
+    "level": 35,
     "equipment": [
       49,
       177,

@@ -1,6 +1,43 @@
 """Validate the editable map rules and publish a named progress resource."""
+import json
+from pathlib import Path
 from character_packages import read_source
+from editable_assets import WORLD_ATTRIBUTE_CELLS
 from story_schema import fields, name, number
+
+
+def _load_scene_dimensions(source_root):
+    scenes_dir = Path(source_root) / 'scenes'
+    if not scenes_dir.is_dir():
+        scenes_dir = Path(__file__).resolve().parents[1] / 'editable_assets' / 'scenes'
+    if not scenes_dir.is_dir():
+        return {}, None, {}
+    dims = {}
+    overworld_map = None
+    overworld_locations = {}
+    table_path = scenes_dir / 'overworld_locations.json'
+    if table_path.is_file():
+        doc = json.loads(table_path.read_text(encoding='utf-8'))
+        overworld_map = doc['map']
+        base_scene = json.loads((scenes_dir / doc['base_scene'] / 'scene.json').read_text(encoding='utf-8'))
+        dims[overworld_map] = (base_scene['width'], base_scene['height'])
+        for loc in doc['locations']:
+            if 'tile' in loc:
+                overworld_locations[loc['name']] = (loc['tile']['x'], loc['tile']['y'])
+    for scene in sorted(scenes_dir.iterdir()):
+        if not scene.is_dir() or '_' not in scene.name:
+            continue
+        try:
+            map_id = int(scene.name.split('_')[0], 16)
+        except ValueError:
+            continue
+        if map_id in dims:
+            continue
+        scene_file = scene / 'scene.json'
+        if scene_file.is_file():
+            sc = json.loads(scene_file.read_text(encoding='utf-8'))
+            dims[map_id] = (sc['width'], sc['height'])
+    return dims, overworld_map, overworld_locations
 
 
 def compile_map_progress(source_root, path, npc_scenes):
@@ -17,21 +54,47 @@ def compile_map_progress(source_root, path, npc_scenes):
         raise ValueError('Duplicate progress flag declaration')
     if not isinstance(source['maps'], dict) or set(source['maps']) != set(npc_scenes['maps']):
         raise ValueError('Map progress declarations must cover the scene maps')
+    dims, overworld_map, overworld_locations = _load_scene_dimensions(source_root)
     known = set(flags)
+    compiled_maps = {}
     for map_key, rules in source['maps'].items():
         try:
             map_id = number(int(map_key), 65535)
         except (TypeError, ValueError) as error:
             raise ValueError('Invalid progress map identity') from error
-        if str(map_id) != map_key or not isinstance(rules, list) or len(rules) > 4096:
+        if str(map_id) != map_key or not isinstance(rules, list) or len(rules) > WORLD_ATTRIBUTE_CELLS:
             raise ValueError('Invalid progress map rules: ' + map_key)
+        compiled_rules = []
         for rule in rules:
-            fields(rule, ('when', 'cell', 'attribute'))
+            if 'location' in rule:
+                fields(rule, ('when', 'location', 'attribute'))
+                if map_id != overworld_map:
+                    raise ValueError(f'Map {map_key} cannot reference overworld location')
+                loc_name = rule['location']
+                if not isinstance(loc_name, str) or loc_name not in overworld_locations:
+                    raise ValueError(f'Unknown overworld location in map_progress: {loc_name!r}')
+                x, y = overworld_locations[loc_name]
+                width, height = dims[map_id]
+                if not (0 <= x < width and 0 <= y < height):
+                    raise ValueError(f'Location {loc_name!r} outside map {map_key} dimensions')
+                cell = y * width + x
+            elif 'x' in rule or 'y' in rule:
+                fields(rule, ('when', 'x', 'y', 'attribute'))
+                if map_id not in dims:
+                    raise ValueError(f'Missing scene dimensions for map {map_key}')
+                width, height = dims[map_id]
+                x = number(rule['x'], width - 1)
+                y = number(rule['y'], height - 1)
+                cell = y * width + x
+            else:
+                fields(rule, ('when', 'cell', 'attribute'))
+                cell = number(rule['cell'], WORLD_ATTRIBUTE_CELLS - 1)
             condition = rule['when']
             if type(condition) is not bool:
                 fields(condition, ('flag',))
                 if name(condition['flag']) not in known:
                     raise ValueError('Unknown map progress flag')
-            number(rule['cell'], 4095)
-            number(rule['attribute'], 255)
-    return source
+            attr = number(rule['attribute'], 255)
+            compiled_rules.append({'when': condition, 'cell': cell, 'attribute': attr})
+        compiled_maps[map_key] = compiled_rules
+    return {'schema': source['schema'], 'flags': flags, 'maps': compiled_maps}

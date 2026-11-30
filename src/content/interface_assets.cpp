@@ -22,6 +22,32 @@ InterfaceAssets::InterfaceAssets(const Content& content)
         const std::string file=presentation->at("ui").at("file");
         if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(*characterResources,file));
     }
+    static const std::map<std::string,unsigned> icons{
+        {"sword",1},{"bow",2},{"blade",3},{"spear",4},{"shield",5},
+        {"helmet",7},{"armor",8},{"accessory",9},{"medicine",10},{"tool",12}
+    };
+    const auto itemsDoc=resources.json("items.json");
+    if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid items resource schema");
+    for(const auto& row:itemsDoc.at("items")){
+        const unsigned id=row.at("id").get<unsigned>();
+        itemNames.emplace(id,row.at("name_glyphs"));
+        itemDescriptions.emplace(id,row.at("description_glyphs"));
+        const auto iconIt=icons.find(row.at("type").get_ref<const std::string&>());
+        itemIcons.emplace(id,iconIt==icons.end()?0u:iconIt->second);
+    }
+    static const std::map<std::string,unsigned> skillCategoryIcons{
+        {"field_heal",0},{"support",1},{"attack",2},{"special",2}
+    };
+    const auto skillsDoc=resources.json("skills.json");
+    if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid skills resource schema");
+    for(const auto& row:skillsDoc.at("skills")){
+        const unsigned id=row.at("id").get<unsigned>();
+        skillNames.emplace(id,row.at("name_glyphs"));
+        skillDescriptions.emplace(id,row.at("description_glyphs"));
+        skillCosts.emplace(id,row.at("mp_cost").get<unsigned>());
+        const auto iconIt=skillCategoryIcons.find(row.at("category").get_ref<const std::string&>());
+        skillIcons.emplace(id,iconIt==skillCategoryIcons.end()?2u:iconIt->second);
+    }
 }
 
 std::shared_ptr<const InterfaceAssets> Content::interfaceAssets() const {

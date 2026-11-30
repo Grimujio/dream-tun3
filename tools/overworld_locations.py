@@ -95,6 +95,7 @@ def cmd_move(args):
 
 def cmd_shift(args):
     doc = load_table(args.table)
+    map_id = doc['map']
     for loc in doc['locations']:
         loc['entry']['x'] += args.dx * 32
         loc['entry']['y'] += args.dy * 32
@@ -103,8 +104,51 @@ def cmd_shift(args):
         if 'tile' in loc:
             loc['tile']['x'] += args.dx
             loc['tile']['y'] += args.dy
+    for trig in doc.get('triggers', []):
+        trig['x'] += args.dx
+        trig['y'] += args.dy
     save_table(doc, args.table)
-    print(f"Shifted {len(doc['locations'])} overworld locations by dx={args.dx}, dy={args.dy}")
+
+    mp_shifted = 0
+    mp_path = ROOT / 'editable_assets' / 'story' / 'map_progress.json'
+    if not args.table_only and mp_path.is_file():
+        mp = load_table(mp_path)
+        for rule in mp.get('maps', {}).get(str(map_id), []):
+            if 'x' in rule and 'y' in rule:
+                rule['x'] += args.dx
+                rule['y'] += args.dy
+                mp_shifted += 1
+        if mp_shifted:
+            save_table(mp, mp_path)
+
+    field_shifted = 0
+    field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'original_field.json'
+    if not args.table_only and field_path.is_file():
+        fld = load_table(field_path)
+        for obj in fld.get('maps', {}).get(str(map_id), {}).get('objects', []):
+            obj['x'] += args.dx * 32
+            obj['y'] += args.dy * 32
+            field_shifted += 1
+        if field_shifted:
+            save_table(fld, field_path)
+
+    dec_shifted = 0
+    dec_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'original_decorations.json'
+    if not args.table_only and dec_path.is_file():
+        dec = load_table(dec_path)
+        for obj in dec.get('objects', []):
+            if obj.get('map') == map_id:
+                obj['x'] += args.dx * 32
+                obj['y'] += args.dy * 32
+                dec_shifted += 1
+        if dec_shifted:
+            save_table(dec, dec_path)
+
+    print(
+        f"Shifted {len(doc['locations'])} overworld locations, {len(doc.get('triggers', []))} triggers, "
+        f"{mp_shifted} map_progress rules, {field_shifted} field objects, {dec_shifted} decorations "
+        f"by dx={args.dx}, dy={args.dy}"
+    )
 
 
 def main():
@@ -135,9 +179,10 @@ def main():
     p_move.add_argument('--gy', type=int, required=True)
     p_move.set_defaults(func=cmd_move)
 
-    p_shift = sub.add_parser('shift', help='Shift all overworld locations when expanding the map')
+    p_shift = sub.add_parser('shift', help='Shift all overworld locations and related tables when expanding the map')
     p_shift.add_argument('--dx', type=int, default=0)
     p_shift.add_argument('--dy', type=int, default=0)
+    p_shift.add_argument('--table-only', action='store_true', help='Only shift overworld_locations.json')
     p_shift.set_defaults(func=cmd_shift)
 
     args = parser.parse_args()

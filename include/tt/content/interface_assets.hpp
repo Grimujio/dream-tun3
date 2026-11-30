@@ -11,5 +11,12 @@ struct InterfaceAssets {
     std::shared_ptr<const OriginalCharacterResources> characterResources;
     std::map<std::string,SpriteBank> characterImages;
     std::map<std::string,std::vector<uint8_t>> banks;
+    std::map<unsigned,Json> itemNames;
+    std::map<unsigned,Json> itemDescriptions;
+    std::map<unsigned,unsigned> itemIcons;
+    std::map<unsigned,Json> skillNames;
+    std::map<unsigned,Json> skillDescriptions;
+    std::map<unsigned,unsigned> skillCosts;
+    std::map<unsigned,unsigned> skillIcons;
 };
 }

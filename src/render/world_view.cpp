@@ -43,8 +43,10 @@ std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const Worl
     }
     return pixels;
 }
-void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options){
+void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
+                           std::vector<int>* actorDepth){
     if(pixels.size()!=320*224 || (!options.wave.empty() && options.wave.size()!=224))throw std::runtime_error("Invalid world composition surface");
+    if(actorDepth && actorDepth->size()!=320*224)throw std::runtime_error("Invalid actor depth buffer");
     auto priority=[&](int x,int y){
         int wx=x+options.cameraX,wy=y+options.cameraY;
         if(!options.wave.empty())wx-=options.wave[size_t(y)];
@@ -90,6 +92,7 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
                 if(px<0||py<0||px>=320||py>=224||!alpha||(priority(px,py)&&!front))continue;
                 auto& target=pixels[size_t(py)*320+px];
                 target=SpriteBank::blend(target,images.color(part,sx,sy,colors,presentation?options.characterPaletteShift:0),alpha);
+                if(actorDepth)(*actorDepth)[size_t(py)*320+px]=actor.position.y;
             }
         }
     }

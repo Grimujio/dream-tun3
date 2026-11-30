@@ -2,14 +2,23 @@
 #include "tt/original_audio.hpp"
 #include <windows.h>
 #include <mmsystem.h>
+#include <algorithm>
 #include <array>
 // WinMM owns only device buffers. Score timing and synthesis remain portable.
+inline void scaleAudioSamples(int16_t* samples,size_t count,unsigned volumePercent){
+    const unsigned volume=std::min(volumePercent,100u);
+    if(volume==0){std::fill(samples,samples+count,int16_t(0));return;}
+    if(volume==100)return;
+    for(size_t i=0;i<count;++i)
+        samples[i]=int16_t((int32_t(samples[i])*int32_t(volume))/100);
+}
 class NativeAudioDevice {
     struct Buffer {std::array<int16_t,1470> samples{};WAVEHDR header{};};
     std::array<Buffer,8> buffers;
     HWAVEOUT device=nullptr;
     tt::OriginalAudio synth;
     bool paused=true,lastMuted=false;
+    unsigned volumePercent=100;
     unsigned submitted=0,effectsSubmitted=0,rendered=0,backpressureResets=0;
 public:
     explicit NativeAudioDevice(const tt::ResourceBundle& resources):synth(resources){
@@ -21,6 +30,8 @@ public:
     }
     ~NativeAudioDevice(){close();}
     bool available()const{return device!=nullptr;}
+    unsigned volume()const{return volumePercent;}
+    void setVolume(unsigned percent){volumePercent=std::min(percent,100u);}
     unsigned blocksSubmitted()const{return submitted;}
     unsigned soundCommandsSubmitted()const{return effectsSubmitted;}
     unsigned framesRendered()const{return rendered;}
@@ -52,6 +63,7 @@ public:
         if(!next){waveOutReset(device);waveOutRestart(device);++backpressureResets;next=&buffers.front();}
         synth.render(next->samples.data(),735);++rendered;
         if(muted)next->samples.fill(0);
+        else scaleAudioSamples(next->samples.data(),next->samples.size(),volumePercent);
         if(waveOutWrite(device,&next->header,sizeof next->header)!=MMSYSERR_NOERROR){close();return;}
         ++submitted;
     }

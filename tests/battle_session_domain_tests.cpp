@@ -59,8 +59,6 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     tt::BattleSession battle(content);
     battle.begin({512,0,{}},party,{});
     const auto& runtime=battle.runtime();
-    check(runtime.state.ruleSet==(startingLevel>99?tt::CombatRuleSet::ExtendedProgression:tt::CombatRuleSet::LegacyCompatible),
-          "Battle prepared the wrong progression rules");
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
     std::optional<tt::OriginalCharacter> beforeGrowth;
@@ -115,12 +113,11 @@ void enemyCommands(const tt::Content& content){
     const auto hero=rules.createCharacter(1,60);
     const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{});
     const unsigned enemy=prepared.units[4].enemyId;
-    const unsigned group=rules.enemy(enemy).aiGroup;
     for(unsigned decision:{0u,1u,2u,3u}){
         auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
         fixture->enemies[enemy-1].level=1;
         fixture->enemies[enemy-1].skills={1};
-        fixture->enemyDecisions[group]=std::vector<tt::EnemyDecision>(20,tt::EnemyDecision(decision));
+        fixture->enemies[enemy-1].ai={decision==0?100u:0u,decision==1?100u:0u,decision==2?100u:0u,decision==3?100u:0u};
         const tt::OriginalCombatRules decisionRules(std::move(fixture));
         auto state=prepared;
         state.units[4].mp=100;
@@ -249,14 +246,13 @@ void criticalAttackNotice(const tt::Content& content,bool enemy,const tt::fs::pa
     party.replaceRecord(1,fighter);
     const auto& hero=party.character(1);
     auto& weapon=catalog->equipment.at(hero.equipment[0]);
-    weapon.hitGroup=weapon.criticalGroup=1;
-    for(auto* table:{&catalog->accuracy.hit,&catalog->accuracy.critical,&catalog->accuracy.partyLevel,&catalog->accuracy.enemyLevel})
-        for(auto& row:*table)std::fill(row.begin(),row.end(),1);
+    weapon.hitRate=weapon.criticalRate=100;
+    std::fill(catalog->accuracy.partyLevelHitRates.begin(),catalog->accuracy.partyLevelHitRates.end(),100u);
+    std::fill(catalog->accuracy.enemyLevelHitRates.begin(),catalog->accuracy.enemyLevelHitRates.end(),100u);
     auto setup=battle.rules.prepareBattle(512,0,{{hero,0,false}},{});
     auto& opponent=catalog->enemies.at(setup.units[4].enemyId-1);
-    opponent.hitGroup=opponent.criticalGroup=1;
-    auto& decisions=catalog->enemyDecisions.at(opponent.aiGroup);
-    std::fill(decisions.begin(),decisions.end(),tt::EnemyDecision(0));
+    opponent.hitRate=opponent.criticalRate=100;
+    opponent.ai={100,0,0,0};
     const unsigned actor=enemy?4:0,target=enemy?0:4;
     for(unsigned slot=0;slot<setup.units.size();++slot)if(slot!=actor)setup.clock.pause(slot);
     battle.beginPrepared(std::move(setup),{});
@@ -314,7 +310,7 @@ int main(int argc,char** argv){try{
     check(setup.units[0].rear&&!setup.units[1].rear&&setup.units[0].enemyId==0,"Ally identity and rear rank were conflated");
     std::set<std::array<uint8_t,8>> openings;
     for(unsigned seed=0;seed<64;++seed){
-        const auto input=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+        const tt::CombatRandom input(uint16_t(seed*256+uint8_t(seed*7)));
         const auto opening=rules.prepareBattle(512,0,participants,input);
         unsigned fast=0;
         for(unsigned slot=0;slot<8;++slot){

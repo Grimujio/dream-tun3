@@ -147,7 +147,7 @@ struct ElementalAttackMemory {
 };
 class CombatantTraits {
 public:
-    struct TacticMark {unsigned target, reduction;};
+    struct TacticMark {unsigned target=0, reduction=0, damageTakenPercent=0, remainingHits=3;};
     const std::vector<uint16_t>& bindings() const {return activeTraits;}
     void bind(uint16_t id){activeTraits.push_back(id);}
     bool usesBossEffects() const {return bossEffects;}
@@ -166,7 +166,11 @@ public:
     unsigned attackBoostRemaining() const {return attackBoost.remainingAttacks;}
     unsigned consumeAttackBoost(unsigned activeAction);
     std::optional<TacticMark> tacticMark() const {return markedOpponent;}
-    void markOpponent(unsigned target,unsigned reduction){markedOpponent=TacticMark{target,reduction};}
+    void markOpponent(unsigned target,unsigned reduction,unsigned damageTakenPercent=0,unsigned hits=3){markedOpponent=TacticMark{target,reduction,damageTakenPercent,hits};}
+    void consumeTacticMarkHit(unsigned target){
+        if(markedOpponent&&markedOpponent->target==target&&markedOpponent->remainingHits&&--markedOpponent->remainingHits==0)
+            markedOpponent.reset();
+    }
     void clearTacticMarkFor(unsigned actor){if(markedOpponent&&markedOpponent->target==actor)markedOpponent.reset();}
     uint64_t storedNormalAttackDamage() const {return storedNormalDamage;}
     uint64_t takeStoredNormalDamage(){const auto value=storedNormalDamage;storedNormalDamage=0;return value;}

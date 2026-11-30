@@ -44,15 +44,26 @@ class CompleteResourceTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'original_events.json/dialogues/.*font_glyphs.json'):
    validate_text_glyphs(events['dialogues'],{},'original_events.json/dialogues')
 
- def test_combat_equipment_intelligence_decodes_signed_bytes(self):
-  document=json.loads(self.files['original_combat.json'])
-  self.assertEqual(document['schema'],3)
-  self.assertEqual(document['equipment']['7']['intelligence'],-1)
-  self.assertTrue({'weapon_attack_rows','skill_equipment_rows','accessory_element_resistance'}.isdisjoint(document))
-  invalid=read_json(self.source/'documents/json/original_combat.json')
-  invalid['skill_equipment_rows']['7']['intelligence']=256
-  with self.assertRaisesRegex(ValueError,'skill_equipment_rows/7/intelligence'):
-   codecs.decode_combat_equipment(invalid)
+ def test_combat_and_items_use_unified_schemas(self):
+  self.assertNotIn('original_combat.json',self.files)
+  self.assertNotIn('campaign.json',self.files)
+  rules=json.loads(self.files['combat_rules.json'])
+  self.assertEqual(rules['schema'],1)
+  self.assertEqual(rules['effect_chance']['base_percent'],50)
+  enemies=json.loads(self.files['enemies.json'])
+  self.assertEqual(enemies['schema'],1)
+  self.assertEqual(len(enemies['enemies']),138)
+  self.assertNotIn('ai_group',enemies['enemies'][0])
+  self.assertEqual(sum(enemies['enemies'][0]['ai'].values()),100)
+  encounters=json.loads(self.files['encounters.json'])
+  self.assertEqual(encounters['schema'],1)
+  self.assertEqual(len(encounters['encounters']),76)
+  items={row['id']:row for row in json.loads(self.files['items.json'])['items']}
+  self.assertIn('hit_rate',items[49])
+  self.assertIn('critical_rate',items[49])
+  skills={row['id']:row for row in json.loads(self.files['skills.json'])['skills']}
+  self.assertEqual(skills[1]['category'],'field_heal')
+  self.assertEqual(len(skills[1]['name_glyphs']),4)
 
  def test_missing_reference_rejected_with_location(self):
   files=dict(self.files);del files['assets/credits/staff-tiles.bin']
@@ -97,8 +108,8 @@ class CompleteResourceTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'Invalid native character definition'):builder.validate_static_content(invalid)
 
  def test_current_shop_catalogs_preserve_source_order(self):
-  source=json.loads((self.source/'documents/json/original_inventory.json').read_bytes())
-  current=json.loads(self.files['original_inventory.json'])
+  source=json.loads((self.source/'items/shops.json').read_bytes())
+  current=json.loads(self.files['shops.json'])
   self.assertEqual(current['shops'],source['shops'])
 
  def test_audio_requires_current_schema_without_rom_identity(self):

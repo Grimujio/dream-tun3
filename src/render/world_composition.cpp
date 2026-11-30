@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include <algorithm>
+#include <limits>
 namespace tt {
 namespace {
 int be16(const std::vector<uint8_t>& b,size_t at){return b.at(at)*256+b.at(at+1);}
@@ -42,29 +43,41 @@ std::vector<uint32_t> WorldSession::render(){
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
     const auto sequence=sceneSequence.commands();
     for(auto command=sequence.rbegin();command!=sequence.rend();++command)drawScenery(*command);
-    view.drawActors(pixels,scene,actorsForPresentation(),options);
+    const auto treasures=inventory.worldTreasures(mapId);
+    const bool hasTreasures=std::any_of(treasures.begin(),treasures.end(),[](const auto& t){return t.hasPosition;});
+    auto drawTreasures=[&](const std::vector<int>* actorDepth){
+        // The ROM's field treasure sprites 0x32/0x33 use 32x32 tiles from VRAM
+        // 0x7c0/0x7d0, palette 2, with their top edge four pixels above the cell.
+        for(const auto& treasure:treasures){
+            if(!treasure.hasPosition)continue;
+            const unsigned frame=treasure.collected?1:0;
+            const int left=int(treasure.x)-camera.x(),top=int(treasure.y)-camera.y()-4;
+            if(left>=320||top>=224||left+32<=0||top+32<=0)continue;
+            for(int x=0;x<32;++x)for(int y=0;y<32;++y){
+                const int px=left+x,py=top+y;
+                if(px<0||py<0||px>=320||py>=224)continue;
+                if(actorDepth){
+                    const int depth=(*actorDepth)[size_t(py)*320+px];
+                    if(depth==std::numeric_limits<int>::min()||int(treasure.y)<=depth)continue;
+                }
+                const unsigned tile=frame*16+(x/8)*4+y/8;
+                const unsigned packed=fieldContainerArt.at(tile*32+(y%8)*4+(x%8)/2);
+                const unsigned color=(x&1)?packed&15:packed>>4;
+                if(color&&!priority(px,py))put(px,py,2,color);
+            }
+        }
+    };
+    if(hasTreasures)drawTreasures(nullptr);
+    std::vector<int> actorDepth;
+    if(hasTreasures)actorDepth.assign(320*224,std::numeric_limits<int>::min());
+    view.drawActors(pixels,scene,actorsForPresentation(),options,hasTreasures?&actorDepth:nullptr);
     const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it){
         int identity=(*it)[2];if(identity<0x75||identity>0x98)throw std::runtime_error("Field sprite identity outside imported templates");
         const auto& spec=field.definitions.at("templates").at(identity-0x75);unsigned attr=spec.at("attribute"),width=spec.at("width"),height=spec.at("height");int left=(*it)[0]-128+spec.at("x").get<int>(),top=(*it)[1]-128+spec.at("y").get<int>();
         for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;unsigned sx=(attr&0x800)?width-1-x:x,sy=(attr&0x1000)?height-1-y:y,tile=(attr&2047)+(sx/8)*(height/8)+sy/8;unsigned value=field.tiles.at(tile*32+(sy%8)*4+(sx%8)/2);value=sx&1?value&15:value>>4;if(value&&(!priority(px,py)||(attr&0x8000)))put(px,py,(attr>>13)&3,value);}
     }
-    // The ROM's field treasure sprites 0x32/0x33 use 32x32 tiles from VRAM
-    // 0x7c0/0x7d0, palette 2, with their top edge four pixels above the cell.
-    for(const auto& treasure:inventory.worldTreasures(mapId)){
-        if(!treasure.hasPosition)continue;
-        const unsigned frame=treasure.collected?1:0;
-        const int left=int(treasure.x)-camera.x(),top=int(treasure.y)-camera.y()-4;
-        if(left>=320||top>=224||left+32<=0||top+32<=0)continue;
-        for(int x=0;x<32;++x)for(int y=0;y<32;++y){
-            const int px=left+x,py=top+y;
-            if(px<0||py<0||px>=320||py>=224)continue;
-            const unsigned tile=frame*16+(x/8)*4+y/8;
-            const unsigned packed=fieldContainerArt.at(tile*32+(y%8)*4+(x%8)/2);
-            const unsigned color=(x&1)?packed&15:packed>>4;
-            if(color&&!priority(px,py))put(px,py,2,color);
-        }
-    }
+    if(hasTreasures)drawTreasures(&actorDepth);
     const auto reactionCommands=reaction.commands();
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it){unsigned attr,width,height;int ox,oy;if((*it)[2]<7){size_t at=1156+size_t((*it)[2])*10;attr=unsigned(be16(reactionArt,at+6));width=(((reactionArt.at(at+4)>>2)&3)+1)*8;height=((reactionArt.at(at+4)&3)+1)*8;ox=signedWord(be16(reactionArt,at+8));oy=signedWord(be16(reactionArt,at+2));}else{const auto& spec=events.at("reaction_prefix_templates").at((*it)[2]-7);attr=spec.at("attribute");width=spec.at("width");height=spec.at("height");ox=spec.at("x");oy=spec.at("y");}int left=(*it)[0]+ox,top=(*it)[1]+oy;for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;unsigned sx=(attr&0x800)?width-1-x:x,sy=(attr&0x1000)?height-1-y:y,tile=(attr&2047)+(sx/8)*(height/8)+sy/8;if(tile<0x500||tile>=0x524)continue;unsigned value=reactionArt.at(4+(tile-0x500)*32+(sy%8)*4+(sx%8)/2);value=sx&1?value&15:value>>4;if(value&&(!priority(px,py)||(attr&0x8000)))put(px,py,(attr>>13)&3,value);}}
     const auto fallingCommands=falling.commands();

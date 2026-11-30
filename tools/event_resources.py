@@ -42,16 +42,17 @@ def validate_scene_objects(definitions):
     return names
 
 
-def validate_shop_shelves(inventory):
-    shelves=inventory['shops']
-    if not isinstance(shelves,dict):raise ValueError('original_inventory.json/shops: expected named shelves')
+def validate_shop_shelves(shops_doc, items_doc):
+    shelves=shops_doc['shops']
+    if not isinstance(shelves,dict):raise ValueError('shops.json/shops: expected named shelves')
+    known={row['id'] for row in items_doc['items']}
     for identity,rows in shelves.items():
         name(identity)
-        location=f'original_inventory.json/shops/{identity}'
+        location=f'shops.json/shops/{identity}'
         if not isinstance(rows,list) or any(type(item) is not int for item in rows) or len(rows)!=len(set(rows)):
             raise ValueError(f'{location}: duplicate or malformed shop item')
         for item in rows:
-            if item<=0 or str(item) not in inventory['item_definitions']:
+            if item<=0 or item not in known:
                 raise ValueError(f'{location}: missing item definition {item}')
     return shelves
 
@@ -66,7 +67,7 @@ def validate_resources(source,documents):
     if not isinstance(resources,dict) or set(resources)-{'music','sounds','shops','narrations','scene_objects'}:raise ValueError('Invalid event resource tables')
     for table,declarations in resources.items():
         if not isinstance(declarations,dict):raise ValueError('Expected event resource aliases: '+table)
-        shelves=validate_shop_shelves(documents['original_inventory.json']) if table=='shops' else None
+        shelves=validate_shop_shelves(documents['shops.json'],documents['items.json']) if table=='shops' else None
         for alias in declarations:
             name(alias);value=resource_argument(source,table,alias)
             if table=='music':
@@ -89,13 +90,13 @@ def validate_resources(source,documents):
     for alias,definition in battles.items():
         name(alias);value=battle_argument(definition)
         if value==65535:continue
-        combat=documents['original_combat.json'];kind=value&255
-        number(kind,len(combat['formation_choice_counts'])-1)
-        if not any(row['kind']==kind for row in combat['formations']['formations']):raise ValueError('Missing battle formation: '+alias)
+        encounters=documents['encounters.json']['encounters'];kind=value&255
+        number(kind,len(encounters)-1)
+        if not encounters[kind]['formations']:raise ValueError('Missing battle formation: '+alias)
 
 
 def resource_documents(files):
     """Decode only the catalogs needed by resource validation, never runtime paths."""
     import json
-    names=('assets/audio/manifest.json','original_psg.json','original_inventory.json','original_narration.json','original_combat.json','original_decorations.json')
+    names=('assets/audio/manifest.json','original_psg.json','original_inventory.json','items.json','shops.json','original_narration.json','encounters.json','original_decorations.json')
     return {key:json.loads(files[key]) for key in names if key in files}

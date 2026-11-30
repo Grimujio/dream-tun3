@@ -48,9 +48,9 @@ def require_windows_executable(executable):
             raise ValueError('Expected a Windows executable')
 
 
-def package(executable, content, destination, runtime_files, revision, runtime_licenses=(), *, keyboard_settings):
+def package(executable, content, destination, runtime_files, revision, runtime_licenses=(), *, game_settings):
     executable = executable.absolute()
-    keyboard_settings = keyboard_settings.absolute()
+    game_settings = game_settings.absolute()
     content = content.absolute()
     destination = destination.absolute()
     content_files = {path.relative_to(content).as_posix(): path for path in inventory(content)}
@@ -63,7 +63,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
             raise ValueError(f'Compiled content index is missing {name}')
     check_file_list(content_files.keys(), index)
     inputs = [(executable, Path('tunshi_game.exe')),
-              (keyboard_settings, Path('tunshi_keyboard_settings.exe'))]
+              (game_settings, Path('游戏设置.exe'))]
     inputs += [(content_files[name], Path('content') / name) for name in [INDEX_NAME, *index['files']]]
     inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
     inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
@@ -90,7 +90,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
     if len(set(names)) != len(names):
         raise ValueError('Duplicate package filename (case insensitive)')
     require_windows_executable(executable)
-    require_windows_executable(keyboard_settings)
+    require_windows_executable(game_settings)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # This owns only a fresh temporary directory; it never cleans a release tree.
     with tempfile.TemporaryDirectory(prefix='.tunshi-package-', dir=destination.parent) as temporary:
@@ -125,7 +125,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable', required=True, type=Path)
-    parser.add_argument('--keyboard-settings', required=True, type=Path)
+    parser.add_argument('--game-settings', required=True, type=Path)
     parser.add_argument('--content', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--runtime-file', action='append', default=[], type=Path)
@@ -135,7 +135,7 @@ def main():
     args = parser.parse_args()
     try:
         result = package(args.executable, args.content, args.output, args.runtime_file,
-                         args.revision, args.runtime_license, keyboard_settings=args.keyboard_settings)
+                         args.revision, args.runtime_license, game_settings=args.game_settings)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + '\n')
     print(result)

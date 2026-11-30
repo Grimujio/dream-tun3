@@ -82,7 +82,8 @@ void OriginalBattleView::EffectInstance::cancel() noexcept{
     view.offsetY=initialY;
 }
 
-void OriginalBattleView::EffectInstance::beforeActors(const CombatSetup& setup,uint8_t raster){
+void OriginalBattleView::EffectInstance::beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker){
+    flickerEnabled=flicker;
     windowFlash.step();
     paletteFlash.step(view.palette);
     paletteCycle.step(view.palette);
@@ -198,7 +199,10 @@ bool OriginalBattleView::EffectInstance::stepSummonStream(const std::string& key
     const auto& bank=view.definitions.at("banks").at(key);
     if(!view.bankCache.count(key))view.bankCache[key]=ResourceBundle(view.content).byteData(bank.at("file").get<std::string>());
     const auto& bytes=*view.bankCache.at(key);if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>view.atlas.size())throw std::runtime_error("Invalid summon image bank");
-    size_t count=std::min(size_t(20*32),bytes.size()-summonStreamOffset);std::copy_n(bytes.begin()+summonStreamOffset,count,view.atlas.begin()+tile*32+summonStreamOffset);summonStreamOffset+=count;if(count<20*32)summonStreamEnded=true;return false;
+    std::copy(bytes.begin(),bytes.end(),view.atlas.begin()+tile*32);
+    summonStreamOffset=bytes.size();
+    summonStreamEnded=true;
+    return true;
 }
 void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup){
     const auto& prelude=view.definitions.at("summon_prelude");
@@ -231,7 +235,7 @@ void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& se
         auto b=view.bounds(setup,effectCaster);auto& p=particles[0];p.x=int(setup.x[effectCaster])+view.offsetX[effectCaster]+view.recoil[effectCaster]+b[2]/2;p.y=128;p.depth=int(setup.y[effectCaster])+view.offsetY[effectCaster]+((b[3]+2)&255);
         const auto& first=prelude.at("drop_animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);summonStage=SummonStage::Descending;return;
     }
-    particles[0].hidden=!particles[0].hidden;
+    if(flickerEnabled)particles[0].hidden=!particles[0].hidden;
     if(summonStage==SummonStage::Descending){auto& p=particles[0];p.y+=12;if(p.y>=p.depth){p.y=p.depth;p.active=true;effectSpritesRunning=true;summonStage=SummonStage::LandAnimation;}else return;}
     else if(summonStage==SummonStage::LandAnimation&&!effectSpritesRunning){
         auto b=view.bounds(setup,effectCaster);int x=int(setup.x[effectCaster])+view.offsetX[effectCaster]+view.recoil[effectCaster]+b[2]/2,y=int(setup.y[effectCaster])+view.offsetY[effectCaster]+b[3]/2,z=int(setup.y[effectCaster])+view.offsetY[effectCaster]+((b[3]+2)&255);
@@ -498,7 +502,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         paletteFade.begin(16,effect.at("white_colors").get<std::vector<uint16_t>>(),10,3);skillStage=SkillStage::SerpentRise;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::SerpentRise||skillStage==SkillStage::SerpentBrighten){
-        for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.delay){--p.delay;continue;}p.hidden=!p.hidden;p.y-=int(p.period);if(p.y<=128)p.y=p.originY;}
+        for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.delay){--p.delay;continue;}if(flickerEnabled)p.hidden=!p.hidden;p.y-=int(p.period);if(p.y<=128)p.y=p.originY;}
         if(!--pulseCount){pulseCount=3;const auto& wave=effect.at("column_wave");for(unsigned i=0;i<16;++i)backgroundColumns[i]=wave.at((effectAnchorY+int(i))%int(wave.size()));effectAnchorY=(effectAnchorY+1)%int(wave.size());}
         if(skillStage==SkillStage::SerpentRise&&!--effectTicks){paletteFade.begin(16,effect.at("bright_colors").get<std::vector<uint16_t>>(),10,8);skillStage=SkillStage::SerpentBrighten;return;}
         if(skillStage==SkillStage::SerpentBrighten&&!paletteFade.active()){
@@ -1027,7 +1031,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::FrostHold){
         auto& p=particles[0];if(p.period&&--p.period)return;
-        if(!--p.countdown){p.frame=0;skillStage=SkillStage::FrostRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);}else p.hidden=!p.hidden;return;
+        if(!--p.countdown){p.frame=0;skillStage=SkillStage::FrostRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);}else if(flickerEnabled)p.hidden=!p.hidden;return;
     }
     if(skillStage==SkillStage::FrostRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
     if(skillStage==SkillStage::DrainDarken){
@@ -1190,7 +1194,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             if(p.motion==1){if(p.line.active())continue;p.motion=2;++p.frame;landed=true;
                 if(!targetShake.active())targetShake.begin(view.definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>(),uint8_t(1));
                 p.period=24;p.countdown=16;continue;}
-            if(p.period){--p.period;continue;}if(!--p.countdown)p.frame=0;else p.hidden=!p.hidden;
+            if(p.period){--p.period;continue;}if(!--p.countdown)p.frame=0;else if(flickerEnabled)p.hidden=!p.hidden;
         }
         if(landed)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){skillStage=SkillStage::VolleyRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);return;}
@@ -1369,7 +1373,7 @@ void OriginalBattleView::EffectInstance::advanceParticles(){
         if(!particle.active)continue;
         active=true;
         if(particle.delay){if(--particle.delay)continue;particle.hidden=false;}
-        if(particle.blink)particle.hidden=!particle.hidden;
+        if(particle.blink&&flickerEnabled)particle.hidden=!particle.hidden;
         const bool chargedGroup=skillStage==SkillStage::ChargedGroupTravel||skillStage==SkillStage::ChargedGroupWait;
         const auto& clip=family==Family::RowStorm?effect.at("animations").at(particle.angle):(family==Family::IceVeil&&particleIndex>=20)?effect.at("splash_animation"):skillStage==SkillStage::OrbsMotion||skillStage==SkillStage::OrbsFinish?effect.at(particle.motion>=3?"impact_animation":"animation"):skillStage==SkillStage::FlareWindup?view.definitions.at("party").at(std::to_string(effectCasterId)).at("flare"):chargedGroup?(particleIndex>=5?effect.at("aura_animation"):particle.motion?effect.at("impact_animation"):effect.at("animation")):skillStage==SkillStage::ChargedWindup?view.definitions.at("party").at(std::to_string(effectCasterId)).at("charged"):skillStage==SkillStage::ChargedImpact||skillStage==SkillStage::ShowerFall||skillStage==SkillStage::ShowerFinish?effect.at("impact_animation"):skillStage==SkillStage::VolleyAnimation||(skillStage==SkillStage::BurstAnimation&&effect.contains("animations"))?effect.at("animations").at(particleIndex&1):effect.at(skillStage==SkillStage::UtilityOrbit&&particleIndex==1?"carrier_animation":skillStage==SkillStage::FallAnimation&&particle.motion?"impact_animation":"animation");
         advanceBattleAnimation(clip,particle.index,particle.ticks,particle.frame,particle.stopped);

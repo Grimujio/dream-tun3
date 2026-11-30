@@ -37,19 +37,22 @@ int main(int argc,char** argv){try{
     // Explicit chest collision fixture, part of this scenario's resource identity.
     auto inventory=tt::ResourceBundle(source).json("original_inventory.json");
     inventory["treasures"]["objects"].push_back({{"map_id",graph.at("start").at("map")},{"cell_index",0},{"collection_group",42},{"collection_bit",31},{"reward",{{"kind","item"},{"id",45}}}});
+    auto itemsDoc=tt::ResourceBundle(source).json("items.json");
+    auto shopsDoc=tt::ResourceBundle(source).json("shops.json");
     tt::Json freeItems=tt::Json::array();
-    for(auto item=inventory.at("item_definitions").begin();item!=inventory.at("item_definitions").end();++item){
+    for(auto& item:itemsDoc.at("items")){
         if(freeItems.size()>=254)break;
-        const auto id=unsigned(std::stoul(item.key()));
-        if(id!=45&&item.value().at("purchasable").get<bool>()){
+        const auto id=item.at("id").get<unsigned>();
+        if(id!=45){
             freeItems.push_back(id);
-            inventory["prices"].at(id)=0;
-            inventory["item_definitions"].at(item.key()).at("price")=0;
+            item.at("price")=0;
         }
     }
     check(freeItems.size()==254,"Free merchant fixture lacks distinct stock");
-    inventory["shops"].at("shop_000")=std::move(freeItems);
+    shopsDoc["shops"].at("shop_000")=std::move(freeItems);
     definition["resources"]["original_inventory.json"]=inventory;
+    definition["resources"]["items.json"]=itemsDoc;
+    definition["resources"]["shops.json"]=shopsDoc;
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     tt::Content content(root);const unsigned tactic=definition.at("rewards").at("新计策").at("id");
     tt::WorldSession withoutKey(content);withoutKey.newGame();

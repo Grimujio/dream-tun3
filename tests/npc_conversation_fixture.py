@@ -48,11 +48,9 @@ def sources(root,files,mode='choice'):
 def compile_fixture(root,files,documents,mode='choice',declarations=None):
     declaration=copy.deepcopy(declarations if declarations is not None else sources(root,files,mode))
     documents=copy.deepcopy(documents)
-    inventory=documents['original_inventory.json']
-    inventory['shops'].update(declaration['shelves'])
-    runtime_inventory=copy.deepcopy(inventory)
-    runtime_inventory.pop('cash_rewards')
+    shops=documents['shops.json']
+    shops['shops'].update(declaration['shelves'])
     result=compile_project(root,files,documents,declaration['mainline'],declaration['modules'],declaration['npc_scenes'],
-                           declaration['npc_dialogues'],resource_overrides={'original_inventory.json':runtime_inventory})
+                           declaration['npc_dialogues'],resource_overrides={'shops.json':shops})
     result.update({key:declaration[key] for key in ('npc','group','stage','mode')})
     return result

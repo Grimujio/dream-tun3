@@ -120,6 +120,7 @@ std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,cons
     catch(const ResourceError&){throw;}
     catch(const Json::exception& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
     catch(const std::runtime_error& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
+    world->field.load(world->mapId);
     world->render();
     return world;
 }

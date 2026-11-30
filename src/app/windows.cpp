@@ -3,7 +3,7 @@
 #include <shellapi.h>
 #include "windows_application.hpp"
 #include "../platform/win32_frame_timer.hpp"
-#include "../platform/keyboard_preferences.hpp"
+#include "../platform/game_preferences.hpp"
 #include <chrono>
 
 namespace {
@@ -61,7 +61,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
             auto setDpi=reinterpret_cast<BOOL(WINAPI*)(long long)>(entry);dpiAware=entry&&setDpi&&setDpi(-4);
         }
         if(!dpiAware)SetProcessDPIAware();WindowsApplication app(config.content,config.saves,config.load);active=&app;
-        app.setBindings(loadKeyboardSettings(config.saves/keyboardSettingsFilename));
+        const auto prefs=loadGamePreferences(config.saves/gameSettingsFilename);
+        app.setBindings(prefs.bindings);
+        app.setDifficulty(prefs.difficulty);
+        app.setVolume(prefs.volume);
         WNDCLASSW cls{};cls.lpfnWndProc=procedure;cls.hInstance=instance;cls.lpszClassName=L"TunshiRefactored";cls.hCursor=LoadCursor(nullptr,IDC_ARROW);
         if(!RegisterClassW(&cls))throw std::runtime_error("Cannot register game window");
         constexpr DWORD style=WS_OVERLAPPEDWINDOW;

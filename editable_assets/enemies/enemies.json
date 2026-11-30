@@ -1,0 +1,3339 @@
+{
+ "schema": 1,
+ "enemies": [
+  {
+   "id": 1,
+   "level": 2,
+   "hp": 35,
+   "mp": 0,
+   "attack": 25,
+   "defense": 7,
+   "intelligence": 0,
+   "speed": 60,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 100,
+   "xp_reward": 35
+  },
+  {
+   "id": 2,
+   "level": 1,
+   "hp": 30,
+   "mp": 0,
+   "attack": 20,
+   "defense": 5,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 70,
+   "xp_reward": 25
+  },
+  {
+   "id": 3,
+   "level": 1,
+   "hp": 20,
+   "mp": 0,
+   "attack": 20,
+   "defense": 5,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 60,
+   "xp_reward": 20
+  },
+  {
+   "id": 4,
+   "level": 5,
+   "hp": 90,
+   "mp": 50,
+   "attack": 35,
+   "defense": 10,
+   "intelligence": 20,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1
+   ],
+   "gold_reward": 500,
+   "xp_reward": 100
+  },
+  {
+   "id": 5,
+   "level": 5,
+   "hp": 90,
+   "mp": 50,
+   "attack": 35,
+   "defense": 10,
+   "intelligence": 20,
+   "speed": 90,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    23
+   ],
+   "gold_reward": 500,
+   "xp_reward": 100
+  },
+  {
+   "id": 6,
+   "level": 10,
+   "hp": 180,
+   "mp": 50,
+   "attack": 45,
+   "defense": 20,
+   "intelligence": 20,
+   "speed": 90,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    30
+   ],
+   "gold_reward": 1000,
+   "xp_reward": 200
+  },
+  {
+   "id": 7,
+   "level": 6,
+   "hp": 60,
+   "mp": 20,
+   "attack": 40,
+   "defense": 20,
+   "intelligence": 10,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    21
+   ],
+   "gold_reward": 300,
+   "xp_reward": 80
+  },
+  {
+   "id": 8,
+   "level": 6,
+   "hp": 60,
+   "mp": 0,
+   "attack": 48,
+   "defense": 25,
+   "intelligence": 0,
+   "speed": 60,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 300,
+   "xp_reward": 80
+  },
+  {
+   "id": 9,
+   "level": 5,
+   "hp": 50,
+   "mp": 0,
+   "attack": 45,
+   "defense": 15,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 200,
+   "xp_reward": 60
+  },
+  {
+   "id": 10,
+   "level": 5,
+   "hp": 40,
+   "mp": 0,
+   "attack": 40,
+   "defense": 15,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 150,
+   "xp_reward": 60
+  },
+  {
+   "id": 11,
+   "level": 8,
+   "hp": 80,
+   "mp": 0,
+   "attack": 60,
+   "defense": 35,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 300,
+   "xp_reward": 120
+  },
+  {
+   "id": 12,
+   "level": 7,
+   "hp": 70,
+   "mp": 0,
+   "attack": 56,
+   "defense": 30,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 300,
+   "xp_reward": 100
+  },
+  {
+   "id": 13,
+   "level": 6,
+   "hp": 60,
+   "mp": 30,
+   "attack": 58,
+   "defense": 20,
+   "intelligence": 10,
+   "speed": 90,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    14
+   ],
+   "gold_reward": 200,
+   "xp_reward": 80
+  },
+  {
+   "id": 14,
+   "level": 8,
+   "hp": 70,
+   "mp": 0,
+   "attack": 70,
+   "defense": 35,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 500,
+   "xp_reward": 120
+  },
+  {
+   "id": 15,
+   "level": 11,
+   "hp": 100,
+   "mp": 0,
+   "attack": 75,
+   "defense": 40,
+   "intelligence": 0,
+   "speed": 60,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 600,
+   "xp_reward": 160
+  },
+  {
+   "id": 16,
+   "level": 10,
+   "hp": 90,
+   "mp": 0,
+   "attack": 77,
+   "defense": 35,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 600,
+   "xp_reward": 140
+  },
+  {
+   "id": 17,
+   "level": 12,
+   "hp": 100,
+   "mp": 0,
+   "attack": 110,
+   "defense": 50,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 700,
+   "xp_reward": 200
+  },
+  {
+   "id": 18,
+   "level": 13,
+   "hp": 120,
+   "mp": 0,
+   "attack": 115,
+   "defense": 60,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 800,
+   "xp_reward": 220
+  },
+  {
+   "id": 19,
+   "level": 14,
+   "hp": 130,
+   "mp": 100,
+   "attack": 120,
+   "defense": 70,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    18
+   ],
+   "gold_reward": 900,
+   "xp_reward": 240
+  },
+  {
+   "id": 20,
+   "level": 9,
+   "hp": 80,
+   "mp": 0,
+   "attack": 108,
+   "defense": 35,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 700,
+   "xp_reward": 120
+  },
+  {
+   "id": 21,
+   "level": 10,
+   "hp": 90,
+   "mp": 100,
+   "attack": 105,
+   "defense": 40,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    14,
+    15
+   ],
+   "gold_reward": 800,
+   "xp_reward": 140
+  },
+  {
+   "id": 22,
+   "level": 13,
+   "hp": 120,
+   "mp": 50,
+   "attack": 100,
+   "defense": 50,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    24,
+    26
+   ],
+   "gold_reward": 900,
+   "xp_reward": 200
+  },
+  {
+   "id": 23,
+   "level": 20,
+   "hp": 700,
+   "mp": 200,
+   "attack": 100,
+   "defense": 50,
+   "intelligence": 40,
+   "speed": 90,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    16
+   ],
+   "gold_reward": 2000,
+   "xp_reward": 3000
+  },
+  {
+   "id": 24,
+   "level": 25,
+   "hp": 900,
+   "mp": 200,
+   "attack": 110,
+   "defense": 50,
+   "intelligence": 40,
+   "speed": 90,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1
+   ],
+   "gold_reward": 1000,
+   "xp_reward": 3000
+  },
+  {
+   "id": 25,
+   "level": 28,
+   "hp": 1000,
+   "mp": 200,
+   "attack": 120,
+   "defense": 50,
+   "intelligence": 10,
+   "speed": 90,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    19,
+    30
+   ],
+   "gold_reward": 1000,
+   "xp_reward": 2000
+  },
+  {
+   "id": 26,
+   "level": 30,
+   "hp": 1300,
+   "mp": 300,
+   "attack": 140,
+   "defense": 70,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    14,
+    48
+   ],
+   "gold_reward": 3000,
+   "xp_reward": 4000
+  },
+  {
+   "id": 27,
+   "level": 35,
+   "hp": 1800,
+   "mp": 300,
+   "attack": 150,
+   "defense": 100,
+   "intelligence": 100,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    38
+   ],
+   "gold_reward": 4000,
+   "xp_reward": 10000
+  },
+  {
+   "id": 28,
+   "level": 99,
+   "hp": 60000,
+   "mp": 100,
+   "attack": 1000,
+   "defense": 1000,
+   "intelligence": 1000,
+   "speed": 400,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 25,
+   "ai": {
+    "attack": 0,
+    "wait": 0,
+    "escape": 0,
+    "cast": 100
+   },
+   "skills": [
+    41,
+    65,
+    67
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 29,
+   "level": 99,
+   "hp": 60000,
+   "mp": 100,
+   "attack": 1000,
+   "defense": 1000,
+   "intelligence": 1000,
+   "speed": 400,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 25,
+   "ai": {
+    "attack": 0,
+    "wait": 0,
+    "escape": 0,
+    "cast": 100
+   },
+   "skills": [
+    65,
+    67,
+    47
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 30,
+   "level": 99,
+   "hp": 60000,
+   "mp": 100,
+   "attack": 1000,
+   "defense": 1000,
+   "intelligence": 1000,
+   "speed": 400,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 25,
+   "ai": {
+    "attack": 0,
+    "wait": 0,
+    "escape": 0,
+    "cast": 100
+   },
+   "skills": [
+    35,
+    67,
+    65
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 31,
+   "level": 13,
+   "hp": 190,
+   "mp": 50,
+   "attack": 130,
+   "defense": 50,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    33
+   ],
+   "gold_reward": 800,
+   "xp_reward": 230
+  },
+  {
+   "id": 32,
+   "level": 16,
+   "hp": 200,
+   "mp": 0,
+   "attack": 135,
+   "defense": 60,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1000,
+   "xp_reward": 280
+  },
+  {
+   "id": 33,
+   "level": 15,
+   "hp": 180,
+   "mp": 0,
+   "attack": 130,
+   "defense": 60,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 90,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 900,
+   "xp_reward": 240
+  },
+  {
+   "id": 34,
+   "level": 13,
+   "hp": 210,
+   "mp": 50,
+   "attack": 138,
+   "defense": 50,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    54
+   ],
+   "gold_reward": 800,
+   "xp_reward": 210
+  },
+  {
+   "id": 35,
+   "level": 19,
+   "hp": 220,
+   "mp": 0,
+   "attack": 150,
+   "defense": 50,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1000,
+   "xp_reward": 650
+  },
+  {
+   "id": 36,
+   "level": 20,
+   "hp": 230,
+   "mp": 0,
+   "attack": 155,
+   "defense": 60,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 90,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1200,
+   "xp_reward": 700
+  },
+  {
+   "id": 37,
+   "level": 19,
+   "hp": 220,
+   "mp": 0,
+   "attack": 160,
+   "defense": 50,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1000,
+   "xp_reward": 670
+  },
+  {
+   "id": 38,
+   "level": 22,
+   "hp": 240,
+   "mp": 70,
+   "attack": 165,
+   "defense": 60,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    36,
+    39
+   ],
+   "gold_reward": 1300,
+   "xp_reward": 700
+  },
+  {
+   "id": 39,
+   "level": 23,
+   "hp": 260,
+   "mp": 0,
+   "attack": 170,
+   "defense": 70,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1450,
+   "xp_reward": 750
+  },
+  {
+   "id": 40,
+   "level": 24,
+   "hp": 270,
+   "mp": 70,
+   "attack": 175,
+   "defense": 80,
+   "intelligence": 35,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    54,
+    23
+   ],
+   "gold_reward": 1500,
+   "xp_reward": 800
+  },
+  {
+   "id": 41,
+   "level": 25,
+   "hp": 280,
+   "mp": 0,
+   "attack": 170,
+   "defense": 90,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1600,
+   "xp_reward": 830
+  },
+  {
+   "id": 42,
+   "level": 24,
+   "hp": 270,
+   "mp": 0,
+   "attack": 178,
+   "defense": 80,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1500,
+   "xp_reward": 800
+  },
+  {
+   "id": 43,
+   "level": 23,
+   "hp": 260,
+   "mp": 70,
+   "attack": 174,
+   "defense": 69,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 90,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    56
+   ],
+   "gold_reward": 1500,
+   "xp_reward": 760
+  },
+  {
+   "id": 44,
+   "level": 26,
+   "hp": 290,
+   "mp": 70,
+   "attack": 180,
+   "defense": 120,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    22
+   ],
+   "gold_reward": 1600,
+   "xp_reward": 860
+  },
+  {
+   "id": 45,
+   "level": 27,
+   "hp": 300,
+   "mp": 50,
+   "attack": 184,
+   "defense": 130,
+   "intelligence": 35,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    28
+   ],
+   "gold_reward": 1700,
+   "xp_reward": 900
+  },
+  {
+   "id": 46,
+   "level": 25,
+   "hp": 280,
+   "mp": 50,
+   "attack": 188,
+   "defense": 100,
+   "intelligence": 10,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    25
+   ],
+   "gold_reward": 1100,
+   "xp_reward": 820
+  },
+  {
+   "id": 47,
+   "level": 31,
+   "hp": 310,
+   "mp": 70,
+   "attack": 190,
+   "defense": 130,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    23
+   ],
+   "gold_reward": 1600,
+   "xp_reward": 940
+  },
+  {
+   "id": 48,
+   "level": 32,
+   "hp": 330,
+   "mp": 0,
+   "attack": 195,
+   "defense": 140,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "thunder",
+   "hit_rate": 90,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1800,
+   "xp_reward": 990
+  },
+  {
+   "id": 49,
+   "level": 30,
+   "hp": 390,
+   "mp": 50,
+   "attack": 198,
+   "defense": 110,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    33
+   ],
+   "gold_reward": 1500,
+   "xp_reward": 1000
+  },
+  {
+   "id": 50,
+   "level": 33,
+   "hp": 600,
+   "mp": 180,
+   "attack": 160,
+   "defense": 120,
+   "intelligence": 80,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    21,
+    56
+   ],
+   "gold_reward": 3000,
+   "xp_reward": 8700
+  },
+  {
+   "id": 51,
+   "level": 36,
+   "hp": 1100,
+   "mp": 300,
+   "attack": 170,
+   "defense": 135,
+   "intelligence": 120,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    42,
+    45
+   ],
+   "gold_reward": 5000,
+   "xp_reward": 10900
+  },
+  {
+   "id": 52,
+   "level": 35,
+   "hp": 1300,
+   "mp": 300,
+   "attack": 220,
+   "defense": 165,
+   "intelligence": 160,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    38
+   ],
+   "gold_reward": 4500,
+   "xp_reward": 9800
+  },
+  {
+   "id": 53,
+   "level": 35,
+   "hp": 2000,
+   "mp": 300,
+   "attack": 240,
+   "defense": 140,
+   "intelligence": 200,
+   "speed": 180,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    51
+   ],
+   "gold_reward": 4500,
+   "xp_reward": 9800
+  },
+  {
+   "id": 54,
+   "level": 37,
+   "hp": 2800,
+   "mp": 300,
+   "attack": 245,
+   "defense": 145,
+   "intelligence": 200,
+   "speed": 180,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    33
+   ],
+   "gold_reward": 4500,
+   "xp_reward": 10400
+  },
+  {
+   "id": 55,
+   "level": 40,
+   "hp": 3200,
+   "mp": 500,
+   "attack": 250,
+   "defense": 160,
+   "intelligence": 220,
+   "speed": 210,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    42,
+    47
+   ],
+   "gold_reward": 8000,
+   "xp_reward": 16300
+  },
+  {
+   "id": 56,
+   "level": 40,
+   "hp": 4000,
+   "mp": 500,
+   "attack": 260,
+   "defense": 150,
+   "intelligence": 200,
+   "speed": 180,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    1,
+    56
+   ],
+   "gold_reward": 9000,
+   "xp_reward": 17400
+  },
+  {
+   "id": 57,
+   "level": 42,
+   "hp": 2500,
+   "mp": 530,
+   "attack": 250,
+   "defense": 140,
+   "intelligence": 2,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    2,
+    44,
+    45
+   ],
+   "gold_reward": 10000,
+   "xp_reward": 18600
+  },
+  {
+   "id": 58,
+   "level": 44,
+   "hp": 2300,
+   "mp": 560,
+   "attack": 240,
+   "defense": 120,
+   "intelligence": 60,
+   "speed": 90,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    39,
+    36
+   ],
+   "gold_reward": 20000,
+   "xp_reward": 26000
+  },
+  {
+   "id": 59,
+   "level": 46,
+   "hp": 2500,
+   "mp": 530,
+   "attack": 250,
+   "defense": 140,
+   "intelligence": 2,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    44,
+    1
+   ],
+   "gold_reward": 10000,
+   "xp_reward": 20800
+  },
+  {
+   "id": 60,
+   "level": 35,
+   "hp": 1200,
+   "mp": 0,
+   "attack": 160,
+   "defense": 110,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [],
+   "gold_reward": 3000,
+   "xp_reward": 8700
+  },
+  {
+   "id": 61,
+   "level": 40,
+   "hp": 460,
+   "mp": 0,
+   "attack": 250,
+   "defense": 150,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1950,
+   "xp_reward": 400
+  },
+  {
+   "id": 62,
+   "level": 41,
+   "hp": 430,
+   "mp": 0,
+   "attack": 230,
+   "defense": 130,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1600,
+   "xp_reward": 380
+  },
+  {
+   "id": 63,
+   "level": 43,
+   "hp": 440,
+   "mp": 0,
+   "attack": 240,
+   "defense": 140,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1800,
+   "xp_reward": 390
+  },
+  {
+   "id": 64,
+   "level": 45,
+   "hp": 470,
+   "mp": 100,
+   "attack": 270,
+   "defense": 160,
+   "intelligence": 50,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    2
+   ],
+   "gold_reward": 6000,
+   "xp_reward": 700
+  },
+  {
+   "id": 65,
+   "level": 46,
+   "hp": 460,
+   "mp": 0,
+   "attack": 250,
+   "defense": 150,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 90,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1800,
+   "xp_reward": 1050
+  },
+  {
+   "id": 66,
+   "level": 44,
+   "hp": 470,
+   "mp": 60,
+   "attack": 260,
+   "defense": 160,
+   "intelligence": 60,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    14,
+    15,
+    18
+   ],
+   "gold_reward": 1950,
+   "xp_reward": 1150
+  },
+  {
+   "id": 67,
+   "level": 46,
+   "hp": 450,
+   "mp": 50,
+   "attack": 240,
+   "defense": 140,
+   "intelligence": 50,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    21
+   ],
+   "gold_reward": 1700,
+   "xp_reward": 1000
+  },
+  {
+   "id": 68,
+   "level": 48,
+   "hp": 460,
+   "mp": 90,
+   "attack": 290,
+   "defense": 150,
+   "intelligence": 50,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    48,
+    51
+   ],
+   "gold_reward": 1950,
+   "xp_reward": 1100
+  },
+  {
+   "id": 69,
+   "level": 45,
+   "hp": 480,
+   "mp": 0,
+   "attack": 300,
+   "defense": 170,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2100,
+   "xp_reward": 1140
+  },
+  {
+   "id": 70,
+   "level": 46,
+   "hp": 450,
+   "mp": 0,
+   "attack": 270,
+   "defense": 140,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1750,
+   "xp_reward": 1080
+  },
+  {
+   "id": 71,
+   "level": 47,
+   "hp": 480,
+   "mp": 0,
+   "attack": 300,
+   "defense": 170,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2100,
+   "xp_reward": 1170
+  },
+  {
+   "id": 72,
+   "level": 45,
+   "hp": 490,
+   "mp": 100,
+   "attack": 310,
+   "defense": 180,
+   "intelligence": 50,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    42,
+    45
+   ],
+   "gold_reward": 2300,
+   "xp_reward": 1250
+  },
+  {
+   "id": 73,
+   "level": 47,
+   "hp": 460,
+   "mp": 0,
+   "attack": 280,
+   "defense": 150,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 1950,
+   "xp_reward": 1130
+  },
+  {
+   "id": 74,
+   "level": 48,
+   "hp": 490,
+   "mp": 100,
+   "attack": 310,
+   "defense": 180,
+   "intelligence": 50,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    48,
+    51
+   ],
+   "gold_reward": 2400,
+   "xp_reward": 1350
+  },
+  {
+   "id": 75,
+   "level": 49,
+   "hp": 480,
+   "mp": 100,
+   "attack": 300,
+   "defense": 170,
+   "intelligence": 50,
+   "speed": 90,
+   "element": "thunder",
+   "hit_rate": 90,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    16,
+    18,
+    22
+   ],
+   "gold_reward": 2100,
+   "xp_reward": 1250
+  },
+  {
+   "id": 76,
+   "level": 48,
+   "hp": 500,
+   "mp": 0,
+   "attack": 320,
+   "defense": 190,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2600,
+   "xp_reward": 1400
+  },
+  {
+   "id": 77,
+   "level": 50,
+   "hp": 8000,
+   "mp": 500,
+   "attack": 310,
+   "defense": 210,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 20,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    25,
+    33,
+    39,
+    45,
+    51
+   ],
+   "gold_reward": 20000,
+   "xp_reward": 19900
+  },
+  {
+   "id": 78,
+   "level": 53,
+   "hp": 5500,
+   "mp": 300,
+   "attack": 280,
+   "defense": 210,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    19,
+    17,
+    21,
+    14,
+    26
+   ],
+   "gold_reward": 10000,
+   "xp_reward": 7500
+  },
+  {
+   "id": 79,
+   "level": 47,
+   "hp": 7000,
+   "mp": 400,
+   "attack": 290,
+   "defense": 220,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 90,
+   "critical_rate": 35,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    54,
+    56
+   ],
+   "gold_reward": 30000,
+   "xp_reward": 14900
+  },
+  {
+   "id": 80,
+   "level": 47,
+   "hp": 9000,
+   "mp": 500,
+   "attack": 340,
+   "defense": 230,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 90,
+   "critical_rate": 40,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    54,
+    56
+   ],
+   "gold_reward": 40000,
+   "xp_reward": 23600
+  },
+  {
+   "id": 81,
+   "level": 56,
+   "hp": 10000,
+   "mp": 1000,
+   "attack": 360,
+   "defense": 200,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    32,
+    33,
+    28
+   ],
+   "gold_reward": 50000,
+   "xp_reward": 24900
+  },
+  {
+   "id": 82,
+   "level": 60,
+   "hp": 11000,
+   "mp": 1000,
+   "attack": 370,
+   "defense": 230,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 90,
+   "critical_rate": 25,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    38,
+    39,
+    23,
+    1
+   ],
+   "gold_reward": 60000,
+   "xp_reward": 27300
+  },
+  {
+   "id": 83,
+   "level": 48,
+   "hp": 550,
+   "mp": 0,
+   "attack": 310,
+   "defense": 185,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2800,
+   "xp_reward": 410
+  },
+  {
+   "id": 84,
+   "level": 49,
+   "hp": 520,
+   "mp": 0,
+   "attack": 300,
+   "defense": 170,
+   "intelligence": 0,
+   "speed": 180,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2600,
+   "xp_reward": 390
+  },
+  {
+   "id": 85,
+   "level": 50,
+   "hp": 500,
+   "mp": 0,
+   "attack": 300,
+   "defense": 160,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2300,
+   "xp_reward": 380
+  },
+  {
+   "id": 86,
+   "level": 55,
+   "hp": 630,
+   "mp": 50,
+   "attack": 340,
+   "defense": 220,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    30
+   ],
+   "gold_reward": 3000,
+   "xp_reward": 1350
+  },
+  {
+   "id": 87,
+   "level": 53,
+   "hp": 600,
+   "mp": 0,
+   "attack": 328,
+   "defense": 200,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2850,
+   "xp_reward": 1430
+  },
+  {
+   "id": 88,
+   "level": 52,
+   "hp": 580,
+   "mp": 50,
+   "attack": 310,
+   "defense": 190,
+   "intelligence": 30,
+   "speed": 180,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    14
+   ],
+   "gold_reward": 2700,
+   "xp_reward": 1480
+  },
+  {
+   "id": 89,
+   "level": 54,
+   "hp": 600,
+   "mp": 50,
+   "attack": 330,
+   "defense": 200,
+   "intelligence": 30,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    14,
+    26,
+    42
+   ],
+   "gold_reward": 3100,
+   "xp_reward": 1500
+  },
+  {
+   "id": 90,
+   "level": 55,
+   "hp": 570,
+   "mp": 0,
+   "attack": 320,
+   "defense": 180,
+   "intelligence": 0,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2900,
+   "xp_reward": 1550
+  },
+  {
+   "id": 91,
+   "level": 54,
+   "hp": 550,
+   "mp": 0,
+   "attack": 300,
+   "defense": 160,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 2700,
+   "xp_reward": 1600
+  },
+  {
+   "id": 92,
+   "level": 56,
+   "hp": 650,
+   "mp": 50,
+   "attack": 345,
+   "defense": 210,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    24,
+    48
+   ],
+   "gold_reward": 2950,
+   "xp_reward": 1700
+  },
+  {
+   "id": 93,
+   "level": 58,
+   "hp": 700,
+   "mp": 0,
+   "attack": 380,
+   "defense": 240,
+   "intelligence": 0,
+   "speed": 180,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3400,
+   "xp_reward": 1750
+  },
+  {
+   "id": 94,
+   "level": 57,
+   "hp": 660,
+   "mp": 0,
+   "attack": 330,
+   "defense": 220,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3100,
+   "xp_reward": 1800
+  },
+  {
+   "id": 95,
+   "level": 62,
+   "hp": 730,
+   "mp": 50,
+   "attack": 375,
+   "defense": 240,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    1
+   ],
+   "gold_reward": 3400,
+   "xp_reward": 1900
+  },
+  {
+   "id": 96,
+   "level": 61,
+   "hp": 700,
+   "mp": 50,
+   "attack": 400,
+   "defense": 210,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    26
+   ],
+   "gold_reward": 3200,
+   "xp_reward": 1970
+  },
+  {
+   "id": 97,
+   "level": 60,
+   "hp": 690,
+   "mp": 0,
+   "attack": 380,
+   "defense": 220,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3100,
+   "xp_reward": 2050
+  },
+  {
+   "id": 98,
+   "level": 62,
+   "hp": 600,
+   "mp": 0,
+   "attack": 340,
+   "defense": 230,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3000,
+   "xp_reward": 2080
+  },
+  {
+   "id": 99,
+   "level": 63,
+   "hp": 640,
+   "mp": 70,
+   "attack": 415,
+   "defense": 240,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    18
+   ],
+   "gold_reward": 3200,
+   "xp_reward": 2150
+  },
+  {
+   "id": 100,
+   "level": 64,
+   "hp": 680,
+   "mp": 100,
+   "attack": 395,
+   "defense": 250,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    25,
+    14,
+    42
+   ],
+   "gold_reward": 3500,
+   "xp_reward": 2220
+  },
+  {
+   "id": 101,
+   "level": 65,
+   "hp": 750,
+   "mp": 50,
+   "attack": 410,
+   "defense": 260,
+   "intelligence": 35,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    18,
+    56
+   ],
+   "gold_reward": 3500,
+   "xp_reward": 2280
+  },
+  {
+   "id": 102,
+   "level": 68,
+   "hp": 780,
+   "mp": 50,
+   "attack": 440,
+   "defense": 270,
+   "intelligence": 30,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    1
+   ],
+   "gold_reward": 3600,
+   "xp_reward": 2350
+  },
+  {
+   "id": 103,
+   "level": 64,
+   "hp": 730,
+   "mp": 0,
+   "attack": 400,
+   "defense": 250,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3200,
+   "xp_reward": 2420
+  },
+  {
+   "id": 104,
+   "level": 66,
+   "hp": 14000,
+   "mp": 900,
+   "attack": 410,
+   "defense": 270,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    18,
+    16,
+    30
+   ],
+   "gold_reward": 10000,
+   "xp_reward": 25300
+  },
+  {
+   "id": 105,
+   "level": 69,
+   "hp": 12000,
+   "mp": 900,
+   "attack": 440,
+   "defense": 220,
+   "intelligence": 220,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    30,
+    33
+   ],
+   "gold_reward": 20000,
+   "xp_reward": 25300
+  },
+  {
+   "id": 106,
+   "level": 68,
+   "hp": 14000,
+   "mp": 900,
+   "attack": 440,
+   "defense": 220,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    42,
+    23,
+    14
+   ],
+   "gold_reward": 30000,
+   "xp_reward": 27800
+  },
+  {
+   "id": 107,
+   "level": 61,
+   "hp": 14000,
+   "mp": 900,
+   "attack": 460,
+   "defense": 270,
+   "intelligence": 200,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    18,
+    16,
+    30
+   ],
+   "gold_reward": 40000,
+   "xp_reward": 27800
+  },
+  {
+   "id": 108,
+   "level": 70,
+   "hp": 10000,
+   "mp": 900,
+   "attack": 450,
+   "defense": 300,
+   "intelligence": 120,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    23,
+    36
+   ],
+   "gold_reward": 20000,
+   "xp_reward": 17700
+  },
+  {
+   "id": 109,
+   "level": 71,
+   "hp": 10000,
+   "mp": 1000,
+   "attack": 420,
+   "defense": 300,
+   "intelligence": 140,
+   "speed": 90,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    44
+   ],
+   "gold_reward": 21000,
+   "xp_reward": 17700
+  },
+  {
+   "id": 110,
+   "level": 77,
+   "hp": 16000,
+   "mp": 1000,
+   "attack": 460,
+   "defense": 300,
+   "intelligence": 160,
+   "speed": 120,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    30,
+    26,
+    36,
+    42,
+    48,
+    54,
+    19
+   ],
+   "gold_reward": 50000,
+   "xp_reward": 30400
+  },
+  {
+   "id": 111,
+   "level": 76,
+   "hp": 17000,
+   "mp": 900,
+   "attack": 460,
+   "defense": 310,
+   "intelligence": 140,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    18,
+    48,
+    50,
+    51,
+    53
+   ],
+   "gold_reward": 60000,
+   "xp_reward": 32900
+  },
+  {
+   "id": 112,
+   "level": 86,
+   "hp": 20000,
+   "mp": 900,
+   "attack": 480,
+   "defense": 310,
+   "intelligence": 160,
+   "speed": 120,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    16,
+    18,
+    3,
+    17,
+    19,
+    65,
+    54,
+    56
+   ],
+   "gold_reward": 60000,
+   "xp_reward": 45500
+  },
+  {
+   "id": 113,
+   "level": 60,
+   "hp": 630,
+   "mp": 50,
+   "attack": 410,
+   "defense": 260,
+   "intelligence": 20,
+   "speed": 120,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    25
+   ],
+   "gold_reward": 3100,
+   "xp_reward": 620
+  },
+  {
+   "id": 114,
+   "level": 63,
+   "hp": 660,
+   "mp": 0,
+   "attack": 460,
+   "defense": 290,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3500,
+   "xp_reward": 650
+  },
+  {
+   "id": 115,
+   "level": 62,
+   "hp": 650,
+   "mp": 50,
+   "attack": 430,
+   "defense": 260,
+   "intelligence": 30,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 10,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    36
+   ],
+   "gold_reward": 3300,
+   "xp_reward": 600
+  },
+  {
+   "id": 116,
+   "level": 62,
+   "hp": 670,
+   "mp": 0,
+   "attack": 440,
+   "defense": 290,
+   "intelligence": 0,
+   "speed": 120,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3300,
+   "xp_reward": 2400
+  },
+  {
+   "id": 117,
+   "level": 64,
+   "hp": 630,
+   "mp": 0,
+   "attack": 440,
+   "defense": 300,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3500,
+   "xp_reward": 2500
+  },
+  {
+   "id": 118,
+   "level": 63,
+   "hp": 660,
+   "mp": 70,
+   "attack": 460,
+   "defense": 310,
+   "intelligence": 10,
+   "speed": 180,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    20
+   ],
+   "gold_reward": 3400,
+   "xp_reward": 2600
+  },
+  {
+   "id": 119,
+   "level": 66,
+   "hp": 680,
+   "mp": 50,
+   "attack": 430,
+   "defense": 320,
+   "intelligence": 10,
+   "speed": 150,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    25
+   ],
+   "gold_reward": 360,
+   "xp_reward": 2550
+  },
+  {
+   "id": 120,
+   "level": 65,
+   "hp": 670,
+   "mp": 0,
+   "attack": 460,
+   "defense": 310,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3500,
+   "xp_reward": 2650
+  },
+  {
+   "id": 121,
+   "level": 64,
+   "hp": 650,
+   "mp": 33,
+   "attack": 460,
+   "defense": 300,
+   "intelligence": 30,
+   "speed": 180,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    22
+   ],
+   "gold_reward": 3400,
+   "xp_reward": 2750
+  },
+  {
+   "id": 122,
+   "level": 67,
+   "hp": 680,
+   "mp": 60,
+   "attack": 470,
+   "defense": 330,
+   "intelligence": 40,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    36,
+    39,
+    23
+   ],
+   "gold_reward": 3700,
+   "xp_reward": 2750
+  },
+  {
+   "id": 123,
+   "level": 64,
+   "hp": 660,
+   "mp": 0,
+   "attack": 470,
+   "defense": 290,
+   "intelligence": 0,
+   "speed": 180,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3500,
+   "xp_reward": 2850
+  },
+  {
+   "id": 124,
+   "level": 66,
+   "hp": 680,
+   "mp": 0,
+   "attack": 480,
+   "defense": 320,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3400,
+   "xp_reward": 2950
+  },
+  {
+   "id": 125,
+   "level": 66,
+   "hp": 670,
+   "mp": 0,
+   "attack": 490,
+   "defense": 310,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3400,
+   "xp_reward": 2900
+  },
+  {
+   "id": 126,
+   "level": 67,
+   "hp": 680,
+   "mp": 70,
+   "attack": 520,
+   "defense": 330,
+   "intelligence": 50,
+   "speed": 180,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 70,
+    "wait": 0,
+    "escape": 5,
+    "cast": 25
+   },
+   "skills": [
+    54
+   ],
+   "gold_reward": 3700,
+   "xp_reward": 3000
+  },
+  {
+   "id": 127,
+   "level": 66,
+   "hp": 680,
+   "mp": 0,
+   "attack": 510,
+   "defense": 320,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "ice",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 95,
+    "wait": 0,
+    "escape": 5,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 3400,
+   "xp_reward": 3100
+  },
+  {
+   "id": 128,
+   "level": 70,
+   "hp": 16000,
+   "mp": 900,
+   "attack": 500,
+   "defense": 300,
+   "intelligence": 200,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    1,
+    30,
+    32,
+    16
+   ],
+   "gold_reward": 50000,
+   "xp_reward": 74200
+  },
+  {
+   "id": 129,
+   "level": 70,
+   "hp": 60000,
+   "mp": 60000,
+   "attack": 1000,
+   "defense": 1000,
+   "intelligence": 1000,
+   "speed": 400,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    53
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 130,
+   "level": 72,
+   "hp": 60000,
+   "mp": 60000,
+   "attack": 1000,
+   "defense": 1000,
+   "intelligence": 1000,
+   "speed": 400,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    47
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 131,
+   "level": 75,
+   "hp": 17000,
+   "mp": 900,
+   "attack": 580,
+   "defense": 340,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "wind",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    48,
+    51,
+    16,
+    19
+   ],
+   "gold_reward": 40000,
+   "xp_reward": 77900
+  },
+  {
+   "id": 132,
+   "level": 73,
+   "hp": 19000,
+   "mp": 900,
+   "attack": 600,
+   "defense": 340,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    35,
+    33,
+    30,
+    24,
+    23
+   ],
+   "gold_reward": 50000,
+   "xp_reward": 80300
+  },
+  {
+   "id": 133,
+   "level": 85,
+   "hp": 20000,
+   "mp": 900,
+   "attack": 630,
+   "defense": 350,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    33,
+    39,
+    45,
+    51,
+    56,
+    25
+   ],
+   "gold_reward": 60000,
+   "xp_reward": 80300
+  },
+  {
+   "id": 134,
+   "level": 80,
+   "hp": 18000,
+   "mp": 900,
+   "attack": 650,
+   "defense": 350,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    22,
+    33,
+    32,
+    21,
+    35
+   ],
+   "gold_reward": 50000,
+   "xp_reward": 80300
+  },
+  {
+   "id": 135,
+   "level": 72,
+   "hp": 21000,
+   "mp": 900,
+   "attack": 630,
+   "defense": 360,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "thunder",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    36,
+    38,
+    15,
+    39,
+    41,
+    18
+   ],
+   "gold_reward": 60000,
+   "xp_reward": 80300
+  },
+  {
+   "id": 136,
+   "level": 73,
+   "hp": 15000,
+   "mp": 0,
+   "attack": 640,
+   "defense": 380,
+   "intelligence": 0,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 100,
+    "wait": 0,
+    "escape": 0,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 0,
+   "xp_reward": 80300
+  },
+  {
+   "id": 137,
+   "level": 73,
+   "hp": 15000,
+   "mp": 900,
+   "attack": 640,
+   "defense": 380,
+   "intelligence": 300,
+   "speed": 150,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 75,
+    "wait": 0,
+    "escape": 0,
+    "cast": 25
+   },
+   "skills": [
+    32,
+    35,
+    21,
+    18,
+    26
+   ],
+   "gold_reward": 0,
+   "xp_reward": 80300
+  },
+  {
+   "id": 138,
+   "level": 99,
+   "hp": 40000,
+   "mp": 2000,
+   "attack": 700,
+   "defense": 500,
+   "intelligence": 320,
+   "speed": 240,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 15,
+   "ai": {
+    "attack": 50,
+    "wait": 0,
+    "escape": 0,
+    "cast": 50
+   },
+   "skills": [
+    35,
+    53,
+    41,
+    44,
+    47,
+    14,
+    26,
+    15,
+    65,
+    67,
+    22,
+    25
+   ],
+   "gold_reward": 0,
+   "xp_reward": 0
+  }
+ ]
+}

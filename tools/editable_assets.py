@@ -5,8 +5,8 @@ from pathlib import Path
 from asset_attributes import encode_cell
 
 ROOT = Path(__file__).resolve().parents[1]
-# OriginalWorld's unchanged native field-attribute workspace.
-WORLD_ATTRIBUTE_CELLS = 4096
+# Expanded field-attribute workspace (supports larger overworld maps such as 72x66 / 72x72).
+WORLD_ATTRIBUTE_CELLS = 8192
 
 
 def read_json(path):
@@ -102,21 +102,34 @@ def _pack_scene_metadata(data, dimensions, entry, camera_cells):
     return bytes(metadata)
 
 
-def _apply_location_tiles(data, locations, source_name):
+def _apply_location_tiles(data, locations, triggers, source_name):
     width, height = data['width'], data['height']
     layout = [list(row) for row in data['layout']]
     attributes = [list(row) for row in data['attributes']]
-    for loc in locations:
-        tile = loc.get('tile')
-        if tile is None:
-            continue
+    entries = [loc['tile'] for loc in locations if loc.get('tile') is not None] + list(triggers)
+    seen_coords = set()
+    for tile in entries:
         x, y = tile['x'], tile['y']
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(f'{source_name}: tile override ({x},{y}) outside {width}x{height}')
+        if (x, y) in seen_coords:
+            raise ValueError(f'{source_name}: duplicate tile override at ({x},{y})')
+        seen_coords.add((x, y))
         if 'block' in tile:
             layout[y][x] = tile['block']
         if 'attribute' in tile:
             attributes[y][x] = tile['attribute']
+    seen_attrs = {}
+    for y, row in enumerate(attributes):
+        for x, attr in enumerate(row):
+            if attr in (0, 80):
+                continue
+            if attr in seen_attrs:
+                px, py = seen_attrs[attr]
+                raise ValueError(
+                    f'{source_name}: duplicate overworld event attribute {attr} at ({px},{py}) and ({x},{y})'
+                )
+            seen_attrs[attr] = (x, y)
     patched = dict(data)
     patched['layout'] = layout
     patched['attributes'] = attributes
@@ -139,15 +152,23 @@ def _load_overworld_locations(scenes_dir):
     if not isinstance(locations, list) or not locations:
         raise ValueError(f'{table_path}: locations must be a non-empty list')
     seen = set()
+    seen_names = set()
     for loc in locations:
         vis = loc['visual']
         if type(vis) is not int or not 0 <= vis <= 65535 or vis in seen:
             raise ValueError(f'{table_path}: invalid or duplicate visual {vis!r}')
         seen.add(vis)
+        loc_name = loc.get('name')
+        if not isinstance(loc_name, str) or not loc_name or loc_name in seen_names:
+            raise ValueError(f'{table_path}: invalid or duplicate location name {loc_name!r}')
+        seen_names.add(loc_name)
         derived_name = f'{map_id:04X}_{vis:04X}'
         if derived_name != base_name and (scenes_dir / derived_name).exists():
             raise ValueError(f'{table_path}: redundant derived scene directory {derived_name} still exists')
-    return map_id, base_name, base_dir, locations, table_path
+    triggers = doc.get('triggers', [])
+    if not isinstance(triggers, list):
+        raise ValueError(f'{table_path}: triggers must be a list')
+    return map_id, base_name, base_dir, locations, triggers, table_path
 
 
 def compile_scene(source, data=None):
@@ -197,8 +218,8 @@ def scene_trigger_entries(source):
         dimensions, attributes = scene_trigger_inputs(data, scene)
         yield f'assets/scenes/{scene.name}', dimensions, attributes
     if overworld:
-        map_id, _, base_dir, locations, table_path = overworld
-        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, table_path)
+        map_id, _, base_dir, locations, triggers, table_path = overworld
+        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
         dimensions, attributes = scene_trigger_inputs(base_data, base_dir)
         for loc in locations:
             yield f'assets/scenes/{map_id:04X}_{loc["visual"]:04X}', dimensions, attributes
@@ -214,8 +235,8 @@ def compiled_files(source):
         for name, data in compile_scene(scene).items():
             yield f'scenes/{scene.name}/{name}', data
     if overworld:
-        map_id, _, base_dir, locations, table_path = overworld
-        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, table_path)
+        map_id, _, base_dir, locations, triggers, table_path = overworld
+        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
         dimensions, _ = scene_trigger_inputs(base_data, base_dir)
         compiled_base = compile_scene(base_dir, base_data)
         for loc in locations:

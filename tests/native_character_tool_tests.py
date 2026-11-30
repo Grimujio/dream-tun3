@@ -22,16 +22,16 @@ class NativeCharacterTests(unittest.TestCase):
             self.assertNotIn('storage_row',package);self.assertEqual(package['definition']['codec'],'v13')
             source=read_source(self.root,package['definition']['source'])
             self.assertNotRegex(json.dumps(source),r'storage_row|source_rom|source_start|growth_source|raw_record_hex|identity_byte')
-            raw,_,_=compile_character(source,package,self.documents['original_combat.json'])
+            raw,_,_=compile_character(source,package,self.documents['skills.json'],self.documents['items.json'])
             self.assertEqual(raw['schema'],3)
             self.assertEqual(raw['actor_id'],package['id'])
             self.assertEqual(raw['name'],source['name'])
             self.assertFalse({'storage_row','raw_record_hex','source_rom_sha256'} & set(raw))
     def test_new_identity_uses_character_id_without_binding(self):
         package=copy.deepcopy(self.manifest['packages'][-1]);package.update(key='probe',id=42)
-        raw,_,_=compile_character(self.source,package,self.documents['original_combat.json'])
+        raw,_,_=compile_character(self.source,package,self.documents['skills.json'],self.documents['items.json'])
         self.assertEqual(raw['actor_id'],42)
-        original,_,_=compile_character(self.source,self.manifest['packages'][-1],self.documents['original_combat.json'])
+        original,_,_=compile_character(self.source,self.manifest['packages'][-1],self.documents['skills.json'],self.documents['items.json'])
         self.assertEqual(raw['growth'],original['growth'])
     def test_source_only_ninth_character_and_original_edit_compile_without_rule_patches(self):
         definition=compile_fixture(self.root,self.files,self.documents);resources=definition['resources']
@@ -45,8 +45,8 @@ class NativeCharacterTests(unittest.TestCase):
         self.assertNotIn('original_combat.json',resources)
     def test_native_source_rejects_storage_and_invalid_growth_or_skill(self):
         package=copy.deepcopy(self.manifest['packages'][-1]);package['storage_row']=7
-        with self.assertRaisesRegex(ValueError,'does not accept storage_row'):compile_character(self.source,package,self.documents['original_combat.json'])
+        with self.assertRaisesRegex(ValueError,'does not accept storage_row'):compile_character(self.source,package,self.documents['skills.json'],self.documents['items.json'])
         package.pop('storage_row');source=copy.deepcopy(self.source);source['growth']['parameters_by_stat'].pop()
-        with self.assertRaisesRegex(ValueError,'six values'):compile_character(source,package,self.documents['original_combat.json'])
+        with self.assertRaisesRegex(ValueError,'six values'):compile_character(source,package,self.documents['skills.json'],self.documents['items.json'])
         source=copy.deepcopy(self.source);source['initial']['tactics'][5]=84
-        with self.assertRaisesRegex(ValueError,'outside capacity|Excluded skill'):compile_character(source,package,self.documents['original_combat.json'])
+        with self.assertRaisesRegex(ValueError,'outside capacity|Excluded skill'):compile_character(source,package,self.documents['skills.json'],self.documents['items.json'])

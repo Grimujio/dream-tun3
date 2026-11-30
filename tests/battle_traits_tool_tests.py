@@ -14,13 +14,13 @@ def document():
             {'id': 1, 'effects': [{'event': 'damage_dealt', 'effect': 'damage_percent', 'primary': 20}]},
             {'id': 2, 'effects': [{'event': 'attack_received', 'effect': 'counter_strike', 'probability': 40}]},
         ],
-        'characters': {'1': [1, 2]},
+        'characters': {'1': [{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}]},
         'enemies': {'3': [2]},
     }
 
 
 def validate(data):
-    validate_traits({'battle_traits.json': data, 'original_combat.json': {'enemies': [{}] * 138}})
+    validate_traits({'battle_traits.json': data, 'enemies.json': {'enemies': [{}] * 138}})
 
 
 class BattleTraitDocumentTests(unittest.TestCase):
@@ -61,10 +61,13 @@ class BattleTraitDocumentTests(unittest.TestCase):
         data['enemies'] = {'138': [1, 2, 3]}
         validate(data)
 
-    def test_character_accepts_unlock_level_and_legacy_slot(self):
+    def test_character_requires_unlock_level_object(self):
         data = document()
-        data['characters']['1'] = [1, {'id': 2, 'min_level': 18}]
+        data['characters']['1'] = [{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}]
         validate(data)
+        data['characters']['1'] = [1, {'id': 2, 'min_level': 18}]
+        with self.assertRaises(ValueError):
+            validate(data)
 
     def test_grouped_effects(self):
         effects = [
@@ -84,7 +87,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_rejects_duplicate_trait_binding(self):
         data = document()
-        data['characters']['1'] = [1, {'id': 1, 'min_level': 18}]
+        data['characters']['1'] = [{'id': 1, 'min_level': 1}, {'id': 1, 'min_level': 18}]
         with self.assertRaises(ValueError):
             validate(data)
 
@@ -324,7 +327,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
     def test_rejects_unknown_enemy_binding(self):
         documents = {
             'battle_traits.json': document(),
-            'original_combat.json': {'enemies': [{}, {}, {}]},
+            'enemies.json': {'enemies': [{}, {}, {}]},
         }
         documents['battle_traits.json']['enemies'] = {'4': [2]}
         with self.assertRaises(ValueError):

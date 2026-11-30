@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from pathlib import Path
 from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_directory, protect_project_inputs
-from editable_assets import compiled_files
+from editable_assets import WORLD_ATTRIBUTE_CELLS, compiled_files
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
@@ -85,13 +85,13 @@ def serialize_resources(files,documents):
 
 
 def compile_declarations(source, files, documents):
+    from combat_compiler import compile_combat_tables, register_trait_glyphs
+    compile_combat_tables(source, documents)
     from economy_compiler import compile_economy
     economy_input={**files,**{name:encode_json(doc) for name,doc in documents.items()}}
     for name,data in compile_economy(source,economy_input).items():
-        if name in documents:documents[name]=json.loads(data)
+        if name.endswith('.json'):documents[name]=json.loads(data)
         else:files[name]=data
-    from combat_compiler import compile_skill_presentations, register_trait_glyphs
-    compile_skill_presentations(documents)
     register_trait_glyphs(documents)
 
 
@@ -118,7 +118,7 @@ def compile_story_project(source, files, documents, chapter=None):
         namespace = project.namespaces[package]
         selected = tuple({key for key in namespace[table] if project.location(package, table, key) == path}
                          for table in ('events', 'dialogues'))
-        validate_rewards(namespace, documents['original_inventory.json'])
+        validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
         if namespace is project.entry:
             compile_mainline(source, project, documents, glyphs, linker, selected)
             graph = documents['original_events.json']
@@ -132,7 +132,7 @@ def compile_story_project(source, files, documents, chapter=None):
             validate_event_scene(node, files, f'{path}/{key}')
         return len(graph['nodes']), path
     for namespace in project.namespaces.values():
-        validate_rewards(namespace, documents['original_inventory.json'])
+        validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
     compile_mainline(source, project, documents, glyphs, linker)
     compile_campaign(source, project, documents, files, linker, known)
     declaration = project.manifest.get('map_triggers')
@@ -193,7 +193,7 @@ def check_content(source, chapter=None):
     compile_ui_names(manifest)
     for package in manifest['packages']:
         path = package['definition']['source']
-        compile_character(read_source(source, path), package, documents['original_combat.json'])
+        compile_character(read_source(source, path), package, documents['skills.json'], documents['items.json'])
         trait_effects = package.get('resources', {}).get('battle', {}).get('trait_effects')
         if trait_effects is not None and package.get('assets'):
             assets = package['assets']
@@ -313,17 +313,22 @@ def validate_static_content(files):
         for filename in ('metadata.bin','tiles.bin','palette.bin','blocks.bin','layout.bin','attributes.bin'):
             if prefix+filename not in files:raise ValueError(f'Missing scene resource: {prefix+filename}')
         metadata=files[prefix+'metadata.bin']
-        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>4096:
+        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>WORLD_ATTRIBUTE_CELLS:
             raise ValueError(f'Invalid scene dimensions: {prefix}metadata.bin')
         for filename in ('layout.bin','attributes.bin'):
             if len(files[prefix+filename])!=metadata[0]*metadata[1]:
                 raise ValueError(f'Scene dimensions differ from {prefix+filename}')
-    inventory=documents['original_inventory.json'];interface=documents['original_interface.json']
+    if 'assets/scenes/0000_0000/metadata.bin' in files:
+        ow_meta = files['assets/scenes/0000_0000/metadata.bin']
+        ow_w, ow_h = ow_meta[0] * 32, ow_meta[1] * 32
+        for index, obj in enumerate(documents['original_field.json'].get('maps', {}).get('0', {}).get('objects', [])):
+            if not (0 <= obj['x'] < ow_w and 0 <= obj['y'] < ow_h):
+                raise ValueError(f'original_field.json/maps/0/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
+        for index, obj in enumerate(documents['original_decorations.json'].get('objects', [])):
+            if obj.get('map') == 0 and not (0 <= obj['x'] < ow_w and 0 <= obj['y'] < ow_h):
+                raise ValueError(f'original_decorations.json/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
     from event_resources import validate_shop_shelves
-    for identity,rows in validate_shop_shelves(inventory).items():
-        for item in rows:
-            if item>=len(interface['item_names']):
-                raise ValueError(f'original_inventory.json/shops/{identity}: missing item name {item}')
+    validate_shop_shelves(documents['shops.json'], documents['items.json'])
 
 
 def validate_audio_catalogues(documents, files):

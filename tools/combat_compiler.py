@@ -91,106 +91,198 @@ TRAIT_EFFECT_EVENTS = {
 DAMAGE_FILTERS = {"any_direct", "physical", "physical_or_tactic", "tactic", "normal_attack", "elemental"}
 
 
+SKILL_CATEGORIES = {"field_heal", "support", "attack", "special"}
+ELEMENT_NAMES = ("none", "ice", "earth", "thunder", "wind", "fire")
+NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
+STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
+AI_ACTIONS = ("attack", "wait", "escape", "cast")
+
+
 def number(value, maximum, location):
     if type(value) is not int or not 0 <= value <= maximum:
         raise ValueError(f"{location}: expected integer 0..{maximum}")
     return value
 
 
+def skill_map(skills_doc):
+    rows = skills_doc["skills"] if isinstance(skills_doc, dict) else skills_doc
+    return {row["id"]: row for row in rows}
+
+
 def skill_reference(skills, identity, location):
-    if type(identity) is not int or not 0 <= identity < len(skills):
+    by_id = skills if isinstance(skills, dict) else skill_map(skills)
+    if type(identity) is not int or identity < 0 or (identity and identity not in by_id):
         raise ValueError(f"{location}: unknown skill ID {identity!r}")
-    if identity and skills[identity]["operation"] == "unavailable":
-        raise ValueError(f"{location}: skill {identity} is unavailable")
     return identity
 
 
-def compile_skill_presentations(documents):
-    skills = documents["original_combat.json"]["skills"]
-    names = documents["original_interface.json"]["battle"]["skill_names"]
-    original_count = len(names) // 4
-    for identity in range(original_count, len(skills)):
-        row = skills[identity]
-        path = f"original_combat.json/skills/{identity}/presentation_skill"
-        presentation = number(row.get("presentation_skill"), original_count - 1, path)
-        if not presentation or row["operation"] != skills[presentation]["operation"]:
-            raise ValueError(f"{path}: expected an existing skill with the same effect")
-        names.extend(names[4 * presentation:4 * presentation + 4])
+def compile_skills(source, documents):
+    import copy, json
+    from unicode_font import register
+    path = source / "skills" / "skills.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if set(raw) != {"schema", "skills"} or raw.get("schema") != 1 or not isinstance(raw["skills"], list) or not raw["skills"]:
+        raise ValueError("skills/skills.json: expected schema 1 with non-empty skills list")
+    glyphs = documents["font_glyphs.json"]["glyphs"]
+    by_id = {}
+    compiled = []
+    for entry in raw["skills"]:
+        if not isinstance(entry, dict):
+            raise ValueError("skills/skills.json: skill must be an object")
+        identity = number(entry.get("id"), 255, "skills/skills.json/id")
+        if not identity or identity in by_id:
+            raise ValueError(f"skills/skills.json/{identity}: invalid or duplicate skill ID")
+        location = f"skills/skills.json/{identity}"
+        name = entry.get("name")
+        description = entry.get("description")
+        if not isinstance(name, str) or len(name) > 4:
+            raise ValueError(f"{location}/name: expected string of at most 4 characters")
+        if not isinstance(description, str) or any(ch in description for ch in "\r\n\t"):
+            raise ValueError(f"{location}/description: invalid description")
+        if sum(8 if ord(ch) < 128 else 16 for ch in description) > 232:
+            raise ValueError(f"{location}/description: exceeds one line (232 pixels)")
+        category = entry.get("category")
+        if category not in SKILL_CATEGORIES:
+            raise ValueError(f"{location}/category: unknown category {category!r}")
+        number(entry.get("mp_cost"), 65535, f"{location}/mp_cost")
+        if type(entry.get("all_targets")) is not bool:
+            raise ValueError(f"{location}/all_targets: expected boolean")
+        if type(entry.get("learnable")) is not bool:
+            raise ValueError(f"{location}/learnable: expected boolean")
+        operation = entry.get("operation")
+        if operation not in OPERATIONS or operation == "unavailable":
+            raise ValueError(f"{location}/operation: unknown or unavailable operation {operation!r}")
+        if operation == "heal_hp":
+            number(entry.get("power"), 65535, f"{location}/power")
+        if operation == "elemental_damage":
+            number(entry.get("power"), 65535, f"{location}/power")
+            number(entry.get("element"), 5, f"{location}/element")
+        if operation == "timed_modifier" and entry.get("modifier") not in MODIFIERS:
+            raise ValueError(f"{location}/modifier: unknown battle modifier")
+        if "cured_status" in entry:
+            number(entry["cured_status"], 4, f"{location}/cured_status")
+        if "full_revival" in entry and type(entry["full_revival"]) is not bool:
+            raise ValueError(f"{location}/full_revival: expected boolean")
+        row = copy.deepcopy(entry)
+        row["name_glyphs"] = [register(ch, glyphs, f"{location}/name") for ch in name.ljust(4, "　")]
+        row["description_glyphs"] = [register(ch, glyphs, f"{location}/description") for ch in description]
+        by_id[identity] = row
+        compiled.append(row)
+    for row in compiled:
+        if "presentation_skill" in row:
+            ref = row["presentation_skill"]
+            if type(ref) is not int or ref not in by_id or by_id[ref]["operation"] != row["operation"]:
+                raise ValueError(f"skills/skills.json/{row['id']}/presentation_skill: invalid visual reference")
+    compiled.sort(key=lambda r: r["id"])
+    documents["skills.json"] = {"schema": 1, "skills": compiled}
+
+
+def compile_combat_tables(source, documents):
+    import json
+    compile_skills(source, documents)
+    documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
+    documents["encounters.json"] = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
+    documents["combat_rules.json"] = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
 
 
 def validate_combat(documents):
-    combat = documents["original_combat.json"]
-    if combat.get("schema") != 3 or {"weapon_attack_rows", "skill_equipment_rows", "accessory_element_resistance"} & combat.keys():
-        raise ValueError("original_combat.json: expected schema 3 with unified equipment definitions")
-    for identity, equipment in combat["equipment"].items():
-        path = f"original_combat.json/equipment/{identity}"
-        for field in ("attack", "defense"):
-            number(equipment.get(field), 65535, f"{path}/{field}")
-        for field in ("hit_group", "critical_group", "element", "weapon_element", "spell_element", "half_element"):
-            number(equipment.get(field), 255, f"{path}/{field}")
-        for field, maximum in (("intelligence", 127), ("speed", 255)):
-            value = equipment.get(field)
-            if type(value) is not int or not -128 <= value <= maximum:
-                raise ValueError(f"{path}/{field}: expected integer -128..{maximum}")
-    skills = combat["skills"]
-    if not skills or len(skills) > 256:
-        raise ValueError("original_combat.json/skills: expected 1..256 indexed skills")
-    names = documents["original_interface.json"]["battle"]["skill_names"]
-    if len(names) != len(skills) * 4:
-        raise ValueError("original_interface.json/battle/skill_names: expected four glyphs per skill")
-    for identity, definition in enumerate(skills):
-        path = f"original_combat.json/skills/{identity}"
-        if definition.get("id") != identity:
-            raise ValueError(f"{path}/id: must equal its catalog index")
-        operation = definition.get("operation")
-        if operation not in OPERATIONS:
-            raise ValueError(f"{path}/operation: unknown operation {operation!r}")
-        number(definition.get("battle_mp_cost"), 65535, path + "/battle_mp_cost")
-        if operation != "unavailable" and type(definition.get("all_targets_mask_bit")) is not bool:
-            raise ValueError(f"{path}/all_targets_mask_bit: expected boolean")
-        if operation == "heal_hp":
-            number(definition.get("healing_base_power"), 65535, path + "/healing_base_power")
-        if operation == "elemental_damage":
-            number(definition.get("offensive_base_power"), 65535, path + "/offensive_base_power")
-            number(definition.get("offensive_element"), 5, path + "/offensive_element")
-        if operation == "timed_modifier" and definition.get("modifier") not in MODIFIERS:
-            raise ValueError(f"{path}/modifier: unknown battle modifier")
-        if "presentation_skill" in definition:
-            reference = skill_reference(skills, definition["presentation_skill"], path + "/presentation_skill")
-            if not reference or "presentation_skill" in skills[reference] or skills[reference]["operation"] != operation:
-                raise ValueError(f"{path}/presentation_skill: expected a base skill with the same effect")
+    if "original_combat.json" in documents:
+        raise ValueError("original_combat.json: legacy monolithic combat table must be removed")
+    skills_doc = documents["skills.json"]
+    if skills_doc.get("schema") != 1 or not skills_doc.get("skills"):
+        raise ValueError("skills.json: expected schema 1 with non-empty skills")
+    skills = skill_map(skills_doc)
 
-    enemies = combat["enemies"]
-    decisions = combat["enemy_ai_rows"]
-    for group, row in enumerate(decisions):
-        if len(row) != 20:
-            raise ValueError(f"original_combat.json/enemy_ai_rows/{group}: expected 20 decisions")
-        for index, decision in enumerate(row):
-            number(decision, 3, f"original_combat.json/enemy_ai_rows/{group}/{index}")
+    rules = documents["combat_rules.json"]
+    if rules.get("schema") != 1 or set(rules) != {"schema", "accuracy", "atb", "element_matchup", "recovery", "effect_chance", "status_frames"}:
+        raise ValueError("combat_rules.json: expected schema 1 with unified combat rule sections")
+    accuracy = rules["accuracy"]
+    level_count = len(accuracy["level_thresholds"])
+    for field in ("party_level_hit_rates", "enemy_level_hit_rates"):
+        rates = accuracy.get(field)
+        if not isinstance(rates, list) or len(rates) != level_count:
+            raise ValueError(f"combat_rules.json/accuracy/{field}: expected {level_count} percentage entries")
+        for index, rate in enumerate(rates):
+            number(rate, 100, f"combat_rules.json/accuracy/{field}/{index}")
+    matchup = rules["element_matchup"]
+    if set(matchup) != set(NON_NONE_ELEMENTS):
+        raise ValueError("combat_rules.json/element_matchup: expected five named elements")
+    for defender, row in matchup.items():
+        if set(row) != set(NON_NONE_ELEMENTS):
+            raise ValueError(f"combat_rules.json/element_matchup/{defender}: expected five attacker elements")
+        for attacker, val in row.items():
+            number(val, 2, f"combat_rules.json/element_matchup/{defender}/{attacker}")
+    ec = rules["effect_chance"]
+    if set(ec) != {"base_percent", "band_step_percent", "penalty_step_percent", "min_percent", "max_percent"}:
+        raise ValueError("combat_rules.json/effect_chance: invalid formula parameters")
+    for k in ec:
+        number(ec[k], 100, f"combat_rules.json/effect_chance/{k}")
+    if ec["min_percent"] > ec["max_percent"]:
+        raise ValueError("combat_rules.json/effect_chance: min_percent exceeds max_percent")
+    if set(rules["status_frames"]) != set(STATUS_NAMES):
+        raise ValueError("combat_rules.json/status_frames: expected five status names")
+    for st, frame in rules["status_frames"].items():
+        number(frame, 65535, f"combat_rules.json/status_frames/{st}")
+
+    enemies_doc = documents["enemies.json"]
+    if enemies_doc.get("schema") != 1 or not isinstance(enemies_doc.get("enemies"), list) or not enemies_doc["enemies"]:
+        raise ValueError("enemies.json: expected schema 1 with non-empty enemies list")
+    enemies = enemies_doc["enemies"]
     for identity, enemy in enumerate(enemies, 1):
-        path = f"original_combat.json/enemies/{identity}"
+        path = f"enemies.json/enemies/{identity}"
         if enemy.get("id") != identity:
             raise ValueError(f"{path}/id: must equal its catalog index")
-        for name in ("hp", "max_mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
+        if {"ai_group", "max_mp", "hit_probability_group", "critical_probability_group", "skill_list_source"} & enemy.keys():
+            raise ValueError(f"{path}: remove legacy group/duplicate/ROM fields")
+        for name in ("hp", "mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
             number(enemy.get(name), 65535, f"{path}/{name}")
+        for name in ("hit_rate", "critical_rate"):
+            number(enemy.get(name), 100, f"{path}/{name}")
         number(enemy.get("xp_reward"), 0xFFFF_FFFF, path + "/xp_reward")
         number(enemy.get("level"), 99, path + "/level")
-        number(enemy.get("type"), 5, path + "/type")
-        number(enemy.get("ai_group"), len(decisions) - 1, path + "/ai_group")
+        if enemy.get("element") not in ELEMENT_NAMES:
+            raise ValueError(f"{path}/element: unknown element {enemy.get('element')!r}")
+        ai = enemy.get("ai")
+        if not isinstance(ai, dict) or set(ai) != set(AI_ACTIONS):
+            raise ValueError(f"{path}/ai: expected attack/wait/escape/cast percentage weights")
+        total_ai = sum(number(ai[k], 100, f"{path}/ai/{k}") for k in AI_ACTIONS)
+        if total_ai != 100:
+            raise ValueError(f"{path}/ai: weights must sum to 100 (got {total_ai})")
         for index, skill in enumerate(enemy["skills"]):
             skill_reference(skills, skill, f"{path}/skills/{index}")
-    for formation in combat["formations"]["formations"]:
-        path = f"original_combat.json/formations/{formation['kind']}/{formation['choice']}"
-        if not 1 <= len(formation["rows"]) <= 4:
-            raise ValueError(f"{path}: expected 1..4 enemies")
-        for index, row in enumerate(formation["rows"]):
-            if len(row) != 3 or not 1 <= (number(row[0], 65535, path) & 32767) <= len(enemies):
-                raise ValueError(f"{path}/{index}: unknown enemy reference")
-    items = documents["original_inventory.json"]["battle_items"]
-    for identity, item in enumerate(items):
-        if item and item["operation"] in ("skill", "timed_modifier", "revive_full"):
-            path = f"original_inventory.json/battle_items/{identity}/skill"
-            if not skill_reference(skills, item.get("skill"), path):
+
+    encounters_doc = documents["encounters.json"]
+    if encounters_doc.get("schema") != 1 or not isinstance(encounters_doc.get("encounters"), list):
+        raise ValueError("encounters.json: expected schema 1 with encounters list")
+    for kind, enc in enumerate(encounters_doc["encounters"]):
+        path = f"encounters.json/encounters/{kind}"
+        if enc.get("kind") != kind:
+            raise ValueError(f"{path}/kind: must equal its index")
+        number(enc.get("music"), 255, f"{path}/music")
+        if type(enc.get("can_escape")) is not bool:
+            raise ValueError(f"{path}/can_escape: expected boolean")
+        number(enc.get("choice_count"), 255, f"{path}/choice_count")
+        for form in enc["formations"]:
+            fpath = f"{path}/formations/{form.get('choice')}"
+            number(form.get("choice"), 255, f"{fpath}/choice")
+            members = form.get("members")
+            if not isinstance(members, list) or not 1 <= len(members) <= 4:
+                raise ValueError(f"{fpath}: expected 1..4 enemies")
+            for idx, m in enumerate(members):
+                if not isinstance(m, dict) or set(m) != {"enemy", "x", "y", "load_art"}:
+                    raise ValueError(f"{fpath}/{idx}: invalid formation member")
+                if not 1 <= number(m["enemy"], len(enemies), f"{fpath}/{idx}/enemy") <= len(enemies):
+                    raise ValueError(f"{fpath}/{idx}: unknown enemy reference")
+                number(m["x"], 65535, f"{fpath}/{idx}/x")
+                number(m["y"], 65535, f"{fpath}/{idx}/y")
+                if type(m["load_art"]) is not bool:
+                    raise ValueError(f"{fpath}/{idx}/load_art: expected boolean")
+
+    for item in documents["items.json"]["items"]:
+        use = item.get("use")
+        if use and use["kind"] in ("skill", "revive_full"):
+            path = f"items.json/{item['id']}/use/skill"
+            if not skill_reference(skills, use.get("skill"), path):
                 raise ValueError(f"{path}: item needs a skill")
     validate_traits(documents)
 
@@ -275,6 +367,8 @@ def validate_effect(entry, path):
     if effect in {"weaken_next_tactic", "exchange_attack_element"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
+        if effect == "weaken_next_tactic":
+            number(entry.get("secondary", 0), 100, f"{path}/secondary")
         if effect == "exchange_attack_element" and not number(entry.get("secondary", 0), 100, f"{path}/secondary"):
             raise ValueError(f"{path}/secondary: expected a positive percentage")
     if effect in {"initial_atb", "drain_atb", "refund_kill_atb", "drain_special_gauge"}:
@@ -309,7 +403,7 @@ def register_trait_glyphs(documents):
     player_trait_ids = set()
     for binds in traits_doc.get("characters", {}).values():
         for entry in binds:
-            player_trait_ids.add(entry["id"] if isinstance(entry, dict) else entry)
+            player_trait_ids.add(entry["id"])
     for row in traits_doc.get("traits", []):
         for ch in row.get("name", ""):
             register(ch, glyphs, f"battle_traits/{row.get('id')}/name")
@@ -324,7 +418,7 @@ def validate_traits(documents):
     doc = documents["battle_traits.json"]
     if doc.get("schema") != 1:
         raise ValueError("battle_traits.json: expected schema 1")
-    enemy_count = len(documents["original_combat.json"]["enemies"])
+    enemy_count = len(documents["enemies.json"]["enemies"])
     if "story_special_enemies" in doc:
         raise ValueError("battle_traits.json: use enemy_categories instead of story_special_enemies")
     categories = doc.get("enemy_categories", {})
@@ -382,9 +476,9 @@ def validate_traits(documents):
             unique = set()
             for index, identity in enumerate(ids):
                 binding = f"{path}/{index}"
-                if table == "characters" and isinstance(identity, dict):
-                    if identity.keys() != {"id", "min_level"}:
-                        raise ValueError(f"{binding}: expected id and min_level")
+                if table == "characters":
+                    if not isinstance(identity, dict) or identity.keys() != {"id", "min_level"}:
+                        raise ValueError(f"{binding}: expected object with id and min_level")
                     if not number(identity["min_level"], (1 << 64) - 1, f"{binding}/min_level"):
                         raise ValueError(f"{binding}/min_level: expected a positive level")
                     identity = identity["id"]

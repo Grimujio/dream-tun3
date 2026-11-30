@@ -10559,6 +10559,21 @@
           "ticks": 1
         },
         {
+          "name": "步骤029_单人编队",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "retain": []
+        },
+        {
           "name": "步骤030",
           "op": "battle",
           "party_source": "party",
@@ -10887,6 +10902,10 @@
         {
           "name": "步骤057",
           "op": "fade_out"
+        },
+        {
+          "name": "步骤057_恢复编队",
+          "op": "restore_formation"
         },
         {
           "name": "步骤058",

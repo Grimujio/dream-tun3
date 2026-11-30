@@ -91,16 +91,21 @@ struct Harness {
     }
     void makeDeterministic(uint64_t enemyHp){
         auto& accuracy=catalog->accuracy;
-        for(auto* table:{&accuracy.hit,&accuracy.partyLevel,&accuracy.enemyLevel})
-            for(auto& row:*table)std::fill(row.begin(),row.end(),1);
-        for(auto& row:accuracy.critical)std::fill(row.begin(),row.end(),0);
+        std::fill(accuracy.partyLevelHitRates.begin(),accuracy.partyLevelHitRates.end(),100u);
+        std::fill(accuracy.enemyLevelHitRates.begin(),accuracy.enemyLevelHitRates.end(),100u);
+        for(auto& [id,item]:catalog->equipment){
+            item.hitRate=100;
+            item.criticalRate=0;
+        }
         for(auto& enemy:catalog->enemies){
             enemy.attack=1;
             enemy.defense=0;
             enemy.level=1;
             enemy.element=0;
+            enemy.hitRate=100;
+            enemy.criticalRate=0;
             enemy.hp=enemyHp;
-            catalog->enemyDecisions.at(enemy.aiGroup).assign(20,tt::EnemyDecision::Attack);
+            enemy.ai={100,0,0,0};
         }
     }
     tt::CombatSetup prepare(const std::vector<tt::BattleParticipant>& source,uint32_t seed=0x5eed,
@@ -117,14 +122,19 @@ struct Harness {
                     enemy.skills={30};
                     enemy.maxMp=fixture.enemyStartingMp;
                 }
-                catalog->enemyDecisions.at(enemy.aiGroup).assign(20,fixture.enemyAction);
+                enemy.ai={fixture.enemyAction==tt::EnemyDecision::Attack?100u:0u,
+                          fixture.enemyAction==tt::EnemyDecision::Wait?100u:0u,
+                          fixture.enemyAction==tt::EnemyDecision::Escape?100u:0u,
+                          fixture.enemyAction==tt::EnemyDecision::Cast?100u:0u};
             }
         }
-        if(fixture.attacksAlwaysMiss)
-            for(auto& row:catalog->accuracy.hit)std::fill(row.begin(),row.end(),0);
+        if(fixture.attacksAlwaysMiss){
+            for(auto& [id,item]:catalog->equipment)item.hitRate=0;
+            for(auto& enemy:catalog->enemies)enemy.hitRate=0;
+        }
         auto participants=source;
         if(fixture.allyHp)participants.front().character.hp=*fixture.allyHp;
-        const auto random=tt::CombatRandom::fromRecordedState(seed,0);
+        const auto random=tt::CombatRandom(uint16_t(seed));
         auto setup=battle.rules.prepareBattle(512,0,participants,random);
         if(fixture.allyPeriod){
             setup.clock.periods[0]=uint8_t(fixture.allyPeriod);
@@ -261,7 +271,7 @@ void attackModifiers(const tt::Content& content){
     defenseRules.damage(plainUnit,nullptr,sample,plainScratch);
     tt::DamageModifiers piercing;
     piercing.defensePiercePercent=100;
-    defenseRules.damage(pierced,nullptr,sample,piercedScratch,0,tt::CombatRuleSet::LegacyCompatible,piercing);
+    defenseRules.damage(pierced,nullptr,sample,piercedScratch,0,piercing);
     check(piercedScratch.damage>plainScratch.damage,"Defense piercing did not weaken the defense stage");
 }
 
@@ -282,32 +292,33 @@ void accuracyAndPierce(const tt::Content& content){
     check(fixture.enemyHp()==enemyHp&&fixture.battle.state.traitsFor(0).activations(9101,Event::AttackMissed,Effect::HitReroll)==1,
           "A failed normal attack must retry once without applying damage on a second miss");
 
-    auto criticalTables=fixture.catalog->accuracy;
-    std::fill(criticalTables.critical[0].begin(),criticalTables.critical[0].end(),1);
     unsigned procs=0;
     for(unsigned seed=0;seed<1000;++seed){
-        auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*37),0);
-        check(random.attack().critical(criticalTables,1,35),"Critical chance above 100 percent did not cap");
-        procs+=random.attack().critical(criticalTables,0,35);
+        tt::CombatRandom random(uint16_t(seed*37));
+        check(random.attack().critical(100,35),"Critical chance above 100 percent did not cap");
+        procs+=random.attack().critical(0,35);
     }
     check(procs>290&&procs<410,"Critical bonus was not applied in percentage points to a zero-chance attack");
     {
-        auto random=tt::CombatRandom::fromRecordedState(0,0);
-        check(random.attack().accuracyIndex()==0&&random.attackRetry().accuracyIndex()!=0,
-              "An initial zero roll must not cause the retry to repeat the same roll");
+        tt::CombatRandom random(0);
+        bool differed=false;
+        for(unsigned i=0;i<32;++i){
+            if(random.attack().variation()!=random.attackRetry().variation()){differed=true;break;}
+        }
+        check(differed,"An initial roll must not cause the retry to repeat the same stream");
     }
 
     auto defender=fixture.battle.state.units[4];
     fixture.catalog->enemies.at(defender.enemyId-1).defense=200;
     const auto damage=[&](tt::DamageModifiers modifiers,bool critical){
         auto target=defender;
-        auto random=tt::CombatRandom::fromRecordedState(12,0);
+        tt::CombatRandom random(12);
         tt::AttackScratch attack;
         attack.hit=true;
         attack.critical=critical;
         attack.power=1000;
         attack.rawAttack=100;
-        fixture.rules.damage(target,nullptr,random.attack(),attack,0,tt::CombatRuleSet::LegacyCompatible,modifiers);
+        fixture.rules.damage(target,nullptr,random.attack(),attack,0,modifiers);
         return attack.damage;
     };
     tt::DamageModifiers capped;
@@ -539,7 +550,7 @@ void intelligenceBoostsGroupAttackItem(const tt::Content& content){
     const auto itemSkill=fixture.rules.battleItem(groupItem)->skill;
     const auto base=fixture.rules.skill(itemSkill).offensivePower;
     const auto intelligence=tt::combat_arithmetic::adjusted(scholar.intelligence,
-        fixture.rules.equipmentStats(scholar).intelligence,fixture.battle.state.ruleSet);
+        fixture.rules.equipmentStats(scholar).intelligence);
     const auto expected=(base+tt::combat_arithmetic::percent(base,30)+intelligence)/2;
     tt::OriginalInventory bag(content);
     tt::test::installInventorySlots(bag,{{0,{groupItem,1}}});
@@ -592,7 +603,10 @@ void tacticMarkExpiresOnMarkedAction(const tt::Content& content){
         tt::combat_traits::markOffensiveTarget(trial,fixture.rules.definitions(),random,0,5,0);
         check(resolve(4,tt::DamageOrigin::Tactic,1)==1000&&resolve(5,tt::DamageOrigin::Tactic,1)==800,
               "A new hit did not replace the original marked opponent");
-        fixture.run([&]{return !fixture.battle.state.traitsFor(0).tacticMark();});
+        // Mark persists across non-casting actions and clears after 3 direct hits or casting.
+        for(int h=0;h<3;++h)
+            tt::combat_traits::settleDamage(trial,fixture.rules.definitions(),random,{0,5,tt::DamageOrigin::NormalAttack,0,false,uint8_t(h+2)},0,100);
+        check(!trial.traitsFor(0).tacticMark().has_value(),"Kan Po mark did not expire after 3 direct hits");
     }
 }
 
@@ -612,9 +626,9 @@ void elementalAttackExchange(const tt::Content& content){
     initial.enemyElement=1;
     const auto setup=fixture.prepare({{jiangWei,0,false}},0x5eed,initial);
     const auto base=fixture.rules.spellAmounts(33,setup.units[0],&setup.party[0],{setup.units[4],setup.units[5]},{},
-                                               false,setup.ruleSet).unsplit;
+                                               false).unsplit;
     const auto withWeakness=[&](uint64_t amount){
-        const auto resisted=tt::combat_arithmetic::boosted(amount,30,setup.ruleSet);
+        const auto resisted=tt::combat_arithmetic::boosted(amount,30);
         return resisted+tt::combat_arithmetic::percent(resisted,25);
     };
     const auto attack=[&](bool cast){
@@ -713,8 +727,7 @@ void poisonDurationAndEndOfActionRecovery(const tt::Content& content){
         traitEffect(Event::ActionEnd,Effect::RegenerateOnActionEnd,2)}});
     for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={venom};
     fixture.bind(5,{resilience,recovery});
-    for(auto& row:fixture.catalog->effectScores)std::fill(row.begin(),row.end(),100);
-    std::fill(fixture.catalog->effectThresholds.begin(),fixture.catalog->effectThresholds.end(),0);
+    fixture.catalog->effectChance.minPercent=100;
     auto defender=fixture.rules.createCharacter(5);
     defender.hp/=2;
     auto immune=defender;
@@ -792,8 +805,11 @@ void traitSealActsOnTheOpeningHit(const tt::Content& content){
     nextAction.run([&]{return nextAction.battle.state.traitsFor(4).sealed();});
     check(nextAction.battle.actionsCompleted==0,"Opening attack consumed a main action");
     nextAction.run([&]{return nextAction.battle.actionsCompleted==1;});
-    const auto& after=nextAction.battle.state.traitsFor(4);
-    check(!after.sealed()&&!after.canBeSealed(),"The target's first active turn did not end the opening seal");
+    const auto& after1=nextAction.battle.state.traitsFor(4);
+    check(after1.sealed(),"Seal expired prematurely after only 1 target turn");
+    nextAction.run([&]{return nextAction.battle.actionsCompleted==3;});
+    const auto& after3=nextAction.battle.state.traitsFor(4);
+    check(!after3.sealed(),"The target's third active turn did not end the opening seal");
 }
 
 void traitSealExpiryAndRecovery(const tt::Content& content){
@@ -807,8 +823,7 @@ void traitSealExpiryAndRecovery(const tt::Content& content){
         traitEffect(Event::ActionEnd,Effect::CleanseOnActionEnd)}});
     for(const auto& enemy:fixture.catalog->enemies)fixture.catalog->enemyTraits[enemy.id]={defenses};
     fixture.bind(7,{seal});
-    for(auto& row:fixture.catalog->effectScores)std::fill(row.begin(),row.end(),100);
-    std::fill(fixture.catalog->effectThresholds.begin(),fixture.catalog->effectThresholds.end(),0);
+    fixture.catalog->effectChance.minPercent=100;
     auto battle=fixture.prepare({{fixture.rules.createCharacter(7),0,false},{fixture.rules.createCharacter(5),1,false}});
     const auto& catalog=fixture.rules.definitions();
     tt::CombatRandom random;
@@ -820,35 +835,31 @@ void traitSealExpiryAndRecovery(const tt::Content& content){
     const auto& opponent=battle.traitsFor(4);
     const auto uses=[&]{return battle.traitsFor(0).activations(seal,Event::NormalAttackHit,Effect::SealCombatTraits);};
     hit(10);
+    // Allied actions do not decrement the target's 3-turn seal.
     finish(0,10);
     finish(1,11);
     finish(1,12);
-    hit(12);
+    finish(0,13);
+    hit(13);
     check(opponent.sealed()&&uses()==1&&tt::combat_traits::physicalDefenseBonus(battle,catalog,random,4,0)==0,
-          "Seal counted the triggering turn, refreshed from a hit or left defense active");
+          "Seal counted allied turns, refreshed from a hit or left defense active");
     std::vector<tt::DerivedAction> reactions;
     uint64_t reflected=0;
     tt::combat_traits::attackReceived(battle,catalog,random,4,0,50,tt::StrikeOrigin::ActiveAttack,0,12,reflected,reactions);
-    tt::combat_traits::actionEnd(battle,catalog,random,4,0,13,reactions);
+    tt::combat_traits::actionEnd(battle,catalog,random,4,0,14,reactions);
     check(reactions.empty()&&battle.units[4].ailment.has(tt::CombatStatus::Poison),
           "Seal allowed a counter or removed an existing ailment");
 
-    finish(4,13);
-    hit(14);
-    check(!opponent.sealed()&&!opponent.canBeSealed()&&uses()==1&&
-          tt::combat_traits::physicalDefenseBonus(battle,catalog,random,4,0)==60,
-          "Target action did not expire the seal or allowed immediate reapplication");
+    finish(4,14);
+    check(opponent.sealed(),"Seal expired after 1 target turn");
     finish(4,15);
-    hit(16);
-    finish(0,16);
-    finish(1,17);
-    hit(18);
-    finish(1,18);
-    finish(0,19);
-    check(!opponent.sealed()&&!opponent.canBeSealed()&&uses()==2,
-          "The third subsequent allied action did not expire the unrefreshed seal");
-    finish(4,20);
-    check(opponent.canBeSealed(),"Target did not recover reapplication eligibility after another action");
+    check(opponent.sealed(),"Seal expired after 2 target turns");
+    finish(4,16);
+    check(!opponent.sealed()&&opponent.canBeSealed()&&
+          tt::combat_traits::physicalDefenseBonus(battle,catalog,random,4,0)==60,
+          "Target's third action did not expire the seal");
+    hit(17);
+    check(opponent.sealed()&&uses()==2,"Seal could not be reapplied after expiry");
 }
 
 void openingStrike(const tt::Content& content){
@@ -894,8 +905,8 @@ void characterTraitUnlock(const tt::Content& content){
         return fixture.rules.prepareBattle(512,0,{{party.character(7),0,false},{party.character(1),1,false}},{});
     };
     const auto before=prepare();
-    check(before.party[0].level==40&&before.traitsFor(0).bindings()==std::vector<uint16_t>{9302},
-          "Newly recruited level-40 Ma Chao lacked his unlocked trait");
+    check(before.party[0].level==55&&before.traitsFor(0).bindings()==std::vector<uint16_t>{9302},
+          "Newly recruited level-55 Ma Chao lacked his unlocked trait");
     check(before.traitsFor(1).bindings()==std::vector<uint16_t>{9303},
           "Level-17 Liu Bei activated the gated trait or lost the ungated trait");
 
@@ -1101,8 +1112,8 @@ void splashUsesEachTargetsDefense(const tt::Content& content){
     const auto primaryLoss=initial.enemyHp-fixture.enemyHp(4);
     const auto unarmoredLoss=initial.enemyHp-fixture.enemyHp(5);
     const auto armoredLoss=initial.enemyHp-fixture.enemyHp(6);
-    check(unarmoredLoss==(primaryLoss+100)/2-100&&armoredLoss+100==unarmoredLoss,
-          "Splash used the primary attack's settled HP loss or skipped the secondary target's defense");
+    check(unarmoredLoss==primaryLoss/2&&armoredLoss==(primaryLoss-100)/2,
+          "Splash did not apply its damage percentage after each secondary target's own defense");
 }
 
 void derivedAttackPower(const tt::Content& content){
@@ -1284,7 +1295,7 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
         fixture.bind(5,{dragon});
     };
     const auto hero=baseline.rules.createCharacter(5);
-    const auto totalDefense=baseline.rules.totalDefense(hero,tt::CombatRuleSet::LegacyCompatible);
+    const auto totalDefense=baseline.rules.totalDefense(hero);
     const auto normalDamage=[&](Harness& fixture){
         fixture.singleFormation();
         BattleFixtureSetup initial;
@@ -1312,7 +1323,7 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
     const auto setup=spell.prepare({{hero,0,false}},0x5eed,initial);
     const auto amount=[&](unsigned power){
         const auto raw=spell.rules.spellAmounts(30,setup.units[4],nullptr,{setup.units[0]},{setup.party[0]},false,
-                                               setup.ruleSet,power).perTarget.front();
+                                               power).perTarget.front();
         return tt::combat_arithmetic::reduced(raw,20);
     };
     unsigned hits=0;
@@ -1400,7 +1411,7 @@ void limitsProbabilityAndState(const tt::Content& content){
     const tt::DamageContext hit{0,4,tt::DamageOrigin::NormalAttack};
     unsigned fired=0;
     for(unsigned seed=0;seed<100;++seed){
-        chance.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(uint16_t(seed*257+1),0));
+        chance.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(uint16_t(seed*257+1))));
         const auto before=chance.battle.random.snapshot();
         const auto settled=tt::combat_traits::settleDamage(chance.battle.state,*chance.catalog,chance.battle.random,hit,0,100);
         if(settled==200)fired++;
@@ -1409,7 +1420,7 @@ void limitsProbabilityAndState(const tt::Content& content){
     check(fired>0&&fired<100,"Five-percent trait chance never varied");
     chance.catalog->traits.back().effects.front().probability=100;
     for(unsigned seed=0;seed<20;++seed){
-        chance.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(uint16_t(seed*131+7),0));
+        chance.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(uint16_t(seed*131+7))));
         check(tt::combat_traits::settleDamage(chance.battle.state,*chance.catalog,chance.battle.random,hit,0,100)==200,
               "Hundred-percent trait failed to activate");
         check(chance.battle.state.traitsFor(0).activations(9912,Event::DamageDealt,Effect::DamagePercent)==1,"Trait activation was not recorded");
@@ -1575,7 +1586,7 @@ void productionTraits(const tt::Content& content){
     auto plain=std::make_shared<tt::OriginalCombatCatalog>(*catalog);
     plain->enemyTraits.clear();
     const tt::OriginalCombatRules withoutEnemyTraits(plain);
-    const auto random=tt::CombatRandom::fromRecordedState(0x5eed,0);
+    const auto random=tt::CombatRandom(uint16_t(0x5eed));
     const auto verifyAgility=[&](unsigned kind,unsigned identity,unsigned bonus,const tt::CombatRandom& seed){
         const auto setup=rules.prepareBattle(512,uint16_t(kind),participants(),seed);
         const auto baseline=withoutEnemyTraits.prepareBattle(512,uint16_t(kind),participants(),seed);
@@ -1590,7 +1601,7 @@ void productionTraits(const tt::Content& content){
     };
     bool ordinaryAgility=false,bossAgility=false;
     for(unsigned seed=1;seed<=256&&!(ordinaryAgility&&bossAgility);++seed){
-        const auto sample=tt::CombatRandom::fromRecordedState(seed*257,0);
+        const auto sample=tt::CombatRandom(uint16_t(seed*257));
         ordinaryAgility=ordinaryAgility||verifyAgility(8,22,4,sample); // Flying cats
         bossAgility=bossAgility||verifyAgility(13,27,8,sample);       // Zhang Liao
     }
@@ -1628,7 +1639,7 @@ void productionTraits(const tt::Content& content){
     tt::OriginalBattle battle(content,&playback);
     bool sealedOnOpening=false;
     for(unsigned trial=1;trial<=32&&!sealedOnOpening;++trial){
-        const auto seed=tt::CombatRandom::fromRecordedState(trial*257,0);
+        const auto seed=tt::CombatRandom(uint16_t(trial*257));
         const auto setup=rules.prepareBattle(512,74,participants(),seed);
         battle.beginPrepared(setup,seed);
         for(unsigned frame=0;frame<400&&battle.actionsCompleted==0;++frame){
@@ -1654,10 +1665,10 @@ void structuredSettlementEvents(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=1000000;
         auto setup=h.prepare({{caster,0,false},{ally,1,false}},0x101,fx);
         const uint64_t baseSpellHeal=h.battle.rules.spellAmounts(1,setup.units[0],&setup.party[0],
-            {setup.units[1]},{},false,setup.ruleSet).perTarget.at(0);
+            {setup.units[1]},{},false).perTarget.at(0);
         const uint64_t missing=baseSpellHeal+10;
         setup.units[1].hp=setup.party[1].maxHp-missing;
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x101,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x101)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue healing event check");
         h.run([&]{return h.battle.actionsCompleted==1;});
@@ -1671,7 +1682,7 @@ void structuredSettlementEvents(const tt::Content& content){
         // Zero-bonus when missing HP <= base heal
         auto setupCap=h.prepare({{caster,0,false},{ally,1,false}},0x102,fx);
         setupCap.units[1].hp=setupCap.party[1].maxHp-20;
-        h.battle.beginPrepared(setupCap,tt::CombatRandom::fromRecordedState(0x102,0));
+        h.battle.beginPrepared(setupCap,tt::CombatRandom(uint16_t(0x102)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue capped healing event check");
         h.run([&]{return h.battle.actionsCompleted==1;});
@@ -1696,7 +1707,7 @@ void structuredSettlementEvents(const tt::Content& content){
         // 2a. Guard substitute
         BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=50;
         auto setup=h.prepare({{liubei,0,false},{zhaoyun,1,false}},0x202,fx);
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x202,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x202)));
         h.runOpening();h.pauseAll();h.ready(4);
         h.run([&]{return h.battle.actionsCompleted==1;});
         bool sawGuard=false;
@@ -1707,7 +1718,7 @@ void structuredSettlementEvents(const tt::Content& content){
         // 2b. Miss retry + crit pierce
         fx.attacksAlwaysMiss=true;
         auto setupMiss=h.prepare({{liubei,0,false}},0x203,fx);
-        h.battle.beginPrepared(setupMiss,tt::CombatRandom::fromRecordedState(0x203,0));
+        h.battle.beginPrepared(setupMiss,tt::CombatRandom(uint16_t(0x203)));
         h.runOpening();h.pauseAll();h.allyAttack();
         bool sawRetry=false;
         for(const auto& ev:h.battle.settlementEvents())
@@ -1720,7 +1731,7 @@ void structuredSettlementEvents(const tt::Content& content){
         const uint64_t execStartHp=zhangfei.strength*3;
         setupExec.units[4].hp=execStartHp;
         setupExec.clock.meters[4]=0;
-        h.battle.beginPrepared(setupExec,tt::CombatRandom::fromRecordedState(0x204,0));
+        h.battle.beginPrepared(setupExec,tt::CombatRandom(uint16_t(0x204)));
         h.runOpening();h.pauseAll();h.allyAttack();
         bool sawExec=false;
         for(const auto& ev:h.battle.settlementEvents())
@@ -1744,7 +1755,7 @@ void structuredSettlementEvents(const tt::Content& content){
         setup.traitsFor(4).bind(9509);
         tt::OriginalInventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,5}}});
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x303,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x303)));
         h.battle.bindInventory(bag);
         h.runOpening();h.pauseAll();h.ready(0);
         const auto choices=h.battle.availableCommands(0).items;
@@ -1776,10 +1787,10 @@ void vfx03LiuGuanZhang(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=1000000;
         auto setup=h.prepare({{liubei,0,false},{guanyu,1,false}},0x401,fx);
         const uint64_t baseHeal=h.battle.rules.spellAmounts(1,setup.units[0],&setup.party[0],
-            {setup.units[1]},{},false,setup.ruleSet).perTarget.at(0);
+            {setup.units[1]},{},false).perTarget.at(0);
         const uint64_t missing=baseHeal+15;
         setup.units[1].hp=setup.party[1].maxHp-missing;
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x401,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x401)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue Ren De heal");
         bool sawDualHeal=false;
@@ -1795,7 +1806,7 @@ void vfx03LiuGuanZhang(const tt::Content& content){
         // Zero bonus omitted
         auto setupCap=h.prepare({{liubei,0,false},{guanyu,1,false}},0x402,fx);
         setupCap.units[1].hp=setupCap.party[1].maxHp-20;
-        h.battle.beginPrepared(setupCap,tt::CombatRandom::fromRecordedState(0x402,0));
+        h.battle.beginPrepared(setupCap,tt::CombatRandom(uint16_t(0x402)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,1}}),"Could not queue capped Ren De heal");
         size_t maxPopups=0;
@@ -1817,7 +1828,7 @@ void vfx03LiuGuanZhang(const tt::Content& content){
             BattleFixtureSetup fx;fx.enemyHp=1000000;
             auto setup=h.prepare({{guanyu,0,false}},seed,fx);
             setup.units[4].hp=1; // first hit kills enemy 0, combo must switch to enemy 1
-            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(seed)));
             h.runOpening();h.pauseAll();h.ready(0);
             check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Guan Yu attack");
             bool sawComboPose=false,sawComboAtPos=false;
@@ -1857,7 +1868,7 @@ void vfx03LiuGuanZhang(const tt::Content& content){
             auto zhangfei=h.character(3); // level 5000
             BattleFixtureSetup fx;fx.enemyHp=10000000;
             auto setup=h.prepare({{zhangfei,0,false}},seed,fx);
-            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(seed)));
             h.runOpening();h.pauseAll();h.ready(0);
             check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Zhang Fei attack");
             bool hadVfx=false,hadShake=false,hadDual=false;
@@ -1890,7 +1901,7 @@ void vfx03LiuGuanZhang(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=10000000;fx.enemyDefense=2000000u;
         auto setup=h.prepare({{zhangfei,0,false}},0x505,fx);
         setup.units[4].hp=zhangfei.strength*7;
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x505,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x505)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Zhang Fei execute");
         bool sawFlash=false,sawStrongShake=false,sawBurst=false;
@@ -1929,7 +1940,7 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
             party.push_back({zhaoyun,zhaoSlot,false});
             BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=5000;
             auto setup=h.prepare(party,seed,fx);
-            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(seed,0));
+            h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(seed)));
             h.runOpening();h.pauseAll();h.ready(4);
             bool moved=false,sawGuardFrame=false,sawPopupWhileGuarding=false,sawCounter=false;
             for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
@@ -1967,7 +1978,7 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
         auto zhaoyun=h.character(5);
         BattleFixtureSetup fx;fx.enemyHp=1000000;fx.enemyAttack=50;
         auto setup=h.prepare({{zhaoyun,0,false}},0x601,fx);
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x601,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x601)));
         h.runOpening();h.pauseAll();h.ready(4);
         bool moved=false;
         for(unsigned i=0;i<300&&h.battle.actionsCompleted==0;++i){
@@ -1986,7 +1997,7 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=10000000;
         auto setup=h.prepare({{machao,0,false}},0x701,fx);
         setup.clock.meters[4]=0;
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x701,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x701)));
         h.runOpening();
         h.pauseAll();
         bool sawActive=false,sawAfterimage=false,sawVerticalLeap=false,sawDualPopup=false;
@@ -2035,7 +2046,7 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
             st.traitsFor(4).bind(120);
             st.units[4].ailment.apply(tt::CombatStatus::Poison,3,
                 uint16_t(hs.catalog->statusFrames.at(unsigned(tt::CombatStatus::Poison))));
-            hs.battle.beginPrepared(st,tt::CombatRandom::fromRecordedState(seed,0));
+            hs.battle.beginPrepared(st,tt::CombatRandom(uint16_t(seed)));
             hs.runOpening();hs.pauseAll();hs.ready(0);
             check(hs.battle.command({0,tt::BattleAttack{4}}),"Could not queue Tie Qi attack");
             hs.run([&]{return hs.battle.actionsCompleted==1;});
@@ -2044,7 +2055,9 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
                 const auto sealedImg=hs.battle.render();
                 check(sealedImg.size()==320*224,"Failed to render sealed enemy with poison");
                 hs.battle.state.traitsFor(4).advanceSeal(true,false,99);
-                check(!hs.battle.state.traitsFor(4).sealed(),"Seal did not clear after enemy own action");
+                hs.battle.state.traitsFor(4).advanceSeal(true,false,100);
+                hs.battle.state.traitsFor(4).advanceSeal(true,false,101);
+                check(!hs.battle.state.traitsFor(4).sealed(),"Seal did not clear after 3 enemy own actions");
             }
         }
         check(sawSeal,"Could not observe Tie Qi seal within seed range");
@@ -2072,7 +2085,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         setup.units[0].hp=setup.party[0].maxHp-(baseHeal+25);
         tt::OriginalInventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{healItemId,5}}});
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x801,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x801)));
         h.battle.bindInventory(bag);
         h.runOpening();h.pauseAll();h.ready(0);
         const auto healChoice=h.battle.availableCommands(0).items[1];
@@ -2103,7 +2116,9 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         check(markedImg.size()==320*224,"Failed to render Kan Po 'po' status icon");
         h.ready(4);
         h.run([&]{return h.battle.actionsCompleted==3;});
-        check(!h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark did not expire after enemy action");
+        check(h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark expired on non-casting enemy action");
+        tt::combat_traits::expireTacticMarks(h.battle.state,4);
+        check(!h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark did not expire on enemy cast");
     }
     // 2. Huang Zhong (Lie Gong + Ding Jun): MISS in-place retry clip & critical pierce beam + warm flash.
     {
@@ -2114,7 +2129,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         auto huangzhong=h.character(6);
         BattleFixtureSetup fx;fx.enemyHp=1000000;fx.attacksAlwaysMiss=true;
         auto setup=h.prepare({{huangzhong,0,false}},0x901,fx);
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0x901,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x901)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong miss-retry attack");
         bool sawRetryFrameAtPos=false;
@@ -2136,8 +2151,8 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         auto hz=hc.character(6);
         BattleFixtureSetup fxc;fxc.enemyHp=1000000;
         auto setupC=hc.prepare({{hz,0,false}},0x902,fxc);
-        for(auto& row:hc.catalog->accuracy.critical)std::fill(row.begin(),row.end(),100);
-        hc.battle.beginPrepared(setupC,tt::CombatRandom::fromRecordedState(0x902,0));
+        for(auto& [id,item]:hc.catalog->equipment)item.criticalRate=100;
+        hc.battle.beginPrepared(setupC,tt::CombatRandom(uint16_t(0x902)));
         hc.runOpening();hc.pauseAll();hc.ready(0);
         check(hc.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong crit attack");
         bool sawBeam=false,sawFlash=false;
@@ -2172,7 +2187,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
             if(h.battle.rules.spellAffinity(elemId,probe.units[0],probe.units[4],nullptr)==2)break;
         }
         auto setup=h.prepare({{jiangwei,0,false}},0xa01,fx);
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xa01,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0xa01)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,elemSkill,4}}),"Could not queue Jiang Wei tactic");
         bool sawWeakFlash=false;
@@ -2257,7 +2272,7 @@ void vfx06EnemyTraitsAndInspect(const tt::Content& content){
             auto setup=h.prepare({{liubei1,0,false}},0xb02,fx);
             for(const auto tid:enemyTraits)setup.traitsFor(4).bind(tid);
             if(sealed)setup.traitsFor(4).applySeal(true,1,3);
-            h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xb02,0));
+            h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0xb02)));
             h.runOpening();h.pauseAll();h.ready(0);
             const auto opts=h.battle.availableCommands(0);
             check(std::any_of(opts.tactics.begin(),opts.tactics.end(),[](const auto& t){return t.id==29;}),
@@ -2289,7 +2304,7 @@ void vfx06EnemyTraitsAndInspect(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=100;
         auto setup=h.prepare({{guanyu,0,false}},0xb03,fx);
         setup.traitsFor(4).bind(116);
-        h.battle.beginPrepared(setup,tt::CombatRandom::fromRecordedState(0xb03,0));
+        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0xb03)));
         h.runOpening();h.pauseAll();h.ready(0);
         check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue attack against Wan Qiang enemy");
         bool sawNotice=false;

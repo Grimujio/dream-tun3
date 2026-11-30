@@ -1,6 +1,9 @@
 {
   "schema": 2,
   "name": "关羽",
+  "weapon_types": [
+    "blade"
+  ],
   "initial": {
     "level": 1,
     "equipment": [

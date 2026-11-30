@@ -1,0 +1,8816 @@
+{
+ "schema": 1,
+ "encounters": [
+  {
+   "kind": 0,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 1,
+       "x": 144,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 1,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 1,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 2,
+       "x": 144,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 2,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 1,
+       "x": 136,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 1,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 3,
+       "x": 152,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 2,
+       "x": 144,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 2,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 3,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 3,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 3,
+       "x": 192,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 1,
+       "x": 184,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 3,
+       "x": 152,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 2,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 1,
+       "x": 136,
+       "y": 168,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 1,
+       "x": 184,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 3,
+       "x": 136,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 1,
+   "music": 6,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 4,
+       "x": 136,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 5,
+       "x": 184,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 2,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 4,
+       "x": 144,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 5,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 6,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 3,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 28,
+       "x": 144,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 29,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 30,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 4,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 7,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 7,
+       "x": 152,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 7,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 8,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 8,
+       "x": 136,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 8,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 9,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 9,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 7,
+       "x": 184,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 7,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 9,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 9,
+       "x": 152,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 9,
+       "x": 192,
+       "y": 160,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 7,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 7,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 9,
+       "x": 168,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 9,
+       "x": 200,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 8,
+       "x": 136,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 8,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 8,
+       "x": 192,
+       "y": 160,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 7,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 7,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 8,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 8,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 5,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 11,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 11,
+       "x": 144,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 13,
+       "x": 192,
+       "y": 168,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 12,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 12,
+       "x": 192,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 12,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 11,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 11,
+       "x": 184,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 11,
+       "x": 160,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 13,
+       "x": 168,
+       "y": 216,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 11,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 13,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 13,
+       "x": 168,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 13,
+       "x": 144,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 13,
+       "x": 184,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 13,
+       "x": 144,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 12,
+       "x": 184,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 12,
+       "x": 144,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 13,
+       "x": 176,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 11,
+       "x": 160,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 13,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 13,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 12,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 12,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 6,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 14,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 14,
+       "x": 144,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 14,
+       "x": 208,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 15,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 15,
+       "x": 200,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 15,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 16,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 16,
+       "x": 152,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 16,
+       "x": 200,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 15,
+       "x": 144,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 15,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 15,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 15,
+       "x": 200,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 16,
+       "x": 208,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 16,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 14,
+       "x": 208,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 14,
+       "x": 176,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 16,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 14,
+       "x": 208,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 14,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 14,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 14,
+       "x": 208,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 16,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 16,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 7,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 17,
+       "x": 184,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 17,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 17,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 18,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 18,
+       "x": 144,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 18,
+       "x": 184,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 19,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 19,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 19,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 17,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 17,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 18,
+       "x": 160,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 18,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 18,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 19,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 19,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 19,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 19,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 17,
+       "x": 128,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 17,
+       "x": 192,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 18,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 18,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 18,
+       "x": 160,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 19,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 19,
+       "x": 160,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 19,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 8,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 20,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 20,
+       "x": 216,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 20,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 22,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 22,
+       "x": 136,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 22,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 21,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 21,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 21,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 20,
+       "x": 208,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 20,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 21,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 21,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 21,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 21,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 20,
+       "x": 160,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 20,
+       "x": 208,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 22,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 22,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 22,
+       "x": 136,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 22,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 22,
+       "x": 184,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 21,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 21,
+       "x": 144,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 21,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 21,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 9,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 23,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 10,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 24,
+       "x": 160,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 11,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 25,
+       "x": 160,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 12,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 26,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 13,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 27,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 14,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 31,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 31,
+       "x": 160,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 31,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 32,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 32,
+       "x": 184,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 32,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 33,
+       "x": 200,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 33,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 33,
+       "x": 144,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 34,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 34,
+       "x": 160,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 34,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 33,
+       "x": 200,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 33,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 31,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 31,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 31,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 31,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 34,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 34,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 34,
+       "x": 152,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 34,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 32,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 32,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 32,
+       "x": 184,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 32,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 33,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 33,
+       "x": 144,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 15,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 144,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 35,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 35,
+       "x": 208,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 136,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 35,
+       "x": 208,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 36,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 36,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 35,
+       "x": 160,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 35,
+       "x": 184,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 35,
+       "x": 200,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 36,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 36,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 36,
+       "x": 200,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 35,
+       "x": 168,
+       "y": 200,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 35,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 37,
+       "x": 168,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 136,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 168,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 192,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 35,
+       "x": 176,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 37,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 37,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 16,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 38,
+       "x": 200,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 38,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 38,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 38,
+       "x": 136,
+       "y": 152,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 38,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 38,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 38,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 39,
+       "x": 160,
+       "y": 200,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 38,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 39,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 39,
+       "x": 176,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 39,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 38,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 39,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 39,
+       "x": 136,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 39,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 40,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 40,
+       "x": 176,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 40,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 40,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 40,
+       "x": 136,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 40,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 40,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 39,
+       "x": 184,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 39,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 40,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 40,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 39,
+       "x": 168,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 40,
+       "x": 136,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 40,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 40,
+       "x": 184,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 17,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 41,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 41,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 42,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 176,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 42,
+       "x": 128,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 42,
+       "x": 152,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 42,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 184,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 42,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 42,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 41,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 42,
+       "x": 192,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 42,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 41,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 43,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 43,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 43,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 43,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 43,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 43,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 41,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 43,
+       "x": 136,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 43,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 43,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 43,
+       "x": 136,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 43,
+       "x": 160,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 18,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 44,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 44,
+       "x": 208,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 44,
+       "x": 144,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 44,
+       "x": 200,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 44,
+       "x": 208,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 44,
+       "x": 160,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 45,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 45,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 44,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 44,
+       "x": 144,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 44,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 45,
+       "x": 176,
+       "y": 168,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 44,
+       "x": 144,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 44,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 45,
+       "x": 168,
+       "y": 176,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 44,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 45,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 45,
+       "x": 160,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 45,
+       "x": 184,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 45,
+       "x": 152,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 46,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 46,
+       "x": 184,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 46,
+       "x": 216,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 46,
+       "x": 152,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 46,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 46,
+       "x": 176,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 46,
+       "x": 216,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 45,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 45,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 45,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 46,
+       "x": 184,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 19,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 47,
+       "x": 136,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 47,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 168,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 48,
+       "x": 200,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 47,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 47,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 47,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 47,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 47,
+       "x": 176,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 176,
+       "y": 200,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 47,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 47,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 47,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 192,
+       "y": 200,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 48,
+       "x": 136,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 48,
+       "x": 176,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 208,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 49,
+       "x": 176,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 48,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 48,
+       "x": 208,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 48,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 49,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 49,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 49,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 48,
+       "x": 200,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 48,
+       "x": 160,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 49,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 49,
+       "x": 176,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 20,
+   "music": 6,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 50,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 21,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 51,
+       "x": 128,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 60,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 22,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 52,
+       "x": 144,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 23,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 53,
+       "x": 160,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 24,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 54,
+       "x": 152,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 25,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 55,
+       "x": 152,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 26,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 56,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 27,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 57,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 28,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 58,
+       "x": 128,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 59,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 29,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 8,
+   "formations": []
+  },
+  {
+   "kind": 30,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 61,
+       "x": 144,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 208,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 61,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 61,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 61,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 61,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 61,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 216,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 152,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 63,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 62,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 62,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 62,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 62,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 216,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 62,
+       "x": 128,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 62,
+       "x": 144,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 62,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 63,
+       "x": 192,
+       "y": 200,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 62,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 62,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 63,
+       "x": 208,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 63,
+       "x": 200,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 61,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 64,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 64,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 64,
+       "x": 136,
+       "y": 152,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 31,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 65,
+       "x": 168,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 65,
+       "x": 136,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 65,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 65,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 65,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 66,
+       "x": 160,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 65,
+       "x": 128,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 65,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 66,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 66,
+       "x": 128,
+       "y": 144,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 65,
+       "x": 176,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 65,
+       "x": 144,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 65,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 65,
+       "x": 128,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 67,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 67,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 67,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 66,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 67,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 67,
+       "x": 168,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 66,
+       "x": 168,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 67,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 67,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 66,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 66,
+       "x": 168,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 66,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 32,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 68,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 68,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 68,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 168,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 68,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 68,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 68,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 68,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 68,
+       "x": 128,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 70,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 68,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 68,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 68,
+       "x": 168,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 192,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 69,
+       "x": 144,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 69,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 69,
+       "x": 208,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 69,
+       "x": 208,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 69,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 69,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 69,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 69,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 69,
+       "x": 168,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 69,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 70,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 70,
+       "x": 152,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 70,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 33,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 71,
+       "x": 184,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 71,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 71,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 71,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 72,
+       "x": 176,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 72,
+       "x": 152,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 160,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 72,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 72,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 72,
+       "x": 128,
+       "y": 168,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 176,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 71,
+       "x": 176,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 72,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 72,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 73,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 73,
+       "x": 144,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 73,
+       "x": 200,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 73,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 176,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 71,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 73,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 73,
+       "x": 200,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 73,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 73,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 73,
+       "x": 192,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 71,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 71,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 73,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 73,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 34,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 136,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 74,
+       "x": 168,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 75,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 168,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 75,
+       "x": 200,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 75,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 75,
+       "x": 136,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 75,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 75,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 75,
+       "x": 200,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 184,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 74,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 75,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 75,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 76,
+       "x": 192,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 76,
+       "x": 136,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 76,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 74,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 76,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 76,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 76,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 76,
+       "x": 168,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 76,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 76,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 74,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 76,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 76,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 35,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 77,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 36,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 78,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 79,
+       "x": 136,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 37,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 80,
+       "x": 144,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 38,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 81,
+       "x": 152,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 39,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 82,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 40,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 84,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 84,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 85,
+       "x": 208,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 85,
+       "x": 192,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 84,
+       "x": 128,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 84,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 84,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 85,
+       "x": 192,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 84,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 84,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 84,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 84,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 84,
+       "x": 128,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 84,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 84,
+       "x": 192,
+       "y": 152,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 83,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 83,
+       "x": 200,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 83,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 85,
+       "x": 184,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 83,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 83,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 83,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 83,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 83,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 83,
+       "x": 136,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 85,
+       "x": 128,
+       "y": 216,
+       "load_art": true
+      },
+      {
+       "enemy": 85,
+       "x": 208,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 83,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 85,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 85,
+       "x": 216,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 85,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 41,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 87,
+       "x": 128,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 87,
+       "x": 168,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 86,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 86,
+       "x": 160,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 86,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 86,
+       "x": 168,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 87,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 87,
+       "x": 128,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 87,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 87,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 88,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 88,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 88,
+       "x": 128,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 86,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 86,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 88,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 152,
+       "y": 224,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 86,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 184,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 88,
+       "x": 136,
+       "y": 160,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 86,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 184,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 88,
+       "x": 160,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 88,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 42,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 89,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 89,
+       "x": 152,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 89,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 89,
+       "x": 168,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 89,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 89,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 90,
+       "x": 176,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 90,
+       "x": 176,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 89,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 89,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 89,
+       "x": 176,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 90,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 89,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 89,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 90,
+       "x": 176,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 90,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 90,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 91,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 91,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 91,
+       "x": 200,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 91,
+       "x": 208,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 91,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 91,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 91,
+       "x": 160,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 90,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 90,
+       "x": 176,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 90,
+       "x": 128,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 90,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 90,
+       "x": 128,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 91,
+       "x": 200,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 91,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 43,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 144,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 176,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 128,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 208,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 168,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 136,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 200,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 208,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 44,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 95,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 95,
+       "x": 144,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 95,
+       "x": 200,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 95,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 95,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 95,
+       "x": 144,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 96,
+       "x": 200,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 96,
+       "x": 144,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 95,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 96,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 96,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 96,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 96,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 96,
+       "x": 136,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 96,
+       "x": 152,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 96,
+       "x": 200,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 95,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 97,
+       "x": 136,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 97,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 97,
+       "x": 200,
+       "y": 160,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 97,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 97,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 97,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 95,
+       "x": 184,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 95,
+       "x": 144,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 97,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 97,
+       "x": 200,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 97,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 97,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 97,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 45,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 99,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 168,
+       "y": 232,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 100,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 46,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 102,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 102,
+       "x": 144,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 152,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 144,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 47,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 104,
+       "x": 152,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 48,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 105,
+       "x": 136,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 49,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 106,
+       "x": 152,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 50,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 107,
+       "x": 152,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 51,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 108,
+       "x": 128,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 109,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 52,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 110,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 53,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 111,
+       "x": 144,
+       "y": 152,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 54,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 112,
+       "x": 144,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 55,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 144,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 176,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 92,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 92,
+       "x": 128,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 92,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 208,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 168,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 136,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 200,
+       "y": 184,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 93,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 93,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 93,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 144,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 94,
+       "x": 176,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 94,
+       "x": 208,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 56,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 99,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 168,
+       "y": 232,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 100,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 57,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 99,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 168,
+       "y": 232,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 100,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 58,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 99,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 168,
+       "y": 232,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 100,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 59,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 98,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 98,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 98,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 99,
+       "x": 160,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 168,
+       "y": 232,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 100,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 100,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 99,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 99,
+       "x": 136,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 100,
+       "x": 176,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 60,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 184,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 102,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 102,
+       "x": 144,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 101,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 152,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 160,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 101,
+       "x": 144,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 101,
+       "x": 192,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 103,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 103,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 61,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 115,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 115,
+       "x": 128,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 113,
+       "x": 208,
+       "y": 132,
+       "load_art": true
+      },
+      {
+       "enemy": 113,
+       "x": 192,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 115,
+       "x": 128,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 115,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 115,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 113,
+       "x": 192,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 115,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 115,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 115,
+       "x": 136,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 115,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 115,
+       "x": 128,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 115,
+       "x": 152,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 115,
+       "x": 192,
+       "y": 152,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 114,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 114,
+       "x": 200,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 114,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 113,
+       "x": 184,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 114,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 114,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 114,
+       "x": 136,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 114,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 114,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 114,
+       "x": 136,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 113,
+       "x": 128,
+       "y": 216,
+       "load_art": true
+      },
+      {
+       "enemy": 113,
+       "x": 208,
+       "y": 208,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 114,
+       "x": 136,
+       "y": 176,
+       "load_art": true
+      },
+      {
+       "enemy": 113,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 113,
+       "x": 216,
+       "y": 152,
+       "load_art": false
+      },
+      {
+       "enemy": 113,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 62,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 117,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 117,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 117,
+       "x": 192,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 117,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      },
+      {
+       "enemy": 116,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 116,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 117,
+       "x": 152,
+       "y": 208,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 116,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 117,
+       "x": 192,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 117,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 116,
+       "x": 160,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 117,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 117,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 118,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 118,
+       "x": 200,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 118,
+       "x": 128,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 118,
+       "x": 184,
+       "y": 176,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 116,
+       "x": 152,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 118,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 118,
+       "x": 192,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 116,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 118,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 118,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 116,
+       "x": 152,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 118,
+       "x": 200,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 118,
+       "x": 136,
+       "y": 160,
+       "load_art": false
+      },
+      {
+       "enemy": 118,
+       "x": 168,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 63,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 136,
+       "y": 168,
+       "load_art": true
+      },
+      {
+       "enemy": 119,
+       "x": 176,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 120,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 120,
+       "x": 136,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 120,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 120,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 120,
+       "x": 128,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 120,
+       "x": 160,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 120,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 176,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 119,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 120,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 120,
+       "x": 144,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 121,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 136,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 128,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 160,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 152,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 128,
+       "y": 152,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 119,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 136,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 119,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 136,
+       "y": 152,
+       "load_art": true
+      },
+      {
+       "enemy": 121,
+       "x": 184,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 121,
+       "x": 152,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 64,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 122,
+       "x": 176,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 123,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 123,
+       "x": 128,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 123,
+       "x": 192,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 123,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 123,
+       "x": 192,
+       "y": 168,
+       "load_art": false
+      },
+      {
+       "enemy": 123,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 123,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 123,
+       "x": 144,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 144,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 124,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 124,
+       "x": 160,
+       "y": 136,
+       "load_art": false
+      },
+      {
+       "enemy": 124,
+       "x": 192,
+       "y": 136,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 124,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 124,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 124,
+       "x": 152,
+       "y": 176,
+       "load_art": false
+      },
+      {
+       "enemy": 124,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 122,
+       "x": 176,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 124,
+       "x": 128,
+       "y": 184,
+       "load_art": true
+      },
+      {
+       "enemy": 124,
+       "x": 168,
+       "y": 184,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 122,
+       "x": 128,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 122,
+       "x": 176,
+       "y": 184,
+       "load_art": false
+      },
+      {
+       "enemy": 124,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 124,
+       "x": 184,
+       "y": 128,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 65,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 128,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 126,
+       "x": 184,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 128,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 152,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 160,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 66,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 128,
+       "x": 152,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 67,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 129,
+       "x": 176,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 130,
+       "x": 136,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 68,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 131,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 69,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 132,
+       "x": 144,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 70,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 133,
+       "x": 128,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 71,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 134,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 72,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 135,
+       "x": 144,
+       "y": 144,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 73,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 136,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 137,
+       "x": 144,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 74,
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 138,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": 75,
+   "music": 6,
+   "can_escape": true,
+   "choice_count": 8,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 168,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 128,
+       "y": 144,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 144,
+       "y": 200,
+       "load_art": false
+      },
+      {
+       "enemy": 126,
+       "x": 184,
+       "y": 192,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 1,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 136,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 168,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 192,
+       "y": 128,
+       "load_art": false
+      },
+      {
+       "enemy": 125,
+       "x": 160,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 2,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 136,
+       "y": 192,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 168,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 3,
+     "members": [
+      {
+       "enemy": 125,
+       "x": 128,
+       "y": 160,
+       "load_art": true
+      },
+      {
+       "enemy": 125,
+       "x": 152,
+       "y": 216,
+       "load_art": false
+      },
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 160,
+       "load_art": true
+      }
+     ]
+    },
+    {
+     "choice": 4,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 160,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 136,
+       "y": 200,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 5,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 160,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 208,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 160,
+       "y": 208,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 192,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 6,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 192,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 126,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 200,
+       "load_art": false
+      }
+     ]
+    },
+    {
+     "choice": 7,
+     "members": [
+      {
+       "enemy": 126,
+       "x": 184,
+       "y": 128,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 128,
+       "y": 136,
+       "load_art": true
+      },
+      {
+       "enemy": 127,
+       "x": 136,
+       "y": 192,
+       "load_art": false
+      },
+      {
+       "enemy": 127,
+       "x": 184,
+       "y": 216,
+       "load_art": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "map_encounters": {
+  "0": 4,
+  "256": 0,
+  "257": 0,
+  "258": 0,
+  "259": 0,
+  "260": 5,
+  "261": 5,
+  "262": 6,
+  "512": 0,
+  "513": 0,
+  "514": 0,
+  "515": 0,
+  "768": 5,
+  "769": 5,
+  "770": 6,
+  "771": 6,
+  "772": 0,
+  "773": 7,
+  "774": 7,
+  "775": 0,
+  "1024": 5,
+  "1025": 5,
+  "1026": 6,
+  "1027": 6,
+  "1028": 0,
+  "1029": 7,
+  "1030": 7,
+  "1280": 8,
+  "1281": 8,
+  "1282": 8,
+  "1283": 8,
+  "1284": 0,
+  "1285": 0,
+  "1286": 15,
+  "1536": 8,
+  "1537": 8,
+  "1538": 8,
+  "1539": 8,
+  "1540": 0,
+  "1541": 0,
+  "1542": 15,
+  "1543": 15,
+  "1792": 8,
+  "1793": 8,
+  "1794": 8,
+  "1795": 8,
+  "1796": 0,
+  "1797": 0,
+  "1798": 15,
+  "1799": 15,
+  "1800": 15,
+  "2048": 8,
+  "2049": 8,
+  "2050": 8,
+  "2051": 8,
+  "2052": 0,
+  "2053": 0,
+  "2304": 8,
+  "2305": 8,
+  "2306": 8,
+  "2307": 8,
+  "2308": 0,
+  "2560": 15,
+  "2561": 15,
+  "2562": 15,
+  "2816": 15,
+  "2817": 15,
+  "2818": 15,
+  "2819": 15,
+  "2820": 15,
+  "2821": 15,
+  "2822": 15,
+  "3072": 15,
+  "3073": 15,
+  "3074": 15,
+  "3075": 15,
+  "3076": 15,
+  "3077": 15,
+  "3328": 15,
+  "3329": 15,
+  "3330": 15,
+  "3331": 15,
+  "3332": 15,
+  "3333": 15,
+  "3334": 15,
+  "3335": 15,
+  "3336": 0,
+  "3584": 16,
+  "3585": 0,
+  "3840": 18,
+  "3841": 0,
+  "3842": 18,
+  "3843": 18,
+  "3844": 0,
+  "3845": 18,
+  "3846": 18,
+  "3847": 18,
+  "3848": 18,
+  "4096": 17,
+  "4097": 17,
+  "4098": 0,
+  "4099": 0,
+  "4352": 19,
+  "4353": 19,
+  "4354": 19,
+  "4355": 0,
+  "4356": 0,
+  "4608": 32,
+  "4609": 32,
+  "4610": 32,
+  "4611": 0,
+  "4612": 33,
+  "4613": 33,
+  "4614": 0,
+  "4615": 33,
+  "4864": 32,
+  "4865": 32,
+  "4866": 32,
+  "4867": 0,
+  "4868": 33,
+  "4869": 33,
+  "5120": 32,
+  "5121": 32,
+  "5122": 32,
+  "5123": 0,
+  "5124": 33,
+  "5376": 32,
+  "5377": 32,
+  "5378": 32,
+  "5379": 0,
+  "5632": 33,
+  "5633": 33,
+  "5634": 0,
+  "5635": 33,
+  "5888": 31,
+  "5889": 31,
+  "5890": 31,
+  "5891": 0,
+  "6144": 34,
+  "6145": 0,
+  "6146": 0,
+  "6400": 0,
+  "6401": 0,
+  "6402": 0,
+  "6403": 42,
+  "6404": 42,
+  "6656": 0,
+  "6657": 0,
+  "6658": 0,
+  "6659": 42,
+  "6660": 42,
+  "6661": 0,
+  "6912": 0,
+  "6913": 0,
+  "6914": 0,
+  "6915": 42,
+  "6916": 42,
+  "6917": 0,
+  "6918": 55,
+  "7168": 0,
+  "7169": 0,
+  "7170": 0,
+  "7171": 42,
+  "7172": 42,
+  "7424": 0,
+  "7425": 0,
+  "7426": 0,
+  "7427": 42,
+  "7428": 42,
+  "7680": 55,
+  "7681": 43,
+  "7682": 43,
+  "7683": 43,
+  "7684": 43,
+  "7685": 43,
+  "7686": 43,
+  "7687": 43,
+  "7936": 44,
+  "7937": 44,
+  "7938": 44,
+  "7939": 0,
+  "8192": 45,
+  "8193": 59,
+  "8194": 59,
+  "8195": 58,
+  "8196": 56,
+  "8197": 0,
+  "8198": 0,
+  "8199": 57,
+  "8200": 57,
+  "8448": 41,
+  "8449": 41,
+  "8450": 41,
+  "8451": 41,
+  "8452": 41,
+  "8453": 41,
+  "8454": 41,
+  "8455": 0,
+  "8456": 0,
+  "8704": 60,
+  "8705": 60,
+  "8706": 60,
+  "8707": 46,
+  "8708": 46,
+  "8709": 0,
+  "8960": 62,
+  "8961": 62,
+  "8962": 62,
+  "8963": 62,
+  "8964": 62,
+  "8965": 62,
+  "8966": 62,
+  "9216": 62,
+  "9217": 62,
+  "9218": 62,
+  "9219": 62,
+  "9220": 62,
+  "9221": 62,
+  "9472": 62,
+  "9473": 62,
+  "9474": 62,
+  "9475": 62,
+  "9476": 62,
+  "9728": 62,
+  "9729": 62,
+  "9730": 62,
+  "9731": 62,
+  "9732": 62,
+  "9733": 62,
+  "9984": 62,
+  "9985": 62,
+  "9986": 62,
+  "9987": 62,
+  "9988": 62,
+  "9989": 62,
+  "9990": 62,
+  "9991": 62,
+  "9992": 0,
+  "10240": 63,
+  "10241": 63,
+  "10242": 63,
+  "10243": 0,
+  "10244": 0,
+  "10245": 63,
+  "10246": 63,
+  "10247": 63,
+  "10248": 63,
+  "10249": 63,
+  "10250": 63,
+  "10251": 63,
+  "10252": 63,
+  "10496": 65,
+  "10497": 75,
+  "10498": 75,
+  "10499": 75,
+  "10500": 75,
+  "10501": 75,
+  "10502": 75,
+  "10503": 75,
+  "10752": 0,
+  "10753": 64
+ }
+}

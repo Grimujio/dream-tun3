@@ -65,8 +65,15 @@ void WorldSession::updateNpcRoaming(){
             ||(position.y<top&&y>position.y)||(position.y>bottom&&y<position.y);
         bool blocked=outside&&!returning;
         if(!blocked){
-            const auto tile=terrainCell(x/32,y/32);
-            blocked=!tile||!tile->walkable();
+            if(x<0||y<0)blocked=true;
+            else{
+                const int leftCell=x/32,rightCell=(x+31)/32,topCell=y/32,bottomCell=(y+31)/32;
+                for(int cy=topCell;cy<=bottomCell&&!blocked;++cy)
+                    for(int cx=leftCell;cx<=rightCell&&!blocked;++cx){
+                        const auto tile=terrainCell(cx,cy);
+                        if(!tile||!tile->walkable())blocked=true;
+                    }
+            }
         }
         if(!blocked)for(const auto& other:actors){
             if(other.name==name||other.visibility==SceneActorVisibility::Hidden)continue;

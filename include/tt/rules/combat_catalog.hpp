@@ -29,16 +29,22 @@ struct SkillDefinition {
     std::optional<unsigned> curedStatus;
     bool fullRevival=false;
 };
+struct EnemyAiWeights {
+    unsigned attack=100,wait=0,escape=0,cast=0;
+};
+struct EffectChanceFormula {
+    unsigned basePercent=50,bandStepPercent=5,penaltyStepPercent=5,minPercent=5,maxPercent=100;
+};
 struct EnemyDefinition {
     unsigned id=0,hp=0,maxMp=0,attack=0,defense=0,intelligence=0,speed=0,level=0,element=0;
-    unsigned hitGroup=0,criticalGroup=0,aiGroup=0,goldReward=0,xpReward=0;
+    unsigned hitRate=0,criticalRate=0,goldReward=0,xpReward=0;
+    EnemyAiWeights ai;
     std::vector<unsigned> skills;
     EnemyCategory category=EnemyCategory::Normal;
 };
 struct EquipmentBattleDefinition {
     int attack=0,defense=0,intelligence=0,speed=0;
-    int bonusAttack=0,bonusDefense=0,bonusIntelligence=0,bonusSpeed=0;
-    unsigned periodReduction=0,element=0,weaponElement=0,spellElement=0,halfElement=0,hitGroup=0,criticalGroup=0;
+    unsigned periodReduction=0,element=0,hitRate=0,criticalRate=0;
     EquipmentPassive passive=EquipmentPassive::None;
     unsigned rate=0;
 };
@@ -62,17 +68,16 @@ struct OriginalCombatCatalog {
     std::vector<EnemyDefinition> enemies;
     std::vector<SkillDefinition> skills;
     std::map<unsigned,EquipmentBattleDefinition> equipment;
-    std::vector<BattleItemDefinition> items;
+    std::map<unsigned,BattleItemDefinition> items;
     std::vector<EnemyFormation> formations;
     std::map<std::pair<unsigned,unsigned>,size_t> formationIndex;
     std::map<unsigned,unsigned> mapKinds;
     CombatProbabilityTables accuracy;
-    std::vector<std::vector<EnemyDecision>> enemyDecisions;
-    std::vector<std::vector<unsigned>> elementalDefense,recoveryRows,effectScores;
-    std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,effectThresholds,statusFrames;
+    EffectChanceFormula effectChance;
+    std::vector<std::vector<unsigned>> elementalDefense,recoveryRows;
+    std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,statusFrames;
     std::vector<unsigned> formationChoices,escapeAllowed;
     std::vector<MusicId> battleMusic;
-    unsigned maxDefenseGap=65535;
     // Battle preparation resolves bindings from these definitions.
     std::vector<TraitDefinition> traits;
     std::map<unsigned,std::vector<CharacterTraitBinding>> characterTraits;

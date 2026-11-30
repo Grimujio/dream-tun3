@@ -16,8 +16,9 @@ Economy::Economy(const Content& content){
     const auto data=ResourceBundle(content).json("economy.json");
     if(data.at("schema")!=1)throw std::runtime_error("Invalid economy schema");
     text=data.at("labels");
-    const auto inventory=ResourceBundle(content).json("original_inventory.json");
-    shopShelves=inventory.at("shops").get<decltype(shopShelves)>();
+    const auto shops=ResourceBundle(content).json("shops.json");
+    if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");
+    shopShelves=shops.at("shops").get<decltype(shopShelves)>();
     for(const auto& row:data.at("recipes")){
         CraftRecipe recipe;recipe.id=row.at("id");recipe.product=amount(row.at("product"));recipe.gold=row.at("gold");
         for(const auto& material:row.at("materials"))recipe.materials.push_back(amount(material));

@@ -23,9 +23,9 @@ int main(int argc,char** argv){try{
     const auto output=tt::fs::u8path(argv[3]);
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",definition);
     auto defeatDefinition=definition;
-    auto combat=tt::ResourceBundle(source).json("original_combat.json");
-    for(auto& enemy:combat.at("enemies")){enemy["attack"]=30000;enemy["hp"]=1000000000000ull;}
-    defeatDefinition["resources"]["original_combat.json"]=combat;
+    auto enemiesDoc=tt::ResourceBundle(source).json("enemies.json");
+    for(auto& enemy:enemiesDoc.at("enemies")){enemy["attack"]=30000;enemy["hp"]=1000000000000ull;}
+    defeatDefinition["resources"]["enemies.json"]=enemiesDoc;
     const auto defeatRoot=tt::test::sourceFixtureBundle(source,output/"defeat-content",defeatDefinition);
     const auto originalNodes=tt::ResourceBundle(source).json("original_events.json").at("nodes");
     tt::Content content(root),defeatContent(defeatRoot);

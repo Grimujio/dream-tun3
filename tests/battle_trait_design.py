@@ -181,7 +181,7 @@ def expected_document(root):
         enemy_traits[design_id] = definition
 
     enemy_rows = read_table("enemy_assignments_138.csv")
-    source_enemies = read_json(assets / "documents/json/original_combat.json")["enemies"]
+    source_enemies = read_json(assets / "enemies/enemies.json")["enemies"]
     enemies_by_id = {str(enemy["id"]): enemy for enemy in source_enemies}
     categories = {"普通怪物": "normal", "BOSS": "boss", "剧情特殊": "story_special"}
     stats = {"等级": "level", "HP": "hp", "MP": "mp", "攻击": "attack", "防御": "defense",

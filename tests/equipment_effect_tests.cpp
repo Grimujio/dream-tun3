@@ -11,13 +11,16 @@ void openMenu(tt::WorldSession& world){world.step(tt::InputAction::Menu);}
 void menuKey(tt::WorldSession& world,tt::InputAction key){world.step(tt::InputActions{});world.step(key);}
 const tt::MenuState& menuState(const tt::WorldSession& world){return world.fieldInteraction().menuState();}
 void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
+    auto signedCatalog=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+    signedCatalog->equipment.at(49).intelligence=-1;
+    const tt::OriginalCombatRules signedRules(signedCatalog);
     auto character=rules.createCharacter(1);
-    character.equipment={};character.equipment[0]=7;
+    character.equipment={};character.equipment[0]=49;
     character.maxHp=65500;character.maxMp=65000;
     character.intelligence=0;
     tt::CombatUnit unit;unit.ally=unit.active=true;
-    check(rules.equipmentStats(character).intelligence==-1,"Encoded equipment intelligence lost its sign");
-    check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==49,"Signed equipment changed healing potency");
+    check(signedRules.equipmentStats(character).intelligence==-1,"Encoded equipment intelligence lost its sign");
+    check(signedRules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==49,"Signed equipment changed healing potency");
     character.equipment={};character.intelligence=17;
     check(rules.spellAmounts(4,unit,&character,{unit,unit,unit},{}).perTarget.front()==55,"Group healing no longer rounds down");
     unit.hp=65400;
@@ -25,17 +28,17 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     check(unit.hp==65500,"Healing ignored its maximum");
     unit.hp=65400;
     rules.settle(unit,&character,300,tt::CombatChange::HealHp);
-    check(unit.hp==164,"Wrapped healing sum did not preserve its source behavior");
+    check(unit.hp==65500,"Healing above 65535 did not clamp cleanly to maximum HP");
     unit.mp=7;
     rules.settle(unit,&character,8,tt::CombatChange::DamageMp);
     check(unit.mp==0,"Mana damage underflow restored mana");
     unit.mp=60000;
     rules.settle(unit,&character,2000,tt::CombatChange::DamageMp);
-    check(unit.mp==0,"Signed mana remainder changed above the signed limit");
+    check(unit.mp==58000,"Mana subtraction did not use clean 64-bit arithmetic");
     unit.hp=10000;
     character.recoveryCarry=10;
     rules.settle(unit,&character,6553,tt::CombatChange::DamageHp);
-    check(character.recoveryQueue==0&&character.recoveryCarry==4,"Recovery carry changed at the rollover boundary");
+    check(character.recoveryQueue==33,"Large damage did not fill recovery queue cleanly without 16-bit rollover");
     tt::AttackScratch attack;attack.hit=true;attack.power=65535;
     tt::CombatRandom random{};
     rules.damage(unit,&character,random.attack(),attack);
@@ -44,7 +47,6 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==1250,"Healing was truncated");
     tt::CombatUnit spellTarget;spellTarget.active=true;spellTarget.enemyId=1;
     check(rules.spellAmounts(30,unit,&character,{spellTarget},{}).perTarget.front()==1213,"Spell damage was truncated");
-    const auto extended=tt::CombatRuleSet::ExtendedProgression;
     auto veteran=rules.createCharacter(8,10000);
     veteran.equipment={};
     tt::CombatUnit veteranUnit;veteranUnit.ally=veteranUnit.active=true;
@@ -52,28 +54,25 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     const auto originalHp=veteranUnit.hp;
     tt::CombatUnit defender;defender.active=true;defender.enemyId=1;
     tt::AttackScratch strong;strong.hit=true;strong.power=80000;
-    rules.damage(defender,nullptr,random.attack(),strong,0,extended);
+    rules.damage(defender,nullptr,random.attack(),strong,0);
     check(strong.damage>UINT16_MAX,"Extended physical damage narrowed before settlement");
-    const auto healing=rules.spellAmounts(1,veteranUnit,&veteran,{veteranUnit},{},false,extended).perTarget.front();
+    const auto healing=rules.spellAmounts(1,veteranUnit,&veteran,{veteranUnit},{},false).perTarget.front();
     check(healing>UINT16_MAX,"Extended healing narrowed or kept the 999 cap");
-    rules.settle(veteranUnit,&veteran,healing,tt::CombatChange::HealHp,extended);
+    rules.settle(veteranUnit,&veteran,healing,tt::CombatChange::HealHp);
     check(veteranUnit.hp==veteran.maxHp&&veteranUnit.hp>originalHp,"Extended healing could not reach maximum HP");
-    rules.settle(veteranUnit,&veteran,70000,tt::CombatChange::DamageMp,extended);
+    rules.settle(veteranUnit,&veteran,70000,tt::CombatChange::DamageMp);
     check(veteranUnit.mp==veteran.maxMp-70000,"Extended mana loss narrowed during settlement");
     check(rules.specialSkills(veteran)==rules.specialSkills(rules.createCharacter(8,99)),"Extended level lost existing special moves");
     auto battle=rules.prepareBattle(512,0,{{character,0,false}},{});
-    // Exercise an enemy ID band beyond the chance table without changing the
-    // authored target's HP or enemy database entry.
+    // Verify high enemy ID band resolves cleanly through the percentage formula without crashing.
     battle.units[4].enemyId=100;
     battle.units[4].hp=20;
     const auto& skills=rules.definitions().skills;
     unsigned skill=0;
     while(skill<skills.size()&&skills.at(skill).operation!=tt::SkillOperation::Assassinate)++skill;
     check(skill<skills.size(),"Assassination skill missing");
-    bool rejected=false;
-    try{rules.resolveSkill(battle,0,skill,{4},{});}
-    catch(const std::runtime_error& error){rejected=std::string(error.what())=="Effect chance band outside source table";}
-    check(rejected,"Assassination read beyond the source chance table");
+    const auto assn=rules.resolveSkill(battle,0,skill,{4},{});
+    check(!assn.changes.empty()||!assn.misses.empty(),"Assassination formula produced no outcome");
 }
 void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalCombatRules& rules){
     tt::OriginalInventory inventory(content);
@@ -112,6 +111,9 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
         }
     }
     if(!oppositeSamples)throw std::runtime_error("No actor-specific equipment compatibility sample was found");
+    // Verify Ma Chao (7) uses blades and Huang Zhong (6) uses bows.
+    check(inventory.eligible(7,0,113)&&!inventory.eligible(7,0,81),"Ma Chao weapon_types must allow blade and reject bow");
+    check(inventory.eligible(6,0,81)&&!inventory.eligible(6,0,113),"Huang Zhong weapon_types must allow bow and reject blade");
 }
 void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRules& rules){
     auto character=rules.createCharacter(1);character.equipment={};

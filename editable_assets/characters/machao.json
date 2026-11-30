@@ -1,10 +1,13 @@
 {
   "schema": 2,
   "name": "马超",
+  "weapon_types": [
+    "blade"
+  ],
   "initial": {
-    "level": 40,
+    "level": 55,
     "equipment": [
-      81,
+      113,
       177,
       241,
       289,

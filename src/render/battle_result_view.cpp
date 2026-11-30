@@ -6,9 +6,8 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
     currentLoot=reward;
     const ResourceBundle resources(content);
     const auto labels=resources.json("economy.json").at("labels");
-    const auto names=resources.json("original_interface.json").at("item_names");
     Json glyphs=labels.at(reward.received?"received":"pending");
-    for(const auto& glyph:names.at(reward.item.item))glyphs.push_back(glyph);
+    for(const auto& glyph:itemNameGlyphs.at(reward.item.item))glyphs.push_back(glyph);
     for(unsigned i=0;i<15;++i)loadNameGlyph(i<glyphs.size()?glyphs.at(i).get<unsigned>():0x13000u,0x41b+i*4,2,11);
     // Two standard 8px ASCII glyphs share one cell, keeping a full uint32 count visible.
     const auto quantity="x"+std::to_string(reward.item.quantity);
@@ -38,7 +37,7 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
         const auto& digits=definitions.at("presentation").at("reward_digits");unsigned tile=notice==BattleNotice::Experience?0x443:0x43f;
         const auto decimal=std::to_string(value);for(char digit:decimal){unsigned from=unsigned(digit-'0')*64;for(unsigned i=0;i<32;++i){atlas[tile*32+i]=digits.at(from+i);atlas[(tile+2)*32+i]=digits.at(from+32+i);}if(!(tile&1))tile+=2;++tile;}
     }
-    if(notice==BattleNotice::Learned){const auto& name=definitions.at("presentation").at("skill_names").at(skill);for(unsigned i=0;i<4;++i)loadNameGlyph(name.at(i),0x437+i*4,4,11);}
+    if(notice==BattleNotice::Learned){const auto& name=skillNameGlyphs.at(skill);for(unsigned i=0;i<4;++i)loadNameGlyph(name.at(i),0x437+i*4,4,11);}
     bannerKind=notice==BattleNotice::Defeat||notice==BattleNotice::Escaped?2:
         notice==BattleNotice::EscapeAttempt||notice==BattleNotice::EscapeFailed?(enemy?1:0):notice==BattleNotice::EnemyDeparture?1:3;
 }

@@ -19,7 +19,8 @@ public:
     explicit WorldView(const Content& content);
     std::vector<uint32_t> render(const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
     std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options);
-    void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
+    void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
+                    std::vector<int>* actorDepth=nullptr);
     static std::array<uint16_t,64> palette(const Scene& scene);
 private:
     std::shared_ptr<const OriginalCharacterResources> resources;

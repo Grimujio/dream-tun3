@@ -57,7 +57,7 @@ int main(int argc,char** argv){try{
     for(const auto pair: {std::pair<unsigned,unsigned>{341,341},{342,342},{341,342},{342,341}}){
         const auto character=dressed(pair.first,pair.second);auto control=base;
         control.defense+=unsigned(rules.equipmentStats(character).defense-without.defense);
-        auto a=tt::CombatRandom::fromRecordedState(19*256+23,0),b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.hit=expected.hit=true;actual.power=expected.power=200;
+        tt::CombatRandom a(19*256+23),b=a;auto u=unit,v=unit;tt::AttackScratch actual,expected;actual.hit=expected.hit=true;actual.power=expected.power=200;
         rules.damage(u,&character,a.attack(),actual);rules.damage(v,&control,b.attack(),expected);
         check(actual.damage==expected.damage,"Damage kernel omitted accessory defense");
     }

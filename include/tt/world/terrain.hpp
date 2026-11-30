@@ -32,7 +32,7 @@ private:
 
 class MapTerrain {
 public:
-    static constexpr size_t workspaceSize=4096;
+    static constexpr size_t workspaceSize=8192;
     MapTerrain()=default;
     MapTerrain(int width,int height,std::vector<uint8_t> attributes,MapTriggers triggers={});
     bool valid() const {return !cells.empty();}

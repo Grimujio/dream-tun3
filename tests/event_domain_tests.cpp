@@ -438,7 +438,9 @@ int main(int argc,char** argv){try{
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","shop"},{"shop","shop_000"}});
     check(world->interaction().kind==tt::WorldInteractionKind::Shop&&!world->canSave(),"Shop did not hold a stable-save gate");
     auto tap=[&](tt::InputAction key){world->step(tt::InputActions{});world->step(key);};
-    const auto inventory=resources.json("original_inventory.json");const unsigned item=inventory.at("shops").at("shop_000").at(0),price=inventory.at("prices").at(item);
+    const unsigned item=resources.json("shops.json").at("shops").at("shop_000").at(0);
+    unsigned price=0;
+    for(const auto& row:resources.json("items.json").at("items"))if(row.at("id").get<unsigned>()==item){price=row.at("price").get<unsigned>();break;}
     const auto gold=world->observe().at("gold").get<unsigned>();
     tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);tap(tt::InputAction::East);tap(tt::InputAction::Confirm);
     check(Access::quantity(*world,item)==1&&world->observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");

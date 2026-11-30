@@ -16,29 +16,44 @@ def encode_reward(row):
     return result
 
 
-def validate_item(identity,inventory):
-    definitions=inventory.get('item_definitions')
-    if not isinstance(definitions,dict):raise ValueError('Missing item definition directory')
-    number(identity,65535,1)
-    if str(identity) not in definitions:raise ValueError('Unregistered reward item')
+def item_ids(items_doc):
+    rows = items_doc.get('items') if isinstance(items_doc, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError('Missing item definition directory')
+    return {row['id'] for row in rows}
 
 
-def validate_rewards(source,inventory):
-    for identity in source.get('items',{}).values():validate_item(identity,inventory)
-    rewards=source.get('rewards',{})
-    if not isinstance(rewards,dict):raise ValueError('Expected reward declarations')
-    for alias,row in rewards.items():
+def validate_item(identity, items_doc):
+    known = item_ids(items_doc)
+    number(identity, 65535, 1)
+    if identity not in known:
+        raise ValueError('Unregistered reward item')
+
+
+def validate_rewards(source, inventory, items_doc, skills_doc):
+    for identity in source.get('items', {}).values():
+        validate_item(identity, items_doc)
+    learnable_tactics = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
+    rewards = source.get('rewards', {})
+    if not isinstance(rewards, dict):
+        raise ValueError('Expected reward declarations')
+    for alias, row in rewards.items():
         name(alias)
-        if not isinstance(row,dict):raise ValueError('Reward declaration must be an object')
-        fields(row,('kind','id'),('amount',))
-        if row['kind']=='item':
-            validate_item(row['id'],inventory)
-        elif row['kind']=='cash':
+        if not isinstance(row, dict):
+            raise ValueError('Reward declaration must be an object')
+        fields(row, ('kind', 'id'), ('amount',))
+        if row['kind'] == 'item':
+            validate_item(row['id'], items_doc)
+        elif row['kind'] == 'cash':
             if 'cash_rewards' in inventory:
-                identity=number(row['id'],len(inventory['cash_rewards'])-1)
-                row['amount']=inventory['cash_rewards'][identity]
-            else:number(row['amount'],9999999)
-        elif row['kind']=='tactic':number(row['id'],len(inventory['tactic_names'])-1,1)
+                identity = number(row['id'], len(inventory['cash_rewards']) - 1)
+                row['amount'] = inventory['cash_rewards'][identity]
+            else:
+                number(row['amount'], 9999999)
+        elif row['kind'] == 'tactic':
+            tid = number(row['id'], 255, 1)
+            if tid not in learnable_tactics:
+                raise ValueError('Unregistered or non-learnable reward tactic')
         encode_reward(row)
 
 

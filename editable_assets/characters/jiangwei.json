@@ -1,8 +1,11 @@
 {
   "schema": 2,
   "name": "姜维",
+  "weapon_types": [
+    "spear"
+  ],
   "initial": {
-    "level": 50,
+    "level": 65,
     "equipment": [
       145,
       177,

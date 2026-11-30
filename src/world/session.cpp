@@ -29,7 +29,9 @@ InventoryResult WorldSession::sellToMerchant(InventoryEntryReference reference,u
     if(!quantity)return InventoryResult::InvalidQuantity;
     const auto entry=inventory.entry(reference);
     if(!entry||quantity>inventory.sellCapacity(reference))return InventoryResult::MissingItems;
-    const auto proceeds=uint64_t(inventory.items().at(entry->item).price/2)*quantity;
+    const auto& sellPrice=inventory.items().at(entry->item).sellPrice;
+    if(!sellPrice)return InventoryResult::InvalidItem;
+    const auto proceeds=uint64_t(*sellPrice)*quantity;
     if(gold>9999999u||proceeds>9999999u-gold)return InventoryResult::GoldLimit;
     const auto result=inventory.removeForSale(reference,quantity);
     if(result==InventoryResult::Success)gold+=unsigned(proceeds);

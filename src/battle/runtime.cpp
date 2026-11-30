@@ -253,8 +253,7 @@ void OriginalBattle::resolvePendingSkill(){
     std::optional<uint64_t> itemPower;
     if(pending.fromItem&&caster.ally&&skill.operation==SkillOperation::ElementalDamage){
         const auto& character=state.party[pending.actor];
-        const auto intelligence=combat_arithmetic::adjusted(character.intelligence,rules.equipmentStats(character).intelligence,
-                                                            state.ruleSet);
+        const auto intelligence=combat_arithmetic::adjusted(character.intelligence,rules.equipmentStats(character).intelligence);
         itemPower=combat_traits::itemAttackPower(state,rules.definitions(),random,pending.actor,elapsed,
                                                 skill.offensivePower,intelligence);
     }
@@ -366,7 +365,7 @@ void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsign
             recordSettlementEvent(EnemyTraitTriggerEvent{applied.target,surviveTraitId});
     }
     if(applied.kind==CombatChange::DamageHp)view.hurt(state,applied.target,true);
-    bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[applied.target]:nullptr,applied.amount,applied.kind,state.ruleSet);
+    bool wasDead=unit.down();bool dead=rules.settle(unit,unit.ally?&state.party[applied.target]:nullptr,applied.amount,applied.kind);
     if(recovery&&applied.kind==CombatChange::HealHp){
         const uint64_t actualRestored=unit.hp>beforeHp?unit.hp-beforeHp:0;
         const uint64_t baseAfterWound=recoveryDetail.woundReduction
@@ -459,10 +458,10 @@ void OriginalBattle::prepareAttack(unsigned actor){
     const auto& defender=state.units[substituted];
     const auto checkAttack=[&](CombatRandom::Attack attempt){
         if(unit.ally)
-            rules.partyPower(state.party[actor],unit,attempt,scratch,state.ruleSet,resolved.criticalChancePoints);
+            rules.partyPower(state.party[actor],unit,attempt,scratch,resolved.criticalChancePoints);
         else{
             const auto level=defender.ally?state.party[substituted].level:rules.enemy(defender.enemyId).level;
-            rules.enemyPower(unit,level,attempt,scratch,state.ruleSet,resolved.criticalChancePoints);
+            rules.enemyPower(unit,level,attempt,scratch,resolved.criticalChancePoints);
         }
     };
     checkAttack(samples);
@@ -476,7 +475,6 @@ void OriginalBattle::prepareAttack(unsigned actor){
     }
     if(!performing&&scratch.hit&&unit.ally!=defender.ally)
         attackPreRolledBonus=combat_traits::preRollRemainingHpDamage(state,rules.definitions(),random,actor,elapsed);
-    if(performing)scratch.power=combat_arithmetic::percent(scratch.power,performing->action.powerPercent);
     lastAttackTarget=substituted;
 }
 void OriginalBattle::applyAttackImpact(unsigned actor){
@@ -501,6 +499,8 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
                                 performing?std::nullopt:std::optional<unsigned>{actingSerial}};
         DamageSettlementDetail primaryDetail{};
         resolvePhysicalDamage(hit,scratch,&primaryDetail);
+        if(performing&&performing->action.powerPercent!=100)
+            scratch.damage=scratch.damage?std::max<uint64_t>(1,combat_arithmetic::percent(scratch.damage,performing->action.powerPercent)):0;
         for(const auto tid:primaryDetail.triggeredEnemyTraits)
             recordSettlementEvent(EnemyTraitTriggerEvent{target,tid});
         view.attackImpact(state,actor,target);
@@ -583,8 +583,8 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
             if(!TargetPolicy{}.accepts(state,actor,splash.target))continue;
             attackEvent.splashTargets.push_back(splash.target);
             auto secondary=scratch;
-            secondary.power=combat_arithmetic::percent(scratch.power,splash.powerPercent);
             resolvePhysicalDamage({actor,splash.target,DamageOrigin::Splash,scratch.type},secondary);
+            secondary.damage=secondary.damage?std::max<uint64_t>(1,combat_arithmetic::percent(secondary.damage,splash.powerPercent)):0;
             view.splashImpact(state,actor,splash.target);
             change({splash.target,secondary.damage,CombatChange::DamageHp},RecoverySource::None,actor);
         }
@@ -603,7 +603,7 @@ void OriginalBattle::resolvePhysicalDamage(const DamageContext& hit,AttackScratc
     auto modifiers=actionModifiers;
     auto& defender=state.units[hit.defender];
     modifiers.physicalDefensePercent=combat_traits::physicalDefenseBonus(state,rules.definitions(),random,hit.defender,elapsed);
-    rules.damage(defender,defender.ally?&state.party[hit.defender]:nullptr,random.attack(),attack,0,state.ruleSet,modifiers);
+    rules.damage(defender,defender.ally?&state.party[hit.defender]:nullptr,random.attack(),attack,0,modifiers);
     attack.damage=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,attack.damage,detail);
 }
 void OriginalBattle::applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount,
@@ -615,7 +615,7 @@ void OriginalBattle::applyElementalFollowUp(unsigned attacker,unsigned defender,
     const bool weakness=rules.spellAffinity(element,caster,target,character)==2;
     if(weaknessOut)*weaknessOut=weakness;
     const DamageContext hit{attacker,defender,DamageOrigin::ElementalFollowup,element,weakness};
-    amount=rules.elementalDamage(element,caster,target,character,amount,state.ruleSet);
+    amount=rules.elementalDamage(element,caster,target,character,amount);
     amount=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,amount);
     const auto before=target.hp;
     change({defender,amount,CombatChange::DamageHp},RecoverySource::None,attacker,!view.hasDualPopupTrait(state,attacker));
@@ -650,7 +650,7 @@ void OriginalBattle::resolveNormalAttackAftermath(const DamageContext& hit,uint6
 }
 uint64_t OriginalBattle::combatantDefense(unsigned combatant) const{
     const auto& unit=state.units[combatant];
-    return unit.ally?rules.totalDefense(state.party[combatant],state.ruleSet):rules.enemy(unit.enemyId).defense;
+    return unit.ally?rules.totalDefense(state.party[combatant]):rules.enemy(unit.enemyId).defense;
 }
 void OriginalBattle::applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost){
     const auto& target=state.units[defender];
@@ -681,7 +681,8 @@ void OriginalBattle::finishAction(unsigned actor){
         applyAtbRewards();
         return;
     }
-    combat_traits::expireTacticMarks(state,actor);
+    if(std::holds_alternative<BattleSkill>(actions[actor]))
+        combat_traits::expireTacticMarks(state,actor);
     std::vector<uint16_t> endTraits;
     const auto restored=combat_traits::actionEnd(state,rules.definitions(),random,actor,elapsed,actingSerial,derivedActions,&endTraits);
     if(!unit.ally)for(const auto tid:endTraits)

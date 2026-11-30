@@ -101,12 +101,12 @@
     {
       "id": 7,
       "name": "神机",
-      "description": "攻击计策增伤5%；战斗道具伤害及恢复+30%；攻击道具附加总智力100%伤害。",
+      "description": "攻击计策增伤20%；战斗道具伤害及恢复+30%；攻击道具附加总智力100%伤害。",
       "effects": [
         {
           "event": "damage_dealt",
           "effect": "damage_percent",
-          "primary": 5,
+          "primary": 20,
           "damage_filter": "tactic"
         },
         {
@@ -125,12 +125,13 @@
     {
       "id": 8,
       "name": "看破",
-      "description": "主动攻击计策或攻击道具命中后，目标下一次主动行动的攻击计策伤害降低20%。",
+      "description": "主动攻击计策或攻击道具命中后，标记目标受伤害+20%且下次施法伤害-20%，施法或受击3次后结束。",
       "effects": [
         {
           "event": "offensive_action_hit",
           "effect": "weaken_next_tactic",
-          "primary": 20
+          "primary": 20,
+          "secondary": 20
         }
       ]
     },
@@ -221,7 +222,7 @@
     {
       "id": 14,
       "name": "铁骑",
-      "description": "普攻命中40%概率封锁目标全部战斗特性，本击生效。",
+      "description": "普攻命中40%概率封锁目标全部战斗特性3回合，本击生效。",
       "effects": [
         {
           "event": "normal_attack_hit",
@@ -234,13 +235,13 @@
     {
       "id": 15,
       "name": "文武",
-      "description": "元素攻击计策→下次命中普攻附加其基础单体伤害25%的同元素伤害；主动普攻→下次元素计策附加其基础伤害25%。",
+      "description": "元素攻击计策→下次命中普攻附加其基础单体伤害60%的同元素伤害；主动普攻→下次元素计策附加其基础伤害50%。",
       "effects": [
         {
           "event": "action_memory",
           "effect": "exchange_attack_element",
-          "primary": 25,
-          "secondary": 25
+          "primary": 60,
+          "secondary": 50
         }
       ]
     },
@@ -1209,7 +1210,7 @@
     ],
     "58": [
       101,
-      115
+      114
     ],
     "59": [
       111,
@@ -1379,7 +1380,7 @@
     ],
     "108": [
       101,
-      115
+      114
     ],
     "109": [
       111,

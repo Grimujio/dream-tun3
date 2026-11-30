@@ -7,10 +7,6 @@
       "world_actor_id": 1,
       "battle_actor_id": 1,
       "presentation": "original:1",
-      "inventory": {
-        "equipment_profile": 1,
-        "tactic_compatibility_mask": 1
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/liubei.json",
@@ -55,10 +51,6 @@
       "world_actor_id": 2,
       "battle_actor_id": 2,
       "presentation": "original:2",
-      "inventory": {
-        "equipment_profile": 2,
-        "tactic_compatibility_mask": 2
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/guanyu.json",
@@ -126,10 +118,6 @@
       "world_actor_id": 3,
       "battle_actor_id": 3,
       "presentation": "original:3",
-      "inventory": {
-        "equipment_profile": 3,
-        "tactic_compatibility_mask": 4
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/zhangfei.json",
@@ -212,10 +200,6 @@
       "world_actor_id": 4,
       "battle_actor_id": 7,
       "presentation": "original:4",
-      "inventory": {
-        "equipment_profile": 4,
-        "tactic_compatibility_mask": 8
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/kongming.json",
@@ -294,10 +278,6 @@
       "world_actor_id": 5,
       "battle_actor_id": 5,
       "presentation": "original:5",
-      "inventory": {
-        "equipment_profile": 5,
-        "tactic_compatibility_mask": 16
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/zhaoyun.json",
@@ -369,10 +349,6 @@
       "world_actor_id": 7,
       "battle_actor_id": 6,
       "presentation": "original:6",
-      "inventory": {
-        "equipment_profile": 6,
-        "tactic_compatibility_mask": 32
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/machao.json",
@@ -441,10 +417,6 @@
       "world_actor_id": 6,
       "battle_actor_id": 4,
       "presentation": "original:7",
-      "inventory": {
-        "equipment_profile": 7,
-        "tactic_compatibility_mask": 64
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/huangzhong.json",
@@ -525,10 +497,6 @@
       "world_actor_id": 8,
       "battle_actor_id": 8,
       "presentation": "jiangwei",
-      "inventory": {
-        "equipment_profile": 5,
-        "tactic_compatibility_mask": 24
-      },
       "definition": {
         "codec": "v13",
         "source": "characters/jiangwei.json",

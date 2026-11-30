@@ -23,7 +23,7 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
     // Digests are over the independent material CSV rows in character-ID and level order.
     constexpr uint64_t basis=14695981039346656037ull;
     auto growthDigest=basis;
-    const std::array<uint64_t,8> joinLevels{1,1,1,30,15,35,40,50};
+    const std::array<uint64_t,8> joinLevels{1,1,1,35,20,45,55,65};
     tt::PartyRoster party(rules);
     for(unsigned id=1;id<=8;++id){
         check(party.recruit(id)==tt::RecruitmentResult::Joined&&party.character(id).level==joinLevels[id-1],"Incorrect first recruitment level");
@@ -33,7 +33,7 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
         }
     }
     check(growthDigest==0x3546a696fb65a438ull,"4,000 V13 attribute rows differ from the material CSV: "+hex(growthDigest));
-    check(attributes(party.character(8))==std::array<uint64_t,6>{327,347,263,162,179,158},"Jiang Wei level-50 recruitment attributes differ");
+    check(attributes(rules.createCharacter(8,50))==std::array<uint64_t,6>{327,347,263,162,179,158},"Jiang Wei level-50 attributes differ");
     check(attributes(rules.createCharacter(3,1000))==std::array<uint64_t,6>{17218,14123,9590,5817,4899,4023},"Zhang Fei level-1000 attributes differ");
     check(attributes(rules.createCharacter(5,1000))==std::array<uint64_t,6>{16172,20792,9014,5423,8324,3976},"Zhao Yun level-1000 attributes differ");
     check(rules.createCharacter(3,5000).maxHp==88751,"Zhang Fei level-5000 HP differs");
@@ -66,7 +66,7 @@ int main(int argc,char** argv){try{
     tt::Content content(root);tt::OriginalCombatRules rules(content.combatCatalog());
     check(rules.characterCatalog().entries().size()==9&&rules.characterCatalog().at(42).id==42,"Ninth declaration identity missing");
     check(rules.createCharacter(1).strength==baseline.createCharacter(1).strength+1,"Original character edit did not reach creation");
-    check(tt::ResourceBundle(content).json("original_combat.json")==tt::ResourceBundle(original).json("original_combat.json"),"Native character edit patched shared combat rules");
+    check(tt::ResourceBundle(content).json("combat_rules.json")==tt::ResourceBundle(original).json("combat_rules.json"),"Native character edit patched shared combat rules");
     for(unsigned level=50;level<=120;++level){
         auto expected=rules.createCharacter(8,level);expected.id=42;
         check(tt::Json(rules.createCharacter(42,level))==tt::Json(expected),"Native ninth growth differs from its authored source");

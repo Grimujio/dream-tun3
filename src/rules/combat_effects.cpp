@@ -8,16 +8,16 @@ namespace {
 unsigned levelBand(uint64_t level){
     return unsigned(std::min<uint64_t>(level,99)/10);
 }
-bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned roll){
-    const auto& scores=catalog.effectScores.at(defenseBand);
-    if(attackBand>=scores.size())throw std::runtime_error("Effect chance band outside source table");
-    const unsigned score=scores.at(attackBand);
-    const unsigned penalized=score>penalty?score-penalty:1;
-    return penalized>catalog.effectThresholds.at(roll);
+unsigned effectChancePercent(const EffectChanceFormula& f,unsigned attackBand,unsigned defenseBand,unsigned penalty){
+    const int raw=int(f.basePercent)+(int(attackBand)-int(defenseBand))*int(f.bandStepPercent)-int(penalty)*int(f.penaltyStepPercent);
+    return unsigned(std::clamp(raw,int(f.minPercent),int(f.maxPercent)));
+}
+bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned rollPercent){
+    return rollPercent<effectChancePercent(catalog.effectChance,attackBand,defenseBand,penalty);
 }
 }
 bool OriginalCombatRules::escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const {
-    return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChanceIndex());
+    return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChancePercent());
 }
 SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
     const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem,unsigned powerPercent,
@@ -37,7 +37,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
     if(operation==SkillOperation::Heal||operation==SkillOperation::ElementalDamage){
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
-        auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem,state.ruleSet,
+        auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem,
                                   powerPercent,itemPower);
         if(operation==SkillOperation::ElementalDamage&&definition.element)result.baseElementalDamage=amounts.unsplit;
         for(unsigned i=0;i<targets.size();++i)if(amounts.perTarget[i])
@@ -98,7 +98,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
             // Against enemies, the authored source behavior selects the
             // chance column by enemy ID band. Target level selects the row.
             const unsigned attackBand=target.ally?levelBand(casterLevel()):target.enemyId/10;
-            const unsigned roll=random.effectChanceIndex();
+            const unsigned roll=random.effectChancePercent();
             if(!effectHits(*catalog,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
         }
@@ -134,9 +134,12 @@ AilmentAttempt OriginalCombatRules::tryAilment(CombatSetup& state,unsigned caste
     };
     if(wears(349)||(status==CombatStatus::Sleep&&wears(352))||
        (status==CombatStatus::Confusion&&wears(351))||
-       !effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(20)))
+       !effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(100)))
         return AilmentAttempt::Missed;
-    const auto turns=combat_traits::shortenedAilmentDuration(state,*catalog,target,3+rolls.index(18));
+    unsigned baseTurns=3+rolls.index(18);
+    if(status==CombatStatus::Sleep||status==CombatStatus::Silence)
+        baseTurns=std::max(1u,baseTurns/2);
+    const auto turns=combat_traits::shortenedAilmentDuration(state,*catalog,target,baseTurns);
     unit.ailment.apply(status,uint8_t(turns),uint16_t(catalog->statusFrames.at(unsigned(status))));
     if(unit.ailment.blocksChoice()){
         unit.guarding=false;

@@ -83,8 +83,8 @@ int main(int argc,char** argv){try{
     std::set<unsigned> requiredMusic{0x13};
     for(const auto& item:events.at("map_music").items())requiredMusic.insert(item.value().get<unsigned>());
     for(const auto& node:events.at("nodes").items())if(node.value().at("op")=="music")requiredMusic.insert(node.value().at("value").get<unsigned>());
-    const auto& combat=resources.json("original_combat.json");
-    for(const auto& command:combat.at("battle_music"))requiredMusic.insert(command.get<unsigned>());
+    const auto& encounters=resources.json("encounters.json");
+    for(const auto& entry:encounters.at("encounters"))requiredMusic.insert(entry.at("music").get<unsigned>());
     for(auto command:requiredMusic)check(availableMusic.count(command)!=0,"Authored map/event/battle music missing from manifest");
     tt::Json report={{"passed",true},{"fm_commands",results},{"sample_rate",44100},{"buffer_partition_invariant",true},{"full_loop_cases",loopCases},{"full_loops",loopResults},{"required_map_event_battle_music",requiredMusic},{"native_pcm_sample_playback",true},{"z80_dac_executed",false},{"full_audio_complete",false}};report["ordered_music_pcm_cases"]=68;report["music_setup_applied_before_later_effects"]=true;report["music_pending_program_preserved"]=true;report["music_first_priority_handover"]=true;report["music_other_priority_preservation_cases"]=2;std::ofstream out(testOutput/"original-audio-report.json");out<<report.dump(2)<<'\n';std::cout<<report.dump(2)<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

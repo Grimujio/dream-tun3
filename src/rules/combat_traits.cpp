@@ -12,19 +12,17 @@ unsigned CombatantTraits::consumeAttackBoost(unsigned activeAction){
     return attackBoost.appliedTo==activeAction?attackBoost.percent:0;
 }
 
-void CombatantTraits::applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned alliedActions){
-    if(alliedActions&&canBeSealed())seal=Seal{sourceIsAlly,sourceAction,alliedActions};
+void CombatantTraits::applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned targetTurns){
+    if(targetTurns&&canBeSealed())seal=Seal{sourceIsAlly,sourceAction,targetTurns};
 }
 
-void CombatantTraits::advanceSeal(bool ownAction,bool actorIsAlly,unsigned action){
+void CombatantTraits::advanceSeal(bool ownAction,bool /*actorIsAlly*/,unsigned /*action*/){
     if(!seal){
         if(ownAction)waitingForRecoveryAction=false;
         return;
     }
-    const bool otherAlliedAction=actorIsAlly==seal->sourceIsAlly&&action!=seal->sourceAction;
-    if(ownAction||(otherAlliedAction&&--seal->alliedActionsRemaining==0)){
+    if(ownAction&&--seal->alliedActionsRemaining==0){
         seal.reset();
-        waitingForRecoveryAction=true;
     }
 }
 
@@ -89,7 +87,7 @@ void forEachTriggerWithId(CombatSetup& state,const OriginalCombatCatalog& catalo
         if(definition.cooldownSteps&&activation.uses&&elapsed<activation.lastActivation+definition.cooldownSteps)continue;
         const auto& unit=state.units[slot];
         if(definition.ownerHpBelowPercent){
-            const uint64_t maximum=unit.ally?state.party[slot].maxHp:catalog.enemy(unit.enemyId).hp;
+            const uint64_t maximum=unit.ally?state.party[slot].maxHp:(unit.maxHp?unit.maxHp:catalog.enemy(unit.enemyId).hp);
             if(unit.hp>=combat_arithmetic::percent(maximum,definition.ownerHpBelowPercent))continue;
         }
         constexpr uint32_t hashStep=257;
@@ -131,7 +129,7 @@ void addAttackModifier(DamageModifiers& modifiers,const TraitEffect& definition)
 
 uint64_t maxHp(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned combatant){
     const auto& unit=state.units[combatant];
-    return unit.ally?state.party[combatant].maxHp:catalog.enemy(unit.enemyId).hp;
+    return unit.ally?state.party[combatant].maxHp:(unit.maxHp?unit.maxHp:catalog.enemy(unit.enemyId).hp);
 }
 
 bool matchesDamage(DamageFilter filter,const DamageContext& hit){
@@ -323,6 +321,20 @@ uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,Co
         shadowBase=combat_arithmetic::reduced(shadowBase,reduction);
     }
     apply(hit.defender,TraitEvent::DamageTaken);
+    if(amount){
+        unsigned vulnerability=0;
+        for(unsigned combatant=0;combatant<state.units.size();++combatant){
+            const auto mark=state.traitsFor(combatant).tacticMark();
+            if(mark&&mark->target==hit.defender){
+                vulnerability=std::max(vulnerability,mark->damageTakenPercent);
+                state.traitsFor(combatant).consumeTacticMarkHit(hit.defender);
+            }
+        }
+        if(vulnerability){
+            amount=checkedAdd(amount,combat_arithmetic::percent(amount,vulnerability));
+            shadowBase=checkedAdd(shadowBase,combat_arithmetic::percent(shadowBase,vulnerability));
+        }
+    }
     if(detail){
         detail->finalAmount=amount;
         if(shadowBase<amount){
@@ -586,7 +598,7 @@ bool markOffensiveTarget(CombatSetup& state,const OriginalCombatCatalog& catalog
     bool marked=false;
     forEachTrigger(state,catalog,random,caster,TraitEvent::OffensiveActionHit,elapsed,EffectScope::Any,
         [&](const TraitEffect& effect){
-            state.traitsFor(caster).markOpponent(target,unsigned(effect.primary));
+            state.traitsFor(caster).markOpponent(target,unsigned(effect.primary),unsigned(effect.secondary));
             marked=true;
         });
     return marked;

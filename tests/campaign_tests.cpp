@@ -60,27 +60,28 @@ int main(int argc,char** argv){try{
     const auto fixture=tt::readJson(compiled);
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     auto defeatFixture=fixture;
-    auto combat=tt::ResourceBundle(source).json("original_combat.json");
-    for(auto& enemy:combat.at("enemies")){enemy["attack"]=30000;enemy["hp"]=1000000000000ull;}
-    defeatFixture["resources"]["original_combat.json"]=combat;
+    auto enemiesDoc=tt::ResourceBundle(source).json("enemies.json");
+    for(auto& enemy:enemiesDoc.at("enemies")){enemy["attack"]=30000;enemy["hp"]=1000000000000ull;}
+    defeatFixture["resources"]["enemies.json"]=enemiesDoc;
     const auto defeatRoot=tt::test::sourceFixtureBundle(source,output/"defeat-content",defeatFixture);
-    // Full-bag fixture: a free merchant stocking every purchasable item, so the
+    // Full-bag fixture: a free merchant stocking 254 distinct items, so the
     // acceptance run can fill the bag through real purchases.
     auto fullFixture=fixture;
-    auto inventory=tt::ResourceBundle(source).json("original_inventory.json");
+    auto itemsDoc=tt::ResourceBundle(source).json("items.json");
+    auto shopsDoc=tt::ResourceBundle(source).json("shops.json");
     tt::Json freeItems=tt::Json::array();
-    for(auto item=inventory.at("item_definitions").begin();item!=inventory.at("item_definitions").end();++item){
+    for(auto& item:itemsDoc.at("items")){
         if(freeItems.size()>=254)break;
-        const auto id=unsigned(std::stoul(item.key()));
-        if(item.value().at("purchasable").get<bool>()){
+        const auto id=item.at("id").get<unsigned>();
+        if(id!=45){
             freeItems.push_back(id);
-            inventory["prices"].at(id)=0;
-            inventory["item_definitions"].at(item.key()).at("price")=0;
+            item.at("price")=0;
         }
     }
     check(freeItems.size()==254,"Free merchant fixture lacks distinct stock");
-    inventory["shops"].at("shop_000")=std::move(freeItems);
-    fullFixture["resources"]["original_inventory.json"]=inventory;
+    shopsDoc["shops"].at("shop_000")=std::move(freeItems);
+    fullFixture["resources"]["items.json"]=itemsDoc;
+    fullFixture["resources"]["shops.json"]=shopsDoc;
     const auto fullRoot=tt::test::sourceFixtureBundle(source,output/"full-content",fullFixture);
     const auto originalRegistry=tt::readJson(root/"character_packages.json");
     tt::Content content(root),defeatContent(defeatRoot),fullContent(fullRoot);

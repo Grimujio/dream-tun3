@@ -7,9 +7,9 @@ from unified_event_fixture import compile_fixture as compile_linked
 
 def sources(root,files):
     main=authored_story(root)
-    inventory=json.loads(files['original_inventory.json'])
+    skills=json.loads(files['skills.json'])['skills']
     initial=read_source(root,'characters/liubei.json')['initial']['tactics']
-    tactic=next(i for i in range(1,len(inventory['tactic_names'])) if inventory['tactic_compatibility'][i]&1 and i not in initial)
+    tactic=next(row['id'] for row in skills if row['learnable'] and row['id'] not in initial)
     rewards={'补给':{'kind':'item','id':45},'军资':{'kind':'cash','id':0},'凭证':{'kind':'key','id':1},'新计策':{'kind':'tactic','id':tactic}}
     main['rewards'].update(copy.deepcopy(rewards));main['state']={**main.get('state',{}),'领取':0}
     main['events']['奖励入口']={'steps':[

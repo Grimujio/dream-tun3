@@ -77,7 +77,7 @@ struct EconomyFixture {
             if(id)participants.push_back({w.party().character(id),slot,w.party().isRear(id)});
         }
         BattlePrepared prepared;
-        prepared.random=CombatRandom::fromRecordedState(uint16_t(choice),0);
+        prepared.random=CombatRandom(uint16_t(choice));
         prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,uint16_t(kind),participants,prepared.random);
         const unsigned count=prepared.setup.clock.enemyCount;
         if(normalCatalog)for(unsigned slot=4;slot<4u+count;++slot)prepared.setup.units[slot].hp=1;
@@ -305,31 +305,38 @@ int main(int argc,char** argv){try{
     }
     auto data=tt::ResourceBundle(base).json("economy.json");
     data["recipes"]=tt::Json::array({{{"id","isolated-test-shield"},{"product",{{"item",178},{"quantity",1}}},
-        {"materials",tt::Json::array({{{"item",177},{"quantity",1}},{{"item",176},{"quantity",1}}})},{"gold",40}}});
+        {"materials",tt::Json::array({{{"item",177},{"quantity",1}},{{"item",179},{"quantity",1}}})},{"gold",40}}});
     data["drops"]=tt::Json::array({{{"enemy",1},{"entries",tt::Json::array({{{"item",177},{"quantity",1},{"chance",10000}}})}},
         {{"enemy",2},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",5000}},{{"item",2},{"quantity",1},{"chance",5000}}})}},
         {{"enemy",3},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",1}}})}}});
     data["first_wins"].push_back({{"enemy",1},{"item",2},{"quantity",1}});
-    tt::Json combat;
+    tt::Json rulesDoc,enemiesDoc,itemsDoc;
     try{
-        combat=tt::ResourceBundle(base).json("original_combat.json");
-        for(const auto* field:{"hit_rows_20x20","party_level_roll_rows_10x20","enemy_level_roll_rows_10x20"})
-            for(auto& row:combat.at("probabilities").at(field))
-                for(auto& value:row)value=1;
-        for(auto& row:combat.at("probabilities").at("critical_rows_20x20"))
-            for(auto& value:row)value=0;
-        for(auto& enemy:combat.at("enemies")){
-            enemy["hp"]=1;enemy["attack"]=1000;enemy["defense"]=0;enemy["level"]=1;enemy["intelligence"]=0;enemy["gold_reward"]=0;
+        rulesDoc=tt::ResourceBundle(base).json("combat_rules.json");
+        enemiesDoc=tt::ResourceBundle(base).json("enemies.json");
+        itemsDoc=tt::ResourceBundle(base).json("items.json");
+        for(const auto* field:{"party_level_hit_rates","enemy_level_hit_rates"})
+            for(auto& value:rulesDoc.at("accuracy").at(field))value=100;
+        for(auto& item:itemsDoc.at("items")){
+            if(item.contains("hit_rate")){
+                const auto& type=item.at("type").get_ref<const std::string&>();
+                if(type=="sword"||type=="bow"||type=="blade"||type=="spear"){
+                    item["hit_rate"]=100;item["critical_rate"]=0;
+                }
+            }
         }
-        for(auto& row:combat.at("enemy_ai_rows"))
-            for(auto& decision:row)decision=0;
+        for(auto& enemy:enemiesDoc.at("enemies")){
+            enemy["hp"]=1;enemy["attack"]=1000;enemy["defense"]=0;enemy["level"]=1;enemy["intelligence"]=0;enemy["gold_reward"]=0;
+            enemy["hit_rate"]=100;enemy["critical_rate"]=0;
+            enemy["ai"]={{"attack",100},{"wait",0},{"escape",0},{"cast",0}};
+        }
     }catch(const tt::Json::exception& error){
         throw std::runtime_error(std::string("Isolated combat transform: ")+error.what());
     }
     tt::fs::path root;
     try{
         root=tt::test::sourceFixtureBundle(base,output/"content",
-            {{"schema",2},{"resources",{{"economy.json",data},{"original_combat.json",combat}}}});
+            {{"schema",2},{"resources",{{"economy.json",data},{"combat_rules.json",rulesDoc},{"enemies.json",enemiesDoc},{"items.json",itemsDoc}}}});
     }catch(const std::exception& error){
         throw std::runtime_error(std::string("Isolated content bundle: ")+error.what());
     }
@@ -370,7 +377,7 @@ int main(int argc,char** argv){try{
     check(A::lootState(*world)==state&&A::stock(*world)==stock,"Repeated commit changed drops");
     A::closeReceipt(*world);
     auto materials=A::inventory(content,*world);
-    check(materials.add(176),"Second fixture material unavailable");
+    check(materials.add(179),"Second fixture material unavailable");
     world=A::changeStock(content,*world,materials);
     const auto stocked=A::stock(*world);
     A::selectRecipe(*world,economy.recipes().front());tt::test::writePpm(output/"craft-confirm.ppm",world->render());
@@ -382,11 +389,11 @@ int main(int argc,char** argv){try{
                ", notice="+world->fieldInteraction().shopState().notice+
                ", gold="+std::to_string(A::gold(*world))).c_str());
     A::step(*world,tt::InputAction::Confirm);A::step(*world,tt::InputAction::Confirm);
-    check(A::quantity(*world,177)==defeated-1&&A::quantity(*world,176)==0&&A::quantity(*world,178)==1&&A::gold(*world)==60,"Shop forging did not commit recipe");
+    check(A::quantity(*world,177)==defeated-1&&A::quantity(*world,179)==0&&A::quantity(*world,178)==1&&A::gold(*world)==60,"Shop forging did not commit recipe");
     tt::test::writePpm(output/"craft-success.ppm",world->render());
     A::step(*world,tt::InputAction::Confirm);check(A::quantity(*world,178)==1&&A::gold(*world)==60,"Receipt confirm repeated crafting");
     const auto made=A::stock(*world);
-    check(world->craftAtMerchant(177,176)==tt::InventoryResult::MissingItems&&A::stock(*world)==made&&A::gold(*world)==60,
+    check(world->craftAtMerchant(177,179)==tt::InventoryResult::MissingItems&&A::stock(*world)==made&&A::gold(*world)==60,
         "Missing material craft did not reject atomically");
     for(unsigned i=0;i<6;++i)A::step(*world,tt::InputAction::Cancel);
     check(!A::ui(*world).active()&&world->canSave(),"Forge did not return to stable field");
@@ -400,14 +407,14 @@ int main(int argc,char** argv){try{
     rejects([&]{tt::WorldSession::fromCheckpoint(content,invalid);});
     invalid=world->checkpoint();invalid["version"]=4;rejects([&]{tt::WorldSession::fromCheckpoint(content,invalid);});
     for(bool full:{false,true}){
-        world=A::session(content,full?100:0,{{0,177,full?99u:2u},{1,176,full?99u:1u}},full);
+        world=A::session(content,full?100:0,{{0,177,full?99u:2u},{1,179,full?99u:1u}},full);
         const auto before=A::stock(*world);const auto cash=A::gold(*world);
         A::selectRecipe(*world,economy.recipes().front());A::step(*world,tt::InputAction::Confirm);
         check(A::ui(*world).shopState().notice==(full?"full":"poor"),"Craft failure reason incorrect");
         check(A::stock(*world)==before&&A::gold(*world)==cash,"Failed shop crafting changed state");
         tt::test::writePpm(output/(full?"craft-full.ppm":"craft-poor.ppm"),world->render());
     }
-    world=A::session(content,100,{{0,177,1},{1,176,1}});
+    world=A::session(content,100,{{0,177,1},{1,179,1}});
     A::selectRecipe(*world,economy.recipes().front());
     world->discardBagEntry(0);
     const auto afterDiscard=A::stock(*world),party=world->party().encode();
@@ -417,11 +424,11 @@ int main(int argc,char** argv){try{
           world->party().encode()==party&&A::gold(*world)==cash,"Forge did not reject removed material atomically");
     {
         tt::OriginalInventory inventory(content);uint32_t cash=100;
-        tt::test::installInventorySlots(inventory,{{0,{177,2}},{1,{176,1}}});
+        tt::test::installInventorySlots(inventory,{{0,{177,2}},{1,{179,1}}});
         const auto reservation=inventory.reserve(0);
         check(bool(reservation),"Could not reserve forge material");
         const auto before=inventory.snapshot();
-        check(economy.craftPair(177,176,inventory,cash)==tt::InventoryResult::Reserved&&
+        check(economy.craftPair(177,179,inventory,cash)==tt::InventoryResult::Reserved&&
               inventory.snapshot()==before&&cash==100,"Forge accepted a reserved ingredient");
     }
     world=A::session(content,100,{{1,2,99}},true);

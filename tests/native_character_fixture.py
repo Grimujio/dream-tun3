@@ -10,7 +10,7 @@ def compile_fixture(source,files,documents):
     package=copy.deepcopy(manifest['packages'][-1])
     original=read_source(source,'characters/liubei.json');original['growth']['base_level_1'][2]+=1
     original_package=next(row for row in manifest['packages'] if row['id']==1)
-    edited,_,_=compile_character(original,original_package,documents['original_combat.json'])
+    edited,_,_=compile_character(original,original_package,documents['skills.json'],documents['items.json'])
     registry=resources['character_packages.json']
     resources[next(row['definition_file'] for row in registry['characters'] if row['id']==1)]=edited
     return {'schema':2,'scope':'Constructed source character/rule fixture; unchanged shared artwork.',

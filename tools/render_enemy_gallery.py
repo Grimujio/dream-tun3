@@ -18,8 +18,8 @@ class EnemyGallery:
         self.art = read_json(documents / "original_battle_art.json")
         battle_ui = read_json(documents / "original_interface.json")["battle"]
         name_cells = hydrate_text(battle_ui["enemy_names"], source, {})
-        combat = read_json(documents / "original_combat.json")
-        self.experience = {row["id"]: row["xp_reward"] for row in combat["enemies"]}
+        enemies_doc = read_json(source / "enemies" / "enemies.json")
+        self.experience = {row["id"]: row["xp_reward"] for row in enemies_doc["enemies"]}
         self.bosses = {row["enemy"] for row in read_json(source / "economy" / "economy.json")["first_wins"]}
         self.enemies = {int(key): value for key, value in self.art["enemies"].items()}
         self.replacements = {int(identity): image for identity, _, image in enemy_images(source, self.art["enemies"])}

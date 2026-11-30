@@ -14,7 +14,7 @@ def guest_declaration(root,files,documents):
     package.update(key='fixture_guest',id=42,world_actor_id=42,battle_actor_id=42)
     package.pop('assets',None);package.pop('resources',None)
     package['definition']['output']='characters/fixture_guest/definition.json'
-    definition,progression,excluded=compile_character(read_source(root,package['definition']['source']),package,documents['original_combat.json'])
+    definition,progression,excluded=compile_character(read_source(root,package['definition']['source']),package,documents['skills.json'],documents['items.json'])
     manifest['packages'].append(package)
     entry.update(id=42,world_actor_id=42,battle_actor_id=42,
                  definition_file='characters/fixture_guest/definition.json')

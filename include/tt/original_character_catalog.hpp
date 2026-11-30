@@ -8,8 +8,7 @@ struct Content;
 struct OriginalCharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
     std::string presentation;
-    unsigned equipmentProfile=0;
-    uint32_t tacticCompatibilityMask=0;
+    std::vector<std::string> weaponTypes;
     std::vector<unsigned> excludedSkills;
     OriginalCharacter initial;
     CharacterGrowthCurve growth;

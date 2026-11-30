@@ -1,5 +1,10 @@
 #include "tt/app/keyboard.hpp"
 #include "tt/original_battle_menu.hpp"
+#ifdef _WIN32
+#include "../src/platform/game_preferences.hpp"
+#include "../src/platform/win32_audio.hpp"
+#include <fstream>
+#endif
 #include <iostream>
 #include <stdexcept>
 
@@ -51,5 +56,62 @@ int main(){
     check(!loaded.replace(table)&&loaded.matches(KeyAction::Confirm,'X'),"Conflicting stored mapping partially applied");
     bindings={};
     check(bindings.titleConfirm('J')&&bindings.titleConfirm(32),"Reset did not restore defaults");
-    std::cout<<"PASS keyboard mappings, press/hold/release and battle list repeat\n";
+#ifdef _WIN32
+    {
+        const auto file=std::filesystem::temp_directory_path()/L"tunshi_game_settings_test.json";
+        struct Guard {
+            std::filesystem::path path;
+            ~Guard(){std::error_code ec;std::filesystem::remove(path,ec);}
+        } guard{file};
+        std::error_code ec;
+        std::filesystem::remove(file,ec);
+
+        const auto defaults=loadGamePreferences(file);
+        check(defaults.volume==100&&defaults.difficulty==tt::BattleDifficulty::Easy,"Missing settings did not use defaults");
+
+        GamePreferences saved;
+        check(saved.bindings.rebind(KeyAction::Confirm,'X'),"Test rebind failed");
+        saved.difficulty=tt::BattleDifficulty::Hard;
+        saved.volume=35;
+        saveGamePreferences(file,saved);
+        const auto reloaded=loadGamePreferences(file);
+        check(reloaded.volume==35&&reloaded.difficulty==tt::BattleDifficulty::Hard&&reloaded.bindings.matches(KeyAction::Confirm,'X'),
+              "Saved game preferences did not round-trip");
+
+        saved.volume=0;
+        saveGamePreferences(file,saved);
+        check(loadGamePreferences(file).volume==0,"Zero volume did not round-trip");
+
+        saved.volume=250;
+        saveGamePreferences(file,saved);
+        check(loadGamePreferences(file).volume==100,"Out-of-range volume was not clamped on save");
+
+        {
+            std::ofstream legacy(file,std::ios::binary|std::ios::trunc);
+            legacy<<"{\"difficulty\":\"hard\"}";
+        }
+        const auto legacyLoaded=loadGamePreferences(file);
+        check(legacyLoaded.difficulty==tt::BattleDifficulty::Hard&&legacyLoaded.volume==100,
+              "Legacy settings without volume did not default to 100");
+
+        {
+            std::ofstream invalid(file,std::ios::binary|std::ios::trunc);
+            invalid<<"{\"volume\":150}";
+        }
+        check(loadGamePreferences(file).volume==100,"Invalid stored volume was not ignored");
+
+        std::array<int16_t,4> full{10000,-10000,32767,-32768};
+        scaleAudioSamples(full.data(),full.size(),100);
+        check(full[0]==10000&&full[1]==-10000&&full[2]==32767&&full[3]==-32768,"100% volume modified samples");
+
+        auto half=full;
+        scaleAudioSamples(half.data(),half.size(),50);
+        check(half[0]==5000&&half[1]==-5000&&half[2]==16383&&half[3]==-16384,"50% volume scaling mismatch");
+
+        auto muted=full;
+        scaleAudioSamples(muted.data(),muted.size(),0);
+        check(muted[0]==0&&muted[1]==0&&muted[2]==0&&muted[3]==0,"0% volume did not silence samples");
+    }
+#endif
+    std::cout<<"PASS keyboard mappings, press/hold/release, battle list repeat and game preferences\n";
 }

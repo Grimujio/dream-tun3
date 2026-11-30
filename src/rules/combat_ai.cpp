@@ -11,8 +11,12 @@ std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& stat
     while(slot<8&&(!clock.ready(slot)||clock.queued(slot)))++slot;
     if(slot==8)return std::nullopt;
     auto& unit=units[slot];const auto& definition=enemy(unit.enemyId);
-    const unsigned index=random.enemyDecision(20);
-    const auto decision=catalog->enemyDecisions.at(definition.aiGroup).at(index);
+    const unsigned roll=random.enemyDecision(100);
+    EnemyDecision decision=EnemyDecision::Attack;
+    if(roll<definition.ai.attack)decision=EnemyDecision::Attack;
+    else if(roll<definition.ai.attack+definition.ai.wait)decision=EnemyDecision::Wait;
+    else if(roll<definition.ai.attack+definition.ai.wait+definition.ai.escape)decision=EnemyDecision::Escape;
+    else decision=EnemyDecision::Cast;
     BattleAction action=BattleAttack{};
     if(decision==EnemyDecision::Wait)action=BattleWait{};
     if(decision==EnemyDecision::Escape){

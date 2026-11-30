@@ -35,6 +35,8 @@ void WorldSession::presentReward(const Reward& reward,bool fromBackup,bool colle
 
 void WorldSession::stepFieldInteraction(const InputFrame& input){
     const auto kind=interactions.current().kind;
+    if(kind==WorldInteractionKind::Treasure||kind==WorldInteractionKind::TacticRecipient)
+        stepFieldPresentation(InputActions{});
     interactions.step(input);
     if(interactions.active())return;
     flow=Flow::Field;
@@ -161,7 +163,7 @@ const std::vector<unsigned>& WorldSession::merchantStock(const std::string& shel
 std::optional<unsigned> WorldSession::merchantPrice(unsigned item,bool selling) const {
     const auto* definition=inventory.itemDefinition(item);
     if(!definition)return {};
-    return definition->price>>(selling?1:0);
+    return selling?definition->sellPrice:std::optional<unsigned>(definition->price);
 }
 
 unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {

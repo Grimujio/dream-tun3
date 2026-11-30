@@ -1,6 +1,9 @@
 {
   "schema": 2,
   "name": "张飞",
+  "weapon_types": [
+    "spear"
+  ],
   "initial": {
     "level": 1,
     "equipment": [

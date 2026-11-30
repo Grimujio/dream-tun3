@@ -634,7 +634,7 @@
         {
           "id": 2,
           "x": 1728,
-          "y": 96,
+          "y": 416,
           "bank": 0,
           "name": "field-0-1728-96-kind-2",
           "behavior": "wander",
@@ -644,7 +644,7 @@
         {
           "id": 3,
           "x": 1568,
-          "y": 256,
+          "y": 576,
           "bank": 1,
           "name": "field-0-1568-256-kind-3",
           "behavior": "wander",
@@ -654,7 +654,7 @@
         {
           "id": 2,
           "x": 1984,
-          "y": 608,
+          "y": 928,
           "bank": 0,
           "name": "field-0-1984-608-kind-2",
           "behavior": "wander",
@@ -664,7 +664,7 @@
         {
           "id": 3,
           "x": 1792,
-          "y": 864,
+          "y": 1184,
           "bank": 1,
           "name": "field-0-1792-864-kind-3",
           "behavior": "wander",
@@ -674,7 +674,7 @@
         {
           "id": 5,
           "x": 1120,
-          "y": 704,
+          "y": 1024,
           "bank": 0,
           "name": "field-0-1120-704-kind-5",
           "behavior": "wander",
@@ -684,7 +684,7 @@
         {
           "id": 3,
           "x": 736,
-          "y": 704,
+          "y": 1024,
           "bank": 1,
           "name": "field-0-736-704-kind-3",
           "behavior": "wander",
@@ -694,7 +694,7 @@
         {
           "id": 5,
           "x": 1088,
-          "y": 864,
+          "y": 1184,
           "bank": 0,
           "name": "field-0-1088-864-kind-5",
           "behavior": "wander",
@@ -704,7 +704,7 @@
         {
           "id": 3,
           "x": 1568,
-          "y": 1120,
+          "y": 1440,
           "bank": 1,
           "name": "field-0-1568-1120-kind-3",
           "behavior": "wander",
@@ -714,7 +714,7 @@
         {
           "id": 2,
           "x": 1792,
-          "y": 1248,
+          "y": 1568,
           "bank": 0,
           "name": "field-0-1792-1248-kind-2",
           "behavior": "wander",
@@ -724,7 +724,7 @@
         {
           "id": 3,
           "x": 1184,
-          "y": 1216,
+          "y": 1536,
           "bank": 1,
           "name": "field-0-1184-1216-kind-3",
           "behavior": "wander",
@@ -734,7 +734,7 @@
         {
           "id": 5,
           "x": 1024,
-          "y": 1408,
+          "y": 1728,
           "bank": 0,
           "name": "field-0-1024-1408-kind-5",
           "behavior": "wander",
@@ -744,7 +744,7 @@
         {
           "id": 3,
           "x": 768,
-          "y": 1344,
+          "y": 1664,
           "bank": 1,
           "name": "field-0-768-1344-kind-3",
           "behavior": "wander",
@@ -754,7 +754,7 @@
         {
           "id": 5,
           "x": 480,
-          "y": 1376,
+          "y": 1696,
           "bank": 0,
           "name": "field-0-480-1376-kind-5",
           "behavior": "wander",
@@ -764,7 +764,7 @@
         {
           "id": 3,
           "x": 1216,
-          "y": 1472,
+          "y": 1792,
           "bank": 1,
           "name": "field-0-1216-1472-kind-3",
           "behavior": "wander",
@@ -774,7 +774,7 @@
         {
           "id": 2,
           "x": 1536,
-          "y": 1472,
+          "y": 1792,
           "bank": 0,
           "name": "field-0-1536-1472-kind-2",
           "behavior": "wander",
@@ -784,7 +784,7 @@
         {
           "id": 3,
           "x": 416,
-          "y": 1088,
+          "y": 1408,
           "bank": 1,
           "name": "field-0-416-1088-kind-3",
           "behavior": "wander",
@@ -794,7 +794,7 @@
         {
           "id": 2,
           "x": 768,
-          "y": 1024,
+          "y": 1344,
           "bank": 0,
           "name": "field-0-768-1024-kind-2",
           "behavior": "wander",
@@ -804,7 +804,7 @@
         {
           "id": 3,
           "x": 192,
-          "y": 960,
+          "y": 1280,
           "bank": 1,
           "name": "field-0-192-960-kind-3",
           "behavior": "wander",
@@ -814,7 +814,7 @@
         {
           "id": 5,
           "x": 480,
-          "y": 288,
+          "y": 608,
           "bank": 0,
           "name": "field-0-480-288-kind-5",
           "behavior": "wander",

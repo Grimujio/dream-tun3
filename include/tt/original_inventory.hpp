@@ -28,10 +28,56 @@ struct Reward {
     unsigned id=0,amount=0;
 };
 Reward decodeReward(const Json& value);
+enum class ItemType : uint8_t {
+    Medicine,Tool,Sword,Bow,Blade,Spear,Shield,Helmet,Armor,Accessory
+};
 struct ItemDefinition {
-    unsigned id=0,type=0,price=0;
-    bool sellable=false,purchasable=false;
+    unsigned id=0;
+    ItemType type=ItemType::Medicine;
+    unsigned price=0;
+    std::optional<unsigned> sellPrice;
+    int attack=0,defense=0,intelligence=0,speed=0;
+    unsigned hitRate=0,criticalRate=0,element=0,periodReduction=0;
     ItemUseEffect use;
+    bool sellable() const {return sellPrice.has_value();}
+    bool isWeapon() const {
+        return type==ItemType::Sword||type==ItemType::Bow||type==ItemType::Blade||type==ItemType::Spear;
+    }
+    const char* weaponTypeName() const {
+        switch(type){
+        case ItemType::Sword:return "sword";
+        case ItemType::Bow:return "bow";
+        case ItemType::Blade:return "blade";
+        case ItemType::Spear:return "spear";
+        default:return nullptr;
+        }
+    }
+    bool isEquipment() const {return type!=ItemType::Medicine&&type!=ItemType::Tool;}
+    unsigned equipmentSlot() const {
+        switch(type){
+        case ItemType::Sword:case ItemType::Bow:case ItemType::Blade:case ItemType::Spear:return 0;
+        case ItemType::Shield:return 1;
+        case ItemType::Helmet:return 2;
+        case ItemType::Armor:return 3;
+        case ItemType::Accessory:return 4;
+        default:return 6;
+        }
+    }
+    unsigned shopIcon() const {
+        switch(type){
+        case ItemType::Sword:return 1;
+        case ItemType::Bow:return 2;
+        case ItemType::Blade:return 3;
+        case ItemType::Spear:return 4;
+        case ItemType::Shield:return 5;
+        case ItemType::Helmet:return 7;
+        case ItemType::Armor:return 8;
+        case ItemType::Accessory:return 9;
+        case ItemType::Medicine:return 10;
+        case ItemType::Tool:return 12;
+        }
+        return 0;
+    }
 };
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
@@ -79,7 +125,6 @@ public:
     void release(ItemReservation reservation);
     void spend(ItemReservation reservation);
     bool eligible(unsigned actor,unsigned field,unsigned item) const;
-    unsigned equipmentActor(unsigned characterId) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
     const ItemUseEffect* useEffect(unsigned item) const;
     const FieldTacticEffect* fieldTactic(unsigned skill) const;

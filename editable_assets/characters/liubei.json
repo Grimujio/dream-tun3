@@ -1,6 +1,9 @@
 {
   "schema": 2,
   "name": "刘备",
+  "weapon_types": [
+    "sword"
+  ],
   "initial": {
     "level": 1,
     "equipment": [

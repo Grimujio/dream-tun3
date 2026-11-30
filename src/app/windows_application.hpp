@@ -21,6 +21,7 @@ class WindowsApplication {
     Win32ClientSurface surface;
     tt::FramePacer pacer;
     tt::KeyboardBindings keyboard;
+    tt::BattleDifficulty difficulty=tt::BattleDifficulty::Easy;
     std::vector<tt::PlaybackRequest> pending{tt::MusicId::Title};
     bool recordsFromTitle=false,suppressConfirm=false,muted=false;
     unsigned slot=0;
@@ -60,6 +61,7 @@ class WindowsApplication {
         if(!requestedStart||preparedWorld.wait_for(0ms)!=std::future_status::ready
            ||(*requestedStart&&!haveRecordPreviews))return;
         auto candidate=preparedWorld.get();const bool records=*requestedStart;
+        candidate->setBattleDifficulty(difficulty);
         if(records){candidate->openLoadRecords();candidate->setRecordPreviews(recordPreviews);}
         audio.stop();pending.clear();world=std::move(candidate);recordsFromTitle=records;
         requestedStart.reset();suppressConfirm=true;pacer.reset();
@@ -100,6 +102,7 @@ class WindowsApplication {
         if(!pendingLoad.valid()||!loadBlackPresented||pendingLoad.wait_for(0ms)!=std::future_status::ready)return;
         try{
             auto next=pendingLoad.get();
+            next->setBattleDifficulty(difficulty);
             audio.stop();pending.clear();world=std::move(next);recordsFromTitle=false;suppressConfirm=true;pacer.reset();
             world->recordFeedback(true,"已读取");collect();
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
@@ -140,6 +143,10 @@ public:
     std::vector<uint32_t> render(){return loading()?std::vector<uint32_t>(320*224,0):world?world->render():title.render();}
     const tt::KeyboardBindings& bindings() const {return keyboard;}
     void setBindings(const tt::KeyboardBindings& bindings){keyboard=bindings;}
+    tt::BattleDifficulty battleDifficulty() const {return difficulty;}
+    void setDifficulty(tt::BattleDifficulty mode){difficulty=mode;if(world)world->setBattleDifficulty(mode);}
+    unsigned audioVolume() const {return audio.volume();}
+    void setVolume(unsigned percent){audio.setVolume(percent);}
     void key(unsigned code){
         using tt::KeyAction;
         if(keyboard.matches(KeyAction::Mute,code)){muted=!muted;return;}

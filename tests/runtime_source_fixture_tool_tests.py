@@ -19,7 +19,7 @@ class RuntimeSourceFixtures(unittest.TestCase):
         rows=[]
         for package in read_source(root,'characters/packages.json')['packages']:
             row=copy.deepcopy(package);row['definition_file']=row.pop('definition')['output'];rows.append(row)
-            definition,_,_=compile_character(read_source(root,package['definition']['source']),package,documents['original_combat.json'])
+            definition,_,_=compile_character(read_source(root,package['definition']['source']),package,documents['skills.json'],documents['items.json'])
             files[row['definition_file']]=encode(definition)
         files['character_packages.json']=encode({'schema':3,'experience':read_source(root,'characters/experience.json'),'characters':rows})
         before=dict(files)

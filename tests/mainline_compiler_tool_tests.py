@@ -50,7 +50,7 @@ class MainlineCompilerTests(unittest.TestCase):
         cls.root=builder.ROOT/'editable_assets'
         _,cls.documents=prepare_fixture_declarations(cls.root)
         cls.source=authored_story(cls.root)
-        validate_rewards(cls.source,cls.documents['original_inventory.json'])
+        validate_rewards(cls.source,cls.documents['original_inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])
         cls.npcs=read_source(cls.root,'story/npc_scenes.json')
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
         cls.progress=compile_map_progress(cls.root,'story/map_progress.json',cls.npcs)

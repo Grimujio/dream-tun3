@@ -4,19 +4,11 @@
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <string>
 
 namespace tt {
-namespace {
-unsigned identifier(const std::string& text) {
-    if(text.empty()||text.size()>5||std::any_of(text.begin(),text.end(),[](unsigned char c){return c<'0'||c>'9';}))
-        throw std::runtime_error("Invalid item definition identity");
-    const unsigned value=std::stoul(text);
-    if(!value||value>65535)throw std::runtime_error("Item definition identity outside supported range");
-    return value;
-}
-}
 
 Reward decodeReward(const Json& value){
     if(!value.is_object())throw std::runtime_error("Invalid reward declaration");
@@ -46,9 +38,7 @@ struct InventoryCatalog {
     std::shared_ptr<const OriginalCombatCatalog> combat;
     std::map<unsigned,ItemDefinition> items;
     std::map<unsigned,FieldTacticEffect> fieldTactics;
-    std::map<unsigned,std::array<uint32_t,6>> equipmentSlots;
-    std::vector<std::array<unsigned,6>> equipmentCategories;
-    std::vector<unsigned> tacticCompatibility;
+    std::set<unsigned> learnableTactics;
     std::map<unsigned,std::vector<Treasure>> treasures;
 };
 
@@ -64,53 +54,72 @@ const ItemDefinition* OriginalInventory::itemDefinition(unsigned item) const {
 }
 
 InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combatCatalog()){
-    const auto& definitions=ResourceBundle(content).json("original_inventory.json");
-    if(definitions.at("schema")!=2)throw std::runtime_error("Invalid inventory resource schema");
-    const auto& rows=definitions.at("item_definitions");
-    if(!rows.is_object()||rows.empty())throw std::runtime_error("Missing item definition directory");
-    for(auto entry=rows.begin();entry!=rows.end();++entry){
-        const auto id=identifier(entry.key());
-        const auto& row=entry.value();
+    static const std::map<std::string,ItemType> itemTypes{
+        {"medicine",ItemType::Medicine},{"tool",ItemType::Tool},
+        {"sword",ItemType::Sword},{"bow",ItemType::Bow},{"blade",ItemType::Blade},{"spear",ItemType::Spear},
+        {"shield",ItemType::Shield},{"helmet",ItemType::Helmet},{"armor",ItemType::Armor},{"accessory",ItemType::Accessory}
+    };
+    const ResourceBundle resources(content);
+    const auto& itemsDoc=resources.json("items.json");
+    if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid items resource schema");
+    const auto& rows=itemsDoc.at("items");
+    if(!rows.is_array()||rows.empty())throw std::runtime_error("Missing items directory");
+    for(const auto& row:rows){
         if(!row.is_object())throw std::runtime_error("Invalid item definition");
-        const auto& type=row.at("type");
-        const auto& price=row.at("price");
-        if(!type.is_number_unsigned()||type.get<unsigned>()>0xffffffffu
-           ||!price.is_number_unsigned()||price.get<unsigned>()>0xffffffffu)
-            throw std::runtime_error("Invalid item definition facts");
-        if(!row.at("sellable").is_boolean()||!row.at("purchasable").is_boolean())
-            throw std::runtime_error("Invalid item trading policy");
+        const unsigned id=unsigned(json_checks::bounded(row.at("id"),65535));
+        if(!id)throw std::runtime_error("Item definition identity outside supported range");
+        const auto typeIt=itemTypes.find(row.at("type").get_ref<const std::string&>());
+        if(typeIt==itemTypes.end())throw std::runtime_error("Unknown item type");
         ItemDefinition definition;
-        definition.id=id;definition.type=type.get<unsigned>();definition.price=price.get<unsigned>();
-        definition.sellable=row.at("sellable").get<bool>();definition.purchasable=row.at("purchasable").get<bool>();
-        if(row.contains("use")){
+        definition.id=id;
+        definition.type=typeIt->second;
+        definition.price=unsigned(json_checks::bounded(row.at("price"),9999999));
+        const auto& sellPrice=row.at("sell_price");
+        if(!sellPrice.is_null())definition.sellPrice=unsigned(json_checks::bounded(sellPrice,9999999));
+        if(definition.isEquipment()){
+            definition.attack=row.at("attack").get<int>();
+            definition.defense=row.at("defense").get<int>();
+            definition.intelligence=row.at("intelligence").get<int>();
+            definition.speed=row.at("speed").get<int>();
+            definition.hitRate=row.at("hit_rate").get<unsigned>();
+            definition.criticalRate=row.at("critical_rate").get<unsigned>();
+            definition.element=row.at("element").get<unsigned>();
+            definition.periodReduction=row.at("period_reduction").get<unsigned>();
+        }else if(row.contains("use")){
             const auto& use=row.at("use");
-            const auto& kind=use.at("kind");
-            if(kind=="restore")definition.use.kind=ItemUseEffect::Kind::Restore;
-            else if(kind=="increase_maximum")definition.use.kind=ItemUseEffect::Kind::IncreaseMaximum;
-            else throw std::runtime_error("Unknown item use effect");
-            definition.use.hp=use.value("hp",0u);
-            definition.use.mp=use.value("mp",0u);
-            definition.use.maxHp=use.value("max_hp",0u);
-            definition.use.maxMp=use.value("max_mp",0u);
-            definition.use.allTargets=use.at("all_targets").get<bool>();
-            if(definition.use.kind==ItemUseEffect::Kind::Restore&&!definition.use.hp&&!definition.use.mp)
-                throw std::runtime_error("Restoration item has no effect amount");
-            if(definition.use.kind==ItemUseEffect::Kind::IncreaseMaximum&&!definition.use.maxHp&&!definition.use.maxMp)
-                throw std::runtime_error("Maximum increase item has no effect amount");
+            const auto& kind=use.at("kind").get_ref<const std::string&>();
+            if(kind=="restore"){
+                definition.use.kind=ItemUseEffect::Kind::Restore;
+                definition.use.hp=use.value("hp",0u);
+                definition.use.mp=use.value("mp",0u);
+                definition.use.allTargets=use.at("all_targets").get<bool>();
+                if(!definition.use.hp&&!definition.use.mp)
+                    throw std::runtime_error("Restoration item has no effect amount");
+            }else if(kind=="increase_maximum"){
+                definition.use.kind=ItemUseEffect::Kind::IncreaseMaximum;
+                definition.use.maxHp=use.value("max_hp",0u);
+                definition.use.maxMp=use.value("max_mp",0u);
+                definition.use.allTargets=false;
+                if(!definition.use.maxHp&&!definition.use.maxMp)
+                    throw std::runtime_error("Maximum increase item has no effect amount");
+            }else if(kind!="skill"&&kind!="revive_full"){
+                throw std::runtime_error("Unknown item use effect");
+            }
         }
-        if(!items.emplace(id,definition).second)throw std::runtime_error("Duplicate item definition");
+        if(!items.emplace(id,std::move(definition)).second)throw std::runtime_error("Duplicate item definition");
     }
-    for(const auto& entry:definitions.at("field_tactic_effects").items()){
-        const auto id=identifier(entry.key());
-        const auto& row=entry.value();
-        FieldTacticEffect effect{row.at("hp").get<unsigned>(),
-            definitions.at("field_tactic_costs").at(id).get<unsigned>(),row.at("all_targets").get<bool>()};
-        if(!effect.hp||!fieldTactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
+    const auto& skillsDoc=resources.json("skills.json");
+    if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid skills resource schema");
+    for(const auto& row:skillsDoc.at("skills")){
+        const unsigned id=unsigned(json_checks::bounded(row.at("id"),255));
+        if(row.at("learnable").get<bool>())learnableTactics.insert(id);
+        if(row.at("category").get_ref<const std::string&>()=="field_heal"){
+            FieldTacticEffect effect{row.at("power").get<unsigned>(),row.at("mp_cost").get<unsigned>(),row.at("all_targets").get<bool>()};
+            if(!effect.hp||!fieldTactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
+        }
     }
-    for(const auto& entry:definitions.at("equipment_items").items())
-        equipmentSlots.emplace(identifier(entry.key()),entry.value().at("slots").get<std::array<uint32_t,6>>());
-    equipmentCategories=definitions.at("equipment_categories").get<std::vector<std::array<unsigned,6>>>();
-    tacticCompatibility=definitions.at("tactic_compatibility").get<std::vector<unsigned>>();
+    const auto& definitions=resources.json("original_inventory.json");
+    if(definitions.at("schema")!=4)throw std::runtime_error("Invalid inventory resource schema");
     for(const auto& object:definitions.at("treasures").at("objects")){
         const auto group=object.at("collection_group").get<unsigned>();
         const auto bit=object.at("collection_bit").get<unsigned>();
@@ -118,11 +127,6 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
         treasures[object.at("map_id").get<unsigned>()].push_back({
             object.at("cell_index").get<unsigned>(),object.value("x",0xff00u),object.value("y",0xff00u),
             group,bit,decodeReward(object.at("reward"))});
-    }
-    for(const auto& entry:combat->characters.entries()){
-        const auto profile=entry.second.equipmentProfile;
-        if(!profile||profile>equipmentCategories.size())
-            throw std::runtime_error("Character equipment profile is outside inventory definitions");
     }
 }
 unsigned OriginalInventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
@@ -176,15 +180,14 @@ bool OriginalInventory::sort(){
     bag=sorted;++bagGeneration;return true;
 }
 unsigned OriginalInventory::buyCapacity(unsigned item) const {
-    const auto found=items().find(item);
-    if(found==items().end()||!found->second.purchasable)return 0;
+    if(!items().count(item))return 0;
     for(const auto& stack:bag)if(stack.id==item)return uint8_t(99-stack.quantity);
     for(const auto& stack:bag)if(!stack.id)return 99;
     return 0;
 }
 unsigned OriginalInventory::sellCapacity(InventoryEntryReference reference) const {
     const auto selected=entry(reference);
-    return selected&&selected->item&&items().at(selected->item).sellable?selected->quantity:0;
+    return selected&&selected->item&&items().at(selected->item).sellable()?selected->quantity:0;
 }
 InventoryResult OriginalInventory::removeForSale(InventoryEntryReference reference,unsigned count){
     if(!reservations.empty())return InventoryResult::Reserved;
@@ -263,15 +266,20 @@ void OriginalInventory::spend(ItemReservation reservation){
 }
 bool OriginalInventory::eligible(unsigned actor,unsigned field,unsigned item) const {
     if(!catalog->combat->characters.contains(actor)||field>=6||!item)return false;
-    actor=equipmentActor(actor);
-    const auto found=catalog->equipmentSlots.find(item);
-    return found!=catalog->equipmentSlots.end()&&actor<=32&&(found->second.at(field)&(1u<<(actor-1)));
+    const auto found=items().find(item);
+    if(found==items().end()||!found->second.isEquipment())return false;
+    const unsigned slot=found->second.equipmentSlot();
+    const bool slotMatches=slot==4?(field==4||field==5):(slot==field);
+    if(!slotMatches)return false;
+    if(slot!=0)return true;
+    const char* weaponType=found->second.weaponTypeName();
+    const auto& allowed=catalog->combat->characters.at(actor).weaponTypes;
+    return weaponType&&std::find(allowed.begin(),allowed.end(),weaponType)!=allowed.end();
 }
 bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
-    if(!catalog->combat->characters.contains(actor)||tactic>=catalog->tacticCompatibility.size())return false;
-    const auto& definition=catalog->combat->characters.at(actor);
-    if(std::find(definition.excludedSkills.begin(),definition.excludedSkills.end(),tactic)!=definition.excludedSkills.end())return false;
-    return bool(catalog->tacticCompatibility.at(tactic)&definition.tacticCompatibilityMask);
+    if(!catalog->combat->characters.contains(actor)||!catalog->learnableTactics.count(tactic))return false;
+    const auto& excluded=catalog->combat->characters.at(actor).excludedSkills;
+    return std::find(excluded.begin(),excluded.end(),tactic)==excluded.end();
 }
 const ItemUseEffect* OriginalInventory::useEffect(unsigned item) const {
     const auto found=items().find(item);
@@ -319,12 +327,8 @@ bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
     }
     return false;
 }
-unsigned OriginalInventory::equipmentActor(unsigned characterId) const {
-    return catalog->combat->characters.at(characterId).equipmentProfile;
-}
 bool OriginalInventory::canUnequip(const OriginalCharacter& character,unsigned field) const {
-    return field<character.equipment.size()&&character.equipment[field]&&
-        catalog->equipmentCategories.at(equipmentActor(character.id)-1).at(field)==9;
+    return field<character.equipment.size()&&character.equipment[field]&&(field==4||field==5);
 }
 std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,unsigned field) const {
     std::vector<std::optional<InventoryEntryView>> result;

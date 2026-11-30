@@ -8,11 +8,13 @@ public:
     void startEffect(const CombatSetup& setup,const Json& effect,unsigned skill,
                      const std::vector<unsigned>& selected,bool item,unsigned caster,bool summonPrepared=false);
     void startSummon(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& selected,unsigned caster);
-    void beforeActors(const CombatSetup& setup,uint8_t raster);
+    void beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker=true);
     void afterActors();
     bool active() const;
     bool skillActive() const;
     bool summonActive() const;
+    bool isSummonPlayback() const {return summonActive()||effectSummonPrepared;}
+    bool impactReady() const {return !skillActive();}
     unsigned skillId(bool item) const;
     void cancel() noexcept;
 
@@ -114,6 +116,7 @@ private:
     std::vector<unsigned> effectTargets;
     unsigned pulseCount=0;
     bool pulseOn=false;
+    bool flickerEnabled=true;
     int effectAnchorX=0,effectAnchorY=0;
     bool stepSummonStream(const std::string& key,unsigned tile);
     void stepSummonPrelude(const CombatSetup& setup);

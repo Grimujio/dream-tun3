@@ -505,7 +505,7 @@ def compile_packages(source,documents,resource_files):
     shared=list(battle_art['party_palette'])
     has_png_assets=False
     dependencies={}
-    document_inputs=['original_combat.json','original_field.json','original_battle_art.json']
+    document_inputs=['original_field.json','original_battle_art.json']
     document_digests={name:hashlib.sha256(encode(documents[name])).hexdigest() for name in document_inputs}
     occupied={name.casefold() for name in resource_files}
     def put(name,data):
@@ -528,25 +528,22 @@ def compile_packages(source,documents,resource_files):
         if codec!='v13':raise ValueError('Unknown character definition codec: '+codec)
         definition_source=definition['source']
         inputs['editable/'+definition_source]=hashlib.sha256(source_file(source,definition_source).read_bytes()).hexdigest()
-        compiled,progression,excluded=compile_character(read_source(source,definition_source),package,documents['original_combat.json'])
+        compiled,progression,excluded=compile_character(read_source(source,definition_source),package,documents['skills.json'],documents['items.json'])
         for field,seen,maximum in [('id',used_ids,255),('world_actor_id',world_ids,127),
                                    ('battle_actor_id',battle_ids,127)]:
             value=package[field]
             if type(value) is not int or value<1 or value>maximum or value in seen:
                 raise ValueError(f'Invalid or duplicate character {field}: {value}')
             seen.add(value)
-        inventory=package['inventory']
-        for field,maximum in (('equipment_profile',255),('tactic_compatibility_mask',0xffffffff)):
-            value=inventory[field]
-            if type(value) is not int or not 0<=value<=maximum:
-                raise ValueError(f'Invalid character inventory policy: {field}')
+        if 'inventory' in package:
+            raise ValueError(f'Legacy inventory block on character package: {key}')
         if compiled.get('actor_id')!=package['id']:
             raise ValueError(f'Character definition identity/source mismatch: {key}')
         definition_output=PurePosixPath(output_name(definition['output']))
         if len(definition_output.parts)!=3 or definition_output.parts[0]!='characters' or definition_output.name!='definition.json':
             raise ValueError(f'Invalid character definition namespace: {key}')
         put(definition_output.as_posix(),encode(compiled))
-        entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation','inventory')}
+        entry={name:package[name] for name in ('id','world_actor_id','battle_actor_id','presentation')}
         entry['definition_file']=definition['output']
         entry.update(definition_format='character-rules-v3',special_progression=progression,
             excluded_skills=excluded)
@@ -632,7 +629,7 @@ def validate_registry(registry,files):
     if 'source_rom_sha256' in registry:raise ValueError('Character registry cannot use ROM identity')
     libraries=set()
     seen_ids={'id':set(),'world_actor_id':set(),'battle_actor_id':set()}
-    skills=json.loads(files['original_combat.json'])['skills'];skill_maximum=len(skills)-1
+    skills_ids={row['id'] for row in json.loads(files['skills.json'])['skills']};skill_maximum=max(skills_ids)
     battle_traits=json.loads(files['battle_traits.json']) if 'battle_traits.json' in files else None
     battle_art=json.loads(files['original_battle_art.json']) if 'original_battle_art.json' in files else None
     status_icons_file=registry.get('status_icons')
@@ -691,9 +688,12 @@ def validate_registry(registry,files):
                 battle_traits,battle_art,None,f"{character['presentation']}/battle/trait_effects")
         if 'definition_file' in character and character['definition_file'] not in files:raise ValueError('Missing character definition reference')
         definition=json.loads(files[character['definition_file']])
-        fields(definition,('schema','actor_id','name','initial','growth','special_progression','special_notifications','excluded_skills'))
+        fields(definition,('schema','actor_id','name','weapon_types','initial','growth','special_progression','special_notifications','excluded_skills'))
         if definition.get('schema')!=3 or definition.get('actor_id')!=character['id']:
             raise ValueError('Invalid native character definition')
+        weapon_types=definition['weapon_types']
+        if not isinstance(weapon_types,list) or not weapon_types or len(weapon_types)!=len(set(weapon_types)) or any(w not in {'sword','bow','blade','spear'} for w in weapon_types):
+            raise ValueError(f'Invalid character weapon_types: {identity}')
         initial=definition['initial']
         fields(initial,('level','equipment_ids','tactic_slots'))
         integer(initial.get('level'),1,VALUE_MAX,f'{identity}/initial.level')

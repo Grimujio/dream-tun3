@@ -21,8 +21,8 @@ inline void installSourceFixtureResources(const fs::path& root,Json manifest,con
         manifest["files"][name]={{"bytes",bytes.size()},{"sha256",sha256(bytes)}};
     }
     manifest["inputs"]["fixtures/source-scenario.json"]=sha256(fixture.dump());
-    manifest["source_id"]=sha256(manifest.at("inputs").dump());
-    manifest["content_id"]=sha256(manifest.at("files").dump());
+    manifest["source_id"]=sha256(manifest.at("inputs").dump(-1,' ',true));
+    manifest["content_id"]=sha256(manifest.at("files").dump(-1,' ',true));
     writeSourceFixtureFile(root/"build-manifest.json",manifest.dump(2));
     ResourceBundle verified(root);
 }

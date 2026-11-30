@@ -1,8 +1,11 @@
 {
   "schema": 2,
   "name": "赵云",
+  "weapon_types": [
+    "spear"
+  ],
   "initial": {
-    "level": 15,
+    "level": 20,
     "equipment": [
       145,
       177,

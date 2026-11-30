@@ -38,6 +38,47 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     if(commandBecameUnavailable){
         menu.stage=BattleMenuStage::Command;battle.targetMenuInitialized=false;
     }
+    if(menu.stage>=BattleMenuStage::List&&menu.command==BattleCommandKind::Item&&!commandBecameUnavailable){
+        bool layoutChanged=menu.listEntries.size()!=options.items.size();
+        bool entryChanged=layoutChanged;
+        if(!layoutChanged){
+            for(size_t i=0;i<options.items.size();++i){
+                if(menu.listIds[i]!=options.items[i].id||menu.listEntries[i].slot!=options.items[i].entry.slot){
+                    layoutChanged=true;entryChanged=true;break;
+                }
+                if(menu.listValues[i]!=options.items[i].quantity||!(menu.listEntries[i]==options.items[i].entry))
+                    entryChanged=true;
+            }
+        }
+        if(entryChanged){
+            const std::optional<unsigned> selectedSlot=
+                menu.itemIndex<menu.listEntries.size()?std::optional<unsigned>(menu.listEntries[menu.itemIndex].slot):std::nullopt;
+            const unsigned selectedId=menu.itemIndex<menu.listIds.size()?menu.listIds[menu.itemIndex]:0;
+            menu.listIds.clear();menu.listValues.clear();menu.listEntries.clear();
+            for(const auto& entry:options.items){
+                menu.listIds.push_back(entry.id);menu.listValues.push_back(entry.quantity);menu.listEntries.push_back(entry.entry);
+            }
+            if(layoutChanged){
+                unsigned nextIndex=std::min<unsigned>(menu.itemIndex,menu.listIds.empty()?0u:unsigned(menu.listIds.size()-1));
+                bool preserved=false;
+                if(selectedSlot){
+                    for(size_t i=0;i<menu.listEntries.size();++i){
+                        if(menu.listEntries[i].slot==*selectedSlot&&menu.listIds[i]==selectedId){
+                            nextIndex=unsigned(i);preserved=true;break;
+                        }
+                    }
+                }
+                menu.list.begin(nextIndex,unsigned(menu.listIds.size()));
+                menu.itemIndex=menu.list.index();
+                ui.displayedList=menu.list;
+                ui.pendingList=menu.list;
+                if(menu.stage==BattleMenuStage::Target&&!preserved){
+                    menu.stage=BattleMenuStage::List;
+                    battle.targetMenuInitialized=false;
+                }
+            }
+        }
+    }
     const auto initialStage=menu.stage;
     bool confirm=!commandBecameUnavailable&&pressed.any(battleConfirmActions);
     if(!ready.empty()&&(menu.stage==BattleMenuStage::Ready)){

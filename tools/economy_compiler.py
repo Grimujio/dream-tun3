@@ -1,6 +1,6 @@
-"""Validate authored crafting and mutually exclusive per-enemy drops."""
-import json
+"""Validate and compile unified items, shops, crafting recipes, drops, and first-win rewards."""
 import copy
+import json
 from unicode_font import register
 
 
@@ -19,27 +19,16 @@ LABELS = {
     'attack': '攻', 'defense': '防', 'intelligence': '智', 'speed': '速',
 }
 
-BASE_ACCESSORIES = {
-    337: {'bonus': {'intelligence': 10}, 'description': '精神力上升'},
-    338: {'passive': {'id': 'fire_half', 'percent': 50}, 'description': '火计损伤减半'},
-    339: {'bonus': {'attack': 10}, 'description': '攻击力+１0'},
-    340: {'bonus': {'speed': 20}, 'description': '速度上升'},
-    341: {'bonus': {'defense': 10}, 'description': '防御力+１0'},
-    342: {'bonus': {'defense': 20}, 'description': '防御力+20'},
-    343: {'passive': {'id': 'ice_half', 'percent': 50}, 'description': '水计损伤减半'},
-    344: {'passive': {'id': 'thunder_half', 'percent': 50}, 'description': '雷计损伤减半'},
-    345: {'passive': {'id': 'earth_half', 'percent': 50}, 'description': '石计损伤减半'},
-    346: {'description': '　'},
-    347: {'passive': {'id': 'immune_assassination', 'percent': 100}, 'description': '防止敌人暗杀'},
-    348: {'bonus': {'period_reduction': 1}, 'description': '时间加速'},
-    349: {'passive': {'id': 'immune_common5', 'percent': 100}, 'description': '异常状态防止'},
-    350: {'passive': {'id': 'wind_half', 'percent': 50}, 'description': '风计损伤减半'},
-    351: {'passive': {'id': 'immune_confusion', 'percent': 100}, 'description': '防止混乱'},
-    352: {'passive': {'id': 'immune_sleep', 'percent': 100}, 'description': '防止催眠'},
-}
+WEAPON_TYPES = {'sword', 'bow', 'blade', 'spear'}
+EQUIPMENT_TYPES = WEAPON_TYPES | {'shield', 'helmet', 'armor', 'accessory'}
+CONSUMABLE_TYPES = {'medicine', 'tool'}
+ITEM_TYPES = CONSUMABLE_TYPES | EQUIPMENT_TYPES
 
-FIELD_GROUP_ITEMS = {45: 100, 46: 999}
-FIELD_TACTIC_AMOUNTS = {1: 50, 2: 120, 3: 300, 4: 150, 5: 250}
+PASSIVE_EFFECTS = {
+    'physical', 'fire', 'earth', 'wind', 'thunder', 'ice', 'spell', 'elements', 'all', 'critical', 'reflect',
+    'immune_confusion', 'immune_sleep', 'immune_assassination', 'immune_common5', 'immune_sleep_confusion',
+    'thunder_half', 'earth_half', 'fire_half', 'ice_half', 'wind_half',
+}
 
 
 def integer(value, low, high, location):
@@ -48,156 +37,180 @@ def integer(value, low, high, location):
     return value
 
 
+def validate_use(use, skills, location):
+    if not isinstance(use, dict) or 'kind' not in use:
+        raise ValueError(f'{location}: expected use object with kind')
+    kind = use['kind']
+    if kind == 'restore':
+        allowed = {'kind', 'hp', 'mp', 'all_targets', 'battle'}
+        if not set(use).issubset(allowed) or not isinstance(use.get('all_targets'), bool) or not isinstance(use.get('battle'), bool):
+            raise ValueError(f'{location}: invalid restore use fields')
+        hp = integer(use.get('hp', 0), 0, 65535, f'{location}/hp')
+        mp = integer(use.get('mp', 0), 0, 65535, f'{location}/mp')
+        if not hp and not mp:
+            raise ValueError(f'{location}: restore item needs hp or mp')
+    elif kind == 'increase_maximum':
+        allowed = {'kind', 'max_hp', 'max_mp'}
+        if not set(use).issubset(allowed):
+            raise ValueError(f'{location}: invalid increase_maximum use fields')
+        max_hp = integer(use.get('max_hp', 0), 0, 65535, f'{location}/max_hp')
+        max_mp = integer(use.get('max_mp', 0), 0, 65535, f'{location}/max_mp')
+        if not max_hp and not max_mp:
+            raise ValueError(f'{location}: increase_maximum item needs max_hp or max_mp')
+    elif kind in ('skill', 'revive_full'):
+        if set(use) != {'kind', 'skill'}:
+            raise ValueError(f'{location}: invalid skill use fields')
+        skill = integer(use['skill'], 1, 255, f'{location}/skill')
+        if skill not in skills:
+            raise ValueError(f'{location}/skill: unknown skill {skill}')
+    else:
+        raise ValueError(f'{location}: unknown use kind {kind!r}')
+
+
+def compile_items(source, skills_doc, font):
+    items_path = source / 'items' / 'items.json'
+    raw = json.loads(items_path.read_text(encoding='utf-8'))
+    if set(raw) != {'schema', 'items'} or raw.get('schema') != 1 or not isinstance(raw['items'], list) or not raw['items']:
+        raise ValueError('items/items.json: expected schema 1 with non-empty items list')
+
+    skills = {row['id']: row for row in skills_doc['skills']}
+
+    by_id = {}
+    compiled = []
+    for entry in raw['items']:
+        if not isinstance(entry, dict):
+            raise ValueError('items/items.json: item must be an object')
+        identity = integer(entry.get('id'), 1, 65535, 'items/items.json/id')
+        location = f'items/items.json/{identity}'
+        if identity in by_id:
+            raise ValueError(f'{location}: duplicate item ID')
+        item_type = entry.get('type')
+        if item_type not in ITEM_TYPES:
+            raise ValueError(f'{location}/type: unknown item type {item_type!r}')
+        name = entry.get('name')
+        description = entry.get('description')
+        if not isinstance(name, str) or len(name) > 4:
+            raise ValueError(f'{location}/name: expected string of at most 4 characters')
+        if not isinstance(description, str):
+            raise ValueError(f'{location}/description: expected string')
+        if any(ch in description for ch in '\r\n\t') or sum(8 if ord(ch) < 128 else 16 for ch in description) > 232:
+            raise ValueError(f'{location}/description: exceeds one line (232 pixels)')
+        integer(entry.get('price'), 0, 9999999, f'{location}/price')
+        sell_price = entry.get('sell_price')
+        if sell_price is not None:
+            integer(sell_price, 0, 9999999, f'{location}/sell_price')
+
+        row = copy.deepcopy(entry)
+        if item_type in CONSUMABLE_TYPES:
+            allowed = {'id', 'name', 'description', 'type', 'price', 'sell_price', 'use'}
+            extra = set(entry) - allowed
+            if extra:
+                raise ValueError(f'{location}: unexpected fields on consumable {sorted(extra)}')
+            if 'use' in entry:
+                validate_use(entry['use'], skills, f'{location}/use')
+        else:
+            required = {'id', 'name', 'description', 'type', 'price', 'sell_price',
+                        'attack', 'defense', 'intelligence', 'speed',
+                        'hit_rate', 'critical_rate', 'element', 'period_reduction'}
+            allowed = required | {'passive'}
+            if not required.issubset(entry) or not set(entry).issubset(allowed):
+                raise ValueError(f'{location}: invalid equipment fields')
+            integer(entry['attack'], 0, 65535, f'{location}/attack')
+            integer(entry['defense'], 0, 65535, f'{location}/defense')
+            integer(entry['intelligence'], -128, 127, f'{location}/intelligence')
+            integer(entry['speed'], -128, 255, f'{location}/speed')
+            hit_rate = integer(entry['hit_rate'], 0, 100, f'{location}/hit_rate')
+            critical_rate = integer(entry['critical_rate'], 0, 100, f'{location}/critical_rate')
+            if item_type in WEAPON_TYPES:
+                if hit_rate == 0:
+                    raise ValueError(f'{location}/hit_rate: weapon hit_rate must be positive')
+            else:
+                if hit_rate != 0 or critical_rate != 0:
+                    raise ValueError(f'{location}: non-weapon must have hit_rate=0 and critical_rate=0')
+            integer(entry['element'], 0, 5, f'{location}/element')
+            integer(entry['period_reduction'], 0, 255, f'{location}/period_reduction')
+            if 'passive' in entry:
+                passive = entry['passive']
+                if not isinstance(passive, dict) or set(passive) not in ({'id', 'percent'}, {'id', 'percent', 'inherited_horse'}):
+                    raise ValueError(f'{location}/passive: invalid passive object')
+                if passive['id'] not in PASSIVE_EFFECTS:
+                    raise ValueError(f'{location}/passive/id: unknown passive {passive["id"]!r}')
+                integer(passive['percent'], 1, 100, f'{location}/passive/percent')
+                if 'inherited_horse' in passive:
+                    integer(passive['inherited_horse'], 1, 65535, f'{location}/passive/inherited_horse')
+
+        padded_name = name.ljust(4, '　')
+        row['name_glyphs'] = [register(ch, font['glyphs'], f'{location}/name') for ch in padded_name]
+        row['description_glyphs'] = [register(ch, font['glyphs'], f'{location}/description') for ch in description]
+        by_id[identity] = row
+        compiled.append(row)
+
+    inherited_mounts = {}
+    for identity, row in by_id.items():
+        passive = row.get('passive')
+        if passive and 'inherited_horse' in passive:
+            horse_id = passive['inherited_horse']
+            horse = by_id.get(horse_id)
+            if not horse or horse['type'] != 'accessory' or horse.get('passive', {}).get('id') != passive['id']:
+                raise ValueError(f'items/items.json/{identity}: cannot inherit effect from horse {horse_id}')
+            inherited_mounts[identity] = horse_id
+
+    compiled.sort(key=lambda row: row['id'])
+    return {'schema': 1, 'items': compiled}, by_id, inherited_mounts
+
+
+def compile_shops(source, items_by_id):
+    shops_path = source / 'items' / 'shops.json'
+    raw = json.loads(shops_path.read_text(encoding='utf-8'))
+    if set(raw) != {'schema', 'shops'} or raw.get('schema') != 1 or not isinstance(raw['shops'], dict):
+        raise ValueError('items/shops.json: expected schema 1 with shops mapping')
+    for shelf_id, rows in raw['shops'].items():
+        location = f'items/shops.json/{shelf_id}'
+        if not isinstance(shelf_id, str) or not shelf_id:
+            raise ValueError(f'{location}: invalid shop shelf ID')
+        if not isinstance(rows, list) or any(type(item) is not int for item in rows) or len(rows) != len(set(rows)):
+            raise ValueError(f'{location}: duplicate or malformed shop item')
+        for item in rows:
+            if item not in items_by_id:
+                raise ValueError(f'{location}: unknown item {item}')
+    return raw
+
+
 def compile_economy(source, files):
     path = source / 'economy' / 'economy.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    if set(data) != {'schema', 'items', 'recipes', 'drops', 'first_wins'} or type(data['schema']) is not int or data['schema'] != 1:
+    if set(data) != {'schema', 'recipes', 'drops', 'first_wins'} or type(data['schema']) is not int or data['schema'] != 1:
         raise ValueError('economy/economy.json: invalid schema')
     inventory = json.loads(files['original_inventory.json'])
-    combat = json.loads(files['original_combat.json'])
-    interface = json.loads(files['original_interface.json'])
+    enemies_doc = json.loads(files['enemies.json'])
+    skills_doc = json.loads(files['skills.json'])
     font = json.loads(files['font_glyphs.json'])
-    effects = {'physical','fire','earth','wind','thunder','ice','spell','elements','all','critical','reflect',
-               'immune_confusion','immune_sleep','immune_assassination','immune_common5','immune_sleep_confusion',
-               'thunder_half','earth_half','fire_half','ice_half','wind_half'}
-    item_ids = set()
-    equipment_items = {}
-    categories = inventory['equipment_categories']
-    actor_classes = inventory['actor_classes']
-    ranges = inventory['category_ranges']
-    if not isinstance(categories,list) or not isinstance(actor_classes,list) or len(actor_classes)<len(categories):
-        raise ValueError('Mismatched equipment actor tables')
-    if any(not isinstance(row,list) or len(row)!=6 for row in categories):
-        raise ValueError('Equipment categories must have six fields')
-    if any(class_bits!=0 for class_bits in actor_classes[len(categories):]):
-        raise ValueError('Extension equipment profile has no base category table')
-    table_count = min(len(inventory['types']), len(inventory['prices']))
-    for identity in range(1, table_count):
-        slots=[0]*6
-        for profile,row in enumerate(categories):
-            for field,category in enumerate(row):
-                if not 1<=category<=len(ranges):
-                    raise ValueError(f'equipment_categories/{profile}/{field}: unknown category')
-                bounds=ranges[category-1]
-                if bounds[0]<=identity<=bounds[1] and inventory['types'][identity]&(1<<actor_classes[profile]):
-                    slots[field]|=1<<profile
-        if any(slots):equipment_items[str(identity)]={'slots':slots,'sellable':True}
-    descriptions={}
-    text_directory=source/'text_sources'
-    if text_directory.is_dir():
-        for path in text_directory.glob('*.json'):
-            text=json.loads(path.read_text(encoding='utf-8'))
-            name=text.get('name','')
-            if name.startswith('interface.item_descriptions.'):
-                identity=int(name.rsplit('.',1)[1])
-                if text.get('parts'):descriptions[identity]=text['parts'][0].get('text','')
-    for identity,definition in BASE_ACCESSORIES.items():
-        if identity in descriptions and descriptions[identity]!=definition['description']:
-            raise ValueError(f'Base accessory {identity} description differs from its definition')
-        row=combat['equipment'][str(identity)]
-        if 'bonus' in definition:row['bonus']=copy.deepcopy(definition['bonus'])
-        if 'passive' in definition:row['passive']=copy.deepcopy(definition['passive'])
-    treasure_kinds={'inventory_item':'item','cash_table':'cash','tactic':'tactic','key':'key'}
+
+    items_doc, items_by_id, inherited_mounts = compile_items(source, skills_doc, font)
+    shops_doc = compile_shops(source, items_by_id)
+
+    treasure_kinds = {'inventory_item': 'item', 'cash_table': 'cash', 'tactic': 'tactic', 'key': 'key'}
     for treasure in inventory['treasures']['objects']:
-        kind=treasure_kinds[treasure.pop('reward_kind')]
-        reward={'kind':kind,'id':treasure.pop('reward_id')}
-        if kind=='cash':reward['amount']=treasure.pop('cash_amount')
-        treasure.pop('argument',None)
-        treasure['reward']=reward
-    if not isinstance(data['items'], list):raise ValueError('Invalid equipment item list')
-    inherited_mounts = {}
-    for item in data['items']:
-        if set(item) != {'id','name','slot','compatibility','menu','battle','effect','reference','description'}:
-            raise ValueError('Invalid equipment item fields')
-        identity = integer(item['id'],369,65535,'equipment ID')
-        if identity in item_ids:raise ValueError('Duplicate equipment ID')
-        item_ids.add(identity)
-        slot = integer(item['slot'],1,3,'equipment slot')
-        integer(item['compatibility'],1,0xffffffff,'equipment compatibility')
-        reference = integer(item['reference'],177,336,'equipment reference')
-        if str(reference) not in combat['equipment']:raise ValueError('Unknown equipment reference')
-        for field in ('name','description'):
-            if not isinstance(item[field],str) or not item[field]:raise ValueError('Missing equipment text')
-        if len(item['name'])>4:raise ValueError('Equipment name exceeds four cells')
-        # Forge effect row spans x=48..279 with the original 8/16px glyphs.
-        description = item['description']
-        if any(char in description for char in '\r\n\t') or sum(8 if ord(char)<128 else 16 for char in description)>232:
-            raise ValueError(f'Equipment {identity} description exceeds one line (232 pixels)')
-        for view in ('menu','battle'):
-            if set(item[view]) != {'attack','defense','intelligence','speed'}:raise ValueError('Invalid equipment statistics')
-            for stat in ('attack','defense'):integer(item[view][stat],0,65535,stat)
-            for stat in ('intelligence','speed'):integer(item[view][stat],-128,127,stat)
-        effect = item['effect']
-        if set(effect) not in ({'id','percent'},{'id','percent','inherited_horse'}) or effect['id'] not in effects:
-            raise ValueError('Unknown equipment passive')
-        integer(effect['percent'],1,100,'passive percent')
-        if 'inherited_horse' in effect:integer(effect['inherited_horse'],337,352,'inherited horse')
-        if 'inherited_horse' in effect:
-            inherited=BASE_ACCESSORIES[effect['inherited_horse']].get('passive')
-            if not inherited or inherited['id']!=effect['id']:
-                raise ValueError(f'Equipment {identity} cannot inherit effect from horse {effect["inherited_horse"]}')
-            inherited_mounts[identity]=effect['inherited_horse']
-        explicit_slots=[0]*6;explicit_slots[slot]=item['compatibility']
-        equipment_items[str(identity)] = {'slots':explicit_slots,'sellable':False}
-        for table, default in [(inventory['prices'],0),(inventory['types'],0),(interface['shop']['types'],0),
-                               (interface['item_names'],[]),(interface['item_descriptions'],[])]:
-            while len(table)<=identity:table.append(copy.deepcopy(default))
-        inventory['prices'][identity] = 0  # No sale price is supplied by the design.
-        inventory['types'][identity] = inventory['types'][reference]
-        interface['shop']['types'][identity] = interface['shop']['types'][reference]
-        interface['item_names'][identity] = [register(char,font['glyphs'],'equipment name') for char in item['name'].ljust(4,'　')]
-        interface['item_descriptions'][identity] = [register(char,font['glyphs'],'equipment description') for char in item['description']]
-        combat['equipment'][str(identity)] = {
-            **item['battle'], 'hit_group':0, 'critical_group':0,
-            'element':0, 'weapon_element':0, 'spell_element':0, 'half_element':0, 'passive':effect,
-        }
-        words = interface['shop']['definitions']
-        while len(words)<(identity+1)*12:words.append(0)
-        stats = item['menu']
-        words[identity*12:(identity+1)*12] = [stats['attack']>>8,stats['attack']&255,stats['defense']>>8,stats['defense']&255,
-                                           stats['intelligence']&255,stats['speed']&255,0,0,0,0,0,item['compatibility']&255]
-    inventory['equipment_items'] = equipment_items
+        if 'reward_kind' in treasure:
+            kind = treasure_kinds[treasure.pop('reward_kind')]
+            reward = {'kind': kind, 'id': treasure.pop('reward_id')}
+            if kind == 'cash':
+                reward['amount'] = treasure.pop('cash_amount')
+            treasure.pop('argument', None)
+            treasure['reward'] = reward
+    inventory['schema'] = 4
     inventory.pop('resource_item_ids', None)
-    item_definitions = {}
-    count = min(len(inventory['types']), len(inventory['prices']))
-    for identity in range(1, count):
-        definition = {
-            'type': inventory['types'][identity],
-            'price': inventory['prices'][identity],
-            'sellable': identity not in item_ids,
-            'purchasable': identity <= 352 or identity in item_ids,
-        }
-        battle = inventory['battle_items'][identity] if identity < len(inventory['battle_items']) else None
-        if battle:
-            operation=battle['operation']
-            if operation in ('heal_hp','heal_mp','heal_both'):
-                use={'kind':'restore','all_targets':bool(battle['all_targets'])}
-                if operation in ('heal_hp','heal_both'):use['hp']=battle['amount']
-                if operation in ('heal_mp','heal_both'):use['mp']=battle['amount']
-                definition['use']=use
-        if identity in FIELD_GROUP_ITEMS:
-            definition['use']={'kind':'restore','hp':FIELD_GROUP_ITEMS[identity],'mp':FIELD_GROUP_ITEMS[identity],'all_targets':True}
-        elif identity==47:definition['use']={'kind':'increase_maximum','max_hp':50,'all_targets':False}
-        elif identity==48:definition['use']={'kind':'increase_maximum','max_mp':20,'all_targets':False}
-        item_definitions[str(identity)] = definition
-    inventory['schema'] = 2
-    inventory['item_definitions'] = item_definitions
-    field_tactics={}
-    for identity,amount in FIELD_TACTIC_AMOUNTS.items():
-        field_tactics[str(identity)]={'hp':amount,'all_targets':identity>=4}
-    inventory['field_tactic_effects']=field_tactics
-    inventory.pop('field_equipment_rows',None)
-    inventory.pop('category_ranges',None)
-    inventory.pop('actor_classes',None)
-    valid_items = {int(identity) for identity in item_definitions}
-    enemies = {row['id'] for row in combat['enemies']}
+
+    enemies = {row['id'] for row in enemies_doc['enemies']}
+
     def amount(row, location):
         if set(row) != {'item', 'quantity'}:
             raise ValueError(location + ': expected item and quantity')
         item = integer(row['item'], 1, 65535, location)
-        if item not in valid_items or not item_definitions[str(item)]['purchasable']:
-            raise ValueError('economy/economy.json:' + location + ': unknown or non-tradable item')
+        if item not in items_by_id:
+            raise ValueError('economy/economy.json:' + location + ': unknown item')
         integer(row['quantity'], 1, 99, location)
+
     if not isinstance(data['recipes'], list) or len(data['recipes']) > 4096:
         raise ValueError('Invalid recipe list')
     ids = set()
@@ -215,27 +228,39 @@ def compile_economy(source, files):
             raise ValueError(identity + ': V4 requires exactly two materials')
         for row in recipe['materials']:
             amount(row, identity + '/materials')
-            if row['quantity'] != 1:raise ValueError(identity + ': V4 material quantity must be one')
+            if row['quantity'] != 1:
+                raise ValueError(identity + ': V4 material quantity must be one')
         pair = tuple(sorted(row['item'] for row in recipe['materials']))
-        if pair in pairs:raise ValueError(identity + ': duplicate unordered material pair')
+        if pair in pairs:
+            raise ValueError(identity + ': duplicate unordered material pair')
         pairs.add(pair)
-        mount=inherited_mounts.get(recipe['product']['item'])
+        mount = inherited_mounts.get(recipe['product']['item'])
         if mount:
-            if mount not in pair:raise ValueError(identity + ': inherited horse is absent from the recipe')
-            recipe['equipped_material']=mount
-    data['recipes'].sort(key=lambda row:(row['product']['item'],row['id']))
+            if mount not in pair:
+                raise ValueError(identity + ': inherited horse is absent from the recipe')
+            recipe['equipped_material'] = mount
+    data['recipes'].sort(key=lambda row: (row['product']['item'], row['id']))
+
     dependencies = {}
     for recipe in data['recipes']:
-        dependencies.setdefault(recipe['product']['item'],set()).update(row['item'] for row in recipe['materials'])
+        dependencies.setdefault(recipe['product']['item'], set()).update(row['item'] for row in recipe['materials'])
     visited, visiting = set(), set()
+
     def visit(item):
-        if item in visiting:raise ValueError('Cyclic crafting recipe dependency')
-        if item in visited:return
+        if item in visiting:
+            raise ValueError('Cyclic crafting recipe dependency')
+        if item in visited:
+            return
         visiting.add(item)
-        for material in dependencies.get(item,()):
-            if material in dependencies:visit(material)
-        visiting.remove(item);visited.add(item)
-    for item in dependencies:visit(item)
+        for material in dependencies.get(item, ()):
+            if material in dependencies:
+                visit(material)
+        visiting.remove(item)
+        visited.add(item)
+
+    for item in dependencies:
+        visit(item)
+
     if not isinstance(data['drops'], list):
         raise ValueError('Invalid drop list')
     seen = set()
@@ -256,15 +281,26 @@ def compile_economy(source, files):
             total += integer(entry['chance'], 1, 10000, 'drop chance')
         if total > 10000:
             raise ValueError('Mutually exclusive drop probabilities exceed 100%')
-    first_wins=set()
+
+    first_wins = set()
     for row in data['first_wins']:
-        if set(row)!={'enemy','item','quantity'}:raise ValueError('Invalid first-win reward')
-        enemy=integer(row['enemy'],1,65535,'first-win enemy')
-        if enemy not in enemies or enemy in first_wins:raise ValueError('Unknown or duplicate first-win enemy')
+        if set(row) != {'enemy', 'item', 'quantity'}:
+            raise ValueError('Invalid first-win reward')
+        enemy = integer(row['enemy'], 1, 65535, 'first-win enemy')
+        if enemy not in enemies or enemy in first_wins:
+            raise ValueError('Unknown or duplicate first-win enemy')
         first_wins.add(enemy)
-        amount({'item':row['item'],'quantity':row['quantity']},'first-win reward')
-    data['labels'] = {name: [register(char, font['glyphs'], 'economy/' + name) for char in text]
-                      for name, text in LABELS.items()}
+        amount({'item': row['item'], 'quantity': row['quantity']}, 'first-win reward')
+
+    data['labels'] = {
+        name: [register(char, font['glyphs'], 'economy/' + name) for char in text]
+        for name, text in LABELS.items()
+    }
     encode = lambda value: (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
-    return {'economy.json': encode(data), 'font_glyphs.json': encode(font), 'original_inventory.json':encode(inventory),
-            'original_combat.json':encode(combat), 'original_interface.json':encode(interface)}
+    return {
+        'items.json': encode(items_doc),
+        'shops.json': encode(shops_doc),
+        'economy.json': encode(data),
+        'font_glyphs.json': encode(font),
+        'original_inventory.json': encode(inventory),
+    }

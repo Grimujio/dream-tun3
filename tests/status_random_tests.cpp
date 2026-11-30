@@ -22,7 +22,7 @@ int main(int argc,char** argv){try{
         const std::vector<unsigned> targets=targetAllies?std::vector<unsigned>{0,1,2,3}:std::vector<unsigned>{4,5,6,7};
         const unsigned caster=targetAllies?4:0;unsigned mixed=0,successes=0;std::set<unsigned> durations;
         for(unsigned seed=0;seed<128;++seed){
-            auto state=prepared,replay=prepared;const auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+            auto state=prepared,replay=prepared;const tt::CombatRandom random(uint16_t(seed*256+uint8_t(seed*7)));
             const auto startRandom=random.snapshot();
             const auto result=rules.resolveSkill(state,caster,skill,targets,random);
             const auto repeated=rules.resolveSkill(replay,caster,skill,targets,random);
@@ -34,7 +34,8 @@ int main(int argc,char** argv){try{
                 check(unit.ailment.kind()==again.ailment.kind()&&unit.ailment.turns()==again.ailment.turns(),"Same cast seed is not reproducible");
                 if(unit.ailment.present()){
                     ++affected;++successes;
-                    check(unit.ailment.turns()>=3&&unit.ailment.turns()<=20,"Status duration left ROM range");durations.insert(unit.ailment.turns());
+                    const bool halved=unit.ailment.has(tt::CombatStatus::Sleep)||unit.ailment.has(tt::CombatStatus::Silence);
+                    check(unit.ailment.turns()>=(halved?1u:3u)&&unit.ailment.turns()<=(halved?10u:20u),"Status duration out of range");durations.insert(unit.ailment.turns());
                 }
             }
             if(affected&&affected<targets.size())++mixed;
@@ -49,7 +50,7 @@ int main(int argc,char** argv){try{
         tt::BattleActions actions{};
         state.clock.markReady(0);
         check(state.clock.queueAlly(0,tt::BattleAttack{4},actions),"Could not queue the ally in the sleep fixture");
-        const auto random=tt::CombatRandom::fromRecordedState(uint16_t(seed*256+uint8_t(seed*7)),uint8_t(seed*3));
+        const tt::CombatRandom random(uint16_t(seed*256+uint8_t(seed*7)));
         rules.resolveSkill(state,4,28,{0},random);
         auto& ally=state.units[0];
         slept=ally.ailment.has(tt::CombatStatus::Sleep);
@@ -65,5 +66,39 @@ int main(int argc,char** argv){try{
         check(!state.clock.paused(0)&&ally.canChoose()&&revived.changes.size()==1,"Revive did not restore clock eligibility");
     }
     check(slept,"Sleep fixture never hit");
-    std::cout<<"PASS five statuses, both sides, per-target results, ROM duration range and deterministic replay\n";
+    // Unbiased direct-percentage critical and hit rate verification (10,000 samples).
+    {
+        const tt::OriginalCombatRules liveRules(content.combatCatalog());
+        const auto& cheZhouDef=liveRules.enemy(24);
+        check(cheZhouDef.hitRate==100&&cheZhouDef.criticalRate==10,"Che Zhou direct hit/critical rate mismatch");
+        tt::CombatUnit cheZhou;cheZhou.active=true;cheZhou.enemyId=24;cheZhou.hp=cheZhouDef.hp;cheZhou.maxHp=cheZhouDef.hp;
+        tt::CombatRandom rng(0x1234);
+        unsigned cheZhouHits=0,cheZhouCrits=0;
+        for(unsigned i=0;i<10000;++i){
+            rng.clockStep();
+            tt::AttackScratch scratch;
+            liveRules.enemyPower(cheZhou,25,rng.attack(),scratch);
+            if(scratch.hit){++cheZhouHits;if(scratch.critical)++cheZhouCrits;}
+        }
+        const double cheZhouCritRate=double(cheZhouCrits)/double(cheZhouHits);
+        check(cheZhouHits>8500&&cheZhouCritRate>=0.085&&cheZhouCritRate<=0.115,
+              "Che Zhou actual critical rate diverged from nominal 10%");
+        unsigned fiveCrits=0,bonusCrits=0,zeroCrits=0,fullCrits=0;
+        for(unsigned i=0;i<10000;++i){
+            rng.clockStep();
+            fiveCrits+=rng.attack().critical(5,0);
+            bonusCrits+=rng.attack().critical(10,35);
+        }
+        for(unsigned i=0;i<1000;++i){
+            rng.clockStep();
+            zeroCrits+=rng.attack().critical(0,0);
+            fullCrits+=rng.attack().critical(100,0);
+        }
+        check(fiveCrits>=400&&fiveCrits<=600,"5% critical rate diverged");
+        check(bonusCrits>=4350&&bonusCrits<=4650,"10%+35% critical rate diverged");
+        check(zeroCrits==0&&fullCrits==1000,"0% or 100% critical boundary failed");
+        std::cout<<"che_zhou_crit="<<cheZhouCrits<<"/"<<cheZhouHits<<" five_crit="<<fiveCrits
+                 <<"/10000 bonus_crit="<<bonusCrits<<"/10000\n";
+    }
+    std::cout<<"PASS five statuses, direct percentage hit/critical distribution and deterministic replay\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

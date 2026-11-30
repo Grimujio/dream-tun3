@@ -46,27 +46,37 @@ def validate_experience(curve):
     number(sum(requirements),VALUE_MAX,1)
 
 
-def compile_character(source,package,combat):
-    fields(source,('schema','name','initial','growth','special_progression','notifications','excluded_skills'))
+WEAPON_TYPES = {'sword', 'bow', 'blade', 'spear'}
+
+
+def compile_character(source,package,skills_doc,items):
+    fields(source,('schema','name','weapon_types','initial','growth','special_progression','notifications','excluded_skills'))
     if type(source['schema']) is not int or source['schema']!=2 or not isinstance(source['name'],str) or not source['name']:raise ValueError('Invalid V13 character source')
     if 'storage_row' in package:raise ValueError('Native character source does not accept storage_row')
+    weapon_types=source['weapon_types']
+    if not isinstance(weapon_types,list) or not weapon_types or len(weapon_types)!=len(set(weapon_types)) or any(w not in WEAPON_TYPES for w in weapon_types):
+        raise ValueError(f"{package['definition']['source']}/weapon_types: expected non-empty unique weapon types")
     identity=number(package['id'],255,1)
     initial=source['initial'];fields(initial,('level','equipment','tactics'))
     number(initial['level'],VALUE_MAX,1)
     if not isinstance(initial['equipment'],list) or len(initial['equipment'])!=6:raise ValueError('Character equipment needs six slots')
     for item in initial['equipment']:number(item,65535)
-    if any(item and str(item) not in combat['equipment'] for item in initial['equipment']):raise ValueError('Unknown character equipment reference')
+    items_by_id={row['id']:row for row in items['items']}
+    if any(item and item not in items_by_id for item in initial['equipment']):raise ValueError('Unknown character equipment reference')
+    init_weapon=initial['equipment'][0]
+    if init_weapon and items_by_id[init_weapon]['type'] not in weapon_types:
+        raise ValueError(f"{package['definition']['source']}/initial/equipment[0]: weapon {init_weapon} ({items_by_id[init_weapon]['type']}) is not in weapon_types {weapon_types}")
     if not isinstance(initial['tactics'],list) or len(initial['tactics'])>30:raise ValueError('Character tactics outside capacity')
-    maximum=len(combat['skills'])-1
+    skills_by_id={row['id']:row for row in skills_doc['skills']}
     for index,skill in enumerate(initial['tactics']):
-        skill_reference(combat['skills'],skill,f"{package['definition']['source']}/initial/tactics/{index}")
+        skill_reference(skills_by_id,skill,f"{package['definition']['source']}/initial/tactics/{index}")
     validate_growth(source['growth'])
     progression=copy.deepcopy(source['special_progression']);boundary=0
     if not isinstance(progression,list) or not progression:raise ValueError('Missing special progression')
     for row in progression:
         fields(row,('level_upper_bound','skill'));next_level=number(row['level_upper_bound'],99,1)
         if next_level<=boundary:raise ValueError('Special progression levels out of order')
-        boundary=next_level;skill_reference(combat['skills'],row['skill'],f"{package['definition']['source']}/special_progression/{row['level_upper_bound']}/skill")
+        boundary=next_level;skill_reference(skills_by_id,row['skill'],f"{package['definition']['source']}/special_progression/{row['level_upper_bound']}/skill")
     if boundary!=99:raise ValueError('Special progression must cover level 99')
     if not isinstance(source['notifications'],list):raise ValueError('Invalid special notifications')
     notifications=[]
@@ -75,11 +85,11 @@ def compile_character(source,package,combat):
         notifications.append({'level':number(row['level'],99,1),'special_name_index':number(row['name_resource'],65535)})
     excluded=source['excluded_skills']
     if not isinstance(excluded,list) or len(set(excluded))!=len(excluded):raise ValueError('Invalid excluded skill list')
-    for skill in excluded:number(skill,maximum)
+    for skill in excluded:skill_reference(skills_by_id,skill,f"{package['definition']['source']}/excluded_skills")
     if set(excluded)&(set(initial['tactics'])|{row['skill'] for row in progression}):raise ValueError('Excluded skill is granted by character source')
     record={'level':initial['level'],'equipment_ids':copy.deepcopy(initial['equipment']),
         'tactic_slots':initial['tactics']+[0]*(30-len(initial['tactics']))}
-    raw={'schema':3,'actor_id':identity,'name':source['name'],'initial':record,
+    raw={'schema':3,'actor_id':identity,'name':source['name'],'weapon_types':list(weapon_types),'initial':record,
          'growth':copy.deepcopy(source['growth']),'special_progression':progression,
          'special_notifications':notifications,'excluded_skills':copy.deepcopy(excluded)}
     return raw,progression,copy.deepcopy(excluded)

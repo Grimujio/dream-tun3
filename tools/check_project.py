@@ -137,17 +137,17 @@ def check(source, build, output, jobs):
 
         candidate = output/'candidate'
         executable = build/'tunshi_game.exe'
-        keyboard_settings = build/'tunshi_keyboard_settings.exe'
+        game_settings = build/'游戏设置.exe'
         remaining.remove('package')
         run('package', [sys.executable, ROOT/'tools/package_game.py', '--executable', executable,
-                        '--keyboard-settings', keyboard_settings, '--content', resources, '--output', candidate, '--revision', report['revision'],
+                        '--game-settings', game_settings, '--content', resources, '--output', candidate, '--revision', report['revision'],
                         '--runtime-license', ROOT/'third_party/runtime/COPYING.MinGW-w64-runtime.txt'])
         report['executable_sha256'] = digest(executable.read_bytes())
-        report['keyboard_settings_sha256'] = digest(keyboard_settings.read_bytes())
+        report['game_settings_sha256'] = digest(game_settings.read_bytes())
         report['candidate_manifest_sha256'] = digest((candidate/'package-manifest.json').read_bytes())
         report['candidate_files'] = verify_candidate(
             candidate, manifest, {executable: report['executable_sha256'],
-                                  keyboard_settings: report['keyboard_settings_sha256']}, report['revision'])
+                                  game_settings: report['game_settings_sha256']}, report['revision'])
         def launch_candidate():
             launch_cwd = output/'launch-cwd'
             launch_cwd.mkdir()

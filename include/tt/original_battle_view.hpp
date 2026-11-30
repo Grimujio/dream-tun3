@@ -141,6 +141,8 @@ private:
     std::map<unsigned,bool> attackClipCompletion;
     std::map<unsigned,uint16_t> comboClipTraits,retryClipTraits,itemCastTraits;
     std::map<unsigned,Json> characterLevelNames;
+    std::map<unsigned,Json> itemNameGlyphs;
+    std::map<unsigned,Json> skillNameGlyphs;
     std::array<std::string,8> frameLibraries;
     std::vector<uint16_t> sharedPartyPalette,sharedPartyBase,sharedPartyOpening;
     uint16_t partyColor(unsigned index) const {return index<16?palette.at(index):sharedPartyPalette.at(index);}

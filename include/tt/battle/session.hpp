@@ -30,6 +30,8 @@ public:
     void finishMenuCommand(){engine.finishMenuCommand();}
     void step(InputActions pressed={}){engine.step(pressed);}
     void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
+    void setDifficulty(BattleDifficulty mode){battleDifficulty=mode;}
+    BattleDifficulty difficulty() const {return battleDifficulty;}
     std::vector<PlaybackRequest> drainAudio();
     unsigned settle(PartyRoster& party,LootProgress* loot=nullptr,BattleExit exit=BattleExit::Field);
     void prepareLoot(const LootProgress& loot);
@@ -45,5 +47,6 @@ private:
     std::array<CharacterId,4> participants{};
     unsigned participantCount=0;
     bool pending=false;
+    BattleDifficulty battleDifficulty=BattleDifficulty::Easy;
 };
 }

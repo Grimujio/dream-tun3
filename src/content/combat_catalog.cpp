@@ -14,7 +14,7 @@ Enum namedValue(const Json& value,const std::map<std::string,Enum>& names){
     if(found==names.end())throw std::runtime_error("Unknown compiled combat definition: "+name);
     return found->second;
 }
-SkillDefinition readSkill(const Json& row,const std::vector<unsigned>& cureStatuses){
+SkillDefinition readSkill(const Json& row){
     static const std::map<std::string,SkillOperation> operations{
         {"unavailable",SkillOperation::Unavailable},{"source_no_effect",SkillOperation::NoEffect},
         {"heal_hp",SkillOperation::Heal},{"elemental_damage",SkillOperation::ElementalDamage},
@@ -30,28 +30,35 @@ SkillDefinition readSkill(const Json& row,const std::vector<unsigned>& cureStatu
         {"haste",SkillModifier::Haste},{"slow",SkillModifier::Slow}
     };
     SkillDefinition skill;
-    skill.id=row.at("id");skill.mpCost=row.at("battle_mp_cost");
-    skill.healingPower=row.value("healing_base_power",0u);skill.offensivePower=row.value("offensive_base_power",0u);
-    skill.element=row.value("offensive_element",0u);skill.visual=row.value("presentation_skill",skill.id);
+    skill.id=row.at("id");skill.mpCost=row.at("mp_cost");
+    skill.visual=row.value("presentation_skill",skill.id);
     skill.operation=namedValue(row.at("operation"),operations);
-    if(skill.operation==SkillOperation::Unavailable)return skill;
+    if(skill.operation==SkillOperation::Heal)skill.healingPower=row.at("power");
+    if(skill.operation==SkillOperation::ElementalDamage){
+        skill.offensivePower=row.at("power");skill.element=row.at("element");
+    }
     if(skill.operation==SkillOperation::Modifier)skill.modifier=namedValue(row.at("modifier"),modifiers);
     const bool ally=skill.operation==SkillOperation::Heal||skill.operation==SkillOperation::Revive||
         skill.operation==SkillOperation::Cure||skill.operation==SkillOperation::Escape||
         skill.modifier==SkillModifier::AttackBoost||skill.modifier==SkillModifier::DefenseBoost||skill.modifier==SkillModifier::Haste;
-    const bool group=row.at("all_targets_mask_bit");
+    const bool group=row.at("all_targets");
     skill.targets={ally?TargetSide::Ally:TargetSide::Opponent,group?TargetShape::Group:TargetShape::Single,
         skill.operation==SkillOperation::Revive?TargetLife::Down:TargetLife::Living,
         ally||group?DepartedTarget::Reject:DepartedTarget::KeepSelected};
-    if(skill.operation==SkillOperation::Cure&&skill.visual!=11)skill.curedStatus=cureStatuses.at(skill.visual-6);
-    skill.fullRevival=skill.operation==SkillOperation::Revive&&skill.visual==13;
+    if(row.contains("cured_status"))skill.curedStatus=row.at("cured_status").get<unsigned>();
+    skill.fullRevival=row.value("full_revival",false);
     return skill;
 }
 EnemyDefinition readEnemy(const Json& row){
-    return {row.at("id"),row.at("hp"),row.at("max_mp"),row.at("attack"),row.at("defense"),
-            row.at("intelligence"),row.at("speed"),row.at("level"),row.at("type"),
-            row.at("hit_probability_group"),row.at("critical_probability_group"),row.at("ai_group"),
-            row.at("gold_reward"),row.at("xp_reward"),row.at("skills").get<std::vector<unsigned>>()};
+    static const std::map<std::string,unsigned> elements{
+        {"none",0},{"ice",1},{"earth",2},{"thunder",3},{"wind",4},{"fire",5}
+    };
+    const auto& ai=row.at("ai");
+    EnemyAiWeights weights{ai.at("attack"),ai.at("wait"),ai.at("escape"),ai.at("cast")};
+    return {row.at("id"),row.at("hp"),row.at("mp"),row.at("attack"),row.at("defense"),
+            row.at("intelligence"),row.at("speed"),row.at("level"),namedValue(row.at("element"),elements),
+            row.at("hit_rate"),row.at("critical_rate"),row.at("gold_reward"),row.at("xp_reward"),
+            weights,row.at("skills").get<std::vector<unsigned>>()};
 }
 EquipmentBattleDefinition readEquipment(const Json& row){
     static const std::map<std::string,EquipmentPassive> passives{
@@ -66,91 +73,112 @@ EquipmentBattleDefinition readEquipment(const Json& row){
         {"immune_sleep_confusion",EquipmentPassive::ImmuneSleepConfusion}
     };
     EquipmentBattleDefinition result;
-    result.attack=row.at("attack");result.hitGroup=row.at("hit_group");result.criticalGroup=row.at("critical_group");
-    result.weaponElement=row.at("weapon_element");result.spellElement=row.at("spell_element");result.halfElement=row.at("half_element");
-    result.intelligence=row.at("intelligence");result.defense=row.at("defense");result.speed=row.at("speed");
-    result.element=row.at("element");
-    if(row.contains("bonus")){
-        const auto& bonus=row.at("bonus");
-        result.bonusAttack=bonus.value("attack",0);result.bonusDefense=bonus.value("defense",0);
-        result.bonusIntelligence=bonus.value("intelligence",0);result.bonusSpeed=bonus.value("speed",0);
-        result.periodReduction=bonus.value("period_reduction",0u);
-    }
+    result.attack=row.at("attack");result.defense=row.at("defense");
+    result.intelligence=row.at("intelligence");result.speed=row.at("speed");
+    result.hitRate=row.at("hit_rate");result.criticalRate=row.at("critical_rate");
+    result.element=row.at("element");result.periodReduction=row.at("period_reduction");
     if(row.contains("passive")){
         const auto& passive=row.at("passive");
         result.passive=namedValue(passive.at("id"),passives);result.rate=passive.at("percent");
     }
     return result;
 }
-BattleItemDefinition readBattleItem(const Json& row,const std::vector<SkillDefinition>& skills){
-    if(!row.is_object())return {};
-    static const std::map<std::string,BattleItemOperation> operations{
-        {"unavailable",BattleItemOperation::Unavailable},{"heal_hp",BattleItemOperation::HealHealth},
-        {"heal_mp",BattleItemOperation::HealMana},{"heal_both",BattleItemOperation::HealBoth},
-        {"revive_full",BattleItemOperation::ReviveFull},{"skill",BattleItemOperation::Skill},
-        {"timed_modifier",BattleItemOperation::Skill}
-    };
+std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::vector<SkillDefinition>& skills){
+    if(!row.contains("use"))return std::nullopt;
+    const auto& use=row.at("use");
+    const auto& kind=use.at("kind").get_ref<const std::string&>();
     BattleItemDefinition item;
-    item.operation=namedValue(row.at("operation"),operations);
-    if(item.operation==BattleItemOperation::Unavailable)return item;
-    item.amount=row.value("amount",0u);item.skill=row.value("skill",0u);
-    if(item.operation==BattleItemOperation::Skill||item.operation==BattleItemOperation::ReviveFull)
-        item.targets=skills.at(item.skill).targets;
-    else{
-        item.targets.side=row.at("enemy_target").get<bool>()?TargetSide::Opponent:TargetSide::Ally;
-        item.targets.shape=row.at("all_targets").get<bool>()?TargetShape::Group:TargetShape::Single;
+    if(kind=="restore"){
+        if(!use.value("battle",false))return std::nullopt;
+        const unsigned hp=use.value("hp",0u),mp=use.value("mp",0u);
+        if(hp&&mp){item.operation=BattleItemOperation::HealBoth;item.amount=hp;}
+        else if(hp){item.operation=BattleItemOperation::HealHealth;item.amount=hp;}
+        else if(mp){item.operation=BattleItemOperation::HealMana;item.amount=mp;}
+        else return std::nullopt;
+        item.targets.side=TargetSide::Ally;
+        item.targets.shape=use.at("all_targets").get<bool>()?TargetShape::Group:TargetShape::Single;
+        return item;
     }
-    return item;
+    if(kind=="skill"||kind=="revive_full"){
+        item.operation=kind=="revive_full"?BattleItemOperation::ReviveFull:BattleItemOperation::Skill;
+        item.skill=use.at("skill").get<unsigned>();
+        item.targets=skills.at(item.skill).targets;
+        return item;
+    }
+    return std::nullopt;
 }
 }
 OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(OriginalCharacterCatalog::fromContent(content)){
     const ResourceBundle resources(content);
-    const auto data=resources.json("original_combat.json");
-    if(data.at("schema")!=3)throw std::runtime_error("Invalid compiled combat schema");
     resourceIdentity=resources.identity();
-    const auto cureStatuses=data.at("cure_status_bits").get<std::vector<unsigned>>();
-    for(const auto& row:data.at("skills"))skills.push_back(readSkill(row,cureStatuses));
-    for(const auto& row:data.at("enemies"))enemies.push_back(readEnemy(row));
-    for(const auto& entry:data.at("equipment").items())
-        equipment.emplace(unsigned(std::stoul(entry.key())),readEquipment(entry.value()));
-    const auto inventory=resources.json("original_inventory.json");
-    for(const auto& row:inventory.at("battle_items"))items.push_back(readBattleItem(row,skills));
-    const auto& encounters=data.at("formations");
-    for(const auto& row:encounters.at("formations")){
-        EnemyFormation formation{row.at("kind"),row.at("choice"),{}};
-        for(const auto& member:row.at("rows")){
-            const unsigned tag=member.at(0);
-            formation.members.push_back({tag&32767u,member.at(2),member.at(1),bool(tag&32768u)});
-        }
-        formationIndex.emplace(std::make_pair(formation.kind,formation.choice),formations.size());
-        formations.push_back(std::move(formation));
+    const auto skillsDoc=resources.json("skills.json");
+    if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled skills schema");
+    unsigned maxSkillId=0;
+    for(const auto& row:skillsDoc.at("skills"))maxSkillId=std::max(maxSkillId,row.at("id").get<unsigned>());
+    skills.resize(maxSkillId+1);
+    for(unsigned i=0;i<=maxSkillId;++i)skills[i].id=i;
+    for(const auto& row:skillsDoc.at("skills")){
+        auto parsed=readSkill(row);
+        skills.at(parsed.id)=std::move(parsed);
     }
-    for(const auto& row:encounters.at("map_types"))mapKinds.emplace(row.at("map_id"),row.at("kind"));
-    const auto& p=data.at("probabilities");
-    accuracy={p.at("hit_rows_20x20"),p.at("critical_rows_20x20"),p.at("party_level_roll_rows_10x20"),
-        p.at("enemy_level_roll_rows_10x20"),p.at("level_thresholds"),p.at("atb_speed_thresholds"),p.at("atb_periods")};
-    for(const auto& row:data.at("enemy_ai_rows")){
-        std::vector<EnemyDecision> decisions;
-        for(const unsigned code:row){
-            if(code>unsigned(EnemyDecision::Cast))throw std::runtime_error("Unknown compiled enemy decision");
-            decisions.push_back(EnemyDecision(code));
+    const auto enemiesDoc=resources.json("enemies.json");
+    if(enemiesDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled enemies schema");
+    for(const auto& row:enemiesDoc.at("enemies"))enemies.push_back(readEnemy(row));
+    const auto itemsDoc=resources.json("items.json");
+    if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled items schema");
+    for(const auto& row:itemsDoc.at("items")){
+        const unsigned id=row.at("id").get<unsigned>();
+        const auto& type=row.at("type").get_ref<const std::string&>();
+        if(type=="medicine"||type=="tool"){
+            if(auto battleItem=readBattleItem(row,skills))items.emplace(id,*battleItem);
+        }else{
+            equipment.emplace(id,readEquipment(row));
         }
-        enemyDecisions.push_back(std::move(decisions));
     }
+    const auto encountersDoc=resources.json("encounters.json");
+    if(encountersDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled encounters schema");
+    for(const auto& enc:encountersDoc.at("encounters")){
+        const unsigned kind=enc.at("kind").get<unsigned>();
+        battleMusic.push_back(readMusicId(enc.at("music")));
+        escapeAllowed.push_back(enc.at("can_escape").get<bool>()?1u:0u);
+        formationChoices.push_back(enc.at("choice_count").get<unsigned>());
+        for(const auto& row:enc.at("formations")){
+            EnemyFormation formation{kind,row.at("choice"),{}};
+            for(const auto& member:row.at("members")){
+                formation.members.push_back({member.at("enemy"),member.at("y"),member.at("x"),member.at("load_art").get<bool>()});
+            }
+            formationIndex.emplace(std::make_pair(formation.kind,formation.choice),formations.size());
+            formations.push_back(std::move(formation));
+        }
+    }
+    for(const auto& entry:encountersDoc.at("map_encounters").items())
+        mapKinds.emplace(unsigned(std::stoul(entry.key())),entry.value().get<unsigned>());
+    const auto rulesDoc=resources.json("combat_rules.json");
+    if(rulesDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled combat rules schema");
     using Row=std::vector<unsigned>;
     using Table=std::vector<Row>;
-    elementalDefense=data.at("elemental_defense").get<Table>();
-    enemyRecoveryLevels=data.at("enemy_reset_level_thresholds").get<Row>();
-    recoveryRows=data.at("enemy_reset_rows").get<Table>();
-    recoveryLevels=data.at("recovery_level_thresholds").get<Row>();
-    recoveryDivisors=data.at("recovery_divisors").get<Row>();
-    effectScores=data.at("escape_score_rows").get<Table>();
-    effectThresholds=data.at("escape_roll_thresholds").get<Row>();
-    statusFrames=data.at("status_initial_frames").get<Row>();
-    formationChoices=data.at("formation_choice_counts").get<Row>();
-    for(const auto& music:data.at("battle_music"))battleMusic.push_back(readMusicId(music));
-    escapeAllowed=data.at("smoke_escape_allowed").get<Row>();
-    maxDefenseGap=data.at("max_low_damage_defense_gap");
+    const auto& acc=rulesDoc.at("accuracy");
+    const auto& atb=rulesDoc.at("atb");
+    accuracy={acc.at("party_level_hit_rates"),acc.at("enemy_level_hit_rates"),
+        acc.at("level_thresholds"),atb.at("speed_thresholds"),atb.at("periods")};
+    static const std::array<const char*,5> elemOrder{"ice","earth","thunder","wind","fire"};
+    const auto& matchup=rulesDoc.at("element_matchup");
+    elementalDefense.resize(5,Row(5,0));
+    for(unsigned d=0;d<5;++d)
+        for(unsigned a=0;a<5;++a)
+            elementalDefense[d][a]=matchup.at(elemOrder[d]).at(elemOrder[a]).get<unsigned>();
+    enemyRecoveryLevels=atb.at("enemy_reset_level_thresholds").get<Row>();
+    recoveryRows=atb.at("enemy_reset_rows").get<Table>();
+    const auto& rec=rulesDoc.at("recovery");
+    recoveryLevels=rec.at("level_thresholds").get<Row>();
+    recoveryDivisors=rec.at("divisors").get<Row>();
+    const auto& ec=rulesDoc.at("effect_chance");
+    effectChance={ec.at("base_percent"),ec.at("band_step_percent"),ec.at("penalty_step_percent"),
+                  ec.at("min_percent"),ec.at("max_percent")};
+    static const std::array<const char*,5> statusOrder{"sleep","blind","poison","confusion","silence"};
+    const auto& sf=rulesDoc.at("status_frames");
+    statusFrames.clear();
+    for(const char* name:statusOrder)statusFrames.push_back(sf.at(name).get<unsigned>());
     const auto traitData=resources.json("battle_traits.json");
     if(traitData.at("schema")!=1)throw std::runtime_error("Invalid battle trait schema");
     static const std::map<std::string,TraitEvent> traitEvents{
@@ -295,7 +323,9 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(definition.effect==TraitEffectKind::ItemAttackPower&&(primary<0||primary>100||secondary<0||secondary>100))
             throw std::runtime_error("Invalid attack item power or intelligence percentage");
         if((definition.effect==TraitEffectKind::WeakenNextTactic||definition.effect==TraitEffectKind::ExchangeAttackElement)&&
-           (primary<1||primary>100||(definition.effect==TraitEffectKind::ExchangeAttackElement&&(secondary<1||secondary>100))))
+           (primary<1||primary>100||
+            (definition.effect==TraitEffectKind::WeakenNextTactic&&(secondary<0||secondary>100))||
+            (definition.effect==TraitEffectKind::ExchangeAttackElement&&(secondary<1||secondary>100))))
             throw std::runtime_error("Invalid next-tactic or attack exchange percentage");
         if((definition.effect==TraitEffectKind::InitialAtb||definition.effect==TraitEffectKind::DrainAtb||
             definition.effect==TraitEffectKind::RefundKillAtb||definition.effect==TraitEffectKind::DrainSpecialGauge)&&
@@ -457,16 +487,14 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         }
     }
     readTraitBindings(traitData.at("characters"),"character",characterTraitCapacity,characterTraits,[&](const Json& binding){
-        const auto id=readTraitId(binding.is_object()?binding.at("id"):binding);
+        if(!binding.is_object()||binding.size()!=2)
+            throw std::runtime_error("Character trait binding must be an object with id and min_level");
+        const auto id=readTraitId(binding.at("id"));
         if(trait(id)->bossEffects)throw std::runtime_error("Character trait cannot have boss effects");
-        CharacterTraitBinding entry{id};
-        if(binding.is_object()){
-            const auto& level=binding.at("min_level");
-            if(binding.size()!=2||!level.is_number_unsigned()||level.get<uint64_t>()==0)
-                throw std::runtime_error("Invalid character trait unlock level");
-            entry.minLevel=level.get<uint64_t>();
-        }
-        return std::pair{id,entry};
+        const auto& level=binding.at("min_level");
+        if(!level.is_number_unsigned()||level.get<uint64_t>()==0)
+            throw std::runtime_error("Invalid character trait unlock level");
+        return std::pair{id,CharacterTraitBinding{id,level.get<uint64_t>()}};
     });
     for(const auto& binding:characterTraits)
         if(!characters.contains(binding.first))

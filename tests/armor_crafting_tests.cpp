@@ -15,8 +15,10 @@ int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));
     tt::Economy economy(content);tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);
     tt::PartyRoster party(rules);party.recruit(1);
-    const auto definitions=tt::ResourceBundle(content.root).json("economy.json");
-    check(economy.recipes().size()==42&&definitions.at("items").size()==42,"Production design is incomplete");
+    const auto itemsDoc=tt::ResourceBundle(content.root).json("items.json");
+    std::vector<tt::Json> customItems;
+    for(const auto& item:itemsDoc.at("items"))if(item.at("id").get<unsigned>()>=369)customItems.push_back(item);
+    check(economy.recipes().size()==42&&customItems.size()==42,"Production design is incomplete");
     unsigned crafted=0;
     for(const auto& recipe:economy.recipes()){
         installInventorySlots(inventory,{});uint32_t gold=20000;
@@ -44,20 +46,22 @@ int main(int argc,char** argv){try{
         // Return to the original roster so each recipe gets an independent equipment/material state.
         party.decode(roster);++crafted;
     }
-    for(const auto& item:definitions.at("items")){
-        const auto id=item.at("id").get<unsigned>();const auto field=item.at("slot").get<unsigned>();
+    for(const auto& item:customItems){
+        const auto id=item.at("id").get<unsigned>();
+        const auto* def=inventory.itemDefinition(id);
+        check(def&&def->isEquipment(),"Custom armor missing from item catalog");
+        const auto field=def->equipmentSlot();
         auto character=rules.createCharacter(1);character.equipment={};character.equipment[field]=uint16_t(id);
         check(inventory.eligible(1,field,id)&&!inventory.eligible(1,0,id),"New armor slot compatibility is incorrect");
         const auto effect=rules.equipment(id).passive;
-        check(rules.equipmentEffect(character,effect)==item.at("effect").at("percent").get<unsigned>(),"New armor passive is not live");
+        check(rules.equipmentEffect(character,effect)==item.at("passive").at("percent").get<unsigned>(),"New armor passive is not live");
         auto flat=character;flat.equipment={};
-        const auto& stats=item.at("battle");
-        flat.speed=uint16_t(int(flat.speed)+stats.at("speed").get<int>());
+        flat.speed=uint16_t(int(flat.speed)+item.at("speed").get<int>());
         tt::CombatUnit unit;unit.ally=unit.active=true;unit.hp=character.hp;
         check(rules.atbPeriod(&character,unit)==rules.atbPeriod(&flat,unit),"New armor speed was not used by the battle clock");
-        flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+stats.at("intelligence").get<int>());
+        flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+item.at("intelligence").get<int>());
         check(rules.spellAmounts(1,unit,&character,{unit},{character}).perTarget==rules.spellAmounts(1,unit,&flat,{unit},{flat}).perTarget,"New armor intelligence was not used by spell amounts");
-        flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+stats.at("defense").get<unsigned>());
+        flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+item.at("defense").get<unsigned>());
         tt::AttackScratch geared;geared.hit=true;geared.power=600;
         tt::AttackScratch equivalent=geared;tt::CombatRandom one{},two{};
         auto defender=unit,control=unit;

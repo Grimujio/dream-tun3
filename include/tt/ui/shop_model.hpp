@@ -20,10 +20,12 @@ struct ShopPresentation {
     uint32_t gold=0,frame=0;
     std::vector<ShopItemRow> rows;
     unsigned selected=0,price=0,selectedQuantity=0;
+    std::optional<ItemDefinition> selectedDefinition;
     std::array<ShopActor,8> actors;
     Json labels;
     std::vector<unsigned> firstMaterials,secondMaterials;
     std::vector<unsigned> firstQuantities,secondQuantities;
     std::optional<CraftRecipe> recipe;
+    std::optional<ItemDefinition> recipeProduct;
 };
 }

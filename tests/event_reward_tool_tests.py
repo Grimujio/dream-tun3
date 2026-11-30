@@ -14,7 +14,7 @@ class EventRewardTests(unittest.TestCase):
         _,cls.documents=prepare_fixture_declarations(cls.root)
     def test_original_rewards_no_longer_depend_on_compatibility_symbol_table(self):
         main=sources(self.root,self.files)['mainline']
-        validate_rewards(main,self.documents['original_inventory.json'])
+        validate_rewards(main,self.documents['original_inventory.json'],self.documents['items.json'],self.documents['skills.json'])
         original=json.loads(self.files['original_events.json'])['nodes']
         for event,definition in main['events'].items():
             for row in definition['steps']:
@@ -36,9 +36,9 @@ class EventRewardTests(unittest.TestCase):
     def test_invalid_resource_references_and_packed_author_values_are_rejected(self):
         inventory=self.documents['original_inventory.json']
         for row in ({'kind':'cash','id':len(inventory['cash_rewards'])},{'kind':'key','id':10},
-                    {'kind':'tactic','id':len(inventory['tactic_names'])},{'kind':'item','id':4096},{'kind':'item','id':65536},
+                    {'kind':'tactic','id':79},{'kind':'item','id':4096},{'kind':'item','id':65536},
                     {'kind':'unknown','id':1},{'kind':'item','id':True},{'value':0x1001}):
-            with self.subTest(row=row),self.assertRaises(ValueError):validate_rewards({'rewards':{'坏奖励':row}},inventory)
+            with self.subTest(row=row),self.assertRaises(ValueError):validate_rewards({'rewards':{'坏奖励':row}},inventory,self.documents['items.json'],self.documents['skills.json'])
     def test_unknown_reward_and_invalid_remembered_formation_rejected(self):
         source=sources(self.root,self.files);source['mainline']['events']['奖励入口']['steps'][0]['reward']='不存在'
         with self.assertRaisesRegex(ValueError,'Unknown reward'):compile_fixture(self.root,self.files,source,self.documents)

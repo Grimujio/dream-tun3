@@ -32,8 +32,7 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
     result.worldActorId=entry.at("world_actor_id");
     result.battleActorId=entry.at("battle_actor_id");
     result.presentation=entry.at("presentation");
-    result.equipmentProfile=entry.at("inventory").at("equipment_profile");
-    result.tacticCompatibilityMask=entry.at("inventory").at("tactic_compatibility_mask");
+    result.weaponTypes=raw.at("weapon_types").get<std::vector<std::string>>();
     auto& character=result.initial;
     const auto& initial=raw.at("initial");
     character.id=uint8_t(result.id);character.level=initial.at("level");

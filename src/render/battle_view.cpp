@@ -17,13 +17,11 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     if(definitions.at("schema")!=4)throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
     // The presentation document retains its original layout and animation data.
-    const auto interface=ResourceBundle(c).json("original_interface.json");
-    const auto& text=interface.at("battle");
-    for(const char* field:{"skill_names","item_names"}){
-        const auto& names=text.at(field);auto& target=definitions["presentation"][field];target=Json::array();
-        if(!names.is_array()||names.size()%4)throw std::runtime_error("Incomplete battle text names");
-        for(size_t row=0;row<names.size()/4;++row){Json name=Json::array();for(size_t column=0;column<4;++column)name.push_back(names.at(row*4+column));target.push_back(std::move(name));}
-    }
+    const ResourceBundle bundle(c);
+    const auto skillsDoc=bundle.json("skills.json");
+    for(const auto& row:skillsDoc.at("skills"))skillNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
+    const auto itemsDoc=bundle.json("items.json");
+    for(const auto& row:itemsDoc.at("items"))itemNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
     sharedPartyBase=definitions.at("party_palette").get<std::vector<uint16_t>>();
     std::map<std::string,unsigned> customHits;
     const auto nameLayout=definitions.at("presentation").at("result_fonts").at("level_names").at(0);
@@ -327,8 +325,7 @@ void OriginalBattleView::stepNonBlockingVfx(const CombatSetup& setup){
     if(enemyTraitFlash.ticks)--enemyTraitFlash.ticks;
 }
 void OriginalBattleView::castNotice(unsigned identity,bool item,bool enemy){
-    const auto& names=definitions.at("presentation").at(item?"item_names":"skill_names");
-    actionNotice(names.at(identity),enemy);
+    actionNotice((item?itemNameGlyphs:skillNameGlyphs).at(identity),enemy);
 }
 void OriginalBattleView::criticalNotice(bool enemy){
     const auto& labels=definitions.at("presentation").at("critical_notices");
@@ -840,6 +837,10 @@ void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
     }
     if(skillPlayback){
         skillPlayback->afterActors();
+        if(skillPlayback->active()&&skillPlayback->isSummonPlayback()&&!skillPlayback->impactReady()){
+            skillPlayback->beforeActors(setup,raster,false);
+            skillPlayback->afterActors();
+        }
         if(!skillPlayback->active())skillPlayback.reset();
     }
     stepNonBlockingVfx(setup);
