@@ -1,14 +1,13 @@
 """Find/show named mainline events using readable dialogue; no source writes."""
 import argparse,json
 from pathlib import Path
-from character_packages import read_source
 from story_chapters import load_chapters
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def preview(source,definition):
-    if isinstance(definition,list):return ''.join(row['text'] for row in definition)
-    return ''.join(row['text'] if 'text' in row else ''.join(atom.get('text','') for atom in read_source(source,'text_sources/'+row['stream'])['parts']) for row in definition['segments'])
+def preview(definition):
+    rows=definition if isinstance(definition,list) else definition['segments']
+    return ''.join(row['text'] for row in rows)
 
 
 def main():
@@ -24,13 +23,13 @@ def main():
         lines=[]
         for step in event['steps']:
             if step.get('dialogue') in document['dialogues']:
-                lines.append((step['name'],step['dialogue'],preview(args.source,document['dialogues'][step['dialogue']])))
+                lines.append((step['name'],step['dialogue'],preview(document['dialogues'][step['dialogue']])))
         matching=[line for line in lines if query in (name+' '+line[1]+' '+line[2]).casefold()]
         if query in name.casefold() or matching:
             print(name+' ('+str(len(event['steps']))+' steps)')
             for step,dialogue,text in matching[:3]:print('  '+step+' / '+dialogue+': '+text[:100])
     for name,definition in document.get('conversations',{}).items():
-        text=preview(args.source,definition)
+        text=preview(definition)
         if query in (name+' '+text).casefold():print(name+': '+text[:150])
     for alias, profile in document['dialogues'].items():
         if not isinstance(profile, dict):

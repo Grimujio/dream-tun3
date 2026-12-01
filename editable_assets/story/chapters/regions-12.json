@@ -3743,7 +3743,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0292.json"
+          "text": "曹昂：玄德公，你们终于还是来了。\n我本无意与将军交战，只是奉了父亲之命，不得不上阵。\n还请将军出手，昂当尽力而为！"
         }
       ]
     },
@@ -3752,17 +3752,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0293.json"
+          "text": "曹昂：可··可叹···\n我奉父命而来，明知此举欠妥，却无法违抗···\n今日落败，昂···并无怨言···"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0294.json"
+          "text": "刘备：··！！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0295.json"
+          "text": "曹昂：刘将军···请善待荆州百姓···"
         }
       ]
     },
@@ -3771,7 +3771,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0414.json"
+          "text": "还要踩下三个踏板，大殿的门才会打开。"
         }
       ]
     },
@@ -3780,7 +3780,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0415.json"
+          "text": "还要踩下两个踏板，大殿的门才会打开。"
         }
       ]
     },
@@ -3789,7 +3789,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0416.json"
+          "text": "还要踩下一个踏板，大殿的门才会打开。"
         }
       ]
     },
@@ -3798,7 +3798,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0417.json"
+          "text": "大殿的门已经打开。"
         }
       ]
     },
@@ -3807,7 +3807,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0413.json"
+          "text": "这道门被机关锁住了。"
         }
       ]
     },
@@ -3816,12 +3816,12 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0309.json"
+          "text": "李傕：哈哈哈～你们来晚了，刘表已不在这里了！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0310.json"
+          "text": "刘琦：叔父！救··我呀！"
         }
       ]
     },
@@ -3830,7 +3830,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0311.json"
+          "text": "李傕：要你多嘴吗？受的苦，难道还不够多吗？"
         }
       ]
     },
@@ -3839,7 +3839,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0312.json"
+          "text": "刘琦：··呀··叔父··父亲在··"
         }
       ]
     },
@@ -3848,7 +3848,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0313.json"
+          "text": "李傕：哎呦～还来不及说就死了啊！干脆我替你说了吧！"
         }
       ]
     },
@@ -3857,7 +3857,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0314.json"
+          "text": "李傕：刘表现在[[ink]]雅雀林[[ink]]中，要是你到晚了，呵呵～\n那刘表，可能就会跟刘琦一样下场呦～"
         }
       ]
     },
@@ -3866,7 +3866,7 @@
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0315.json"
+          "text": "刘备：可恶的畜牲！"
         }
       ]
     },
@@ -3875,7 +3875,7 @@
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0316.json"
+          "text": "刘备：····一切都是我的错！\n··必须尽快赶往[[ink]]雅雀林[[ink]]，救出刘表！"
         }
       ]
     },
@@ -3884,7 +3884,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0418.json"
+          "text": "全员HＰ和MＰ完全回复。"
         }
       ]
     },
@@ -3893,17 +3893,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0355.json"
+          "text": "妖兽：哈哈哈～这真是天命啊！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0356.json"
+          "text": "刘备：这···"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0357.json"
+          "text": "妖兽：哈哈～就让我跟着你，帮助你完成理想吧～"
         }
       ]
     }

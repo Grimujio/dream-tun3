@@ -74,15 +74,25 @@ def validate_field(document):
             fields(graphic,('id','destination_tile'));number(graphic['id'],65535);number(graphic['destination_tile'],368)
 
 
+def encode_tile_words(value):
+    """Replace every {tile_words} declaration with its encoded cell list."""
+    if isinstance(value,dict):
+        if set(value)=={'tile_words'}:return [encode_cell(cell) for cell in value['tile_words']]
+        return {key:encode_tile_words(child) for key,child in value.items()}
+    if isinstance(value,list):return [encode_tile_words(child) for child in value]
+    return value
+
+
 def document_declarations(source):
     from unicode_font import register
+    from glyph_text import compile_interface_text, compile_narration
     documents={};glyphs={}
     def character(char, location):
         return register(char,glyphs,location)
     for name in read_json(source/'manifest.json')['documents']:
         doc=read_json(safe(source,'json/'+name))
-        from text_sources import hydrate_text
-        doc=hydrate_text(doc,source.parent,glyphs)
+        if name=='original_interface.json':compile_interface_text(doc,glyphs);doc=encode_tile_words(doc)
+        elif name=='original_narration.json':compile_narration(doc,glyphs)
         if name=='original_battle_art.json':
             notices=doc['presentation']['critical_notices']
             if set(notices)!={'party','enemy'} or any(not isinstance(text,str) or len(text)!=4 for text in notices.values()):

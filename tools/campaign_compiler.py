@@ -68,7 +68,7 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
             continue
         identity = package+'/dialogues/'+name(alias)
         try:
-            profiles[alias] = compile_dialogue(declaration, namespace, source, glyphs, identity)
+            profiles[alias] = compile_dialogue(declaration, namespace, glyphs, identity)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
         graph['dialogues'][identity] = profiles[alias]

@@ -20,7 +20,7 @@ class MainlineTextTests(unittest.TestCase):
             ({**variant, 'turns': [{'text': '乙', 'end_event': 78}]}, 'fields'),
         ):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
-                compile_dialogue({**profile, 'variants': [invalid]}, origin, None, {}, 'fixture/dialogue')
+                compile_dialogue({**profile, 'variants': [invalid]}, origin, {}, 'fixture/dialogue')
 
     def test_plaintext_preserves_callback_and_metadata(self):
         original = {'end_event': 78, 'speaker_id': 4, 'tokens': [{'type': 'newline'}]}

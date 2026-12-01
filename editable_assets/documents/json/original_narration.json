@@ -2,28 +2,26 @@
   "schema": 1,
   "messages": {
     "311": {
-      "program": {
-        "text_source": "2442.json"
-      },
-      "cells": 96,
-      "visible_glyphs": 41,
-      "source": 625170
+      "rate": 15,
+      "lines": [
+        "　　　　　　　　　　　　　　　　",
+        "　　　　　刘备一统北方　　　　　",
+        "　　南方孙权因此失去抗衡的地利　",
+        "　　　　　　三年之后　　　　　　",
+        "　　　　　孙权乏力不敌　　　　　",
+        "　　刘备收复天下之愿　终得实现　"
+      ]
     },
     "312": {
-      "program": {
-        "text_source": "2443.json"
-      },
-      "cells": 96,
-      "visible_glyphs": 42,
-      "source": 625310
+      "rate": 15,
+      "lines": [
+        "　　　　　　　　　　　　　　　　",
+        "　　　　十五年后　刘备过世　　　",
+        "　　　　　其子刘禅继位　　　　　",
+        "　　孔明继承刘备遗志　尽心辅佐　",
+        "　　　　　政局仍算稳定　　　　　",
+        "　　　　直至孔明过世····　　"
+      ]
     }
-  },
-  "layout": {
-    "source": 625446,
-    "columns": 16,
-    "rows": 9,
-    "x": 32,
-    "y": 8,
-    "line_height": 24
   }
 }

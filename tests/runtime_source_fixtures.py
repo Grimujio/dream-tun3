@@ -30,11 +30,10 @@ def compile_runtime_fixtures(root,files,documents):
         {'name':'衔接原开场','op':'jump','target':original_entry}]}
     scenario['entries'][scenario['start']['entry']]['target']={'event':'改编开场','step':'问候'}
     existing=next(iter(scenario['dialogues']))
-    segment=scenario['dialogues'][existing]['segments'][0]
-    segment.pop('stream',None);segment['text']='维领命。'
+    scenario['dialogues'][existing]['segments'][0]['text']='维领命。'
     manifest=read_source(root,'story/campaign.json');npcs=read_source(root,manifest['npc_dialogues'])
     group=next(iter(npcs['groups']));stage=npcs['groups'][group]['stages'][0]
-    segment=stage['segments'][0];segment.pop('stream',None);segment['text']='维领命。'
+    stage['segments'][0]['text']='维领命。'
     edit=compile_project(root,files,documents,scenario,npc_dialogues=npcs)
     edit.update(opening=main['package']+'/改编开场/问候',return_to=original_entry,
                 edited_dialogue=main['package']+'/dialogues/'+existing,edited_npc={'group':group,'stage':stage['name']})

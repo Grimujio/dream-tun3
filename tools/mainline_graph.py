@@ -69,7 +69,7 @@ def validate_operands(node,location):
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
 
-def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None):
+def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None):
     fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
@@ -113,7 +113,7 @@ def compile_graph(source,source_root,glyph_bank=None,linker=None,npc_scenes=None
             continue
         name(alias)
         key = source['package']+'/dialogues/'+alias
-        profiles[alias] = compile_dialogue(definition, source, source_root, glyph_bank, key)
+        profiles[alias] = compile_dialogue(definition, source, glyph_bank, key)
         graph['dialogues'][key] = profiles[alias]
     operations=EventOperations(source,profiles)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query)

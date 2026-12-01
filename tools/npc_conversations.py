@@ -4,7 +4,6 @@ import copy
 from character_packages import read_source
 from mainline_text import compile_segment
 from story_schema import fields, name, number
-from text_sources import hydrate_text
 
 
 def compile_project_conversations(manifest, authored, namespaces, documents, source_root, bank, linker):
@@ -70,15 +69,10 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             callback = 78 if next_action is not None and 'yes' in next_action else 0
             segments = []
             for index, row in enumerate(turns):
-                fields(row, (), ('text', 'stream', 'speaker', 'speaker_id', 'header_byte'))
-                if ('text' in row) == ('stream' in row):
-                    raise ValueError('NPC turn needs exactly one text source: ' + group_name)
+                fields(row, ('text',), ('speaker', 'speaker_id', 'header_byte'))
                 template = {key: copy.deepcopy(value) for key, value in row.items()
                             if key in ('speaker_id', 'header_byte')}
-                if 'stream' in row:
-                    segment = {**template, 'tokens': {'text_source': row['stream']}}
-                else:
-                    segment = compile_segment({'text': row['text']}, template, bank)
+                segment = compile_segment({'text': row['text']}, template, bank)
                 if 'speaker' in row:
                     if authored is None or row['speaker'] not in authored['characters']:
                         raise ValueError('Unknown NPC dialogue speaker')
@@ -88,7 +82,7 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             profile = {'segments': segments}
             if next_action is not None:
                 profile['continuation'] = next_action
-            profiles[stage_name] = hydrate_text(profile, source_root, bank)
+            profiles[stage_name] = profile
             order.append(stage_name)
         groups[group_name] = {'order': order, 'profiles': profiles}
 

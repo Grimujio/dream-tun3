@@ -1,5 +1,5 @@
 """Isolated authoring projects compiled through production entry points."""
-import copy,json,shutil,tempfile
+import copy,json,tempfile
 from pathlib import Path
 from character_packages import read_source,encode
 from resource_build import compile_declarations,compile_story_project,source_data
@@ -17,7 +17,6 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
     native_dialogues=copy.deepcopy(npc_dialogues if npc_dialogues is not None else read_source(root,manifest['npc_dialogues']))
     with tempfile.TemporaryDirectory() as directory:
         source=Path(directory)
-        shutil.copytree(root/'text_sources',source/'text_sources')
         inputs={manifest['npc_scenes']:native_scenes,
                 manifest['npc_dialogues']:native_dialogues,manifest['map_progress']:read_source(root,manifest['map_progress']),
                 'world_layouts.json':read_source(root,'world_layouts.json'),

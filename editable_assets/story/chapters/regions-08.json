@@ -3675,17 +3675,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0203.json"
+          "text": "妖兽：叽～！！"
         },
         {
           "speaker_id": 5,
           "end_event": 255,
-          "stream": "0204.json"
+          "text": "赵云：可恶的妖兽，你还蛮顽强的嘛～\n大战了两昼夜，体力也近耗尽···"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0205.json"
+          "text": "妖兽：叽～叽～"
         }
       ]
     },
@@ -3694,17 +3694,17 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0206.json"
+          "text": "刘备：呀！！这便是妖兽吗？"
         },
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0207.json"
+          "text": "张飞：看到这么强的对手，全身的血液都因为兴奋而沸腾了起来。"
         },
         {
           "speaker_id": 2,
           "end_event": 0,
-          "stream": "0208.json"
+          "text": "关羽：那人看来气力已将耗尽，必须赶往支援。"
         }
       ]
     },
@@ -3713,27 +3713,27 @@
         {
           "speaker_id": 5,
           "end_event": 255,
-          "stream": "0209.json"
+          "text": "赵云：感谢几位大哥相救，若无几位相助，想必现在仍陷苦战之中。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0210.json"
+          "text": "刘备：我等乃刘备、关羽、张飞三兄弟，不知仁兄如何称呼？"
         },
         {
           "speaker_id": 5,
           "end_event": 255,
-          "stream": "0211.json"
+          "text": "赵云：我乃赵云。\n你就是玄德公？久仰大名··\n今天我这条命为刘将军所救，今后愿追随将军，还报这救命之恩。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0212.json"
+          "text": "刘备：收复天下，最需如你这般的人才。\n有了你的加入，我等势必如虎添翼！"
         },
         {
           "speaker_id": 5,
           "end_event": 0,
-          "stream": "0213.json"
+          "text": "赵云：多谢刘将军！"
         }
       ]
     },
@@ -3742,22 +3742,22 @@
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0358.json"
+          "text": "孔明：如今，曹操大军往荆州西侧进攻，而以我军力而言，正面的冲突是没有意义的。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0359.json"
+          "text": "刘备：那该如何是好呢！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0360.json"
+          "text": "孔明：博望坡地形险恶，就因地形险恶，最适合在此处迎战曹军。\n虽然我方有以寡击众之势，但若施以奇袭之术，情形就不同了。\n主公，就由您和云长，迎战曹军先锋，随后曹军主力必会被主公所引。\n这时，就是我施计策破曹军之时。\n而就在曹军溃散之际，必会向后方遁逃，此时就由我与翼德，截住后方曹军。\n而另外，子龙，你过来！"
         },
         {
           "speaker_id": 5,
           "end_event": 0,
-          "stream": "0361.json"
+          "text": "赵云：是的。"
         }
       ]
     },
@@ -3766,12 +3766,12 @@
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0362.json"
+          "text": "孔明：如此如此·····"
         },
         {
           "speaker_id": 5,
           "end_event": 0,
-          "stream": "0363.json"
+          "text": "赵云：哈哈～我了解了，我这就行动。"
         }
       ]
     },
@@ -3780,47 +3780,47 @@
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0364.json"
+          "text": "张飞：究竟什么事这么神秘？"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0365.json"
+          "text": "孔明：到时候，你便会知道。"
         },
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0366.json"
+          "text": "张飞：咱们为什么要听你这小伙子的话，要是你猜错的话，那咱们不就全都完了！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0367.json"
+          "text": "刘备：张飞！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0368.json"
+          "text": "孔明：哈哈～没有关系。\n若此次作战失利，亮愿以项上人头赔罪！\n翼德，你呢？"
         },
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0369.json"
+          "text": "张飞：俺···真要如你猜测的话，俺····\n俺就把头让你当椅子坐！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0370.json"
+          "text": "孔明：好！就这么决定！\n曹军就快到了，主公，我们就依计策，分头行动吧！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0371.json"
+          "text": "刘备：好！预祝这次战事顺利！"
         },
         {
           "speaker_id": 4,
           "end_event": 0,
-          "stream": "0372.json"
+          "text": "孔明：哈哈～主公不用担心！\n主公，告辞了！"
         }
       ]
     },
@@ -3829,37 +3829,37 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0347.json"
+          "text": "刘备：是卧龙先生吗？在下刘备···"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0348.json"
+          "text": "孔明：是刘将军呀！真是幸会、幸会～\n还要将军跑这趟，真是不好意思。\n我心已如止水，只怕负了将军对我的期望。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0349.json"
+          "text": "刘备：先生切勿这么说！\n当今天下战火四起，民不聊生，我的理想，就是结束这个乱世。\n百姓能再回安乐的生活，而要完成这个理想，实需先生的帮助！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0350.json"
+          "text": "孔明：哈哈哈～将军伟大的理想，实在让我敬佩。\n只是我，再没有兴趣管这俗世的纷争···"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0351.json"
+          "text": "刘备：·····\n我已决定了，若得不到先生的帮助，我刘备就在这隆中等一辈子。\n要收复这天下，若无先生帮助，定不能成。\n而丧失了理想，我还有什么理由活在这世上。"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0352.json"
+          "text": "孔明：·····\n看来将军心意已决！\n北方[[ink]]迷幻穴[[ink]]中的妖兽骚扰隆中已久···\n若将军除之，或许能让我回心转意。"
         },
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0353.json"
+          "text": "刘备：好的，我这就出发，除掉妖兽。"
         }
       ]
     },
@@ -3868,17 +3868,17 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0296.json"
+          "text": "刘备：···！！\n吕布呢！"
         },
         {
           "speaker_id": 2,
           "end_event": 255,
-          "stream": "0297.json"
+          "text": "关羽：大哥，难不成···"
         },
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0298.json"
+          "text": "刘备：糟糕！涌起了一种不祥的预感！\n必须赶回荆州，一探究竟！"
         }
       ]
     },
@@ -3887,7 +3887,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0299.json"
+          "text": "李肃：你认为，就凭你的本事，也挡得住我吗？"
         }
       ]
     },
@@ -3896,7 +3896,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0300.json"
+          "text": "蔡瑁：···呢··～"
         }
       ]
     },
@@ -3905,27 +3905,27 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0301.json"
+          "text": "刘备：呀！"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0302.json"
+          "text": "蔡瑁：都··都是你···\n都是你放走了吕布，现在他···把刘表捉走了···"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0303.json"
+          "text": "刘备：可恶！"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0304.json"
+          "text": "李肃：想要救回刘表吗？\n就拿你的人头，到[[ink]]江夏[[ink]]换回刘表及刘琦吧！\n哈哈哈～"
         },
         {
           "speaker_id": 2,
           "end_event": 0,
-          "stream": "0305.json"
+          "text": "关羽：你这猖狂的小卒，你要为效忠吕布而付出代价！"
         }
       ]
     },
@@ -3934,12 +3934,12 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0306.json"
+          "text": "刘备：蔡瑁，你受伤了！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0307.json"
+          "text": "蔡瑁：哼！不用你假惺惺，你一定与吕布合谋来夺取荆州。\n要是刘表有什么闪失，我一定不会原谅你的！"
         }
       ]
     },
@@ -3948,7 +3948,7 @@
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0308.json"
+          "text": "刘备：吕布！我说过，只要你野心再起，我会是第一个征讨你的人。\n现在就前往[[ink]]江夏[[ink]]，救出刘表及刘琦！"
         }
       ]
     }

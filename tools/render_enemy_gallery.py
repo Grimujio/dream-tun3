@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from character_runtime import rgb, tile_pixel
 from enemy_art import enemy_images
+from glyph_text import glyph_cells
 from resource_pipeline import ROOT, compiled_graphics, read_json
-from text_sources import hydrate_text
 
 
 class EnemyGallery:
@@ -17,7 +17,7 @@ class EnemyGallery:
         documents = source / "documents" / "json"
         self.art = read_json(documents / "original_battle_art.json")
         battle_ui = read_json(documents / "original_interface.json")["battle"]
-        name_cells = hydrate_text(battle_ui["enemy_names"], source, {})
+        name_cells = glyph_cells(battle_ui["enemy_names"], {})
         enemies_doc = read_json(source / "enemies" / "enemies.json")
         self.experience = {row["id"]: row["xp_reward"] for row in enemies_doc["enemies"]}
         self.bosses = {row["enemy"] for row in read_json(source / "economy" / "economy.json")["first_wins"]}

@@ -72,9 +72,7 @@
       "bytes": 5600,
       "sha256": "f58b8b90898ef1fc209c3b75c9345c84d345f5ea2b7c98e8c852567ac6b3a35a"
     },
-    "labels": {
-      "text_source": "2519.json"
-    },
+    "labels": "刘备关羽张飞孔明物品魔法装备状态赵云记录攻击力防御精神敏捷度经验值下次使用整理丢弃给予黄忠马载入储存时间分秒超队阵形全制伍模式行走快中慢是否道具",
     "root_map": {
       "tile_words": [
         {
@@ -23834,9 +23832,7 @@
         }
       ]
     },
-    "labels": {
-      "text_source": "2520.json"
-    },
+    "labels": "买卖持有数金额购量总价出",
     "maps": [
       4,
       5,
@@ -25444,115 +25440,45 @@
     ]
   },
   "key_names": [
-    {
-      "text_source": "2396.json"
-    },
-    {
-      "text_source": "2397.json"
-    },
-    {
-      "text_source": "2398.json"
-    },
-    {
-      "text_source": "2399.json"
-    },
-    {
-      "text_source": "2400.json"
-    },
-    {
-      "text_source": "2401.json"
-    },
-    {
-      "text_source": "2402.json"
-    },
-    {
-      "text_source": "2403.json"
-    },
-    {
-      "text_source": "2404.json"
-    },
-    {
-      "text_source": "2405.json"
-    }
+    "",
+    "陈登的信",
+    "通行证　",
+    "介绍信　",
+    "九龙幡　",
+    "眼睛　　",
+    "心脏　　",
+    "梦幻花　",
+    "磁石　　",
+    "指北车　"
   ],
   "skill_names": [
-    {
-      "text_source": "2406.json"
-    },
-    {
-      "text_source": "2407.json"
-    },
-    {
-      "text_source": "2408.json"
-    },
-    {
-      "text_source": "2409.json"
-    },
-    {
-      "text_source": "2410.json"
-    },
-    {
-      "text_source": "2411.json"
-    },
-    {
-      "text_source": "2412.json"
-    },
-    {
-      "text_source": "2413.json"
-    },
-    {
-      "text_source": "2414.json"
-    },
-    {
-      "text_source": "2415.json"
-    },
-    {
-      "text_source": "2416.json"
-    },
-    {
-      "text_source": "2417.json"
-    },
-    {
-      "text_source": "2418.json"
-    },
-    {
-      "text_source": "2419.json"
-    },
-    {
-      "text_source": "2420.json"
-    },
-    {
-      "text_source": "2421.json"
-    },
-    {
-      "text_source": "2422.json"
-    },
-    {
-      "text_source": "2423.json"
-    },
-    {
-      "text_source": "2424.json"
-    },
-    {
-      "text_source": "2425.json"
-    }
+    "获得一百两　",
+    "获得二百两　",
+    "获得五百两　",
+    "获得一千两　",
+    "获得二千两　",
+    "获得五千两　",
+    "获得一万两　",
+    "获得二万两　",
+    "获得五万两　",
+    "获得十万两　",
+    "获得",
+    "必杀技",
+    "劈地斩　",
+    "居合斩　",
+    "斗气波　",
+    "炎龙矢　",
+    "斗气狂岚",
+    "瞬杀　　",
+    "怒炎　　",
+    "岩击　　"
   ],
   "prompts": [
-    {
-      "text_source": "2426.json"
-    },
-    {
-      "text_source": "2427.json"
-    },
-    {
-      "text_source": "2428.json"
-    },
-    {
-      "text_source": "2429.json"
-    },
-    {
-      "text_source": "2430.json"
-    }
+    "请按A键确定或按Ｂ键放弃",
+    "钱不够",
+    "没有多余的位置",
+    "无法持有",
+    "已持有"
   ],
   "battle": {
     "enemy_window": {
@@ -30115,9 +30041,7 @@
         }
       ]
     },
-    "party_names": {
-      "text_source": "2438.json"
-    },
+    "party_names": "　　刘备关羽张飞黄忠赵云马超孔明",
     "party_tiles": [
       356,
       360,
@@ -30128,9 +30052,7 @@
       380,
       384
     ],
-    "enemy_names": {
-      "text_source": "2440.json"
-    },
+    "enemy_names": "　　　黄巾贼猛虎　猛鹰　张宝　程远志张角　盗贼　杀人犯猛虎　猛鹰　斧手　枪兵　刽子手巨蛇　锤兵　力士　枪兵　弓兵　剑客　巨蛇　鬼卒　飞天猫袁术　车胄　吕虔　玄蛇　张辽　张宝　程远志张角　斧兵　刀客　刺客　狙击手枪兵　力士　守卫　信号兵守卫　牙将　枪兵　弓箭手飞鹰　毒骷髅鬼卒　毒蛇　流星锤大棒锤力士　张济　吕布　曹昂　李肃　李傕　吕布　风姬　曹仁　夏侯惇曹仁　郭汜　猛虎　飞鹰　巨蟒　盗匪　鸟头怪山妖　飞天猫水手　水兵　弓箭手兵马俑兵马俑兵马俑水手　鼓号手护卫　剑奴　蔡瑁　黄忠　黄忠　左慈　张辽　猛虎　飞鹰　毒蛇　魍魉　插翅虎夜叉　兵马俑兵马俑兵马俑步兵　御林军力士　山贼　杀人犯猛虎　飞豹　鬼力士骷髅精禁卫军将士　剑士　马超　翔炎凤战魂　马超　夏侯惇曹仁　龙王　曹植　曹操　毒蟒　食人虎天鹰　神射手士兵　暗杀者化蛇妖无头鬼魑魅　前锋　钢枪手禁军　金枪手彪将　骁将　夏侯渊姜维　典韦　王朗　典韦　司马懿炎神　张辽　司马师司马昭司马懿",
     "enemy_tiles": [
       260,
       264,
@@ -32261,27 +32183,13 @@
       ]
     },
     "party_names": [
-      {
-        "text_source": "2431.json"
-      },
-      {
-        "text_source": "2432.json"
-      },
-      {
-        "text_source": "2433.json"
-      },
-      {
-        "text_source": "2434.json"
-      },
-      {
-        "text_source": "2435.json"
-      },
-      {
-        "text_source": "2436.json"
-      },
-      {
-        "text_source": "2437.json"
-      }
+      "刘备",
+      "关羽",
+      "张飞",
+      "孔明",
+      "赵云",
+      "黄忠",
+      "马超"
     ]
   }
 }

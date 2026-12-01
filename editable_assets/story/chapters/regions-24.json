@@ -3665,17 +3665,17 @@
         {
           "speaker_id": 8,
           "end_event": 255,
-          "stream": "0519.json"
+          "text": "曹操：可恶！没想到周瑜这水上的一把火，竟让我百万大军溃不成军。\n这笔仇，我一定会报的！"
         },
         {
           "speaker_id": 9,
           "end_event": 255,
-          "stream": "0520.json"
+          "text": "张辽：丞相，我们快走吧，孙权这老狐狸的追兵就要到了。"
         },
         {
           "speaker_id": 8,
           "end_event": 0,
-          "stream": "0521.json"
+          "text": "曹操：嗯···"
         }
       ]
     },
@@ -3684,7 +3684,7 @@
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0522.json"
+          "text": "刘备：已来不及了！"
         }
       ]
     },
@@ -3693,12 +3693,12 @@
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0523.json"
+          "text": "刘备：今日就是你曹操命丧黄泉之时了。"
         },
         {
           "speaker_id": 255,
           "end_event": 0,
-          "stream": "0524.json"
+          "text": "！我明白了，孔明，这一切都是你搞的鬼吧！"
         }
       ]
     },
@@ -3707,12 +3707,12 @@
         {
           "speaker_id": 9,
           "end_event": 255,
-          "stream": "0525.json"
+          "text": "张辽：丞相！你快走，这里一切有我，你快走！"
         },
         {
           "speaker_id": 8,
           "end_event": 0,
-          "stream": "0526.json"
+          "text": "曹操：文远····你···\n文远··千万别死！"
         }
       ]
     },
@@ -3721,7 +3721,7 @@
         {
           "speaker_id": 9,
           "end_event": 0,
-          "stream": "0527.json"
+          "text": "张辽：丞相，再会了。"
         }
       ]
     },
@@ -3730,7 +3730,7 @@
         {
           "speaker_id": 9,
           "end_event": 0,
-          "stream": "0528.json"
+          "text": "张辽：云长，我说过，再见面时，就是决战之时，今日就算我张辽命丧此处，\n也不会让你动丞相一根汗毛的！"
         }
       ]
     },
@@ -3739,12 +3739,12 @@
         {
           "speaker_id": 9,
           "end_event": 255,
-          "stream": "0529.json"
+          "text": "张辽：呜··果然···败了吗？"
         },
         {
           "speaker_id": 2,
           "end_event": 0,
-          "stream": "0530.json"
+          "text": "关羽：文远···"
         }
       ]
     },
@@ -3753,22 +3753,22 @@
         {
           "speaker_id": 2,
           "end_event": 255,
-          "stream": "0531.json"
+          "text": "关羽：大哥··放走文远吧！\n当日我被曹操所捉，若不是文远力排众议，只怕我此刻已身在黄泉了。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0532.json"
+          "text": "刘备：····"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0533.json"
+          "text": "孔明：算了，云长，就如你所愿吧！曹操已遁逃，就算杀了张辽，也是于事无补··"
         },
         {
           "speaker_id": 9,
           "end_event": 0,
-          "stream": "0534.json"
+          "text": "张辽：哼～看来，还不是我成仁的时机··\n这不杀之恩，这辈子我无法还了··下辈子再还吧！\n这一生，我注定与你们为敌，下次再见时，就是一决生死之时！"
         }
       ]
     },
@@ -3777,17 +3777,17 @@
         {
           "speaker_id": 11,
           "end_event": 255,
-          "stream": "0535.json"
+          "text": "孙权：玄德公～如何，捉到了逃亡中的曹操吗？"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0536.json"
+          "text": "刘备：很抱歉，被他逃走了。"
         },
         {
           "speaker_id": 12,
           "end_event": 0,
-          "stream": "0537.json"
+          "text": "周瑜：这一切的计策，都是孔明先生所设。\n而误了计策的又是你们··而原本鼓舞欢欣的将士们，你该如何向他们交待？\n孔明呀，你应该知道，军纪如铁的法则吧。\n很抱歉，我不得不如此做，唯有如此，我才能在日后取信我的士兵。\n来呀～将刘备等捉起来！"
         }
       ]
     },
@@ -3796,12 +3796,12 @@
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0538.json"
+          "text": "孔明：哼～好一个周瑜呀！"
         },
         {
           "speaker_id": 12,
           "end_event": 0,
-          "stream": "0539.json"
+          "text": "周瑜：捉走！"
         }
       ]
     },
@@ -3810,7 +3810,7 @@
         {
           "speaker_id": 12,
           "end_event": 0,
-          "stream": "0540.json"
+          "text": "周瑜：哈哈哈～孔明呀孔明，任你再如何聪明，到最后还不是栽在我手中？\n哈哈哈～"
         }
       ]
     },
@@ -3819,17 +3819,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0541.json"
+          "text": "鲁肃：非常抱歉，事情变成了这个样子···"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0542.json"
+          "text": "孔明：子敬，这就是你当初邀我们结盟的阴谋吗？\n而周瑜现在一定为了将死的我，大肆庆祝一番吧！\n子敬，你害得我好苦呀～"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0543.json"
+          "text": "鲁肃：不是的····\n周瑜就快带人杀进来了，你们快逃吧！"
         }
       ]
     },
@@ -3838,17 +3838,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0544.json"
+          "text": "鲁肃：时间不多了，你们快逃吧！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0545.json"
+          "text": "刘备：非常谢谢！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0546.json"
+          "text": "鲁肃：千万不要这么说，真正抱歉的应该是我。\n周瑜就快来了，你们快走吧！"
         }
       ]
     },
@@ -3857,47 +3857,47 @@
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0547.json"
+          "text": "张飞：大哥，这次到江东去，还真是如军师所说的，有惊无险呢！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0548.json"
+          "text": "刘备：真多亏了军师，才能安然无恙的回到荆州。"
         },
         {
           "speaker_id": 2,
           "end_event": 255,
-          "stream": "0549.json"
+          "text": "关羽：此次能一举击退曹军，全靠军师的妙计。\n总算见识到军师的实力，让我佩服之至～"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0550.json"
+          "text": "孔明：各位过奖了！\n曹军自赤壁一战，百万大军溃不成军，为躲避荆州追兵，\n已辗转西逃至汉中这块谷地了。"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0551.json"
+          "text": "刘备：哈哈哈～先生真的是神机妙算，哈哈～\n连战败后，曹操的一举一动，都在先生的掌握之中呀！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0552.json"
+          "text": "孔明：主公，精彩的还在后头呢，这汉中是块密不透风的谷地。\n而主公如果此时随后追到，结果又会如何呢？"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0553.json"
+          "text": "刘备：就如同··剿杀一头被困的野兽！！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0554.json"
+          "text": "孔明：没错！\n此时，该是我们让曹操胆破心寒的时刻了！"
         },
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0555.json"
+          "text": "刘备：此刻就前往汉中，讨伐已被野心吞没的曹操吧！"
         }
       ]
     },
@@ -3906,12 +3906,12 @@
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0556.json"
+          "text": "孔明：这里，就是汉中关了。\n再过去，便是曹操所在的汉中了。"
         },
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0557.json"
+          "text": "刘备：终于，与曹操决战的时刻到了！\n这乱世，终究要平定了吧！"
         }
       ]
     },
@@ -3920,7 +3920,7 @@
         {
           "speaker_id": 1,
           "end_event": 0,
-          "stream": "0558.json"
+          "text": "刘备：走吧！该是平定这乱世的时候了！"
         }
       ]
     },
@@ -3929,27 +3929,27 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0615.json"
+          "text": "华佗：这不就是··梦幻花吗！\n想不到这二十年开一次的奇花，竟让你们所遇上···\n这真是天意呀！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0616.json"
+          "text": "孔明：这梦幻花要如何救醒主公呢？"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0617.json"
+          "text": "华佗：这梦幻花可使人进入他人的意识中！"
         },
         {
           "speaker_id": 4,
           "end_event": 255,
-          "stream": "0618.json"
+          "text": "孔明：事不宜迟，现在就唤醒主公吧！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0619.json"
+          "text": "华佗：我知道了！"
         }
       ]
     }

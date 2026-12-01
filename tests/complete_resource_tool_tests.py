@@ -4,7 +4,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 import resource_codecs as codecs
-import text_sources as text
+from dialogue_tokens import compile_tokens
 from event_contract import COMPILED_STORY_SCHEMA
 from resource_pipeline import read_json,write_json
 
@@ -135,12 +135,8 @@ class CompleteResourceTests(unittest.TestCase):
    with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_static_content(files)
 
  def test_unicode_edit_compiles_with_no_manual_glyph_identity(self):
-  with tempfile.TemporaryDirectory() as folder:
-   path=Path(folder)/'stream.json';doc={'schema':2,'name':'test','shape':'tokens','parts':[{'text':'新'}]}
-   write_json(path,doc);compiled=text.compile_text_stream(path,self.source)
-   self.assertEqual(compiled,[{'type':'authored_glyph','value':0x10000+ord('新')}])
-   doc['parts'][0]['text']='\U0010ffff';write_json(path,doc)
-   with self.assertRaisesRegex(ValueError,'unsupported Unicode'):text.compile_text_stream(path,self.source)
+  self.assertEqual(compile_tokens('新',{}),[{'type':'authored_glyph','value':0x10000+ord('新')}])
+  with self.assertRaisesRegex(ValueError,'unsupported Unicode'):compile_tokens('\U0010ffff',{})
 
  def test_psg_bad_reference_rejected(self):
   doc=json.loads(self.files['original_psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}

@@ -12,7 +12,7 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
     map_progress = compile_map_progress(source, manifest['map_progress'], npc_scenes)
     documents['map_progress.json'] = map_progress
     try:
-        graph = compile_graph(authored, source, glyph_bank, linker, npc_scenes, npc_dialogues, map_progress, selection)
+        graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, map_progress, selection)
     except (KeyError, TypeError, ValueError) as error:
         prefix, _, location = str(error).partition('/')
         event = location.partition('/')[0]

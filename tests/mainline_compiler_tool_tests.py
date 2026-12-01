@@ -58,7 +58,7 @@ class MainlineCompilerTests(unittest.TestCase):
 
     @classmethod
     def compile_source(cls,source):
-        return compile_graph(source,cls.root,
+        return compile_graph(source,
                              npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,map_progress=cls.progress)
 
     def setUp(self):self.source=copy.deepcopy(type(self).source)

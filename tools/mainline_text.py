@@ -10,10 +10,9 @@ def compile_segment(row,original,bank):
     return result
 
 
-def compile_dialogue(definition, source, source_root, bank, location):
+def compile_dialogue(definition, source, bank, location):
     from dialogue_turns import speaker_fields
     from event_operations import compile_condition
-    from text_sources import hydrate_text
 
     def turns(rows, terminal):
         if not isinstance(rows, list) or not 1 <= len(rows) <= 64:
@@ -27,17 +26,10 @@ def compile_dialogue(definition, source, source_root, bank, location):
         return {'segments': turns(definition, 0)}
     fields(definition, ('segments',), ('variants',))
     segments = []
-    for index, row in enumerate(definition['segments']):
-        fields(row, ('end_event',), ('speaker_id', 'header_byte', 'stream', 'text'))
-        if ('stream' in row) == ('text' in row):
-            raise ValueError(f'{location}/{index}: dialogue needs exactly one text source')
-        template = {key: value for key, value in row.items() if key not in ('stream', 'text')}
-        if 'stream' in row:
-            template['tokens'] = {'text_source': row['stream']}
-            segment = hydrate_text(template, source_root, bank)
-        else:
-            segment = compile_segment({'text': row['text']}, template, bank)
-        segments.append(segment)
+    for row in definition['segments']:
+        fields(row, ('end_event', 'text'), ('speaker_id', 'header_byte'))
+        template = {key: value for key, value in row.items() if key != 'text'}
+        segments.append(compile_segment({'text': row['text']}, template, bank))
     if not 1 <= len(segments) <= 64:
         raise ValueError(f'{location}: invalid dialogue length')
     profile = {'segments': segments}

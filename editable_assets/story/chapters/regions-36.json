@@ -4473,7 +4473,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0750.json"
+          "text": "马钧：嗯～这就是磁石没错，呵呵～我这老头子，已经好久没这么动了。你们就稍候一下吧！"
         }
       ]
     },
@@ -4482,7 +4482,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0751.json"
+          "text": "马钧：呵呵～这就是指北车了。\n有了这个，你们一定可以顺利通过迷魂阵的！"
         }
       ]
     },
@@ -4491,7 +4491,7 @@
         {
           "speaker_id": 13,
           "end_event": 0,
-          "stream": "0683.json"
+          "text": "姜维：王朗，快放开我娘！"
         }
       ]
     },
@@ -4500,7 +4500,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0684.json"
+          "text": "姜维之母：呀···～"
         }
       ]
     },
@@ -4509,17 +4509,17 @@
         {
           "speaker_id": 13,
           "end_event": 255,
-          "stream": "0685.json"
+          "text": "姜维：···！！\n王朗！！在我尚有理智前，劝你快放开我娘！"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0686.json"
+          "text": "王朗：哎呀，我可是怕得要死呀～\n但是呀～姜维，你可有考虑过你现在的立场吗？\n现在的你，可以这么趾高气昂的这么说我吗？"
         },
         {
           "speaker_id": 13,
           "end_event": 0,
-          "stream": "0687.json"
+          "text": "姜维：你！"
         }
       ]
     },
@@ -4528,17 +4528,17 @@
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0688.json"
+          "text": "王朗：你不要动，如果你不想看到你染血的老娘了！"
         },
         {
           "speaker_id": 13,
           "end_event": 255,
-          "stream": "0689.json"
+          "text": "姜维：哼～卑鄙！"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0690.json"
+          "text": "王朗：哈哈哈～真是好听的赞美！"
         }
       ]
     },
@@ -4547,7 +4547,7 @@
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0691.json"
+          "text": "王朗：哇哈哈～这么轻轻的一下，想必我们的姜大将军，不会有什么感觉吧！"
         }
       ]
     },
@@ -4556,37 +4556,37 @@
         {
           "speaker_id": 13,
           "end_event": 255,
-          "stream": "0692.json"
+          "text": "姜维：·····刘豫州？！"
         },
         {
           "speaker_id": 1,
           "end_event": 255,
-          "stream": "0693.json"
+          "text": "刘备：王朗！你这个卑鄙的小人！"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0694.json"
+          "text": "王朗：你们··可恶，姜维，原来你们早有预谋！"
         },
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0695.json"
+          "text": "张飞：哇啊～俺几乎都忘了，把人打进地底是什么滋味了。"
         },
         {
           "speaker_id": 0,
           "end_event": 255,
-          "stream": "0696.json"
+          "text": "王朗：啊！我···我也是受人命令的··这··这和我无关··"
         },
         {
           "speaker_id": 3,
           "end_event": 255,
-          "stream": "0697.json"
+          "text": "张飞：或许镶在石头上，也是不错的选择。"
         },
         {
           "speaker_id": 0,
           "end_event": 0,
-          "stream": "0698.json"
+          "text": "王朗：哼～看来我没有后路可退了！别忘了，被逼急的狗，可是会咬人的！"
         }
       ]
     },
