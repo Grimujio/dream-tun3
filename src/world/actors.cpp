@@ -19,7 +19,33 @@ std::optional<std::string> WorldSession::actorForScriptRole(const std::string& r
     if(const auto mapActor=instances.forRole(SceneActorSource::Map,role))return mapActor;
     return instances.forRole(SceneActorSource::Party,role);
 }
+bool WorldSession::isPartyRole(const std::string& role) const {
+    const auto& roles=events.at("party_roles");
+    return std::find(roles.begin(),roles.end(),Json(role))!=roles.end();
+}
 const SceneActor& WorldSession::leader() const {return actorForRole(formationRole(0));}
+// A staged leader stands for the walking party: staged characters in party roles
+// follow it, while NPCs staged into a party slot stay where the script put them.
+std::vector<std::string> WorldSession::walkingParty() const {
+    const auto& actors=instances.snapshot().actors;
+    const auto staged=[&](const SceneActor& actor){
+        return actor.source==SceneActorSource::Story&&storyActorNames.count(actor.name);};
+    const auto leaderRole=formationRole(0);
+    const auto stagedLeader=std::find_if(actors.begin(),actors.end(),[&](const SceneActor& actor){
+        return staged(actor)&&actor.role==leaderRole;});
+    std::vector<std::string> party;
+    if(stagedLeader!=actors.end()){
+        party.push_back(stagedLeader->name);
+        for(const auto& actor:actors)
+            if(staged(actor)&&actor.followsParty&&actor.name!=party.front()
+               &&actor.reference.kind==SceneActorKind::Character)
+                party.push_back(actor.name);
+        return party;
+    }
+    party.push_back(leader().name);
+    for(const auto& name:partyInstances())if(name!=party.front())party.push_back(name);
+    return party;
+}
 SceneActors WorldSession::actorsForPresentation() const {
     auto scene=instances;
     auto presentation=instances.snapshot();

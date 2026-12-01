@@ -201,7 +201,8 @@ private:
     bool eventRunning=false,eventReady=true;
     struct LeaderWalk {
         int targetX=0,targetY=0;
-        std::vector<std::string> actors;
+        bool partyFollowers=false;
+        std::vector<CharacterId> selectedFollowers;
         bool awaitArrival=false;
     };
     std::optional<LeaderWalk> scriptedWalk;
@@ -245,7 +246,9 @@ private:
     std::optional<std::string> actorForScriptRole(const std::string& role) const;
     std::string formationRole(size_t seat) const;
     SceneActorVisibility visibilityForRole(const std::string& role) const;
+    bool isPartyRole(const std::string& role) const;
     std::vector<std::string> partyInstances() const;
+    std::vector<std::string> walkingParty() const;
     void synchronizeFormation(const PartySnapshot& party,SceneActors& scene,ScenePosition insertedOrigin={},bool useInsertedOrigin=false) const;
     void queueRoleMovement(const Json& instruction);
     void queueRoleStep(const Json& instruction);

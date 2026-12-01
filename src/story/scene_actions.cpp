@@ -74,10 +74,15 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         }
     }
     else if(op=="remove_actor"){
-        if(const auto name=actorForScriptRole(instruction.at("actor").get<std::string>())){
+        const auto role=instruction.at("actor").get<std::string>();
+        if(const auto name=actorForScriptRole(role)){
             const auto source=instances.actor(*name).source;
             instances.remove(source,*name);
-            if(source==SceneActorSource::Story)storyActorNames.erase(*name);
+            if(source==SceneActorSource::Story){
+                storyActorNames.erase(*name);
+                // The role leaves with its staged actor; its party instance must not take the place.
+                if(isPartyRole(role))presentedPartyRoles.erase(role);
+            }
         }
         immediate=true;
     }

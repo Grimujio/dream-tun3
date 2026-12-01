@@ -21,4 +21,5 @@
   - 2026-12-01：`party_roster` 重新编译后通过（断言姜维入队 65 级）。战斗特性的版本化设计表（`tests/fixtures/battle_traits/`）已按正式表 `battle_traits.json` 对齐：神机攻击计策增伤 20%、看破受伤 +20% 与施法 -20%、文武附伤 60% / 50%、铁骑说明含 3 回合、敌人 58 与 108 绑定反震；姜维入队等级记为 65。
   - 资源身份：`content_id` 为 `5857f0b460ad0eb70300975f3a6017fd35b0647b6fce286f160658f079e73ce4`，`source_id` 为 `b053e8d335de29f5c9bde1e6a200810537f7ec431ee7ea74cfac0b60f5be9f2e`。
   - 2026-12-01：`packaging_tool_tests` 读清单时补上 UTF-8 编码，不再依赖系统默认编码。
+  - 2026-12-01（领队行走）：`walk_leader` 改为带动当前代表队伍的人物，有出场的剧情领队时走剧情领队和仍在场的出场人物，否则走真实队伍；移除出场的队伍角色后该角色不再显示真实队员。受影响的是陵云关、白马关等 4 段没有 `restore_party` 就直接离场的剧情。全量编译通过；除 `windows_world`、`windows_records` 外的 CTest 43 项中 40 项通过，`event_domain` 新增陵云关离场用例；失败的 3 条长路线见 [TASKS.md](TASKS.md) 第 4 节。资源和剧情数据未改动，资源身份不变。
 - **未执行范围**：其余 CTest（4 条 `mainline_*_route` 长路线未跑）和打包检查；需要时执行 `python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`。

@@ -34,3 +34,4 @@
 ## 4. 已知测试差异
 
 - `windows_world` 和 `windows_records`：需要交互桌面会话，本次未复核。
+- `mainline_first_journey_route`、`mainline_northeast_cave_route`、`mainline_yuanshu_approach_route`：刘备在 `区域02事件019` 独自中伏的一战按剧情应败北，三个夹具的预期已由胜利改为败北。路线越过该战后在第 28390 帧报 `No trigger-free walking path to requested cell`；修复领队行走之前的代码在同一帧同样失败，原因未查。

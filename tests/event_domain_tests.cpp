@@ -274,6 +274,42 @@ struct EventFixture {
         if(!first||!second||!w.canSave()||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
             throw std::runtime_error("Zhang Liao scene failed to restore field presentation");
     }
+    // Lingyun Pass (区域00事件039): after the soldier lets the party through, the
+    // staged companion leaves and the staged leader walks on. The original script
+    // has no restore_party before that walk.
+    static void stagedLeaderWalksOn(const Content& content){
+        auto session=test::stableNewGameSession(content);
+        auto party=session->party();party.recruit(3);session->commitParty(party.snapshot());
+        const auto origin=leader(*session).position;
+        auto world=WorldSession::fromCheckpoint(content,test::faceLeader(session->checkpoint(),origin.x,origin.y));
+        auto& w=*world;
+        w.startEvent(w.eventEntrance(0,39));
+        const auto leaderRole=content.storyEvents().at("party_roles").at(0).get<std::string>();
+        int northernmost=224;unsigned departures=0;
+        for(unsigned frame=0;frame<16000&&!w.freeToMove();++frame){
+            w.step(frame%17?InputActions{}:InputAction::Confirm);
+            const auto scene=w.actorsForPresentation();
+            const auto staged=scene.forRole(SceneActorSource::Story,leaderRole);
+            if(!staged)continue;
+            const auto& actor=scene.actor(*staged);
+            if(actor.reference.kind!=SceneActorKind::Character||actor.reference.id!=1)
+                throw std::runtime_error("Lingyun Pass staged leader is not Liu Bei");
+            for(const auto& other:scene.snapshot().actors){
+                if(other.source==SceneActorSource::Party)
+                    throw std::runtime_error("Field party instance shows through the Lingyun Pass cast");
+                if(other.reference.kind==SceneActorKind::Character&&other.reference.id==3
+                   &&scene.forRole(SceneActorSource::Story,u8"同伴2")!=other.name)
+                    throw std::runtime_error("Zhang Fei stayed on screen after the staged companion left");
+            }
+            if(scene.forRole(SceneActorSource::Story,u8"同伴2"))continue;
+            ++departures;
+            northernmost=std::min(northernmost,actor.position.y);
+        }
+        const auto roles=content.storyEvents().at("party_roles").at(0);
+        if(!departures||northernmost>=224||!w.freeToMove()||!w.canSave()
+           ||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
+            throw std::runtime_error("Lingyun Pass leader did not walk on after its companion left");
+    }
     static bool overlay(const WorldSession& w){return w.observe().at("screen_overlay").get<bool>();}
     static bool ready(const WorldSession& w){return w.observe().at("event").at(1).get<bool>();}
     static unsigned fade(const WorldSession& w){return w.observe().at("fade").at(0);}
@@ -338,6 +374,7 @@ int main(int argc,char** argv){try{
     Access::battleExitHealth(content,true);
     Access::andingCast(content);
     Access::zhangLiaoEntrance(content);
+    Access::stagedLeaderWalksOn(content);
     world=tt::test::stableNewGameSession(content);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(*world,{{"op","field_wave"},{"mode",mode}});check(world->observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world->observe();rejects([&]{Access::action(*world,{{"op","field_wave"},{"mode","unknown"}});});check(world->observe()==wave,"Bad wave action changed the world");

@@ -144,7 +144,7 @@
         },
         {
           "kind": 3,
-          "outcome": "victory"
+          "outcome": "defeat"
         },
         {
           "kind": 2,
@@ -359,7 +359,7 @@
         },
         {
           "kind": 3,
-          "outcome": "victory"
+          "outcome": "defeat"
         },
         {
           "kind": 2,
