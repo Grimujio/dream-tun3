@@ -61,7 +61,7 @@ class PackagingTests(unittest.TestCase):
         license_file.write_bytes(b'explicit runtime notice')
         (self.root / 'unselected.dll').write_bytes(b'do not discover me')
         self.stage(runtime_files=[dll], runtime_licenses=[license_file])
-        manifest = json.loads((self.output / 'package-manifest.json').read_text())
+        manifest = json.loads((self.output / 'package-manifest.json').read_text(encoding='utf-8'))
         expected = {row['path'] for row in manifest['files']}
         actual = {p.relative_to(self.output).as_posix()
                   for p in self.output.rglob('*') if p.is_file()}

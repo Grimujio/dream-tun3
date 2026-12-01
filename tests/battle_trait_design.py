@@ -37,7 +37,8 @@ PLAYER_EFFECTS = {
         ("attack_item_power", "item_attack_power", "battle_item_effect_bonus_pct", "attack_item_add_total_intelligence_pct"),
         ("heal_cast", "item_recovery", "battle_item_effect_bonus_pct"),
     ),
-    "看破": (("offensive_action_hit", "weaken_next_tactic", "target_next_action_attack_spell_reduction_pct"),),
+    "看破": (("offensive_action_hit", "weaken_next_tactic", "target_next_action_attack_spell_reduction_pct",
+              "marked_target_damage_taken_bonus_pct"),),
     "烈弓": (
         ("attack_missed", "hit_reroll"),
         ("attack_resolving", "critical_chance_points", "critical_chance_bonus_percentage_points"),

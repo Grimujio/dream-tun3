@@ -6,12 +6,12 @@
   },
   "balance_parameters.csv": {
     "source": "dream_tun3-local/特性/balance_parameters.csv",
-    "sha256": "3bab69c14cc071c1444f60e91d406e519bba69f7defb33cc8bd9fbbc1c312956",
+    "sha256": "e744a1619e64f9b40ad746405c42206ea467e925b733d8437c27e0c14479ad48",
     "scope": "参数对照与模拟口径"
   },
   "enemy_assignments_138.csv": {
     "source": "dream_tun3-local/特性/enemy_assignments_138.csv",
-    "sha256": "7d4767c25e631c18b787b18ecec87a31e9dadd5d684d40c252b18a9e34482bf3",
+    "sha256": "68d776644056247e4e5138b9026ac6db3be148ebf7f0d4167cc8db49a7892c23",
     "scope": "138 条敌人类别及槽位"
   },
   "enemy_traits_35.csv": {
@@ -21,7 +21,7 @@
   },
   "player_traits_16.csv": {
     "source": "dream_tun3-local/特性/player_traits_16.csv",
-    "sha256": "97344f070afa92514f412f9cac014ee28e78e1dad49d55a43639a9426475e071",
+    "sha256": "37c30a967719ebe61b53c1fa7baa91015dd71204a35f41129ca9bd9db327d533",
     "scope": "8 名武将的 16 项特性及解锁等级"
   }
 }

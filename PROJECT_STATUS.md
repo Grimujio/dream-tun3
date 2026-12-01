@@ -17,6 +17,8 @@
   - `cmake --build --preset windows-mingw`：全量编译通过。
   - 文本改动前后的编译产物比对：剧情事件、NPC 对话、字形表和全部二进制资源一致；界面文字的菜单标签、商店标签和敌人名单不再输出末尾的空格子，旁白播放程序一致。
   - CTest 定向 21 项通过：`event_domain`、`story_runtime`、`npc_conversation`、`campaign`、`mainline_source`、`unified_event`、`ensemble_event`、`event_reward`、`native_character`、`current_source_fixtures`、`inventory_transaction`、`equipment_effect`、`accessory_stacking`、`armor_crafting`、`economy_integration`、`field_treasure`、`world_view`、`resource_bundle`、`character_resources`、`battle_session_domain`、`scene_transition`。
-  - Python 工具测试（`python -m unittest discover -s tests -p "*_tool_tests.py"`）：168 项中 166 通过、1 跳过、1 失败。失败项见 [TASKS.md](TASKS.md) 第 5 节。
+  - Python 工具测试（`python -m unittest discover -s tests -p "*_tool_tests.py"`）：168 项中 167 通过、1 跳过。
+  - 2026-12-01：`party_roster` 重新编译后通过（断言姜维入队 65 级）。战斗特性的版本化设计表（`tests/fixtures/battle_traits/`）已按正式表 `battle_traits.json` 对齐：神机攻击计策增伤 20%、看破受伤 +20% 与施法 -20%、文武附伤 60% / 50%、铁骑说明含 3 回合、敌人 58 与 108 绑定反震；姜维入队等级记为 65。
   - 资源身份：`content_id` 为 `5857f0b460ad0eb70300975f3a6017fd35b0647b6fce286f160658f079e73ce4`，`source_id` 为 `b053e8d335de29f5c9bde1e6a200810537f7ec431ee7ea74cfac0b60f5be9f2e`。
-- **未执行范围**：其余 27 项 CTest（其中 `party_roster` 单独运行失败，4 条 `mainline_*_route` 长路线未跑）和打包检查；需要时执行 `python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`。
+  - 2026-12-01：`packaging_tool_tests` 读清单时补上 UTF-8 编码，不再依赖系统默认编码。
+- **未执行范围**：其余 CTest（4 条 `mainline_*_route` 长路线未跑）和打包检查；需要时执行 `python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`。

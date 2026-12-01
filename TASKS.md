@@ -33,6 +33,4 @@
 
 ## 4. 已知测试差异
 
-- `battle_traits_tool_tests`：特性表里一处“攻击计策增伤20%”与 `tests/battle_trait_design.py` 的版本化设计表（5%）不一致，以哪边为准待定。
-- `party_roster`：断言姜维 50 级，`editable_assets/characters/jiangwei.json` 现为 65 级。
 - `windows_world` 和 `windows_records`：需要交互桌面会话，本次未复核。
