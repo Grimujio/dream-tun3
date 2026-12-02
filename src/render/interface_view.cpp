@@ -11,8 +11,8 @@ void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& 
     for(const auto& glyph:glyphs){
         const auto id=glyph.get<unsigned>();const bool ascii=id<0x10080;const int width=ascii?8:16;
         if(x+width>280)break;
-        const auto& rows=content.dialogueGlyphRows(id);
-        for(int row=0;row<16;++row){const auto bits=std::stoul(rows.at(row).get<std::string>(),nullptr,16);
+        const auto& rows=content.dialogueGlyph(id);
+        for(int row=0;row<16;++row){const auto bits=rows[size_t(row)];
             for(int col=0;col<width;++col)if((bits&(1u<<(15-col-(ascii?4:0))))&&x+col>=0&&y+row>=0&&y+row<224)
                 pixels[(y+row)*320+x+col]=ink;
         }
@@ -37,8 +37,8 @@ void panelUtf8Line(const Content& content,std::vector<uint32_t>& pixels,const st
     for(const unsigned id:utf8Glyphs(text)){
         const bool ascii=id<0x10080;const int width=ascii?8:16;
         if(x+width>maxX)break;
-        const auto& rows=content.dialogueGlyphRows(id);
-        for(int row=0;row<16;++row){const auto bits=std::stoul(rows.at(row).get<std::string>(),nullptr,16);
+        const auto& rows=content.dialogueGlyph(id);
+        for(int row=0;row<16;++row){const auto bits=rows[size_t(row)];
             for(int col=0;col<width;++col)if((bits&(1u<<(15-col-(ascii?4:0))))&&x+col>=0&&y+row>=0&&y+row<224)
                 pixels[(y+row)*320+x+col]=ink;
         }
@@ -53,8 +53,8 @@ void panelUtf8Wrapped(const Content& content,std::vector<uint32_t>& pixels,const
             if(++line>=maxLines)break;
             x=leftX;y+=16;
         }
-        const auto& rows=content.dialogueGlyphRows(id);
-        for(int row=0;row<16;++row){const auto bits=std::stoul(rows.at(row).get<std::string>(),nullptr,16);
+        const auto& rows=content.dialogueGlyph(id);
+        for(int row=0;row<16;++row){const auto bits=rows[size_t(row)];
             for(int col=0;col<width;++col)if((bits&(1u<<(15-col-(ascii?4:0))))&&x+col>=0&&y+row>=0&&y+row<224)
                 pixels[(y+row)*320+x+col]=ink;
         }
@@ -88,8 +88,8 @@ struct Plane {
     void load(const Json& bank,unsigned tile){const auto& bytes=banks.at(bank.at("file"));if(tile*32+bytes.size()>tiles.size())throw std::runtime_error("Interface bank exceeds tile atlas");std::copy(bytes.begin(),bytes.end(),tiles.begin()+tile*32);}
     void glyph(unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){
         if(tile>2044||id==0)return;
-        const auto& rows=content.dialogueGlyphRows(id);
-        for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=unsigned(std::stoul(rows.at((t/2)*8+y).get<std::string>(),nullptr,16));
+        const auto& rows=content.dialogueGlyph(id);
+        for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];
             for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);tiles[(tile+t)*32+y*4+x/2]=uint8_t(((bits&(1u<<shift))?ink<<4:background<<4)|((bits&(1u<<(shift-1)))?ink:background));}}
     }
     void text(const Json& glyphs,unsigned tile,unsigned limit=4,unsigned ink=2){for(unsigned i=0;i<std::min(limit,unsigned(glyphs.size()));++i)glyph(glyphs.at(i),tile+i*4,ink);}
@@ -136,8 +136,8 @@ struct Plane {
                             if(sample!=background){color=sample;break;}
                         }
                     }else{
-                        const auto& glyphRows=content.dialogueGlyphRows(0x10000u+unsigned(letter));
-                        const auto bits=std::stoul(glyphRows.at(rows==1?2*y:8*row+y).template get<std::string>(),nullptr,16);
+                        const auto& glyphRows=content.dialogueGlyph(0x10000u+unsigned(letter));
+                        const auto bits=glyphRows[rows==1?2*y:8*row+y];
                         for(unsigned src=first;src<last;++src)if(bits&(1u<<(11-src))){color=ink;break;}
                     }
                 }
@@ -176,7 +176,7 @@ struct Plane {
                 const auto tile=digit?digits.at(unsigned(character-'0')).get<unsigned>():0;
                 const auto& sourceColumns=character=='1'?oneColumns:columns;
                 for(unsigned row=0;row<8;++row){
-                    const auto bits=digit?0:std::stoul(content.dialogueGlyphRows(0x10000u+unsigned(character)).at(2*row).get<std::string>(),nullptr,16);
+                    const auto bits=digit?0:content.dialogueGlyph(0x10000u+unsigned(character))[2*row];
                     for(unsigned column=0;column<columns.size();++column){
                         const auto pixelX=x+column;
                         const auto color=digit?rawPixel(tile,sourceColumns[column],row):((bits&(1u<<(10-2*column)))?13u:0u);
@@ -757,10 +757,10 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
             const int nameW=int(row.glyphs.size())*16;
             const int nameX=1+(48-nameW)/2;
             for(size_t g=0;g<row.glyphs.size();++g){
-                const auto& rows=content.dialogueGlyphRows(row.glyphs[g]);
+                const auto& rows=content.dialogueGlyph(row.glyphs[g]);
                 const int gx=nameX+int(g)*16;
                 for(int py=0;py<16;++py){
-                    const unsigned bits=unsigned(std::stoul(rows.at(py).get<std::string>(),nullptr,16));
+                    const unsigned bits=rows[size_t(py)];
                     for(int px=0;px<16;++px){
                         if(bits&(1u<<(15-px))){
                             const int dx=gx+px,dy=y0+py;

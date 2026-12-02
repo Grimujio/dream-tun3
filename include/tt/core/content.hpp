@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../third_party/json.hpp"
+#include <array>
 #include <cstdint>
 #include <deque>
 #include <filesystem>
@@ -7,11 +8,14 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace tt {
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
+// A decoded glyph: sixteen scanlines of sixteen pixels, most significant bit leftmost.
+using GlyphBitmap = std::array<uint16_t, 16>;
 class ResourceBundle;
 class Economy;
 struct InventoryCatalog;
@@ -26,7 +30,7 @@ Json readCheckedJson(const fs::path& file,const std::string& format,const std::s
 struct Content {
     fs::path root;
     explicit Content(const fs::path& directory);
-    const Json& dialogueGlyphRows(unsigned id) const;
+    const GlyphBitmap& dialogueGlyph(unsigned id) const;
     std::shared_ptr<const OriginalCharacterResources> characterResources() const;
     std::shared_ptr<const InventoryCatalog> inventoryCatalog() const;
     std::shared_ptr<const InterfaceAssets> interfaceAssets() const;
@@ -36,7 +40,7 @@ struct Content {
 private:
     friend class ResourceBundle;
     void readFontGlyphs(const ResourceBundle& resources);
-    std::shared_ptr<const Json> fontGlyphs;
+    std::shared_ptr<const std::unordered_map<unsigned, GlyphBitmap>> fontGlyphs;
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;

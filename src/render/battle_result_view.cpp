@@ -12,13 +12,13 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
     // Two standard 8px ASCII glyphs share one cell, keeping a full uint32 count visible.
     const auto quantity="x"+std::to_string(reward.item.quantity);
     for(unsigned i=0;i<quantity.size();i+=2){
-        const auto& left=content.dialogueGlyphRows(0x10000u+unsigned(quantity[i]));
-        const auto& right=content.dialogueGlyphRows(0x10000u+(i+1<quantity.size()?unsigned(quantity[i+1]):unsigned(' ')));
+        const auto& left=content.dialogueGlyph(0x10000u+unsigned(quantity[i]));
+        const auto& right=content.dialogueGlyph(0x10000u+(i+1<quantity.size()?unsigned(quantity[i+1]):unsigned(' ')));
         const unsigned tile=0x41b+(unsigned(glyphs.size())+i/2)*4;
         for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){
             const auto row=(t/2)*8+y;
-            const unsigned bits=((unsigned(std::stoul(left.at(row).get<std::string>(),nullptr,16))>>4)&255)<<8|
-                ((unsigned(std::stoul(right.at(row).get<std::string>(),nullptr,16))>>4)&255);
+            const unsigned bits=((unsigned(left[row])>>4)&255)<<8|
+                ((unsigned(right[row])>>4)&255);
             for(unsigned x=0;x<8;x+=2){const unsigned shift=15-((t%2)*8+x);
                 atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?2:11)<<4|((bits&(1u<<(shift-1)))?2:11));
             }

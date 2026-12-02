@@ -378,8 +378,8 @@ void OriginalBattleView::actionNotice(const Json& glyphs,bool enemy){
     for(unsigned i=0;i<4;++i)loadNameGlyph(glyphs.at(i),0x41b+i*4,2,11);
 }
 void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
-    const auto& rows=content.dialogueGlyphRows(glyph?glyph:0x13000);
-    for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=unsigned(std::stoul(rows.at((t/2)*8+y).get<std::string>(),nullptr,16));for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?ink:paper)<<4|((bits&(1u<<(shift-1)))?ink:paper));}}
+    const auto& rows=content.dialogueGlyph(glyph?glyph:0x13000);
+    for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?ink:paper)<<4|((bits&(1u<<(shift-1)))?ink:paper));}}
 }
 SoundId OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
     if(!setup.units.at(slot).ally)return SoundId::EnemyAttack;
@@ -1306,10 +1306,10 @@ void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned
     }
     const uint32_t ink=rgb(palette[2]),paper=rgb(palette[11]);
     for(unsigned g=0;g<clamped;++g){
-        const auto& rows=content.dialogueGlyphRows(glyphs[g]);
+        const auto& rows=content.dialogueGlyph(glyphs[g]);
         const unsigned gx=bx+8+g*16,gy=by+8;
         for(unsigned y=0;y<16;++y){
-            const unsigned bits=unsigned(std::stoul(rows.at(y).get<std::string>(),nullptr,16));
+            const unsigned bits=rows[y];
             for(unsigned x=0;x<16;++x){
                 const unsigned dx=gx+x,dy=gy+y;
                 if(dx<256&&dy<144)pixels[dy*320+dx+32]=(bits&(1u<<(15-x)))?ink:paper;

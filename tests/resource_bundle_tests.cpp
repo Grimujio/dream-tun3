@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 namespace {
 void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
@@ -107,7 +108,11 @@ int main(int argc,char** argv){try{
     optionalFiles={{"font_glyphs.json",entry(bankBytes)},{"original_events.json",entry("unavailable")}};
     manifest(optional,optionalFiles);
     tt::Content independent(optional);
-    check(independent.dialogueGlyphRows(65601)==bank["glyphs"]["65601"],"Base font depended on declared story contents");
+    const auto& decodedGlyph=independent.dialogueGlyph(65601);
+    bool glyphMatches=decodedGlyph.size()==16;
+    for(size_t row=0;row<16&&glyphMatches;++row)
+        glyphMatches=decodedGlyph[row]==uint16_t(std::stoul(bank["glyphs"]["65601"][row].get<std::string>(),nullptr,16));
+    check(glyphMatches,"Base font depended on declared story contents");
     check(tt::ResourceBundle(independent).statistics().fileReads==1,"Base Content read the event graph");
     // Two consumers of one Content share loaded objects; a second Content
     // independently performs the first load for its own declared inputs.
