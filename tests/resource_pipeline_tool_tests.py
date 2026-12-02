@@ -7,20 +7,21 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import resource_pipeline as pipeline
+from asset_attributes import decode_cell, encode_cell
 from editable_assets import unpack_tiles, write_json
 
 
 class PipelineTests(unittest.TestCase):
     def test_all_tilemap_flags_roundtrip(self):
         for word in range(65536):
-            self.assertEqual(pipeline.encode_cell(pipeline.decode_cell(word)), word)
+            self.assertEqual(encode_cell(decode_cell(word)), word)
 
     def test_tilemap_invalid_fields(self):
         for key, value in [('tile', -1), ('tile', 2048), ('tile', True), ('palette_bank', 4), ('flip_x', 1)]:
-            cell = pipeline.decode_cell(0)
+            cell = decode_cell(0)
             cell[key] = value
             with self.assertRaises(ValueError):
-                pipeline.encode_cell(cell)
+                encode_cell(cell)
 
     def test_path_escape(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -54,7 +55,7 @@ class PipelineTests(unittest.TestCase):
         data = bytes(range(32))
         unpack_tiles(data).save(root / 'tiles.png')
         entry = {'name': 'assets/test.bin', 'codec': 'packed4bpp', 'source': 'tiles.png',
-                 'tiles': 1, 'columns': 16, 'sha256': pipeline.digest(data)}
+                 'tiles': 1, 'columns': 16}
         write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
         return data, entry
 
@@ -69,7 +70,7 @@ class PipelineTests(unittest.TestCase):
             changed = list(pipeline.compiled_graphics(root))[0][1]
             self.assertEqual(changed[0], 240)
             self.assertEqual(changed[1:], data[1:])
-            self.assertNotEqual(pipeline.digest(changed), entry['sha256'])
+            self.assertNotEqual(pipeline.digest(changed), pipeline.digest(data))
 
     def test_invalid_image_mode_and_index(self):
         with tempfile.TemporaryDirectory() as folder:

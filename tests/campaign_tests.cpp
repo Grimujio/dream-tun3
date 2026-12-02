@@ -73,7 +73,7 @@ int main(int argc,char** argv){try{
     for(auto& item:itemsDoc.at("items")){
         if(freeItems.size()>=254)break;
         const auto id=item.at("id").get<unsigned>();
-        if(id!=45){
+        if(id!=9){
             freeItems.push_back(id);
             item.at("price")=0;
         }
@@ -90,8 +90,8 @@ int main(int argc,char** argv){try{
     const auto party=world->party().encode();
     finishTask(*world);
     check(value(*world,"领取")==1&&value(*world,"失败")==0,"Named condition/reward branch failed");
-    check(quantity(*world,45)==1&&world->party().encode()==party,
-          ("Task reward or permanent records changed; quantity="+std::to_string(quantity(*world,45))+
+    check(quantity(*world,9)==1&&world->party().encode()==party,
+          ("Task reward or permanent records changed; quantity="+std::to_string(quantity(*world,9))+
            ", sameParty="+std::to_string(world->party().encode()==party?1:0)+
            ", claimed="+std::to_string(value(*world,"领取"))+
            ", failed="+std::to_string(value(*world,"失败"))).c_str());
@@ -102,7 +102,7 @@ int main(int argc,char** argv){try{
     world->saveFile(output/"task.json");
     auto restored=tt::WorldSession::fromSave(content,output/"task.json");
     for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
-    check(restored->checkpoint().at("campaign")==checkpoint.at("campaign")&&quantity(*restored,45)==1,"Loaded task replayed reward or lost progress");
+    check(restored->checkpoint().at("campaign")==checkpoint.at("campaign")&&quantity(*restored,9)==1,"Loaded task replayed reward or lost progress");
     check(restored->storyProgress().triggerConsumed(consumed),"Named trigger consumption was not restored");
     check(consumedEvenWhenEligible(content,checkpoint),"Loaded once-trigger relied only on its progress condition");
     auto bad=checkpoint;bad["campaign"]["state"]["不存在"]=1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
@@ -137,7 +137,7 @@ int main(int argc,char** argv){try{
     prepare(*full);
     fillBag(*full);
     finishTask(*full);
-    check(value(*full,"领取")==0&&value(*full,"失败")==1&&quantity(*full,45)==0,"Full bag incorrectly completed/rewarded task");
+    check(value(*full,"领取")==0&&value(*full,"失败")==1&&quantity(*full,9)==0,"Full bag incorrectly completed/rewarded task");
     check(!characterCondition(content,false)&&characterCondition(content,true),"Campaign two-character ownership/active conditions bypassed permanent roster");
     check(tt::readJson(root/"character_packages.json")==originalRegistry,"Independent task changed character-package manifest");
     world->newGame();

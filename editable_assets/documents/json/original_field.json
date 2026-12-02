@@ -1,632 +1,753 @@
 {
-  "schema": 3,
+  "schema": 4,
   "definitions": [
     {
       "id": 1,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 0,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 2,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 0,
       "chase_distance": 192,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 3,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 1,
       "chase_distance": 192,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 4,
-      "animation": "direction_cycle4",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 5,
-      "animation": "direction_cycle4",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 128,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 6,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 0,
       "chase_distance": 160,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 7,
-      "animation": "direction_cycle4",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 8,
-      "animation": "direction_cycle4",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 9,
-      "animation": "direction_cycle2",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            0,
+            1
+          ],
+          "south": [
+            2,
+            3
+          ],
+          "west": [
+            4,
+            5
+          ],
+          "east": [
+            6,
+            7
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 10,
-      "animation": "cycle4_fast",
-      "header": 32,
+      "animation": {
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "frame_ticks": 4
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 11,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 12,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 0,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 13,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 14,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 15,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 16,
-      "animation": "direction",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            0
+          ],
+          "south": [
+            1
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            3
+          ]
+        }
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 17,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 18,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 19,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 20,
-      "animation": "direction_cycle4_slow",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            3,
+            4,
+            3,
+            5
+          ],
+          "south": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "west": [
+            6,
+            7,
+            6,
+            8
+          ],
+          "east": [
+            9,
+            10,
+            9,
+            11
+          ]
+        },
+        "frame_ticks": 16
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 21,
-      "animation": "direction_cycle2",
-      "header": 32,
+      "animation": {
+        "frames": {
+          "north": [
+            0,
+            1
+          ],
+          "south": [
+            2,
+            3
+          ],
+          "west": [
+            4,
+            5
+          ],
+          "east": [
+            6,
+            7
+          ]
+        },
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 78,
-      "reserved": 0
+      "terrain_limit": 78
     },
     {
       "id": 22,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 96,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 23,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 16,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 24,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 16,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 25,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 16,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 26,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 16,
-      "terrain_limit": 79,
-      "reserved": 0
+      "terrain_limit": 79
     },
     {
       "id": 27,
-      "animation": "cycle2",
-      "header": 32,
+      "animation": {
+        "frames": [
+          0,
+          1
+        ],
+        "frame_ticks": 8
+      },
       "step": 1,
       "chase_distance": 64,
-      "terrain_limit": 0,
-      "reserved": 0
+      "terrain_limit": 0
     }
   ],
-  "cycles": [
-    0,
-    1,
-    2,
-    1,
-    3,
-    4,
-    3,
-    5,
-    0,
-    1,
-    0,
-    2,
-    6,
-    7,
-    6,
-    8,
-    9,
-    10,
-    9,
-    11
-  ],
-  "frame_bases": [
-    117,
-    129,
-    141
-  ],
-  "battle_palette": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-  ],
-  "templates": [
-    {
-      "id": 117,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16464
-    },
-    {
-      "id": 118,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16480
-    },
-    {
-      "id": 119,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16496
-    },
-    {
-      "id": 120,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16512
-    },
-    {
-      "id": 121,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16528
-    },
-    {
-      "id": 122,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16544
-    },
-    {
-      "id": 123,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16560
-    },
-    {
-      "id": 124,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16576
-    },
-    {
-      "id": 125,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16592
-    },
-    {
-      "id": 126,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18608
-    },
-    {
-      "id": 127,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18624
-    },
-    {
-      "id": 128,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18640
-    },
-    {
-      "id": 129,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16608
-    },
-    {
-      "id": 130,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16624
-    },
-    {
-      "id": 131,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16640
-    },
-    {
-      "id": 132,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16656
-    },
-    {
-      "id": 133,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16672
-    },
-    {
-      "id": 134,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16688
-    },
-    {
-      "id": 135,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16704
-    },
-    {
-      "id": 136,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16720
-    },
-    {
-      "id": 137,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16736
-    },
-    {
-      "id": 138,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18752
-    },
-    {
-      "id": 139,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18768
-    },
-    {
-      "id": 140,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18784
-    },
-    {
-      "id": 141,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16752
-    },
-    {
-      "id": 142,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16768
-    },
-    {
-      "id": 143,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16784
-    },
-    {
-      "id": 144,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16800
-    },
-    {
-      "id": 145,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16816
-    },
-    {
-      "id": 146,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16832
-    },
-    {
-      "id": 147,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16848
-    },
-    {
-      "id": 148,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16864
-    },
-    {
-      "id": 149,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 16880
-    },
-    {
-      "id": 150,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18896
-    },
-    {
-      "id": 151,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18912
-    },
-    {
-      "id": 152,
-      "x": 0,
-      "y": -8,
-      "width": 32,
-      "height": 32,
-      "attribute": 18928
-    }
+  "field_sine_quarter": [
+    0,
+    175,
+    349,
+    523,
+    698,
+    872,
+    1045,
+    1219,
+    1392,
+    1564,
+    1736,
+    1908,
+    2079,
+    2250,
+    2419,
+    2588,
+    2756,
+    2924,
+    3090,
+    3256,
+    3420,
+    3584,
+    3746,
+    3907,
+    4067,
+    4226,
+    4384,
+    4540,
+    4695,
+    4848,
+    5000,
+    5150,
+    5299,
+    5446,
+    5592,
+    5736,
+    5878,
+    6018,
+    6157,
+    6293,
+    6428,
+    6561,
+    6691,
+    6820,
+    6947,
+    7071,
+    7193,
+    7314,
+    7431,
+    7547,
+    7660,
+    7771,
+    7880,
+    7986,
+    8090,
+    8181,
+    8290,
+    8387,
+    8480,
+    8572,
+    8660,
+    8746,
+    8829,
+    8910,
+    8988,
+    9063,
+    9135,
+    9205,
+    9272,
+    9336,
+    9397,
+    9455,
+    9511,
+    9563,
+    9613,
+    9659,
+    9703,
+    9744,
+    9781,
+    9816,
+    9848,
+    9877,
+    9903,
+    9925,
+    9945,
+    9962,
+    9976,
+    9986,
+    9994,
+    9998,
+    10000
   ],
   "maps": {
     "0": {
@@ -824,12 +945,12 @@
       ],
       "graphics": [
         {
-          "id": 21,
-          "destination_tile": 80
+          "art": "0015",
+          "bank": 0
         },
         {
-          "id": 22,
-          "destination_tile": 224
+          "art": "0016",
+          "bank": 1
         }
       ]
     },
@@ -926,12 +1047,12 @@
       ],
       "graphics": [
         {
-          "id": 20,
-          "destination_tile": 80
+          "art": "0014",
+          "bank": 0
         },
         {
-          "id": 18,
-          "destination_tile": 224
+          "art": "0012",
+          "bank": 1
         }
       ]
     },
@@ -984,12 +1105,12 @@
       ],
       "graphics": [
         {
-          "id": 20,
-          "destination_tile": 80
+          "art": "0014",
+          "bank": 0
         },
         {
-          "id": 18,
-          "destination_tile": 224
+          "art": "0012",
+          "bank": 1
         }
       ]
     },
@@ -1124,8 +1245,8 @@
       ],
       "graphics": [
         {
-          "id": 9,
-          "destination_tile": 80
+          "art": "0009",
+          "bank": 0
         }
       ]
     },
@@ -1188,12 +1309,12 @@
       ],
       "graphics": [
         {
-          "id": 21,
-          "destination_tile": 224
+          "art": "0015",
+          "bank": 1
         },
         {
-          "id": 22,
-          "destination_tile": 368
+          "art": "0016",
+          "bank": 2
         }
       ]
     },
@@ -1262,12 +1383,12 @@
       ],
       "graphics": [
         {
-          "id": 21,
-          "destination_tile": 224
+          "art": "0015",
+          "bank": 1
         },
         {
-          "id": 22,
-          "destination_tile": 368
+          "art": "0016",
+          "bank": 2
         }
       ]
     },
@@ -1420,12 +1541,12 @@
       ],
       "graphics": [
         {
-          "id": 18,
-          "destination_tile": 80
+          "art": "0012",
+          "bank": 0
         },
         {
-          "id": 20,
-          "destination_tile": 224
+          "art": "0014",
+          "bank": 1
         }
       ]
     },
@@ -1514,12 +1635,12 @@
       ],
       "graphics": [
         {
-          "id": 18,
-          "destination_tile": 80
+          "art": "0012",
+          "bank": 0
         },
         {
-          "id": 20,
-          "destination_tile": 224
+          "art": "0014",
+          "bank": 1
         }
       ]
     },
@@ -1688,12 +1809,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -1782,12 +1903,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -1836,12 +1957,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -1890,12 +2011,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2012,12 +2133,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2066,12 +2187,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2120,12 +2241,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2164,12 +2285,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2198,12 +2319,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2232,12 +2353,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2276,12 +2397,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2320,12 +2441,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -2568,12 +2689,12 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 38,
-          "destination_tile": 224
+          "art": "0026",
+          "bank": 1
         }
       ]
     },
@@ -2606,12 +2727,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2644,12 +2765,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2678,12 +2799,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2736,12 +2857,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2790,12 +2911,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2844,12 +2965,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -2898,12 +3019,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -3032,12 +3153,12 @@
       ],
       "graphics": [
         {
-          "id": 10,
-          "destination_tile": 80
+          "art": "000A",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -3136,12 +3257,12 @@
       ],
       "graphics": [
         {
-          "id": 10,
-          "destination_tile": 80
+          "art": "000A",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         }
       ]
     },
@@ -3238,12 +3359,12 @@
       ],
       "graphics": [
         {
-          "id": 37,
-          "destination_tile": 80
+          "art": "0025",
+          "bank": 0
         },
         {
-          "id": 38,
-          "destination_tile": 224
+          "art": "0026",
+          "bank": 1
         }
       ]
     },
@@ -3342,12 +3463,12 @@
       ],
       "graphics": [
         {
-          "id": 37,
-          "destination_tile": 80
+          "art": "0025",
+          "bank": 0
         },
         {
-          "id": 38,
-          "destination_tile": 224
+          "art": "0026",
+          "bank": 1
         }
       ]
     },
@@ -3426,12 +3547,12 @@
       ],
       "graphics": [
         {
-          "id": 37,
-          "destination_tile": 80
+          "art": "0025",
+          "bank": 0
         },
         {
-          "id": 38,
-          "destination_tile": 224
+          "art": "0026",
+          "bank": 1
         }
       ]
     },
@@ -3674,12 +3795,12 @@
       ],
       "graphics": [
         {
-          "id": 10,
-          "destination_tile": 80
+          "art": "000A",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         }
       ]
     },
@@ -3878,12 +3999,12 @@
       ],
       "graphics": [
         {
-          "id": 10,
-          "destination_tile": 80
+          "art": "000A",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         }
       ]
     },
@@ -4082,12 +4203,12 @@
       ],
       "graphics": [
         {
-          "id": 10,
-          "destination_tile": 80
+          "art": "000A",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         }
       ]
     },
@@ -4190,8 +4311,8 @@
       ],
       "graphics": [
         {
-          "id": 39,
-          "destination_tile": 80
+          "art": "0027",
+          "bank": 0
         }
       ]
     },
@@ -4270,8 +4391,8 @@
       ],
       "graphics": [
         {
-          "id": 39,
-          "destination_tile": 80
+          "art": "0027",
+          "bank": 0
         }
       ]
     },
@@ -4404,8 +4525,8 @@
       ],
       "graphics": [
         {
-          "id": 39,
-          "destination_tile": 80
+          "art": "0027",
+          "bank": 0
         }
       ]
     },
@@ -4514,12 +4635,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -4658,12 +4779,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -4842,12 +4963,12 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         }
       ]
     },
@@ -5180,16 +5301,16 @@
       ],
       "graphics": [
         {
-          "id": 36,
-          "destination_tile": 80
+          "art": "0024",
+          "bank": 0
         },
         {
-          "id": 37,
-          "destination_tile": 224
+          "art": "0025",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -5520,12 +5641,12 @@
       ],
       "graphics": [
         {
-          "id": 39,
-          "destination_tile": 80
+          "art": "0027",
+          "bank": 0
         },
         {
-          "id": 40,
-          "destination_tile": 224
+          "art": "0028",
+          "bank": 1
         }
       ]
     },
@@ -5674,12 +5795,12 @@
       ],
       "graphics": [
         {
-          "id": 39,
-          "destination_tile": 80
+          "art": "0027",
+          "bank": 0
         },
         {
-          "id": 40,
-          "destination_tile": 224
+          "art": "0028",
+          "bank": 1
         }
       ]
     },
@@ -5798,12 +5919,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -5852,12 +5973,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -5906,12 +6027,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -5960,12 +6081,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -6014,12 +6135,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -6078,12 +6199,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -6132,12 +6253,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -6166,12 +6287,12 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         }
       ]
     },
@@ -6350,12 +6471,12 @@
       ],
       "graphics": [
         {
-          "id": 18,
-          "destination_tile": 80
+          "art": "0012",
+          "bank": 0
         },
         {
-          "id": 20,
-          "destination_tile": 224
+          "art": "0014",
+          "bank": 1
         }
       ]
     },
@@ -6504,12 +6625,12 @@
       ],
       "graphics": [
         {
-          "id": 18,
-          "destination_tile": 80
+          "art": "0012",
+          "bank": 0
         },
         {
-          "id": 20,
-          "destination_tile": 224
+          "art": "0014",
+          "bank": 1
         }
       ]
     },
@@ -6688,12 +6809,12 @@
       ],
       "graphics": [
         {
-          "id": 18,
-          "destination_tile": 80
+          "art": "0012",
+          "bank": 0
         },
         {
-          "id": 20,
-          "destination_tile": 224
+          "art": "0014",
+          "bank": 1
         }
       ]
     },
@@ -6736,12 +6857,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -6760,12 +6881,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -6858,12 +6979,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -6992,12 +7113,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7084,12 +7205,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7198,12 +7319,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7242,12 +7363,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7286,12 +7407,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7330,12 +7451,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7374,12 +7495,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7418,12 +7539,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7462,12 +7583,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7506,12 +7627,12 @@
       ],
       "graphics": [
         {
-          "id": 41,
-          "destination_tile": 80
+          "art": "0029",
+          "bank": 0
         },
         {
-          "id": 48,
-          "destination_tile": 224
+          "art": "0030",
+          "bank": 1
         }
       ]
     },
@@ -7588,16 +7709,16 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -7616,16 +7737,16 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -7744,16 +7865,16 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -7872,16 +7993,16 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -7980,16 +8101,16 @@
       ],
       "graphics": [
         {
-          "id": 46,
-          "destination_tile": 80
+          "art": "002E",
+          "bank": 0
         },
         {
-          "id": 47,
-          "destination_tile": 224
+          "art": "002F",
+          "bank": 1
         },
         {
-          "id": 38,
-          "destination_tile": 368
+          "art": "0026",
+          "bank": 2
         }
       ]
     },
@@ -8138,16 +8259,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8196,16 +8317,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8264,16 +8385,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8312,16 +8433,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8360,16 +8481,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8418,16 +8539,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8476,16 +8597,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8524,16 +8645,16 @@
       ],
       "graphics": [
         {
-          "id": 47,
-          "destination_tile": 80
+          "art": "002F",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     },
@@ -8576,16 +8697,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8604,16 +8725,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8632,16 +8753,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8668,16 +8789,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8706,16 +8827,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8744,16 +8865,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8772,16 +8893,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8830,16 +8951,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8868,16 +8989,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8936,16 +9057,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -8994,16 +9115,16 @@
       ],
       "graphics": [
         {
-          "id": 40,
-          "destination_tile": 80
+          "art": "0028",
+          "bank": 0
         },
         {
-          "id": 41,
-          "destination_tile": 224
+          "art": "0029",
+          "bank": 1
         },
         {
-          "id": 48,
-          "destination_tile": 368
+          "art": "0030",
+          "bank": 2
         }
       ]
     },
@@ -9102,16 +9223,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9210,16 +9331,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9278,16 +9399,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9356,16 +9477,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9404,16 +9525,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9462,16 +9583,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9520,16 +9641,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9548,16 +9669,16 @@
       ],
       "graphics": [
         {
-          "id": 38,
-          "destination_tile": 80
+          "art": "0026",
+          "bank": 0
         },
         {
-          "id": 46,
-          "destination_tile": 224
+          "art": "002E",
+          "bank": 1
         },
         {
-          "id": 47,
-          "destination_tile": 368
+          "art": "002F",
+          "bank": 2
         }
       ]
     },
@@ -9810,121 +9931,18 @@
       ],
       "graphics": [
         {
-          "id": 8,
-          "destination_tile": 80
+          "art": "0008",
+          "bank": 0
         },
         {
-          "id": 36,
-          "destination_tile": 224
+          "art": "0024",
+          "bank": 1
         },
         {
-          "id": 37,
-          "destination_tile": 368
+          "art": "0025",
+          "bank": 2
         }
       ]
     }
-  },
-  "battle_actor_ids": [
-    0,
-    1,
-    2,
-    3,
-    7,
-    5,
-    4,
-    6
-  ],
-  "field_sine_quarter": [
-    0,
-    175,
-    349,
-    523,
-    698,
-    872,
-    1045,
-    1219,
-    1392,
-    1564,
-    1736,
-    1908,
-    2079,
-    2250,
-    2419,
-    2588,
-    2756,
-    2924,
-    3090,
-    3256,
-    3420,
-    3584,
-    3746,
-    3907,
-    4067,
-    4226,
-    4384,
-    4540,
-    4695,
-    4848,
-    5000,
-    5150,
-    5299,
-    5446,
-    5592,
-    5736,
-    5878,
-    6018,
-    6157,
-    6293,
-    6428,
-    6561,
-    6691,
-    6820,
-    6947,
-    7071,
-    7193,
-    7314,
-    7431,
-    7547,
-    7660,
-    7771,
-    7880,
-    7986,
-    8090,
-    8181,
-    8290,
-    8387,
-    8480,
-    8572,
-    8660,
-    8746,
-    8829,
-    8910,
-    8988,
-    9063,
-    9135,
-    9205,
-    9272,
-    9336,
-    9397,
-    9455,
-    9511,
-    9563,
-    9613,
-    9659,
-    9703,
-    9744,
-    9781,
-    9816,
-    9848,
-    9877,
-    9903,
-    9925,
-    9945,
-    9962,
-    9976,
-    9986,
-    9994,
-    9998,
-    10000
-  ]
+  }
 }

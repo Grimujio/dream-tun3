@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "images": {
+  "background": {
+   "file": "background.png",
+   "x": 0,
+   "y": 0
+  },
+  "card-0": {
+   "file": "card-0.png",
+   "x": 88,
+   "y": 72
+  },
+  "card-1": {
+   "file": "card-1.png",
+   "x": 80,
+   "y": 72
+  },
+  "card-2": {
+   "file": "card-2.png",
+   "x": 56,
+   "y": 72
+  },
+  "card-3": {
+   "file": "card-3.png",
+   "x": 56,
+   "y": 72
+  },
+  "card-4": {
+   "file": "card-4.png",
+   "x": 56,
+   "y": 72
+  },
+  "card-5": {
+   "file": "card-5.png",
+   "x": 88,
+   "y": 72
+  },
+  "card-6": {
+   "file": "card-6.png",
+   "x": 88,
+   "y": 56
+  },
+  "ending": {
+   "file": "ending.png",
+   "x": 48,
+   "y": 16
+  }
+ }
+}

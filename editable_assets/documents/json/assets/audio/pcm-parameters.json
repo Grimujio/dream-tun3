@@ -1,7 +1,6 @@
 {
   "schema": 2,
   "frame_rate": 60,
-  "source": "Original M68000 A00022 parameter writes including rests; same rational Timer B/zero-time frame0 as joint oracle.",
   "tracks": [
     {
       "command": 0,

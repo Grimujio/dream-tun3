@@ -620,7 +620,7 @@ void elementalAttackExchange(const tt::Content& content){
     auto jiangWei=fixture.rules.createCharacter(8);
     jiangWei.tactics={33};
     const auto& skill=fixture.rules.skill(33);
-    fixture.catalog->elementalDefense[0][skill.element-1]=2;
+    fixture.catalog->elementalDefense[skill.element-1][0]=2;
     BattleFixtureSetup initial;
     initial.enemyAction=tt::EnemyDecision::Wait;
     initial.enemyElement=1;

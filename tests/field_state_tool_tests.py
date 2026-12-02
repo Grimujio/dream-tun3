@@ -47,7 +47,7 @@ class FieldDeclarations(unittest.TestCase):
             scene=next(scene for scene in self.source['maps'].values() if scene['objects'])
             if change=='duplicate':scene['objects'].append(copy.deepcopy(scene['objects'][0]))
             elif change=='empty_kind':scene['objects'][0]['id']=0
-            elif change=='bad_bank':scene['objects'][0]['bank']=len(self.source['frame_bases'])
+            elif change=='bad_bank':scene['objects'][0]['bank']=3
             elif change=='no_name':scene['objects'][0].pop('name')
             else:scene['objects'][0]=[1,255,32,32,0,0]
             with self.subTest(change=change),self.assertRaises(ValueError):validate_field(self.source)

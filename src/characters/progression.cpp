@@ -59,11 +59,11 @@ CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
         }
         const double t=static_cast<double>(level-15);
         const double afterMiddle=level>middleLevel?static_cast<double>(level-middleLevel):0;
-        const double afterSixtyFive=level>65?static_cast<double>(level-65):0;
+        const double afterTail=level>tailStartLevel?static_cast<double>(level-tailStartLevel):0;
         return roundGrowthValue(stat.atLevelFifteen+stat.slopeAtFifteen*t
             +stat.growthAfterFifteen*integratedShape(shape,t,stat.widthAfterFifteen)
             +stat.growthAfterMiddle*integratedShape(shape,afterMiddle,stat.widthAfterMiddle)
-            +stat.growthAfterSixtyFive*integratedShape(shape,afterSixtyFive,tailWidth));
+            +stat.growthAfterTail*integratedShape(shape,afterTail,tailWidth));
     };
     return {attribute(stats[0]),attribute(stats[1]),attribute(stats[2]),
             attribute(stats[3]),attribute(stats[4]),attribute(stats[5])};

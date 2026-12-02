@@ -1,196 +1,260 @@
 {
-  "schema": 1,
-  "tiles": "assets/credits/staff-tiles.bin",
-  "background": {
-    "file": "assets/credits/staff-background.bin",
-    "x": 0,
-    "y": 0,
-    "width": 40,
-    "height": 28
-  },
+  "schema": 2,
+  "background": "background",
   "cards": [
-    {
-      "file": "assets/credits/staff-0.bin",
-      "x": 11,
-      "y": 9,
-      "width": 18,
-      "height": 3
-    },
-    {
-      "file": "assets/credits/staff-1.bin",
-      "x": 10,
-      "y": 9,
-      "width": 21,
-      "height": 3
-    },
-    {
-      "file": "assets/credits/staff-2.bin",
-      "x": 7,
-      "y": 9,
-      "width": 24,
-      "height": 3
-    },
-    {
-      "file": "assets/credits/staff-3.bin",
-      "x": 7,
-      "y": 9,
-      "width": 24,
-      "height": 7
-    },
-    {
-      "file": "assets/credits/staff-4.bin",
-      "x": 7,
-      "y": 9,
-      "width": 24,
-      "height": 7
-    },
-    {
-      "file": "assets/credits/staff-5.bin",
-      "x": 11,
-      "y": 9,
-      "width": 18,
-      "height": 7
-    },
-    {
-      "file": "assets/credits/staff-6.bin",
-      "x": 11,
-      "y": 7,
-      "width": 19,
-      "height": 15
-    }
-  ],
-  "palette": [
-    0,
-    3276,
-    2184,
-    1638,
-    1092,
-    546,
-    0,
-    0,
-    2730,
-    2184,
-    546,
-    0,
-    3276,
-    2730,
-    1638,
-    3086,
-    0,
-    3276,
-    2184,
-    1638,
-    1092,
-    546,
-    0,
-    0,
-    2730,
-    2184,
-    546,
-    0,
-    3276,
-    2730,
-    1638,
-    3086
+    "card-0",
+    "card-1",
+    "card-2",
+    "card-3",
+    "card-4",
+    "card-5",
+    "card-6"
   ],
   "ending": {
-    "tiles": "assets/credits/ending-tiles.bin",
-    "layout": {
-      "file": "assets/credits/ending-layout.bin",
-      "x": 6,
-      "y": 2,
-      "width": 29,
-      "height": 23
-    },
+    "image": "ending",
     "palette": [
-      64,
-      0,
-      32,
-      742,
-      130,
-      238,
-      140,
-      64,
-      72,
-      546,
-      3818,
-      3086,
-      3086,
-      3086,
-      3086,
-      3086
+      [
+        0,
+        73,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        36,
+        0
+      ],
+      [
+        109,
+        255,
+        36
+      ],
+      [
+        36,
+        146,
+        0
+      ],
+      [
+        255,
+        255,
+        0
+      ],
+      [
+        219,
+        146,
+        0
+      ],
+      [
+        0,
+        73,
+        0
+      ],
+      [
+        146,
+        73,
+        0
+      ],
+      [
+        36,
+        36,
+        36
+      ],
+      [
+        182,
+        255,
+        255
+      ],
+      [
+        255,
+        0,
+        219
+      ],
+      [
+        255,
+        0,
+        219
+      ],
+      [
+        255,
+        0,
+        219
+      ],
+      [
+        255,
+        0,
+        219
+      ],
+      [
+        255,
+        0,
+        219
+      ]
     ]
   },
-  "files": [
-    {
-      "file": "assets/credits/staff-tiles.bin",
-      "source": 464142,
-      "bytes": 44896,
-      "sha256": "a4df9931bec98d0e80f9fda1984afa0554cf8b2b39d20cf35439edb1c25f77c0"
-    },
-    {
-      "file": "assets/credits/staff-background.bin",
-      "source": 642686,
-      "bytes": 2240,
-      "sha256": "b6861bd49356a590b6d95f1e60a15bfe54e116b624c78627b32f4a68c865b94c"
-    },
-    {
-      "file": "assets/credits/staff-0.bin",
-      "source": 644954,
-      "bytes": 108,
-      "sha256": "6df29d67febc7dded4aef4ae4a961d9ed3b0f270ecef403427999a33d6203cf7"
-    },
-    {
-      "file": "assets/credits/staff-1.bin",
-      "source": 645062,
-      "bytes": 126,
-      "sha256": "80e4d90dbcbe07062827313331fa62ccca6a7aa54a1a737f0e94c3d8852ecb41"
-    },
-    {
-      "file": "assets/credits/staff-2.bin",
-      "source": 645188,
-      "bytes": 144,
-      "sha256": "c3764ad3753b85e7b17a0753e903ccca5bfa5ce8b3eb8cac435328e39754691a"
-    },
-    {
-      "file": "assets/credits/staff-3.bin",
-      "source": 645332,
-      "bytes": 336,
-      "sha256": "b8c03c4595fd5a94d1b1fc1a09a8b4ad56fb65ac62af26826be2ac085071f8a2"
-    },
-    {
-      "file": "assets/credits/staff-4.bin",
-      "source": 645668,
-      "bytes": 336,
-      "sha256": "c5db9089bdabdf3e0d1d628078d7ccf7e09e8b904199b0e44c7716a8600d214d"
-    },
-    {
-      "file": "assets/credits/staff-5.bin",
-      "source": 646004,
-      "bytes": 252,
-      "sha256": "4a953fcda3082ee0384ebf116b0ebc2c79eec732d661acf3491b20c415314635"
-    },
-    {
-      "file": "assets/credits/staff-6.bin",
-      "source": 646256,
-      "bytes": 570,
-      "sha256": "5f0e1632ccebfbfcf6f1226f71bda28191d8246f52f86050450eec70e79b072e"
-    },
-    {
-      "file": "assets/credits/ending-tiles.bin",
-      "source": 509040,
-      "bytes": 9472,
-      "sha256": "b95df86841e6cfad839c2cf832b943c49f5b33df57d4da35f7b1e18d1976fe58"
-    },
-    {
-      "file": "assets/credits/ending-layout.bin",
-      "source": 646826,
-      "bytes": 1334,
-      "sha256": "65bbc57d2a2535116818053015065676f72b5c5b5e8cdaacde46f1b67b3adce4"
-    }
-  ],
-  "hold_frames": 120,
-  "highlight_steps": 7,
-  "highlight_frame_mask": 7,
-  "ending_display_note": "Native final card uses the source target palette visibly; source 0042 initializes live colors to black before its terminal loop, so original final-card visibility is not claimed."
+  "palette": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      219,
+      219,
+      219
+    ],
+    [
+      146,
+      146,
+      146
+    ],
+    [
+      109,
+      109,
+      109
+    ],
+    [
+      73,
+      73,
+      73
+    ],
+    [
+      36,
+      36,
+      36
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      182,
+      182,
+      182
+    ],
+    [
+      146,
+      146,
+      146
+    ],
+    [
+      36,
+      36,
+      36
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      219,
+      219,
+      219
+    ],
+    [
+      182,
+      182,
+      182
+    ],
+    [
+      109,
+      109,
+      109
+    ],
+    [
+      255,
+      0,
+      219
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      219,
+      219,
+      219
+    ],
+    [
+      146,
+      146,
+      146
+    ],
+    [
+      109,
+      109,
+      109
+    ],
+    [
+      73,
+      73,
+      73
+    ],
+    [
+      36,
+      36,
+      36
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      182,
+      182,
+      182
+    ],
+    [
+      146,
+      146,
+      146
+    ],
+    [
+      36,
+      36,
+      36
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      219,
+      219,
+      219
+    ],
+    [
+      182,
+      182,
+      182
+    ],
+    [
+      109,
+      109,
+      109
+    ],
+    [
+      255,
+      0,
+      219
+    ]
+  ]
 }

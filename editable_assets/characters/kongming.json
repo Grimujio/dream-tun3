@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "name": "孔明",
   "weapon_types": [
     "sword"
@@ -14,121 +14,87 @@
       0,
       0
     ],
-    "tactics": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
+    "tactics": []
   },
   "growth": {
     "shape": "root",
     "middle_level": 30,
+    "tail_start_level": 65,
     "tail_width": 10.0,
-    "base_level_1": [
-      19,
-      27,
-      6,
-      6,
-      21,
-      10
-    ],
-    "level_15": [
-      77,
-      135,
-      35,
-      26,
-      56,
-      32
-    ],
-    "parameters_by_stat": [
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.5918367346938777,
-        "slopeAt15": 8.285714285714286,
-        "T2": 1.0,
-        "T3": 12.0,
-        "k2": 0.7460317460317454,
-        "k3": 0.050084152695223726,
-        "tail": 8.0
+    "stats": {
+      "hp": {
+        "level_1": 19,
+        "level_15": 77,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.5918367346938777,
+        "slope_at_15": 8.285714285714286,
+        "width_after_15": 1.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.7460317460317454,
+        "growth_after_middle": 0.050084152695223726,
+        "growth_after_tail": 8.0
       },
-      {
-        "initialSlope": 7.361904761904762,
-        "slopeAcceleration_1to15": 0.05034013605442172,
-        "slopeAt15": 8.066666666666666,
-        "T2": 8.0,
-        "T3": 12.0,
-        "k2": 0.0,
-        "k3": 1.0142606509347794,
-        "tail": 24.5
+      "mp": {
+        "level_1": 27,
+        "level_15": 135,
+        "initial_slope": 7.361904761904762,
+        "slope_acceleration": 0.05034013605442172,
+        "slope_at_15": 8.066666666666666,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.0142606509347794,
+        "growth_after_tail": 24.5
       },
-      {
-        "initialSlope": 0.07619047619047681,
-        "slopeAcceleration_1to15": 0.2850340136054421,
-        "slopeAt15": 4.066666666666666,
-        "T2": 8.0,
-        "T3": 12.0,
-        "k2": 0.0,
-        "k3": 0.31876763315093176,
-        "tail": 0.0
+      "strength": {
+        "level_1": 6,
+        "level_15": 35,
+        "initial_slope": 0.07619047619047681,
+        "slope_acceleration": 0.2850340136054421,
+        "slope_at_15": 4.066666666666666,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.31876763315093176,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.20408163265306123,
-        "slopeAt15": 2.857142857142857,
-        "T2": 2.0,
-        "T3": 12.0,
-        "k2": 1.5184942829180104,
-        "k3": 0.010040640115437368,
-        "tail": 0.5
+      "defense": {
+        "level_1": 6,
+        "level_15": 26,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.20408163265306123,
+        "slope_at_15": 2.857142857142857,
+        "width_after_15": 2.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 1.5184942829180104,
+        "growth_after_middle": 0.010040640115437368,
+        "growth_after_tail": 0.5
       },
-      {
-        "initialSlope": 2.3333333333333335,
-        "slopeAcceleration_1to15": 0.023809523809523787,
-        "slopeAt15": 2.6666666666666665,
-        "T2": 8.0,
-        "T3": 12.0,
-        "k2": 0.0,
-        "k3": 7.882254201550272,
-        "tail": 10.5
+      "intelligence": {
+        "level_1": 21,
+        "level_15": 56,
+        "initial_slope": 2.3333333333333335,
+        "slope_acceleration": 0.023809523809523787,
+        "slope_at_15": 2.6666666666666665,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 7.882254201550272,
+        "growth_after_tail": 10.5
       },
-      {
-        "initialSlope": 0.4761904761904763,
-        "slopeAcceleration_1to15": 0.15646258503401358,
-        "slopeAt15": 2.6666666666666665,
-        "T2": 8.0,
-        "T3": 12.0,
-        "k2": 0.0,
-        "k3": 2.579119940948435,
-        "tail": 1.0
+      "speed": {
+        "level_1": 10,
+        "level_15": 32,
+        "initial_slope": 0.4761904761904763,
+        "slope_acceleration": 0.15646258503401358,
+        "slope_at_15": 2.6666666666666665,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.579119940948435,
+        "growth_after_tail": 1.0
       }
-    ]
+    }
   },
   "special_progression": [
     {
@@ -136,11 +102,71 @@
       "skill": 79
     }
   ],
-  "notifications": [
+  "excluded_skills": [],
+  "traits": [
     {
-      "level": 1,
-      "name_resource": 79
+      "id": 7,
+      "min_level": 30,
+      "performance": {
+        "item_cast": {
+          "frames": [
+            [
+              31,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              31,
+              4
+            ],
+            [
+              32,
+              4
+            ]
+          ],
+          "tint_frames": 2,
+          "tint": [
+            182,
+            255,
+            255
+          ]
+        },
+        "dual_popup": {
+          "delay_frames": 9,
+          "offset_x": 6,
+          "offset_y": 0
+        }
+      }
+    },
+    {
+      "id": 8,
+      "min_level": 35,
+      "performance": {
+        "overlay_burst": {
+          "kind": "star_spark",
+          "duration_frames": 7,
+          "delay_frames": 0,
+          "colors": [
+            [
+              182,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        },
+        "status_icon": {
+          "icon": "po",
+          "height": 18
+        }
+      }
     }
-  ],
-  "excluded_skills": []
+  ]
 }

@@ -6,14 +6,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCENES_DIR = ROOT / 'editable_assets' / 'scenes'
 TABLE_PATH = SCENES_DIR / 'overworld_locations.json'
+DIRECTIONS = ('north', 'south', 'west', 'east')
 
 
 def load_table(path=TABLE_PATH):
-    return json.loads(path.read_text(encoding='utf-8'))
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    if doc.get('schema') != 2:
+        raise SystemExit(f'{path}: unsupported overworld_locations schema {doc.get("schema")}')
+    return doc
 
 
 def save_table(doc, path=TABLE_PATH):
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    path.write_bytes((json.dumps(doc, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
 def base_dimensions(doc, scenes_dir=SCENES_DIR):
@@ -48,11 +52,11 @@ def cmd_add(args):
         raise SystemExit(f'Visual {visual} already exists')
     if any(loc['name'] == args.name for loc in doc['locations']):
         raise SystemExit(f'Location name {args.name!r} already exists')
-    pose = args.pose if args.pose is not None else args.direction * 4
+    pose = args.direction * 4
     loc = {
         'visual': visual,
         'name': args.name,
-        'entry': {'x': args.gx * 32, 'y': args.gy * 32, 'direction': args.direction, 'pose': pose},
+        'entry': {'x': args.gx * 32, 'y': args.gy * 32, 'direction': DIRECTIONS[args.direction]},
         'camera_cells': clamp_camera(args.gx, args.gy, width, height),
     }
     if args.block is not None or args.attribute is not None:
@@ -164,8 +168,7 @@ def main():
     p_add.add_argument('--gx', type=int, required=True, help='Entry grid X')
     p_add.add_argument('--gy', type=int, required=True, help='Entry grid Y')
     p_add.add_argument('--visual', type=int, default=None)
-    p_add.add_argument('--direction', type=int, default=1)
-    p_add.add_argument('--pose', type=int, default=None)
+    p_add.add_argument('--direction', type=int, default=1, help='0 north, 1 south, 2 west, 3 east')
     p_add.add_argument('--tile-x', type=int, default=None)
     p_add.add_argument('--tile-y', type=int, default=None)
     p_add.add_argument('--block', type=int, default=None)

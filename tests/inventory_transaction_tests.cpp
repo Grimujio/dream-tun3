@@ -1,6 +1,8 @@
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
+#include "source_fixture_bundle.hpp"
 #include "story_checkpoint_fixture.hpp"
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <limits>
@@ -270,8 +272,22 @@ struct InventoryFixture {
               "Menu field tactic did not settle healing and MP");
         check(InventoryFixture::stock(world)==stock,"Field tactic altered the bag");
     }
+    // Group-use fixture: no shipped item restores the whole party, so an isolated bundle adds one
+    // (转生金丹 restored to every member, on the map only) to reach the recipient step of the item menu.
+    static constexpr unsigned groupItem=60000;
+    static fs::path groupBundle(const fs::path& source,const fs::path& output){
+        Json fixture=Json::object();fixture["schema"]=2;
+        auto items=ResourceBundle(source).json("items.json");
+        auto& rows=items.at("items");
+        const auto base=std::find_if(rows.begin(),rows.end(),[](const Json& row){return row.at("id")==10;});
+        check(base!=rows.end(),"Group-use fixture lacks 转生金丹");
+        Json row=*base;row["id"]=groupItem;row.at("use")["all_targets"]=true;row.at("use")["battle"]=false;
+        rows.push_back(row);
+        fixture["resources"]["items.json"]=items;
+        return test::sourceFixtureBundle(source,output,fixture);
+    }
     static void menuFieldUse(const Content& content){
-        auto fixture=session(content,{{0,45,1}});auto& world=*fixture;
+        auto fixture=session(content,{{0,groupItem,1}});auto& world=*fixture;
         auto party=world.party();party.recruit(2);
         for(const unsigned id:{1u,2u}){
             auto record=party.character(id);record.hp=1;record.mp=1;party.replaceRecord(id,record);
@@ -283,16 +299,16 @@ struct InventoryFixture {
         check(world.fieldInteraction().menuState().page==MenuPage::Items&&world.fieldInteraction().menuState().stage==MenuStage::Recipient,
               "Defined group item did not open recipient mode");
         press(tt::InputAction::Cancel);
-        check(world.fieldInteraction().menuState().stage==MenuStage::List&&test::inventoryQuantity(world,45)==1
+        check(world.fieldInteraction().menuState().stage==MenuStage::List&&test::inventoryQuantity(world,groupItem)==1
               &&world.party().character(1).hp==1&&world.party().character(2).mp==1,"Cancelled field use consumed stock or changed party");
         press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
         const auto restored=[&](unsigned id){
             const auto& character=world.party().character(id);
-            return character.hp==std::min(101u,unsigned(character.maxHp))&&character.mp==std::min(101u,unsigned(character.maxMp));
+            return character.hp==std::min(301u,unsigned(character.maxHp))&&character.mp==std::min(301u,unsigned(character.maxMp));
         };
-        if(test::inventoryQuantity(world,45)!=0||!restored(1)||!restored(2)){
+        if(test::inventoryQuantity(world,groupItem)!=0||!restored(1)||!restored(2)){
             const auto& first=world.party().character(1);const auto& second=world.party().character(2);
-            throw std::runtime_error("Defined group restoration used wrong targets or amounts: stock="+std::to_string(test::inventoryQuantity(world,45))
+            throw std::runtime_error("Defined group restoration used wrong targets or amounts: stock="+std::to_string(test::inventoryQuantity(world,groupItem))
                 +" first="+std::to_string(first.hp)+"/"+std::to_string(first.maxHp)+","+std::to_string(first.mp)+"/"+std::to_string(first.maxMp)
                 +" second="+std::to_string(second.hp)+"/"+std::to_string(second.maxHp)+","+std::to_string(second.mp)+"/"+std::to_string(second.maxMp));
         }
@@ -301,7 +317,8 @@ struct InventoryFixture {
 };
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected compiled content");tt::Content content(tt::fs::u8path(argv[1]));
+    check(argc==3,"Expected compiled content and isolated-output");const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
+    tt::Content content(source);
     tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
     const tt::OriginalInventory secondInventory(content),candidate(inventory);
     check(inventory.itemDefinition(1)&&inventory.itemDefinition(1)==secondInventory.itemDefinition(1)&&
@@ -374,6 +391,8 @@ int main(int argc,char** argv){try{
         const auto growth=rules.gainExperience(character,character.remainingXp);
         check(growth.character.maxHp==rules.createCharacter(3,5001).maxHp+bonus,"V13 growth discarded the permanent HP bonus");
     }
-    tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);InventoryFixture::menuFieldUse(content);InventoryFixture::menuFieldTactic(content);
+    tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);
+    tt::Content groupContent(InventoryFixture::groupBundle(source,output/"group-content"));
+    InventoryFixture::menuFieldUse(groupContent);InventoryFixture::menuFieldTactic(content);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field item and tactic use, and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

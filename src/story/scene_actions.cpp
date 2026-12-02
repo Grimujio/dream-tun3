@@ -16,6 +16,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             const auto& partyRoles=events.at("party_roles");
             if(std::find(partyRoles.begin(),partyRoles.end(),Json(role))!=partyRoles.end())presented.insert(role);
             if(!declared.insert(role).second)throw std::runtime_error("Duplicate staged role: "+role);
+            if(role==formationRole(0))castStandsForParty=true;
             const auto& typed=row.at("reference");
             const auto id=unsigned(json_checks::bounded(typed.at("id"),0xffffffff));
             const auto kind=typed.at("kind").get<std::string>();

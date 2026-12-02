@@ -35,7 +35,7 @@ def sources(root,files,mode='choice'):
     main['events'][advance]={'steps':[
         {'name':'推进','op':'increment_conversation','group':progress_group},
         {'name':'结束','op':'end'}]}
-    module={'schema':1,'package':package,'state':{'回答':0},'characters':{'刘备':1},'maps':{},'items':{'补药':45},
+    module={'schema':1,'package':package,'state':{'回答':0},'characters':{'刘备':1},'maps':{},'items':{'补药':9},
         'dialogues':{},'triggers':[],
         'events':{'接受':{'steps':[{'name':'补药','op':'grant_item','item':'补药','success':'登记','failure':'失败'},
             {'name':'登记','op':'set_variable','state':'回答','value':1,'next':'结束'},

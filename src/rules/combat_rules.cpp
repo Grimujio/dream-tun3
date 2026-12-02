@@ -66,7 +66,6 @@ void OriginalCombatRules::partyPower(const CharacterCombatData& character,Combat
     const auto attack=modifiedAttack(stance,unit);
     result.critical=samples.critical(weapon.criticalRate,criticalChancePoints);
     result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
-    result.type=weapon.element;
 }
 void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,
                                      AttackScratch& result,unsigned criticalChancePoints) const {
@@ -92,7 +91,6 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
     if(unit.ally){
         if(!character)throw std::runtime_error("Missing defender character");
         defense=totalDefense(*character);
-        if(character->equipment[3])element=equipment(character->equipment[3]).element;
         if(unit.rear)defense=boosted(defense,10);
     }else{
         defense=enemy(unit.enemyId).defense;

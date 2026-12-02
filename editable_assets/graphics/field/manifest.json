@@ -1,0 +1,1077 @@
+{
+ "schema": 1,
+ "arts": {
+  "0008": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0009": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "000A": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0012": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0014": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0015": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0016": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0024": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0025": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0026": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0027": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0028": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0029": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "002E": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "002F": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  },
+  "0030": {
+   "poses": [
+    {
+     "file": "pose-0.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-1.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-2.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-3.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-4.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-5.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8
+    },
+    {
+     "file": "pose-6.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-7.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    },
+    {
+     "file": "pose-8.png",
+     "x": 0,
+     "y": -8,
+     "flip_x": true
+    }
+   ]
+  }
+ }
+}

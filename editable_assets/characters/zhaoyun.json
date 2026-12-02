@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "name": "赵云",
   "weapon_types": [
     "spear"
@@ -14,121 +14,87 @@
       0,
       0
     ],
-    "tactics": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
+    "tactics": []
   },
   "growth": {
     "shape": "log",
     "middle_level": 40,
+    "tail_start_level": 65,
     "tail_width": 10.0,
-    "base_level_1": [
-      18,
-      44,
-      12,
-      4,
-      13,
-      8
-    ],
-    "level_15": [
-      80,
-      112,
-      64,
-      32,
-      36,
-      36
-    ],
-    "parameters_by_stat": [
-      {
-        "initialSlope": 1.3771428571428572,
-        "slopeAcceleration_1to15": 0.4359183673469388,
-        "slopeAt15": 7.48,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 2.244962207882938,
-        "tail": 7.5
+    "stats": {
+      "hp": {
+        "level_1": 18,
+        "level_15": 80,
+        "initial_slope": 1.3771428571428572,
+        "slope_acceleration": 0.4359183673469388,
+        "slope_at_15": 7.48,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.244962207882938,
+        "growth_after_tail": 7.5
       },
-      {
-        "initialSlope": 4.314285714285713,
-        "slopeAcceleration_1to15": 0.07755102040816338,
-        "slopeAt15": 5.4,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 5.612405519707345,
-        "tail": 11.5
+      "mp": {
+        "level_1": 44,
+        "level_15": 112,
+        "initial_slope": 4.314285714285713,
+        "slope_acceleration": 0.07755102040816338,
+        "slope_at_15": 5.4,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 5.612405519707345,
+        "growth_after_tail": 11.5
       },
-      {
-        "initialSlope": 1.9885714285714284,
-        "slopeAcceleration_1to15": 0.246530612244898,
-        "slopeAt15": 5.44,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 3.9286838637951416,
-        "tail": 0.0
+      "strength": {
+        "level_1": 12,
+        "level_15": 64,
+        "initial_slope": 1.9885714285714284,
+        "slope_acceleration": 0.246530612244898,
+        "slope_at_15": 5.44,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 3.9286838637951416,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 0.3999999999999999,
-        "slopeAcceleration_1to15": 0.2285714285714286,
-        "slopeAt15": 3.6,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 0.8017722171010493,
-        "tail": 1.25
+      "defense": {
+        "level_1": 4,
+        "level_15": 32,
+        "initial_slope": 0.3999999999999999,
+        "slope_acceleration": 0.2285714285714286,
+        "slope_at_15": 3.6,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.8017722171010493,
+        "growth_after_tail": 1.25
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.2346938775510204,
-        "slopeAt15": 3.2857142857142856,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.282295956827692,
-        "k3": 3.7742078149459073,
-        "tail": 1.5
+      "intelligence": {
+        "level_1": 13,
+        "level_15": 36,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.2346938775510204,
+        "slope_at_15": 3.2857142857142856,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.282295956827692,
+        "growth_after_middle": 3.7742078149459073,
+        "growth_after_tail": 1.5
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.2857142857142857,
-        "slopeAt15": 4.0,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 0.0,
-        "tail": 0.0
+      "speed": {
+        "level_1": 8,
+        "level_15": 36,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.2857142857142857,
+        "slope_at_15": 4.0,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.0,
+        "growth_after_tail": 0.0
       }
-    ]
+    }
   },
   "special_progression": [
     {
@@ -148,23 +114,51 @@
       "skill": 86
     }
   ],
-  "notifications": [
+  "excluded_skills": [],
+  "traits": [
     {
-      "level": 1,
-      "name_resource": 79
+      "id": 9,
+      "min_level": 15,
+      "performance": {
+        "silent": true
+      }
     },
     {
-      "level": 15,
-      "name_resource": 84
-    },
-    {
-      "level": 22,
-      "name_resource": 80
-    },
-    {
-      "level": 32,
-      "name_resource": 86
+      "id": 10,
+      "min_level": 28,
+      "performance": {
+        "guard_leap": {
+          "windup_frame": 20,
+          "approach_frames": [
+            34,
+            32
+          ],
+          "guard_frame": 41,
+          "counter_frames": [
+            [
+              20,
+              3
+            ],
+            [
+              22,
+              3
+            ],
+            [
+              26,
+              3
+            ]
+          ],
+          "retreat_frames": [
+            30,
+            28
+          ],
+          "durations_by_distance": [
+            14,
+            18,
+            22
+          ]
+        }
+      }
     }
-  ],
-  "excluded_skills": []
+  ]
 }

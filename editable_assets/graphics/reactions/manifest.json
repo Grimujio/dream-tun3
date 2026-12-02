@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "shapes": {
+  "0": {
+   "file": "shape-0.png",
+   "x": 13,
+   "y": -15
+  },
+  "1": {
+   "file": "shape-1.png",
+   "x": 5,
+   "y": -23
+  },
+  "2": {
+   "file": "shape-2.png",
+   "x": 5,
+   "y": -31
+  },
+  "3": {
+   "file": "shape-3.png",
+   "x": -4,
+   "y": -22
+  },
+  "4": {
+   "file": "shape-4.png",
+   "x": -4,
+   "y": -22
+  },
+  "5": {
+   "file": "shape-5.png",
+   "x": 20,
+   "y": -22
+  },
+  "6": {
+   "file": "shape-6.png",
+   "x": 20,
+   "y": -22
+  },
+  "7": {
+   "file": "shape-7.png",
+   "x": 0,
+   "y": -8
+  },
+  "8": {
+   "file": "shape-8.png",
+   "x": 0,
+   "y": -8
+  },
+  "9": {
+   "file": "shape-9.png",
+   "x": 0,
+   "y": -8
+  }
+ }
+}

@@ -12,7 +12,7 @@ std::string stage(const tt::Content& content,const tt::WorldSession& world,const
     const tt::ResourceBundle bundle(content);
     return world.storyProgress().conversationStage(group,bundle.json("npc_dialogues.json").at("groups").at(group));
 }
-unsigned quantity(const tt::WorldSession& world,unsigned item=45){
+unsigned quantity(const tt::WorldSession& world,unsigned item=9){
     unsigned total=0;
     for(const auto& entry:world.bagEntries())if(entry.item==item)total+=entry.quantity;
     return total;

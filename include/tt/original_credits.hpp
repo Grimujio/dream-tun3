@@ -1,7 +1,11 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/render/sprite_bank.hpp"
 #include <array>
+#include <optional>
 namespace tt {
+// The staff credits and the ending card. Their images keep a palette place per pixel, so the
+// highlight and fade cycles of the 64-color credits palette reach every pixel.
 class OriginalCredits {
 public:
     explicit OriginalCredits(const Content& content);
@@ -19,7 +23,7 @@ public:
     static uint16_t approach(uint16_t color,uint16_t target);
 private:
     Json definitions;
-    std::map<std::string,std::vector<uint8_t>> assets;
+    std::optional<SpriteBank> sprites;
     unsigned age=0,steps=0;
 };
 }

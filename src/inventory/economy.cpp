@@ -26,9 +26,14 @@ Economy::Economy(const Content& content){
         if(recipe.equippedMaterial)equippedMaterials.insert(recipe.equippedMaterial);
         crafting.push_back(std::move(recipe));
     }
-    for(const auto& table:data.at("drops"))for(const auto& entry:table.at("entries"))
-        drops[table.at("enemy").get<unsigned>()].push_back({amount(entry),entry.at("chance")});
-    for(const auto& row:data.at("first_wins"))firstWinRewards.emplace(row.at("enemy").get<unsigned>(),amount(row));
+    // Drops and first-win rewards belong to the enemy that yields them.
+    const auto enemies=ResourceBundle(content).json("enemies.json");
+    for(const auto& enemy:enemies.at("enemies")){
+        const unsigned identity=enemy.at("id");
+        for(const auto& entry:enemy.value("drops",Json::array()))
+            drops[identity].push_back({amount(entry),entry.at("chance")});
+        if(enemy.contains("first_win"))firstWinRewards.emplace(identity,amount(enemy.at("first_win")));
+    }
 }
 const std::vector<unsigned>& Economy::shopShelf(const std::string& id) const {
     const auto shelf=shopShelves.find(id);

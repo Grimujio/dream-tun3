@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "name": "姜维",
   "weapon_types": [
     "spear"
@@ -15,120 +15,107 @@
       0
     ],
     "tactics": [
-      3,
-      4,
-      17,
-      27,
-      59,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
+      {
+        "slot": 0,
+        "skill": 3
+      },
+      {
+        "slot": 1,
+        "skill": 4
+      },
+      {
+        "slot": 2,
+        "skill": 17
+      },
+      {
+        "slot": 3,
+        "skill": 27
+      },
+      {
+        "slot": 4,
+        "skill": 59
+      }
     ]
   },
   "growth": {
     "shape": "inverse-square",
     "middle_level": 40,
+    "tail_start_level": 65,
     "tail_width": 10.0,
-    "base_level_1": [
-      20,
-      35,
-      11,
-      7,
-      19,
-      9
-    ],
-    "level_15": [
-      82,
-      110,
-      58,
-      31,
-      50,
-      37
-    ],
-    "parameters_by_stat": [
-      {
-        "initialSlope": 2.017142857142858,
-        "slopeAcceleration_1to15": 0.3444897959183673,
-        "slopeAt15": 6.84,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 1.064,
-        "tail": 9.5
+    "stats": {
+      "hp": {
+        "level_1": 20,
+        "level_15": 82,
+        "initial_slope": 2.017142857142858,
+        "slope_acceleration": 0.3444897959183673,
+        "slope_at_15": 6.84,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.064,
+        "growth_after_tail": 9.5
       },
-      {
-        "initialSlope": 4.114285714285714,
-        "slopeAcceleration_1to15": 0.17755102040816326,
-        "slopeAt15": 6.6,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 1.1199999999999999,
-        "tail": 14.0
+      "mp": {
+        "level_1": 35,
+        "level_15": 110,
+        "initial_slope": 4.114285714285714,
+        "slope_acceleration": 0.17755102040816326,
+        "slope_at_15": 6.6,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.1199999999999999,
+        "growth_after_tail": 14.0
       },
-      {
-        "initialSlope": 1.0342857142857147,
-        "slopeAcceleration_1to15": 0.3318367346938775,
-        "slopeAt15": 5.68,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 1.288,
-        "tail": 0.0
+      "strength": {
+        "level_1": 11,
+        "level_15": 58,
+        "initial_slope": 1.0342857142857147,
+        "slope_acceleration": 0.3318367346938775,
+        "slope_at_15": 5.68,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.288,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.24489795918367346,
-        "slopeAt15": 3.4285714285714284,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.27908571428571466,
-        "k3": 0.5903448275862067,
-        "tail": 1.0
+      "defense": {
+        "level_1": 7,
+        "level_15": 31,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.24489795918367346,
+        "slope_at_15": 3.4285714285714284,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.27908571428571466,
+        "growth_after_middle": 0.5903448275862067,
+        "growth_after_tail": 1.0
       },
-      {
-        "initialSlope": 1.3085714285714287,
-        "slopeAcceleration_1to15": 0.1293877551020408,
-        "slopeAt15": 3.12,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 3.864,
-        "tail": 3.0
+      "intelligence": {
+        "level_1": 19,
+        "level_15": 50,
+        "initial_slope": 1.3085714285714287,
+        "slope_acceleration": 0.1293877551020408,
+        "slope_at_15": 3.12,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 3.864,
+        "growth_after_tail": 3.0
       },
-      {
-        "initialSlope": 0.6000000000000001,
-        "slopeAcceleration_1to15": 0.19999999999999998,
-        "slopeAt15": 3.4,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 0.448,
-        "tail": 0.5
+      "speed": {
+        "level_1": 9,
+        "level_15": 37,
+        "initial_slope": 0.6000000000000001,
+        "slope_acceleration": 0.19999999999999998,
+        "slope_at_15": 3.4,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.448,
+        "growth_after_tail": 0.5
       }
-    ]
+    }
   },
   "special_progression": [
     {
@@ -140,13 +127,190 @@
       "skill": 83
     }
   ],
-  "notifications": [
-    {
-      "level": 60,
-      "name_resource": 83
-    }
-  ],
   "excluded_skills": [
     84
+  ],
+  "traits": [
+    {
+      "id": 15,
+      "min_level": 50,
+      "performance": {
+        "weapon_recolor": {
+          "crop_rect": [
+            40,
+            13,
+            8,
+            38
+          ],
+          "frame_rects": {
+            "idle": [
+              40,
+              13,
+              8,
+              38
+            ],
+            "windup": [
+              60,
+              15,
+              17,
+              17
+            ],
+            "sweep": [
+              22,
+              32,
+              24,
+              12
+            ],
+            "low_sweep": [
+              17,
+              37,
+              27,
+              15
+            ],
+            "rising_cut": [
+              25,
+              15,
+              21,
+              20
+            ],
+            "recover": [
+              60,
+              19,
+              6,
+              13
+            ]
+          },
+          "colors": {
+            "ice": [
+              [
+                255,
+                146,
+                36
+              ],
+              [
+                255,
+                219,
+                109
+              ],
+              [
+                255,
+                255,
+                182
+              ]
+            ],
+            "earth": [
+              [
+                73,
+                109,
+                255
+              ],
+              [
+                146,
+                182,
+                255
+              ],
+              [
+                219,
+                255,
+                255
+              ]
+            ],
+            "thunder": [
+              [
+                255,
+                255,
+                73
+              ],
+              [
+                255,
+                255,
+                146
+              ],
+              [
+                255,
+                255,
+                219
+              ]
+            ],
+            "wind": [
+              [
+                73,
+                219,
+                73
+              ],
+              [
+                109,
+                255,
+                109
+              ],
+              [
+                255,
+                255,
+                219
+              ]
+            ],
+            "fire": [
+              [
+                219,
+                182,
+                36
+              ],
+              [
+                219,
+                219,
+                73
+              ],
+              [
+                255,
+                219,
+                146
+              ]
+            ]
+          }
+        },
+        "overlay_burst": {
+          "kind": "impact_tint",
+          "duration_frames": 9,
+          "delay_frames": 9,
+          "frames": [
+            "impact-01",
+            "impact-02",
+            "impact-03"
+          ],
+          "colors": [
+            [
+              255,
+              255,
+              146
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        },
+        "dual_popup": {
+          "delay_frames": 9,
+          "offset_x": 6,
+          "offset_y": 0
+        }
+      }
+    },
+    {
+      "id": 16,
+      "min_level": 50,
+      "performance": {
+        "target_flash": {
+          "frames": 2,
+          "color": [
+            255,
+            255,
+            255
+          ],
+          "alpha": 220
+        }
+      }
+    }
   ]
 }

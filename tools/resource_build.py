@@ -27,7 +27,6 @@ def encode_json(document):
 
 def source_data(source, cache=None):
     from character_runtime import compile_npc_layouts
-    from treasure_assets import compile_field_containers
 
     def audio_pcm():
         streams, pcm = compile_pcm(source/'pcm')
@@ -40,7 +39,6 @@ def source_data(source, cache=None):
             for name, data in compiled_files(source))),
         ('npc-layouts', ('world_layouts.json',), lambda: [('npcs/layouts.json', compile_npc_layouts(source))]),
         ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
-        ('treasure', ('treasure',), lambda: [compile_field_containers(source/'treasure')]),
         ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
         ('documents', ('documents',), lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
@@ -92,7 +90,7 @@ def compile_declarations(source, files, documents):
     for name,data in compile_economy(source,economy_input).items():
         if name.endswith('.json'):documents[name]=json.loads(data)
         else:files[name]=data
-    register_trait_glyphs(documents)
+    register_trait_glyphs(documents,source)
 
 
 def compile_story_project(source, files, documents, chapter=None):
@@ -147,8 +145,11 @@ def build(source, cache=None):
     files,documents=source_data(source, cache)
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
-    from enemy_art import compile_enemy_art
-    files.update(compile_enemy_art(source, documents['original_battle_art.json']))
+    from battle_art import compile_battle_effect_art,compile_enemy_art
+    files.update(compile_enemy_art(source,documents['original_battle_art.json']))
+    files.update(compile_battle_effect_art(source,documents['original_battle_art.json']))
+    from world_art import compile_world_art
+    files.update(compile_world_art(source,documents))
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     def opening():
@@ -163,9 +164,6 @@ def build(source, cache=None):
         if name in files:raise ValueError(f'Duplicate compiled character output: {name}')
         files[name]=data
     files.update(replacements)
-    if 'original_inventory.json' in files:
-        inventory=json.loads(files['original_inventory.json']);inventory.pop('cash_rewards',None)
-        files['original_inventory.json']=encode_json(inventory)
     from unicode_font import license_files
     files.update(license_files())
     publish_runtime(files)
@@ -174,11 +172,11 @@ def build(source, cache=None):
 
 
 def check_content(source, chapter=None):
-    from character_packages import compile_ui_names, read_character_manifest, read_source, validate_and_resolve_trait_effects
+    from character_packages import compile_ui_names, package_presentations, read_character_manifest, read_source, validate_and_resolve_trait_effects
     from character_source import compile_character, validate_experience
-    from combat_compiler import register_trait_glyphs, validate_combat
-    from editable_assets import scene_trigger_inputs
-    from resource_codecs import document_declarations, remaining_entries
+    from combat_compiler import register_trait_glyphs, validate_combat, validate_traits
+    from editable_assets import scene_trigger_entries
+    from resource_codecs import document_declarations
 
     documents = dict(document_declarations(source/'documents'))
     documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
@@ -186,44 +184,33 @@ def check_content(source, chapter=None):
     validate_psg(documents['original_psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
-    register_trait_glyphs(documents)
+    register_trait_glyphs(documents, source)
     validate_combat(documents)
+    from battle_art import validate_battle_art
+    validate_battle_art(source, documents['original_battle_art.json'])
+    from world_art import validate_world_art
+    validate_world_art(source, documents)
     manifest = read_character_manifest(source)
     validate_experience(read_source(source,'characters/experience.json'))
-    compile_ui_names(manifest)
+    compile_ui_names(manifest, source)
+    defined_traits = validate_traits(documents)
     for package in manifest['packages']:
-        path = package['definition']['source']
-        compile_character(read_source(source, path), package, documents['skills.json'], documents['items.json'])
-        trait_effects = package.get('resources', {}).get('battle', {}).get('trait_effects')
-        if trait_effects is not None and package.get('assets'):
-            assets = package['assets']
-            if assets['format'] == 'rgba8':
-                descriptor = read_source(source, f"{assets['source']}/battle.json")
-                valid_ids = set(descriptor['frames'])
-                name_to_id = {f.get('name'): int(fid) for fid, f in descriptor['frames'].items() if isinstance(f.get('name'), str)}
-            else:
-                native = read_source(source, f"{assets['source']}/{assets['native_frames']}")
-                names = list(native['frames']) + [f'impact-{i:02}' for i in range(1, 4)]
-                base = assets['frame_base']
-                valid_ids = {str(base + i) for i in range(len(names))}
-                name_to_id = {name: base + i for i, name in enumerate(names)}
-            validate_and_resolve_trait_effects(
-                trait_effects, package['id'], valid_ids, name_to_id,
-                documents['battle_traits.json'], documents['original_battle_art.json'],
-                source, f"{package['key']}/resources/battle/trait_effects")
+        path = package['definition']
+        compile_character(read_source(source, path), package, documents['skills.json'], documents['items.json'], defined_traits)
+        if not package_presentations(package) or package['assets']['format'] != 'rgba8':
+            continue
+        assets = package['assets']
+        descriptor = read_source(source, f"{assets['source']}/battle.json")
+        valid_ids = set(descriptor['frames'])
+        name_to_id = {f.get('name'): int(fid) for fid, f in descriptor['frames'].items() if isinstance(f.get('name'), str)}
+        definition = read_source(source, path)
+        validate_and_resolve_trait_effects(
+            {str(binding['id']): binding['performance'] for binding in definition['traits'] if 'performance' in binding},
+            {binding['id'] for binding in definition['traits']}, valid_ids, name_to_id, source, f"{package['key']}/traits")
     from editable_assets import scene_trigger_entries
     for prefix, dimensions, attributes in scene_trigger_entries(source):
         files[f'{prefix}/metadata.bin'] = dimensions
         files[f'{prefix}/attributes.bin'] = attributes
-    remaining = source/'remaining'
-    for entry in remaining_entries(remaining):
-        if entry['codec'] != 'scene':
-            continue
-        scene = safe(remaining, entry['source'])
-        data = read_json(scene/'scene.json')
-        dimensions, attributes = scene_trigger_inputs(data, scene)
-        files[f"{entry['name']}/metadata.bin"] = dimensions
-        files[f"{entry['name']}/attributes.bin"] = attributes
     count, path = compile_story_project(source, files, documents, chapter)
     if chapter is None:
         validate_story_graphs(documents, files)
@@ -272,8 +259,8 @@ def validate_static_content(files):
     validate_audio_catalogues(documents, files)
     sound_count = len(documents['original_psg.json']['commands'])
     art = documents['original_battle_art.json']
-    if art['schema'] != 4:
-        raise ValueError('original_battle_art.json: expected battle art schema 4')
+    if art['schema'] != 5:
+        raise ValueError('original_battle_art.json: expected battle art schema 5')
     def check_sounds(node, location):
         if isinstance(node, dict):
             for key, value in node.items():
@@ -338,7 +325,7 @@ def validate_audio_catalogues(documents, files):
             is_score = name.startswith('assets/audio/') and 'register_writes' in doc
             if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2) or 'source_rom_sha256' in doc:
                 raise ValueError(f'{name}: invalid audio resource schema')
-    samples=pcm_descriptors(documents['original_pcm.json'])
+    samples=pcm_descriptors(documents['original_pcm.json'],compiled=True)
     validate_psg(documents['original_psg.json'],len(samples))
     for index,sample in enumerate(samples):
         path=sample['file']

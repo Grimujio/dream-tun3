@@ -1,6 +1,8 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/render/sprite_bank.hpp"
 #include <array>
+#include <optional>
 #include <set>
 namespace tt {
 struct OriginalSceneSequence {
@@ -24,7 +26,8 @@ struct OriginalFalling {
     Json snapshot() const;
     void restore(const Json& state);
 };
-// Fixed scenery sprites: doors, bridges, switches and authored scene markers.
+// Fixed scenery sprites: doors, bridges, switches and authored scene markers. Each map tile bank
+// supplies the frames its maps can show; a frame a bank does not hold cannot be drawn there.
 class OriginalDecorations {
 public:
     Json definitions;
@@ -33,8 +36,12 @@ public:
     const Json& object(const std::string& name) const;
     std::vector<std::array<int,3>> screenCommands(uint16_t frame,bool enabled) const;
     void requireFrames(unsigned map,unsigned first,unsigned last) const;
-    unsigned pixel(unsigned map,unsigned tile,unsigned x,unsigned y) const;
+    const SpriteBank& images() const {return *sprites;}
+    // Image parts of a scenery frame on a map, in publication order: the last part draws first.
+    const Json& parts(unsigned map,unsigned frame) const;
 private:
-    std::map<std::string,std::vector<uint8_t>> banks;
+    std::optional<SpriteBank> sprites;
+    struct Bank { std::string name; std::vector<unsigned> maps; std::optional<unsigned> group; std::vector<unsigned> frames; };
+    std::vector<Bank> banks;
 };
 }

@@ -1,11 +1,9 @@
 """Compile indexed graphics from editable source manifests."""
 import hashlib
 import json
-import struct
 from pathlib import Path
 
 from editable_assets import ROOT, pack_tiles, open_indices, write_json, read_json
-from asset_attributes import decode_cell, encode_cell
 
 
 def digest(data):
@@ -50,10 +48,12 @@ def references(value, pointer=''):
 
 def compiled_graphics(source):
     manifest = read_json(source / 'manifest.json')
-    if manifest['schema'] != 1:
+    if manifest['schema'] != 1 or set(manifest) - {'schema', 'entries', 'descriptor_note'}:
         raise ValueError('Unsupported graphics manifest schema')
     seen = set()
     for entry in manifest['entries']:
+        if set(entry) - {'name', 'codec', 'source', 'tiles', 'columns', 'bank', 'descriptor'}:
+            raise ValueError(f"{entry['source']}: manifest entries name their inputs; the build computes sizes and hashes")
         name = entry['name']
         safe(source, name)
         if name in seen:
@@ -67,17 +67,10 @@ def compiled_graphics(source):
                     raise ValueError('Positive tile count and columns required')
                 image = open_indices(path, (columns * 8, ((count + columns - 1) // columns) * 8))
                 data = pack_tiles(image, count, columns)
-            elif entry['codec'] == 'tilemap16be':
-                doc = read_json(path)
-                if doc['schema'] != 1 or doc['width'] < 1 or doc['height'] < 1:
-                    raise ValueError('Invalid tilemap schema or dimensions')
-                if len(doc['cells']) != doc['height'] or any(len(row) != doc['width'] for row in doc['cells']):
-                    raise ValueError('Tilemap dimensions disagree with cells')
-                data = b''.join(struct.pack('>H', encode_cell(cell)) for row in doc['cells'] for cell in row)
             else:
                 raise ValueError(f"Unknown codec: {entry['codec']}")
         except (ValueError, KeyError, TypeError) as error:
             raise ValueError(f'{path}: {error}') from error
-        yield name, data, entry['sha256']
+        yield name, data, digest(data)
     for path in sorted((source / 'descriptors').glob('*.json')):
         yield path.name, (json.dumps(read_json(path), ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8'), None

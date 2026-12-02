@@ -2,7 +2,6 @@
  "schema": 1,
  "encounters": [
   {
-   "kind": 0,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -13,14 +12,12 @@
       {
        "enemy": 1,
        "x": 144,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 1,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       }
      ]
     },
@@ -30,20 +27,17 @@
       {
        "enemy": 1,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 2,
        "x": 144,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 2,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -53,20 +47,17 @@
       {
        "enemy": 1,
        "x": 136,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 1,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 3,
        "x": 152,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     },
@@ -76,14 +67,12 @@
       {
        "enemy": 2,
        "x": 144,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 2,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -93,20 +82,17 @@
       {
        "enemy": 3,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 3,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 3,
        "x": 192,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -116,14 +102,12 @@
       {
        "enemy": 1,
        "x": 184,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 3,
        "x": 152,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     },
@@ -133,14 +117,12 @@
       {
        "enemy": 2,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 1,
        "x": 136,
-       "y": 168,
-       "load_art": true
+       "y": 168
       }
      ]
     },
@@ -150,21 +132,18 @@
       {
        "enemy": 1,
        "x": 184,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 3,
        "x": 136,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     }
    ]
   },
   {
-   "kind": 1,
    "music": 6,
    "can_escape": false,
    "choice_count": 0,
@@ -175,21 +154,18 @@
       {
        "enemy": 4,
        "x": 136,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 5,
        "x": 184,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 2,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -200,27 +176,23 @@
       {
        "enemy": 4,
        "x": 144,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 5,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 6,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 3,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -231,27 +203,23 @@
       {
        "enemy": 28,
        "x": 144,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 29,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 30,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 4,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -262,20 +230,17 @@
       {
        "enemy": 7,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 7,
        "x": 152,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 7,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -285,20 +250,17 @@
       {
        "enemy": 8,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 8,
        "x": 136,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 8,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -308,14 +270,12 @@
       {
        "enemy": 9,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 9,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -325,20 +285,17 @@
       {
        "enemy": 7,
        "x": 184,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 7,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 9,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     },
@@ -348,14 +305,12 @@
       {
        "enemy": 9,
        "x": 152,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 9,
        "x": 192,
-       "y": 160,
-       "load_art": false
+       "y": 160
       }
      ]
     },
@@ -365,26 +320,22 @@
       {
        "enemy": 7,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 7,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 9,
        "x": 168,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 9,
        "x": 200,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -394,20 +345,17 @@
       {
        "enemy": 8,
        "x": 136,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 8,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 8,
        "x": 192,
-       "y": 160,
-       "load_art": false
+       "y": 160
       }
      ]
     },
@@ -417,33 +365,28 @@
       {
        "enemy": 7,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 7,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 8,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 8,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 5,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -454,20 +397,17 @@
       {
        "enemy": 11,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 11,
        "x": 144,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 13,
        "x": 192,
-       "y": 168,
-       "load_art": true
+       "y": 168
       }
      ]
     },
@@ -477,20 +417,17 @@
       {
        "enemy": 12,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 12,
        "x": 192,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 12,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -500,26 +437,22 @@
       {
        "enemy": 11,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 11,
        "x": 184,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 11,
        "x": 160,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 13,
        "x": 168,
-       "y": 216,
-       "load_art": true
+       "y": 216
       }
      ]
     },
@@ -529,26 +462,22 @@
       {
        "enemy": 11,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 13,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 13,
        "x": 168,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 13,
        "x": 144,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -558,14 +487,12 @@
       {
        "enemy": 13,
        "x": 184,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 13,
        "x": 144,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -575,20 +502,17 @@
       {
        "enemy": 12,
        "x": 184,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 12,
        "x": 144,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 13,
        "x": 176,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -598,20 +522,17 @@
       {
        "enemy": 11,
        "x": 160,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 13,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 13,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -621,21 +542,18 @@
       {
        "enemy": 12,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 12,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     }
    ]
   },
   {
-   "kind": 6,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -646,20 +564,17 @@
       {
        "enemy": 14,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 14,
        "x": 144,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 14,
        "x": 208,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -669,20 +584,17 @@
       {
        "enemy": 15,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 15,
        "x": 200,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 15,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -692,20 +604,17 @@
       {
        "enemy": 16,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 16,
        "x": 152,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 16,
        "x": 200,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -715,14 +624,12 @@
       {
        "enemy": 15,
        "x": 144,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 15,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -732,26 +639,22 @@
       {
        "enemy": 15,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 15,
        "x": 200,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 16,
        "x": 208,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 16,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -761,20 +664,17 @@
       {
        "enemy": 14,
        "x": 208,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 14,
        "x": 176,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 16,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     },
@@ -784,14 +684,12 @@
       {
        "enemy": 14,
        "x": 208,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 14,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -801,33 +699,28 @@
       {
        "enemy": 14,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 14,
        "x": 208,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 16,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 16,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     }
    ]
   },
   {
-   "kind": 7,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -838,20 +731,17 @@
       {
        "enemy": 17,
        "x": 184,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 17,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 17,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -861,20 +751,17 @@
       {
        "enemy": 18,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 18,
        "x": 144,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 18,
        "x": 184,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -884,20 +771,17 @@
       {
        "enemy": 19,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 19,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 19,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -907,20 +791,17 @@
       {
        "enemy": 17,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 17,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 18,
        "x": 160,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     },
@@ -930,26 +811,22 @@
       {
        "enemy": 18,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 18,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 19,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 19,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -959,14 +836,12 @@
       {
        "enemy": 19,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 19,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -976,26 +851,22 @@
       {
        "enemy": 17,
        "x": 128,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 17,
        "x": 192,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 18,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 18,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1005,33 +876,28 @@
       {
        "enemy": 18,
        "x": 160,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 19,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 19,
        "x": 160,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 19,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 8,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -1042,20 +908,17 @@
       {
        "enemy": 20,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 20,
        "x": 216,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 20,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1065,20 +928,17 @@
       {
        "enemy": 22,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 22,
        "x": 136,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 22,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1088,20 +948,17 @@
       {
        "enemy": 21,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 21,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 21,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -1111,26 +968,22 @@
       {
        "enemy": 20,
        "x": 208,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 20,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 21,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 21,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -1140,14 +993,12 @@
       {
        "enemy": 21,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 21,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1157,26 +1008,22 @@
       {
        "enemy": 20,
        "x": 160,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 20,
        "x": 208,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 22,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 22,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -1186,20 +1033,17 @@
       {
        "enemy": 22,
        "x": 136,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 22,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 22,
        "x": 184,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -1209,33 +1053,28 @@
       {
        "enemy": 21,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 21,
        "x": 144,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 21,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 21,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     }
    ]
   },
   {
-   "kind": 9,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -1246,15 +1085,13 @@
       {
        "enemy": 23,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 10,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -1265,15 +1102,13 @@
       {
        "enemy": 24,
        "x": 160,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 11,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -1284,15 +1119,13 @@
       {
        "enemy": 25,
        "x": 160,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 12,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -1303,15 +1136,13 @@
       {
        "enemy": 26,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 13,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -1322,15 +1153,13 @@
       {
        "enemy": 27,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 14,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -1341,20 +1170,17 @@
       {
        "enemy": 31,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 31,
        "x": 160,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 31,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -1364,20 +1190,17 @@
       {
        "enemy": 32,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 32,
        "x": 184,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 32,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -1387,20 +1210,17 @@
       {
        "enemy": 33,
        "x": 200,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 33,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 33,
        "x": 144,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1410,20 +1230,17 @@
       {
        "enemy": 34,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 34,
        "x": 160,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 34,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       }
      ]
     },
@@ -1433,26 +1250,22 @@
       {
        "enemy": 33,
        "x": 200,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 33,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 31,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 31,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -1462,26 +1275,22 @@
       {
        "enemy": 31,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 31,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 34,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 34,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -1491,26 +1300,22 @@
       {
        "enemy": 34,
        "x": 152,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 34,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 32,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 32,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -1520,33 +1325,28 @@
       {
        "enemy": 32,
        "x": 184,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 32,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 33,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 33,
        "x": 144,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     }
    ]
   },
   {
-   "kind": 15,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -1557,26 +1357,22 @@
       {
        "enemy": 35,
        "x": 144,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 35,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 35,
        "x": 208,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 37,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -1586,26 +1382,22 @@
       {
        "enemy": 35,
        "x": 136,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 35,
        "x": 208,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 36,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 36,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -1615,26 +1407,22 @@
       {
        "enemy": 35,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 35,
        "x": 160,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 35,
        "x": 184,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 35,
        "x": 200,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -1644,26 +1432,22 @@
       {
        "enemy": 36,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 36,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 36,
        "x": 200,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 35,
        "x": 168,
-       "y": 200,
-       "load_art": true
+       "y": 200
       }
      ]
     },
@@ -1673,26 +1457,22 @@
       {
        "enemy": 35,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 35,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 37,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 37,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1702,26 +1482,22 @@
       {
        "enemy": 37,
        "x": 168,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 37,
        "x": 136,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 37,
        "x": 168,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 37,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -1731,26 +1507,22 @@
       {
        "enemy": 35,
        "x": 192,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 37,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 37,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 37,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1760,33 +1532,28 @@
       {
        "enemy": 35,
        "x": 176,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 37,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 37,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 37,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 16,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -1797,26 +1564,22 @@
       {
        "enemy": 38,
        "x": 200,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 38,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 38,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 38,
        "x": 136,
-       "y": 152,
-       "load_art": false
+       "y": 152
       }
      ]
     },
@@ -1826,26 +1589,22 @@
       {
        "enemy": 38,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 38,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 38,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 39,
        "x": 160,
-       "y": 200,
-       "load_art": true
+       "y": 200
       }
      ]
     },
@@ -1855,26 +1614,22 @@
       {
        "enemy": 38,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 39,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 39,
        "x": 176,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 39,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -1884,26 +1639,22 @@
       {
        "enemy": 38,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 39,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 39,
        "x": 136,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 39,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -1913,26 +1664,22 @@
       {
        "enemy": 40,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 40,
        "x": 176,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 40,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 40,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -1942,20 +1689,17 @@
       {
        "enemy": 40,
        "x": 136,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 40,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 40,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -1965,26 +1709,22 @@
       {
        "enemy": 39,
        "x": 184,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 39,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 40,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 40,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -1994,33 +1734,28 @@
       {
        "enemy": 39,
        "x": 168,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 40,
        "x": 136,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 40,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 40,
        "x": 184,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 17,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -2031,26 +1766,22 @@
       {
        "enemy": 41,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 41,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 41,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 42,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -2060,26 +1791,22 @@
       {
        "enemy": 41,
        "x": 176,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 42,
        "x": 128,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 42,
        "x": 152,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 42,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -2089,20 +1816,17 @@
       {
        "enemy": 41,
        "x": 184,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 42,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 42,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2112,26 +1836,22 @@
       {
        "enemy": 41,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 41,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 42,
        "x": 192,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 42,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2141,26 +1861,22 @@
       {
        "enemy": 41,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 41,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 43,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 43,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2170,26 +1886,22 @@
       {
        "enemy": 43,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 43,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 43,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 43,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -2199,20 +1911,17 @@
       {
        "enemy": 41,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 43,
        "x": 136,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 43,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2222,27 +1931,23 @@
       {
        "enemy": 43,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 43,
        "x": 136,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 43,
        "x": 160,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     }
    ]
   },
   {
-   "kind": 18,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -2253,26 +1958,22 @@
       {
        "enemy": 44,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 44,
        "x": 208,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 44,
        "x": 144,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 44,
        "x": 200,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -2282,26 +1983,22 @@
       {
        "enemy": 44,
        "x": 208,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 44,
        "x": 160,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 45,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 45,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -2311,26 +2008,22 @@
       {
        "enemy": 44,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 44,
        "x": 144,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 44,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 45,
        "x": 176,
-       "y": 168,
-       "load_art": true
+       "y": 168
       }
      ]
     },
@@ -2340,20 +2033,17 @@
       {
        "enemy": 44,
        "x": 144,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 44,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 45,
        "x": 168,
-       "y": 176,
-       "load_art": true
+       "y": 176
       }
      ]
     },
@@ -2363,26 +2053,22 @@
       {
        "enemy": 44,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 45,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 45,
        "x": 160,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 45,
        "x": 184,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -2392,26 +2078,22 @@
       {
        "enemy": 45,
        "x": 152,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 46,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 46,
        "x": 184,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 46,
        "x": 216,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -2421,26 +2103,22 @@
       {
        "enemy": 46,
        "x": 152,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 46,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 46,
        "x": 176,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 46,
        "x": 216,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2450,33 +2128,28 @@
       {
        "enemy": 45,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 45,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 45,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 46,
        "x": 184,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 19,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -2487,26 +2160,22 @@
       {
        "enemy": 47,
        "x": 136,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 47,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 48,
        "x": 168,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 48,
        "x": 200,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -2516,20 +2185,17 @@
       {
        "enemy": 47,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 47,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 47,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -2539,20 +2205,17 @@
       {
        "enemy": 47,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 47,
        "x": 176,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 48,
        "x": 176,
-       "y": 200,
-       "load_art": true
+       "y": 200
       }
      ]
     },
@@ -2562,26 +2225,22 @@
       {
        "enemy": 47,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 47,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 47,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 48,
        "x": 192,
-       "y": 200,
-       "load_art": true
+       "y": 200
       }
      ]
     },
@@ -2591,26 +2250,22 @@
       {
        "enemy": 48,
        "x": 136,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 48,
        "x": 176,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 48,
        "x": 208,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 49,
        "x": 176,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -2620,26 +2275,22 @@
       {
        "enemy": 48,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 48,
        "x": 208,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 48,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 48,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -2649,20 +2300,17 @@
       {
        "enemy": 49,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 49,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 49,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -2672,33 +2320,28 @@
       {
        "enemy": 48,
        "x": 200,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 48,
        "x": 160,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 49,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 49,
        "x": 176,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 20,
    "music": 6,
    "can_escape": false,
    "choice_count": 0,
@@ -2709,15 +2352,13 @@
       {
        "enemy": 50,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 21,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2728,21 +2369,18 @@
       {
        "enemy": 51,
        "x": 128,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 60,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 22,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2753,15 +2391,13 @@
       {
        "enemy": 52,
        "x": 144,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 23,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2772,15 +2408,13 @@
       {
        "enemy": 53,
        "x": 160,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 24,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2791,15 +2425,13 @@
       {
        "enemy": 54,
        "x": 152,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 25,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2810,15 +2442,13 @@
       {
        "enemy": 55,
        "x": 152,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 26,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2829,15 +2459,13 @@
       {
        "enemy": 56,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 27,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2848,15 +2476,13 @@
       {
        "enemy": 57,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 28,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -2867,28 +2493,24 @@
       {
        "enemy": 58,
        "x": 128,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 59,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 29,
    "music": 13,
    "can_escape": false,
    "choice_count": 8,
    "formations": []
   },
   {
-   "kind": 30,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -2899,20 +2521,17 @@
       {
        "enemy": 61,
        "x": 144,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 63,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 208,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -2922,26 +2541,22 @@
       {
        "enemy": 61,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 61,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 61,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 61,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -2951,26 +2566,22 @@
       {
        "enemy": 61,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 216,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 152,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 63,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -2980,20 +2591,17 @@
       {
        "enemy": 62,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 62,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 62,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -3003,20 +2611,17 @@
       {
        "enemy": 62,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 63,
        "x": 216,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -3026,26 +2631,22 @@
       {
        "enemy": 62,
        "x": 128,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 62,
        "x": 144,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 62,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 192,
-       "y": 200,
-       "load_art": true
+       "y": 200
       }
      ]
     },
@@ -3055,26 +2656,22 @@
       {
        "enemy": 62,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 62,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 63,
        "x": 208,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 63,
        "x": 200,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -3084,33 +2681,28 @@
       {
        "enemy": 61,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 64,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 64,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 64,
        "x": 136,
-       "y": 152,
-       "load_art": false
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 31,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -3121,20 +2713,17 @@
       {
        "enemy": 65,
        "x": 168,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 65,
        "x": 136,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 65,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -3144,20 +2733,17 @@
       {
        "enemy": 65,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 65,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 66,
        "x": 160,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     },
@@ -3167,26 +2753,22 @@
       {
        "enemy": 65,
        "x": 128,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 65,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 66,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 66,
        "x": 128,
-       "y": 144,
-       "load_art": false
+       "y": 144
       }
      ]
     },
@@ -3196,26 +2778,22 @@
       {
        "enemy": 65,
        "x": 176,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 65,
        "x": 144,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 65,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 65,
        "x": 128,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -3225,20 +2803,17 @@
       {
        "enemy": 67,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 67,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 67,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -3248,20 +2823,17 @@
       {
        "enemy": 66,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 67,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 67,
        "x": 168,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -3271,20 +2843,17 @@
       {
        "enemy": 66,
        "x": 168,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 67,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 67,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -3294,27 +2863,23 @@
       {
        "enemy": 66,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 66,
        "x": 168,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 66,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     }
    ]
   },
   {
-   "kind": 32,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -3325,26 +2890,22 @@
       {
        "enemy": 68,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 68,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 68,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 70,
        "x": 168,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -3354,20 +2915,17 @@
       {
        "enemy": 68,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 68,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 68,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -3377,26 +2935,22 @@
       {
        "enemy": 68,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 68,
        "x": 128,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 70,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 70,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -3406,26 +2960,22 @@
       {
        "enemy": 68,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 68,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 68,
        "x": 168,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 70,
        "x": 192,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     },
@@ -3435,26 +2985,22 @@
       {
        "enemy": 69,
        "x": 144,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 69,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 69,
        "x": 208,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 70,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -3464,26 +3010,22 @@
       {
        "enemy": 69,
        "x": 208,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 69,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 69,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 69,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -3493,20 +3035,17 @@
       {
        "enemy": 69,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 69,
        "x": 168,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 70,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     },
@@ -3516,33 +3055,28 @@
       {
        "enemy": 69,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 70,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 70,
        "x": 152,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 70,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     }
    ]
   },
   {
-   "kind": 33,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -3553,26 +3087,22 @@
       {
        "enemy": 71,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 71,
        "x": 184,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 71,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 71,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -3582,26 +3112,22 @@
       {
        "enemy": 71,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 71,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 72,
        "x": 176,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 72,
        "x": 152,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -3611,26 +3137,22 @@
       {
        "enemy": 71,
        "x": 160,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 72,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 72,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 72,
        "x": 128,
-       "y": 168,
-       "load_art": false
+       "y": 168
       }
      ]
     },
@@ -3640,26 +3162,22 @@
       {
        "enemy": 71,
        "x": 176,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 71,
        "x": 176,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 72,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 72,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -3669,26 +3187,22 @@
       {
        "enemy": 73,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 73,
        "x": 144,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 73,
        "x": 200,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 73,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -3698,26 +3212,22 @@
       {
        "enemy": 71,
        "x": 176,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 71,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 73,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 73,
        "x": 200,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -3727,20 +3237,17 @@
       {
        "enemy": 73,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 73,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 73,
        "x": 192,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -3750,33 +3257,28 @@
       {
        "enemy": 71,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 71,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 73,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 73,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     }
    ]
   },
   {
-   "kind": 34,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -3787,20 +3289,17 @@
       {
        "enemy": 74,
        "x": 136,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 74,
        "x": 168,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 75,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     },
@@ -3810,26 +3309,22 @@
       {
        "enemy": 74,
        "x": 168,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 75,
        "x": 200,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 75,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 75,
        "x": 136,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -3839,26 +3334,22 @@
       {
        "enemy": 74,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 75,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 75,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 75,
        "x": 200,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -3868,26 +3359,22 @@
       {
        "enemy": 74,
        "x": 184,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 74,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 75,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 75,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -3897,20 +3384,17 @@
       {
        "enemy": 76,
        "x": 192,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 76,
        "x": 136,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 76,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -3920,26 +3404,22 @@
       {
        "enemy": 74,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 74,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 76,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 76,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -3949,26 +3429,22 @@
       {
        "enemy": 76,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 76,
        "x": 168,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 76,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 76,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -3978,27 +3454,23 @@
       {
        "enemy": 74,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 76,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 76,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 35,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -4009,15 +3481,13 @@
       {
        "enemy": 77,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 36,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -4028,21 +3498,18 @@
       {
        "enemy": 78,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 79,
        "x": 136,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     }
    ]
   },
   {
-   "kind": 37,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -4053,15 +3520,13 @@
       {
        "enemy": 80,
        "x": 144,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 38,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -4072,15 +3537,13 @@
       {
        "enemy": 81,
        "x": 152,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 39,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -4091,15 +3554,13 @@
       {
        "enemy": 82,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 40,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -4110,26 +3571,22 @@
       {
        "enemy": 84,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 84,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 85,
        "x": 208,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 85,
        "x": 192,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -4139,26 +3596,22 @@
       {
        "enemy": 84,
        "x": 128,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 84,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 84,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 85,
        "x": 192,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -4168,26 +3621,22 @@
       {
        "enemy": 84,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 84,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 84,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 84,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -4197,20 +3646,17 @@
       {
        "enemy": 84,
        "x": 128,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 84,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 84,
        "x": 192,
-       "y": 152,
-       "load_art": false
+       "y": 152
       }
      ]
     },
@@ -4220,26 +3666,22 @@
       {
        "enemy": 83,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 83,
        "x": 200,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 83,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 85,
        "x": 184,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -4249,26 +3691,22 @@
       {
        "enemy": 83,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 83,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 83,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 83,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -4278,26 +3716,22 @@
       {
        "enemy": 83,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 83,
        "x": 136,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 85,
        "x": 128,
-       "y": 216,
-       "load_art": true
+       "y": 216
       },
       {
        "enemy": 85,
        "x": 208,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -4307,33 +3741,28 @@
       {
        "enemy": 83,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 85,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 85,
        "x": 216,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 85,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 41,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -4344,14 +3773,12 @@
       {
        "enemy": 87,
        "x": 128,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 87,
        "x": 168,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -4361,26 +3788,22 @@
       {
        "enemy": 86,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 86,
        "x": 160,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 86,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 86,
        "x": 168,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -4390,14 +3813,12 @@
       {
        "enemy": 87,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 87,
        "x": 128,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -4407,14 +3828,12 @@
       {
        "enemy": 87,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 87,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     },
@@ -4424,26 +3843,22 @@
       {
        "enemy": 88,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 88,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 88,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 88,
        "x": 128,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -4453,26 +3868,22 @@
       {
        "enemy": 86,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 86,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 88,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 88,
        "x": 152,
-       "y": 224,
-       "load_art": false
+       "y": 224
       }
      ]
     },
@@ -4482,26 +3893,22 @@
       {
        "enemy": 86,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 88,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 88,
        "x": 184,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 88,
        "x": 136,
-       "y": 160,
-       "load_art": false
+       "y": 160
       }
      ]
     },
@@ -4511,33 +3918,28 @@
       {
        "enemy": 86,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 88,
        "x": 184,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 88,
        "x": 160,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 88,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     }
    ]
   },
   {
-   "kind": 42,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -4548,26 +3950,22 @@
       {
        "enemy": 89,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 89,
        "x": 152,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 89,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 89,
        "x": 168,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -4577,26 +3975,22 @@
       {
        "enemy": 89,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 89,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 90,
        "x": 176,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 90,
        "x": 176,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -4606,26 +4000,22 @@
       {
        "enemy": 89,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 89,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 89,
        "x": 176,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 90,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     },
@@ -4635,26 +4025,22 @@
       {
        "enemy": 89,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 89,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 90,
        "x": 176,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 90,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -4664,26 +4050,22 @@
       {
        "enemy": 90,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 91,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 91,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 91,
        "x": 200,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -4693,26 +4075,22 @@
       {
        "enemy": 91,
        "x": 208,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 91,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 91,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 91,
        "x": 160,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -4722,20 +4100,17 @@
       {
        "enemy": 90,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 90,
        "x": 176,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 90,
        "x": 128,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -4745,33 +4120,28 @@
       {
        "enemy": 90,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 90,
        "x": 128,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 91,
        "x": 200,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 91,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     }
    ]
   },
   {
-   "kind": 43,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -4782,26 +4152,22 @@
       {
        "enemy": 92,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 92,
        "x": 144,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 92,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 92,
        "x": 184,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -4811,26 +4177,22 @@
       {
        "enemy": 92,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 92,
        "x": 176,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -4840,26 +4202,22 @@
       {
        "enemy": 92,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 92,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 92,
        "x": 128,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -4869,26 +4227,22 @@
       {
        "enemy": 92,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 94,
        "x": 208,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 94,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -4898,26 +4252,22 @@
       {
        "enemy": 93,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 93,
        "x": 168,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 93,
        "x": 136,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -4927,26 +4277,22 @@
       {
        "enemy": 93,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 93,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 93,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 94,
        "x": 200,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     },
@@ -4956,26 +4302,22 @@
       {
        "enemy": 93,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 93,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 93,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -4985,33 +4327,28 @@
       {
        "enemy": 93,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 94,
        "x": 208,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     }
    ]
   },
   {
-   "kind": 44,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -5022,26 +4359,22 @@
       {
        "enemy": 95,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 95,
        "x": 144,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 95,
        "x": 200,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 95,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -5051,26 +4384,22 @@
       {
        "enemy": 95,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 95,
        "x": 144,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 96,
        "x": 200,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 96,
        "x": 144,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -5080,26 +4409,22 @@
       {
        "enemy": 95,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 96,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 96,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 96,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5109,26 +4434,22 @@
       {
        "enemy": 96,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 96,
        "x": 136,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 96,
        "x": 152,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 96,
        "x": 200,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -5138,26 +4459,22 @@
       {
        "enemy": 95,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 97,
        "x": 136,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 97,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 97,
        "x": 200,
-       "y": 160,
-       "load_art": false
+       "y": 160
       }
      ]
     },
@@ -5167,20 +4484,17 @@
       {
        "enemy": 97,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 97,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 97,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -5190,26 +4504,22 @@
       {
        "enemy": 95,
        "x": 184,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 95,
        "x": 144,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 97,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 97,
        "x": 200,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5219,27 +4529,23 @@
       {
        "enemy": 97,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 97,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 97,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     }
    ]
   },
   {
-   "kind": 45,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -5250,26 +4556,22 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -5279,20 +4581,17 @@
       {
        "enemy": 98,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 100,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -5302,20 +4601,17 @@
       {
        "enemy": 98,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -5325,20 +4621,17 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5348,20 +4641,17 @@
       {
        "enemy": 99,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 99,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -5371,14 +4661,12 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 168,
-       "y": 232,
-       "load_art": false
+       "y": 232
       }
      ]
     },
@@ -5388,14 +4676,12 @@
       {
        "enemy": 100,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -5405,27 +4691,23 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 99,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 100,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 46,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -5436,26 +4718,22 @@
       {
        "enemy": 101,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 101,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 101,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 101,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -5465,20 +4743,17 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -5488,14 +4763,12 @@
       {
        "enemy": 102,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 102,
        "x": 144,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5505,20 +4778,17 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -5528,26 +4798,22 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 103,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -5557,26 +4823,22 @@
       {
        "enemy": 101,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 103,
        "x": 152,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -5586,26 +4848,22 @@
       {
        "enemy": 103,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 103,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 103,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -5615,33 +4873,28 @@
       {
        "enemy": 101,
        "x": 144,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 103,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 47,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5652,15 +4905,13 @@
       {
        "enemy": 104,
        "x": 152,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 48,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5671,15 +4922,13 @@
       {
        "enemy": 105,
        "x": 136,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 49,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5690,15 +4939,13 @@
       {
        "enemy": 106,
        "x": 152,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 50,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5709,15 +4956,13 @@
       {
        "enemy": 107,
        "x": 152,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 51,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5728,21 +4973,18 @@
       {
        "enemy": 108,
        "x": 128,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 109,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 52,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5753,15 +4995,13 @@
       {
        "enemy": 110,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 53,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5772,15 +5012,13 @@
       {
        "enemy": 111,
        "x": 144,
-       "y": 152,
-       "load_art": true
+       "y": 152
       }
      ]
     }
    ]
   },
   {
-   "kind": 54,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -5791,15 +5029,13 @@
       {
        "enemy": 112,
        "x": 144,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 55,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -5810,26 +5046,22 @@
       {
        "enemy": 92,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 92,
        "x": 144,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 92,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 92,
        "x": 184,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -5839,26 +5071,22 @@
       {
        "enemy": 92,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 92,
        "x": 176,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5868,26 +5096,22 @@
       {
        "enemy": 92,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 92,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 92,
        "x": 128,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -5897,26 +5121,22 @@
       {
        "enemy": 92,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 94,
        "x": 208,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 94,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -5926,26 +5146,22 @@
       {
        "enemy": 93,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 93,
        "x": 168,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 93,
        "x": 136,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -5955,26 +5171,22 @@
       {
        "enemy": 93,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 93,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 93,
        "x": 128,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 94,
        "x": 200,
-       "y": 184,
-       "load_art": true
+       "y": 184
       }
      ]
     },
@@ -5984,26 +5196,22 @@
       {
        "enemy": 93,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 93,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 93,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -6013,33 +5221,28 @@
       {
        "enemy": 93,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 94,
        "x": 144,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 94,
        "x": 176,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 94,
        "x": 208,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     }
    ]
   },
   {
-   "kind": 56,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -6050,26 +5253,22 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -6079,20 +5278,17 @@
       {
        "enemy": 98,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 100,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6102,20 +5298,17 @@
       {
        "enemy": 98,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6125,20 +5318,17 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -6148,20 +5338,17 @@
       {
        "enemy": 99,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 99,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -6171,14 +5358,12 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 168,
-       "y": 232,
-       "load_art": false
+       "y": 232
       }
      ]
     },
@@ -6188,14 +5373,12 @@
       {
        "enemy": 100,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -6205,27 +5388,23 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 99,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 100,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 57,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -6236,26 +5415,22 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -6265,20 +5440,17 @@
       {
        "enemy": 98,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 100,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6288,20 +5460,17 @@
       {
        "enemy": 98,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6311,20 +5480,17 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -6334,20 +5500,17 @@
       {
        "enemy": 99,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 99,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -6357,14 +5520,12 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 168,
-       "y": 232,
-       "load_art": false
+       "y": 232
       }
      ]
     },
@@ -6374,14 +5535,12 @@
       {
        "enemy": 100,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -6391,27 +5550,23 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 99,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 100,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 58,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -6422,26 +5577,22 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -6451,20 +5602,17 @@
       {
        "enemy": 98,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 100,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6474,20 +5622,17 @@
       {
        "enemy": 98,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6497,20 +5642,17 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -6520,20 +5662,17 @@
       {
        "enemy": 99,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 99,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -6543,14 +5682,12 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 168,
-       "y": 232,
-       "load_art": false
+       "y": 232
       }
      ]
     },
@@ -6560,14 +5697,12 @@
       {
        "enemy": 100,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -6577,27 +5712,23 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 99,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 100,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 59,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -6608,26 +5739,22 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -6637,20 +5764,17 @@
       {
        "enemy": 98,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 100,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6660,20 +5784,17 @@
       {
        "enemy": 98,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -6683,20 +5804,17 @@
       {
        "enemy": 98,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 98,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 98,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -6706,20 +5824,17 @@
       {
        "enemy": 99,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 99,
        "x": 160,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     },
@@ -6729,14 +5844,12 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 99,
        "x": 168,
-       "y": 232,
-       "load_art": false
+       "y": 232
       }
      ]
     },
@@ -6746,14 +5859,12 @@
       {
        "enemy": 100,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 100,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -6763,27 +5874,23 @@
       {
        "enemy": 99,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 99,
        "x": 136,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 100,
        "x": 176,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 60,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -6794,26 +5901,22 @@
       {
        "enemy": 101,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 101,
        "x": 184,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 101,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 101,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -6823,20 +5926,17 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -6846,14 +5946,12 @@
       {
        "enemy": 102,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 102,
        "x": 144,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -6863,20 +5961,17 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -6886,26 +5981,22 @@
       {
        "enemy": 101,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 101,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 103,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -6915,26 +6006,22 @@
       {
        "enemy": 101,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 103,
        "x": 152,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -6944,26 +6031,22 @@
       {
        "enemy": 103,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 103,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 103,
        "x": 160,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -6973,33 +6056,28 @@
       {
        "enemy": 101,
        "x": 144,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 101,
        "x": 192,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 103,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 103,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 61,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -7010,26 +6088,22 @@
       {
        "enemy": 115,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 115,
        "x": 128,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 113,
        "x": 208,
-       "y": 132,
-       "load_art": true
+       "y": 132
       },
       {
        "enemy": 113,
        "x": 192,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -7039,26 +6113,22 @@
       {
        "enemy": 115,
        "x": 128,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 115,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 115,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 113,
        "x": 192,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -7068,26 +6138,22 @@
       {
        "enemy": 115,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 115,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 115,
        "x": 136,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 115,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7097,20 +6163,17 @@
       {
        "enemy": 115,
        "x": 128,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 115,
        "x": 152,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 115,
        "x": 192,
-       "y": 152,
-       "load_art": false
+       "y": 152
       }
      ]
     },
@@ -7120,26 +6183,22 @@
       {
        "enemy": 114,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 114,
        "x": 200,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 114,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 113,
        "x": 184,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -7149,26 +6208,22 @@
       {
        "enemy": 114,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 114,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 114,
        "x": 136,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 114,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7178,26 +6233,22 @@
       {
        "enemy": 114,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 114,
        "x": 136,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 113,
        "x": 128,
-       "y": 216,
-       "load_art": true
+       "y": 216
       },
       {
        "enemy": 113,
        "x": 208,
-       "y": 208,
-       "load_art": false
+       "y": 208
       }
      ]
     },
@@ -7207,33 +6258,28 @@
       {
        "enemy": 114,
        "x": 136,
-       "y": 176,
-       "load_art": true
+       "y": 176
       },
       {
        "enemy": 113,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 113,
        "x": 216,
-       "y": 152,
-       "load_art": false
+       "y": 152
       },
       {
        "enemy": 113,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 62,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -7244,26 +6290,22 @@
       {
        "enemy": 117,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 117,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 117,
        "x": 192,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 117,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7273,26 +6315,22 @@
       {
        "enemy": 116,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       },
       {
        "enemy": 116,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 116,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 117,
        "x": 152,
-       "y": 208,
-       "load_art": true
+       "y": 208
       }
      ]
     },
@@ -7302,26 +6340,22 @@
       {
        "enemy": 116,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 116,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 117,
        "x": 192,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 117,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7331,26 +6365,22 @@
       {
        "enemy": 116,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 116,
        "x": 160,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 117,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 117,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7360,26 +6390,22 @@
       {
        "enemy": 118,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 118,
        "x": 200,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 118,
        "x": 128,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 118,
        "x": 184,
-       "y": 176,
-       "load_art": false
+       "y": 176
       }
      ]
     },
@@ -7389,26 +6415,22 @@
       {
        "enemy": 116,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 116,
        "x": 152,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 118,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 118,
        "x": 192,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7418,26 +6440,22 @@
       {
        "enemy": 116,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 116,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 118,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 118,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7447,33 +6465,28 @@
       {
        "enemy": 116,
        "x": 152,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 118,
        "x": 200,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 118,
        "x": 136,
-       "y": 160,
-       "load_art": false
+       "y": 160
       },
       {
        "enemy": 118,
        "x": 168,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     }
    ]
   },
   {
-   "kind": 63,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -7484,20 +6497,17 @@
       {
        "enemy": 119,
        "x": 136,
-       "y": 168,
-       "load_art": true
+       "y": 168
       },
       {
        "enemy": 119,
        "x": 176,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 121,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     },
@@ -7507,26 +6517,22 @@
       {
        "enemy": 120,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 120,
        "x": 136,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 120,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 120,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7536,26 +6542,22 @@
       {
        "enemy": 119,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 120,
        "x": 128,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 120,
        "x": 160,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 120,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7565,26 +6567,22 @@
       {
        "enemy": 119,
        "x": 176,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 119,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 120,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 120,
        "x": 144,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -7594,26 +6592,22 @@
       {
        "enemy": 121,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 121,
        "x": 136,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 121,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 121,
        "x": 128,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7623,26 +6617,22 @@
       {
        "enemy": 119,
        "x": 160,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 121,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 121,
        "x": 152,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 121,
        "x": 128,
-       "y": 152,
-       "load_art": false
+       "y": 152
       }
      ]
     },
@@ -7652,26 +6642,22 @@
       {
        "enemy": 119,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 119,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 121,
        "x": 136,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 121,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -7681,33 +6667,28 @@
       {
        "enemy": 119,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 121,
        "x": 136,
-       "y": 152,
-       "load_art": true
+       "y": 152
       },
       {
        "enemy": 121,
        "x": 184,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 121,
        "x": 152,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     }
    ]
   },
   {
-   "kind": 64,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -7718,20 +6699,17 @@
       {
        "enemy": 122,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 122,
        "x": 176,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 123,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     },
@@ -7741,20 +6719,17 @@
       {
        "enemy": 122,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 123,
        "x": 128,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 123,
        "x": 192,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -7764,20 +6739,17 @@
       {
        "enemy": 123,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 123,
        "x": 192,
-       "y": 168,
-       "load_art": false
+       "y": 168
       },
       {
        "enemy": 123,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -7787,20 +6759,17 @@
       {
        "enemy": 122,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 123,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 123,
        "x": 144,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7810,26 +6779,22 @@
       {
        "enemy": 122,
        "x": 144,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 124,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 124,
        "x": 160,
-       "y": 136,
-       "load_art": false
+       "y": 136
       },
       {
        "enemy": 124,
        "x": 192,
-       "y": 136,
-       "load_art": false
+       "y": 136
       }
      ]
     },
@@ -7839,26 +6804,22 @@
       {
        "enemy": 124,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 124,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 124,
        "x": 152,
-       "y": 176,
-       "load_art": false
+       "y": 176
       },
       {
        "enemy": 124,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -7868,26 +6829,22 @@
       {
        "enemy": 122,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 122,
        "x": 176,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 124,
        "x": 128,
-       "y": 184,
-       "load_art": true
+       "y": 184
       },
       {
        "enemy": 124,
        "x": 168,
-       "y": 184,
-       "load_art": false
+       "y": 184
       }
      ]
     },
@@ -7897,33 +6854,28 @@
       {
        "enemy": 122,
        "x": 128,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 122,
        "x": 176,
-       "y": 184,
-       "load_art": false
+       "y": 184
       },
       {
        "enemy": 124,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 124,
        "x": 184,
-       "y": 128,
-       "load_art": false
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 65,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -7934,26 +6886,22 @@
       {
        "enemy": 125,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 125,
        "x": 128,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 125,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 126,
        "x": 184,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -7963,26 +6911,22 @@
       {
        "enemy": 125,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -7992,20 +6936,17 @@
       {
        "enemy": 125,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 126,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 126,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -8015,20 +6956,17 @@
       {
        "enemy": 125,
        "x": 128,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 125,
        "x": 152,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 126,
        "x": 192,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     },
@@ -8038,20 +6976,17 @@
       {
        "enemy": 126,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 127,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -8061,26 +6996,22 @@
       {
        "enemy": 126,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 127,
        "x": 160,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -8090,26 +7021,22 @@
       {
        "enemy": 126,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 126,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -8119,33 +7046,28 @@
       {
        "enemy": 126,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 127,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     }
    ]
   },
   {
-   "kind": 66,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8156,15 +7078,13 @@
       {
        "enemy": 128,
        "x": 152,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 67,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8175,21 +7095,18 @@
       {
        "enemy": 129,
        "x": 176,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 130,
        "x": 136,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     }
    ]
   },
   {
-   "kind": 68,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8200,15 +7117,13 @@
       {
        "enemy": 131,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 69,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8219,15 +7134,13 @@
       {
        "enemy": 132,
        "x": 144,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 70,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8238,15 +7151,13 @@
       {
        "enemy": 133,
        "x": 128,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 71,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8257,15 +7168,13 @@
       {
        "enemy": 134,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       }
      ]
     }
    ]
   },
   {
-   "kind": 72,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8276,15 +7185,13 @@
       {
        "enemy": 135,
        "x": 144,
-       "y": 144,
-       "load_art": true
+       "y": 144
       }
      ]
     }
    ]
   },
   {
-   "kind": 73,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8295,21 +7202,18 @@
       {
        "enemy": 136,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 137,
        "x": 144,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 74,
    "music": 13,
    "can_escape": false,
    "choice_count": 0,
@@ -8320,15 +7224,13 @@
       {
        "enemy": 138,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       }
      ]
     }
    ]
   },
   {
-   "kind": 75,
    "music": 6,
    "can_escape": true,
    "choice_count": 8,
@@ -8339,26 +7241,22 @@
       {
        "enemy": 125,
        "x": 168,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 125,
        "x": 128,
-       "y": 144,
-       "load_art": false
+       "y": 144
       },
       {
        "enemy": 125,
        "x": 144,
-       "y": 200,
-       "load_art": false
+       "y": 200
       },
       {
        "enemy": 126,
        "x": 184,
-       "y": 192,
-       "load_art": true
+       "y": 192
       }
      ]
     },
@@ -8368,26 +7266,22 @@
       {
        "enemy": 125,
        "x": 136,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 168,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 192,
-       "y": 128,
-       "load_art": false
+       "y": 128
       },
       {
        "enemy": 125,
        "x": 160,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -8397,20 +7291,17 @@
       {
        "enemy": 125,
        "x": 136,
-       "y": 192,
-       "load_art": true
+       "y": 192
       },
       {
        "enemy": 126,
        "x": 168,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 126,
        "x": 192,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -8420,20 +7311,17 @@
       {
        "enemy": 125,
        "x": 128,
-       "y": 160,
-       "load_art": true
+       "y": 160
       },
       {
        "enemy": 125,
        "x": 152,
-       "y": 216,
-       "load_art": false
+       "y": 216
       },
       {
        "enemy": 126,
        "x": 192,
-       "y": 160,
-       "load_art": true
+       "y": 160
       }
      ]
     },
@@ -8443,20 +7331,17 @@
       {
        "enemy": 126,
        "x": 160,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 127,
        "x": 136,
-       "y": 200,
-       "load_art": true
+       "y": 200
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -8466,26 +7351,22 @@
       {
        "enemy": 126,
        "x": 160,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 208,
-       "load_art": true
+       "y": 208
       },
       {
        "enemy": 127,
        "x": 160,
-       "y": 208,
-       "load_art": false
+       "y": 208
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 192,
-       "load_art": false
+       "y": 192
       }
      ]
     },
@@ -8495,26 +7376,22 @@
       {
        "enemy": 126,
        "x": 192,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 126,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 200,
-       "load_art": false
+       "y": 200
       }
      ]
     },
@@ -8524,26 +7401,22 @@
       {
        "enemy": 126,
        "x": 184,
-       "y": 128,
-       "load_art": true
+       "y": 128
       },
       {
        "enemy": 127,
        "x": 128,
-       "y": 136,
-       "load_art": true
+       "y": 136
       },
       {
        "enemy": 127,
        "x": 136,
-       "y": 192,
-       "load_art": false
+       "y": 192
       },
       {
        "enemy": 127,
        "x": 184,
-       "y": 216,
-       "load_art": false
+       "y": 216
       }
      ]
     }

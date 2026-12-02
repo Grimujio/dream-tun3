@@ -1,80 +1,135 @@
+import copy
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from combat_compiler import validate_traits
+from combat_compiler import (OPERATIONS, compile_skills, validate_character_traits, validate_enemies, validate_encounters,
+                             validate_rules, validate_traits, validate_combat)
 from battle_trait_design import expected_document, read_json
 
+ROOT = Path(__file__).resolve().parents[1]
 
-def document():
+
+def traits():
     return {
-        'schema': 1,
+        'schema': 2,
         'traits': [
             {'id': 1, 'effects': [{'event': 'damage_dealt', 'effect': 'damage_percent', 'primary': 20}]},
             {'id': 2, 'effects': [{'event': 'attack_received', 'effect': 'counter_strike', 'probability': 40}]},
         ],
-        'characters': {'1': [{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}]},
-        'enemies': {'3': [2]},
+    }
+
+
+def enemy(identity, **extra):
+    return {'id': identity, 'category': 'normal', 'level': 1, 'hp': 10, 'mp': 0, 'attack': 10, 'defense': 0,
+            'intelligence': 0, 'speed': 60, 'element': 'wind', 'hit_rate': 100, 'critical_rate': 0,
+            'ai': {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}, 'skills': [], 'gold_reward': 0,
+            'xp_reward': 0, **extra}
+
+
+def documents(count=3):
+    return {
+        'battle_traits.json': traits(),
+        'skills.json': {'schema': 1, 'skills': [{'id': 1, 'operation': 'heal_hp'}]},
+        'items.json': {'schema': 1, 'items': [{'id': 177}, {'id': 2}]},
+        'enemies.json': {'schema': 1, 'enemies': [enemy(identity) for identity in range(1, count + 1)]},
     }
 
 
 def validate(data):
-    validate_traits({'battle_traits.json': data, 'enemies.json': {'enemies': [{}] * 138}})
+    docs = documents()
+    docs['battle_traits.json'] = data
+    validate_traits(docs)
+    validate_enemies(docs, validate_traits(docs))
+
+
+def production():
+    import json
+    names = ('battle_traits.json', 'skills.json', 'items.json', 'enemies.json', 'encounters.json', 'combat_rules.json')
+    docs = {}
+    for name in names:
+        path = ROOT / 'build/windows-mingw/resources' / name
+        docs[name] = json.loads(path.read_text(encoding='utf-8'))
+    return docs
 
 
 class BattleTraitDocumentTests(unittest.TestCase):
     def test_production_data_matches_the_versioned_design(self):
-        root = Path(__file__).resolve().parents[1]
-        data = read_json(root / "editable_assets/documents/json/battle_traits.json")
-        validate(data)
-        self.assertEqual(data, expected_document(root))
+        expected = expected_document(ROOT)
+        data = read_json(ROOT / "editable_assets/documents/json/battle_traits.json")
+        self.assertEqual(data, {'schema': 2, 'traits': expected['traits']})
         self.assertEqual(len(data["traits"]), 16 + 35)
-        self.assertEqual(len(data["enemy_categories"]), 138)
-        self.assertEqual(data["enemies"]["138"], [122, 124, 132])
-        special = {identity for identity, category in data["enemy_categories"].items()
-                   if category == "story_special"}
+        characters = {row['id']: row for row in read_json(ROOT / 'editable_assets/characters/packages.json')['packages']}
+        for owner, bindings in expected['characters'].items():
+            source = read_json(ROOT / 'editable_assets' / characters[owner]['definition'])
+            self.assertEqual([{k: v for k, v in row.items() if k != 'performance'} for row in source['traits']], bindings)
+        enemies = read_json(ROOT / "editable_assets/enemies/enemies.json")['enemies']
+        self.assertEqual({str(row['id']) for row in enemies}, set(expected['enemies']))
+        for row in enemies:
+            design = expected['enemies'][str(row['id'])]
+            self.assertEqual(row['category'], design['category'])
+            self.assertEqual(row.get('traits', []), design['traits'])
+        special = {str(row['id']) for row in enemies if row['category'] == 'story_special'}
         self.assertEqual(special, {"28", "29", "30", "129", "130"})
-        self.assertFalse(special.intersection(data["enemies"]))
+        self.assertEqual(enemies[-1]['id'], 138)
+        self.assertEqual(enemies[-1]['traits'], [122, 124, 132])
+        self.assertFalse(special & {str(row['id']) for row in enemies if row.get('traits')})
 
-    def test_enemy_category_overrides_are_validated_at_binding(self):
-        data = document()
-        data["enemy_categories"] = {str(identity): "normal" for identity in range(1, 139)}
-        data["enemy_categories"].update({"3": "boss", "28": "story_special"})
-        data["traits"].append({"id": 3, "effects": [], "boss_effects": [
-            {"event": "opening_atb", "effect": "initial_atb", "primary": 8},
-        ]})
-        data["enemies"] = {"3": [3]}
-        validate(data)
-        for category in ("normal", "story_special", "unknown"):
+    def test_enemy_category_decides_which_effects_a_trait_needs(self):
+        docs = documents()
+        docs['battle_traits.json']['traits'].append(
+            {'id': 3, 'effects': [], 'boss_effects': [{'event': 'opening_atb', 'effect': 'initial_atb', 'primary': 8}]})
+        docs['enemies.json']['enemies'][2].update(category='boss', traits=[3])
+        validate_enemies(docs, validate_traits(docs))
+        for category, accepted in (('boss', True), ('normal', False), ('story_special', False), ('unknown', False)):
             with self.subTest(category=category):
-                data["enemy_categories"]["3"] = category
-                with self.assertRaises(ValueError):
-                    validate(data)
+                docs['enemies.json']['enemies'][2]['category'] = category
+                defined = validate_traits(docs)
+                if accepted:
+                    validate_enemies(docs, defined)
+                else:
+                    with self.assertRaises(ValueError):
+                        validate_enemies(docs, defined)
+        docs['enemies.json']['enemies'][2].update(category='story_special', traits=[])
+        validate_enemies(docs, validate_traits(docs))
 
     def test_valid_document_passes(self):
-        validate(document())
+        docs = documents()
+        docs['enemies.json']['enemies'][2]['traits'] = [2]
+        validate_enemies(docs, validate_traits(docs))
 
-    def test_enemy_accepts_three_traits(self):
-        data = document()
-        data['traits'].append(dict(data['traits'][0], id=3))
-        data['enemies'] = {'138': [1, 2, 3]}
-        validate(data)
+    def test_enemy_accepts_up_to_three_distinct_traits(self):
+        docs = documents()
+        docs['battle_traits.json']['traits'].append(dict(docs['battle_traits.json']['traits'][0], id=3))
+        docs['enemies.json']['enemies'][2]['traits'] = [1, 2, 3]
+        validate_enemies(docs, validate_traits(docs))
+        for bound in ([1, 2, 3, 1], [1, 1], [1, 4], [1, True], 'traits'):
+            with self.subTest(traits=bound), self.assertRaises(ValueError):
+                docs['enemies.json']['enemies'][2]['traits'] = bound
+                validate_enemies(docs, validate_traits(docs))
 
-    def test_character_requires_unlock_level_object(self):
-        data = document()
-        data['characters']['1'] = [{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}]
-        validate(data)
-        data['characters']['1'] = [1, {'id': 2, 'min_level': 18}]
-        with self.assertRaises(ValueError):
-            validate(data)
+    def test_character_binding_needs_a_positive_unlock_level(self):
+        defined = {1: (True, None), 2: (True, None), 3: (True, False)}
+        self.assertEqual(validate_character_traits([{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}], defined, 'c'),
+                         [{'id': 1, 'min_level': 1}, {'id': 2, 'min_level': 18}])
+        for bound in ([1], [{'id': 2}, {'id': 3, 'min_level': 18}], [{'id': True, 'min_level': 18}], [1, 2, 3],
+                      [{'id': 1, 'min_level': 1}, {'id': 1, 'min_level': 18}], [{'id': 1, 'min_level': 1}, {'id': 3}]):
+            with self.subTest(bindings=bound), self.assertRaises(ValueError):
+                validate_character_traits(bound, defined, 'c')
+        slots = [{'id': 2, 'min_level': level} for level in (0, -1, True, '18', 18.5, 1 << 64)]
+        for slot in slots:
+            with self.subTest(slot=slot), self.assertRaises(ValueError):
+                validate_character_traits([slot], defined, 'c')
 
     def test_grouped_effects(self):
         effects = [
             {'event': 'attack_missed', 'effect': 'hit_reroll', 'max_uses': 1},
             {'event': 'attack_resolving', 'effect': 'critical_chance_points', 'primary': 35, 'cooldown_steps': 5},
         ]
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': effects}
         validate(data)
         for invalid in ([], [effects[0], effects[0]], [{'effect': 'hit_reroll', 'event': 'heal_cast'}]):
@@ -85,14 +140,8 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
-    def test_rejects_duplicate_trait_binding(self):
-        data = document()
-        data['characters']['1'] = [{'id': 1, 'min_level': 1}, {'id': 1, 'min_level': 18}]
-        with self.assertRaises(ValueError):
-            validate(data)
-
     def test_damage_stage_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'physical_defense', 'effect': 'physical_defense_percent', 'primary': 60},
             {'event': 'damage_taken', 'effect': 'owner_high_hp_damage', 'damage_filter': 'physical_or_tactic',
@@ -109,7 +158,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             effect[name] = original
 
     def test_derived_attack_target_and_power(self):
-        data = document()
+        data = traits()
         effect = data['traits'][0]['effects'][0]
         effect.update(event='attack_landed', effect='combo_strike', primary=60, replace_defeated_target=True)
         validate(data)
@@ -123,9 +172,10 @@ class BattleTraitDocumentTests(unittest.TestCase):
         validate(data)
 
     def test_first_lethal_protection_requires_one_use(self):
-        data = document()
+        data = traits()
         effect = data['traits'][0]['effects'][0]
-        effect.update(event='lethal_damage', effect='survive_lethal_damage', primary=1, max_uses=1)
+        effect.update(event='lethal_damage', effect='survive_lethal_damage',
+                      primary=1, max_uses=1)
         validate(data)
         for bad in (0, 2):
             with self.subTest(max_uses=bad), self.assertRaises(ValueError):
@@ -133,7 +183,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
                 validate(data)
 
     def test_splash_and_conditional_guard_parameters(self):
-        data = document()
+        data = traits()
         effect = data['traits'][0]['effects'][0]
         effect.update(event='attack_landed', effect='splash_attack', primary=50, secondary=2)
         validate(data)
@@ -147,27 +197,24 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(data)
 
-    def test_rending_attack_and_legacy_format_rejection(self):
-        data = document()
-        data['enemy_categories'] = {str(identity): 'normal' for identity in range(1, 139)}
-        for identity in (28, 29, 30, 129, 130):
-            data['enemy_categories'][str(identity)] = 'story_special'
+    def test_rending_attack_and_legacy_formats_are_rejected(self):
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'primary_attack_settled', 'effect': 'remaining_hp_damage', 'primary': 3, 'secondary': 2},
             {'event': 'primary_attack_settled', 'effect': 'execute_low_hp_target', 'primary': 10, 'secondary': 8},
         ]}
         validate(data)
-        legacy = document()
-        legacy['story_special_enemies'] = [28, 29, 30, 129, 130]
-        with self.assertRaises(ValueError):
-            validate(legacy)
-        top_level = document()
+        for legacy in ({**data, 'story_special_enemies': [28]}, {**data, 'enemy_categories': {}}, {**data, 'characters': {}},
+                       {**data, 'enemies': {}}, {**data, 'schema': 1}):
+            with self.subTest(legacy=sorted(legacy)), self.assertRaises(ValueError):
+                validate_traits({'battle_traits.json': legacy})
+        top_level = traits()
         top_level['traits'][0] = {'id': 1, 'event': 'damage_dealt', 'effect': 'damage_percent', 'primary': 20}
         with self.assertRaises(ValueError):
             validate(top_level)
 
     def test_defense_reaction_and_repeat_tactic_effects(self):
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'primary_attack_settled', 'effect': 'defense_attack_bonus', 'primary': 25},
             {'event': 'direct_damage_received', 'effect': 'defense_reflection', 'primary': 60},
@@ -179,7 +226,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             validate(data)
 
     def test_healing_wound_and_tactic_cost_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'heal_cast', 'effect': 'ally_health_recovery', 'primary': 30, 'secondary': 50},
             {'event': 'heal_cast', 'effect': 'tactic_health_recovery', 'primary': 20},
@@ -194,7 +241,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             del data['traits'][0]['effects'][2][key]
 
     def test_team_damage_and_attack_item_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'ally_active_attack', 'effect': 'team_active_damage', 'primary': 18},
             {'event': 'effective_ally_treatment', 'effect': 'heal_attack_boost', 'primary': 30, 'secondary': 2},
@@ -206,7 +253,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             validate(data)
 
     def test_attack_memory_and_tactic_mark_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0]['effects'][0].update(event='action_memory', effect='exchange_attack_element', primary=25, secondary=25)
         data['traits'][1]['effects'][0].update(event='offensive_action_hit', effect='weaken_next_tactic', primary=20)
         validate(data)
@@ -215,7 +262,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             validate(data)
 
     def test_atb_status_and_targeting_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
             {'event': 'opening_atb', 'effect': 'initial_atb', 'primary': 8},
             {'event': 'attack_landed', 'effect': 'drain_atb', 'primary': 6, 'probability': 25},
@@ -233,15 +280,15 @@ class BattleTraitDocumentTests(unittest.TestCase):
             validate(data)
 
     def test_normal_hit_trait_seal_contract(self):
-        data = document()
+        data = traits()
         data['traits'][0]['effects'][0].update(event='normal_attack_hit', effect='seal_combat_traits', primary=3, probability=40)
         validate(data)
-        for key,value in (('event','attack_landed'),('primary',0)):
-            previous=data['traits'][0]['effects'][0][key]
-            data['traits'][0]['effects'][0][key]=value
+        for key, value in (('event', 'attack_landed'), ('primary', 0)):
+            previous = data['traits'][0]['effects'][0][key]
+            data['traits'][0]['effects'][0][key] = value
             with self.subTest(field=key), self.assertRaises(ValueError):
                 validate(data)
-            data['traits'][0]['effects'][0][key]=previous
+            data['traits'][0]['effects'][0][key] = previous
 
     def test_accuracy_and_pierce_effects(self):
         for effect, event, first, second in (
@@ -252,42 +299,28 @@ class BattleTraitDocumentTests(unittest.TestCase):
             ('critical_defense_pierce', 'attack_resolving', 35, 55),
         ):
             with self.subTest(effect=effect):
-                data = document()
+                data = traits()
                 data['traits'][0]['effects'][0].update(effect=effect, event=event, primary=first, secondary=second)
                 validate(data)
                 data['traits'][0]['effects'][0]['event'] = 'heal_cast'
                 with self.assertRaises(ValueError):
                     validate(data)
-        data = document()
+        data = traits()
         data['traits'][0]['effects'][0].update(effect='critical_defense_pierce', event='attack_resolving', primary=55, secondary=35)
-        with self.assertRaises(ValueError):
-            validate(data)
-
-    def test_rejects_invalid_character_unlock(self):
-        slots = [{'id': 2}, {'id': 3, 'min_level': 18}, {'id': True, 'min_level': 18}]
-        slots.extend({'id': 2, 'min_level': level}
-                     for level in (0, -1, True, '18', 18.5, 1 << 64))
-        for slot in slots:
-            with self.subTest(slot=slot), self.assertRaises(ValueError):
-                data = document()
-                data['characters']['1'] = [slot]
-                validate(data)
-        data = document()
-        data['enemies']['3'] = [{'id': 2, 'min_level': 18}]
         with self.assertRaises(ValueError):
             validate(data)
 
     def test_rejects_schema_effect_and_event_mismatch(self):
         cases = []
-        base = document()
-        base['schema'] = 2
+        base = traits()
+        base['schema'] = 1
         cases.append(base)
         for field, value in (
             ('effect', 'unknown_effect'),
             ('event', 'battle_end'),
             ('event', 'attack_received'),
         ):
-            broken = document()
+            broken = traits()
             broken['traits'][0]['effects'][0][field] = value
             cases.append(broken)
         for broken in cases:
@@ -296,7 +329,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
     def test_rejects_invalid_limits_and_parameters(self):
         for field, value in (('id', 0), ('id', 65536)):
-            broken = document()
+            broken = traits()
             broken['traits'][0][field] = value
             with self.assertRaises(ValueError, msg=f'{field}={value}'):
                 validate(broken)
@@ -305,33 +338,165 @@ class BattleTraitDocumentTests(unittest.TestCase):
             ('max_uses', 256), ('cooldown_steps', 65536),
             ('owner_hp_below_percent', 101), ('primary', -65536), ('priority', -129),
         ):
-            broken = document()
+            broken = traits()
             broken['traits'][0]['effects'][0][field] = value
             with self.assertRaises(ValueError, msg=f'{field}={value}'):
                 validate(broken)
 
-    def test_rejects_duplicate_ids_and_bad_bindings(self):
-        duplicate = document()
+    def test_rejects_duplicate_ids(self):
+        duplicate = traits()
         duplicate['traits'][1]['id'] = 1
         with self.assertRaises(ValueError):
             validate(duplicate)
-        for table, value in (
-            ('characters', [3]), ('characters', []), ('characters', [1, 2, 3]),
-            ('enemies', '2'), ('enemies', [1, 2, 1, 2]),
-        ):
-            broken = document()
-            broken[table] = {'1': value}
-            with self.assertRaises(ValueError, msg=f'{table}={value!r}'):
-                validate(broken)
 
-    def test_rejects_unknown_enemy_binding(self):
-        documents = {
-            'battle_traits.json': document(),
-            'enemies.json': {'enemies': [{}, {}, {}]},
-        }
-        documents['battle_traits.json']['enemies'] = {'4': [2]}
+    def test_rejects_enemy_whose_id_leaves_its_index(self):
+        docs = documents()
+        docs['enemies.json']['enemies'][0]['id'] = 4
         with self.assertRaises(ValueError):
-            validate_traits(documents)
+            validate_enemies(docs, validate_traits(docs))
+
+
+class EnemyRowTests(unittest.TestCase):
+    def test_drops_and_first_win_rewards(self):
+        docs = documents(1)
+        row = docs['enemies.json']['enemies'][0]
+        items = {item['id'] for item in docs['items.json']['items']}
+        validate_enemies(docs, validate_traits(docs), items)
+        self.assertIsNone(row.get('drops'))
+        row.update(drops=[{'item': 177, 'quantity': 1, 'chance': 10000}], first_win={'item': 2, 'quantity': 1})
+        validate_enemies(docs, validate_traits(docs), items)
+        for field, value in (
+            ('drops', []), ('drops', [{'item': 0, 'quantity': 1, 'chance': 100}]),
+            ('drops', [{'item': 65535, 'quantity': 1, 'chance': 100}]), ('drops', [{'item': 177, 'quantity': 0, 'chance': 100}]),
+            ('drops', [{'item': 177, 'quantity': 100, 'chance': 100}]), ('drops', [{'item': 177, 'quantity': 1, 'chance': 0}]),
+            ('drops', [{'item': 177, 'quantity': 1, 'chance': 1.5}]),
+            ('drops', [{'item': 177, 'quantity': 1, 'chance': 6000}, {'item': 2, 'quantity': 1, 'chance': 5000}]),
+            ('first_win', {'item': 0, 'quantity': 1}), ('first_win', {'item': 2, 'quantity': 0}),
+            ('first_win', {'item': 2}), ('first_win', {'item': 2, 'quantity': 1, 'chance': 1}),
+        ):
+            previous = row.get(field)
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                row[field] = value
+                validate_enemies(docs, validate_traits(docs), items)
+            if previous is None:
+                del row[field]
+            else:
+                row[field] = previous
+        for field in ('ai_group', 'max_mp', 'element_matchup', 'rom_offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                row[field] = 0
+                validate_enemies(docs, validate_traits(docs))
+            del row[field]
+
+    def test_category_and_weights(self):
+        docs = documents(1)
+        row = docs['enemies.json']['enemies'][0]
+        for field, value in (('category', 'BOSS'), ('element', 'water'), ('ai', {'attack': 90, 'wait': 0, 'escape': 0, 'cast': 0}),
+                             ('ai', {'attack': 90, 'wait': 0, 'escape': 0}), ('hit_rate', 101), ('level', 100)):
+            previous = row[field]
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                row[field] = value
+                validate_enemies(docs, validate_traits(docs))
+            row[field] = previous
+
+
+class EncounterTests(unittest.TestCase):
+    def test_members_carry_only_identity_and_position(self):
+        docs = documents(1)
+        docs['encounters.json'] = {'schema': 1, 'map_encounters': {'256': 0, '0': 1}, 'encounters': [
+            {'music': 6, 'can_escape': True, 'choice_count': 1, 'formations': [
+                {'choice': 0, 'members': [{'enemy': 1, 'x': 144, 'y': 160}]}]},
+            {'music': 6, 'can_escape': True, 'choice_count': 0, 'formations': []},
+        ]}
+        validate_encounters(docs, 1)
+        for field, value in (('kind', 0), ('load_art', True), ('rom_offset', 1)):
+            member = docs['encounters.json']['encounters'][0]['formations'][0]['members'][0]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                member[field] = value
+                validate_encounters(docs, 1)
+            del member[field]
+        docs['encounters.json']['encounters'][0].pop('music')
+        with self.assertRaises(ValueError):
+            validate_encounters(docs, 1)
+        docs['encounters.json']['encounters'][0]['music'] = 6
+        docs['encounters.json']['map_encounters']['7'] = 2
+        with self.assertRaises(ValueError):
+            validate_encounters(docs, 1)
+
+
+class RuleTableTests(unittest.TestCase):
+    def test_production_rules_validate(self):
+        validate_rules(production()['combat_rules.json'])
+
+    def test_bands_must_increase_and_stay_in_range(self):
+        rules = production()['combat_rules.json']
+        atb = rules['atb']
+        limit = atb['speed_bands'][3]['speed_up_to']
+        atb['speed_bands'][3]['speed_up_to'] = atb['speed_bands'][2]['speed_up_to']
+        with self.assertRaisesRegex(ValueError, 'must increase'):
+            validate_rules(rules)
+        atb['speed_bands'][3]['speed_up_to'] = limit
+        atb['enemy_action_reset']['bands'][0]['low_restart_bound'] = 40
+        with self.assertRaises(ValueError):
+            validate_rules(rules)
+        atb['enemy_action_reset']['bands'][0]['low_restart_bound'] = 30
+        atb['enemy_action_reset']['bands'][0]['high_restart_bound'] = 29
+        with self.assertRaisesRegex(ValueError, 'high_restart_bound'):
+            validate_rules(rules)
+        rules = production()['combat_rules.json']
+        rules['accuracy']['level_bands'][0]['party_hit_percent'] = 101
+        with self.assertRaises(ValueError):
+            validate_rules(rules)
+        rules = production()['combat_rules.json']
+        rules['recovery']['level_bands'][4]['divisor'] = 0
+        with self.assertRaises(ValueError):
+            validate_rules(rules)
+
+    def test_element_matchup_lists_pairs_once(self):
+        rules = production()['combat_rules.json']
+        matchup = rules['element_matchup']
+        validate_rules(rules)
+        matchup['weak'].append(dict(matchup['resisted'][0]))
+        with self.assertRaisesRegex(ValueError, 'already'):
+            validate_rules(rules)
+        matchup['weak'].pop()
+        for broken in ({'attacker': 'water', 'defender': 'ice'}, {'attacker': 'ice'}, ['ice', 'earth'], 'ice'):
+            matchup['weak'].append(broken)
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                validate_rules(rules)
+            matchup['weak'].pop()
+        matchup['physical_defense_change_percent'] = 101
+        with self.assertRaises(ValueError):
+            validate_rules(rules)
+
+
+class SkillRowTests(unittest.TestCase):
+    def test_operations_use_names(self):
+        docs = production()
+        validate_combat(docs)
+        skills = {row['id']: row for row in docs['skills.json']['skills']}
+        self.assertEqual(skills[6]['cured_status'], 'sleep')
+        self.assertEqual(skills[10]['cured_status'], 'silence')
+        self.assertEqual(skills[29]['operation'], 'inspect_enemy')
+        self.assertNotIn(4, {row.get('cured_status') for row in skills.values()})
+        # What a skill row may hold is decided when the source table is compiled.
+        source = ROOT / 'editable_assets'
+        raw = json.loads((source / 'skills/skills.json').read_text(encoding='utf-8'))
+        font = json.loads((ROOT / 'build/windows-mingw/resources/font_glyphs.json').read_text(encoding='utf-8'))
+        for identity, field, value in ((6, 'cured_status', 0), (6, 'cured_status', 'dead'), (29, 'operation', 'source_no_effect'),
+                                       (1, 'element', 'fire'), (2, 'power', None)):
+            edited = copy.deepcopy(raw)
+            row = next(row for row in edited['skills'] if row['id'] == identity)
+            with self.subTest(id=identity, field=field, value=value), \
+                    self.assertRaisesRegex(ValueError, f'skills/skills.json/{identity}'):
+                if value is None:
+                    del row[field]
+                else:
+                    row[field] = value
+                with tempfile.TemporaryDirectory() as folder:
+                    (Path(folder) / 'skills').mkdir()
+                    (Path(folder) / 'skills/skills.json').write_text(json.dumps(edited, ensure_ascii=False), encoding='utf-8')
+                    compile_skills(Path(folder), {'font_glyphs.json': copy.deepcopy(font)})
 
 
 if __name__ == '__main__':

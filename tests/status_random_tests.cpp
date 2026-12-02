@@ -11,7 +11,7 @@ int main(int argc,char** argv){try{
     fixture->formationChoices[0]=0;
     fixture->enemies[0].level=40;
     fixture->formations.at(fixture->formationIndex.at({0,0})).members={
-        {1,80,80,true},{1,112,104,false},{1,144,128,false},{1,176,152,false}
+        {1,80,80},{1,112,104},{1,144,128},{1,176,152}
     };
     const tt::OriginalCombatRules rules(std::move(fixture));
     std::vector<tt::BattleParticipant> party;

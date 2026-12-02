@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "name": "张飞",
   "weapon_types": [
     "spear"
@@ -14,121 +14,87 @@
       0,
       0
     ],
-    "tactics": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
+    "tactics": []
   },
   "growth": {
     "shape": "erf",
     "middle_level": 40,
+    "tail_start_level": 65,
     "tail_width": 10.0,
-    "base_level_1": [
-      20,
-      14,
-      16,
-      5,
-      10,
-      10
-    ],
-    "level_15": [
-      92,
-      108,
-      66,
-      35,
-      23,
-      35
-    ],
-    "parameters_by_stat": [
-      {
-        "initialSlope": 2.645714285714287,
-        "slopeAcceleration_1to15": 0.3567346938775509,
-        "slopeAt15": 7.64,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 0.0,
-        "k3": 4.243379058993234,
-        "tail": 6.0
+    "stats": {
+      "hp": {
+        "level_1": 20,
+        "level_15": 92,
+        "initial_slope": 2.645714285714287,
+        "slope_acceleration": 0.3567346938775509,
+        "slope_at_15": 7.64,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 4.243379058993234,
+        "growth_after_tail": 6.0
       },
-      {
-        "initialSlope": 6.548571428571429,
-        "slopeAcceleration_1to15": 0.02367346938775507,
-        "slopeAt15": 6.88,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 0.0,
-        "k3": 2.735862814350901,
-        "tail": 5.0
+      "mp": {
+        "level_1": 14,
+        "level_15": 108,
+        "initial_slope": 6.548571428571429,
+        "slope_acceleration": 0.02367346938775507,
+        "slope_at_15": 6.88,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.735862814350901,
+        "growth_after_tail": 5.0
       },
-      {
-        "initialSlope": 1.3028571428571434,
-        "slopeAcceleration_1to15": 0.32408163265306117,
-        "slopeAt15": 5.84,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 0.0,
-        "k3": 2.791696749337654,
-        "tail": 1.2
+      "strength": {
+        "level_1": 16,
+        "level_15": 66,
+        "initial_slope": 1.3028571428571434,
+        "slope_acceleration": 0.32408163265306117,
+        "slope_at_15": 5.84,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.791696749337654,
+        "growth_after_tail": 1.2
       },
-      {
-        "initialSlope": 0.24571428571428555,
-        "slopeAcceleration_1to15": 0.27102040816326534,
-        "slopeAt15": 4.04,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 0.0,
-        "k3": 0.72584115482779,
-        "tail": 1.2
+      "defense": {
+        "level_1": 5,
+        "level_15": 35,
+        "initial_slope": 0.24571428571428555,
+        "slope_acceleration": 0.27102040816326534,
+        "slope_at_15": 4.04,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.72584115482779,
+        "growth_after_tail": 1.2
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.1326530612244898,
-        "slopeAt15": 1.8571428571428572,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 1.7069231553093083,
-        "k3": 1.4460134599019563,
-        "tail": 0.0
+      "intelligence": {
+        "level_1": 10,
+        "level_15": 23,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.1326530612244898,
+        "slope_at_15": 1.8571428571428572,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 1.7069231553093083,
+        "growth_after_middle": 1.4460134599019563,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 0.37142857142857144,
-        "slopeAcceleration_1to15": 0.20204081632653062,
-        "slopeAt15": 3.2,
-        "T2": 8.0,
-        "T3": 8.0,
-        "k2": 0.0,
-        "k3": 0.3908375449072716,
-        "tail": 0.5
+      "speed": {
+        "level_1": 10,
+        "level_15": 35,
+        "initial_slope": 0.37142857142857144,
+        "slope_acceleration": 0.20204081632653062,
+        "slope_at_15": 3.2,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.3908375449072716,
+        "growth_after_tail": 0.5
       }
-    ]
+    }
   },
   "special_progression": [
     {
@@ -140,15 +106,83 @@
       "skill": 85
     }
   ],
-  "notifications": [
+  "excluded_skills": [],
+  "traits": [
     {
-      "level": 1,
-      "name_resource": 81
+      "id": 5,
+      "min_level": 1,
+      "performance": {
+        "silent": true
+      }
     },
     {
-      "level": 38,
-      "name_resource": 85
+      "id": 6,
+      "min_level": 24,
+      "performance": {
+        "charge_ring": {
+          "pause_frames": 6,
+          "color": [
+            255,
+            146,
+            36
+          ],
+          "radius_start": 16,
+          "radius_end": 4
+        },
+        "hitstop_frames": 4,
+        "screen_shake": {
+          "amplitude": 3,
+          "frames": 8
+        },
+        "kill_shake": {
+          "amplitude": 4,
+          "frames": 10
+        },
+        "kill_flash_frames": 2,
+        "spark_burst": {
+          "delay_frames": 9,
+          "duration_frames": 10,
+          "frames": [
+            22,
+            23
+          ],
+          "crop_rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "colors": [
+            [
+              73,
+              182,
+              255
+            ],
+            [
+              219,
+              255,
+              255
+            ]
+          ],
+          "kill_colors": [
+            [
+              255,
+              182,
+              36
+            ],
+            [
+              255,
+              255,
+              146
+            ]
+          ]
+        },
+        "dual_popup": {
+          "delay_frames": 9,
+          "offset_x": 6,
+          "offset_y": 0
+        }
+      }
     }
-  ],
-  "excluded_skills": []
+  ]
 }

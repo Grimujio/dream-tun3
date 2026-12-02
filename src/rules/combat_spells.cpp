@@ -4,13 +4,12 @@
 
 namespace tt {
 unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
-                                           const CharacterCombatData* defender) const {
-    if(!element)return 0;
-    unsigned group=target.type;
-    if(!caster.ally)group=defender&&defender->equipment[3]?equipment(defender->equipment[3]).element:0;
-    if(!group)return 0;
-    if(element>5||group>5)throw std::runtime_error("Spell element out of range");
-    return catalog->elementalDefense.at(group-1).at(element-1);
+                                           const CharacterCombatData*) const {
+    // Only enemies carry an element; party members have none, whoever casts.
+    (void)caster;
+    if(!element||target.ally||!target.type)return 0;
+    if(element>5||target.type>5)throw std::runtime_error("Spell element out of range");
+    return catalog->elementalDefense.at(element-1).at(target.type-1);
 }
 
 uint64_t OriginalCombatRules::elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,

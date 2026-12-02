@@ -31,11 +31,12 @@ enum class GrowthShape {Erf,Exponential,Logarithm,Square,Arctangent,HyperbolicTa
 struct CharacterStatGrowth {
     uint64_t atLevelOne=0,atLevelFifteen=0;
     double initialSlope=0,acceleration=0,slopeAtFifteen=0,widthAfterFifteen=0,widthAfterMiddle=0;
-    double growthAfterFifteen=0,growthAfterMiddle=0,growthAfterSixtyFive=0;
+    double growthAfterFifteen=0,growthAfterMiddle=0,growthAfterTail=0;
 };
 struct CharacterGrowthCurve {
     GrowthShape shape{};
     unsigned middleLevel=0;
+    unsigned tailStartLevel=0;
     double tailWidth=0;
     std::array<CharacterStatGrowth,6> stats{};
     CharacterAttributes at(uint64_t level) const;

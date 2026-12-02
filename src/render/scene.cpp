@@ -10,7 +10,7 @@ static int be16(const std::vector<uint8_t>& b,size_t i){return b.at(i)*256+b.at(
 void Scene::load(const ResourceBundle& resources,const std::string& directory) {
     const auto invalid=[&](const char* message){return ResourceError("Scene "+directory+" in "+resources.identity()+": "+message);};
     const auto asset=[&](const char* name){return bytes(resources,directory+"/"+name);};
-    Scene next;auto meta=asset("metadata.bin");if(meta.size()!=16)throw invalid("Bad metadata");
+    Scene next;auto meta=asset("metadata.bin");if(meta.size()!=12)throw invalid("Bad metadata");
     next.width=meta[0];next.height=meta[1];next.entryX=be16(meta,6);next.entryY=be16(meta,8);
     next.layout=asset("layout.bin");next.attributes=asset("attributes.bin");next.tiles=asset("tiles.bin");next.blocks=asset("blocks.bin");next.palette=asset("palette.bin");
     size_t count=size_t(next.width)*next.height;

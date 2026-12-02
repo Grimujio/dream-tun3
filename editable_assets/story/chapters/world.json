@@ -63232,7 +63232,7 @@
   "rewards": {
     "rewards_000": {
       "kind": "cash",
-      "id": 3
+      "amount": 1000
     },
     "rewards_001": {
       "kind": "item",
@@ -63256,7 +63256,7 @@
     },
     "rewards_006": {
       "kind": "cash",
-      "id": 2
+      "amount": 500
     },
     "rewards_007": {
       "kind": "tactic",
@@ -63296,7 +63296,7 @@
     },
     "rewards_016": {
       "kind": "cash",
-      "id": 4
+      "amount": 2000
     },
     "rewards_017": {
       "kind": "tactic",
@@ -63444,7 +63444,7 @@
     },
     "rewards_053": {
       "kind": "cash",
-      "id": 5
+      "amount": 5000
     },
     "rewards_054": {
       "kind": "tactic",
@@ -63784,7 +63784,7 @@
     },
     "rewards_138": {
       "kind": "cash",
-      "id": 6
+      "amount": 10000
     },
     "rewards_139": {
       "kind": "key",
@@ -64151,29 +64151,6 @@
     "role_layouts": {},
     "retained_party_members": [
       8
-    ],
-    "reaction_prefix_templates": [
-      {
-        "x": 0,
-        "y": -8,
-        "width": 16,
-        "height": 8,
-        "attribute": 50432
-      },
-      {
-        "x": 0,
-        "y": -8,
-        "width": 16,
-        "height": 16,
-        "attribute": 50434
-      },
-      {
-        "x": 0,
-        "y": -8,
-        "width": 16,
-        "height": 16,
-        "attribute": 50438
-      }
     ],
     "falling_effect_delays": [
       20,

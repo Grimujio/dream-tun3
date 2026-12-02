@@ -40,7 +40,7 @@ def prepare(source, route):
     scene['attributes'] = [[0] * scene['width'] for _ in range(scene['height'])]
     scene['attributes'][2][5] = 80
     scene['attributes'][3][4] = 80
-    scene['entry'].update(x=128, y=32, direction=1, pose=4)
+    scene['entry'].update(x=128, y=32, direction='south')
     write(scene_path, scene)
 
     # A normal interaction on the existing starting map enters the new scene.

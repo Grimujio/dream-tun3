@@ -1,4 +1,4 @@
-"""Validate and compile unified items, shops, crafting recipes, drops, and first-win rewards."""
+"""Validate and compile unified items, shops and crafting recipes."""
 import copy
 import json
 from unicode_font import register
@@ -111,7 +111,7 @@ def compile_items(source, skills_doc, font):
         else:
             required = {'id', 'name', 'description', 'type', 'price', 'sell_price',
                         'attack', 'defense', 'intelligence', 'speed',
-                        'hit_rate', 'critical_rate', 'element', 'period_reduction'}
+                        'hit_rate', 'critical_rate', 'period_reduction'}
             allowed = required | {'passive'}
             if not required.issubset(entry) or not set(entry).issubset(allowed):
                 raise ValueError(f'{location}: invalid equipment fields')
@@ -127,7 +127,6 @@ def compile_items(source, skills_doc, font):
             else:
                 if hit_rate != 0 or critical_rate != 0:
                     raise ValueError(f'{location}: non-weapon must have hit_rate=0 and critical_rate=0')
-            integer(entry['element'], 0, 5, f'{location}/element')
             integer(entry['period_reduction'], 0, 255, f'{location}/period_reduction')
             if 'passive' in entry:
                 passive = entry['passive']
@@ -179,29 +178,42 @@ def compile_shops(source, items_by_id):
 def compile_economy(source, files):
     path = source / 'economy' / 'economy.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    if set(data) != {'schema', 'recipes', 'drops', 'first_wins'} or type(data['schema']) is not int or data['schema'] != 1:
+    if set(data) != {'schema', 'recipes'} or type(data['schema']) is not int or data['schema'] != 1:
         raise ValueError('economy/economy.json: invalid schema')
     inventory = json.loads(files['original_inventory.json'])
-    enemies_doc = json.loads(files['enemies.json'])
+    if set(inventory) != {'schema', 'treasures'} or inventory['schema'] != 2 or set(inventory['treasures']) != {'objects'}:
+        raise ValueError('original_inventory.json: expected schema 2 with treasure objects')
     skills_doc = json.loads(files['skills.json'])
     font = json.loads(files['font_glyphs.json'])
 
     items_doc, items_by_id, inherited_mounts = compile_items(source, skills_doc, font)
     shops_doc = compile_shops(source, items_by_id)
 
-    treasure_kinds = {'inventory_item': 'item', 'cash_table': 'cash', 'tactic': 'tactic', 'key': 'key'}
-    for treasure in inventory['treasures']['objects']:
-        if 'reward_kind' in treasure:
-            kind = treasure_kinds[treasure.pop('reward_kind')]
-            reward = {'kind': kind, 'id': treasure.pop('reward_id')}
-            if kind == 'cash':
-                reward['amount'] = treasure.pop('cash_amount')
-            treasure.pop('argument', None)
-            treasure['reward'] = reward
-    inventory['schema'] = 4
-    inventory.pop('resource_item_ids', None)
-
-    enemies = {row['id'] for row in enemies_doc['enemies']}
+    # A treasure is a map cell with one collection flag and the reward it grants.
+    from event_rewards import encode_reward
+    learnable = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
+    flags = set()
+    for index, treasure in enumerate(inventory['treasures']['objects']):
+        at = f'original_inventory.json/treasures/objects/{index}'
+        if not isinstance(treasure, dict) or not {'map', 'cell', 'flag', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'flag', 'reward'}:
+            raise ValueError(f'{at}: expected map, cell, optional x/y, flag and reward')
+        integer(treasure['map'], 0, 65535, f'{at}/map')
+        integer(treasure['cell'], 0, 65535, f'{at}/cell')
+        if integer(treasure['flag'], 0, 43 * 32 - 1, f'{at}/flag') in flags:
+            raise ValueError(f'{at}/flag: collection flag is used twice')
+        flags.add(treasure['flag'])
+        if ('x' in treasure) != ('y' in treasure):
+            raise ValueError(f'{at}: a treasure position needs both x and y')
+        for axis in ('x', 'y'):
+            if axis in treasure and integer(treasure[axis], 0, 65535, f'{at}/{axis}') == 65280:
+                raise ValueError(f'{at}/{axis}: 65280 is the absent-position marker; omit x and y instead')
+        reward = treasure['reward']
+        encoded = encode_reward(reward)
+        if encoded['kind'] == 'item' and encoded['id'] not in items_by_id:
+            raise ValueError(f'{at}/reward: unknown item')
+        if encoded['kind'] == 'tactic' and encoded['id'] not in learnable:
+            raise ValueError(f'{at}/reward: unknown or non-learnable tactic')
+    inventory['schema'] = 5
 
     def amount(row, location):
         if set(row) != {'item', 'quantity'}:
@@ -260,37 +272,6 @@ def compile_economy(source, files):
 
     for item in dependencies:
         visit(item)
-
-    if not isinstance(data['drops'], list):
-        raise ValueError('Invalid drop list')
-    seen = set()
-    for table in data['drops']:
-        if set(table) != {'enemy', 'entries'}:
-            raise ValueError('Invalid drop table fields')
-        integer(table['enemy'], 1, 65535, 'drop enemy')
-        if table['enemy'] not in enemies or table['enemy'] in seen:
-            raise ValueError('Unknown or duplicate drop enemy')
-        seen.add(table['enemy'])
-        if not isinstance(table['entries'], list) or not table['entries']:
-            raise ValueError('Empty drop entries')
-        total = 0
-        for entry in table['entries']:
-            if set(entry) != {'item', 'quantity', 'chance'}:
-                raise ValueError('Invalid drop entry')
-            amount({key: entry[key] for key in ('item', 'quantity')}, 'drop')
-            total += integer(entry['chance'], 1, 10000, 'drop chance')
-        if total > 10000:
-            raise ValueError('Mutually exclusive drop probabilities exceed 100%')
-
-    first_wins = set()
-    for row in data['first_wins']:
-        if set(row) != {'enemy', 'item', 'quantity'}:
-            raise ValueError('Invalid first-win reward')
-        enemy = integer(row['enemy'], 1, 65535, 'first-win enemy')
-        if enemy not in enemies or enemy in first_wins:
-            raise ValueError('Unknown or duplicate first-win enemy')
-        first_wins.add(enemy)
-        amount({'item': row['item'], 'quantity': row['quantity']}, 'first-win reward')
 
     data['labels'] = {
         name: [register(char, font['glyphs'], 'economy/' + name) for char in text]

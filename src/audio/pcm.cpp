@@ -20,7 +20,7 @@ OriginalPcm::OriginalPcm(const ResourceBundle& resources){
                 throw std::runtime_error("Sample "+std::to_string(id)+": invalid asset path");
             const auto length=bounded(entry.at("length"),65535);
             const auto delay=bounded(entry.at("delay"),255);
-            if(entry.at("id")!=id||!length||!delay||bounded(entry.at("next_code"),255))
+            if(entry.at("id")!=id||!length||!delay)
                 throw std::runtime_error("Sample "+std::to_string(id)+": invalid descriptor");
             const auto& data=resources.bytes(path.generic_u8string());
             if(data.size()!=length)

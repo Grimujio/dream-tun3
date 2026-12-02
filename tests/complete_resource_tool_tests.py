@@ -48,7 +48,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertNotIn('original_combat.json',self.files)
   self.assertNotIn('campaign.json',self.files)
   rules=json.loads(self.files['combat_rules.json'])
-  self.assertEqual(rules['schema'],1)
+  self.assertEqual(rules['schema'],2)
   self.assertEqual(rules['effect_chance']['base_percent'],50)
   enemies=json.loads(self.files['enemies.json'])
   self.assertEqual(enemies['schema'],1)
@@ -66,7 +66,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertEqual(len(skills[1]['name_glyphs']),4)
 
  def test_missing_reference_rejected_with_location(self):
-  files=dict(self.files);del files['assets/credits/staff-tiles.bin']
+  files=dict(self.files);del files['assets/credits/sprites.rgba']
   with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)
 
  def test_static_boundary_rejects_duplicate_keys_and_fields(self):
@@ -77,9 +77,9 @@ class CompleteResourceTests(unittest.TestCase):
   registry=json.loads(files['character_packages.json'])
   valid_registry=copy.deepcopy(registry)
   definition_name=registry['characters'][0]['definition_file']
-  definition=json.loads(files[definition_name]);definition['growth']['parameters_by_stat'][0]['T2']=0
+  definition=json.loads(files[definition_name]);definition['growth']['stats']['hp']['width_after_15']=0
   files[definition_name]=builder.encode_json(definition)
-  with self.assertRaisesRegex(ValueError,'Invalid V13 growth parameter'):builder.validate_static_content(files)
+  with self.assertRaisesRegex(ValueError,'Invalid growth parameter'):builder.validate_static_content(files)
   files[definition_name]=self.files[definition_name]
   registry['characters'][1]['id']=registry['characters'][0]['id']
   files['character_packages.json']=builder.encode_json(registry)

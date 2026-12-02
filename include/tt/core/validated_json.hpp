@@ -14,6 +14,11 @@ inline uint64_t bounded(const Json& value,uint64_t maximum){
        || value.get<uint64_t>()>maximum)throw InvalidValue("JSON number outside supported range");
     return value.get<uint64_t>();
 }
+inline uint64_t positive(const Json& value,uint64_t maximum){
+    const auto result=bounded(value,maximum);
+    if(!result)throw InvalidValue("JSON number must be positive");
+    return result;
+}
 inline void fields(const Json& object,const std::set<std::string>& expected){
     if(!object.is_object() || object.size()!=expected.size())throw InvalidValue("JSON fields mismatch");
     for(const auto& entry:object.items())

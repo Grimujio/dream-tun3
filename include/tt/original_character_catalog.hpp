@@ -5,11 +5,14 @@
 
 namespace tt {
 struct Content;
+// A battle trait the character owns once it reaches minLevel.
+struct CharacterTrait {uint16_t id=0;uint64_t minLevel=1;};
 struct OriginalCharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
     std::string presentation;
     std::vector<std::string> weaponTypes;
     std::vector<unsigned> excludedSkills;
+    std::vector<CharacterTrait> traits;
     OriginalCharacter initial;
     CharacterGrowthCurve growth;
     std::vector<CharacterSpecialTier> specialProgression;

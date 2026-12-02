@@ -3,7 +3,6 @@
   "entries": [
     {
       "name": "source/world/jumps/actor_01.bin",
-      "sha256": "e292fbbaae011c259d7c874714c4410c4a8ec654b0a8904b122945e37ebcdad6",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_01.png",
       "tiles": 16,
@@ -11,7 +10,6 @@
     },
     {
       "name": "source/world/jumps/actor_02.bin",
-      "sha256": "666df90528dfa928d63a98cd27abf2b157dbf616e14078076f350e954bf42ef9",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_02.png",
       "tiles": 16,
@@ -19,7 +17,6 @@
     },
     {
       "name": "source/world/jumps/actor_03.bin",
-      "sha256": "d0f5e3331cf26339f0d34becd45ee3ab1c48a7ead68e02f504725f88a54b7ea4",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_03.png",
       "tiles": 16,
@@ -27,7 +24,6 @@
     },
     {
       "name": "source/world/jumps/actor_04.bin",
-      "sha256": "6a5db8f0c76470b340aca33219ba249a84380db5d15c7cb0d18d61629866f23f",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_04.png",
       "tiles": 16,
@@ -35,7 +31,6 @@
     },
     {
       "name": "source/world/jumps/actor_05.bin",
-      "sha256": "4c4097f06aa0b76284712574ef9bcf0bd4e4feb3dd6ea59b1cab17d923ff2057",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_05.png",
       "tiles": 16,
@@ -43,7 +38,6 @@
     },
     {
       "name": "source/world/jumps/actor_06.bin",
-      "sha256": "b0f1359763a4bee682e590de760079fb5504517e4538d95cee733a0d219bef47",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_06.png",
       "tiles": 16,
@@ -51,159 +45,13 @@
     },
     {
       "name": "source/world/jumps/actor_07.bin",
-      "sha256": "a6f6f42d56b59cb3092565bf910ec72ccd9984dd73db12f1ca62e99fb1f30c28",
       "codec": "packed4bpp",
       "source": "world_jumps/actor_07.png",
       "tiles": 16,
       "columns": 16
     },
     {
-      "name": "assets/decorations/0632E8.bin",
-      "sha256": "0fd3626a4862e8a42a539e31b01ecfa1d3384bb2815cbb8c8424527dbae340a2",
-      "codec": "packed4bpp",
-      "source": "decorations/0632E8.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/0634EA.bin",
-      "sha256": "acdc41e6e4ff5821db4d89d430e31690ad0dd54bf4a2d186f5aa2a82d2e22891",
-      "codec": "packed4bpp",
-      "source": "decorations/0634EA.png",
-      "tiles": 18,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/06372C.bin",
-      "sha256": "aabc4efdf003bed18a6426fb9ddb600977c8e773487eda8b3a31ded5e10a27c2",
-      "codec": "packed4bpp",
-      "source": "decorations/06372C.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/06392E.bin",
-      "sha256": "8b3bd5427d957786d47d7f90172cc6a71d14dc96274c0ccda08cc7ca9c08d276",
-      "codec": "packed4bpp",
-      "source": "decorations/06392E.png",
-      "tiles": 26,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/063C70.bin",
-      "sha256": "93088b8d6d7323c699bed9990ca6140dcb4a108dc437a80e2ecd6250d134262d",
-      "codec": "packed4bpp",
-      "source": "decorations/063C70.png",
-      "tiles": 48,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/064272.bin",
-      "sha256": "6d6fbd9bb34e3db8b08b9c866577b54db8e98f7c8bee7304ccbb8e4f6b5b08e4",
-      "codec": "packed4bpp",
-      "source": "decorations/064272.png",
-      "tiles": 68,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/064AF4.bin",
-      "sha256": "95ae7f01992ce737b9764eb33f0d33647e5cc50ba10972a6d34863ab0d713122",
-      "codec": "packed4bpp",
-      "source": "decorations/064AF4.png",
-      "tiles": 24,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/064DF6.bin",
-      "sha256": "b929ff1e0c26a2d91e5ad93923ec8b829b0b8ae743d1072621a28c698929dbe1",
-      "codec": "packed4bpp",
-      "source": "decorations/064DF6.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/064FF8.bin",
-      "sha256": "3ae8c18033aff01adfeadd7b89b89a19b252b62773ea7a803166e99e2f33c3f7",
-      "codec": "packed4bpp",
-      "source": "decorations/064FF8.png",
-      "tiles": 48,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/0655FA.bin",
-      "sha256": "1980b34393b568c0566015118f7cd013b8dfadc195b1629f4007c9e47171c688",
-      "codec": "packed4bpp",
-      "source": "decorations/0655FA.png",
-      "tiles": 105,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/06631C.bin",
-      "sha256": "77244088e383528c6a2fc76cc1d732d5f7b7baec8aea3db158a833e9e8c176c8",
-      "codec": "packed4bpp",
-      "source": "decorations/06631C.png",
-      "tiles": 8,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/06641E.bin",
-      "sha256": "1323bd428593023c5604590d0d2356ea3dbb7e693152cd70c679398ed8dcbc11",
-      "codec": "packed4bpp",
-      "source": "decorations/06641E.png",
-      "tiles": 14,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/0665E0.bin",
-      "sha256": "69ae7f4242ec9842b1cc9f10a0e1be74c79fe15721354589004c1dc5e4fa8077",
-      "codec": "packed4bpp",
-      "source": "decorations/0665E0.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/0667E2.bin",
-      "sha256": "aecd5dc0bc36a14081559e80f6a3425d2196f0a6d1882fc110bd997c8c91dd2e",
-      "codec": "packed4bpp",
-      "source": "decorations/0667E2.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/0669E4.bin",
-      "sha256": "dfe56de11c69bb62e3e5fa6c7a6df0bbfd503def9d937c867f9802a75bcaf06d",
-      "codec": "packed4bpp",
-      "source": "decorations/0669E4.png",
-      "tiles": 16,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/066BE6.bin",
-      "sha256": "31e8dee4ba9556bdae1f7fd6df2056fde7961f9e4d32e61547872002d7a8d5f7",
-      "codec": "packed4bpp",
-      "source": "decorations/066BE6.png",
-      "tiles": 52,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/067268.bin",
-      "sha256": "cd360ae7a4f2f4127736e71de12f11759fe8db21f3c563d04b6e524aa6b2b655",
-      "codec": "packed4bpp",
-      "source": "decorations/067268.png",
-      "tiles": 54,
-      "columns": 16
-    },
-    {
-      "name": "assets/decorations/06792A.bin",
-      "sha256": "0d9fe5d354f168951bf87988cb64e40fe5b054379418c7eeb4f5a08b7331952c",
-      "codec": "packed4bpp",
-      "source": "decorations/06792A.png",
-      "tiles": 32,
-      "columns": 16
-    },
-    {
       "name": "assets/dialogue_choice.bin",
-      "sha256": "1109ecdf7c5c7cf7b0f39907b1574a0f1b8fc6c54d76af57360aa496d21227d6",
       "codec": "packed4bpp",
       "source": "dialogue_choice.png",
       "tiles": 4,
@@ -211,27 +59,13 @@
     },
     {
       "name": "assets/dialogue_frame.bin",
-      "sha256": "ed19ca929286b2bbf0d3deef715b9542d73e651fe2719d741f63d5ed5148540a",
       "codec": "packed4bpp",
       "source": "dialogue_frame.png",
       "tiles": 8,
       "columns": 16
     },
     {
-      "name": "assets/effects/14.bin",
-      "sha256": "e5422c333549fe16ec0e73adaa0bb0f890df0c385fe4c01654b9fe3ba60f069b",
-      "codec": "overlay",
-      "source": "effects/14.json"
-    },
-    {
-      "name": "assets/effects/17.bin",
-      "sha256": "0f7c48a93481096e8586810c8168ade9902a83e3257898deb13f6ddf87048278",
-      "codec": "overlay",
-      "source": "effects/17.json"
-    },
-    {
       "name": "assets/field/0008.bin",
-      "sha256": "479b636ab5f23c886393667cf3db0cf82adc1bc3e5bb3c14814e754be937ca8b",
       "codec": "packed4bpp",
       "source": "field/0008.png",
       "tiles": 144,
@@ -239,7 +73,6 @@
     },
     {
       "name": "assets/field/0009.bin",
-      "sha256": "691ccec9f4129c2635c139ba6e751642aaeddfff8b119deb5fedc8569fc28ac8",
       "codec": "packed4bpp",
       "source": "field/0009.png",
       "tiles": 144,
@@ -247,7 +80,6 @@
     },
     {
       "name": "assets/field/000A.bin",
-      "sha256": "06ef2fe1c7a0ac971fa671996d89b0668dff7ea28f01ae26027e9418a632b5a5",
       "codec": "packed4bpp",
       "source": "field/000A.png",
       "tiles": 144,
@@ -255,7 +87,6 @@
     },
     {
       "name": "assets/field/0012.bin",
-      "sha256": "4a13fcec0114e9252195adc8028767e0ec480a0640ac489bc267fdcb65b4eeda",
       "codec": "packed4bpp",
       "source": "field/0012.png",
       "tiles": 144,
@@ -263,7 +94,6 @@
     },
     {
       "name": "assets/field/0014.bin",
-      "sha256": "1ccc7643f92924a98591a6cb91c8e12d7cfb05568b7bfd39eea911e474fa3cec",
       "codec": "packed4bpp",
       "source": "field/0014.png",
       "tiles": 144,
@@ -271,7 +101,6 @@
     },
     {
       "name": "assets/field/0015.bin",
-      "sha256": "744923249c8ac0cb2239ed9d14734a6ac5b12363f52a35ce62c7327a339b96a4",
       "codec": "packed4bpp",
       "source": "field/0015.png",
       "tiles": 144,
@@ -279,7 +108,6 @@
     },
     {
       "name": "assets/field/0016.bin",
-      "sha256": "a978536384d8e656de7db5be347bf716547a555758436a68b495501706ed3ab6",
       "codec": "packed4bpp",
       "source": "field/0016.png",
       "tiles": 144,
@@ -287,7 +115,6 @@
     },
     {
       "name": "assets/field/0024.bin",
-      "sha256": "6fa31c40821cb06285b1f5e8612f9a81bc88fdaa7161f0ed38b433407fe27b72",
       "codec": "packed4bpp",
       "source": "field/0024.png",
       "tiles": 144,
@@ -295,7 +122,6 @@
     },
     {
       "name": "assets/field/0025.bin",
-      "sha256": "0f6ba90f5b592e2b6231cc8474cc0222c861c28bad6464f72e543e1c8c41b12b",
       "codec": "packed4bpp",
       "source": "field/0025.png",
       "tiles": 144,
@@ -303,7 +129,6 @@
     },
     {
       "name": "assets/field/0026.bin",
-      "sha256": "59efabce90c0889e20f729407f4abd05f4000d60bbcb2fcab75fc1786339d539",
       "codec": "packed4bpp",
       "source": "field/0026.png",
       "tiles": 144,
@@ -311,7 +136,6 @@
     },
     {
       "name": "assets/field/0027.bin",
-      "sha256": "0d3d3e99bffc407e5ad25d8107218cafc47a6032ad8b796d79f95da5fc2a41e9",
       "codec": "packed4bpp",
       "source": "field/0027.png",
       "tiles": 144,
@@ -319,7 +143,6 @@
     },
     {
       "name": "assets/field/0028.bin",
-      "sha256": "a46b61c88432da5395583d11beded44c7c5d67ad36af79aec5d21da128d0ea62",
       "codec": "packed4bpp",
       "source": "field/0028.png",
       "tiles": 144,
@@ -327,7 +150,6 @@
     },
     {
       "name": "assets/field/0029.bin",
-      "sha256": "d16407cca239c6b262507ca68e99a6c8e58b59e7bea93d1dfad67820bb9eb3bc",
       "codec": "packed4bpp",
       "source": "field/0029.png",
       "tiles": 144,
@@ -335,7 +157,6 @@
     },
     {
       "name": "assets/field/002E.bin",
-      "sha256": "f1f061fc6687f854b2677cf3d8e9621ff59675335c5538182c53d7b0870f73d2",
       "codec": "packed4bpp",
       "source": "field/002E.png",
       "tiles": 144,
@@ -343,7 +164,6 @@
     },
     {
       "name": "assets/field/002F.bin",
-      "sha256": "de263f7f54231babf6f409132a6a16c3631a935ee5e4b96d78bb0c60b7d5ebbc",
       "codec": "packed4bpp",
       "source": "field/002F.png",
       "tiles": 144,
@@ -351,22 +171,10 @@
     },
     {
       "name": "assets/field/0030.bin",
-      "sha256": "f4ce0a3d30e26a6368f2f332318cdf5078b3946b3ab7226ce7a578681d27570d",
       "codec": "packed4bpp",
       "source": "field/0030.png",
       "tiles": 144,
       "columns": 16
-    },
-    {
-      "name": "assets/reaction.bin",
-      "sha256": "18681bfb6bb50018d4fd3e4511855160ce4328724b94d2f575cc9d9b5e46ea26",
-      "codec": "reaction",
-      "source": "reaction.json"
-    },
-    {
-      "name": "assets/scenes/2000_2000",
-      "codec": "scene",
-      "source": "scenes/2000_2000"
     }
   ]
 }

@@ -4,13 +4,13 @@
 #include <stdexcept>
 namespace tt {
 OriginalCredits::OriginalCredits(const Content& content):definitions(ResourceBundle(content).json("original_credits.json")){
-    if(definitions.at("schema")!=1||definitions.at("cards").size()!=7)throw std::runtime_error("Invalid credits resource");
-    const ResourceBundle resources(content);
-    for(const auto& file:definitions.at("files")){
-        const auto name=file.at("file").get<std::string>();unsigned size=file.at("bytes");if(!size||size>65536)throw std::runtime_error("Invalid credit asset length");
-        const auto raw=resources.bytes(name);if(raw.size()!=size)throw std::runtime_error("Credit asset length mismatch");
-        auto& bytes=assets[name];bytes.assign(raw.begin(),raw.end());
-    }
+    if(definitions.at("schema")!=2||definitions.at("cards").size()!=7||!definitions.at("ending").at("palette").is_array()
+       ||!definitions.at("palette").is_array()||definitions.at("palette").size()!=32||definitions.at("ending").at("palette").size()!=16)
+        throw std::runtime_error("Invalid credits resource");
+    sprites.emplace(*content.characterResources(),definitions.at("sprites").get<std::string>());
+    for(const auto& name:definitions.at("cards"))if(!sprites->document().at("frames").contains(name.get<std::string>()))throw std::runtime_error("Missing credits card image");
+    if(!sprites->document().at("frames").contains(definitions.at("background").get<std::string>())
+       ||!sprites->document().at("frames").contains(definitions.at("ending").at("image").get<std::string>()))throw std::runtime_error("Missing credits image");
 }
 void OriginalCredits::reset(){active=terminal=false;phase=0;card=-1;age=steps=0;palette.fill(0);target.fill(0);}
 void OriginalCredits::begin(){reset();active=true;phase=1;for(unsigned i=0;i<32;++i)target[i+32]=definitions.at("palette").at(i);}
@@ -47,15 +47,19 @@ std::vector<uint32_t> OriginalCredits::render() const {
     std::vector<uint32_t> pixels(320*224,0);
     auto color=[&](unsigned index){unsigned word=palette.at(index);auto expand=[](unsigned n){return (n<<5)|(n<<2)|(n>>1);};return uint32_t((expand((word>>1)&7)<<16)|(expand((word>>5)&7)<<8)|expand((word>>9)&7));};
     std::fill(pixels.begin(),pixels.end(),color(0));
-    auto draw=[&](const Json& layout,const std::vector<uint8_t>& tiles){
-        const auto& cells=assets.at(layout.at("file").get<std::string>());unsigned width=layout.at("width"),height=layout.at("height"),left=layout.at("x").get<unsigned>()*8,top=layout.at("y").get<unsigned>()*8;
-        if(cells.size()!=width*height*2||tiles.size()%32)throw std::runtime_error("Invalid credit layer");
-        for(unsigned cy=0;cy<height;++cy)for(unsigned cx=0;cx<width;++cx){size_t at=(cy*width+cx)*2;unsigned attr=cells.at(at)*256+cells.at(at+1),tile=attr&2047;if(!tile)continue;if(tile*32>tiles.size())throw std::runtime_error("Credit tile outside bank");
-            for(unsigned y=0;y<8;++y)for(unsigned x=0;x<8;++x){unsigned px=left+cx*8+x,py=top+cy*8+y;if(px>=320||py>=224)continue;unsigned sx=attr&0x800?7-x:x,sy=attr&0x1000?7-y:y,value=tiles.at((tile-1)*32+sy*4+sx/2);value=sx&1?value&15:value>>4;if(value)pixels[py*320+px]=color(((attr>>13)&3)*16+value);}
+    std::vector<uint32_t> colors(64);for(unsigned i=0;i<64;++i)colors[i]=color(i);
+    auto draw=[&](const std::string& image){
+        for(const auto& part:sprites->frame(image).at("parts")){
+            const unsigned width=part.at("width"),height=part.at("height");
+            const int left=part.at("x"),top=part.at("y");
+            for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
+                const int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;
+                if(sprites->rgba(part,x,y)>>24)pixels[size_t(py)*320+size_t(px)]=sprites->color(part,x,y,colors);
+            }
         }
     };
-    if(terminal){const auto& ending=definitions.at("ending");draw(ending.at("layout"),assets.at(ending.at("tiles").get<std::string>()));}
-    else{const auto& tiles=assets.at(definitions.at("tiles").get<std::string>());draw(definitions.at("background"),tiles);if(card>=0)draw(definitions.at("cards").at(unsigned(card)),tiles);}
+    if(terminal)draw(definitions.at("ending").at("image").get<std::string>());
+    else{draw(definitions.at("background").get<std::string>());if(card>=0)draw(definitions.at("cards").at(unsigned(card)).get<std::string>());}
     return pixels;
 }
 Json OriginalCredits::snapshot() const {if(!active)return {{"active",false}};return {{"active",active},{"terminal",terminal},{"phase",phase},{"card",card},{"palette",palette}};}

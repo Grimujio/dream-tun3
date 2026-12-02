@@ -9,12 +9,17 @@ namespace tt {
 namespace {
 uint32_t rgb(unsigned c){auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};return (expand((c>>1)&7)<<16)|(expand((c>>5)&7)<<8)|expand((c>>9)&7);}
 int byteSigned(unsigned n){return int(int8_t(uint8_t(n)));}
+const char* elementName(unsigned element){
+    static const char* const names[]{"none","ice","earth","thunder","wind","fire"};
+    if(element>=6)throw std::runtime_error("Elemental type out of range");
+    return names[element];
+}
 }
 OriginalBattleView::OriginalBattleView(const Content& c)
     :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c.characterResources()),
      overlays(definitions.at("presentation")){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
-    if(definitions.at("schema")!=4)throw std::runtime_error("Invalid battle art schema");
+    if(definitions.at("schema")!=5)throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
     // The presentation document retains its original layout and animation data.
     const ResourceBundle bundle(c);
@@ -96,12 +101,43 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     }
     sharedPartyBase=colors.get<std::vector<uint16_t>>();
     sharedPartyPalette=sharedPartyBase;
-    for(const auto& enemy:definitions.at("enemies")){
-        if(!enemy.contains("sprite"))continue;
-        const std::string library=enemy.at("sprite");
-        if(!characterBanks.count(library))
-            characterBanks.emplace(library,SpriteBank(*characterResources,library));
+    for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
+    defaultTargetShake=definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>();
+    for(unsigned i=0;i<4;++i)enemyKoColors[i]=definitions.at("presentation").at("enemy_ko_colors").at(i);
+    uiTilesKey=definitions.at("presentation").at("ui_tiles").get<std::string>();
+    digitTilesKey=definitions.at("presentation").at("digit_tiles").get<std::string>();
+    for(const auto& item:definitions.at("summon_forms").items()){
+        std::array<uint16_t,13> pal{};
+        for(unsigned i=0;i<13;++i)pal[i]=item.value().at("palette").at(i);
+        summonFormPalettes.emplace(unsigned(std::stoul(item.key())),pal);
     }
+    battleBackgrounds.reserve(definitions.at("backgrounds").size());
+    for(const auto& bg:definitions.at("backgrounds")){
+        BattleBackground entry{};
+        if(!bg.is_null()){
+            entry.valid=true;
+            for(unsigned i=0;i<16;++i)entry.palette[i]=bg.at("palette").at(i);
+        }
+        battleBackgrounds.push_back(entry);
+    }
+    for(unsigned i=0;i<10;++i)enemyBasePalette[i]=definitions.at("enemy_palette").at(i);
+    for(const auto& item:definitions.at("enemies").items()){
+        const unsigned eid=unsigned(std::stoul(item.key()));
+        EnemyVisual entry{item.value().at("width"),item.value().at("height"),item.value().at("sprite"),false,0,{}};
+        entry.authored=item.value().value("authored",false);
+        entry.paletteOffset=item.value().at("palette_offset");
+        const auto& palette=item.value().at("palette");
+        if(palette.size()+entry.paletteOffset>16)throw std::runtime_error("Enemy palette outside the enemy palette row");
+        entry.palette.resize(palette.size());
+        for(size_t i=0;i<palette.size();++i)entry.palette[i]=palette.at(i);
+        enemyVisuals.emplace(eid,entry);
+        if(!characterBanks.count(entry.sprite))
+            characterBanks.emplace(entry.sprite,SpriteBank(*characterResources,entry.sprite));
+    }
+    effectSpritesLibrary=definitions.at("effect_sprites").get<std::string>();
+    characterBanks.emplace(effectSpritesLibrary,SpriteBank(*characterResources,effectSpritesLibrary));
+    backgroundBank.emplace(*characterResources,definitions.at("background_sprites").get<std::string>());
+    foregroundBank.emplace(*characterResources,definitions.at("foreground_sprites").get<std::string>());
     const auto iconsFile=characterResources->statusIconsFile();
     if(!iconsFile.empty())
         traitStatusBank.emplace(*characterResources,iconsFile);
@@ -124,7 +160,8 @@ void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
 }
 const Json& OriginalBattleView::animation(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
-    return definitions.at(unit.ally?"party":"enemies").at(std::to_string(unit.ally?setup.party.at(slot).id:unit.enemyId)).at(unit.ally?modes.at(slot):"idle");
+    if(!unit.ally)throw std::runtime_error("Enemy pose has no multi-frame animation");
+    return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at(modes.at(slot));
 }
 void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
     const auto& unit=setup.units.at(slot);if(!unit.ally&&name!="idle")throw std::runtime_error("Enemy pose has no imported clip");
@@ -134,11 +171,16 @@ void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::
             if(const auto mem=setup.traitsFor(slot).storedTacticMemory())attackWeaponElement.at(slot)=mem->element;
     }
     modes[slot]=name;standingTicks[slot]=name=="standing"?1:0;
-    frameLibraries[slot]=unit.ally
-        ?characterLibraries.at(setup.party.at(slot).id)
-        :definitions.at("enemies").at(std::to_string(unit.enemyId)).value("sprite",std::string{});
+    frameIndices[slot]=signalCounts[slot]=0;stopped[slot]=false;
+    if(!unit.ally){
+        frameLibraries[slot]=enemyVisuals.at(unit.enemyId).sprite;
+        frameIds[slot]=unit.enemyId;
+        ticks[slot]=255;
+        return;
+    }
+    frameLibraries[slot]=characterLibraries.at(setup.party.at(slot).id);
     const auto& frames=animation(setup,slot).at("frames");if(frames.empty())throw std::runtime_error("Empty combat pose");
-    frameIndices[slot]=signalCounts[slot]=0;stopped[slot]=false;frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
+    frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
 }
 void OriginalBattleView::begin(const CombatSetup& setup){
     end();
@@ -151,23 +193,24 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     std::fill(atlas.begin(),atlas.end(),0);palette={};frameIds={};frameLibraries={};frameIndices={};ticks={};stopped={};signalCounts={};
     bannerKind=-1;currentLoot.reset();offsetX={};offsetY={};flash={};flashWhite={};hurtTicks={};koTicks={};hurtPending={};hurtLanded={};koPending={};recoil={};effects={};modes.fill("idle");
     animPauseTicks={};activeAttackFollowThrough={};activeDash={};guardLeaps={};guardCounterHit={};attackWeaponElement={};
-    const auto& bg=definitions.at("backgrounds").at(setup.kind);if(bg.is_null())throw std::runtime_error("Original battle background unresolved");
-    background=bg.at("map").get<std::vector<uint16_t>>();loadBank(bg.at("tiles"),0x2fb);
-    loadBank(definitions.at("presentation").at("ui_tiles"),0x100);loadBank(definitions.at("presentation").at("digit_tiles"),0x7c0);
+    if(setup.kind>=battleBackgrounds.size()||!battleBackgrounds[setup.kind].valid)throw std::runtime_error("Original battle background unresolved");
+    activeBackgroundKind=setup.kind;
+    backgroundOverrideKey.clear();
+    loadBank(uiTilesKey,0x100);loadBank(digitTilesKey,0x7c0);
     sharedPartyPalette=sharedPartyBase;
-    for(unsigned i=0;i<16;++i){palette[i]=sharedPartyBase[i];palette[16+i]=bg.at("palette").at(i);}
-    for(unsigned i=0;i<10;++i)palette[32+i]=definitions.at("enemy_palette").at(i);
-    for(unsigned i=0;i<setup.clock.enemyCount;++i)if(setup.loadEnemyArt[i]){
-        const auto& entry=definitions.at("enemies").at(std::to_string(setup.units[i+4].enemyId));
-        if(!entry.contains("sprite"))loadBank(entry.at("tiles"),entry.at("tile_base"));
-        unsigned offset=entry.at("palette_offset");
-        for(unsigned j=0;j<entry.at("palette").size();++j)palette.at(32+offset+j)=entry.at("palette").at(j);
+    // Palette rows: party, background, then the enemy row (shared colors, then each enemy's colors).
+    const auto& bgPal=battleBackgrounds[setup.kind].palette;
+    for(unsigned i=0;i<16;++i){palette[i]=sharedPartyBase[i];palette[16+i]=bgPal[i];}
+    for(unsigned i=0;i<10;++i)palette[32+i]=enemyBasePalette[i];
+    for(unsigned i=0;i<setup.clock.enemyCount;++i){
+        const auto& entry=enemyVisuals.at(setup.units[i+4].enemyId);
+        for(size_t j=0;j<entry.palette.size();++j)palette.at(32+entry.paletteOffset+j)=entry.palette[j];
     }
     for(unsigned slot=0;slot<8;++slot)if(setup.units[slot].active)pose(setup,slot,"idle");
 }
 std::array<int,4> OriginalBattleView::bounds(const CombatSetup& setup,unsigned slot)const{
-    const auto& unit=setup.units.at(slot);const auto* enemy=unit.ally?nullptr:&definitions.at("enemies").at(std::to_string(unit.enemyId));
-    return {int(setup.x[slot]),int(setup.y[slot]),unit.ally?32:enemy->at("width").get<int>(),unit.ally?40:enemy->at("height").get<int>()};
+    const auto& unit=setup.units.at(slot);const auto* enemy=unit.ally?nullptr:&enemyVisuals.at(unit.enemyId);
+    return {int(setup.x[slot]),int(setup.y[slot]),unit.ally?32:int(enemy->width),unit.ally?40:int(enemy->height)};
 }
 std::array<int,2> OriginalBattleView::targetCursorPosition(const CombatSetup& setup,unsigned slot)const{
     const auto box=bounds(setup,slot);
@@ -178,10 +221,9 @@ void OriginalBattleView::hurt(const CombatSetup&,unsigned slot,bool landed){hurt
 void OriginalBattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){
     if(!kind||kind>=definitions.at("hits").size())throw std::runtime_error("Unknown hit effect");
     const auto& entry=definitions.at("hits").at(kind);
-    if(!hitLibraries.count(kind))loadBank(entry.at("tiles"),0x41b);
     if(entry.contains("palette"))for(unsigned i=0;i<entry.at("palette").size();++i)palette.at(51+i)=entry.at("palette").at(i);
     auto box=bounds(setup,slot);auto& effect=effects.at(slot);effect={};effect.active=true;effect.kind=kind;
-    if(hitLibraries.count(kind))effect.library=hitLibraries.at(kind);
+    effect.library=hitLibraries.count(kind)?hitLibraries.at(kind):effectSpritesLibrary;
     effect.x=box[0]+offsetX[slot]+byteSigned(unsigned(box[2]/2-entry.at("x").get<int>()));
     effect.y=box[1]+offsetY[slot]+byteSigned(unsigned(box[3]/2-entry.at("y").get<int>()));
     effect.depth=box[1]+offsetY[slot]+((box[3]+1)&255);
@@ -305,7 +347,7 @@ void OriginalBattleView::stepNonBlockingVfx(const CombatSetup& setup){
         auto& ai=afterimages[slot];
         if(ai.active){
             const auto& unit=setup.units[slot];
-            const unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.enemyId)).at("height").get<unsigned>();
+            const unsigned height=unit.ally?40u:enemyVisuals.at(unit.enemyId).height;
             const int x=int(setup.x[slot])+offsetX[slot]+recoil[slot];
             const int y=int(setup.y[slot])+offsetY[slot];
             const int depth=int(uint16_t(y+height));
@@ -628,7 +670,7 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
                 uint16_t elemColor=ob.at("palette").at(0).get<uint16_t>();
                 if(const auto* wrSpec=findTraitSpec(setup,actor,"weapon_recolor")){
                     const auto& ep=wrSpec->at("weapon_recolor").at("element_palettes");
-                    const auto ekey=std::to_string(traitBonusElement);
+                    const auto ekey=elementName(traitBonusElement);
                     if(ep.contains(ekey))elemColor=ep.at(ekey).back().get<uint16_t>();
                 }
                 TransientVfxSpec vfx;
@@ -823,7 +865,7 @@ void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
             }
         }else if(unit.active&&!unit.ailment.has(CombatStatus::Sleep)){
             if(animPauseTicks[slot])--animPauseTicks[slot];
-            else signalCounts[slot]=advanceBattleAnimation(animation(setup,slot),frameIndices[slot],ticks[slot],frameIds[slot],stopped[slot]);
+            else if(unit.ally)signalCounts[slot]=advanceBattleAnimation(animation(setup,slot),frameIndices[slot],ticks[slot],frameIds[slot],stopped[slot]);
         }
         overlays.stepIcon(slot,unit.active&&!unit.outOfFight()?unit.ailment.icon():0);
         auto& effect=effects[slot];if(effect.active){const auto& clip=definitions.at("hits").at(effect.kind).at("animation");if(advanceBattleAnimation(clip,effect.index,effect.ticks,effect.frame,effect.stopped))effect.active=false;}
@@ -850,29 +892,97 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     const auto shake=layer?layer->targetShake.displacement():std::array<int,2>{};
     const bool windowOpen=windowPosition()!=0;
     std::vector<uint32_t> pixels(320*224,0);std::vector<bool> priority(256*224,false),occupied(256*224,false);
+    std::vector<uint32_t> dynamicColors(320,0);
+    for(unsigned i=0;i<sharedPartyPalette.size();++i)dynamicColors[i]=rgb(partyColor(i));
+    for(unsigned i=0;i<64;++i)dynamicColors[256+i]=rgb(palette[i]);
+    const uint32_t backdropRgb=rgb(palette[0]);
+    const uint32_t openingRgb=rgb(palette[1]);
     auto sample=[&](unsigned tile,unsigned x,unsigned y){if(tile>=2048)throw std::runtime_error("Battle tile outside atlas");unsigned byte=atlas.at(tile*32+y*4+x/2);return x&1?byte&15:byte>>4;};
+    const bool bgOverride=!backgroundOverrideKey.empty();
+    const SpriteBank& bgBank=bgOverride?*foregroundBank:*backgroundBank;
+    const Json* bgParts=&bgBank.frame(bgOverride?backgroundOverrideKey:std::to_string(activeBackgroundKind)).at("parts");
+    const Json* fgParts=nullptr;
+    const Json* fgRightParts=nullptr;
+    unsigned fgImgW=0,fgImgH=0;
+    if(layer&&layer->fg.mode==EffectInstance::ForegroundLayer::Mode::Image&&!layer->fg.frameKey.empty()){
+        const auto& image=foregroundBank->frame(layer->fg.frameKey);
+        fgParts=&image.at("parts");
+        fgImgW=image.at("size").at(0);fgImgH=image.at("size").at(1);
+        if(layer->fg.fillRightSolid&&!layer->fg.rightSolidKey.empty())
+            fgRightParts=&foregroundBank->frame(layer->fg.rightSolidKey).at("parts");
+    }
+    // A full-screen image is stored as cropped parts at their anchors; cells that draw over sprites
+    // come first and decide, per pixel, whether the image covers sprites or yields to them.
+    uint32_t layerColor=0;
+    auto layerPixel=[&](const SpriteBank& bank,const Json& parts,int x,int y,bool& over)->bool{
+        for(const auto& part:parts){
+            const int lx=x-part.at("x").get<int>(),ly=y-part.at("y").get<int>();
+            if(lx<0||ly<0||lx>=int(part.at("width").get<unsigned>())||ly>=int(part.at("height").get<unsigned>()))continue;
+            if(bank.rgba(part,lx,ly)>>24){
+                over=part.at("priority").get<bool>();
+                layerColor=bank.color(part,lx,ly,dynamicColors);
+                return true;
+            }
+        }
+        return false;
+    };
     for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){
-        unsigned index=0;
+        uint32_t outRgb=backdropRgb;
         if(y<144&&windowOpen){
             int horizontal=layer&&layer->backgroundScroll.active()&&!(y==0&&layer->targetShake.active())?int(layer->backgroundScroll.values()[y]):shake[0];
             unsigned bx=unsigned(int(x)-horizontal)&511,by=unsigned(int(y)+shake[1]+(layer&&layer->columnScrollActive?layer->backgroundColumns[x/16]:0))&255;if(layer&&layer->backgroundRepeat)bx&=255;
-            unsigned attr=bx<256&&by<144?background.at((by/8)*32+bx/8):0,sx=bx&7,sy=by&7;
-            if(attr&0x800)sx=7-sx;
-            if(attr&0x1000)sy=7-sy;
-            unsigned color=sample(attr&2047,sx,sy);if(color)index=((attr>>13)&3)*16+color;
-            priority[y*256+x]=bool(color&&(attr&0x8000));
-            if(layer&&!layer->foreground.empty()){
+            bool over=false;
+            if(bx<256&&by<144&&layerPixel(bgBank,*bgParts,bx,by,over)){
+                outRgb=layerColor;
+                priority[y*256+x]=over;
+            }
+            if(layer&&layer->fg.active()){
+                const auto& fg=layer->fg;
                 unsigned ax=unsigned(int(x)-layer->foregroundScroll.values()[y]-layer->foregroundWipe[y])&511;
                 unsigned ay=unsigned(int(y)+layer->foregroundVertical)&255;
-                unsigned front=layer->foreground.at((ay/8)*64+ax/8),px=ax&7,py=ay&7;
-                if(front&0x800)px=7-px;
-                if(front&0x1000)py=7-py;
-                unsigned value=sample(front&2047,px,py);
-                if(value&&(!priority[y*256+x]||(front&0x8000))){index=((front>>13)&3)*16+value;priority[y*256+x]=bool(front&0x8000);}
+                if(fg.mode==EffectInstance::ForegroundLayer::Mode::Image){
+                    bool shown=false;
+                    if(fgRightParts&&ax>=256&&ay<144)shown=layerPixel(*foregroundBank,*fgRightParts,ax&7,ay&7,over);
+                    else if(fgParts&&(fg.invertClip?(ax<256&&(ax<fg.clipLeft||ax>=fg.clipRight)):(ax>=fg.clipLeft&&ax<fg.clipRight))){
+                        if(fg.tileRepeat)shown=ay<144&&layerPixel(*foregroundBank,*fgParts,ax%fgImgW,ay%fgImgH,over);
+                        else shown=layerPixel(*foregroundBank,*fgParts,int(ax),int(ay),over);
+                    }
+                    if(shown&&(!priority[y*256+x]||over)){
+                        outRgb=layerColor;
+                        priority[y*256+x]=over;
+                    }
+                }else if(fg.mode==EffectInstance::ForegroundLayer::Mode::SkyRows){
+                    const unsigned row=ay/8;
+                    if(ax<256&&row<32&&!fg.rowKeys[row].empty()
+                       &&layerPixel(*foregroundBank,foregroundBank->frame(fg.rowKeys[row]).at("parts"),int(ax&7),int(ay&7),over)){
+                        outRgb=layerColor;
+                        priority[y*256+x]=true;
+                    }
+                }else if(fg.mode==EffectInstance::ForegroundLayer::Mode::Inspection){
+                    const unsigned front=fg.inspectTextTiles.at((ay/8)*64+ax/8);
+                    if(front){
+                        unsigned px=ax&7,py=ay&7;
+                        if(front&0x800)px=7-px;
+                        if(front&0x1000)py=7-py;
+                        unsigned value=sample(front&2047,px,py);
+                        if(value){outRgb=rgb(palette[((front>>13)&3)*16+value]);priority[y*256+x]=true;}
+                    }
+                    if(ay>=8&&ay<24){
+                        for(const auto& g:fg.inspectGlyphs){
+                            if(ax>=g.x&&ax<g.x+8){
+                                if(layerPixel(*foregroundBank,foregroundBank->frame(g.key).at("parts"),int(ax-g.x),int(ay-8),over)){
+                                    outRgb=layerColor;
+                                    priority[y*256+x]=true;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
             }
         }
-        if(openingActive&&y<144){unsigned scroll=openingLines[y/2],source=(x+(y&1?scroll:0-scroll))&511;if(source<256){index=1;priority[y*256+x]=true;}}
-        pixels[y*320+x+32]=rgb(palette[index]);
+        if(openingActive&&y<144){unsigned scroll=openingLines[y/2],source=(x+(y&1?scroll:0-scroll))&511;if(source<256){outRgb=openingRgb;priority[y*256+x]=true;}}
+        pixels[y*320+x+32]=outRgb;
     }
     if(bannerKind>=0){const auto& banner=definitions.at("presentation").at("banners").at(unsigned(bannerKind));
         unsigned bx=banner.at("x").get<unsigned>()*8,by=banner.at("y").get<unsigned>()*8,w=banner.at("width").get<unsigned>(),h=banner.at("height").get<unsigned>();
@@ -892,22 +1002,17 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     };
     std::vector<Sprite> sprites;
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];bool ghost=koPending[slot]||koTicks[slot];if((!unit.active&&!ghost)||!frameIds[slot]||(layer&&(layer->partyHidden[slot]||(layer->effectCasterHidden&&slot==layer->effectCaster))))continue;unsigned age=koTicks[slot]?49-koTicks[slot]:0;if(koTicks[slot]&&(age>=48||(age>=28&&((((age-28)/2)&1)==0))))continue;
-        const unsigned height=unit.ally?40u:definitions.at("enemies").at(std::to_string(unit.enemyId)).at("height").get<unsigned>();
-        unsigned delta=0;
-        if(frameLibraries[slot].empty()){
-            const auto& frame=definitions.at("frames").at(std::to_string(frameIds[slot]));
-            if(frame.at("group").get<unsigned>())delta=(slot-4)*50+frame.at("tile_offset").get<unsigned>();
-        }
+        const unsigned height=unit.ally?40u:enemyVisuals.at(unit.enemyId).height;
         const int x=int(setup.x[slot])+offsetX[slot]+recoil[slot];
         int y=int(setup.y[slot])+offsetY[slot];
-        if(!unit.ally&&!frameLibraries[slot].empty()){
+        if(!unit.ally&&enemyVisuals.at(unit.enemyId).authored){
             const auto& sprite=characterBanks.at(frameLibraries[slot]).frame(std::to_string(frameIds[slot]));
             const int top=sprite.at("parts").at(0).at("y").get<int>();
             y=std::max(y,128-top);
         }
         int depth=layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(y+height));
         if(guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive)depth=std::max(depth,280);
-        sprites.push_back({frameIds[slot],delta,x,y,depth,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,std::nullopt,flashWhite[slot],bool(layer&&layer->effectTint[slot]),int(slot),false,255,{},frameLibraries[slot]});
+        sprites.push_back({frameIds[slot],0,x,y,depth,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,std::nullopt,flashWhite[slot],bool(layer&&layer->effectTint[slot]),int(slot),false,255,{},frameLibraries[slot]});
         const auto& ai=afterimages[slot];
         if((ai.active||ai.fading)&&!ai.history.empty()){
             const unsigned fadeNum=ai.fading?ai.fadeRemaining:ai.fadeFrames;
@@ -926,8 +1031,15 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     }
     for(unsigned slot=0;slot<8;++slot)for(const auto& popup:overlays.slotPopups(slot)){
         const int popDepth=guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive?std::max(popup.depth,282):popup.depth;
-        sprites.push_back({popup.kind==5?101u:0u,0,int(setup.x[slot])+offsetX[slot]+recoil[slot]+popup.xOffset,
-                           popup.y,popDepth,false,false,0,popup});
+        const int baseX=int(setup.x[slot])+offsetX[slot]+recoil[slot]+popup.xOffset;
+        if(popup.kind==5){
+            sprites.push_back({101u,0,baseX,popup.y,popDepth,false,false,0,popup,false,false,-1,false,255,{},effectSpritesLibrary,"presentation/101"});
+        }else{
+            const auto digits=std::to_string(popup.amount);
+            const int startX=digits.size()>3?std::clamp(baseX,128,384-int(digits.size()*8)):baseX;
+            for(unsigned i=0;i<digits.size();++i)
+                sprites.push_back({0u,0,startX+int(i*8),popup.y,popDepth,false,false,0,popup,false,false,-1,false,255,{},effectSpritesLibrary,"presentation/digit_"+std::string(1,digits[i])});
+        }
     }
     for(unsigned slot=0;slot<8;++slot){
         const auto& unit=setup.units[slot];
@@ -954,13 +1066,19 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         for(size_t idx=0;idx<slotIcons.size();++idx){
             const auto& entry=slotIcons[idx];
             if(entry.key.empty())
-                sprites.push_back({entry.frame,0,startX+int(idx)*18,iconY,iconDepth});
+                sprites.push_back({entry.frame,0,startX+int(idx)*18,iconY,iconDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},effectSpritesLibrary,"presentation/"+std::to_string(entry.frame)});
             else
                 sprites.push_back({0,0,startX+int(idx)*18,iconY,iconDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},"__trait_status_icons__",entry.key});
         }
     }
-    for(unsigned slot=0;slot<8;++slot){const auto& effect=effects[slot];if(effect.active){const int effDepth=guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive?std::max(effect.depth,281):effect.depth;sprites.push_back({effect.frame,0,effect.x,effect.y,effDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},effect.library});}}
-    if(layer)for(const auto& particle:layer->particles)if(particle.frame&&!particle.delay&&!particle.hidden)sprites.push_back({particle.frame,!particle.library.empty()?0:definitions.at("frames").at(std::to_string(particle.frame)).at("group").get<unsigned>()?definitions.at("frames").at(std::to_string(particle.frame)).at("tile_offset").get<unsigned>():0,particle.x,particle.y,particle.depth,false,false,0,std::nullopt,false,particle.recolor,-1,false,255,{},particle.library});
+    for(unsigned slot=0;slot<8;++slot){const auto& effect=effects[slot];if(effect.active){const int effDepth=guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive?std::max(effect.depth,281):effect.depth;const std::string fkey=effect.library==effectSpritesLibrary?"hit_"+std::to_string(effect.kind)+"/"+std::to_string(effect.frame):std::string{};sprites.push_back({effect.frame,0,effect.x,effect.y,effDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},effect.library,fkey});}}
+    if(layer){
+        const std::string group=layer->effectSpriteGroup();
+        for(const auto& particle:layer->particles)if(particle.frame&&!particle.delay&&!particle.hidden){
+            const bool external=!particle.library.empty();
+            sprites.push_back({particle.frame,0,particle.x,particle.y,particle.depth,false,false,0,std::nullopt,false,particle.recolor,-1,false,255,{},external?particle.library:effectSpritesLibrary,external?std::string{}:group+"/"+std::to_string(particle.frame)});
+        }
+    }
     std::stable_sort(sprites.begin(),sprites.end(),[](const Sprite& a,const Sprite& b){return a.depth>b.depth;});
     unsigned publishedParts=0;
     auto applyTargetFlash=[&](uint32_t value,int slotIndex)->uint32_t{
@@ -968,22 +1086,10 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         const auto& tf=targetFlashes[size_t(slotIndex)];
         return SpriteBank::blend(value,rgb(tf.color),tf.alpha);
     };
-    auto part=[&](const Sprite& sprite,unsigned attr,int px,int py,unsigned width,unsigned height){
-        if(sprite.silhouette||sprite.recolor)attr=(attr&0x9fff)|0x6000;
-        unsigned sx0=uint16_t(sprite.x+px),sy0=uint16_t(sprite.y+py);if(sx0<=0x60||sx0>=0x180||sy0<=0x60||sy0>=0x170)return;if(publishedParts>=80)return;++publishedParts;int left=int(sx0&511)-128,top=int(sy0&511)-128;
-        for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;unsigned sx=attr&0x800?width-1-x:x,sy=attr&0x1000?height-1-y:y,color=sample((attr&2047)+(sx/8)*(height/8)+sy/8,sx&7,sy&7),at=unsigned(dy)*256+unsigned(dx);if(!color||occupied[at])continue;occupied[at]=true;if(priority[at]&&!(attr&0x8000))continue;
-            unsigned bank=(attr>>13)&3,value=bank?palette[bank*16+color]:partyColor(color);if(sprite.silhouette)value=sprite.dying&&sprite.age==47?0:sprite.dying?definitions.at("presentation").at("enemy_ko_colors").at((2-((sprite.age+1)/2))&3).get<unsigned>():sprite.white?0xeee:0;
-            uint32_t outRgb=rgb(value);
-            if(!sprite.silhouette)outRgb=applyTargetFlash(outRgb,sprite.slotIndex);
-            pixels[unsigned(dy)*320+unsigned(dx)+32]=outRgb;
-        }
-    };
     for(const auto& sprite:sprites){
-        if(!sprite.library.empty()){
-            const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
+        const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
-            std::vector<uint32_t> colors(320,0);for(unsigned i=0;i<sharedPartyPalette.size();++i)colors[i]=rgb(partyColor(i));
-            for(unsigned i=0;i<64;++i)colors[256+i]=rgb(palette[i]);
+            const auto& colors=dynamicColors;
             const Json* weaponRecolor=nullptr;
             const Json* weaponRect=nullptr;
             unsigned weaponElement=0;
@@ -997,7 +1103,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         if(bres.contains("trait_effects"))for(const auto& item:bres.at("trait_effects")){
                             if(item.contains("weapon_recolor")){
                                 const auto& wr=item.at("weapon_recolor");
-                                if(wr.at("element_palettes").contains(std::to_string(elem))){
+                                if(wr.at("element_palettes").contains(elementName(elem))){
                                     if(wr.contains("frame_rects")&&wr.at("frame_rects").contains(fkey)){
                                         weaponRecolor=&wr;weaponRect=&wr.at("frame_rects").at(fkey);weaponElement=elem;break;
                                     }else if(modes[sidx]=="idle"){
@@ -1029,7 +1135,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         const auto& rect=*weaponRect;
                         const int rx=rect.at(0),ry=rect.at(1),rw=rect.at(2),rh=rect.at(3);
                         if(int(x)>=rx&&int(x)<rx+rw&&int(y)>=ry&&int(y)<ry+rh){
-                            const auto& epal=weaponRecolor->at("element_palettes").at(std::to_string(weaponElement));
+                            const auto& epal=weaponRecolor->at("element_palettes").at(elementName(weaponElement));
                             const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
                             const size_t idx=std::min<size_t>(epal.size()-1,lum*epal.size()/256);
                             uint16_t word=epal.at(idx).get<uint16_t>();
@@ -1046,16 +1152,19 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         }
                     }
                     if(sprite.recolor){
-                        const unsigned binding=images.binding(part,x,y);unsigned match=(binding>>10)&15;
+                        // Baked frames carry their palette place as the role; authored pictures carry
+                        // the nearest palette color above the role.
+                        const unsigned binding=images.binding(part,x,y);
+                        unsigned match=(binding&1023)<colors.size()?(binding&15):((binding>>10)&15);
                         if(binding&0x4000){unsigned distance=~0u;match=1;
                             for(unsigned i=1;i<16;++i){unsigned d=0;for(unsigned c=0;c<3;++c){const int level=int(((value>>(16-c*8))&255)*7+127)/255;
-                                const int delta=level-int((definitions.at("party_palette").at(i).get<unsigned>()>>(1+c*4))&7);d+=unsigned(delta*delta);}if(d<distance){distance=d;match=i;}}
+                                const int delta=level-int((partyBasePalette[i]>>(1+c*4))&7);d+=unsigned(delta*delta);}if(d<distance){distance=d;match=i;}}
                             unsigned transformed=0;for(unsigned c=0;c<3;++c){const unsigned shift=1+c*4;const int base=int(((value>>(16-c*8))&255)*7+127)/255;
-                                const int channel=base+int((palette[48+match]>>shift)&7)-int((definitions.at("party_palette").at(match).get<unsigned>()>>shift)&7);
+                                const int channel=base+int((palette[48+match]>>shift)&7)-int((partyBasePalette[match]>>shift)&7);
                                 transformed|=unsigned(std::clamp(channel,0,7))<<shift;}value=rgb(transformed);
                         }else value=rgb(palette[48+match]);
                     }
-                    if(sprite.silhouette)value=sprite.dying?rgb(sprite.age==47?0:definitions.at("presentation").at("enemy_ko_colors").at((2-((sprite.age+1)/2))&3).get<unsigned>()):sprite.white?0xffffff:0;
+                    if(sprite.silhouette)value=sprite.dying?rgb(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
                     if(sprite.isAfterimage){
                         const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
                         const uint32_t nr=std::min<uint32_t>(255,lum*sprite.afterimageTint[0]/200+40);
@@ -1070,15 +1179,6 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                     target=SpriteBank::blend(target,value,effAlpha);
                 }
             }
-            continue;
-        }
-        if(sprite.popup&&sprite.popup->kind!=5){
-            const auto digits=std::to_string(sprite.popup->amount);
-            auto position=sprite;
-            if(digits.size()>3)position.x=std::clamp(position.x,128,384-int(digits.size()*8));
-            for(unsigned i=0;i<digits.size();++i)part(position,0x67d0+unsigned(digits[i]-'0'),int(i*8),0,8,8);
-        }
-        else for(const auto& p:definitions.at("frames").at(std::to_string(sprite.frame)).at("parts"))part(sprite,(p.at("attribute").get<unsigned>()+sprite.delta)&65535,p.at("x"),p.at("y"),p.at("width"),p.at("height"));
     }
     renderTransientVfx(pixels,priority);
     if(enemyTraitFlash.ticks&&bannerKind!=1)
@@ -1221,7 +1321,7 @@ void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned
 bool OriginalBattleView::summonedSkillEffect(const CombatSetup& setup,unsigned skill,
                                             const std::vector<unsigned>& selected,unsigned caster){
     const auto key=std::to_string(skill);
-    if(!definitions.at("summon_forms").contains(key)||selected.empty()||caster>=8||!setup.units[caster].active)return false;
+    if(!summonFormPalettes.count(skill)||selected.empty()||caster>=8||!setup.units[caster].active)return false;
     if(busy()||(setup.units[caster].ally&&caster>=setup.clock.allyCount))
         throw std::runtime_error("Invalid summon caster or overlapping effect");
     auto candidate=std::make_unique<EffectInstance>(*this);

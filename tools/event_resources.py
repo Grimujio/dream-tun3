@@ -28,17 +28,44 @@ def resource_argument(source,table,alias):
 
 
 def validate_scene_objects(definitions):
-    fields(definitions,('schema','objects','frames','banks','screen_commands'))
-    if type(definitions['schema']) is not int or definitions['schema']!=2:raise ValueError('Unsupported scene object schema')
+    fields(definitions,('schema','objects','screen_commands','banks'))
+    if type(definitions['schema']) is not int or definitions['schema']!=3:raise ValueError('Unsupported scene object schema')
     objects=definitions['objects']
     if not isinstance(objects,list):raise ValueError('Scene objects must be named declarations')
+    banks=definitions['banks']
+    if not isinstance(banks,list) or not banks:raise ValueError('Scenery needs map image banks')
+    maps=set();groups=set();frames={}
+    for bank in banks:
+        if not isinstance(bank,dict) or set(bank) not in ({'name','frames','maps'},{'name','frames','map_group'}):raise ValueError('Invalid scenery bank')
+        identity=name(bank['name'])
+        if identity in frames:raise ValueError('Duplicate scenery bank: '+identity)
+        if not isinstance(bank['frames'],list) or not bank['frames']:raise ValueError('Empty scenery bank: '+identity)
+        frames[identity]=set()
+        for frame in bank['frames']:frames[identity].add(number(frame,65535))
+        if 'map_group' in bank:
+            group=number(bank['map_group'],255)
+            if group in groups:raise ValueError('Scenery map group belongs to two banks')
+            groups.add(group)
+        else:
+            if not isinstance(bank['maps'],list) or not bank['maps']:raise ValueError('Scenery bank without maps: '+identity)
+            for map_id in bank['maps']:
+                map_id=number(map_id,65535)
+                if map_id in maps:raise ValueError('Scenery map belongs to two banks')
+                maps.add(map_id)
+    def holds(map_id,frame):
+        return any(frame in frames[bank['name']] and (bank.get('map_group')==map_id//256 if 'map_group' in bank else map_id in bank['maps']) for bank in banks)
     names=set()
     for row in objects:
         fields(row,('name','map','x','y','frame'));identity=name(row['name'])
         if identity in names:raise ValueError('Duplicate scene object: '+identity)
         names.add(identity)
         for field in ('map','x','y','frame'):number(row[field],65535)
-        if str(row['frame']) not in definitions['frames']:raise ValueError('Missing scene object frame: '+identity)
+        if not holds(row['map'],row['frame']):raise ValueError('Scene object frame has no image on its map: '+identity)
+    commands=definitions['screen_commands']
+    if not isinstance(commands,list):raise ValueError('Invalid screen overlay commands')
+    for row in commands:
+        if not isinstance(row,list) or len(row)!=3:raise ValueError('Invalid screen overlay command')
+        for value in row:number(value,65535)
     return names
 
 
@@ -78,12 +105,9 @@ def validate_resources(source,documents):
                 if value not in shelves:
                     raise ValueError('Unknown shop shelf: '+alias+' -> '+value)
             elif table=='scene_objects':
-                definitions=documents['original_decorations.json'];objects=definitions['objects']
+                objects=documents['original_decorations.json']['objects']
                 matches=[row for row in objects if row['name']==value]
                 if len(matches)!=1:raise ValueError('Missing scene object: '+alias)
-                row=matches[0]
-                if not isinstance(row,dict) or str(row.get('frame')) not in definitions['frames']:raise ValueError('Missing scene object frame: '+alias)
-                number(row['map'],65535)
             elif str(value) not in documents['original_narration.json']['messages']:raise ValueError('Missing narration resource: '+alias)
     battles=source.get('battles',{})
     if not isinstance(battles,dict):raise ValueError('Expected battle declarations')

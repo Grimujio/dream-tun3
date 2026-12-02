@@ -8,7 +8,7 @@ from source_fixture_project import compile_project,prepare_fixture_declarations
 def sources(root):
     main=authored_story(root)
     original=copy.deepcopy(main['entries'][main['start']['entry']]['target']);camp=main['start']['map']
-    main.update(state={**main.get('state',{}),'入口':0,'复核':0,'战果':0},items={**main.get('items',{}),'补药':45},
+    main.update(state={**main.get('state',{}),'入口':0,'复核':0,'战果':0},items={**main.get('items',{}),'补药':9},
         conditions={**main.get('conditions',{}),'允许进入':{'all':[{'in_party':'刘备'},{'state':{'name':'入口','equals':0}}]}},
         scene_actors={**main.get('scene_actors',{}),'领军':{'character':'刘备'},'来客':{'character':'关羽'}})
     main['battles']={**main.get('battles',{}),'演练':{'kind':0}}

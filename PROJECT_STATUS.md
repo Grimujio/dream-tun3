@@ -1,25 +1,35 @@
 # 当前任务状态
 
-- **已完成**：数据表重整。
-  - 玩法规则表：`editable_assets/items/items.json`（308 条）、`items/shops.json`（18 个货架）、`skills/skills.json`（67 条）、`enemies/enemies.json`（138 个）、`encounters/encounters.json`（76 组遭遇、261 条地图映射）和 `combat/rules.json`。`documents/json/original_combat.json` 和无人引用的 `documents/json/campaign.json` 已删除。
-  - 装备属性对所有装备通用，由 `type` 决定槽位；卖出价是显式的 `sell_price`。可用武器类型记在各 `characters/*.json` 的 `weapon_types`，编译器校验初始武器与之一致。
-  - 文本：对白写在 `story/chapters/*.json` 和 `story/npc_dialogues.json` 的 `text` 字段（换行写 `\n`，墨色切换写 `[[ink]]`）；界面文字是 `documents/json/original_interface.json` 里一格一字的字符串；全屏旁白是 `documents/json/original_narration.json` 里每行 16 格的 `lines`。`editable_assets/text_sources/` 已删除。
+- **已完成**（基线提交 `503f8f7` 之后的未提交改动）：
+  - **战斗数据**：敌人分类、特性绑定、掉落和首胜奖励并入 `editable_assets/enemies/enemies.json`；`economy/economy.json` 只剩锻造配方；`battle_traits.json` 只剩特性定义，人物绑定写在各人物定义的 `traits` 里。`skills.json` 的状态与五行用名字，`encounters.json` 去掉重复的 `kind` 和表现层标志 `load_art`，`combat/rules.json` 的克制、命中、行动条和回复用带含义的分段表。金币奖励写作 `{kind: cash, amount}`。
+  - **人物**：各角色成长是按属性的具名表（`characters/<人物>.json` 的 `growth.stats`），初始计策只列用到的槽位；`characters/packages.json` 只做美术包清单。
+  - **物品**：删除 4 件无名物品 39、45、46、346（用户决定）。它们的名称和说明在原版表里就是空白，商店、掉落、首胜奖励、宝箱、配方、剧情奖励和初始装备都不涉及，正常游玩拿不到；`items/items.json` 现有 304 件物品。测试里原先用 45 号的地方改用 9 号华佗神丹。
+  - **场景与来源字段**：622 份 `scene.json` 的图块单元是具名字段、调色板写成 RGB、入口朝向用名字；`original_field.json`、`original_decorations.json`、`original_inventory.json`、`original_credits.json`、`original_interface.json`、音频表和各 manifest 不再带 ROM 地址、指纹和来源字段；正式表里的调色板都是 RGB，编译时再打包成显示用字。
+  - **精灵图片**：战斗与场景精灵全部是整张索引色 PNG（约定见 README「精灵图片」），由 `tools/battle_art.py`、`tools/world_art.py` 和 `tools/sprite_sheets.py` 编译。PNG 自带的调色板就是游戏里显示的颜色：场景图用所在地图的调色板，战斗特效和全屏图层用游戏运行时该帧最常使用的调色板（在 514 个帧上采集，剧情里没有施放的帧沿用同组其他帧的调色板）。本轮曾把表里的初始调色板（大部分是零）直接写进 PNG，召唤兽等图片因此显示成黑白；游戏内显示不受影响，现已改回游戏内颜色。上一轮未提交的烘焙与重构前不一致且有缺帧，本轮从重构前提交的表重新烘焙并修正渲染器；`tools/enemy_art.py`、`tools/battle_effect_art.py`、`tools/treasure_assets.py` 及对应图块来源已删除。
 - **进行中**：无。剩余任务见 [TASKS.md](TASKS.md)。
 - **已确认、保持现状的设计**：
   - 11 个敌人不绑定特性：1、2、3、12、14、28、29、30、117、129、130。
   - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。
   - `original_interface.json` 里的提示语、宝箱界面主角名和战斗界面队伍名单保留，即使目前没有代码读取。
   - 不提供对白润色工具；修改对白直接改章节和 NPC 对话文件里的 `text` 字段。
+  - 场景装饰物件沿用现有的自动编号名字，不改（用户已确认）：名字写进存档，改名会让旧档无法读取。
+  - 游戏里不再有对全员使用的药品（随 45、46 一起删除）。道具菜单的“全员用药”流程仍由 `inventory_transaction` 测试覆盖：该测试在隔离资源包里自带一件对全员使用的转生金丹。
 - **阻断**：无。
-- **实际验证范围与结果**（源码基线 `d7849f4` 加当前工作区的文本整理改动）：
-  - `python tools/resource_build.py check`：691 个场景通过。
-  - `python tools/resource_build.py validate`：4670 项资源通过。
-  - `cmake --build --preset windows-mingw`：全量编译通过。
-  - 文本改动前后的编译产物比对：剧情事件、NPC 对话、字形表和全部二进制资源一致；界面文字的菜单标签、商店标签和敌人名单不再输出末尾的空格子，旁白播放程序一致。
-  - CTest 定向 21 项通过：`event_domain`、`story_runtime`、`npc_conversation`、`campaign`、`mainline_source`、`unified_event`、`ensemble_event`、`event_reward`、`native_character`、`current_source_fixtures`、`inventory_transaction`、`equipment_effect`、`accessory_stacking`、`armor_crafting`、`economy_integration`、`field_treasure`、`world_view`、`resource_bundle`、`character_resources`、`battle_session_domain`、`scene_transition`。
-  - Python 工具测试（`python -m unittest discover -s tests -p "*_tool_tests.py"`）：168 项中 167 通过、1 跳过。
-  - 2026-12-01：`party_roster` 重新编译后通过（断言姜维入队 65 级）。战斗特性的版本化设计表（`tests/fixtures/battle_traits/`）已按正式表 `battle_traits.json` 对齐：神机攻击计策增伤 20%、看破受伤 +20% 与施法 -20%、文武附伤 60% / 50%、铁骑说明含 3 回合、敌人 58 与 108 绑定反震；姜维入队等级记为 65。
-  - 资源身份：`content_id` 为 `5857f0b460ad0eb70300975f3a6017fd35b0647b6fce286f160658f079e73ce4`，`source_id` 为 `b053e8d335de29f5c9bde1e6a200810537f7ec431ee7ea74cfac0b60f5be9f2e`。
-  - 2026-12-01：`packaging_tool_tests` 读清单时补上 UTF-8 编码，不再依赖系统默认编码。
-  - 2026-12-01（领队行走）：`walk_leader` 改为带动当前代表队伍的人物，有出场的剧情领队时走剧情领队和仍在场的出场人物，否则走真实队伍；移除出场的队伍角色后该角色不再显示真实队员。受影响的是陵云关、白马关等 4 段没有 `restore_party` 就直接离场的剧情。全量编译通过；除 `windows_world`、`windows_records` 外的 CTest 43 项中 40 项通过，`event_domain` 新增陵云关离场用例；失败的 3 条长路线见 [TASKS.md](TASKS.md) 第 4 节。资源和剧情数据未改动，资源身份不变。
-- **未执行范围**：其余 CTest（4 条 `mainline_*_route` 长路线未跑）和打包检查；需要时执行 `python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`。
+- **实际验证范围与结果**（源码基线 `503f8f7` 加当前工作区改动，2026-12-02）：
+  - **当前状态**（PNG 调色板修正并删除 4 件物品之后）：
+    - `cmake --build --preset windows-mingw`：通过，4536 项资源全部从当前源文件编译。
+    - CTest：45 项全部通过，只排除了需要交互桌面的 `windows_world`、`windows_records`。
+    - Python 工具测试（`python -m unittest discover -s tests -p "*tool_tests.py"`）：175 条通过，1 条跳过。这组测试不在开发构建的 CTest 里（`TUNSHI_RESOURCE_TOOL_TESTS` 默认关闭，交付检查才开启），此前的记录误称它们随 CTest 通过。本次运行发现 16 条因数据表重整后未同步而失败，已逐条按现行规则改正：表结构版本号、场景装饰库的写法、技能字段在编译源表时校验、特性绑定写在人物定义里。另补上人物注册表拒绝原版指纹字段的检查。
+    - 姜维的专用调色板和特性 15、16 的变色、闪光颜色：由 `character_pipeline_tool_tests` 断言打包后与迁移前的字逐一相同。
+    - 图片目检：69 张敌人图、75 张背景、全部特效帧和全屏图层、场景图片都是游戏内颜色。
+  - **以下对比都在 PNG 调色板修正和删除物品之前完成，之后没有重跑**（按用户要求）：
+  - `python tools/resource_build.py check`：691 个场景通过。`python tools/resource_build.py validate`：4536 项资源通过。
+  - CTest 全量 47 项全部通过，含此前失败的三条主线路线（夹具里大地图坐标过期，已改）。
+  - **图片与重构前一致的证明**（重构前取提交 `503f8f7` 的编译产物和表）：
+    1. 格式未变的编译文件逐字节一致：4671 项里 3762 项完全相同，包括全部场景的图块、调色板、布局、属性，NPC、界面和对话资源。其余变化是：691 个场景 `metadata.bin` 由 16 字节改为 12 字节（读出的宽高、镜头、入口一致，691 份入口的站姿都等于朝向序号乘 4）；JSON 表只差删掉的来源字段和上面列出的有意调整；音频和界面的数值逐项一致。
+    2. 格式变了的精灵逐像素对比：把重构前的图块表按原渲染规则重新解码，与新编译出的精灵比每个分块的位置、尺寸、是否盖在人物之上，以及每个像素的调色板位置。战斗 818 项全部一致（134 个烘焙敌人、4 个手绘敌人、75 张背景、21 个命中帧、77 个道具特效帧、429 个技能特效帧、47 个全屏图层、31 个界面帧、10 个召唤前奏帧）；场景 8512 项全部一致（装饰 18 个库在各自地图上的 8117 个帧、野外精灵 372 个姿势、门与出口 2、反应 10、宝箱 2、片尾 9）。
+    3. 逐帧画面对比（在用户要求改用数据对比之前完成，之后未再运行）：288 个遭遇阵型 130,240 帧全部一致；67 个技能 87,055 帧里 86,184 帧一致，不一致的 7 个召唤技（65、67–72）共 871 帧全部出自全屏图层里“盖在人物之上”的像素取错调色板位置这一个编译错误，该错误已改并由上面第 2 层验证。
+  - **渲染逻辑相对重构前的改动**（逐处对照旧代码）：精灵由图块拼装改为读取编译好的分块，分块的位置、发布预算、换行窗口和“先到先得”规则不变；背景和全屏图层读取整图，是否盖在人物之上按像素记录；召唤兽和特效不再在运行时搬图块；战斗开始时的调色板行与重构前相同（队伍、背景、敌人公共色，再按敌人载入）。
+  - **已知与重构前不同之处**：技能 4、5、73 的收尾两帧各有一部分像素读的是 8 个没有任何图块表提供的编号，重构前显示的是此前普攻留下的命中图块（取决于战斗过程），新版本里这些像素透明。
+  - **未执行范围**：`windows_world`、`windows_records`（需要交互桌面会话）和打包检查；需要时执行 `python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`。
+  - 资源身份（删除 4 件物品之后）：`content_id` 为 `de215d44e80e358005140e2775c5967df2649aa0ba9f3b6ddcd16b1480f55527`，`source_id` 为 `c337cb183b3433145367f774b7926d65f491c2595785670a2ab865632422c08b`。

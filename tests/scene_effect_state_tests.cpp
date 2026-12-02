@@ -78,27 +78,26 @@ int main(){try{
         rejects([&]{sequence.restore(bad);});check(sequence.snapshot()==stable,"Rejected sequence restore changed state");
     }
     rejects([&]{sequence.configure(true,31);});check(sequence.snapshot()==stable,"Rejected configuration changed sequence");
-    // Explicit zero-filled graphics fixtures check format and placement, not artwork.
+    // An overlay carries its kind and origin; its image is one frame of the overlay sprite bank.
     for(auto kind:{tt::OverlayKind::Door,tt::OverlayKind::Exit}){
-        const size_t size=kind==tt::OverlayKind::Door?264:256;
-        auto placed=tt::SceneOverlay::place(kind,31,63,std::vector<uint8_t>(size));
+        const bool door=kind==tt::OverlayKind::Door;
+        auto placed=tt::SceneOverlay::place(kind,31,63);
         check(placed.x()==24&&placed.y()==32,"Overlay did not align to actor position");
-        check(placed.rows()==(kind==tt::OverlayKind::Door?5u:4u)&&placed.art().size()==size,"Overlay format changed");
-        const auto state=placed.snapshot();check(state.size()==3,"Overlay saved derived graphics or active flag");
-        check(tt::SceneOverlay::fromSnapshot(state,placed.art()).snapshot()==state,"Overlay restore changed origin");
-        auto negative=tt::SceneOverlay::place(kind,-1,-9,std::vector<uint8_t>(size));
+        check(placed.rows()==(door?5u:4u)&&placed.kind()==kind&&std::string(placed.image())==(door?"door":"exit"),"Overlay kind or image changed");
+        const auto state=placed.snapshot();check(state.size()==3,"Overlay saved derived data or active flag");
+        check(tt::SceneOverlay::fromSnapshot(state).snapshot()==state,"Overlay restore changed origin");
+        auto negative=tt::SceneOverlay::place(kind,-1,-9);
         check(negative.x()==-8&&negative.y()==-40,"Negative overlay alignment changed");
         std::optional<tt::SceneOverlay> current=placed;
         for(const auto& key:{"kind","x","y","active"}){
             auto bad=state;if(std::string(key)=="kind")bad[key]=20;else bad[key]=1;
-            rejects([&]{current=tt::SceneOverlay::fromSnapshot(bad,std::vector<uint8_t>(size));});
+            rejects([&]{current=tt::SceneOverlay::fromSnapshot(bad);});
             check(current->snapshot()==state,"Rejected overlay replacement changed live state");
         }
         auto bad=state;bad["x"]=2097160;
-        rejects([&]{tt::SceneOverlay::fromSnapshot(bad,std::vector<uint8_t>(size));});
-        bad=state;bad["kind"]="unknown";rejects([&]{tt::SceneOverlay::fromSnapshot(bad,std::vector<uint8_t>(size));});
-        rejects([&]{tt::SceneOverlay::fromSnapshot(state,std::vector<uint8_t>(size-1));});
-        rejects([&]{tt::SceneOverlay::place(kind,1048577,0,std::vector<uint8_t>(size));});
+        rejects([&]{tt::SceneOverlay::fromSnapshot(bad);});
+        bad=state;bad["kind"]="unknown";rejects([&]{tt::SceneOverlay::fromSnapshot(bad);});
+        rejects([&]{tt::SceneOverlay::place(kind,1048577,0);});
         current.reset();check(!current,"Overlay release retained geometry");
     }
     std::cout<<"Scene effect state checks passed\n";return 0;

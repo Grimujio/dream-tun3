@@ -35,7 +35,8 @@ class EventRewardTests(unittest.TestCase):
         self.assertEqual(self.files,previous)
     def test_invalid_resource_references_and_packed_author_values_are_rejected(self):
         inventory=self.documents['original_inventory.json']
-        for row in ({'kind':'cash','id':len(inventory['cash_rewards'])},{'kind':'key','id':10},
+        self.assertEqual(inventory['schema'],5)
+        for row in ({'kind':'cash','amount':0},{'kind':'cash','amount':10000000},{'kind':'cash'},{'kind':'cash','id':0},{'kind':'key','id':10},
                     {'kind':'tactic','id':79},{'kind':'item','id':4096},{'kind':'item','id':65536},
                     {'kind':'unknown','id':1},{'kind':'item','id':True},{'value':0x1001}):
             with self.subTest(row=row),self.assertRaises(ValueError):validate_rewards({'rewards':{'坏奖励':row}},inventory,self.documents['items.json'],self.documents['skills.json'])

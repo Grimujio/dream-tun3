@@ -18,11 +18,13 @@ Reward decodeReward(const Json& value){
     else if(kind=="tactic")result.kind=RewardKind::Tactic;
     else if(kind=="cash"){
         result.kind=RewardKind::Cash;
-        json_checks::fields(value,{"kind","id","amount"});
-        result.amount=unsigned(json_checks::bounded(value.at("amount"),9999999));
+        json_checks::fields(value,{"kind","amount"});
+        result.amount=unsigned(json_checks::positive(value.at("amount"),9999999));
+        return result;
     }
     else if(kind=="key")result.kind=RewardKind::Key;
     else throw std::runtime_error("Unknown reward kind: "+kind);
+    json_checks::fields(value,{"kind","id"});
     result.id=unsigned(json_checks::bounded(value.at("id"),65535));
     if(result.kind==RewardKind::Tactic&&result.id>=256)throw std::runtime_error("Reward tactic identity out of range");
     if(result.kind==RewardKind::Key&&(!result.id||result.id>9))throw std::runtime_error("Reward key identity out of range");
@@ -30,8 +32,9 @@ Reward decodeReward(const Json& value){
 }
 
 struct InventoryCatalog {
+    static constexpr unsigned collectionFlags=OriginalInventory::collectionGroups*32;
     struct Treasure {
-        unsigned cell,x,y,group,bit;
+        unsigned cell,x,y,flag;
         Reward reward;
     };
     explicit InventoryCatalog(const Content& content);
@@ -83,7 +86,6 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             definition.speed=row.at("speed").get<int>();
             definition.hitRate=row.at("hit_rate").get<unsigned>();
             definition.criticalRate=row.at("critical_rate").get<unsigned>();
-            definition.element=row.at("element").get<unsigned>();
             definition.periodReduction=row.at("period_reduction").get<unsigned>();
         }else if(row.contains("use")){
             const auto& use=row.at("use");
@@ -119,14 +121,13 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
         }
     }
     const auto& definitions=resources.json("original_inventory.json");
-    if(definitions.at("schema")!=4)throw std::runtime_error("Invalid inventory resource schema");
+    if(definitions.at("schema")!=5)throw std::runtime_error("Invalid inventory resource schema");
     for(const auto& object:definitions.at("treasures").at("objects")){
-        const auto group=object.at("collection_group").get<unsigned>();
-        const auto bit=object.at("collection_bit").get<unsigned>();
-        if(group>=OriginalInventory::collectionGroups||bit>=32)throw std::runtime_error("Treasure collection record out of range");
-        treasures[object.at("map_id").get<unsigned>()].push_back({
-            object.at("cell_index").get<unsigned>(),object.value("x",0xff00u),object.value("y",0xff00u),
-            group,bit,decodeReward(object.at("reward"))});
+        // A chest without a world position is collected through a story event.
+        treasures[object.at("map").get<unsigned>()].push_back({
+            unsigned(json_checks::bounded(object.at("cell"),65535)),
+            object.value("x",0xff00u),object.value("y",0xff00u),
+            unsigned(json_checks::bounded(object.at("flag"),InventoryCatalog::collectionFlags-1)),decodeReward(object.at("reward"))});
     }
 }
 unsigned OriginalInventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
@@ -308,7 +309,7 @@ std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const
     if(found==catalog->treasures.end())return result;
     for(const auto& entry:found->second)
         result.push_back({entry.cell,entry.x,entry.y,entry.x!=0xff00&&entry.y!=0xff00,
-            bool(collected[entry.group]&(1u<<entry.bit)),entry.reward});
+            bool(collected[entry.flag/32]&(1u<<(entry.flag%32))),entry.reward});
     return result;
 }
 std::vector<KeyItemView> OriginalInventory::keyItems() const {
@@ -322,7 +323,7 @@ bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
     if(found==catalog->treasures.end())return false;
     for(const auto& entry:found->second){
         if(entry.cell!=cell)continue;
-        collected[entry.group]|=1u<<entry.bit;
+        collected[entry.flag/32]|=1u<<(entry.flag%32);
         return true;
     }
     return false;

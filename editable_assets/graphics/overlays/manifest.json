@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "overlays": {
+  "door": {
+   "file": "door.png"
+  },
+  "exit": {
+   "file": "exit.png"
+  }
+ }
+}

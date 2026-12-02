@@ -6,6 +6,7 @@ from resource_build import ROOT
 from source_fixture_project import prepare_fixture_declarations
 from character_packages import encode,read_source
 from character_source import compile_character
+from combat_compiler import validate_traits
 from event_contract import COMPILED_STORY_SCHEMA
 from runtime_source_fixtures import compile_runtime_fixtures
 from unicode_font import register
@@ -18,9 +19,11 @@ class RuntimeSourceFixtures(unittest.TestCase):
         files={**raw,**{name:encode(value) for name,value in documents.items()}}
         rows=[]
         for package in read_source(root,'characters/packages.json')['packages']:
-            row=copy.deepcopy(package);row['definition_file']=row.pop('definition')['output'];rows.append(row)
-            definition,_,_=compile_character(read_source(root,package['definition']['source']),package,documents['skills.json'],documents['items.json'])
-            files[row['definition_file']]=encode(definition)
+            definition,_,progression,excluded=compile_character(read_source(root,package['definition']),package,documents['skills.json'],documents['items.json'],validate_traits(documents))
+            rows.append({'id':package['id'],'world_actor_id':package['world_actor_id'],'battle_actor_id':package['battle_actor_id'],
+                'presentation':package['key'],'definition_file':f"characters/{package['key']}/definition.json",
+                'definition_format':'character-rules-v3','special_progression':progression,'excluded_skills':excluded})
+            files[rows[-1]['definition_file']]=encode(definition)
         files['character_packages.json']=encode({'schema':3,'experience':read_source(root,'characters/experience.json'),'characters':rows})
         before=dict(files)
         cls.products=compile_runtime_fixtures(root,files,documents)

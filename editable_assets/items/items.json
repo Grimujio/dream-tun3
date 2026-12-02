@@ -439,44 +439,6 @@
    "sell_price": 1000
   },
   {
-   "id": 39,
-   "name": "",
-   "description": "",
-   "type": "tool",
-   "price": 1000,
-   "sell_price": 500
-  },
-  {
-   "id": 45,
-   "name": "",
-   "description": "",
-   "type": "medicine",
-   "price": 0,
-   "sell_price": 0,
-   "use": {
-    "kind": "restore",
-    "hp": 100,
-    "mp": 100,
-    "all_targets": true,
-    "battle": false
-   }
-  },
-  {
-   "id": 46,
-   "name": "",
-   "description": "",
-   "type": "medicine",
-   "price": 600,
-   "sell_price": 300,
-   "use": {
-    "kind": "restore",
-    "hp": 999,
-    "mp": 999,
-    "all_targets": true,
-    "battle": false
-   }
-  },
-  {
    "id": 47,
    "name": "血神果",
    "description": "HＰ上限增加",
@@ -513,8 +475,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 50,
@@ -529,8 +490,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 51,
@@ -545,8 +505,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 52,
@@ -561,8 +520,7 @@
    "speed": 1,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 53,
@@ -577,8 +535,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 54,
@@ -593,8 +550,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 55,
@@ -609,8 +565,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 56,
@@ -625,8 +580,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 57,
@@ -641,8 +595,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 58,
@@ -657,8 +610,7 @@
    "speed": 3,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 59,
@@ -673,8 +625,7 @@
    "speed": 5,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 60,
@@ -689,8 +640,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 61,
@@ -705,8 +655,7 @@
    "speed": 6,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 62,
@@ -721,8 +670,7 @@
    "speed": 0,
    "hit_rate": 95,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 63,
@@ -737,8 +685,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 64,
@@ -753,8 +700,7 @@
    "speed": 4,
    "hit_rate": 90,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 65,
@@ -769,8 +715,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 66,
@@ -785,8 +730,7 @@
    "speed": 5,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 67,
@@ -801,8 +745,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 68,
@@ -817,8 +760,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 69,
@@ -833,8 +775,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 70,
@@ -849,8 +790,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 71,
@@ -865,8 +805,7 @@
    "speed": 0,
    "hit_rate": 90,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 72,
@@ -881,8 +820,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 73,
@@ -897,8 +835,7 @@
    "speed": 10,
    "hit_rate": 100,
    "critical_rate": 30,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 81,
@@ -913,8 +850,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 82,
@@ -929,8 +865,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 83,
@@ -945,8 +880,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 84,
@@ -961,8 +895,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 85,
@@ -977,8 +910,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 86,
@@ -993,8 +925,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 87,
@@ -1009,8 +940,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 88,
@@ -1025,8 +955,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 89,
@@ -1041,8 +970,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 35,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 90,
@@ -1057,8 +985,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 91,
@@ -1073,8 +1000,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 92,
@@ -1089,8 +1015,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 93,
@@ -1105,8 +1030,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 94,
@@ -1121,8 +1045,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 95,
@@ -1137,8 +1060,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 96,
@@ -1153,8 +1075,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 97,
@@ -1169,8 +1090,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 98,
@@ -1185,8 +1105,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 99,
@@ -1201,8 +1120,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 100,
@@ -1217,8 +1135,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 101,
@@ -1233,8 +1150,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 102,
@@ -1249,8 +1165,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 103,
@@ -1265,8 +1180,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 104,
@@ -1281,8 +1195,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 105,
@@ -1297,8 +1210,7 @@
    "speed": 8,
    "hit_rate": 100,
    "critical_rate": 35,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 113,
@@ -1313,8 +1225,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 114,
@@ -1329,8 +1240,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 115,
@@ -1345,8 +1255,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 116,
@@ -1361,8 +1270,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 117,
@@ -1377,8 +1285,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 118,
@@ -1393,8 +1300,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 119,
@@ -1409,8 +1315,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 120,
@@ -1425,8 +1330,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 121,
@@ -1441,8 +1345,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 122,
@@ -1457,8 +1360,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 123,
@@ -1473,8 +1375,7 @@
    "speed": 0,
    "hit_rate": 90,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 124,
@@ -1489,8 +1390,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 125,
@@ -1505,8 +1405,7 @@
    "speed": 0,
    "hit_rate": 90,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 126,
@@ -1521,8 +1420,7 @@
    "speed": 0,
    "hit_rate": 90,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 127,
@@ -1537,8 +1435,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 128,
@@ -1553,8 +1450,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 129,
@@ -1569,8 +1465,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 130,
@@ -1585,8 +1480,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 131,
@@ -1601,8 +1495,7 @@
    "speed": 0,
    "hit_rate": 90,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 132,
@@ -1617,8 +1510,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 133,
@@ -1633,8 +1525,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 134,
@@ -1649,8 +1540,7 @@
    "speed": 0,
    "hit_rate": 85,
    "critical_rate": 35,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 135,
@@ -1665,8 +1555,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 136,
@@ -1681,8 +1570,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 137,
@@ -1697,8 +1585,7 @@
    "speed": 10,
    "hit_rate": 100,
    "critical_rate": 30,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 145,
@@ -1713,8 +1600,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 146,
@@ -1729,8 +1615,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 147,
@@ -1745,8 +1630,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 148,
@@ -1761,8 +1645,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 149,
@@ -1777,8 +1660,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 150,
@@ -1793,8 +1675,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 151,
@@ -1809,8 +1690,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 152,
@@ -1825,8 +1705,7 @@
    "speed": 0,
    "hit_rate": 95,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 153,
@@ -1841,8 +1720,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 154,
@@ -1857,8 +1735,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 155,
@@ -1873,8 +1750,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 10,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 156,
@@ -1889,8 +1765,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 5,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 157,
@@ -1905,8 +1780,7 @@
    "speed": 0,
    "hit_rate": 95,
    "critical_rate": 30,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 158,
@@ -1921,8 +1795,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 159,
@@ -1937,8 +1810,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 160,
@@ -1953,8 +1825,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 161,
@@ -1969,8 +1840,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 25,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 162,
@@ -1985,8 +1855,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 163,
@@ -2001,8 +1870,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 164,
@@ -2017,8 +1885,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 165,
@@ -2033,8 +1900,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 15,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 166,
@@ -2049,8 +1915,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 167,
@@ -2065,8 +1930,7 @@
    "speed": 0,
    "hit_rate": 95,
    "critical_rate": 30,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 168,
@@ -2081,8 +1945,7 @@
    "speed": 0,
    "hit_rate": 100,
    "critical_rate": 20,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 169,
@@ -2097,8 +1960,7 @@
    "speed": 8,
    "hit_rate": 100,
    "critical_rate": 35,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 177,
@@ -2113,8 +1975,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 178,
@@ -2129,8 +1990,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 179,
@@ -2145,8 +2005,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 180,
@@ -2161,8 +2020,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 181,
@@ -2177,8 +2035,7 @@
    "speed": -3,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 182,
@@ -2193,8 +2050,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 183,
@@ -2209,8 +2065,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 184,
@@ -2225,8 +2080,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 185,
@@ -2241,8 +2095,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 186,
@@ -2257,8 +2110,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 187,
@@ -2273,8 +2125,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 188,
@@ -2289,8 +2140,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 189,
@@ -2305,8 +2155,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 190,
@@ -2321,8 +2170,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 191,
@@ -2337,8 +2185,7 @@
    "speed": 4,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 192,
@@ -2353,8 +2200,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 193,
@@ -2369,8 +2215,7 @@
    "speed": 6,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 194,
@@ -2385,8 +2230,7 @@
    "speed": 2,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 195,
@@ -2401,8 +2245,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 196,
@@ -2417,8 +2260,7 @@
    "speed": 5,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 197,
@@ -2433,8 +2275,7 @@
    "speed": 5,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 198,
@@ -2449,8 +2290,7 @@
    "speed": 7,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 199,
@@ -2465,8 +2305,7 @@
    "speed": 6,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 200,
@@ -2481,8 +2320,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 201,
@@ -2497,8 +2335,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 202,
@@ -2513,8 +2350,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 203,
@@ -2529,8 +2365,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 204,
@@ -2545,8 +2380,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 205,
@@ -2561,8 +2395,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 206,
@@ -2577,8 +2410,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 207,
@@ -2593,8 +2425,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 208,
@@ -2609,8 +2440,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 209,
@@ -2625,8 +2455,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 210,
@@ -2641,8 +2470,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 211,
@@ -2657,8 +2485,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 212,
@@ -2673,8 +2500,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 213,
@@ -2689,8 +2515,7 @@
    "speed": 4,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 214,
@@ -2705,8 +2530,7 @@
    "speed": 6,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 215,
@@ -2721,8 +2545,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 216,
@@ -2737,8 +2560,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 217,
@@ -2753,8 +2575,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 218,
@@ -2769,8 +2590,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 219,
@@ -2785,8 +2605,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 220,
@@ -2801,8 +2620,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 221,
@@ -2817,8 +2635,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 222,
@@ -2833,8 +2650,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 223,
@@ -2849,8 +2665,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 224,
@@ -2865,8 +2680,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 225,
@@ -2881,8 +2695,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 226,
@@ -2897,8 +2710,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 241,
@@ -2913,8 +2725,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 242,
@@ -2929,8 +2740,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 243,
@@ -2945,8 +2755,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 244,
@@ -2961,8 +2770,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 245,
@@ -2977,8 +2785,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 246,
@@ -2993,8 +2800,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 247,
@@ -3009,8 +2815,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 248,
@@ -3025,8 +2830,7 @@
    "speed": 2,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 249,
@@ -3041,8 +2845,7 @@
    "speed": 2,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 250,
@@ -3057,8 +2860,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 251,
@@ -3073,8 +2875,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 252,
@@ -3089,8 +2890,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 253,
@@ -3105,8 +2905,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 254,
@@ -3121,8 +2920,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 255,
@@ -3137,8 +2935,7 @@
    "speed": 5,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 256,
@@ -3153,8 +2950,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 257,
@@ -3169,8 +2965,7 @@
    "speed": 7,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 258,
@@ -3185,8 +2980,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 259,
@@ -3201,8 +2995,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 260,
@@ -3217,8 +3010,7 @@
    "speed": 8,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 261,
@@ -3233,8 +3025,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 262,
@@ -3249,8 +3040,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 263,
@@ -3265,8 +3055,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 264,
@@ -3281,8 +3070,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 265,
@@ -3297,8 +3085,7 @@
    "speed": 9,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 266,
@@ -3313,8 +3100,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 267,
@@ -3329,8 +3115,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 268,
@@ -3345,8 +3130,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 269,
@@ -3361,8 +3145,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 270,
@@ -3377,8 +3160,7 @@
    "speed": 7,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 289,
@@ -3393,8 +3175,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 290,
@@ -3409,8 +3190,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 291,
@@ -3425,8 +3205,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 292,
@@ -3441,8 +3220,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 293,
@@ -3457,8 +3235,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 294,
@@ -3473,8 +3250,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 295,
@@ -3489,8 +3265,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 296,
@@ -3505,8 +3280,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 297,
@@ -3521,8 +3295,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 298,
@@ -3537,8 +3310,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 299,
@@ -3553,8 +3325,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 300,
@@ -3569,8 +3340,7 @@
    "speed": 5,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 301,
@@ -3585,8 +3355,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 302,
@@ -3601,8 +3370,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 303,
@@ -3617,8 +3385,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 304,
@@ -3633,8 +3400,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 305,
@@ -3649,8 +3415,7 @@
    "speed": -4,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 306,
@@ -3665,8 +3430,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 307,
@@ -3681,8 +3445,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 308,
@@ -3697,8 +3460,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 309,
@@ -3713,8 +3475,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 310,
@@ -3729,8 +3490,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 311,
@@ -3745,8 +3505,7 @@
    "speed": 7,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 312,
@@ -3761,8 +3520,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 313,
@@ -3777,8 +3535,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 314,
@@ -3793,8 +3550,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 315,
@@ -3809,8 +3565,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 316,
@@ -3825,8 +3580,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 317,
@@ -3841,8 +3595,7 @@
    "speed": 7,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 318,
@@ -3857,8 +3610,7 @@
    "speed": 10,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 337,
@@ -3873,8 +3625,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 338,
@@ -3893,8 +3644,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 339,
@@ -3909,8 +3659,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 340,
@@ -3925,8 +3674,7 @@
    "speed": 20,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 341,
@@ -3941,8 +3689,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 342,
@@ -3957,8 +3704,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 343,
@@ -3977,8 +3723,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 344,
@@ -3997,8 +3742,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 345,
@@ -4017,23 +3761,6 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
-  },
-  {
-   "id": 346,
-   "name": "",
-   "description": "",
-   "type": "accessory",
-   "price": 0,
-   "sell_price": 0,
-   "attack": 0,
-   "defense": 0,
-   "intelligence": 0,
-   "speed": 0,
-   "hit_rate": 0,
-   "critical_rate": 0,
-   "element": 0,
    "period_reduction": 0
   },
   {
@@ -4053,8 +3780,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 348,
@@ -4069,8 +3795,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 1,
-   "element": 0
+   "period_reduction": 1
   },
   {
    "id": 349,
@@ -4089,8 +3814,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 350,
@@ -4109,8 +3833,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 351,
@@ -4129,8 +3852,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 352,
@@ -4149,8 +3871,7 @@
    "speed": 0,
    "hit_rate": 0,
    "critical_rate": 0,
-   "period_reduction": 0,
-   "element": 0
+   "period_reduction": 0
   },
   {
    "id": 369,
@@ -4169,8 +3890,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 370,
@@ -4189,8 +3909,7 @@
    "passive": {
     "id": "fire",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 371,
@@ -4209,8 +3928,7 @@
    "passive": {
     "id": "earth",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 372,
@@ -4229,8 +3947,7 @@
    "passive": {
     "id": "wind",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 373,
@@ -4249,8 +3966,7 @@
    "passive": {
     "id": "thunder",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 374,
@@ -4269,8 +3985,7 @@
    "passive": {
     "id": "ice",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 375,
@@ -4289,8 +4004,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 376,
@@ -4309,8 +4023,7 @@
    "passive": {
     "id": "spell",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 377,
@@ -4329,8 +4042,7 @@
    "passive": {
     "id": "critical",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 378,
@@ -4349,8 +4061,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 379,
@@ -4369,8 +4080,7 @@
    "passive": {
     "id": "critical",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 380,
@@ -4389,8 +4099,7 @@
    "passive": {
     "id": "fire",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 381,
@@ -4410,8 +4119,7 @@
     "id": "immune_confusion",
     "percent": 100,
     "inherited_horse": 351
-   },
-   "element": 0
+   }
   },
   {
    "id": 382,
@@ -4430,8 +4138,7 @@
    "passive": {
     "id": "thunder",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 383,
@@ -4451,8 +4158,7 @@
     "id": "immune_sleep",
     "percent": 100,
     "inherited_horse": 352
-   },
-   "element": 0
+   }
   },
   {
    "id": 384,
@@ -4471,8 +4177,7 @@
    "passive": {
     "id": "earth",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 385,
@@ -4491,8 +4196,7 @@
    "passive": {
     "id": "wind",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 386,
@@ -4511,8 +4215,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 387,
@@ -4531,8 +4234,7 @@
    "passive": {
     "id": "elements",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 388,
@@ -4552,8 +4254,7 @@
     "id": "immune_assassination",
     "percent": 100,
     "inherited_horse": 347
-   },
-   "element": 0
+   }
   },
   {
    "id": 389,
@@ -4572,8 +4273,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 390,
@@ -4592,8 +4292,7 @@
    "passive": {
     "id": "fire",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 391,
@@ -4612,8 +4311,7 @@
    "passive": {
     "id": "ice",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 392,
@@ -4632,8 +4330,7 @@
    "passive": {
     "id": "thunder",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 393,
@@ -4652,8 +4349,7 @@
    "passive": {
     "id": "wind",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 394,
@@ -4672,8 +4368,7 @@
    "passive": {
     "id": "earth",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 395,
@@ -4692,8 +4387,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 396,
@@ -4712,8 +4406,7 @@
    "passive": {
     "id": "elements",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 397,
@@ -4732,8 +4425,7 @@
    "passive": {
     "id": "all",
     "percent": 3
-   },
-   "element": 0
+   }
   },
   {
    "id": 398,
@@ -4752,8 +4444,7 @@
    "passive": {
     "id": "reflect",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 399,
@@ -4772,8 +4463,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 400,
@@ -4793,8 +4483,7 @@
     "id": "immune_common5",
     "percent": 100,
     "inherited_horse": 349
-   },
-   "element": 0
+   }
   },
   {
    "id": 401,
@@ -4814,8 +4503,7 @@
     "id": "thunder_half",
     "percent": 50,
     "inherited_horse": 344
-   },
-   "element": 0
+   }
   },
   {
    "id": 402,
@@ -4834,8 +4522,7 @@
    "passive": {
     "id": "reflect",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 403,
@@ -4855,8 +4542,7 @@
     "id": "immune_common5",
     "percent": 100,
     "inherited_horse": 349
-   },
-   "element": 0
+   }
   },
   {
    "id": 404,
@@ -4875,8 +4561,7 @@
    "passive": {
     "id": "physical",
     "percent": 5
-   },
-   "element": 0
+   }
   },
   {
    "id": 405,
@@ -4895,8 +4580,7 @@
    "passive": {
     "id": "thunder",
     "percent": 10
-   },
-   "element": 0
+   }
   },
   {
    "id": 406,
@@ -4915,8 +4599,7 @@
    "passive": {
     "id": "immune_sleep_confusion",
     "percent": 100
-   },
-   "element": 0
+   }
   },
   {
    "id": 407,
@@ -4935,8 +4618,7 @@
    "passive": {
     "id": "all",
     "percent": 3
-   },
-   "element": 0
+   }
   },
   {
    "id": 408,
@@ -4956,8 +4638,7 @@
     "id": "earth_half",
     "percent": 50,
     "inherited_horse": 345
-   },
-   "element": 0
+   }
   },
   {
    "id": 409,
@@ -4977,8 +4658,7 @@
     "id": "fire_half",
     "percent": 50,
     "inherited_horse": 338
-   },
-   "element": 0
+   }
   },
   {
    "id": 410,
@@ -4997,8 +4677,7 @@
    "passive": {
     "id": "reflect",
     "percent": 5
-   },
-   "element": 0
+   }
   }
  ]
 }

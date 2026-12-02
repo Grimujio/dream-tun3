@@ -1,271 +1,280 @@
 {
-  "schema": 1,
+  "schema": 2,
   "accuracy": {
-    "level_thresholds": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60,
-      70,
-      80,
-      90,
-      100
-    ],
-    "party_level_hit_rates": [
-      100,
-      100,
-      100,
-      100,
-      100,
-      100,
-      100,
-      100,
-      100,
-      100
-    ],
-    "enemy_level_hit_rates": [
-      95,
-      95,
-      90,
-      90,
-      85,
-      85,
-      80,
-      80,
-      75,
-      75
+    "level_bands": [
+      {
+        "level_up_to": 10,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 95
+      },
+      {
+        "level_up_to": 20,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 95
+      },
+      {
+        "level_up_to": 30,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 90
+      },
+      {
+        "level_up_to": 40,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 90
+      },
+      {
+        "level_up_to": 50,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 85
+      },
+      {
+        "level_up_to": 60,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 85
+      },
+      {
+        "level_up_to": 70,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 80
+      },
+      {
+        "level_up_to": 80,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 80
+      },
+      {
+        "level_up_to": 90,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 75
+      },
+      {
+        "level_up_to": 100,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 75
+      }
     ]
   },
   "atb": {
-    "speed_thresholds": [
-      60,
-      90,
-      120,
-      150,
-      180,
-      210,
-      240,
-      270,
-      300,
-      330,
-      360,
-      390,
-      1000
+    "speed_bands": [
+      {
+        "speed_up_to": 60,
+        "period": 24
+      },
+      {
+        "speed_up_to": 90,
+        "period": 22
+      },
+      {
+        "speed_up_to": 120,
+        "period": 20
+      },
+      {
+        "speed_up_to": 150,
+        "period": 18
+      },
+      {
+        "speed_up_to": 180,
+        "period": 16
+      },
+      {
+        "speed_up_to": 210,
+        "period": 14
+      },
+      {
+        "speed_up_to": 240,
+        "period": 12
+      },
+      {
+        "speed_up_to": 270,
+        "period": 10
+      },
+      {
+        "speed_up_to": 300,
+        "period": 8
+      },
+      {
+        "speed_up_to": 330,
+        "period": 6
+      },
+      {
+        "speed_up_to": 360,
+        "period": 4
+      },
+      {
+        "speed_up_to": 390,
+        "period": 2
+      },
+      {
+        "speed_up_to": 1000,
+        "period": 2
+      }
     ],
-    "periods": [
-      24,
-      22,
-      20,
-      18,
-      16,
-      14,
-      12,
-      10,
-      8,
-      6,
-      4,
-      2,
-      2,
-      0
-    ],
-    "enemy_reset_level_thresholds": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60,
-      70,
-      80,
-      90,
-      99
-    ],
-    "enemy_reset_rows": [
-      [
-        32,
-        5,
-        5,
-        5,
-        5,
-        8,
-        8,
-        8,
-        8,
-        32
-      ],
-      [
-        32,
-        8,
-        8,
-        8,
-        8,
-        11,
-        11,
-        11,
-        11,
-        32
-      ],
-      [
-        32,
-        11,
-        11,
-        11,
-        11,
-        14,
-        14,
-        14,
-        14,
-        32
-      ],
-      [
-        32,
-        14,
-        14,
-        14,
-        14,
-        17,
-        17,
-        17,
-        17,
-        32
-      ],
-      [
-        32,
-        17,
-        17,
-        17,
-        17,
-        20,
-        20,
-        20,
-        20,
-        32
-      ],
-      [
-        32,
-        20,
-        20,
-        20,
-        20,
-        23,
-        23,
-        23,
-        23,
-        32
-      ],
-      [
-        32,
-        23,
-        23,
-        23,
-        23,
-        26,
-        26,
-        26,
-        26,
-        32
-      ],
-      [
-        32,
-        26,
-        26,
-        26,
-        26,
-        29,
-        29,
-        29,
-        29,
-        32
-      ],
-      [
-        32,
-        29,
-        29,
-        29,
-        29,
-        32,
-        32,
-        32,
-        32,
-        32
-      ],
-      [
-        32,
-        32,
-        32,
-        32,
-        32,
-        32,
-        32,
-        32,
-        32,
-        32
+    "enemy_action_reset": {
+      "edge_restart_bound": 32,
+      "bands": [
+        {
+          "level_up_to": 10,
+          "low_restart_bound": 5,
+          "high_restart_bound": 8
+        },
+        {
+          "level_up_to": 20,
+          "low_restart_bound": 8,
+          "high_restart_bound": 11
+        },
+        {
+          "level_up_to": 30,
+          "low_restart_bound": 11,
+          "high_restart_bound": 14
+        },
+        {
+          "level_up_to": 40,
+          "low_restart_bound": 14,
+          "high_restart_bound": 17
+        },
+        {
+          "level_up_to": 50,
+          "low_restart_bound": 17,
+          "high_restart_bound": 20
+        },
+        {
+          "level_up_to": 60,
+          "low_restart_bound": 20,
+          "high_restart_bound": 23
+        },
+        {
+          "level_up_to": 70,
+          "low_restart_bound": 23,
+          "high_restart_bound": 26
+        },
+        {
+          "level_up_to": 80,
+          "low_restart_bound": 26,
+          "high_restart_bound": 29
+        },
+        {
+          "level_up_to": 90,
+          "low_restart_bound": 29,
+          "high_restart_bound": 32
+        },
+        {
+          "level_up_to": 99,
+          "low_restart_bound": 32,
+          "high_restart_bound": 32
+        }
       ]
-    ]
-  },
-  "element_matchup": {
-    "ice": {
-      "ice": 1,
-      "earth": 2,
-      "thunder": 0,
-      "wind": 0,
-      "fire": 2
-    },
-    "earth": {
-      "ice": 2,
-      "earth": 1,
-      "thunder": 0,
-      "wind": 0,
-      "fire": 0
-    },
-    "thunder": {
-      "ice": 0,
-      "earth": 0,
-      "thunder": 1,
-      "wind": 2,
-      "fire": 2
-    },
-    "wind": {
-      "ice": 0,
-      "earth": 0,
-      "thunder": 2,
-      "wind": 1,
-      "fire": 2
-    },
-    "fire": {
-      "ice": 2,
-      "earth": 0,
-      "thunder": 2,
-      "wind": 2,
-      "fire": 1
     }
   },
-  "recovery": {
-    "level_thresholds": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60,
-      70,
-      80,
-      90,
-      100
+  "element_matchup": {
+    "physical_defense_change_percent": 20,
+    "spell_damage_change_percent": 30,
+    "resisted": [
+      {
+        "attacker": "earth",
+        "defender": "earth"
+      },
+      {
+        "attacker": "fire",
+        "defender": "fire"
+      },
+      {
+        "attacker": "ice",
+        "defender": "ice"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "thunder"
+      },
+      {
+        "attacker": "wind",
+        "defender": "wind"
+      }
     ],
-    "divisors": [
-      20,
-      25,
-      30,
-      35,
-      40,
-      45,
-      50,
-      55,
-      60,
-      65
+    "weak": [
+      {
+        "attacker": "earth",
+        "defender": "ice"
+      },
+      {
+        "attacker": "fire",
+        "defender": "ice"
+      },
+      {
+        "attacker": "fire",
+        "defender": "thunder"
+      },
+      {
+        "attacker": "fire",
+        "defender": "wind"
+      },
+      {
+        "attacker": "ice",
+        "defender": "earth"
+      },
+      {
+        "attacker": "ice",
+        "defender": "fire"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "fire"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "wind"
+      },
+      {
+        "attacker": "wind",
+        "defender": "fire"
+      },
+      {
+        "attacker": "wind",
+        "defender": "thunder"
+      }
+    ]
+  },
+  "recovery": {
+    "level_bands": [
+      {
+        "level_up_to": 10,
+        "divisor": 20
+      },
+      {
+        "level_up_to": 20,
+        "divisor": 25
+      },
+      {
+        "level_up_to": 30,
+        "divisor": 30
+      },
+      {
+        "level_up_to": 40,
+        "divisor": 35
+      },
+      {
+        "level_up_to": 50,
+        "divisor": 40
+      },
+      {
+        "level_up_to": 60,
+        "divisor": 45
+      },
+      {
+        "level_up_to": 70,
+        "divisor": 50
+      },
+      {
+        "level_up_to": 80,
+        "divisor": 55
+      },
+      {
+        "level_up_to": 90,
+        "divisor": 60
+      },
+      {
+        "level_up_to": 100,
+        "divisor": 65
+      }
     ]
   },
   "effect_chance": {

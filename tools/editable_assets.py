@@ -3,10 +3,13 @@ import json
 import struct
 from pathlib import Path
 from asset_attributes import encode_cell
+from palette import pack
 
 ROOT = Path(__file__).resolve().parents[1]
 # Expanded field-attribute workspace (supports larger overworld maps such as 72x66 / 72x72).
 WORLD_ATTRIBUTE_CELLS = 8192
+# Facing names in walking order; the standing pose of a facing is its index times four.
+DIRECTIONS = ('north', 'south', 'west', 'east')
 
 
 def read_json(path):
@@ -71,7 +74,7 @@ def byte_grid(grid, width, height):
 
 def scene_dimensions(data, source):
     width, height = data['width'], data['height']
-    if data['schema'] != 2:
+    if data['schema'] != 3:
         raise ValueError(f'{source}/scene.json/schema: unsupported scene schema')
     for name,value in (('width',width),('height',height)):
         if type(value) is not int or not 1<=value<=255:
@@ -86,19 +89,21 @@ def scene_trigger_inputs(data, source):
     return bytes((width, height)), byte_grid(data['attributes'], width, height)
 
 
+def scene_direction(entry, source):
+    direction = entry.get('direction')
+    if direction not in DIRECTIONS:
+        raise ValueError(f'{source}: entry direction must be one of {DIRECTIONS}, got {direction!r}')
+    return DIRECTIONS.index(direction)
+
+
 def _pack_scene_metadata(data, dimensions, entry, camera_cells):
-    metadata = bytearray(16)
-    reserved = data['metadata_reserved_fields']
-    if set(reserved) != {str(i) for i in (2, 3, 12, 13, 14, 15)}:
-        raise ValueError('Scene reserved metadata offsets changed')
-    for key, value in reserved.items():
-        metadata[int(key)] = value
+    """Width, height, camera cell, entry cell in pixels, facing and its standing pose."""
+    metadata = bytearray(12)
     metadata[0:2] = dimensions
     metadata[4:6] = bytes((camera_cells['x'], camera_cells['y']))
     metadata[6:10] = struct.pack('>HH', entry['x'], entry['y'])
-    metadata[10:12] = bytes((entry['direction'], entry['pose']))
-    if len(metadata) != 16:
-        raise ValueError('Scene metadata length changed')
+    direction = scene_direction(entry, 'scene entry')
+    metadata[10:12] = bytes((direction, direction * 4))
     return bytes(metadata)
 
 
@@ -141,7 +146,7 @@ def _load_overworld_locations(scenes_dir):
     if not table_path.exists():
         return None
     doc = read_json(table_path)
-    if doc.get('schema') != 1:
+    if doc.get('schema') != 2:
         raise ValueError(f'{table_path}: unsupported overworld_locations schema')
     map_id = doc['map']
     base_name = doc['base_scene']
@@ -162,6 +167,7 @@ def _load_overworld_locations(scenes_dir):
         if not isinstance(loc_name, str) or not loc_name or loc_name in seen_names:
             raise ValueError(f'{table_path}: invalid or duplicate location name {loc_name!r}')
         seen_names.add(loc_name)
+        scene_direction(loc['entry'], f'{table_path}: location {loc_name}')
         derived_name = f'{map_id:04X}_{vis:04X}'
         if derived_name != base_name and (scenes_dir / derived_name).exists():
             raise ValueError(f'{table_path}: redundant derived scene directory {derived_name} still exists')
@@ -180,29 +186,38 @@ def compile_scene(source, data=None):
     count, columns = data['tile_count'], data['tile_sheet_columns']
     image = open_indices(source / data['tile_sheet'], (columns * 8, ((count + columns - 1) // columns) * 8))
     blocks = bytearray()
-    for block in data['blocks']:
-        if len(block) != 16:
-            raise ValueError('Each 32x32 block must contain sixteen tiles')
-        for part in block:
-            tile, palette = part['tile'], part['palette_bank']
-            # Unused block definitions may refer outside this scene's tile
-            # bank. Preserve them, but validate every block used by the map.
-            if not 0 <= tile + 512 <= 2047 or not 0 <= palette < 4:
-                raise ValueError('Block tile/palette reference out of range')
-            value = tile + 512 | palette << 13
-            value |= 0x800 if part['flip_x'] else 0
-            value |= 0x1000 if part['flip_y'] else 0
-            value |= 0x8000 if part['foreground'] else 0
-            blocks.extend(struct.pack('>H', value))
-    if len(data['palette_words']) != 64:
+    cells = data['blocks']
+    if not isinstance(cells, list) or not cells or len(cells) % 16:
+        raise ValueError('Blocks are groups of sixteen cells')
+    for index, part in enumerate(cells):
+        if not isinstance(part, dict) or set(part) != {'tile', 'palette_bank', 'flip_x', 'flip_y', 'foreground'}:
+            raise ValueError(f'blocks/{index}: a cell is tile, palette_bank, flip_x, flip_y, foreground')
+        tile, palette = part['tile'], part['palette_bank']
+        if any(type(part[flag]) is not bool for flag in ('flip_x', 'flip_y', 'foreground')):
+            raise ValueError(f'blocks/{index}: cell flags are booleans')
+        # Unused block definitions may refer outside this scene's tile
+        # bank. Preserve them, but validate every block used by the map.
+        if tile is None:
+            tile = -512
+        if type(tile) is not int or not 0 <= tile + 512 <= 2047 or type(palette) is not int or not 0 <= palette < 4:
+            raise ValueError('Block tile/palette reference out of range')
+        value = tile + 512 | palette << 13
+        value |= 0x800 if part['flip_x'] else 0
+        value |= 0x1000 if part['flip_y'] else 0
+        value |= 0x8000 if part['foreground'] else 0
+        blocks.extend(struct.pack('>H', value))
+    palette = data['palette']
+    if not isinstance(palette, list) or len(palette) != 64:
         raise ValueError('Scene needs four 16-color palette banks')
+    # The source states each color as RGB; the runtime palette word is the 9-bit display form.
+    words = [pack(color, f'palette/{index}') for index, color in enumerate(palette)]
     layout = byte_grid(data['layout'], width, height)
-    if any(block >= len(data['blocks']) for block in layout):
+    if any(block * 16 >= len(cells) for block in layout):
         raise ValueError('Layout block reference out of range')
     for block in set(layout):
-        if any(not 0 <= part['tile'] < count for part in data['blocks'][block]):
+        if any(part['tile'] is not None and not 0 <= part['tile'] < count for part in cells[block * 16:block * 16 + 16]):
             raise ValueError('A used block refers outside the scene tile bank')
-    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64H', *data['palette_words']),
+    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64H', *words),
             'layout.bin': layout, 'attributes.bin': attributes,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
 

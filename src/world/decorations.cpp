@@ -68,8 +68,27 @@ void OriginalSceneSequence::restore(const Json& state){
     *this=candidate;
 }
 OriginalDecorations::OriginalDecorations(const Content& content):definitions(ResourceBundle(content).json("original_decorations.json")){
-    const ResourceBundle resources(content);
-    if(definitions.at("schema")!=2)throw std::runtime_error("Unsupported scenery schema");
+    if(definitions.at("schema")!=3)throw std::runtime_error("Unsupported scenery schema");
+    sprites.emplace(*content.characterResources(),definitions.at("sprites").get<std::string>());
+    std::set<unsigned> maps,groups;
+    for(const auto& row:definitions.at("banks")){
+        const bool grouped=row.contains("map_group");
+        json_checks::fields(row,grouped?std::set<std::string>{"name","frames","map_group"}:std::set<std::string>{"name","frames","maps"});
+        Bank bank;bank.name=row.at("name").get<std::string>();
+        if(bank.name.empty()||!row.at("frames").is_array()||row.at("frames").empty())throw std::runtime_error("Invalid scenery bank");
+        for(const auto& frame:row.at("frames"))bank.frames.push_back(unsigned(json_checks::bounded(frame,65535)));
+        if(grouped){
+            bank.group=unsigned(json_checks::bounded(row.at("map_group"),255));
+            if(!groups.insert(*bank.group).second)throw std::runtime_error("Scenery map group belongs to two banks");
+        }else{
+            if(!row.at("maps").is_array()||row.at("maps").empty())throw std::runtime_error("Invalid scenery bank");
+            for(const auto& map:row.at("maps")){
+                bank.maps.push_back(unsigned(json_checks::bounded(map,65535)));
+                if(!maps.insert(bank.maps.back()).second)throw std::runtime_error("Scenery map belongs to two banks");
+            }
+        }
+        banks.push_back(std::move(bank));
+    }
     const auto& objects=definitions.at("objects");
     if(!objects.is_array())throw std::runtime_error("Invalid scene objects");
     std::set<std::string> names;
@@ -78,14 +97,7 @@ OriginalDecorations::OriginalDecorations(const Content& content):definitions(Res
         const auto name=row.at("name").get<std::string>();
         if(name.empty()||name.size()>100||!names.insert(name).second)throw std::runtime_error("Invalid or duplicate scene object name");
         for(const auto* field:{"map","x","y","frame"})json_checks::bounded(row.at(field),65535);
-        if(!definitions.at("frames").contains(std::to_string(row.at("frame").get<unsigned>())))throw std::runtime_error("Missing scene object frame");
-    }
-    for(const auto& rule:definitions.at("banks")){
-        const auto source=rule.at("file").get<std::string>();if(banks.count(source))continue;
-        unsigned size=rule.at("bytes");if(!size||size>16384||size%32)throw std::runtime_error("Invalid scenery bank length");
-        const auto data=resources.bytes(source);
-        if(data.size()!=size)throw std::runtime_error("Invalid scenery tile asset");
-        banks.emplace(source,std::vector<uint8_t>(data.begin(),data.end()));
+        parts(row.at("map"),row.at("frame"));
     }
 }
 std::vector<std::array<int,3>> OriginalDecorations::commands(unsigned map,uint16_t cameraX,uint16_t cameraY,const std::set<std::string>& visible) const {
@@ -95,8 +107,7 @@ std::vector<std::array<int,3>> OriginalDecorations::commands(unsigned map,uint16
         if(!visible.count(row.at("name").get<std::string>())||row.at("map")!=map)continue;
         int x=signedWord(uint16_t(row.at("x").get<unsigned>()-cameraX+128)),y=signedWord(uint16_t(row.at("y").get<unsigned>()-cameraY+128));
         if(x<64||y<64||x>448||y>368)continue;
-        unsigned frame=row.at("frame");if(!definitions.at("frames").contains(std::to_string(frame)))throw std::runtime_error("Unproven world scenery frame");
-        result.push_back({x,y,int(frame)});
+        result.push_back({x,y,int(row.at("frame").get<unsigned>())});
     }
     return result;
 }
@@ -107,24 +118,16 @@ const Json& OriginalDecorations::object(const std::string& name) const {
     return *found;
 }
 void OriginalDecorations::requireFrames(unsigned map,unsigned first,unsigned last) const {
-    for(unsigned frame=first;frame<=last;++frame){
-        for(const auto& part:definitions.at("frames").at(std::to_string(frame))){
-            const unsigned tile=part.at("attribute").get<unsigned>()&2047;
-            const unsigned tiles=(part.at("width").get<unsigned>()/8)*(part.at("height").get<unsigned>()/8);
-            if(!tiles)throw std::runtime_error("Invalid scenery frame dimensions");
-            pixel(map,tile,0,0);
-            pixel(map,tile+tiles-1,0,0);
-        }
-    }
+    for(unsigned frame=first;frame<=last;++frame)parts(map,frame);
 }
-unsigned OriginalDecorations::pixel(unsigned map,unsigned tile,unsigned x,unsigned y) const {
-    for(const auto& rule:definitions.at("banks")){
-        if(rule.contains("map")?rule.at("map")!=map:rule.at("group")!=map/256)continue;
-        unsigned first=rule.at("first_tile");const auto& bank=banks.at(rule.at("file").get<std::string>());
-        if(tile<first||(tile-first)*32+32>bank.size())throw std::runtime_error("Scenery sprite exceeds its map tile bank");
-        unsigned value=bank.at((tile-first)*32+(y&7)*4+(x&7)/2);return (x&1)?value&15:value>>4;
+const Json& OriginalDecorations::parts(unsigned map,unsigned frame) const {
+    for(const auto& bank:banks){
+        const bool here=bank.group?*bank.group==map/256:std::find(bank.maps.begin(),bank.maps.end(),map)!=bank.maps.end();
+        if(!here)continue;
+        if(std::find(bank.frames.begin(),bank.frames.end(),frame)==bank.frames.end())break;
+        return sprites->frame(bank.name+"/"+std::to_string(frame)).at("parts");
     }
-    throw std::runtime_error("Scenery sprite has no map tile bank");
+    throw std::runtime_error("Scenery sprite has no image on this map");
 }
 std::vector<std::array<int,3>> OriginalDecorations::screenCommands(uint16_t frame,bool enabled) const {
     std::vector<std::array<int,3>> result;if(!enabled)return result;

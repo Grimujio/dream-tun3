@@ -248,10 +248,11 @@ int main(int argc,char** argv){try{
         tt::Content production(base);tt::Economy catalog(production);tt::OriginalCombatRules rules(production.combatCatalog());
         using A=EconomyFixture;
         auto playable=A::session(production);
-        const auto economy=tt::ResourceBundle(base).json("economy.json");
+        const auto enemies=tt::ResourceBundle(base).json("enemies.json");
         for(unsigned material:{181u,205u}){
-            unsigned enemy=0;for(const auto& table:economy.at("drops")){
-                for(const auto& entry:table.at("entries"))if(entry.at("item")==material){enemy=table.at("enemy");break;}
+            unsigned enemy=0;for(const auto& row:enemies.at("enemies")){
+                if(!row.contains("drops"))continue;
+                for(const auto& entry:row.at("drops"))if(entry.at("item")==material){enemy=row.at("id");break;}
                 if(enemy)break;
             }
             check(enemy!=0,"Production forging material lacks a repeatable drop source");
@@ -306,17 +307,12 @@ int main(int argc,char** argv){try{
     auto data=tt::ResourceBundle(base).json("economy.json");
     data["recipes"]=tt::Json::array({{{"id","isolated-test-shield"},{"product",{{"item",178},{"quantity",1}}},
         {"materials",tt::Json::array({{{"item",177},{"quantity",1}},{{"item",179},{"quantity",1}}})},{"gold",40}}});
-    data["drops"]=tt::Json::array({{{"enemy",1},{"entries",tt::Json::array({{{"item",177},{"quantity",1},{"chance",10000}}})}},
-        {{"enemy",2},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",5000}},{{"item",2},{"quantity",1},{"chance",5000}}})}},
-        {{"enemy",3},{"entries",tt::Json::array({{{"item",1},{"quantity",1},{"chance",1}}})}}});
-    data["first_wins"].push_back({{"enemy",1},{"item",2},{"quantity",1}});
     tt::Json rulesDoc,enemiesDoc,itemsDoc;
     try{
         rulesDoc=tt::ResourceBundle(base).json("combat_rules.json");
         enemiesDoc=tt::ResourceBundle(base).json("enemies.json");
         itemsDoc=tt::ResourceBundle(base).json("items.json");
-        for(const auto* field:{"party_level_hit_rates","enemy_level_hit_rates"})
-            for(auto& value:rulesDoc.at("accuracy").at(field))value=100;
+        for(auto& band:rulesDoc.at("accuracy").at("level_bands")){band["party_hit_percent"]=100;band["enemy_hit_percent"]=100;}
         for(auto& item:itemsDoc.at("items")){
             if(item.contains("hit_rate")){
                 const auto& type=item.at("type").get_ref<const std::string&>();
@@ -329,6 +325,12 @@ int main(int argc,char** argv){try{
             enemy["hp"]=1;enemy["attack"]=1000;enemy["defense"]=0;enemy["level"]=1;enemy["intelligence"]=0;enemy["gold_reward"]=0;
             enemy["hit_rate"]=100;enemy["critical_rate"]=0;
             enemy["ai"]={{"attack",100},{"wait",0},{"escape",0},{"cast",0}};
+            const auto id=enemy.at("id").get<unsigned>();
+            // Isolated drop fixture: enemy 1 always drops 177 and yields 2 once, enemy 2 splits 1/2, enemy 3 almost never.
+            if(id==1)enemy["drops"]=tt::Json::array({{{"item",177},{"quantity",1},{"chance",10000}}});
+            if(id==2)enemy["drops"]=tt::Json::array({{{"item",1},{"quantity",1},{"chance",5000}},{{"item",2},{"quantity",1},{"chance",5000}}});
+            if(id==3)enemy["drops"]=tt::Json::array({{{"item",1},{"quantity",1},{"chance",1}}});
+            if(id==1)enemy["first_win"]={{"item",2},{"quantity",1}};
         }
     }catch(const tt::Json::exception& error){
         throw std::runtime_error(std::string("Isolated combat transform: ")+error.what());

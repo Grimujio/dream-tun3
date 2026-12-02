@@ -1,4 +1,4 @@
-"""Translate the three versioned design tables for the resource comparison."""
+"""Translate the versioned design tables into the shape of the production domain tables."""
 
 import csv
 import hashlib
@@ -138,9 +138,10 @@ def read_json(path):
 
 
 def expected_document(root):
+    """The design expressed where production keeps it: trait definitions, character bindings, enemy rows."""
     fixtures = root / "tests/fixtures/battle_traits"
-    manifest = read_json(fixtures / "sources.json")
     assets = root / "editable_assets"
+    manifest = read_json(fixtures / "sources.json")
 
     def read_table(name):
         path = fixtures / name
@@ -150,12 +151,11 @@ def expected_document(root):
             return list(csv.DictReader(stream))
 
     character_ids = {
-        read_json(assets / package["definition"]["source"])["name"]: package["id"]
+        read_json(assets / package["definition"])["name"]: package["id"]
         for package in read_json(assets / "characters/packages.json")["packages"]
-        if "definition" in package
     }
     character_ids["诸葛亮"] = character_ids["孔明"]
-    document = {"schema": 1, "traits": [], "characters": {}, "enemies": {}, "enemy_categories": {}}
+    document = {"traits": [], "characters": {}, "enemies": {}}
     for row in read_table("player_traits_16.csv"):
         owner = character_ids[row["武将"]]
         trait_id = (owner - 1) * 2 + int(row["特性槽位"])
@@ -164,7 +164,8 @@ def expected_document(root):
             "id": trait_id, "name": name, "description": row["效果说明"],
             "effects": effects(PLAYER_EFFECTS[name], json.loads(row["参数JSON"])),
         })
-        document["characters"].setdefault(str(owner), []).append({"id": trait_id, "min_level": int(row["解锁等级"])})
+        document["characters"].setdefault(owner, []).append(
+            {"id": trait_id, "min_level": int(row["解锁等级"])})
     document["traits"].sort(key=lambda trait: trait["id"])
 
     enemy_traits = {}
@@ -181,18 +182,15 @@ def expected_document(root):
         document["traits"].append(definition)
         enemy_traits[design_id] = definition
 
-    enemy_rows = read_table("enemy_assignments_138.csv")
-    source_enemies = read_json(assets / "enemies/enemies.json")["enemies"]
-    enemies_by_id = {str(enemy["id"]): enemy for enemy in source_enemies}
     categories = {"普通怪物": "normal", "BOSS": "boss", "剧情特殊": "story_special"}
     stats = {"等级": "level", "HP": "hp", "MP": "mp", "攻击": "attack", "防御": "defense",
              "智力": "intelligence", "速度": "speed"}
-    for row in enemy_rows:
+    source_enemies = {str(enemy["id"]): enemy for enemy in read_json(assets / "enemies/enemies.json")["enemies"]}
+    for row in read_table("enemy_assignments_138.csv"):
         identity = row["EnemyID"]
-        enemy = enemies_by_id.pop(identity)
+        enemy = source_enemies.pop(identity)
         if any(int(row[column]) != enemy[field] for column, field in stats.items()):
             raise ValueError(f"Enemy combat statistics disagree with the design for ID {identity}")
-        document["enemy_categories"][identity] = categories[row["敌人类别"]]
         bound = []
         for index in range(1, 4):
             design_id = row[f"特性{index}_ID"]
@@ -202,10 +200,9 @@ def expected_document(root):
                     raise ValueError(f"Enemy trait name disagrees with {design_id} for enemy {identity}")
                 bound.append(definition["id"])
         if len(bound) != int(row["特性数量"]):
-            raise ValueError(f"Enemy trait count disagrees for enemy {identity}")
-        if bound:
-            document["enemies"][identity] = bound
-    if enemies_by_id:
+            raise ValueError(f"Enemy trait count disagrees with enemy {identity}")
+        document["enemies"][identity] = {"category": categories[row["敌人类别"]], "traits": bound}
+    if source_enemies:
         raise ValueError("Design assignment table does not cover all enemies")
     return document
 

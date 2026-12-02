@@ -1,3529 +1,2425 @@
 {
-  "schema": 1,
+  "schema": 2,
   "treasures": {
     "objects": [
       {
-        "map_id": 260,
-        "cell_index": 42,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 1,
-        "collection_bit": 0,
-        "source": 650258,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 694714,
-        "argument": 16387,
-        "reward_kind": "cash_table",
-        "reward_id": 3,
-        "cash_amount": 1000
+        "map": 260,
+        "cell": 42,
+        "flag": 32,
+        "reward": {
+          "kind": "cash",
+          "amount": 1000
+        }
       },
       {
-        "map_id": 261,
-        "cell_index": 68,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 1,
-        "collection_bit": 1,
-        "source": 650266,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 694720,
-        "argument": 4111,
-        "reward_kind": "inventory_item",
-        "reward_id": 15
+        "map": 261,
+        "cell": 68,
+        "flag": 33,
+        "reward": {
+          "kind": "item",
+          "id": 15
+        }
       },
       {
-        "map_id": 262,
-        "cell_index": 148,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 1,
-        "collection_bit": 2,
-        "source": 650274,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 694726,
-        "argument": 4105,
-        "reward_kind": "inventory_item",
-        "reward_id": 9
+        "map": 262,
+        "cell": 148,
+        "flag": 34,
+        "reward": {
+          "kind": "item",
+          "id": 9
+        }
       },
       {
-        "map_id": 262,
-        "cell_index": 137,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 1,
-        "collection_bit": 3,
-        "source": 650282,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 694732,
-        "argument": 8193,
-        "reward_kind": "tactic",
-        "reward_id": 1
+        "map": 262,
+        "cell": 137,
+        "flag": 35,
+        "reward": {
+          "kind": "tactic",
+          "id": 1
+        }
       },
       {
-        "map_id": 262,
-        "cell_index": 164,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 1,
-        "collection_bit": 4,
-        "source": 650290,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 694738,
-        "argument": 4098,
-        "reward_kind": "inventory_item",
-        "reward_id": 2
+        "map": 262,
+        "cell": 164,
+        "flag": 36,
+        "reward": {
+          "kind": "item",
+          "id": 2
+        }
       },
       {
-        "map_id": 512,
-        "cell_index": 74,
+        "map": 512,
+        "cell": 74,
         "x": 320,
         "y": 64,
-        "collection_group": 2,
-        "collection_bit": 0,
-        "source": 650300,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 696398,
-        "argument": 8240,
-        "reward_kind": "tactic",
-        "reward_id": 48
+        "flag": 64,
+        "reward": {
+          "kind": "tactic",
+          "id": 48
+        }
       },
       {
-        "map_id": 512,
-        "cell_index": 167,
+        "map": 512,
+        "cell": 167,
         "x": 224,
         "y": 160,
-        "collection_group": 2,
-        "collection_bit": 1,
-        "source": 650308,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 696404,
-        "argument": 16386,
-        "reward_kind": "cash_table",
-        "reward_id": 2,
-        "cash_amount": 500
+        "flag": 65,
+        "reward": {
+          "kind": "cash",
+          "amount": 500
+        }
       },
       {
-        "map_id": 512,
-        "cell_index": 534,
+        "map": 512,
+        "cell": 534,
         "x": 704,
         "y": 512,
-        "collection_group": 2,
-        "collection_bit": 2,
-        "source": 650316,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 696410,
-        "argument": 8222,
-        "reward_kind": "tactic",
-        "reward_id": 30
+        "flag": 66,
+        "reward": {
+          "kind": "tactic",
+          "id": 30
+        }
       },
       {
-        "map_id": 514,
-        "cell_index": 275,
+        "map": 514,
+        "cell": 275,
         "x": 96,
         "y": 544,
-        "collection_group": 2,
-        "collection_bit": 3,
-        "source": 650324,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 696416,
-        "argument": 4097,
-        "reward_kind": "inventory_item",
-        "reward_id": 1
+        "flag": 67,
+        "reward": {
+          "kind": "item",
+          "id": 1
+        }
       },
       {
-        "map_id": 770,
-        "cell_index": 27,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 3,
-        "collection_bit": 0,
-        "source": 650334,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 697980,
-        "argument": 8193,
-        "reward_kind": "tactic",
-        "reward_id": 1
+        "map": 770,
+        "cell": 27,
+        "flag": 96,
+        "reward": {
+          "kind": "tactic",
+          "id": 1
+        }
       },
       {
-        "map_id": 771,
-        "cell_index": 25,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 3,
-        "collection_bit": 1,
-        "source": 650342,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 697986,
-        "argument": 16387,
-        "reward_kind": "cash_table",
-        "reward_id": 3,
-        "cash_amount": 1000
+        "map": 771,
+        "cell": 25,
+        "flag": 97,
+        "reward": {
+          "kind": "cash",
+          "amount": 1000
+        }
       },
       {
-        "map_id": 771,
-        "cell_index": 71,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 3,
-        "collection_bit": 2,
-        "source": 650350,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 697992,
-        "argument": 8246,
-        "reward_kind": "tactic",
-        "reward_id": 54
+        "map": 771,
+        "cell": 71,
+        "flag": 98,
+        "reward": {
+          "kind": "tactic",
+          "id": 54
+        }
       },
       {
-        "map_id": 773,
-        "cell_index": 26,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 3,
-        "collection_bit": 3,
-        "source": 650358,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 697998,
-        "argument": 8200,
-        "reward_kind": "tactic",
-        "reward_id": 8
+        "map": 773,
+        "cell": 26,
+        "flag": 99,
+        "reward": {
+          "kind": "tactic",
+          "id": 8
+        }
       },
       {
-        "map_id": 1026,
-        "cell_index": 228,
+        "map": 1026,
+        "cell": 228,
         "x": 384,
         "y": 288,
-        "collection_group": 4,
-        "collection_bit": 0,
-        "source": 650368,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 699020,
-        "argument": 4098,
-        "reward_kind": "inventory_item",
-        "reward_id": 2
+        "flag": 128,
+        "reward": {
+          "kind": "item",
+          "id": 2
+        }
       },
       {
-        "map_id": 1026,
-        "cell_index": 266,
+        "map": 1026,
+        "cell": 266,
         "x": 64,
         "y": 352,
-        "collection_group": 4,
-        "collection_bit": 1,
-        "source": 650376,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 699026,
-        "argument": 8228,
-        "reward_kind": "tactic",
-        "reward_id": 36
+        "flag": 129,
+        "reward": {
+          "kind": "tactic",
+          "id": 36
+        }
       },
       {
-        "map_id": 1027,
-        "cell_index": 92,
+        "map": 1027,
+        "cell": 92,
         "x": 896,
         "y": 64,
-        "collection_group": 4,
-        "collection_bit": 2,
-        "source": 650384,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 699032,
-        "argument": 4127,
-        "reward_kind": "inventory_item",
-        "reward_id": 31
+        "flag": 130,
+        "reward": {
+          "kind": "item",
+          "id": 31
+        }
       },
       {
-        "map_id": 1027,
-        "cell_index": 387,
+        "map": 1027,
+        "cell": 387,
         "x": 96,
         "y": 384,
-        "collection_group": 4,
-        "collection_bit": 3,
-        "source": 650392,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 699038,
-        "argument": 4437,
-        "reward_kind": "inventory_item",
-        "reward_id": 341
+        "flag": 131,
+        "reward": {
+          "kind": "item",
+          "id": 341
+        }
       },
       {
-        "map_id": 1024,
-        "cell_index": 74,
+        "map": 1024,
+        "cell": 74,
         "x": 64,
         "y": 96,
-        "collection_group": 4,
-        "collection_bit": 4,
-        "source": 650400,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 699044,
-        "argument": 8240,
-        "reward_kind": "tactic",
-        "reward_id": 48
+        "flag": 132,
+        "reward": {
+          "kind": "tactic",
+          "id": 48
+        }
       },
       {
-        "map_id": 1024,
-        "cell_index": 68,
+        "map": 1024,
+        "cell": 68,
         "x": 640,
         "y": 64,
-        "collection_group": 4,
-        "collection_bit": 5,
-        "source": 650408,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 153,
-        "event_source": 699050,
-        "argument": 4128,
-        "reward_kind": "inventory_item",
-        "reward_id": 32
+        "flag": 133,
+        "reward": {
+          "kind": "item",
+          "id": 32
+        }
       },
       {
-        "map_id": 1024,
-        "cell_index": 166,
+        "map": 1024,
+        "cell": 166,
         "x": 704,
         "y": 192,
-        "collection_group": 4,
-        "collection_bit": 6,
-        "source": 650416,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 154,
-        "event_source": 699056,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 134,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 1024,
-        "cell_index": 209,
+        "map": 1024,
+        "cell": 209,
         "x": 544,
         "y": 256,
-        "collection_group": 4,
-        "collection_bit": 7,
-        "source": 650424,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 155,
-        "event_source": 699062,
-        "argument": 8213,
-        "reward_kind": "tactic",
-        "reward_id": 21
+        "flag": 135,
+        "reward": {
+          "kind": "tactic",
+          "id": 21
+        }
       },
       {
-        "map_id": 1024,
-        "cell_index": 555,
+        "map": 1024,
+        "cell": 555,
         "x": 96,
         "y": 736,
-        "collection_group": 4,
-        "collection_bit": 8,
-        "source": 650432,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 156,
-        "event_source": 699068,
-        "argument": 4116,
-        "reward_kind": "inventory_item",
-        "reward_id": 20
+        "flag": 136,
+        "reward": {
+          "kind": "item",
+          "id": 20
+        }
       },
       {
-        "map_id": 1025,
-        "cell_index": 32,
+        "map": 1025,
+        "cell": 32,
         "x": 64,
         "y": 96,
-        "collection_group": 4,
-        "collection_bit": 9,
-        "source": 650440,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 157,
-        "event_source": 699074,
-        "argument": 4102,
-        "reward_kind": "inventory_item",
-        "reward_id": 6
+        "flag": 137,
+        "reward": {
+          "kind": "item",
+          "id": 6
+        }
       },
       {
-        "map_id": 1029,
-        "cell_index": 718,
+        "map": 1029,
+        "cell": 718,
         "x": 1472,
         "y": 448,
-        "collection_group": 4,
-        "collection_bit": 10,
-        "source": 650448,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 160,
-        "event_source": 699080,
-        "argument": 4390,
-        "reward_kind": "inventory_item",
-        "reward_id": 294
+        "flag": 138,
+        "reward": {
+          "kind": "item",
+          "id": 294
+        }
       },
       {
-        "map_id": 1029,
-        "cell_index": 764,
+        "map": 1029,
+        "cell": 764,
         "x": 1408,
         "y": 480,
-        "collection_group": 4,
-        "collection_bit": 11,
-        "source": 650456,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 161,
-        "event_source": 699086,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 139,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 235,
+        "map": 1030,
+        "cell": 235,
         "x": 352,
         "y": 224,
-        "collection_group": 4,
-        "collection_bit": 12,
-        "source": 650464,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 162,
-        "event_source": 699092,
-        "argument": 8228,
-        "reward_kind": "tactic",
-        "reward_id": 36
+        "flag": 140,
+        "reward": {
+          "kind": "tactic",
+          "id": 36
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 236,
+        "map": 1030,
+        "cell": 236,
         "x": 384,
         "y": 224,
-        "collection_group": 4,
-        "collection_bit": 13,
-        "source": 650472,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 163,
-        "event_source": 699098,
-        "argument": 4149,
-        "reward_kind": "inventory_item",
-        "reward_id": 53
+        "flag": 141,
+        "reward": {
+          "kind": "item",
+          "id": 53
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 299,
+        "map": 1030,
+        "cell": 299,
         "x": 352,
         "y": 288,
-        "collection_group": 4,
-        "collection_bit": 14,
-        "source": 650480,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 164,
-        "event_source": 699104,
-        "argument": 8243,
-        "reward_kind": "tactic",
-        "reward_id": 51
+        "flag": 142,
+        "reward": {
+          "kind": "tactic",
+          "id": 51
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 300,
+        "map": 1030,
+        "cell": 300,
         "x": 384,
         "y": 288,
-        "collection_group": 4,
-        "collection_bit": 15,
-        "source": 650488,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 165,
-        "event_source": 699110,
-        "argument": 4436,
-        "reward_kind": "inventory_item",
-        "reward_id": 340
+        "flag": 143,
+        "reward": {
+          "kind": "item",
+          "id": 340
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 483,
+        "map": 1030,
+        "cell": 483,
         "x": 96,
         "y": 480,
-        "collection_group": 4,
-        "collection_bit": 16,
-        "source": 650496,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 166,
-        "event_source": 699116,
-        "argument": 4105,
-        "reward_kind": "inventory_item",
-        "reward_id": 9
+        "flag": 144,
+        "reward": {
+          "kind": "item",
+          "id": 9
+        }
       },
       {
-        "map_id": 1030,
-        "cell_index": 502,
+        "map": 1030,
+        "cell": 502,
         "x": 704,
         "y": 480,
-        "collection_group": 4,
-        "collection_bit": 17,
-        "source": 650504,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 167,
-        "event_source": 699122,
-        "argument": 8204,
-        "reward_kind": "tactic",
-        "reward_id": 12
+        "flag": 145,
+        "reward": {
+          "kind": "tactic",
+          "id": 12
+        }
       },
       {
-        "map_id": 1281,
-        "cell_index": 24,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 5,
-        "collection_bit": 0,
-        "source": 650514,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 700204,
-        "argument": 4098,
-        "reward_kind": "inventory_item",
-        "reward_id": 2
+        "map": 1281,
+        "cell": 24,
+        "flag": 160,
+        "reward": {
+          "kind": "item",
+          "id": 2
+        }
       },
       {
-        "map_id": 1282,
-        "cell_index": 26,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 5,
-        "collection_bit": 1,
-        "source": 650522,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 700210,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 1282,
+        "cell": 26,
+        "flag": 161,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 1284,
-        "cell_index": 41,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 5,
-        "collection_bit": 2,
-        "source": 650530,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 700216,
-        "argument": 8225,
-        "reward_kind": "tactic",
-        "reward_id": 33
+        "map": 1284,
+        "cell": 41,
+        "flag": 162,
+        "reward": {
+          "kind": "tactic",
+          "id": 33
+        }
       },
       {
-        "map_id": 1542,
-        "cell_index": 41,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 6,
-        "collection_bit": 0,
-        "source": 650540,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 701058,
-        "argument": 8246,
-        "reward_kind": "tactic",
-        "reward_id": 54
+        "map": 1542,
+        "cell": 41,
+        "flag": 192,
+        "reward": {
+          "kind": "tactic",
+          "id": 54
+        }
       },
       {
-        "map_id": 1543,
-        "cell_index": 27,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 6,
-        "collection_bit": 1,
-        "source": 650548,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 701064,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 1543,
+        "cell": 27,
+        "flag": 193,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 1543,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 6,
-        "collection_bit": 2,
-        "source": 650556,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 701070,
-        "argument": 4098,
-        "reward_kind": "inventory_item",
-        "reward_id": 2
+        "map": 1543,
+        "cell": 23,
+        "flag": 194,
+        "reward": {
+          "kind": "item",
+          "id": 2
+        }
       },
       {
-        "map_id": 2052,
-        "cell_index": 32,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 8,
-        "collection_bit": 0,
-        "source": 650568,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 702140,
-        "argument": 16387,
-        "reward_kind": "cash_table",
-        "reward_id": 3,
-        "cash_amount": 1000
+        "map": 2052,
+        "cell": 32,
+        "flag": 256,
+        "reward": {
+          "kind": "cash",
+          "amount": 1000
+        }
       },
       {
-        "map_id": 2053,
-        "cell_index": 71,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 8,
-        "collection_bit": 1,
-        "source": 650576,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 702146,
-        "argument": 8199,
-        "reward_kind": "tactic",
-        "reward_id": 7
+        "map": 2053,
+        "cell": 71,
+        "flag": 257,
+        "reward": {
+          "kind": "tactic",
+          "id": 7
+        }
       },
       {
-        "map_id": 2305,
-        "cell_index": 370,
+        "map": 2305,
+        "cell": 370,
         "x": 320,
         "y": 288,
-        "collection_group": 9,
-        "collection_bit": 0,
-        "source": 650586,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 703194,
-        "argument": 4123,
-        "reward_kind": "inventory_item",
-        "reward_id": 27
+        "flag": 288,
+        "reward": {
+          "kind": "item",
+          "id": 27
+        }
       },
       {
-        "map_id": 2305,
-        "cell_index": 470,
+        "map": 2305,
+        "cell": 470,
         "x": 960,
         "y": 352,
-        "collection_group": 9,
-        "collection_bit": 1,
-        "source": 650594,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 703200,
-        "argument": 4304,
-        "reward_kind": "inventory_item",
-        "reward_id": 208
+        "flag": 289,
+        "reward": {
+          "kind": "item",
+          "id": 208
+        }
       },
       {
-        "map_id": 2305,
-        "cell_index": 472,
+        "map": 2305,
+        "cell": 472,
         "x": 1024,
         "y": 352,
-        "collection_group": 9,
-        "collection_bit": 2,
-        "source": 650602,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 703206,
-        "argument": 8217,
-        "reward_kind": "tactic",
-        "reward_id": 25
+        "flag": 290,
+        "reward": {
+          "kind": "tactic",
+          "id": 25
+        }
       },
       {
-        "map_id": 2305,
-        "cell_index": 692,
+        "map": 2305,
+        "cell": 692,
         "x": 384,
         "y": 544,
-        "collection_group": 9,
-        "collection_bit": 3,
-        "source": 650610,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 703212,
-        "argument": 4245,
-        "reward_kind": "inventory_item",
-        "reward_id": 149
+        "flag": 291,
+        "reward": {
+          "kind": "item",
+          "id": 149
+        }
       },
       {
-        "map_id": 2305,
-        "cell_index": 693,
+        "map": 2305,
+        "cell": 693,
         "x": 416,
         "y": 544,
-        "collection_group": 9,
-        "collection_bit": 4,
-        "source": 650618,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 703218,
-        "argument": 8234,
-        "reward_kind": "tactic",
-        "reward_id": 42
+        "flag": 292,
+        "reward": {
+          "kind": "tactic",
+          "id": 42
+        }
       },
       {
-        "map_id": 2561,
-        "cell_index": 21,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 10,
-        "collection_bit": 0,
-        "source": 650628,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 704026,
-        "argument": 8202,
-        "reward_kind": "tactic",
-        "reward_id": 10
+        "map": 2561,
+        "cell": 21,
+        "flag": 320,
+        "reward": {
+          "kind": "tactic",
+          "id": 10
+        }
       },
       {
-        "map_id": 2561,
-        "cell_index": 28,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 10,
-        "collection_bit": 1,
-        "source": 650636,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 704032,
-        "argument": 4307,
-        "reward_kind": "inventory_item",
-        "reward_id": 211
+        "map": 2561,
+        "cell": 28,
+        "flag": 321,
+        "reward": {
+          "kind": "item",
+          "id": 211
+        }
       },
       {
-        "map_id": 2562,
-        "cell_index": 31,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 10,
-        "collection_bit": 2,
-        "source": 650644,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 704038,
-        "argument": 4126,
-        "reward_kind": "inventory_item",
-        "reward_id": 30
+        "map": 2562,
+        "cell": 31,
+        "flag": 322,
+        "reward": {
+          "kind": "item",
+          "id": 30
+        }
       },
       {
-        "map_id": 2821,
-        "cell_index": 60,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 11,
-        "collection_bit": 0,
-        "source": 650654,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 705018,
-        "argument": 8201,
-        "reward_kind": "tactic",
-        "reward_id": 9
+        "map": 2821,
+        "cell": 60,
+        "flag": 352,
+        "reward": {
+          "kind": "tactic",
+          "id": 9
+        }
       },
       {
-        "map_id": 2821,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 11,
-        "collection_bit": 1,
-        "source": 650662,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 705024,
-        "argument": 4119,
-        "reward_kind": "inventory_item",
-        "reward_id": 23
+        "map": 2821,
+        "cell": 61,
+        "flag": 353,
+        "reward": {
+          "kind": "item",
+          "id": 23
+        }
       },
       {
-        "map_id": 2822,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 11,
-        "collection_bit": 2,
-        "source": 650670,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 705030,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 2822,
+        "cell": 23,
+        "flag": 354,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 3073,
-        "cell_index": 28,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 12,
-        "collection_bit": 0,
-        "source": 650680,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 705618,
-        "argument": 8214,
-        "reward_kind": "tactic",
-        "reward_id": 22
+        "map": 3073,
+        "cell": 28,
+        "flag": 384,
+        "reward": {
+          "kind": "tactic",
+          "id": 22
+        }
       },
       {
-        "map_id": 3074,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 12,
-        "collection_bit": 1,
-        "source": 650688,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 705624,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 3074,
+        "cell": 61,
+        "flag": 385,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 3333,
-        "cell_index": 71,
+        "map": 3333,
+        "cell": 71,
         "x": 224,
         "y": 128,
-        "collection_group": 13,
-        "collection_bit": 0,
-        "source": 650698,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 706560,
-        "argument": 8194,
-        "reward_kind": "tactic",
-        "reward_id": 2
+        "flag": 416,
+        "reward": {
+          "kind": "tactic",
+          "id": 2
+        }
       },
       {
-        "map_id": 3333,
-        "cell_index": 56,
+        "map": 3333,
+        "cell": 56,
         "x": 256,
         "y": 96,
-        "collection_group": 13,
-        "collection_bit": 1,
-        "source": 650706,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 706566,
-        "argument": 4108,
-        "reward_kind": "inventory_item",
-        "reward_id": 12
+        "flag": 417,
+        "reward": {
+          "kind": "item",
+          "id": 12
+        }
       },
       {
-        "map_id": 3332,
-        "cell_index": 56,
+        "map": 3332,
+        "cell": 56,
         "x": 192,
         "y": 160,
-        "collection_group": 13,
-        "collection_bit": 2,
-        "source": 650714,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 706572,
-        "argument": 8264,
-        "reward_kind": "tactic",
-        "reward_id": 72
+        "flag": 418,
+        "reward": {
+          "kind": "tactic",
+          "id": 72
+        }
       },
       {
-        "map_id": 3334,
-        "cell_index": 71,
+        "map": 3334,
+        "cell": 71,
         "x": 224,
         "y": 128,
-        "collection_group": 13,
-        "collection_bit": 3,
-        "source": 650722,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 706578,
-        "argument": 4127,
-        "reward_kind": "inventory_item",
-        "reward_id": 31
+        "flag": 419,
+        "reward": {
+          "kind": "item",
+          "id": 31
+        }
       },
       {
-        "map_id": 3334,
-        "cell_index": 88,
+        "map": 3334,
+        "cell": 88,
         "x": 256,
         "y": 160,
-        "collection_group": 13,
-        "collection_bit": 4,
-        "source": 650730,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 706584,
-        "argument": 4144,
-        "reward_kind": "inventory_item",
-        "reward_id": 48
+        "flag": 420,
+        "reward": {
+          "kind": "item",
+          "id": 48
+        }
       },
       {
-        "map_id": 3330,
-        "cell_index": 183,
+        "map": 3330,
+        "cell": 183,
         "x": 480,
         "y": 224,
-        "collection_group": 13,
-        "collection_bit": 5,
-        "source": 650738,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 706590,
-        "argument": 4434,
-        "reward_kind": "inventory_item",
-        "reward_id": 338
+        "flag": 421,
+        "reward": {
+          "kind": "item",
+          "id": 338
+        }
       },
       {
-        "map_id": 3330,
-        "cell_index": 184,
+        "map": 3330,
+        "cell": 184,
         "x": 512,
         "y": 224,
-        "collection_group": 13,
-        "collection_bit": 6,
-        "source": 650746,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 706596,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 422,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 3330,
-        "cell_index": 231,
+        "map": 3330,
+        "cell": 231,
         "x": 480,
         "y": 288,
-        "collection_group": 13,
-        "collection_bit": 7,
-        "source": 650754,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 706602,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 423,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 3330,
-        "cell_index": 209,
+        "map": 3330,
+        "cell": 209,
         "x": 544,
         "y": 256,
-        "collection_group": 13,
-        "collection_bit": 8,
-        "source": 650762,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 706608,
-        "argument": 4105,
-        "reward_kind": "inventory_item",
-        "reward_id": 9
+        "flag": 424,
+        "reward": {
+          "kind": "item",
+          "id": 9
+        }
       },
       {
-        "map_id": 3335,
-        "cell_index": 156,
+        "map": 3335,
+        "cell": 156,
         "x": 384,
         "y": 288,
-        "collection_group": 13,
-        "collection_bit": 9,
-        "source": 650770,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 153,
-        "event_source": 706614,
-        "argument": 8221,
-        "reward_kind": "tactic",
-        "reward_id": 29
+        "flag": 425,
+        "reward": {
+          "kind": "tactic",
+          "id": 29
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 123,
+        "map": 3584,
+        "cell": 123,
         "x": 352,
         "y": 64,
-        "collection_group": 14,
-        "collection_bit": 0,
-        "source": 650780,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 707592,
-        "argument": 4309,
-        "reward_kind": "inventory_item",
-        "reward_id": 213
+        "flag": 448,
+        "reward": {
+          "kind": "item",
+          "id": 213
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 156,
+        "map": 3584,
+        "cell": 156,
         "x": 1408,
         "y": 64,
-        "collection_group": 14,
-        "collection_bit": 1,
-        "source": 650788,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 707598,
-        "argument": 4393,
-        "reward_kind": "inventory_item",
-        "reward_id": 297
+        "flag": 449,
+        "reward": {
+          "kind": "item",
+          "id": 297
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 455,
+        "map": 3584,
+        "cell": 455,
         "x": 224,
         "y": 256,
-        "collection_group": 14,
-        "collection_bit": 2,
-        "source": 650796,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 707604,
-        "argument": 4106,
-        "reward_kind": "inventory_item",
-        "reward_id": 10
+        "flag": 450,
+        "reward": {
+          "kind": "item",
+          "id": 10
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 457,
+        "map": 3584,
+        "cell": 457,
         "x": 288,
         "y": 256,
-        "collection_group": 14,
-        "collection_bit": 3,
-        "source": 650804,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 707610,
-        "argument": 8231,
-        "reward_kind": "tactic",
-        "reward_id": 39
+        "flag": 451,
+        "reward": {
+          "kind": "tactic",
+          "id": 39
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 494,
+        "map": 3584,
+        "cell": 494,
         "x": 1472,
         "y": 256,
-        "collection_group": 14,
-        "collection_bit": 4,
-        "source": 650812,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 707616,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 452,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 496,
+        "map": 3584,
+        "cell": 496,
         "x": 1536,
         "y": 256,
-        "collection_group": 14,
-        "collection_bit": 5,
-        "source": 650820,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 707622,
-        "argument": 4108,
-        "reward_kind": "inventory_item",
-        "reward_id": 12
+        "flag": 453,
+        "reward": {
+          "kind": "item",
+          "id": 12
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 2148,
+        "map": 3584,
+        "cell": 2148,
         "x": 640,
         "y": 1216,
-        "collection_group": 14,
-        "collection_bit": 6,
-        "source": 650828,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 707628,
-        "argument": 4131,
-        "reward_kind": "inventory_item",
-        "reward_id": 35
+        "flag": 454,
+        "reward": {
+          "kind": "item",
+          "id": 35
+        }
       },
       {
-        "map_id": 3584,
-        "cell_index": 2164,
+        "map": 3584,
+        "cell": 2164,
         "x": 1152,
         "y": 1216,
-        "collection_group": 14,
-        "collection_bit": 7,
-        "source": 650836,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 707634,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "flag": 455,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 3843,
-        "cell_index": 84,
+        "map": 3843,
+        "cell": 84,
         "x": 128,
         "y": 160,
-        "collection_group": 15,
-        "collection_bit": 0,
-        "source": 650846,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 708560,
-        "argument": 4116,
-        "reward_kind": "inventory_item",
-        "reward_id": 20
+        "flag": 480,
+        "reward": {
+          "kind": "item",
+          "id": 20
+        }
       },
       {
-        "map_id": 3843,
-        "cell_index": 85,
+        "map": 3843,
+        "cell": 85,
         "x": 160,
         "y": 160,
-        "collection_group": 15,
-        "collection_bit": 1,
-        "source": 650854,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 708566,
-        "argument": 4103,
-        "reward_kind": "inventory_item",
-        "reward_id": 7
+        "flag": 481,
+        "reward": {
+          "kind": "item",
+          "id": 7
+        }
       },
       {
-        "map_id": 3843,
-        "cell_index": 86,
+        "map": 3843,
+        "cell": 86,
         "x": 192,
         "y": 160,
-        "collection_group": 15,
-        "collection_bit": 2,
-        "source": 650862,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 708572,
-        "argument": 4248,
-        "reward_kind": "inventory_item",
-        "reward_id": 152
+        "flag": 482,
+        "reward": {
+          "kind": "item",
+          "id": 152
+        }
       },
       {
-        "map_id": 3843,
-        "cell_index": 87,
+        "map": 3843,
+        "cell": 87,
         "x": 224,
         "y": 160,
-        "collection_group": 15,
-        "collection_bit": 3,
-        "source": 650870,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 708578,
-        "argument": 4345,
-        "reward_kind": "inventory_item",
-        "reward_id": 249
+        "flag": 483,
+        "reward": {
+          "kind": "item",
+          "id": 249
+        }
       },
       {
-        "map_id": 3843,
-        "cell_index": 88,
+        "map": 3843,
+        "cell": 88,
         "x": 256,
         "y": 160,
-        "collection_group": 15,
-        "collection_bit": 4,
-        "source": 650878,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 708584,
-        "argument": 8237,
-        "reward_kind": "tactic",
-        "reward_id": 45
+        "flag": 484,
+        "reward": {
+          "kind": "tactic",
+          "id": 45
+        }
       },
       {
-        "map_id": 4096,
-        "cell_index": 96,
+        "map": 4096,
+        "cell": 96,
         "x": 512,
         "y": 64,
-        "collection_group": 16,
-        "collection_bit": 0,
-        "source": 650888,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 709666,
-        "argument": 4105,
-        "reward_kind": "inventory_item",
-        "reward_id": 9
+        "flag": 512,
+        "reward": {
+          "kind": "item",
+          "id": 9
+        }
       },
       {
-        "map_id": 4096,
-        "cell_index": 482,
+        "map": 4096,
+        "cell": 482,
         "x": 64,
         "y": 384,
-        "collection_group": 16,
-        "collection_bit": 1,
-        "source": 650896,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 709672,
-        "argument": 4280,
-        "reward_kind": "inventory_item",
-        "reward_id": 184
+        "flag": 513,
+        "reward": {
+          "kind": "item",
+          "id": 184
+        }
       },
       {
-        "map_id": 4096,
-        "cell_index": 427,
+        "map": 4096,
+        "cell": 427,
         "x": 864,
         "y": 320,
-        "collection_group": 16,
-        "collection_bit": 2,
-        "source": 650904,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 709678,
-        "argument": 4447,
-        "reward_kind": "inventory_item",
-        "reward_id": 351
+        "flag": 514,
+        "reward": {
+          "kind": "item",
+          "id": 351
+        }
       },
       {
-        "map_id": 4096,
-        "cell_index": 1003,
+        "map": 4096,
+        "cell": 1003,
         "x": 96,
         "y": 800,
-        "collection_group": 16,
-        "collection_bit": 3,
-        "source": 650912,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 709684,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "flag": 515,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 4097,
-        "cell_index": 237,
+        "map": 4097,
+        "cell": 237,
         "x": 672,
         "y": 288,
-        "collection_group": 16,
-        "collection_bit": 4,
-        "source": 650920,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 709690,
-        "argument": 8243,
-        "reward_kind": "tactic",
-        "reward_id": 51
+        "flag": 516,
+        "reward": {
+          "kind": "tactic",
+          "id": 51
+        }
       },
       {
-        "map_id": 4097,
-        "cell_index": 374,
+        "map": 4097,
+        "cell": 374,
         "x": 448,
         "y": 480,
-        "collection_group": 16,
-        "collection_bit": 5,
-        "source": 650928,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 709696,
-        "argument": 4108,
-        "reward_kind": "inventory_item",
-        "reward_id": 12
+        "flag": 517,
+        "reward": {
+          "kind": "item",
+          "id": 12
+        }
       },
       {
-        "map_id": 4097,
-        "cell_index": 620,
+        "map": 4097,
+        "cell": 620,
         "x": 640,
         "y": 800,
-        "collection_group": 16,
-        "collection_bit": 6,
-        "source": 650936,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 709702,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "flag": 518,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 4352,
-        "cell_index": 131,
+        "map": 4352,
+        "cell": 131,
         "x": 96,
         "y": 128,
-        "collection_group": 17,
-        "collection_bit": 0,
-        "source": 650946,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 711302,
-        "argument": 8249,
-        "reward_kind": "tactic",
-        "reward_id": 57
+        "flag": 544,
+        "reward": {
+          "kind": "tactic",
+          "id": 57
+        }
       },
       {
-        "map_id": 4352,
-        "cell_index": 547,
+        "map": 4352,
+        "cell": 547,
         "x": 96,
         "y": 544,
-        "collection_group": 17,
-        "collection_bit": 1,
-        "source": 650954,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 711308,
-        "argument": 4116,
-        "reward_kind": "inventory_item",
-        "reward_id": 20
+        "flag": 545,
+        "reward": {
+          "kind": "item",
+          "id": 20
+        }
       },
       {
-        "map_id": 4352,
-        "cell_index": 221,
+        "map": 4352,
+        "cell": 221,
         "x": 928,
         "y": 192,
-        "collection_group": 17,
-        "collection_bit": 2,
-        "source": 650962,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 711314,
-        "argument": 4105,
-        "reward_kind": "inventory_item",
-        "reward_id": 9
+        "flag": 546,
+        "reward": {
+          "kind": "item",
+          "id": 9
+        }
       },
       {
-        "map_id": 4353,
-        "cell_index": 62,
+        "map": 4353,
+        "cell": 62,
         "x": 960,
         "y": 32,
-        "collection_group": 17,
-        "collection_bit": 3,
-        "source": 650970,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 711320,
-        "argument": 4129,
-        "reward_kind": "inventory_item",
-        "reward_id": 33
+        "flag": 547,
+        "reward": {
+          "kind": "item",
+          "id": 33
+        }
       },
       {
-        "map_id": 4353,
-        "cell_index": 355,
+        "map": 4353,
+        "cell": 355,
         "x": 96,
         "y": 352,
-        "collection_group": 17,
-        "collection_bit": 4,
-        "source": 650978,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 711326,
-        "argument": 4215,
-        "reward_kind": "inventory_item",
-        "reward_id": 119
+        "flag": 548,
+        "reward": {
+          "kind": "item",
+          "id": 119
+        }
       },
       {
-        "map_id": 4353,
-        "cell_index": 599,
+        "map": 4353,
+        "cell": 599,
         "x": 736,
         "y": 576,
-        "collection_group": 17,
-        "collection_bit": 5,
-        "source": 650986,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 711332,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 549,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 4354,
-        "cell_index": 524,
+        "map": 4354,
+        "cell": 524,
         "x": 384,
         "y": 512,
-        "collection_group": 17,
-        "collection_bit": 6,
-        "source": 650994,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 711338,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "flag": 550,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 4354,
-        "cell_index": 526,
+        "map": 4354,
+        "cell": 526,
         "x": 448,
         "y": 512,
-        "collection_group": 17,
-        "collection_bit": 7,
-        "source": 651002,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 711344,
-        "argument": 4119,
-        "reward_kind": "inventory_item",
-        "reward_id": 23
+        "flag": 551,
+        "reward": {
+          "kind": "item",
+          "id": 23
+        }
       },
       {
-        "map_id": 4611,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 18,
-        "collection_bit": 0,
-        "source": 651012,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 712508,
-        "argument": 8196,
-        "reward_kind": "tactic",
-        "reward_id": 4
+        "map": 4611,
+        "cell": 61,
+        "flag": 576,
+        "reward": {
+          "kind": "tactic",
+          "id": 4
+        }
       },
       {
-        "map_id": 4613,
-        "cell_index": 27,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 18,
-        "collection_bit": 1,
-        "source": 651020,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 712514,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 4613,
+        "cell": 27,
+        "flag": 577,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 4613,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 18,
-        "collection_bit": 2,
-        "source": 651028,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 712520,
-        "argument": 4399,
-        "reward_kind": "inventory_item",
-        "reward_id": 303
+        "map": 4613,
+        "cell": 61,
+        "flag": 578,
+        "reward": {
+          "kind": "item",
+          "id": 303
+        }
       },
       {
-        "map_id": 4867,
-        "cell_index": 26,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 19,
-        "collection_bit": 0,
-        "source": 651038,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 713130,
-        "argument": 8203,
-        "reward_kind": "tactic",
-        "reward_id": 11
+        "map": 4867,
+        "cell": 26,
+        "flag": 608,
+        "reward": {
+          "kind": "tactic",
+          "id": 11
+        }
       },
       {
-        "map_id": 4868,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 19,
-        "collection_bit": 1,
-        "source": 651046,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 713136,
-        "argument": 4401,
-        "reward_kind": "inventory_item",
-        "reward_id": 305
+        "map": 4868,
+        "cell": 23,
+        "flag": 609,
+        "reward": {
+          "kind": "item",
+          "id": 305
+        }
       },
       {
-        "map_id": 4869,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 19,
-        "collection_bit": 2,
-        "source": 651054,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 713142,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "map": 4869,
+        "cell": 23,
+        "flag": 610,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 5122,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 20,
-        "collection_bit": 0,
-        "source": 651064,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 713716,
-        "argument": 4352,
-        "reward_kind": "inventory_item",
-        "reward_id": 256
+        "map": 5122,
+        "cell": 61,
+        "flag": 640,
+        "reward": {
+          "kind": "item",
+          "id": 256
+        }
       },
       {
-        "map_id": 5123,
-        "cell_index": 26,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 20,
-        "collection_bit": 1,
-        "source": 651072,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 713722,
-        "argument": 4402,
-        "reward_kind": "inventory_item",
-        "reward_id": 306
+        "map": 5123,
+        "cell": 26,
+        "flag": 641,
+        "reward": {
+          "kind": "item",
+          "id": 306
+        }
       },
       {
-        "map_id": 5376,
-        "cell_index": 820,
+        "map": 5376,
+        "cell": 820,
         "x": 640,
         "y": 640,
-        "collection_group": 21,
-        "collection_bit": 0,
-        "source": 651082,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 714396,
-        "argument": 4440,
-        "reward_kind": "inventory_item",
-        "reward_id": 344
+        "flag": 672,
+        "reward": {
+          "kind": "item",
+          "id": 344
+        }
       },
       {
-        "map_id": 5376,
-        "cell_index": 821,
+        "map": 5376,
+        "cell": 821,
         "x": 672,
         "y": 640,
-        "collection_group": 21,
-        "collection_bit": 1,
-        "source": 651090,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 714402,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 673,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 5376,
-        "cell_index": 515,
+        "map": 5376,
+        "cell": 515,
         "x": 1120,
         "y": 384,
-        "collection_group": 21,
-        "collection_bit": 2,
-        "source": 651098,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 714408,
-        "argument": 8208,
-        "reward_kind": "tactic",
-        "reward_id": 16
+        "flag": 674,
+        "reward": {
+          "kind": "tactic",
+          "id": 16
+        }
       },
       {
-        "map_id": 5377,
-        "cell_index": 924,
+        "map": 5377,
+        "cell": 924,
         "x": 384,
         "y": 608,
-        "collection_group": 21,
-        "collection_bit": 3,
-        "source": 651106,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 714414,
-        "argument": 4190,
-        "reward_kind": "inventory_item",
-        "reward_id": 94
+        "flag": 675,
+        "reward": {
+          "kind": "item",
+          "id": 94
+        }
       },
       {
-        "map_id": 5377,
-        "cell_index": 140,
+        "map": 5377,
+        "cell": 140,
         "x": 1408,
         "y": 64,
-        "collection_group": 21,
-        "collection_bit": 4,
-        "source": 651114,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 714420,
-        "argument": 8260,
-        "reward_kind": "tactic",
-        "reward_id": 68
+        "flag": 676,
+        "reward": {
+          "kind": "tactic",
+          "id": 68
+        }
       },
       {
-        "map_id": 5378,
-        "cell_index": 547,
+        "map": 5378,
+        "cell": 547,
         "x": 608,
         "y": 352,
-        "collection_group": 21,
-        "collection_bit": 5,
-        "source": 651122,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 714426,
-        "argument": 8231,
-        "reward_kind": "tactic",
-        "reward_id": 39
+        "flag": 677,
+        "reward": {
+          "kind": "tactic",
+          "id": 39
+        }
       },
       {
-        "map_id": 5378,
-        "cell_index": 139,
+        "map": 5378,
+        "cell": 139,
         "x": 1376,
         "y": 64,
-        "collection_group": 21,
-        "collection_bit": 6,
-        "source": 651130,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 714432,
-        "argument": 4287,
-        "reward_kind": "inventory_item",
-        "reward_id": 191
+        "flag": 678,
+        "reward": {
+          "kind": "item",
+          "id": 191
+        }
       },
       {
-        "map_id": 5378,
-        "cell_index": 571,
+        "map": 5378,
+        "cell": 571,
         "x": 1376,
         "y": 352,
-        "collection_group": 21,
-        "collection_bit": 7,
-        "source": 651138,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 714438,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 679,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 5632,
-        "cell_index": 142,
+        "map": 5632,
+        "cell": 142,
         "x": 448,
         "y": 128,
-        "collection_group": 22,
-        "collection_bit": 0,
-        "source": 651148,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 715460,
-        "argument": 4255,
-        "reward_kind": "inventory_item",
-        "reward_id": 159
+        "flag": 704,
+        "reward": {
+          "kind": "item",
+          "id": 159
+        }
       },
       {
-        "map_id": 5632,
-        "cell_index": 144,
+        "map": 5632,
+        "cell": 144,
         "x": 512,
         "y": 128,
-        "collection_group": 22,
-        "collection_bit": 1,
-        "source": 651156,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 715466,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 705,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 5633,
-        "cell_index": 656,
+        "map": 5633,
+        "cell": 656,
         "x": 512,
         "y": 640,
-        "collection_group": 22,
-        "collection_bit": 2,
-        "source": 651164,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 715472,
-        "argument": 8258,
-        "reward_kind": "tactic",
-        "reward_id": 66
+        "flag": 706,
+        "reward": {
+          "kind": "tactic",
+          "id": 66
+        }
       },
       {
-        "map_id": 5633,
-        "cell_index": 658,
+        "map": 5633,
+        "cell": 658,
         "x": 576,
         "y": 640,
-        "collection_group": 22,
-        "collection_bit": 3,
-        "source": 651172,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 715478,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "flag": 707,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 5633,
-        "cell_index": 721,
+        "map": 5633,
+        "cell": 721,
         "x": 544,
         "y": 704,
-        "collection_group": 22,
-        "collection_bit": 4,
-        "source": 651180,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 715484,
-        "argument": 8248,
-        "reward_kind": "tactic",
-        "reward_id": 56
+        "flag": 708,
+        "reward": {
+          "kind": "tactic",
+          "id": 56
+        }
       },
       {
-        "map_id": 5633,
-        "cell_index": 698,
+        "map": 5633,
+        "cell": 698,
         "x": 832,
         "y": 672,
-        "collection_group": 22,
-        "collection_bit": 5,
-        "source": 651188,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 715490,
-        "argument": 4313,
-        "reward_kind": "inventory_item",
-        "reward_id": 217
+        "flag": 709,
+        "reward": {
+          "kind": "item",
+          "id": 217
+        }
       },
       {
-        "map_id": 5633,
-        "cell_index": 700,
+        "map": 5633,
+        "cell": 700,
         "x": 896,
         "y": 672,
-        "collection_group": 22,
-        "collection_bit": 6,
-        "source": 651196,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 715496,
-        "argument": 4354,
-        "reward_kind": "inventory_item",
-        "reward_id": 258
+        "flag": 710,
+        "reward": {
+          "kind": "item",
+          "id": 258
+        }
       },
       {
-        "map_id": 5635,
-        "cell_index": 423,
+        "map": 5635,
+        "cell": 423,
         "x": 224,
         "y": 416,
-        "collection_group": 22,
-        "collection_bit": 7,
-        "source": 651204,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 715502,
-        "argument": 4130,
-        "reward_kind": "inventory_item",
-        "reward_id": 34
+        "flag": 711,
+        "reward": {
+          "kind": "item",
+          "id": 34
+        }
       },
       {
-        "map_id": 5635,
-        "cell_index": 487,
+        "map": 5635,
+        "cell": 487,
         "x": 224,
         "y": 480,
-        "collection_group": 22,
-        "collection_bit": 8,
-        "source": 651212,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 715508,
-        "argument": 4435,
-        "reward_kind": "inventory_item",
-        "reward_id": 339
+        "flag": 712,
+        "reward": {
+          "kind": "item",
+          "id": 339
+        }
       },
       {
-        "map_id": 5888,
-        "cell_index": 449,
+        "map": 5888,
+        "cell": 449,
         "x": 544,
         "y": 288,
-        "collection_group": 23,
-        "collection_bit": 0,
-        "source": 651222,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 716286,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 736,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 5888,
-        "cell_index": 451,
+        "map": 5888,
+        "cell": 451,
         "x": 608,
         "y": 288,
-        "collection_group": 23,
-        "collection_bit": 1,
-        "source": 651230,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 716292,
-        "argument": 4439,
-        "reward_kind": "inventory_item",
-        "reward_id": 343
+        "flag": 737,
+        "reward": {
+          "kind": "item",
+          "id": 343
+        }
       },
       {
-        "map_id": 5888,
-        "cell_index": 511,
+        "map": 5888,
+        "cell": 511,
         "x": 992,
         "y": 320,
-        "collection_group": 23,
-        "collection_bit": 2,
-        "source": 651238,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 716298,
-        "argument": 4311,
-        "reward_kind": "inventory_item",
-        "reward_id": 215
+        "flag": 738,
+        "reward": {
+          "kind": "item",
+          "id": 215
+        }
       },
       {
-        "map_id": 5888,
-        "cell_index": 512,
+        "map": 5888,
+        "cell": 512,
         "x": 1024,
         "y": 320,
-        "collection_group": 23,
-        "collection_bit": 3,
-        "source": 651246,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 716304,
-        "argument": 8237,
-        "reward_kind": "tactic",
-        "reward_id": 45
+        "flag": 739,
+        "reward": {
+          "kind": "tactic",
+          "id": 45
+        }
       },
       {
-        "map_id": 5888,
-        "cell_index": 616,
+        "map": 5888,
+        "cell": 616,
         "x": 1280,
         "y": 384,
-        "collection_group": 23,
-        "collection_bit": 4,
-        "source": 651254,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 716310,
-        "argument": 8219,
-        "reward_kind": "tactic",
-        "reward_id": 27
+        "flag": 740,
+        "reward": {
+          "kind": "tactic",
+          "id": 27
+        }
       },
       {
-        "map_id": 5889,
-        "cell_index": 636,
+        "map": 5889,
+        "cell": 636,
         "x": 1152,
         "y": 480,
-        "collection_group": 23,
-        "collection_bit": 5,
-        "source": 651262,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 716316,
-        "argument": 8216,
-        "reward_kind": "tactic",
-        "reward_id": 24
+        "flag": 741,
+        "reward": {
+          "kind": "tactic",
+          "id": 24
+        }
       },
       {
-        "map_id": 5890,
-        "cell_index": 498,
+        "map": 5890,
+        "cell": 498,
         "x": 576,
         "y": 320,
-        "collection_group": 23,
-        "collection_bit": 6,
-        "source": 651270,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 716322,
-        "argument": 4254,
-        "reward_kind": "inventory_item",
-        "reward_id": 158
+        "flag": 742,
+        "reward": {
+          "kind": "item",
+          "id": 158
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 604,
+        "map": 6144,
+        "cell": 604,
         "x": 896,
         "y": 256,
-        "collection_group": 24,
-        "collection_bit": 0,
-        "source": 651280,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 717680,
-        "argument": 4222,
-        "reward_kind": "inventory_item",
-        "reward_id": 126
+        "flag": 768,
+        "reward": {
+          "kind": "item",
+          "id": 126
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 1262,
+        "map": 6144,
+        "cell": 1262,
         "x": 1216,
         "y": 544,
-        "collection_group": 24,
-        "collection_bit": 1,
-        "source": 651288,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 717686,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 769,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 1285,
+        "map": 6144,
+        "cell": 1285,
         "x": 1952,
         "y": 544,
-        "collection_group": 24,
-        "collection_bit": 2,
-        "source": 651296,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 717692,
-        "argument": 8220,
-        "reward_kind": "tactic",
-        "reward_id": 28
+        "flag": 770,
+        "reward": {
+          "kind": "tactic",
+          "id": 28
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 1681,
+        "map": 6144,
+        "cell": 1681,
         "x": 800,
         "y": 736,
-        "collection_group": 24,
-        "collection_bit": 3,
-        "source": 651304,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 717698,
-        "argument": 4106,
-        "reward_kind": "inventory_item",
-        "reward_id": 10
+        "flag": 771,
+        "reward": {
+          "kind": "item",
+          "id": 10
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 2045,
+        "map": 6144,
+        "cell": 2045,
         "x": 928,
         "y": 896,
-        "collection_group": 24,
-        "collection_bit": 4,
-        "source": 651312,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 717704,
-        "argument": 8242,
-        "reward_kind": "tactic",
-        "reward_id": 50
+        "flag": 772,
+        "reward": {
+          "kind": "tactic",
+          "id": 50
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 2130,
+        "map": 6144,
+        "cell": 2130,
         "x": 1344,
         "y": 928,
-        "collection_group": 24,
-        "collection_bit": 5,
-        "source": 651320,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 717710,
-        "argument": 4124,
-        "reward_kind": "inventory_item",
-        "reward_id": 28
+        "flag": 773,
+        "reward": {
+          "kind": "item",
+          "id": 28
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 1857,
+        "map": 6144,
+        "cell": 1857,
         "x": 1824,
         "y": 800,
-        "collection_group": 24,
-        "collection_bit": 6,
-        "source": 651328,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 717716,
-        "argument": 4433,
-        "reward_kind": "inventory_item",
-        "reward_id": 337
+        "flag": 774,
+        "reward": {
+          "kind": "item",
+          "id": 337
+        }
       },
       {
-        "map_id": 6144,
-        "cell_index": 2910,
+        "map": 6144,
+        "cell": 2910,
         "x": 960,
         "y": 1280,
-        "collection_group": 24,
-        "collection_bit": 7,
-        "source": 651336,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 717722,
-        "argument": 8212,
-        "reward_kind": "tactic",
-        "reward_id": 20
+        "flag": 775,
+        "reward": {
+          "kind": "tactic",
+          "id": 20
+        }
       },
       {
-        "map_id": 6402,
-        "cell_index": 76,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 25,
-        "collection_bit": 0,
-        "source": 651346,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 718282,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "map": 6402,
+        "cell": 76,
+        "flag": 800,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 6402,
-        "cell_index": 113,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 25,
-        "collection_bit": 1,
-        "source": 651354,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 718288,
-        "argument": 4127,
-        "reward_kind": "inventory_item",
-        "reward_id": 31
+        "map": 6402,
+        "cell": 113,
+        "flag": 801,
+        "reward": {
+          "kind": "item",
+          "id": 31
+        }
       },
       {
-        "map_id": 6659,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 26,
-        "collection_bit": 0,
-        "source": 651364,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 718884,
-        "argument": 8203,
-        "reward_kind": "tactic",
-        "reward_id": 11
+        "map": 6659,
+        "cell": 23,
+        "flag": 832,
+        "reward": {
+          "kind": "tactic",
+          "id": 11
+        }
       },
       {
-        "map_id": 6659,
-        "cell_index": 28,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 26,
-        "collection_bit": 1,
-        "source": 651372,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 718890,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 6659,
+        "cell": 28,
+        "flag": 833,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 6660,
-        "cell_index": 40,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 26,
-        "collection_bit": 2,
-        "source": 651380,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 718896,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "map": 6660,
+        "cell": 40,
+        "flag": 834,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 6660,
-        "cell_index": 94,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 26,
-        "collection_bit": 3,
-        "source": 651388,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 718902,
-        "argument": 4121,
-        "reward_kind": "inventory_item",
-        "reward_id": 25
+        "map": 6660,
+        "cell": 94,
+        "flag": 835,
+        "reward": {
+          "kind": "item",
+          "id": 25
+        }
       },
       {
-        "map_id": 6913,
-        "cell_index": 60,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 27,
-        "collection_bit": 0,
-        "source": 651398,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 719708,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "map": 6913,
+        "cell": 60,
+        "flag": 864,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 6913,
-        "cell_index": 97,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 27,
-        "collection_bit": 1,
-        "source": 651406,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 719714,
-        "argument": 4119,
-        "reward_kind": "inventory_item",
-        "reward_id": 23
+        "map": 6913,
+        "cell": 97,
+        "flag": 865,
+        "reward": {
+          "kind": "item",
+          "id": 23
+        }
       },
       {
-        "map_id": 6916,
-        "cell_index": 27,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 27,
-        "collection_bit": 2,
-        "source": 651414,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 719720,
-        "argument": 8205,
-        "reward_kind": "tactic",
-        "reward_id": 13
+        "map": 6916,
+        "cell": 27,
+        "flag": 866,
+        "reward": {
+          "kind": "tactic",
+          "id": 13
+        }
       },
       {
-        "map_id": 6918,
-        "cell_index": 26,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 27,
-        "collection_bit": 3,
-        "source": 651422,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 719726,
-        "argument": 4106,
-        "reward_kind": "inventory_item",
-        "reward_id": 10
+        "map": 6918,
+        "cell": 26,
+        "flag": 867,
+        "reward": {
+          "kind": "item",
+          "id": 10
+        }
       },
       {
-        "map_id": 7169,
-        "cell_index": 21,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 28,
-        "collection_bit": 0,
-        "source": 651432,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 720286,
-        "argument": 4104,
-        "reward_kind": "inventory_item",
-        "reward_id": 8
+        "map": 7169,
+        "cell": 21,
+        "flag": 896,
+        "reward": {
+          "kind": "item",
+          "id": 8
+        }
       },
       {
-        "map_id": 7172,
-        "cell_index": 78,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 28,
-        "collection_bit": 1,
-        "source": 651440,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 720292,
-        "argument": 4116,
-        "reward_kind": "inventory_item",
-        "reward_id": 20
+        "map": 7172,
+        "cell": 78,
+        "flag": 897,
+        "reward": {
+          "kind": "item",
+          "id": 20
+        }
       },
       {
-        "map_id": 7424,
-        "cell_index": 163,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 0,
-        "source": 651450,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 721204,
-        "argument": 4356,
-        "reward_kind": "inventory_item",
-        "reward_id": 260
+        "map": 7424,
+        "cell": 163,
+        "flag": 928,
+        "reward": {
+          "kind": "item",
+          "id": 260
+        }
       },
       {
-        "map_id": 7424,
-        "cell_index": 172,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 1,
-        "source": 651458,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 721210,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "map": 7424,
+        "cell": 172,
+        "flag": 929,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 7427,
-        "cell_index": 161,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 2,
-        "source": 651466,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 721216,
-        "argument": 4193,
-        "reward_kind": "inventory_item",
-        "reward_id": 97
+        "map": 7427,
+        "cell": 161,
+        "flag": 930,
+        "reward": {
+          "kind": "item",
+          "id": 97
+        }
       },
       {
-        "map_id": 7427,
-        "cell_index": 440,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 3,
-        "source": 651474,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 721222,
-        "argument": 4116,
-        "reward_kind": "inventory_item",
-        "reward_id": 20
+        "map": 7427,
+        "cell": 440,
+        "flag": 931,
+        "reward": {
+          "kind": "item",
+          "id": 20
+        }
       },
       {
-        "map_id": 7427,
-        "cell_index": 442,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 4,
-        "source": 651482,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 721228,
-        "argument": 8224,
-        "reward_kind": "tactic",
-        "reward_id": 32
+        "map": 7427,
+        "cell": 442,
+        "flag": 932,
+        "reward": {
+          "kind": "tactic",
+          "id": 32
+        }
       },
       {
-        "map_id": 7427,
-        "cell_index": 945,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 5,
-        "source": 651490,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 721234,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "map": 7427,
+        "cell": 945,
+        "flag": 933,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 7427,
-        "cell_index": 1020,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 6,
-        "source": 651498,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 721240,
-        "argument": 8206,
-        "reward_kind": "tactic",
-        "reward_id": 14
+        "map": 7427,
+        "cell": 1020,
+        "flag": 934,
+        "reward": {
+          "kind": "tactic",
+          "id": 14
+        }
       },
       {
-        "map_id": 7428,
-        "cell_index": 171,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 7,
-        "source": 651506,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 721246,
-        "argument": 4405,
-        "reward_kind": "inventory_item",
-        "reward_id": 309
+        "map": 7428,
+        "cell": 171,
+        "flag": 935,
+        "reward": {
+          "kind": "item",
+          "id": 309
+        }
       },
       {
-        "map_id": 7428,
-        "cell_index": 429,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 8,
-        "source": 651514,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 721252,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "map": 7428,
+        "cell": 429,
+        "flag": 936,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 7428,
-        "cell_index": 643,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 9,
-        "source": 651522,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 153,
-        "event_source": 721258,
-        "argument": 4124,
-        "reward_kind": "inventory_item",
-        "reward_id": 28
+        "map": 7428,
+        "cell": 643,
+        "flag": 937,
+        "reward": {
+          "kind": "item",
+          "id": 28
+        }
       },
       {
-        "map_id": 7428,
-        "cell_index": 1018,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 29,
-        "collection_bit": 10,
-        "source": 651530,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 154,
-        "event_source": 721264,
-        "argument": 4128,
-        "reward_kind": "inventory_item",
-        "reward_id": 32
+        "map": 7428,
+        "cell": 1018,
+        "flag": 938,
+        "reward": {
+          "kind": "item",
+          "id": 32
+        }
       },
       {
-        "map_id": 7680,
-        "cell_index": 81,
+        "map": 7680,
+        "cell": 81,
         "x": 32,
         "y": 64,
-        "collection_group": 30,
-        "collection_bit": 0,
-        "source": 651540,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 722190,
-        "argument": 4226,
-        "reward_kind": "inventory_item",
-        "reward_id": 130
+        "flag": 960,
+        "reward": {
+          "kind": "item",
+          "id": 130
+        }
       },
       {
-        "map_id": 7680,
-        "cell_index": 659,
+        "map": 7680,
+        "cell": 659,
         "x": 608,
         "y": 512,
-        "collection_group": 30,
-        "collection_bit": 1,
-        "source": 651548,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 722196,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "flag": 961,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 7681,
-        "cell_index": 218,
+        "map": 7681,
+        "cell": 218,
         "x": 64,
         "y": 288,
-        "collection_group": 30,
-        "collection_bit": 2,
-        "source": 651556,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 722202,
-        "argument": 8215,
-        "reward_kind": "tactic",
-        "reward_id": 23
+        "flag": 962,
+        "reward": {
+          "kind": "tactic",
+          "id": 23
+        }
       },
       {
-        "map_id": 7681,
-        "cell_index": 280,
+        "map": 7681,
+        "cell": 280,
         "x": 512,
         "y": 352,
-        "collection_group": 30,
-        "collection_bit": 3,
-        "source": 651564,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 722208,
-        "argument": 8195,
-        "reward_kind": "tactic",
-        "reward_id": 3
+        "flag": 963,
+        "reward": {
+          "kind": "tactic",
+          "id": 3
+        }
       },
       {
-        "map_id": 7685,
-        "cell_index": 62,
+        "map": 7685,
+        "cell": 62,
         "x": 448,
         "y": 64,
-        "collection_group": 30,
-        "collection_bit": 4,
-        "source": 651572,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 722214,
-        "argument": 4315,
-        "reward_kind": "inventory_item",
-        "reward_id": 219
+        "flag": 964,
+        "reward": {
+          "kind": "item",
+          "id": 219
+        }
       },
       {
-        "map_id": 7685,
-        "cell_index": 133,
+        "map": 7685,
+        "cell": 133,
         "x": 416,
         "y": 160,
-        "collection_group": 30,
-        "collection_bit": 5,
-        "source": 651580,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 722220,
-        "argument": 4446,
-        "reward_kind": "inventory_item",
-        "reward_id": 350
+        "flag": 965,
+        "reward": {
+          "kind": "item",
+          "id": 350
+        }
       },
       {
-        "map_id": 7687,
-        "cell_index": 117,
+        "map": 7687,
+        "cell": 117,
         "x": 160,
         "y": 224,
-        "collection_group": 30,
-        "collection_bit": 6,
-        "source": 651588,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 722226,
-        "argument": 4143,
-        "reward_kind": "inventory_item",
-        "reward_id": 47
+        "flag": 966,
+        "reward": {
+          "kind": "item",
+          "id": 47
+        }
       },
       {
-        "map_id": 7687,
-        "cell_index": 103,
+        "map": 7687,
+        "cell": 103,
         "x": 224,
         "y": 192,
-        "collection_group": 30,
-        "collection_bit": 7,
-        "source": 651596,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 722232,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 967,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 7936,
-        "cell_index": 122,
+        "map": 7936,
+        "cell": 122,
         "x": 832,
         "y": 64,
-        "collection_group": 31,
-        "collection_bit": 0,
-        "source": 651606,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 722774,
-        "argument": 4124,
-        "reward_kind": "inventory_item",
-        "reward_id": 28
+        "flag": 992,
+        "reward": {
+          "kind": "item",
+          "id": 28
+        }
       },
       {
-        "map_id": 7936,
-        "cell_index": 754,
+        "map": 7936,
+        "cell": 754,
         "x": 1088,
         "y": 480,
-        "collection_group": 31,
-        "collection_bit": 1,
-        "source": 651614,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 722780,
-        "argument": 4101,
-        "reward_kind": "inventory_item",
-        "reward_id": 5
+        "flag": 993,
+        "reward": {
+          "kind": "item",
+          "id": 5
+        }
       },
       {
-        "map_id": 7936,
-        "cell_index": 1116,
+        "map": 7936,
+        "cell": 1116,
         "x": 384,
         "y": 736,
-        "collection_group": 31,
-        "collection_bit": 2,
-        "source": 651622,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 722786,
-        "argument": 4407,
-        "reward_kind": "inventory_item",
-        "reward_id": 311
+        "flag": 994,
+        "reward": {
+          "kind": "item",
+          "id": 311
+        }
       },
       {
-        "map_id": 7937,
-        "cell_index": 411,
+        "map": 7937,
+        "cell": 411,
         "x": 864,
         "y": 256,
-        "collection_group": 31,
-        "collection_bit": 3,
-        "source": 651630,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 722792,
-        "argument": 8262,
-        "reward_kind": "tactic",
-        "reward_id": 70
+        "flag": 995,
+        "reward": {
+          "kind": "tactic",
+          "id": 70
+        }
       },
       {
-        "map_id": 7937,
-        "cell_index": 571,
+        "map": 7937,
+        "cell": 571,
         "x": 1376,
         "y": 352,
-        "collection_group": 31,
-        "collection_bit": 4,
-        "source": 651638,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 722798,
-        "argument": 4311,
-        "reward_kind": "inventory_item",
-        "reward_id": 215
+        "flag": 996,
+        "reward": {
+          "kind": "item",
+          "id": 215
+        }
       },
       {
-        "map_id": 7937,
-        "cell_index": 1017,
+        "map": 7937,
+        "cell": 1017,
         "x": 288,
         "y": 672,
-        "collection_group": 31,
-        "collection_bit": 5,
-        "source": 651646,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 722804,
-        "argument": 4107,
-        "reward_kind": "inventory_item",
-        "reward_id": 11
+        "flag": 997,
+        "reward": {
+          "kind": "item",
+          "id": 11
+        }
       },
       {
-        "map_id": 7938,
-        "cell_index": 290,
+        "map": 7938,
+        "cell": 290,
         "x": 64,
         "y": 192,
-        "collection_group": 31,
-        "collection_bit": 6,
-        "source": 651654,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 722810,
-        "argument": 4316,
-        "reward_kind": "inventory_item",
-        "reward_id": 220
+        "flag": 998,
+        "reward": {
+          "kind": "item",
+          "id": 220
+        }
       },
       {
-        "map_id": 7938,
-        "cell_index": 121,
+        "map": 7938,
+        "cell": 121,
         "x": 800,
         "y": 64,
-        "collection_group": 31,
-        "collection_bit": 7,
-        "source": 651662,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 722816,
-        "argument": 4099,
-        "reward_kind": "inventory_item",
-        "reward_id": 3
+        "flag": 999,
+        "reward": {
+          "kind": "item",
+          "id": 3
+        }
       },
       {
-        "map_id": 7938,
-        "cell_index": 140,
+        "map": 7938,
+        "cell": 140,
         "x": 1408,
         "y": 64,
-        "collection_group": 31,
-        "collection_bit": 8,
-        "source": 651670,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 722822,
-        "argument": 4102,
-        "reward_kind": "inventory_item",
-        "reward_id": 6
+        "flag": 1000,
+        "reward": {
+          "kind": "item",
+          "id": 6
+        }
       },
       {
-        "map_id": 7938,
-        "cell_index": 1303,
+        "map": 7938,
+        "cell": 1303,
         "x": 224,
         "y": 864,
-        "collection_group": 31,
-        "collection_bit": 9,
-        "source": 651678,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 153,
-        "event_source": 722828,
-        "argument": 4360,
-        "reward_kind": "inventory_item",
-        "reward_id": 264
+        "flag": 1001,
+        "reward": {
+          "kind": "item",
+          "id": 264
+        }
       },
       {
-        "map_id": 7938,
-        "cell_index": 1236,
+        "map": 7938,
+        "cell": 1236,
         "x": 1152,
         "y": 800,
-        "collection_group": 31,
-        "collection_bit": 10,
-        "source": 651686,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 154,
-        "event_source": 722834,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 1002,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 8193,
-        "cell_index": 23,
+        "map": 8193,
+        "cell": 23,
         "x": 96,
         "y": 64,
-        "collection_group": 32,
-        "collection_bit": 0,
-        "source": 651696,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 723816,
-        "argument": 4119,
-        "reward_kind": "inventory_item",
-        "reward_id": 23
+        "flag": 1024,
+        "reward": {
+          "kind": "item",
+          "id": 23
+        }
       },
       {
-        "map_id": 8193,
-        "cell_index": 25,
+        "map": 8193,
+        "cell": 25,
         "x": 160,
         "y": 64,
-        "collection_group": 32,
-        "collection_bit": 1,
-        "source": 651704,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 723822,
-        "argument": 8251,
-        "reward_kind": "tactic",
-        "reward_id": 59
+        "flag": 1025,
+        "reward": {
+          "kind": "tactic",
+          "id": 59
+        }
       },
       {
-        "map_id": 8195,
-        "cell_index": 163,
+        "map": 8195,
+        "cell": 163,
         "x": 96,
         "y": 128,
-        "collection_group": 32,
-        "collection_bit": 2,
-        "source": 651712,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 723828,
-        "argument": 4228,
-        "reward_kind": "inventory_item",
-        "reward_id": 132
+        "flag": 1026,
+        "reward": {
+          "kind": "item",
+          "id": 132
+        }
       },
       {
-        "map_id": 8195,
-        "cell_index": 222,
+        "map": 8195,
+        "cell": 222,
         "x": 704,
         "y": 160,
-        "collection_group": 32,
-        "collection_bit": 3,
-        "source": 651720,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 723834,
-        "argument": 16388,
-        "reward_kind": "cash_table",
-        "reward_id": 4,
-        "cash_amount": 2000
+        "flag": 1027,
+        "reward": {
+          "kind": "cash",
+          "amount": 2000
+        }
       },
       {
-        "map_id": 8196,
-        "cell_index": 339,
+        "map": 8196,
+        "cell": 339,
         "x": 608,
         "y": 320,
-        "collection_group": 32,
-        "collection_bit": 4,
-        "source": 651728,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 723840,
-        "argument": 4317,
-        "reward_kind": "inventory_item",
-        "reward_id": 221
+        "flag": 1028,
+        "reward": {
+          "kind": "item",
+          "id": 221
+        }
       },
       {
-        "map_id": 8199,
-        "cell_index": 62,
+        "map": 8199,
+        "cell": 62,
         "x": 448,
         "y": 96,
-        "collection_group": 32,
-        "collection_bit": 5,
-        "source": 651736,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 723846,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "flag": 1029,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 8199,
-        "cell_index": 118,
+        "map": 8199,
+        "cell": 118,
         "x": 192,
         "y": 224,
-        "collection_group": 32,
-        "collection_bit": 6,
-        "source": 651744,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 723852,
-        "argument": 4445,
-        "reward_kind": "inventory_item",
-        "reward_id": 349
+        "flag": 1030,
+        "reward": {
+          "kind": "item",
+          "id": 349
+        }
       },
       {
-        "map_id": 8200,
-        "cell_index": 29,
+        "map": 8200,
+        "cell": 29,
         "x": 160,
         "y": 32,
-        "collection_group": 32,
-        "collection_bit": 7,
-        "source": 651752,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 151,
-        "event_source": 723858,
-        "argument": 4144,
-        "reward_kind": "inventory_item",
-        "reward_id": 48
+        "flag": 1031,
+        "reward": {
+          "kind": "item",
+          "id": 48
+        }
       },
       {
-        "map_id": 8200,
-        "cell_index": 55,
+        "map": 8200,
+        "cell": 55,
         "x": 224,
         "y": 64,
-        "collection_group": 32,
-        "collection_bit": 8,
-        "source": 651760,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 152,
-        "event_source": 723864,
-        "argument": 4359,
-        "reward_kind": "inventory_item",
-        "reward_id": 263
+        "flag": 1032,
+        "reward": {
+          "kind": "item",
+          "id": 263
+        }
       },
       {
-        "map_id": 8200,
-        "cell_index": 109,
+        "map": 8200,
+        "cell": 109,
         "x": 416,
         "y": 128,
-        "collection_group": 32,
-        "collection_bit": 9,
-        "source": 651768,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 153,
-        "event_source": 723870,
-        "argument": 4293,
-        "reward_kind": "inventory_item",
-        "reward_id": 197
+        "flag": 1033,
+        "reward": {
+          "kind": "item",
+          "id": 197
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 34,
+        "map": 8455,
+        "cell": 34,
         "x": 128,
         "y": 96,
-        "collection_group": 33,
-        "collection_bit": 0,
-        "source": 651778,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 724730,
-        "argument": 4109,
-        "reward_kind": "inventory_item",
-        "reward_id": 13
+        "flag": 1056,
+        "reward": {
+          "kind": "item",
+          "id": 13
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 36,
+        "map": 8455,
+        "cell": 36,
         "x": 192,
         "y": 96,
-        "collection_group": 33,
-        "collection_bit": 1,
-        "source": 651786,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 724736,
-        "argument": 16387,
-        "reward_kind": "cash_table",
-        "reward_id": 3,
-        "cash_amount": 1000
+        "flag": 1057,
+        "reward": {
+          "kind": "cash",
+          "amount": 1000
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 32,
+        "map": 8455,
+        "cell": 32,
         "x": 64,
         "y": 96,
-        "collection_group": 33,
-        "collection_bit": 2,
-        "source": 651794,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 724742,
-        "argument": 4161,
-        "reward_kind": "inventory_item",
-        "reward_id": 65
+        "flag": 1058,
+        "reward": {
+          "kind": "item",
+          "id": 65
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 52,
+        "map": 8455,
+        "cell": 52,
         "x": 64,
         "y": 160,
-        "collection_group": 33,
-        "collection_bit": 3,
-        "source": 651802,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 724748,
-        "argument": 4106,
-        "reward_kind": "inventory_item",
-        "reward_id": 10
+        "flag": 1059,
+        "reward": {
+          "kind": "item",
+          "id": 10
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 53,
+        "map": 8455,
+        "cell": 53,
         "x": 96,
         "y": 160,
-        "collection_group": 33,
-        "collection_bit": 4,
-        "source": 651810,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 724754,
-        "argument": 4406,
-        "reward_kind": "inventory_item",
-        "reward_id": 310
+        "flag": 1060,
+        "reward": {
+          "kind": "item",
+          "id": 310
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 55,
+        "map": 8455,
+        "cell": 55,
         "x": 160,
         "y": 160,
-        "collection_group": 33,
-        "collection_bit": 5,
-        "source": 651818,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 724760,
-        "argument": 8211,
-        "reward_kind": "tactic",
-        "reward_id": 19
+        "flag": 1061,
+        "reward": {
+          "kind": "tactic",
+          "id": 19
+        }
       },
       {
-        "map_id": 8455,
-        "cell_index": 66,
+        "map": 8455,
+        "cell": 66,
         "x": 192,
         "y": 192,
-        "collection_group": 33,
-        "collection_bit": 6,
-        "source": 651826,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 724766,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "flag": 1062,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 8704,
-        "cell_index": 420,
+        "map": 8704,
+        "cell": 420,
         "x": 384,
         "y": 544,
-        "collection_group": 34,
-        "collection_bit": 0,
-        "source": 651836,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 725820,
-        "argument": 4197,
-        "reward_kind": "inventory_item",
-        "reward_id": 101
+        "flag": 1088,
+        "reward": {
+          "kind": "item",
+          "id": 101
+        }
       },
       {
-        "map_id": 8707,
-        "cell_index": 704,
+        "map": 8707,
+        "cell": 704,
         "x": 768,
         "y": 544,
-        "collection_group": 34,
-        "collection_bit": 1,
-        "source": 651844,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 725826,
-        "argument": 4260,
-        "reward_kind": "inventory_item",
-        "reward_id": 164
+        "flag": 1089,
+        "reward": {
+          "kind": "item",
+          "id": 164
+        }
       },
       {
-        "map_id": 8707,
-        "cell_index": 817,
+        "map": 8707,
+        "cell": 817,
         "x": 544,
         "y": 640,
-        "collection_group": 34,
-        "collection_bit": 2,
-        "source": 651852,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 725832,
-        "argument": 4165,
-        "reward_kind": "inventory_item",
-        "reward_id": 69
+        "flag": 1090,
+        "reward": {
+          "kind": "item",
+          "id": 69
+        }
       },
       {
-        "map_id": 8706,
-        "cell_index": 460,
+        "map": 8706,
+        "cell": 460,
         "x": 640,
         "y": 352,
-        "collection_group": 34,
-        "collection_bit": 3,
-        "source": 651860,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 725838,
-        "argument": 8236,
-        "reward_kind": "tactic",
-        "reward_id": 44
+        "flag": 1091,
+        "reward": {
+          "kind": "tactic",
+          "id": 44
+        }
       },
       {
-        "map_id": 8706,
-        "cell_index": 573,
+        "map": 8706,
+        "cell": 573,
         "x": 416,
         "y": 448,
-        "collection_group": 34,
-        "collection_bit": 4,
-        "source": 651868,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 725844,
-        "argument": 4409,
-        "reward_kind": "inventory_item",
-        "reward_id": 313
+        "flag": 1092,
+        "reward": {
+          "kind": "item",
+          "id": 313
+        }
       },
       {
-        "map_id": 8708,
-        "cell_index": 450,
+        "map": 8708,
+        "cell": 450,
         "x": 64,
         "y": 448,
-        "collection_group": 34,
-        "collection_bit": 5,
-        "source": 651876,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 725850,
-        "argument": 4110,
-        "reward_kind": "inventory_item",
-        "reward_id": 14
+        "flag": 1093,
+        "reward": {
+          "kind": "item",
+          "id": 14
+        }
       },
       {
-        "map_id": 8963,
-        "cell_index": 27,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 35,
-        "collection_bit": 0,
-        "source": 651886,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 726770,
-        "argument": 8197,
-        "reward_kind": "tactic",
-        "reward_id": 5
+        "map": 8963,
+        "cell": 27,
+        "flag": 1120,
+        "reward": {
+          "kind": "tactic",
+          "id": 5
+        }
       },
       {
-        "map_id": 8965,
-        "cell_index": 60,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 35,
-        "collection_bit": 1,
-        "source": 651894,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 726776,
-        "argument": 4311,
-        "reward_kind": "inventory_item",
-        "reward_id": 215
+        "map": 8965,
+        "cell": 60,
+        "flag": 1121,
+        "reward": {
+          "kind": "item",
+          "id": 215
+        }
       },
       {
-        "map_id": 8965,
-        "cell_index": 61,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 35,
-        "collection_bit": 2,
-        "source": 651902,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 726782,
-        "argument": 16390,
-        "reward_kind": "cash_table",
-        "reward_id": 6,
-        "cash_amount": 10000
+        "map": 8965,
+        "cell": 61,
+        "flag": 1122,
+        "reward": {
+          "kind": "cash",
+          "amount": 10000
+        }
       },
       {
-        "map_id": 9218,
-        "cell_index": 25,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 36,
-        "collection_bit": 0,
-        "source": 651912,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 727366,
-        "argument": 4100,
-        "reward_kind": "inventory_item",
-        "reward_id": 4
+        "map": 9218,
+        "cell": 25,
+        "flag": 1152,
+        "reward": {
+          "kind": "item",
+          "id": 4
+        }
       },
       {
-        "map_id": 9218,
-        "cell_index": 62,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 36,
-        "collection_bit": 1,
-        "source": 651920,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 727372,
-        "argument": 4106,
-        "reward_kind": "inventory_item",
-        "reward_id": 10
+        "map": 9218,
+        "cell": 62,
+        "flag": 1153,
+        "reward": {
+          "kind": "item",
+          "id": 10
+        }
       },
       {
-        "map_id": 9219,
-        "cell_index": 41,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 36,
-        "collection_bit": 2,
-        "source": 651928,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 727378,
-        "argument": 16389,
-        "reward_kind": "cash_table",
-        "reward_id": 5,
-        "cash_amount": 5000
+        "map": 9219,
+        "cell": 41,
+        "flag": 1154,
+        "reward": {
+          "kind": "cash",
+          "amount": 5000
+        }
       },
       {
-        "map_id": 9475,
-        "cell_index": 32,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 37,
-        "collection_bit": 0,
-        "source": 651938,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 728088,
-        "argument": 8233,
-        "reward_kind": "tactic",
-        "reward_id": 41
+        "map": 9475,
+        "cell": 32,
+        "flag": 1184,
+        "reward": {
+          "kind": "tactic",
+          "id": 41
+        }
       },
       {
-        "map_id": 9475,
-        "cell_index": 78,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 37,
-        "collection_bit": 1,
-        "source": 651946,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 728094,
-        "argument": 4104,
-        "reward_kind": "inventory_item",
-        "reward_id": 8
+        "map": 9475,
+        "cell": 78,
+        "flag": 1185,
+        "reward": {
+          "kind": "item",
+          "id": 8
+        }
       },
       {
-        "map_id": 9729,
-        "cell_index": 23,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 38,
-        "collection_bit": 0,
-        "source": 651956,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 728684,
-        "argument": 4366,
-        "reward_kind": "inventory_item",
-        "reward_id": 270
+        "map": 9729,
+        "cell": 23,
+        "flag": 1216,
+        "reward": {
+          "kind": "item",
+          "id": 270
+        }
       },
       {
-        "map_id": 9730,
-        "cell_index": 41,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 38,
-        "collection_bit": 1,
-        "source": 651964,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 728690,
-        "argument": 4143,
-        "reward_kind": "inventory_item",
-        "reward_id": 47
+        "map": 9730,
+        "cell": 41,
+        "flag": 1217,
+        "reward": {
+          "kind": "item",
+          "id": 47
+        }
       },
       {
-        "map_id": 9733,
-        "cell_index": 41,
-        "x": 65280,
-        "y": 65280,
-        "collection_group": 38,
-        "collection_bit": 2,
-        "source": 651972,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 728696,
-        "argument": 16390,
-        "reward_kind": "cash_table",
-        "reward_id": 6,
-        "cash_amount": 10000
+        "map": 9733,
+        "cell": 41,
+        "flag": 1218,
+        "reward": {
+          "kind": "cash",
+          "amount": 10000
+        }
       },
       {
-        "map_id": 9990,
-        "cell_index": 215,
+        "map": 9990,
+        "cell": 215,
         "x": 224,
         "y": 416,
-        "collection_group": 39,
-        "collection_bit": 0,
-        "source": 651982,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 730740,
-        "argument": 4412,
-        "reward_kind": "inventory_item",
-        "reward_id": 316
+        "flag": 1248,
+        "reward": {
+          "kind": "item",
+          "id": 316
+        }
       },
       {
-        "map_id": 9987,
-        "cell_index": 117,
+        "map": 9987,
+        "cell": 117,
         "x": 160,
         "y": 224,
-        "collection_group": 39,
-        "collection_bit": 1,
-        "source": 651990,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 730746,
-        "argument": 8210,
-        "reward_kind": "tactic",
-        "reward_id": 18
+        "flag": 1249,
+        "reward": {
+          "kind": "tactic",
+          "id": 18
+        }
       },
       {
-        "map_id": 9988,
-        "cell_index": 120,
+        "map": 9988,
+        "cell": 120,
         "x": 256,
         "y": 224,
-        "collection_group": 39,
-        "collection_bit": 2,
-        "source": 651998,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 730752,
-        "argument": 4104,
-        "reward_kind": "inventory_item",
-        "reward_id": 8
+        "flag": 1250,
+        "reward": {
+          "kind": "item",
+          "id": 8
+        }
       },
       {
-        "map_id": 9989,
-        "cell_index": 107,
+        "map": 9989,
+        "cell": 107,
         "x": 352,
         "y": 192,
-        "collection_group": 39,
-        "collection_bit": 3,
-        "source": 652006,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 730758,
-        "argument": 8230,
-        "reward_kind": "tactic",
-        "reward_id": 38
+        "flag": 1251,
+        "reward": {
+          "kind": "tactic",
+          "id": 38
+        }
       },
       {
-        "map_id": 9984,
-        "cell_index": 33,
+        "map": 9984,
+        "cell": 33,
         "x": 32,
         "y": 32,
-        "collection_group": 39,
-        "collection_bit": 4,
-        "source": 652014,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 730764,
-        "argument": 4444,
-        "reward_kind": "inventory_item",
-        "reward_id": 348
+        "flag": 1252,
+        "reward": {
+          "kind": "item",
+          "id": 348
+        }
       },
       {
-        "map_id": 9984,
-        "cell_index": 176,
+        "map": 9984,
+        "cell": 176,
         "x": 512,
         "y": 160,
-        "collection_group": 39,
-        "collection_bit": 5,
-        "source": 652022,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 730770,
-        "argument": 4311,
-        "reward_kind": "inventory_item",
-        "reward_id": 215
+        "flag": 1253,
+        "reward": {
+          "kind": "item",
+          "id": 215
+        }
       },
       {
-        "map_id": 9985,
-        "cell_index": 202,
+        "map": 9985,
+        "cell": 202,
         "x": 320,
         "y": 256,
-        "collection_group": 39,
-        "collection_bit": 6,
-        "source": 652030,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 730776,
-        "argument": 4320,
-        "reward_kind": "inventory_item",
-        "reward_id": 224
+        "flag": 1254,
+        "reward": {
+          "kind": "item",
+          "id": 224
+        }
       },
       {
-        "map_id": 10240,
-        "cell_index": 60,
+        "map": 10240,
+        "cell": 60,
         "x": 384,
         "y": 96,
-        "collection_group": 40,
-        "collection_bit": 0,
-        "source": 652040,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 731802,
-        "argument": 4130,
-        "reward_kind": "inventory_item",
-        "reward_id": 34
+        "flag": 1280,
+        "reward": {
+          "kind": "item",
+          "id": 34
+        }
       },
       {
-        "map_id": 10251,
-        "cell_index": 83,
+        "map": 10251,
+        "cell": 83,
         "x": 352,
         "y": 96,
-        "collection_group": 40,
-        "collection_bit": 1,
-        "source": 652048,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 731808,
-        "argument": 4363,
-        "reward_kind": "inventory_item",
-        "reward_id": 267
+        "flag": 1281,
+        "reward": {
+          "kind": "item",
+          "id": 267
+        }
       },
       {
-        "map_id": 10249,
-        "cell_index": 74,
+        "map": 10249,
+        "cell": 74,
         "x": 64,
         "y": 96,
-        "collection_group": 40,
-        "collection_bit": 2,
-        "source": 652056,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 731814,
-        "argument": 8245,
-        "reward_kind": "tactic",
-        "reward_id": 53
+        "flag": 1282,
+        "reward": {
+          "kind": "tactic",
+          "id": 53
+        }
       },
       {
-        "map_id": 10249,
-        "cell_index": 76,
+        "map": 10249,
+        "cell": 76,
         "x": 128,
         "y": 96,
-        "collection_group": 40,
-        "collection_bit": 3,
-        "source": 652064,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 731820,
-        "argument": 4144,
-        "reward_kind": "inventory_item",
-        "reward_id": 48
+        "flag": 1283,
+        "reward": {
+          "kind": "item",
+          "id": 48
+        }
       },
       {
-        "map_id": 10252,
-        "cell_index": 50,
+        "map": 10252,
+        "cell": 50,
         "x": 64,
         "y": 96,
-        "collection_group": 40,
-        "collection_bit": 4,
-        "source": 652072,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 731826,
-        "argument": 8207,
-        "reward_kind": "tactic",
-        "reward_id": 15
+        "flag": 1284,
+        "reward": {
+          "kind": "tactic",
+          "id": 15
+        }
       },
       {
-        "map_id": 10249,
-        "cell_index": 187,
+        "map": 10249,
+        "cell": 187,
         "x": 608,
         "y": 224,
-        "collection_group": 40,
-        "collection_bit": 5,
-        "source": 652080,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 731832,
-        "argument": 4296,
-        "reward_kind": "inventory_item",
-        "reward_id": 200
+        "flag": 1285,
+        "reward": {
+          "kind": "item",
+          "id": 200
+        }
       },
       {
-        "map_id": 10503,
-        "cell_index": 22,
+        "map": 10503,
+        "cell": 22,
         "x": 64,
         "y": 64,
-        "collection_group": 41,
-        "collection_bit": 0,
-        "source": 652090,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 732620,
-        "argument": 4265,
-        "reward_kind": "inventory_item",
-        "reward_id": 169
+        "flag": 1312,
+        "reward": {
+          "kind": "item",
+          "id": 169
+        }
       },
       {
-        "map_id": 10503,
-        "cell_index": 35,
+        "map": 10503,
+        "cell": 35,
         "x": 160,
         "y": 96,
-        "collection_group": 41,
-        "collection_bit": 1,
-        "source": 652098,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 732626,
-        "argument": 4169,
-        "reward_kind": "inventory_item",
-        "reward_id": 73
+        "flag": 1313,
+        "reward": {
+          "kind": "item",
+          "id": 73
+        }
       },
       {
-        "map_id": 10497,
-        "cell_index": 108,
+        "map": 10497,
+        "cell": 108,
         "x": 384,
         "y": 96,
-        "collection_group": 41,
-        "collection_bit": 2,
-        "source": 652106,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 732632,
-        "argument": 4201,
-        "reward_kind": "inventory_item",
-        "reward_id": 105
+        "flag": 1314,
+        "reward": {
+          "kind": "item",
+          "id": 105
+        }
       },
       {
-        "map_id": 10501,
-        "cell_index": 151,
+        "map": 10501,
+        "cell": 151,
         "x": 224,
         "y": 288,
-        "collection_group": 41,
-        "collection_bit": 3,
-        "source": 652114,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 732638,
-        "argument": 8239,
-        "reward_kind": "tactic",
-        "reward_id": 47
+        "flag": 1315,
+        "reward": {
+          "kind": "tactic",
+          "id": 47
+        }
       },
       {
-        "map_id": 10499,
-        "cell_index": 69,
+        "map": 10499,
+        "cell": 69,
         "x": 672,
         "y": 64,
-        "collection_group": 41,
-        "collection_bit": 4,
-        "source": 652122,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 732644,
-        "argument": 4414,
-        "reward_kind": "inventory_item",
-        "reward_id": 318
+        "flag": 1316,
+        "reward": {
+          "kind": "item",
+          "id": 318
+        }
       },
       {
-        "map_id": 10502,
-        "cell_index": 51,
+        "map": 10502,
+        "cell": 51,
         "x": 96,
         "y": 96,
-        "collection_group": 41,
-        "collection_bit": 5,
-        "source": 652130,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 732650,
-        "argument": 4110,
-        "reward_kind": "inventory_item",
-        "reward_id": 14
+        "flag": 1317,
+        "reward": {
+          "kind": "item",
+          "id": 14
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 228,
+        "map": 10753,
+        "cell": 228,
         "x": 1152,
         "y": 96,
-        "collection_group": 42,
-        "collection_bit": 0,
-        "source": 652140,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 144,
-        "event_source": 734044,
-        "argument": 4109,
-        "reward_kind": "inventory_item",
-        "reward_id": 13
+        "flag": 1344,
+        "reward": {
+          "kind": "item",
+          "id": 13
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 698,
+        "map": 10753,
+        "cell": 698,
         "x": 1856,
         "y": 320,
-        "collection_group": 42,
-        "collection_bit": 1,
-        "source": 652148,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 145,
-        "event_source": 734050,
-        "argument": 4233,
-        "reward_kind": "inventory_item",
-        "reward_id": 137
+        "flag": 1345,
+        "reward": {
+          "kind": "item",
+          "id": 137
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 1126,
+        "map": 10753,
+        "cell": 1126,
         "x": 1216,
         "y": 544,
-        "collection_group": 42,
-        "collection_bit": 2,
-        "source": 652156,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 146,
-        "event_source": 734056,
-        "argument": 4322,
-        "reward_kind": "inventory_item",
-        "reward_id": 226
+        "flag": 1346,
+        "reward": {
+          "kind": "item",
+          "id": 226
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 1484,
+        "map": 10753,
+        "cell": 1484,
         "x": 384,
         "y": 736,
-        "collection_group": 42,
-        "collection_bit": 3,
-        "source": 652164,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 147,
-        "event_source": 734062,
-        "argument": 8227,
-        "reward_kind": "tactic",
-        "reward_id": 35
+        "flag": 1347,
+        "reward": {
+          "kind": "tactic",
+          "id": 35
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 2250,
+        "map": 10753,
+        "cell": 2250,
         "x": 320,
         "y": 1120,
-        "collection_group": 42,
-        "collection_bit": 4,
-        "source": 652172,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 148,
-        "event_source": 734068,
-        "argument": 4107,
-        "reward_kind": "inventory_item",
-        "reward_id": 11
+        "flag": 1348,
+        "reward": {
+          "kind": "item",
+          "id": 11
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 2401,
+        "map": 10753,
+        "cell": 2401,
         "x": 1056,
         "y": 1184,
-        "collection_group": 42,
-        "collection_bit": 5,
-        "source": 652180,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 149,
-        "event_source": 734074,
-        "argument": 4263,
-        "reward_kind": "inventory_item",
-        "reward_id": 167
+        "flag": 1349,
+        "reward": {
+          "kind": "item",
+          "id": 167
+        }
       },
       {
-        "map_id": 10753,
-        "cell_index": 1846,
+        "map": 10753,
+        "cell": 1846,
         "x": 1728,
         "y": 896,
-        "collection_group": 42,
-        "collection_bit": 6,
-        "source": 652188,
-        "reward_status": "direct_original_treasure_opcode",
-        "attribute_event": 150,
-        "event_source": 734080,
-        "argument": 4438,
-        "reward_kind": "inventory_item",
-        "reward_id": 342
+        "flag": 1350,
+        "reward": {
+          "kind": "item",
+          "id": 342
+        }
       }
-    ],
-    "limits": "Rewards resolved only from direct opcode16 entries. Unresolved/conditional entries remain explicit; coordinates never imply a reward."
-  },
-  "cash_rewards": [
-    100,
-    200,
-    500,
-    1000,
-    2000,
-    5000,
-    10000,
-    20000,
-    50000,
-    100000
-  ]
+    ]
+  }
 }

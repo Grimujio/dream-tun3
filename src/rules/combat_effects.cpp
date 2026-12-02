@@ -45,7 +45,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned ca
                 operation==SkillOperation::Heal?CombatChange::HealHp:CombatChange::DamageHp});
         return result;
     }
-    if(operation==SkillOperation::NoEffect)return result; // Original semantic entry is RTS.
+    if(operation==SkillOperation::Inspect)return result; // Inspect only opens the enemy trait panel.
     if(operation==SkillOperation::Escape){
         result.escaped=canEscape(state.kind);
         if(!result.escaped)result.misses=targets;

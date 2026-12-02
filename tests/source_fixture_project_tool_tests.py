@@ -31,7 +31,7 @@ class SourceProjectFixtures(unittest.TestCase):
     def test_rewards_are_compiled_in_the_same_resource_contract(self):
         fixture=rewards.compile_fixture(self.root,self.files,documents=self.documents)
         resources=fixture['resources'];nodes=resources['original_events.json']['nodes']
-        self.assertEqual(nodes['主线/奖励入口/补给']['reward'],{'kind':'item','id':45})
+        self.assertEqual(nodes['主线/奖励入口/补给']['reward'],{'kind':'item','id':9})
         self.assertEqual(nodes['奖励任务/领取/凭证']['reward'],{'kind':'key','id':1})
         self.assertEqual(nodes['奖励任务/领取/返回']['next'],'主线/奖励收尾/完成')
         self.assertIn('npc_scenes.json',resources);self.assertIn('npc_dialogues.json',resources)

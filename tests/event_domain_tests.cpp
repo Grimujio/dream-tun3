@@ -310,6 +310,46 @@ struct EventFixture {
            ||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
             throw std::runtime_error("Lingyun Pass leader did not walk on after its companion left");
     }
+    // While a cast stands for the party the party instances are off stage, and a
+    // party role names a staged actor only. That holds until restore_party, even
+    // after the staged leader itself has left.
+    static void castStandsForTheParty(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& w=*session;
+        auto party=w.party();party.recruit(2);party.recruit(3);w.commitParty(party.snapshot());
+        const auto roles=content.storyEvents().at("party_roles");
+        const auto leaderRole=roles.at(0).get<std::string>(),companion=roles.at(1).get<std::string>(),absent=roles.at(2).get<std::string>();
+        const auto unstagedMember=w.sceneActors().actor("party/3").position;
+        const auto offStage=[&]{
+            unsigned staged=0;
+            for(const auto& actor:w.actorsForPresentation().snapshot().actors){
+                if(actor.source==SceneActorSource::Party)
+                    throw std::runtime_error("Party instance stayed on stage under a cast");
+                if(actor.source==SceneActorSource::Story)++staged;
+            }
+            return staged;
+        };
+        const auto memberUntouched=[&]{
+            const auto& actor=w.sceneActors().actor("party/3");
+            return actor.position.x==unstagedMember.x&&actor.position.y==unstagedMember.y;
+        };
+        action(w,{{"op","stage_roles"},{"actors",Json::array({
+            {{"actor",leaderRole},{"reference",{{"kind","character"},{"id",1}}},{"position",{160,224,0}},{"facing",0},{"conversation",""}},
+            {{"actor",companion},{"reference",{{"kind","character"},{"id",2}}},{"position",{192,224,0}},{"facing",0},{"conversation",""}}})}});
+        if(offStage()!=2)throw std::runtime_error("Cast did not replace the party on stage");
+        action(w,{{"op","position_actor"},{"actor",absent},{"x",96},{"y",96}});
+        action(w,{{"op","remove_actor"},{"actor",absent}});
+        if(!memberUntouched()||!w.sceneActors().contains("party/3"))
+            throw std::runtime_error("A party role without a staged actor reached the party instance");
+        action(w,{{"op","remove_actor"},{"actor",leaderRole}});
+        if(offStage()!=1)throw std::runtime_error("Party returned to the stage while its cast was still playing");
+        action(w,{{"op","remove_actor"},{"actor",companion}});
+        if(offStage()!=0)throw std::runtime_error("Party returned to the stage before restore_party");
+        action(w,{{"op","restore_party"}});
+        bool leaderBack=false;
+        for(const auto& actor:w.actorsForPresentation().snapshot().actors)
+            if(actor.source==SceneActorSource::Party&&actor.reference.id==1)leaderBack=true;
+        if(!leaderBack||!w.canSave())throw std::runtime_error("Party did not return to the stage at restore_party");
+    }
     static bool overlay(const WorldSession& w){return w.observe().at("screen_overlay").get<bool>();}
     static bool ready(const WorldSession& w){return w.observe().at("event").at(1).get<bool>();}
     static unsigned fade(const WorldSession& w){return w.observe().at("fade").at(0);}
@@ -375,6 +415,7 @@ int main(int argc,char** argv){try{
     Access::andingCast(content);
     Access::zhangLiaoEntrance(content);
     Access::stagedLeaderWalksOn(content);
+    Access::castStandsForTheParty(content);
     world=tt::test::stableNewGameSession(content);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(*world,{{"op","field_wave"},{"mode",mode}});check(world->observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world->observe();rejects([&]{Access::action(*world,{{"op","field_wave"},{"mode","unknown"}});});check(world->observe()==wave,"Bad wave action changed the world");
@@ -483,7 +524,7 @@ int main(int argc,char** argv){try{
     check(Access::quantity(*world,item)==1&&world->observe().at("gold")==gold-price,"Shop purchase did not exchange the declared price for stock");
     tap(tt::InputAction::Cancel);tap(tt::InputAction::Cancel);check(world->interaction().kind==tt::WorldInteractionKind::None&&Access::ready(*world),"Shop exit did not release its event");
     for(const auto* operation:{"reward","treasure"}){
-        world=tt::test::stableNewGameSession(content);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"id",3},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
+        world=tt::test::stableNewGameSession(content);auto input=tt::Json{{"op",operation},{"reward",{{"kind","cash"},{"amount",1000}}}};if(std::string(operation)=="reward")input["from_backup"]=false;
         const auto old=world->observe().at("gold").get<unsigned>();Access::action(*world,input);
         check(world->observe().at("gold")==old+1000,"Reward action changed its declared cash amount");
         check(world->fieldInteraction().treasureState().collectWorldTreasure==(std::string(operation)=="treasure"),"Source reward incorrectly collected a map treasure");

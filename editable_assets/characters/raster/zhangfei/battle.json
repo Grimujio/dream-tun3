@@ -27,8 +27,7 @@
           "wrap": true
         }
       ],
-      "name": "idle",
-      "source_frame": 15
+      "name": "idle"
     },
     "2": {
       "parts": [
@@ -53,8 +52,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 54
+      "name": "charged"
     },
     "3": {
       "parts": [
@@ -89,8 +87,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 55
+      "name": "charged"
     },
     "4": {
       "parts": [
@@ -185,8 +182,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 56
+      "name": "charged"
     },
     "5": {
       "parts": [
@@ -281,8 +277,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 57
+      "name": "charged"
     },
     "6": {
       "parts": [
@@ -377,8 +372,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 58
+      "name": "charged"
     },
     "7": {
       "parts": [
@@ -423,8 +417,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 59
+      "name": "charged"
     },
     "8": {
       "parts": [
@@ -469,8 +462,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 435
+      "name": "flare"
     },
     "9": {
       "parts": [
@@ -515,8 +507,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 436
+      "name": "flare"
     },
     "10": {
       "parts": [
@@ -571,8 +562,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 437
+      "name": "flare"
     },
     "11": {
       "parts": [
@@ -657,8 +647,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 438
+      "name": "flare"
     },
     "12": {
       "parts": [
@@ -713,8 +702,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 437
+      "name": "flare"
     },
     "13": {
       "parts": [
@@ -799,8 +787,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 438
+      "name": "flare"
     },
     "14": {
       "parts": [
@@ -855,8 +842,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 437
+      "name": "flare"
     },
     "15": {
       "parts": [
@@ -941,8 +927,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 438
+      "name": "flare"
     },
     "16": {
       "parts": [
@@ -997,8 +982,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 437
+      "name": "flare"
     },
     "17": {
       "parts": [
@@ -1083,8 +1067,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 438
+      "name": "flare"
     },
     "18": {
       "parts": [
@@ -1109,8 +1092,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 439
+      "name": "flare"
     },
     "19": {
       "parts": [
@@ -1135,8 +1117,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 54
+      "name": "attack"
     },
     "20": {
       "parts": [
@@ -1171,8 +1152,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 55
+      "name": "attack"
     },
     "21": {
       "parts": [
@@ -1267,8 +1247,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 56
+      "name": "attack"
     },
     "22": {
       "parts": [
@@ -1363,8 +1342,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 57
+      "name": "attack"
     },
     "23": {
       "parts": [
@@ -1459,8 +1437,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 58
+      "name": "attack"
     },
     "24": {
       "parts": [
@@ -1505,8 +1482,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 59
+      "name": "attack"
     },
     "25": {
       "parts": [
@@ -1531,8 +1507,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 86
+      "name": "retreat"
     },
     "26": {
       "parts": [
@@ -1557,8 +1532,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 87
+      "name": "retreat"
     },
     "27": {
       "parts": [
@@ -1583,8 +1557,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 86
+      "name": "retreat"
     },
     "28": {
       "parts": [
@@ -1609,8 +1582,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 88
+      "name": "retreat"
     },
     "29": {
       "parts": [
@@ -1635,8 +1607,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 175
+      "name": "cast_walk"
     },
     "30": {
       "parts": [
@@ -1661,8 +1632,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 176
+      "name": "cast_walk"
     },
     "31": {
       "parts": [
@@ -1687,8 +1657,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 175
+      "name": "cast_walk"
     },
     "32": {
       "parts": [
@@ -1713,8 +1682,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 177
+      "name": "cast_walk"
     },
     "33": {
       "parts": [
@@ -1739,8 +1707,7 @@
           "wrap": true
         }
       ],
-      "name": "cast",
-      "source_frame": 194
+      "name": "cast"
     },
     "34": {
       "parts": [
@@ -1765,8 +1732,7 @@
           "wrap": true
         }
       ],
-      "name": "cast",
-      "source_frame": 195
+      "name": "cast"
     },
     "35": {
       "parts": [
@@ -1801,8 +1767,7 @@
           "wrap": true
         }
       ],
-      "name": "standing",
-      "source_frame": 230
+      "name": "standing"
     },
     "36": {
       "parts": [
@@ -1847,8 +1812,7 @@
           "wrap": true
         }
       ],
-      "name": "hurt",
-      "source_frame": 138
+      "name": "hurt"
     },
     "37": {
       "parts": [
@@ -1893,8 +1857,7 @@
           "wrap": true
         }
       ],
-      "name": "hurt",
-      "source_frame": 139
+      "name": "hurt"
     },
     "38": {
       "parts": [
@@ -1929,8 +1892,7 @@
           "wrap": true
         }
       ],
-      "name": "ko",
-      "source_frame": 150
+      "name": "ko"
     },
     "39": {
       "parts": [
@@ -1955,8 +1917,7 @@
           "wrap": true
         }
       ],
-      "name": "guard",
-      "source_frame": 31
+      "name": "guard"
     },
     "40": {
       "parts": [
@@ -1981,8 +1942,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 106
+      "name": "victory"
     },
     "41": {
       "parts": [
@@ -2017,8 +1977,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 107
+      "name": "victory"
     },
     "42": {
       "parts": [
@@ -2043,8 +2002,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 106
+      "name": "victory"
     },
     "43": {
       "parts": [
@@ -2079,8 +2037,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 107
+      "name": "victory"
     },
     "44": {
       "parts": [
@@ -2105,8 +2062,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 106
+      "name": "victory"
     },
     "45": {
       "parts": [
@@ -2141,8 +2097,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 107
+      "name": "victory"
     },
     "46": {
       "parts": [
@@ -2167,8 +2122,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 106
+      "name": "victory"
     },
     "47": {
       "parts": [
@@ -2203,8 +2157,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 107
+      "name": "victory"
     },
     "48": {
       "parts": [
@@ -2239,8 +2192,7 @@
           "wrap": true
         }
       ],
-      "name": "impact",
-      "source_frame": 121
+      "name": "impact"
     },
     "49": {
       "parts": [
@@ -2315,8 +2267,7 @@
           "wrap": true
         }
       ],
-      "name": "impact",
-      "source_frame": 122
+      "name": "impact"
     },
     "50": {
       "parts": [
@@ -2351,8 +2302,7 @@
           "wrap": true
         }
       ],
-      "name": "impact",
-      "source_frame": 123
+      "name": "impact"
     },
     "51": {
       "parts": [
@@ -2377,8 +2327,7 @@
           "wrap": true
         }
       ],
-      "name": "inspection",
-      "source_frame": 348
+      "name": "inspection"
     },
     "52": {
       "parts": [
@@ -2403,8 +2352,7 @@
           "wrap": true
         }
       ],
-      "name": "inspection",
-      "source_frame": 349
+      "name": "inspection"
     },
     "53": {
       "parts": [
@@ -2479,8 +2427,7 @@
           "wrap": true
         }
       ],
-      "name": "dive",
-      "source_frame": 415
+      "name": "dive"
     },
     "54": {
       "parts": [
@@ -2525,13 +2472,11 @@
           "wrap": true
         }
       ],
-      "name": "dive",
-      "source_frame": 416
+      "name": "dive"
     }
   },
   "clips": {
     "idle": {
-      "source": 1383242,
       "frames": [
         [
           1,
@@ -2544,7 +2489,6 @@
       "blink_from": -1
     },
     "charged": {
-      "source": 1500031,
       "frames": [
         [
           2,
@@ -2577,7 +2521,6 @@
       "blink_from": -1
     },
     "flare": {
-      "source": 1504578,
       "frames": [
         [
           8,
@@ -2630,7 +2573,6 @@
       "blink_from": -1
     },
     "attack": {
-      "source": 1383399,
       "frames": [
         [
           19,
@@ -2666,7 +2608,6 @@
       "blink_from": -1
     },
     "retreat": {
-      "source": 1383562,
       "frames": [
         [
           25,
@@ -2691,7 +2632,6 @@
       "blink_from": -1
     },
     "cast_walk": {
-      "source": 1383686,
       "frames": [
         [
           29,
@@ -2716,7 +2656,6 @@
       "blink_from": -1
     },
     "cast": {
-      "source": 1435782,
       "frames": [
         [
           33,
@@ -2733,7 +2672,6 @@
       "blink_from": -1
     },
     "standing": {
-      "source": 1404170,
       "frames": [
         [
           35,
@@ -2745,7 +2683,6 @@
       "terminal": 249
     },
     "hurt": {
-      "source": 1432556,
       "frames": [
         [
           36,
@@ -2762,7 +2699,6 @@
       "blink_from": -1
     },
     "ko": {
-      "source": 1404142,
       "frames": [
         [
           38,
@@ -2775,7 +2711,6 @@
       "blink_from": -1
     },
     "guard": {
-      "source": 1400854,
       "frames": [
         [
           39,
@@ -2788,7 +2723,6 @@
       "blink_from": -1
     },
     "victory": {
-      "source": 1054208,
       "frames": [
         [
           40,
@@ -2834,22 +2768,73 @@
     "x": 24,
     "y": 24,
     "palette": [
-      3822,
-      2730,
-      3682,
-      2592,
-      750,
-      654,
-      14,
-      10,
-      115,
-      1024,
-      29700,
-      117,
-      1024
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        182,
+        182,
+        182
+      ],
+      [
+        36,
+        109,
+        255
+      ],
+      [
+        0,
+        36,
+        182
+      ],
+      [
+        255,
+        255,
+        36
+      ],
+      [
+        255,
+        146,
+        36
+      ],
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        182,
+        0,
+        0
+      ],
+      [
+        36,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ],
+      [
+        73,
+        0,
+        73
+      ],
+      [
+        73,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ]
     ],
     "animation": {
-      "source": 1446536,
       "frames": [
         [
           48,

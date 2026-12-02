@@ -9,7 +9,7 @@
 
 namespace tt {
 enum class SkillOperation {
-    Unavailable,NoEffect,Heal,ElementalDamage,Cure,Revive,Escape,Modifier,DrainHealth,DrainMana,Assassinate,
+    Unavailable,Inspect,Heal,ElementalDamage,Cure,Revive,Escape,Modifier,DrainHealth,DrainMana,Assassinate,
     Sleep,Blind,Poison,Confusion,Silence
 };
 enum class SkillModifier {None,AttackBoost,AttackWeaken,DefenseBoost,DefenseWeaken,Haste,Slow};
@@ -35,16 +35,21 @@ struct EnemyAiWeights {
 struct EffectChanceFormula {
     unsigned basePercent=50,bandStepPercent=5,penaltyStepPercent=5,minPercent=5,maxPercent=100;
 };
+struct EnemyReward {unsigned item=0,quantity=0;};
+struct EnemyDrop : EnemyReward {unsigned chance=0;};
 struct EnemyDefinition {
     unsigned id=0,hp=0,maxMp=0,attack=0,defense=0,intelligence=0,speed=0,level=0,element=0;
     unsigned hitRate=0,criticalRate=0,goldReward=0,xpReward=0;
     EnemyAiWeights ai;
     std::vector<unsigned> skills;
     EnemyCategory category=EnemyCategory::Normal;
+    std::vector<uint16_t> traits;
+    std::vector<EnemyDrop> drops;
+    std::optional<EnemyReward> firstWin;
 };
 struct EquipmentBattleDefinition {
     int attack=0,defense=0,intelligence=0,speed=0;
-    unsigned periodReduction=0,element=0,hitRate=0,criticalRate=0;
+    unsigned periodReduction=0,hitRate=0,criticalRate=0;
     EquipmentPassive passive=EquipmentPassive::None;
     unsigned rate=0;
 };
@@ -53,7 +58,7 @@ struct BattleItemDefinition {
     unsigned amount=0,skill=0;
     TargetPolicy targets;
 };
-struct FormationMember {unsigned enemy=0,x=0,y=0;bool loadArt=false;};
+struct FormationMember {unsigned enemy=0,x=0,y=0;};
 struct EnemyFormation {unsigned kind=0,choice=0;std::vector<FormationMember> members;};
 struct OriginalCombatCatalog {
     explicit OriginalCombatCatalog(const Content& content);
@@ -78,7 +83,7 @@ struct OriginalCombatCatalog {
     std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,statusFrames;
     std::vector<unsigned> formationChoices,escapeAllowed;
     std::vector<MusicId> battleMusic;
-    // Battle preparation resolves bindings from these definitions.
+    // Battle preparation resolves bindings from these definitions; tests may replace them per fixture.
     std::vector<TraitDefinition> traits;
     std::map<unsigned,std::vector<CharacterTraitBinding>> characterTraits;
     std::map<unsigned,std::vector<uint16_t>> enemyTraits;

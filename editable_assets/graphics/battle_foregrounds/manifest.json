@@ -1,0 +1,240 @@
+{
+ "schema": 2,
+ "layers": {
+  "skill_25/overlay": {
+   "file": "skill_25_overlay.png",
+   "x": 0,
+   "y": 48
+  },
+  "skill_29/colon": {
+   "file": "skill_29_colon.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_0": {
+   "file": "skill_29_digit_0.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_1": {
+   "file": "skill_29_digit_1.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_2": {
+   "file": "skill_29_digit_2.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_3": {
+   "file": "skill_29_digit_3.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_4": {
+   "file": "skill_29_digit_4.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_5": {
+   "file": "skill_29_digit_5.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_6": {
+   "file": "skill_29_digit_6.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_7": {
+   "file": "skill_29_digit_7.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_8": {
+   "file": "skill_29_digit_8.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_9": {
+   "file": "skill_29_digit_9.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_29/digit_unknown": {
+   "file": "skill_29_digit_unknown.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_65/curtain": {
+   "file": "skill_65_curtain.png",
+   "x": 296,
+   "y": 8
+  },
+  "skill_65/scene_0": {
+   "file": "skill_65_scene_0.png",
+   "x": 8,
+   "y": 16
+  },
+  "skill_65/scene_1": {
+   "file": "skill_65_scene_1.png",
+   "x": 8,
+   "y": 16
+  },
+  "skill_65/scene_2": {
+   "file": "skill_65_scene_2.png",
+   "x": 8,
+   "y": 16
+  },
+  "skill_65/scene_3": {
+   "file": "skill_65_scene_3.png",
+   "x": 8,
+   "y": 16
+  },
+  "skill_65/scene_4": {
+   "file": "skill_65_scene_4.png",
+   "x": 8,
+   "y": 16
+  },
+  "skill_66/portrait": {
+   "file": "skill_66_portrait.png",
+   "x": 184,
+   "y": 16
+  },
+  "skill_67/reveal": {
+   "file": "skill_67_reveal.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_67/solid": {
+   "file": "skill_67_solid.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_67/veil": {
+   "file": "skill_67_veil.png",
+   "x": 32,
+   "y": 0
+  },
+  "skill_68/middle": {
+   "file": "skill_68_middle.png",
+   "x": 0,
+   "y": 72
+  },
+  "skill_68/solid": {
+   "file": "skill_68_solid.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_68/field": {
+   "file": "skill_68_field.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/portrait": {
+   "file": "skill_69_portrait.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_33": {
+   "file": "skill_69_row_33.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_34": {
+   "file": "skill_69_row_34.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_35": {
+   "file": "skill_69_row_35.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_36": {
+   "file": "skill_69_row_36.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_37": {
+   "file": "skill_69_row_37.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_38": {
+   "file": "skill_69_row_38.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_39": {
+   "file": "skill_69_row_39.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_40": {
+   "file": "skill_69_row_40.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_41": {
+   "file": "skill_69_row_41.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_42": {
+   "file": "skill_69_row_42.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_43": {
+   "file": "skill_69_row_43.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_44": {
+   "file": "skill_69_row_44.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_45": {
+   "file": "skill_69_row_45.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_46": {
+   "file": "skill_69_row_46.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_69/row_47": {
+   "file": "skill_69_row_47.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_70/portrait": {
+   "file": "skill_70_portrait.png",
+   "x": 376,
+   "y": 0
+  },
+  "skill_71/portrait": {
+   "file": "skill_71_portrait.png",
+   "x": 416,
+   "y": 8
+  },
+  "skill_72/portrait": {
+   "file": "skill_72_portrait.png",
+   "x": 0,
+   "y": 0
+  },
+  "skill_73/portrait": {
+   "file": "skill_73_portrait.png",
+   "x": 256,
+   "y": 16
+  },
+  "skill_74/portrait": {
+   "file": "skill_74_portrait.png",
+   "x": 384,
+   "y": 8
+  }
+ }
+}

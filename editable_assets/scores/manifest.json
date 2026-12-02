@@ -1,147 +1,110 @@
 {
   "schema": 2,
-  "oracle": "Unicorn 2.1.4 M68000, offline only",
   "frame_rate": 60,
   "fm_clock": 7670454,
-  "timer_model": "YM2612 Timer B latch sampled at 60Hz; busy clear",
-  "z80_dac_executed": false,
   "pcm_parameters": "pcm-parameters.json",
   "tracks": [
     {
       "command": 0,
       "file": "0000.json",
       "frames": 3248,
-      "loop_frame": 3,
-      "writes": 5427,
-      "sha256": "9b5bd62a63e8ddea711b17d38eb1b1836311f12022d94e6c5d4abb0e0da83dec"
+      "loop_frame": 3
     },
     {
       "command": 1,
       "file": "0001.json",
       "frames": 3407,
-      "loop_frame": 3,
-      "writes": 8474,
-      "sha256": "e6c7f43151cb23607696c0a4066a76f7205089f200473118ef41c444fe9c4c87"
+      "loop_frame": 3
     },
     {
       "command": 2,
       "file": "0002.json",
       "frames": 2024,
-      "loop_frame": 322,
-      "writes": 4471,
-      "sha256": "c06289ab83af359372bfcb269fe2823b783a30184a3a61d66a64191b4a6f7a6f"
+      "loop_frame": 322
     },
     {
       "command": 3,
       "file": "0003.json",
       "frames": 2234,
-      "loop_frame": 21,
-      "writes": 2659,
-      "sha256": "037c9dadd82cf56b8456d474f2464ade1d3f104e37f76d63030b9ea3fb6a70c3"
+      "loop_frame": 21
     },
     {
       "command": 4,
       "file": "0004.json",
       "frames": 3115,
-      "loop_frame": 15,
-      "writes": 6142,
-      "sha256": "f2c8612db0aaeb772d603ef16d1ee6781416eb67276a3e25d25a9e1516b41462"
+      "loop_frame": 15
     },
     {
       "command": 5,
       "file": "0005.json",
       "frames": 859,
-      "loop_frame": 98,
-      "writes": 2075,
-      "sha256": "ae5a10769888ddd4edd61fd14cce85909835d39c548b8e79476bf4a9c92a36bc"
+      "loop_frame": 98
     },
     {
       "command": 6,
       "file": "0006.json",
       "frames": 2992,
-      "loop_frame": 999,
-      "writes": 8285,
-      "sha256": "f0757d6eadfd205bce550ac143c317b784056c16c92189c346b083fc3e367a0b"
+      "loop_frame": 999
     },
     {
       "command": 7,
       "file": "0007.json",
       "frames": 1306,
-      "loop_frame": 89,
-      "writes": 2147,
-      "sha256": "7119f8e4878b8711b8b4ce2589e1717fcf1a2f7b62a13ddc2d291af34f614370"
+      "loop_frame": 89
     },
     {
       "command": 8,
       "file": "0008.json",
       "frames": 3890,
-      "loop_frame": 236,
-      "writes": 10559,
-      "sha256": "80a7c76c36d70a03343816e3b4c9b08094e8846527f94f853a36b26bbe9efe57"
+      "loop_frame": 236
     },
     {
       "command": 9,
       "file": "0009.json",
       "frames": 1565,
-      "loop_frame": 15,
-      "writes": 3062,
-      "sha256": "11a1f543e9d60634ef42b56a06e410e8b03dc894c4b005c7107b8678e9036ac1"
+      "loop_frame": 15
     },
     {
       "command": 10,
       "file": "000A.json",
       "frames": 2319,
-      "loop_frame": 243,
-      "writes": 4953,
-      "sha256": "a1251293289af158f2944c2aa98551986724280ea15016300a415ad8048c03fe"
+      "loop_frame": 243
     },
     {
       "command": 11,
       "file": "000B.json",
       "frames": 293,
-      "loop_frame": 253,
-      "writes": 408,
-      "sha256": "5875cd73dc5c9d1c8ed68c904cc625ed78602b9986ad798d23fc465a6207d5b1"
+      "loop_frame": 253
     },
     {
       "command": 12,
       "file": "000C.json",
       "frames": 1505,
-      "loop_frame": 11,
-      "writes": 3491,
-      "sha256": "c9668ab3217acc79452fb3cf311818a5172a1fa93dfe62d1fcc810a9ad8fb890"
+      "loop_frame": 11
     },
     {
       "command": 13,
       "file": "000D.json",
       "frames": 6997,
-      "loop_frame": 3076,
-      "writes": 11958,
-      "sha256": "858be3d7b0c98102ed079a01991fabce2f3621bc44aca140f575099dce2e1fe2"
+      "loop_frame": 3076
     },
     {
       "command": 14,
       "file": "000E.json",
       "frames": 3802,
-      "loop_frame": 958,
-      "writes": 4653,
-      "sha256": "b606ed79e3d1148f0933acc3d07ed79b8683c01d00af748bf2a2cf67c8b6b06f"
+      "loop_frame": 958
     },
     {
       "command": 15,
       "file": "000F.json",
       "frames": 1802,
-      "loop_frame": 30,
-      "writes": 2958,
-      "sha256": "58435aca7deaa2abbca90905b800ed75f59cd1be423d1cbdc88a7c3fead2c144"
+      "loop_frame": 30
     },
     {
       "command": 19,
       "file": "0013.json",
       "frames": 2409,
-      "loop_frame": 928,
-      "writes": 5709,
-      "sha256": "1340c078cde898a7e4809e515236fcbc11ae678fb082ee587f023297e4a575e7"
+      "loop_frame": 928
     }
   ]
 }

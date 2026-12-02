@@ -4,7 +4,7 @@
 namespace tt {
 void WorldSession::applyMetadata(const Scene& scene,SceneActors& actors,SceneCamera& nextCamera) const {
     const auto& metadata=scene.metadata;
-    if(metadata.size()!=16)throw std::runtime_error("Invalid scene metadata");
+    if(metadata.size()!=12)throw std::runtime_error("Invalid scene metadata");
     const auto name=actors.forRole(SceneActorSource::Party,formationRole(0));
     const int x=metadata[4]<128?metadata[4]:int(metadata[4])-256;
     const int y=metadata[5]<128?metadata[5]:int(metadata[5])-256;

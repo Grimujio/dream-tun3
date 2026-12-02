@@ -10,9 +10,10 @@ WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),res
     combat(c),inventory(c),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
     events(c.storyEvents()),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
     mapProgress(resources.json("map_progress.json")),mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")),campaign(events.at("campaign")){
-    frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");reactionArt=readAsset("assets/reaction.bin");
-    fieldContainerArt=readAsset("assets/field_containers.bin");
-    if(fieldContainerArt.size()!=1024)throw std::runtime_error("Invalid field container art size");
+    frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");
+    overlayImages.emplace(*c.characterResources(),"assets/overlays/sprites.json");
+    reactionImages.emplace(*c.characterResources(),"assets/reactions/sprites.json");
+    treasureImages.emplace(*c.characterResources(),"assets/treasure/sprites.json");
 }
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity){
     const auto& shelf=economy.shopShelf(shelfId);
@@ -55,6 +56,7 @@ void WorldSession::newGame(){
     terrain={};
     presentedPartyRoles={formationRole(0)};
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
+    castStandsForParty=false;
     rememberedFormation={};preparedScene.reset();combat.reset();
     campaign.reset();battleOutcomes=Json::object();
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();lastOperation.clear();lastMessage.clear();

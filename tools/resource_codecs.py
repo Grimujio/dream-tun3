@@ -4,17 +4,9 @@ import csv
 import io
 import json
 import struct
-from resource_pipeline import safe, read_json, decode_cell, encode_cell
+from asset_attributes import encode_cell
+from resource_pipeline import safe, read_json
 from editable_assets import pack_tiles, open_indices, compile_scene
-
-
-def sprite_decode(data):
-    x,y,preserved,attribute=struct.unpack('>hhHH',data)
-    return {'x':x,'y':y,'preserved_word':preserved,'attribute':decode_cell(attribute)}
-
-
-def sprite_encode(doc):
-    return struct.pack('>hhHH',doc['x'],doc['y'],doc['preserved_word'],encode_cell(doc['attribute']))
 
 
 def remaining_entries(source):
@@ -24,37 +16,34 @@ def remaining_entries(source):
 def compiled_remaining(source):
     for e in remaining_entries(source):
         p=safe(source,e['source']);codec=e['codec']
-        if codec=='scene':
-            for filename,data in compile_scene(p).items():yield e['name']+'/'+filename,data
-            continue
         if codec=='packed4bpp':
             count,columns=e['tiles'],e['columns'];data=pack_tiles(open_indices(p,(columns*8,((count+columns-1)//columns)*8)),count,columns)
-        elif codec=='sprite8':data=sprite_encode(read_json(p))
-        elif codec in ('overlay','reaction'):
-            d=read_json(p);count,columns=d['tile_count'],d['columns']
-            data=pack_tiles(open_indices(safe(source,d['tiles']),(columns*8,((count+columns-1)//columns)*8)),count,columns)
-            if codec=='overlay':
-                if count!=7 or d['layout_width']!=4 or len(d['layout']) not in (4,5) or any(len(row)!=4 for row in d['layout']):raise ValueError(f'{p}: invalid overlay geometry')
-                data+=b''.join(struct.pack('>H',encode_cell(c)) for row in d['layout'] for c in row)
-            else:
-                if d['magic']!='RCT2' or count!=36 or len(d['sprites'])!=7:raise ValueError(f'{p}: invalid reaction geometry')
-                data=b'RCT2'+data
-                for s in d['sprites']:
-                    if s['width'] not in (8,16,24,32) or s['height'] not in (8,16,24,32) or s['reserved_size_bits']&15:raise ValueError(f'{p}: invalid sprite dimensions')
-                    size=s['reserved_size_bits']|((s['width']//8-1)<<2)|(s['height']//8-1)
-                    data+=struct.pack('>HhBBHh',s['count_minus_one'],s['y'],size,s['link'],encode_cell(s['attribute']),s['x'])
         else:raise ValueError(f'{p}: unsupported codec {codec}')
         yield e['name'],data
 
 
 def validate_field(document):
     from story_schema import fields,name,number
-    if type(document.get('schema')) is not int or document['schema']!=3 or 'source_rom_sha256' in document:
-        raise ValueError('Unsupported named field schema')
+    if type(document.get('schema')) is not int or document['schema']!=4 or 'source_rom_sha256' in document:
+        raise ValueError('Unsupported field sprite schema')
     quarter=document['field_sine_quarter']
     if not isinstance(quarter,list) or len(quarter)!=91:raise ValueError('Invalid field wave quarter cycle')
     for value in quarter:number(value,10000)
-    definitions=document['definitions'];banks=document['frame_bases']
+    definitions=document['definitions']
+    if not isinstance(definitions,list) or not definitions:raise ValueError('Missing field sprite kinds')
+    facings=('north','south','west','east')
+    for kind in definitions:
+        fields(kind,('id','animation','step','chase_distance','terrain_limit'))
+        animation=kind['animation']
+        fields(animation,('frames','frame_ticks') if 'frame_ticks' in animation else ('frames',))
+        if 'frame_ticks' in animation:number(animation['frame_ticks'],65535,1)
+        cycles=animation['frames']
+        if isinstance(cycles,dict):
+            if tuple(cycles)!=facings:raise ValueError('Field pose cycles name the four facings in walking order')
+        else:cycles={'cycle':cycles}
+        for label,cycle in cycles.items():
+            if not isinstance(cycle,list) or not cycle:raise ValueError('Empty field pose cycle: '+label)
+            for pose in cycle:number(pose,11)
     for map_id,scene in document['maps'].items():
         if not map_id.isdigit() or str(int(map_id))!=map_id:raise ValueError('Invalid field map identity')
         number(int(map_id),65535);fields(scene,('objects','graphics'))
@@ -64,14 +53,12 @@ def validate_field(document):
             fields(actor,('name','id','facing','walking','x','y','behavior','bank'));identity=name(actor['name'])
             if identity in seen:raise ValueError('Duplicate field object: '+identity)
             seen.add(identity)
-            number(actor['id'],len(definitions),1);number(actor['bank'],len(banks)-1)
-            if actor['facing'] not in ('north','south','west','east'):raise ValueError('Unknown field facing')
+            number(actor['id'],len(definitions),1);number(actor['bank'],2)
+            if actor['facing'] not in facings:raise ValueError('Unknown field facing')
             if actor['behavior'] not in ('wander','chase','stationary'):raise ValueError('Unknown field behavior')
             if type(actor['walking']) is not bool:raise ValueError('Field walking state must be boolean')
             if actor['behavior']=='stationary' and actor['walking']:raise ValueError('Stationary field object cannot walk')
             for key in ('x','y'):number(actor[key],65535)
-        for graphic in scene['graphics']:
-            fields(graphic,('id','destination_tile'));number(graphic['id'],65535);number(graphic['destination_tile'],368)
 
 
 def encode_tile_words(value):
@@ -91,9 +78,14 @@ def document_declarations(source):
         return register(char,glyphs,location)
     for name in read_json(source/'manifest.json')['documents']:
         doc=read_json(safe(source,'json/'+name))
-        if name=='original_interface.json':compile_interface_text(doc,glyphs);doc=encode_tile_words(doc)
+        if name=='original_interface.json':
+            from palette import pack_fields
+            pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);doc=encode_tile_words(doc)
         elif name=='original_narration.json':compile_narration(doc,glyphs)
         if name=='original_battle_art.json':
+            from battle_art import COLOR_FIELDS
+            from palette import pack_fields
+            pack_fields(doc,COLOR_FIELDS,name)
             notices=doc['presentation']['critical_notices']
             if set(notices)!={'party','enemy'} or any(not isinstance(text,str) or len(text)!=4 for text in notices.values()):
                 raise ValueError(f'{name}/critical_notices: expected four characters for each side')
@@ -110,6 +102,9 @@ def document_declarations(source):
         elif name=='original_decorations.json':
             from event_resources import validate_scene_objects
             validate_scene_objects(doc)
+        elif name=='original_credits.json':
+            from palette import pack_fields
+            pack_fields(doc,{'palette'},name)
         elif name=='original_interface.json':
             commands=doc['battle']['command_fonts']
             for i in range(0,len(commands),5):
@@ -182,39 +177,44 @@ def validate_psg(doc, sample_count):
 
 def compiled_scores(source):
     manifest=read_json(source/'manifest.json')
-    if manifest.get('schema')!=2 or 'source_rom_sha256' in manifest:raise ValueError('Invalid audio manifest schema')
+    if manifest.get('schema')!=2 or set(manifest)!={'schema','frame_rate','fm_clock','pcm_parameters','tracks'}:raise ValueError('Invalid audio manifest schema')
     parameters = read_json(source.parent / 'documents/json/assets/audio' / manifest['pcm_parameters'])
     parameter_writes = {track['command']: track['writes'] for track in parameters['tracks']}
     for t in manifest['tracks']:
+        if set(t)!={'command','file','frames','loop_frame'}:raise ValueError('audio/manifest.json/tracks: invalid track fields')
         d=read_json(safe(source,t['file']))
-        if d['schema']!=2 or 'source_rom_sha256' in d or not 2<=d['frames']<=18001 or not 0<=d['loop_frame']<d['frames']-1:raise ValueError(f'{t["file"]}: invalid loop/duration')
-        for source_field,target_field,header in [('fm_sequence','register_writes',['frame','port','register','value']),('pcm_sequence','pcm_requests',['frame','sample_code','attenuation'])]:
-            with safe(source,d[target_field]['sequence_source']).open(newline='',encoding='utf-8') as f:
+        if (d.get('schema')!=2 or set(d)!={'schema','register_writes','pcm_requests'}
+                or any(not isinstance(d[key],str) for key in ('register_writes','pcm_requests'))):raise ValueError(f"{t['file']}: invalid score")
+        if not 2<=t['frames']<=18001 or not 0<=t['loop_frame']<t['frames']-1:raise ValueError(f"{t['file']}: invalid loop/duration")
+        streams={}
+        for target_field,header in [('register_writes',['frame','port','register','value']),('pcm_requests',['frame','sample_code','attenuation'])]:
+            with safe(source,d[target_field]).open(newline='',encoding='utf-8') as f:
                 reader=csv.reader(f)
-                if next(reader,None)!=header:raise ValueError(f'{t["file"]}: invalid {source_field} columns')
+                if next(reader,None)!=header:raise ValueError(f'{t["file"]}: invalid {target_field} columns')
                 rows=[list(map(int,row)) for row in reader]
             prev=0
             for i,row in enumerate(rows):
-                if len(row)!=len(header) or not prev<=row[0]<d['frames']:raise ValueError(f'{t["file"]}/{target_field}/{i}: invalid frame order')
+                if len(row)!=len(header) or not prev<=row[0]<t['frames']:raise ValueError(f'{t["file"]}/{target_field}/{i}: invalid frame order')
                 prev=row[0]
                 if target_field=='register_writes':
                     if not 0<=row[1]<=1 or not all(0<=x<=255 for x in row[2:]):raise ValueError('Invalid FM register data')
                 elif not 0<=row[1]<=255 or (row[1] and not row[1]&127) or not 0<=row[2]<=4:raise ValueError('Invalid sequenced PCM request')
-            d[target_field]=rows
-        if len(d['register_writes'])>200000:raise ValueError('FM write budget exceeded')
-        fm = d['register_writes']
-        pcm = d['pcm_requests']
+            streams[target_field]=rows
+        if len(streams['register_writes'])>200000:raise ValueError('FM write budget exceeded')
+        fm = streams['register_writes']
+        pcm = streams['pcm_requests']
         if fm[:3] != [[0, 0, 0x26, 255], [0, 0, 0x27, 0x2f], [0, 0, 0x2b, 128]]:
             raise ValueError(f'{t["file"]}: invalid captured FM initialization')
         if pcm[:2] != [[0, 0, 0], [0, 1, 0]]:
             raise ValueError(f'{t["file"]}: invalid captured PCM selection')
         ticks = sorted({frame for frame, port, register, _ in fm if frame and port == 0 and register == 0x27})
-        loop_tick = next((index for index, frame in enumerate(ticks) if frame > d['loop_frame']), None)
+        loop_tick = next((index for index, frame in enumerate(ticks) if frame > t['loop_frame']), None)
         if loop_tick is None:
             raise ValueError(f'{t["file"]}: missing timer updates at loop boundary')
-        d.update(schema=3, cold_fm=[row[1:] for row in fm[:3]], register_writes=fm[3:],
-                 selection_pcm=pcm[1][1], pcm_requests=pcm[2:], tick_frames=ticks, loop_tick=loop_tick,
-                 parameter_start=int(parameter_writes[t['command']][:1] == [[0, 0]]))
-        t['frames']=d['frames'];t['loop_frame']=d['loop_frame'];t['writes']=len(d['register_writes'])
-        yield 'assets/audio/'+t['file'],d
+        compiled = {'schema': 3, 'command': t['command'], 'frames': t['frames'], 'loop_frame': t['loop_frame'],
+                    'register_writes': fm[3:], 'pcm_requests': pcm[2:], 'cold_fm': [row[1:] for row in fm[:3]],
+                    'selection_pcm': pcm[1][1], 'tick_frames': ticks, 'loop_tick': loop_tick,
+                    'parameter_start': int(parameter_writes[t['command']][:1] == [[0, 0]])}
+        t['writes']=len(compiled['register_writes'])
+        yield 'assets/audio/'+t['file'],compiled
     yield 'assets/audio/manifest.json',manifest

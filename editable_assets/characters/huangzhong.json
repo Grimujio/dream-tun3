@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "name": "黄忠",
   "weapon_types": [
     "bow"
@@ -14,121 +14,87 @@
       0,
       0
     ],
-    "tactics": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
+    "tactics": []
   },
   "growth": {
     "shape": "arctan",
     "middle_level": 35,
+    "tail_start_level": 65,
     "tail_width": 10.0,
-    "base_level_1": [
-      21,
-      22,
-      11,
-      7,
-      12,
-      8
-    ],
-    "level_15": [
-      85,
-      110,
-      62,
-      34,
-      32,
-      30
-    ],
-    "parameters_by_stat": [
-      {
-        "initialSlope": 2.192857142857142,
-        "slopeAcceleration_1to15": 0.339795918367347,
-        "slopeAt15": 6.95,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 2.5112459842683976,
-        "tail": 7.5
+    "stats": {
+      "hp": {
+        "level_1": 21,
+        "level_15": 85,
+        "initial_slope": 2.192857142857142,
+        "slope_acceleration": 0.339795918367347,
+        "slope_at_15": 6.95,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.5112459842683976,
+        "growth_after_tail": 7.5
       },
-      {
-        "initialSlope": 6.071428571428571,
-        "slopeAcceleration_1to15": 0.0306122448979592,
-        "slopeAt15": 6.5,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 2.1179182999853956,
-        "tail": 13.5
+      "mp": {
+        "level_1": 22,
+        "level_15": 110,
+        "initial_slope": 6.071428571428571,
+        "slope_acceleration": 0.0306122448979592,
+        "slope_at_15": 6.5,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.1179182999853956,
+        "growth_after_tail": 13.5
       },
-      {
-        "initialSlope": 2.7857142857142856,
-        "slopeAcceleration_1to15": 0.12244897959183675,
-        "slopeAt15": 4.5,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 5.083003919964949,
-        "tail": 0.0
+      "strength": {
+        "level_1": 11,
+        "level_15": 62,
+        "initial_slope": 2.7857142857142856,
+        "slope_acceleration": 0.12244897959183675,
+        "slope_at_15": 4.5,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 5.083003919964949,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 1.157142857142857,
-        "slopeAcceleration_1to15": 0.11020408163265308,
-        "slopeAt15": 2.7,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 2.7835497656950916,
-        "tail": 0.0
+      "defense": {
+        "level_1": 7,
+        "level_15": 34,
+        "initial_slope": 1.157142857142857,
+        "slope_acceleration": 0.11020408163265308,
+        "slope_at_15": 2.7,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.7835497656950916,
+        "growth_after_tail": 0.0
       },
-      {
-        "initialSlope": 0.0,
-        "slopeAcceleration_1to15": 0.20408163265306123,
-        "slopeAt15": 2.857142857142857,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.6782089863628246,
-        "k3": 3.2090107951331963,
-        "tail": 2.0
+      "intelligence": {
+        "level_1": 12,
+        "level_15": 32,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.20408163265306123,
+        "slope_at_15": 2.857142857142857,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.6782089863628246,
+        "growth_after_middle": 3.2090107951331963,
+        "growth_after_tail": 2.0
       },
-      {
-        "initialSlope": 0.6428571428571428,
-        "slopeAcceleration_1to15": 0.1326530612244898,
-        "slopeAt15": 2.5,
-        "T2": 8.0,
-        "T3": 10.0,
-        "k2": 0.0,
-        "k3": 1.2102390285630833,
-        "tail": 2.0
+      "speed": {
+        "level_1": 8,
+        "level_15": 30,
+        "initial_slope": 0.6428571428571428,
+        "slope_acceleration": 0.1326530612244898,
+        "slope_at_15": 2.5,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.2102390285630833,
+        "growth_after_tail": 2.0
       }
-    ]
+    }
   },
   "special_progression": [
     {
@@ -140,15 +106,73 @@
       "skill": 86
     }
   ],
-  "notifications": [
+  "excluded_skills": [],
+  "traits": [
     {
-      "level": 1,
-      "name_resource": 82
+      "id": 11,
+      "min_level": 35,
+      "performance": {
+        "retry_clip": {
+          "frames": [
+            [
+              22,
+              3
+            ],
+            [
+              23,
+              3
+            ],
+            [
+              24,
+              3
+            ],
+            [
+              25,
+              3
+            ],
+            [
+              26,
+              3
+            ]
+          ],
+          "signals": [
+            4,
+            5
+          ]
+        }
+      }
     },
     {
-      "level": 25,
-      "name_resource": 86
+      "id": 12,
+      "min_level": 35,
+      "performance": {
+        "overlay_burst": {
+          "kind": "pierce_beam",
+          "duration_frames": 7,
+          "delay_frames": 0,
+          "colors": [
+            [
+              255,
+              255,
+              146
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        },
+        "target_flash": {
+          "frames": 2,
+          "color": [
+            219,
+            255,
+            255
+          ],
+          "alpha": 200
+        }
+      }
     }
-  ],
-  "excluded_skills": []
+  ]
 }

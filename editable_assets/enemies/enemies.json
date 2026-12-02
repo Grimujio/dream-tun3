@@ -3,6 +3,7 @@
  "enemies": [
   {
    "id": 1,
+   "category": "normal",
    "level": 2,
    "hp": 35,
    "mp": 0,
@@ -21,10 +22,28 @@
    },
    "skills": [],
    "gold_reward": 100,
-   "xp_reward": 35
+   "xp_reward": 35,
+   "drops": [
+    {
+     "item": 177,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 202,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 242,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 2,
+   "category": "normal",
    "level": 1,
    "hp": 30,
    "mp": 0,
@@ -47,6 +66,7 @@
   },
   {
    "id": 3,
+   "category": "normal",
    "level": 1,
    "hp": 20,
    "mp": 0,
@@ -69,6 +89,10 @@
   },
   {
    "id": 4,
+   "category": "boss",
+   "traits": [
+    128
+   ],
    "level": 5,
    "hp": 90,
    "mp": 50,
@@ -89,10 +113,18 @@
     1
    ],
    "gold_reward": 500,
-   "xp_reward": 100
+   "xp_reward": 100,
+   "first_win": {
+    "item": 177,
+    "quantity": 1
+   }
   },
   {
    "id": 5,
+   "category": "boss",
+   "traits": [
+    101
+   ],
    "level": 5,
    "hp": 90,
    "mp": 50,
@@ -113,10 +145,18 @@
     23
    ],
    "gold_reward": 500,
-   "xp_reward": 100
+   "xp_reward": 100,
+   "first_win": {
+    "item": 203,
+    "quantity": 1
+   }
   },
   {
    "id": 6,
+   "category": "boss",
+   "traits": [
+    123
+   ],
    "level": 10,
    "hp": 180,
    "mp": 50,
@@ -138,10 +178,18 @@
     30
    ],
    "gold_reward": 1000,
-   "xp_reward": 200
+   "xp_reward": 200,
+   "first_win": {
+    "item": 250,
+    "quantity": 1
+   }
   },
   {
    "id": 7,
+   "category": "normal",
+   "traits": [
+    130
+   ],
    "level": 6,
    "hp": 60,
    "mp": 20,
@@ -162,10 +210,31 @@
     21
    ],
    "gold_reward": 300,
-   "xp_reward": 80
+   "xp_reward": 80,
+   "drops": [
+    {
+     "item": 179,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 203,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 291,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 8,
+   "category": "normal",
+   "traits": [
+    105
+   ],
    "level": 6,
    "hp": 60,
    "mp": 0,
@@ -184,10 +253,31 @@
    },
    "skills": [],
    "gold_reward": 300,
-   "xp_reward": 80
+   "xp_reward": 80,
+   "drops": [
+    {
+     "item": 179,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 204,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 247,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 9,
+   "category": "normal",
+   "traits": [
+    101
+   ],
    "level": 5,
    "hp": 50,
    "mp": 0,
@@ -210,6 +300,10 @@
   },
   {
    "id": 10,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 5,
    "hp": 40,
    "mp": 0,
@@ -232,6 +326,10 @@
   },
   {
    "id": 11,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 8,
    "hp": 80,
    "mp": 0,
@@ -250,10 +348,28 @@
    },
    "skills": [],
    "gold_reward": 300,
-   "xp_reward": 120
+   "xp_reward": 120,
+   "drops": [
+    {
+     "item": 181,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 295,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 247,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 12,
+   "category": "normal",
    "level": 7,
    "hp": 70,
    "mp": 0,
@@ -272,10 +388,31 @@
    },
    "skills": [],
    "gold_reward": 300,
-   "xp_reward": 100
+   "xp_reward": 100,
+   "drops": [
+    {
+     "item": 179,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 246,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 295,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 13,
+   "category": "normal",
+   "traits": [
+    109
+   ],
    "level": 6,
    "hp": 60,
    "mp": 30,
@@ -296,10 +433,28 @@
     14
    ],
    "gold_reward": 200,
-   "xp_reward": 80
+   "xp_reward": 80,
+   "drops": [
+    {
+     "item": 205,
+     "quantity": 1,
+     "chance": 450
+    },
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 18,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 14,
+   "category": "normal",
    "level": 8,
    "hp": 70,
    "mp": 0,
@@ -322,6 +477,10 @@
   },
   {
    "id": 15,
+   "category": "normal",
+   "traits": [
+    104
+   ],
    "level": 11,
    "hp": 100,
    "mp": 0,
@@ -340,10 +499,31 @@
    },
    "skills": [],
    "gold_reward": 600,
-   "xp_reward": 160
+   "xp_reward": 160,
+   "drops": [
+    {
+     "item": 181,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 182,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 210,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 16,
+   "category": "normal",
+   "traits": [
+    101
+   ],
    "level": 10,
    "hp": 90,
    "mp": 0,
@@ -362,10 +542,31 @@
    },
    "skills": [],
    "gold_reward": 600,
-   "xp_reward": 140
+   "xp_reward": 140,
+   "drops": [
+    {
+     "item": 181,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 210,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 292,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 17,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 12,
    "hp": 100,
    "mp": 0,
@@ -384,10 +585,31 @@
    },
    "skills": [],
    "gold_reward": 700,
-   "xp_reward": 200
+   "xp_reward": 200,
+   "drops": [
+    {
+     "item": 185,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 208,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 248,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 18,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 13,
    "hp": 120,
    "mp": 0,
@@ -406,10 +628,31 @@
    },
    "skills": [],
    "gold_reward": 800,
-   "xp_reward": 220
+   "xp_reward": 220,
+   "drops": [
+    {
+     "item": 213,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 243,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 257,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 19,
+   "category": "normal",
+   "traits": [
+    118
+   ],
    "level": 14,
    "hp": 130,
    "mp": 100,
@@ -430,10 +673,31 @@
     18
    ],
    "gold_reward": 900,
-   "xp_reward": 240
+   "xp_reward": 240,
+   "drops": [
+    {
+     "item": 211,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 260,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 296,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 20,
+   "category": "normal",
+   "traits": [
+    121
+   ],
    "level": 9,
    "hp": 80,
    "mp": 0,
@@ -456,6 +720,10 @@
   },
   {
    "id": 21,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 10,
    "hp": 90,
    "mp": 100,
@@ -477,10 +745,31 @@
     15
    ],
    "gold_reward": 800,
-   "xp_reward": 140
+   "xp_reward": 140,
+   "drops": [
+    {
+     "item": 206,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 18,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 298,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 22,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 13,
    "hp": 120,
    "mp": 50,
@@ -502,10 +791,31 @@
     26
    ],
    "gold_reward": 900,
-   "xp_reward": 200
+   "xp_reward": 200,
+   "drops": [
+    {
+     "item": 25,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 16,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 23,
+   "category": "boss",
+   "traits": [
+    130
+   ],
    "level": 20,
    "hp": 700,
    "mp": 200,
@@ -527,10 +837,18 @@
     16
    ],
    "gold_reward": 2000,
-   "xp_reward": 3000
+   "xp_reward": 3000,
+   "first_win": {
+    "item": 185,
+    "quantity": 1
+   }
   },
   {
    "id": 24,
+   "category": "boss",
+   "traits": [
+    115
+   ],
    "level": 25,
    "hp": 900,
    "mp": 200,
@@ -551,10 +869,19 @@
     1
    ],
    "gold_reward": 1000,
-   "xp_reward": 3000
+   "xp_reward": 3000,
+   "first_win": {
+    "item": 191,
+    "quantity": 1
+   }
   },
   {
    "id": 25,
+   "category": "boss",
+   "traits": [
+    126,
+    131
+   ],
    "level": 28,
    "hp": 1000,
    "mp": 200,
@@ -576,10 +903,19 @@
     30
    ],
    "gold_reward": 1000,
-   "xp_reward": 2000
+   "xp_reward": 2000,
+   "first_win": {
+    "item": 254,
+    "quantity": 1
+   }
   },
   {
    "id": 26,
+   "category": "boss",
+   "traits": [
+    121,
+    113
+   ],
    "level": 30,
    "hp": 1300,
    "mp": 300,
@@ -605,6 +941,11 @@
   },
   {
    "id": 27,
+   "category": "boss",
+   "traits": [
+    107,
+    102
+   ],
    "level": 35,
    "hp": 1800,
    "mp": 300,
@@ -626,10 +967,15 @@
     38
    ],
    "gold_reward": 4000,
-   "xp_reward": 10000
+   "xp_reward": 10000,
+   "first_win": {
+    "item": 192,
+    "quantity": 1
+   }
   },
   {
    "id": 28,
+   "category": "story_special",
    "level": 99,
    "hp": 60000,
    "mp": 100,
@@ -656,6 +1002,7 @@
   },
   {
    "id": 29,
+   "category": "story_special",
    "level": 99,
    "hp": 60000,
    "mp": 100,
@@ -682,6 +1029,7 @@
   },
   {
    "id": 30,
+   "category": "story_special",
    "level": 99,
    "hp": 60000,
    "mp": 100,
@@ -708,6 +1056,10 @@
   },
   {
    "id": 31,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 13,
    "hp": 190,
    "mp": 50,
@@ -728,10 +1080,31 @@
     33
    ],
    "gold_reward": 800,
-   "xp_reward": 230
+   "xp_reward": 230,
+   "drops": [
+    {
+     "item": 181,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 209,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 250,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 32,
+   "category": "normal",
+   "traits": [
+    102
+   ],
    "level": 16,
    "hp": 200,
    "mp": 0,
@@ -750,10 +1123,31 @@
    },
    "skills": [],
    "gold_reward": 1000,
-   "xp_reward": 280
+   "xp_reward": 280,
+   "drops": [
+    {
+     "item": 212,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 260,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 296,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 33,
+   "category": "normal",
+   "traits": [
+    131
+   ],
    "level": 15,
    "hp": 180,
    "mp": 0,
@@ -772,10 +1166,31 @@
    },
    "skills": [],
    "gold_reward": 900,
-   "xp_reward": 240
+   "xp_reward": 240,
+   "drops": [
+    {
+     "item": 213,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 217,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 34,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 13,
    "hp": 210,
    "mp": 50,
@@ -796,10 +1211,31 @@
     54
    ],
    "gold_reward": 800,
-   "xp_reward": 210
+   "xp_reward": 210,
+   "drops": [
+    {
+     "item": 214,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 257,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 32,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 35,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 19,
    "hp": 220,
    "mp": 0,
@@ -818,10 +1254,31 @@
    },
    "skills": [],
    "gold_reward": 1000,
-   "xp_reward": 650
+   "xp_reward": 650,
+   "drops": [
+    {
+     "item": 185,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 211,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 251,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 36,
+   "category": "normal",
+   "traits": [
+    109
+   ],
    "level": 20,
    "hp": 230,
    "mp": 0,
@@ -840,10 +1297,31 @@
    },
    "skills": [],
    "gold_reward": 1200,
-   "xp_reward": 700
+   "xp_reward": 700,
+   "drops": [
+    {
+     "item": 184,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 219,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 305,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 37,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 19,
    "hp": 220,
    "mp": 0,
@@ -862,10 +1340,31 @@
    },
    "skills": [],
    "gold_reward": 1000,
-   "xp_reward": 670
+   "xp_reward": 670,
+   "drops": [
+    {
+     "item": 181,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 251,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 295,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 38,
+   "category": "normal",
+   "traits": [
+    125
+   ],
    "level": 22,
    "hp": 240,
    "mp": 70,
@@ -887,10 +1386,31 @@
     39
    ],
    "gold_reward": 1300,
-   "xp_reward": 700
+   "xp_reward": 700,
+   "drops": [
+    {
+     "item": 27,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 192,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 209,
+     "quantity": 1,
+     "chance": 350
+    }
+   ]
   },
   {
    "id": 39,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 23,
    "hp": 260,
    "mp": 0,
@@ -909,10 +1429,31 @@
    },
    "skills": [],
    "gold_reward": 1450,
-   "xp_reward": 750
+   "xp_reward": 750,
+   "drops": [
+    {
+     "item": 182,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 251,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 295,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 40,
+   "category": "normal",
+   "traits": [
+    104
+   ],
    "level": 24,
    "hp": 270,
    "mp": 70,
@@ -934,10 +1475,31 @@
     23
    ],
    "gold_reward": 1500,
-   "xp_reward": 800
+   "xp_reward": 800,
+   "drops": [
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 255,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 214,
+     "quantity": 1,
+     "chance": 350
+    }
+   ]
   },
   {
    "id": 41,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 25,
    "hp": 280,
    "mp": 0,
@@ -956,10 +1518,31 @@
    },
    "skills": [],
    "gold_reward": 1600,
-   "xp_reward": 830
+   "xp_reward": 830,
+   "drops": [
+    {
+     "item": 191,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 195,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 253,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 42,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 24,
    "hp": 270,
    "mp": 0,
@@ -978,10 +1561,31 @@
    },
    "skills": [],
    "gold_reward": 1500,
-   "xp_reward": 800
+   "xp_reward": 800,
+   "drops": [
+    {
+     "item": 213,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 257,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 298,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 43,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 23,
    "hp": 260,
    "mp": 70,
@@ -1002,10 +1606,21 @@
     56
    ],
    "gold_reward": 1500,
-   "xp_reward": 760
+   "xp_reward": 760,
+   "drops": [
+    {
+     "item": 32,
+     "quantity": 1,
+     "chance": 400
+    }
+   ]
   },
   {
    "id": 44,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 26,
    "hp": 290,
    "mp": 70,
@@ -1026,10 +1641,31 @@
     22
    ],
    "gold_reward": 1600,
-   "xp_reward": 860
+   "xp_reward": 860,
+   "drops": [
+    {
+     "item": 221,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 150
+    }
+   ]
   },
   {
    "id": 45,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 27,
    "hp": 300,
    "mp": 50,
@@ -1050,10 +1686,32 @@
     28
    ],
    "gold_reward": 1700,
-   "xp_reward": 900
+   "xp_reward": 900,
+   "drops": [
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 16,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 18,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 46,
+   "category": "normal",
+   "traits": [
+    121,
+    122
+   ],
    "level": 25,
    "hp": 280,
    "mp": 50,
@@ -1074,10 +1732,21 @@
     25
    ],
    "gold_reward": 1100,
-   "xp_reward": 820
+   "xp_reward": 820,
+   "drops": [
+    {
+     "item": 15,
+     "quantity": 1,
+     "chance": 400
+    }
+   ]
   },
   {
    "id": 47,
+   "category": "normal",
+   "traits": [
+    104
+   ],
    "level": 31,
    "hp": 310,
    "mp": 70,
@@ -1098,10 +1767,31 @@
     23
    ],
    "gold_reward": 1600,
-   "xp_reward": 940
+   "xp_reward": 940,
+   "drops": [
+    {
+     "item": 191,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 220,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 48,
+   "category": "normal",
+   "traits": [
+    101
+   ],
    "level": 32,
    "hp": 330,
    "mp": 0,
@@ -1120,10 +1810,31 @@
    },
    "skills": [],
    "gold_reward": 1800,
-   "xp_reward": 990
+   "xp_reward": 990,
+   "drops": [
+    {
+     "item": 305,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 182,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 220,
+     "quantity": 1,
+     "chance": 350
+    }
+   ]
   },
   {
    "id": 49,
+   "category": "normal",
+   "traits": [
+    101
+   ],
    "level": 30,
    "hp": 390,
    "mp": 50,
@@ -1144,10 +1855,32 @@
     33
    ],
    "gold_reward": 1500,
-   "xp_reward": 1000
+   "xp_reward": 1000,
+   "drops": [
+    {
+     "item": 219,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 305,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 26,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 50,
+   "category": "boss",
+   "traits": [
+    115,
+    129
+   ],
    "level": 33,
    "hp": 600,
    "mp": 180,
@@ -1169,10 +1902,19 @@
     56
    ],
    "gold_reward": 3000,
-   "xp_reward": 8700
+   "xp_reward": 8700,
+   "first_win": {
+    "item": 193,
+    "quantity": 1
+   }
   },
   {
    "id": 51,
+   "category": "boss",
+   "traits": [
+    106,
+    129
+   ],
    "level": 36,
    "hp": 1100,
    "mp": 300,
@@ -1195,10 +1937,19 @@
     45
    ],
    "gold_reward": 5000,
-   "xp_reward": 10900
+   "xp_reward": 10900,
+   "first_win": {
+    "item": 196,
+    "quantity": 1
+   }
   },
   {
    "id": 52,
+   "category": "boss",
+   "traits": [
+    118,
+    132
+   ],
    "level": 35,
    "hp": 1300,
    "mp": 300,
@@ -1220,10 +1971,19 @@
     38
    ],
    "gold_reward": 4500,
-   "xp_reward": 9800
+   "xp_reward": 9800,
+   "first_win": {
+    "item": 200,
+    "quantity": 1
+   }
   },
   {
    "id": 53,
+   "category": "boss",
+   "traits": [
+    123,
+    132
+   ],
    "level": 35,
    "hp": 2000,
    "mp": 300,
@@ -1245,10 +2005,19 @@
     51
    ],
    "gold_reward": 4500,
-   "xp_reward": 9800
+   "xp_reward": 9800,
+   "first_win": {
+    "item": 189,
+    "quantity": 1
+   }
   },
   {
    "id": 54,
+   "category": "boss",
+   "traits": [
+    103,
+    105
+   ],
    "level": 37,
    "hp": 2800,
    "mp": 300,
@@ -1270,10 +2039,19 @@
     33
    ],
    "gold_reward": 4500,
-   "xp_reward": 10400
+   "xp_reward": 10400,
+   "first_win": {
+    "item": 194,
+    "quantity": 1
+   }
   },
   {
    "id": 55,
+   "category": "boss",
+   "traits": [
+    106,
+    132
+   ],
    "level": 40,
    "hp": 3200,
    "mp": 500,
@@ -1296,10 +2074,19 @@
     47
    ],
    "gold_reward": 8000,
-   "xp_reward": 16300
+   "xp_reward": 16300,
+   "first_win": {
+    "item": 201,
+    "quantity": 1
+   }
   },
   {
    "id": 56,
+   "category": "boss",
+   "traits": [
+    124,
+    112
+   ],
    "level": 40,
    "hp": 4000,
    "mp": 500,
@@ -1321,10 +2108,19 @@
     56
    ],
    "gold_reward": 9000,
-   "xp_reward": 17400
+   "xp_reward": 17400,
+   "first_win": {
+    "item": 265,
+    "quantity": 1
+   }
   },
   {
    "id": 57,
+   "category": "boss",
+   "traits": [
+    111,
+    114
+   ],
    "level": 42,
    "hp": 2500,
    "mp": 530,
@@ -1347,10 +2143,19 @@
     45
    ],
    "gold_reward": 10000,
-   "xp_reward": 18600
+   "xp_reward": 18600,
+   "first_win": {
+    "item": 200,
+    "quantity": 1
+   }
   },
   {
    "id": 58,
+   "category": "boss",
+   "traits": [
+    101,
+    114
+   ],
    "level": 44,
    "hp": 2300,
    "mp": 560,
@@ -1372,10 +2177,19 @@
     36
    ],
    "gold_reward": 20000,
-   "xp_reward": 26000
+   "xp_reward": 26000,
+   "first_win": {
+    "item": 192,
+    "quantity": 1
+   }
   },
   {
    "id": 59,
+   "category": "boss",
+   "traits": [
+    111,
+    114
+   ],
    "level": 46,
    "hp": 2500,
    "mp": 530,
@@ -1397,10 +2211,18 @@
     1
    ],
    "gold_reward": 10000,
-   "xp_reward": 20800
+   "xp_reward": 20800,
+   "first_win": {
+    "item": 200,
+    "quantity": 1
+   }
   },
   {
    "id": 60,
+   "category": "boss",
+   "traits": [
+    104
+   ],
    "level": 35,
    "hp": 1200,
    "mp": 0,
@@ -1419,10 +2241,19 @@
    },
    "skills": [],
    "gold_reward": 3000,
-   "xp_reward": 8700
+   "xp_reward": 8700,
+   "first_win": {
+    "item": 225,
+    "quantity": 1
+   }
   },
   {
    "id": 61,
+   "category": "normal",
+   "traits": [
+    113,
+    105
+   ],
    "level": 40,
    "hp": 460,
    "mp": 0,
@@ -1445,6 +2276,10 @@
   },
   {
    "id": 62,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 41,
    "hp": 430,
    "mp": 0,
@@ -1467,6 +2302,10 @@
   },
   {
    "id": 63,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 43,
    "hp": 440,
    "mp": 0,
@@ -1489,6 +2328,10 @@
   },
   {
    "id": 64,
+   "category": "normal",
+   "traits": [
+    130
+   ],
    "level": 45,
    "hp": 470,
    "mp": 100,
@@ -1510,10 +2353,31 @@
     2
    ],
    "gold_reward": 6000,
-   "xp_reward": 700
+   "xp_reward": 700,
+   "drops": [
+    {
+     "item": 193,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 306,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 9,
+     "quantity": 1,
+     "chance": 400
+    }
+   ]
   },
   {
    "id": 65,
+   "category": "normal",
+   "traits": [
+    105
+   ],
    "level": 46,
    "hp": 460,
    "mp": 0,
@@ -1532,10 +2396,31 @@
    },
    "skills": [],
    "gold_reward": 1800,
-   "xp_reward": 1050
+   "xp_reward": 1050,
+   "drops": [
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 400
+    },
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 66,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 44,
    "hp": 470,
    "mp": 60,
@@ -1558,10 +2443,31 @@
     18
    ],
    "gold_reward": 1950,
-   "xp_reward": 1150
+   "xp_reward": 1150,
+   "drops": [
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 298,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 350
+    }
+   ]
   },
   {
    "id": 67,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 46,
    "hp": 450,
    "mp": 50,
@@ -1582,10 +2488,26 @@
     21
    ],
    "gold_reward": 1700,
-   "xp_reward": 1000
+   "xp_reward": 1000,
+   "drops": [
+    {
+     "item": 32,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 16,
+     "quantity": 1,
+     "chance": 350
+    }
+   ]
   },
   {
    "id": 68,
+   "category": "normal",
+   "traits": [
+    104
+   ],
    "level": 48,
    "hp": 460,
    "mp": 90,
@@ -1607,10 +2529,31 @@
     51
    ],
    "gold_reward": 1950,
-   "xp_reward": 1100
+   "xp_reward": 1100,
+   "drops": [
+    {
+     "item": 189,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 258,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 30,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 69,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 45,
    "hp": 480,
    "mp": 0,
@@ -1629,10 +2572,31 @@
    },
    "skills": [],
    "gold_reward": 2100,
-   "xp_reward": 1140
+   "xp_reward": 1140,
+   "drops": [
+    {
+     "item": 190,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 311,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 258,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 70,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 46,
    "hp": 450,
    "mp": 0,
@@ -1651,10 +2615,31 @@
    },
    "skills": [],
    "gold_reward": 1750,
-   "xp_reward": 1080
+   "xp_reward": 1080,
+   "drops": [
+    {
+     "item": 214,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 257,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 32,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 71,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 47,
    "hp": 480,
    "mp": 0,
@@ -1673,10 +2658,31 @@
    },
    "skills": [],
    "gold_reward": 2100,
-   "xp_reward": 1170
+   "xp_reward": 1170,
+   "drops": [
+    {
+     "item": 308,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 310,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 72,
+   "category": "normal",
+   "traits": [
+    114
+   ],
    "level": 45,
    "hp": 490,
    "mp": 100,
@@ -1698,10 +2704,31 @@
     45
    ],
    "gold_reward": 2300,
-   "xp_reward": 1250
+   "xp_reward": 1250,
+   "drops": [
+    {
+     "item": 192,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 31,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 299,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 73,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 47,
    "hp": 460,
    "mp": 0,
@@ -1720,10 +2747,31 @@
    },
    "skills": [],
    "gold_reward": 1950,
-   "xp_reward": 1130
+   "xp_reward": 1130,
+   "drops": [
+    {
+     "item": 306,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 262,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 74,
+   "category": "normal",
+   "traits": [
+    123
+   ],
    "level": 48,
    "hp": 490,
    "mp": 100,
@@ -1745,10 +2793,31 @@
     51
    ],
    "gold_reward": 2400,
-   "xp_reward": 1350
+   "xp_reward": 1350,
+   "drops": [
+    {
+     "item": 189,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 30,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 302,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 75,
+   "category": "normal",
+   "traits": [
+    123
+   ],
    "level": 49,
    "hp": 480,
    "mp": 100,
@@ -1771,10 +2840,31 @@
     22
    ],
    "gold_reward": 2100,
-   "xp_reward": 1250
+   "xp_reward": 1250,
+   "drops": [
+    {
+     "item": 18,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 265,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 76,
+   "category": "normal",
+   "traits": [
+    120
+   ],
    "level": 48,
    "hp": 500,
    "mp": 0,
@@ -1793,10 +2883,32 @@
    },
    "skills": [],
    "gold_reward": 2600,
-   "xp_reward": 1400
+   "xp_reward": 1400,
+   "drops": [
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 311,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 258,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 77,
+   "category": "boss",
+   "traits": [
+    102,
+    132
+   ],
    "level": 50,
    "hp": 8000,
    "mp": 500,
@@ -1821,10 +2933,19 @@
     51
    ],
    "gold_reward": 20000,
-   "xp_reward": 19900
+   "xp_reward": 19900,
+   "first_win": {
+    "item": 315,
+    "quantity": 1
+   }
   },
   {
    "id": 78,
+   "category": "boss",
+   "traits": [
+    122,
+    112
+   ],
    "level": 53,
    "hp": 5500,
    "mp": 300,
@@ -1849,10 +2970,19 @@
     26
    ],
    "gold_reward": 10000,
-   "xp_reward": 7500
+   "xp_reward": 7500,
+   "first_win": {
+    "item": 317,
+    "quantity": 1
+   }
   },
   {
    "id": 79,
+   "category": "boss",
+   "traits": [
+    108,
+    109
+   ],
    "level": 47,
    "hp": 7000,
    "mp": 400,
@@ -1875,10 +3005,19 @@
     56
    ],
    "gold_reward": 30000,
-   "xp_reward": 14900
+   "xp_reward": 14900,
+   "first_win": {
+    "item": 268,
+    "quantity": 1
+   }
   },
   {
    "id": 80,
+   "category": "boss",
+   "traits": [
+    108,
+    109
+   ],
    "level": 47,
    "hp": 9000,
    "mp": 500,
@@ -1901,10 +3040,19 @@
     56
    ],
    "gold_reward": 40000,
-   "xp_reward": 23600
+   "xp_reward": 23600,
+   "first_win": {
+    "item": 269,
+    "quantity": 1
+   }
   },
   {
    "id": 81,
+   "category": "boss",
+   "traits": [
+    124,
+    132
+   ],
    "level": 56,
    "hp": 10000,
    "mp": 1000,
@@ -1928,10 +3076,19 @@
     28
    ],
    "gold_reward": 50000,
-   "xp_reward": 24900
+   "xp_reward": 24900,
+   "first_win": {
+    "item": 270,
+    "quantity": 1
+   }
   },
   {
    "id": 82,
+   "category": "boss",
+   "traits": [
+    102,
+    129
+   ],
    "level": 60,
    "hp": 11000,
    "mp": 1000,
@@ -1955,10 +3112,19 @@
     1
    ],
    "gold_reward": 60000,
-   "xp_reward": 27300
+   "xp_reward": 27300,
+   "first_win": {
+    "item": 201,
+    "quantity": 1
+   }
   },
   {
    "id": 83,
+   "category": "normal",
+   "traits": [
+    113,
+    105
+   ],
    "level": 48,
    "hp": 550,
    "mp": 0,
@@ -1981,6 +3147,10 @@
   },
   {
    "id": 84,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 49,
    "hp": 520,
    "mp": 0,
@@ -2003,6 +3173,11 @@
   },
   {
    "id": 85,
+   "category": "normal",
+   "traits": [
+    121,
+    122
+   ],
    "level": 50,
    "hp": 500,
    "mp": 0,
@@ -2025,6 +3200,10 @@
   },
   {
    "id": 86,
+   "category": "normal",
+   "traits": [
+    134
+   ],
    "level": 55,
    "hp": 630,
    "mp": 50,
@@ -2045,10 +3224,32 @@
     30
    ],
    "gold_reward": 3000,
-   "xp_reward": 1350
+   "xp_reward": 1350,
+   "drops": [
+    {
+     "item": 28,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 263,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 254,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 87,
+   "category": "normal",
+   "traits": [
+    102,
+    113
+   ],
    "level": 53,
    "hp": 600,
    "mp": 0,
@@ -2071,6 +3272,11 @@
   },
   {
    "id": 88,
+   "category": "normal",
+   "traits": [
+    105,
+    122
+   ],
    "level": 52,
    "hp": 580,
    "mp": 50,
@@ -2091,10 +3297,31 @@
     14
    ],
    "gold_reward": 2700,
-   "xp_reward": 1480
+   "xp_reward": 1480,
+   "drops": [
+    {
+     "item": 221,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 23,
+     "quantity": 1,
+     "chance": 150
+    }
+   ]
   },
   {
    "id": 89,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 54,
    "hp": 600,
    "mp": 50,
@@ -2117,10 +3344,31 @@
     42
    ],
    "gold_reward": 3100,
-   "xp_reward": 1500
+   "xp_reward": 1500,
+   "drops": [
+    {
+     "item": 27,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 263,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 90,
+   "category": "normal",
+   "traits": [
+    114
+   ],
    "level": 55,
    "hp": 570,
    "mp": 0,
@@ -2139,10 +3387,31 @@
    },
    "skills": [],
    "gold_reward": 2900,
-   "xp_reward": 1550
+   "xp_reward": 1550,
+   "drops": [
+    {
+     "item": 308,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 310,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 91,
+   "category": "normal",
+   "traits": [
+    134
+   ],
    "level": 54,
    "hp": 550,
    "mp": 0,
@@ -2161,10 +3430,31 @@
    },
    "skills": [],
    "gold_reward": 2700,
-   "xp_reward": 1600
+   "xp_reward": 1600,
+   "drops": [
+    {
+     "item": 307,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 191,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 266,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 92,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 56,
    "hp": 650,
    "mp": 50,
@@ -2186,10 +3476,31 @@
     48
    ],
    "gold_reward": 2950,
-   "xp_reward": 1700
+   "xp_reward": 1700,
+   "drops": [
+    {
+     "item": 312,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 258,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 93,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 58,
    "hp": 700,
    "mp": 0,
@@ -2208,10 +3519,31 @@
    },
    "skills": [],
    "gold_reward": 3400,
-   "xp_reward": 1750
+   "xp_reward": 1750,
+   "drops": [
+    {
+     "item": 317,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 201,
+     "quantity": 1,
+     "chance": 160
+    },
+    {
+     "item": 269,
+     "quantity": 1,
+     "chance": 120
+    }
+   ]
   },
   {
    "id": 94,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 57,
    "hp": 660,
    "mp": 0,
@@ -2230,10 +3562,32 @@
    },
    "skills": [],
    "gold_reward": 3100,
-   "xp_reward": 1800
+   "xp_reward": 1800,
+   "drops": [
+    {
+     "item": 305,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 315,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 220,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 95,
+   "category": "normal",
+   "traits": [
+    131,
+    105
+   ],
    "level": 62,
    "hp": 730,
    "mp": 50,
@@ -2254,10 +3608,31 @@
     1
    ],
    "gold_reward": 3400,
-   "xp_reward": 1900
+   "xp_reward": 1900,
+   "drops": [
+    {
+     "item": 315,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 195,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 222,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 96,
+   "category": "normal",
+   "traits": [
+    105
+   ],
    "level": 61,
    "hp": 700,
    "mp": 50,
@@ -2278,10 +3653,32 @@
     26
    ],
    "gold_reward": 3200,
-   "xp_reward": 1970
+   "xp_reward": 1970,
+   "drops": [
+    {
+     "item": 221,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 308,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 270,
+     "quantity": 1,
+     "chance": 100
+    }
+   ]
   },
   {
    "id": 97,
+   "category": "normal",
+   "traits": [
+    113,
+    101
+   ],
    "level": 60,
    "hp": 690,
    "mp": 0,
@@ -2304,6 +3701,10 @@
   },
   {
    "id": 98,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 62,
    "hp": 600,
    "mp": 0,
@@ -2326,6 +3727,10 @@
   },
   {
    "id": 99,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 63,
    "hp": 640,
    "mp": 70,
@@ -2346,10 +3751,31 @@
     18
    ],
    "gold_reward": 3200,
-   "xp_reward": 2150
+   "xp_reward": 2150,
+   "drops": [
+    {
+     "item": 308,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 347,
+     "quantity": 1,
+     "chance": 100
+    }
+   ]
   },
   {
    "id": 100,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 64,
    "hp": 680,
    "mp": 100,
@@ -2372,10 +3798,31 @@
     42
    ],
    "gold_reward": 3500,
-   "xp_reward": 2220
+   "xp_reward": 2220,
+   "drops": [
+    {
+     "item": 270,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 266,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 101,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 65,
    "hp": 750,
    "mp": 50,
@@ -2397,10 +3844,32 @@
     56
    ],
    "gold_reward": 3500,
-   "xp_reward": 2280
+   "xp_reward": 2280,
+   "drops": [
+    {
+     "item": 200,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 201,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 317,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 102,
+   "category": "normal",
+   "traits": [
+    116,
+    115
+   ],
    "level": 68,
    "hp": 780,
    "mp": 50,
@@ -2421,10 +3890,31 @@
     1
    ],
    "gold_reward": 3600,
-   "xp_reward": 2350
+   "xp_reward": 2350,
+   "drops": [
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 315,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 317,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 103,
+   "category": "normal",
+   "traits": [
+    103
+   ],
    "level": 64,
    "hp": 730,
    "mp": 0,
@@ -2443,10 +3933,32 @@
    },
    "skills": [],
    "gold_reward": 3200,
-   "xp_reward": 2420
+   "xp_reward": 2420,
+   "drops": [
+    {
+     "item": 267,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 258,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 104,
+   "category": "boss",
+   "traits": [
+    107,
+    102
+   ],
    "level": 66,
    "hp": 14000,
    "mp": 900,
@@ -2469,10 +3981,19 @@
     30
    ],
    "gold_reward": 10000,
-   "xp_reward": 25300
+   "xp_reward": 25300,
+   "first_win": {
+    "item": 225,
+    "quantity": 1
+   }
   },
   {
    "id": 105,
+   "category": "boss",
+   "traits": [
+    123,
+    119
+   ],
    "level": 69,
    "hp": 12000,
    "mp": 900,
@@ -2494,10 +4015,19 @@
     33
    ],
    "gold_reward": 20000,
-   "xp_reward": 25300
+   "xp_reward": 25300,
+   "first_win": {
+    "item": 28,
+    "quantity": 1
+   }
   },
   {
    "id": 106,
+   "category": "boss",
+   "traits": [
+    113,
+    129
+   ],
    "level": 68,
    "hp": 14000,
    "mp": 900,
@@ -2520,10 +4050,19 @@
     14
    ],
    "gold_reward": 30000,
-   "xp_reward": 27800
+   "xp_reward": 27800,
+   "first_win": {
+    "item": 347,
+    "quantity": 1
+   }
   },
   {
    "id": 107,
+   "category": "boss",
+   "traits": [
+    107,
+    102
+   ],
    "level": 61,
    "hp": 14000,
    "mp": 900,
@@ -2546,10 +4085,19 @@
     30
    ],
    "gold_reward": 40000,
-   "xp_reward": 27800
+   "xp_reward": 27800,
+   "first_win": {
+    "item": 225,
+    "quantity": 1
+   }
   },
   {
    "id": 108,
+   "category": "boss",
+   "traits": [
+    101,
+    114
+   ],
    "level": 70,
    "hp": 10000,
    "mp": 900,
@@ -2572,10 +4120,19 @@
     36
    ],
    "gold_reward": 20000,
-   "xp_reward": 17700
+   "xp_reward": 17700,
+   "first_win": {
+    "item": 265,
+    "quantity": 1
+   }
   },
   {
    "id": 109,
+   "category": "boss",
+   "traits": [
+    111,
+    114
+   ],
    "level": 71,
    "hp": 10000,
    "mp": 1000,
@@ -2597,10 +4154,19 @@
     44
    ],
    "gold_reward": 21000,
-   "xp_reward": 17700
+   "xp_reward": 17700,
+   "first_win": {
+    "item": 312,
+    "quantity": 1
+   }
   },
   {
    "id": 110,
+   "category": "boss",
+   "traits": [
+    123,
+    112
+   ],
    "level": 77,
    "hp": 16000,
    "mp": 1000,
@@ -2627,10 +4193,19 @@
     19
    ],
    "gold_reward": 50000,
-   "xp_reward": 30400
+   "xp_reward": 30400,
+   "first_win": {
+    "item": 318,
+    "quantity": 1
+   }
   },
   {
    "id": 111,
+   "category": "boss",
+   "traits": [
+    123,
+    124
+   ],
    "level": 76,
    "hp": 17000,
    "mp": 900,
@@ -2655,10 +4230,19 @@
     53
    ],
    "gold_reward": 60000,
-   "xp_reward": 32900
+   "xp_reward": 32900,
+   "first_win": {
+    "item": 265,
+    "quantity": 1
+   }
   },
   {
    "id": 112,
+   "category": "boss",
+   "traits": [
+    128,
+    135
+   ],
    "level": 86,
    "hp": 20000,
    "mp": 900,
@@ -2686,10 +4270,19 @@
     56
    ],
    "gold_reward": 60000,
-   "xp_reward": 45500
+   "xp_reward": 45500,
+   "first_win": {
+    "item": 318,
+    "quantity": 1
+   }
   },
   {
    "id": 113,
+   "category": "normal",
+   "traits": [
+    121,
+    122
+   ],
    "level": 60,
    "hp": 630,
    "mp": 50,
@@ -2710,10 +4303,22 @@
     25
    ],
    "gold_reward": 3100,
-   "xp_reward": 620
+   "xp_reward": 620,
+   "drops": [
+    {
+     "item": 15,
+     "quantity": 1,
+     "chance": 400
+    }
+   ]
   },
   {
    "id": 114,
+   "category": "normal",
+   "traits": [
+    113,
+    105
+   ],
    "level": 63,
    "hp": 660,
    "mp": 0,
@@ -2736,6 +4341,10 @@
   },
   {
    "id": 115,
+   "category": "normal",
+   "traits": [
+    107
+   ],
    "level": 62,
    "hp": 650,
    "mp": 50,
@@ -2756,10 +4365,21 @@
     36
    ],
    "gold_reward": 3300,
-   "xp_reward": 600
+   "xp_reward": 600,
+   "drops": [
+    {
+     "item": 27,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 116,
+   "category": "normal",
+   "traits": [
+    108
+   ],
    "level": 62,
    "hp": 670,
    "mp": 0,
@@ -2778,10 +4398,28 @@
    },
    "skills": [],
    "gold_reward": 3300,
-   "xp_reward": 2400
+   "xp_reward": 2400,
+   "drops": [
+    {
+     "item": 265,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 268,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 117,
+   "category": "normal",
    "level": 64,
    "hp": 630,
    "mp": 0,
@@ -2800,10 +4438,31 @@
    },
    "skills": [],
    "gold_reward": 3500,
-   "xp_reward": 2500
+   "xp_reward": 2500,
+   "drops": [
+    {
+     "item": 201,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 312,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 194,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 118,
+   "category": "normal",
+   "traits": [
+    131
+   ],
    "level": 63,
    "hp": 660,
    "mp": 70,
@@ -2824,10 +4483,31 @@
     20
    ],
    "gold_reward": 3400,
-   "xp_reward": 2600
+   "xp_reward": 2600,
+   "drops": [
+    {
+     "item": 347,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 270,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 221,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 119,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 66,
    "hp": 680,
    "mp": 50,
@@ -2848,10 +4528,26 @@
     25
    ],
    "gold_reward": 360,
-   "xp_reward": 2550
+   "xp_reward": 2550,
+   "drops": [
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 350
+    },
+    {
+     "item": 221,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 120,
+   "category": "normal",
+   "traits": [
+    114
+   ],
    "level": 65,
    "hp": 670,
    "mp": 0,
@@ -2870,10 +4566,31 @@
    },
    "skills": [],
    "gold_reward": 3500,
-   "xp_reward": 2650
+   "xp_reward": 2650,
+   "drops": [
+    {
+     "item": 270,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 266,
+     "quantity": 1,
+     "chance": 250
+    },
+    {
+     "item": 20,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 121,
+   "category": "normal",
+   "traits": [
+    112
+   ],
    "level": 64,
    "hp": 650,
    "mp": 33,
@@ -2894,10 +4611,31 @@
     22
    ],
    "gold_reward": 3400,
-   "xp_reward": 2750
+   "xp_reward": 2750,
+   "drops": [
+    {
+     "item": 347,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 270,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 261,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 122,
+   "category": "normal",
+   "traits": [
+    102
+   ],
    "level": 67,
    "hp": 680,
    "mp": 60,
@@ -2920,10 +4658,31 @@
     23
    ],
    "gold_reward": 3700,
-   "xp_reward": 2750
+   "xp_reward": 2750,
+   "drops": [
+    {
+     "item": 344,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 200,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 27,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 123,
+   "category": "normal",
+   "traits": [
+    103
+   ],
    "level": 64,
    "hp": 660,
    "mp": 0,
@@ -2942,10 +4701,31 @@
    },
    "skills": [],
    "gold_reward": 3500,
-   "xp_reward": 2850
+   "xp_reward": 2850,
+   "drops": [
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 300
+    },
+    {
+     "item": 201,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 315,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 124,
+   "category": "normal",
+   "traits": [
+    133
+   ],
    "level": 66,
    "hp": 680,
    "mp": 0,
@@ -2964,10 +4744,31 @@
    },
    "skills": [],
    "gold_reward": 3400,
-   "xp_reward": 2950
+   "xp_reward": 2950,
+   "drops": [
+    {
+     "item": 318,
+     "quantity": 1,
+     "chance": 120
+    },
+    {
+     "item": 269,
+     "quantity": 1,
+     "chance": 180
+    },
+    {
+     "item": 200,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 125,
+   "category": "normal",
+   "traits": [
+    103
+   ],
    "level": 66,
    "hp": 670,
    "mp": 0,
@@ -2986,10 +4787,31 @@
    },
    "skills": [],
    "gold_reward": 3400,
-   "xp_reward": 2900
+   "xp_reward": 2900,
+   "drops": [
+    {
+     "item": 344,
+     "quantity": 1,
+     "chance": 150
+    },
+    {
+     "item": 267,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 225,
+     "quantity": 1,
+     "chance": 300
+    }
+   ]
   },
   {
    "id": 126,
+   "category": "normal",
+   "traits": [
+    111
+   ],
    "level": 67,
    "hp": 680,
    "mp": 70,
@@ -3010,10 +4832,32 @@
     54
    ],
    "gold_reward": 3700,
-   "xp_reward": 3000
+   "xp_reward": 3000,
+   "drops": [
+    {
+     "item": 318,
+     "quantity": 1,
+     "chance": 120
+    },
+    {
+     "item": 226,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 201,
+     "quantity": 1,
+     "chance": 200
+    }
+   ]
   },
   {
    "id": 127,
+   "category": "normal",
+   "traits": [
+    102,
+    134
+   ],
    "level": 66,
    "hp": 680,
    "mp": 0,
@@ -3032,10 +4876,32 @@
    },
    "skills": [],
    "gold_reward": 3400,
-   "xp_reward": 3100
+   "xp_reward": 3100,
+   "drops": [
+    {
+     "item": 226,
+     "quantity": 1,
+     "chance": 200
+    },
+    {
+     "item": 269,
+     "quantity": 1,
+     "chance": 180
+    },
+    {
+     "item": 317,
+     "quantity": 1,
+     "chance": 250
+    }
+   ]
   },
   {
    "id": 128,
+   "category": "boss",
+   "traits": [
+    108,
+    109
+   ],
    "level": 70,
    "hp": 16000,
    "mp": 900,
@@ -3059,10 +4925,15 @@
     16
    ],
    "gold_reward": 50000,
-   "xp_reward": 74200
+   "xp_reward": 74200,
+   "first_win": {
+    "item": 225,
+    "quantity": 1
+   }
   },
   {
    "id": 129,
+   "category": "story_special",
    "level": 70,
    "hp": 60000,
    "mp": 60000,
@@ -3087,6 +4958,7 @@
   },
   {
    "id": 130,
+   "category": "story_special",
    "level": 72,
    "hp": 60000,
    "mp": 60000,
@@ -3111,6 +4983,11 @@
   },
   {
    "id": 131,
+   "category": "boss",
+   "traits": [
+    112,
+    135
+   ],
    "level": 75,
    "hp": 17000,
    "mp": 900,
@@ -3134,10 +5011,19 @@
     19
    ],
    "gold_reward": 40000,
-   "xp_reward": 77900
+   "xp_reward": 77900,
+   "first_win": {
+    "item": 269,
+    "quantity": 1
+   }
   },
   {
    "id": 132,
+   "category": "boss",
+   "traits": [
+    103,
+    115
+   ],
    "level": 73,
    "hp": 19000,
    "mp": 900,
@@ -3162,10 +5048,19 @@
     23
    ],
    "gold_reward": 50000,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 226,
+    "quantity": 1
+   }
   },
   {
    "id": 133,
+   "category": "boss",
+   "traits": [
+    122,
+    124
+   ],
    "level": 85,
    "hp": 20000,
    "mp": 900,
@@ -3191,10 +5086,19 @@
     25
    ],
    "gold_reward": 60000,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 270,
+    "quantity": 1
+   }
   },
   {
    "id": 134,
+   "category": "boss",
+   "traits": [
+    124,
+    132
+   ],
    "level": 80,
    "hp": 18000,
    "mp": 900,
@@ -3219,10 +5123,19 @@
     35
    ],
    "gold_reward": 50000,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 28,
+    "quantity": 1
+   }
   },
   {
    "id": 135,
+   "category": "boss",
+   "traits": [
+    102,
+    104
+   ],
    "level": 72,
    "hp": 21000,
    "mp": 900,
@@ -3248,10 +5161,19 @@
     18
    ],
    "gold_reward": 60000,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 344,
+    "quantity": 1
+   }
   },
   {
    "id": 136,
+   "category": "boss",
+   "traits": [
+    103,
+    132
+   ],
    "level": 73,
    "hp": 15000,
    "mp": 0,
@@ -3270,10 +5192,19 @@
    },
    "skills": [],
    "gold_reward": 0,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 201,
+    "quantity": 1
+   }
   },
   {
    "id": 137,
+   "category": "boss",
+   "traits": [
+    122,
+    112
+   ],
    "level": 73,
    "hp": 15000,
    "mp": 900,
@@ -3298,10 +5229,20 @@
     26
    ],
    "gold_reward": 0,
-   "xp_reward": 80300
+   "xp_reward": 80300,
+   "first_win": {
+    "item": 317,
+    "quantity": 1
+   }
   },
   {
    "id": 138,
+   "category": "boss",
+   "traits": [
+    122,
+    124,
+    132
+   ],
    "level": 99,
    "hp": 40000,
    "mp": 2000,
@@ -3333,7 +5274,11 @@
     25
    ],
    "gold_reward": 0,
-   "xp_reward": 0
+   "xp_reward": 0,
+   "first_win": {
+    "item": 318,
+    "quantity": 1
+   }
   }
  ]
 }

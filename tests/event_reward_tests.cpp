@@ -36,14 +36,16 @@ int main(int argc,char** argv){try{
     check(cash,"Authored cash reward is missing");
     // Explicit chest collision fixture, part of this scenario's resource identity.
     auto inventory=tt::ResourceBundle(source).json("original_inventory.json");
-    inventory["treasures"]["objects"].push_back({{"map_id",graph.at("start").at("map")},{"cell_index",0},{"collection_group",42},{"collection_bit",31},{"reward",{{"kind","item"},{"id",45}}}});
+    inventory["treasures"]["objects"].push_back({{"map",graph.at("start").at("map")},{"cell",0},{"flag",42*32+31},{"reward",{{"kind","item"},{"id",9}}}});
     auto itemsDoc=tt::ResourceBundle(source).json("items.json");
     auto shopsDoc=tt::ResourceBundle(source).json("shops.json");
+    // Free merchant fixture: 254 distinct items at no cost, leaving out the reward item so that it
+    // is still a new kind when the bag is full.
     tt::Json freeItems=tt::Json::array();
     for(auto& item:itemsDoc.at("items")){
         if(freeItems.size()>=254)break;
         const auto id=item.at("id").get<unsigned>();
-        if(id!=45){
+        if(id!=9){
             freeItems.push_back(id);
             item.at("price")=0;
         }
@@ -76,7 +78,7 @@ int main(int argc,char** argv){try{
         }
         check(done&&sawTactic,"Authored reward route did not finish");
         const auto after=inventorySnapshot(world);
-        check(tt::test::inventoryQuantity(world,45)==unsigned(!full),"Reward full-bag behavior changed");
+        check(tt::test::inventoryQuantity(world,9)==unsigned(!full),"Reward full-bag behavior changed");
         check(gold(world)==cashBefore+cash,"Authored cash reward changed amount");
         const auto keys=world.menuPresentation().keyItems;
         check(keys.size()==36&&!keys.front().empty()&&keys.front().id==1,"Authored key reward missing from the key-item view");

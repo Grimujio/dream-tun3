@@ -4,22 +4,17 @@
 #include <algorithm>
 #include <set>
 #include <limits>
-#include <iomanip>
-#include <sstream>
 #include <stdexcept>
 namespace tt {
 namespace {
 int sw(unsigned n){return n<32768?int(n):int(n)-65536;}
-std::string hex4(unsigned n){std::ostringstream s;s<<std::uppercase<<std::hex<<std::setw(4)<<std::setfill('0')<<n;return s.str();}
+const char* const FACINGS[]={"north","south","west","east"};
 FieldFacing facing(const Json& value){
-    if(value=="north")return FieldFacing::North;
-    if(value=="south")return FieldFacing::South;
-    if(value=="west")return FieldFacing::West;
-    if(value=="east")return FieldFacing::East;
+    for(unsigned index=0;index<4;++index)if(value==FACINGS[index])return FieldFacing(index);
     throw std::runtime_error("Unknown field facing");
 }
 const char* facingName(FieldFacing value){
-    switch(value){case FieldFacing::North:return "north";case FieldFacing::South:return "south";case FieldFacing::West:return "west";case FieldFacing::East:return "east";}
+    if(unsigned(value)<4)return FACINGS[unsigned(value)];
     throw std::runtime_error("Unknown field facing");
 }
 FieldBehavior behavior(const Json& value){
@@ -38,13 +33,29 @@ void readBehavior(FieldActor& actor,const Json& value){
     actor.walking=value.at("walking").get<bool>();
     if(actor.behavior==FieldBehavior::Stationary&&actor.walking)throw std::runtime_error("Stationary field object cannot walk");
 }
+// A pose cycle is one list, or one list per facing in walking order.
+void checkPoses(const Json& poses){
+    if(poses.is_array()){
+        if(poses.empty())throw std::runtime_error("Empty field pose cycle");
+        for(const auto& pose:poses)json_checks::bounded(pose,11);
+    }else if(poses.is_object()&&poses.size()==4){
+        for(const char* name:FACINGS)checkPoses(poses.at(name));
+    }else throw std::runtime_error("Invalid field pose cycle");
 }
-OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).json("original_field.json")),resources(c) {
-    if(definitions.at("schema")!=3)throw std::runtime_error("Unsupported field schema");
-    for(const auto& row:definitions.at("definitions"))
+}
+OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).json("original_field.json")) {
+    if(definitions.at("schema")!=4)throw std::runtime_error("Unsupported field schema");
+    for(const auto& row:definitions.at("definitions")){
+        json_checks::fields(row,{"id","animation","step","chase_distance","terrain_limit"});
         movement.push_back({row.at("step"),row.at("chase_distance"),FieldTerrainPolicy(row.at("terrain_limit"))});
+        const auto& animation=row.at("animation");
+        if(animation.contains("frame_ticks"))json_checks::positive(animation.at("frame_ticks"),65535);
+        json_checks::fields(animation,animation.contains("frame_ticks")?std::set<std::string>{"frames","frame_ticks"}:std::set<std::string>{"frames"});
+        checkPoses(animation.at("frames"));
+    }
+    sprites.emplace(*c.characterResources(),definitions.at("sprites").get<std::string>());
 }
-void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();std::fill(tiles.begin(),tiles.end(),0);}
+void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();arts={};}
 void OriginalField::load(unsigned map){
     const auto& row=definitions.at("maps").at(std::to_string(map));
     std::vector<FieldActor> planned;std::set<std::string> names;
@@ -56,17 +67,16 @@ void OriginalField::load(unsigned map){
         if(!a.id)throw std::runtime_error("Field object needs a resource kind");
         readBehavior(a,r);
         a.x=uint16_t(json_checks::bounded(r.at("x"),65535));a.y=uint16_t(json_checks::bounded(r.at("y"),65535));
-        a.bank=uint8_t(json_checks::bounded(r.at("bank"),definitions.at("frame_bases").size()-1));
+        a.bank=uint8_t(json_checks::bounded(r.at("bank"),arts.size()-1));
         planned.push_back(std::move(a));
     }
-    auto graphicsTiles=tiles;std::fill(graphicsTiles.begin(),graphicsTiles.end(),0);
+    std::array<std::string,3> loaded;
     for(const auto& graphics:row.at("graphics")){
-        const auto dest=json_checks::bounded(graphics.at("destination_tile"),graphicsTiles.size()/32-144);
-        const auto data=resources.bytes("assets/field/"+hex4(graphics.at("id"))+".bin");
-        if(data.size()!=4608)throw std::runtime_error("Invalid field graphics length");
-        std::copy(data.begin(),data.end(),graphicsTiles.begin()+dest*32);
+        const auto bank=json_checks::bounded(graphics.at("bank"),arts.size()-1);
+        loaded[bank]=graphics.at("art").get<std::string>();
+        if(!sprites->document().at("frames").contains(loaded[bank]+"/0"))throw std::runtime_error("Field sprite art has no poses");
     }
-    actors=std::move(planned);tiles=std::move(graphicsTiles);contact=false;contactedActor.reset();
+    actors=std::move(planned);arts=std::move(loaded);contact=false;contactedActor.reset();
 }
 unsigned OriginalField::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
 bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
@@ -109,10 +119,16 @@ void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
     else{unsigned limit=uint16_t(uint8_t((vertical?c.height:c.width)-1)*32);if(pos==limit)return;pos=uint16_t(pos+step);}
 }
 
-unsigned OriginalField::frame(uint32_t animationFrame,const FieldActor& a) const {
-    const auto& def=definitions.at("definitions").at(a.id-1);std::string family=def.at("animation");const auto& cycles=definitions.at("cycles");unsigned dir=unsigned(a.facing)&3,index=0;
-    if(family=="cycle4")index=cycles.at((animationFrame>>3)&3);else if(family=="direction_cycle4")index=cycles.at(4+dir*4+((animationFrame>>3)&3));else if(family=="direction_cycle4_slow")index=cycles.at(4+dir*4+((animationFrame>>4)&3));else if(family=="direction_cycle2")index=dir*2+((animationFrame>>3)&1);else if(family=="cycle2")index=(animationFrame>>3)&1;else if(family=="cycle4_fast")index=cycles.at(4+((animationFrame>>2)&3));else if(family=="direction")index=dir;else throw std::runtime_error("Unknown field animation family");
-    return definitions.at("frame_bases").at(a.bank).get<unsigned>()+index;
+unsigned OriginalField::pose(uint32_t animationFrame,const FieldActor& a) const {
+    const auto& animation=definitions.at("definitions").at(a.id-1).at("animation");
+    const auto& poses=animation.at("frames");
+    const Json& cycle=poses.is_array()?poses:poses.at(FACINGS[unsigned(a.facing)&3]);
+    const uint64_t ticks=animation.value("frame_ticks",uint64_t(1));
+    return cycle.at((animationFrame/ticks)%cycle.size());
+}
+const Json& OriginalField::parts(unsigned bank,unsigned pose) const {
+    if(bank>=arts.size()||arts[bank].empty())throw std::runtime_error("Field sprite bank has no art on this map");
+    return sprites->frame(arts[bank]+"/"+std::to_string(pose)).at("parts");
 }
 void OriginalField::step(const FieldContext& c){
     if(!c.terrain||!c.terrain->valid()||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");
@@ -120,7 +136,7 @@ void OriginalField::step(const FieldContext& c){
     for(size_t index=0;index<actors.size();++index){
         auto& a=actors[index];
         if(!a.active||contactedActor==index)continue;
-        if(!a.id||a.id>definitions.at("definitions").size()||a.bank>=definitions.at("frame_bases").size())throw std::runtime_error("Invalid field actor identity/bank");
+        if(!a.id||a.id>definitions.at("definitions").size()||a.bank>=arts.size())throw std::runtime_error("Invalid field actor identity/bank");
         const auto& rules=movement.at(a.id-1);
         direction(c,a,rules);move(c,a,rules.step);
         if(c.player&&!contact&&!c.held.has(InputAction::Cancel)){
@@ -137,13 +153,13 @@ void OriginalField::consumeContact(){
     contactedActor.reset();
     contact=false;
 }
-std::vector<std::array<int,3>> OriginalField::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
-    std::vector<std::array<int,3>> result;
+std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
+    std::vector<std::array<int,4>> result;
     for(const auto& actor:actors){
         if(!actor.active)continue;
         const int x=sw(uint16_t(actor.x-cameraX)),y=sw(uint16_t(actor.y-cameraY));
         if(x>320||x<-32||y>240||y<-32)continue;
-        result.push_back({x+128,y+128,int(frame(animationFrame,actor))});
+        result.push_back({x+128,y+128,int(pose(animationFrame,actor)),int(actor.bank)});
     }
     return result;
 }

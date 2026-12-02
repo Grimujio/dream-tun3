@@ -1,0 +1,260 @@
+"""Compile the baked battle images and the authored enemy images into RGBA sprite banks.
+
+Battle images live in four manifests under `graphics`: enemies, battle effects, battle backgrounds
+and battle foregrounds. Every frame the playback can request must have an image, and no other image
+may be declared, so a missing or stale image fails the build instead of the battle.
+
+usage: battle_art.py <editable_assets>   (validate every manifest against the battle art table)
+"""
+import sys
+from pathlib import Path
+
+from character_runtime import UNBOUND, Sprites
+from palette import rgb
+from resource_pipeline import read_json
+from sprite_sheets import Images, Probe, manifest
+
+# Lists of [r, g, b] colors in the battle art table, by field name.
+COLOR_FIELDS = frozenset({
+    'palette', 'party_palette', 'enemy_palette', 'black_background', 'bright_colors', 'flash_colors',
+    'pink_colors', 'pulse_colors', 'reveal_colors', 'white_colors', 'enemy_ko_colors', 'popup_colors',
+})
+# Full-screen images (portraits, curtains, fields) each effect family draws, by family.
+LAYER_FAMILIES = {
+    'summon_portrait': ('portrait',), 'serpent_scene': ('portrait',), 'sword_servant': ('portrait',),
+    'wind_portrait': ('portrait',), 'monk_scene': ('portrait',), 'ice_queen': ('portrait',),
+    'sky_figure': ('portrait',),
+    'summon_scene': ('curtain', 'scene_0', 'scene_1', 'scene_2', 'scene_3', 'scene_4'),
+    'ice_veil': ('reveal', 'solid', 'veil'), 'row_storm': ('middle', 'solid', 'field'),
+    'poison_mist': ('overlay',),
+}
+INSPECTION = ('colon', 'digit_unknown', *(f'digit_{digit}' for digit in range(10)))
+CODE_FRAMES = {
+    # Frame numbers the effect playback selects by family rather than from a table.
+    'sword_servant': (478, 479, 480), 'ice_queen': (525,), 'monk_scene': (516, 517, 518),
+    'sky_figure': (509,), 'row_storm': (500,), 'ice_veil': (493,), 'wind_field': (0x109,),
+    'seven_orbs': (0x1d0,), 'sweeping_rider': (0x17d, 0x17e), 'rising_shower': (0x18a,),
+    'alternating_volley': (0x10b, 0x10c, 0x10f, 0x110, 0x111, 0x112),
+}
+
+
+def effect_frames(effect):
+    """Every frame number the playback can show for one skill or item effect."""
+    found = set(CODE_FRAMES.get(effect['family'], ()))
+    if 'frame' in effect:
+        found.add(effect['frame'])
+    if 'orbit_frames' in effect:
+        found.update(effect['orbit_frames'])
+    for key, value in effect.items():
+        if key == 'animation' or key == 'animations' or key.endswith('_animation'):
+            for clip in value if isinstance(value, list) else [value]:
+                found.update(row[0] for row in clip['frames'])
+    family = effect['family']
+    if family == 'rock_volley':
+        found.update(row[3] for row in effect['placements'])
+        found.update(256 + row[2] for row in effect['debris'])
+    elif family == 'snow_field':
+        found.update(256 + row[4] for row in effect['snowflakes'])
+    elif family == 'sky_figure':
+        for row in effect['placements']:
+            found.update(row[2] + copy for copy in range(3))
+    elif family == 'serpent_scene':
+        found.update(row[2] for row in effect['placements'])
+    return found
+
+
+def _clip_frames(clip):
+    return {row[0] for row in clip['frames']}
+
+
+def required_groups(art):
+    """Frame images and full-screen layers the playback of `art` can request."""
+    groups = {'presentation': {101}, 'presentation_digits': set(range(10)), 'summon_prelude': set()}
+    for clip in art['summon_prelude'].values():
+        if isinstance(clip, dict) and 'frames' in clip:
+            groups['summon_prelude'] |= _clip_frames(clip)
+    for clip in art['presentation']['status_animations']:
+        groups['presentation'] |= _clip_frames(clip)
+    for kind, hit in enumerate(art['hits']):
+        if hit is not None:
+            groups[f'hit_{kind}'] = _clip_frames(hit['animation'])
+    for item, effect in art['item_effects'].items():
+        groups[f'item_{item}'] = effect_frames(effect)
+    for skill, effect in art['skill_effects'].items():
+        groups[f'skill_{skill}'] = effect_frames(effect)
+    layers = set()
+    for skill, effect in art['skill_effects'].items():
+        for name in LAYER_FAMILIES.get(effect['family'], ()):
+            layers.add(f'skill_{skill}/{name}')
+        if effect['family'] == 'sky_figure':
+            layers.update(f'skill_{skill}/row_{value}' for value in effect['row_pattern'])
+        if effect['family'] == 'inspection':
+            layers.update(f'skill_{skill}/{name}' for name in INSPECTION)
+    return groups, layers
+
+
+def enemy_images(source, enemies):
+    """Yield (identity, enemy definition, file name, RGBA preview) for every enemy."""
+    folder = source / 'graphics' / 'enemies'
+    entries = manifest(folder, 'enemy image', 'enemies', 2)['enemies']
+    missing = sorted(set(enemies) - set(entries), key=int)
+    unknown = sorted(set(entries) - set(enemies), key=int)
+    if missing or unknown:
+        raise ValueError(f'{folder / "manifest.json"}: enemies without an image {missing[:8]}, unknown {unknown[:8]}')
+    images = Images()
+    for identity, entry in entries.items():
+        location = f'{folder / "manifest.json"}: enemy {identity}'
+        if not isinstance(entry, dict):
+            raise ValueError(f'{location}: invalid image entry')
+        sheet = images.sheet(folder, entry.get('file'), location)
+        if 'pieces' not in entry:
+            histogram = [0] * 256
+            for y in range(sheet.height):
+                for x in range(sheet.width):
+                    histogram[sheet.pixels[x, y][3]] += 1
+            if sheet.width > 256 or sheet.height > 144 or not histogram[255] or histogram[0] + histogram[255] != sheet.width * sheet.height:
+                raise ValueError(f'{sheet.path}: expected a hard-edged silhouette within the battle viewport')
+        yield identity, enemies[identity], entry['file'], sheet.preview()
+
+
+def compile_enemy_art(source, art):
+    folder = source / 'graphics' / 'enemies'
+    entries = manifest(folder, 'enemy image', 'enemies', 2)['enemies']
+    sprites = Sprites('assets/battle/enemy_sprites')
+    images = Images()
+    common = list(art['enemy_palette'])
+    for identity, enemy in art['enemies'].items():
+        entry = entries.get(identity)
+        if entry is None:
+            raise ValueError(f'{folder / "manifest.json"}: enemy {identity} has no image')
+        location = f'{folder / "manifest.json"}: enemy {identity}'
+        if 'pieces' in entry:
+            parts = images.frame(sprites, folder, entry, location)
+        else:
+            # A hand-drawn picture: one silhouette that still occupies the original frame's sprite slots,
+            # with each pixel bound to the nearest color of this enemy's palette for skill recoloring.
+            cost = entry.get('cost', 1)
+            if type(cost) is not int or not 1 <= cost <= 80 or 'x' in entry or 'y' in entry:
+                raise ValueError(f'{location}: expected a sprite slot cost of 1..80')
+            sheet = images.sheet(folder, entry.get('file'), location)
+            if sheet.mode != 'RGBA':
+                raise ValueError(f'{location}: expected an RGBA picture')
+            words = [0] * 16
+            words[:len(common)] = common
+            offset = enemy['palette_offset']
+            words[offset:offset + len(enemy['palette'])] = enemy['palette']
+            palette = [None] + [rgb(word) for word in words[1:]]
+
+            def sample(x, y, sheet=sheet, palette=palette):
+                color = sheet.pixels[x, y]
+                index = min(range(1, 16), key=lambda n: sum((color[c] - palette[n][c]) ** 2 for c in range(3)))
+                return color, UNBOUND | (index << 10)
+
+            parts = [sprites.image(sheet.width, sheet.height, sample, cost=cost, wrap=True,
+                                   x=(enemy['width'] - sheet.width) // 2, y=enemy['height'] - sheet.height)]
+            enemy['authored'] = True
+        sprites.frames[identity] = {'parts': parts}
+        enemy['sprite'] = sprites.prefix + '.json'
+    return sprites.finish()
+
+
+def compile_battle_effect_art(source, art):
+    images = Images()
+    groups, layers = required_groups(art)
+
+    folder = source / 'graphics' / 'battle_effects'
+    entries = manifest(folder, 'battle effect', 'groups', 2)['groups']
+    if set(entries) != set(groups):
+        raise ValueError(f'{folder / "manifest.json"}: groups {sorted(set(entries) ^ set(groups))[:8]} differ from the battle art table')
+    sprites = Sprites('assets/battle/effect_sprites')
+    for group, frames in entries.items():
+        if set(frames) != {str(frame) for frame in groups[group]}:
+            raise ValueError(f'{folder / "manifest.json"}: {group} frames differ from the battle art table')
+        for frame, entry in sorted(frames.items(), key=lambda item: int(item[0])):
+            location = f'{folder / "manifest.json"}: {group}/{frame}'
+            # Popup digits are presentation frames like the popup window and the status icons.
+            key = f'presentation/digit_{frame}' if group == 'presentation_digits' else f'{group}/{frame}'
+            sprites.frames[key] = {'parts': images.frame(sprites, folder, entry, location)}
+    art['effect_sprites'] = sprites.prefix + '.json'
+    output = sprites.finish()
+
+    folder = source / 'graphics' / 'battle_backgrounds'
+    entries = manifest(folder, 'battle background', 'backgrounds', 2)['backgrounds']
+    kinds = {str(kind) for kind, background in enumerate(art['backgrounds']) if background is not None}
+    if set(entries) != kinds:
+        raise ValueError(f'{folder / "manifest.json"}: backgrounds {sorted(set(entries) ^ kinds)[:8]} differ from the battle art table')
+    sprites = Sprites('assets/battle/backgrounds')
+    for kind in sorted(entries, key=int):
+        location = f'{folder / "manifest.json"}: background {kind}'
+        image = images.layer(sprites, folder, entries[kind], location)
+        if image['size'] != [256, 144]:
+            raise ValueError(f'{location}: expected a 256x144 image')
+        sprites.frames[kind] = image
+    art['background_sprites'] = sprites.prefix + '.json'
+    output.update(sprites.finish())
+
+    folder = source / 'graphics' / 'battle_foregrounds'
+    entries = manifest(folder, 'battle foreground', 'layers', 2)['layers']
+    if set(entries) != layers:
+        raise ValueError(f'{folder / "manifest.json"}: layers {sorted(set(entries) ^ layers)[:8]} differ from the battle art table')
+    sprites = Sprites('assets/battle/foregrounds')
+    for key, entry in entries.items():
+        location = f'{folder / "manifest.json"}: {key}'
+        x, y = entry.get('x', 0), entry.get('y', 0)
+        if type(x) is not int or type(y) is not int:
+            raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
+        # Inspection glyphs, sky rows and the solid fills are addressed pixel by pixel inside the image.
+        name = key.rsplit('/', 1)[1]
+        sprites.frames[key] = images.layer(sprites, folder, entry, location, x, y,
+                                           crop=not (name == 'solid' or name.startswith('row_') or name in INSPECTION))
+    art['foreground_sprites'] = sprites.prefix + '.json'
+    output.update(sprites.finish())
+    return output
+
+
+def validate_battle_art(source, art):
+    """Check every image the battle can request against the manifests, without compiling pixels."""
+    for _ in enemy_images(source, art['enemies']):
+        pass
+    images = Images()
+    groups, layers = required_groups(art)
+    folder = source / 'graphics' / 'battle_effects'
+    entries = manifest(folder, 'battle effect', 'groups', 2)['groups']
+    if set(entries) != set(groups):
+        raise ValueError(f'{folder / "manifest.json"}: groups {sorted(set(entries) ^ set(groups))[:8]} differ from the battle art table')
+    for group, frames in entries.items():
+        if set(frames) != {str(frame) for frame in groups[group]}:
+            raise ValueError(f'{folder / "manifest.json"}: {group} frames differ from the battle art table')
+        for frame, entry in frames.items():
+            location = f'{folder / "manifest.json"}: {group}/{frame}'
+            images.frame(Probe(), folder, entry, location)
+    folder = source / 'graphics' / 'battle_backgrounds'
+    entries = manifest(folder, 'battle background', 'backgrounds', 2)['backgrounds']
+    kinds = {str(kind) for kind, background in enumerate(art['backgrounds']) if background is not None}
+    if set(entries) != kinds:
+        raise ValueError(f'{folder / "manifest.json"}: backgrounds {sorted(set(entries) ^ kinds)[:8]} differ from the battle art table')
+    for kind, entry in entries.items():
+        sheet = images.indexed(folder, entry.get('file'), f'{folder / "manifest.json"}: background {kind}')
+        if (sheet.width, sheet.height) != (256, 144):
+            raise ValueError(f'{sheet.path}: expected a 256x144 image')
+    folder = source / 'graphics' / 'battle_foregrounds'
+    entries = manifest(folder, 'battle foreground', 'layers', 2)['layers']
+    if set(entries) != layers:
+        raise ValueError(f'{folder / "manifest.json"}: layers {sorted(set(entries) ^ layers)[:8]} differ from the battle art table')
+    for key, entry in entries.items():
+        location = f'{folder / "manifest.json"}: {key}'
+        if entry.get('pieces'):
+            raise ValueError(f'{location}: a full-screen image has no pieces')
+        x, y = entry.get('x', 0), entry.get('y', 0)
+        if type(x) is not int or type(y) is not int:
+            raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
+        images.indexed(folder, entry.get('file'), location)
+
+
+if __name__ == '__main__':
+    try:
+        root = Path(sys.argv[1]).resolve()
+        validate_battle_art(root, read_json(root / 'documents/json/original_battle_art.json'))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f'{error}\n')
+    print('battle art manifests match the battle art table')

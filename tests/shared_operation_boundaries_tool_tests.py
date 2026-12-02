@@ -117,7 +117,7 @@ class SharedOperationBoundaries(unittest.TestCase):
 
     def test_named_scene_objects_are_dynamic_and_reject_old_indices(self):
         from event_resources import validate_resources,validate_scene_objects
-        definitions={'schema':2,'frames':{'1':[]},'banks':[],'screen_commands':[],
+        definitions={'schema':3,'banks':[{'name':'营地','frames':[1],'maps':[1]}],'screen_commands':[],
                      'objects':[{'name':'object-'+str(i),'map':1,'x':i,'y':32,'frame':1} for i in range(80)]}
         documents={'original_decorations.json':definitions}
         source={'resources':{'scene_objects':{'last':'object-79'}},

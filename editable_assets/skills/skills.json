@@ -65,7 +65,7 @@
    "all_targets": false,
    "operation": "cure_status",
    "learnable": true,
-   "cured_status": 0
+   "cured_status": "sleep"
   },
   {
    "id": 7,
@@ -76,7 +76,7 @@
    "all_targets": false,
    "operation": "cure_status",
    "learnable": true,
-   "cured_status": 2
+   "cured_status": "poison"
   },
   {
    "id": 8,
@@ -87,7 +87,7 @@
    "all_targets": false,
    "operation": "cure_status",
    "learnable": true,
-   "cured_status": 1
+   "cured_status": "blind"
   },
   {
    "id": 9,
@@ -98,7 +98,7 @@
    "all_targets": false,
    "operation": "cure_status",
    "learnable": true,
-   "cured_status": 3
+   "cured_status": "confusion"
   },
   {
    "id": 10,
@@ -109,7 +109,7 @@
    "all_targets": false,
    "operation": "cure_status",
    "learnable": true,
-   "cured_status": 4
+   "cured_status": "silence"
   },
   {
    "id": 11,
@@ -305,7 +305,7 @@
    "category": "support",
    "mp_cost": 2,
    "all_targets": false,
-   "operation": "source_no_effect",
+   "operation": "inspect_enemy",
    "learnable": true
   },
   {
@@ -318,7 +318,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 13,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 32,
@@ -330,7 +330,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 140,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 33,
@@ -342,7 +342,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 58,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 35,
@@ -354,7 +354,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 235,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 36,
@@ -366,7 +366,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 23,
-   "element": 3
+   "element": "thunder"
   },
   {
    "id": 38,
@@ -378,7 +378,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 178,
-   "element": 3
+   "element": "thunder"
   },
   {
    "id": 39,
@@ -390,7 +390,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 88,
-   "element": 3
+   "element": "thunder"
   },
   {
    "id": 41,
@@ -402,7 +402,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 220,
-   "element": 3
+   "element": "thunder"
   },
   {
    "id": 42,
@@ -414,7 +414,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 40,
-   "element": 2
+   "element": "earth"
   },
   {
    "id": 44,
@@ -426,7 +426,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 152,
-   "element": 2
+   "element": "earth"
   },
   {
    "id": 45,
@@ -438,7 +438,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 75,
-   "element": 2
+   "element": "earth"
   },
   {
    "id": 47,
@@ -450,7 +450,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 288,
-   "element": 2
+   "element": "earth"
   },
   {
    "id": 48,
@@ -462,7 +462,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 9,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 50,
@@ -474,7 +474,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 120,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 51,
@@ -486,7 +486,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 45,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 53,
@@ -498,7 +498,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 214,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 54,
@@ -510,7 +510,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 17,
-   "element": 1
+   "element": "ice"
   },
   {
    "id": 56,
@@ -522,7 +522,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 93,
-   "element": 1
+   "element": "ice"
   },
   {
    "id": 57,
@@ -534,7 +534,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 50,
-   "element": 1
+   "element": "ice"
   },
   {
    "id": 59,
@@ -546,7 +546,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 183,
-   "element": 1
+   "element": "ice"
   },
   {
    "id": 65,
@@ -558,7 +558,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 450,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 66,
@@ -570,7 +570,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 230,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 67,
@@ -582,7 +582,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 500,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 68,
@@ -594,7 +594,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 200,
-   "element": 3
+   "element": "thunder"
   },
   {
    "id": 69,
@@ -606,7 +606,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 400,
-   "element": 5
+   "element": "fire"
   },
   {
    "id": 70,
@@ -618,7 +618,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 300,
-   "element": 2
+   "element": "earth"
   },
   {
    "id": 71,
@@ -630,7 +630,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 150,
-   "element": 1
+   "element": "ice"
   },
   {
    "id": 72,
@@ -642,7 +642,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 180,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 73,
@@ -654,7 +654,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 138,
-   "element": 4
+   "element": "wind"
   },
   {
    "id": 74,
@@ -666,7 +666,7 @@
    "operation": "elemental_damage",
    "learnable": true,
    "power": 380,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 79,
@@ -678,7 +678,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 35,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 80,
@@ -690,7 +690,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 180,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 81,
@@ -702,7 +702,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 70,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 82,
@@ -714,7 +714,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 72,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 83,
@@ -726,7 +726,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 220,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 84,
@@ -738,7 +738,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 130,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 85,
@@ -750,7 +750,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 250,
-   "element": 0
+   "element": "none"
   },
   {
    "id": 86,
@@ -762,7 +762,7 @@
    "operation": "elemental_damage",
    "learnable": false,
    "power": 200,
-   "element": 0
+   "element": "none"
   }
  ]
 }

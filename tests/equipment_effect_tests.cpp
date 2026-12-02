@@ -171,7 +171,7 @@ void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
     character.equipment[4]=352;
     check(rules.equipmentImmune(character,tt::SkillOperation::Sleep)&&!rules.equipmentImmune(character,tt::SkillOperation::Confusion),
           "Base sleep immunity leaked to confusion");
-    character.equipment[4]=346;
+    character.equipment[4]=337;
     check(!rules.equipmentEffect(character,tt::EquipmentPassive::Physical)&&!rules.equipmentHalfResistance(character,1),
           "Effectless base accessory gained a passive");
 }

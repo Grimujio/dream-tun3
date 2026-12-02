@@ -91,7 +91,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     def symbol(table,alias):
         if alias not in source['symbols'].get(table,{}):raise ValueError('Unknown mainline resource alias: '+str(alias))
         return source['symbols'][table][alias]
-    world=source['world'];fields(world,('schema','party_roles','following_roles','role_layouts','retained_party_members','reaction_prefix_templates','falling_effect_delays','map_music','start','system_battle'))
+    world=source['world'];fields(world,('schema','party_roles','following_roles','role_layouts','retained_party_members','falling_effect_delays','map_music','start','system_battle'))
     if type(world['schema']) is not int or world['schema']!=2:raise ValueError('Unsupported world declaration schema')
     if not isinstance(world['party_roles'],list) or len(world['party_roles'])!=8 or len(set(world['party_roles']))!=8:raise ValueError('Invalid party roles')
     for actor in world['party_roles']:name(actor)

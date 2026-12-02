@@ -27,6 +27,7 @@ class EconomyCompilerTests(unittest.TestCase):
         from combat_compiler import compile_combat_tables
         _, documents = source_data(ROOT / 'editable_assets')
         compile_combat_tables(ROOT / 'editable_assets', documents)
+        cls.documents = documents
         cls.files = {name: encode_json(documents[name]) for name in
                      ('original_inventory.json', 'enemies.json', 'original_interface.json', 'font_glyphs.json', 'skills.json')}
         cls.valid = {
@@ -34,8 +35,6 @@ class EconomyCompilerTests(unittest.TestCase):
             'recipes': [
                 {'id': 'isolated-test-shield', 'product': {'item': 178, 'quantity': 1},
                  'materials': [{'item': 177, 'quantity': 1}, {'item': 179, 'quantity': 1}], 'gold': 40}],
-            'drops': [{'enemy': 1, 'entries': [{'item': 177, 'quantity': 1, 'chance': 10000}]}],
-            'first_wins': [],
         }
 
     def compile(self, data, items_override=None, shops_override=None):
@@ -63,14 +62,13 @@ class EconomyCompilerTests(unittest.TestCase):
         items_doc = json.loads(result['items.json'])
         shops_doc = json.loads(result['shops.json'])
         by_id = {row['id']: row for row in items_doc['items']}
-        self.assertEqual(inventory['schema'], 4)
+        self.assertEqual(inventory['schema'], 5)
         self.assertEqual(items_doc['schema'], 1)
         self.assertEqual(shops_doc['schema'], 1)
         self.assertNotIn('resource_item_ids', inventory)
         self.assertIn(178, by_id)
         self.assertEqual(by_id[1]['use'], {'kind': 'restore', 'hp': 50, 'all_targets': False, 'battle': True})
         self.assertEqual(by_id[9]['use'], {'kind': 'restore', 'hp': 100, 'mp': 100, 'all_targets': False, 'battle': True})
-        self.assertEqual(by_id[45]['use'], {'kind': 'restore', 'hp': 100, 'mp': 100, 'all_targets': True, 'battle': False})
         self.assertEqual(by_id[12]['use'], {'kind': 'skill', 'skill': 12})
         self.assertEqual(data['recipes'], self.valid['recipes'])
         font = json.loads(result['font_glyphs.json'])['glyphs']
@@ -106,13 +104,30 @@ class EconomyCompilerTests(unittest.TestCase):
         data = copy.deepcopy(self.valid); data['recipes'] *= 2
         with self.assertRaises(ValueError): self.compile(data)
 
-    def test_drop_probabilities_and_enemy_references(self):
-        for enemy, chance in [(999, 10000), (1, 0), (1, 10001), (1, 0.5)]:
-            data = copy.deepcopy(self.valid); data['drops'][0]['enemy'] = enemy
-            data['drops'][0]['entries'][0]['chance'] = chance
-            with self.assertRaises(ValueError): self.compile(data)
-        data = copy.deepcopy(self.valid); data['drops'][0]['entries'] *= 2
-        with self.assertRaises(ValueError): self.compile(data)
+    def test_drop_probabilities_belong_to_enemy_rows(self):
+        from combat_compiler import validate_traits, validate_enemies
+        documents = {'battle_traits.json': json.loads((ROOT / 'editable_assets/documents/json/battle_traits.json').read_text(encoding='utf-8')),
+                     'skills.json': self.documents['skills.json'],
+                     'enemies.json': json.loads(json.dumps(self.documents['enemies.json']))}
+        items = {row['id'] for row in json.loads((ROOT / 'editable_assets/items/items.json').read_text(encoding='utf-8'))['items']}
+        validate_enemies(documents, validate_traits(documents), items)
+        for field, value in (('drops', [{'item': 177, 'quantity': 1, 'chance': 0}]),
+                             ('drops', [{'item': 177, 'quantity': 1, 'chance': 10001}]),
+                             ('drops', [{'item': 177, 'quantity': 1, 'chance': 0.5}]),
+                             ('drops', [{'item': 65535, 'quantity': 1, 'chance': 100}])):
+            broken = copy.deepcopy(documents)
+            broken['enemies.json']['enemies'][0][field] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_enemies(broken, validate_traits(broken), items)
+        broken = copy.deepcopy(documents)
+        broken['enemies.json']['enemies'][0]['drops'] = [{'item': 177, 'quantity': 1, 'chance': 6000}] * 2
+        with self.assertRaisesRegex(ValueError, 'exceed 100%'):
+            validate_enemies(broken, validate_traits(broken), items)
+        # Drop tables no longer live in the economy table.
+        legacy = copy.deepcopy(self.valid)
+        legacy['drops'] = [{'enemy': 1, 'entries': [{'item': 177, 'quantity': 1, 'chance': 10000}]}]
+        with self.assertRaisesRegex(ValueError, 'invalid schema'):
+            self.compile(legacy)
 
     def test_reference_source_fingerprints(self):
         manifest = json.loads((MATERIALS / 'sources.json').read_text(encoding='utf-8'))
@@ -122,24 +137,30 @@ class EconomyCompilerTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((MATERIALS / name).read_bytes()).hexdigest(), source['sha256'])
 
     def test_production_drops_match_user_csv(self):
-        source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
-        actual = {(table['enemy'], entry['item']): entry['chance'] for table in source['drops'] for entry in table['entries']}
+        enemies = json.loads((ROOT / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies']
+        actual = {(row['id'], entry['item']): entry['chance'] for row in enemies for entry in row.get('drops', [])}
         with (MATERIALS / 'drops-v2.csv').open(encoding='utf-8-sig') as stream:
             rows = list(csv.DictReader(stream))
         expected = {(int(row['怪物ID']), int(row['原版物品ID'])):
                     int(Decimal(row['概率百分比'].rstrip('%')) * 100) for row in rows}
         self.assertEqual(actual, expected)
         self.assertEqual(len(actual), 212)
-        self.compile(source)
+        # Only normal enemies drop; first-win rewards belong to bosses.
+        self.assertTrue(all(row['category'] == 'normal' for row in enemies if 'drops' in row))
+        economy = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
+        self.compile(economy)
 
     def test_first_wins_match_user_csv(self):
-        source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
+        enemies = json.loads((ROOT / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies']
+        actual = [{'enemy': row['id'], 'item': row['first_win']['item'], 'quantity': row['first_win']['quantity']}
+                  for row in enemies if 'first_win' in row]
         with (MATERIALS / 'first-wins-v2.csv').open(encoding='gbk') as stream:
             rows = list(csv.reader(stream))[1:]
         expected = [{'enemy': int(row[0]), 'item': int(row[4]), 'quantity': int(row[8])}
                     for row in rows if row[4].strip() and row[8].strip()]
-        self.assertEqual(source['first_wins'], expected)
+        self.assertEqual(actual, expected)
         self.assertEqual(len(expected), 42)
+        self.assertTrue(all(row['category'] == 'boss' for row in enemies if 'first_win' in row))
 
     def test_all_production_equipment_and_recipes_are_compiled(self):
         source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))

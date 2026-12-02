@@ -4,8 +4,8 @@
 
 namespace tt {
 void WorldSession::beginSceneOverlay(OverlayKind kind){
-    auto art=readAsset(overlayFile(kind));const auto& at=leader().position;
-    overlay=SceneOverlay::place(kind,at.x,at.y,std::move(art));
+    const auto& at=leader().position;
+    overlay=SceneOverlay::place(kind,at.x,at.y);
 }
 
 void WorldSession::updateEffects() {

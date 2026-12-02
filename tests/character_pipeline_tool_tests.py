@@ -1,4 +1,4 @@
-"""RGBA authoring accepts full-color PNGs, independent of the original tile codecs."""
+"""Character authoring: RGBA and PNG art packages, named definitions and data-driven trait performances."""
 import copy
 import hashlib
 import json
@@ -12,55 +12,80 @@ from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from character_packages import compile_packages, read_source
-from character_runtime import authored, compose_flare, UNBOUND
+from character_runtime import authored, UNBOUND
+from combat_compiler import validate_traits
+from palette import pack_words
 from resource_build import check_content
-from resource_pipeline import open_indices, pack_tiles
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'editable_assets'
+MANIFEST = 'characters/packages.json'
+
+
+def base_documents():
+    names = ('battle_traits.json', 'original_interface.json', 'original_field.json', 'original_battle_art.json')
+    documents = {name: json.loads((SOURCE / 'documents/json' / name).read_text(encoding='utf-8')) for name in names}
+    documents['items.json'] = json.loads((SOURCE / 'items/items.json').read_text(encoding='utf-8'))
+    documents['skills.json'] = json.loads((SOURCE / 'skills/skills.json').read_text(encoding='utf-8'))
+    return documents
 
 
 class CharacterPipelineTests(unittest.TestCase):
     def test_character_manifest_requires_package_owned_assets_and_png_frame_manifest(self):
-        source = Path(__file__).resolve().parents[1] / 'editable_assets'
-        manifest = read_source(source, 'characters/packages.json')
-        legacy = {**manifest, 'schema': 2, 'presentations': {}}
+        manifest = read_source(SOURCE, MANIFEST)
+        legacy = {**manifest, 'schema': 3, 'presentations': {}}
         missing_frames = copy.deepcopy(manifest)
         character = next(package for package in missing_frames['packages'] if package['key'] == 'jiangwei')
         del character['assets']['native_frames']
-        for declaration, message in ((legacy, 'schema 3'), (missing_frames, 'jiangwei: PNG assets require native_frames')):
+        stray_gameplay = copy.deepcopy(manifest)
+        stray_gameplay['packages'][0]['resources'] = {'battle': {'hit_kind': 0}}
+        for declaration, message in ((legacy, 'schema 4'), (missing_frames, 'jiangwei: PNG assets require native_frames'),
+                                     (stray_gameplay, 'invalid character package fields')):
             with self.subTest(message=message):
                 def read_manifest(root, name):
-                    return declaration if name == 'characters/packages.json' else read_source(root, name)
+                    return declaration if name == MANIFEST else read_source(root, name)
                 with patch('character_packages.read_source', side_effect=read_manifest):
                     with self.assertRaisesRegex(ValueError, message):
-                        compile_packages(source, {}, {})
+                        compile_packages(SOURCE, base_documents(), {})
+
+    def test_manifest_is_an_art_manifest_and_definitions_own_the_rules(self):
+        manifest = read_source(SOURCE, MANIFEST)
+        self.assertEqual(manifest['schema'], 4)
+        for package in manifest['packages']:
+            self.assertTrue({'key', 'id', 'world_actor_id', 'battle_actor_id', 'definition'} <= set(package))
+            self.assertFalse({'resources', 'presentation', 'trait_effects'} & set(package))
+            if 'assets' in package:
+                self.assertEqual(set(package['battle']), {'hit_kind', 'finish_attack_clip'})
+                self.assertEqual(set(package['ui']), {'glyph_tiles', 'battle_name_background', 'shop_spacing', 'record_spacing'})
+            definition = read_source(SOURCE, package['definition'])
+            self.assertEqual(definition['schema'], 3)
+            self.assertNotRegex(json.dumps(definition), r'parameters_by_stat|base_level_1|name_resource|notifications|show_notice|palette_words')
+            self.assertEqual(set(definition['growth']), {'shape', 'middle_level', 'tail_start_level', 'tail_width', 'stats'})
+            self.assertEqual(set(definition['growth']['stats']), {'hp', 'mp', 'strength', 'defense', 'intelligence', 'speed'})
+            self.assertTrue(all(type(binding['id']) is int and 'min_level' in binding for binding in definition['traits']))
+            self.assertTrue(all(len(tactic) == 2 for tactic in definition['initial']['tactics']))
 
     def test_missing_name_background_fails_check_and_compilation(self):
-        source = Path(__file__).resolve().parents[1] / 'editable_assets'
-        path = 'characters/packages.json'
-        manifest = read_source(source, path)
+        path = MANIFEST
+        manifest = read_source(SOURCE, path)
         character = next(package for package in manifest['packages'] if package['key'] == 'jiangwei')
-        del character['resources']['ui']['battle_name_background']
+        del character['ui']['battle_name_background']
 
         def read_without_background(root, name):
             return manifest if name == path else read_source(root, name)
 
         with patch('character_packages.read_source', side_effect=read_without_background):
-            with self.assertRaisesRegex(ValueError, 'jiangwei/ui/battle_name_background'):
-                check_content(source)
-            with self.assertRaisesRegex(ValueError, 'jiangwei/ui/battle_name_background'):
-                compile_packages(source, {}, {})
+            with self.assertRaisesRegex(ValueError, 'jiangwei/ui: invalid interface fields'):
+                check_content(SOURCE)
+            with self.assertRaisesRegex(ValueError, 'jiangwei/ui: invalid interface fields'):
+                compile_packages(SOURCE, base_documents(), {})
 
     def test_original_flare_frames_include_visible_shared_art(self):
-        source = Path(__file__).resolve().parents[1] / 'editable_assets'
-        art = json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8'))
-        bank = art['banks'][art['skill_effects']['85']['tiles']]['file']
-        image = open_indices(source / 'graphics/battle/effect-185402-00.png', (128, 56))
-        files = {bank: pack_tiles(image, art['banks'][art['skill_effects']['85']['tiles']]['bytes'] // 32, 16)}
-        for directory in sorted((source / 'characters/raster').iterdir()):
+        for directory in sorted((SOURCE / 'characters/raster').iterdir()):
             with self.subTest(character=directory.name):
                 descriptor = json.loads((directory / 'battle.json').read_text(encoding='utf-8'))
-                source_pixels = (directory / 'battle.rgba').read_bytes()
-                source_roles = (directory / 'battle.roles').read_bytes()
-                pixels, roles = compose_flare(descriptor, source_pixels, source_roles, art, files)
+                pixels = (directory / 'battle.rgba').read_bytes()
+                roles = (directory / 'battle.roles').read_bytes()
                 first_frame = descriptor['frames'][str(descriptor['clips']['flare']['frames'][0][0])]
                 flame = first_frame['parts'][0]
                 begin = flame['offset']
@@ -68,109 +93,122 @@ class CharacterPipelineTests(unittest.TestCase):
                 visible = [index for index in range(begin, end) if pixels[index * 4 + 3]]
                 self.assertTrue(visible)
                 self.assertTrue(all(305 <= int.from_bytes(roles[i * 2:i * 2 + 2], 'big') <= 319 for i in visible))
-                self.assertEqual(pixels[:begin * 4], source_pixels[:begin * 4])
-                self.assertEqual(len(pixels), len(source_pixels))
 
     def test_full_rgba_world_battle_and_alpha_survive_compilation(self):
-        root=Path(__file__).resolve().parents[1]
-        manifest=json.loads((root/'editable_assets/characters/packages.json').read_text(encoding='utf-8'))
-        spec=copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key']=='jiangwei'))
-        selected=(root/'editable_assets'/spec['source']).resolve()
-        shared=json.loads((root/'editable_assets/documents/json/original_battle_art.json').read_text(encoding='utf-8'))['party_palette']
+        manifest = read_source(SOURCE, MANIFEST)
+        spec = copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key'] == 'jiangwei'))
+        selected = (SOURCE / spec['source']).resolve()
+        shared = json.loads((SOURCE / 'documents/json/original_battle_art.json').read_text(encoding='utf-8'))['party_palette']
+        # The authored palette travels as RGB; the compiler packs it into the runtime palette words,
+        # which must stay the words the game has always shown for Jiang Wei.
+        self.assertEqual(spec['palette'][0], [0, 0, 0])
+        self.assertEqual(pack_words(spec['palette'], 'palette'), [
+            0, 0, 546, 582, 1164, 2254, 3310, 32, 96, 166, 2054, 1026, 10, 650, 3822, 550,
+            1568, 2146, 3238, 654, 2766, 74, 2056])
         with tempfile.TemporaryDirectory(prefix='rgba-source-') as directory:
-            source=Path(directory)/'selected';shutil.copytree(selected,source)
-            world=Image.open(source/'world/frames/pose-00.png').convert('RGBA')
-            for i in range(40):world.putpixel((i%32,i//32),(17+i,98,203,128))
-            world.save(source/'world/frames/pose-00.png')
-            native=json.loads((source/spec['native_frames']).read_text(encoding='utf-8'))
-            frame=(source/spec['native_frames']).parent/native['frames']['idle']['file']
-            image=Image.open(frame).convert('RGBA');image.putpixel((40,20),(17,98,203,128));image.save(frame)
-            native['frames']['idle']['sha256']=hashlib.sha256(frame.read_bytes()).hexdigest()
-            (source/spec['native_frames']).write_text(json.dumps(native),encoding='utf-8')
-            prefix='characters/jiangwei'
-            files,_=authored(source,spec,list(shared),prefix)
-            descriptor=json.loads(files[prefix+'/world.json']);part=descriptor['frames']['0']['parts'][0]
-            self.assertEqual(files[descriptor['pixels']][part['offset']*4:part['offset']*4+4],bytes((17,98,203,128)))
-            self.assertEqual(int.from_bytes(files[descriptor['bindings']][:2],'big'),UNBOUND)
-            descriptor=json.loads(files[prefix+'/battle.json']);part=descriptor['frames'][str(spec['frame_base'])]['parts'][0]
-            offset=(part['offset']+20*96+40)*4
-            self.assertEqual(files[descriptor['pixels']][offset:offset+4],bytes((17,98,203,128)))
-            self.assertEqual(set(descriptor['clips'])-{'attack_sound'},set(json.loads((source/'battle/manifest.json').read_text(encoding='utf-8'))['actions'])-set(spec['exclude_actions']))
+            source = Path(directory) / 'selected'; shutil.copytree(selected, source)
+            world = Image.open(source / 'world/frames/pose-00.png').convert('RGBA')
+            for i in range(40): world.putpixel((i % 32, i // 32), (17 + i, 98, 203, 128))
+            world.save(source / 'world/frames/pose-00.png')
+            native = json.loads((source / spec['native_frames']).read_text(encoding='utf-8'))
+            frame = (source / spec['native_frames']).parent / native['frames']['idle']['file']
+            image = Image.open(frame).convert('RGBA'); image.putpixel((40, 20), (17, 98, 203, 128)); image.save(frame)
+            native['frames']['idle']['sha256'] = hashlib.sha256(frame.read_bytes()).hexdigest()
+            (source / spec['native_frames']).write_text(json.dumps(native), encoding='utf-8')
+            prefix = 'characters/jiangwei'
+            files, _ = authored(source, spec, pack_words(spec['palette'], 'palette'), list(shared), prefix)
+            descriptor = json.loads(files[prefix + '/world.json']); part = descriptor['frames']['0']['parts'][0]
+            self.assertEqual(files[descriptor['pixels']][part['offset'] * 4:part['offset'] * 4 + 4], bytes((17, 98, 203, 128)))
+            self.assertEqual(int.from_bytes(files[descriptor['bindings']][:2], 'big'), UNBOUND)
+            descriptor = json.loads(files[prefix + '/battle.json']); part = descriptor['frames'][str(spec['frame_base'])]['parts'][0]
+            offset = (part['offset'] + 20 * 96 + 40) * 4
+            self.assertEqual(files[descriptor['pixels']][offset:offset + 4], bytes((17, 98, 203, 128)))
+            self.assertEqual(set(descriptor['clips']) - {'attack_sound'}, set(json.loads((source / 'battle/manifest.json').read_text(encoding='utf-8'))['actions']) - set(spec['exclude_actions']))
 
-    def test_trait_effects_validation_and_status_icons_compilation(self):
+    def test_trait_performances_follow_their_character_definition(self):
         from resource_build import build
-        source = Path(__file__).resolve().parents[1] / 'editable_assets'
-        files = build(source)
+        files = build(SOURCE)
         registry = json.loads(files['character_packages.json'])
         self.assertEqual(registry.get('status_icons'), 'assets/battle/trait_status_icons.json')
         icon_desc = json.loads(files['assets/battle/trait_status_icons.json'])
         self.assertEqual(set(icon_desc['frames']), {'feng', 'po'})
         for key in ('feng', 'po'):
             self.assertEqual(icon_desc['frames'][key]['parts'][0]['height'], 18)
+        # Every performance key is a trait bound in the same definition file.
+        for entry in registry['characters']:
+            definition = json.loads(files[entry['definition_file']])
+            effects = registry['presentations'][entry['presentation']]['battle'].get('trait_effects', {})
+            self.assertTrue(set(effects) <= {str(binding['id']) for binding in definition['traits']})
+        # The shipped Jiang Wei performances pack to the palette words the game has always used.
+        shipped = registry['presentations']['jiangwei']['battle']['trait_effects']
+        self.assertEqual(shipped['15']['weapon_recolor']['element_palettes'], {
+            'ice': [654, 1742, 2798], 'earth': [3684, 3752, 3820], 'thunder': [1262, 2286, 3310],
+            'wind': [1220, 1766, 3310], 'fire': [684, 1228, 2254]})
+        self.assertEqual(shipped['15']['overlay_burst']['palette'], [2286, 3822])
+        self.assertEqual(shipped['16']['target_flash']['color'], 3822)
 
-        manifest = read_source(source, 'characters/packages.json')
-        documents = {
-            'battle_traits.json': json.loads((source / 'documents/json/battle_traits.json').read_text(encoding='utf-8')),
-            'items.json': json.loads((source / 'items/items.json').read_text(encoding='utf-8')),
-            'skills.json': json.loads((source / 'skills/skills.json').read_text(encoding='utf-8')),
-            'original_battle_art.json': json.loads((source / 'documents/json/original_battle_art.json').read_text(encoding='utf-8')),
-            'original_field.json': json.loads((source / 'documents/json/original_field.json').read_text(encoding='utf-8')),
-            'original_interface.json': json.loads((source / 'documents/json/original_interface.json').read_text(encoding='utf-8')),
-        }
-
+        documents = base_documents()
         base_files = {k: v for k, v in files.items()
                       if not k.startswith(('characters/', 'character_packages.json',
                                            'assets/battle/trait_status_icons', 'assets/shared_party_palette.json'))}
 
-        def run_with_trait_effects(char_key, trait_effects):
-            edited = copy.deepcopy(manifest)
-            pkg = next(p for p in edited['packages'] if p['key'] == char_key)
-            pkg['resources']['battle']['trait_effects'] = trait_effects
+        def run_with_performance(char_key, trait_id, performance):
+            edited = read_source(SOURCE, f'characters/{char_key}.json')
+            binding = next((row for row in edited['traits'] if row['id'] == trait_id), None)
+            if binding is None:
+                # Swap a bound trait for one this character does not own; two bindings is the limit.
+                edited['traits'][0] = {'id': trait_id, 'min_level': 1, 'performance': performance}
+            else:
+                binding['performance'] = performance
             def fake_read(root, name):
-                return edited if name == 'characters/packages.json' else read_source(root, name)
+                return edited if name == f'characters/{char_key}.json' else read_source(root, name)
             with patch('character_packages.read_source', side_effect=fake_read):
-                return compile_packages(source, copy.deepcopy(documents), base_files)
+                return compile_packages(SOURCE, copy.deepcopy(documents), base_files)
 
-        # Valid config on Zhang Fei (trait 6) and Jiang Wei (trait 15 with frame name resolution)
-        additions, _ = run_with_trait_effects('zhangfei', {
-            '6': {
-                'charge_ring': {'pause_frames': 6, 'color': 0x6ae, 'radius_start': 14, 'radius_end': 4},
-                'spark_burst': {
-                    'delay_frames': 9, 'duration_frames': 8,
-                    'source_frames': [22, 23], 'crop_rect': [0, 0, 32, 32],
-                    'normal_palette': [0xeee, 0xe84], 'kill_palette': [0xeee, 0x0ce],
-                },
-                'dual_popup': {'delay_frames': 9, 'offset_x': 6, 'offset_y': -12},
-            }
+        white, gold = [255, 255, 255], [255, 219, 0]
+        # Zhang Fei (trait 6): colors are RGB triples in the source and packed words in the registry.
+        additions, _ = run_with_performance('zhangfei', 6, {
+            'charge_ring': {'pause_frames': 6, 'color': gold, 'radius_start': 14, 'radius_end': 4},
+            'spark_burst': {'delay_frames': 9, 'duration_frames': 8, 'frames': [22, 23], 'crop_rect': [0, 0, 32, 32],
+                            'colors': [white, gold], 'kill_colors': [white, [0, 36, 109]]},
+            'dual_popup': {'delay_frames': 9, 'offset_x': 6, 'offset_y': -12},
         })
-        compiled_reg = json.loads(additions['character_packages.json'])
-        self.assertIn('6', compiled_reg['presentations']['original:3']['battle']['trait_effects'])
+        compiled = json.loads(additions['character_packages.json'])
+        zhangfei = compiled['presentations']['zhangfei']['battle']['trait_effects']['6']
+        self.assertEqual(zhangfei['charge_ring']['color'], 0xce)
+        self.assertEqual(zhangfei['spark_burst']['source_frames'], [22, 23])
+        self.assertEqual(zhangfei['spark_burst']['normal_palette'], [0xeee, 0xce])
 
-        additions_jw, _ = run_with_trait_effects('jiangwei', {
-            '15': {
-                'weapon_recolor': {'crop_rect': [40, 14, 7, 36], 'element_palettes': {'1': [0x24e, 0x4ae]}},
-                'overlay_burst': {'kind': 'impact_tint', 'duration_frames': 8, 'palette': [0x4ae], 'frames': ['impact-01', 'impact-02']},
-            }
+        # Jiang Wei (trait 15): frames are named and element palettes are keyed by element name.
+        additions_jw, _ = run_with_performance('jiangwei', 15, {
+            'weapon_recolor': {'crop_rect': [40, 14, 7, 36], 'colors': {'fire': [[73, 109, 109], [255, 219, 0]]}},
+            'overlay_burst': {'kind': 'impact_tint', 'duration_frames': 8, 'colors': [[255, 219, 0]], 'frames': ['impact-01', 'impact-02']},
         })
-        jw_vfx = json.loads(additions_jw['character_packages.json'])['presentations']['jiangwei']['battle']['trait_effects']['15']
-        self.assertTrue(all(isinstance(fid, int) for fid in jw_vfx['overlay_burst']['frames']))
+        jiangwei = json.loads(additions_jw['character_packages.json'])['presentations']['jiangwei']['battle']['trait_effects']['15']
+        self.assertEqual(jiangwei['weapon_recolor']['element_palettes'], {'fire': [0x664, 0xce]})
+        self.assertTrue(all(isinstance(fid, int) for fid in jiangwei['overlay_burst']['frames']))
 
+        # A definition may bind any defined non-boss trait; unknown and boss-only traits are rejected.
         invalid_cases = (
-            ('liubei', {'999': {'silent': True}}, 'unknown trait ID'),
-            ('liubei', {'3': {'silent': True}}, 'not bound to character'),
-            ('zhangfei', {'6': {'combo_clip': {'frames': [[9999, 4]], 'signals': []}}}, 'unknown battle frame ID'),
-            ('zhangfei', {'6': {'combo_clip': {'frames': [[22, 0]], 'signals': []}}}, 'expected integer in 1..255'),
-            ('zhangfei', {'6': {'spark_burst': {
-                'delay_frames': 9, 'duration_frames': 8, 'source_frames': [22],
-                'crop_rect': [0, 0, 0, 10], 'normal_palette': [0xeee], 'kill_palette': [0xeee]
-            }}}, 'crop size'),
-            ('zhangfei', {'6': {'charge_ring': {'pause_frames': 6, 'color': 0xfff, 'radius_start': 14, 'radius_end': 4}}}, '12-bit MD palette word'),
-            ('kongming', {'8': {'status_icon': {'icon': 'unknown'}}}, 'unknown status icon'),
+            ('liubei', 999, {'silent': True}, 'unknown battle trait 999'),
+            ('zhangfei', 6, {'combo_clip': {'frames': [[9999, 4]], 'signals': []}}, 'unknown battle frame ID'),
+            ('zhangfei', 6, {'combo_clip': {'frames': [[22, 0]], 'signals': []}}, 'expected integer in 1..255'),
+            ('zhangfei', 6, {'spark_burst': {'delay_frames': 9, 'duration_frames': 8, 'frames': [22], 'crop_rect': [0, 0, 0, 10],
+                                             'colors': [white], 'kill_colors': [white]}}, 'crop size'),
+            ('zhangfei', 6, {'charge_ring': {'pause_frames': 6, 'color': [1, 2, 3], 'radius_start': 14, 'radius_end': 4}},
+             'not one of'),
+            ('kongming', 8, {'status_icon': {'icon': 'unknown'}}, 'unknown status icon'),
+            ('zhaoyun', 10, {'guard_leap': {'windup_frame': 20, 'approach_frames': [34], 'guard_frame': 41,
+                                            'counter_frames': [[20, 3]], 'retreat_frames': [30], 'durations_by_distance': [14, 18, 22],
+                                            'show_notice': True}}, 'invalid fields'),
+            ('machao', 13, {'dash': {'frames': 7, 'step_x': 4, 'afterimage': {'layers': 2, 'lag_frames': 2, 'alphas': [180, 120],
+                                                                               'fade_frames': 6, 'tint_rgb': [255, 255]}}},
+             'tint_rgb'),
         )
-        for char_key, payload, msg in invalid_cases:
-            with self.subTest(msg=msg):
-                with self.assertRaisesRegex(ValueError, msg):
-                    run_with_trait_effects(char_key, payload)
+        for char_key, trait_id, payload, message in invalid_cases:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    run_with_performance(char_key, trait_id, payload)
 
 
 if __name__=='__main__':unittest.main()

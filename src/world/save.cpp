@@ -205,7 +205,7 @@ void WorldSession::restoreField(const Json& value){
     reaction.restore(value.at("reaction"));
     const auto& savedOverlay=value.at("overlay");
     if(savedOverlay.is_null())overlay.reset();
-    else overlay=SceneOverlay::fromSnapshot(savedOverlay,readAsset(overlayFile(overlayKind(savedOverlay.at("kind")))));
+    else overlay=SceneOverlay::fromSnapshot(savedOverlay);
     delay=uint16_t(number("delay",65535));
     eventReady=boolean(value.at("event_ready"));
     interactionCell=uint16_t(number("interaction_cell",4095));

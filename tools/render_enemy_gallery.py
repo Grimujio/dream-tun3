@@ -6,10 +6,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from character_runtime import rgb, tile_pixel
-from enemy_art import enemy_images
+from battle_art import enemy_images
 from glyph_text import glyph_cells
-from resource_pipeline import ROOT, compiled_graphics, read_json
+from resource_pipeline import ROOT, read_json
 
 
 class EnemyGallery:
@@ -20,74 +19,34 @@ class EnemyGallery:
         name_cells = glyph_cells(battle_ui["enemy_names"], {})
         enemies_doc = read_json(source / "enemies" / "enemies.json")
         self.experience = {row["id"]: row["xp_reward"] for row in enemies_doc["enemies"]}
-        self.bosses = {row["enemy"] for row in read_json(source / "economy" / "economy.json")["first_wins"]}
+        self.bosses = {row["id"] for row in enemies_doc["enemies"] if "first_win" in row}
         self.enemies = {int(key): value for key, value in self.art["enemies"].items()}
-        self.replacements = {int(identity): image for identity, _, image in enemy_images(source, self.art["enemies"])}
+        self.images = {}
+        self.filenames = {}
+        for identity, _, filename, image in enemy_images(source, self.art["enemies"]):
+            eid = int(identity)
+            self.images[eid] = image
+            self.filenames[eid] = filename
         self.names = {}
-        self.frame_sources = {}
-        for identity, enemy in self.enemies.items():
+        for identity in self.enemies:
             cells = name_cells[identity * 3:identity * 3 + 3]
             self.names[identity] = "".join(chr(cell - 0x10000) for cell in cells if cell).strip()
-            if enemy["idle"]["frames"] and "tiles" in enemy:
-                self.frame_sources.setdefault(enemy["idle"]["frames"][0][0], enemy)
-        bank_names = {bank["file"] for bank in self.art["banks"].values()}
-        self.banks = {name: data for name, data, _ in compiled_graphics(source / "graphics") if name in bank_names}
-
-    def idle_source(self, identity):
-        enemy = self.enemies[identity]
-        frames = enemy["idle"]["frames"]
-        if not frames:
-            return None, None
-        frame = frames[0][0]
-        return frame, enemy if "tiles" in enemy else self.frame_sources.get(frame)
 
     def render(self, identity, scale=1):
-        if identity in self.replacements:
-            image = self.replacements[identity]
-            return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
-        frame, source = self.idle_source(identity)
-        if source is None:
+        image = self.images.get(identity)
+        if image is None:
             return None
-        art = self.art["frames"].get(str(frame))
-        if art is None:
-            return None
-        enemy = self.enemies[identity]
-        bank = self.banks[self.art["banks"][source["tiles"]]["file"]]
-        palette = [0] * 64
-        palette[32:42] = self.art["enemy_palette"][:10]
-        offset = 32 + source["palette_offset"]
-        palette[offset:offset + len(source["palette"])] = source["palette"]
-        width, height = enemy["width"], enemy["height"]
-        image = Image.new("RGBA", (width, height))
-        pixels = image.load()
-        for part in art["parts"]:
-            attribute = part["attribute"]
-            part_width, part_height = part["width"], part["height"]
-            palette_base = ((attribute >> 13) & 3) * 16
-            first_tile = (attribute & 2047) - source["tile_base"]
-            for y in range(part_height):
-                for x in range(part_width):
-                    sx = part_width - 1 - x if attribute & 0x800 else x
-                    sy = part_height - 1 - y if attribute & 0x1000 else y
-                    tile = first_tile + (sx // 8) * (part_height // 8) + sy // 8
-                    color = tile_pixel(bank, tile, sx & 7, sy & 7)
-                    dx, dy = part["x"] + x, part["y"] + y
-                    if color and 0 <= dx < width and 0 <= dy < height:
-                        pixels[dx, dy] = (*rgb(palette[palette_base + color]), 255)
         if scale != 1:
-            image = image.resize((width * scale, height * scale), Image.Resampling.NEAREST)
+            return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
         return image
 
     def reuse_groups(self):
         groups = defaultdict(list)
         for identity in sorted(self.enemies):
-            if identity in self.replacements:
-                continue
-            frame, source = self.idle_source(identity)
-            if source is not None:
-                signature = (frame, source["tiles"], source["tile_base"], source["palette_offset"], tuple(source["palette"]))
-                groups[signature].append(identity)
-        return [(key, ids) for key, ids in groups.items() if len(ids) > 1 and self.bosses.intersection(ids)]
+            filename = self.filenames.get(identity)
+            if filename is not None:
+                groups[filename].append(identity)
+        return [(filename, ids) for filename, ids in groups.items() if len(ids) > 1 and self.bosses.intersection(ids)]
 
     def caption(self, identity):
         suffix = " *" if identity in self.bosses else ""
@@ -131,10 +90,10 @@ def export_gallery(gallery, output, font):
 def export_duplicates(gallery, output, font):
     groups = gallery.reuse_groups()
     lines = ["# 首胜 BOSS 共用的战斗图像", "", "* 表示首胜 BOSS。", "",
-             "| 帧 | 图块 | 敌人 |", "|---|---|---|"]
-    for (frame, bank, *_), identities in groups:
+             "| 图片 | 敌人 |", "|---|---|"]
+    for filename, identities in groups:
         captions = " / ".join(gallery.caption(identity) for identity in identities)
-        lines.append(f"| {frame} | {bank} | {captions} |")
+        lines.append(f"| {filename} | {captions} |")
     (output / "duplicate-bosses.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if groups:
         draw_sheet(gallery, [identities for _, identities in groups], "Shared boss artwork",

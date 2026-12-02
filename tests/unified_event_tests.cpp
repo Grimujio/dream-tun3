@@ -56,7 +56,7 @@ int main(int argc,char** argv){try{
         check(done&&cast&&choice&&imported,"Configured mainline/task round trip did not finish");
         check(!world->sceneActors().contains("主线/actors/领军")&&!world->sceneActors().contains("主线/actors/来客"),"Linked event retained temporary cast");
         check(value(*world,"接续/到达")==unsigned(!chooseNo)&&value(*world,"回访/到达")==unsigned(!chooseNo),"Cross-package handoff skipped or repeated a module");
-        check(quantity(*world,45)==unsigned(!chooseNo),"Linked source reward changed or duplicated");
+        check(quantity(*world,9)==unsigned(!chooseNo),"Linked source reward changed or duplicated");
         check(battle==!chooseNo,"Named mainline battle trigger mismatch");
         if(!chooseNo)check(value(*world,"主线/战果")==unsigned(lose?2:1)&&value(*world,"主线/复核")==1,"Mainline battle/ready-trigger branch failed");
         const auto checkpoint=world->checkpoint();
@@ -66,7 +66,7 @@ int main(int argc,char** argv){try{
         auto restored=tt::WorldSession::fromSave(content,save);
         for(unsigned frame=0;frame<60;++frame)restored->step(tt::InputActions{});
         check(restored->canSave()&&restored->storyProgress().encode()==checkpoint.at("campaign"),"Restored linked event repeated triggers or lost progress");
-        check(quantity(*restored,45)==unsigned(!chooseNo),"Restored linked event repeated its reward");
+        check(quantity(*restored,9)==unsigned(!chooseNo),"Restored linked event repeated its reward");
     }
     const auto missing=tt::test::sourceFixtureBundle(source,output/"missing-events",definition);
     tt::fs::remove(missing/"original_events.json");

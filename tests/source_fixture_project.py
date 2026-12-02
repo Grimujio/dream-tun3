@@ -37,7 +37,6 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         resources=copy.deepcopy(resource_overrides or {})
         for name, value in resources.items():
             compiled[name]=copy.deepcopy(value)
-        compiled['original_inventory.json'].setdefault('cash_rewards', documents['original_inventory.json']['cash_rewards'])
         compiled['font_glyphs.json']=json.loads(files.get('font_glyphs.json',encode({'schema':1,'glyphs':{}})))
         compile_story_project(source, files, compiled)
         resources.update({name:compiled[name] for name in ('original_events.json','npc_scenes.json',

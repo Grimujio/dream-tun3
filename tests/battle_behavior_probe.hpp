@@ -21,7 +21,7 @@ inline Json battleState(const OriginalBattle& battle){
         {"elapsed",battle.elapsed},{"completed",battle.actionsCompleted},{"gold",battle.goldReward},{"xp",battle.xpReward},
         {"random",battle.random.snapshot()},{"sounds",battle.audioRequests},
         {"party",party},{"identities",state.characterOrder()},{"units",units},
-        {"x",state.x},{"y",state.y},{"enemy_art",state.loadEnemyArt},{"kind",state.kind},{"choice",state.choice},{"music",state.music},
+        {"x",state.x},{"y",state.y},{"kind",state.kind},{"choice",state.choice},{"music",state.music},
         {"clock",{{"periods",clock.periods},{"delays",clock.delays},{"meters",clock.meters},{"queue",clock.queueRanks},
             {"ready_ranks",clock.readyRanks},{"ally_count",clock.allyCount},{"enemy_count",clock.enemyCount},{"disabled",paused},
             {"ready",ready},{"selected",queued},{"next_queue",clock.nextQueueRank},{"next_ready",clock.nextReadyRank},

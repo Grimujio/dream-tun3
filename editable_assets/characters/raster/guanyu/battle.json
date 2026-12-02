@@ -27,8 +27,7 @@
           "wrap": true
         }
       ],
-      "name": "idle",
-      "source_frame": 14
+      "name": "idle"
     },
     "2": {
       "parts": [
@@ -73,8 +72,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 50
+      "name": "charged"
     },
     "3": {
       "parts": [
@@ -119,8 +117,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 51
+      "name": "charged"
     },
     "4": {
       "parts": [
@@ -165,8 +162,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 50
+      "name": "charged"
     },
     "5": {
       "parts": [
@@ -211,8 +207,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 51
+      "name": "charged"
     },
     "6": {
       "parts": [
@@ -257,8 +252,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 50
+      "name": "charged"
     },
     "7": {
       "parts": [
@@ -303,8 +297,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 51
+      "name": "charged"
     },
     "8": {
       "parts": [
@@ -369,8 +362,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 52
+      "name": "charged"
     },
     "9": {
       "parts": [
@@ -405,8 +397,7 @@
           "wrap": true
         }
       ],
-      "name": "charged",
-      "source_frame": 53
+      "name": "charged"
     },
     "10": {
       "parts": [
@@ -451,8 +442,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 430
+      "name": "flare"
     },
     "11": {
       "parts": [
@@ -497,8 +487,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 431
+      "name": "flare"
     },
     "12": {
       "parts": [
@@ -553,8 +542,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 432
+      "name": "flare"
     },
     "13": {
       "parts": [
@@ -639,8 +627,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 433
+      "name": "flare"
     },
     "14": {
       "parts": [
@@ -695,8 +682,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 432
+      "name": "flare"
     },
     "15": {
       "parts": [
@@ -781,8 +767,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 433
+      "name": "flare"
     },
     "16": {
       "parts": [
@@ -837,8 +822,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 432
+      "name": "flare"
     },
     "17": {
       "parts": [
@@ -923,8 +907,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 433
+      "name": "flare"
     },
     "18": {
       "parts": [
@@ -979,8 +962,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 432
+      "name": "flare"
     },
     "19": {
       "parts": [
@@ -1065,8 +1047,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 433
+      "name": "flare"
     },
     "20": {
       "parts": [
@@ -1091,8 +1072,7 @@
           "wrap": true
         }
       ],
-      "name": "flare",
-      "source_frame": 434
+      "name": "flare"
     },
     "21": {
       "parts": [
@@ -1137,8 +1117,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 50
+      "name": "attack"
     },
     "22": {
       "parts": [
@@ -1183,8 +1162,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 51
+      "name": "attack"
     },
     "23": {
       "parts": [
@@ -1229,8 +1207,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 50
+      "name": "attack"
     },
     "24": {
       "parts": [
@@ -1275,8 +1252,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 51
+      "name": "attack"
     },
     "25": {
       "parts": [
@@ -1321,8 +1297,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 50
+      "name": "attack"
     },
     "26": {
       "parts": [
@@ -1367,8 +1342,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 51
+      "name": "attack"
     },
     "27": {
       "parts": [
@@ -1433,8 +1407,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 52
+      "name": "attack"
     },
     "28": {
       "parts": [
@@ -1469,8 +1442,7 @@
           "wrap": true
         }
       ],
-      "name": "attack",
-      "source_frame": 53
+      "name": "attack"
     },
     "29": {
       "parts": [
@@ -1495,8 +1467,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 83
+      "name": "retreat"
     },
     "30": {
       "parts": [
@@ -1521,8 +1492,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 84
+      "name": "retreat"
     },
     "31": {
       "parts": [
@@ -1547,8 +1517,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 83
+      "name": "retreat"
     },
     "32": {
       "parts": [
@@ -1573,8 +1542,7 @@
           "wrap": true
         }
       ],
-      "name": "retreat",
-      "source_frame": 85
+      "name": "retreat"
     },
     "33": {
       "parts": [
@@ -1599,8 +1567,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 172
+      "name": "cast_walk"
     },
     "34": {
       "parts": [
@@ -1625,8 +1592,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 173
+      "name": "cast_walk"
     },
     "35": {
       "parts": [
@@ -1651,8 +1617,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 172
+      "name": "cast_walk"
     },
     "36": {
       "parts": [
@@ -1677,8 +1642,7 @@
           "wrap": true
         }
       ],
-      "name": "cast_walk",
-      "source_frame": 174
+      "name": "cast_walk"
     },
     "37": {
       "parts": [
@@ -1703,8 +1667,7 @@
           "wrap": true
         }
       ],
-      "name": "cast",
-      "source_frame": 192
+      "name": "cast"
     },
     "38": {
       "parts": [
@@ -1729,8 +1692,7 @@
           "wrap": true
         }
       ],
-      "name": "cast",
-      "source_frame": 193
+      "name": "cast"
     },
     "39": {
       "parts": [
@@ -1765,8 +1727,7 @@
           "wrap": true
         }
       ],
-      "name": "standing",
-      "source_frame": 229
+      "name": "standing"
     },
     "40": {
       "parts": [
@@ -1801,8 +1762,7 @@
           "wrap": true
         }
       ],
-      "name": "hurt",
-      "source_frame": 136
+      "name": "hurt"
     },
     "41": {
       "parts": [
@@ -1837,8 +1797,7 @@
           "wrap": true
         }
       ],
-      "name": "hurt",
-      "source_frame": 137
+      "name": "hurt"
     },
     "42": {
       "parts": [
@@ -1873,8 +1832,7 @@
           "wrap": true
         }
       ],
-      "name": "ko",
-      "source_frame": 149
+      "name": "ko"
     },
     "43": {
       "parts": [
@@ -1909,8 +1867,7 @@
           "wrap": true
         }
       ],
-      "name": "guard",
-      "source_frame": 30
+      "name": "guard"
     },
     "44": {
       "parts": [
@@ -1965,8 +1922,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 104
+      "name": "victory"
     },
     "45": {
       "parts": [
@@ -2011,8 +1967,7 @@
           "wrap": true
         }
       ],
-      "name": "victory",
-      "source_frame": 105
+      "name": "victory"
     },
     "46": {
       "parts": [
@@ -2047,8 +2002,7 @@
           "wrap": true
         }
       ],
-      "name": "impact",
-      "source_frame": 119
+      "name": "impact"
     },
     "47": {
       "parts": [
@@ -2093,8 +2047,7 @@
           "wrap": true
         }
       ],
-      "name": "impact",
-      "source_frame": 120
+      "name": "impact"
     },
     "48": {
       "parts": [
@@ -2119,8 +2072,7 @@
           "wrap": true
         }
       ],
-      "name": "inspection",
-      "source_frame": 346
+      "name": "inspection"
     },
     "49": {
       "parts": [
@@ -2145,8 +2097,7 @@
           "wrap": true
         }
       ],
-      "name": "inspection",
-      "source_frame": 347
+      "name": "inspection"
     },
     "50": {
       "parts": [
@@ -2211,8 +2162,7 @@
           "wrap": true
         }
       ],
-      "name": "dive",
-      "source_frame": 413
+      "name": "dive"
     },
     "51": {
       "parts": [
@@ -2247,13 +2197,11 @@
           "wrap": true
         }
       ],
-      "name": "dive",
-      "source_frame": 414
+      "name": "dive"
     }
   },
   "clips": {
     "idle": {
-      "source": 1383238,
       "frames": [
         [
           1,
@@ -2266,7 +2214,6 @@
       "blink_from": -1
     },
     "charged": {
-      "source": 1500006,
       "frames": [
         [
           2,
@@ -2307,7 +2254,6 @@
       "blink_from": -1
     },
     "flare": {
-      "source": 1504559,
       "frames": [
         [
           10,
@@ -2360,7 +2306,6 @@
       "blink_from": -1
     },
     "attack": {
-      "source": 1383372,
       "frames": [
         [
           21,
@@ -2404,7 +2349,6 @@
       "blink_from": -1
     },
     "retreat": {
-      "source": 1383549,
       "frames": [
         [
           29,
@@ -2429,7 +2373,6 @@
       "blink_from": -1
     },
     "cast_walk": {
-      "source": 1383673,
       "frames": [
         [
           33,
@@ -2454,7 +2397,6 @@
       "blink_from": -1
     },
     "cast": {
-      "source": 1435775,
       "frames": [
         [
           37,
@@ -2471,7 +2413,6 @@
       "blink_from": -1
     },
     "standing": {
-      "source": 1404166,
       "frames": [
         [
           39,
@@ -2483,7 +2424,6 @@
       "terminal": 249
     },
     "hurt": {
-      "source": 1432549,
       "frames": [
         [
           40,
@@ -2500,7 +2440,6 @@
       "blink_from": -1
     },
     "ko": {
-      "source": 1404138,
       "frames": [
         [
           42,
@@ -2513,7 +2452,6 @@
       "blink_from": -1
     },
     "guard": {
-      "source": 1400850,
       "frames": [
         [
           43,
@@ -2526,7 +2464,6 @@
       "blink_from": -1
     },
     "victory": {
-      "source": 1054201,
       "frames": [
         [
           44,
@@ -2548,22 +2485,73 @@
     "x": 12,
     "y": 32,
     "palette": [
-      750,
-      654,
-      14,
-      10,
-      115,
-      1024,
-      29700,
-      117,
-      1024,
-      30212,
-      65279,
-      119,
-      1024
+      [
+        255,
+        255,
+        36
+      ],
+      [
+        255,
+        146,
+        36
+      ],
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        182,
+        0,
+        0
+      ],
+      [
+        36,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ],
+      [
+        73,
+        0,
+        73
+      ],
+      [
+        73,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ],
+      [
+        73,
+        0,
+        109
+      ],
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        109,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ]
     ],
     "animation": {
-      "source": 1446528,
       "frames": [
         [
           46,

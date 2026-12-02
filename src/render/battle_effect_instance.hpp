@@ -16,6 +16,10 @@ public:
     bool isSummonPlayback() const {return summonActive()||effectSummonPrepared;}
     bool impactReady() const {return !skillActive();}
     unsigned skillId(bool item) const;
+    std::string effectSpriteGroup() const {
+        if(summonActive()&&!skillEffectRunning)return "summon_prelude";
+        return (effectIsItem?"item_":"skill_")+std::to_string(effectSkill);
+    }
     void cancel() noexcept;
 
 private:
@@ -35,9 +39,27 @@ private:
     Family family=Family::CureSparkles;
     Update update=nullptr;
     std::array<uint16_t,64> initialPalette;
-    std::vector<uint16_t> initialBackground;
-    std::vector<uint8_t> initialAtlas;
+    std::string initialBackgroundOverride;
     std::array<int,8> initialX,initialY;
+    struct ForegroundLayer {
+        enum class Mode { None, Image, SkyRows, Inspection };
+        Mode mode=Mode::None;
+        std::string frameKey;
+        unsigned clipLeft=0,clipRight=512;
+        bool tileRepeat=false,invertClip=false;
+        bool fillRightSolid=false;
+        std::string rightSolidKey;
+        std::array<std::string,32> rowKeys{};
+        struct InspectGlyph { unsigned x=0; std::string key; };
+        std::vector<InspectGlyph> inspectGlyphs;
+        std::vector<uint16_t> inspectTextTiles;
+        void clear(){
+            mode=Mode::None;frameKey.clear();clipLeft=0;clipRight=512;
+            tileRepeat=false;invertClip=false;fillRightSolid=false;rightSolidKey.clear();rowKeys={};
+            inspectGlyphs.clear();inspectTextTiles.clear();
+        }
+        bool active() const {return mode!=Mode::None;}
+    };
     struct Particle {
         std::string library;
         unsigned frame=0,index=0,ticks=0,delay=0;
@@ -89,7 +111,7 @@ private:
     OriginalWindowFlash windowFlash;
     OriginalLineReveal lineReveal;
     std::array<int,144> foregroundWipe{};
-    std::vector<uint16_t> foreground,effectBaseBackground;
+    ForegroundLayer fg;
     bool backgroundRepeat=false,fadeToSaved=false,rowShearActive=false;
     int foregroundVertical=0;
     std::array<int,16> backgroundColumns{};
@@ -108,8 +130,6 @@ private:
     std::vector<unsigned> summonTargets;
     std::array<uint16_t,16> preparedEffectPalette{};
     bool effectSummonPrepared=false;
-    size_t summonStreamOffset=0;
-    bool summonStreamEnded=false;
     std::array<bool,8> partyHidden{};
     std::array<bool,8> effectTint{};
     std::array<int,8> effectDepth{};
@@ -118,7 +138,7 @@ private:
     bool pulseOn=false;
     bool flickerEnabled=true;
     int effectAnchorX=0,effectAnchorY=0;
-    bool stepSummonStream(const std::string& key,unsigned tile);
+    void setForegroundImage(std::string key,unsigned clipL=0,unsigned clipR=512);
     void stepSummonPrelude(const CombatSetup& setup);
     void stepSceneEffect(const CombatSetup& setup,uint8_t raster);
     void stepParticles(const CombatSetup&,uint8_t);
@@ -127,6 +147,5 @@ private:
     void stepRecoveryOrbit(const CombatSetup&,uint8_t);
     void advanceParticles();
     void inspectPanel(const CombatSetup& setup,const Json& effect);
-    void paintForeground(const Json& tiles,unsigned x,unsigned y,unsigned width,unsigned height,unsigned attribute);
 };
 }

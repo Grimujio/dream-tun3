@@ -56,20 +56,24 @@ cmake --build --preset windows-mingw
 | [editable_assets/characters/](editable_assets/characters/) | 人物定义、成长和表现资源声明 |
 | [editable_assets/items/](editable_assets/items/) | 道具与装备定义（`items.json`）及商店货架（`shops.json`） |
 | [editable_assets/skills/](editable_assets/skills/) | 技能定义：类别、耗蓝、目标与效果 |
-| [editable_assets/enemies/](editable_assets/enemies/) | 敌人属性、AI 倾向、技能与经验、金币奖励 |
+| [editable_assets/enemies/](editable_assets/enemies/) | 敌人属性、分类、特性绑定、掉落与首次击败奖励、AI 倾向、技能与经验、金币奖励 |
 | [editable_assets/encounters/](editable_assets/encounters/) | 遭遇编队及各地图的遭遇组 |
 | [editable_assets/combat/](editable_assets/combat/) | 命中率、ATB、五行克制、回复与状态时长等战斗规则表 |
-| [特性数据表](editable_assets/documents/json/battle_traits.json) | 战斗特性定义与人物、敌人绑定 |
-| [editable_assets/economy/](editable_assets/economy/) | 锻造配方、敌人掉落与首次击败奖励 |
+| [特性数据表](editable_assets/documents/json/battle_traits.json) | 战斗特性定义；人物和敌人的绑定分别写在各自定义里 |
+| [editable_assets/economy/](editable_assets/economy/) | 锻造配方 |
 | [editable_assets/scenes/](editable_assets/scenes/)、[editable_assets/graphics/](editable_assets/graphics/)、[editable_assets/scores/](editable_assets/scores/) | 场景、图像和音乐资源 |
 | [src/](src/)、[include/tt/](include/tt/) | Windows 入口、游戏规则、界面、渲染和音频 |
 | [tools/](tools/)、[tests/](tests/) | 资源编译、打包、检查工具和测试源码 |
 
 修改编辑源后重建资源。想先检查资源输入和引用，可以运行 `python tools/resource_build.py validate`。
 
+### 精灵图片
+
+战斗和场景里的精灵（敌人、技能与道具特效、命中、战斗背景和全屏图层、场景装饰、野外精灵、门与出口、反应、宝箱、片尾画面）都是整张 PNG，放在 `editable_assets/graphics/` 下各自的目录里，由同目录的 `manifest.json` 登记位置和分块。PNG 是索引色，打开看到的就是它在游戏里静止时的颜色：0 号透明，其余编号表示“调色板的第几行第几色”，PNG 自带的调色板存着这套颜色。没有特效时画面就显示这些颜色；有特效时游戏改写调色板，画面上所有带颜色的东西一起跟着变暗、闪白或变色，所以文件里的颜色不变、画面会变。帧清单里的 `pieces` 是原始的发布分块，决定每个分块的位置和是否盖在人物之上。替换图片时保持索引编号的含义即可；新增技能或敌人时同时更新 `original_battle_art.json` 或对应的表现表，构建会拒绝缺图和多出的图。
+
 ### 扩展战斗特性
 
-特性定义与绑定集中在 [battle_traits.json](editable_assets/documents/json/battle_traits.json)（每名武将最多绑定 2 项、每名敌人最多绑定 3 项，通过 `enemy_categories` 区分普通、BOSS 与剧情特殊敌人）。调整已有效果与绑定只需修改数据表并重建资源；新增效果类型时扩展 `include/tt/rules/combat_traits.hpp`、`src/rules/combat_traits.cpp`、`src/content/combat_catalog.cpp` 与 `tools/combat_compiler.py` 即可。
+特性定义集中在 [battle_traits.json](editable_assets/documents/json/battle_traits.json)；绑定写在人物定义（`editable_assets/characters/<人物>.json` 的 `traits`）和敌人定义（`editable_assets/enemies/enemies.json` 的 `traits`）里，每名武将最多绑定 2 项、每名敌人最多绑定 3 项。调整已有效果与绑定只需修改数据表并重建资源；新增效果类型时扩展 `include/tt/rules/combat_traits.hpp`、`src/rules/combat_traits.cpp`、`src/content/combat_catalog.cpp` 与 `tools/combat_compiler.py` 即可。
 
 ## 检查与打包
 
@@ -77,6 +81,12 @@ cmake --build --preset windows-mingw
 
 ```powershell
 ctest --preset windows-mingw
+```
+
+Python 工具测试（`tests/*tool_tests.py`，覆盖资源编译器和数据表校验）不在开发构建的 CTest 里，单独运行；交付检查会在自己配置的构建里一并执行。
+
+```powershell
+python -m unittest discover -s tests -p "*tool_tests.py"
 ```
 
 准备交付时运行总检查。它会编译资源和 Windows 客户端，顺序运行 CTest，核对候选包文件与哈希，并执行隔离启动和代表性主线路线检查。

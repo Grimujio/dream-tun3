@@ -1,28 +1,36 @@
 #include "tt/original_character_catalog.hpp"
 #include "tt/original_character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/core/validated_json.hpp"
 
 namespace tt {
 namespace {
+const std::array<const char*,6> statNames{"hp","mp","strength","defense","intelligence","speed"};
 CharacterGrowthCurve decodeGrowth(const Json& raw){
     static const std::map<std::string,GrowthShape> shapes={
         {"erf",GrowthShape::Erf},{"exp",GrowthShape::Exponential},{"log",GrowthShape::Logarithm},
         {"square",GrowthShape::Square},{"arctan",GrowthShape::Arctangent},{"tanh",GrowthShape::HyperbolicTangent},
         {"root",GrowthShape::Root},{"inverse-square",GrowthShape::InverseSquare}};
     CharacterGrowthCurve result;
-    result.shape=shapes.at(raw.at("shape").get<std::string>());
+    const auto shape=shapes.find(raw.at("shape").get<std::string>());
+    if(shape==shapes.end())throw std::runtime_error("Unknown character growth shape");
+    result.shape=shape->second;
     result.middleLevel=raw.at("middle_level");
+    result.tailStartLevel=raw.at("tail_start_level");
     result.tailWidth=raw.at("tail_width");
-    const auto& one=raw.at("base_level_1");
-    const auto& fifteen=raw.at("level_15");
-    const auto& parameters=raw.at("parameters_by_stat");
-    if(one.size()!=result.stats.size()||fifteen.size()!=result.stats.size()||parameters.size()!=result.stats.size())
-        throw std::runtime_error("Unsupported character growth dimensions");
+    const auto& stats=raw.at("stats");
     for(size_t i=0;i<result.stats.size();++i){
-        const auto& row=parameters.at(i);
-        result.stats[i]={one.at(i),fifteen.at(i),row.at("initialSlope"),row.at("slopeAcceleration_1to15"),
-            row.at("slopeAt15"),row.at("T2"),row.at("T3"),row.at("k2"),row.at("k3"),row.at("tail")};
+        const auto& row=stats.at(statNames[i]);
+        CharacterStatGrowth& stat=result.stats[i];
+        stat.atLevelOne=row.at("level_1");stat.atLevelFifteen=row.at("level_15");
+        stat.initialSlope=row.at("initial_slope");stat.acceleration=row.at("slope_acceleration");
+        stat.slopeAtFifteen=row.at("slope_at_15");
+        stat.widthAfterFifteen=row.at("width_after_15");stat.widthAfterMiddle=row.at("width_after_middle");
+        stat.growthAfterFifteen=row.at("growth_after_15");stat.growthAfterMiddle=row.at("growth_after_middle");
+        stat.growthAfterTail=row.at("growth_after_tail");
     }
+    if(!result.middleLevel||result.tailStartLevel<result.middleLevel||!json_checks::positive(stats.at("hp").at("level_1"),UINT64_MAX))
+        throw std::runtime_error("Invalid character growth definition");
     return result;
 }
 OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
@@ -39,11 +47,16 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
     character.equipment=initial.at("equipment_ids").get<decltype(character.equipment)>();
     character.tactics=initial.at("tactic_slots").get<decltype(character.tactics)>();
     result.growth=decodeGrowth(raw.at("growth"));
-    for(const auto& row:entry.at("special_progression"))
+    for(const auto& row:raw.at("special_progression"))
         result.specialProgression.push_back({row.at("level_upper_bound"),row.at("skill")});
     for(const auto& row:raw.at("special_notifications"))
         result.skillNotices.push_back({row.at("level"),row.at("special_name_index")});
-    for(const auto& skill:entry.at("excluded_skills"))result.excludedSkills.push_back(skill);
+    for(const auto& skill:raw.at("excluded_skills"))result.excludedSkills.push_back(skill);
+    for(const auto& row:raw.at("traits")){
+        const auto id=json_checks::positive(row.at("id"),UINT16_MAX);
+        const auto level=json_checks::positive(row.at("min_level"),UINT64_MAX);
+        result.traits.push_back({uint16_t(id),level});
+    }
     return result;
 }
 }

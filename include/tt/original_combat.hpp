@@ -106,7 +106,6 @@ struct CombatSetup {
         return {party[0].id,party[1].id,party[2].id,party[3].id};
     }
     std::array<uint16_t,8> x{},y{};
-    std::array<bool,4> loadEnemyArt{};
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
     const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
     uint8_t kind=0,choice=0;

@@ -2,6 +2,7 @@
 import copy,json
 from character_packages import read_source
 from character_source import compile_character
+from combat_compiler import validate_traits
 
 
 def guest_declaration(root,files,documents):
@@ -12,9 +13,10 @@ def guest_declaration(root,files,documents):
     manifest=read_source(root,'characters/packages.json')
     package=copy.deepcopy(next(row for row in manifest['packages'] if row['id']==8))
     package.update(key='fixture_guest',id=42,world_actor_id=42,battle_actor_id=42)
-    package.pop('assets',None);package.pop('resources',None)
-    package['definition']['output']='characters/fixture_guest/definition.json'
-    definition,progression,excluded=compile_character(read_source(root,package['definition']['source']),package,documents['skills.json'],documents['items.json'])
+    # Rules only: the guest reuses Jiang Wei's presentation instead of declaring art of its own.
+    for owned in ('assets','battle','ui'):package.pop(owned,None)
+    definition,_,progression,excluded=compile_character(read_source(root,package['definition']),package,
+        documents['skills.json'],documents['items.json'],validate_traits(documents))
     manifest['packages'].append(package)
     entry.update(id=42,world_actor_id=42,battle_actor_id=42,
                  definition_file='characters/fixture_guest/definition.json')

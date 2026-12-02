@@ -4,283 +4,227 @@
   "files": {
     "assets/pcm/sample-00.bin": {
       "source": "assets/pcm/sample-00.wav",
-      "preview_rate": 15700,
-      "sha256": "620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-01.bin": {
       "source": "assets/pcm/sample-01.wav",
-      "preview_rate": 15700,
-      "sha256": "369acb70df90e6e61bf7c777fed6a05f52039e29922b296f232012f83e96a35a"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-02.bin": {
       "source": "assets/pcm/sample-02.wav",
-      "preview_rate": 15700,
-      "sha256": "403f60d180383c63543a24aea5677d1a10acdc19522d8cf7cae1510b096911b0"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-03.bin": {
       "source": "assets/pcm/sample-03.wav",
-      "preview_rate": 15700,
-      "sha256": "1540f82b402be4946d3721cb196b5c8c8d499855a298a29536e22f1357e17a3b"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-04.bin": {
       "source": "assets/pcm/sample-04.wav",
-      "preview_rate": 15700,
-      "sha256": "73a02a88c28bca64ba591607eaf04051547c73d70b7822e12b5df4b9e392e3a3"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-05.bin": {
       "source": "assets/pcm/sample-05.wav",
-      "preview_rate": 15700,
-      "sha256": "1e39444f5aedfa2e840793ce83d958d1cef1ac0a880e51e105a30963da8872bb"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-06.bin": {
       "source": "assets/pcm/sample-06.wav",
-      "preview_rate": 15700,
-      "sha256": "062e10c3918f4e5b8f0d713e48244807a6c4810996a4f5d5575edf1858b8108c"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-07.bin": {
       "source": "assets/pcm/sample-07.wav",
-      "preview_rate": 15700,
-      "sha256": "acb6414b2d609996366c9c5ebd03498a40fc812ffae2a2d18d88d70a6f13e44a"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-08.bin": {
       "source": "assets/pcm/sample-08.wav",
-      "preview_rate": 15700,
-      "sha256": "8f91d82eb7f73a90d71d69f4b03ee1baf08a7595c2955d38fe36c149c239361f"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-09.bin": {
       "source": "assets/pcm/sample-09.wav",
-      "preview_rate": 15700,
-      "sha256": "0619242f2beea88141e17083f4d1d03261c87deb8ec226180c6bb689698f273e"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-10.bin": {
       "source": "assets/pcm/sample-10.wav",
-      "preview_rate": 15700,
-      "sha256": "b311efb683b1ea9d5ad3b3bd00c64fcba9f7be3c91d914c7e56f3c241246a6ff"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-11.bin": {
       "source": "assets/pcm/sample-11.wav",
-      "preview_rate": 15700,
-      "sha256": "05f84c34c1ebc50a35e0848dc6e968ae0e27316f7624fc0de2cbf8c5ebb207cc"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-12.bin": {
       "source": "assets/pcm/sample-12.wav",
-      "preview_rate": 13258,
-      "sha256": "be51803432d47c03a1015e4f153e5e9dc7cabff94c286392c49159044821683d"
+      "preview_rate": 13258
     },
     "assets/pcm/sample-13.bin": {
       "source": "assets/pcm/sample-13.wav",
-      "preview_rate": 15700,
-      "sha256": "25cbcd01b87e4ce76044b322a49f0eecd7a99ae7c5843aa0f64d818c8fd2fe7e"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-14.bin": {
       "source": "assets/pcm/sample-14.wav",
-      "preview_rate": 13983,
-      "sha256": "98c9a0496435f90694a120b86836e77e81b5c1bacbab5ab4293c9c124c68f6c8"
+      "preview_rate": 13983
     },
     "assets/pcm/sample-15.bin": {
       "source": "assets/pcm/sample-15.wav",
-      "preview_rate": 15700,
-      "sha256": "d7ef419be8f45c2aed3aae6989feb4fadbaac34b8887cc0e41102d7c438a39a7"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-16.bin": {
       "source": "assets/pcm/sample-16.wav",
-      "preview_rate": 13258,
-      "sha256": "d2fb7fd1ceb8ac6bf58efaf684020eb983165048926260f8bf0d699e48ef6378"
+      "preview_rate": 13258
     },
     "assets/pcm/sample-17.bin": {
       "source": "assets/pcm/sample-17.wav",
-      "preview_rate": 13258,
-      "sha256": "c5ddeda18234af50a0edf05f4238fbcf313e2e35b6184ed7b689669e22b246ce"
+      "preview_rate": 13258
     },
     "assets/pcm/sample-18.bin": {
       "source": "assets/pcm/sample-18.wav",
-      "preview_rate": 14792,
-      "sha256": "03465533b8e53bd3df58538beacbc893cddcc6e7e41f32fb027790951caf0c25"
+      "preview_rate": 14792
     },
     "assets/pcm/sample-19.bin": {
       "source": "assets/pcm/sample-19.wav",
-      "preview_rate": 14792,
-      "sha256": "f7dcb0233a4dabad85f54d59c92801e10ca81aa1516a6e92aebdbc48b18ebd2c"
+      "preview_rate": 14792
     },
     "assets/pcm/sample-20.bin": {
       "source": "assets/pcm/sample-20.wav",
-      "preview_rate": 15700,
-      "sha256": "56680b1b81568e7973a8c08fc6fa42b4d52b4841aec1b27becca7c770e92c12e"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-21.bin": {
       "source": "assets/pcm/sample-21.wav",
-      "preview_rate": 15700,
-      "sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-22.bin": {
       "source": "assets/pcm/sample-22.wav",
-      "preview_rate": 4387,
-      "sha256": "d7358dabebb72a24308e4318543d0fc08df5119adddaa741455bb84347d5c827"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-23.bin": {
       "source": "assets/pcm/sample-23.wav",
-      "preview_rate": 4387,
-      "sha256": "6756e777395128e5702f44279c5d9ed6d879c866d7d43cd4e3a65a26527d921b"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-24.bin": {
       "source": "assets/pcm/sample-24.wav",
-      "preview_rate": 4387,
-      "sha256": "277e64acdf9088551068607ff443d0206e7de08f2e7504d8e57fde88701e1d22"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-25.bin": {
       "source": "assets/pcm/sample-25.wav",
-      "preview_rate": 4387,
-      "sha256": "c7b7141f8b1fc719b5dfc2bfd191828aa811b8626bb54975003914a481addc73"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-26.bin": {
       "source": "assets/pcm/sample-26.wav",
-      "preview_rate": 5407,
-      "sha256": "b5251788778b6e9adda611a56d7ee62ad229df773f08af9d158d948c2a074eee"
+      "preview_rate": 5407
     },
     "assets/pcm/sample-27.bin": {
       "source": "assets/pcm/sample-27.wav",
-      "preview_rate": 4387,
-      "sha256": "211b619c03266727b20964920cd3039828f282db67354df628bdc2038e27e9f9"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-28.bin": {
       "source": "assets/pcm/sample-28.wav",
-      "preview_rate": 4387,
-      "sha256": "87d49aac2de80e9f714d41573dc6b21aa84f725899886a1db0c390138f71bd6b"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-29.bin": {
       "source": "assets/pcm/sample-29.wav",
-      "preview_rate": 4387,
-      "sha256": "7f771ee64454fc8d37806fce7ae12d3218f708b7e6f6ba67d385732ed4d41d8d"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-30.bin": {
       "source": "assets/pcm/sample-30.wav",
-      "preview_rate": 4387,
-      "sha256": "666ea89b1f29478c4ceece607fe242a63d3eefff07a2d9750937ae5d6797670a"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-31.bin": {
       "source": "assets/pcm/sample-31.wav",
-      "preview_rate": 4387,
-      "sha256": "08ffaa235c483228c5421620b463d42ab45d575415591d0b11e574d34adeed59"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-32.bin": {
       "source": "assets/pcm/sample-32.wav",
-      "preview_rate": 15700,
-      "sha256": "6c6c3a30a05f4aa3e384ba98d7458f3ac5e955acdda1ff3cffa1723f3c95422e"
+      "preview_rate": 15700
     },
     "assets/pcm/sample-33.bin": {
       "source": "assets/pcm/sample-33.wav",
-      "preview_rate": 4387,
-      "sha256": "1a34d5da83b5c612525fd941bbd34c7ad87eb618600fa810ed30e5b4488e9878"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-34.bin": {
       "source": "assets/pcm/sample-34.wav",
-      "preview_rate": 4387,
-      "sha256": "e323df32b067079dba2ebeca65aa8c8450559091d39632d575f40a3c2187df09"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-35.bin": {
       "source": "assets/pcm/sample-35.wav",
-      "preview_rate": 4387,
-      "sha256": "854830fffc4b1df52ae3b764b22f5116ea41144e3128aee3ecadeff2e60b544a"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-36.bin": {
       "source": "assets/pcm/sample-36.wav",
-      "preview_rate": 4387,
-      "sha256": "9f6026ecad397e96627ee67ae4749995f0c86db4851187da65d0798dcae579b0"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-37.bin": {
       "source": "assets/pcm/sample-37.wav",
-      "preview_rate": 4387,
-      "sha256": "44b24e04a80bccc5b4cf02786b3480b6bb69f668d3fcbf94f828632060bf6bd0"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-38.bin": {
       "source": "assets/pcm/sample-38.wav",
-      "preview_rate": 4387,
-      "sha256": "712de4f82d923cf51996fe4d03c2013c74a18cd45988369622a91be388bfe5ff"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-39.bin": {
       "source": "assets/pcm/sample-39.wav",
-      "preview_rate": 8172,
-      "sha256": "439eafdc3002c484c03af4c8bc2cc5f7562ecb77b6d4a8b4a73f802b5fd69582"
+      "preview_rate": 8172
     },
     "assets/pcm/sample-40.bin": {
       "source": "assets/pcm/sample-40.wav",
-      "preview_rate": 6047,
-      "sha256": "0a151b310b498c99dfc95853f8b5f772a55b64483e6fe26c5975674be7bc3e45"
+      "preview_rate": 6047
     },
     "assets/pcm/sample-41.bin": {
       "source": "assets/pcm/sample-41.wav",
-      "preview_rate": 4387,
-      "sha256": "7d6d660a920d82452e1c32b531d6c76342bb81d289660eeffacc74714a5966e8"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-42.bin": {
       "source": "assets/pcm/sample-42.wav",
-      "preview_rate": 4387,
-      "sha256": "ee0a0c8ed0b8272efa8a09b3634ef871133d0fb4930000b1bc88160d06830826"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-43.bin": {
       "source": "assets/pcm/sample-43.wav",
-      "preview_rate": 4387,
-      "sha256": "05072e3638fef0e4b625b4c9a4f0f1e2cc83429793747a5e0f0e511011d16725"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-44.bin": {
       "source": "assets/pcm/sample-44.wav",
-      "preview_rate": 4387,
-      "sha256": "746a63ebac802f1ce579e37f5a093873f069a9b023f1c1899dbdd0a2aedc9ba8"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-45.bin": {
       "source": "assets/pcm/sample-45.wav",
-      "preview_rate": 5295,
-      "sha256": "48e6d85c751a6511417aa7de7a2ca797ae5208ff913c3d2b14a411ea53286903"
+      "preview_rate": 5295
     },
     "assets/pcm/sample-46.bin": {
       "source": "assets/pcm/sample-46.wav",
-      "preview_rate": 4387,
-      "sha256": "8f21cdb26ad14d7bc5f090f09b5e9110c4a9575a12780ba5d6bd0169d1cc837e"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-47.bin": {
       "source": "assets/pcm/sample-47.wav",
-      "preview_rate": 4387,
-      "sha256": "101e63adec7cd960f9be986240aca7dbda0e57c7cc233d8eecb5b96dde1de5ac"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-48.bin": {
       "source": "assets/pcm/sample-48.wav",
-      "preview_rate": 4387,
-      "sha256": "11bd69558fd3373719899a9ad593fd52b2ccefd17ceda113195930a830f08e63"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-49.bin": {
       "source": "assets/pcm/sample-49.wav",
-      "preview_rate": 4387,
-      "sha256": "ff6299498bfd96ab58aaa127e78388a805ac09092a0471b1d58e4d9075968a00"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-50.bin": {
       "source": "assets/pcm/sample-50.wav",
-      "preview_rate": 4387,
-      "sha256": "5431802858849385bcb96b7029ffc06fbe5a02fcfcf2c3738aedbf9d32631174"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-51.bin": {
       "source": "assets/pcm/sample-51.wav",
-      "preview_rate": 4387,
-      "sha256": "16b2186ab183b26a95a6e8c33a10e65c4d7f26a1bd34144b2f9b130916819eb6"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-52.bin": {
       "source": "assets/pcm/sample-52.wav",
-      "preview_rate": 4387,
-      "sha256": "7789e301648b4aa08edb9a27f02879268f7d1fa38be8f9e213528f30d028c2f2"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-53.bin": {
       "source": "assets/pcm/sample-53.wav",
-      "preview_rate": 4387,
-      "sha256": "68f733ab58e026962aae21da6a62baf2e91fa8c5b15faa0194fa39be950e5e67"
+      "preview_rate": 4387
     },
     "assets/pcm/sample-54.bin": {
       "source": "assets/pcm/sample-54.wav",
-      "preview_rate": 2712,
-      "sha256": "b3ef441eb3c6fa11a5902fb9b6d482c227dee652f249a5f5d4b4e7dfa31dda65"
+      "preview_rate": 2712
     },
     "assets/pcm/sample-55.bin": {
       "source": "assets/pcm/sample-55.wav",
-      "preview_rate": 2475,
-      "sha256": "b4ede3adef7d4565e37a5e51b3f4fe8018d14968bf9a348075c0845de6c1de46"
+      "preview_rate": 2475
     }
   },
   "timing": "WAV sample rate is a preview; runtime timing uses z80_clock, delay and request/priority state."

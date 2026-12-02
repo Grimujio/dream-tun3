@@ -81,7 +81,7 @@
       66
     ]
   ],
-  "schema": 2,
+  "schema": 3,
   "objects": [
     {
       "name": "map-2308-object-224-136-frame-57",
@@ -364,748 +364,348 @@
       "frame": 90
     }
   ],
-  "frames": {
-    "57": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 16864
-      }
-    ],
-    "58": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 24,
-        "height": 32,
-        "attribute": 480
-      },
-      {
-        "x": 0,
-        "y": 32,
-        "width": 24,
-        "height": 16,
-        "attribute": 492
-      },
-      {
-        "x": 24,
-        "y": 0,
-        "width": 24,
-        "height": 32,
-        "attribute": 2528
-      },
-      {
-        "x": 24,
-        "y": 32,
-        "width": 24,
-        "height": 16,
-        "attribute": 2540
-      }
-    ],
-    "59": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 480
-      }
-    ],
-    "60": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 484
-      }
-    ],
-    "61": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 24,
-        "height": 32,
-        "attribute": 488
-      },
-      {
-        "x": 0,
-        "y": 32,
-        "width": 24,
-        "height": 16,
-        "attribute": 500
-      },
-      {
-        "x": 24,
-        "y": 0,
-        "width": 24,
-        "height": 32,
-        "attribute": 2536
-      },
-      {
-        "x": 24,
-        "y": 32,
-        "width": 24,
-        "height": 16,
-        "attribute": 2548
-      }
-    ],
-    "62": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 16864
-      }
-    ],
-    "63": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 24784
-      }
-    ],
-    "64": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 24800
-      }
-    ],
-    "65": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 24816
-      }
-    ],
-    "66": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 24800
-      }
-    ],
-    "67": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 9400
-      },
-      {
-        "x": 16,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 9404
-      },
-      {
-        "x": 32,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 9408
-      },
-      {
-        "x": 48,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 9404
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 16,
-        "height": 16,
-        "attribute": 9400
-      },
-      {
-        "x": 16,
-        "y": 16,
-        "width": 16,
-        "height": 16,
-        "attribute": 9408
-      },
-      {
-        "x": 32,
-        "y": 16,
-        "width": 16,
-        "height": 16,
-        "attribute": 9404
-      },
-      {
-        "x": 48,
-        "y": 16,
-        "width": 16,
-        "height": 16,
-        "attribute": 9408
-      },
-      {
-        "x": 0,
-        "y": 32,
-        "width": 16,
-        "height": 16,
-        "attribute": 9400
-      },
-      {
-        "x": 16,
-        "y": 32,
-        "width": 16,
-        "height": 16,
-        "attribute": 9404
-      },
-      {
-        "x": 32,
-        "y": 32,
-        "width": 16,
-        "height": 16,
-        "attribute": 9408
-      },
-      {
-        "x": 48,
-        "y": 32,
-        "width": 16,
-        "height": 16,
-        "attribute": 9404
-      },
-      {
-        "x": 0,
-        "y": 48,
-        "width": 16,
-        "height": 16,
-        "attribute": 9412
-      },
-      {
-        "x": 16,
-        "y": 48,
-        "width": 16,
-        "height": 16,
-        "attribute": 9416
-      },
-      {
-        "x": 32,
-        "y": 48,
-        "width": 16,
-        "height": 16,
-        "attribute": 9420
-      },
-      {
-        "x": 48,
-        "y": 48,
-        "width": 16,
-        "height": 16,
-        "attribute": 9416
-      }
-    ],
-    "68": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 9424
-      }
-    ],
-    "71": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 9440
-      }
-    ],
-    "72": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 24,
-        "attribute": 1264
-      }
-    ],
-    "73": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 16,
-        "attribute": 8672
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 16,
-        "attribute": 8672
-      }
-    ],
-    "74": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 8680
-      }
-    ],
-    "75": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 9424
-      },
-      {
-        "x": 32,
-        "y": 0,
-        "width": 16,
-        "height": 32,
-        "attribute": 9440
-      },
-      {
-        "x": 0,
-        "y": 32,
-        "width": 32,
-        "height": 32,
-        "attribute": 9448
-      },
-      {
-        "x": 32,
-        "y": 32,
-        "width": 16,
-        "height": 32,
-        "attribute": 9464
-      }
-    ],
-    "76": [
-      {
-        "x": 8,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 17568
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 8,
-        "attribute": 17572
-      },
-      {
-        "x": 0,
-        "y": 24,
-        "width": 32,
-        "height": 8,
-        "attribute": 17576
-      }
-    ],
-    "77": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 24,
-        "height": 16,
-        "attribute": 17580
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 16,
-        "attribute": 17586
-      }
-    ],
-    "78": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 24,
-        "height": 16,
-        "attribute": 17594
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 16,
-        "attribute": 17600
-      }
-    ],
-    "79": [
-      {
-        "x": 0,
-        "y": 8,
-        "width": 32,
-        "height": 24,
-        "attribute": 17608
-      }
-    ],
-    "80": [
-      {
-        "x": 0,
-        "y": 16,
-        "width": 24,
-        "height": 8,
-        "attribute": 17620
-      }
-    ],
-    "81": [
-      {
-        "x": 8,
-        "y": 0,
-        "width": 16,
-        "height": 16,
-        "attribute": 17568
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 8,
-        "attribute": 17572
-      },
-      {
-        "x": 0,
-        "y": 24,
-        "width": 32,
-        "height": 8,
-        "attribute": 17623
-      }
-    ],
-    "82": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 17627
-      }
-    ],
-    "83": [
-      {
-        "x": 8,
-        "y": 0,
-        "width": 24,
-        "height": 16,
-        "attribute": 17643
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 16,
-        "attribute": 17649
-      }
-    ],
-    "84": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 17552
-      }
-    ],
-    "85": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 16,
-        "attribute": 16864
-      }
-    ],
-    "86": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 16,
-        "height": 8,
-        "attribute": 16864
-      },
-      {
-        "x": 0,
-        "y": 8,
-        "width": 32,
-        "height": 24,
-        "attribute": 16866
-      }
-    ],
-    "87": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 16,
-        "attribute": 480
-      },
-      {
-        "x": 0,
-        "y": 16,
-        "width": 32,
-        "height": 16,
-        "attribute": 8680
-      }
-    ],
-    "88": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 16864
-      }
-    ],
-    "89": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 16,
-        "attribute": 9408
-      }
-    ],
-    "90": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 9416
-      }
-    ],
-    "91": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 24,
-        "attribute": 9432
-      }
-    ],
-    "92": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 17636
-      }
-    ],
-    "93": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 16,
-        "attribute": 25838
-      }
-    ],
-    "94": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 24,
-        "attribute": 25826
-      }
-    ],
-    "95": [
-      {
-        "x": 0,
-        "y": 0,
-        "width": 32,
-        "height": 32,
-        "attribute": 25810
-      }
-    ],
-    "96": [
-      {
-        "x": 0,
-        "y": 8,
-        "width": 32,
-        "height": 24,
-        "attribute": 25798
-      }
-    ],
-    "97": [
-      {
-        "x": 8,
-        "y": 8,
-        "width": 16,
-        "height": 24,
-        "attribute": 25792
-      }
-    ],
-    "98": [
-      {
-        "x": 0,
-        "y": -8,
-        "width": 32,
-        "height": 32,
-        "attribute": 25056
-      }
-    ],
-    "99": [
-      {
-        "x": 0,
-        "y": -8,
-        "width": 32,
-        "height": 32,
-        "attribute": 25072
-      }
-    ]
-  },
   "banks": [
     {
-      "map": 2308,
-      "first_tile": 480,
-      "file": "assets/decorations/0632E8.bin",
-      "bytes": 512,
-      "sha256": "0fd3626a4862e8a42a539e31b01ecfa1d3384bb2815cbb8c8424527dbae340a2"
+      "name": "map-2308",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        2308
+      ]
     },
     {
-      "map": 1797,
-      "first_tile": 480,
-      "file": "assets/decorations/0634EA.bin",
-      "bytes": 576,
-      "sha256": "acdc41e6e4ff5821db4d89d430e31690ad0dd54bf4a2d186f5aa2a82d2e22891"
+      "name": "maps-1797-1799",
+      "frames": [
+        57,
+        58,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        1797,
+        1799
+      ]
     },
     {
-      "map": 3584,
-      "first_tile": 480,
-      "file": "assets/decorations/06392E.bin",
-      "bytes": 832,
-      "sha256": "8b3bd5427d957786d47d7f90172cc6a71d14dc96274c0ccda08cc7ca9c08d276"
+      "name": "map-3584",
+      "frames": [
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        73,
+        74,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        3584
+      ]
     },
     {
-      "map": 3844,
-      "first_tile": 480,
-      "file": "assets/decorations/06372C.bin",
-      "bytes": 512,
-      "sha256": "aabc4efdf003bed18a6426fb9ddb600977c8e773487eda8b3a31ded5e10a27c2"
+      "name": "map-3844",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        3844
+      ]
     },
     {
-      "map": 4355,
-      "first_tile": 208,
-      "file": "assets/decorations/063C70.bin",
-      "bytes": 1536,
-      "sha256": "93088b8d6d7323c699bed9990ca6140dcb4a108dc437a80e2ecd6250d134262d"
+      "name": "map-4355",
+      "frames": [
+        63,
+        64,
+        65,
+        66
+      ],
+      "maps": [
+        4355
+      ]
     },
     {
-      "group": 22,
-      "first_tile": 1208,
-      "file": "assets/decorations/064272.bin",
-      "bytes": 2176,
-      "sha256": "6d6fbd9bb34e3db8b08b9c866577b54db8e98f7c8bee7304ccbb8e4f6b5b08e4"
+      "name": "maps-5632-5887",
+      "frames": [
+        67,
+        68,
+        71,
+        72,
+        78,
+        79,
+        80,
+        82,
+        83,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "map_group": 22
     },
     {
-      "map": 0,
-      "first_tile": 480,
-      "file": "assets/decorations/064AF4.bin",
-      "bytes": 768,
-      "sha256": "95ae7f01992ce737b9764eb33f0d33647e5cc50ba10972a6d34863ab0d713122"
+      "name": "map-0",
+      "frames": [
+        57,
+        58,
+        59,
+        60,
+        62,
+        73,
+        74,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        0
+      ]
     },
     {
-      "map": 5891,
-      "first_tile": 480,
-      "file": "assets/decorations/064DF6.bin",
-      "bytes": 512,
-      "sha256": "b929ff1e0c26a2d91e5ad93923ec8b829b0b8ae743d1072621a28c698929dbe1"
+      "name": "map-5891",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        5891
+      ]
     },
     {
-      "map": 6146,
-      "first_tile": 1232,
-      "file": "assets/decorations/064FF8.bin",
-      "bytes": 1536,
-      "sha256": "3ae8c18033aff01adfeadd7b89b89a19b252b62773ea7a803166e99e2f33c3f7"
+      "name": "map-6146",
+      "frames": [
+        68,
+        71,
+        72,
+        75,
+        80,
+        82,
+        83,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "maps": [
+        6146
+      ]
     },
     {
-      "map": 1798,
-      "first_tile": 1168,
-      "file": "assets/decorations/0655FA.bin",
-      "bytes": 3360,
-      "sha256": "1980b34393b568c0566015118f7cd013b8dfadc195b1629f4007c9e47171c688"
+      "name": "map-1798",
+      "frames": [
+        67,
+        68,
+        71,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "maps": [
+        1798
+      ]
     },
     {
-      "map": 6913,
-      "first_tile": 480,
-      "file": "assets/decorations/06631C.bin",
-      "bytes": 256,
-      "sha256": "77244088e383528c6a2fc76cc1d732d5f7b7baec8aea3db158a833e9e8c176c8"
+      "name": "map-6913",
+      "frames": [
+        59,
+        60,
+        73,
+        85
+      ],
+      "maps": [
+        6913
+      ]
     },
     {
-      "map": 7425,
-      "first_tile": 480,
-      "file": "assets/decorations/06641E.bin",
-      "bytes": 448,
-      "sha256": "1323bd428593023c5604590d0d2356ea3dbb7e693152cd70c679398ed8dcbc11"
+      "name": "map-7425",
+      "frames": [
+        59,
+        60,
+        73,
+        85,
+        86
+      ],
+      "maps": [
+        7425
+      ]
     },
     {
-      "map": 7939,
-      "first_tile": 480,
-      "file": "assets/decorations/0665E0.bin",
-      "bytes": 512,
-      "sha256": "69ae7f4242ec9842b1cc9f10a0e1be74c79fe15721354589004c1dc5e4fa8077"
+      "name": "map-7939",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        7939
+      ]
     },
     {
-      "map": 8194,
-      "first_tile": 480,
-      "file": "assets/decorations/0667E2.bin",
-      "bytes": 512,
-      "sha256": "aecd5dc0bc36a14081559e80f6a3425d2196f0a6d1882fc110bd997c8c91dd2e"
+      "name": "map-8194",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        8194
+      ]
     },
     {
-      "map": 8456,
-      "first_tile": 480,
-      "file": "assets/decorations/0669E4.bin",
-      "bytes": 512,
-      "sha256": "dfe56de11c69bb62e3e5fa6c7a6df0bbfd503def9d937c867f9802a75bcaf06d"
+      "name": "map-8456",
+      "frames": [
+        57,
+        59,
+        60,
+        62,
+        73,
+        85,
+        86,
+        87,
+        88,
+        98
+      ],
+      "maps": [
+        8456
+      ]
     },
     {
-      "map": 1799,
-      "first_tile": 480,
-      "file": "assets/decorations/0634EA.bin",
-      "bytes": 576,
-      "sha256": "acdc41e6e4ff5821db4d89d430e31690ad0dd54bf4a2d186f5aa2a82d2e22891"
+      "name": "maps-10240-10495",
+      "frames": [
+        68,
+        71,
+        79,
+        80,
+        82,
+        89,
+        90,
+        91,
+        92,
+        94,
+        95,
+        96,
+        97
+      ],
+      "map_group": 40
     },
     {
-      "group": 40,
-      "first_tile": 1216,
-      "file": "assets/decorations/066BE6.bin",
-      "bytes": 1664,
-      "sha256": "31e8dee4ba9556bdae1f7fd6df2056fde7961f9e4d32e61547872002d7a8d5f7"
+      "name": "map-1800",
+      "frames": [
+        68,
+        71,
+        79,
+        80,
+        82,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "maps": [
+        1800
+      ]
     },
     {
-      "map": 1800,
-      "first_tile": 1216,
-      "file": "assets/decorations/067268.bin",
-      "bytes": 1728,
-      "sha256": "cd360ae7a4f2f4127736e71de12f11759fe8db21f3c563d04b6e524aa6b2b655"
-    },
-    {
-      "map": 1792,
-      "first_tile": 480,
-      "file": "assets/decorations/06792A.bin",
-      "bytes": 1024,
-      "sha256": "0d9fe5d354f168951bf87988cb64e40fe5b054379418c7eeb4f5a08b7331952c"
+      "name": "map-1792",
+      "frames": [
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        73,
+        74,
+        85,
+        86,
+        87,
+        88,
+        98,
+        99
+      ],
+      "maps": [
+        1792
+      ]
     }
   ]
 }

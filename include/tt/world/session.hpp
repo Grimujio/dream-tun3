@@ -22,6 +22,7 @@
 #include "tt/ui/treasure_model.hpp"
 #include "tt/ui/battle_interaction.hpp"
 #include "tt/render/interface_view.hpp"
+#include "tt/render/sprite_bank.hpp"
 #include "tt/story/campaign.hpp"
 
 namespace tt {
@@ -148,6 +149,10 @@ private:
     std::optional<SceneCastBackup> nativeCastBase;
     std::set<std::string> nativeCastNames;
     std::set<std::string> storyActorNames;
+    // A cast that staged the leader role stands for the party until it is released
+    // by restore_party, a scene change or the end of the event. Meanwhile the party
+    // instances leave the stage and party roles name staged actors only.
+    bool castStandsForParty=false;
     BattleSession combat;
     OriginalInventory inventory;
     LootProgress lootProgress;
@@ -213,7 +218,8 @@ private:
     SceneCamera camera;
     SceneFlash flash;
     std::optional<SceneOverlay> overlay;
-    std::vector<uint8_t> frameArt,choiceArt,reactionArt,fieldContainerArt;
+    std::vector<uint8_t> frameArt,choiceArt;
+    std::optional<SpriteBank> overlayImages,reactionImages,treasureImages;
     std::vector<uint8_t> readAsset(const std::string& name) const;
     enum class SceneLookup {Required,SavedReference};
     Scene loadScene(unsigned map,unsigned visual,SceneLookup lookup=SceneLookup::Required) const;
