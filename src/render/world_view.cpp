@@ -1,5 +1,4 @@
 #include "tt/render/world_view.hpp"
-#include <algorithm>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
@@ -34,14 +33,7 @@ std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& a
 }
 std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const WorldViewOptions& options){
     if(!options.wave.empty() && options.wave.size()!=224)throw std::runtime_error("World wave requires 224 rows");
-    Scene scene=source;
-    for(size_t i=0;i<64;++i){scene.palette.at(i*2)=uint8_t(options.palette[i]>>8);scene.palette.at(i*2+1)=uint8_t(options.palette[i]);}
-    auto pixels=scene.render(options.cameraX,options.cameraY,320,224);
-    if(!options.wave.empty())for(int y=0;y<224;++y){
-        auto row=scene.render(options.cameraX-options.wave[size_t(y)],options.cameraY+y,320,1);
-        std::copy(row.begin(),row.end(),pixels.begin()+y*320);
-    }
-    return pixels;
+    return source.render(options.cameraX,options.cameraY,320,224,&options.palette,options.wave.empty()?nullptr:&options.wave);
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                            std::vector<int>* actorDepth){

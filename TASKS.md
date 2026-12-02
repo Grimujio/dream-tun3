@@ -48,7 +48,7 @@
 
 ---
 
-### - [ ] `RND-02`：消除 `WorldView::renderBackground` 每帧整图深拷贝与 224 次单行分配
+### - [x] `RND-02`：消除 `WorldView::renderBackground` 每帧整图深拷贝与 224 次单行分配
 
 - **依赖**：无（建议在 `RND-01` 后执行）。
 - **目标**：让 `Scene::render` 原生支持可选的实时调色板覆盖与逐行水平波浪偏移，移除 `WorldView::renderBackground` 中的 `Scene scene = source;` 整图深拷贝和 224 次单行 `scene.render` 调用。

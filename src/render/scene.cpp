@@ -19,13 +19,15 @@ void Scene::load(const ResourceBundle& resources,const std::string& directory) {
         for(int j=0;j<16;++j){int tile=be16(next.blocks,size_t(block)*32+j*2)&2047;if(tile<512||size_t(tile-511)*32>next.tiles.size())throw invalid("Tile reference out of bounds");}}
     next.metadata=std::move(meta);*this=std::move(next);
 }
-std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h) const {
+std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h,const std::array<uint16_t,64>* paletteOverride,const std::vector<int>* rowOffsets) const {
     if(w<1||h<1||w>4096||h>4096)throw std::runtime_error("Invalid render dimensions");
+    if(rowOffsets&&rowOffsets->size()!=size_t(h))throw std::runtime_error("Invalid render row offsets");
     auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};
-    uint32_t colors[64];for(size_t i=0;i<64;++i){unsigned p=unsigned(be16(palette,i*2));colors[i]=(expand((p>>1)&7)<<16)|(expand((p>>5)&7)<<8)|expand((p>>9)&7);}
+    uint32_t colors[64];for(size_t i=0;i<64;++i){unsigned p=paletteOverride?unsigned((*paletteOverride)[i]):unsigned(be16(palette,i*2));colors[i]=(expand((p>>1)&7)<<16)|(expand((p>>5)&7)<<8)|expand((p>>9)&7);}
     std::vector<uint32_t> out(size_t(w)*h,colors[0]);
     for(int y=0;y<h;++y)for(int x=0;x<w;++x) {
-        int wx=cx+x,wy=cy+y;if(wx<0||wy<0||wx>=width*32||wy>=height*32)continue;
+        int wx=cx+x,wy=cy+y;if(rowOffsets)wx-=(*rowOffsets)[size_t(y)];
+        if(wx<0||wy<0||wx>=width*32||wy>=height*32)continue;
         int block=layout[size_t(wy/32)*width+wx/32];int pos=(wy%32/8)*4+wx%32/8;int word=be16(blocks,size_t(block)*32+pos*2);int tile=(word&2047)-512;
         int px=wx&7,py=wy&7;if(word&0x800)px=7-px;if(word&0x1000)py=7-py;
         int nibble=tiles[size_t(tile)*32+py*4+px/2];nibble=px&1?nibble&15:nibble>>4;
