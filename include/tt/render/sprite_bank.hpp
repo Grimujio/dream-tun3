@@ -11,9 +11,7 @@ struct SpritePart {
     int x = 0, y = 0;
     uint16_t width = 0, height = 0;
     uint32_t offset = 0;
-    uint8_t cost = 1;
     bool priority = false;
-    bool wrap = false;
 };
 // A frame is a publication list of parts; a full-screen image also declares its size.
 struct SpriteFrame {

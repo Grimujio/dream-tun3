@@ -133,9 +133,8 @@ def compile_enemy_art(source, art):
         else:
             # A hand-drawn picture: one silhouette that still occupies the original frame's sprite slots,
             # with each pixel bound to the nearest color of this enemy's palette for skill recoloring.
-            cost = entry.get('cost', 1)
-            if type(cost) is not int or not 1 <= cost <= 80 or 'x' in entry or 'y' in entry:
-                raise ValueError(f'{location}: expected a sprite slot cost of 1..80')
+            if 'x' in entry or 'y' in entry:
+                raise ValueError(f'{location}: an authored picture has no sprite anchor')
             sheet = images.sheet(folder, entry.get('file'), location)
             if sheet.mode != 'RGBA':
                 raise ValueError(f'{location}: expected an RGBA picture')
@@ -150,7 +149,7 @@ def compile_enemy_art(source, art):
                 index = min(range(1, 16), key=lambda n: sum((color[c] - palette[n][c]) ** 2 for c in range(3)))
                 return color, UNBOUND | (index << 10)
 
-            parts = [sprites.image(sheet.width, sheet.height, sample, cost=cost, wrap=True,
+            parts = [sprites.image(sheet.width, sheet.height, sample,
                                    x=(enemy['width'] - sheet.width) // 2, y=enemy['height'] - sheet.height)]
             enemy['authored'] = True
         sprites.frames[identity] = {'parts': parts}

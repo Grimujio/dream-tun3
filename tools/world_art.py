@@ -48,7 +48,7 @@ def compile_scenery(source, decorations):
         for frame, entry in frames.items():
             if not frame.isdigit():
                 raise ValueError(f'scenery bank {name}: frame ids are numbers')
-            sprites.frames[f'{name}/{frame}'] = {'parts': images.frame(sprites, folder / name, entry, f'scenery {name}/{frame}', False)}
+            sprites.frames[f'{name}/{frame}'] = {'parts': images.frame(sprites, folder / name, entry, f'scenery {name}/{frame}')}
         record = {'name': name, 'frames': sorted((int(frame) for frame in frames))}
         if 'map_group' in bank:
             record['map_group'] = bank['map_group']
@@ -85,7 +85,7 @@ def compile_field(source, field):
             if (index >= FIELD_POSES - FIELD_MIRRORED) != bool(pose.get('flip_x', False)):
                 raise ValueError(f'field art {art}: only the last {FIELD_MIRRORED} poses are mirrored')
             sprites.frames[f'{art}/{index}'] = {
-                'parts': images.frame(sprites, folder / art, pose, f'field {art}/pose {index}', False, pose.get('flip_x', False))}
+                'parts': images.frame(sprites, folder / art, pose, f'field {art}/pose {index}', pose.get('flip_x', False))}
     check_field_graphics(field, arts)
     field['sprites'] = sprites.prefix + '.json'
     return sprites.finish()
@@ -143,7 +143,7 @@ def validate_world_art(source, documents):
         for frame, entry in bank['frames'].items():
             if not frame.isdigit():
                 raise ValueError(f'scenery bank {name}: frame ids are numbers')
-            images.frame(Probe(), folder / name, entry, f'scenery {name}/{frame}', False)
+            images.frame(Probe(), folder / name, entry, f'scenery {name}/{frame}')
     folder = source / 'graphics' / 'field'
     arts = manifest(folder, 'field sprite', 'arts', 1)['arts']
     for art, entry in arts.items():
@@ -153,7 +153,7 @@ def validate_world_art(source, documents):
         for index, pose in enumerate(poses):
             if (index >= FIELD_POSES - FIELD_MIRRORED) != bool(pose.get('flip_x', False)):
                 raise ValueError(f'field art {art}: only the last {FIELD_MIRRORED} poses are mirrored')
-            images.frame(Probe(), folder / art, pose, f'field {art}/pose {index}', False, pose.get('flip_x', False))
+            images.frame(Probe(), folder / art, pose, f'field {art}/pose {index}', pose.get('flip_x', False))
     check_field_graphics(documents['original_field.json'], arts)
     folder = source / 'graphics' / 'credits'
     entries = manifest(folder, 'credits', 'images', 1)['images']

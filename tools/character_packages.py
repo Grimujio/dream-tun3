@@ -412,7 +412,7 @@ def compile_trait_status_icons(source):
         px = image.load()
         sprites.frames[key] = {
             'parts': [sprites.image(image.width, image.height, lambda x, y, p=px: (p[x, y], UNBOUND),
-                                    x=-(image.width // 2), y=-1, cost=1)]
+                                    x=-(image.width // 2), y=-1)]
         }
     return sprites.finish()
 

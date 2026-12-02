@@ -204,7 +204,6 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         }
     }
     std::stable_sort(sprites.begin(),sprites.end(),[](const Sprite& a,const Sprite& b){return a.depth>b.depth;});
-    unsigned publishedParts=0;
     auto applyTargetFlash=[&](uint32_t value,int slotIndex)->uint32_t{
         if(slotIndex<0||slotIndex>=8||!targetFlashes[size_t(slotIndex)].ticks)return value;
         const auto& tf=targetFlashes[size_t(slotIndex)];
@@ -240,12 +239,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                 }
             }
             for(const auto& part:images.frame(fkey).parts){
-                const int px=part.x,py=part.y;const bool wrap=part.wrap;
-                const unsigned sx0=uint16_t(sprite.x+px),sy0=uint16_t(sprite.y+py);
-                if(wrap&&(sx0<=0x60||sx0>=0x180||sy0<=0x60||sy0>=0x170))continue;
-                if(publishedParts>=80)break;
-                publishedParts+=part.cost;
-                const int left=wrap?int(sx0&511)-128:sprite.x+px-128,top=wrap?int(sy0&511)-128:sprite.y+py-128;
+                const int left=sprite.x+part.x-128,top=sprite.y+part.y-128;
                 for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
                     const int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;
                     const uint32_t rawRgba=images.rgba(part,x,y);

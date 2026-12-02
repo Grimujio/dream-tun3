@@ -1584,8 +1584,7 @@
    ]
   },
   "23": {
-   "file": "yuanshu.png",
-   "cost": 13
+   "file": "yuanshu.png"
   },
   "24": {
    "file": "enemy_024.png",
@@ -1693,8 +1692,7 @@
    ]
   },
   "25": {
-   "file": "lvqian.png",
-   "cost": 11
+   "file": "lvqian.png"
   },
   "26": {
    "file": "enemy_026.png",
@@ -4560,8 +4558,7 @@
    ]
   },
   "60": {
-   "file": "guosi.png",
-   "cost": 17
+   "file": "guosi.png"
   },
   "61": {
    "file": "enemy_002.png",
@@ -10010,8 +10007,7 @@
    ]
   },
   "126": {
-   "file": "biaojiang.png",
-   "cost": 14
+   "file": "biaojiang.png"
   },
   "127": {
    "file": "enemy_040.png",

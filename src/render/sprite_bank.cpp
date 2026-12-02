@@ -26,12 +26,10 @@ SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::st
             const auto width=json_checks::bounded(part.at("width"),512),height=json_checks::bounded(part.at("height"),512);
             const auto offset=json_checks::bounded(part.at("offset"),pixels->size()/4);
             if(!width||!height||offset+width*height>pixels->size()/4)throw std::runtime_error("RGBA sprite image outside bank");
-            if(!json_checks::bounded(part.at("cost"),80))throw std::runtime_error("Invalid sprite publication cost");
             part.at("x").get<int>();part.at("y").get<int>();
-            if(!part.at("priority").is_boolean()||!part.at("wrap").is_boolean())throw std::runtime_error("Invalid RGBA sprite geometry");
+            if(!part.at("priority").is_boolean())throw std::runtime_error("Invalid RGBA sprite geometry");
             parsed.parts.push_back({part.at("x").get<int>(),part.at("y").get<int>(),uint16_t(width),uint16_t(height),
-                                    uint32_t(offset),uint8_t(part.at("cost").get<unsigned>()),
-                                    part.at("priority").get<bool>(),part.at("wrap").get<bool>()});
+                                    uint32_t(offset),part.at("priority").get<bool>()});
         }
         if(frame.contains("size")){
             const auto& size=frame.at("size");

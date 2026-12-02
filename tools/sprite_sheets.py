@@ -8,8 +8,7 @@ that draws over sprites (the tile's foreground flag).
 
 A sprite frame entry is `{file, x, y, pieces}`: `x`, `y` place the image against the sprite origin
 and `pieces` are `[x, y, width, height, priority]` rectangles inside the image. The runtime
-publishes one sprite part per piece, so a publication budget and a wrap window apply per piece and
-an earlier piece wins where pieces overlap.
+publishes one sprite part per piece and an earlier piece wins where pieces overlap.
 """
 from PIL import Image
 
@@ -82,15 +81,15 @@ class Images:
             raise ValueError(f'{location}: expected an indexed image, got {sheet.mode}')
         return sheet
 
-    def pieces(self, sprites, folder, entry, location, wrap):
-        """One sprite part per piece; a wrapped piece costs one publication slot and wraps by itself."""
+    def pieces(self, sprites, folder, entry, location):
+        """One sprite part per piece."""
         try:
             pieces = entry.get('pieces')
             if not isinstance(pieces, list) or not 0 < len(pieces) <= 80:
                 raise ValueError('expected 1..80 pieces')
             sheet = self.indexed(folder, entry.get('file'), location)
             geometry = tuple(tuple(piece[:5]) for piece in pieces)
-            key = (sheet.path, geometry, wrap)
+            key = (sheet.path, geometry)
             if key in self.parts:
                 return self.parts[key]
             if any(index & OVER for index in set(sheet.indices)):
@@ -112,13 +111,13 @@ class Images:
                         return (0, 0, 0, 0), UNBOUND
                     return sheet.rgba[index], role(index)
 
-                parts.append(sprites.image(width, height, sample, x=px, y=py, priority=priority, cost=1, wrap=wrap))
+                parts.append(sprites.image(width, height, sample, x=px, y=py, priority=priority))
             self.parts[key] = parts
             return parts
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f'{location}: {error}') from None
 
-    def frame(self, sprites, folder, entry, location, wrap=True, flip_x=False):
+    def frame(self, sprites, folder, entry, location, flip_x=False):
         """A sprite frame placed at the entry anchor; optionally the whole image mirrored."""
         if 'pieces' not in entry:
             # A whole image is one part; its pixels never carry the over-sprite flag.
@@ -133,14 +132,14 @@ class Images:
                     return (0, 0, 0, 0), UNBOUND
                 return sheet.rgba[index], role(index)
 
-            parts = [sprites.image(width, sheet.height, sample, cost=1, wrap=wrap)]
+            parts = [sprites.image(width, sheet.height, sample)]
         else:
             if flip_x:
                 # A mirrored piece is the same rectangle read from the other side of the image.
                 sheet = self.indexed(folder, entry['file'], location)
                 entry = dict(entry, pieces=[[sheet.width - px - width, py, width, height, priority]
                                             for px, py, width, height, priority in entry['pieces']])
-            parts = self.pieces(sprites, folder, entry, location, wrap)
+            parts = self.pieces(sprites, folder, entry, location)
         x, y = entry.get('x', 0), entry.get('y', 0)
         if type(x) is not int or type(y) is not int:
             raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
@@ -188,7 +187,7 @@ class Probe:
     """Accepts part records without storing pixels (validation only)."""
 
     def image(self, width, height, sample, **geometry):
-        part = dict(width=width, height=height, offset=0, x=0, y=0, priority=False, cost=1, wrap=False)
+        part = dict(width=width, height=height, offset=0, x=0, y=0, priority=False)
         part.update(geometry)
         return part
 

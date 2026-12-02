@@ -33,8 +33,7 @@ class Sprites:
                     raise ValueError('An RGBA pixel is [red, green, blue, alpha]')
                 self.pixels.extend(rgba)
                 self.roles.extend(struct.pack('>H', role))
-        result = dict(width=width, height=height, offset=offset, x=0, y=0,
-                      priority=False, cost=1, wrap=False)
+        result = dict(width=width, height=height, offset=offset, x=0, y=0, priority=False)
         result.update(geometry)
         return result
 
@@ -81,8 +80,7 @@ def authored(selected, root):
             if image.size != (part['width'], part['height']):raise ValueError('Battle part size mismatch')
             parts.append(battle.image(part['width'], part['height'],
                                       lambda x,y:(image.getpixel((x,y)),UNBOUND),
-                                      x=part['x'], y=part['y'], priority=part['priority'],
-                                      cost=part['cost'], wrap=part['wrap']))
+                                      x=part['x'], y=part['y'], priority=part['priority']))
         entry = {'parts': parts}
         if frame.get('name'):entry['name'] = frame['name']
         battle.frames[str(identity)] = entry

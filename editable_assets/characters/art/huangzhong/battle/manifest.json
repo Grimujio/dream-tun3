@@ -11,9 +11,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -27,9 +25,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -43,9 +39,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -59,9 +53,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -75,9 +67,7 @@
           "y": 0,
           "width": 64,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -91,9 +81,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -107,9 +95,7 @@
           "y": 0,
           "width": 80,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -123,9 +109,7 @@
           "y": 0,
           "width": 48,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -139,9 +123,7 @@
           "y": 0,
           "width": 48,
           "height": 40,
-          "priority": false,
-          "cost": 5,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -155,9 +137,7 @@
           "y": 0,
           "width": 56,
           "height": 40,
-          "priority": false,
-          "cost": 5,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -171,9 +151,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -187,9 +165,7 @@
           "y": -8,
           "width": 72,
           "height": 48,
-          "priority": false,
-          "cost": 9,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -203,9 +179,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -219,9 +193,7 @@
           "y": -8,
           "width": 72,
           "height": 48,
-          "priority": false,
-          "cost": 9,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -235,9 +207,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -251,9 +221,7 @@
           "y": -8,
           "width": 72,
           "height": 48,
-          "priority": false,
-          "cost": 9,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -267,9 +235,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -283,9 +249,7 @@
           "y": -8,
           "width": 72,
           "height": 48,
-          "priority": false,
-          "cost": 9,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -299,9 +263,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -315,9 +277,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -331,9 +291,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -347,9 +305,7 @@
           "y": 0,
           "width": 40,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -363,9 +319,7 @@
           "y": 0,
           "width": 64,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -379,9 +333,7 @@
           "y": 0,
           "width": 72,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -395,9 +347,7 @@
           "y": 0,
           "width": 80,
           "height": 40,
-          "priority": false,
-          "cost": 6,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -411,9 +361,7 @@
           "y": 0,
           "width": 48,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -427,9 +375,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -443,9 +389,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -459,9 +403,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -475,9 +417,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -491,9 +431,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -507,9 +445,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -523,9 +459,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -539,9 +473,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -555,9 +487,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -571,9 +501,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -587,9 +515,7 @@
           "y": 16,
           "width": 48,
           "height": 24,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -603,9 +529,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -619,9 +543,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -635,9 +557,7 @@
           "y": 16,
           "width": 48,
           "height": 24,
-          "priority": false,
-          "cost": 3,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -651,9 +571,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -667,9 +585,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -683,9 +599,7 @@
           "y": 0,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -699,9 +613,7 @@
           "y": 0,
           "width": 40,
           "height": 24,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -715,9 +627,7 @@
           "y": 0,
           "width": 40,
           "height": 24,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -731,9 +641,7 @@
           "y": 0,
           "width": 40,
           "height": 24,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -747,9 +655,7 @@
           "y": -40,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -763,9 +669,7 @@
           "y": -40,
           "width": 32,
           "height": 40,
-          "priority": false,
-          "cost": 2,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -779,9 +683,7 @@
           "y": -64,
           "width": 56,
           "height": 64,
-          "priority": false,
-          "cost": 7,
-          "wrap": false
+          "priority": false
         }
       ]
     },
@@ -795,9 +697,7 @@
           "y": -40,
           "width": 48,
           "height": 40,
-          "priority": false,
-          "cost": 4,
-          "wrap": false
+          "priority": false
         }
       ]
     }
