@@ -900,26 +900,27 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     auto sample=[&](unsigned tile,unsigned x,unsigned y){if(tile>=2048)throw std::runtime_error("Battle tile outside atlas");unsigned byte=atlas.at(tile*32+y*4+x/2);return x&1?byte&15:byte>>4;};
     const bool bgOverride=!backgroundOverrideKey.empty();
     const SpriteBank& bgBank=bgOverride?*foregroundBank:*backgroundBank;
-    const Json* bgParts=&bgBank.frame(bgOverride?backgroundOverrideKey:std::to_string(activeBackgroundKind)).at("parts");
-    const Json* fgParts=nullptr;
-    const Json* fgRightParts=nullptr;
+    const std::vector<SpritePart>* bgParts=&bgBank.frame(bgOverride?backgroundOverrideKey:std::to_string(activeBackgroundKind)).parts;
+    const std::vector<SpritePart>* fgParts=nullptr;
+    const std::vector<SpritePart>* fgRightParts=nullptr;
     unsigned fgImgW=0,fgImgH=0;
     if(layer&&layer->fg.mode==EffectInstance::ForegroundLayer::Mode::Image&&!layer->fg.frameKey.empty()){
         const auto& image=foregroundBank->frame(layer->fg.frameKey);
-        fgParts=&image.at("parts");
-        fgImgW=image.at("size").at(0);fgImgH=image.at("size").at(1);
+        if(!image.width||!image.height)throw std::runtime_error("Battle foreground image has no size");
+        fgParts=&image.parts;
+        fgImgW=image.width;fgImgH=image.height;
         if(layer->fg.fillRightSolid&&!layer->fg.rightSolidKey.empty())
-            fgRightParts=&foregroundBank->frame(layer->fg.rightSolidKey).at("parts");
+            fgRightParts=&foregroundBank->frame(layer->fg.rightSolidKey).parts;
     }
     // A full-screen image is stored as cropped parts at their anchors; cells that draw over sprites
     // come first and decide, per pixel, whether the image covers sprites or yields to them.
     uint32_t layerColor=0;
-    auto layerPixel=[&](const SpriteBank& bank,const Json& parts,int x,int y,bool& over)->bool{
+    auto layerPixel=[&](const SpriteBank& bank,const std::vector<SpritePart>& parts,int x,int y,bool& over)->bool{
         for(const auto& part:parts){
-            const int lx=x-part.at("x").get<int>(),ly=y-part.at("y").get<int>();
-            if(lx<0||ly<0||lx>=int(part.at("width").get<unsigned>())||ly>=int(part.at("height").get<unsigned>()))continue;
+            const int lx=x-part.x,ly=y-part.y;
+            if(lx<0||ly<0||lx>=int(part.width)||ly>=int(part.height))continue;
             if(bank.rgba(part,lx,ly)>>24){
-                over=part.at("priority").get<bool>();
+                over=part.priority;
                 layerColor=bank.color(part,lx,ly,dynamicColors);
                 return true;
             }
@@ -954,7 +955,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                 }else if(fg.mode==EffectInstance::ForegroundLayer::Mode::SkyRows){
                     const unsigned row=ay/8;
                     if(ax<256&&row<32&&!fg.rowKeys[row].empty()
-                       &&layerPixel(*foregroundBank,foregroundBank->frame(fg.rowKeys[row]).at("parts"),int(ax&7),int(ay&7),over)){
+                       &&layerPixel(*foregroundBank,foregroundBank->frame(fg.rowKeys[row]).parts,int(ax&7),int(ay&7),over)){
                         outRgb=layerColor;
                         priority[y*256+x]=true;
                     }
@@ -970,7 +971,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                     if(ay>=8&&ay<24){
                         for(const auto& g:fg.inspectGlyphs){
                             if(ax>=g.x&&ax<g.x+8){
-                                if(layerPixel(*foregroundBank,foregroundBank->frame(g.key).at("parts"),int(ax-g.x),int(ay-8),over)){
+                                if(layerPixel(*foregroundBank,foregroundBank->frame(g.key).parts,int(ax-g.x),int(ay-8),over)){
                                     outRgb=layerColor;
                                     priority[y*256+x]=true;
                                 }
@@ -1007,7 +1008,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         int y=int(setup.y[slot])+offsetY[slot];
         if(!unit.ally&&enemyVisuals.at(unit.enemyId).authored){
             const auto& sprite=characterBanks.at(frameLibraries[slot]).frame(std::to_string(frameIds[slot]));
-            const int top=sprite.at("parts").at(0).at("y").get<int>();
+            const int top=sprite.parts.at(0).y;
             y=std::max(y,128-top);
         }
         int depth=layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(y+height));
@@ -1115,21 +1116,21 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                     }
                 }
             }
-            for(const auto& part:images.frame(fkey).at("parts")){
-                const int px=part.at("x"),py=part.at("y");const bool wrap=part.at("wrap");
+            for(const auto& part:images.frame(fkey).parts){
+                const int px=part.x,py=part.y;const bool wrap=part.wrap;
                 const unsigned sx0=uint16_t(sprite.x+px),sy0=uint16_t(sprite.y+py);
                 if(wrap&&(sx0<=0x60||sx0>=0x180||sy0<=0x60||sy0>=0x170))continue;
                 if(publishedParts>=80)break;
-                publishedParts+=part.at("cost").get<unsigned>();
+                publishedParts+=part.cost;
                 const int left=wrap?int(sx0&511)-128:sprite.x+px-128,top=wrap?int(sy0&511)-128:sprite.y+py-128;
-                for(unsigned y=0;y<part.at("height").get<unsigned>();++y)for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
+                for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
                     const int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;
                     const uint32_t rawRgba=images.rgba(part,x,y);
                     const unsigned alpha=rawRgba>>24;
                     if(!alpha)continue;
                     const unsigned at=unsigned(dy)*256+unsigned(dx);if(occupied[at])continue;
                     if(!sprite.isAfterimage)occupied[at]=true;
-                    if(priority[at]&&!part.at("priority").get<bool>())continue;
+                    if(priority[at]&&!part.priority)continue;
                     uint32_t value=images.color(part,x,y,colors);
                     if(weaponRecolor&&weaponRect&&value!=0){
                         const auto& rect=*weaponRect;
@@ -1263,10 +1264,10 @@ void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const 
             if(!s.library.empty()&&!s.frames.empty()&&characterBanks.count(s.library)){
                 const auto& images=characterBanks.at(s.library);
                 const unsigned fid=s.frames.at(std::min<size_t>(s.frames.size()-1,item.age*s.frames.size()/dur));
-                for(const auto& part:images.frame(std::to_string(fid)).at("parts")){
-                    const int left=cx+part.at("x").get<int>(),top=cy+part.at("y").get<int>();
-                    for(unsigned y=0;y<part.at("height").get<unsigned>();++y)
-                        for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
+                for(const auto& part:images.frame(std::to_string(fid)).parts){
+                    const int left=cx+part.x,top=cy+part.y;
+                    for(unsigned y=0;y<part.height;++y)
+                        for(unsigned x=0;x<part.width;++x){
                             const unsigned a=images.rgba(part,x,y)>>24;
                             if(!a)continue;
                             plot(left+int(x),top+int(y),c1,a);

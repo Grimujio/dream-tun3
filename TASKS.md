@@ -75,7 +75,7 @@
 
 ---
 
-### - [ ] `RND-03`：`SpriteBank` 预解析 POD 分块结构，消除渲染热路径 JSON 查找
+### - [x] `RND-03`：`SpriteBank` 预解析 POD 分块结构，消除渲染热路径 JSON 查找
 
 - **依赖**：`RND-01`。
 - **目标**：在 `SpriteBank` 构造时一次性解析 `frames` 与 `parts` 为紧凑的 C++ POD 结构，渲染热路径彻底脱离 `nlohmann::json`。

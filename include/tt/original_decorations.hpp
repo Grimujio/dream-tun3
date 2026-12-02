@@ -38,7 +38,7 @@ public:
     void requireFrames(unsigned map,unsigned first,unsigned last) const;
     const SpriteBank& images() const {return *sprites;}
     // Image parts of a scenery frame on a map, in publication order: the last part draws first.
-    const Json& parts(unsigned map,unsigned frame) const;
+    const std::vector<SpritePart>& parts(unsigned map,unsigned frame) const;
 private:
     std::optional<SpriteBank> sprites;
     struct Bank { std::string name; std::vector<unsigned> maps; std::optional<unsigned> group; std::vector<unsigned> frames; };

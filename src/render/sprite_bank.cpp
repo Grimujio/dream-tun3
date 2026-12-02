@@ -14,8 +14,10 @@ SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::st
     };
     pixels=read(definition->at("pixels"));bindings=read(definition->at("bindings"));
     if(pixels->size()%4||bindings->size()!=pixels->size()/2)throw std::runtime_error("RGBA sprite binding size mismatch");
-    for(const auto& frame:definition->at("frames")){
+    for(const auto& entry:definition->at("frames").items()){
+        const auto& frame=entry.value();
         const auto& parts=frame.at("parts");if(!parts.is_array()||parts.empty()||parts.size()>80)throw std::runtime_error("Invalid RGBA sprite parts");
+        SpriteFrame parsed;
         for(const auto& part:parts){
             const auto width=json_checks::bounded(part.at("width"),512),height=json_checks::bounded(part.at("height"),512);
             const auto offset=json_checks::bounded(part.at("offset"),pixels->size()/4);
@@ -23,19 +25,30 @@ SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::st
             if(!json_checks::bounded(part.at("cost"),80))throw std::runtime_error("Invalid sprite publication cost");
             part.at("x").get<int>();part.at("y").get<int>();
             if(!part.at("priority").is_boolean()||!part.at("wrap").is_boolean())throw std::runtime_error("Invalid RGBA sprite geometry");
+            parsed.parts.push_back({part.at("x").get<int>(),part.at("y").get<int>(),uint16_t(width),uint16_t(height),
+                                    uint32_t(offset),uint8_t(part.at("cost").get<unsigned>()),
+                                    part.at("priority").get<bool>(),part.at("wrap").get<bool>()});
         }
+        if(frame.contains("size")){
+            const auto& size=frame.at("size");
+            if(!size.is_array()||size.size()!=2)throw std::runtime_error("Invalid RGBA sprite size");
+            parsed.width=uint16_t(json_checks::bounded(size.at(0),65535));
+            parsed.height=uint16_t(json_checks::bounded(size.at(1),65535));
+            if(!parsed.width||!parsed.height)throw std::runtime_error("Invalid RGBA sprite size");
+        }
+        parsedFrames.emplace(entry.key(),std::move(parsed));
     }
 }
-uint32_t SpriteBank::rgba(const Json& part,unsigned x,unsigned y)const{
-    const size_t at=(part.at("offset").get<size_t>()+y*part.at("width").get<unsigned>()+x)*4;
+uint32_t SpriteBank::rgba(const SpritePart& part,unsigned x,unsigned y)const{
+    const size_t at=(size_t(part.offset)+y*part.width+x)*4;
     const auto channel=[&](size_t offset){return uint32_t(uint8_t(pixels->at(at+offset)));};
     return (channel(3)<<24)|(channel(0)<<16)|(channel(1)<<8)|channel(2);
 }
-uint16_t SpriteBank::binding(const Json& part,unsigned x,unsigned y)const{
-    const size_t at=(part.at("offset").get<size_t>()+y*part.at("width").get<unsigned>()+x)*2;
+uint16_t SpriteBank::binding(const SpritePart& part,unsigned x,unsigned y)const{
+    const size_t at=(size_t(part.offset)+y*part.width+x)*2;
     return uint16_t((unsigned(uint8_t(bindings->at(at)))<<8)|uint8_t(bindings->at(at+1)));
 }
-uint32_t SpriteBank::color(const Json& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
+uint32_t SpriteBank::color(const SpritePart& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
     auto value=rgba(part,x,y);const unsigned role=binding(part,x,y)&1023;
     if(role<dynamic.size())return dynamic[role];
     if(!brightness)return value&0xffffff;

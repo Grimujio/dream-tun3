@@ -120,12 +120,12 @@ const Json& OriginalDecorations::object(const std::string& name) const {
 void OriginalDecorations::requireFrames(unsigned map,unsigned first,unsigned last) const {
     for(unsigned frame=first;frame<=last;++frame)parts(map,frame);
 }
-const Json& OriginalDecorations::parts(unsigned map,unsigned frame) const {
+const std::vector<SpritePart>& OriginalDecorations::parts(unsigned map,unsigned frame) const {
     for(const auto& bank:banks){
         const bool here=bank.group?*bank.group==map/256:std::find(bank.maps.begin(),bank.maps.end(),map)!=bank.maps.end();
         if(!here)continue;
         if(std::find(bank.frames.begin(),bank.frames.end(),frame)==bank.frames.end())break;
-        return sprites->frame(bank.name+"/"+std::to_string(frame)).at("parts");
+        return sprites->frame(bank.name+"/"+std::to_string(frame)).parts;
     }
     throw std::runtime_error("Scenery sprite has no image on this map");
 }

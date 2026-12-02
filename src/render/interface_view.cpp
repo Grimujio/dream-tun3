@@ -62,10 +62,10 @@ void panelUtf8Wrapped(const Content& content,std::vector<uint32_t>& pixels,const
     }
 }
 void characterSprite(std::vector<uint32_t>& out,const SpriteBank& images,const std::string& frame,int left,int top,const std::vector<bool>* foreground=nullptr){
-    for(const auto& part:images.frame(frame).at("parts"))for(unsigned y=0;y<part.at("height").get<unsigned>();++y)for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
-        const int dx=left+part.at("x").get<int>()+int(x),dy=top+part.at("y").get<int>()+int(y);
+    for(const auto& part:images.frame(frame).parts)for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
+        const int dx=left+part.x+int(x),dy=top+part.y+int(y);
         if(dx<0||dx>=256||dy<0||dy>=224)continue;
-        if(foreground&&foreground->at(dy*256+dx)&&!part.at("priority").get<bool>())continue;
+        if(foreground&&foreground->at(dy*256+dx)&&!part.priority)continue;
         const auto pixel=images.rgba(part,x,y);
         if(pixel>>24){auto& target=out[dy*320+dx+32];target=SpriteBank::blend(target,pixel,pixel>>24);}
     }

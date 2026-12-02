@@ -71,11 +71,11 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         const unsigned paletteStart=layout?layout->at("palette").get<unsigned>()*16:0;
         const unsigned paletteCount=layout?16:64;
         for(unsigned index=0;index<paletteCount;++index)colors.push_back(rgb(options.palette.at(paletteStart+index)));
-        for(const auto& part:images.frame(std::to_string(pose)).at("parts")){
-            const int left=int(actor.position.x)-options.cameraX+part.at("x").get<int>()+(layout?layout->at("x").get<int>():0);
-            const int top=int(actor.position.y)-options.cameraY+part.at("y").get<int>()+(layout?layout->at("y").get<int>():0);
-            const auto width=part.at("width").get<unsigned>(),height=part.at("height").get<unsigned>();
-            const bool front=layout?layout->at("priority").get<bool>():part.at("priority").get<bool>();
+        for(const auto& part:images.frame(std::to_string(pose)).parts){
+            const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->at("x").get<int>():0);
+            const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->at("y").get<int>():0);
+            const auto width=unsigned(part.width),height=unsigned(part.height);
+            const bool front=layout?layout->at("priority").get<bool>():part.priority;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
                 const int px=left+int(x),py=top+int(y);
                 const unsigned sx=layout&&layout->at("flip_x").get<bool>()?width-1-x:x;

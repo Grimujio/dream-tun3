@@ -25,11 +25,11 @@ std::vector<uint32_t> WorldSession::render(){
     auto priority=[&](int x,int y){int wx=x+camera.x(),wy=y+camera.y();if(fieldWave.active()&&y>=0&&y<224)wx-=waveLines[size_t(y)];if(wx<0||wy<0||wx>=scene.width*32||wy>=scene.height*32)return false;unsigned block=scene.layout.at(size_t(wy/32)*scene.width+wx/32),part=(wy%32/8)*4+wx%32/8;unsigned attr=unsigned(be16(scene.blocks,block*32+part*2));if(!(attr&0x8000))return false;unsigned tile=(attr&2047)-512,px=wx&7,py=wy&7;if(attr&0x800)px=7-px;if(attr&0x1000)py=7-py;unsigned value=scene.tiles.at(tile*32+py*4+px/2);return ((px&1)?value&15:value>>4)!=0;};
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the
     // earlier part covers the later; a part without the over-sprite flag yields to foreground map cells.
-    auto drawImage=[&](const SpriteBank& images,const Json& parts,int originX,int originY){
+    auto drawImage=[&](const SpriteBank& images,const std::vector<SpritePart>& parts,int originX,int originY){
         for(auto part=parts.rbegin();part!=parts.rend();++part){
-            const int left=originX+part->at("x").get<int>(),top=originY+part->at("y").get<int>();
-            const unsigned width=part->at("width"),height=part->at("height");
-            const bool over=part->at("priority").get<bool>();
+            const int left=originX+part->x,top=originY+part->y;
+            const unsigned width=part->width,height=part->height;
+            const bool over=part->priority;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
                 const int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;
                 if(!(images.rgba(*part,x,y)>>24))continue;
@@ -37,7 +37,7 @@ std::vector<uint32_t> WorldSession::render(){
             }
         }
     };
-    if(overlay)drawImage(*overlayImages,overlayImages->frame(overlay->image()).at("parts"),overlay->x()-int(camera.x()),overlay->y()-int(camera.y()));
+    if(overlay)drawImage(*overlayImages,overlayImages->frame(overlay->image()).parts,overlay->x()-int(camera.x()),overlay->y()-int(camera.y()));
     const auto fixed=decorations.commands(mapId,camera.x(),camera.y(),visibleSceneObjects);
     auto drawScenery=[&](const std::array<int,3>& command){
         drawImage(decorations.images(),decorations.parts(mapId,unsigned(command[2])),command[0]-128,command[1]-128);
@@ -57,9 +57,9 @@ std::vector<uint32_t> WorldSession::render(){
             // The image's top edge sits four pixels above the cell it occupies.
             if(left>=320||top-4>=224||left+32<=0||top-4+32<=0)continue;
             const auto& container=*treasureImages;
-            for(const auto& part:container.frame(treasure.collected?"open":"closed").at("parts")){
-                for(unsigned y=0;y<part.at("height").get<unsigned>();++y)for(unsigned x=0;x<part.at("width").get<unsigned>();++x){
-                    const int px=left+part.at("x").get<int>()+int(x),py=top+part.at("y").get<int>()+int(y);
+            for(const auto& part:container.frame(treasure.collected?"open":"closed").parts){
+                for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
+                    const int px=left+part.x+int(x),py=top+part.y+int(y);
                     if(px<0||py<0||px>=320||py>=224)continue;
                     if(actorDepth){
                         const int depth=(*actorDepth)[size_t(py)*320+px];
@@ -80,7 +80,7 @@ std::vector<uint32_t> WorldSession::render(){
     if(hasTreasures)drawTreasures(&actorDepth);
     const auto reactionCommands=reaction.commands();
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it)
-        drawImage(*reactionImages,reactionImages->frame(std::to_string(unsigned((*it)[2]))).at("parts"),(*it)[0],(*it)[1]);
+        drawImage(*reactionImages,reactionImages->frame(std::to_string(unsigned((*it)[2]))).parts,(*it)[0],(*it)[1]);
     const auto fallingCommands=falling.commands();
     for(auto command=fallingCommands.rbegin();command!=fallingCommands.rend();++command)drawScenery(*command);
     if(talking()){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}

@@ -35,7 +35,7 @@ public:
     void restore(const Json& state,unsigned map);
     const SpriteBank& images() const {return *sprites;}
     // Image parts of a pose drawn from one of the three banks of the loaded map.
-    const Json& parts(unsigned bank,unsigned pose) const;
+    const std::vector<SpritePart>& parts(unsigned bank,unsigned pose) const;
 private:
     std::optional<size_t> contactedActor;
     std::optional<SpriteBank> sprites;

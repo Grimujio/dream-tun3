@@ -126,9 +126,9 @@ unsigned OriginalField::pose(uint32_t animationFrame,const FieldActor& a) const 
     const uint64_t ticks=animation.value("frame_ticks",uint64_t(1));
     return cycle.at((animationFrame/ticks)%cycle.size());
 }
-const Json& OriginalField::parts(unsigned bank,unsigned pose) const {
+const std::vector<SpritePart>& OriginalField::parts(unsigned bank,unsigned pose) const {
     if(bank>=arts.size()||arts[bank].empty())throw std::runtime_error("Field sprite bank has no art on this map");
-    return sprites->frame(arts[bank]+"/"+std::to_string(pose)).at("parts");
+    return sprites->frame(arts[bank]+"/"+std::to_string(pose)).parts;
 }
 void OriginalField::step(const FieldContext& c){
     if(!c.terrain||!c.terrain->valid()||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");

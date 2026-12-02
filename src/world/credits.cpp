@@ -49,9 +49,9 @@ std::vector<uint32_t> OriginalCredits::render() const {
     std::fill(pixels.begin(),pixels.end(),color(0));
     std::vector<uint32_t> colors(64);for(unsigned i=0;i<64;++i)colors[i]=color(i);
     auto draw=[&](const std::string& image){
-        for(const auto& part:sprites->frame(image).at("parts")){
-            const unsigned width=part.at("width"),height=part.at("height");
-            const int left=part.at("x"),top=part.at("y");
+        for(const auto& part:sprites->frame(image).parts){
+            const unsigned width=part.width,height=part.height;
+            const int left=part.x,top=part.y;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
                 const int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;
                 if(sprites->rgba(part,x,y)>>24)pixels[size_t(py)*320+size_t(px)]=sprites->color(part,x,y,colors);
