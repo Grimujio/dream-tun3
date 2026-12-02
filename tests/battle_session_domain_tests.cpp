@@ -2,6 +2,7 @@
 #include "tt/characters/character_record.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/ui/battle_interaction.hpp"
+#include "tt/ui/battle_hud_model.hpp"
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -78,7 +79,8 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
         if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
             healed=true;
             check(runtime.state.units[0].mp==hero.mp-healCost,"Healing did not spend MP from the active unit");
-            check(tt::InterfaceView(content).battle(runtime,{},false).size()==320*224,"Battle with updated HP/MP did not render");
+            auto background=runtime.render();
+            check(tt::InterfaceView(content).battle(tt::buildBattleHud(runtime,{}),background,false).size()==320*224,"Battle with updated HP/MP did not render");
         }
     }
     check(cast,"Resource fixture did not submit healing");
@@ -267,7 +269,8 @@ void criticalAttackNotice(const tt::Content& content,bool enemy,const tt::fs::pa
         view.emplace(content);
     }
     const auto capture=[&](std::ostream& file){
-        for(auto pixel:view->battle(battle,{}))for(unsigned shift:{16u,8u,0u})file.put(char(pixel>>shift));
+        auto background=battle.render();
+        for(auto pixel:view->battle(tt::buildBattleHud(battle,{}),background))for(unsigned shift:{16u,8u,0u})file.put(char(pixel>>shift));
         check(bool(file),"Could not write the critical attack capture");
     };
     const auto advance=[&]{

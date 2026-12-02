@@ -637,22 +637,21 @@ void InterfaceView::treasure(const TreasurePresentation& presentation,std::vecto
     if((treasure.stage==TreasureStage::Recipient)){panel(a.at("selection"),6,10,136,64);for(unsigned i=0;i<4;++i){unsigned id=presentation.recipientSprites[i];if(imagesForWorld(id))text(uiForWorld(id).at("name_glyphs"),144,72+i*16,2);}for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,p=cursor.at(tile*32+(y%8)*4+(x%8)/2);p=x&1?p&15:p>>4;if(p)out[(72+treasure.recipient*16+y)*320+128+((presentation.frame&15)>7?4:0)+x]=v.palette[32+p];}}
 }
 
-std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const BattleMenuState& menu,bool withCursors)const{
+std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
     const auto& definitions=*this->assets->definitions;
-    auto out=runtime.render();Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("battle");const auto& state=runtime.state;
-    std::copy_n(runtime.view.tileAtlas().begin(),v.tiles.size(),v.tiles.begin());
-    for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(runtime.view.colors()[i]);
+    Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("battle");
+    std::copy_n(hud.atlas->begin(),v.tiles.size(),v.tiles.begin());
+    for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb((*hud.palette)[i]);
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
-    const auto& ui=runtime.menuPresentation;
-    auto ready=runtime.readyAllies();
+    const auto& ui=hud.menu;
     const auto includesPanel=[&](OriginalBattlePanel panel){
         return ui.panel==panel||(ui.busy()&&(ui.from==panel||ui.to==panel));
     };
     const bool commands=includesPanel(OriginalBattlePanel::Command);
     const bool listing=includesPanel(OriginalBattlePanel::List);
     Json enemy=a.at("enemy_window"),command=a.at("command_window"),right=a.at("party_window"),compact=a.at("compact_window");
-    for(unsigned i=0;i<state.clock.allyCount;++i){const auto& c=state.party[i];const auto& unit=state.units[i];
-        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=!ready.empty()&&menu.actor==i?2:9;const auto* presentation=assets->characterResources->forCharacter(c.id);
+    for(unsigned i=0;i<hud.allies.size();++i){const auto& c=hud.allies[i];
+        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=c.ready?2:9;const auto* presentation=assets->characterResources->forCharacter(c.characterId);
             if(!presentation)throw std::runtime_error("Missing battle character resource");
             v.glyph(presentation->at("ui").at("name_glyphs").at(j),tile,ink,presentation->at("ui").at("battle_name_background"));}
 
@@ -673,32 +672,31 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
                 if(!level)compact.at(simple+width-1-j)=base+digit;
             }
         };
-        number(unit.hp,combat_arithmetic::percent(c.maxHp,30),a.at("number_offsets"),i*2,false);
-        number(unit.mp,combat_arithmetic::percent(c.maxMp,30),a.at("number_offsets"),8+i*2,false);
+        number(c.hp,combat_arithmetic::percent(c.maxHp,30),a.at("number_offsets"),i*2,false);
+        number(c.mp,combat_arithmetic::percent(c.maxMp,30),a.at("number_offsets"),8+i*2,false);
         number(c.level,0,a.at("level_offsets"),i*2,true);
-        for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:state.clock.meters[i];Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
+        for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:c.meter;Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
     }
     if(commands){
-        const auto options=runtime.availableCommands(menu.actor);
         for(unsigned i=0;i<battleCommandGrid.size();++i){
-            const bool enabled=options.allows(battleCommandGrid[i]);
+            const bool enabled=hud.commandEnabled[i];
             for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);
         }
     }
-    struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; };
+    struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; uint64_t hp=0,maxHp=0,meter=0; };
     std::vector<EnemyBarRow> enemyBarRows;
     for(unsigned r=1;r<9;++r)for(unsigned c=0;c<9;++c)enemy.at(r*9+c)=0x103;
-    {unsigned packed=0;for(unsigned i=4;i<4u+state.clock.enemyCount;++i){unsigned id=state.units[i].enemyId;if(!id||!state.units[i].active||state.units[i].outOfFight())continue;
+    {unsigned packed=0;for(const auto& enemy:hud.enemies){
             std::vector<unsigned> glyphs;
-            for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(id*3+j);if(!glyph||glyph==0x13000u||glyph==0x10020u)continue;glyphs.push_back(glyph);}
-            enemyBarRows.push_back({packed,i,std::move(glyphs)});
+            for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(enemy.enemyId*3+j);if(!glyph||glyph==0x13000u||glyph==0x10020u)continue;glyphs.push_back(glyph);}
+            enemyBarRows.push_back({packed,enemy.slot,std::move(glyphs),enemy.hp,enemy.maxHp,enemy.meter});
             ++packed;}}
     v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
     if(listing){
-        const auto& ids=menu.listIds;
-        const auto& costs=menu.listValues;
+        const auto& ids=hud.listIds;
+        const auto& costs=hud.listValues;
         const auto& display=ui.displayedList;
         v.map(compact,9,9,0,18);v.map(a.at("list_window"),22,9,10,18);listPlain=v.front;
         if(ui.listTextReady){
@@ -712,7 +710,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
         }
         listPlane=v.front;
         std::fill(v.tiles.begin()+0x184*32,v.tiles.begin()+0x1fc*32,0xbb);const auto& digits=a.at("list_digits").get_ref<const std::string&>();
-        for(unsigned logical=0;logical<6;++logical){unsigned row=(logical+ui.ring*2)%6;int entry=display.rows[logical];if(entry<0||unsigned(entry)>=ids.size())continue;unsigned id=ids[unsigned(entry)];const auto& glyphs=(menu.command==BattleCommandKind::Item?this->assets->itemNames:this->assets->skillNames).at(id);for(unsigned j=0;j<4;++j)font(glyphs.at(j),0x184+row*16+j*4,2);unsigned value=costs[unsigned(entry)];if(value)for(unsigned j=0;j<2;++j){unsigned digit=j?value%10:value/10;for(unsigned k=0;k<64;++k)v.tiles[(0x1e4+row*4+j*2)*32+k]=uint8_t(std::stoul(digits.substr(digit*128+k*2,2),nullptr,16));}}
+        for(unsigned logical=0;logical<6;++logical){unsigned row=(logical+ui.ring*2)%6;int entry=display.rows[logical];if(entry<0||unsigned(entry)>=ids.size())continue;unsigned id=ids[unsigned(entry)];const auto& glyphs=(hud.command==BattleCommandKind::Item?this->assets->itemNames:this->assets->skillNames).at(id);for(unsigned j=0;j<4;++j)font(glyphs.at(j),0x184+row*16+j*4,2);unsigned value=costs[unsigned(entry)];if(value)for(unsigned j=0;j<2;++j){unsigned digit=j?value%10:value/10;for(unsigned k=0;k<64;++k)v.tiles[(0x1e4+row*4+j*2)*32+k]=uint8_t(std::stoul(digits.substr(digit*128+k*2,2),nullptr,16));}}
     }
     auto panel=[&](OriginalBattlePanel kind,bool plain)->const std::array<uint16_t,1024>&{return kind==OriginalBattlePanel::Enemy?enemyPlane:kind==OriginalBattlePanel::Command?commandPlane:plain?listPlain:listPlane;};
     if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
@@ -781,12 +779,11 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
                     }
                 }
             }
-            const auto& unit=state.units[row.slot];
-            const uint64_t maxHp=unit.maxHp?unit.maxHp:runtime.rules.enemy(unit.enemyId).hp;
-            const uint32_t hpInk=(maxHp&&unit.hp<=combat_arithmetic::percent(maxHp,30))?0xffd060:cBorder;
-            drawMiniHp(unit.hp,barLeft,barRight,y0+1,hpInk);
+            const uint64_t maxHp=row.maxHp;
+            const uint32_t hpInk=(maxHp&&row.hp<=combat_arithmetic::percent(maxHp,30))?0xffd060:cBorder;
+            drawMiniHp(row.hp,barLeft,barRight,y0+1,hpInk);
             const int barTop=y0+8;
-            const unsigned value=state.clock.meters[row.slot];
+            const unsigned value=row.meter;
             const bool full=value>=33;
             const int fillW=full?innerW:int((value*unsigned(innerW))/33u);
             for(int py=0;py<7;++py){
@@ -815,24 +812,24 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
         }
     }
     if(!withCursors)return out;
-    auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,runtime.view.tileAtlas(),tile*32,x,y,16,16,0,true,flip);};
+    auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,*hud.atlas,tile*32,x,y,16,16,0,true,flip);};
     // Target selection retains a static copy of the command/list cursor
     // (10402A/1042BC/1046B8), while the active cursor has its own clock.
-    const bool commandCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&menu.stage!=BattleMenuStage::Ready)||
+    const bool commandCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&hud.stage!=BattleMenuStage::Ready)||
         (ui.busy()&&ui.to==OriginalBattlePanel::List&&!ui.completing())||
         (ui.completing()&&ui.to==OriginalBattlePanel::Command&&ui.from!=OriginalBattlePanel::List)||
         ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
-    const bool listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&menu.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
-    const bool pendingTarget=menu.stage==BattleMenuStage::Target&&!runtime.targetMenuInitialized;
-    if(commandCursor){unsigned index=battleCommandGridIndex(menu.command);const bool animate=menu.stage==BattleMenuStage::Command||pendingTarget||(ui.busy()&&ui.to==OriginalBattlePanel::List);cursor(0x7c8,a.at("command_xy").at(index*2).get<int>()-128,a.at("command_xy").at(index*2+1).get<int>()-128-(animate&&runtime.menuCursor.alternate?2:0));}
+    const bool listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&hud.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
+    const bool pendingTarget=hud.stage==BattleMenuStage::Target&&!hud.targetMenuInitialized;
+    if(commandCursor){unsigned index=battleCommandGridIndex(hud.command);const bool animate=hud.stage==BattleMenuStage::Command||pendingTarget||(ui.busy()&&ui.to==OriginalBattlePanel::List);cursor(0x7c8,a.at("command_xy").at(index*2).get<int>()-128,a.at("command_xy").at(index*2+1).get<int>()-128-(animate&&hud.menuCursorAlternate?2:0));}
     if(listCursor){
-        const int selected=menu.list.cursor;
-        cursor(0x7c4,76+(selected&1)*88-((menu.stage==BattleMenuStage::List||pendingTarget)&&runtime.menuCursor.alternate?2:0),152+(selected/2)*24);
+        const int selected=int(hud.listCursor);
+        cursor(0x7c4,76+(selected&1)*88-((hud.stage==BattleMenuStage::List||pendingTarget)&&hud.menuCursorAlternate?2:0),152+(selected/2)*24);
     }
-    if(!ready.empty()&&!ui.busy()&&menu.stage==BattleMenuStage::Target&&runtime.targetMenuInitialized){unsigned slot=menu.target;if(slot<8){auto position=runtime.view.targetCursorPosition(state,slot);const bool alternate=state.units[slot].ally?runtime.menuCursor.alternate:runtime.enemyCursor.alternate;cursor(0x7c4,position[0]-128-(alternate?2:0),position[1]-128,!state.units[slot].ally);}}
-    if(ui.arrows.down)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
-    if(ui.arrows.up)v.sprite(out,runtime.view.tileAtlas(),(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
-    if(ui.readyMarker.visible&&ui.readyMarker.actor<state.clock.allyCount){unsigned slot=ui.readyMarker.actor;v.sprite(out,runtime.view.tileAtlas(),(0x7cc+(ui.readyMarker.alternate?2:0))*32,int(state.x[slot])-120,int(state.y[slot])-135,16,8,0,true);}
+    if(hud.anyReady&&!ui.busy()&&hud.stage==BattleMenuStage::Target&&hud.targetMenuInitialized){if(hud.target<8){const bool alternate=hud.targetAlly?hud.menuCursorAlternate:hud.enemyCursorAlternate;cursor(0x7c4,hud.targetPosition[0]-128-(alternate?2:0),hud.targetPosition[1]-128,!hud.targetAlly);}}
+    if(ui.arrows.down)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
+    if(ui.arrows.up)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
+    if(ui.readyMarker.visible&&ui.readyMarker.actor<hud.allies.size()){unsigned slot=ui.readyMarker.actor;v.sprite(out,*hud.atlas,(0x7cc+(ui.readyMarker.alternate?2:0))*32,hud.unitX[slot]-120,hud.unitY[slot]-135,16,8,0,true);}
     return out;
 }
 }

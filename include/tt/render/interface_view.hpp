@@ -4,6 +4,7 @@
 #include "tt/ui/menu_model.hpp"
 #include "tt/ui/shop_model.hpp"
 #include "tt/ui/treasure_model.hpp"
+#include "tt/ui/battle_hud_model.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <array>
 
@@ -18,7 +19,7 @@ public:
     std::vector<uint32_t> menu(const MenuPresentation& presentation) const;
     std::vector<uint32_t> shop(const ShopPresentation& presentation) const;
     std::vector<uint32_t> crafting(const ShopPresentation& presentation) const;
-    std::vector<uint32_t> battle(const OriginalBattle& runtime,const BattleMenuState& menu,bool withCursors=true) const;
+    std::vector<uint32_t> battle(const BattleHudPresentation& hud,std::vector<uint32_t>& background,bool withCursors=true) const;
     void treasure(const TreasurePresentation& presentation,std::vector<uint32_t>& pixels,
                   const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor) const;
 private:

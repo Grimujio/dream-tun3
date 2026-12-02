@@ -84,6 +84,7 @@ add_library(tunshi_core
   src/ui/shop_model.cpp
   src/ui/treasure_model.cpp
   src/ui/battle_interaction.cpp
+  src/ui/battle_hud_model.cpp
   src/ui/menu.cpp
   src/ui/shop.cpp
   src/ui/treasure.cpp
@@ -139,6 +140,7 @@ add_library(tunshi_core
   src/battle/runtime_outcome.cpp
   src/battle/session.cpp
   src/render/battle_view.cpp
+  src/render/battle_renderer.cpp
   src/render/battle_overlays.cpp
   src/render/battle_effect_instance.cpp
   src/render/battle_opening.cpp

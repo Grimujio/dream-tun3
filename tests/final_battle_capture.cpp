@@ -3,6 +3,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/ui/battle_interaction.hpp"
+#include "tt/ui/battle_hud_model.hpp"
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -82,7 +83,8 @@ int main(int argc,char** argv){try{
                 ++capturedPhases[phase];
                 if(additionalEffect)++capturedEffects[effect];
                 const auto name="battle-"+std::to_string(kind)+"-"+std::to_string(ticks)+".ppm";
-                frame(output/name,interfaceView.battle(battle,controls.state(),false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
+                auto background=battle.render();
+                frame(output/name,interfaceView.battle(tt::buildBattleHud(battle,controls.state()),background,false));captures.push_back({{"file",name},{"tick",ticks},{"phase",int(battle.phase)},
                     {"frame_ids",battle.view.actorFrames()},{"skill_effect",battle.view.activeSkillEffect()}});
             }
             unsigned target=4;while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||(battle.state.units[target].outOfFight())))++target;

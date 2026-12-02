@@ -10,7 +10,7 @@ std::vector<uint32_t> WorldSession::render(){
     if(flow==Flow::Narration)return narration.render(content);
     if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(menuPresentation());
     if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(shopPresentation());
-    if(battling())return interfaceView.battle(combat.runtime(),battleInput.state());
+    if(battling()){auto frame=combat.runtime().render();return interfaceView.battle(buildBattleHud(combat.runtime(),battleInput.state()),frame);}
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift=characterPaletteShift;options.palette=livePalette;
     const auto waveLines=fieldWave.displacements(field.definitions.at("field_sine_quarter"));

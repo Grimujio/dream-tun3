@@ -211,7 +211,7 @@
 
 ---
 
-### - [ ] `RND-08`：拆分 `BattleHudPresentation` 与只读 `BattleRenderer`
+### - [x] `RND-08`：拆分 `BattleHudPresentation` 与只读 `BattleRenderer`
 
 - **依赖**：`RND-05`、`RND-07`。
 - **目标**：按 `MenuPresentation` / `ShopPresentation` 模式为战斗 HUD 建立只读呈现模型，并将 `OriginalBattleView` 中的纯绘制函数拆分为独立只读模块 `BattleRenderer`。
