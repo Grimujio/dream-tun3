@@ -38,12 +38,16 @@ class Sprites:
         result.update(geometry)
         return result
 
-    def finish(self, extra=None):
-        definition = dict(schema=1, format='rgba8', pixels=self.prefix + '.rgba',
-                          bindings=self.prefix + '.roles', frames=self.frames)
+    def finish(self, extra=None, omit_bindings=False):
+        definition = dict(schema=1, format='rgba8', pixels=self.prefix + '.rgba')
+        if not omit_bindings:
+            definition['bindings'] = self.prefix + '.roles'
+        definition['frames'] = self.frames
         definition.update(extra or {})
-        return {self.prefix + '.json': encode(definition), self.prefix + '.rgba': bytes(self.pixels),
-                self.prefix + '.roles': bytes(self.roles)}
+        files = {self.prefix + '.json': encode(definition), self.prefix + '.rgba': bytes(self.pixels)}
+        if not omit_bindings:
+            files[self.prefix + '.roles'] = bytes(self.roles)
+        return files
 
 
 def encode(value):

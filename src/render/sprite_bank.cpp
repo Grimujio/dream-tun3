@@ -13,8 +13,11 @@ SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::st
         if(data->size()>64*1024*1024)throw std::runtime_error("Invalid RGBA sprite asset size");
         return data;
     };
-    pixels=read(definition->at("pixels"));bindings=read(definition->at("bindings"));
-    if(pixels->size()%4||bindings->size()!=pixels->size()/2)throw std::runtime_error("RGBA sprite binding size mismatch");
+    pixels=read(definition->at("pixels"));
+    if(definition->contains("bindings")){
+        bindings=read(definition->at("bindings"));
+        if(pixels->size()%4||bindings->size()!=pixels->size()/2)throw std::runtime_error("RGBA sprite binding size mismatch");
+    }else if(pixels->size()%4)throw std::runtime_error("RGBA sprite pixel size mismatch");
     for(const auto& entry:definition->at("frames").items()){
         const auto& frame=entry.value();
         const auto& parts=frame.at("parts");if(!parts.is_array()||parts.empty()||parts.size()>80)throw std::runtime_error("Invalid RGBA sprite parts");
@@ -46,11 +49,13 @@ uint32_t SpriteBank::rgba(const SpritePart& part,unsigned x,unsigned y)const{
     return (channel(3)<<24)|(channel(0)<<16)|(channel(1)<<8)|channel(2);
 }
 uint16_t SpriteBank::binding(const SpritePart& part,unsigned x,unsigned y)const{
+    if(isPureRgba())return 1023;
     const size_t at=(size_t(part.offset)+y*part.width+x)*2;
     return uint16_t((unsigned(uint8_t(bindings->at(at)))<<8)|uint8_t(bindings->at(at+1)));
 }
 uint32_t SpriteBank::color(const SpritePart& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
     auto value=rgba(part,x,y);const unsigned role=binding(part,x,y)&1023;
+    if(isPureRgba())return gradeRgbBrightness(value&0xffffff,brightness);
     if(role<dynamic.size())return dynamic[role];
     return gradeRgbBrightness(value&0xffffff,brightness);
 }

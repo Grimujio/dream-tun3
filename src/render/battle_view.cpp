@@ -1153,17 +1153,11 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         }
                     }
                     if(sprite.recolor){
-                        // Baked frames carry their palette place as the role; authored pictures carry
-                        // the nearest palette color above the role.
+                        // Baked frames carry their palette place as the role; a pure colour picture
+                        // takes one shared tint instead of a nearest-colour search.
                         const unsigned binding=images.binding(part,x,y);
-                        unsigned match=(binding&1023)<colors.size()?(binding&15):((binding>>10)&15);
-                        if(binding&0x4000){unsigned distance=~0u;match=1;
-                            for(unsigned i=1;i<16;++i){unsigned d=0;for(unsigned c=0;c<3;++c){const int level=int(((value>>(16-c*8))&255)*7+127)/255;
-                                const int delta=level-int((partyBasePalette[i]>>(1+c*4))&7);d+=unsigned(delta*delta);}if(d<distance){distance=d;match=i;}}
-                            unsigned transformed=0;for(unsigned c=0;c<3;++c){const unsigned shift=1+c*4;const int base=int(((value>>(16-c*8))&255)*7+127)/255;
-                                const int channel=base+int((palette[48+match]>>shift)&7)-int((partyBasePalette[match]>>shift)&7);
-                                transformed|=unsigned(std::clamp(channel,0,7))<<shift;}value=mdColorToRgb(transformed);
-                        }else value=mdColorToRgb(palette[48+match]);
+                        if(!images.isPureRgba()&&(binding&1023)<colors.size())value=mdColorToRgb(palette[48+(binding&15)]);
+                        else value=tintRgb(value,mdColorToRgb(palette[48+14]),140);
                     }
                     if(sprite.silhouette)value=sprite.dying?mdColorToRgb(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
                     if(sprite.isAfterimage){
