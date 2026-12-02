@@ -7,6 +7,13 @@
 
 namespace tt {
 namespace {
+// A glyph occupies four 8x8 tiles; the atlas stores two pixels per byte.
+void rasterGlyph(std::array<uint8_t,65536>& tiles,const Content& content,unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){
+    if(tile>2044||id==0)return;
+    const auto& rows=content.dialogueGlyph(id);
+    for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];
+        for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);tiles[(tile+t)*32+y*4+x/2]=uint8_t(((bits&(1u<<shift))?ink<<4:background<<4)|((bits&(1u<<(shift-1)))?ink:background));}}
+}
 void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& glyphs,int x,int y,uint32_t ink){
     for(const auto& glyph:glyphs){
         const auto id=glyph.get<unsigned>();const bool ascii=id<0x10080;const int width=ascii?8:16;
@@ -76,21 +83,16 @@ struct Plane {
     const InterfaceAssets& assets;
     const Json& data;
     const std::map<std::string,std::vector<uint8_t>>& banks;
-    std::array<uint8_t,65536> tiles{};
+    std::array<uint8_t,65536> tiles;
     std::array<uint16_t,1024> front{};
     std::array<uint32_t,64> palette{};
     unsigned nextNumberTile=0x700;
-    Plane(const Content& c,const InterfaceAssets& a,bool shop):content(c),assets(a),data(*a.definitions),banks(a.banks){
+    Plane(const Content& c,const InterfaceAssets& a,bool shop,const std::array<uint8_t,65536>& base):content(c),assets(a),data(*a.definitions),banks(a.banks){
         const auto& colors=data.at(shop?"shop":"menu").at("palette");for(unsigned i=0;i<64;++i)palette[i]=mdColorToRgb(colors.at(i));
-        load(data.at("shop").at("ui_tiles"),0x140);load(data.at("shop").at("back_tiles"),0x500);
-        const auto& labels=data.at(shop?"shop":"menu").at("labels");for(unsigned i=0;i<labels.size()&&labels.at(i).get<unsigned>();++i)glyph(labels.at(i),4+i*4);
+        tiles=base;
     }
-    void load(const Json& bank,unsigned tile){const auto& bytes=banks.at(bank.at("file"));if(tile*32+bytes.size()>tiles.size())throw std::runtime_error("Interface bank exceeds tile atlas");std::copy(bytes.begin(),bytes.end(),tiles.begin()+tile*32);}
     void glyph(unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){
-        if(tile>2044||id==0)return;
-        const auto& rows=content.dialogueGlyph(id);
-        for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];
-            for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);tiles[(tile+t)*32+y*4+x/2]=uint8_t(((bits&(1u<<shift))?ink<<4:background<<4)|((bits&(1u<<(shift-1)))?ink:background));}}
+        rasterGlyph(tiles,content,id,tile,ink,background);
     }
     void text(const Json& glyphs,unsigned tile,unsigned limit=4,unsigned ink=2){for(unsigned i=0;i<std::min(limit,unsigned(glyphs.size()));++i)glyph(glyphs.at(i),tile+i*4,ink);}
     void map(const Json& words,unsigned width,unsigned height,int x,int y,unsigned offset=0,unsigned attribute=0){
@@ -216,8 +218,8 @@ public:
     enum class Caption {Actions,Stock,BuyQuantity,SellQuantity,Total};
     enum class Comparison {Increase,Same,Decrease};
 
-    ShopCanvas(const Content& content,const InterfaceAssets& assets,bool forge=false)
-        :plane(content,assets,true),shop(assets.definitions->at("shop")),numberBank(forge?1u:0u){}
+    ShopCanvas(const Content& content,const InterfaceAssets& assets,const std::array<uint8_t,65536>& base,bool forge=false)
+        :plane(content,assets,true,base),shop(assets.definitions->at("shop")),numberBank(forge?1u:0u){}
 
     void frame(int x,int y,unsigned width,unsigned height){
         plane.frame(column(x),row(y),width/8,height/8);
@@ -286,7 +288,17 @@ private:
 };
 
 }
-InterfaceView::InterfaceView(const Content& content):content(content),assets(content.interfaceAssets()){}
+InterfaceView::InterfaceView(const Content& content):content(content),assets(content.interfaceAssets()),menuTiles(buildTiles(false)),shopTiles(buildTiles(true)){}
+std::array<std::uint8_t,65536> InterfaceView::buildTiles(bool shop) const {
+    std::array<std::uint8_t,65536> tiles{};
+    const auto& data=*this->assets->definitions;
+    const auto& banks=this->assets->banks;
+    auto load=[&](const Json& bank,unsigned tile){const auto& bytes=banks.at(bank.at("file"));if(tile*32+bytes.size()>tiles.size())throw std::runtime_error("Interface bank exceeds tile atlas");std::copy(bytes.begin(),bytes.end(),tiles.begin()+tile*32);};
+    load(data.at("shop").at("ui_tiles"),0x140);load(data.at("shop").at("back_tiles"),0x500);
+    const auto& labels=data.at(shop?"shop":"menu").at("labels");
+    for(unsigned i=0;i<labels.size()&&labels.at(i).get<unsigned>();++i)rasterGlyph(tiles,content,labels.at(i).get<unsigned>(),4+i*4);
+    return tiles;
+}
 const Json& InterfaceView::uiForWorld(unsigned actor) const {
     const auto* presentation=assets->characterResources->forWorldActor(actor);
     if(!presentation)throw std::runtime_error("Unknown character interface actor");
@@ -305,7 +317,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     const auto& definitions=*this->assets->definitions;
     const auto& banks=this->assets->banks;
     const auto& menu=presentation.state;
-    Plane v(content,*this->assets,false);const auto& a=definitions.at("menu");const auto& s=definitions.at("shop");
+    Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("menu");const auto& s=definitions.at("shop");
     for(const auto& presentation:assets->characterResources->presentations()){
         const auto& ui=presentation.at("ui");for(unsigned i=0;i<2;++i)v.glyph(ui.at("name_glyphs").at(i),ui.at("glyph_tiles").at(i));
     }
@@ -468,7 +480,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
 
     using Caption=ShopCanvas::Caption;
     using Comparison=ShopCanvas::Comparison;
-    ShopCanvas view(content,*this->assets);
+    ShopCanvas view(content,*this->assets,shopTiles);
     const auto& assets=definitions.at("shop");
     view.frame(40,8,120,24);
     view.frame(168,8,104,24);
@@ -543,7 +555,7 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     const auto& first=presentation.firstMaterials;
     const auto& second=presentation.secondMaterials;
     const auto* recipe=presentation.recipe?&*presentation.recipe:nullptr;
-    ShopCanvas view(content,*this->assets,true);
+    ShopCanvas view(content,*this->assets,shopTiles,true);
     view.frame(40,8,112,120);
     view.frame(160,8,112,120);
     view.frame(40,128,232,64);
@@ -602,7 +614,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation,std::vecto
                              const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor)const{
     const auto& definitions=*this->assets->definitions;
     const auto& treasure=presentation.state;
-    Plane v(content,*this->assets,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(presentation.palette[i]);const auto& a=definitions.at("treasure");
+    Plane v(content,*this->assets,false,menuTiles);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(presentation.palette[i]);const auto& a=definitions.at("treasure");
     auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){
         for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){
             const unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047;
@@ -627,7 +639,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation,std::vecto
 
 std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const BattleMenuState& menu,bool withCursors)const{
     const auto& definitions=*this->assets->definitions;
-    auto out=runtime.render();Plane v(content,*this->assets,false);const auto& a=definitions.at("battle");const auto& state=runtime.state;
+    auto out=runtime.render();Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("battle");const auto& state=runtime.state;
     std::copy_n(runtime.view.tileAtlas().begin(),v.tiles.size(),v.tiles.begin());
     for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(runtime.view.colors()[i]);
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};

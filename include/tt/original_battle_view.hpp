@@ -159,6 +159,9 @@ private:
     std::array<std::string,8> frameLibraries;
     std::array<uint16_t,16> sharedPartyOpening{};
     std::vector<uint8_t> atlas=std::vector<uint8_t>(65536,0);
+    // Overlay buffers reused by every frame of a battle.
+    mutable std::vector<bool> priorityBuffer,occupiedBuffer;
+    mutable std::vector<uint32_t> shakeBuffer;
     std::map<std::string,std::shared_ptr<const std::string>> bankCache;
     std::array<uint16_t,64> palette{};
     std::array<uint16_t,64> openingPalette{};

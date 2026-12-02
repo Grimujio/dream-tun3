@@ -879,7 +879,9 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     const auto* layer=skillPlayback.get();
     const auto shake=layer?layer->targetShake.displacement():std::array<int,2>{};
     const bool windowOpen=windowPosition()!=0;
-    std::vector<uint32_t> pixels(320*224,0);std::vector<bool> priority(256*224,false),occupied(256*224,false);
+    std::vector<uint32_t> pixels(320*224,0);
+    priorityBuffer.assign(256*224,false);occupiedBuffer.assign(256*224,false);
+    auto& priority=priorityBuffer;auto& occupied=occupiedBuffer;
     std::vector<uint32_t> dynamicColors(320,0);
     for(unsigned i=0;i<16;++i)dynamicColors[i]=mdColorToRgb(palette[i]);
     for(unsigned i=0;i<64;++i)dynamicColors[256+i]=mdColorToRgb(palette[i]);
@@ -1168,7 +1170,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         renderTextBanner(pixels,1,enemyTraitFlash.glyphs.data(),enemyTraitFlash.count);
     if(battleShake.offsetY!=0){
         const int dy=battleShake.offsetY;
-        std::vector<uint32_t> shifted(320*144,0);
+        shakeBuffer.assign(320*144,0);auto& shifted=shakeBuffer;
         for(int y=0;y<144;++y){
             const int srcY=y-dy;
             if(srcY<0||srcY>=144)continue;
