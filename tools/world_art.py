@@ -106,7 +106,7 @@ def compile_credits(source, credits):
 
 
 def compile_single_images(source, folder_name, key, prefix):
-    """A set of whole images (no pieces), each one frame of its own bank: {name: {file, x, y}}."""
+    """A set of whole images, each one frame of its own bank: {name: {file, x, y}}."""
     folder = source / 'graphics' / folder_name
     entries = manifest(folder, folder_name, key, 1)[key]
     if not entries:

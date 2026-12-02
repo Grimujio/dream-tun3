@@ -123,6 +123,38 @@ class CompleteResourceTests(unittest.TestCase):
    self.assertTrue(places,name)
    self.assertFalse([place for place in places if 64<=place<256],name)
 
+ def test_graphics_manifests_publish_whole_image_sprite_frames(self):
+  # The MD 32x32 piece tables are gone: a sprite frame is one whole-image part, so a frame
+  # publishes exactly the pixels of its PNG and keeps the over-sprite flag of its manifest.
+  from PIL import Image
+  banks=(('assets/battle/enemy_sprites','graphics/enemies/manifest.json','enemies','graphics/enemies'),
+         ('assets/battle/effect_sprites','graphics/battle_effects/manifest.json','groups','graphics/battle_effects'),
+         ('assets/scenery/sprites','graphics/scenery/manifest.json','banks','graphics/scenery'))
+  for bank,manifest_name,key,folder in banks:
+   document=json.loads((self.source/manifest_name).read_bytes())
+   frames={}
+   if key=='groups':
+    for group,entries in document[key].items():
+     for frame,entry in entries.items():
+      name=f'presentation/digit_{frame}' if group=='presentation_digits' else f'{group}/{frame}'
+      frames[name]=(entry,f'{folder}/{entry["file"]}')
+   elif key=='banks':
+    for name,entries in document[key].items():
+     for frame,entry in entries['frames'].items():frames[name+'/'+frame]=(entry,f'{folder}/{name}/{entry["file"]}')
+   else:
+    for name,entry in document[key].items():frames[name]=(entry,f'{folder}/{entry["file"]}')
+   descriptor=json.loads(self.files[bank+'.json'])
+   self.assertEqual(set(descriptor['frames']),set(frames),bank)
+   for name,(entry,image_name) in frames.items():
+    self.assertNotIn('pieces',entry,name)
+    self.assertTrue(set(entry)<={'file','x','y','priority'},name)
+    with Image.open(self.source/image_name) as image:size=image.size
+    parts=descriptor['frames'][name]['parts']
+    self.assertEqual(len(parts),1,name)
+    self.assertEqual((parts[0]['width'],parts[0]['height']),size,name)
+    self.assertEqual(parts[0]['priority'],bool(entry.get('priority',False)),name)
+    if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
+
  def test_audio_requires_current_schema_without_rom_identity(self):
   for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
    for changes in ({'schema':1},{'source_rom_sha256':'unused'}):

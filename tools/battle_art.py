@@ -107,7 +107,8 @@ def enemy_images(source, enemies):
         if not isinstance(entry, dict):
             raise ValueError(f'{location}: invalid image entry')
         sheet = images.sheet(folder, entry.get('file'), location)
-        if 'pieces' not in entry:
+        if sheet.mode == 'RGBA':
+            # An authored picture is one hard-edged silhouette inside the battle viewport.
             histogram = [0] * 256
             for y in range(sheet.height):
                 for x in range(sheet.width):
@@ -128,16 +129,12 @@ def compile_enemy_art(source, art):
         if entry is None:
             raise ValueError(f'{folder / "manifest.json"}: enemy {identity} has no image')
         location = f'{folder / "manifest.json"}: enemy {identity}'
-        if 'pieces' in entry:
-            parts = images.frame(sprites, folder, entry, location)
-        else:
+        sheet = images.sheet(folder, entry.get('file'), location)
+        if sheet.mode == 'RGBA':
             # A hand-drawn picture: one silhouette that still occupies the original frame's sprite slots,
             # with each pixel bound to the nearest color of this enemy's palette for skill recoloring.
             if 'x' in entry or 'y' in entry:
                 raise ValueError(f'{location}: an authored picture has no sprite anchor')
-            sheet = images.sheet(folder, entry.get('file'), location)
-            if sheet.mode != 'RGBA':
-                raise ValueError(f'{location}: expected an RGBA picture')
             words = [0] * 16
             words[:len(common)] = common
             offset = enemy['palette_offset']
@@ -152,6 +149,8 @@ def compile_enemy_art(source, art):
             parts = [sprites.image(sheet.width, sheet.height, sample,
                                    x=(enemy['width'] - sheet.width) // 2, y=enemy['height'] - sheet.height)]
             enemy['authored'] = True
+        else:
+            parts = images.frame(sprites, folder, entry, location)
         sprites.frames[identity] = {'parts': parts}
         enemy['sprite'] = sprites.prefix + '.json'
     return sprites.finish()
@@ -242,8 +241,6 @@ def validate_battle_art(source, art):
         raise ValueError(f'{folder / "manifest.json"}: layers {sorted(set(entries) ^ layers)[:8]} differ from the battle art table')
     for key, entry in entries.items():
         location = f'{folder / "manifest.json"}: {key}'
-        if entry.get('pieces'):
-            raise ValueError(f'{location}: a full-screen image has no pieces')
         x, y = entry.get('x', 0), entry.get('y', 0)
         if type(x) is not int or type(y) is not int:
             raise ValueError(f'{location}: the image anchor must be an [x, y] pair')

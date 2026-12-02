@@ -6,9 +6,8 @@ low six bits of a nonzero index hold 1 + bank * 15 + (color - 1): color `color` 
 tiles did. The PNG palette only previews the colors. In a full-screen image bit 64 marks a cell
 that draws over sprites (the tile's foreground flag).
 
-A sprite frame entry is `{file, x, y, pieces}`: `x`, `y` place the image against the sprite origin
-and `pieces` are `[x, y, width, height, priority]` rectangles inside the image. The runtime
-publishes one sprite part per piece and an earlier piece wins where pieces overlap.
+A sprite frame entry is `{file, x, y}` plus an optional `priority`: `x`, `y` place the image
+against the sprite origin and the frame publishes the whole image as one sprite part.
 """
 from PIL import Image
 
@@ -81,69 +80,30 @@ class Images:
             raise ValueError(f'{location}: expected an indexed image, got {sheet.mode}')
         return sheet
 
-    def pieces(self, sprites, folder, entry, location):
-        """One sprite part per piece."""
-        try:
-            pieces = entry.get('pieces')
-            if not isinstance(pieces, list) or not 0 < len(pieces) <= 80:
-                raise ValueError('expected 1..80 pieces')
-            sheet = self.indexed(folder, entry.get('file'), location)
-            geometry = tuple(tuple(piece[:5]) for piece in pieces)
-            key = (sheet.path, geometry)
-            if key in self.parts:
-                return self.parts[key]
-            if any(index & OVER for index in set(sheet.indices)):
-                raise ValueError('a sprite frame keeps priority per piece, not in its pixels')
-            for px, py, width, height, priority in geometry:
-                if any(type(value) is not int for value in (px, py, width, height)) or not isinstance(priority, bool):
-                    raise ValueError('a piece is [x, y, width, height, priority]')
-                if min(px, py) < 0 or min(width, height) < 8 or width % 8 or height % 8:
-                    raise ValueError('a piece is a whole number of 8 pixel cells inside its image')
-                if px + width > sheet.width or py + height > sheet.height:
-                    raise ValueError('a piece lies outside its image')
-            parts = []
-            for px, py, width, height, priority in geometry:
-                base = py * sheet.width + px
-
-                def sample(x, y, sheet=sheet, base=base):
-                    index = sheet.indices[base + y * sheet.width + x]
-                    if not index:
-                        return (0, 0, 0, 0), UNBOUND
-                    return sheet.rgba[index], role(index)
-
-                parts.append(sprites.image(width, height, sample, x=px, y=py, priority=priority))
-            self.parts[key] = parts
-            return parts
-        except (KeyError, TypeError, ValueError) as error:
-            raise ValueError(f'{location}: {error}') from None
-
     def frame(self, sprites, folder, entry, location, flip_x=False):
         """A sprite frame placed at the entry anchor; optionally the whole image mirrored."""
-        if 'pieces' not in entry:
-            # A whole image is one part; its pixels never carry the over-sprite flag.
-            sheet = self.indexed(folder, entry.get('file'), location)
-            width = sheet.width
-            if any(index & OVER for index in set(sheet.indices)):
-                raise ValueError('a sprite frame keeps priority per piece, not in its pixels')
-
+        sheet = self.indexed(folder, entry.get('file'), location)
+        if any(index & OVER for index in set(sheet.indices)):
+            raise ValueError(f'{location}: a sprite frame keeps priority in its manifest, not in its pixels')
+        priority = entry.get('priority', False)
+        if type(priority) is not bool:
+            raise ValueError(f'{location}: the frame priority must be a boolean')
+        width = sheet.width
+        key = (sheet.path, priority, flip_x)
+        part = self.parts.get(key)
+        if part is None:
             def sample(x, y, sheet=sheet, width=width):
                 index = sheet.indices[y * width + (width - 1 - x if flip_x else x)]
                 if not index:
                     return (0, 0, 0, 0), UNBOUND
                 return sheet.rgba[index], role(index)
 
-            parts = [sprites.image(width, sheet.height, sample)]
-        else:
-            if flip_x:
-                # A mirrored piece is the same rectangle read from the other side of the image.
-                sheet = self.indexed(folder, entry['file'], location)
-                entry = dict(entry, pieces=[[sheet.width - px - width, py, width, height, priority]
-                                            for px, py, width, height, priority in entry['pieces']])
-            parts = self.pieces(sprites, folder, entry, location)
+            part = sprites.image(width, sheet.height, sample, priority=priority)
+            self.parts[key] = part
         x, y = entry.get('x', 0), entry.get('y', 0)
         if type(x) is not int or type(y) is not int:
             raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
-        return [dict(part, x=part['x'] + x, y=part['y'] + y) for part in parts]
+        return [dict(part, x=part['x'] + x, y=part['y'] + y)]
 
     def layer(self, sprites, folder, entry, location, x=0, y=0, crop=True):
         """A full-screen image as parts: its size, and cells over sprites come first.
@@ -152,8 +112,6 @@ class Images:
         image, for images the caller addresses by pixel inside the image.
         """
         sheet = self.indexed(folder, entry.get('file'), location)
-        if entry.get('pieces'):
-            raise ValueError(f'{location}: a full-screen image has no pieces')
         if type(x) is not int or type(y) is not int:
             raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
         boxes = {}

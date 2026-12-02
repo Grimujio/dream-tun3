@@ -66,7 +66,7 @@
 
 ---
 
-### - [ ] `MD-03`：清理 `editable_assets/graphics/` 中的 MD 32×32 `pieces` 分块清单
+### - [x] `MD-03`：清理 `editable_assets/graphics/` 中的 MD 32×32 `pieces` 分块清单
 
 - **依赖**：`MD-02`。
 - **问题**：
