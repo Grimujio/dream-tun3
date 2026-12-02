@@ -100,6 +100,7 @@ int main(int argc,char** argv){
         for(const auto& sample:samples){
             auto world=treasureSession(content,sample.map,sample.visual,sample.cell,sample.x,sample.y);
             auto sameScene=world->checkpoint();
+            const auto closedScene=sameScene;
             check(!treasure(content,*world,sample.map,sample.cell).collected,"Fresh treasure is already collected");
             const auto closed=world->render();
             interactWithTreasure(*world);
@@ -116,6 +117,27 @@ int main(int argc,char** argv){
             }
             if(changed<50)throw std::runtime_error("Collected field treasure did not change to the open sprite");
             std::cout<<sample.label<<": "<<changed<<" changed pixels\n";
+            // Every chest pixel keeps a palette place, so the chest follows the live scene palette (bank 2):
+            // recolor that bank and each chest image must take the new color wherever the two images differ.
+            auto tinted=closedScene;
+            auto& bank=tinted.at("field").at("palette");
+            unsigned recolor=0;
+            for(const unsigned candidate:{0xeee,0x226,0x662,0x262}){
+                bool used=false;for(unsigned i=33;i<48;++i)used=used||bank.at(i)==candidate;
+                if(!used){recolor=candidate;break;}
+            }
+            check(recolor,"No free color for the palette-following check");
+            for(unsigned i=33;i<48;++i)bank.at(i)=recolor;
+            const auto closedTinted=WorldSession::fromCheckpoint(content,tinted)->render();
+            tinted.at("inventory")=world->checkpoint().at("inventory");
+            const auto openedTinted=WorldSession::fromCheckpoint(content,tinted)->render();
+            const auto expand=[](unsigned level){return (level<<5)|(level<<2)|(level>>1);};
+            const uint32_t expected=(expand((recolor>>1)&7)<<16)|(expand((recolor>>5)&7)<<8)|expand((recolor>>9)&7);
+            for(size_t i=0;i<closed.size();++i){
+                if(closed[i]==opened[i])continue;
+                if(closedTinted[i]!=expected&&openedTinted[i]!=expected)
+                    throw std::runtime_error("Field treasure did not follow the live scene palette");
+            }
             if(argc!=3||sample.map!=0x0200)continue;
             const auto write=[&](const std::vector<uint32_t>& pixels,const char* state){
                 std::ofstream file(std::string(argv[2])+state+".ppm",std::ios::binary);

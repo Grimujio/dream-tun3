@@ -17,7 +17,9 @@ std::vector<uint32_t> WorldSession::render(){
     if(fieldWave.active())for(unsigned y=0;y<224;++y)options.wave.push_back(waveLines[y]);
     auto pixels=view.renderBackground(scene,options);
     if(flash.visible()){std::fill(pixels.begin(),pixels.end(),0xffffff);return pixels;}
-    std::vector<uint32_t> colors(64);for(size_t i=0;i<64;++i)colors[i]=mdColorToRgb(livePalette[i]);
+    // The sprite colour table: rows 0..63 of the live palette, repeated in the 256..319 window that
+    // baked images address by palette bank.
+    std::vector<uint32_t> colors(320,0);for(size_t i=0;i<64;++i)colors[i]=colors[256+i]=mdColorToRgb(livePalette[i]);
     auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
     auto priority=[&](int x,int y){int wx=x+camera.x(),wy=y+camera.y();if(fieldWave.active()&&y>=0&&y<224)wx-=waveLines[size_t(y)];return scene.hasForegroundPixel(wx,wy);};
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the

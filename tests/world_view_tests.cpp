@@ -1,6 +1,7 @@
 #include "tt/render/world_view.hpp"
 #include "tt/scene/motion.hpp"
 #include "tt/original_combat.hpp"
+#include "tt/original_credits.hpp"
 #include "world_view_fixture.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -49,5 +50,15 @@ int main(int argc,char** argv){try{
     const auto before=loaded.layout;
     rejects([&]{loaded.load(resources,"assets/scenes/missing");});
     check(loaded.layout==before,"Rejected scene load changed the current map");
+    // The staff card keeps a palette place per pixel: the highlight cycle works on the live palette
+    // rows 33..47 and must change the card on screen.
+    tt::OriginalCredits credits(content);credits.begin();
+    for(unsigned frame=0;frame<400&&credits.card!=0;++frame)credits.step(uint16_t(frame));
+    check(credits.card==0,"Credits did not reach the first staff card");
+    const auto staff=credits.render();
+    for(unsigned frame=0;frame<64;++frame)credits.step(uint16_t(frame));
+    unsigned relit=0;const auto highlighted=credits.render();
+    for(size_t i=0;i<staff.size();++i)if(staff[i]!=highlighted[i])++relit;
+    check(relit>0,"Credits highlight did not reach the staff card pixels");
     std::cout<<"PASS manifest-backed scene and character rendering, independent images, named movement and atomic rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

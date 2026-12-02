@@ -113,6 +113,16 @@ class CompleteResourceTests(unittest.TestCase):
   current=json.loads(self.files['shops.json'])
   self.assertEqual(current['shops'],source['shops'])
 
+ def test_world_sprite_places_resolve_in_the_live_palette_table(self):
+  # The world and credits tables hold palette rows 0..63 flat and again in the 256..319 window. A place
+  # outside both is drawn as a fixed color and stops following palette fades and highlights.
+  for name in ('assets/scenery/sprites','assets/field/sprites','assets/overlays/sprites','assets/reactions/sprites',
+               'assets/treasure/sprites','assets/credits/sprites'):
+   doc=json.loads(self.files[name+'.json']);pixels=self.files[doc['pixels']];roles=self.files[doc['bindings']]
+   places={((roles[at*2]<<8)|roles[at*2+1])&1023 for at in range(len(pixels)//4) if pixels[at*4+3]}
+   self.assertTrue(places,name)
+   self.assertFalse([place for place in places if 64<=place<256],name)
+
  def test_audio_requires_current_schema_without_rom_identity(self):
   for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
    for changes in ({'schema':1},{'source_rom_sha256':'unused'}):
