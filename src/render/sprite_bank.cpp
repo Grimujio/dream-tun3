@@ -1,5 +1,6 @@
 #include "tt/render/sprite_bank.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 
 namespace tt {
@@ -51,20 +52,6 @@ uint16_t SpriteBank::binding(const SpritePart& part,unsigned x,unsigned y)const{
 uint32_t SpriteBank::color(const SpritePart& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
     auto value=rgba(part,x,y);const unsigned role=binding(part,x,y)&1023;
     if(role<dynamic.size())return dynamic[role];
-    if(!brightness)return value&0xffffff;
-    uint32_t transformed=0;
-    for(unsigned shift:{0u,8u,16u}){
-        const int channel=(value>>shift)&255,level=(channel*7+127)/255;
-        const auto expand=[](int v){return (v<<5)|(v<<2)|(v>>1);};
-        const int graded=channel==expand(level)?expand(std::clamp(level+brightness,0,7)):std::clamp(channel+brightness*255/7,0,255);
-        transformed|=uint32_t(graded)<<shift;
-    }
-    return transformed;
-}
-uint32_t SpriteBank::blend(uint32_t background,uint32_t foreground,unsigned alpha){
-    if(alpha==255)return foreground&0xffffff;
-    uint32_t value=0;
-    for(unsigned shift:{0u,8u,16u})value|=((((foreground>>shift)&255)*alpha+((background>>shift)&255)*(255-alpha)+127)/255)<<shift;
-    return value;
+    return gradeRgbBrightness(value&0xffffff,brightness);
 }
 }

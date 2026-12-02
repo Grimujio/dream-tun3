@@ -1,12 +1,12 @@
 #include "tt/render/interface_view.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include "tt/world/session.hpp"
 #include <algorithm>
 #include <stdexcept>
 
 namespace tt {
 namespace {
-uint32_t color(unsigned c){auto e=[](unsigned v){return(v<<5)|(v<<2)|(v>>1);};return(e((c>>1)&7)<<16)|(e((c>>5)&7)<<8)|e((c>>9)&7);}
 void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& glyphs,int x,int y,uint32_t ink){
     for(const auto& glyph:glyphs){
         const auto id=glyph.get<unsigned>();const bool ascii=id<0x10080;const int width=ascii?8:16;
@@ -67,7 +67,7 @@ void characterSprite(std::vector<uint32_t>& out,const SpriteBank& images,const s
         if(dx<0||dx>=256||dy<0||dy>=224)continue;
         if(foreground&&foreground->at(dy*256+dx)&&!part.priority)continue;
         const auto pixel=images.rgba(part,x,y);
-        if(pixel>>24){auto& target=out[dy*320+dx+32];target=SpriteBank::blend(target,pixel,pixel>>24);}
+        if(pixel>>24){auto& target=out[dy*320+dx+32];target=blendRgb(target,pixel,pixel>>24);}
     }
 }
 
@@ -81,7 +81,7 @@ struct Plane {
     std::array<uint32_t,64> palette{};
     unsigned nextNumberTile=0x700;
     Plane(const Content& c,const InterfaceAssets& a,bool shop):content(c),assets(a),data(*a.definitions),banks(a.banks){
-        const auto& colors=data.at(shop?"shop":"menu").at("palette");for(unsigned i=0;i<64;++i)palette[i]=color(colors.at(i));
+        const auto& colors=data.at(shop?"shop":"menu").at("palette");for(unsigned i=0;i<64;++i)palette[i]=mdColorToRgb(colors.at(i));
         load(data.at("shop").at("ui_tiles"),0x140);load(data.at("shop").at("back_tiles"),0x500);
         const auto& labels=data.at(shop?"shop":"menu").at("labels");for(unsigned i=0;i<labels.size()&&labels.at(i).get<unsigned>();++i)glyph(labels.at(i),4+i*4);
     }
@@ -602,7 +602,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation,std::vecto
                              const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor)const{
     const auto& definitions=*this->assets->definitions;
     const auto& treasure=presentation.state;
-    Plane v(content,*this->assets,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=color(presentation.palette[i]);const auto& a=definitions.at("treasure");
+    Plane v(content,*this->assets,false);std::copy(frame.begin(),frame.end(),v.tiles.begin()+0x500*32);for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(presentation.palette[i]);const auto& a=definitions.at("treasure");
     auto panel=[&](const Json& words,unsigned width,unsigned height,unsigned left,unsigned top){
         for(unsigned y=0;y<height*8;++y)for(unsigned x=0;x<width*8;++x){
             const unsigned attr=words.at((y/8)*width+x/8),tile=attr&2047;
@@ -629,7 +629,7 @@ std::vector<uint32_t> InterfaceView::battle(const OriginalBattle& runtime,const 
     const auto& definitions=*this->assets->definitions;
     auto out=runtime.render();Plane v(content,*this->assets,false);const auto& a=definitions.at("battle");const auto& state=runtime.state;
     std::copy_n(runtime.view.tileAtlas().begin(),v.tiles.size(),v.tiles.begin());
-    for(unsigned i=0;i<64;++i)v.palette[i]=color(runtime.view.colors()[i]);
+    for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb(runtime.view.colors()[i]);
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
     const auto& ui=runtime.menuPresentation;
     auto ready=runtime.readyAllies();

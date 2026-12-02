@@ -1,4 +1,5 @@
 #include "tt/render/scene.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <stdexcept>
 namespace tt {
 static std::vector<uint8_t> bytes(const ResourceBundle& resources,const std::string& name) {
@@ -22,8 +23,7 @@ void Scene::load(const ResourceBundle& resources,const std::string& directory) {
 std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h,const std::array<uint16_t,64>* paletteOverride,const std::vector<int>* rowOffsets) const {
     if(w<1||h<1||w>4096||h>4096)throw std::runtime_error("Invalid render dimensions");
     if(rowOffsets&&rowOffsets->size()!=size_t(h))throw std::runtime_error("Invalid render row offsets");
-    auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};
-    uint32_t colors[64];for(size_t i=0;i<64;++i){unsigned p=paletteOverride?unsigned((*paletteOverride)[i]):unsigned(be16(palette,i*2));colors[i]=(expand((p>>1)&7)<<16)|(expand((p>>5)&7)<<8)|expand((p>>9)&7);}
+    uint32_t colors[64];for(size_t i=0;i<64;++i)colors[i]=mdColorToRgb(paletteOverride?unsigned((*paletteOverride)[i]):unsigned(be16(palette,i*2)));
     std::vector<uint32_t> out(size_t(w)*h,colors[0]);
     for(int y=0;y<h;++y)for(int x=0;x<w;++x) {
         int wx=cx+x,wy=cy+y;if(rowOffsets)wx-=(*rowOffsets)[size_t(y)];
@@ -34,5 +34,16 @@ std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h,const std::array<u
         out[size_t(y)*w+x]=colors[nibble?((word>>13)&3)*16+nibble:0];
     }
     return out;
+}
+bool Scene::hasForegroundPixel(int worldX,int worldY) const {
+    if(worldX<0||worldY<0||worldX>=width*32||worldY>=height*32)return false;
+    const unsigned block=layout.at(size_t(worldY/32)*width+worldX/32),part=(worldY%32/8)*4+worldX%32/8;
+    const unsigned attr=unsigned(be16(blocks,block*32+part*2));
+    if(!(attr&0x8000))return false;
+    unsigned px=worldX&7,py=worldY&7;
+    if(attr&0x800)px=7-px;
+    if(attr&0x1000)py=7-py;
+    const unsigned value=tiles.at(((attr&2047)-512)*32+py*4+px/2);
+    return ((px&1)?value&15:value>>4)!=0;
 }
 }

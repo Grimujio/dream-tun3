@@ -30,7 +30,6 @@ public:
     uint32_t rgba(const SpritePart& part,unsigned x,unsigned y)const;
     uint16_t binding(const SpritePart& part,unsigned x,unsigned y)const;
     uint32_t color(const SpritePart& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness=0)const;
-    static uint32_t blend(uint32_t background,uint32_t foreground,unsigned alpha);
 private:
     std::shared_ptr<const Json> definition;
     std::shared_ptr<const std::string> pixels,bindings;

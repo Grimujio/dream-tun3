@@ -11,5 +11,7 @@ struct Scene {
     std::vector<uint32_t> render(int cameraX,int cameraY,int w,int h,
                                  const std::array<uint16_t,64>* paletteOverride=nullptr,
                                  const std::vector<int>* rowOffsets=nullptr) const;
+    // Whether the map cell at a world position draws a foreground pixel over the actors.
+    bool hasForegroundPixel(int worldX,int worldY) const;
 };
 }

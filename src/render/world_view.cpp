@@ -1,4 +1,5 @@
 #include "tt/render/world_view.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
@@ -7,7 +8,6 @@ namespace tt {
 namespace {
 unsigned word(const std::vector<uint8_t>& data,size_t at){return unsigned(data.at(at))*256+data.at(at+1);}
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
-uint32_t rgb(unsigned c){auto expand=[](unsigned v){return (v<<5)|(v<<2)|(v>>1);};return expand((c>>1)&7)<<16|expand((c>>5)&7)<<8|expand((c>>9)&7);}
 }
 WorldView::WorldView(const Content& content):resources(content.characterResources()),npcLayouts(resources->json("npcs/layouts.json")){
     if(npcLayouts->at("schema")!=2 || !npcLayouts->at("profiles").is_object() || npcLayouts->at("profiles").empty()
@@ -28,29 +28,21 @@ std::array<uint16_t,64> WorldView::palette(const Scene& scene){
     for(size_t i=0;i<64;++i)result[i]=uint16_t(word(scene.palette,i*2));
     return result;
 }
-std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& actors,const WorldViewOptions& options){
+std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& actors,const WorldViewOptions& options) const{
     auto pixels=renderBackground(source,options);drawActors(pixels,source,actors,options);return pixels;
 }
-std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const WorldViewOptions& options){
+std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const WorldViewOptions& options) const{
     if(!options.wave.empty() && options.wave.size()!=224)throw std::runtime_error("World wave requires 224 rows");
     return source.render(options.cameraX,options.cameraY,320,224,&options.palette,options.wave.empty()?nullptr:&options.wave);
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
-                           std::vector<int>* actorDepth){
+                           std::vector<int>* actorDepth) const{
     if(pixels.size()!=320*224 || (!options.wave.empty() && options.wave.size()!=224))throw std::runtime_error("Invalid world composition surface");
     if(actorDepth && actorDepth->size()!=320*224)throw std::runtime_error("Invalid actor depth buffer");
     auto priority=[&](int x,int y){
         int wx=x+options.cameraX,wy=y+options.cameraY;
         if(!options.wave.empty())wx-=options.wave[size_t(y)];
-        if(wx<0 || wy<0 || wx>=scene.width*32 || wy>=scene.height*32)return false;
-        const unsigned block=scene.layout.at(size_t(wy/32)*scene.width+wx/32),part=(wy%32/8)*4+wx%32/8;
-        const unsigned attr=word(scene.blocks,block*32+part*2);
-        if(!(attr&0x8000))return false;
-        unsigned px=wx&7,py=wy&7;
-        if(attr&0x800)px=7-px;
-        if(attr&0x1000)py=7-py;
-        const unsigned value=scene.tiles.at(((attr&2047)-512)*32+py*4+px/2);
-        return ((px&1)?value&15:value>>4)!=0;
+        return scene.hasForegroundPixel(wx,wy);
     };
     // Earlier declarations win sprite overlap.
     const auto& declared=actors.snapshot().actors;
@@ -70,7 +62,7 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         std::vector<uint32_t> colors;
         const unsigned paletteStart=layout?layout->at("palette").get<unsigned>()*16:0;
         const unsigned paletteCount=layout?16:64;
-        for(unsigned index=0;index<paletteCount;++index)colors.push_back(rgb(options.palette.at(paletteStart+index)));
+        for(unsigned index=0;index<paletteCount;++index)colors.push_back(mdColorToRgb(options.palette.at(paletteStart+index)));
         for(const auto& part:images.frame(std::to_string(pose)).parts){
             const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->at("x").get<int>():0);
             const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->at("y").get<int>():0);
@@ -83,7 +75,7 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
                 const auto alpha=images.rgba(part,sx,sy)>>24;
                 if(px<0||py<0||px>=320||py>=224||!alpha||(priority(px,py)&&!front))continue;
                 auto& target=pixels[size_t(py)*320+px];
-                target=SpriteBank::blend(target,images.color(part,sx,sy,colors,presentation?options.characterPaletteShift:0),alpha);
+                target=blendRgb(target,images.color(part,sx,sy,colors,presentation?options.characterPaletteShift:0),alpha);
                 if(actorDepth)(*actorDepth)[size_t(py)*320+px]=actor.position.y;
             }
         }

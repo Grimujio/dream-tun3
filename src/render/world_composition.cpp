@@ -1,11 +1,8 @@
 #include "tt/world/session.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <limits>
 namespace tt {
-namespace {
-int be16(const std::vector<uint8_t>& b,size_t at){return b.at(at)*256+b.at(at+1);}
-uint32_t rgb(unsigned c){auto expand=[](unsigned v){return(v<<5)|(v<<2)|(v>>1);};return expand((c>>1)&7)<<16|expand((c>>5)&7)<<8|expand((c>>9)&7);}
-}
 std::vector<uint32_t> WorldSession::render(){
     if(viewingWorldMap())return worldMapPixels;
     if(flow==Flow::Defeat)return std::vector<uint32_t>(320*224,0);
@@ -20,9 +17,9 @@ std::vector<uint32_t> WorldSession::render(){
     if(fieldWave.active())for(unsigned y=0;y<224;++y)options.wave.push_back(waveLines[y]);
     auto pixels=view.renderBackground(scene,options);
     if(flash.visible()){std::fill(pixels.begin(),pixels.end(),0xffffff);return pixels;}
-    std::vector<uint32_t> colors(64);for(size_t i=0;i<64;++i)colors[i]=rgb(livePalette[i]);
+    std::vector<uint32_t> colors(64);for(size_t i=0;i<64;++i)colors[i]=mdColorToRgb(livePalette[i]);
     auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
-    auto priority=[&](int x,int y){int wx=x+camera.x(),wy=y+camera.y();if(fieldWave.active()&&y>=0&&y<224)wx-=waveLines[size_t(y)];if(wx<0||wy<0||wx>=scene.width*32||wy>=scene.height*32)return false;unsigned block=scene.layout.at(size_t(wy/32)*scene.width+wx/32),part=(wy%32/8)*4+wx%32/8;unsigned attr=unsigned(be16(scene.blocks,block*32+part*2));if(!(attr&0x8000))return false;unsigned tile=(attr&2047)-512,px=wx&7,py=wy&7;if(attr&0x800)px=7-px;if(attr&0x1000)py=7-py;unsigned value=scene.tiles.at(tile*32+py*4+px/2);return ((px&1)?value&15:value>>4)!=0;};
+    auto priority=[&](int x,int y){int wx=x+camera.x(),wy=y+camera.y();if(fieldWave.active()&&y>=0&&y<224)wx-=waveLines[size_t(y)];return scene.hasForegroundPixel(wx,wy);};
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the
     // earlier part covers the later; a part without the over-sprite flag yields to foreground map cells.
     auto drawImage=[&](const SpriteBank& images,const std::vector<SpritePart>& parts,int originX,int originY){

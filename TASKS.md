@@ -115,7 +115,7 @@
 
 ---
 
-### - [ ] `RND-04`：收口公共渲染原语（`pixel_ops.hpp`）与重复地图优先级逻辑、`WorldView` 只读化
+### - [x] `RND-04`：收口公共渲染原语（`pixel_ops.hpp`）与重复地图优先级逻辑、`WorldView` 只读化
 
 - **依赖**：`RND-03`。
 - **目标**：消除 5 处重复的 MD 调色板转 RGB 函数、合并 2 处重复的地图前景 `priority` 判定，并将 `WorldView` 渲染接口改为 `const`。

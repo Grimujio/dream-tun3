@@ -17,14 +17,15 @@ struct WorldViewOptions {
 class WorldView {
 public:
     explicit WorldView(const Content& content);
-    std::vector<uint32_t> render(const Scene& scene,const SceneActors& actors,const WorldViewOptions& options);
-    std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options);
+    std::vector<uint32_t> render(const Scene& scene,const SceneActors& actors,const WorldViewOptions& options) const;
+    std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options) const;
     void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
-                    std::vector<int>* actorDepth=nullptr);
+                    std::vector<int>* actorDepth=nullptr) const;
     static std::array<uint16_t,64> palette(const Scene& scene);
 private:
     std::shared_ptr<const OriginalCharacterResources> resources;
     std::shared_ptr<const Json> npcLayouts;
-    std::map<std::string,SpriteBank> characterImages;
+    // Loaded on demand while drawing; the view itself stays read-only.
+    mutable std::map<std::string,SpriteBank> characterImages;
 };
 }
