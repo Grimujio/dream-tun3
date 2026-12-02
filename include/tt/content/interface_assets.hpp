@@ -2,7 +2,9 @@
 #include "tt/core/content.hpp"
 #include "tt/original_character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
+#include <cstdint>
 #include <map>
+#include <vector>
 
 namespace tt {
 struct InterfaceAssets {
@@ -18,5 +20,7 @@ struct InterfaceAssets {
     std::map<unsigned,Json> skillDescriptions;
     std::map<unsigned,unsigned> skillCosts;
     std::map<unsigned,unsigned> skillIcons;
+    // The ten battle menu digits, decoded once: each digit owns two 8x8 tiles of the packed sheet.
+    std::vector<uint8_t> battleListDigits;
 };
 }

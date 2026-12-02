@@ -1,6 +1,7 @@
 #include "tt/original_field.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <set>
 #include <limits>
@@ -159,7 +160,7 @@ std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint
         if(!actor.active)continue;
         const int x=sw(uint16_t(actor.x-cameraX)),y=sw(uint16_t(actor.y-cameraY));
         if(x>320||x<-32||y>240||y<-32)continue;
-        result.push_back({x+128,y+128,int(pose(animationFrame,actor)),int(actor.bank)});
+        result.push_back({screenToOam(x),screenToOam(y),int(pose(animationFrame,actor)),int(actor.bank)});
     }
     return result;
 }

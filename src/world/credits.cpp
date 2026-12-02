@@ -1,5 +1,6 @@
 #include "tt/original_credits.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
@@ -45,7 +46,7 @@ void OriginalCredits::step(uint16_t frame){
 }
 std::vector<uint32_t> OriginalCredits::render() const {
     std::vector<uint32_t> pixels(320*224,0);
-    auto color=[&](unsigned index){unsigned word=palette.at(index);auto expand=[](unsigned n){return (n<<5)|(n<<2)|(n>>1);};return uint32_t((expand((word>>1)&7)<<16)|(expand((word>>5)&7)<<8)|expand((word>>9)&7));};
+    auto color=[&](unsigned index){return mdColorToRgb(palette.at(index));};
     std::fill(pixels.begin(),pixels.end(),color(0));
     // The sprite colour table: the 64 live palette rows, repeated in the 256..319 window that baked
     // images address by palette bank, so palette highlights and fades reach the art.

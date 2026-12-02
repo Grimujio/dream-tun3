@@ -39,7 +39,7 @@ std::vector<uint32_t> WorldSession::render(){
     if(overlay)drawImage(*overlayImages,overlayImages->frame(overlay->image()).parts,overlay->x()-int(camera.x()),overlay->y()-int(camera.y()));
     const auto fixed=decorations.commands(mapId,camera.x(),camera.y(),visibleSceneObjects);
     auto drawScenery=[&](const std::array<int,3>& command){
-        drawImage(decorations.images(),decorations.parts(mapId,unsigned(command[2])),command[0]-128,command[1]-128);
+        drawImage(decorations.images(),decorations.parts(mapId,unsigned(command[2])),oamToScreen(command[0]),oamToScreen(command[1]));
     };
     for(auto command=fixed.rbegin();command!=fixed.rend();++command)drawScenery(*command);
     const auto screen=decorations.screenCommands(uint16_t(frame),screenOverlay);
@@ -75,7 +75,7 @@ std::vector<uint32_t> WorldSession::render(){
     view.drawActors(pixels,scene,actorsForPresentation(),options,hasTreasures?&actorDepth:nullptr);
     const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it)
-        drawImage(field.images(),field.parts(unsigned((*it)[3]),unsigned((*it)[2])),(*it)[0]-128,(*it)[1]-128);
+        drawImage(field.images(),field.parts(unsigned((*it)[3]),unsigned((*it)[2])),oamToScreen((*it)[0]),oamToScreen((*it)[1]));
     if(hasTreasures)drawTreasures(&actorDepth);
     const auto reactionCommands=reaction.commands();
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it)

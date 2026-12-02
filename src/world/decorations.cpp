@@ -1,6 +1,7 @@
 #include "tt/original_decorations.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
@@ -105,7 +106,7 @@ std::vector<std::array<int,3>> OriginalDecorations::commands(unsigned map,uint16
     auto signedWord=[](uint16_t value){return value<32768?int(value):int(value)-65536;};
     for(const auto& row:definitions.at("objects")){
         if(!visible.count(row.at("name").get<std::string>())||row.at("map")!=map)continue;
-        int x=signedWord(uint16_t(row.at("x").get<unsigned>()-cameraX+128)),y=signedWord(uint16_t(row.at("y").get<unsigned>()-cameraY+128));
+        int x=signedWord(uint16_t(row.at("x").get<unsigned>()-cameraX+oamOrigin)),y=signedWord(uint16_t(row.at("y").get<unsigned>()-cameraY+oamOrigin));
         if(x<64||y<64||x>448||y>368)continue;
         result.push_back({x,y,int(row.at("frame").get<unsigned>())});
     }
