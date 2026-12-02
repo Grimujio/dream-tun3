@@ -163,7 +163,7 @@
 
 ---
 
-### - [ ] `RND-06`：统一 8 名武将源素材为真彩 RGBA PNG 目录格式
+### - [x] `RND-06`：统一 8 名武将源素材为真彩 RGBA PNG 目录格式
 
 - **依赖**：`RND-05`。
 - **目标**：将前 7 名原版武将从 `editable_assets/characters/raster/` 二进制格式迁移为与姜维一致的真彩 RGBA PNG 目录格式；移除 `packages.json` 双格式、姜维专用 `palette`、`shared_party_palette.json` 与 `.roles` 生成。

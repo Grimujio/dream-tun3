@@ -1,0 +1,3087 @@
+{
+  "schema": 1,
+  "frames": {
+    "1": {
+      "name": "idle",
+      "parts": [
+        {
+          "file": "battle/frames/1-0.png",
+          "sha256": "b7c0c6b7322492b1a80fec20d6179e954be482068080082b85ddf6b9ccaef29a",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/1-1.png",
+          "sha256": "8fe417ca3b1f4e61ae2226c95ea63eef539f1254e266815ae2a974714459f390",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "2": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/2-0.png",
+          "sha256": "1537bab9098b5412e525e90b319600e98d42468f8d8a1d62309a184d98fa9bbd",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/2-1.png",
+          "sha256": "4b57d518354d0df6add1ad31300949dd51b0f720e763f6f622a72889b0cd4dd0",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "3": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/3-0.png",
+          "sha256": "5cfcadafdd5506c549e321fdc9117d0f8a6c674255fa7b32ce5a2869534bbe63",
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/3-1.png",
+          "sha256": "c1b8bec71564020f9bb754f44a5b4fd73315011380781f01619b8a7008928cf2",
+          "x": 24,
+          "y": 0,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/3-2.png",
+          "sha256": "492f3e7f75a117ba267c300147eaf17b5fb29e267e935d3ae3ed44935a4d58e2",
+          "x": -8,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "4": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/4-0.png",
+          "sha256": "de662588f647bd1512d6a21b720b7be024fbf16333801f60ab0d7c23f7cf39d0",
+          "x": 0,
+          "y": -8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-1.png",
+          "sha256": "6c7065052335b689eeb84a90319afc17cc8e965cff1d62d424fa9ca6bb5f0530",
+          "x": -8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-2.png",
+          "sha256": "657a9ff55207b5694f0c6eb49cfcbf0d47255784a5753f3f4f0d094760a174d7",
+          "x": -16,
+          "y": 8,
+          "width": 24,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-3.png",
+          "sha256": "879d13b384744cddd718f97e0f25fe1da60bde1b22aecf8755403460ed533761",
+          "x": -32,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-4.png",
+          "sha256": "1baf71171a11464cf65af591c47d1de49066fa3171aa0a7b375c286a50eff38e",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/4-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "5": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/5-0.png",
+          "sha256": "51d19bd0b50dd43e3d9710bea1ec9156edf7cff8da2893c020add5bfc98daea8",
+          "x": -32,
+          "y": 8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-1.png",
+          "sha256": "caa5574b595c9afae00e5089b34143b66b4a58255cdc11c47c3721c12be4d3dd",
+          "x": -16,
+          "y": 8,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-2.png",
+          "sha256": "78359d9596ed5be991820ec06abfe3560efa445c57a6dc970f2ecbd157047730",
+          "x": -32,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-3.png",
+          "sha256": "90e984d72e841f7424d8c7e766b31ddf4da8dd1abbf0c8730b5f8f1bc90dd059",
+          "x": 0,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-4.png",
+          "sha256": "52f913fa25daafe6ef861bd919f614c80da4b2a490a7a645c255a20027505073",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/5-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "6": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/6-0.png",
+          "sha256": "0d4020e2f8f5a3f77ac4149a0cd758c7fb14e73a63ac572126abe7ac2408e112",
+          "x": -32,
+          "y": 8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-1.png",
+          "sha256": "0c707385401ecd51247b818a214672a38bfde93219a3d6b24b5138abe10b9069",
+          "x": -8,
+          "y": 8,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-2.png",
+          "sha256": "38cc4e764a70772041ea4e3e165fe7d6df9ec96d27b1958d4a9325da310b19b6",
+          "x": -32,
+          "y": 16,
+          "width": 24,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-3.png",
+          "sha256": "3d7c62a5aa3b6a42d2d04fdd2f6ed001b00273fb625934a5327be16d46ebc282",
+          "x": 0,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-4.png",
+          "sha256": "af3aa9c3f70a7ab7f6923c697c422f1ce1c9e0762be4826e812dee3020be0cda",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/6-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "7": {
+      "name": "charged",
+      "parts": [
+        {
+          "file": "battle/frames/7-0.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/7-1.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/7-2.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/7-3.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "8": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/8-0.png",
+          "sha256": "a2d08303b21a4bfdcacd74ff9fc15a4a01bd40cd7cdfdd2d4e4a7f622ed6aa07",
+          "x": -16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/8-1.png",
+          "sha256": "f379e20571adaaa0daeb514a6a47ac4b64006a2d9df665b9f66b90b9abccf45a",
+          "x": 0,
+          "y": 24,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/8-2.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/8-3.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "9": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/9-0.png",
+          "sha256": "ea895bb9f46993fb71b0409ad6481f05c45ec4e5b21be582f1d40e541d1c4055",
+          "x": -24,
+          "y": 8,
+          "width": 24,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/9-1.png",
+          "sha256": "b10c0c6ce077a239d4bc48cee3d9f6dee391cbc8c77715a0921e1068c439055a",
+          "x": 0,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/9-2.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/9-3.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "10": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/10-0.png",
+          "sha256": "d507c906b3ac51fc8fcc1b7fad926bb0afb2bab4d8ceca1a3254e2f5bbfe6ac5",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/10-1.png",
+          "sha256": "4a781d43166892d1f5c30107be27295a0845913319b205e8fbbebe63305c0dcc",
+          "x": -8,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/10-2.png",
+          "sha256": "769b0fd826c6fe44a71f44cc25ca5ab8ff58398d85b09b132f97ca42ff700f4f",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/10-3.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/10-4.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "11": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/11-0.png",
+          "sha256": "fcb7556d2b87598de6fafa15535fbd127d9bd79268040e49a72fd6147618a455",
+          "x": -32,
+          "y": -8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-1.png",
+          "sha256": "dadfee010383e350a25aa9b55ba4a8cb65a419f978b2c353a21c70b27ff321d7",
+          "x": -40,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-2.png",
+          "sha256": "4acfbf1880a2b01cc736aa852b38c6fbb4e8f71b7073ad9612504944073ae323",
+          "x": -8,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-3.png",
+          "sha256": "0d73c82d7a663c12e06967231cf4bc9e7ba206f19f00fb2f22fc41fe1a90c9a4",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-4.png",
+          "sha256": "55879116af4745a594512a24247d286e867187ab5ea94bae8440d2de2eb52d8a",
+          "x": -8,
+          "y": 8,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-5.png",
+          "sha256": "5645f7a1095f91f2e10bd18b1ec75cb76ed3e60769fb26bf9b2a16af7b889c30",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-6.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/11-7.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "12": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/12-0.png",
+          "sha256": "d507c906b3ac51fc8fcc1b7fad926bb0afb2bab4d8ceca1a3254e2f5bbfe6ac5",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/12-1.png",
+          "sha256": "4a781d43166892d1f5c30107be27295a0845913319b205e8fbbebe63305c0dcc",
+          "x": -8,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/12-2.png",
+          "sha256": "769b0fd826c6fe44a71f44cc25ca5ab8ff58398d85b09b132f97ca42ff700f4f",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/12-3.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/12-4.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "13": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/13-0.png",
+          "sha256": "fcb7556d2b87598de6fafa15535fbd127d9bd79268040e49a72fd6147618a455",
+          "x": -32,
+          "y": -8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-1.png",
+          "sha256": "dadfee010383e350a25aa9b55ba4a8cb65a419f978b2c353a21c70b27ff321d7",
+          "x": -40,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-2.png",
+          "sha256": "4acfbf1880a2b01cc736aa852b38c6fbb4e8f71b7073ad9612504944073ae323",
+          "x": -8,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-3.png",
+          "sha256": "0d73c82d7a663c12e06967231cf4bc9e7ba206f19f00fb2f22fc41fe1a90c9a4",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-4.png",
+          "sha256": "55879116af4745a594512a24247d286e867187ab5ea94bae8440d2de2eb52d8a",
+          "x": -8,
+          "y": 8,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-5.png",
+          "sha256": "5645f7a1095f91f2e10bd18b1ec75cb76ed3e60769fb26bf9b2a16af7b889c30",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-6.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/13-7.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "14": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/14-0.png",
+          "sha256": "d507c906b3ac51fc8fcc1b7fad926bb0afb2bab4d8ceca1a3254e2f5bbfe6ac5",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/14-1.png",
+          "sha256": "4a781d43166892d1f5c30107be27295a0845913319b205e8fbbebe63305c0dcc",
+          "x": -8,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/14-2.png",
+          "sha256": "769b0fd826c6fe44a71f44cc25ca5ab8ff58398d85b09b132f97ca42ff700f4f",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/14-3.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/14-4.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "15": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/15-0.png",
+          "sha256": "fcb7556d2b87598de6fafa15535fbd127d9bd79268040e49a72fd6147618a455",
+          "x": -32,
+          "y": -8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-1.png",
+          "sha256": "dadfee010383e350a25aa9b55ba4a8cb65a419f978b2c353a21c70b27ff321d7",
+          "x": -40,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-2.png",
+          "sha256": "4acfbf1880a2b01cc736aa852b38c6fbb4e8f71b7073ad9612504944073ae323",
+          "x": -8,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-3.png",
+          "sha256": "0d73c82d7a663c12e06967231cf4bc9e7ba206f19f00fb2f22fc41fe1a90c9a4",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-4.png",
+          "sha256": "55879116af4745a594512a24247d286e867187ab5ea94bae8440d2de2eb52d8a",
+          "x": -8,
+          "y": 8,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-5.png",
+          "sha256": "5645f7a1095f91f2e10bd18b1ec75cb76ed3e60769fb26bf9b2a16af7b889c30",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-6.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/15-7.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "16": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/16-0.png",
+          "sha256": "d507c906b3ac51fc8fcc1b7fad926bb0afb2bab4d8ceca1a3254e2f5bbfe6ac5",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/16-1.png",
+          "sha256": "4a781d43166892d1f5c30107be27295a0845913319b205e8fbbebe63305c0dcc",
+          "x": -8,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/16-2.png",
+          "sha256": "769b0fd826c6fe44a71f44cc25ca5ab8ff58398d85b09b132f97ca42ff700f4f",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/16-3.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/16-4.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "17": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/17-0.png",
+          "sha256": "fcb7556d2b87598de6fafa15535fbd127d9bd79268040e49a72fd6147618a455",
+          "x": -32,
+          "y": -8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-1.png",
+          "sha256": "dadfee010383e350a25aa9b55ba4a8cb65a419f978b2c353a21c70b27ff321d7",
+          "x": -40,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-2.png",
+          "sha256": "4acfbf1880a2b01cc736aa852b38c6fbb4e8f71b7073ad9612504944073ae323",
+          "x": -8,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-3.png",
+          "sha256": "0d73c82d7a663c12e06967231cf4bc9e7ba206f19f00fb2f22fc41fe1a90c9a4",
+          "x": -40,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-4.png",
+          "sha256": "55879116af4745a594512a24247d286e867187ab5ea94bae8440d2de2eb52d8a",
+          "x": -8,
+          "y": 8,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-5.png",
+          "sha256": "5645f7a1095f91f2e10bd18b1ec75cb76ed3e60769fb26bf9b2a16af7b889c30",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-6.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/17-7.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "18": {
+      "name": "flare",
+      "parts": [
+        {
+          "file": "battle/frames/18-0.png",
+          "sha256": "fecd2b114902087d6bd7b625fff984b79d3518b217cb958c0d00250413d73f56",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/18-1.png",
+          "sha256": "7c257adf6865cd9de7cb744b3111256bac7b72523421d6de617f94b084aa2370",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "19": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/19-0.png",
+          "sha256": "1537bab9098b5412e525e90b319600e98d42468f8d8a1d62309a184d98fa9bbd",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/19-1.png",
+          "sha256": "4b57d518354d0df6add1ad31300949dd51b0f720e763f6f622a72889b0cd4dd0",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "20": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/20-0.png",
+          "sha256": "5cfcadafdd5506c549e321fdc9117d0f8a6c674255fa7b32ce5a2869534bbe63",
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/20-1.png",
+          "sha256": "c1b8bec71564020f9bb754f44a5b4fd73315011380781f01619b8a7008928cf2",
+          "x": 24,
+          "y": 0,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/20-2.png",
+          "sha256": "492f3e7f75a117ba267c300147eaf17b5fb29e267e935d3ae3ed44935a4d58e2",
+          "x": -8,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "21": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/21-0.png",
+          "sha256": "de662588f647bd1512d6a21b720b7be024fbf16333801f60ab0d7c23f7cf39d0",
+          "x": 0,
+          "y": -8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-1.png",
+          "sha256": "6c7065052335b689eeb84a90319afc17cc8e965cff1d62d424fa9ca6bb5f0530",
+          "x": -8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-2.png",
+          "sha256": "657a9ff55207b5694f0c6eb49cfcbf0d47255784a5753f3f4f0d094760a174d7",
+          "x": -16,
+          "y": 8,
+          "width": 24,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-3.png",
+          "sha256": "879d13b384744cddd718f97e0f25fe1da60bde1b22aecf8755403460ed533761",
+          "x": -32,
+          "y": 16,
+          "width": 16,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-4.png",
+          "sha256": "1baf71171a11464cf65af591c47d1de49066fa3171aa0a7b375c286a50eff38e",
+          "x": 8,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/21-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "22": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/22-0.png",
+          "sha256": "51d19bd0b50dd43e3d9710bea1ec9156edf7cff8da2893c020add5bfc98daea8",
+          "x": -32,
+          "y": 8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-1.png",
+          "sha256": "caa5574b595c9afae00e5089b34143b66b4a58255cdc11c47c3721c12be4d3dd",
+          "x": -16,
+          "y": 8,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-2.png",
+          "sha256": "78359d9596ed5be991820ec06abfe3560efa445c57a6dc970f2ecbd157047730",
+          "x": -32,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-3.png",
+          "sha256": "90e984d72e841f7424d8c7e766b31ddf4da8dd1abbf0c8730b5f8f1bc90dd059",
+          "x": 0,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-4.png",
+          "sha256": "52f913fa25daafe6ef861bd919f614c80da4b2a490a7a645c255a20027505073",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/22-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "23": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/23-0.png",
+          "sha256": "0d4020e2f8f5a3f77ac4149a0cd758c7fb14e73a63ac572126abe7ac2408e112",
+          "x": -32,
+          "y": 8,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-1.png",
+          "sha256": "0c707385401ecd51247b818a214672a38bfde93219a3d6b24b5138abe10b9069",
+          "x": -8,
+          "y": 8,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-2.png",
+          "sha256": "38cc4e764a70772041ea4e3e165fe7d6df9ec96d27b1958d4a9325da310b19b6",
+          "x": -32,
+          "y": 16,
+          "width": 24,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-3.png",
+          "sha256": "3d7c62a5aa3b6a42d2d04fdd2f6ed001b00273fb625934a5327be16d46ebc282",
+          "x": 0,
+          "y": 16,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-4.png",
+          "sha256": "af3aa9c3f70a7ab7f6923c697c422f1ce1c9e0762be4826e812dee3020be0cda",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-5.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-6.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-7.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/23-8.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "24": {
+      "name": "attack",
+      "parts": [
+        {
+          "file": "battle/frames/24-0.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 8,
+          "y": 0,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/24-1.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 8,
+          "y": 8,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/24-2.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/24-3.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": -16,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "25": {
+      "name": "retreat",
+      "parts": [
+        {
+          "file": "battle/frames/25-0.png",
+          "sha256": "bd3a5817abf1082b0cea626f8efa84789e31a2a4dab5a8f94e23f218e175c8c6",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/25-1.png",
+          "sha256": "1777c87a1439e175b39b3f8cb78b4c710b8a1532489e77109bfaa02ebf79df3c",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "26": {
+      "name": "retreat",
+      "parts": [
+        {
+          "file": "battle/frames/26-0.png",
+          "sha256": "aa330d53ab598983b385592c45f7ce0ac953eed6fc61d13c9c50639ed72cff42",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/26-1.png",
+          "sha256": "57e9d657b44c7711234400d878cc458b0781b92f6f9b649e3b492d26d65a4ab8",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "27": {
+      "name": "retreat",
+      "parts": [
+        {
+          "file": "battle/frames/27-0.png",
+          "sha256": "bd3a5817abf1082b0cea626f8efa84789e31a2a4dab5a8f94e23f218e175c8c6",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/27-1.png",
+          "sha256": "1777c87a1439e175b39b3f8cb78b4c710b8a1532489e77109bfaa02ebf79df3c",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "28": {
+      "name": "retreat",
+      "parts": [
+        {
+          "file": "battle/frames/28-0.png",
+          "sha256": "b62f6dcb196a36eabf1e1f2af5eb98a2af0db719da3a8b60b04bbb7ca1bdd1c4",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/28-1.png",
+          "sha256": "bc9878c4d0b26ebf77a83fa8caa130a395a783c621a5b6e4d0738ec3997f802c",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "29": {
+      "name": "cast_walk",
+      "parts": [
+        {
+          "file": "battle/frames/29-0.png",
+          "sha256": "b7c0c6b7322492b1a80fec20d6179e954be482068080082b85ddf6b9ccaef29a",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/29-1.png",
+          "sha256": "8fe417ca3b1f4e61ae2226c95ea63eef539f1254e266815ae2a974714459f390",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "30": {
+      "name": "cast_walk",
+      "parts": [
+        {
+          "file": "battle/frames/30-0.png",
+          "sha256": "7b9ecfc0445ec69fff5cdf67081ab1599a5bcfb974b0420bf18b71a8b083f937",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/30-1.png",
+          "sha256": "7246ec541f8d0ad9f3ce45870d8105f8639ce54c26ead9b18ff2b69804f5faf4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "31": {
+      "name": "cast_walk",
+      "parts": [
+        {
+          "file": "battle/frames/31-0.png",
+          "sha256": "b7c0c6b7322492b1a80fec20d6179e954be482068080082b85ddf6b9ccaef29a",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/31-1.png",
+          "sha256": "8fe417ca3b1f4e61ae2226c95ea63eef539f1254e266815ae2a974714459f390",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "32": {
+      "name": "cast_walk",
+      "parts": [
+        {
+          "file": "battle/frames/32-0.png",
+          "sha256": "a45d0d7b4de42ef3e151e9be2cec3b10cfb83a032807ca74cc3292f17c582af2",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/32-1.png",
+          "sha256": "9aae7f58089859ee2bbc1da072c7db7b2e3330ca5767ec785b7d739127a0d7f4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "33": {
+      "name": "cast",
+      "parts": [
+        {
+          "file": "battle/frames/33-0.png",
+          "sha256": "81d63a4c637c89a481a206968b816ed8c4d175523322d1136a88ecd93b72e0e6",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/33-1.png",
+          "sha256": "0d4172adafae17575e35d4727469f7a6081c71d4c3a5a8ac1a60ccc50b114ff9",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "34": {
+      "name": "cast",
+      "parts": [
+        {
+          "file": "battle/frames/34-0.png",
+          "sha256": "a59f74d9c3138eada6fe92491ddb638692d5a71a1efa0d5be2ab6c53f34cc2f8",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/34-1.png",
+          "sha256": "284910d1ab311683f048c8ddacc909880b818b02036084a20e674b15c0eb1b47",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "35": {
+      "name": "standing",
+      "parts": [
+        {
+          "file": "battle/frames/35-0.png",
+          "sha256": "6463344d6dc8ea827a87924c46ebc74999737c322f0f6b2ee90f7d1450b8a9da",
+          "x": 8,
+          "y": 16,
+          "width": 24,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/35-1.png",
+          "sha256": "7e29b8d99bdd257eaeac0400ed70aa051ae07b54da2e3387858ba437c41e71e5",
+          "x": 0,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/35-2.png",
+          "sha256": "f5fa4c4ef2c505ac4c54ad815357892d2845b7eb41459b4566c6840462dc4267",
+          "x": 32,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "36": {
+      "name": "hurt",
+      "parts": [
+        {
+          "file": "battle/frames/36-0.png",
+          "sha256": "b1da5a7d8d46c1eddd9f89eee318ed4f6dce34b939bceef2481920a0ed253494",
+          "x": 24,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/36-1.png",
+          "sha256": "49dbb2736d7b264a9ee705664f80cbf9a138a1d86b6029b228fd5b4facbd3ee6",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/36-2.png",
+          "sha256": "e095dbab7554ee8d4705b84725447dd0ac5ab803a0058d7e98aa0323dc99713f",
+          "x": 32,
+          "y": 8,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/36-3.png",
+          "sha256": "d9a28a62a409be8abca2cdc23484543d0c5883edbcb28eb237f23b0663c2fdc7",
+          "x": 8,
+          "y": 32,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "37": {
+      "name": "hurt",
+      "parts": [
+        {
+          "file": "battle/frames/37-0.png",
+          "sha256": "b1da5a7d8d46c1eddd9f89eee318ed4f6dce34b939bceef2481920a0ed253494",
+          "x": 28,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/37-1.png",
+          "sha256": "49dbb2736d7b264a9ee705664f80cbf9a138a1d86b6029b228fd5b4facbd3ee6",
+          "x": 4,
+          "y": 8,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/37-2.png",
+          "sha256": "e095dbab7554ee8d4705b84725447dd0ac5ab803a0058d7e98aa0323dc99713f",
+          "x": 36,
+          "y": 8,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/37-3.png",
+          "sha256": "d9a28a62a409be8abca2cdc23484543d0c5883edbcb28eb237f23b0663c2fdc7",
+          "x": 12,
+          "y": 32,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "38": {
+      "name": "ko",
+      "parts": [
+        {
+          "file": "battle/frames/38-0.png",
+          "sha256": "6463344d6dc8ea827a87924c46ebc74999737c322f0f6b2ee90f7d1450b8a9da",
+          "x": 8,
+          "y": 16,
+          "width": 24,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/38-1.png",
+          "sha256": "7e29b8d99bdd257eaeac0400ed70aa051ae07b54da2e3387858ba437c41e71e5",
+          "x": 0,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/38-2.png",
+          "sha256": "f5fa4c4ef2c505ac4c54ad815357892d2845b7eb41459b4566c6840462dc4267",
+          "x": 32,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "39": {
+      "name": "guard",
+      "parts": [
+        {
+          "file": "battle/frames/39-0.png",
+          "sha256": "1537bab9098b5412e525e90b319600e98d42468f8d8a1d62309a184d98fa9bbd",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/39-1.png",
+          "sha256": "4b57d518354d0df6add1ad31300949dd51b0f720e763f6f622a72889b0cd4dd0",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "40": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/40-0.png",
+          "sha256": "225323bde0291e90cfe4f05a41d318d6378c125786272099714afaa318334f87",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/40-1.png",
+          "sha256": "8b4adb5088c74647a807ec333ed3e32f091e3ac58e95ae7d0574d44cea7659d1",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "41": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/41-0.png",
+          "sha256": "fb0416d30d08a23942e9884101d0d1bc2645412a68080a5bb0a03a92d0048574",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/41-1.png",
+          "sha256": "89d089562343caa910baeb56d19bfe50224f10e7d69fc88eda91a119b08906f3",
+          "x": 8,
+          "y": 24,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/41-2.png",
+          "sha256": "2c783f450854acffc4ec1542fe7d9ef98004b883ab7cf9b95c3f876c63aa0db4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "42": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/42-0.png",
+          "sha256": "225323bde0291e90cfe4f05a41d318d6378c125786272099714afaa318334f87",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/42-1.png",
+          "sha256": "8b4adb5088c74647a807ec333ed3e32f091e3ac58e95ae7d0574d44cea7659d1",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "43": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/43-0.png",
+          "sha256": "fb0416d30d08a23942e9884101d0d1bc2645412a68080a5bb0a03a92d0048574",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/43-1.png",
+          "sha256": "89d089562343caa910baeb56d19bfe50224f10e7d69fc88eda91a119b08906f3",
+          "x": 8,
+          "y": 24,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/43-2.png",
+          "sha256": "2c783f450854acffc4ec1542fe7d9ef98004b883ab7cf9b95c3f876c63aa0db4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "44": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/44-0.png",
+          "sha256": "225323bde0291e90cfe4f05a41d318d6378c125786272099714afaa318334f87",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/44-1.png",
+          "sha256": "8b4adb5088c74647a807ec333ed3e32f091e3ac58e95ae7d0574d44cea7659d1",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "45": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/45-0.png",
+          "sha256": "fb0416d30d08a23942e9884101d0d1bc2645412a68080a5bb0a03a92d0048574",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/45-1.png",
+          "sha256": "89d089562343caa910baeb56d19bfe50224f10e7d69fc88eda91a119b08906f3",
+          "x": 8,
+          "y": 24,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/45-2.png",
+          "sha256": "2c783f450854acffc4ec1542fe7d9ef98004b883ab7cf9b95c3f876c63aa0db4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "46": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/46-0.png",
+          "sha256": "225323bde0291e90cfe4f05a41d318d6378c125786272099714afaa318334f87",
+          "x": 8,
+          "y": 0,
+          "width": 24,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/46-1.png",
+          "sha256": "8b4adb5088c74647a807ec333ed3e32f091e3ac58e95ae7d0574d44cea7659d1",
+          "x": 0,
+          "y": 16,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "47": {
+      "name": "victory",
+      "parts": [
+        {
+          "file": "battle/frames/47-0.png",
+          "sha256": "fb0416d30d08a23942e9884101d0d1bc2645412a68080a5bb0a03a92d0048574",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/47-1.png",
+          "sha256": "89d089562343caa910baeb56d19bfe50224f10e7d69fc88eda91a119b08906f3",
+          "x": 8,
+          "y": 24,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/47-2.png",
+          "sha256": "2c783f450854acffc4ec1542fe7d9ef98004b883ab7cf9b95c3f876c63aa0db4",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "48": {
+      "name": "impact",
+      "parts": [
+        {
+          "file": "battle/frames/48-0.png",
+          "sha256": "571ef3066ea8b2414a39bbd201d4d0b2fbbf2fb271eb4e55eac05a7e9fb158e6",
+          "x": 24,
+          "y": 0,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/48-1.png",
+          "sha256": "42309e6323e149fdaa599e198c4c4e3342f0d52f4f78b89fdf59a9328bb9a511",
+          "x": 40,
+          "y": 0,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/48-2.png",
+          "sha256": "5e6f4d23f737b8c5baffb198ec83661d3f817c2c9309627273b18bf32feecb32",
+          "x": 16,
+          "y": 8,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "49": {
+      "name": "impact",
+      "parts": [
+        {
+          "file": "battle/frames/49-0.png",
+          "sha256": "649a09051d78463c8032e76ddcfa5973ccdcd24925ce22bd8cf8766856744776",
+          "x": 24,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-1.png",
+          "sha256": "1e67ae968dffec487194d04724eb694f5be5b747d91233942624b8d4cab7bec1",
+          "x": 40,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-2.png",
+          "sha256": "a7754000e2a27aa1efd91c3dfc595094d363f98c2de3ce1940321e8f2ccba73b",
+          "x": 0,
+          "y": 8,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-3.png",
+          "sha256": "781c152fc22d34aeecd3543031187bf7b026ce42c79a5cf51d5e45cea3f33038",
+          "x": 32,
+          "y": 8,
+          "width": 8,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-4.png",
+          "sha256": "649a09051d78463c8032e76ddcfa5973ccdcd24925ce22bd8cf8766856744776",
+          "x": 40,
+          "y": 16,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-5.png",
+          "sha256": "9ca41b396e055c76c07ecbde1bf106d104c152542ea0203b1fd4ce84b7ec5b3d",
+          "x": 0,
+          "y": 40,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/49-6.png",
+          "sha256": "09c589313433f906fe53edc847e4a4071902d7f13c0ef50e5d01972e5a03cea3",
+          "x": 32,
+          "y": 40,
+          "width": 8,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "50": {
+      "name": "impact",
+      "parts": [
+        {
+          "file": "battle/frames/50-0.png",
+          "sha256": "ab4a8261c2ef3ce3b2f75c8e8694670f5a24a99c1ba78bd089a483859fabb954",
+          "x": 8,
+          "y": 24,
+          "width": 8,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/50-1.png",
+          "sha256": "fb2a3924a833f986c30fac436a3008ffb530e0b5957b11b8dc9ff7c44d0e72d0",
+          "x": 16,
+          "y": 24,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/50-2.png",
+          "sha256": "027d95fa005cea42e0bb24d247ee7a4d9c0c7a7291033fc4cb9baf325dd85750",
+          "x": 0,
+          "y": 32,
+          "width": 8,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "51": {
+      "name": "inspection",
+      "parts": [
+        {
+          "file": "battle/frames/51-0.png",
+          "sha256": "b7c0c6b7322492b1a80fec20d6179e954be482068080082b85ddf6b9ccaef29a",
+          "x": -16,
+          "y": -40,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/51-1.png",
+          "sha256": "8fe417ca3b1f4e61ae2226c95ea63eef539f1254e266815ae2a974714459f390",
+          "x": -16,
+          "y": -32,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "52": {
+      "name": "inspection",
+      "parts": [
+        {
+          "file": "battle/frames/52-0.png",
+          "sha256": "bd3a5817abf1082b0cea626f8efa84789e31a2a4dab5a8f94e23f218e175c8c6",
+          "x": -16,
+          "y": -40,
+          "width": 32,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/52-1.png",
+          "sha256": "1777c87a1439e175b39b3f8cb78b4c710b8a1532489e77109bfaa02ebf79df3c",
+          "x": -16,
+          "y": -32,
+          "width": 32,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "53": {
+      "name": "dive",
+      "parts": [
+        {
+          "file": "battle/frames/53-0.png",
+          "sha256": "c8c21f8270b94a967fcea4c0241e82f2c9db7cc18a974da68e97b8c81f3dce9c",
+          "x": -8,
+          "y": -64,
+          "width": 16,
+          "height": 32,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-1.png",
+          "sha256": "52312981c6f0b9881b4cda893d68bf5673e123f2be138a26e1e3a425c82853d4",
+          "x": -8,
+          "y": -32,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-2.png",
+          "sha256": "ca426798cb9d299fd66e640e4cdf9fcb898192ef632e93f3ed75bbfd87f2e957",
+          "x": -8,
+          "y": -24,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-3.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 24,
+          "y": -40,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-4.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 24,
+          "y": -32,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-5.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 16,
+          "y": -24,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/53-6.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": 0,
+          "y": -16,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    },
+    "54": {
+      "name": "dive",
+      "parts": [
+        {
+          "file": "battle/frames/54-0.png",
+          "sha256": "113aca98a3f303dba144f7d5c4e8441718cd0e9748aff33e5e5075ab2deadc3e",
+          "x": 24,
+          "y": -40,
+          "width": 16,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/54-1.png",
+          "sha256": "75b6ffe41a5fcbc5c8287b2898e647b11774ca53240d022116773196a4c0465b",
+          "x": 24,
+          "y": -32,
+          "width": 24,
+          "height": 8,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/54-2.png",
+          "sha256": "24a514b099467fbcc1e9ccd330c53a8106761e3478ee475b701749bca1f0a861",
+          "x": 16,
+          "y": -24,
+          "width": 32,
+          "height": 24,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        },
+        {
+          "file": "battle/frames/54-3.png",
+          "sha256": "257381cd7f910f6c51e4ed85311641a64d0b9da7e34cf235acbd93c0575d60cf",
+          "x": 0,
+          "y": -16,
+          "width": 16,
+          "height": 16,
+          "priority": false,
+          "cost": 1,
+          "wrap": true
+        }
+      ]
+    }
+  },
+  "clips": {
+    "idle": {
+      "frames": [
+        [
+          1,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "charged": {
+      "frames": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "flare": {
+      "frames": [
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          13,
+          4
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          15,
+          4
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          17,
+          4
+        ],
+        [
+          18,
+          4
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "attack": {
+      "frames": [
+        [
+          19,
+          5
+        ],
+        [
+          20,
+          5
+        ],
+        [
+          21,
+          4
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          23,
+          4
+        ],
+        [
+          24,
+          5
+        ]
+      ],
+      "signals": [
+        5,
+        6
+      ],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "retreat": {
+      "frames": [
+        [
+          25,
+          3
+        ],
+        [
+          26,
+          3
+        ],
+        [
+          27,
+          3
+        ],
+        [
+          28,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "cast_walk": {
+      "frames": [
+        [
+          29,
+          3
+        ],
+        [
+          30,
+          3
+        ],
+        [
+          31,
+          3
+        ],
+        [
+          32,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "cast": {
+      "frames": [
+        [
+          33,
+          5
+        ],
+        [
+          34,
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "standing": {
+      "frames": [
+        [
+          35,
+          1
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249
+    },
+    "hurt": {
+      "frames": [
+        [
+          36,
+          3
+        ],
+        [
+          37,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "ko": {
+      "frames": [
+        [
+          38,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "guard": {
+      "frames": [
+        [
+          39,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "victory": {
+      "frames": [
+        [
+          40,
+          10
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          42,
+          10
+        ],
+        [
+          43,
+          18
+        ],
+        [
+          44,
+          10
+        ],
+        [
+          45,
+          7
+        ],
+        [
+          46,
+          7
+        ],
+        [
+          47,
+          7
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "attack_sound": 167
+  },
+  "hit": {
+    "x": 24,
+    "y": 24,
+    "palette": [
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        182,
+        182,
+        182
+      ],
+      [
+        36,
+        109,
+        255
+      ],
+      [
+        0,
+        36,
+        182
+      ],
+      [
+        255,
+        255,
+        36
+      ],
+      [
+        255,
+        146,
+        36
+      ],
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        182,
+        0,
+        0
+      ],
+      [
+        36,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ],
+      [
+        73,
+        0,
+        73
+      ],
+      [
+        73,
+        109,
+        0
+      ],
+      [
+        0,
+        0,
+        73
+      ]
+    ],
+    "animation": {
+      "frames": [
+        [
+          48,
+          4
+        ],
+        [
+          49,
+          4
+        ],
+        [
+          50,
+          4
+        ]
+      ],
+      "signals": [
+        3
+      ],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    }
+  },
+  "effect_frames": {
+    "inspection": [
+      51,
+      52
+    ],
+    "dive": [
+      53,
+      54
+    ]
+  }
+}

@@ -54,83 +54,51 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
-def authored(selected, spec, words, shared, root):
-    """Compile PNG authoring directly; RGBA input has no tile/color-count restriction.
+def authored(selected, root):
+    """Compile one PNG art directory into a pure colour sprite bank.
 
-    `words` is the packed form of the package palette; colors already present in the
-    shared party palette keep that dynamic role so party palette effects reach them.
+    The art carries its own colours, so the bank needs no palette bindings.
     """
     from PIL import Image
-    import hashlib
+    from palette import pack_words
+    manifest = json.loads((selected / 'battle/manifest.json').read_text(encoding='utf-8'))
+    if not isinstance(manifest, dict) or manifest.get('schema') != 1:
+        raise ValueError('Invalid character art manifest')
     products = {}
     world = Sprites(root + '/world')
     for pose in range(17):
         image = Image.open(selected / f'world/frames/pose-{pose:02}.png').convert('RGBA')
         if image.size != (32, 32):raise ValueError('World image must be 32x32')
         world.frames[str(pose)] = {'parts': [world.image(32, 32, lambda x,y:(image.getpixel((x,y)),UNBOUND), **{'y': -8})]}
-    products.update(world.finish())
-    native = json.loads((selected / spec['native_frames']).read_text(encoding='utf-8'))
-    actions = json.loads((selected / 'battle/manifest.json').read_text(encoding='utf-8'))
-    battle = Sprites(root + '/battle');ids = {}
-    mapping = [0]
-    for word in words[1:]:
-        if word not in shared[1:]:shared.append(word)
-        mapping.append(shared.index(word,1))
-    for name, record in native['frames'].items():
-        path=(selected / spec['native_frames']).parent / record['file']
-        if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('Battle image escapes source')
-        if hashlib.sha256(path.read_bytes()).hexdigest()!=record['sha256']:raise ValueError('Battle frame checksum mismatch: '+name)
-        image=Image.open(path);rgba=image.convert('RGBA')
-        if image.size!=(96,64):raise ValueError('Battle frame must be 96x64')
-        def sample(x,y):
-            if image.mode=='P':
-                index=image.getpixel((x,y))
-                if index>=len(words):raise ValueError('Battle color outside declared palette')
-                return (*rgb(words[index]),255 if index else 0),mapping[index]|0x4000
-            return rgba.getpixel((x,y)),UNBOUND|0x4000
-        identity=spec['frame_base']+len(ids);ids[name]=identity
-        battle.frames[str(identity)]=dict(name=name,parts=[battle.image(96,64,sample,**{'x':-40,'y':-13,'cost':6})])
-    hit_colors=[(255,255,255),(255,255,182),(255,219,73),(255,146,36),(182,36,0),
-                (0,0,255),(73,182,255),(0,36,109),(0,73,182),(146,219,255),
-                (255,219,146),(109,36,36),(0,0,0),(109,0,146),(182,182,182)]
-    hit_words=[sum(round(c*7/255)<<(1+4*i) for i,c in enumerate(color)) for color in hit_colors]
-    for number in range(1,4):
-        name=f'impact-{number:02}';image=Image.open(selected/spec['impact_root']/(name+'.png')).convert('RGBA')
-        if image.size!=(80,80):raise ValueError('Impact image must be 80x80')
-        def sample(x,y):
-            sx,sy=x-16,y+7
-            if not 0<=sx<80 or not 0<=sy<80:return (0,0,0,0),UNBOUND|0x4000
-            color=image.getpixel((sx,sy))
-            if color[3]<128:return (0,0,0,0),UNBOUND|0x4000
-            index=min(range(15),key=lambda n:sum((hit_colors[n][c]-color[c])**2 for c in range(3)))
-            return (*rgb(hit_words[index]),255),UNBOUND|0x4000
-        identity=spec['frame_base']+len(ids);ids[name]=identity
-        battle.frames[str(identity)]=dict(name=name,parts=[battle.image(96,64,sample,**{'x':-40,'y':-13,'cost':6})])
-    clips={}
-    for name,action in actions['actions'].items():
-        if name in spec['exclude_actions']:continue
-        poses,ticks=action['frames'],action['ticks_60hz']
-        if name in ('ko','standing'):poses,ticks=['ko'],[255 if name=='ko' else 1]
-        if not poses or len(poses)!=len(ticks) or any(type(t)is not int or not 1<=t<=255 for t in ticks):raise ValueError('Invalid character clip timing')
-        clips[name]=dict(frames=[[ids[p],t] for p,t in zip(poses,ticks)],signals=[3,5] if name=='attack' else [],
-                         loop=name in ('idle','retreat','cast_walk','cast','hurt','guard','ko','victory'),terminal=249,blink_from=-1)
-    clips['attack']['signal_frames']={'sound':'sweep','damage':'bridge_b'};clips['attack_sound']=0x4f
-    for key,value in spec.get('clip_overrides',{}).items():
-        if key not in clips:raise ValueError('Unknown character clip override')
-        if key=='attack_sound':clips[key]=value
-        else:clips[key].update(value)
-    hit=dict(x=16,y=20,animation=dict(frames=[[ids[f'impact-{i:02}'],4] for i in range(1,4)],signals=[3],loop=False,terminal=249))
-    products.update(battle.finish(dict(clips=clips,hit=hit,effect_frames={'inspection':[ids['idle'],ids['idle']]})))
+    products.update(world.finish(omit_bindings=True))
+    battle = Sprites(root + '/battle')
+    for identity, frame in manifest['frames'].items():
+        parts = []
+        for part in frame['parts']:
+            path = selected / part['file']
+            if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('Battle image escapes source')
+            image = Image.open(path).convert('RGBA')
+            if image.size != (part['width'], part['height']):raise ValueError('Battle part size mismatch')
+            parts.append(battle.image(part['width'], part['height'],
+                                      lambda x,y:(image.getpixel((x,y)),UNBOUND),
+                                      x=part['x'], y=part['y'], priority=part['priority'],
+                                      cost=part['cost'], wrap=part['wrap']))
+        entry = {'parts': parts}
+        if frame.get('name'):entry['name'] = frame['name']
+        battle.frames[str(identity)] = entry
+    hit = dict(manifest['hit'])
+    if 'palette' in hit:hit['palette'] = pack_words(hit['palette'], 'hit/palette')
+    products.update(battle.finish(dict(clips=manifest['clips'], hit=hit, effect_frames=manifest['effect_frames']),
+                                  omit_bindings=True))
     ui=Sprites(root+'/ui')
-    if set(spec['ui_images'])!={'menu','record','shop_first','shop_second'}:raise ValueError('Missing character UI image')
-    for name,file in spec['ui_images'].items():
-        path=selected/file
+    for name in ('menu','record','shop_first','shop_second'):
+        path=selected/f'ui/{name}.png'
         if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('UI image escapes source')
         image=Image.open(path).convert('RGBA');expected=40 if name=='menu' else 32
         if image.size!=(expected,expected):raise ValueError('Invalid UI image size')
         ui.frames[name]={'parts':[ui.image(expected,expected,lambda x,y:(image.getpixel((x,y)),UNBOUND))]}
-    products.update(ui.finish())
-    return products,shared
+    products.update(ui.finish(omit_bindings=True))
+    return products
 
 
 def npc_world(data, prefix, jump=None):

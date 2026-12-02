@@ -34,12 +34,15 @@ class CharacterPipelineTests(unittest.TestCase):
     def test_character_manifest_requires_package_owned_assets_and_png_frame_manifest(self):
         manifest = read_source(SOURCE, MANIFEST)
         legacy = {**manifest, 'schema': 3, 'presentations': {}}
-        missing_frames = copy.deepcopy(manifest)
-        character = next(package for package in missing_frames['packages'] if package['key'] == 'jiangwei')
-        del character['assets']['native_frames']
+        missing_source = copy.deepcopy(manifest)
+        character = next(package for package in missing_source['packages'] if package['key'] == 'jiangwei')
+        del character['assets']['source']
+        legacy_format = copy.deepcopy(manifest)
+        legacy_format['packages'][0]['assets']['format'] = 'rgba8'
         stray_gameplay = copy.deepcopy(manifest)
         stray_gameplay['packages'][0]['resources'] = {'battle': {'hit_kind': 0}}
-        for declaration, message in ((legacy, 'schema 4'), (missing_frames, 'jiangwei: PNG assets require native_frames'),
+        for declaration, message in ((legacy, 'schema 5'), (missing_source, 'jiangwei: invalid png_frames asset fields'),
+                                     (legacy_format, 'unknown character image format'),
                                      (stray_gameplay, 'invalid character package fields')):
             with self.subTest(message=message):
                 def read_manifest(root, name):
@@ -50,11 +53,13 @@ class CharacterPipelineTests(unittest.TestCase):
 
     def test_manifest_is_an_art_manifest_and_definitions_own_the_rules(self):
         manifest = read_source(SOURCE, MANIFEST)
-        self.assertEqual(manifest['schema'], 4)
+        self.assertEqual(manifest['schema'], 5)
         for package in manifest['packages']:
             self.assertTrue({'key', 'id', 'world_actor_id', 'battle_actor_id', 'definition'} <= set(package))
             self.assertFalse({'resources', 'presentation', 'trait_effects'} & set(package))
             if 'assets' in package:
+                self.assertEqual(set(package['assets']), {'format', 'source'})
+                self.assertEqual(package['assets']['format'], 'png_frames')
                 self.assertEqual(set(package['battle']), {'hit_kind', 'finish_attack_clip'})
                 self.assertEqual(set(package['ui']), {'glyph_tiles', 'battle_name_background', 'shop_spacing', 'record_spacing'})
             definition = read_source(SOURCE, package['definition'])
@@ -81,49 +86,45 @@ class CharacterPipelineTests(unittest.TestCase):
                 compile_packages(SOURCE, base_documents(), {})
 
     def test_original_flare_frames_include_visible_shared_art(self):
-        for directory in sorted((SOURCE / 'characters/raster').iterdir()):
+        for directory in sorted((SOURCE / 'characters/art').iterdir()):
+            if not (directory / 'battle/manifest.json').is_file():
+                continue
             with self.subTest(character=directory.name):
-                descriptor = json.loads((directory / 'battle.json').read_text(encoding='utf-8'))
-                pixels = (directory / 'battle.rgba').read_bytes()
-                roles = (directory / 'battle.roles').read_bytes()
-                first_frame = descriptor['frames'][str(descriptor['clips']['flare']['frames'][0][0])]
-                flame = first_frame['parts'][0]
-                begin = flame['offset']
-                end = begin + flame['width'] * flame['height']
-                visible = [index for index in range(begin, end) if pixels[index * 4 + 3]]
-                self.assertTrue(visible)
-                self.assertTrue(all(305 <= int.from_bytes(roles[i * 2:i * 2 + 2], 'big') <= 319 for i in visible))
+                manifest = json.loads((directory / 'battle/manifest.json').read_text(encoding='utf-8'))
+                flare = [key for key, frame in manifest['frames'].items() if frame.get('name') == 'flare']
+                if not flare:
+                    continue
+                visible = False
+                for key in flare:
+                    for part in manifest['frames'][key]['parts']:
+                        image = Image.open(directory / part['file']).convert('RGBA')
+                        if image.getchannel('A').getbbox() is not None:
+                            visible = True
+                self.assertTrue(visible, 'The flare frames carry no visible art')
 
     def test_full_rgba_world_battle_and_alpha_survive_compilation(self):
         manifest = read_source(SOURCE, MANIFEST)
         spec = copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key'] == 'jiangwei'))
         selected = (SOURCE / spec['source']).resolve()
-        shared = json.loads((SOURCE / 'documents/json/original_battle_art.json').read_text(encoding='utf-8'))['party_palette']
-        # The authored palette travels as RGB; the compiler packs it into the runtime palette words,
-        # which must stay the words the game has always shown for Jiang Wei.
-        self.assertEqual(spec['palette'][0], [0, 0, 0])
-        self.assertEqual(pack_words(spec['palette'], 'palette'), [
-            0, 0, 546, 582, 1164, 2254, 3310, 32, 96, 166, 2054, 1026, 10, 650, 3822, 550,
-            1568, 2146, 3238, 654, 2766, 74, 2056])
         with tempfile.TemporaryDirectory(prefix='rgba-source-') as directory:
             source = Path(directory) / 'selected'; shutil.copytree(selected, source)
             world = Image.open(source / 'world/frames/pose-00.png').convert('RGBA')
             for i in range(40): world.putpixel((i % 32, i // 32), (17 + i, 98, 203, 128))
             world.save(source / 'world/frames/pose-00.png')
-            native = json.loads((source / spec['native_frames']).read_text(encoding='utf-8'))
-            frame = (source / spec['native_frames']).parent / native['frames']['idle']['file']
+            art = json.loads((source / 'battle/manifest.json').read_text(encoding='utf-8'))
+            idle = next(key for key, frame in art['frames'].items() if frame.get('name') == 'idle')
+            frame = source / art['frames'][idle]['parts'][0]['file']
             image = Image.open(frame).convert('RGBA'); image.putpixel((40, 20), (17, 98, 203, 128)); image.save(frame)
-            native['frames']['idle']['sha256'] = hashlib.sha256(frame.read_bytes()).hexdigest()
-            (source / spec['native_frames']).write_text(json.dumps(native), encoding='utf-8')
             prefix = 'characters/jiangwei'
-            files, _ = authored(source, spec, pack_words(spec['palette'], 'palette'), list(shared), prefix)
+            files = authored(source, prefix)
             descriptor = json.loads(files[prefix + '/world.json']); part = descriptor['frames']['0']['parts'][0]
             self.assertEqual(files[descriptor['pixels']][part['offset'] * 4:part['offset'] * 4 + 4], bytes((17, 98, 203, 128)))
-            self.assertEqual(int.from_bytes(files[descriptor['bindings']][:2], 'big'), UNBOUND)
-            descriptor = json.loads(files[prefix + '/battle.json']); part = descriptor['frames'][str(spec['frame_base'])]['parts'][0]
-            offset = (part['offset'] + 20 * 96 + 40) * 4
+            self.assertNotIn('bindings', descriptor)
+            descriptor = json.loads(files[prefix + '/battle.json']); part = descriptor['frames'][idle]['parts'][0]
+            offset = (part['offset'] + 20 * part['width'] + 40) * 4
             self.assertEqual(files[descriptor['pixels']][offset:offset + 4], bytes((17, 98, 203, 128)))
-            self.assertEqual(set(descriptor['clips']) - {'attack_sound'}, set(json.loads((source / 'battle/manifest.json').read_text(encoding='utf-8'))['actions']) - set(spec['exclude_actions']))
+            self.assertNotIn('bindings', descriptor)
+            self.assertEqual(descriptor['clips'], art['clips'])
 
     def test_trait_performances_follow_their_character_definition(self):
         from resource_build import build

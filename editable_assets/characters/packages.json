@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "packages": [
     {
       "key": "liubei",
@@ -8,8 +8,8 @@
       "battle_actor_id": 1,
       "definition": "characters/liubei.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/liubei"
+        "format": "png_frames",
+        "source": "characters/art/liubei"
       },
       "battle": {
         "hit_kind": 0,
@@ -32,8 +32,8 @@
       "battle_actor_id": 2,
       "definition": "characters/guanyu.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/guanyu"
+        "format": "png_frames",
+        "source": "characters/art/guanyu"
       },
       "battle": {
         "hit_kind": 0,
@@ -56,8 +56,8 @@
       "battle_actor_id": 3,
       "definition": "characters/zhangfei.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/zhangfei"
+        "format": "png_frames",
+        "source": "characters/art/zhangfei"
       },
       "battle": {
         "hit_kind": 0,
@@ -80,8 +80,8 @@
       "battle_actor_id": 7,
       "definition": "characters/kongming.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/kongming"
+        "format": "png_frames",
+        "source": "characters/art/kongming"
       },
       "battle": {
         "hit_kind": 0,
@@ -104,8 +104,8 @@
       "battle_actor_id": 5,
       "definition": "characters/zhaoyun.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/zhaoyun"
+        "format": "png_frames",
+        "source": "characters/art/zhaoyun"
       },
       "battle": {
         "hit_kind": 0,
@@ -128,8 +128,8 @@
       "battle_actor_id": 6,
       "definition": "characters/machao.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/machao"
+        "format": "png_frames",
+        "source": "characters/art/machao"
       },
       "battle": {
         "hit_kind": 0,
@@ -152,8 +152,8 @@
       "battle_actor_id": 4,
       "definition": "characters/huangzhong.json",
       "assets": {
-        "format": "rgba8",
-        "source": "characters/raster/huangzhong"
+        "format": "png_frames",
+        "source": "characters/art/huangzhong"
       },
       "battle": {
         "hit_kind": 0,
@@ -177,149 +177,7 @@
       "definition": "characters/jiangwei.json",
       "assets": {
         "format": "png_frames",
-        "source": "characters/art/jiangwei/selected",
-        "native_frames": "native-battle/manifest.json",
-        "frame_base": 32768,
-        "impact_root": "effects/impact-A",
-        "exclude_actions": [
-          "flare"
-        ],
-        "clip_overrides": {
-          "attack_sound": 79,
-          "attack": {
-            "signals": [
-              4,
-              5
-            ],
-            "signal_frames": {
-              "sound": "low_sweep",
-              "damage": "rising_cut"
-            }
-          }
-        },
-        "ui_images": {
-          "menu": "ui/menu-portrait40.png",
-          "record": "world/frames/pose-04.png",
-          "shop_first": "world/frames/pose-04.png",
-          "shop_second": "world/frames/pose-16.png"
-        },
-        "palette": [
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0
-          ],
-          [
-            36,
-            36,
-            36
-          ],
-          [
-            109,
-            73,
-            36
-          ],
-          [
-            219,
-            146,
-            73
-          ],
-          [
-            255,
-            219,
-            146
-          ],
-          [
-            255,
-            255,
-            219
-          ],
-          [
-            0,
-            36,
-            0
-          ],
-          [
-            0,
-            109,
-            0
-          ],
-          [
-            109,
-            182,
-            0
-          ],
-          [
-            109,
-            0,
-            146
-          ],
-          [
-            36,
-            0,
-            73
-          ],
-          [
-            182,
-            0,
-            0
-          ],
-          [
-            182,
-            146,
-            36
-          ],
-          [
-            255,
-            255,
-            255
-          ],
-          [
-            109,
-            36,
-            36
-          ],
-          [
-            0,
-            36,
-            109
-          ],
-          [
-            36,
-            109,
-            146
-          ],
-          [
-            109,
-            182,
-            219
-          ],
-          [
-            255,
-            146,
-            36
-          ],
-          [
-            255,
-            219,
-            182
-          ],
-          [
-            182,
-            73,
-            0
-          ],
-          [
-            146,
-            0,
-            146
-          ]
-        ]
+        "source": "characters/art/jiangwei/selected"
       },
       "battle": {
         "hit_kind": 0,

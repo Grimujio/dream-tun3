@@ -42,7 +42,6 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
         notice==BattleNotice::EscapeAttempt||notice==BattleNotice::EscapeFailed?(enemy?1:0):notice==BattleNotice::EnemyDeparture?1:3;
 }
 void OriginalBattleView::fadeOut(){
-    for(unsigned i=16;i<sharedPartyPalette.size();++i){auto& word=sharedPartyPalette[i];unsigned result=0;for(unsigned shift:{1u,5u,9u}){unsigned v=(word>>shift)&7;result|=(v?v-1:0)<<shift;}word=uint16_t(result);}
     for(auto& word:palette){unsigned red=word&14,green=word&0xe0,blue=word&0xe00;if(red)red-=2;if(green)green-=0x20;if(blue)blue-=0x200;word=uint16_t(red|green|blue);}
 }
 }

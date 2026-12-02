@@ -43,8 +43,8 @@ def read_source(root,name):
 
 def read_character_manifest(source):
     manifest = read_source(source, 'characters/packages.json')
-    if set(manifest) != {'schema', 'packages'} or manifest['schema'] != 4 or not isinstance(manifest['packages'], list):
-        raise ValueError('Expected character manifest schema 4 with package-owned presentations')
+    if set(manifest) != {'schema', 'packages'} or manifest['schema'] != 5 or not isinstance(manifest['packages'], list):
+        raise ValueError('Expected character manifest schema 5 with package-owned presentations')
     return manifest
 
 
@@ -63,20 +63,15 @@ def encode(document):
     return (json.dumps(document,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
 
 
-def validate_asset_sources(selected,spec):
+def validate_asset_sources(selected):
     # Admit explicitly declared roots, then verify every file used by the codec.
     names={'battle/manifest.json'}
     names.update(f'world/frames/pose-{pose:02}.png' for pose in range(17))
-    images=set()
-    for name,file in spec['ui_images'].items():
-        if not isinstance(name,str) or name in images:raise ValueError('Invalid UI image role')
-        images.add(name);names.add(file)
-    if images!={'menu','record','shop_first','shop_second'}:raise ValueError('Missing character UI images')
-    names.update(f"{spec['impact_root']}/impact-{n:02}.png" for n in range(1,4))
-    names.add(spec['native_frames'])
-    revision=read_source(selected,spec['native_frames'])
-    parent=PurePosixPath(spec['native_frames']).parent
-    names.update((parent/row['file']).as_posix() for row in revision['frames'].values())
+    names.update(f'ui/{role}.png' for role in ('menu','record','shop_first','shop_second'))
+    revision=read_source(selected,'battle/manifest.json')
+    for frame in revision['frames'].values():
+        for part in frame['parts']:
+            names.add(part['file'])
     return {source_file(selected,name).relative_to(selected.resolve()).as_posix():
             hashlib.sha256(source_file(selected,name).read_bytes()).hexdigest() for name in sorted(names)}
 
@@ -95,16 +90,9 @@ def compile_ui_names(manifest, source):
             raise ValueError(f'Duplicate character presentation: {key}')
         assets = package['assets']
         format = assets.get('format')
-        required = {'format', 'source'}
-        optional = set()
-        if format == 'png_frames':
-            required |= {'native_frames', 'palette', 'frame_base', 'impact_root', 'exclude_actions', 'ui_images'}
-            optional.add('clip_overrides')
-            if not isinstance(assets.get('native_frames'), str) or not assets['native_frames']:
-                raise ValueError(f"{key}: PNG assets require native_frames")
-        elif format != 'rgba8':
+        if format != 'png_frames':
             raise ValueError(f"{key}: unknown character image format {format!r}")
-        if not required <= assets.keys() <= required | optional:
+        if set(assets) != {'format', 'source'}:
             raise ValueError(f"{key}: invalid {format} asset fields")
         battle = package['battle']
         if set(battle) != {'hit_kind', 'finish_attack_clip'}:
@@ -429,31 +417,6 @@ def compile_trait_status_icons(source):
     return sprites.finish()
 
 
-def compile_rgba_art(source, directory, prefix, inputs):
-    products = {}
-    for area in ('world', 'battle', 'ui'):
-        source_prefix = f'{directory}/{area}'
-        target = f'{prefix}/{area}'
-        descriptor_path = source_prefix + '.json'
-        descriptor = read_source(source, descriptor_path)
-        if descriptor.get('schema') != 1 or descriptor.get('format') != 'rgba8':
-            raise ValueError(f'Invalid character RGBA descriptor: {descriptor_path}')
-        if area == 'battle':
-            # The hit effect drives live palette rows, so its colors travel as one packed word each.
-            descriptor['hit']['palette'] = pack_words(descriptor['hit']['palette'], descriptor_path + '/hit/palette')
-        inputs['editable/'+descriptor_path] = hashlib.sha256(source_file(source, descriptor_path).read_bytes()).hexdigest()
-        raster = {}
-        for field, suffix in (('pixels', '.rgba'), ('bindings', '.roles')):
-            path = source_prefix + suffix
-            data = source_file(source, path).read_bytes()
-            inputs['editable/'+path] = hashlib.sha256(data).hexdigest()
-            raster[field] = data
-            descriptor[field] = target + suffix
-        for field, data in raster.items():
-            products[descriptor[field]] = data
-        products[target + '.json'] = encode(descriptor)
-    return products
-
 
 def compile_packages(source, documents, resource_files):
     """Compile every character package: definitions, art banks and the registry in one pass."""
@@ -478,8 +441,6 @@ def compile_packages(source, documents, resource_files):
     battle_ids = set()
     libraries = set()
     defined_traits = validate_traits(documents)
-    shared = list(documents['original_battle_art.json']['party_palette'])
-    has_png_assets = False
     dependencies = {}
     document_inputs = ['original_field.json', 'original_battle_art.json', 'battle_traits.json']
     document_digests = {name: hashlib.sha256(encode(documents[name])).hexdigest() for name in document_inputs}
@@ -532,22 +493,12 @@ def compile_packages(source, documents, resource_files):
         if library in libraries:
             raise ValueError('Duplicate battle frame library')
         libraries.add(library)
-        if assets['format'] == 'rgba8':
-            products = compile_rgba_art(source, assets['source'], prefix, inputs)
-        else:
-            from character_runtime import authored
-            selected = (source / assets['source']).resolve()
-            if not selected.is_relative_to(source.resolve()):
-                raise ValueError(f'Character asset root escapes source: {key}')
-            inputs.update({'graphics/' + name: digest for name, digest in validate_asset_sources(selected, assets).items()})
-            colors = assets['palette']
-            if not isinstance(colors, list) or not 16 <= len(colors) <= 256 or any(color != [0, 0, 0] for color in colors[:1]):
-                raise ValueError(f'{key}: assets/palette needs 16..256 colors and starts with the transparent black')
-            words = pack_words(colors, f'{key}/assets/palette')
-            if type(assets['frame_base']) is not int or not 1 <= assets['frame_base'] <= 65535:
-                raise ValueError('Invalid character frame base')
-            products, shared = authored(selected, assets, words, shared, prefix)
-            has_png_assets = True
+        from character_runtime import authored
+        selected = (source / assets['source']).resolve()
+        if not selected.is_relative_to(source.resolve()):
+            raise ValueError(f'Character asset root escapes source: {key}')
+        inputs.update({'graphics/' + name: digest for name, digest in validate_asset_sources(selected).items()})
+        products = authored(selected, prefix)
         for name, data in products.items():
             put(name, data)
         ui = package['ui']
@@ -569,8 +520,6 @@ def compile_packages(source, documents, resource_files):
                                   battle_name_background=ui['battle_name_background'],
                                   shop_spacing=ui['shop_spacing'], record_spacing=ui['record_spacing'])
         presentations[key] = presentation
-    if has_png_assets:
-        put('assets/shared_party_palette.json', encode({'schema': 1, 'original_count': 16, 'colors': shared}))
     for name, data in compile_trait_status_icons(source).items():
         put(name, data)
     if name_glyphs:
@@ -637,8 +586,9 @@ def validate_registry(registry, files):
             if descriptor.get('schema') != 1 or descriptor.get('format') != 'rgba8':
                 raise ValueError('Invalid RGBA sprite descriptor')
             pixels = files[output_name(descriptor['pixels'])]
-            bindings = files[output_name(descriptor['bindings'])]
-            if len(pixels) % 4 or len(bindings) != len(pixels) // 2:
+            if 'bindings' in descriptor:
+                raise ValueError('Character sprite bank still carries palette bindings')
+            if len(pixels) % 4:
                 raise ValueError('Invalid RGBA sprite asset length')
             for frame in descriptor['frames'].values():
                 if not frame['parts'] or len(frame['parts']) > 80:

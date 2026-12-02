@@ -1,298 +1,668 @@
 {
-  "canvas": [
-    96,
-    64
-  ],
-  "ground_anchor": [
-    56,
-    53
-  ],
+  "schema": 1,
   "frames": {
-    "idle": {
-      "path": "../native-battle/frames/idle.png",
-      "sha256": "13fdcb9e821148d90706fc327598ee23f2ca14f368e0189fdc392631cff44600"
+    "32768": {
+      "name": "idle",
+      "parts": [
+        {
+          "file": "battle/frames/idle.png",
+          "sha256": "ef4eaf716d7286b82bd5d3ea1743b6a9d38d2d1f3d6378eedfb668121b7e33b9",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "guard": {
-      "path": "../native-battle/frames/guard.png",
-      "sha256": "6a7c7ba529a359055475d1d26180e1a0e50d7fc4c07b93ece816a5e834d0896c"
+    "32769": {
+      "name": "guard",
+      "parts": [
+        {
+          "file": "battle/frames/guard.png",
+          "sha256": "8ecb4a1ca6237feb17283b6278bb0f8dcc35d8b907769f179b5a4b747a95dd18",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "chant-closed": {
-      "path": "../native-battle/frames/chant-closed.png",
-      "sha256": "14f881d8d46fd05a5a8a5b88203e60ec3581c30298ae8609bc283f6e96cefb28"
+    "32770": {
+      "name": "chant-closed",
+      "parts": [
+        {
+          "file": "battle/frames/chant-closed.png",
+          "sha256": "e117c56b1c76944c29746bf54cfafdbe9fa5545897685a553fe59435bb2e8387",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "chant-open": {
-      "path": "../native-battle/frames/chant-open.png",
-      "sha256": "4cacf9cb15b0b946ca28d4a4d456580762ac3098f438d135591c37c525461b11"
+    "32771": {
+      "name": "chant-open",
+      "parts": [
+        {
+          "file": "battle/frames/chant-open.png",
+          "sha256": "d493a82041fb8280b23b682482004e3bed87ea394777c9ebc1459de32f115560",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "cast_walk_b": {
-      "path": "../native-battle/frames/cast_walk_b.png",
-      "sha256": "bcb011058fd0a93d931626b25936ceff28f999802bbc7a37ddde6e93544bab35"
+    "32772": {
+      "name": "cast_walk_b",
+      "parts": [
+        {
+          "file": "battle/frames/cast_walk_b.png",
+          "sha256": "62abb007b4e2cd74de8e8bd0d9f345af4842adeca45e0e4843d6a04de7f1d95a",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "cast_walk_c": {
-      "path": "../native-battle/frames/cast_walk_c.png",
-      "sha256": "20287545797b7c4bf850d9ff60c8f3f1018112e0748df93dc803acfd86d18642"
+    "32773": {
+      "name": "cast_walk_c",
+      "parts": [
+        {
+          "file": "battle/frames/cast_walk_c.png",
+          "sha256": "9597a726e01904dccd297847a093cb0138b01239e0a735dee81dccf92d20c1ab",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "retreat_a": {
-      "path": "../native-battle/frames/retreat_a.png",
-      "sha256": "495d64579434313efeefb4916219e50fcdfc9305d483e0f4d27ed4e092941a35"
+    "32774": {
+      "name": "retreat_a",
+      "parts": [
+        {
+          "file": "battle/frames/retreat_a.png",
+          "sha256": "230478f398d11650bb9bd5825c11e5b6c6789e7f99b20139c7887f3b94f52677",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "retreat_b": {
-      "path": "../native-battle/frames/retreat_b.png",
-      "sha256": "176bcb11a236b238ed5cd891cf0e9d63e924582ac88fff5af4712bcb968885e3"
+    "32775": {
+      "name": "retreat_b",
+      "parts": [
+        {
+          "file": "battle/frames/retreat_b.png",
+          "sha256": "c0c06d3f027d722fdab4e216f14fc78f480641fc65862f84bc4f6d824831d88b",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "retreat_c": {
-      "path": "../native-battle/frames/retreat_c.png",
-      "sha256": "1ab6bf3f2e5acdebaa2fa064c17d7e051dcd88ba31f145c828966b809c211b52"
+    "32776": {
+      "name": "retreat_c",
+      "parts": [
+        {
+          "file": "battle/frames/retreat_c.png",
+          "sha256": "8d03c39c985f82fb6cbad72f5c44eb1e4ebd7866783ed97d15dd987cbafc3adf",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "windup": {
-      "path": "../native-battle/frames/windup.png",
-      "sha256": "891b1c73bf7ff1781594009f24eedeac4e967eb07320de915475ffdc1be9a8fa"
+    "32777": {
+      "name": "windup",
+      "parts": [
+        {
+          "file": "battle/frames/windup.png",
+          "sha256": "f255a14a5623e4b3f958822d500cfaca45f5dfa9ed4731095d2c7091801ca5ac",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "sweep": {
-      "path": "../native-battle/frames/sweep.png",
-      "sha256": "4ac61e81a202e454e70548e2d80fbb909bb77f9042a2161a6612a21a6631aa95"
+    "32778": {
+      "name": "sweep",
+      "parts": [
+        {
+          "file": "battle/frames/sweep.png",
+          "sha256": "48fd654660ba5f2a44d01b34bda21a74b2d46251ed50ee9f217c4fd38b28c786",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "low_sweep": {
-      "path": "../native-battle/frames/low_sweep.png",
-      "sha256": "ee2edf893eb937e89bd097a65afee4e5692e4911691d8002ab2f2684e7b7321e"
+    "32779": {
+      "name": "low_sweep",
+      "parts": [
+        {
+          "file": "battle/frames/low_sweep.png",
+          "sha256": "225bb32a6ec93c837f20295abceb47abdd72b3e14a902ae6ac18ae31d6ad3620",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "rising_cut": {
-      "path": "../native-battle/frames/rising_cut.png",
-      "sha256": "6a6af81d980aba7d167a63020856bca3ed19d4ce858fb7e271f5951ee86968a1"
+    "32780": {
+      "name": "rising_cut",
+      "parts": [
+        {
+          "file": "battle/frames/rising_cut.png",
+          "sha256": "04955564b7abcc3a3783bde728ab38abe7a43c15aa48a8e48f7ca6461cd17220",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "recover": {
-      "path": "../native-battle/frames/recover.png",
-      "sha256": "b22d3885fba93492ee30f56b357ea6c83c9d0295b9df7b75c1e607ca9b37e7e1"
+    "32781": {
+      "name": "recover",
+      "parts": [
+        {
+          "file": "battle/frames/recover.png",
+          "sha256": "21b816da45873f15be58daefa8f813c26bdd80d108118a9e9a7a3a21eb739e62",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "hurt_a": {
-      "path": "../native-battle/frames/hurt_a.png",
-      "sha256": "8fc2a01ba4ce5fe9569b58e99ef3a7d5e943cd7cc2c91f023a01884bc189a18f"
+    "32782": {
+      "name": "hurt_a",
+      "parts": [
+        {
+          "file": "battle/frames/hurt_a.png",
+          "sha256": "fe25c41d621a34cc273c43641de3fda34621ae05829f1c39f5962756162dd599",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "hurt_b": {
-      "path": "../native-battle/frames/hurt_b.png",
-      "sha256": "13a682e76dab6814d3f9645edf00a34c3f2bab448a335e423776b07c365a9ae8"
+    "32783": {
+      "name": "hurt_b",
+      "parts": [
+        {
+          "file": "battle/frames/hurt_b.png",
+          "sha256": "ccfc61d961e616b7ad27c095a8d4b726bb727170f2007d76c2f15bb6ebed46b7",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "ko": {
-      "path": "../native-battle/frames/ko.png",
-      "sha256": "abe4c28bb1a6e917589c3b541b1a7cef865bfe46730aab4e79ffd85e46483671"
+    "32784": {
+      "name": "ko",
+      "parts": [
+        {
+          "file": "battle/frames/ko.png",
+          "sha256": "15b23f476da722d921f209314e11dfff76496e8d6abaa8b4e3048d775dae7575",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     },
-    "victory_b": {
-      "path": "../native-battle/frames/victory_b.png",
-      "sha256": "a8f411ad04833e56201e76efd8001426ed88fe3a35f875cff2aca20d77d3dc48"
+    "32785": {
+      "name": "victory_b",
+      "parts": [
+        {
+          "file": "battle/frames/victory_b.png",
+          "sha256": "31b8f2e615ef4814784f508443e83d43f257c8db0fbaae88363bf86631b5419b",
+          "x": -40,
+          "y": -13,
+          "width": 96,
+          "height": 64,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
+    },
+    "32786": {
+      "name": "impact-01",
+      "parts": [
+        {
+          "file": "battle/frames/impact-01.png",
+          "sha256": "4c096891da781d1381adc04cb02f9121a4cba63c03b3a8bcf1622ec812c69f17",
+          "x": -40,
+          "y": -13,
+          "width": 80,
+          "height": 80,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
+    },
+    "32787": {
+      "name": "impact-02",
+      "parts": [
+        {
+          "file": "battle/frames/impact-02.png",
+          "sha256": "a709a53a91f522586f7ab9636d119feceb3c61c7a727c1376b16e6cc1712aeaa",
+          "x": -40,
+          "y": -13,
+          "width": 80,
+          "height": 80,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
+    },
+    "32788": {
+      "name": "impact-03",
+      "parts": [
+        {
+          "file": "battle/frames/impact-03.png",
+          "sha256": "4caac781c81c5c49bb627ad49126eaa169eee91e529917abd1175e54a341fd62",
+          "x": -40,
+          "y": -13,
+          "width": 80,
+          "height": 80,
+          "priority": false,
+          "cost": 6,
+          "wrap": false
+        }
+      ]
     }
   },
-  "actions": {
+  "clips": {
     "idle": {
-      "label": "待机",
       "frames": [
-        "idle"
+        [
+          32768,
+          36
+        ]
       ],
-      "ticks_60hz": [
-        36
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "attack": {
-      "label": "普通攻击",
       "frames": [
-        "idle",
-        "windup",
-        "sweep",
-        "low_sweep",
-        "rising_cut",
-        "recover",
-        "idle"
+        [
+          32768,
+          12
+        ],
+        [
+          32777,
+          10
+        ],
+        [
+          32778,
+          3
+        ],
+        [
+          32779,
+          4
+        ],
+        [
+          32780,
+          8
+        ],
+        [
+          32781,
+          6
+        ],
+        [
+          32768,
+          12
+        ]
       ],
-      "ticks_60hz": [
-        12,
-        10,
-        3,
+      "signals": [
         4,
-        8,
-        6,
-        12
+        5
       ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3",
-      "source": "2026-11-12 reviewed seven-position motion;55tick, sound22/damage29 retained",
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1,
       "signal_frames": {
-        "sound": "sweep",
+        "sound": "low_sweep",
         "damage": "rising_cut"
       }
     },
     "charged": {
-      "label": "蓄力攻击",
       "frames": [
-        "idle",
-        "windup",
-        "sweep",
-        "low_sweep",
-        "rising_cut",
-        "recover",
-        "idle"
+        [
+          32768,
+          8
+        ],
+        [
+          32777,
+          23
+        ],
+        [
+          32778,
+          3
+        ],
+        [
+          32779,
+          4
+        ],
+        [
+          32780,
+          8
+        ],
+        [
+          32781,
+          6
+        ],
+        [
+          32768,
+          12
+        ]
       ],
-      "ticks_60hz": [
-        8,
-        23,
-        3,
-        4,
-        8,
-        6,
-        12
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3",
-      "source": "same reviewed seven-position motion; hold windup for charge preparation;64tick total retained"
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
     },
     "retreat": {
-      "label": "后退",
       "frames": [
-        "retreat_a",
-        "retreat_b",
-        "retreat_a",
-        "retreat_c"
+        [
+          32774,
+          3
+        ],
+        [
+          32775,
+          3
+        ],
+        [
+          32774,
+          3
+        ],
+        [
+          32776,
+          3
+        ]
       ],
-      "ticks_60hz": [
-        3,
-        3,
-        3,
-        3
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3",
-      "source": "exact mirror of idle/B/idle/C about x56, unchanged playback order",
-      "supplement_revision": "pixel-v2"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "cast_walk": {
-      "label": "施法前行",
       "frames": [
-        "idle",
-        "cast_walk_b",
-        "idle",
-        "cast_walk_c"
+        [
+          32768,
+          3
+        ],
+        [
+          32772,
+          3
+        ],
+        [
+          32768,
+          3
+        ],
+        [
+          32773,
+          3
+        ]
       ],
-      "ticks_60hz": [
-        3,
-        3,
-        3,
-        3
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3",
-      "source": "shared battle idle plus approved B/C"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "cast": {
-      "label": "稳定施法",
       "frames": [
-        "chant-closed",
-        "chant-open"
+        [
+          32770,
+          5
+        ],
+        [
+          32771,
+          5
+        ]
       ],
-      "ticks_60hz": [
-        5,
-        5
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "standing": {
-      "label": "起身（复用倒地单帧）",
       "frames": [
-        "ko"
+        [
+          32784,
+          1
+        ]
       ],
-      "ticks_60hz": [
-        1
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
     },
     "hurt": {
-      "label": "受伤",
       "frames": [
-        "hurt_a",
-        "hurt_b"
+        [
+          32782,
+          3
+        ],
+        [
+          32783,
+          3
+        ]
       ],
-      "ticks_60hz": [
-        3,
-        3
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3",
-      "source": "Approved short cap, shaded eye and contact shadow; B is A shifted 4 pixels right; 3 ticks per frame."
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "ko": {
-      "label": "倒地保持",
       "frames": [
-        "ko"
+        [
+          32784,
+          255
+        ]
       ],
-      "ticks_60hz": [
-        255
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "guard": {
-      "label": "防御",
       "frames": [
-        "guard"
+        [
+          32769,
+          36
+        ]
       ],
-      "ticks_60hz": [
-        36
-      ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
     },
     "victory": {
-      "label": "胜利",
       "frames": [
-        "idle",
-        "victory_b"
+        [
+          32768,
+          8
+        ],
+        [
+          32785,
+          16
+        ]
       ],
-      "ticks_60hz": [
-        8,
-        16
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "attack_sound": 79
+  },
+  "hit": {
+    "x": 16,
+    "y": 20,
+    "animation": {
+      "frames": [
+        [
+          32786,
+          4
+        ],
+        [
+          32787,
+          4
+        ],
+        [
+          32788,
+          4
+        ]
       ],
-      "timing_origin": "existing custom v4/v5 delivery; not original Zhao Yun timing",
-      "foot_depth_revision": "v3"
+      "signals": [
+        3
+      ],
+      "loop": false,
+      "terminal": 249
     }
   },
-  "schema": 1,
-  "character": "姜维",
-  "status": "reviewed current selected artwork and actual runtime playback",
-  "attack_policy": "current reviewed7 positions; rejected3-image repeat never adopted",
-  "excluded_skill_ids": [
-    84
-  ],
-  "authoring_canvas_warning": "Current battle input is indexed96x64 PNG; hit source80x80; previews use integer nearest-neighbor scale",
-  "approval_revision": "jiangwei-approved-2026-11-12",
-  "active_frame_names": [
-    "cast_walk_b",
-    "cast_walk_c",
-    "chant-closed",
-    "chant-open",
-    "guard",
-    "hurt_a",
-    "hurt_b",
-    "idle",
-    "ko",
-    "low_sweep",
-    "recover",
-    "retreat_a",
-    "retreat_b",
-    "retreat_c",
-    "rising_cut",
-    "sweep",
-    "victory_b",
-    "windup"
-  ],
-  "inactive_frame_names": [
-    "bridge_a",
-    "bridge_b",
-    "cast_a",
-    "cast_b",
-    "cast_walk_a",
-    "charged_prep",
-    "fall"
-  ],
-  "inactive_policy": "Retained source slots only; never restore these to current playback automatically"
+  "effect_frames": {
+    "inspection": [
+      32768,
+      32768
+    ]
+  },
+  "notes": {
+    "schema": 1,
+    "active": true,
+    "revision": "pose-aware-world-sync-v10",
+    "walk_revision": "idle-bc-mirrored-2026-11-12",
+    "palette_words": [
+      0,
+      0,
+      546,
+      582,
+      1164,
+      2254,
+      3310,
+      32,
+      96,
+      166,
+      2054,
+      1026,
+      10,
+      650,
+      3822,
+      550,
+      1568,
+      2146,
+      3238,
+      654,
+      2766,
+      74,
+      2056
+    ],
+    "walk_policy": "idle/B/idle/C at 3 ticks per frame; retreat mirrors the same frames horizontally about x56",
+    "approval_revision": "jiangwei-approved-2026-11-12",
+    "attack_revision": "idle-based-seven-2026-11-12",
+    "attack_source": "reviewed draft-v10 after face, contour and connection repairs",
+    "clip_overrides": {
+      "attack": {
+        "signals": [
+          2,
+          4
+        ],
+        "signal_frames": {
+          "sound": "sweep",
+          "damage": "rising_cut"
+        }
+      }
+    },
+    "active_frame_names": [
+      "cast_walk_b",
+      "cast_walk_c",
+      "chant-closed",
+      "chant-open",
+      "guard",
+      "hurt_a",
+      "hurt_b",
+      "idle",
+      "ko",
+      "low_sweep",
+      "recover",
+      "retreat_a",
+      "retreat_b",
+      "retreat_c",
+      "rising_cut",
+      "sweep",
+      "victory_b",
+      "windup"
+    ],
+    "idle_shadow_revision": "expanded-standing-frame",
+    "hurt_revision": "short-cap-contact-shadow",
+    "hurt_policy": "Approved short cap, shaded eye and contact shadow; B is A shifted 4 pixels right; 3 ticks per frame."
+  }
 }

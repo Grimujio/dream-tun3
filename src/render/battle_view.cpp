@@ -27,7 +27,6 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     for(const auto& row:skillsDoc.at("skills"))skillNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
     const auto itemsDoc=bundle.json("items.json");
     for(const auto& row:itemsDoc.at("items"))itemNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
-    sharedPartyBase=definitions.at("party_palette").get<std::vector<uint16_t>>();
     std::map<std::string,unsigned> customHits;
     const auto nameLayout=definitions.at("presentation").at("result_fonts").at("level_names").at(0);
     definitions["party"]=Json::object();
@@ -91,16 +90,6 @@ OriginalBattleView::OriginalBattleView(const Content& c)
         for(unsigned i=0;i<2;++i)name[i+1][0]=glyphs.at(i);
         characterLevelNames.emplace(characterId,std::move(name));
     }
-    const auto shared=characterResources->json("assets/shared_party_palette.json");
-    const auto& colors=shared->at("colors");
-    if(shared->at("schema")!=1||shared->at("original_count")!=16||!colors.is_array()||colors.size()<16||colors.size()>256)
-        throw std::runtime_error("Invalid character effect palette");
-    for(size_t i=0;i<colors.size();++i){
-        if(!colors[i].is_number_integer()||colors[i].get<int64_t>()<0||(colors[i].get<uint64_t>()&~0xeeeu))throw std::runtime_error("Invalid character effect color");
-        if(i<16&&colors[i]!=definitions.at("party_palette").at(i))throw std::runtime_error("Character effect palette changes original color roles");
-    }
-    sharedPartyBase=colors.get<std::vector<uint16_t>>();
-    sharedPartyPalette=sharedPartyBase;
     for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
     defaultTargetShake=definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>();
     for(unsigned i=0;i<4;++i)enemyKoColors[i]=definitions.at("presentation").at("enemy_ko_colors").at(i);
@@ -197,10 +186,9 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     activeBackgroundKind=setup.kind;
     backgroundOverrideKey.clear();
     loadBank(uiTilesKey,0x100);loadBank(digitTilesKey,0x7c0);
-    sharedPartyPalette=sharedPartyBase;
     // Palette rows: party, background, then the enemy row (shared colors, then each enemy's colors).
     const auto& bgPal=battleBackgrounds[setup.kind].palette;
-    for(unsigned i=0;i<16;++i){palette[i]=sharedPartyBase[i];palette[16+i]=bgPal[i];}
+    for(unsigned i=0;i<16;++i){palette[i]=partyBasePalette[i];palette[16+i]=bgPal[i];}
     for(unsigned i=0;i<10;++i)palette[32+i]=enemyBasePalette[i];
     for(unsigned i=0;i<setup.clock.enemyCount;++i){
         const auto& entry=enemyVisuals.at(setup.units[i+4].enemyId);
@@ -893,7 +881,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     const bool windowOpen=windowPosition()!=0;
     std::vector<uint32_t> pixels(320*224,0);std::vector<bool> priority(256*224,false),occupied(256*224,false);
     std::vector<uint32_t> dynamicColors(320,0);
-    for(unsigned i=0;i<sharedPartyPalette.size();++i)dynamicColors[i]=mdColorToRgb(partyColor(i));
+    for(unsigned i=0;i<16;++i)dynamicColors[i]=mdColorToRgb(palette[i]);
     for(unsigned i=0;i<64;++i)dynamicColors[256+i]=mdColorToRgb(palette[i]);
     const uint32_t backdropRgb=mdColorToRgb(palette[0]);
     const uint32_t openingRgb=mdColorToRgb(palette[1]);

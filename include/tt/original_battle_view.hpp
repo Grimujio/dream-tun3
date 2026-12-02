@@ -111,8 +111,8 @@ public:
     const std::string& frameLibrary(unsigned slot) const {return frameLibraries.at(slot);}
     const std::vector<uint8_t>& tileAtlas() const {return atlas;}
     const std::array<uint16_t,64>& colors() const {return palette;}
-    std::vector<uint16_t> partyColors() const {auto result=sharedPartyPalette;if(result.size()>=16)std::copy_n(palette.begin(),16,result.begin());return result;}
-    void setPartyColor(unsigned index,uint16_t color){if(index>=sharedPartyPalette.size()||(color&~0xeeeu))throw std::runtime_error("Invalid shared party color");if(index<16)palette[index]=color;else sharedPartyPalette[index]=color;}
+    std::array<uint16_t,16> partyColors() const {std::array<uint16_t,16> result{};std::copy_n(palette.begin(),16,result.begin());return result;}
+    void setPartyColor(unsigned index,uint16_t color){if(index>=16||(color&~0xeeeu))throw std::runtime_error("Invalid party color");palette[index]=color;}
     std::array<int,2> targetCursorPosition(const CombatSetup& setup,unsigned slot)const;
     std::array<int,4> unitBounds(const CombatSetup& setup,unsigned slot)const{return bounds(setup,slot);}
     unsigned windowPosition()const;
@@ -157,8 +157,7 @@ private:
     std::map<unsigned,Json> itemNameGlyphs;
     std::map<unsigned,Json> skillNameGlyphs;
     std::array<std::string,8> frameLibraries;
-    std::vector<uint16_t> sharedPartyPalette,sharedPartyBase,sharedPartyOpening;
-    uint16_t partyColor(unsigned index) const {return index<16?palette.at(index):sharedPartyPalette.at(index);}
+    std::array<uint16_t,16> sharedPartyOpening{};
     std::vector<uint8_t> atlas=std::vector<uint8_t>(65536,0);
     std::map<std::string,std::shared_ptr<const std::string>> bankCache;
     std::array<uint16_t,64> palette{};
