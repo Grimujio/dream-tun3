@@ -157,7 +157,6 @@ private:
     std::map<unsigned,Json> itemNameGlyphs;
     std::map<unsigned,Json> skillNameGlyphs;
     std::array<std::string,8> frameLibraries;
-    std::array<uint16_t,16> sharedPartyOpening{};
     std::vector<uint8_t> atlas=std::vector<uint8_t>(65536,0);
     // Overlay buffers reused by every frame of a battle.
     mutable std::vector<bool> priorityBuffer,occupiedBuffer;
@@ -165,6 +164,8 @@ private:
     std::map<std::string,std::shared_ptr<const std::string>> bankCache;
     std::array<uint16_t,64> palette{};
     std::array<uint16_t,64> openingPalette{};
+    // The brightness the party fades through while the battle opens and closes.
+    int partyBrightness=0;
     std::array<uint16_t,72> openingLines{};
     std::array<uint8_t,36> openingDelays{};
     unsigned openingTicks=0;

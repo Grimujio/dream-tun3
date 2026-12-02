@@ -173,6 +173,7 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     clearNonBlockingVfx();
     soundRequests.clear();
     std::fill(atlas.begin(),atlas.end(),0);palette={};frameIds={};frameLibraries={};frameIndices={};ticks={};stopped={};signalCounts={};
+    partyBrightness=0;
     bannerKind=-1;currentLoot.reset();offsetX={};offsetY={};flash={};flashWhite={};hurtTicks={};koTicks={};hurtPending={};hurtLanded={};koPending={};recoil={};effects={};modes.fill("idle");
     animPauseTicks={};activeAttackFollowThrough={};activeDash={};guardLeaps={};guardCounterHit={};attackWeaponElement={};
     if(setup.kind>=battleBackgrounds.size()||!battleBackgrounds[setup.kind].valid)throw std::runtime_error("Original battle background unresolved");

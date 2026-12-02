@@ -1,5 +1,6 @@
 #include "tt/original_battle_view.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include <algorithm>
 
 namespace tt {
 void OriginalBattleView::resultLoot(const LootLine& reward){
@@ -42,6 +43,7 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
         notice==BattleNotice::EscapeAttempt||notice==BattleNotice::EscapeFailed?(enemy?1:0):notice==BattleNotice::EnemyDeparture?1:3;
 }
 void OriginalBattleView::fadeOut(){
+    partyBrightness=std::max(-7,partyBrightness-1);
     for(auto& word:palette){unsigned red=word&14,green=word&0xe0,blue=word&0xe00;if(red)red-=2;if(green)green-=0x20;if(blue)blue-=0x200;word=uint16_t(red|green|blue);}
 }
 }

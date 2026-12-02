@@ -254,7 +254,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                     const unsigned at=unsigned(dy)*256+unsigned(dx);if(occupied[at])continue;
                     if(!sprite.isAfterimage)occupied[at]=true;
                     if(priority[at]&&!part.priority)continue;
-                    uint32_t value=images.color(part,x,y,colors);
+                    uint32_t value=images.color(part,x,y,colors,images.isPureRgba()?partyBrightness:0);
                     if(weaponRecolor&&weaponRect&&value!=0){
                         const auto& rect=*weaponRect;
                         const int rx=rect.at(0),ry=rect.at(1),rw=rect.at(2),rh=rect.at(3);

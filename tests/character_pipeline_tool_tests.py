@@ -151,7 +151,7 @@ class CharacterPipelineTests(unittest.TestCase):
         documents = base_documents()
         base_files = {k: v for k, v in files.items()
                       if not k.startswith(('characters/', 'character_packages.json',
-                                           'assets/battle/trait_status_icons', 'assets/shared_party_palette.json'))}
+                                           'assets/battle/trait_status_icons'))}
 
         def run_with_performance(char_key, trait_id, performance):
             edited = read_source(SOURCE, f'characters/{char_key}.json')

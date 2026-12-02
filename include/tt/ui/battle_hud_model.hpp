@@ -12,14 +12,15 @@ struct BattleMenuState;
 // One ally row of the battle HUD.
 struct BattleHudAlly {
     unsigned characterId=0;
-    unsigned hp=0,maxHp=0,mp=0,maxMp=0,level=0;
+    uint64_t hp=0,maxHp=0,mp=0,maxMp=0,level=0;
     unsigned recoveryMeter=0,meter=0;
     bool ready=false;
 };
 // One enemy row of the battle HUD: the unit it tracks and its health and ATB.
 struct BattleHudEnemy {
     unsigned slot=0,enemyId=0;
-    unsigned hp=0,maxHp=0,meter=0;
+    uint64_t hp=0,maxHp=0;
+    unsigned meter=0;
 };
 // The read-only battle HUD: what the interface draws, with no battle state behind it.
 struct BattleHudPresentation {
