@@ -1,16 +1,13 @@
 # 当前任务状态
 
-- **代码基线**：`dcccd84`（`RND-01`–`RND-08` 渲染管线规范化、8 名武将真彩 RGBA PNG 统一及 `MD-01`–`MD-04` 去 MD 硬件残留均已合入）。
+- **代码基线**：`05bc8fb`（`ARCH-01`–`ARCH-03` 架构目录归位已完成：`TitleScreen` 归入 `src/app/`，`include/tt/` 顶层 19 个历史散落头文件全部归位到模块子目录，`include/tt/` 根目录已无散落文件）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-03，基线 `dcccd84`）：
-  - `python tools/resource_build.py validate`：通过，4511 项资源。
+- **最新一次实际验证范围与结果**（2026-12-03，基线 `05bc8fb`）：
   - `cmake --build --preset windows-mingw`：通过，规则模块依赖边界检查通过（25 files）。
-  - 全量 CTest（`ctest --preset windows-mingw`）：**47/47 全部通过**（含 `windows_world`、`windows_records`、`windows_opening`、`windows_audio`、`windows_startup`）。
-  - Python 工具测试：`complete_resource_tool_tests.py`（16/16，含新增整图精灵契约校验）与 `character_pipeline_tool_tests.py`（6/6）全部通过。
-  - 像素回归：MD-01/02/03/04 各阶段战斗与世界截帧均通过逐字节 SHA-256 校验（MD-03 仅裁剪 `skill_66` 487/488/489 不可达的远端 25677px 稀疏瓦片）。
-  - 发布候选包总检查（`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`）：**全部通过**——内容检查、构建、45 项 CTest（排除 3 条诊断路线，含 `resource_tools`）、候选包文件与哈希核对、隔离 Windows 启动（`message_loop_verified`）与 3 条主线路线（关羽/张飞 5000 级夹具）均通过；候选包在 `build/release-check/candidate/`（4521 个文件，`revision_label` = `dcccd84`，`content_id` = `bfef6a73…`）。
-  - **未执行范围**：非沙盒环境下的 4 条 Windows Junction 契约测试。
+  - 全量 CTest（`ctest --preset windows-mingw`）：**48/48 全部通过**（含 `windows_world`、`windows_records`、`windows_opening`、`windows_audio`、`windows_startup`）。三次归位（`db183da`/`cad2214`/`05bc8fb`）各自在提交前单独完成构建与全量 CTest，并逐次清理 `build/windows-mingw/Testing` 与 `test-output`。
+  - 测试总数说明：此前文档记为 47，实际套件一直注册 48 条（`CMakeLists.txt` 中 44 个 `add_test` 调用，其中 `windows_${mode}` 循环展开为 5 条），本次以实际 48 条为准。
+  - **未执行范围**：`python tools/resource_build.py validate` 未重跑（本次未改动 `editable_assets/`，资源指纹与基线一致）；发布候选包总检查（`tools/check_project.py`）、像素回归与非沙盒环境下的 4 条 Windows Junction 契约测试未重跑——上一轮基线 `dcccd84` 的结果仍有效，本批改动只做路径归位、未触碰玩法与渲染逻辑。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
   - `content_id`：`bfef6a73073d464921f951c52efaed1ece3f533db7c57da4b5029e1305d21353`
   - `source_id`：`ec2f283ab6e8b909aedd109d57e7969ad59f2df9698041de8fcab2bab4f16c79`

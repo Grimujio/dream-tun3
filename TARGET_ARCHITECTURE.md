@@ -32,8 +32,8 @@ dream_tun3/
 
 ### 渐进演进原则（随任务顺手整理，不做无需求的目录大搬家）
 
-- **头文件与实现对齐**：触及 `include/tt/original_*.hpp` 时，逐步归位到对应的 `render/`、`rules/`、`audio/`、`world/` 子目录并移除历史 `original_` 前缀。
-- **状态机归属清晰**：标题画面（`TitleScreen`）属于应用状态机而非平台抽象，后续触及时从 `platform/` 迁入 `app/`。
+- **头文件与实现对齐**：公开头文件按 `include/tt/<模块>/` 与 `src/<模块>/` 一一对应；历史 `include/tt/original_*.hpp` 散落文件已归位到对应的 `render/`、`rules/`、`audio/`、`world/` 等子目录并移除 `original_` 前缀，后续新增头文件直接落在所属模块目录。
+- **状态机归属清晰**：标题画面（`TitleScreen`）属于应用状态机而非平台抽象，已从 `platform/` 迁入 `app/`。
 - **控制 `WorldSession` 体积**：`WorldSession` 仅负责场景会话的路由、协调与事务提交；新增独立玩法或界面一律建立独立领域模块与只读呈现模型，不再向 `WorldSession` 堆积私有业务状态。
 - **资源层集中**：新增静态内容加载器与只读目录统一归入内容/资源层（`content/`），不再散落到 `world/` 或各视图内部。
 
