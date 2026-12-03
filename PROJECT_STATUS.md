@@ -1,19 +1,21 @@
 # 当前任务状态
 
-- **代码基线**：`4fe1f1c`（`RND-01` 至 `RND-08` 渲染管线规范化、8 名武将真彩 RGBA PNG 统一、收尾修复及世界/片尾精灵 320 槽调色板跟随修复均已合入）。
+- **代码基线**：`dcccd84`（`RND-01`–`RND-08` 渲染管线规范化、8 名武将真彩 RGBA PNG 统一及 `MD-01`–`MD-04` 去 MD 硬件残留均已合入）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
-- **阻断**：无（此前 `field_treasure` 失败已随 `4fe1f1c` 修复并通过）。
-- **最新一次实际验证范围与结果**（2026-12-02，基线 `4fe1f1c`）：
-  - `python tools/resource_build.py validate`：通过，4511 项资源（纯真彩统一后移除 24 个角色 `.roles` 与 `shared_party_palette.json`）。
+- **阻断**：无。
+- **最新一次实际验证范围与结果**（2026-12-03，基线 `dcccd84`）：
+  - `python tools/resource_build.py validate`：通过，4511 项资源。
   - `cmake --build --preset windows-mingw`：通过，规则模块依赖边界检查通过（25 files）。
-  - CTest（排除需交互桌面的 `windows_world`、`windows_records`）：45/45 全部通过（`d673ad6` 跑通 44/45 后，修复 `field_treasure_tests.cpp` 复测 `field_treasure` 与 `world_view` 2/2 通过）。
-  - Python 工具测试：`complete_resource_tool_tests.py`（15/15）与 `character_pipeline_tool_tests.py`（6/6）全部通过。
-  - **未执行范围**：`windows_world`、`windows_records`（需交互桌面会话）、非沙盒环境下的 4 条 Windows Junction 契约测试，以及发布候选包总检查（`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`）。
+  - 全量 CTest（`ctest --preset windows-mingw`）：**47/47 全部通过**（含 `windows_world`、`windows_records`、`windows_opening`、`windows_audio`、`windows_startup`）。
+  - Python 工具测试：`complete_resource_tool_tests.py`（16/16，含新增整图精灵契约校验）与 `character_pipeline_tool_tests.py`（6/6）全部通过。
+  - 像素回归：MD-01/02/03/04 各阶段战斗与世界截帧均通过逐字节 SHA-256 校验（MD-03 仅裁剪 `skill_66` 487/488/489 不可达的远端 25677px 稀疏瓦片）。
+  - 发布候选包总检查（`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check`）：**全部通过**——内容检查、构建、45 项 CTest（排除 3 条诊断路线，含 `resource_tools`）、候选包文件与哈希核对、隔离 Windows 启动（`message_loop_verified`）与 3 条主线路线（关羽/张飞 5000 级夹具）均通过；候选包在 `build/release-check/candidate/`（4521 个文件，`revision_label` = `dcccd84`，`content_id` = `bfef6a73…`）。
+  - **未执行范围**：非沙盒环境下的 4 条 Windows Junction 契约测试。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`9325e9aa34753b74b710196bae844593f81105c75397504ad69f046f447dbf5d`
-  - `source_id`：`58f2eca6f36008d87812c440c374d9b68dfdef5bdb3cc7e468609c8a15a074a3`
+  - `content_id`：`bfef6a73073d464921f951c52efaed1ece3f533db7c57da4b5029e1305d21353`
+  - `source_id`：`ec2f283ab6e8b909aedd109d57e7969ad59f2df9698041de8fcab2bab4f16c79`
 - **仍生效的已确认设计结论**：
-  - 8 名武将统一使用真彩 RGBA PNG 源素材（`editable_assets/characters/art/<key>/`，`packages.json` schema 5，无 `.roles` 与 `shared_party_palette.json`），战斗淡入/淡出与染色走统一 RGB 后处理。
+  - 8 名武将统一使用单帧整图真彩 RGBA PNG 源素材（`editable_assets/characters/art/<key>/`，`packages.json` schema 5，无碎图、无 `.roles` 与 `shared_party_palette.json`）；图形清单已移除 MD 32×32 `pieces` 切块表、`cost`/80 精灵上限与 `wrap` 卷轴窗口。
   - 11 个敌人不绑定特性：1、2、3、12、14、28、29、30、117、129、130。
   - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。
   - `original_interface.json` 中的提示语、宝箱界面主角名和战斗界面队伍名单保留。

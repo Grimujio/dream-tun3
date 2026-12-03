@@ -1,45 +1,91 @@
-# 工程架构
+# 目标架构
 
-工程分为 Windows 平台入口、游戏领域、界面表现和资源编译。静态定义由内容层共享，运行状态有明确所有者。数值、美术和操作以已确认的设计为准。
+本工程是吞食天地 III 的 C++17 单机 RPG，采用**引擎基础层与游戏业务层分离**的现代 2D 游戏架构：静态内容由资源层一次性解码并只读共享，运行状态有明确所有者，界面提交意图、渲染只读消费。
 
-## 领域与状态
+---
 
-| 模块 | 职责 |
-| --- | --- |
-| `Content` / `ResourceBundle` | 同一内容上下文共享资源索引、只读目录与按需载入的素材；界面静态资源由内容侧 `InterfaceAssets` 装配和缓存 |
-| `WorldSession` | 装配一局游戏，协调自由行走、交互、转场、剧情、战斗和金币操作 |
-| `Campaign` / `WorldSession` 事件路径 | 剧情定义与执行，长期进度、触发记录、地图标志和会话阶段 |
-| `SceneActors` / `SceneMotion` | 场景实例与移动，区分地图演员、队伍投影和演出实例 |
-| `PartyRoster` | 按人物 ID 管理永久角色记录、队伍席位、前后排，以及跨背包装备变更的候选事务 |
-| `OriginalInventory` / `Economy` / `LootProgress` | 库存、关键物、宝物领取、配方、掉落、待领奖励与首胜记录；经济配方通过人物领域接口查询和消耗已装备坐骑 |
-| `OriginalCombatRules` / `BattleSession` | 战斗规则查询、参战者、显式 `BattlePrepared` setup、行动阶段及战斗结果提交 |
-| `CombatantTraits` / `combat_traits` | 已生效的参战特性、各效果的本场状态、事件触发条件与派生行动请求 |
-| `FieldInteraction` / `BattleInteraction` / 各视图 | 接收操作意图、读取领域状态、绘制界面和播放演出；菜单、商店 / 锻造和宝器视图分别消费 `MenuPresentation`、`ShopPresentation`、`TreasurePresentation` 只读模型 |
-| Windows 平台与存储 | 输入动作、客户区呈现、程序目录解析与存档读写 |
+## 1. 工程结构与分层
 
-人物 ID、敌人 ID、场景实例、队伍席位和战斗槽各有独立含义。界面通过具名查询读取状态，通过领域操作提交意图。金币、背包、装备、宝物和战斗奖励先验证候选结果，再提交关联状态。随机选择、奖励准备和结果确认分别归入对应的领域规则。
+以标准 C++ 游戏工程分层为目标，顶层按构建、文档、依赖、工具、原始素材、源码与测试划分：
 
-战斗特性由 `battle_traits.json` 定义，人物与敌人 ID 只用于查找绑定，不决定行为。`combat_traits` 在明确的战斗事件上评估触发条件、维护本场次数与冷却，并产出伤害修正或派生行动请求；额外攻击、反击和连击由战斗运行时在主行动之间排队演出，不递归调用主行动，也不消耗 ATB 或重复结算奖励。无特性绑定时，所有挂钩保持空操作且不消耗随机数。
+```text
+dream_tun3/
+├── CMakeLists.txt / CMakePresets.json   # 构建配置与预设
+├── third_party/                         # 第三方依赖（nlohmann/json 等）
+├── tools/                               # 离线工具：资源编译器、校验器、打包检查
+├── editable_assets/                     # 源码侧原始素材（真彩 PNG、场景、配表、音频）
+├── schemas/                             # 数据结构契约
+├── include/tt/ & src/                   # 公开头文件与实现（目标：头与实现按子目录一一对应）
+│   ├── core/                            # 基础层：JSON 校验、文件/存档 IO、基础输入类型
+│   ├── platform/                        # 平台层：Win32 窗口、离屏双缓冲呈现、高精度时钟、音频设备、系统路径
+│   ├── resource/ (当前: core/ + content/) # 资源层：Content、ResourceBundle、静态目录预解码与只读共享缓存
+│   ├── render/                          # 渲染层：像素原语、Scene、SpriteBank、WorldView、BattleRenderer、InterfaceView
+│   ├── audio/                           # 音频层：PSG/PCM 合成与播放请求
+│   └── game/ (当前平铺在 src/ 下各业务目录)
+│       ├── app/                         # 应用入口与顶层状态机（标题、世界会话、主循环、帧率控制）
+│       ├── entities/                    # 实体与持久化状态（characters/、party、inventory/、scene/）
+│       ├── systems/                     # 核心规则与运行时（rules/、battle/、story/、world/）
+│       └── ui/                          # 交互状态与只读呈现模型（Menu/Shop/Treasure/BattleHudPresentation）
+├── tests/                               # 领域测试、流程回归、工具链与资源契约测试
+└── build/                               # 本地编译与临时产物目录（不入库）
+```
 
-Windows 入口将物理按键转换为命名动作，将游戏画面拉伸至客户区。存档的选择与状态反馈由界面呈现，读写、完整性和失败保护由存储模块完成。读取候选会话在黑屏期间装配，验证成功后才替换当前局。
+### 渐进演进原则（随任务顺手整理，不做无需求的目录大搬家）
 
-剧情验收通过已声明的事件入口、正常输入和正式领域操作推进。隔离夹具通过 `PartyRoster` 组装人物和队伍，通过已校验的 checkpoint 恢复场景起点，通过 `BattlePrepared` 声明战斗起始条件。测试观察会话快照和领域查询，场景事务检查同时验证角色归属和演员布局。
+- **头文件与实现对齐**：触及 `include/tt/original_*.hpp` 时，逐步归位到对应的 `render/`、`rules/`、`audio/`、`world/` 子目录并移除历史 `original_` 前缀。
+- **状态机归属清晰**：标题画面（`TitleScreen`）属于应用状态机而非平台抽象，后续触及时从 `platform/` 迁入 `app/`。
+- **控制 `WorldSession` 体积**：`WorldSession` 仅负责场景会话的路由、协调与事务提交；新增独立玩法或界面一律建立独立领域模块与只读呈现模型，不再向 `WorldSession` 堆积私有业务状态。
+- **资源层集中**：新增静态内容加载器与只读目录统一归入内容/资源层（`content/`），不再散落到 `world/` 或各视图内部。
 
-## 内容编译与扩展
+---
 
-编辑源位于 `editable_assets/`。编译器校验静态字段、范围及跨表引用，输出版本化的资源包。剧情和对白共用 `original_events.json`，字形共用 `font_glyphs.json`。静态目录在首次使用时解码并在内容上下文中共享。地图、图像和音频按需载入。外部存档、目标选择、货币和容量等运行约束由各领域在操作入口校验。
+## 2. 依赖方向与领域边界
 
-- 增加地图时，在现有声明中配置场景素材、通行、触发、出入口和进度条件。
-- 增加剧情时，经章节清单编译事件图，由地图触发或会话引用稳定的事件和节点标识。
-- 增加玩法时，明确静态定义、运行状态与操作规则的归属，再从当前会话和界面入口接入。规则代码通过类型化定义访问静态内容。
+```mermaid
+flowchart TD
+    App["app/ 入口与主循环"] --> Platform["platform/ 窗口·时钟·音频设备"]
+    App --> World["game/ 会话与状态机"]
+    World --> Systems["systems/ 战斗·剧情·规则·经济"]
+    World --> Entities["entities/ 人物·队伍·库存·场景"]
+    World --> UI["ui/ 交互意图与只读呈现模型"]
+    UI --> Render["render/ 只读软件光栅渲染器"]
+    Systems --> Resource["resource/ Content 与静态只读目录"]
+    Entities --> Resource
+    Render --> Resource
+    Resource --> Core["core/ 基础 IO 与校验"]
+```
 
-## 渲染与美术资产目标
+- **单向依赖**：规则层（`rules/`）不依赖渲染、UI、平台或会话层（由构建期 `check_rule_dependencies.py` 强制守护）；渲染层不反向修改玩法或动画状态。
+- **身份与状态分离**：人物 ID、敌人 ID、场景演员、队伍席位与战斗槽各自独立；跨背包、装备、金币、宝物与战斗奖励的操作先构造并校验候选结果，通过后一次原子提交，失败保持原状态。
+- **数据驱动战斗特性**：战斗特性由 `battle_traits.json` 定义，人物与敌人 ID 仅用于查找绑定；派生行动（追击、反击、连击）在主行动之间排队演出，不递归调用主行动、不消耗 ATB、不重复结算奖励；无特性绑定时保持空操作且不消耗随机数。
+- **平台与存档边界**：平台层负责物理按键映射、游戏目录解析、离屏双缓冲拉伸呈现与后台线程调度；存档读写、格式校验与原子写入由存储模块完成，读取候选会话在黑屏期间后台装配，验证成功后才替换当前局。
 
-渲染层向现代 2D 软件光栅规范演进，保持逻辑与表现分离、热路径零解析、资产所见即所得：
+---
 
-- **热路径零解析与零冗余拷贝**：精灵几何与分块信息在资源加载期预解析为紧凑的 C++ POD 结构，字形在 `Content` 载入期预解码为定长位图；渲染热路径禁止访问 JSON 或解析字符串，避免每帧整图深拷贝与高频大块堆分配。
-- **真彩 RGBA 与索引调色板明确分离**：人物及后续二开美术统一使用标准真彩 RGBA PNG（所见即所得，无需调色板索引与 `.roles` 绑定）；仍保留原版调色板同步特效的场景/敌人/特效明确走索引模式，两类格式不再混存冗余数据。
-- **统一 RGB 后处理原语**：亮度变化、淡入淡出（Fade）、受击闪白（Flash）与法术染色（Tint）收敛为公共 RGB 混合原语，替代硬件调色板槽位反推与各模块重复实现的像素运算。
-- **只读渲染与职责边界**：渲染器对外保持只读（`const`），不承担资源懒加载或玩法状态修改；`WorldSession` 仅做图层编排，战斗动画驱动与纯只读渲染、战斗 HUD 呈现模型逐步分离。
+## 3. 渲染与美术资产架构
 
-运行入口与使用方法见 [README](README.md)，实际验证见 [当前状态](PROJECT_STATUS.md)。
+渲染层采用确定性 2D 软件光栅管线（320×224 逻辑画面，窗口等比/客户区拉伸呈现），遵循以下工程规范：
+
+- **热路径零解析与零冗余拷贝**：
+  - `SpriteBank` 在加载期将帧与分块预解析为紧凑的 POD 结构（`SpritePart`、`SpriteFrame`）；
+  - `Content` 在载入期将字形预解码为定长 `GlyphBitmap`（`std::array<uint16_t, 16>`）；
+  - `InterfaceAssets` 在加载期预解码界面数字图块；
+  - `Scene::render` 原生支持实时调色板覆盖与逐行波浪偏移，不做每帧整图深拷贝；
+  - 渲染热路径严禁访问 JSON、解析十六进制字符串，并复用高频临时缓冲与静态 UI 图块模板。
+- **去 MD 硬件残留与真彩统一**：
+  - 彻底移除 MD 硬件时代限制（无 80 精灵发布上限 `cost`、无 512 卷轴 `wrap` 窗口、无 32×32 `pieces` 碎图切块）；
+  - 8 名武将及后续二开美术统一为**单帧整图真彩 RGBA PNG**（所见即所得，不依赖 `.roles` 绑定或 `shared_party_palette`）；
+  - 仍需跟随实时调色板变化的原版场景/敌人/特效明确走索引整图模式，与纯真彩模式清晰分离。
+- **统一 RGB 后处理与坐标原语**：
+  - 像素展开（`mdColorToRgb`）、Alpha 混合（`blendRgb`）、染色闪白（`tintRgb`）、亮度淡入淡出（`gradeRgbBrightness`）以及 OAM 坐标转换（`oamToScreen`/`screenToOam`）统一收口在 `include/tt/render/pixel_ops.hpp`。
+- **只读渲染与呈现模型**：
+  - 渲染视图（`WorldView`、`BattleRenderer`、`InterfaceView`）对外保持只读；菜单、商店/锻造、宝器与战斗 HUD 均消费独立的只读呈现模型（`MenuPresentation`、`ShopPresentation`、`TreasurePresentation`、`BattleHudPresentation`）。
+
+---
+
+## 4. 内容编译与验证契约
+
+- **单一编辑源**：所有策划表、剧情事件、场景、音频与 PNG 美术位于 `editable_assets/`；离线编译器校验静态字段、数值范围与跨表引用，输出带 `content_id` / `source_id` 指纹的版本化资源包。
+- **正式接口验证**：流程、剧情与战斗测试通过正式领域接口、已校验 checkpoint 或 `BattlePrepared` 装配初始条件，通过正式输入/事件推进并只读观察状态，严禁通过篡改内部状态证明流程。
+
+运行入口与使用方法见 [README.md](README.md)，剩余任务见 [TASKS.md](TASKS.md)，当前最新现状与验证指纹见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
