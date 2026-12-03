@@ -1,8 +1,8 @@
-#include "tt/original_audio.hpp"
+#include "tt/audio/audio.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/content/audio_requests.hpp"
-#include "tt/original_psg.hpp"
-#include "tt/original_pcm.hpp"
+#include "tt/audio/psg.hpp"
+#include "tt/audio/pcm.hpp"
 #include "ymfm_opn.h"
 #include <algorithm>
 #include <array>

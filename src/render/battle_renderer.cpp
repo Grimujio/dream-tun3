@@ -1,6 +1,6 @@
 #include "battle_effect_instance.hpp"
 #include "battle_render_common.hpp"
-#include "tt/original_battle_view.hpp"
+#include "tt/render/battle_view.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <numeric>

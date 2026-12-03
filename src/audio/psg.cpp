@@ -1,7 +1,7 @@
-#include "tt/original_psg.hpp"
+#include "tt/audio/psg.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
-#include "tt/original_pcm.hpp"
+#include "tt/audio/pcm.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {

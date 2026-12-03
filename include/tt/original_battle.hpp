@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_battle_view.hpp"
+#include "tt/render/battle_view.hpp"
 #include "tt/original_inventory.hpp"
 #include "tt/original_battle_menu.hpp"
 

@@ -1,6 +1,6 @@
 #include "tt/ui/battle_hud_model.hpp"
 #include "tt/original_battle.hpp"
-#include "tt/original_battle_view.hpp"
+#include "tt/render/battle_view.hpp"
 #include "tt/ui/battle_interaction.hpp"
 
 namespace tt {

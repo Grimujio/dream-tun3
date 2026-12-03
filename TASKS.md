@@ -35,7 +35,7 @@
 
 ---
 
-### - [ ] `ARCH-02`：归位 `include/tt/` 顶层的音频与渲染头文件
+### - [x] `ARCH-02`：归位 `include/tt/` 顶层的音频与渲染头文件
 
 - **依赖**：`ARCH-01`。
 - **目标**：将 `include/tt/` 顶层散落的 7 个音频/渲染头文件按模块归位到 `include/tt/audio/` 与 `include/tt/render/`，去除历史 `original_` 前缀，同步全仓库 `#include` 与规则边界脚本，不保留旧头转发文件。

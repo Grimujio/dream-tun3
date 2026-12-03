@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/music_id.hpp"
+#include "tt/audio/music_id.hpp"
 #include "tt/battle/command.hpp"
 #include "tt/rules/random.hpp"
 #include "tt/rules/combat_targets.hpp"

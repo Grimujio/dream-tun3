@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_battle_view.hpp"
+#include "tt/render/battle_view.hpp"
 
 namespace tt {
 class OriginalBattleView::EffectInstance {
