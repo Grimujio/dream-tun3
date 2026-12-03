@@ -207,7 +207,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     auto applyTargetFlash=[&](uint32_t value,int slotIndex)->uint32_t{
         if(slotIndex<0||slotIndex>=8||!targetFlashes[size_t(slotIndex)].ticks)return value;
         const auto& tf=targetFlashes[size_t(slotIndex)];
-        return tintRgb(value,mdColorToRgb(tf.color),tf.alpha);
+        return tintRgb(value,tf.color,tf.alpha);
     };
     for(const auto& sprite:sprites){
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
@@ -271,7 +271,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         if(!images.isPureRgba()&&(binding&1023)<colors.size())value=mdColorToRgb(palette[48+(binding&15)]);
                         else value=tintRgb(value,mdColorToRgb(palette[48+14]),140);
                     }
-                    if(sprite.silhouette)value=sprite.dying?mdColorToRgb(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
+                    if(sprite.silhouette)value=sprite.dying?(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
                     if(sprite.isAfterimage){
                         const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
                         const uint32_t nr=std::min<uint32_t>(255,lum*sprite.afterimageTint[0]/200+40);
@@ -321,7 +321,7 @@ void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const 
         if(item.spec.delay)continue;
         const auto& s=item.spec;
         const int cx=oamToScreen(s.x),cy=oamToScreen(s.y);
-        const uint32_t c1=mdColorToRgb(s.colorPrimary),c2=mdColorToRgb(s.colorSecondary);
+        const uint32_t c1=s.colorPrimary,c2=s.colorSecondary;
         const unsigned dur=std::max(1u,s.duration);
         switch(s.kind){
         case TransientVfxSpec::Kind::ChargeRing:{

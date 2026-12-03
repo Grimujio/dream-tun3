@@ -354,8 +354,8 @@ int main(int argc,char** argv){try{
         // Non-blocking VFX must not block BattleCue::EffectsComplete.
         vfxView.startAfterimage(0,3,2,{178,122,71},6,{140,190,235});
         vfxView.triggerBattleShake(3,6);
-        vfxView.triggerTargetFlash(4,4,0xeee,180);
-        vfxView.spawnTransientVfx({tt::TransientVfxSpec::Kind::StarSpark,160,180,180,0,7,0xeee,0x6ee});
+        vfxView.triggerTargetFlash(4,4,0xffffff,180);
+        vfxView.spawnTransientVfx({tt::TransientVfxSpec::Kind::StarSpark,160,180,180,0,7,0xffffff,0xffff6d});
         vfxView.showEnemyTraitNotice("会心一击",22);
         vfxView.step(setup);
         check(vfxView.hasAfterimage(0)&&vfxView.battleShakeOffsetY()!=0&&vfxView.hasTargetFlash(4)&&

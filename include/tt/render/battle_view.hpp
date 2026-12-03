@@ -37,7 +37,9 @@ struct TransientVfxSpec {
     Kind kind=Kind::SparkBurst;
     int x=0,y=0,depth=0;
     unsigned delay=0,duration=8;
-    uint16_t colorPrimary=0xeee,colorSecondary=0xccc;
+    // The effects paint in 24-bit RGB; the palette words are decoded once at
+    // the configuration boundary.
+    uint32_t colorPrimary=0xffffff,colorSecondary=0xdbdbdb;
     std::string library{};
     std::vector<unsigned> frames{};
     std::array<int,4> cropRect{};
@@ -96,7 +98,7 @@ public:
                          unsigned fadeFrames,std::array<uint8_t,3> tintRgb);
     void stopAfterimage(unsigned slot,bool immediate=false);
     void triggerBattleShake(unsigned amplitude,unsigned frames);
-    void triggerTargetFlash(unsigned slot,unsigned frames,uint16_t colorWord,uint8_t alpha=168);
+    void triggerTargetFlash(unsigned slot,unsigned frames,uint32_t rgbColor,uint8_t alpha=168);
     void spawnTransientVfx(TransientVfxSpec spec);
     void showEnemyTraitNotice(const std::string& utf8Name,unsigned durationFrames=22);
     void showEnemyTraitNotice(const std::vector<unsigned>& glyphIds,unsigned durationFrames=22);
@@ -160,7 +162,7 @@ private:
     std::array<uint16_t,16> partyBasePalette{};
     std::array<uint16_t,10> enemyBasePalette{};
     std::vector<std::array<int,2>> defaultTargetShake;
-    std::array<uint16_t,4> enemyKoColors{};
+    std::array<uint32_t,4> enemyKoColors{};
     std::map<unsigned,std::array<uint16_t,13>> summonFormPalettes;
     std::string uiTilesKey,digitTilesKey;
     unsigned activeBackgroundKind=0;
@@ -213,7 +215,7 @@ private:
         std::vector<AfterimageSample> history;
     };
     struct BattleShakeState {unsigned amplitude=0,ticks=0;int offsetY=0;};
-    struct TargetFlashState {unsigned ticks=0;uint16_t color=0xeee;uint8_t alpha=168;};
+    struct TargetFlashState {unsigned ticks=0;uint32_t color=0xffffff;uint8_t alpha=168;};
     struct TransientVfxInstance {TransientVfxSpec spec;unsigned age=0;};
     struct EnemyTraitFlashState {unsigned ticks=0,count=0;std::string label;std::array<unsigned,4> glyphs{};};
     struct DashSpecState {bool active=false;unsigned frames=7;int stepX=-4;};

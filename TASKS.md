@@ -119,7 +119,7 @@
 
 ## B 批：继续清理 MD 颜色旧风格与离线调表工具
 
-### - [ ] `ENG-06`：战斗 VFX 与闪光 API 统一为 24-bit RGB（移除运行时 9-bit MD 颜色字）
+### - [x] `ENG-06`：战斗 VFX 与闪光 API 统一为 24-bit RGB（移除运行时 9-bit MD 颜色字）
 
 - **依赖**：`ENG-02`。
 - **目标**：让战斗特效（`TransientVfxSpec`、`TargetFlashState`、`enemyKoColors`、`triggerTargetFlash`）在 C++ API 与运行期全部使用标准 24-bit `uint32_t` RGB（`0xRRGGBB`），只在读取配置表边界处转换一次，消除运行时特效代码里的 9-bit MD 颜色字（`0xeee`、`0xccc` 等）。

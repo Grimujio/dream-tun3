@@ -119,7 +119,7 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     }
     for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
     defaultTargetShake=definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>();
-    for(unsigned i=0;i<4;++i)enemyKoColors[i]=definitions.at("presentation").at("enemy_ko_colors").at(i);
+    for(unsigned i=0;i<4;++i)enemyKoColors[i]=mdColorToRgb(definitions.at("presentation").at("enemy_ko_colors").at(i).get<unsigned>());
     uiTilesKey=definitions.at("presentation").at("ui_tiles").get<std::string>();
     digitTilesKey=definitions.at("presentation").at("digit_tiles").get<std::string>();
     for(const auto& item:definitions.at("summon_forms").items()){
@@ -300,9 +300,9 @@ void OriginalBattleView::triggerBattleShake(unsigned amplitude,unsigned frames){
     battleShake.ticks=frames;
     battleShake.offsetY=int(amplitude);
 }
-void OriginalBattleView::triggerTargetFlash(unsigned slot,unsigned frames,uint16_t colorWord,uint8_t alpha){
+void OriginalBattleView::triggerTargetFlash(unsigned slot,unsigned frames,uint32_t rgbColor,uint8_t alpha){
     if(!frames)return;
-    targetFlashes.at(slot)={frames,colorWord,alpha};
+    targetFlashes.at(slot)={frames,rgbColor,alpha};
 }
 void OriginalBattleView::spawnTransientVfx(TransientVfxSpec spec){
     if(spec.duration)transientVfx.push_back({std::move(spec),0});
@@ -567,7 +567,7 @@ bool OriginalBattleView::beginItemCast(const CombatSetup& setup,unsigned slot){
     pose(setup,slot,"item_cast");
     const auto& ic=spec->at("item_cast");
     const unsigned tintFrames=ic.at("tint_frames").get<unsigned>();
-    if(tintFrames)triggerTargetFlash(slot,tintFrames,ic.at("tint_color").get<uint16_t>(),180);
+    if(tintFrames)triggerTargetFlash(slot,tintFrames,mdColorToRgb(ic.at("tint_color").get<unsigned>()),180);
     return true;
 }
 void OriginalBattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor,bool openingStrike,unsigned targetSlot){
@@ -638,8 +638,8 @@ void OriginalBattleView::beginTraitAttack(const CombatSetup& setup,unsigned acto
         vfx.depth=box[1]+((box[3]+1)&255);
         vfx.delay=0;
         vfx.duration=pause;
-        vfx.colorPrimary=cr.at("color").get<uint16_t>();
-        vfx.colorSecondary=0xeee;
+        vfx.colorPrimary=mdColorToRgb(cr.at("color").get<unsigned>());
+        vfx.colorSecondary=0xffffff;
         vfx.radiusStart=cr.at("radius_start").get<int>();
         vfx.radiusEnd=cr.at("radius_end").get<int>();
         spawnTransientVfx(std::move(vfx));
@@ -660,21 +660,21 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
                 vfx.depth=box[1]+((box[3]+1)&255);
                 vfx.delay=ob.value("delay_frames",0u);
                 vfx.duration=ob.at("duration_frames").get<unsigned>();
-                vfx.colorPrimary=pal.at(0).get<uint16_t>();
-                vfx.colorSecondary=pal.size()>1?pal.at(1).get<uint16_t>():0xeee;
+                vfx.colorPrimary=mdColorToRgb(pal.at(0).get<unsigned>());
+                vfx.colorSecondary=pal.size()>1?mdColorToRgb(pal.at(1).get<unsigned>()):0xffffff;
                 spawnTransientVfx(std::move(vfx));
             }
         }
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
             const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),tf.at("color").get<uint16_t>(),
+            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),mdColorToRgb(tf.at("color").get<unsigned>()),
                                uint8_t(tf.at("alpha").get<unsigned>()));
         }
     }
     if(weaknessHit){
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
             const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),tf.at("color").get<uint16_t>(),
+            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),mdColorToRgb(tf.at("color").get<unsigned>()),
                                uint8_t(tf.at("alpha").get<unsigned>()));
         }
     }
@@ -683,11 +683,11 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
             const auto& ob=obSpec->at("overlay_burst");
             if(ob.at("kind")=="impact_tint"&&ob.contains("frames")){
                 const auto box=bounds(setup,target);
-                uint16_t elemColor=ob.at("palette").at(0).get<uint16_t>();
+                uint32_t elemColor=mdColorToRgb(ob.at("palette").at(0).get<unsigned>());
                 if(const auto* wrSpec=findTraitSpec(setup,actor,"weapon_recolor")){
                     const auto& ep=wrSpec->at("weapon_recolor").at("element_palettes");
                     const auto ekey=elementName(traitBonusElement);
-                    if(ep.contains(ekey))elemColor=ep.at(ekey).back().get<uint16_t>();
+                    if(ep.contains(ekey))elemColor=mdColorToRgb(ep.at(ekey).back().get<unsigned>());
                 }
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::ImpactTint;
@@ -696,7 +696,7 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
                 vfx.delay=ob.value("delay_frames",0u);
                 vfx.duration=ob.at("duration_frames").get<unsigned>();
                 vfx.colorPrimary=elemColor;
-                vfx.colorSecondary=0xeee;
+                vfx.colorSecondary=0xffffff;
                 vfx.library=frameLibraries.at(actor);
                 for(const auto& fid:ob.at("frames"))vfx.frames.push_back(fid.get<unsigned>());
                 spawnTransientVfx(std::move(vfx));
@@ -719,7 +719,7 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
             triggerBattleShake(sk.at("amplitude").get<unsigned>(),sk.at("frames").get<unsigned>());
         }
         if(const auto* kf=findTraitSpec(setup,actor,"kill_flash_frames"))
-            triggerTargetFlash(target,kf->at("kill_flash_frames").get<unsigned>(),0xeee,220);
+            triggerTargetFlash(target,kf->at("kill_flash_frames").get<unsigned>(),0xffffff,220);
     }else if(const auto* ss=findTraitSpec(setup,actor,"screen_shake")){
         const auto& sk=ss->at("screen_shake");
         triggerBattleShake(sk.at("amplitude").get<unsigned>(),sk.at("frames").get<unsigned>());
@@ -735,8 +735,8 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
         vfx.depth=box[1]+((box[3]+1)&255);
         vfx.delay=sb.at("delay_frames").get<unsigned>();
         vfx.duration=sb.at("duration_frames").get<unsigned>();
-        vfx.colorPrimary=pal.at(0).get<uint16_t>();
-        vfx.colorSecondary=pal.size()>1?pal.at(1).get<uint16_t>():0xeee;
+        vfx.colorPrimary=mdColorToRgb(pal.at(0).get<unsigned>());
+        vfx.colorSecondary=pal.size()>1?mdColorToRgb(pal.at(1).get<unsigned>()):0xffffff;
         spawnTransientVfx(std::move(vfx));
     }
     if(traitBonusDamage>0){
@@ -763,8 +763,8 @@ void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned a
                 vfx.depth=box[1]+((box[3]+1)&255);
                 vfx.delay=ob.value("delay_frames",0u);
                 vfx.duration=ob.at("duration_frames").get<unsigned>();
-                vfx.colorPrimary=pal.at(0).get<uint16_t>();
-                vfx.colorSecondary=pal.size()>1?pal.at(1).get<uint16_t>():0xeee;
+                vfx.colorPrimary=mdColorToRgb(pal.at(0).get<unsigned>());
+                vfx.colorSecondary=pal.size()>1?mdColorToRgb(pal.at(1).get<unsigned>()):0xffffff;
                 spawnTransientVfx(std::move(vfx));
             }
         }
@@ -772,7 +772,7 @@ void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned a
     if(weaknessHit){
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
             const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),tf.at("color").get<uint16_t>(),
+            triggerTargetFlash(target,tf.at("frames").get<unsigned>(),mdColorToRgb(tf.at("color").get<unsigned>()),
                                uint8_t(tf.at("alpha").get<unsigned>()));
         }
     }
@@ -785,8 +785,8 @@ void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned a
             vfx.depth=box[1]+((box[3]+1)&255);
             vfx.delay=9;
             vfx.duration=7;
-            vfx.colorPrimary=2286;
-            vfx.colorSecondary=3822;
+            vfx.colorPrimary=mdColorToRgb(2286);
+            vfx.colorSecondary=mdColorToRgb(3822);
             spawnTransientVfx(std::move(vfx));
         }
         if(const auto* dpSpec=findTraitSpec(setup,actor,"dual_popup")){
