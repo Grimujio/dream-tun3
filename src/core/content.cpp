@@ -1,5 +1,4 @@
 #include "tt/core/content.hpp"
-#include "tt/inventory/economy.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
@@ -19,12 +18,6 @@ Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
     const ResourceBundle resources(root);
     resourceData=resources.data;
     readFontGlyphs(resources);
-}
-
-const Economy& Content::economy() const {
-    std::lock_guard<std::mutex> lock(*catalogMutex);
-    if(!economyCache)economyCache=std::make_shared<const Economy>(*this);
-    return *economyCache;
 }
 
 const Json& Content::storyEvents() const {

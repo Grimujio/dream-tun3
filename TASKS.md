@@ -79,7 +79,7 @@
 
 ---
 
-### - [ ] `ENG-04`：将单体 `tunshi_core` 拆分为 CMake 分层静态库
+### - [x] `ENG-04`：将单体 `tunshi_core` 拆分为 CMake 分层静态库
 
 - **依赖**：`ENG-03`。
 - **目标**：在 [CMakeLists.txt](CMakeLists.txt) 中用编译/链接期分层静态库落实 `TARGET_ARCHITECTURE.md` 边界，同时保留 `tunshi_core` 为聚合 `INTERFACE` 库以兼容全部现有目标与测试。

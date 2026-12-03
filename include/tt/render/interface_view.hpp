@@ -7,6 +7,8 @@
 #include "tt/ui/battle_hud_model.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <array>
+#include <map>
+#include <string>
 
 namespace tt {
 class WorldSession;
@@ -25,6 +27,9 @@ public:
 private:
     const Content& content;
     std::shared_ptr<const InterfaceAssets> assets;
+    // Character portraits are decoded once per file and kept beside the panel
+    // that draws them; the content layer only publishes their definitions.
+    mutable std::map<std::string,SpriteBank> characterImages;
     // The static tile atlas of each panel, built once so a frame only copies it.
     std::array<std::uint8_t,65536> menuTiles{},shopTiles{};
     std::array<std::uint8_t,65536> buildTiles(bool shop) const;

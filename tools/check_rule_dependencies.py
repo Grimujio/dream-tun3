@@ -11,7 +11,7 @@ LOCAL_HEADERS = {
     'include/tt/characters/combat_data.hpp',
     'include/tt/battle/command.hpp',
 }
-RULE_SOURCES = ('src/characters/catalog.cpp', 'src/characters/progression.cpp')
+RULE_SOURCES = ('src/characters/progression.cpp',)
 STANDARD_C = set(
     'assert.h ctype.h errno.h fenv.h float.h inttypes.h limits.h locale.h math.h '
     'setjmp.h signal.h stdarg.h stddef.h stdint.h stdio.h stdlib.h string.h time.h wchar.h wctype.h'.split()

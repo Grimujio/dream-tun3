@@ -1,7 +1,6 @@
 #pragma once
 #include "tt/core/content.hpp"
 #include "tt/content/character_resources.hpp"
-#include "tt/render/sprite_bank.hpp"
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -11,7 +10,6 @@ struct InterfaceAssets {
     explicit InterfaceAssets(const Content& content);
     std::shared_ptr<const Json> definitions;
     std::shared_ptr<const OriginalCharacterResources> characterResources;
-    std::map<std::string,SpriteBank> characterImages;
     std::map<std::string,std::vector<uint8_t>> banks;
     std::map<unsigned,Json> itemNames;
     std::map<unsigned,Json> itemDescriptions;

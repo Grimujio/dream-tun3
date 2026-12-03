@@ -24,7 +24,7 @@ def fixture(root: Path) -> Path:
     """A minimal tree the rule guard can walk without complaint."""
     for name in ('include/tt/audio/music_id.hpp', 'include/tt/characters/catalog.hpp',
                  'include/tt/characters/combat_data.hpp', 'include/tt/battle/command.hpp',
-                 'src/characters/catalog.cpp', 'src/characters/progression.cpp',
+                 'src/characters/progression.cpp',
                  'src/rules/stub.cpp'):
         write(root, name)
     return root

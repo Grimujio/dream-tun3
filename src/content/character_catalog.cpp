@@ -2,6 +2,7 @@
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include <stdexcept>
 
 namespace tt {
 namespace {
@@ -60,6 +61,8 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
     return result;
 }
 }
+// The character definitions are static content, so the catalog is decoded in
+// the content layer while the character entities keep the catalog itself.
 OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& content){
     const auto resources=content.characterResources();
     const ResourceBundle bundle(content);
@@ -76,5 +79,33 @@ OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& co
     experience.extensionAnchorLevel=rawExperience.at("extension_anchor_level");
     experience.extensionExponent=rawExperience.at("extension_exponent");
     return OriginalCharacterCatalog(std::move(definitions),std::move(experience));
+}
+OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> source,CharacterExperienceCurve experience)
+    :experienceCurve(std::move(experience)){
+    for(auto& definition:source){
+        const auto id=definition.id;
+        worldActors.emplace(definition.worldActorId,id);
+        battleActors.emplace(definition.battleActorId,id);
+        definitions.emplace(id,std::move(definition));
+    }
+}
+
+const OriginalCharacterDefinition& OriginalCharacterCatalog::at(unsigned id) const {
+    const auto found=definitions.find(id);
+    if(found==definitions.end())throw std::runtime_error("Unknown character identity: "+std::to_string(id));
+    return found->second;
+}
+const OriginalCharacterDefinition& OriginalCharacterCatalog::byWorldActor(unsigned id) const {
+    const auto found=worldActors.find(id);
+    if(found==worldActors.end())throw std::runtime_error("Unknown world character actor: "+std::to_string(id));
+    return at(found->second);
+}
+const OriginalCharacterDefinition& OriginalCharacterCatalog::byBattleActor(unsigned id) const {
+    const auto found=battleActors.find(id);
+    if(found==battleActors.end())throw std::runtime_error("Unknown battle character actor: "+std::to_string(id));
+    return at(found->second);
+}
+unsigned OriginalCharacterCatalog::battleActorForWorld(unsigned id) const {
+    return id?byWorldActor(id).battleActorId:0;
 }
 }

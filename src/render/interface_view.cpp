@@ -305,7 +305,11 @@ const Json& InterfaceView::uiForWorld(unsigned actor) const {
 }
 const SpriteBank* InterfaceView::imagesForWorld(unsigned actor) const {
     const auto* presentation=assets->characterResources->forWorldActor(actor);
-    return presentation?&assets->characterImages.at(presentation->at("ui").at("file").get<std::string>()):nullptr;
+    if(!presentation)return nullptr;
+    const std::string file=presentation->at("ui").at("file").get<std::string>();
+    auto found=characterImages.find(file);
+    if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(*assets->characterResources,file)).first;
+    return &found->second;
 }
 unsigned InterfaceView::imageSpacing(const std::array<uint8_t,8>& actors,const char* field) const {
     unsigned spacing=32;

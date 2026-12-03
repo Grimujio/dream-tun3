@@ -41,8 +41,6 @@ InterfaceAssets::InterfaceAssets(const Content& content)
         const unsigned actor=character.at("world_actor_id");
         const auto* presentation=characterResources->forWorldActor(actor);
         if(!presentation)throw std::runtime_error("Unknown character interface actor");
-        const std::string file=presentation->at("ui").at("file");
-        if(!characterImages.count(file))characterImages.emplace(file,SpriteBank(*characterResources,file));
     }
     battleListDigits=decodeTiles(definitions->at("battle").at("list_digits").get_ref<const std::string&>(),10*64);
     static const std::map<std::string,unsigned> icons{

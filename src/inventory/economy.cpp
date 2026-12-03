@@ -1,4 +1,5 @@
 #include "tt/inventory/economy.hpp"
+#include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/characters/party_roster.hpp"
@@ -11,6 +12,13 @@ namespace {
 ItemAmount amount(const Json& value){
     return {unsigned(json_checks::bounded(value.at("item"),65535)),unsigned(json_checks::bounded(value.at("quantity"),254*99))};
 }
+}
+// The economy belongs to the inventory layer, so the content layer only
+// declares the accessor and the decoded instance is owned here.
+const Economy& Content::economy() const {
+    std::lock_guard<std::mutex> lock(*catalogMutex);
+    if(!economyCache)economyCache=std::make_shared<const Economy>(*this);
+    return *economyCache;
 }
 Economy::Economy(const Content& content){
     const auto data=ResourceBundle(content).json("economy.json");

@@ -52,36 +52,85 @@ add_custom_command(OUTPUT "${event_contract_include}"
           src/story/event_actions.cpp src/story/scene_actions.cpp
   VERBATIM)
 
-add_library(tunshi_core
-  "${event_contract_include}"
-  src/audio/synthesis.cpp
-  src/audio/psg.cpp
-  src/audio/pcm.cpp
+add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
+target_include_directories(tunshi_ymfm SYSTEM PUBLIC third_party/ymfm)
+
+# The resource layer: static content decoding and the file and save IO it
+# needs. It owns no gameplay rule and depends on nothing of the project.
+add_library(tunshi_base STATIC
   src/core/content.cpp
   src/core/resource_bundle.cpp
   src/core/checked_json.cpp
   src/core/save_file.cpp
   src/content/text.cpp
   src/content/character_resources.cpp
+  src/content/character_catalog.cpp
   src/content/combat_catalog.cpp
   src/content/interface_assets.cpp
-  src/characters/catalog.cpp
-  src/characters/catalog_source.cpp
+)
+target_include_directories(tunshi_base PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+add_dependencies(tunshi_base tunshi_rule_dependencies)
+
+# The rule layer: combat rules and the character and inventory entities they
+# own. It never reaches the renderer, the interface, the world or the story.
+add_library(tunshi_rules STATIC
   src/characters/progression.cpp
   src/characters/party_roster.cpp
   src/characters/character_record.cpp
   src/characters/party_save.cpp
+  src/rules/combat_rules.cpp
+  src/rules/equipment_effects.cpp
+  src/rules/random.cpp
+  src/rules/combat_clock.cpp
+  src/rules/combat_ai.cpp
+  src/rules/combat_setup.cpp
+  src/rules/combat_settlement.cpp
+  src/rules/combat_spells.cpp
+  src/rules/combat_effects.cpp
+  src/rules/combat_traits.cpp
+  src/rules/combat_targets.cpp
+  src/inventory/inventory.cpp
+  src/inventory/economy.cpp
+)
+target_link_libraries(tunshi_rules PUBLIC tunshi_base)
+add_dependencies(tunshi_rules tunshi_rule_dependencies)
+
+# The audio layer: PSG and PCM synthesis over the decoded resources.
+add_library(tunshi_audio STATIC
+  src/audio/synthesis.cpp
+  src/audio/psg.cpp
+  src/audio/pcm.cpp
+)
+target_link_libraries(tunshi_audio PUBLIC tunshi_base PRIVATE tunshi_ymfm)
+
+# The presentation layer: the scene model and the software rasteriser that
+# draws it. It reads the resource and rule layers and never the session.
+add_library(tunshi_render STATIC
   src/scene/actors.cpp
   src/scene/actor_codec.cpp
   src/scene/motion.cpp
   src/scene/reaction.cpp
   src/scene/camera.cpp
   src/scene/overlay.cpp
+  src/scene/ensemble.cpp
   src/render/scene.cpp
   src/render/world_view.cpp
   src/render/world_map.cpp
   src/render/sprite_bank.cpp
   src/render/interface_view.cpp
+  src/render/battle_view.cpp
+  src/render/battle_renderer.cpp
+  src/render/battle_overlays.cpp
+  src/render/battle_effect_instance.cpp
+  src/render/battle_opening.cpp
+  src/render/battle_result_view.cpp
+)
+target_link_libraries(tunshi_render PUBLIC tunshi_base tunshi_rules)
+
+# The session layer: interaction, battle, story and the world session that
+# routes them. It consumes every layer below and owns the running state.
+add_library(tunshi_game STATIC
+  "${event_contract_include}"
   src/ui/field_interaction.cpp
   src/ui/menu_model.cpp
   src/ui/shop_model.cpp
@@ -91,6 +140,10 @@ add_library(tunshi_core
   src/ui/menu.cpp
   src/ui/shop.cpp
   src/ui/treasure.cpp
+  src/battle/runtime.cpp
+  src/battle/runtime_escape.cpp
+  src/battle/runtime_outcome.cpp
+  src/battle/session.cpp
   src/world/field_interaction.cpp
   src/world/world_composition.cpp
   src/world/session.cpp
@@ -124,37 +177,14 @@ add_library(tunshi_core
   src/story/event_schema.cpp
   src/story/npc_conversations.cpp
   src/story/ensemble.cpp
-  src/scene/ensemble.cpp
-  src/rules/combat_rules.cpp
-  src/rules/combat_catalog.cpp
-  src/rules/equipment_effects.cpp
-  src/rules/random.cpp
-  src/rules/combat_clock.cpp
-  src/rules/combat_ai.cpp
-  src/rules/combat_setup.cpp
-  src/rules/combat_settlement.cpp
-  src/rules/combat_spells.cpp
-  src/rules/combat_effects.cpp
-  src/rules/combat_traits.cpp
-  src/rules/combat_targets.cpp
-  src/inventory/inventory.cpp
-  src/inventory/economy.cpp
-  src/battle/runtime.cpp
-  src/battle/runtime_escape.cpp
-  src/battle/runtime_outcome.cpp
-  src/battle/session.cpp
-  src/render/battle_view.cpp
-  src/render/battle_renderer.cpp
-  src/render/battle_overlays.cpp
-  src/render/battle_effect_instance.cpp
-  src/render/battle_opening.cpp
-  src/render/battle_result_view.cpp
 )
-add_dependencies(tunshi_core tunshi_rule_dependencies)
-target_include_directories(tunshi_core PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
-target_include_directories(tunshi_ymfm SYSTEM PUBLIC third_party/ymfm)
-target_link_libraries(tunshi_core PRIVATE tunshi_ymfm)
+target_link_libraries(tunshi_game PUBLIC tunshi_base tunshi_rules tunshi_audio tunshi_render)
+target_include_directories(tunshi_game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+
+# The aggregate keeps every existing target and test on one link line while
+# the layers above keep the boundaries at link time.
+add_library(tunshi_core INTERFACE)
+target_link_libraries(tunshi_core INTERFACE tunshi_base tunshi_rules tunshi_audio tunshi_render tunshi_game)
 
 add_executable(tunshi_inspect src/app/inspect.cpp)
 target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
@@ -170,11 +200,12 @@ if(WIN32)
   target_link_libraries(tunshi_game_settings PRIVATE tunshi_game_preferences user32 comctl32)
   target_compile_definitions(tunshi_game_settings PRIVATE UNICODE _UNICODE NOMINMAX)
 
-  add_executable(tunshi_game WIN32 src/app/windows.cpp)
-  target_link_libraries(tunshi_game PRIVATE tunshi_core tunshi_game_preferences user32 gdi32 gdiplus winmm shell32 shlwapi)
-  target_compile_definitions(tunshi_game PRIVATE UNICODE _UNICODE NOMINMAX)
+  add_executable(tunshi_client WIN32 src/app/windows.cpp)
+  set_target_properties(tunshi_client PROPERTIES OUTPUT_NAME "tunshi_game")
+  target_link_libraries(tunshi_client PRIVATE tunshi_core tunshi_game_preferences user32 gdi32 gdiplus winmm shell32 shlwapi)
+  target_compile_definitions(tunshi_client PRIVATE UNICODE _UNICODE NOMINMAX)
   if(MINGW)
-    target_link_options(tunshi_game PRIVATE -static -municode)
+    target_link_options(tunshi_client PRIVATE -static -municode)
     target_link_options(tunshi_game_settings PRIVATE -static -municode)
   endif()
 endif()

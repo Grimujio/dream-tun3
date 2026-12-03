@@ -1,6 +1,7 @@
 #include "tt/rules/combat_catalog.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include <algorithm>
 #include <set>
 #include <stdexcept>
 #include <type_traits>
@@ -514,5 +515,20 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
                 throw std::runtime_error("Enemy trait has no effects for the assigned category");
         enemyTraits.emplace(definition.id,definition.traits);
     }
+}
+// The catalog is static content, so its lookups live with the decoder and
+// the rule layer only consumes the decoded definitions.
+const EnemyDefinition& OriginalCombatCatalog::enemy(unsigned id) const{
+    if(!id||id>enemies.size())throw std::out_of_range("Unknown enemy ID");
+    return enemies[id-1];
+}
+const SkillDefinition& OriginalCombatCatalog::skill(unsigned id) const{return skills.at(id);}
+const EquipmentBattleDefinition& OriginalCombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
+const EnemyFormation& OriginalCombatCatalog::formation(unsigned kind,unsigned choice) const {
+    return formations.at(formationIndex.at({kind,choice}));
+}
+const TraitDefinition* OriginalCombatCatalog::trait(unsigned id) const {
+    const auto found=std::find_if(traits.begin(),traits.end(),[&](const TraitDefinition& row){return row.id==id;});
+    return found==traits.end()?nullptr:&*found;
 }
 }
