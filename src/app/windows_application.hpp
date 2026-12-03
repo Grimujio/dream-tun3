@@ -8,7 +8,7 @@
 #include "tt/world/save_slots.hpp"
 #include "../platform/win32_audio.hpp"
 #include "../platform/win32_client_surface.hpp"
-#include "../platform/title_screen.hpp"
+#include "title_screen.hpp"
 #include <chrono>
 #include <future>
 

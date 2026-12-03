@@ -19,7 +19,7 @@
 
 ## 架构目录归位任务清单（适合 MiniMax 顺序执行）
 
-### - [ ] `ARCH-01`：将 `TitleScreen` 从 `src/platform/` 归位到 `src/app/`
+### - [x] `ARCH-01`：将 `TitleScreen` 从 `src/platform/` 归位到 `src/app/`
 
 - **依赖**：无。
 - **目标**：`TitleScreen` 属于游戏顶层应用状态机而非 OS 平台抽象，将其从 `src/platform/title_screen.hpp` 迁移至 `src/app/title_screen.hpp`。
