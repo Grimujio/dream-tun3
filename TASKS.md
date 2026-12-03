@@ -57,7 +57,7 @@
 
 ---
 
-### - [ ] `ENG-03`：切断 `render/` 对 `WorldSession` 的反向依赖，升级全层架构依赖守卫
+### - [x] `ENG-03`：切断 `render/` 对 `WorldSession` 的反向依赖，升级全层架构依赖守卫
 
 - **依赖**：`ENG-02`。
 - **目标**：将实现 `WorldSession::render()` 的 `world_composition.cpp` 归位至 `src/world/`，使 `src/render/` 不再反向 `#include "tt/world/session.hpp"`；同时扩展 `tools/check_rule_dependencies.py` 守护全工程分层边界。

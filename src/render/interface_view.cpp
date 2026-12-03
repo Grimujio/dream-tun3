@@ -1,7 +1,6 @@
 #include "tt/render/interface_view.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/pixel_ops.hpp"
-#include "tt/world/session.hpp"
 #include <algorithm>
 #include <stdexcept>
 

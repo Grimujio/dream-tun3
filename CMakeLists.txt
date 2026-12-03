@@ -43,7 +43,7 @@ add_custom_target(tunshi_resources ALL DEPENDS "${resource_output}/build-manifes
 add_custom_target(tunshi_rule_dependencies
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_rule_dependencies.py"
           --source "${CMAKE_CURRENT_SOURCE_DIR}"
-  COMMENT "Checking the rule module include boundary"
+  COMMENT "Checking the rule module and layer include boundaries"
   VERBATIM)
 set(event_contract_include "${CMAKE_CURRENT_BINARY_DIR}/generated/event_contract.inc")
 add_custom_command(OUTPUT "${event_contract_include}"
@@ -81,7 +81,6 @@ add_library(tunshi_core
   src/render/world_view.cpp
   src/render/world_map.cpp
   src/render/sprite_bank.cpp
-  src/render/world_composition.cpp
   src/render/interface_view.cpp
   src/ui/field_interaction.cpp
   src/ui/menu_model.cpp
@@ -93,6 +92,7 @@ add_library(tunshi_core
   src/ui/shop.cpp
   src/ui/treasure.cpp
   src/world/field_interaction.cpp
+  src/world/world_composition.cpp
   src/world/session.cpp
   src/world/party.cpp
   src/world/save_slots.cpp
