@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
-from resource_pipeline import read_json,write_json
+from resource_pipeline import atomic_rename,read_json,write_json
 from resource_pack import PACK_VERSION
 
 
@@ -67,6 +67,35 @@ class InstallContractTests(unittest.TestCase):
             builder.publish_build({'replacement.json': b'{}'}, output, root/'source')
             self.assertEqual((output/'replacement.json').read_bytes(), b'{}')
             self.assertFalse((output/'sample.json').exists())
+
+    def test_transient_sharing_violation_is_retried(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);staging=root/'staging';staging.mkdir()
+            (staging/'sample.txt').write_text('staged');target=root/'target'
+            rename=Path.rename
+            attempts=[]
+            def transient(self,destination):
+                attempts.append(destination)
+                if len(attempts)==1:raise PermissionError('access denied')
+                return rename(self,destination)
+            with patch.object(Path,'rename',transient):
+                atomic_rename(staging,target)
+            self.assertEqual(len(attempts),2)
+            self.assertEqual((target/'sample.txt').read_text(),'staged')
+
+    def test_lasting_denial_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);staging=root/'staging';staging.mkdir()
+            (staging/'sample.txt').write_text('staged');target=root/'target'
+            attempts=[]
+            def denied(self,destination):
+                attempts.append(destination)
+                raise PermissionError('access denied')
+            with patch.object(Path,'rename',denied):
+                with self.assertRaises(PermissionError):
+                    atomic_rename(staging,target)
+            self.assertGreater(len(attempts),1)
+            self.assertFalse(target.exists())
 
     def test_manifest_identifies_source_and_rejects_changed_file_list(self):
         with tempfile.TemporaryDirectory() as folder:

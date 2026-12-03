@@ -1,6 +1,7 @@
 """Compile indexed graphics from editable source manifests."""
 import hashlib
 import json
+import time
 from pathlib import Path
 
 from editable_assets import ROOT, pack_tiles, open_indices, write_json, read_json
@@ -33,6 +34,27 @@ def output_directory(path, source, *, allow_existing=False):
     if not allow_existing and path.exists() and any(path.iterdir()):
         raise ValueError(f'Output must be empty: {path}')
     return path
+
+
+def atomic_rename(source, target, *, replace=False, attempts=20, delay=0.025):
+    """Move a staged path into place, tolerating transient Windows sharing violations.
+
+    A file scanner or indexer can hold a freshly written directory open for a
+    moment, which makes the atomic move fail with access denied even though
+    nothing else touches the path. The move itself stays atomic; only the
+    attempt is repeated, and a lasting denial is still reported.
+    """
+    for attempt in range(attempts):
+        try:
+            if replace:
+                source.replace(target)
+            else:
+                source.rename(target)
+            return
+        except PermissionError:
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(delay)
 
 
 def references(value, pointer=''):

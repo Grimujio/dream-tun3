@@ -10,7 +10,8 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
-from resource_pipeline import ROOT, safe, digest, read_json, write_json, output_directory, protect_project_inputs
+from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
+                               protect_project_inputs)
 from editable_assets import WORLD_ATTRIBUTE_CELLS, compiled_files
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
@@ -476,12 +477,12 @@ def publish_build(files, output, source, expected_inputs=None):
                 check_file_list(previous_files, previous)
                 for name, entry in previous['files'].items():
                     check_file(name, safe(output, name).read_bytes(), entry)
-            output.rename(backup)
+            atomic_rename(output, backup)
         try:
-            staging.rename(output)
+            atomic_rename(staging, output)
         except OSError:
             if backup.exists():
-                backup.rename(output)
+                atomic_rename(backup, output)
             raise
     finally:
         if staging.exists():
@@ -530,12 +531,12 @@ def install(build_dir,target):
     previous_moved=installed=False
     try:
         if existed:
-            target.rename(backup);previous_moved=True
-        staging.rename(target);installed=True
-        os.replace(temporary_receipt,receipt_path)
+            atomic_rename(target,backup);previous_moved=True
+        atomic_rename(staging,target);installed=True
+        atomic_rename(temporary_receipt,receipt_path,replace=True)
     except Exception:
-        if installed:target.rename(staging)
-        if previous_moved:backup.rename(target)
+        if installed:atomic_rename(target,staging)
+        if previous_moved:atomic_rename(backup,target)
         raise
     return receipt_path
 
@@ -551,11 +552,11 @@ def rollback(receipt_path):
         raise ValueError('No valid previous install to restore')
     if not target.is_dir():raise ValueError('Install target no longer exists')
     withdrawn=target.parent/(target.name+'.withdrawn-'+uuid.uuid4().hex)
-    target.rename(withdrawn)
+    atomic_rename(target,withdrawn)
     try:
-        if backup is not None:backup.rename(target)
+        if backup is not None:atomic_rename(backup,target)
     except Exception:
-        withdrawn.rename(target);raise
+        atomic_rename(withdrawn,target);raise
     return withdrawn
 
 

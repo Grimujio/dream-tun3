@@ -8,6 +8,7 @@ import shutil
 import stat
 import tempfile
 from resource_pack import INDEX_NAME, check_file_list, validated_manifest
+from resource_pipeline import atomic_rename
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -118,7 +119,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
         (staging / 'package-manifest.json').write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         # On Windows rename refuses an existing destination, including a race.
-        os.rename(staging, destination)
+        atomic_rename(staging, destination)
     return destination
 
 

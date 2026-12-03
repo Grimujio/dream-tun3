@@ -1,9 +1,10 @@
 """Reuse resource compiler outputs by source category in a build directory."""
 import json
-import os
 import tempfile
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
+
+from resource_pipeline import atomic_rename
 
 
 class ResourceCache:
@@ -41,7 +42,7 @@ class ResourceCache:
                         stored.writestr('documents/' + name, json.dumps(value, ensure_ascii=False).encode('utf-8'))
                     else:
                         stored.writestr('files/' + name, value)
-            os.replace(staging, output)
+            atomic_rename(staging, output, replace=True)
         finally:
             staging.unlink(missing_ok=True)
         return resources
