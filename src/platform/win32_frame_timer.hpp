@@ -16,7 +16,8 @@ public:
         if(!timer)timer=CreateWaitableTimerW(nullptr,FALSE,nullptr);
         LARGE_INTEGER due{};due.QuadPart=-10000;
         if(!timer||!SetWaitableTimer(timer,&due,1,nullptr,nullptr,FALSE)){
-            if(timer)CloseHandle(timer);if(resolution)timeEndPeriod(1);
+            if(timer)CloseHandle(timer);
+            if(resolution)timeEndPeriod(1);
             throw std::runtime_error("Cannot start the game frame timer");
         }
     }

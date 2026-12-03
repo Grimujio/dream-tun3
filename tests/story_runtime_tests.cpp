@@ -58,10 +58,10 @@ struct StoryFixture {
 using Access=StoryFixture;
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid story declaration accepted");}
-const tt::Json& participant(const tt::Json& instruction,const std::string& actor){
+const tt::Json& participant(const tt::Json& instruction,const char* actor){
     for(const auto& row:instruction.at("participants"))
         if(row.at("operation").at("actor")==actor)return row.at("operation");
-    throw std::runtime_error("Missing compiled scene participant: "+actor);
+    throw std::runtime_error("Missing compiled scene participant: "+std::string(actor));
 }
 std::string instructionFor(const tt::Json& events,const std::string& op){
     for(const auto& row:events.at("nodes").items())if(row.value().at("op")==op&&row.value().contains("participants"))

@@ -29,7 +29,6 @@ int main(int argc,char** argv){try{
     const auto defeatRoot=tt::test::sourceFixtureBundle(source,output/"defeat-content",defeatDefinition);
     const auto originalNodes=tt::ResourceBundle(source).json("original_events.json").at("nodes");
     tt::Content content(root),defeatContent(defeatRoot);
-    unsigned castFrames=0,totalFrames=0;
     for(unsigned scenario=0;scenario<3;++scenario){
         const bool chooseNo=scenario==1,lose=scenario==2;
         std::unique_ptr<tt::WorldSession> world=std::make_unique<tt::WorldSession>(lose?defeatContent:content);
@@ -40,14 +39,14 @@ int main(int argc,char** argv){try{
         for(unsigned frame=0;frame<60000;++frame){
             if(world->message().choice){
                 world->step(tt::InputActions{});world->step(chooseNo?tt::InputAction::South:tt::InputAction::North);
-                world->step(tt::InputActions{});world->step(tt::InputAction::Confirm);choice=true;totalFrames+=4;
+                world->step(tt::InputActions{});world->step(tt::InputAction::Confirm);choice=true;
             }else{
-                world->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});++totalFrames;
+                world->step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
             }
             if(world->sceneActors().contains("主线/actors/领军")){
                 check(world->sceneActors().contains("主线/actors/来客"),"Mainline cast lost second actor");
                 if(!cast)permanent=world->party().encode();
-                check(world->party().encode()==permanent,"Mainline cast/movement changed permanent records");cast=true;++castFrames;
+                check(world->party().encode()==permanent,"Mainline cast/movement changed permanent records");cast=true;
             }
             if(originalNodes.contains(world->eventNode()))imported=true;
             if(world->battling())battle=true;

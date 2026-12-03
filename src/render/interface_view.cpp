@@ -315,7 +315,6 @@ unsigned InterfaceView::imageSpacing(const std::array<uint8_t,8>& actors,const c
 }
 std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)const{
     const auto& definitions=*this->assets->definitions;
-    const auto& banks=this->assets->banks;
     const auto& menu=presentation.state;
     Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("menu");const auto& s=definitions.at("shop");
     for(const auto& presentation:assets->characterResources->presentations()){
@@ -473,15 +472,12 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     return out;
 }
 std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)const{
-    const auto& definitions=*this->assets->definitions;
-    const auto& banks=this->assets->banks;
     const auto& state=presentation.state;
     if(state.forge&&state.stage!=ShopStage::Action)return crafting(presentation);
 
     using Caption=ShopCanvas::Caption;
     using Comparison=ShopCanvas::Comparison;
     ShopCanvas view(content,*this->assets,shopTiles);
-    const auto& assets=definitions.at("shop");
     view.frame(40,8,120,24);
     view.frame(168,8,104,24);
     view.frame(40,40,232,24);

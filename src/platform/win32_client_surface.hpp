@@ -56,7 +56,7 @@ public:
             info.bmiHeader.biWidth=320;info.bmiHeader.biHeight=-224;
             info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;
             const int sourceLeft=(320-sourceWidth)/2;
-            if(StretchDIBits(memory,0,0,width,height,sourceLeft,0,sourceWidth,224,nativePixels->data(),&info,DIB_RGB_COLORS,SRCCOPY)==GDI_ERROR)
+            if(static_cast<unsigned long>(StretchDIBits(memory,0,0,width,height,sourceLeft,0,sourceWidth,224,nativePixels->data(),&info,DIB_RGB_COLORS,SRCCOPY))==GDI_ERROR)
                 throw std::runtime_error("Cannot compose native frame");
         }else{
             if(!StretchBlt(memory,0,0,width,height,canvas,0,0,canvasWidth,canvasHeight,SRCCOPY))

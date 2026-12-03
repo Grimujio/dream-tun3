@@ -126,10 +126,10 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
     tt::AttackScratch attack;attack.hit=true;attack.power=999;
     tt::CombatRandom random;
     rules.damage(defender,&character,random.attack(),attack,0);
-    check(attack.damage==999-uint16_t(character.defense+after.defense),"Damage did not consume shared base defense");
+    check(attack.damage==uint64_t(999-uint16_t(character.defense+after.defense)),"Damage did not consume shared base defense");
     attack={};attack.hit=true;attack.power=999;defender.defenseBoost=1;
     rules.damage(defender,&character,random.attack(),attack,0);
-    check(attack.damage==999-uint16_t((character.defense+after.defense)*120/100),"Battle defense boost changed the shared base contribution");
+    check(attack.damage==uint64_t(999-uint16_t((character.defense+after.defense)*120/100)),"Battle defense boost changed the shared base contribution");
 
     // The armor reaches the bag through a checkpoint fixture, so the session
     // only ever sees a published inventory candidate.

@@ -19,7 +19,7 @@ struct AttackSettlementEvent {
     uint64_t baseDamage=0,traitBonusDamage=0;
     unsigned traitBonusElement=0;
     bool weaknessHit=false,executed=false,targetDefeated=false;
-    std::vector<unsigned> splashTargets;
+    std::vector<unsigned> splashTargets{};
 };
 struct SkillSettlementEvent {
     struct TargetResult {

@@ -356,7 +356,7 @@ int main(int argc,char** argv){try{
     const auto changed=party.encode();rejects([&]{battle.settle(party);});
     check(party.encode()==changed,"Rejected commit published records");party.restore(baseline);
     const auto& result=battle.runtime();
-    const auto expectedReward=result.outcome==tt::BattlePhase::Victory?result.goldReward:0;
+    const auto expectedReward=result.outcome==tt::BattlePhase::Victory?unsigned(result.goldReward):0u;
     check(battle.settle(party)==expectedReward&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,
           "Settlement changed formation, rank policy or rewards");
     for(unsigned index=0;index<result.state.clock.allyCount;++index){

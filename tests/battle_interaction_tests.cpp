@@ -22,18 +22,6 @@ Json observe(const tt::WorldSession& w){
         Json::array({unsigned(m.stage),m.actor,m.command,m.target,m.skillIndex,m.itemIndex,m.listIds,m.listValues,references}),m.list);
     result["audio"]=state.at("audio");return result;
 }
-void input(tt::WorldSession& w,const Json& operation){
-    w.drainAudio();if(operation.is_number()){
-            // The recorded fixture preserves the controller bytes of the reference run.
-        constexpr std::array actions{tt::InputAction::North,tt::InputAction::South,tt::InputAction::West,tt::InputAction::East,
-                                     tt::InputAction::Cancel,tt::InputAction::Menu,tt::InputAction::Confirm,tt::InputAction::WorldMap};
-        tt::InputActions held;
-        const auto buttons=operation.get<uint8_t>();
-        for(unsigned i=0;i<actions.size();++i)if(buttons&(1u<<i))held|=actions[i];
-        w.step(held);
-    }
-    else throw std::runtime_error("Battle fixture operation is not a formal input");
-}
 }
 
 // The battle fixture assembles the bag through a checkpoint, the party

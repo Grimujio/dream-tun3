@@ -48,7 +48,7 @@ public:
 
 struct BattleFixtureSetup {
     uint64_t enemyHp=1000000000;
-    std::optional<uint64_t> allyHp;
+    std::optional<uint64_t> allyHp{};
     unsigned allyPeriod=0,allyDelay=0;
     bool attacksAlwaysMiss=false;
     unsigned enemyDefense=0;
@@ -2084,7 +2084,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         const uint64_t baseHeal=h.battle.rules.battleItem(healItemId)->amount;
         setup.units[0].hp=setup.party[0].maxHp-(baseHeal+25);
         tt::OriginalInventory bag(content);
-        tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{healItemId,5}}});
+        tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{uint16_t(healItemId),5}}});
         h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x801)));
         h.battle.bindInventory(bag);
         h.runOpening();h.pauseAll();h.ready(0);

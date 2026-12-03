@@ -321,7 +321,8 @@ struct EventFixture {
         const auto unstagedMember=w.sceneActors().actor("party/3").position;
         const auto offStage=[&]{
             unsigned staged=0;
-            for(const auto& actor:w.actorsForPresentation().snapshot().actors){
+            const auto presented=w.actorsForPresentation();
+            for(const auto& actor:presented.snapshot().actors){
                 if(actor.source==SceneActorSource::Party)
                     throw std::runtime_error("Party instance stayed on stage under a cast");
                 if(actor.source==SceneActorSource::Story)++staged;
@@ -346,7 +347,8 @@ struct EventFixture {
         if(offStage()!=0)throw std::runtime_error("Party returned to the stage before restore_party");
         action(w,{{"op","restore_party"}});
         bool leaderBack=false;
-        for(const auto& actor:w.actorsForPresentation().snapshot().actors)
+        const auto presented=w.actorsForPresentation();
+        for(const auto& actor:presented.snapshot().actors)
             if(actor.source==SceneActorSource::Party&&actor.reference.id==1)leaderBack=true;
         if(!leaderBack||!w.canSave())throw std::runtime_error("Party did not return to the stage at restore_party");
     }
@@ -448,7 +450,8 @@ int main(int argc,char** argv){try{
     before=world->observe();rejects([&]{Access::action(*world,{{"op","scene_sequence"},{"enabled",true},{"phase",31}});});check(world->observe()==before,"Invalid sequence phase changed state");
     Access::action(*world,{{"op","scene_sequence"},{"enabled",false},{"phase",0}});check(Observation::sequence(*world).empty(),"Disabled sequence retained commands");
     Access::scene(*world,1800,1792);Access::action(*world,{{"op","falling_effect"}});check(Observation::falling(*world),"Falling action did not start");
-    for(unsigned i=0;i<100&&Observation::falling(*world);++i)world->step();check(!Observation::falling(*world),"Falling action never completed");
+    for(unsigned i=0;i<100&&Observation::falling(*world);++i)world->step();
+    check(!Observation::falling(*world),"Falling action never completed");
     world=tt::test::stableNewGameSession(content);const auto first=resources.json("map_progress.json").at("flags").at(0),second=resources.json("map_progress.json").at("flags").at(1);
     Access::action(*world,{{"op","set_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
     Access::action(*world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(*world)==2,"Named progress count did not include both flags");

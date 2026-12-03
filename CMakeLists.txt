@@ -4,6 +4,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Third-party targets keep the toolchain default diagnostics; their headers are
+# included as system headers so their warnings never reach the build log.
+set(TUNSHI_THIRD_PARTY_TARGETS tunshi_ymfm)
+
 find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
 set(python_requirements "${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${python_requirements}")
@@ -149,13 +153,8 @@ add_library(tunshi_core
 add_dependencies(tunshi_core tunshi_rule_dependencies)
 target_include_directories(tunshi_core PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
-target_include_directories(tunshi_ymfm PUBLIC third_party/ymfm)
+target_include_directories(tunshi_ymfm SYSTEM PUBLIC third_party/ymfm)
 target_link_libraries(tunshi_core PRIVATE tunshi_ymfm)
-if(MSVC)
-  target_compile_options(tunshi_core PRIVATE /W4 /utf-8)
-else()
-  target_compile_options(tunshi_core PRIVATE -Wall -Wextra -Wpedantic)
-endif()
 
 add_executable(tunshi_inspect src/app/inspect.cpp)
 target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
@@ -401,3 +400,21 @@ if(MINGW)
     target_link_options(character_resources_tests PRIVATE -static)
   endif()
 endif()
+
+# Every self-owned target compiles with the project warning set so no own
+# source or test ships a diagnostic. Third-party targets keep the default.
+get_property(tunshi_directory_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(tunshi_target IN LISTS tunshi_directory_targets)
+  if(tunshi_target IN_LIST TUNSHI_THIRD_PARTY_TARGETS)
+    continue()
+  endif()
+  get_target_property(tunshi_target_type ${tunshi_target} TYPE)
+  if(NOT tunshi_target_type MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY)$")
+    continue()
+  endif()
+  if(MSVC)
+    target_compile_options(${tunshi_target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/utf-8>)
+  else()
+    target_compile_options(${tunshi_target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra> $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>)
+  endif()
+endforeach()

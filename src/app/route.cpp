@@ -214,7 +214,8 @@ struct Route {
     void tap(tt::InputAction button){tick();tick(button);}
     unsigned quantity(unsigned item) const {
         const auto state=world.observe();unsigned result=0;
-        for(const auto& stack:state.at("inventory").at("bag"))if(stack.at(0)==item)result+=stack.at(1).get<unsigned>();return result;
+        for(const auto& stack:state.at("inventory").at("bag"))if(stack.at(0)==item)result+=stack.at(1).get<unsigned>();
+        return result;
     }
     void shop(const tt::Json& input){
         talk(input.at("actor"),true);

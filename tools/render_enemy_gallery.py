@@ -16,7 +16,7 @@ class EnemyGallery:
         documents = source / "documents" / "json"
         self.art = read_json(documents / "original_battle_art.json")
         battle_ui = read_json(documents / "original_interface.json")["battle"]
-        name_cells = glyph_cells(battle_ui["enemy_names"], {})
+        name_cells = glyph_cells(battle_ui["enemy_names"], {}, 'original_interface.json/battle/enemy_names')
         enemies_doc = read_json(source / "enemies" / "enemies.json")
         self.experience = {row["id"]: row["xp_reward"] for row in enemies_doc["enemies"]}
         self.bosses = {row["id"] for row in enemies_doc["enemies"] if "first_win" in row}

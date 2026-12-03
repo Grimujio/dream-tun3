@@ -175,7 +175,7 @@ int main(int argc,char** argv){try{
     standalone.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
     std::vector<int16_t> samples(1470);standalone.render(samples.data(),735);
     const std::string score="assets/audio/"+audio.at("tracks").at(0).at("file").get<std::string>();
-    for(const std::string name:{std::string("original_pcm.json"),std::string("original_psg.json"),
+    for(const auto& name:{std::string("original_pcm.json"),std::string("original_psg.json"),
             std::string("assets/audio/manifest.json"),std::string("assets/audio/pcm-parameters.json"),score}){
         const auto originalBytes=compiled.bytes(name);const auto originalEntry=audioFiles.at(name);
         for(bool oldSchema:{false,true}){

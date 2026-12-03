@@ -107,7 +107,8 @@ class WindowsApplication {
             world->recordFeedback(true,"已读取");collect();
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
         }catch(const tt::SaveError& e){
-            if(world)world->recordFeedback(false,e.detail());collect();
+            if(world)world->recordFeedback(false,e.detail());
+            collect();
             pacer.reset();suppressConfirm=true;
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 无法读取该存档");
         }

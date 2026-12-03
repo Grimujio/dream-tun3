@@ -24,7 +24,7 @@ struct SceneActor {
     ScenePosition position;
     SceneActorLifetime lifetime=SceneActorLifetime::Layout;
     SceneActorSource source=SceneActorSource::Story;
-    std::string role,layout;
+    std::string role{},layout{};
     bool followsParty=false;
     SceneActorVisibility visibility=SceneActorVisibility::Visible;
 };

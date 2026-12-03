@@ -10,12 +10,6 @@ namespace {
 void require(bool condition,const char* message){
     if(!condition)throw std::runtime_error(message);
 }
-void write(const tt::fs::path& path,const tt::Json& value){
-    tt::fs::create_directories(path.parent_path());
-    std::ofstream output(path,std::ios::binary);
-    output<<value.dump(2)<<'\n';
-    if(!output)throw std::runtime_error("Could not write isolated resource fixture");
-}
 template<class Action> void rejects(Action action,const char* message){
     bool rejected=false;
     try{action();}catch(const std::exception&){rejected=true;}

@@ -60,7 +60,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
             auto entry=reinterpret_cast<void*>(GetProcAddress(user32,"SetProcessDpiAwarenessContext"));
             auto setDpi=reinterpret_cast<BOOL(WINAPI*)(long long)>(entry);dpiAware=entry&&setDpi&&setDpi(-4);
         }
-        if(!dpiAware)SetProcessDPIAware();WindowsApplication app(config.content,config.saves,config.load);active=&app;
+        if(!dpiAware)SetProcessDPIAware();
+        WindowsApplication app(config.content,config.saves,config.load);active=&app;
         const auto prefs=loadGamePreferences(config.saves/gameSettingsFilename);
         app.setBindings(prefs.bindings);
         app.setDifficulty(prefs.difficulty);
@@ -71,7 +72,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         constexpr int gameScale=4;
         RECT rect{0,0,320*gameScale,224*gameScale};AdjustWindowRect(&rect,style,FALSE);
         HWND window=CreateWindowW(cls.lpszClassName,L"吞食天地 III",style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,instance,nullptr);
-        if(!window)throw std::runtime_error("Cannot create game window");ShowWindow(window,show);
+        if(!window)throw std::runtime_error("Cannot create game window");
+        ShowWindow(window,show);
         Win32FrameTimer timer;HANDLE wake=timer.handle();MSG message{};bool quit=false;
         while(!quit){const DWORD ready=MsgWaitForMultipleObjects(1,&wake,FALSE,INFINITE,QS_ALLINPUT);
             if(ready==WAIT_OBJECT_0)SendMessageW(window,WM_TIMER,1,0);

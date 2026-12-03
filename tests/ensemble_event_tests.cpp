@@ -92,7 +92,7 @@ tt::Json stationary(const tt::SceneActors& actors){
     rows.erase(std::remove_if(rows.begin(),rows.end(),[](const tt::Json& row){return (row.at("reference").at("kind")=="character"&&row.at("reference").at("id")==8)||row.at("name").get<std::string>().find("演出任务/actors/")==0;}),rows.end());
     return result;
 }
-void endpoint(const tt::WorldSession& w,const std::string& name,unsigned x,unsigned y){const auto& at=w.sceneActors().actor("演出任务/actors/"+name).position;check(at.x==x&&at.y==y,"Wrong named endpoint: "+name);}
+void endpoint(const tt::WorldSession& w,const std::string& name,int x,int y){const auto& at=w.sceneActors().actor("演出任务/actors/"+name).position;check(at.x==x&&at.y==y,"Wrong named endpoint: "+name);}
 void formationBackupCases(const tt::Content& content,const tt::Json& actions){
     using Access=EnsembleFixture;
     const tt::Json alternate={2,1,42,0,8,0,0,0},third={8,2,0,0,1,0,42,0};

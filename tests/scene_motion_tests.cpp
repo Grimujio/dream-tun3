@@ -72,7 +72,8 @@ struct MotionFixture {
         check(world.storyProgress().encode()==before,"Rejected counter overflow changed state");
     }
     static void progress(WorldSession& world,const Content& content){
-        const auto& flags=ResourceBundle(content).json("map_progress.json").at("flags");
+        const auto bundle=ResourceBundle(content);
+        const auto& flags=bundle.json("map_progress.json").at("flags");
         action(world,{{"op","set_progress"},{"flag",flags.at(0)}});
         action(world,{{"op","set_progress"},{"flag",flags.at(2)}});
         const auto chosen=Json::array({flags.at(0),flags.at(1),flags.at(2)});

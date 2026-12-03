@@ -43,7 +43,8 @@ std::array<int16_t,240> OriginalWave::displacements(const Json& quarter) const {
     unsigned index=((phase+((unsigned(vertical)*2)&65535))&65535)%480;
     for(auto& displacement:result){
         unsigned angle=((index/2)*6)%360;const bool negative=angle>179;
-        if(negative)angle-=180;if(angle>90)angle=180-angle;
+        if(negative)angle-=180;
+        if(angle>90)angle=180-angle;
         const auto value=((quarter.at(angle).get<unsigned>()>>7)*amplitude)>>5;
         displacement=int16_t(negative?-int(value):int(value));
         index+=2;if(index==480)index=0;
