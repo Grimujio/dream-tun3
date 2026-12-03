@@ -139,7 +139,7 @@
 
 ---
 
-### - [ ] `ENG-07`：新增物品与敌人离线 `JSON <-> CSV` 双向调表工具 `tools/balance_csv.py`
+### - [x] `ENG-07`：新增物品与敌人离线 `JSON <-> CSV` 双向调表工具 `tools/balance_csv.py`
 
 - **依赖**：无（建议在 `ENG-06` 后收尾执行）。
 - **目标**：提供离线双向导表工具，方便用 Excel/CSV 横向比对与批量调整 304 件物品和 138 个敌人的核心数值，同时保持 `editable_assets/` 中 JSON 为唯一编辑源。
