@@ -1,17 +1,23 @@
 # 当前任务状态
 
-- **代码基线**：`05bc8fb`（`ARCH-01`–`ARCH-03` 架构目录归位已完成：`TitleScreen` 归入 `src/app/`，`include/tt/` 顶层 19 个历史散落头文件全部归位到模块子目录，`include/tt/` 根目录已无散落文件）。
+- **代码基线**：`288fd07`（`ENG-01`–`ENG-07` 全部完成：构建期分层静态库、分层依赖守卫、渲染热路径零 JSON、界面视图按模块拆分、战斗特效 24-bit RGB、离线 JSON↔CSV 调表工具）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-03，基线 `05bc8fb`）：
-  - `cmake --build --preset windows-mingw`：通过，规则模块依赖边界检查通过（25 files）。
-  - 全量 CTest（`ctest --preset windows-mingw`）：**48/48 全部通过**（含 `windows_world`、`windows_records`、`windows_opening`、`windows_audio`、`windows_startup`）。三次归位（`db183da`/`cad2214`/`05bc8fb`）各自在提交前单独完成构建与全量 CTest，并逐次清理 `build/windows-mingw/Testing` 与 `test-output`。
-  - 测试总数说明：此前文档记为 47，实际套件一直注册 48 条（`CMakeLists.txt` 中 44 个 `add_test` 调用，其中 `windows_${mode}` 循环展开为 5 条），本次以实际 48 条为准。
-  - **未执行范围**：`python tools/resource_build.py validate` 未重跑（本次未改动 `editable_assets/`，资源指纹与基线一致）；发布候选包总检查（`tools/check_project.py`）、像素回归与非沙盒环境下的 4 条 Windows Junction 契约测试未重跑——上一轮基线 `dcccd84` 的结果仍有效，本批改动只做路径归位、未触碰玩法与渲染逻辑。
+- **最新一次实际验证范围与结果**（2026-12-03，基线 `288fd07`）：
+  - `cmake --build --preset windows-mingw`：通过，自身源码零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
+  - 全量 CTest（`ctest --preset windows-mingw`）：**48/48 全部通过**（含 `windows_world`、`windows_opening`、`windows_records`、`windows_startup` 与 `resource_tools`）。
+  - Python 工具测试：`python -m unittest discover -s tests -p "*tool_tests.py"` → **193 项通过**（1 项因无符号链接权限跳过）。
+  - 像素回归：`ENG-02`–`ENG-07` 每项均与各自前一基线逐字节一致（每次比对 24–41 个截帧与逐帧像素 CRC 产物，覆盖标题、世界、菜单、记录、商店/锻造、战斗与特性演出）。
+  - **未执行范围**：发布候选包总检查（`tools/check_project.py`）与 `python tools/resource_build.py validate` 未重跑——本批未改动 `editable_assets/`，资源指纹与基线一致；4 条 Windows Junction 契约测试在非沙箱环境仍不可创建链接（与上一轮基线相同，`resource_install` 中的符号链接用例按既有规则跳过）。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
   - `content_id`：`bfef6a73073d464921f951c52efaed1ece3f533db7c57da4b5029e1305d21353`
   - `source_id`：`ec2f283ab6e8b909aedd109d57e7969ad59f2df9698041de8fcab2bab4f16c79`
 - **仍生效的已确认设计结论**：
+  - 静态库分层：`tunshi_base` ← `tunshi_rules` ← `tunshi_render` ← `tunshi_game`，`tunshi_audio` 只挂在 `tunshi_base`；`tunshi_core` 是聚合用的 `INTERFACE` 库，链接线上每个静态库只出现一次。
+  - 静态定义与目录解码属于内容层；角色目录与战斗目录的查表实现随数据同层，规则层与内容层之间没有反向符号依赖。
+  - 渲染热路径不再读 JSON：NPC 布局、战斗横幅与武器变色在构造期预解析为紧凑 POD。
+  - 战斗特效、目标闪光与敌人阵亡色统一使用 24-bit RGB；MD 9-bit 颜色字只保留在调色板表内。
+  - 物品与敌人的数值调整走 `tools/balance_csv.py` 的 JSON ↔ CSV 流程，JSON 仍是唯一编辑源，CSV 回写只改数值字段并保持条目顺序。
   - 8 名武将统一使用单帧整图真彩 RGBA PNG 源素材（`editable_assets/characters/art/<key>/`，`packages.json` schema 5，无碎图、无 `.roles` 与 `shared_party_palette.json`）；图形清单已移除 MD 32×32 `pieces` 切块表、`cost`/80 精灵上限与 `wrap` 卷轴窗口。
   - 11 个敌人不绑定特性：1、2、3、12、14、28、29、30、117、129、130。
   - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。

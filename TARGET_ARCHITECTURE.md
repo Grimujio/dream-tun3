@@ -56,6 +56,7 @@ flowchart TD
 ```
 
 - **单向依赖**：规则层（`rules/`）不依赖渲染、UI、平台或会话层（由构建期 `check_rule_dependencies.py` 强制守护）；渲染层不反向修改玩法或动画状态。
+- **链接期单向依赖**：静态库分层把同一方向固定在链接线上，目录解码留在内容层，规则层与渲染层之间没有反向符号依赖。
 - **身份与状态分离**：人物 ID、敌人 ID、场景演员、队伍席位与战斗槽各自独立；跨背包、装备、金币、宝物与战斗奖励的操作先构造并校验候选结果，通过后一次原子提交，失败保持原状态。
 - **数据驱动战斗特性**：战斗特性由 `battle_traits.json` 定义，人物与敌人 ID 仅用于查找绑定；派生行动（追击、反击、连击）在主行动之间排队演出，不递归调用主行动、不消耗 ATB、不重复结算奖励；无特性绑定时保持空操作且不消耗随机数。
 - **平台与存档边界**：平台层负责物理按键映射、游戏目录解析、离屏双缓冲拉伸呈现与后台线程调度；存档读写、格式校验与原子写入由存储模块完成，读取候选会话在黑屏期间后台装配，验证成功后才替换当前局。
@@ -89,3 +90,17 @@ flowchart TD
 - **正式接口验证**：流程、剧情与战斗测试通过正式领域接口、已校验 checkpoint 或 `BattlePrepared` 装配初始条件，通过正式输入/事件推进并只读观察状态，严禁通过篡改内部状态证明流程。
 
 运行入口与使用方法见 [README.md](README.md)，剩余任务见 [TASKS.md](TASKS.md)，当前最新现状与验证指纹见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
+
+## 5. 构建期分层
+
+单体 `tunshi_core` 已拆成按依赖方向排列的静态库；`tunshi_core` 只保留聚合用的 `INTERFACE` 库，全部可执行文件与测试仍只链接它：
+
+| 库 | 源码 | 链接依赖 |
+| --- | --- | --- |
+| `tunshi_base` | `src/core/*`、`src/content/*` | 无（仅标准库） |
+| `tunshi_rules` | `src/rules/*`、`src/characters/*`、`src/inventory/*` | `tunshi_base` |
+| `tunshi_audio` | `src/audio/*` | `tunshi_base`、`PRIVATE tunshi_ymfm` |
+| `tunshi_render` | `src/render/*`、`src/scene/*` | `tunshi_base`、`tunshi_rules` |
+| `tunshi_game` | `src/ui/*`、`src/battle/*`、`src/story/*`、`src/world/*` | `tunshi_base`、`tunshi_rules`、`tunshi_audio`、`tunshi_render` |
+
+依赖图无环：链接线上每个静态库只出现一次，不使用链接组或重复归档。静态定义属于内容层，目录的查表实现与解码器同层，规则层只消费已解码的数据。
