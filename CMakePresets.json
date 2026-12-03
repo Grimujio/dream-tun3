@@ -10,7 +10,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_CXX_COMPILER": "g++",
-        "BUILD_TESTING": true
+        "BUILD_TESTING": true,
+        "TUNSHI_RESOURCE_TOOL_TESTS": true
       }
     }
   ],
