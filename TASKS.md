@@ -98,7 +98,7 @@
 
 ---
 
-### - [ ] `ENG-05`：按界面模块拆分 `src/render/interface_view.cpp`（835 行）
+### - [x] `ENG-05`：按界面模块拆分 `src/render/interface_view.cpp`（835 行）
 
 - **依赖**：`ENG-04`。
 - **目标**：将 835 行的 `src/render/interface_view.cpp` 按菜单/商店/战斗 HUD 拆分为职责单一的小文件，降低维护与二开阅读成本。

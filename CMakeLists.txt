@@ -117,7 +117,10 @@ add_library(tunshi_render STATIC
   src/render/world_view.cpp
   src/render/world_map.cpp
   src/render/sprite_bank.cpp
-  src/render/interface_view.cpp
+  src/render/interface_plane.hpp
+  src/render/interface_menu_view.cpp
+  src/render/interface_shop_view.cpp
+  src/render/interface_battle_view.cpp
   src/render/battle_view.cpp
   src/render/battle_renderer.cpp
   src/render/battle_overlays.cpp
