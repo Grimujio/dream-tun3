@@ -1,4 +1,4 @@
-#include "tt/original_decorations.hpp"
+#include "tt/world/decorations.hpp"
 #include "tt/scene/overlay.hpp"
 #include "tt/render/battle_overlays.hpp"
 #include <iostream>

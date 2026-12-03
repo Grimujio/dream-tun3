@@ -1,7 +1,7 @@
 #pragma once
 #include "tt/render/scene.hpp"
 #include "tt/scene/actors.hpp"
-#include "tt/original_character_resources.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
 
 namespace tt {

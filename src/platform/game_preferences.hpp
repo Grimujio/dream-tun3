@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tt/app/keyboard.hpp"
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 #include <algorithm>
 #include <filesystem>
 

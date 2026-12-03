@@ -1,4 +1,4 @@
-#include "tt/original_battle.hpp"
+#include "tt/battle/battle.hpp"
 
 namespace tt {
 void OriginalBattle::enterResultStage(ResultStage stage,unsigned delay){

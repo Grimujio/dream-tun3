@@ -1,4 +1,4 @@
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
 #include <algorithm>
 #include <stdexcept>

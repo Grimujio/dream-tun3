@@ -1,6 +1,6 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
-#include "tt/original_inventory.hpp"
+#include "tt/inventory/inventory.hpp"
 #include <functional>
 #include <map>
 #include <set>

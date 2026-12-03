@@ -1,4 +1,4 @@
-#include "tt/economy.hpp"
+#include "tt/inventory/economy.hpp"
 #include "tt/characters/party_roster.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "inventory_fixture.hpp"

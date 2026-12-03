@@ -1,11 +1,11 @@
 #pragma once
 #include "tt/audio/requests.hpp"
 #include "tt/battle/presentation.hpp"
-#include "tt/original_combat.hpp"
-#include "tt/original_inventory.hpp"
+#include "tt/rules/combat.hpp"
+#include "tt/inventory/inventory.hpp"
 #include "tt/render/palette.hpp"
 #include "tt/render/effect_motion.hpp"
-#include "tt/original_character_resources.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include "tt/render/battle_overlays.hpp"
 #include <algorithm>

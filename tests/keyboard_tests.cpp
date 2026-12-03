@@ -1,5 +1,5 @@
 #include "tt/app/keyboard.hpp"
-#include "tt/original_battle_menu.hpp"
+#include "tt/battle/battle_menu.hpp"
 #ifdef _WIN32
 #include "../src/platform/game_preferences.hpp"
 #include "../src/platform/win32_audio.hpp"

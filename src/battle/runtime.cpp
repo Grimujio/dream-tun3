@@ -1,4 +1,4 @@
-#include "tt/original_battle.hpp"
+#include "tt/battle/battle.hpp"
 #include "tt/rules/checked_unsigned.hpp"
 #include <algorithm>
 #include <stdexcept>

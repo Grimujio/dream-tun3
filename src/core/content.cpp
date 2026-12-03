@@ -1,6 +1,6 @@
 #include "tt/core/content.hpp"
-#include "tt/economy.hpp"
-#include "tt/original_character_resources.hpp"
+#include "tt/inventory/economy.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/rules/combat_catalog.hpp"

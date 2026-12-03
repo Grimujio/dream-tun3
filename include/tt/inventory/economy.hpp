@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_inventory.hpp"
+#include "tt/inventory/inventory.hpp"
 #include <set>
 
 namespace tt {

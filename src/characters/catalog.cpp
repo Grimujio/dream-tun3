@@ -1,4 +1,4 @@
-#include "tt/original_character_catalog.hpp"
+#include "tt/characters/catalog.hpp"
 #include <stdexcept>
 
 namespace tt {

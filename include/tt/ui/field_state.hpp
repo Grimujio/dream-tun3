@@ -1,7 +1,7 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
-#include "tt/economy.hpp"
-#include "tt/original_inventory.hpp"
+#include "tt/inventory/economy.hpp"
+#include "tt/inventory/inventory.hpp"
 #include <optional>
 
 namespace tt {

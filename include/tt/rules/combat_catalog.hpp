@@ -1,6 +1,6 @@
 #pragma once
 #include "tt/audio/music_id.hpp"
-#include "tt/original_character_catalog.hpp"
+#include "tt/characters/catalog.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/combat_traits.hpp"
 #include "tt/rules/random.hpp"

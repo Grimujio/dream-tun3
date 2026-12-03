@@ -1,7 +1,7 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
-#include "tt/original_battle.hpp"
-#include "tt/economy.hpp"
+#include "tt/battle/battle.hpp"
+#include "tt/inventory/economy.hpp"
 
 namespace tt {
 struct BattleRequest {

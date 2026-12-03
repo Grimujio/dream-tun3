@@ -1,7 +1,7 @@
 #pragma once
 #include "tt/render/battle_view.hpp"
-#include "tt/original_inventory.hpp"
-#include "tt/original_battle_menu.hpp"
+#include "tt/inventory/inventory.hpp"
+#include "tt/battle/battle_menu.hpp"
 
 #include <optional>
 #include <variant>

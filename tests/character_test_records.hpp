@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 
 namespace tt::test {
 inline std::vector<OriginalCharacter> characterRecords(const OriginalCombatRules& rules){

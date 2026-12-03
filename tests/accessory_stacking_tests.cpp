@@ -1,5 +1,5 @@
-#include "tt/original_inventory.hpp"
-#include "tt/original_combat.hpp"
+#include "tt/inventory/inventory.hpp"
+#include "tt/rules/combat.hpp"
 #include <array>
 #include <algorithm>
 #include <iostream>

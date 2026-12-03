@@ -1,5 +1,5 @@
-#include "tt/original_battle.hpp"
-#include "tt/original_inventory.hpp"
+#include "tt/battle/battle.hpp"
+#include "tt/inventory/inventory.hpp"
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
 #include "story_checkpoint_fixture.hpp"

@@ -1,6 +1,6 @@
 #pragma once
 #include "tt/battle/command.hpp"
-#include "tt/original_battle_menu.hpp"
+#include "tt/battle/battle_menu.hpp"
 #include "tt/ui/battle_interaction.hpp"
 #include <array>
 #include <cstdint>

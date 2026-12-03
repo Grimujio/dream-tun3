@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 #include "tt/core/content.hpp"
 #include <memory>
 #include <map>

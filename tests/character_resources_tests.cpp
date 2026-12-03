@@ -1,6 +1,6 @@
-#include "tt/original_character_resources.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/characters/character_record.hpp"
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 #include "character_fixture_content.hpp"
 #include <fstream>
 #include <iostream>

@@ -1,4 +1,4 @@
-#include "tt/original_battle.hpp"
+#include "tt/battle/battle.hpp"
 
 namespace tt {
 bool OriginalBattle::tryEscape(unsigned actor)const{

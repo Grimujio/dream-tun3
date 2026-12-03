@@ -1,5 +1,5 @@
-#include "tt/original_character_catalog.hpp"
-#include "tt/original_character_resources.hpp"
+#include "tt/characters/catalog.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 

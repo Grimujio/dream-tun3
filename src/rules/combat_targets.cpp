@@ -1,4 +1,4 @@
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 
 namespace tt {
 bool TargetPolicy::accepts(const CombatSetup& state,unsigned caster,unsigned target,TargetUse use) const{

@@ -1,4 +1,4 @@
-#include "tt/original_character_resources.hpp"
+#include "tt/content/character_resources.hpp"
 
 namespace tt {
 

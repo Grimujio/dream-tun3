@@ -1,7 +1,7 @@
 #include "tt/render/world_view.hpp"
 #include "tt/scene/motion.hpp"
-#include "tt/original_combat.hpp"
-#include "tt/original_credits.hpp"
+#include "tt/rules/combat.hpp"
+#include "tt/world/credits.hpp"
 #include "world_view_fixture.hpp"
 #include <iostream>
 #include <stdexcept>

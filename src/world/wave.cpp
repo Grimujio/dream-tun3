@@ -1,4 +1,4 @@
-#include "tt/original_wave.hpp"
+#include "tt/world/wave.hpp"
 #include <stdexcept>
 #include "tt/core/validated_json.hpp"
 

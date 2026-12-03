@@ -1,4 +1,4 @@
-#include "tt/original_inventory.hpp"
+#include "tt/inventory/inventory.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/rules/combat_catalog.hpp"
 #include "tt/core/validated_json.hpp"

@@ -1,4 +1,4 @@
-#include "tt/original_combat.hpp"
+#include "tt/rules/combat.hpp"
 #include <algorithm>
 
 namespace tt {

@@ -1,6 +1,6 @@
 #pragma once
 #include "tt/core/content.hpp"
-#include "tt/original_character_resources.hpp"
+#include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <cstdint>
 #include <map>

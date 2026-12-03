@@ -1,4 +1,4 @@
-#include "tt/original_credits.hpp"
+#include "tt/world/credits.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
