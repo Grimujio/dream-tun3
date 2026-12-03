@@ -3,6 +3,11 @@
 #include "tt/scene/actors.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
+#include <array>
+#include <map>
+#include <memory>
+#include <string>
+#include <unordered_map>
 
 namespace tt {
 struct WorldViewOptions {
@@ -12,6 +17,12 @@ struct WorldViewOptions {
     std::array<uint16_t,64> palette{};
     // Empty means no distortion. Otherwise one horizontal offset per screen row.
     std::vector<int> wave;
+};
+// One NPC layout pose, pre-parsed from the layout table.
+struct NpcLayoutPose {
+    int x=0, y=0;
+    uint8_t palette=0;
+    bool flipX=false, flipY=false, priority=false;
 };
 // Map and scene-instance rendering. Does not own gameplay state or recruit actors.
 class WorldView {
@@ -24,7 +35,10 @@ public:
     static std::array<uint16_t,64> palette(const Scene& scene);
 private:
     std::shared_ptr<const OriginalCharacterResources> resources;
-    std::shared_ptr<const Json> npcLayouts;
+    // Layouts and character art are resolved once, so a frame never reads JSON.
+    std::unordered_map<std::string,std::array<NpcLayoutPose,17>> npcProfiles;
+    std::string defaultNpcProfile;
+    std::unordered_map<unsigned,std::string> characterWorldFiles;
     // Loaded on demand while drawing; the view itself stays read-only.
     mutable std::map<std::string,SpriteBank> characterImages;
 };

@@ -108,10 +108,10 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         if(openingActive&&y<144){unsigned scroll=openingLines[y/2],source=(x+(y&1?scroll:0-scroll))&511;if(source<256){outRgb=openingRgb;priority[y*256+x]=true;}}
         pixels[y*320+x+32]=outRgb;
     }
-    if(bannerKind>=0){const auto& banner=definitions.at("presentation").at("banners").at(unsigned(bannerKind));
-        unsigned bx=banner.at("x").get<unsigned>()*8,by=banner.at("y").get<unsigned>()*8,w=banner.at("width").get<unsigned>(),h=banner.at("height").get<unsigned>();
+    if(bannerKind>=0){const auto& banner=banners.at(unsigned(bannerKind));
+        unsigned bx=banner.x*8,by=banner.y*8,w=banner.width,h=banner.height;
         for(unsigned y=0;y<h*8;++y)for(unsigned x=0;x<w*8;++x){unsigned dx=bx+x,dy=by+y;if(dx>=256||dy>=224)continue;
-            unsigned attr=banner.at("map").at((y/8)*w+x/8),sx=x&7,sy=y&7;if(attr&0x800)sx=7-sx;
+            unsigned attr=banner.map.at((y/8)*w+x/8),sx=x&7,sy=y&7;if(attr&0x800)sx=7-sx;
             if(attr&0x1000)sy=7-sy;
             unsigned color=sample(attr&2047,sx,sy),at=dy*256+dx;if(color&&(!priority[at]||(attr&0x8000))){pixels[dy*320+dx+32]=mdColorToRgb(palette[((attr>>13)&3)*16+color]);priority[at]=bool(attr&0x8000);}}
     }
@@ -213,27 +213,22 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
             const auto& colors=dynamicColors;
-            const Json* weaponRecolor=nullptr;
-            const Json* weaponRect=nullptr;
+            const WeaponRecolorSpec* weaponRecolor=nullptr;
+            const std::array<int,4>* weaponRect=nullptr;
             unsigned weaponElement=0;
             if(!sprite.isAfterimage&&sprite.slotIndex>=0&&sprite.slotIndex<8&&setup.units[size_t(sprite.slotIndex)].ally){
                 const unsigned sidx=unsigned(sprite.slotIndex);
                 unsigned elem=attackWeaponElement[sidx];
                 if(!elem)if(const auto mem=setup.traitsFor(sidx).storedTacticMemory())elem=mem->element;
-                if(elem){
-                    if(const auto* res=characterResources->forCharacter(setup.party[sidx].id)){
-                        const auto& bres=res->at("battle");
-                        if(bres.contains("trait_effects"))for(const auto& item:bres.at("trait_effects")){
-                            if(item.contains("weapon_recolor")){
-                                const auto& wr=item.at("weapon_recolor");
-                                if(wr.at("element_palettes").contains(elementName(elem))){
-                                    if(wr.contains("frame_rects")&&wr.at("frame_rects").contains(fkey)){
-                                        weaponRecolor=&wr;weaponRect=&wr.at("frame_rects").at(fkey);weaponElement=elem;break;
-                                    }else if(modes[sidx]=="idle"){
-                                        weaponRecolor=&wr;weaponRect=&wr.at("crop_rect");weaponElement=elem;break;
-                                    }
-                                }
-                            }
+                if(elem&&elem<6){
+                    const auto found=weaponRecolors.find(setup.party[sidx].id);
+                    if(found!=weaponRecolors.end())for(const auto& spec:found->second){
+                        if(!spec.elementPresent[elem])continue;
+                        const auto rect=spec.frameRects.find(fkey);
+                        if(rect!=spec.frameRects.end()){
+                            weaponRecolor=&spec;weaponRect=&rect->second;weaponElement=elem;break;
+                        }else if(modes[sidx]=="idle"){
+                            weaponRecolor=&spec;weaponRect=&spec.cropRect;weaponElement=elem;break;
                         }
                     }
                 }
@@ -251,12 +246,12 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                     uint32_t value=images.color(part,x,y,colors,images.isPureRgba()?partyBrightness:0);
                     if(weaponRecolor&&weaponRect&&value!=0){
                         const auto& rect=*weaponRect;
-                        const int rx=rect.at(0),ry=rect.at(1),rw=rect.at(2),rh=rect.at(3);
+                        const int rx=rect[0],ry=rect[1],rw=rect[2],rh=rect[3];
                         if(int(x)>=rx&&int(x)<rx+rw&&int(y)>=ry&&int(y)<ry+rh){
-                            const auto& epal=weaponRecolor->at("element_palettes").at(elementName(weaponElement));
+                            const auto& epal=weaponRecolor->elementPalettes[weaponElement];
                             const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
                             const size_t idx=std::min<size_t>(epal.size()-1,lum*epal.size()/256);
-                            uint16_t word=epal.at(idx).get<uint16_t>();
+                            uint16_t word=epal.at(idx);
                             if((weaponBreathTicks>>4)&1){
                                 unsigned brightened=0;
                                 for(unsigned c=0;c<3;++c){
@@ -393,9 +388,9 @@ void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const 
 void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerIndex,
                                             const unsigned* glyphs,unsigned count) const{
     if(!count)return;
-    const auto& banner=definitions.at("presentation").at("banners").at(bannerIndex);
-    const unsigned bx=banner.at("x").get<unsigned>()*8,by=banner.at("y").get<unsigned>()*8;
-    const unsigned srcW=banner.at("width").get<unsigned>(),h=banner.at("height").get<unsigned>();
+    const auto& banner=banners.at(bannerIndex);
+    const unsigned bx=banner.x*8,by=banner.y*8;
+    const unsigned srcW=banner.width,h=banner.height;
     const unsigned clamped=std::clamp(count,1u,std::max(1u,(srcW-2)/2));
     const unsigned w=2+clamped*2;
     auto sampleTile=[&](unsigned tile,unsigned sx,unsigned sy){
@@ -405,7 +400,7 @@ void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned
     };
     for(unsigned ty=0;ty<h;++ty)for(unsigned tx=0;tx<w;++tx){
         const unsigned srcTx=(tx==0)?0:(tx==w-1)?(srcW-1):1;
-        const unsigned attr=banner.at("map").at(ty*srcW+srcTx);
+        const unsigned attr=banner.map.at(ty*srcW+srcTx);
         const unsigned tile=attr&2047;
         if(tile>=0x41b&&tile<=0x42a)continue;
         for(unsigned py=0;py<8;++py)for(unsigned px=0;px<8;++px){

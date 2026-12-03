@@ -13,9 +13,25 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 namespace tt {
 enum class BattleNotice {Victory,Experience,Gold,Level,Learned,Defeat,EscapeAttempt,EscapeFailed,Escaped,EnemyDeparture};
+// A battle banner, pre-parsed from the presentation table: placement in cells
+// and the tile map, ready for the frame loop.
+struct BattleBannerSpec {
+    unsigned x=0, y=0, width=0, height=0;
+    std::vector<uint16_t> map;
+};
+// A weapon recolour rule of one trait effect, pre-parsed from the character
+// presentation: the crop rectangle, the per-frame rectangles and the palette
+// of every element.
+struct WeaponRecolorSpec {
+    std::array<int,4> cropRect{};
+    std::unordered_map<std::string,std::array<int,4>> frameRects;
+    std::array<std::vector<uint16_t>,6> elementPalettes;
+    std::array<bool,6> elementPresent{};
+};
 struct TransientVfxSpec {
     enum class Kind {ChargeRing,SparkBurst,PierceBeam,StarSpark,SwordQi,ImpactTint};
     Kind kind=Kind::SparkBurst;
@@ -164,6 +180,9 @@ private:
     std::map<std::string,std::shared_ptr<const std::string>> bankCache;
     std::array<uint16_t,64> palette{};
     std::array<uint16_t,64> openingPalette{};
+    // Banners and weapon recolours are resolved once, so a frame never reads JSON.
+    std::vector<BattleBannerSpec> banners;
+    std::unordered_map<unsigned,std::vector<WeaponRecolorSpec>> weaponRecolors;
     // The brightness the party fades through while the battle opens and closes.
     int partyBrightness=0;
     std::array<uint16_t,72> openingLines{};

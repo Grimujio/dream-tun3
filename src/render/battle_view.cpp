@@ -82,6 +82,40 @@ OriginalBattleView::OriginalBattleView(const Content& c)
         if(glyphs.size()!=2)throw std::runtime_error("Character level name requires two glyphs");
         for(unsigned i=0;i<2;++i)name[i+1][0]=glyphs.at(i);
         characterLevelNames.emplace(characterId,std::move(name));
+        // Weapon recolours are read once so the sprite loop never touches JSON.
+        if(resource.contains("trait_effects")&&resource.at("trait_effects").is_object()){
+            std::vector<WeaponRecolorSpec> recolors;
+            for(const auto& item:resource.at("trait_effects").items()){
+                if(!item.value().contains("weapon_recolor"))continue;
+                const auto& source=item.value().at("weapon_recolor");
+                WeaponRecolorSpec spec;
+                const auto& crop=source.at("crop_rect");
+                for(size_t i=0;i<4;++i)spec.cropRect[i]=crop.at(i).get<int>();
+                if(source.contains("frame_rects"))for(const auto& frame:source.at("frame_rects").items()){
+                    std::array<int,4> rect{};
+                    for(size_t i=0;i<4;++i)rect[i]=frame.value().at(i).get<int>();
+                    spec.frameRects.emplace(frame.key(),rect);
+                }
+                if(source.contains("element_palettes"))for(const auto& element:source.at("element_palettes").items()){
+                    const unsigned index=elementIndex(element.key());
+                    if(index==unsigned(-1))continue;
+                    spec.elementPresent[index]=true;
+                    for(const auto& word:element.value())spec.elementPalettes[index].push_back(word.get<uint16_t>());
+                }
+                recolors.push_back(std::move(spec));
+            }
+            if(!recolors.empty())weaponRecolors.emplace(characterId,std::move(recolors));
+        }
+    }
+    // Banners are read once so the frame loop never touches JSON.
+    for(const auto& banner:definitions.at("presentation").at("banners")){
+        BattleBannerSpec spec;
+        spec.x=banner.at("x").get<unsigned>();
+        spec.y=banner.at("y").get<unsigned>();
+        spec.width=banner.at("width").get<unsigned>();
+        spec.height=banner.at("height").get<unsigned>();
+        for(const auto& cell:banner.at("map"))spec.map.push_back(cell.get<uint16_t>());
+        banners.push_back(std::move(spec));
     }
     for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
     defaultTargetShake=definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>();

@@ -36,7 +36,7 @@
 
 ---
 
-### - [ ] `ENG-02`：渲染热路径 100% 零 JSON（预解析 NPC 布局、战斗横幅与武器变色）
+### - [x] `ENG-02`：渲染热路径 100% 零 JSON（预解析 NPC 布局、战斗横幅与武器变色）
 
 - **依赖**：`ENG-01`。
 - **目标**：消除 `src/render/world_view.cpp` 与 `src/render/battle_renderer.cpp` 渲染热路径中最后几处运行时 JSON 查找。

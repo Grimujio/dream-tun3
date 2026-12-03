@@ -9,17 +9,34 @@ namespace {
 unsigned word(const std::vector<uint8_t>& data,size_t at){return unsigned(data.at(at))*256+data.at(at+1);}
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
 }
-WorldView::WorldView(const Content& content):resources(content.characterResources()),npcLayouts(resources->json("npcs/layouts.json")){
-    if(npcLayouts->at("schema")!=2 || !npcLayouts->at("profiles").is_object() || npcLayouts->at("profiles").empty()
-       || !npcLayouts->at("profiles").contains(npcLayouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
-    for(const auto& profile:npcLayouts->at("profiles").items()){
+WorldView::WorldView(const Content& content):resources(content.characterResources()){
+    const auto layouts=resources->json("npcs/layouts.json");
+    if(layouts->at("schema")!=2 || !layouts->at("profiles").is_object() || layouts->at("profiles").empty()
+       || !layouts->at("profiles").contains(layouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
+    defaultNpcProfile=layouts->at("default").get<std::string>();
+    for(const auto& profile:layouts->at("profiles").items()){
         const auto& poses=profile.value();
         if(poses.size()!=17)throw std::runtime_error("Invalid NPC layout poses");
-        for(const auto& row:poses){
+        std::array<NpcLayoutPose,17> parsed{};
+        for(size_t index=0;index<parsed.size();++index){
+            const auto& row=poses.at(index);
             row.at("x").get<int>();row.at("y").get<int>();
             if(!row.at("flip_x").is_boolean()||!row.at("flip_y").is_boolean()||!row.at("priority").is_boolean()
                ||row.at("palette").get<unsigned>()>3)throw std::runtime_error("Invalid NPC layout geometry");
+            parsed[index].x=row.at("x").get<int>();
+            parsed[index].y=row.at("y").get<int>();
+            parsed[index].palette=uint8_t(row.at("palette").get<unsigned>());
+            parsed[index].flipX=row.at("flip_x").get<bool>();
+            parsed[index].flipY=row.at("flip_y").get<bool>();
+            parsed[index].priority=row.at("priority").get<bool>();
         }
+        npcProfiles.emplace(profile.key(),parsed);
+    }
+    // Character art is addressed by character identity, not by scene role.
+    const auto& presentations=resources->presentations();
+    for(const auto& character:resources->characters()){
+        const unsigned id=character.at("id");
+        characterWorldFiles.emplace(id,presentations.at(character.at("presentation").get<std::string>()).at("world").at("file").get<std::string>());
     }
 }
 std::array<uint16_t,64> WorldView::palette(const Scene& scene){
@@ -46,36 +63,49 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
     };
     // Earlier declarations win sprite overlap.
     const auto& declared=actors.snapshot().actors;
+    std::vector<uint32_t> colors;colors.reserve(64);
     for(auto it=declared.rbegin();it!=declared.rend();++it){
         const auto& actor=*it;
         if(actor.visibility==SceneActorVisibility::Hidden
            || (actor.visibility==SceneActorVisibility::Blink && !(options.frame&1)))continue;
-        const Json* presentation=actor.reference.kind==SceneActorKind::Character?resources->forCharacter(actor.reference.id):nullptr;
-        if(actor.reference.kind==SceneActorKind::Character && !presentation)throw std::runtime_error("Missing world character presentation: "+actor.name);
+        const bool character=actor.reference.kind==SceneActorKind::Character;
+        std::string file;
+        if(character){
+            const auto found=characterWorldFiles.find(actor.reference.id);
+            if(found==characterWorldFiles.end())throw std::runtime_error("Missing world character presentation: "+actor.name);
+            file=found->second;
+        }else{
+            file="npcs/"+hex(actor.reference.id)+"/world.json";
+        }
         const auto pose=actor.position.pose;
-        const auto file=presentation?presentation->at("world").at("file").get<std::string>():"npcs/"+hex(actor.reference.id)+"/world.json";
         auto found=characterImages.find(file);
         if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(*resources,file)).first;
         const auto& images=found->second;
-        const auto profile=actor.layout.empty()?npcLayouts->at("default").get<std::string>():actor.layout;
-        const Json* layout=presentation?nullptr:&npcLayouts->at("profiles").at(profile).at(pose);
-        std::vector<uint32_t> colors;
-        const unsigned paletteStart=layout?layout->at("palette").get<unsigned>()*16:0;
+        const NpcLayoutPose* layout=nullptr;
+        if(!character){
+            const auto profile=actor.layout.empty()?defaultNpcProfile:actor.layout;
+            const auto profiles=npcProfiles.find(profile);
+            if(profiles==npcProfiles.end())throw std::runtime_error("Unknown NPC layout profile: "+profile);
+            if(pose>=profiles->second.size())throw std::out_of_range("NPC layout pose out of range");
+            layout=&profiles->second[pose];
+        }
+        colors.clear();
+        const unsigned paletteStart=layout?layout->palette*16:0;
         const unsigned paletteCount=layout?16:64;
         for(unsigned index=0;index<paletteCount;++index)colors.push_back(mdColorToRgb(options.palette.at(paletteStart+index)));
         for(const auto& part:images.frame(std::to_string(pose)).parts){
-            const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->at("x").get<int>():0);
-            const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->at("y").get<int>():0);
+            const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->x:0);
+            const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->y:0);
             const auto width=unsigned(part.width),height=unsigned(part.height);
-            const bool front=layout?layout->at("priority").get<bool>():part.priority;
+            const bool front=layout?layout->priority:part.priority;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
                 const int px=left+int(x),py=top+int(y);
-                const unsigned sx=layout&&layout->at("flip_x").get<bool>()?width-1-x:x;
-                const unsigned sy=layout&&layout->at("flip_y").get<bool>()?height-1-y:y;
+                const unsigned sx=layout&&layout->flipX?width-1-x:x;
+                const unsigned sy=layout&&layout->flipY?height-1-y:y;
                 const auto alpha=images.rgba(part,sx,sy)>>24;
                 if(px<0||py<0||px>=320||py>=224||!alpha||(priority(px,py)&&!front))continue;
                 auto& target=pixels[size_t(py)*320+px];
-                target=blendRgb(target,images.color(part,sx,sy,colors,presentation?options.characterPaletteShift:0),alpha);
+                target=blendRgb(target,images.color(part,sx,sy,colors,character?options.characterPaletteShift:0),alpha);
                 if(actorDepth)(*actorDepth)[size_t(py)*320+px]=actor.position.y;
             }
         }
