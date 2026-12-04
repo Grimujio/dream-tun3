@@ -177,7 +177,7 @@
       "definition": "characters/jiangwei.json",
       "assets": {
         "format": "png_frames",
-        "source": "characters/art/jiangwei/selected"
+        "source": "characters/art/jiangwei"
       },
       "battle": {
         "hit_kind": 0,
