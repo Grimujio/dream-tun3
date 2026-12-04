@@ -12,11 +12,6 @@ template<class Container> void numbers(const Json& values,Container& target,uint
     if(!values.is_array()||values.size()!=target.size())throw std::runtime_error("World save array size mismatch");
     for(size_t i=0;i<target.size();++i)target[i]=static_cast<typename Container::value_type>(bounded(values.at(i),high));
 }
-void sameFields(const Json& value,const Json& shape){
-    std::set<std::string> names;
-    for(const auto& row:shape.items())names.insert(row.key());
-    json_checks::fields(value,names);
-}
 }
 
 bool WorldSession::canSave() const {
@@ -69,12 +64,17 @@ void WorldSession::saveFile(const fs::path& file) const {
 }
 
 void WorldSession::restoreCheckpoint(const Json& checkpoint){
-    json_checks::fields(checkpoint,{"format","version","content","party","scene","inventory","field","campaign","loot"});
-    if(checkpoint.at("format")!="tunshi.world"||bounded(checkpoint.at("version"),worldSaveVersion)!=worldSaveVersion)
-        throw std::runtime_error("Unsupported world checkpoint version");
+    json_checks::requiredFields(checkpoint, { "format", "party", "scene", "inventory", "field", "campaign", "loot" });
+    if(checkpoint.at("format") != "tunshi.world") throw std::runtime_error("Unsupported world checkpoint format");
+    const auto version =
+        checkpoint.contains("version") ? bounded(checkpoint.at("version"), worldSaveVersion) : oldestWorldSaveVersion;
+    if(version < oldestWorldSaveVersion) throw std::runtime_error("Unsupported world checkpoint version");
     // The bundle label is provenance, not a save compatibility gate.
-    json_checks::fields(checkpoint.at("content"),{"bundle"});
-    if(!checkpoint.at("content").at("bundle").is_string())throw std::runtime_error("Invalid world content label");
+    if(checkpoint.contains("content")) {
+        const auto& label = checkpoint.at("content");
+        json_checks::requiredFields(label, { "bundle" });
+        if(!label.at("bundle").is_string()) throw std::runtime_error("Invalid world content label");
+    }
     roster.decode(checkpoint.at("party"));
     instances.decode(checkpoint.at("scene"));
     inventory.restore(checkpoint.at("inventory"));
@@ -105,39 +105,62 @@ std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,cons
 }
 
 void WorldSession::restoreField(const Json& value){
-    sameFields(value,fieldState());
+    json_checks::requiredFields(value, { "map", "visual" });
     const auto number=[&](const char* key,uint64_t high){return bounded(value.at(key),high);};
+    const auto optionalNumber = [&](const char* key, uint64_t high, uint64_t fallback) {
+        return value.contains(key) ? bounded(value.at(key), high) : fallback;
+    };
     mapId=uint16_t(number("map",65535));visualId=uint16_t(number("visual",65535));
     scene=loadScene(mapId,visualId,SceneLookup::SavedReference);
-    frame = uint32_t(number("frame", 0xffffffff));
+    frame = uint32_t(optionalNumber("frame", 0xffffffff, 0));
     roleVisibility.clear();
-    const auto& roles=value.at("role_visibility");
-    if(!roles.is_object()||roles.size()>65536)throw std::runtime_error("Invalid role visibility table");
-    for(const auto& row:roles.items()){
-        const auto state=row.value().get<std::string>();
-        if(state=="visible")roleVisibility[row.key()]=SceneActorVisibility::Visible;
-        else if(state=="hidden")roleVisibility[row.key()]=SceneActorVisibility::Hidden;
-        else if(state=="blink")roleVisibility[row.key()]=SceneActorVisibility::Blink;
-        else throw std::runtime_error("Invalid scene role visibility");
+    if(value.contains("role_visibility")) {
+        const auto& roles = value.at("role_visibility");
+        if(!roles.is_object() || roles.size() > 65536) throw std::runtime_error("Invalid role visibility table");
+        for(const auto& row : roles.items()) {
+            const auto state = row.value().get<std::string>();
+            if(state == "visible")
+                roleVisibility[row.key()] = SceneActorVisibility::Visible;
+            else if(state == "hidden")
+                roleVisibility[row.key()] = SceneActorVisibility::Hidden;
+            else if(state == "blink")
+                roleVisibility[row.key()] = SceneActorVisibility::Blink;
+            else
+                throw std::runtime_error("Invalid scene role visibility");
+        }
     }
-    gold=uint32_t(number("gold",0xffffffff));
-    const auto& visible=value.at("visible_scene_objects");
-    if(!visible.is_array())throw std::runtime_error("Invalid saved scene objects");
     visibleSceneObjects.clear();
-    for(const auto& row:visible){
-        const auto name=row.get<std::string>();decorations.object(name);
-        if(!visibleSceneObjects.insert(name).second)throw std::runtime_error("Duplicate saved scene object");
+    gold = uint32_t(optionalNumber("gold", 0xffffffff, 0));
+    if(value.contains("visible_scene_objects")) {
+        const auto& visible = value.at("visible_scene_objects");
+        if(!visible.is_array()) throw std::runtime_error("Invalid saved scene objects");
+        for(const auto& row : visible) {
+            const auto name = row.get<std::string>();
+            decorations.object(name);
+            if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate saved scene object");
+        }
     }
-    numbers(value.at("remembered_formation"),rememberedFormation,255);
     presentedPartyRoles.clear();
-    const auto& presented=value.at("presented_party_roles");
-    const auto& partyRoles=events.at("party_roles");
-    if(!presented.is_array()||presented.size()>partyRoles.size())throw std::runtime_error("Invalid party presentation");
-    for(const auto& entry:presented){
-        const auto role=entry.get<std::string>();
-        if(std::find(partyRoles.begin(),partyRoles.end(),entry)==partyRoles.end()||!presentedPartyRoles.insert(role).second)
-            throw std::runtime_error("Unknown or duplicate presented party role");
+    if(value.contains("presented_party_roles")) {
+        const auto& presented = value.at("presented_party_roles");
+        const auto& partyRoles = events.at("party_roles");
+        if(!presented.is_array() || presented.size() > partyRoles.size())
+            throw std::runtime_error("Invalid party presentation");
+        for(const auto& entry : presented) {
+            const auto role = entry.get<std::string>();
+            if(std::find(partyRoles.begin(), partyRoles.end(), entry) == partyRoles.end() ||
+               !presentedPartyRoles.insert(role).second)
+                throw std::runtime_error("Unknown or duplicate presented party role");
+        }
+    } else {
+        // A save without presentation facts presents every active party member.
+        for(size_t seat = 0; seat < PartyRoster::formationCapacity; ++seat)
+            if(roster.snapshot().formation[seat]) presentedPartyRoles.insert(formationRole(seat));
     }
+    if(value.contains("remembered_formation"))
+        numbers(value.at("remembered_formation"), rememberedFormation, 255);
+    else
+        rememberedFormation = {};
     for(const auto id:rememberedFormation)if(id)roster.character(id);
     campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     terrain=planTerrain(scene,mapId,visualId,campaign);

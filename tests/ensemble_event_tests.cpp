@@ -341,8 +341,9 @@ int main(int argc,char** argv){try{
     check(world.canSave(),"Released cast still blocked stable saving");
     const auto stable=world.checkpoint();
     check(stable.at("content")==tt::Json{{"bundle",tt::ResourceBundle(content.root).identity()}},"World saved duplicate resource identities");
-    auto oldIdentity=stable;oldIdentity["content"]["events_sha256"]=std::string(64,'0');
-    rejects([&]{tt::WorldSession::fromCheckpoint(content,oldIdentity);});
+    auto badIdentity = stable;
+    badIdentity["content"]["bundle"] = 1;
+    rejects([&] { tt::WorldSession::fromCheckpoint(content, badIdentity); });
     auto occupied=alternate;occupied[7]=42;
     rejects([&]{EnsembleFixture::setFormation(world,occupied);});
     check(world.checkpoint()==stable,"Duplicate formation changed roster or scene");

@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/world/save_slots.hpp"
 #include "source_fixture_bundle.hpp"
 #include "world_view_fixture.hpp"
 #include "inventory_fixture.hpp"
@@ -407,7 +408,9 @@ int main(int argc,char** argv){try{
     rejects([&]{tt::WorldSession::fromCheckpoint(content,invalid);});
     invalid=world->checkpoint();invalid["loot"]["pending"]=tt::Json::array({{{"item",65535},{"quantity",1}}});
     rejects([&]{tt::WorldSession::fromCheckpoint(content,invalid);});
-    invalid=world->checkpoint();invalid["version"]=4;rejects([&]{tt::WorldSession::fromCheckpoint(content,invalid);});
+    invalid = world->checkpoint();
+    invalid["version"] = tt::worldSaveVersion + 1;
+    rejects([&] { tt::WorldSession::fromCheckpoint(content, invalid); });
     for(bool full:{false,true}){
         world=A::session(content,full?100:0,{{0,177,full?99u:2u},{1,179,full?99u:1u}},full);
         const auto before=A::stock(*world);const auto cash=A::gold(*world);

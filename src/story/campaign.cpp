@@ -139,17 +139,17 @@ void Campaign::restoreWorldProgress(const Json& state,const Json& flags,const Js
     candidate.mapFlags.clear();
     candidate.conversationStages.clear();
     candidate.mapNpcVisibility.clear();
-    const auto& savedFlags=state.at("progress_flags");
+    const auto savedFlags = state.contains("progress_flags") ? state.at("progress_flags") : Json::array();
     if(!savedFlags.is_array()||savedFlags.size()>flags.size())throw std::runtime_error("Invalid world progress flags");
     for(const auto& value:savedFlags){
         if(!candidate.setMapFlag(value.get<std::string>(),true,flags))
             throw std::runtime_error("Duplicate world progress flag");
     }
-    const auto& savedStages=state.at("conversation_stages");
+    const auto savedStages = state.contains("conversation_stages") ? state.at("conversation_stages") : Json::object();
     if(!savedStages.is_object()||savedStages.size()>groups.size())throw std::runtime_error("Invalid NPC dialogue state");
     for(const auto& row:savedStages.items())
         candidate.setConversationStage(row.key(),row.value().get<std::string>(),groups.at(row.key()));
-    const auto& savedVisibility=state.at("npc_visibility");
+    const auto savedVisibility = state.contains("npc_visibility") ? state.at("npc_visibility") : Json::object();
     if(!savedVisibility.is_object()||savedVisibility.size()>maps.size())throw std::runtime_error("Invalid NPC visibility table");
     for(const auto& row:savedVisibility.items()){
         size_t used=0;

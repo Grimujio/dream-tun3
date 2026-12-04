@@ -109,7 +109,9 @@ int main(int argc,char** argv){try{
     bad=checkpoint;bad["campaign"]["consumed"].push_back("不存在");rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
     bad=checkpoint;bad["campaign"]["consumed"].push_back(bad["campaign"]["consumed"][0]);rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
     bad=checkpoint;bad["campaign"]["state"]["补给任务/领取"]=-1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
-    bad=checkpoint;bad["version"]=1;rejects([&]{tt::WorldSession::fromCheckpoint(content,bad);});
+    bad = checkpoint;
+    bad["version"] = tt::worldSaveVersion + 1;
+    rejects([&] { tt::WorldSession::fromCheckpoint(content, bad); });
 
     auto victory=tt::WorldSession::fromCheckpoint(content,tt::test::faceLeader(checkpoint));
     tt::test::prepareStoryVanguard(*victory);

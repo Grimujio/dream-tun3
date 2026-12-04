@@ -24,4 +24,10 @@ inline void fields(const Json& object,const std::set<std::string>& expected){
     for(const auto& entry:object.items())
         if(!expected.count(entry.key()))throw InvalidValue("Unknown JSON field: "+entry.key());
 }
+// Save payloads are additive: only the required facts must exist, unknown keys are ignored.
+inline void requiredFields(const Json& object, const std::set<std::string>& required) {
+    if(!object.is_object()) throw InvalidValue("JSON fields mismatch");
+    for(const auto& name : required)
+        if(!object.contains(name)) throw InvalidValue("Missing JSON field: " + name);
+}
 }
