@@ -35,18 +35,12 @@ void requireBuildMetadata(const Json& build) {
 Json checkedSaveState(const Json& envelope,const std::string& format){
     using json_checks::bounded;
     if(!envelope.is_object()) throw std::runtime_error("Save envelope must be an object");
-    const auto version = bounded(envelope.at("version"), 0xffffffff);
-    if(version != 1 && version != 2) throw std::runtime_error("Unsupported save format/version");
-    if(version == 1)
-        json_checks::fields(envelope, { "format", "version", "campaign", "crc32", "state" });
-    else
-        json_checks::fields(envelope, { "format", "version", "campaign", "crc32", "state", "saved_at", "build" });
+    if(bounded(envelope.at("version"), 0xffffffff) != 2) throw std::runtime_error("Unsupported save format/version");
+    json_checks::fields(envelope, { "format", "version", "campaign", "crc32", "state", "saved_at", "build" });
     if(envelope.at("format") != format || !envelope.at("campaign").is_string())
         throw std::runtime_error("Unsupported save format/version");
-    if(version == 2) {
-        bounded(envelope.at("saved_at"), UINT64_MAX);
-        requireBuildMetadata(envelope.at("build"));
-    }
+    bounded(envelope.at("saved_at"), UINT64_MAX);
+    requireBuildMetadata(envelope.at("build"));
     const auto& state=envelope.at("state");
     if(bounded(envelope.at("crc32"),0xffffffff)!=checksum32(state.dump()))throw std::runtime_error("Save checksum mismatch");
     return state;

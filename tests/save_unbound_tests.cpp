@@ -52,7 +52,8 @@ int main(int argc,char** argv){try{
         std::ofstream output(slots.path(2), std::ios::binary | std::ios::trunc);
         output << legacy.dump(2);
     }
-    check(slots.load(2)->checkpoint() == checkpoint, "Version 1 save was not migrated");
+    invalidSave([&] { slots.load(2); }, slots.path(2));
+    check(!slots.previews()[2].valid, "Version 1 save was previewed as current");
 
     input["version"]=7;
     tt::writeCheckedJson(slots.path(2),"tunshi-world-v7","older-format",input);
@@ -88,6 +89,6 @@ int main(int argc,char** argv){try{
     tt::writeCheckedJson(slots.path(2),tt::worldSaveEnvelope,"current-format",input);
     invalidSave([&]{slots.load(2);},slots.path(2));
     check(world.checkpoint()==checkpoint,"Rejected save changed the existing session");
-    std::cout << "PASS save v2 metadata, v1 migration, resource identity and invalid-version rejection\n";
+    std::cout << "PASS save v2 metadata, legacy rejection, resource identity and invalid-version rejection\n";
     return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
