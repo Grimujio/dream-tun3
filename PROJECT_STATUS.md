@@ -5,8 +5,8 @@
 - **阻断**：无。
 - **最新一次实际验证范围与结果**（2026-12-04，源码 `0a8afb8`）：
   - 增量 Release 构建：**通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
-  - 全量 CTest（`build/windows-mingw`）：**50/50 全部通过**，含 `save_schema`（v10 形态/槽位、版本窗口、未知键、缺失可选/必需）、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
-  - 存档定向验证：`save_schema`、`save_unbound`、`party_save`、`campaign`、`economy_integration`、`windows_records`、`scene_transition`、`ensemble_event` 通过；v10 存档无需迁移即可预览与读取。
+  - 全量 CTest（`build/windows-mingw`）：**49/49 全部通过**，含 `save_unbound`（v10 形态/槽位、版本窗口、未知键、缺失可选/必需）、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
+  - 存档定向验证：`save_unbound`、`party_save`、`campaign`、`economy_integration`、`windows_records`、`scene_transition`、`ensemble_event` 通过；v10 存档无需迁移即可预览与读取。
   - 格式检查：`python tools/check_format.py --base HEAD~1` 通过（clang-format 20.1.8）。
   - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
