@@ -1,12 +1,13 @@
 # 当前任务状态
 
-- **代码基线**：`3684afa`（P1 工程规范补课：格式检查、构建预设、崩溃诊断；存档只接受 v2 envelope，v1 与未知版本一律拒绝；姜维素材目录已拍平为 `editable_assets/characters/art/jiangwei/`，移除未使用的 `menu-portrait40.png` 与历史 `notes` 字段）。
+- **代码基线**：`c68df3d`（存档精简为只持久化进度，表现层读档重建；`worldSaveVersion` 10 → 11，旧档拒绝）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-04，源码 `3684afa`）：
+- **最新一次实际验证范围与结果**（2026-12-04，源码 `c68df3d`）：
   - 增量 Release 构建：**通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
-  - 全量 CTest（`build/windows-mingw`）：**49/49 全部通过**，含 `windows_world`、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
-  - 存档定向验证：`save_unbound`、`party_save` 通过；v1 存档被拒绝，v2 往返与构建元数据保持。
+  - 全量 CTest（`build/windows-mingw`）：语义改动版本 **49/49 全部通过**，含 `windows_world`、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
+  - 格式化后重建并定向复测：`save_unbound`、`party_save`、`scene_transition`、`campaign`、`npc_conversation`、`event_domain`、`field_treasure`、`unified_event`、`ensemble_event`、`story_runtime`、`current_source_fixtures` 通过。
+  - 存档定向验证：v10 旧档被拒绝；v11 往返、资源身份与构建元数据保持。
   - 格式检查：`python tools/check_format.py --base HEAD~1` 通过（clang-format 20.1.8）。
   - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
@@ -24,5 +25,6 @@
   - `original_interface.json` 中的提示语、宝箱界面主角名和战斗界面队伍名单保留。
   - 不提供对白润色工具；修改对白直接改章节和 NPC 对话文件里的 `text` 字段。
   - 存档只接受 v2 envelope（保存时间 + 构建信息）；v1 与未知版本一律拒绝，不保留兼容层。
+  - 存档只存进度（队伍、物品、金币、剧情与地图进度、在场队员与阵型记忆、游戏时长）；镜头、调色板、音乐、特效与事件执行态在读取时由地图和剧情状态重建。`worldSaveVersion=11`，v10 及更早档一律拒绝。
   - 场景装饰物件沿用现有自动编号名字（写入存档，改名会破坏旧档读取）。
   - 物品表共 304 件，游戏中不再有对全员使用的药品（`inventory_transaction` 测试在隔离资源包里自带全员用药夹具）。
