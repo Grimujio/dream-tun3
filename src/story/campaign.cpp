@@ -66,25 +66,28 @@ std::string Campaign::trigger(const std::string& on,unsigned map,int x,int y,con
 Json Campaign::encode() const {return {{"version",1},{"state",variables},{"consumed",consumedTriggers}};}
 
 void Campaign::restore(const Json& state){
-    json_checks::fields(state,{"version","state","consumed"});
+    json_checks::requiredFields(state, { "version", "state" });
     if(state.at("version")!=1)throw std::runtime_error("Unknown campaign checkpoint version");
-    const auto& candidate=state.at("state");
-    if(!candidate.is_object()||candidate.size()!=variables.size())throw std::runtime_error("Campaign state table mismatch");
-    for(const auto& entry:candidate.items()){
-        if(!variables.count(entry.key()))throw std::runtime_error("Unknown campaign state in save");
-        json_checks::bounded(entry.value(),65535);
+    const auto& saved = state.at("state");
+    if(!saved.is_object()) throw std::runtime_error("Campaign state table mismatch");
+    auto candidate = definition.get().at("state").get<decltype(variables)>();
+    for(const auto& entry : saved.items()) {
+        const auto found = candidate.find(entry.key());
+        if(found == candidate.end()) throw std::runtime_error("Unknown campaign state in save");
+        found->second = unsigned(json_checks::bounded(entry.value(), 65535));
     }
     std::set<std::string> known,restored;
     for(const auto& trigger:definition.get().at("triggers"))
         if(trigger.at("once").get<bool>())known.insert(trigger.at("name").get<std::string>());
-    if(!state.at("consumed").is_array()||state.at("consumed").size()>known.size())
+    const auto consumed = state.contains("consumed") ? state.at("consumed") : Json::array();
+    if(!consumed.is_array() || consumed.size() > known.size())
         throw std::runtime_error("Invalid campaign trigger checkpoint");
-    for(const auto& trigger:state.at("consumed")){
+    for(const auto& trigger : consumed) {
         const auto key=trigger.get<std::string>();
         if(!known.count(key)||!restored.insert(key).second)
             throw std::runtime_error("Unknown/duplicate consumed campaign trigger");
     }
-    variables=candidate.get<decltype(variables)>();
+    variables = std::move(candidate);
     consumedTriggers=std::move(restored);
 }
 

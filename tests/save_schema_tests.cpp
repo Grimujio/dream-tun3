@@ -3,6 +3,7 @@
 #include "story_checkpoint_fixture.hpp"
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace tt;
@@ -27,6 +28,60 @@ int main(int argc,char** argv){try{
     future["future_top"]=true;
     future["field"]["future_field"]=1;
     check(WorldSession::fromCheckpoint(content,future)->checkpoint()==baseline,"Unknown keys changed restored progress");
+
+    // Unknown keys inside every sub-document are ignored.
+    auto futureSub = baseline;
+    futureSub["party"]["future_party"] = true;
+    futureSub["scene"]["future_scene"] = true;
+    futureSub["inventory"]["future_inventory"] = true;
+    futureSub["loot"]["future_loot"] = true;
+    futureSub["campaign"]["future_campaign"] = true;
+    if(!futureSub["party"]["records"].empty()) futureSub["party"]["records"][0]["future_record"] = true;
+    if(!futureSub["scene"]["actors"].empty()) futureSub["scene"]["actors"][0]["future_actor"] = true;
+    check(WorldSession::fromCheckpoint(content, futureSub)->checkpoint() == baseline,
+          "Unknown sub-document keys changed restored progress");
+
+    // Campaign variables default from the definition when absent; unknown names remain content errors.
+    auto missingVariable = baseline;
+    auto& variables = missingVariable["campaign"]["state"];
+    check(!variables.empty(), "Campaign fixture has no variables");
+    variables.erase(variables.begin());
+    check(WorldSession::fromCheckpoint(content, missingVariable)->checkpoint() == baseline,
+          "Missing campaign variable did not use its definition default");
+    auto unknownVariable = baseline;
+    unknownVariable["campaign"]["state"]["__unknown__"] = 1;
+    rejects([&] { WorldSession::fromCheckpoint(content, unknownVariable); }, "Unknown campaign variable was accepted");
+    auto missingConsumed = baseline;
+    missingConsumed["campaign"].erase("consumed");
+    check(WorldSession::fromCheckpoint(content, missingConsumed)->checkpoint() == baseline,
+          "Missing consumed trigger list changed progress");
+    auto unknownConsumed = baseline;
+    unknownConsumed["campaign"]["consumed"].push_back("__unknown__");
+    rejects([&] { WorldSession::fromCheckpoint(content, unknownConsumed); }, "Unknown consumed trigger was accepted");
+
+    // World progress keys default to empty; unknown content references stay rejected.
+    auto noWorld = baseline;
+    for(const auto* key : { "progress_flags", "conversation_stages", "npc_visibility" }) noWorld["field"].erase(key);
+    auto expectedWorld = baseline;
+    expectedWorld["field"]["progress_flags"] = Json::array();
+    expectedWorld["field"]["conversation_stages"] = Json::object();
+    expectedWorld["field"]["npc_visibility"] = Json::object();
+    check(WorldSession::fromCheckpoint(content, noWorld)->checkpoint() == expectedWorld,
+          "Missing world progress did not default to empty");
+    auto unknownFlag = baseline;
+    unknownFlag["field"]["progress_flags"] = Json::array({ "__unknown__" });
+    rejects([&] { WorldSession::fromCheckpoint(content, unknownFlag); }, "Unknown world progress flag was accepted");
+
+    // Required sub-document fields are still required.
+    const std::pair<const char*, const char*> requiredSubdocuments[]{ { "party", "formation" },
+                                                                      { "scene", "actors" },
+                                                                      { "inventory", "bag" } };
+    for(const auto& [parent, key] : requiredSubdocuments) {
+        auto broken = baseline;
+        broken[parent].erase(key);
+        rejects([&] { WorldSession::fromCheckpoint(content, broken); },
+                "Missing required sub-document field was accepted");
+    }
 
     // Missing optional progress falls back to the documented defaults.
     auto expected=baseline;

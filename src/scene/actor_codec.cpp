@@ -16,8 +16,9 @@ Json SceneActors::encode() const {
     return {{"format","tunshi.scene-actors"},{"version",3},{"actors",actors}};
 }
 void SceneActors::decode(const Json& document){
-    using json_checks::bounded;using json_checks::fields;
-    fields(document,{"format","version","actors"});
+    using json_checks::bounded;
+    using json_checks::requiredFields;
+    requiredFields(document, { "format", "version", "actors" });
     if(document.at("format")!="tunshi.scene-actors"||bounded(document.at("version"),3)!=3)throw std::runtime_error("Unsupported scene actor format/version");
     const auto& actors=document.at("actors");
     if(!actors.is_array()||actors.size()>65536)throw std::runtime_error("Scene instance count outside supported range");
@@ -27,8 +28,10 @@ void SceneActors::decode(const Json& document){
         return value.get<int>();
     };
     for(const auto& row:actors){
-        fields(row,{"name","role","layout","follows_party","visibility","source","reference","position","lifetime"});
-        const auto& reference=row.at("reference");fields(reference,{"kind","id"});
+        requiredFields(row, { "name", "role", "layout", "follows_party", "visibility", "source", "reference",
+                              "position", "lifetime" });
+        const auto& reference = row.at("reference");
+        requiredFields(reference, { "kind", "id" });
         SceneActor actor;actor.name=row.at("name").get<std::string>();actor.role=row.at("role").get<std::string>();actor.layout=row.at("layout").get<std::string>();
         if(!row.at("follows_party").is_boolean())throw std::runtime_error("Invalid scene following policy");
         actor.followsParty=row.at("follows_party").get<bool>();actor.reference.id=unsigned(bounded(reference.at("id"),0xffffffff));
@@ -46,7 +49,8 @@ void SceneActors::decode(const Json& document){
         else if(row.at("visibility")=="hidden")actor.visibility=SceneActorVisibility::Hidden;
         else if(row.at("visibility")=="blink")actor.visibility=SceneActorVisibility::Blink;
         else throw std::runtime_error("Unknown scene actor visibility");
-        const auto& position=row.at("position");fields(position,{"x","y","pose","direction","conversation"});
+        const auto& position = row.at("position");
+        requiredFields(position, { "x", "y", "pose", "direction", "conversation" });
         actor.position={coordinate(position.at("x")),coordinate(position.at("y")),uint8_t(bounded(position.at("pose"),16)),uint8_t(bounded(position.at("direction"),255)),position.at("conversation").get<std::string>()};
         candidate.actors.push_back(std::move(actor));
     }

@@ -399,6 +399,7 @@ bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const
     caster.mp-=cost;return true;
 }
 void OriginalInventory::restore(const Json& j){
+    json_checks::requiredFields(j, { "bag", "keys", "collected" });
     if(!reservations.empty())throw std::runtime_error("Cannot restore inventory with reserved items");
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
     if(j.at("bag").size()!=254||j.at("keys").size()!=36||j.at("collected").size()!=43)throw std::runtime_error("Inventory save shape mismatch");

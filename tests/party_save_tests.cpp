@@ -47,7 +47,8 @@ int main(int argc,char** argv){
         check(record.get<tt::OriginalCharacter>().equipment[0]==369,"JSON codec rejected an item identity");
         record=tt::Json(rules.createCharacter(1));record["tactics"][0]=87;
         check(record.get<tt::OriginalCharacter>().tactics[0]==87,"JSON codec rejected a tactic identity");
-        record["extra"]=true;rejects([&]{record.get<tt::OriginalCharacter>();});
+        record["extra"] = true;
+        check(record.get<tt::OriginalCharacter>().id == 1, "Unknown character record field was rejected");
         record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::OriginalCharacter>();});
 
         const auto directory=tt::fs::absolute(tt::fs::u8path(argv[2]));
@@ -64,12 +65,18 @@ int main(int argc,char** argv){
             rejects([&]{restored.decode(document);});
             check(restored.encode()==expected,"Rejected payload partially changed live roster");
         };
+        auto accepted = [&](tt::Json document) {
+            restored.decode(document);
+            check(restored.encode() == expected, "Unknown key changed the live roster");
+        };
         auto changed=expected;changed["version"]=1;bad(changed);
         changed=expected;changed["version"]=-1;bad(changed);
         changed=expected;changed["version"]=true;bad(changed);
         changed=expected;changed["content"]["bundle"]=std::string(64,'0');
         restored.decode(changed);check(restored.encode()==expected,"Informational bundle label blocked party load");
-        changed=expected;changed["content"]["source"]="old-rom";bad(changed);
+        changed = expected;
+        changed["content"]["source"] = "old-rom";
+        accepted(changed);
         changed=expected;changed["content"].erase("bundle");bad(changed);
         changed=expected;changed["records"].back()["id"]=298;bad(changed);
         changed=expected;changed["records"].back()["hp"]=-1;bad(changed);
@@ -79,13 +86,19 @@ int main(int argc,char** argv){
         changed=expected;changed["records"].back()["equipment"]=tt::Json::array({1});bad(changed);
         changed=expected;changed["records"].back()["equipment"][0]=65535;bad(changed);
         changed=expected;changed["records"].back()["tactics"][0]=255;bad(changed);
-        changed=expected;changed["records"].back()["extra"]=1;bad(changed);
+        changed = expected;
+        changed["records"].back()["extra"] = 1;
+        accepted(changed);
         changed=expected;changed["records"].back()=changed["records"].front();bad(changed);
-        changed=expected;changed["owned"]=tt::Json::array();bad(changed);
+        changed = expected;
+        changed["owned"] = tt::Json::array();
+        accepted(changed);
         changed=expected;changed["formation"].push_back(0);bad(changed);
         changed=expected;changed["formation"][0]=99;bad(changed);
         changed=expected;changed["rear"].push_back(99);bad(changed);
-        changed=expected;changed["unexpected"]=1;bad(changed);
+        changed = expected;
+        changed["unexpected"] = 1;
+        accepted(changed);
 
         const auto envelope=tt::readJson(file);
         auto broken=envelope;broken["crc32"]=0;write(file,broken.dump());

@@ -179,14 +179,17 @@ void LootProgress::defer(ItemAmount item){
     pending.push_back(item);
 }
 void LootProgress::restore(const Json& value,const OriginalInventory& inventory){
-    json_checks::fields(value,{"random","pending","first_wins"});
-    LootProgress candidate;candidate.random=uint32_t(json_checks::bounded(value.at("random"),0xffffffff));
-    for(const auto& enemy:value.at("first_wins"))if(!candidate.firstWins.insert(unsigned(json_checks::bounded(enemy,65535))).second)
-        throw std::runtime_error("Duplicate first-win reward record");
-    const auto& items=value.at("pending");
+    json_checks::requiredFields(value, {});
+    LootProgress candidate;
+    candidate.random = uint32_t(value.contains("random") ? json_checks::bounded(value.at("random"), 0xffffffff) : 0);
+    const auto firstWins = value.contains("first_wins") ? value.at("first_wins") : Json::array();
+    for(const auto& enemy : firstWins)
+        if(!candidate.firstWins.insert(unsigned(json_checks::bounded(enemy, 65535))).second)
+            throw std::runtime_error("Duplicate first-win reward record");
+    const auto items = value.contains("pending") ? value.at("pending") : Json::array();
     if(!items.is_array()||items.size()>65536)throw std::runtime_error("Invalid pending loot list");
     for(const auto& row:items){
-        json_checks::fields(row,{"item","quantity"});
+        json_checks::requiredFields(row, { "item", "quantity" });
         const ItemAmount item{unsigned(json_checks::bounded(row.at("item"),65535)),unsigned(json_checks::bounded(row.at("quantity"),0xffffffff))};
         auto probe=inventory;probe.reset();uint32_t gold=0;
         if(!item.item||!item.quantity||probe.transact({},{{item.item,1}},0,gold)!=InventoryResult::Success)

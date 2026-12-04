@@ -8,7 +8,7 @@
 namespace tt {
 namespace {
 using json_checks::bounded;
-using json_checks::fields;
+using json_checks::requiredFields;
 std::set<CharacterId> identities(const Json& array){
     if(!array.is_array() || array.size()>255)throw std::runtime_error("Invalid party identity list");
     std::set<CharacterId> result;
@@ -28,12 +28,14 @@ Json PartyRoster::encode() const {
         {"records",records},{"formation",state.formation},{"rear",state.rear}};
 }
 void PartyRoster::decode(const Json& document){
-    fields(document,{"format","version","content","records","formation","rear"});
+    requiredFields(document, { "format", "version", "records", "formation", "rear" });
     if(document.at("format")!="tunshi.party" || bounded(document.at("version"),0xffffffff)!=4)
         throw std::runtime_error("Unsupported party save format/version");
-    const auto& content=document.at("content");
-    fields(content,{"bundle"});
-    if(!content.at("bundle").is_string())throw std::runtime_error("Invalid party content label");
+    if(document.contains("content")) {
+        const auto& content = document.at("content");
+        requiredFields(content, { "bundle" });
+        if(!content.at("bundle").is_string()) throw std::runtime_error("Invalid party content label");
+    }
     const auto& records=document.at("records");
     if(!records.is_array() || records.size()>255)throw std::runtime_error("Invalid party record table");
     PartySnapshot candidate;

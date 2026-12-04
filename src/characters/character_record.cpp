@@ -1,4 +1,5 @@
 #include "tt/characters/character_record.hpp"
+#include "tt/core/validated_json.hpp"
 #include <set>
 #include <stdexcept>
 #include <limits>
@@ -11,8 +12,7 @@ OriginalCharacter decodeCharacterRecord(const Json& j){
     {
         static const std::set<std::string> fields={"id","level","intelligence","speed","hp","max_hp","mp","max_mp",
             "strength","defense","remaining_xp","xp","bonus_hp","bonus_mp","equipment","tactics","recovery_queue","recovery_carry","recovery_meter"};
-        if(!j.is_object() || j.size()!=fields.size())throw std::runtime_error("Invalid character record fields");
-        for(const auto& entry:j.items())if(!fields.count(entry.key()))throw std::runtime_error("Unknown character record field");
+        json_checks::requiredFields(j, fields);
     }
     auto number=[&](const char* key,uint64_t maximum){const auto& value=j.at(key);if(!value.is_number_integer()||(!value.is_number_unsigned()&&value.get<int64_t>()<0)||value.get<uint64_t>()>maximum)throw std::runtime_error(std::string("Invalid character save field: ")+key);return value.get<uint64_t>();};
     OriginalCharacter result;
