@@ -37,9 +37,7 @@ struct EventFixture {
         auto session=test::stableNewGameSession(content);
         scene(*session,512,512);
         auto checkpoint=session->checkpoint();
-        auto& field=checkpoint.at("field");
-        field["palette"]=field.at("target_palette");
-        const auto enemies=field.at("field_state").at("actors");
+        const auto enemies = session->observe().at("field").at("actors");
         const auto enemy=std::find_if(enemies.begin(),enemies.end(),[](const auto& actor){
             return actor.at("active")==true;
         });

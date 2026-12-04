@@ -85,7 +85,7 @@ int main(int argc,char** argv){try{
     invalidSave([&] { slots.load(2); }, slots.path(2));
 
     input=checkpoint;
-    input["field"]["current_music"]=32767;
+    input["field"]["gold"] = -1;
     tt::writeCheckedJson(slots.path(2),tt::worldSaveEnvelope,"current-format",input);
     invalidSave([&]{slots.load(2);},slots.path(2));
     check(world.checkpoint()==checkpoint,"Rejected save changed the existing session");

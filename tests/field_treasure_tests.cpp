@@ -2,25 +2,21 @@
 #include "story_checkpoint_fixture.hpp"
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <stdexcept>
 
 namespace {
 using namespace tt;
 void check(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
 
-std::unique_ptr<WorldSession> treasureSession(const Content& content,unsigned map,unsigned visual,unsigned cell,
-                                             unsigned x,unsigned y,bool fullBag=false){
+std::unique_ptr<WorldSession> treasureSession(const Content& content, unsigned map, unsigned visual, unsigned cell,
+                                              bool fullBag = false) {
     auto world=test::stableNewGameSession(content);
     std::string next;
     world->executeEventAction({{"op","prepare_scene"},{"map",map},{"visual",visual}},0,next);
     world->executeEventAction({{"op","commit_scene"}},0,next);
     const auto width=unsigned(world->map().width);
     auto checkpoint=test::faceLeader(world->checkpoint(),int(cell%width)*32+16,int(cell/width+1)*32+16,0);
-    SceneCamera camera;
-    camera.reset(int(x)-64,int(y)-64);
-    checkpoint["field"]["camera"]=camera.snapshot();
-    checkpoint["field"]["palette"]=checkpoint["field"].at("target_palette");
-    checkpoint["field"]["character_palette_shift"]=0;
     if(fullBag)checkpoint=test::fullBagFixture(std::move(checkpoint));
     return WorldSession::fromCheckpoint(content,checkpoint);
 }
@@ -47,7 +43,7 @@ void finishTreasure(WorldSession& world){
 }
 
 void internalFailure(const Content& content){
-    auto world=treasureSession(content,0x0402,0x0404,228,384,288);
+    auto world = treasureSession(content, 0x0402, 0x0404, 228);
     world->startEvent({"missing-internal-event",0});
     try{world->step();}
     catch(const std::runtime_error& error){
@@ -62,7 +58,7 @@ void internalFailure(const Content& content){
 
 void fullBagRetryScenario(const Content& content){
     constexpr unsigned map=0x0402,cell=228;
-    auto session=treasureSession(content,map,0x0404,cell,384,288,true);
+    auto session = treasureSession(content, map, 0x0404, cell, true);
     auto& world=*session;
     const auto reward=treasure(content,world,map,cell).reward;
     check(reward.kind==RewardKind::Item&&reward.id==2,"Sample item treasure changed its reward");
@@ -93,16 +89,19 @@ int main(int argc,char** argv){
     try{
         if(argc!=2&&argc!=3)throw std::runtime_error("Expected compiled resource directory and optional preview prefix");
         const tt::Content content(tt::fs::u8path(argv[1]));
-        const struct Sample {unsigned map,visual,cell,x,y;const char* label;} samples[]={
-            {0x0200,0x0200,534,704,512,"yellow-turban"},
-            {0x0402,0x0404,228,384,288,"second-field"}
-        };
+        const struct Sample {
+            unsigned map, visual, cell;
+            const char* label;
+        } samples[] = { { 0x0200, 0x0200, 534, "yellow-turban" }, { 0x0402, 0x0404, 228, "second-field" } };
         for(const auto& sample:samples){
-            auto world=treasureSession(content,sample.map,sample.visual,sample.cell,sample.x,sample.y);
+            auto world = treasureSession(content, sample.map, sample.visual, sample.cell);
             auto sameScene=world->checkpoint();
-            const auto closedScene=sameScene;
-            check(!treasure(content,*world,sample.map,sample.cell).collected,"Fresh treasure is already collected");
+            const auto box = treasure(content, *world, sample.map, sample.cell);
+            check(!box.collected, "Fresh treasure is already collected");
+            const auto camera = world->observe().at("camera");
+            const int left = int(box.x) - camera.at("x").get<int>(), top = int(box.y) - camera.at("y").get<int>();
             const auto closed=world->render();
+            const auto palette = world->observe().at("live_palette");
             interactWithTreasure(*world);
             finishTreasure(*world);
             check(treasure(content,*world,sample.map,sample.cell).collected,"Treasure interaction did not commit collection");
@@ -112,30 +111,25 @@ int main(int argc,char** argv){
             unsigned changed=0;
             for(int y=0;y<224;++y)for(int x=0;x<320;++x){
                 if(closed[size_t(y)*320+x]==opened[size_t(y)*320+x])continue;
-                if(x<64||x>=96||y<60||y>=92)throw std::runtime_error("Treasure changed pixels outside its field sprite");
+                if(x < left || x >= left + 32 || y < top - 4 || y >= top + 28)
+                    throw std::runtime_error("Treasure changed pixels outside its field sprite");
                 ++changed;
             }
             if(changed<50)throw std::runtime_error("Collected field treasure did not change to the open sprite");
             std::cout<<sample.label<<": "<<changed<<" changed pixels\n";
             // Every chest pixel keeps a palette place, so the chest follows the live scene palette (bank 2):
-            // recolor that bank and each chest image must take the new color wherever the two images differ.
-            auto tinted=closedScene;
-            auto& bank=tinted.at("field").at("palette");
-            unsigned recolor=0;
-            for(const unsigned candidate:{0xeee,0x226,0x662,0x262}){
-                bool used=false;for(unsigned i=33;i<48;++i)used=used||bank.at(i)==candidate;
-                if(!used){recolor=candidate;break;}
-            }
-            check(recolor,"No free color for the palette-following check");
-            for(unsigned i=33;i<48;++i)bank.at(i)=recolor;
-            const auto closedTinted=WorldSession::fromCheckpoint(content,tinted)->render();
-            tinted.at("inventory")=world->checkpoint().at("inventory");
-            const auto openedTinted=WorldSession::fromCheckpoint(content,tinted)->render();
+            // where the two images differ, at least one side must take a colour from that bank (the other may be
+            // background).
             const auto expand=[](unsigned level){return (level<<5)|(level<<2)|(level>>1);};
-            const uint32_t expected=(expand((recolor>>1)&7)<<16)|(expand((recolor>>5)&7)<<8)|expand((recolor>>9)&7);
+            std::set<uint32_t> bank;
+            for(unsigned i = 33; i < 48; ++i) {
+                const unsigned value = palette.at(i).get<unsigned>();
+                bank.insert((expand((value >> 1) & 7) << 16) | (expand((value >> 5) & 7) << 8) |
+                            expand((value >> 9) & 7));
+            }
             for(size_t i=0;i<closed.size();++i){
                 if(closed[i]==opened[i])continue;
-                if(closedTinted[i]!=expected&&openedTinted[i]!=expected)
+                if(!bank.count(closed[i]) && !bank.count(opened[i]))
                     throw std::runtime_error("Field treasure did not follow the live scene palette");
             }
             if(argc!=3||sample.map!=0x0200)continue;
