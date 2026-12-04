@@ -1,13 +1,12 @@
 # 当前任务状态
 
-- **代码基线**：`c68df3d`（存档精简为只持久化进度，表现层读档重建；`worldSaveVersion` 10 → 11，旧档拒绝）。
+- **代码基线**：`0a8afb8`（存档与读档改为天然向后兼容：进度事实投影、单一宽容读档路径、v10 无迁移读取）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-04，源码 `c68df3d`）：
+- **最新一次实际验证范围与结果**（2026-12-04，源码 `0a8afb8`）：
   - 增量 Release 构建：**通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
-  - 全量 CTest（`build/windows-mingw`）：语义改动版本 **49/49 全部通过**，含 `windows_world`、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
-  - 格式化后重建并定向复测：`save_unbound`、`party_save`、`scene_transition`、`campaign`、`npc_conversation`、`event_domain`、`field_treasure`、`unified_event`、`ensemble_event`、`story_runtime`、`current_source_fixtures` 通过。
-  - 存档定向验证：v10 旧档被拒绝；v11 往返、资源身份与构建元数据保持。
+  - 全量 CTest（`build/windows-mingw`）：**50/50 全部通过**，含 `save_schema`（v10 形态/槽位、版本窗口、未知键、缺失可选/必需）、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
+  - 存档定向验证：`save_schema`、`save_unbound`、`party_save`、`campaign`、`economy_integration`、`windows_records`、`scene_transition`、`ensemble_event` 通过；v10 存档无需迁移即可预览与读取。
   - 格式检查：`python tools/check_format.py --base HEAD~1` 通过（clang-format 20.1.8）。
   - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
@@ -24,7 +23,8 @@
   - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。
   - `original_interface.json` 中的提示语、宝箱界面主角名和战斗界面队伍名单保留。
   - 不提供对白润色工具；修改对白直接改章节和 NPC 对话文件里的 `text` 字段。
-  - 存档只接受 v2 envelope（保存时间 + 构建信息）；v1 与未知版本一律拒绝，不保留兼容层。
-  - 存档只存进度（队伍、物品、金币、剧情与地图进度、在场队员与阵型记忆、游戏时长）；镜头、调色板、音乐、特效与事件执行态在读取时由地图和剧情状态重建。`worldSaveVersion=11`，v10 及更早档一律拒绝。
+  - 存档 envelope 只接受 v2（保存时间 + 构建信息），v1 容器拒绝；payload 走单一宽容读档路径，不写 `migrate()`、不做版本分支、不开双轨。
+  - 存档只存进度（队伍、物品、金币、剧情与地图进度、在场队员与阵型记忆、游戏时长）；镜头、调色板、音乐、特效与事件执行态在读取时由地图和剧情状态重建。字段四分类与解码/演进契约见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。
+  - 存档版本窗口为 `[10,11]`，缺版本按最老支持版本处理；v10 无迁移读取。加字段不 bump 版本，语义家族变更才 bump；未知键忽略，缺失可选字段取默认，缺失必需字段拒绝。
   - 场景装饰物件沿用现有自动编号名字（写入存档，改名会破坏旧档读取）。
   - 物品表共 304 件，游戏中不再有对全员使用的药品（`inventory_transaction` 测试在隔离资源包里自带全员用药夹具）。
