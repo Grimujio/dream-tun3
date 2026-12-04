@@ -3,6 +3,8 @@
 /dist/
 /releases/
 /content/
+# Original game binaries (reference material, not versioned)
+*.bin
 # Local developer state
 /.codegraph/
 /.workbuddy/
