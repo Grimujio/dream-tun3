@@ -1,17 +1,18 @@
 # 当前任务状态
 
-- **代码基线**：`288fd07`（`ENG-01`–`ENG-07` 全部完成：构建期分层静态库、分层依赖守卫、渲染热路径零 JSON、界面视图按模块拆分、战斗特效 24-bit RGB、离线 JSON↔CSV 调表工具）。
+- **代码基线**：`3b9beff`（P1 工程规范补课：格式检查、构建预设、崩溃诊断、存档 envelope v2；姜维素材目录已拍平为 `editable_assets/characters/art/jiangwei/`，移除未使用的 `menu-portrait40.png` 与历史 `notes` 字段）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-03，基线 `288fd07`）：
-  - `cmake --build --preset windows-mingw`：通过，自身源码零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
-  - 全量 CTest（`ctest --preset windows-mingw`）：**48/48 全部通过**（含 `windows_world`、`windows_opening`、`windows_records`、`windows_startup` 与 `resource_tools`）。
-  - Python 工具测试：`python -m unittest discover -s tests -p "*tool_tests.py"` → **193 项通过**（1 项因无符号链接权限跳过）。
-  - 像素回归：`ENG-02`–`ENG-07` 每项均与各自前一基线逐字节一致（每次比对 24–41 个截帧与逐帧像素 CRC 产物，覆盖标题、世界、菜单、记录、商店/锻造、战斗与特性演出）。
-  - **未执行范围**：发布候选包总检查（`tools/check_project.py`）与 `python tools/resource_build.py validate` 未重跑——本批未改动 `editable_assets/`，资源指纹与基线一致；4 条 Windows Junction 契约测试在非沙箱环境仍不可创建链接（与上一轮基线相同，`resource_install` 中的符号链接用例按既有规则跳过）。
+- **最新一次实际验证范围与结果**（2026-12-04，源码 `3b9beff`）：
+  - 全新目录 Release 构建：**201/201 通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过；源码直编 4511 项资源通过。
+  - 全量 CTest（`build/windows-mingw`）：**49 项中 47 项通过**。`windows_world` 与 `windows_records` 在沙箱内因 `BitBlt` 到窗口 DC 被拒绝（错误 6）失败，沙箱外复跑两条均通过；其余含 `resource_tools`（188 项 Python 工具测试）全部通过。
+  - Debug 预设 `windows-mingw-debug`：配置并构建 `crash_report_tests` 通过，`-Werror` 生效。
+  - 格式检查：`python tools/check_format.py --base HEAD` 通过（clang-format 20.1.8）。
+  - exe 诊断：`tunshi_game.exe` 与 `游戏设置.exe` 的 VERSIONINFO 为 `0.1.0+6cabdfb39fd8-dirty`，图标已嵌入并核对。
+  - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`bfef6a73073d464921f951c52efaed1ece3f533db7c57da4b5029e1305d21353`
-  - `source_id`：`ec2f283ab6e8b909aedd109d57e7969ad59f2df9698041de8fcab2bab4f16c79`
+  - `content_id`：`ad46bb1093a52c05c950c21d8bfc6bc809fcc40dee10bcedacbdead764facfb9`
+  - `source_id`：`9b81944b61808675c1c51c7bb5889a24dd650d898df8d575b4e716fee116c3a9`
 - **仍生效的已确认设计结论**：
   - 静态库分层：`tunshi_base` ← `tunshi_rules` ← `tunshi_render` ← `tunshi_game`，`tunshi_audio` 只挂在 `tunshi_base`；`tunshi_core` 是聚合用的 `INTERFACE` 库，链接线上每个静态库只出现一次。
   - 静态定义与目录解码属于内容层；角色目录与战斗目录的查表实现随数据同层，规则层与内容层之间没有反向符号依赖。
