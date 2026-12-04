@@ -25,9 +25,13 @@ std::array<RecordPreview,3> WorldSaveSlots::previews() const {
         try{
             const auto file=path(slot);
             const auto state=readSaveState(file,worldSaveEnvelope);
-            if(state.at("format")!="tunshi.world"||state.at("version")!=worldSaveVersion)continue;
+            const auto version = state.contains("version") ? json_checks::bounded(state.at("version"), worldSaveVersion)
+                                                           : oldestWorldSaveVersion;
+            if(state.at("format") != "tunshi.world" || version < oldestWorldSaveVersion) continue;
             RecordPreview preview;
-            preview.frames=uint32_t(json_checks::bounded(state.at("field").at("frame"),0xffffffff));
+            preview.frames = uint32_t(state.at("field").contains("frame")
+                                          ? json_checks::bounded(state.at("field").at("frame"), 0xffffffff)
+                                          : 0);
             const auto& formation=state.at("party").at("formation");
             if(!formation.is_array()||formation.size()!=preview.party.size())continue;
             for(size_t i=0;i<preview.party.size();++i)preview.party[i]=unsigned(json_checks::bounded(formation.at(i),255));
