@@ -1,5 +1,6 @@
 #include "tt/world/save_slots.hpp"
 #include "tt/core/save_file.hpp"
+#include <fstream>
 #include <iostream>
 
 namespace {
@@ -38,16 +39,55 @@ int main(int argc,char** argv){try{
     check(restored->render().size()==320*224,"Loaded session did not render");
     slots.save(1,*restored);
     check(slots.load(1)->checkpoint()==checkpoint,"Current save did not round-trip");
+    const auto envelope = tt::readJson(slots.path(1));
+    check(envelope.at("version") == 2 && envelope.at("build").at("revision").is_string(),
+          "Current save lost the v2 build metadata");
+    check(envelope.at("saved_at").is_number_unsigned(), "Current save lost the save timestamp");
+
+    auto legacy = envelope;
+    legacy["version"] = 1;
+    legacy.erase("saved_at");
+    legacy.erase("build");
+    {
+        std::ofstream output(slots.path(2), std::ios::binary | std::ios::trunc);
+        output << legacy.dump(2);
+    }
+    check(slots.load(2)->checkpoint() == checkpoint, "Version 1 save was not migrated");
 
     input["version"]=7;
     tt::writeCheckedJson(slots.path(2),"tunshi-world-v7","older-format",input);
     invalidSave([&]{slots.load(2);},slots.path(2));
     check(!slots.previews()[2].valid,"Older save format was previewed as current");
+
+    auto future = envelope;
+    future["version"] = 3;
+    {
+        std::ofstream output(slots.path(2), std::ios::binary | std::ios::trunc);
+        output << future.dump(2);
+    }
+    invalidSave([&] { slots.load(2); }, slots.path(2));
+
+    auto broken = envelope;
+    broken["build"]["revision"] = "";
+    {
+        std::ofstream output(slots.path(2), std::ios::binary | std::ios::trunc);
+        output << broken.dump(2);
+    }
+    invalidSave([&] { slots.load(2); }, slots.path(2));
+
+    broken = envelope;
+    broken["saved_at"] = -1;
+    {
+        std::ofstream output(slots.path(2), std::ios::binary | std::ios::trunc);
+        output << broken.dump(2);
+    }
+    invalidSave([&] { slots.load(2); }, slots.path(2));
+
     input=checkpoint;
     input["field"]["current_music"]=32767;
     tt::writeCheckedJson(slots.path(2),tt::worldSaveEnvelope,"current-format",input);
     invalidSave([&]{slots.load(2);},slots.path(2));
     check(world.checkpoint()==checkpoint,"Rejected save changed the existing session");
-    std::cout<<"PASS current save, resource identity independence and old-format/unknown-music rejection\n";
+    std::cout << "PASS save v2 metadata, v1 migration, resource identity and invalid-version rejection\n";
     return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

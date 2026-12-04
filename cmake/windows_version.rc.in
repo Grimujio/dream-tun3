@@ -1,0 +1,39 @@
+#pragma code_page(65001)
+#include <windows.h>
+
+@TUNSHI_ICON_RESOURCE@
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEFLAGSMASK 0x3fL
+#if defined(_DEBUG) || !defined(NDEBUG)
+FILEFLAGS VS_FF_DEBUG
+#else
+FILEFLAGS 0x0L
+#endif
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "Tunshi III Project"
+            VALUE "FileDescription", "@TUNSHI_FILE_DESCRIPTION@"
+            VALUE "FileVersion", "@TUNSHI_BUILD_LABEL@"
+            VALUE "InternalName", "@TUNSHI_INTERNAL_NAME@"
+            VALUE "OriginalFilename", "@TUNSHI_ORIGINAL_FILENAME@"
+            VALUE "ProductName", "吞食天地 III"
+            VALUE "ProductVersion", "@TUNSHI_BUILD_LABEL@"
+            VALUE "BuildRevision", "@TUNSHI_BUILD_REVISION@"
+            VALUE "BuildBranch", "@TUNSHI_BUILD_BRANCH@"
+            VALUE "BuildTime", "@TUNSHI_BUILD_TIME@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

@@ -42,11 +42,32 @@ cmake --build --preset windows-mingw
 
 构建会把 `editable_assets/` 编译成运行资源。平时复用 `build/windows-mingw/`。只更新资源时可以运行 `cmake --build --preset windows-mingw --target tunshi_resources`。
 
+### 构建变体与格式检查
+
+`windows-mingw` 是日常 Release 构建，`windows-mingw-debug` 生成未优化、带调试信息的 Debug 构建；两者都会导出 `compile_commands.json`，自有目标的告警按错误处理（`-Werror` / `/WX`）。`windows-clang-asan` 需要 LLVM-MinGW 的 `clang++`；本机 MinGW GCC 缺少 ASan/UBSan 运行库，开启 `TUNSHI_SANITIZE` 时配置会直接报错，不会静默降级。
+
+C++ 代码使用 clang-format 20（配置见 `.clang-format`）。提交前检查本次改动：
+
+```powershell
+python -m pip install clang-format==20.1.8
+python tools/check_format.py --base HEAD
+```
+
+`--base` 只检查相对基准改动过的行，`--all` 检查全部 C++ 源码；历史格式化欠账尚未清理，CI 只跑增量检查。
+
 ### 窗口与游戏设置
 
 拖动窗口边缘即可连续缩放游戏画面。画面随窗口宽高拉伸，始终铺满客户区。
 
 双击游戏同目录的 `游戏设置.exe`，选中操作并点击「更改按键」修改键位，也可切换「简单模式」（默认）或「困难模式」（荆州后 BOSS 血量翻倍），以及拖动滑块调整游戏音量（0%–100%）。保存会更新同目录的 `keyboard-settings.json`，游戏下次启动时应用设置。可在设置工具中恢复默认设置。
+
+### 崩溃报告
+
+游戏或游戏设置遇到致命错误时，会在程序所在目录写入 `crash-<UTC时间>-<进程号>-<类型>.log` 与同名 `.dmp`（minidump）。日志包含构建版本、Git 修订与分支、构建时间、异常码和异常地址；启动失败与窗口过程异常同样会生成报告。
+
+### 存档
+
+存档使用带校验和的 envelope。v2 额外记录保存时间与构建信息（修订、分支、版本）；旧 v1 存档仍可读取，下次保存时自动写成 v2，未知版本会被拒绝。
 
 ## 修改游戏内容
 
@@ -83,7 +104,7 @@ cmake --build --preset windows-mingw
 ctest --preset windows-mingw
 ```
 
-Python 工具测试（`tests/*tool_tests.py`，覆盖资源编译器和数据表校验）不在开发构建的 CTest 里，单独运行；交付检查会在自己配置的构建里一并执行。
+Python 工具测试（`tests/*tool_tests.py`，覆盖资源编译器和数据表校验）已通过 `resource_tools` 纳入开发构建的 CTest，也可以单独运行：
 
 ```powershell
 python -m unittest discover -s tests -p "*tool_tests.py"

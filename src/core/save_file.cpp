@@ -24,11 +24,29 @@ Json readSaveEnvelope(const fs::path& file){
     try{return Json::parse(bytes,callback);}
     catch(const Json::exception& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
 }
+namespace {
+void requireBuildMetadata(const Json& build) {
+    json_checks::fields(build, { "revision", "branch", "version" });
+    for(const char* key : { "revision", "branch", "version" })
+        if(!build.at(key).is_string() || build.at(key).get<std::string>().empty())
+            throw std::runtime_error("Invalid save build metadata");
+}
+}
 Json checkedSaveState(const Json& envelope,const std::string& format){
     using json_checks::bounded;
-    json_checks::fields(envelope,{"format","version","campaign","crc32","state"});
-    if(envelope.at("format")!=format||bounded(envelope.at("version"),0xffffffff)!=1||!envelope.at("campaign").is_string())
+    if(!envelope.is_object()) throw std::runtime_error("Save envelope must be an object");
+    const auto version = bounded(envelope.at("version"), 0xffffffff);
+    if(version != 1 && version != 2) throw std::runtime_error("Unsupported save format/version");
+    if(version == 1)
+        json_checks::fields(envelope, { "format", "version", "campaign", "crc32", "state" });
+    else
+        json_checks::fields(envelope, { "format", "version", "campaign", "crc32", "state", "saved_at", "build" });
+    if(envelope.at("format") != format || !envelope.at("campaign").is_string())
         throw std::runtime_error("Unsupported save format/version");
+    if(version == 2) {
+        bounded(envelope.at("saved_at"), UINT64_MAX);
+        requireBuildMetadata(envelope.at("build"));
+    }
     const auto& state=envelope.at("state");
     if(bounded(envelope.at("crc32"),0xffffffff)!=checksum32(state.dump()))throw std::runtime_error("Save checksum mismatch");
     return state;

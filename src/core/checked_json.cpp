@@ -1,5 +1,7 @@
 #include "tt/core/content.hpp"
 #include "tt/core/save_file.hpp"
+#include "build_info.hpp"
+#include <ctime>
 #include <fstream>
 #include <stdexcept>
 #ifdef _WIN32
@@ -17,7 +19,15 @@ uint32_t checksum32(const std::string& data) {
     return ~crc;
 }
 void writeCheckedJson(const fs::path& file,const std::string& format,const std::string& identity,const Json& state) {
-    Json envelope={{"format",format},{"version",1},{"campaign",identity},{"crc32",checksum32(state.dump())},{"state",state}};
+    Json envelope = {
+        { "format", format },
+        { "version", 2 },
+        { "campaign", identity },
+        { "crc32", checksum32(state.dump()) },
+        { "state", state },
+        { "saved_at", uint64_t(std::time(nullptr)) },
+        { "build", { { "revision", build::revision }, { "branch", build::branch }, { "version", build::version } } },
+    };
     if(!file.parent_path().empty()){
         std::error_code ec;
         fs::create_directories(file.parent_path(),ec);

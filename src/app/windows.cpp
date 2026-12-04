@@ -4,13 +4,20 @@
 #include "windows_application.hpp"
 #include "../platform/win32_frame_timer.hpp"
 #include "../platform/game_preferences.hpp"
+#include "tt/platform/crash_report.hpp"
 #include <chrono>
 
 namespace {
 struct Options {tt::fs::path content,saves,load;};
+tt::fs::path crashDirectory;
 std::wstring wide(const std::string& s){
     const int count=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),nullptr,0);
     std::wstring result(size_t(count),L' ');if(count)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),result.data(),count);return result;
+}
+tt::fs::path reportDirectory() {
+    try {
+        return windowsExecutableDirectory();
+    } catch(...) { return tt::fs::temp_directory_path(); }
 }
 uint64_t now(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
 Options options(){
@@ -49,11 +56,20 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp){
     case WM_PAINT:{PAINTSTRUCT paint;HDC dc=BeginPaint(window,&paint);try{active->paint(window,dc);}catch(...){EndPaint(window,&paint);throw;}EndPaint(window,&paint);return 0;}
     case WM_ERASEBKGND:return 1;
     case WM_DESTROY:PostQuitMessage(exitCode);return 0;
-    }}catch(const std::exception& e){exitCode=1;MessageBoxW(window,wide(e.what()).c_str(),L"吞食天地 III",MB_OK|MB_ICONERROR);DestroyWindow(window);return 0;}
+    }
+    } catch(const std::exception& e) {
+        exitCode = 1;
+        tt::platform::writeCrashReport(crashDirectory, "window-procedure", 0, nullptr, e.what());
+        MessageBoxW(window, wide(e.what()).c_str(), L"吞食天地 III", MB_OK | MB_ICONERROR);
+        DestroyWindow(window);
+        return 0;
+    }
     return DefWindowProcW(window,message,wp,lp);
 }
 }
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
+    crashDirectory = reportDirectory();
+    tt::platform::installCrashReporter(crashDirectory);
     try{
         const auto config=options();bool dpiAware=false;
         if(HMODULE user32=GetModuleHandleW(L"user32.dll")){
@@ -82,6 +98,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         }
         return exitCode;
     }catch(const std::exception& e){
+        tt::platform::writeCrashReport(crashDirectory, "startup", 0, nullptr, e.what());
         MessageBoxW(nullptr,wide(e.what()).c_str(),L"Tunshi startup error",MB_OK|MB_ICONERROR);
         return 1;
     }

@@ -10,18 +10,60 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "BUILD_TESTING": true,
         "TUNSHI_RESOURCE_TOOL_TESTS": true
+      }
+    },
+    {
+      "name": "windows-mingw-debug",
+      "displayName": "Windows MinGW Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-mingw-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_TESTING": true,
+        "TUNSHI_RESOURCE_TOOL_TESTS": false
+      }
+    },
+    {
+      "name": "windows-clang-asan",
+      "displayName": "Windows Clang ASan/UBSan Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-clang-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_TESTING": true,
+        "TUNSHI_WARNINGS_AS_ERRORS": true,
+        "TUNSHI_SANITIZE": true
       }
     }
   ],
   "buildPresets": [
-    { "name": "windows-mingw", "configurePreset": "windows-mingw" }
+    { "name": "windows-mingw", "configurePreset": "windows-mingw" },
+    { "name": "windows-mingw-debug", "configurePreset": "windows-mingw-debug" },
+    { "name": "windows-clang-asan", "configurePreset": "windows-clang-asan" }
   ],
   "testPresets": [
     {
       "name": "windows-mingw",
       "configurePreset": "windows-mingw",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 1, "noTestsAction": "error" }
+    },
+    {
+      "name": "windows-mingw-debug",
+      "configurePreset": "windows-mingw-debug",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 1, "noTestsAction": "error" }
+    },
+    {
+      "name": "windows-clang-asan",
+      "configurePreset": "windows-clang-asan",
       "output": { "outputOnFailure": true },
       "execution": { "jobs": 1, "noTestsAction": "error" }
     }

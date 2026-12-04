@@ -91,7 +91,12 @@ int main(int argc,char** argv){
         auto broken=envelope;broken["crc32"]=0;write(file,broken.dump());
         rejects([&]{restored.loadFile(file);});
         check(restored.encode()==expected,"Bad CRC changed roster");
-        broken=envelope;broken["version"]=2;write(file,broken.dump());rejects([&]{restored.loadFile(file);});
+        check(envelope.at("version") == 2 && envelope.at("build").at("revision").is_string(),
+              "Party save lost the v2 build metadata");
+        broken = envelope;
+        broken["version"] = 99;
+        write(file, broken.dump());
+        rejects([&] { restored.loadFile(file); });
         broken=envelope;broken["format"]="tunshi-original-native";write(file,broken.dump());rejects([&]{restored.loadFile(file);});
         write(file,"{\"format\":\"tunshi-party\",\"format\":\"tunshi-party\"}");rejects([&]{restored.loadFile(file);});
         write(file,std::string(4*1024*1024+1,' '));rejects([&]{restored.loadFile(file);});
