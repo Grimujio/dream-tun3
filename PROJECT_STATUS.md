@@ -1,14 +1,13 @@
 # 当前任务状态
 
-- **代码基线**：`3b9beff`（P1 工程规范补课：格式检查、构建预设、崩溃诊断、存档 envelope v2；姜维素材目录已拍平为 `editable_assets/characters/art/jiangwei/`，移除未使用的 `menu-portrait40.png` 与历史 `notes` 字段）。
+- **代码基线**：`3684afa`（P1 工程规范补课：格式检查、构建预设、崩溃诊断；存档只接受 v2 envelope，v1 与未知版本一律拒绝；姜维素材目录已拍平为 `editable_assets/characters/art/jiangwei/`，移除未使用的 `menu-portrait40.png` 与历史 `notes` 字段）。
 - **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-04，源码 `3b9beff`）：
-  - 全新目录 Release 构建：**201/201 通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过；源码直编 4511 项资源通过。
-  - 全量 CTest（`build/windows-mingw`）：**49 项中 47 项通过**。`windows_world` 与 `windows_records` 在沙箱内因 `BitBlt` 到窗口 DC 被拒绝（错误 6）失败，沙箱外复跑两条均通过；其余含 `resource_tools`（188 项 Python 工具测试）全部通过。
-  - Debug 预设 `windows-mingw-debug`：配置并构建 `crash_report_tests` 通过，`-Werror` 生效。
-  - 格式检查：`python tools/check_format.py --base HEAD` 通过（clang-format 20.1.8）。
-  - exe 诊断：`tunshi_game.exe` 与 `游戏设置.exe` 的 VERSIONINFO 为 `0.1.0+6cabdfb39fd8-dirty`，图标已嵌入并核对。
+- **最新一次实际验证范围与结果**（2026-12-04，源码 `3684afa`）：
+  - 增量 Release 构建：**通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
+  - 全量 CTest（`build/windows-mingw`）：**49/49 全部通过**，含 `windows_world`、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
+  - 存档定向验证：`save_unbound`、`party_save` 通过；v1 存档被拒绝，v2 往返与构建元数据保持。
+  - 格式检查：`python tools/check_format.py --base HEAD~1` 通过（clang-format 20.1.8）。
   - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
   - `content_id`：`ad46bb1093a52c05c950c21d8bfc6bc809fcc40dee10bcedacbdead764facfb9`
@@ -24,5 +23,6 @@
   - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。
   - `original_interface.json` 中的提示语、宝箱界面主角名和战斗界面队伍名单保留。
   - 不提供对白润色工具；修改对白直接改章节和 NPC 对话文件里的 `text` 字段。
+  - 存档只接受 v2 envelope（保存时间 + 构建信息）；v1 与未知版本一律拒绝，不保留兼容层。
   - 场景装饰物件沿用现有自动编号名字（写入存档，改名会破坏旧档读取）。
   - 物品表共 304 件，游戏中不再有对全员使用的药品（`inventory_transaction` 测试在隔离资源包里自带全员用药夹具）。
