@@ -25,6 +25,7 @@ REQUIRED_CHECKS = {
     'inventory_transaction', 'armor_crafting', 'economy_integration', 'field_treasure',
     'battle_session_domain', 'battle_interaction', 'bowang_party', 'audio',
     'windows_opening', 'windows_world', 'windows_audio', 'windows_records', 'windows_startup',
+    'gamepad', 'windows_gamepad',
 }
 
 

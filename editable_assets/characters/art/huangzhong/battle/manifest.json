@@ -608,7 +608,7 @@
       "parts": [
         {
           "file": "battle/frames/44.png",
-          "sha256": "e21e0917aa3243f44320222af6060bbce2df61ccebbd0c3d01b7a26a0ffd1cc5",
+          "sha256": "809e2cc5ef1196d467311d380e79f7fa056b628ec7e1ae596e7a8e421341b04a",
           "x": 0,
           "y": 0,
           "width": 40,
@@ -622,7 +622,7 @@
       "parts": [
         {
           "file": "battle/frames/45.png",
-          "sha256": "f5b8c22234096e28df13caea732e8b519f57b15bd78e6338665e0023f49243cb",
+          "sha256": "8913e3a95b22fc711ece55a368cc6065222edf166ff53ff8e843eebfa9cd4ca2",
           "x": 0,
           "y": 0,
           "width": 40,
@@ -636,7 +636,7 @@
       "parts": [
         {
           "file": "battle/frames/46.png",
-          "sha256": "aa33d1d6a5bd12b281d7b7efe9971aca4743cadc271b757a52f4ce5adebd8a04",
+          "sha256": "6cc56ef7bb2d57c3cf2acb38c0bb6f2bd73d51c0faf27c7a1c80598ead084f0e",
           "x": 0,
           "y": 0,
           "width": 40,
@@ -978,73 +978,6 @@
   "hit": {
     "x": 20,
     "y": 12,
-    "palette": [
-      [
-        255,
-        255,
-        255
-      ],
-      [
-        182,
-        182,
-        182
-      ],
-      [
-        36,
-        109,
-        255
-      ],
-      [
-        0,
-        36,
-        182
-      ],
-      [
-        255,
-        255,
-        36
-      ],
-      [
-        255,
-        146,
-        36
-      ],
-      [
-        255,
-        0,
-        0
-      ],
-      [
-        182,
-        0,
-        0
-      ],
-      [
-        36,
-        109,
-        0
-      ],
-      [
-        0,
-        0,
-        73
-      ],
-      [
-        73,
-        0,
-        73
-      ],
-      [
-        73,
-        109,
-        0
-      ],
-      [
-        0,
-        0,
-        73
-      ]
-    ],
     "animation": {
       "frames": [
         [

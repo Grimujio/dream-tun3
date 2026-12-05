@@ -3,6 +3,23 @@
 #include <fstream>
 #include <windows.h>
 
+namespace {
+// Both binding tables store twelve rows of three unsigned values.
+template <class Table> bool readBindingTable(const nlohmann::json& rows, Table& table) {
+    if(!rows.is_array() || rows.size() != table.size()) return false;
+    for(unsigned index = 0; index < table.size(); ++index) {
+        const auto& row = rows[index];
+        if(!row.is_array() || row.size() != table[index].size()) return false;
+        for(unsigned slot = 0; slot < table[index].size(); ++slot) {
+            const auto& value = row[slot];
+            if(!value.is_number_unsigned() || value.get<uint64_t>() > 255) return false;
+            table[index][slot] = value.get<unsigned>();
+        }
+    }
+    return true;
+}
+}
+
 std::filesystem::path windowsExecutableDirectory() {
     wchar_t executable[32768]{};
     const auto length = GetModuleFileNameW(nullptr, executable, DWORD(std::size(executable)));
@@ -13,9 +30,10 @@ std::filesystem::path windowsExecutableDirectory() {
 
 void saveGamePreferences(const std::filesystem::path& file, const GamePreferences& preferences) {
     const auto data = nlohmann::json{
-        {"keys", preferences.bindings.entries()},
-        {"difficulty", preferences.difficulty == tt::BattleDifficulty::Hard ? "hard" : "easy"},
-        {"volume", clampAudioVolume(preferences.volume)}
+        { "keys", preferences.bindings.entries() },
+        { "gamepadRaw", preferences.gamepad.entries() },
+        { "difficulty", preferences.difficulty == tt::BattleDifficulty::Hard ? "hard" : "easy" },
+        { "volume", clampAudioVolume(preferences.volume) }
     }.dump(2);
     wchar_t temporary[MAX_PATH]{};
     if (!GetTempFileNameW(file.parent_path().c_str(), L"t3s", 0, temporary))
@@ -46,21 +64,14 @@ GamePreferences loadGamePreferences(const std::filesystem::path& file) {
             const auto value = volume->get<uint64_t>();
             if (value <= 100) preferences.volume = unsigned(value);
         }
-        const auto keys = data.find("keys");
-        if (keys == data.end() || !keys->is_array()) return preferences;
-        const auto& rows = *keys;
-        tt::KeyboardBindings::Table table{};
-        if (rows.size() != table.size()) return preferences;
-        for (unsigned index=0; index<table.size(); ++index) {
-            const auto& row = rows[index];
-            if (!row.is_array() || row.size() != table[index].size()) return preferences;
-            for (unsigned slot=0; slot<table[index].size(); ++slot) {
-                const auto& key = row[slot];
-                if (!key.is_number_unsigned() || key.get<uint64_t>() > 255) return preferences;
-                table[index][slot] = key.get<unsigned>();
-            }
+        if(const auto keys = data.find("keys"); keys != data.end()) {
+            tt::KeyboardBindings::Table table{};
+            if(readBindingTable(*keys, table)) preferences.bindings.replace(table);
         }
-        preferences.bindings.replace(table);
+        if(const auto pad = data.find("gamepadRaw"); pad != data.end()) {
+            tt::GamepadBindings::Table table{};
+            if(readBindingTable(*pad, table)) preferences.gamepad.replace(table);
+        }
     } catch (const nlohmann::json::exception&) {
         // Missing or malformed local preferences use the default settings.
     }

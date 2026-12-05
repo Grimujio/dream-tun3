@@ -24,9 +24,11 @@ int main(int argc,char** argv){
         tt::OriginalCharacterResources resources(content);
         require(content.characterResources().get()==content.characterResources().get(),"Character catalog was assembled more than once per Content");
         const tt::OriginalCombatRules original(content.combatCatalog());
-        require(resources.characters().size()==8,"Current character resource count changed");
+        require(resources.characters().size() == 9, "Current character resource count changed");
         require(resources.forCharacter(8)==resources.forWorldActor(8),"Persistent/world resource reference differs");
         require(resources.forBattleActor(8)==resources.forCharacter(8),"Battle resource reference differs");
+        require(resources.forCharacter(9) == resources.forWorldActor(9), "Wei Yan world resource reference differs");
+        require(resources.forBattleActor(9) == resources.forCharacter(9), "Wei Yan battle resource reference differs");
         require(!resources.forCharacter(42) && !resources.forWorldActor(49),"Unknown character has resources");
         require(resources.forCharacter(4)==resources.forBattleActor(7),"Original battle mapping changed");
         require(resources.statusIconsFile()=="assets/battle/trait_status_icons.json","Compiled trait status icons path missing");
@@ -38,14 +40,20 @@ int main(int argc,char** argv){
         auto registry=tt::readJson(content.root/"character_packages.json");
         auto probe=tt::readJson(content.root/"characters/jiangwei/definition.json");
         probe["actor_id"]=42;
-        auto entry=registry.at("characters").back();
+        tt::Json entry;
+        for(const auto& row : registry.at("characters")) {
+            if(row.at("id") == 8) {
+                entry = row;
+                break;
+            }
+        }
         entry["id"]=42;entry["world_actor_id"]=11;
         entry["battle_actor_id"]=12;
         tt::test::withCharacterDefinition(content.root,root,probe,entry);
         tt::Content fixture(root);
         registry=tt::readJson(root/"character_packages.json");
         const tt::OriginalCharacterResources extended(fixture);
-        require(extended.characters().size()==9,"Additional package definition was not discovered");
+        require(extended.characters().size() == 10, "Additional package definition was not discovered");
         require(extended.forCharacter(42)==extended.forWorldActor(11),"New world mapping lost");
         require(extended.forCharacter(42)==extended.forBattleActor(12),"New battle mapping lost");
         require(extended.forCharacter(42)==extended.forCharacter(8),"Shared presentation reference was copied by identity");

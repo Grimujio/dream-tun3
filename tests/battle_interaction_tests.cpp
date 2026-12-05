@@ -6,380 +6,552 @@
 #include "story_checkpoint_fixture.hpp"
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <stdexcept>
 #include <functional>
 #include <memory>
 
 namespace {
 using tt::Json;
-void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
+void check(bool ok, const std::string& message) {
+    if(!ok) throw std::runtime_error(message);
+}
 // Observation goes through the session's public views.
-Json observe(const tt::WorldSession& w){
-    const auto& m=w.battleMenu();Json references=Json::array();
-    for(const auto& entry:m.listEntries)references.push_back({{"slot",entry.slot},{"generation",entry.generation}});
-    const auto state=w.observe();
-    auto result=tt::test::menuObservation(w.battle(),state.at("inventory"),
-        Json::array({unsigned(m.stage),m.actor,m.command,m.target,m.skillIndex,m.itemIndex,m.listIds,m.listValues,references}),m.list);
-    result["audio"]=state.at("audio");return result;
+Json observe(const tt::WorldSession& w) {
+    const auto& m = w.battleMenu();
+    Json references = Json::array();
+    for(const auto& entry : m.listEntries)
+        references.push_back({ { "slot", entry.slot }, { "generation", entry.generation } });
+    const auto state = w.observe();
+    auto result = tt::test::menuObservation(w.battle(), state.at("inventory"),
+                                            Json::array({ unsigned(m.stage), m.actor, m.command, m.target, m.skillIndex,
+                                                          m.itemIndex, m.listIds, m.listValues, references }),
+                                            m.list);
+    result["audio"] = state.at("audio");
+    return result;
 }
 }
 
 // The battle fixture assembles the bag through a checkpoint, the party
 // through the party domain and the fight through the battle domain.
-std::unique_ptr<tt::WorldSession> prepare(const tt::Content& content,const tt::Json& input,bool controlled=true,bool authoredSkill=false,
-                    std::function<void(tt::PartyRoster&)> rosterSetup=[](tt::PartyRoster&){},
-                    std::function<void(tt::BattlePrepared&)> battleSetup=[](tt::BattlePrepared&){}){
-    auto checkpoint=tt::test::stableNewGameCheckpoint(content);
-    checkpoint=tt::test::bagFixture(std::move(checkpoint),{{0,1,1},{1,2,2},{2,3,3},{3,4,4},{4,5,5},{5,6,6},{6,7,7},{7,8,8},{253,1,99}});
-    auto world=tt::WorldSession::fromCheckpoint(content,std::move(checkpoint));
-    auto party=world->party();
-    for(unsigned id:{2u,3u,8u})party.recruit(id);
-    if(!authoredSkill){
-        auto record=party.character(1);
-        record.maxMp=std::max<uint64_t>(record.maxMp,500);record.mp=record.maxMp;
-        record.tactics={1,4,1,4,1,4,1,4};record.recoveryMeter=33;
-        party.replaceRecord(1,record);
+std::unique_ptr<tt::WorldSession> prepare(
+    const tt::Content& content, const tt::Json& input, bool controlled = true, bool authoredSkill = false,
+    std::function<void(tt::PartyRoster&)> rosterSetup = [](tt::PartyRoster&) {},
+    std::function<void(tt::BattlePrepared&)> battleSetup = [](tt::BattlePrepared&) {}) {
+    auto checkpoint = tt::test::stableNewGameCheckpoint(content);
+    checkpoint = tt::test::bagFixture(std::move(checkpoint), { { 0, 1, 1 },
+                                                               { 1, 2, 2 },
+                                                               { 2, 3, 3 },
+                                                               { 3, 4, 4 },
+                                                               { 4, 5, 5 },
+                                                               { 5, 6, 6 },
+                                                               { 6, 7, 7 },
+                                                               { 7, 8, 8 },
+                                                               { 253, 1, 99 } });
+    auto world = tt::WorldSession::fromCheckpoint(content, std::move(checkpoint));
+    auto party = world->party();
+    for(unsigned id : { 2u, 3u, 8u }) party.recruit(id);
+    if(!authoredSkill) {
+        auto record = party.character(1);
+        record.maxMp = std::max<uint64_t>(record.maxMp, 500);
+        record.mp = record.maxMp;
+        record.tactics = { 1, 4, 1, 4, 1, 4, 1, 4 };
+        record.recoveryMeter = 33;
+        party.replaceRecord(1, record);
     }
     rosterSetup(party);
     std::vector<tt::BattleParticipant> participants;
-    const auto seats=input.at("formation").get<std::array<tt::CharacterId,4>>();
-    for(unsigned slot=0;slot<seats.size();++slot)
-        if(seats[slot])participants.push_back({party.character(seats[slot]),slot,party.isRear(seats[slot])});
+    const auto seats = input.at("formation").get<std::array<tt::CharacterId, 4>>();
+    for(unsigned slot = 0; slot < seats.size(); ++slot)
+        if(seats[slot]) participants.push_back({ party.character(seats[slot]), slot, party.isRear(seats[slot]) });
     tt::BattlePrepared prepared;
-    prepared.setup=world->battle().rules.prepareBattle(512,0,participants,prepared.random);
-    prepared.menuMemory[0].command=input.at("memory_command");
-    if(controlled){
-        for(unsigned slot=0;slot<8;++slot)prepared.setup.clock.pause(slot);
-        for(unsigned slot=0;slot<3;++slot)prepared.setup.clock.markReady(slot);
+    prepared.setup = world->battle().rules.prepareBattle(512, 0, participants, prepared.random);
+    prepared.menuMemory[0].command = input.at("memory_command");
+    if(controlled) {
+        for(unsigned slot = 0; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+        for(unsigned slot = 0; slot < 3; ++slot) prepared.setup.clock.markReady(slot);
     }
     battleSetup(prepared);
     world->commitParty(party.snapshot());
     world->beginPreparedBattle(prepared);
-    world->chooseBattleDisplayMode(input.at("half_time").get<bool>()?1:0);
+    world->chooseBattleDisplayMode(input.at("half_time").get<bool>() ? 1 : 0);
     world->drainAudio();
     return world;
 }
-int main(int argc,char** argv){try{
-    check(argc==3||argc==4,"Expected content, isolated output and optional authored skill ID");
-    tt::Content content(tt::fs::u8path(argv[1]));
-    const auto output=tt::fs::u8path(argv[2]);tt::fs::create_directories(output);std::unique_ptr<tt::WorldSession> world;
-    unsigned scenarios=0,renders=0;
-    const auto settle=[&]{
-        for(unsigned frame=0;frame<180;++frame){
-            world->step(tt::InputActions{});
-            if(!world->battle().menuPresentation.busy())return;
-        }
-        throw std::runtime_error("Battle panel transition did not finish");
-    };
-    const auto tap=[&](tt::InputAction button){world->step(tt::InputActions{});world->step(button);settle();};
-    if(argc==4){
-        const unsigned id=unsigned(std::stoul(argv[3]));
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
-        world=prepare(content,input,true,true);
-        const auto& battle=world->battle();
-        const auto& skill=battle.rules.skill(id);
-        const auto hp=battle.state.units[0].hp,mp=battle.state.units[0].mp;
-        check(id==skill.id&&skill.operation==tt::SkillOperation::Heal&&skill.visual!=id,
-              "Expected an authored skill with a reused healing visual");
-        settle();tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world->battleMenu().listIds==std::vector<unsigned>{id},"Authored skill missing from the real tactics menu");
-        tap(tt::InputAction::Confirm);check(world->battleMenu().target==0,"Authored healing skill could not target the caster");
-        tap(tt::InputAction::Confirm);
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0;++frame)world->step(tt::InputActions{});
-        check(battle.actionsCompleted==1&&battle.state.units[0].hp>hp&&
-              battle.state.units[0].mp==mp-skill.mpCost,"Authored skill did not spend MP and resolve healing");
-        std::cout<<"PASS authored skill "<<id<<" menu, MP cost, reused visual and health settlement\n";
-        return 0;
-    }
-    // Constructed input fixtures cover command, skill and item menus in both
-    // clock modes. Old state/pixel snapshots are not architecture acceptance.
-    for(bool halfTime:{false,true})for(unsigned memory:{0u,2u,3u}){
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",memory},{"half_time",halfTime}};
-        world=prepare(content,input);
-        check(world->battle().menuPresentation.panel==tt::OriginalBattlePanel::Enemy&&
-              !world->battle().menuPresentation.busy(),"Battle began without a stable enemy panel");
-        const auto firstMenu=world->render();
-        check(firstMenu.size()==320*224,"First battle menu frame could not render");++renders;
-        settle();
-        const auto permanent=world->party().encode();
-        const auto inventory=observe(*world).at("inventory");
-        const auto mp=world->battle().state.units[0].mp;
-        tap(tt::InputAction::Confirm);check(world->battleMenu().stage==tt::BattleMenuStage::Command,"Confirm did not open command menu");
-        check(world->render()!=firstMenu,"Opening the command panel left the first menu frame unchanged");++renders;
-        const auto command=tt::battleCommandGrid[memory];
-        check(world->battleMenu().command==command,"Command memory selected wrong action");
-        tap(tt::InputAction::Confirm);
-        if(command!=tt::BattleCommandKind::Attack){
-            check(world->battleMenu().stage==tt::BattleMenuStage::List&&!world->battleMenu().listIds.empty(),"Skill/item list did not open");
-            check(world->battle().menuPresentation.listTextReady&&world->render().size()==320*224,
-                  "Interaction did not publish a renderable list");++renders;
-            const auto& menu=world->battleMenu();
-            check(menu.listIds.size()==menu.listValues.size(),"List quantities/costs lost their entries");
-            if(command==tt::BattleCommandKind::Item){
-                check(menu.listEntries.size()==menu.listIds.size(),"Item list lost inventory references");
-                check(menu.listEntries.back().slot==253,"Sparse inventory entry was dropped");
+int main(int argc, char** argv) {
+    try {
+        check(argc == 3 || argc == 4, "Expected content, isolated output and optional authored skill ID");
+        tt::Content content(tt::fs::u8path(argv[1]));
+        const auto output = tt::fs::u8path(argv[2]);
+        tt::fs::create_directories(output);
+        std::unique_ptr<tt::WorldSession> world;
+        unsigned scenarios = 0, renders = 0;
+        const auto settle = [&] {
+            for(unsigned frame = 0; frame < 180; ++frame) {
+                world->step(tt::InputActions{});
+                if(!world->battle().menuPresentation.busy()) return;
             }
-            tap(tt::InputAction::Confirm);check(world->battleMenu().stage==tt::BattleMenuStage::Target,"List confirm did not select a target");
-            check(world->battleMenu().target<4,"Recovery action did not target allies");
-            tap(tt::InputAction::Cancel);check(world->battleMenu().stage==tt::BattleMenuStage::List,"Target cancel did not return to list");
-            tap(tt::InputAction::Cancel);check(world->battleMenu().stage==tt::BattleMenuStage::Command,"List cancel did not return to commands");
-        }else{
-            check(world->battleMenu().stage==tt::BattleMenuStage::Target&&world->battleMenu().target>=4,"Attack did not target an opponent");
-            tap(tt::InputAction::Cancel);check(world->battleMenu().stage==tt::BattleMenuStage::Command,"Attack target cancel did not return to commands");
-        }
-        tap(tt::InputAction::Cancel);check(world->battleMenu().stage==tt::BattleMenuStage::Ready,"Command cancel did not return to ready actors");
-        check(world->party().encode()==permanent,"Menu changed permanent records before settlement");
-        check(observe(*world).at("inventory")==inventory,"Cancelled menu consumed inventory");
-        check(world->battle().state.units[0].mp==mp,"Cancelled menu consumed MP");
-        check(world->battle().state.clock.halfTime==halfTime,"Menu lost selected clock mode");
-        const auto image=world->render();check(image.size()==320*224,"Battle menu surface dimensions changed");++renders;
-        ++scenarios;
-    }
-    for(unsigned restriction:{0u,1u,2u}){
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
-        world=prepare(content,input,true,false,[&](tt::PartyRoster& roster){
-            auto record=roster.character(1);record.tactics.fill(1);
-            if(restriction==1)record.mp=0;
-            roster.replaceRecord(1,record);
-        },[restriction](tt::BattlePrepared& prepared){
-            if(restriction==2)prepared.setup.units[0].ailment.apply(tt::CombatStatus::Silence,3,0);
-        });
-        const auto& runtime=world->battle();
-        settle();tap(tt::InputAction::Confirm);
-        const bool expected=restriction==0;
-        const auto options=runtime.availableCommands(0);
-        check(options.allows(tt::BattleCommandKind::Tactic)==expected&&(!options.tactics.empty())==expected,"Incorrect tactic availability in the domain");
-        check((world->battleMenu().command==tt::BattleCommandKind::Tactic)==expected,"Command menu selected an unavailable tactic or skipped an available one");
-        if(expected){
+            throw std::runtime_error("Battle panel transition did not finish");
+        };
+        const auto tap = [&](tt::InputAction button) {
+            world->step(tt::InputActions{});
+            world->step(button);
+            settle();
+        };
+        if(argc == 4) {
+            const unsigned id = unsigned(std::stoul(argv[3]));
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(content, input, true, true);
+            const auto& battle = world->battle();
+            const auto& skill = battle.rules.skill(id);
+            const auto hp = battle.state.units[0].hp, mp = battle.state.units[0].mp;
+            check(id == skill.id && skill.operation == tt::SkillOperation::Heal && skill.visual != id,
+                  "Expected an authored skill with a reused healing visual");
+            settle();
             tap(tt::InputAction::Confirm);
-            check(world->battleMenu().stage==tt::BattleMenuStage::List&&!world->battleMenu().listIds.empty()&&
-                  world->battleMenu().listIds.front()==1,
-                  "Available tactic did not enter the actual list");
-        }
-        check(world->battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,0}})==expected,"Menu tactic availability disagrees with command submission");
-    }
-    {
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",4},{"half_time",false}};
-        world=prepare(content,input);
-        settle();tap(tt::InputAction::Confirm);
-        check(world->battleMenu().command==tt::BattleCommandKind::Guard,"Guard did not open on its menu cell");
-        tap(tt::InputAction::Confirm);
-        for(unsigned frame=0;frame<60&&!world->battle().state.units[0].guarding;++frame)world->step(tt::InputActions{});
-        check(world->battle().state.units[0].guarding,"Guard did not execute through the menu");
-    }
-    for(unsigned skill:{13u,4u}){
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
-        world=prepare(content,input,true,false,[&](tt::PartyRoster& roster){
-            for(const unsigned id:{1u,2u}){
-                auto record=roster.character(id);record.hp=1;roster.replaceRecord(id,record);
-            }
-            auto down=roster.character(3);down.hp=0;roster.replaceRecord(3,down);
-            auto caster=roster.character(1);caster.tactics.fill(uint8_t(skill));roster.replaceRecord(1,caster);
-        },[](tt::BattlePrepared& prepared){
-            prepared.setup.units[2].knockOut();
-            prepared.setup.clock.remove(2);
-        });
-        const auto& battle=world->battle();
-        const auto policy=battle.rules.skillTargetPolicy(skill);
-        const auto expected=skill==13?std::vector<unsigned>{2}:std::vector<unsigned>{0,1};
-        check(policy.candidates(battle.state,0)==expected,"Living/group and revival target candidates overlapped");
-        settle();tap(tt::InputAction::Confirm);tap(tt::InputAction::Confirm);
-        check(world->battleMenu().stage==tt::BattleMenuStage::List,
-              ("Target fixture could not open the tactic list; stage="+std::to_string(unsigned(world->battleMenu().stage))+
-               ", command="+std::to_string(unsigned(world->battleMenu().command))+
-               ", tactics="+std::to_string(battle.availableCommands(0).tactics.size())+
-               ", actor="+std::to_string(world->battleMenu().actor)+
-               ", memory="+std::to_string(battle.menuMemory[world->battleMenu().actor].command)+
-               ", skill="+std::to_string(battle.state.party[world->battleMenu().actor].tactics.front())).c_str());
-        tap(tt::InputAction::Confirm);
-        if(skill==13){
-            check(world->battleMenu().stage==tt::BattleMenuStage::Target&&world->battleMenu().target==2,
-                  "Revival did not select the down ally");
             tap(tt::InputAction::Confirm);
+            check(world->battleMenu().listIds == std::vector<unsigned>{ id },
+                  "Authored skill missing from the real tactics menu");
+            tap(tt::InputAction::Confirm);
+            check(world->battleMenu().target == 0, "Authored healing skill could not target the caster");
+            tap(tt::InputAction::Confirm);
+            for(unsigned frame = 0; frame < 2400 && battle.actionsCompleted == 0; ++frame)
+                world->step(tt::InputActions{});
+            check(battle.actionsCompleted == 1 && battle.state.units[0].hp > hp &&
+                      battle.state.units[0].mp == mp - skill.mpCost,
+                  "Authored skill did not spend MP and resolve healing");
+            std::cout << "PASS authored skill " << id << " menu, MP cost, reused visual and health settlement\n";
+            return 0;
         }
-        for(unsigned frame=0;frame<2400&&battle.actionsCompleted==0;++frame)world->step(tt::InputActions{});
-        check(battle.actionsCompleted==1,"Targeted skill did not execute");
-        if(skill==13)check(!battle.state.units[2].down()&&battle.state.units[2].hp>0&&battle.state.units[1].hp==1,
-                           "Revive changed the wrong unit");
-        else check(battle.state.units[0].hp>1&&battle.state.units[1].hp>1&&battle.state.units[2].down(),
-                   "Group healing did not respect the eligible ally set");
-    }
-    {
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
-        world=prepare(content,input,true,false,[](tt::PartyRoster&){},[](tt::BattlePrepared& prepared){
-            prepared.setup.units[4].depart();
-            prepared.setup.clock.remove(4);
-            prepared.menuMemory[0].targetSlot=4;
-        });
-        const auto& battle=world->battle();
-        check(battle.state.clock.enemyCount>=2,"Stale target fixture needs two enemies");
-        settle();tap(tt::InputAction::Confirm);
-        constexpr unsigned departed=4;
-        check(!world->battleCommand({0,tt::BattleAttack{departed}}),"Command confirmed a departed target");
-        tap(tt::InputAction::Confirm);
-        check(world->battleMenu().stage==tt::BattleMenuStage::Target&&world->battleMenu().target!=departed&&
-              !battle.state.clock.queued(0),("Stale confirmation did not move the cursor without committing; stage="+
-              std::to_string(unsigned(world->battleMenu().stage))+", target="+std::to_string(world->battleMenu().target)+
-              ", queued="+std::to_string(battle.state.clock.queued(0))).c_str());
-        tap(tt::InputAction::Confirm);
-        check(battle.state.clock.queued(0),"Replacement target could not be confirmed");
-    }
-    for(bool interrupt:{false,true}){
-        // Fixture injuries and status isolate the renderer. A real group-heal
-        // command produces both popups on the same simulation frame.
-        constexpr unsigned statusSlot=2;
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
-        world=prepare(content,input,true,false,[&](tt::PartyRoster& roster){
-            for(const unsigned id:{1u,2u}){
-                auto record=roster.character(id);record.hp=1;roster.replaceRecord(id,record);
+        // Constructed input fixtures cover command, skill and item menus in both
+        // clock modes. Old state/pixel snapshots are not architecture acceptance.
+        for(bool halfTime : { false, true })
+            for(unsigned memory : { 0u, 2u, 3u }) {
+                const tt::Json input = { { "formation", { 1, 2, 3, 0 } },
+                                         { "memory_command", memory },
+                                         { "half_time", halfTime } };
+                world = prepare(content, input);
+                check(world->battle().menuPresentation.panel == tt::OriginalBattlePanel::Enemy &&
+                          !world->battle().menuPresentation.busy(),
+                      "Battle began without a stable enemy panel");
+                const auto firstMenu = world->render();
+                check(firstMenu.size() == 320 * 224, "First battle menu frame could not render");
+                ++renders;
+                settle();
+                const auto permanent = world->party().encode();
+                const auto inventory = observe(*world).at("inventory");
+                const auto mp = world->battle().state.units[0].mp;
+                tap(tt::InputAction::Confirm);
+                check(world->battleMenu().stage == tt::BattleMenuStage::Command, "Confirm did not open command menu");
+                check(world->render() != firstMenu, "Opening the command panel left the first menu frame unchanged");
+                ++renders;
+                const auto command = tt::battleCommandGrid[memory];
+                check(world->battleMenu().command == command, "Command memory selected wrong action");
+                tap(tt::InputAction::Confirm);
+                if(command != tt::BattleCommandKind::Attack) {
+                    check(world->battleMenu().stage == tt::BattleMenuStage::List &&
+                              !world->battleMenu().listIds.empty(),
+                          "Skill/item list did not open");
+                    check(world->battle().menuPresentation.listTextReady && world->render().size() == 320 * 224,
+                          "Interaction did not publish a renderable list");
+                    ++renders;
+                    const auto& menu = world->battleMenu();
+                    check(menu.listIds.size() == menu.listValues.size(), "List quantities/costs lost their entries");
+                    if(command == tt::BattleCommandKind::Item) {
+                        check(menu.listEntries.size() == menu.listIds.size(), "Item list lost inventory references");
+                        check(menu.listEntries.back().slot == 253, "Sparse inventory entry was dropped");
+                    }
+                    tap(tt::InputAction::Confirm);
+                    check(world->battleMenu().stage == tt::BattleMenuStage::Target,
+                          "List confirm did not select a target");
+                    check(world->battleMenu().target < 4, "Recovery action did not target allies");
+                    tap(tt::InputAction::Cancel);
+                    check(world->battleMenu().stage == tt::BattleMenuStage::List,
+                          "Target cancel did not return to list");
+                    tap(tt::InputAction::Cancel);
+                    check(world->battleMenu().stage == tt::BattleMenuStage::Command,
+                          "List cancel did not return to commands");
+                } else {
+                    check(world->battleMenu().stage == tt::BattleMenuStage::Target && world->battleMenu().target >= 4,
+                          "Attack did not target an opponent");
+                    tap(tt::InputAction::Cancel);
+                    check(world->battleMenu().stage == tt::BattleMenuStage::Command,
+                          "Attack target cancel did not return to commands");
+                }
+                tap(tt::InputAction::Cancel);
+                check(world->battleMenu().stage == tt::BattleMenuStage::Ready,
+                      "Command cancel did not return to ready actors");
+                check(world->party().encode() == permanent, "Menu changed permanent records before settlement");
+                check(observe(*world).at("inventory") == inventory, "Cancelled menu consumed inventory");
+                check(world->battle().state.units[0].mp == mp, "Cancelled menu consumed MP");
+                check(world->battle().state.clock.halfTime == halfTime, "Menu lost selected clock mode");
+                const auto image = world->render();
+                check(image.size() == 320 * 224, "Battle menu surface dimensions changed");
+                ++renders;
+                ++scenarios;
             }
-            auto caster=roster.character(1);caster.tactics.fill(4);roster.replaceRecord(1,caster);
-        },[statusSlot](tt::BattlePrepared& prepared){
-            prepared.setup.units[statusSlot].ailment.apply(tt::CombatStatus::Poison,20,535);
-        });
-        const auto& battle=world->battle();
-        const auto& status=battle.state.units[statusSlot].ailment;
-        check(world->battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,4,0}}),
-              "Overlay fixture command rejected");
-        unsigned overlap=0;
-        for(unsigned frame=0;frame<2400&&!battle.actionsCompleted;++frame){
-            world->step(tt::InputActions{});
-            if(!battle.view.popupKind(0)||!battle.view.popupKind(1))continue;
-            const auto image=world->render();
-            auto withoutStatusState=battle.state;
-            withoutStatusState.units[statusSlot].ailment.clear();
-            const auto withoutStatus=battle.view.render(withoutStatusState);
-            check(withoutStatus!=image,"Status icon was invisible during both popups");
-            if(interrupt){
-                auto previousBattle=battle.state;
-                world->newGame();
-                check(!world->battling()&&!battle.view.popupKind(0)&&!battle.view.popupKind(1),
-                      "New game retained interrupted battle popups");
-                const auto ended=battle.view.render(previousBattle);
-                previousBattle.units[statusSlot].ailment.clear();
-                check(ended==battle.view.render(previousBattle),"New game retained an interrupted status icon");
-                break;
+        for(unsigned restriction : { 0u, 1u, 2u }) {
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false,
+                [&](tt::PartyRoster& roster) {
+                    auto record = roster.character(1);
+                    record.tactics.fill(1);
+                    if(restriction == 1) record.mp = 0;
+                    roster.replaceRecord(1, record);
+                },
+                [restriction](tt::BattlePrepared& prepared) {
+                    if(restriction == 2) prepared.setup.units[0].ailment.apply(tt::CombatStatus::Silence, 3, 0);
+                });
+            const auto& runtime = world->battle();
+            settle();
+            tap(tt::InputAction::Confirm);
+            const bool expected = restriction == 0;
+            const auto options = runtime.availableCommands(0);
+            check(options.allows(tt::BattleCommandKind::Tactic) == expected && (!options.tactics.empty()) == expected,
+                  "Incorrect tactic availability in the domain");
+            check((world->battleMenu().command == tt::BattleCommandKind::Tactic) == expected,
+                  "Command menu selected an unavailable tactic or skipped an available one");
+            if(expected) {
+                tap(tt::InputAction::Confirm);
+                check(world->battleMenu().stage == tt::BattleMenuStage::List && !world->battleMenu().listIds.empty() &&
+                          world->battleMenu().listIds.front() == 1,
+                      "Available tactic did not enter the actual list");
             }
-            if(overlap==0||overlap==8||overlap==16||overlap==24)
-                tt::test::writePpm(output/("battle-overlays-"+std::to_string(overlap)+".ppm"),image);
-            ++overlap;
+            check(world->battleCommand({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, 1, 0 } }) == expected,
+                  "Menu tactic availability disagrees with command submission");
         }
-        if(interrupt){check(!world->battling(),"Interrupted overlay case never reached concurrent effects");continue;}
-        check(overlap>=25&&battle.actionsCompleted==1,
-              "Concurrent battle overlays did not complete through the real heal command");
-        check(!battle.view.popupKind(0)&&!battle.view.popupKind(1)&&status.present(),
-              "Completed popups changed the independent status duration");
-    }
-    for(unsigned skill:{1u,4u,71u})for(bool cancel:{false,true}){
-        // Exercise one single-target, one all-target and one summon animation
-        // through the normal command and presentation scheduler.
-        const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",2},{"half_time",false}};
-        world=prepare(content,input,true,false,[&](tt::PartyRoster& roster){
-            for(const unsigned id:{1u,2u}){
-                auto record=roster.character(id);record.hp=1;roster.replaceRecord(id,record);
-            }
-            auto caster=roster.character(1);caster.tactics.fill(uint8_t(skill));roster.replaceRecord(1,caster);
-        },[](tt::BattlePrepared&){});
-        const auto& battle=world->battle();
-        const auto targets=battle.rules.skillTargetPolicy(skill).candidates(battle.state,0);
-        check(!targets.empty()&&world->battleCommand({0,tt::BattleSkill{tt::BattleSkillKind::Tactic,skill,targets.front()}}),
-              "Skill effect fixture command rejected");
-        unsigned activeFrames=0,summonFrames=0,total=0;
-        tt::Json trace=tt::Json::array();
-        std::array<uint16_t,64> palette{};
-        std::array<int,8> offsetX{},offsetY{};
-        std::vector<uint8_t> atlas;
-        bool cancelled=false;
-        for(;total<3000&&!battle.actionsCompleted;++total){
-            if(cancel&&!activeFrames&&!summonFrames){
-                palette=battle.view.colors();
-                atlas=battle.view.tileAtlas();
-                offsetX=battle.view.actorOffsetX();
-                offsetY=battle.view.actorOffsetY();
-            }
-            world->step(tt::InputActions{});
-            const bool prelude=battle.view.summonPreludeActive();
-            const bool effect=bool(battle.view.activeSkillEffect());
-            if(prelude)++summonFrames;
-            if(effect)++activeFrames;
-            if(cancel&&activeFrames+summonFrames==24){
-                world->newGame();
-                check(!world->battling()&&!battle.view.activeSkillEffect()&&!battle.view.summonPreludeActive()&&
-                      battle.view.feedback(tt::BattleCue::EffectsComplete,battle.state,0)==tt::BattleFeedback::Reached,
-                      "Interrupted battle retained a skill playback");
-                check(battle.view.colors()==palette&&battle.view.tileAtlas()==atlas&&
-                      battle.view.actorOffsetX()==offsetX&&battle.view.actorOffsetY()==offsetY&&
-                      battle.view.windowPosition()==144,"Cancelled effect retained palette, atlas or displacement");
-                cancelled=true;
-                break;
-            }
-            if((prelude||effect)&&(summonFrames+activeFrames)%23==1)
-                trace.push_back({total,prelude,effect,tt::test::pixelCrc(world->render())});
+        {
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 4 }, { "half_time", false } };
+            world = prepare(content, input);
+            settle();
+            tap(tt::InputAction::Confirm);
+            check(world->battleMenu().command == tt::BattleCommandKind::Guard, "Guard did not open on its menu cell");
+            tap(tt::InputAction::Confirm);
+            for(unsigned frame = 0; frame < 60 && !world->battle().state.units[0].guarding; ++frame)
+                world->step(tt::InputActions{});
+            check(world->battle().state.units[0].guarding, "Guard did not execute through the menu");
         }
-        if(cancel){check(cancelled,"Cancellation fixture never reached an active effect");continue;}
-        check(activeFrames&&battle.actionsCompleted==1,"Skill effect did not complete");
-        check(bool(summonFrames)==(skill==71)&&!battle.view.activeSkillEffect()&&!battle.view.summonPreludeActive(),
-              "Skill effect left its presentation active");
-        std::ofstream capture(output/("skill-effect-"+std::to_string(skill)+".json"));
-        capture<<tt::Json{{"active",activeFrames},{"summon",summonFrames},{"steps",total},{"frames",trace}}.dump(2);
-        check(bool(capture),"Failed to record the representative skill effect");
-    }
-    // Normal clocks and opponents: commands enter through held confirm only.
-    // This is an isolated battle fixture, not a route or injected progress.
-    const tt::Json input={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
-    world=prepare(content,input,false);
-    const auto formation=world->party().snapshot().formation;
-    for(unsigned frame=0;frame<20000&&world->battling();++frame)world->step(tt::InputAction::Confirm);
-    check(!world->battling()&&world->battle().outcome==tt::BattlePhase::Victory,"Held-confirm battle did not win/return normally");
-    check(world->party().snapshot().formation==formation,"Button-driven battle changed formal formation");
-    world->newGame();check(world->battleMenu().stage==tt::BattleMenuStage::Ready&&world->battleMenu().listIds.empty(),"New game retained battle menu");
-    {
-        // VFX-01 non-blocking rendering primitives: staggered dual popups, afterimages,
-        // 0..144 shake (HUD untouched), bounded target flash, transient VFX, status icons & enemy short flash.
-        const tt::Json vfxInput={{"formation",{1,2,3,0}},{"memory_command",0},{"half_time",false}};
-        world=prepare(content,vfxInput,true);
-        auto setup=world->battle().state;
-        tt::OriginalBattleView vfxView(content);
-        vfxView.begin(setup);
-        vfxView.popup(setup,4,100,2);
-        const int primaryBaseY=vfxView.activePopups(4).front().y;
-        vfxView.staggeredPopup(setup,4,25,2,9,6,0);
-        for(unsigned f=0;f<8;++f)vfxView.step(setup);
-        check(vfxView.activePopups(4).size()==1,"Staggered second popup appeared too early");
-        vfxView.step(setup);
-        check(vfxView.activePopups(4).size()==2,"Staggered second popup did not appear concurrently after delay");
-        check(vfxView.activePopups(4)[0].amount==100&&vfxView.activePopups(4)[1].amount==25,"Concurrent dual popup amounts mismatched");
-        check(vfxView.activePopups(4)[1].y==primaryBaseY,"Second dual popup should land on the same bottom row as primary");
+        for(unsigned skill : { 13u, 4u }) {
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false,
+                [&](tt::PartyRoster& roster) {
+                    for(const unsigned id : { 1u, 2u }) {
+                        auto record = roster.character(id);
+                        record.hp = 1;
+                        roster.replaceRecord(id, record);
+                    }
+                    auto down = roster.character(3);
+                    down.hp = 0;
+                    roster.replaceRecord(3, down);
+                    auto caster = roster.character(1);
+                    caster.tactics.fill(uint8_t(skill));
+                    roster.replaceRecord(1, caster);
+                },
+                [](tt::BattlePrepared& prepared) {
+                    prepared.setup.units[2].knockOut();
+                    prepared.setup.clock.remove(2);
+                });
+            const auto& battle = world->battle();
+            const auto policy = battle.rules.skillTargetPolicy(skill);
+            const auto expected = skill == 13 ? std::vector<unsigned>{ 2 } : std::vector<unsigned>{ 0, 1 };
+            check(policy.candidates(battle.state, 0) == expected,
+                  "Living/group and revival target candidates overlapped");
+            settle();
+            tap(tt::InputAction::Confirm);
+            tap(tt::InputAction::Confirm);
+            check(world->battleMenu().stage == tt::BattleMenuStage::List,
+                  ("Target fixture could not open the tactic list; stage=" +
+                   std::to_string(unsigned(world->battleMenu().stage)) +
+                   ", command=" + std::to_string(unsigned(world->battleMenu().command)) +
+                   ", tactics=" + std::to_string(battle.availableCommands(0).tactics.size()) +
+                   ", actor=" + std::to_string(world->battleMenu().actor) +
+                   ", memory=" + std::to_string(battle.menuMemory[world->battleMenu().actor].command) +
+                   ", skill=" + std::to_string(battle.state.party[world->battleMenu().actor].tactics.front()))
+                      .c_str());
+            tap(tt::InputAction::Confirm);
+            if(skill == 13) {
+                check(world->battleMenu().stage == tt::BattleMenuStage::Target && world->battleMenu().target == 2,
+                      "Revival did not select the down ally");
+                tap(tt::InputAction::Confirm);
+            }
+            for(unsigned frame = 0; frame < 2400 && battle.actionsCompleted == 0; ++frame)
+                world->step(tt::InputActions{});
+            check(battle.actionsCompleted == 1, "Targeted skill did not execute");
+            if(skill == 13)
+                check(!battle.state.units[2].down() && battle.state.units[2].hp > 0 && battle.state.units[1].hp == 1,
+                      "Revive changed the wrong unit");
+            else
+                check(battle.state.units[0].hp > 1 && battle.state.units[1].hp > 1 && battle.state.units[2].down(),
+                      "Group healing did not respect the eligible ally set");
+        }
+        {
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 0 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false, [](tt::PartyRoster&) {},
+                [](tt::BattlePrepared& prepared) {
+                    prepared.setup.units[4].depart();
+                    prepared.setup.clock.remove(4);
+                    prepared.menuMemory[0].targetSlot = 4;
+                });
+            const auto& battle = world->battle();
+            check(battle.state.clock.enemyCount >= 2, "Stale target fixture needs two enemies");
+            settle();
+            tap(tt::InputAction::Confirm);
+            constexpr unsigned departed = 4;
+            check(!world->battleCommand({ 0, tt::BattleAttack{ departed } }), "Command confirmed a departed target");
+            tap(tt::InputAction::Confirm);
+            check(world->battleMenu().stage == tt::BattleMenuStage::Target && world->battleMenu().target != departed &&
+                      !battle.state.clock.queued(0),
+                  ("Stale confirmation did not move the cursor without committing; stage=" +
+                   std::to_string(unsigned(world->battleMenu().stage)) +
+                   ", target=" + std::to_string(world->battleMenu().target) +
+                   ", queued=" + std::to_string(battle.state.clock.queued(0)))
+                      .c_str());
+            tap(tt::InputAction::Confirm);
+            check(battle.state.clock.queued(0), "Replacement target could not be confirmed");
+        }
+        for(bool interrupt : { false, true }) {
+            // Fixture injuries and status isolate the renderer. A real group-heal
+            // command produces both popups on the same simulation frame.
+            constexpr unsigned statusSlot = 2;
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false,
+                [&](tt::PartyRoster& roster) {
+                    for(const unsigned id : { 1u, 2u }) {
+                        auto record = roster.character(id);
+                        record.hp = 1;
+                        roster.replaceRecord(id, record);
+                    }
+                    auto caster = roster.character(1);
+                    caster.tactics.fill(4);
+                    roster.replaceRecord(1, caster);
+                },
+                [statusSlot](tt::BattlePrepared& prepared) {
+                    prepared.setup.units[statusSlot].ailment.apply(tt::CombatStatus::Poison, 20, 535);
+                });
+            const auto& battle = world->battle();
+            const auto& status = battle.state.units[statusSlot].ailment;
+            check(world->battleCommand({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, 4, 0 } }),
+                  "Overlay fixture command rejected");
+            unsigned overlap = 0;
+            for(unsigned frame = 0; frame < 2400 && !battle.actionsCompleted; ++frame) {
+                world->step(tt::InputActions{});
+                if(!battle.view.popupKind(0) || !battle.view.popupKind(1)) continue;
+                const auto image = world->render();
+                auto withoutStatusState = battle.state;
+                withoutStatusState.units[statusSlot].ailment.clear();
+                const auto withoutStatus = battle.view.render(withoutStatusState);
+                check(withoutStatus != image, "Status icon was invisible during both popups");
+                if(interrupt) {
+                    auto previousBattle = battle.state;
+                    world->newGame();
+                    check(!world->battling() && !battle.view.popupKind(0) && !battle.view.popupKind(1),
+                          "New game retained interrupted battle popups");
+                    const auto ended = battle.view.render(previousBattle);
+                    previousBattle.units[statusSlot].ailment.clear();
+                    check(ended == battle.view.render(previousBattle), "New game retained an interrupted status icon");
+                    break;
+                }
+                if(overlap == 0 || overlap == 8 || overlap == 16 || overlap == 24)
+                    tt::test::writePpm(output / ("battle-overlays-" + std::to_string(overlap) + ".ppm"), image);
+                ++overlap;
+            }
+            if(interrupt) {
+                check(!world->battling(), "Interrupted overlay case never reached concurrent effects");
+                continue;
+            }
+            check(overlap >= 25 && battle.actionsCompleted == 1,
+                  "Concurrent battle overlays did not complete through the real heal command");
+            check(!battle.view.popupKind(0) && !battle.view.popupKind(1) && status.present(),
+                  "Completed popups changed the independent status duration");
+        }
+        for(unsigned skill : { 1u, 4u, 71u })
+            for(bool cancel : { false, true }) {
+                // Exercise one single-target, one all-target and one summon animation
+                // through the normal command and presentation scheduler.
+                const tt::Json input = { { "formation", { 1, 2, 3, 0 } },
+                                         { "memory_command", 2 },
+                                         { "half_time", false } };
+                world = prepare(
+                    content, input, true, false,
+                    [&](tt::PartyRoster& roster) {
+                        for(const unsigned id : { 1u, 2u }) {
+                            auto record = roster.character(id);
+                            record.hp = 1;
+                            roster.replaceRecord(id, record);
+                        }
+                        auto caster = roster.character(1);
+                        caster.tactics.fill(uint8_t(skill));
+                        roster.replaceRecord(1, caster);
+                    },
+                    [](tt::BattlePrepared&) {});
+                const auto& battle = world->battle();
+                const auto targets = battle.rules.skillTargetPolicy(skill).candidates(battle.state, 0);
+                check(!targets.empty() && world->battleCommand({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, skill,
+                                                                                     targets.front() } }),
+                      "Skill effect fixture command rejected");
+                unsigned activeFrames = 0, summonFrames = 0, total = 0;
+                tt::Json trace = tt::Json::array();
+                std::array<uint16_t, 64> palette{};
+                std::array<int, 8> offsetX{}, offsetY{};
+                std::vector<uint8_t> atlas;
+                bool cancelled = false;
+                for(; total < 3000 && !battle.actionsCompleted; ++total) {
+                    if(cancel && !activeFrames && !summonFrames) {
+                        palette = battle.view.colors();
+                        atlas = battle.view.tileAtlas();
+                        offsetX = battle.view.actorOffsetX();
+                        offsetY = battle.view.actorOffsetY();
+                    }
+                    world->step(tt::InputActions{});
+                    const bool prelude = battle.view.summonPreludeActive();
+                    const bool effect = bool(battle.view.activeSkillEffect());
+                    if(prelude) ++summonFrames;
+                    if(effect) ++activeFrames;
+                    if(cancel && activeFrames + summonFrames == 24) {
+                        world->newGame();
+                        check(!world->battling() && !battle.view.activeSkillEffect() &&
+                                  !battle.view.summonPreludeActive() &&
+                                  battle.view.feedback(tt::BattleCue::EffectsComplete, battle.state, 0) ==
+                                      tt::BattleFeedback::Reached,
+                              "Interrupted battle retained a skill playback");
+                        check(battle.view.colors() == palette && battle.view.tileAtlas() == atlas &&
+                                  battle.view.actorOffsetX() == offsetX && battle.view.actorOffsetY() == offsetY &&
+                                  battle.view.windowPosition() == 144,
+                              "Cancelled effect retained palette, atlas or displacement");
+                        cancelled = true;
+                        break;
+                    }
+                    if((prelude || effect) && (summonFrames + activeFrames) % 23 == 1)
+                        trace.push_back({ total, prelude, effect, tt::test::pixelCrc(world->render()) });
+                }
+                if(cancel) {
+                    check(cancelled, "Cancellation fixture never reached an active effect");
+                    continue;
+                }
+                check(activeFrames && battle.actionsCompleted == 1, "Skill effect did not complete");
+                check(bool(summonFrames) == (skill == 71) && !battle.view.activeSkillEffect() &&
+                          !battle.view.summonPreludeActive(),
+                      "Skill effect left its presentation active");
+                std::ofstream capture(output / ("skill-effect-" + std::to_string(skill) + ".json"));
+                capture << tt::Json{
+                    { "active", activeFrames }, { "summon", summonFrames }, { "steps", total }, { "frames", trace }
+                }.dump(2);
+                check(bool(capture), "Failed to record the representative skill effect");
+            }
+        // Normal clocks and opponents: commands enter through held confirm only.
+        // This is an isolated battle fixture, not a route or injected progress.
+        const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 0 }, { "half_time", false } };
+        world = prepare(content, input, false);
+        const auto formation = world->party().snapshot().formation;
+        for(unsigned frame = 0; frame < 20000 && world->battling(); ++frame) world->step(tt::InputAction::Confirm);
+        check(!world->battling() && world->battle().outcome == tt::BattlePhase::Victory,
+              "Held-confirm battle did not win/return normally");
+        check(world->party().snapshot().formation == formation, "Button-driven battle changed formal formation");
+        world->newGame();
+        check(world->battleMenu().stage == tt::BattleMenuStage::Ready && world->battleMenu().listIds.empty(),
+              "New game retained battle menu");
+        {
+            // Character hit art is true colour: every custom impact frame must render
+            // its authored palette entries instead of a black silhouette.
+            struct HitExpectation {
+                unsigned id;
+                std::vector<uint32_t> colors;
+            };
+            const std::vector<HitExpectation> expectations{
+                { 1, { 0xffff24, 0xff9224, 0xff0000, 0xb60000 } }, { 2, { 0xffff24, 0xff9224, 0xff0000, 0xb60000 } },
+                { 3, { 0xffffff, 0xb6b6b6, 0x246dff, 0x0024b6 } }, { 4, { 0xffffff, 0xb6b6b6, 0x246dff, 0x0024b6 } },
+                { 5, { 0xffff24, 0xff9224, 0xff0000, 0xb60000 } }, { 6, { 0xffffff, 0xb6b6b6, 0x246dff, 0x0024b6 } },
+                { 7, { 0xffff24, 0xff9224, 0xff0000, 0xb60000 } }, { 8, { 0xffffff, 0xff9224, 0x00246d } },
+            };
+            for(const auto& expectation : expectations) {
+                const tt::Json hitInput = { { "formation", { expectation.id, 0, 0, 0 } },
+                                            { "memory_command", 0 },
+                                            { "half_time", false } };
+                world = prepare(content, hitInput, true, false, [](tt::PartyRoster& roster) {
+                    for(const unsigned id : { 4u, 5u, 6u, 7u }) roster.recruit(id);
+                });
+                const auto setup = world->battle().state;
+                tt::OriginalBattleView plainView(content);
+                plainView.begin(setup);
+                const auto plain = plainView.render(setup);
+                tt::OriginalBattleView hitView(content);
+                hitView.begin(setup);
+                hitView.attackImpact(setup, 0, 4);
+                const auto hit = hitView.render(setup);
+                std::set<uint32_t> changed;
+                for(size_t index = 0; index < plain.size(); ++index)
+                    if(plain[index] != hit[index]) changed.insert(hit[index] & 0xffffff);
+                check(!changed.empty(), "Character hit effect produced no visible pixels for character " +
+                                            std::to_string(expectation.id));
+                check(!changed.count(0),
+                      "Character hit effect rendered black pixels for character " + std::to_string(expectation.id));
+                for(const uint32_t color : expectation.colors)
+                    check(changed.count(color), "Character hit effect lost colour " + std::to_string(color) +
+                                                    " for character " + std::to_string(expectation.id));
+            }
+        }
+        {
+            // VFX-01 non-blocking rendering primitives: staggered dual popups, afterimages,
+            // 0..144 shake (HUD untouched), bounded target flash, transient VFX, status icons & enemy short flash.
+            const tt::Json vfxInput = { { "formation", { 1, 2, 3, 0 } },
+                                        { "memory_command", 0 },
+                                        { "half_time", false } };
+            world = prepare(content, vfxInput, true);
+            auto setup = world->battle().state;
+            tt::OriginalBattleView vfxView(content);
+            vfxView.begin(setup);
+            vfxView.popup(setup, 4, 100, 2);
+            const int primaryBaseY = vfxView.activePopups(4).front().y;
+            vfxView.staggeredPopup(setup, 4, 25, 2, 9, 6, 0);
+            for(unsigned f = 0; f < 8; ++f) vfxView.step(setup);
+            check(vfxView.activePopups(4).size() == 1, "Staggered second popup appeared too early");
+            vfxView.step(setup);
+            check(vfxView.activePopups(4).size() == 2,
+                  "Staggered second popup did not appear concurrently after delay");
+            check(vfxView.activePopups(4)[0].amount == 100 && vfxView.activePopups(4)[1].amount == 25,
+                  "Concurrent dual popup amounts mismatched");
+            check(vfxView.activePopups(4)[1].y == primaryBaseY,
+                  "Second dual popup should land on the same bottom row as primary");
 
-        // Non-blocking VFX must not block BattleCue::EffectsComplete.
-        vfxView.startAfterimage(0,3,2,{178,122,71},6,{140,190,235});
-        vfxView.triggerBattleShake(3,6);
-        vfxView.triggerTargetFlash(4,4,0xffffff,180);
-        vfxView.spawnTransientVfx({tt::TransientVfxSpec::Kind::StarSpark,160,180,180,0,7,0xffffff,0xffff6d});
-        vfxView.showEnemyTraitNotice("会心一击",22);
-        vfxView.step(setup);
-        check(vfxView.hasAfterimage(0)&&vfxView.battleShakeOffsetY()!=0&&vfxView.hasTargetFlash(4)&&
-              vfxView.transientVfxCount()==1&&vfxView.activeEnemyTraitNotice()=="会心一击",
-              "Non-blocking VFX state was not activated");
-        // Verify shake only moves battle viewport 0..144 and leaves HUD 144..224 untouched.
-        const auto shaken=vfxView.render(setup);
-        auto plainView=std::make_unique<tt::OriginalBattleView>(content);
-        plainView->begin(setup);
-        const auto unshaken=plainView->render(setup);
-        check(std::equal(unshaken.begin()+144*320,unshaken.end(),shaken.begin()+144*320),
-              "Battlefield shake displaced the HUD rows >= 144");
-        check(!std::equal(unshaken.begin(),unshaken.begin()+144*320,shaken.begin()),
-              "Non-blocking VFX produced no visual change in battle viewport 0..144");
-        // Verify sealed() + tacticMark() render side-by-side status icons on target.
-        setup.traitsFor(4).applySeal(true,1,3);
-        setup.traitsFor(0).markOpponent(4,20);
-        const auto withTraitIcons=plainView->render(setup);
-        check(withTraitIcons!=unshaken,"Side-by-side trait status icons (seal/mark) did not render");
-        // Let primary popup finish (~45 frames) while enemy notice/afterimage expire automatically.
-        for(unsigned f=0;f<50;++f)vfxView.step(setup);
-        check(vfxView.feedback(tt::BattleCue::EffectsComplete,setup,0)==tt::BattleFeedback::Reached,
-              "Non-blocking VFX blocked BattleCue::EffectsComplete");
-        check(!vfxView.activeEnemyTraitNotice().has_value(),"Enemy trait notice did not auto-expire");
+            // Non-blocking VFX must not block BattleCue::EffectsComplete.
+            vfxView.startAfterimage(0, 3, 2, { 178, 122, 71 }, 6, { 140, 190, 235 });
+            vfxView.triggerBattleShake(3, 6);
+            vfxView.triggerTargetFlash(4, 4, 0xffffff, 180);
+            vfxView.spawnTransientVfx(
+                { tt::TransientVfxSpec::Kind::StarSpark, 160, 180, 180, 0, 7, 0xffffff, 0xffff6d });
+            vfxView.showEnemyTraitNotice("会心一击", 22);
+            vfxView.step(setup);
+            check(vfxView.hasAfterimage(0) && vfxView.battleShakeOffsetY() != 0 && vfxView.hasTargetFlash(4) &&
+                      vfxView.transientVfxCount() == 1 && vfxView.activeEnemyTraitNotice() == "会心一击",
+                  "Non-blocking VFX state was not activated");
+            // Verify shake only moves battle viewport 0..144 and leaves HUD 144..224 untouched.
+            const auto shaken = vfxView.render(setup);
+            auto plainView = std::make_unique<tt::OriginalBattleView>(content);
+            plainView->begin(setup);
+            const auto unshaken = plainView->render(setup);
+            check(std::equal(unshaken.begin() + 144 * 320, unshaken.end(), shaken.begin() + 144 * 320),
+                  "Battlefield shake displaced the HUD rows >= 144");
+            check(!std::equal(unshaken.begin(), unshaken.begin() + 144 * 320, shaken.begin()),
+                  "Non-blocking VFX produced no visual change in battle viewport 0..144");
+            // Verify sealed() + tacticMark() render side-by-side status icons on target.
+            setup.traitsFor(4).applySeal(true, 1, 3);
+            setup.traitsFor(0).markOpponent(4, 20);
+            const auto withTraitIcons = plainView->render(setup);
+            check(withTraitIcons != unshaken, "Side-by-side trait status icons (seal/mark) did not render");
+            // Let primary popup finish (~45 frames) while enemy notice/afterimage expire automatically.
+            for(unsigned f = 0; f < 50; ++f) vfxView.step(setup);
+            check(vfxView.feedback(tt::BattleCue::EffectsComplete, setup, 0) == tt::BattleFeedback::Reached,
+                  "Non-blocking VFX blocked BattleCue::EffectsComplete");
+            check(!vfxView.activeEnemyTraitNotice().has_value(), "Enemy trait notice did not auto-expire");
+        }
+        std::cout << "PASS " << scenarios << " constructed menu/cancel scenarios, " << renders
+                  << " renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";
+    } catch(const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
     }
-    std::cout<<"PASS "<<scenarios<<" constructed menu/cancel scenarios, "<<renders<<" renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";
-}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+}

@@ -53,22 +53,156 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
+def backdrop_colour(image):
+    """The flat colour that surrounds an opaque drawing."""
+    width, height = image.size
+    strips = [image.crop((0, 0, width, 1)), image.crop((0, height - 1, width, height)),
+              image.crop((0, 0, 1, height)), image.crop((width - 1, 0, width, height))]
+    counts = {}
+    for strip in strips:
+        for count, colour in strip.getcolors(maxcolors=1 << 20):
+            counts[colour] = counts.get(colour, 0) + count
+    return max(counts, key=counts.get)
+
+
+def premultiply(image):
+    """Move a drawing's colour into the premultiplied space the resampler needs."""
+    from PIL import Image, ImageChops
+    red, green, blue, alpha = image.split()
+    return Image.merge('RGBA', (ImageChops.multiply(red, alpha), ImageChops.multiply(green, alpha),
+                                 ImageChops.multiply(blue, alpha), alpha))
+
+
+def matted_premultiplied(image, backdrop):
+    """Split an opaque drawing into its premultiplied sprite colour and alpha.
+
+    The drawing shows the sprite painted on the backdrop, so the distance from
+    the backdrop measures how much of the sprite covers each pixel.
+    """
+    from PIL import Image, ImageChops
+    solid = Image.new('RGB', image.size, backdrop)
+    difference = ImageChops.difference(image.convert('RGB'), solid)
+    red, green, blue = difference.split()
+    alpha = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    inverse = ImageChops.invert(alpha)
+    channels = [ImageChops.subtract(channel, ImageChops.multiply(inverse, background))
+                for channel, background in zip(image.convert('RGB').split(), solid.split())]
+    return Image.merge('RGBA', (*channels, alpha))
+
+
+def resize_premultiplied(premultiplied, size):
+    """Resample a premultiplied drawing into the frame box."""
+    from PIL import Image
+    if premultiplied.size == size:
+        return premultiplied
+    shrinking = premultiplied.size[0] > size[0] and premultiplied.size[1] > size[1]
+    filter = Image.Resampling.BOX if shrinking else Image.Resampling.NEAREST
+    return premultiplied.resize(size, filter)
+
+
+def resolve_alpha(premultiplied, backdrop):
+    """Return the straight colour drawing and keep the sprite's interior whole."""
+    from PIL import Image
+    pixels = []
+    data = premultiplied.tobytes()
+    for offset in range(0, len(data), 4):
+        red, green, blue, alpha = data[offset:offset + 4]
+        if alpha == 0:
+            pixels.append((0, 0, 0, 0))
+        elif alpha == 255:
+            pixels.append((red, green, blue, 255))
+        else:
+            pixels.append((min(255, red * 255 // alpha), min(255, green * 255 // alpha),
+                           min(255, blue * 255 // alpha), alpha))
+    result = Image.new('RGBA', premultiplied.size)
+    result.putdata(pixels)
+    return restore_interior(result, backdrop) if backdrop else result
+
+
+def restore_interior(image, backdrop):
+    """Keep the parts of the sprite that share the backdrop colour opaque."""
+    from PIL import Image, ImageDraw
+    candidate = image.getchannel('A').point(lambda value: 0 if value == 0 else 255)
+    pixels = candidate.load()
+    width, height = candidate.size
+    seed = None
+    for x, y in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)):
+        if pixels[x, y] == 0:
+            seed = (x, y)
+            break
+    if seed is None:
+        return image
+    ImageDraw.floodfill(candidate, seed, 128, thresh=0)
+    holes = candidate.point(lambda value: 255 if value == 0 else 0)
+    if not holes.getbbox():
+        return image
+    filled = Image.new('RGBA', image.size, tuple(backdrop) + (255,))
+    return Image.composite(filled, image, holes)
+
+
+def source_frame(path, size):
+    """Read one authored drawing and normalise it into the frame box.
+
+    Source drawings may be painted at any resolution and with or without an
+    alpha channel.  A drawing without alpha is read as a sprite standing on
+    the flat backdrop that surrounds it: the backdrop becomes transparent and
+    the remaining art is resampled into the frame box the manifest declares.
+    """
+    from PIL import Image
+    with Image.open(path) as loaded:
+        if loaded.format != 'PNG' or loaded.mode == 'P':
+            raise ValueError(f'{path}: character art must be a true colour PNG')
+        image = loaded.convert('RGBA')
+        matted = loaded.mode not in ('RGBA', 'LA') and 'transparency' not in loaded.info
+    if not matted:
+        if image.size == size:
+            return image
+        premultiplied = premultiply(image)
+        backdrop = None
+    else:
+        backdrop = backdrop_colour(image.convert('RGB'))
+        premultiplied = matted_premultiplied(image, backdrop)
+    return resolve_alpha(resize_premultiplied(premultiplied, size), backdrop)
+
+
+def frame_pixels(image):
+    """Sample one normalised frame without a per-pixel call into the decoder."""
+    data = image.tobytes()
+    stride = image.size[0] * 4
+    return lambda x, y: (data[(y * stride) + x * 4:(y * stride) + x * 4 + 4], UNBOUND)
+
+
 def authored(selected, root):
     """Compile one PNG art directory into a pure colour sprite bank.
 
     The art carries its own colours, so the bank needs no palette bindings.
+    Every drawing is normalised into the frame box its manifest declares.
     """
-    from PIL import Image
-    from palette import pack_words
     manifest = json.loads((selected / 'battle/manifest.json').read_text(encoding='utf-8'))
     if not isinstance(manifest, dict) or manifest.get('schema') != 1:
         raise ValueError('Invalid character art manifest')
+
+    def visible_non_black(path, image):
+        pixels = image.tobytes()
+        for offset in range(0, len(pixels), 4):
+            if pixels[offset + 3] and any(pixels[offset:offset + 3]):
+                return
+        raise ValueError(f'{path}: hit frame has no visible non-black colour')
+
+    hit = dict(manifest['hit'])
+    if 'palette' in hit:
+        raise ValueError(f'{selected}/battle/manifest.json: hit/palette: character hit art must be true colour')
+    hit_frames = {str(frame) for frame, _ticks in hit['animation']['frames']}
     products = {}
     world = Sprites(root + '/world')
     for pose in range(17):
-        image = Image.open(selected / f'world/frames/pose-{pose:02}.png').convert('RGBA')
-        if image.size != (32, 32):raise ValueError('World image must be 32x32')
-        world.frames[str(pose)] = {'parts': [world.image(32, 32, lambda x,y:(image.getpixel((x,y)),UNBOUND), **{'y': -8})]}
+        pose_path = selected / f'world/frames/pose-{pose:02}.png'
+        from PIL import Image
+        with Image.open(pose_path) as probe:
+            pw, ph = probe.size
+        target = (pw, ph) if pw == 32 and 32 <= ph <= 48 else (32, 32)
+        image = source_frame(pose_path, target)
+        world.frames[str(pose)] = {'parts': [world.image(target[0], target[1], frame_pixels(image), **{'y': 24 - target[1]})]}
     products.update(world.finish(omit_bindings=True))
     battle = Sprites(root + '/battle')
     for identity, frame in manifest['frames'].items():
@@ -76,25 +210,23 @@ def authored(selected, root):
         for part in frame['parts']:
             path = selected / part['file']
             if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('Battle image escapes source')
-            image = Image.open(path).convert('RGBA')
-            if image.size != (part['width'], part['height']):raise ValueError('Battle part size mismatch')
+            image = source_frame(path, (part['width'], part['height']))
+            if str(identity) in hit_frames:visible_non_black(path, image)
             parts.append(battle.image(part['width'], part['height'],
-                                      lambda x,y:(image.getpixel((x,y)),UNBOUND),
+                                      frame_pixels(image),
                                       x=part['x'], y=part['y'], priority=part['priority']))
         entry = {'parts': parts}
         if frame.get('name'):entry['name'] = frame['name']
         battle.frames[str(identity)] = entry
-    hit = dict(manifest['hit'])
-    if 'palette' in hit:hit['palette'] = pack_words(hit['palette'], 'hit/palette')
     products.update(battle.finish(dict(clips=manifest['clips'], hit=hit, effect_frames=manifest['effect_frames']),
                                   omit_bindings=True))
     ui=Sprites(root+'/ui')
     for name in ('menu','record','shop_first','shop_second'):
         path=selected/f'ui/{name}.png'
         if not path.resolve().is_relative_to(selected.resolve()):raise ValueError('UI image escapes source')
-        image=Image.open(path).convert('RGBA');expected=40 if name=='menu' else 32
-        if image.size!=(expected,expected):raise ValueError('Invalid UI image size')
-        ui.frames[name]={'parts':[ui.image(expected,expected,lambda x,y:(image.getpixel((x,y)),UNBOUND))]}
+        expected=40 if name=='menu' else 32
+        image=source_frame(path,(expected,expected))
+        ui.frames[name]={'parts':[ui.image(expected,expected,frame_pixels(image))]}
     products.update(ui.finish(omit_bindings=True))
     return products
 

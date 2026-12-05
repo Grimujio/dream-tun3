@@ -1,30 +1,12 @@
-# 当前任务状态
+# 当前状态
 
-- **代码基线**：`0a8afb8`（存档与读档改为天然向后兼容：进度事实投影、单一宽容读档路径、v10 无迁移读取）。
-- **进行中**：无。剩余待确认项见 [TASKS.md](TASKS.md)。
+- **进行中**：无。剩余事项见 [TASKS.md](TASKS.md)。
 - **阻断**：无。
-- **最新一次实际验证范围与结果**（2026-12-04，源码 `0a8afb8`）：
-  - 增量 Release 构建：**通过**，自有目标 `-Werror` 零告警；规则模块边界检查 23 files、分层红线检查 39 files 通过。
-  - 全量 CTest（`build/windows-mingw`）：**49/49 全部通过**，含 `save_unbound`（v10 形态/槽位、版本窗口、未知键、缺失可选/必需）、`windows_records`（当前环境可写窗口 DC）与 `resource_tools`（188 项 Python 工具测试）。
-  - 存档定向验证：`save_unbound`、`party_save`、`campaign`、`economy_integration`、`windows_records`、`scene_transition`、`ensemble_event` 通过；v10 存档无需迁移即可预览与读取。
-  - 格式检查：`python tools/check_format.py --base HEAD~1` 通过（clang-format 20.1.8）。
-  - **未执行范围**：`windows-clang-asan` 预设（本机无 `clang++`）、发布候选包总检查（`tools/check_project.py`）、真实崩溃的端到端手工验证。
+- **未提交改动**：基于 `349be98`，含角色命中特效真彩修复、手柄支持与标题封面去除“熊组汉化”。
+- **最新验证**（2026-12-05）：
+  - 封面改动后：`python tools/resource_build.py validate`（4511 resources）、`tunshi_resources`、`windows_opening` 与顺序重跑的 `campaign` 均通过。
+  - 封面改动前：Release 构建、完整 CTest（51 项）、格式检查与发布候选总检查均通过；封面改动后未重跑完整 CTest 和发布候选总检查，`build/release-check/` 仍是旧候选。
+  - **未执行范围**：真机逐键实体对应验证、XInput 手柄真机验证、`windows-clang-asan` 预设（本机无 `clang++`）。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`ad46bb1093a52c05c950c21d8bfc6bc809fcc40dee10bcedacbdead764facfb9`
-  - `source_id`：`9b81944b61808675c1c51c7bb5889a24dd650d898df8d575b4e716fee116c3a9`
-- **仍生效的已确认设计结论**：
-  - 静态库分层：`tunshi_base` ← `tunshi_rules` ← `tunshi_render` ← `tunshi_game`，`tunshi_audio` 只挂在 `tunshi_base`；`tunshi_core` 是聚合用的 `INTERFACE` 库，链接线上每个静态库只出现一次。
-  - 静态定义与目录解码属于内容层；角色目录与战斗目录的查表实现随数据同层，规则层与内容层之间没有反向符号依赖。
-  - 渲染热路径不再读 JSON：NPC 布局、战斗横幅与武器变色在构造期预解析为紧凑 POD。
-  - 战斗特效、目标闪光与敌人阵亡色统一使用 24-bit RGB；MD 9-bit 颜色字只保留在调色板表内。
-  - 物品与敌人的数值调整走 `tools/balance_csv.py` 的 JSON ↔ CSV 流程，JSON 仍是唯一编辑源，CSV 回写只改数值字段并保持条目顺序。
-  - 8 名武将统一使用单帧整图真彩 RGBA PNG 源素材（`editable_assets/characters/art/<key>/`，`packages.json` schema 5，无碎图、无 `.roles` 与 `shared_party_palette.json`）；图形清单已移除 MD 32×32 `pieces` 切块表、`cost`/80 精灵上限与 `wrap` 卷轴窗口。
-  - 11 个敌人不绑定特性：1、2、3、12、14、28、29、30、117、129、130。
-  - 42 件合成装备只能通过合成获得，买入价为 0、不可出售，不进商店。
-  - `original_interface.json` 中的提示语、宝箱界面主角名和战斗界面队伍名单保留。
-  - 不提供对白润色工具；修改对白直接改章节和 NPC 对话文件里的 `text` 字段。
-  - 存档 envelope 只接受 v2（保存时间 + 构建信息），v1 容器拒绝；payload 走单一宽容读档路径，不写 `migrate()`、不做版本分支、不开双轨。
-  - 存档只存进度（队伍、物品、金币、剧情与地图进度、在场队员与阵型记忆、游戏时长）；镜头、调色板、音乐、特效与事件执行态在读取时由地图和剧情状态重建。字段四分类与解码/演进契约见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)。
-  - 存档版本窗口为 `[10,11]`，缺版本按最老支持版本处理；v10 无迁移读取。加字段不 bump 版本，语义家族变更才 bump；未知键忽略，缺失可选字段取默认，缺失必需字段拒绝。
-  - 场景装饰物件沿用现有自动编号名字（写入存档，改名会破坏旧档读取）。
-  - 物品表共 304 件，游戏中不再有对全员使用的药品（`inventory_transaction` 测试在隔离资源包里自带全员用药夹具）。
+  - `content_id`：`4719706ff2b50ffc529751376e7ef1d5dba7b2588f626af76c89b6ecad6b9fb6`
+  - `source_id`：`da2c4088225327bdb4f203ff055f1f0d33e2d133d23ebf4a3696ad57a4a346e6`

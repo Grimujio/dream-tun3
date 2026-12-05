@@ -192,6 +192,30 @@
         "shop_spacing": 28,
         "record_spacing": 28
       }
+    },
+    {
+      "key": "weiyan",
+      "id": 9,
+      "world_actor_id": 9,
+      "battle_actor_id": 9,
+      "definition": "characters/weiyan.json",
+      "assets": {
+        "format": "png_frames",
+        "source": "characters/art/weiyan"
+      },
+      "battle": {
+        "hit_kind": 0,
+        "finish_attack_clip": true
+      },
+      "ui": {
+        "glyph_tiles": [
+          1096,
+          1100
+        ],
+        "battle_name_background": 11,
+        "shop_spacing": 32,
+        "record_spacing": 32
+      }
     }
   ]
 }

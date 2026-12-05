@@ -80,6 +80,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         WindowsApplication app(config.content,config.saves,config.load);active=&app;
         const auto prefs=loadGamePreferences(config.saves/gameSettingsFilename);
         app.setBindings(prefs.bindings);
+        app.setGamepadBindings(prefs.gamepad);
         app.setDifficulty(prefs.difficulty);
         app.setVolume(prefs.volume);
         WNDCLASSW cls{};cls.lpfnWndProc=procedure;cls.hInstance=instance;cls.lpszClassName=L"TunshiRefactored";cls.hCursor=LoadCursor(nullptr,IDC_ARROW);

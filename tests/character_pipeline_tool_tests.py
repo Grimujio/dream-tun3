@@ -102,6 +102,90 @@ class CharacterPipelineTests(unittest.TestCase):
                             visible = True
                 self.assertTrue(visible, 'The flare frames carry no visible art')
 
+    def test_character_hit_art_is_baked_true_colour(self):
+        expected = {
+            'liubei': {(182, 0, 0), (255, 0, 0), (255, 146, 36), (255, 255, 36)},
+            'guanyu': {(182, 0, 0), (255, 0, 0), (255, 146, 36), (255, 255, 36)},
+            'zhangfei': {(0, 36, 182), (36, 109, 255), (182, 182, 182), (255, 255, 255)},
+            'kongming': {(0, 36, 182), (36, 109, 255), (182, 182, 182), (255, 255, 255)},
+            'zhaoyun': {(182, 0, 0), (255, 0, 0), (255, 146, 36), (255, 255, 36)},
+            'machao': {(182, 0, 0), (255, 0, 0), (255, 146, 36), (255, 255, 36)},
+            'huangzhong': {(0, 36, 182), (36, 109, 255), (182, 182, 182), (255, 255, 255)},
+        }
+        for directory in sorted((SOURCE / 'characters/art').iterdir()):
+            manifest_path = directory / 'battle/manifest.json'
+            if not manifest_path.is_file():
+                continue
+            with self.subTest(character=directory.name):
+                manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+                self.assertNotIn('palette', manifest['hit'])
+                colors = set()
+                for frame_id, _ticks in manifest['hit']['animation']['frames']:
+                    for part in manifest['frames'][str(frame_id)]['parts']:
+                        with Image.open(directory / part['file']) as image:
+                            self.assertEqual(image.mode, 'RGBA')
+                            pixels = image.convert('RGBA').tobytes()
+                        for offset in range(0, len(pixels), 4):
+                            if pixels[offset + 3]:
+                                colors.add(tuple(pixels[offset:offset + 3]))
+                self.assertTrue(colors)
+                self.assertNotIn((0, 0, 0), colors)
+                if directory.name in expected:
+                    self.assertEqual(colors, expected[directory.name])
+
+    def test_character_hit_art_rejects_palette_and_black_frames(self):
+        manifest = read_source(SOURCE, MANIFEST)
+        spec = copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key'] == 'jiangwei'))
+        selected = (SOURCE / spec['source']).resolve()
+        with tempfile.TemporaryDirectory(prefix='hit-art-') as directory:
+            source = Path(directory) / 'selected'; shutil.copytree(selected, source)
+            manifest_path = source / 'battle/manifest.json'
+            art = json.loads(manifest_path.read_text(encoding='utf-8'))
+            art['hit']['palette'] = [[255, 255, 255]]
+            manifest_path.write_text(json.dumps(art, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'hit/palette: character hit art must be true colour'):
+                authored(source, 'characters/jiangwei')
+
+            del art['hit']['palette']
+            manifest_path.write_text(json.dumps(art, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            frame_id = art['hit']['animation']['frames'][0][0]
+            part = art['frames'][str(frame_id)]['parts'][0]
+            path = source / part['file']
+            Image.new('RGBA', (part['width'], part['height']), (0, 0, 0, 255)).save(path)
+            with self.assertRaisesRegex(ValueError, 'hit frame has no visible non-black colour'):
+                authored(source, 'characters/jiangwei')
+
+            Image.new('P', (part['width'], part['height']), 1).save(path)
+            with self.assertRaisesRegex(ValueError, 'character art must be a true colour PNG'):
+                authored(source, 'characters/jiangwei')
+
+    def test_opaque_source_art_is_normalised_into_the_frame_box(self):
+        manifest = read_source(SOURCE, MANIFEST)
+        spec = copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key'] == 'jiangwei'))
+        selected = (SOURCE / spec['source']).resolve()
+        with tempfile.TemporaryDirectory(prefix='opaque-source-') as directory:
+            source = Path(directory) / 'selected'; shutil.copytree(selected, source)
+            art = json.loads((source / 'battle/manifest.json').read_text(encoding='utf-8'))
+            ko = next(key for key, frame in art['frames'].items() if frame.get('name') == 'ko')
+            part = art['frames'][ko]['parts'][0]
+            width, height = part['width'], part['height']
+            drawing = Image.new('RGB', (width * 4, height * 4), (255, 255, 255))
+            for y in range(height // 2 - 6, height // 2 + 6):
+                for x in range(width // 2 - 12, width // 2 + 12):
+                    drawing.paste((182, 0, 0), (x * 4, y * 4, x * 4 + 4, y * 4 + 4))
+            drawing.save(source / part['file'])
+            prefix = 'characters/jiangwei'
+            files = authored(source, prefix)
+            descriptor = json.loads(files[prefix + '/battle.json'])
+            entry = descriptor['frames'][ko]['parts'][0]
+            self.assertEqual((entry['width'], entry['height']), (width, height))
+            pixels = files[descriptor['pixels']]
+            def pixel(x, y):
+                offset = (entry['offset'] + y * entry['width'] + x) * 4
+                return tuple(pixels[offset:offset + 4])
+            self.assertEqual(pixel(0, 0), (0, 0, 0, 0))
+            self.assertEqual(pixel(width // 2, height // 2), (182, 0, 0, 255))
+
     def test_full_rgba_world_battle_and_alpha_survive_compilation(self):
         manifest = read_source(SOURCE, MANIFEST)
         spec = copy.deepcopy(next(p['assets'] for p in manifest['packages'] if p['key'] == 'jiangwei'))

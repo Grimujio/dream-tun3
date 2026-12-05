@@ -42,6 +42,7 @@ class Driver {
     uint64_t timestamp=0;
     unsigned frames=0;
     tt::Json report=tt::Json::object();
+    tt::GamepadState pad{};
 
     unsigned step(tt::InputActions held={},bool active=true){
         timestamp+=16666667;
@@ -191,6 +192,69 @@ class Driver {
         report["paint_only_checks"]=30;
     }
 
+    void padTap(uint32_t buttons) {
+        pad.buttons = buttons;
+        step();
+        pad.buttons = 0;
+        step();
+    }
+
+    void gamepad() {
+        pad.connected = true;
+        app.setGamepadSource([this] { return pad; });
+        app.setGamepadEnabled(true);
+        // A pad ships unassigned; this check plays the role of the player who
+        // bound the four face actions and both hat directions.
+        tt::GamepadBindings bindings;
+        require(bindings.rebind(tt::KeyAction::Confirm, unsigned(tt::GamepadControl::Button1)),
+                "Pad confirm rebind failed");
+        require(bindings.rebind(tt::KeyAction::Cancel, unsigned(tt::GamepadControl::Button2)),
+                "Pad cancel rebind failed");
+        require(bindings.rebind(tt::KeyAction::Menu, unsigned(tt::GamepadControl::Button3)), "Pad menu rebind failed");
+        require(bindings.rebind(tt::KeyAction::WorldMap, unsigned(tt::GamepadControl::Button4)),
+                "Pad map rebind failed");
+        require(bindings.rebind(tt::KeyAction::North, unsigned(tt::GamepadControl::HatUp)), "Pad north rebind failed");
+        require(bindings.rebind(tt::KeyAction::South, unsigned(tt::GamepadControl::HatDown)),
+                "Pad south rebind failed");
+        app.setGamepadBindings(bindings);
+        advance(60);
+        require(app.titleScreen().attracting(), "Title did not attract before the pad input");
+        padTap(0x1);
+        advance(60);
+        require(app.titleScreen().menuReady(), "Pad confirm did not activate the title menu");
+        pad.hat = 0x4;
+        step();
+        pad.hat = 0;
+        step();
+        require(app.titleScreen().choice == 1, "Pad direction did not move the title selection");
+        pad.hat = 0x1;
+        step();
+        pad.hat = 0;
+        step();
+        require(app.titleScreen().choice == 0, "Pad direction did not move the title selection back");
+        padTap(0x1);
+        wait([&] { return app.session() != nullptr; }, "Pad confirm did not start the game");
+        for(unsigned i = 0; i < 2000; ++i) {
+            pad.buttons = (i % 17 == 0) ? 0x1 : 0;
+            step();
+            if(app.session() && app.session()->freeToMove()) break;
+        }
+        pad.buttons = 0;
+        require(app.session() && app.session()->freeToMove(), "Pad input did not reach normal field control");
+        capture("gamepad-field.ppm");
+        padTap(0x4);
+        require(app.session()->interaction().kind == tt::WorldInteractionKind::Menu, "Pad menu did not open");
+        capture("gamepad-menu.ppm");
+        padTap(0x2);
+        require(app.session()->freeToMove(), "Pad cancel did not close the menu");
+        padTap(0x8);
+        require(app.session()->viewingWorldMap(), "Pad map control did not open the world map");
+        padTap(0x8);
+        require(app.session()->freeToMove(), "Pad map control did not close the world map");
+        app.setGamepadEnabled(false);
+        report["gamepad_title_menu_and_map_verified"] = true;
+    }
+
     void finishLoad(){
         require(app.loading(),"Load was not started asynchronously");
         const auto* prior=app.session();
@@ -271,15 +335,21 @@ class Driver {
     }
 
 public:
-    Driver(const tt::fs::path& resourceRoot,const tt::fs::path& outputRoot,const tt::fs::path& load,
+    Driver(const tt::fs::path& resourceRoot, const tt::fs::path& outputRoot, const tt::fs::path& load,
            const tt::fs::path& saveRoot)
-        :content(resourceRoot),output(outputRoot),saves(saveRoot),app(content,saves,load){step();}
+        : content(resourceRoot), output(outputRoot), saves(saveRoot), app(content, saves, load) {
+        // A controller plugged into the test machine must not steer the checks.
+        app.setGamepadEnabled(false);
+        step();
+    }
 
     tt::Json run(const std::wstring& mode){
         if(mode==L"opening")opening();
         else if(mode==L"startup")startup();
         else if(mode==L"world")world();
         else if(mode==L"records")records();
+        else if(mode == L"gamepad")
+            gamepad();
         else if(mode==L"load")checkpoint();
         else throw std::runtime_error("Unknown application test");
         report["simulation_frames"]=frames;

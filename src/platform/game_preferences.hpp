@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tt/app/keyboard.hpp"
+#include "tt/app/gamepad.hpp"
 #include "tt/rules/combat.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -10,6 +11,7 @@ inline constexpr unsigned defaultAudioVolume = 100;
 
 struct GamePreferences {
     tt::KeyboardBindings bindings;
+    tt::GamepadBindings gamepad;
     tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
     unsigned volume = defaultAudioVolume;
 };

@@ -60,11 +60,12 @@ int main(int argc,char** argv){try{
     tt::Content original(source);tt::OriginalCombatRules baseline(original.combatCatalog());
     verifyProgression(baseline);
     const auto independent=tt::OriginalCharacterCatalog::fromContent(original);
-    check(independent.entries().size()==8,"Unified loader still requires seven table rows");
+    check(independent.entries().size() == 9, "Unified loader still requires seven table rows");
     for(const auto& entry:baseline.characterCatalog().entries())check(tt::Json(independent.at(entry.first).initial)==tt::Json(entry.second.initial),"Declared character rules changed when combat roster metadata was cleared");
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",fixture);
     tt::Content content(root);tt::OriginalCombatRules rules(content.combatCatalog());
-    check(rules.characterCatalog().entries().size()==9&&rules.characterCatalog().at(42).id==42,"Ninth declaration identity missing");
+    check(rules.characterCatalog().entries().size() == 10 && rules.characterCatalog().at(42).id == 42,
+          "Ninth declaration identity missing");
     check(rules.createCharacter(1).strength==baseline.createCharacter(1).strength+1,"Original character edit did not reach creation");
     check(tt::ResourceBundle(content).json("combat_rules.json")==tt::ResourceBundle(original).json("combat_rules.json"),"Native character edit patched shared combat rules");
     for(unsigned level=50;level<=120;++level){

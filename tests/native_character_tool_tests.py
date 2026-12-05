@@ -33,7 +33,7 @@ class NativeCharacterTests(unittest.TestCase):
         return compile_character(source,package,self.documents['skills.json'],self.documents['items.json'],
                                  validate_traits(self.documents))
     def test_all_eight_use_one_named_definition_without_storage_or_source_addresses(self):
-        self.assertEqual(len(self.manifest['packages']),8)
+        self.assertEqual(len(self.manifest['packages']),9)
         for package in self.manifest['packages']:
             self.assertNotIn('storage_row',package)
             source=read_source(self.root,package['definition'])
@@ -78,7 +78,7 @@ class NativeCharacterTests(unittest.TestCase):
         strength=read_source(self.root,'characters/liubei.json')['growth']['stats']['strength']['level_1']
         original=next(row for row in registry['characters'] if row['id']==1)
         self.assertEqual(resources[original['definition_file']]['growth']['stats']['strength']['level_1'],strength+1)
-        self.assertEqual(len(registry['characters']),9)
+        self.assertEqual(len(registry['characters']),len(self.manifest['packages'])+1)
         self.assertEqual((probe['world_actor_id'],probe['battle_actor_id']),(42,42))
         self.assertNotIn('original_combat.json',resources)
     def test_source_rejects_storage_invalid_growth_tactics_and_traits(self):

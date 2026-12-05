@@ -8,8 +8,10 @@
 #include "tt/world/save_slots.hpp"
 #include "../platform/win32_audio.hpp"
 #include "../platform/win32_client_surface.hpp"
+#include "../platform/win32_gamepad.hpp"
 #include "title_screen.hpp"
 #include <chrono>
+#include <functional>
 #include <future>
 
 class WindowsApplication {
@@ -21,6 +23,11 @@ class WindowsApplication {
     Win32ClientSurface surface;
     tt::FramePacer pacer;
     tt::KeyboardBindings keyboard;
+    tt::GamepadBindings gamepadKeys;
+    Win32GamepadInput gamepadDevice;
+    tt::GamepadState previousGamepad{};
+    std::function<tt::GamepadState()> gamepadSource;
+    bool gamepadEnabled = true;
     tt::BattleDifficulty difficulty=tt::BattleDifficulty::Easy;
     std::vector<tt::PlaybackRequest> pending{tt::MusicId::Title};
     bool recordsFromTitle=false,suppressConfirm=false,muted=false;
@@ -34,6 +41,56 @@ class WindowsApplication {
     uint64_t previewRevision=0,previewReadRevision=0;
     bool haveRecordPreviews=false;
     std::optional<bool> requestedStart;
+    // One dispatch path for both devices: the keyboard resolves a key code and
+    // the gamepad resolves a control, then both publish the same key actions.
+    void pressKeyAction(tt::KeyAction action) {
+        using tt::KeyAction;
+        if(action == KeyAction::Mute) {
+            muted = !muted;
+            return;
+        }
+        if(requestedStart || pendingLoad.valid()) return;
+        if(!world) {
+            if(title.attracting()) {
+                if(action == KeyAction::Confirm || action == KeyAction::Menu) title.activateMenu();
+                return;
+            }
+            if(title.transitioning()) return;
+            if(action == KeyAction::North) {
+                title.noteMenuInput();
+                title.choice = 0;
+            } else if(action == KeyAction::South) {
+                title.noteMenuInput();
+                title.choice = 1;
+            } else if(action == KeyAction::Confirm || action == KeyAction::Menu)
+                start(title.choice == 1);
+            else if(action == KeyAction::Cancel)
+                title.resetAttract();
+            return;
+        }
+        if(action == KeyAction::Restart || (world->finished() && action == KeyAction::Confirm)) {
+            start();
+            return;
+        }
+        if(world->canSave()) {
+            if(action == KeyAction::Save) {
+                world->openRecords(tt::RecordAction::Save);
+                recordIO();
+            } else if(action == KeyAction::Load) {
+                world->openRecords(tt::RecordAction::Load);
+                recordIO();
+            }
+        }
+    }
+    // Discrete edges reach the title menu and the hotkeys; the held mask feeds
+    // the frame input the domain samples.
+    tt::InputActions pollGamepad(bool enabled) {
+        if(!gamepadEnabled || !enabled) return {};
+        const auto state = gamepadSource ? gamepadSource() : gamepadDevice.poll(currentWindow);
+        for(const auto action : gamepadKeys.pressed(state, previousGamepad)) pressKeyAction(action);
+        previousGamepad = state;
+        return gamepadKeys.actions(state);
+    }
     void collect(){if(world){auto requests=world->drainAudio();pending.insert(pending.end(),requests.begin(),requests.end());}}
     void prepareRecordPreviews(){
         if(preparedPreviews.valid())return;
@@ -144,27 +201,23 @@ public:
     std::vector<uint32_t> render(){return loading()?std::vector<uint32_t>(320*224,0):world?world->render():title.render();}
     const tt::KeyboardBindings& bindings() const {return keyboard;}
     void setBindings(const tt::KeyboardBindings& bindings){keyboard=bindings;}
+    const tt::GamepadBindings& gamepadBindings() const { return gamepadKeys; }
+    void setGamepadBindings(const tt::GamepadBindings& bindings) { gamepadKeys = bindings; }
+    void setGamepadEnabled(bool enabled) { gamepadEnabled = enabled; }
+    void setGamepadSource(std::function<tt::GamepadState()> source) { gamepadSource = std::move(source); }
     tt::BattleDifficulty battleDifficulty() const {return difficulty;}
     void setDifficulty(tt::BattleDifficulty mode){difficulty=mode;if(world)world->setBattleDifficulty(mode);}
     unsigned audioVolume() const {return audio.volume();}
     void setVolume(unsigned percent){audio.setVolume(percent);}
     void key(unsigned code){
         using tt::KeyAction;
-        if(keyboard.matches(KeyAction::Mute,code)){muted=!muted;return;}
-        if(requestedStart||pendingLoad.valid())return;
-        if(!world){
-            if(title.attracting()){if(keyboard.titleConfirm(code))title.activateMenu();return;}
-            if(title.transitioning())return;
-            if(keyboard.matches(KeyAction::North,code)){title.noteMenuInput();title.choice=0;}
-            else if(keyboard.matches(KeyAction::South,code)){title.noteMenuInput();title.choice=1;}
-            else if(keyboard.titleConfirm(code))start(title.choice==1);
-            else if(keyboard.matches(KeyAction::Cancel,code))title.resetAttract();
-        }else if(keyboard.matches(KeyAction::Restart,code)
-                 ||(world->finished()&&keyboard.matches(KeyAction::Confirm,code)))start();
-        else if(world->canSave()){
-            if(keyboard.matches(KeyAction::Save,code)){world->openRecords(tt::RecordAction::Save);recordIO();}
-            else if(keyboard.matches(KeyAction::Load,code)){world->openRecords(tt::RecordAction::Load);recordIO();}
-        }
+        for(unsigned index = 0; index < unsigned(KeyAction::Count); ++index)
+            if(keyboard.matches(KeyAction(index), code)) {
+                pressKeyAction(KeyAction(index));
+                return;
+            }
+        // The unassigned space bar still confirms on the title screen.
+        if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
     }
     void click(int x,int y,int width,int height){
         if(world||requestedStart||!clientToGame(x,y,width,height))return;
@@ -188,6 +241,7 @@ public:
             audio.pump(pending,false,muted,false);
             return 0;
         }
+        held |= pollGamepad(enabled);
         const unsigned count=pacer.due(timestamp,enabled);
         if(suppressConfirm){
             if(!held.any(tt::battleConfirmActions))suppressConfirm=false;
