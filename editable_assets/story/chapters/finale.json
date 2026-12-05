@@ -119,6 +119,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC49"
@@ -214,6 +227,14 @@
                 9,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
+                9,
+                0
+              ]
             }
           ],
           "participants": [
@@ -243,6 +264,14 @@
               "actor": "客人",
               "position": [
                 5,
+                5,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 5,
                 4
               ]
@@ -316,6 +345,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 10,
                 0
               ]
@@ -433,6 +470,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                12,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 12,
                 0
               ]
@@ -576,6 +621,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                320,
+                192,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC09"
@@ -643,6 +701,14 @@
                 6,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
+                6,
+                0
+              ]
             }
           ]
         },
@@ -661,6 +727,14 @@
               "actor": "客人",
               "position": [
                 7,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 10,
                 0
               ]
@@ -741,6 +815,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                5,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 5,
                 4
               ]
@@ -905,6 +987,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC27"
@@ -1002,6 +1097,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 9,
                 0
               ]
@@ -1141,6 +1244,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                8,
+                0
+              ]
             }
           ],
           "participants": [
@@ -1162,7 +1273,10 @@
         {
           "name": "步骤023",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -1315,6 +1429,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC43"
@@ -1423,6 +1550,14 @@
                 9,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
+                9,
+                0
+              ]
             }
           ],
           "participants": [
@@ -1506,6 +1641,14 @@
                 160,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                192,
+                160,
+                4
+              ]
             }
           ]
         },
@@ -1561,6 +1704,14 @@
                 176,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                192,
+                176,
+                4
+              ]
             }
           ]
         },
@@ -1579,6 +1730,14 @@
               "actor": "场景人物1",
               "position": [
                 160,
+                192,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                192,
                 192,
                 4
               ]
@@ -1837,6 +1996,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                272,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ],
           "participants": [
@@ -1979,6 +2151,14 @@
                 2,
                 12
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                13,
+                2,
+                12
+              ]
             }
           ]
         },
@@ -2069,6 +2249,14 @@
               "actor": "领队",
               "position": [
                 7,
+                4,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 4,
                 4
               ]
@@ -2215,6 +2403,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC27"
@@ -2310,6 +2511,14 @@
                 9,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
+                9,
+                0
+              ]
             }
           ],
           "participants": [
@@ -2393,6 +2602,14 @@
                 -64,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                192,
+                -64,
+                0
+              ]
             }
           ]
         },
@@ -2429,6 +2646,14 @@
               "actor": "客人",
               "position": [
                 160,
+                192,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                192,
                 192,
                 4
               ]
@@ -2542,6 +2767,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                8,
+                0
+              ]
             }
           ],
           "participants": [
@@ -2563,7 +2796,10 @@
         {
           "name": "步骤031",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2632,7 +2868,10 @@
         {
           "name": "步骤006",
           "op": "walk_leader",
-          "position": [4, 7],
+          "position": [
+            4,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2736,6 +2975,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                224,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ],
           "participants": [
@@ -2811,6 +3063,14 @@
                 7,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
+                7,
+                0
+              ]
             }
           ],
           "participants": [
@@ -2883,6 +3143,14 @@
                 5,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                5,
+                0
+              ]
             }
           ]
         },
@@ -2944,6 +3212,14 @@
               "actor": "同伴7",
               "position": [
                 6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 6,
                 0
               ]
@@ -3037,6 +3313,14 @@
                 5,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                5,
+                4
+              ]
             }
           ],
           "participants": [
@@ -3115,7 +3399,10 @@
         {
           "name": "步骤007",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3221,6 +3508,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                192,
+                128,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC30"
@@ -3307,6 +3607,14 @@
                 6,
                 8
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                6,
+                8
+              ]
             }
           ],
           "participants": [
@@ -3336,6 +3644,14 @@
               "actor": "客人",
               "position": [
                 2,
+                4,
+                12
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                3,
                 4,
                 12
               ]
@@ -3483,6 +3799,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                128,
+                224,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ],
           "participants": [
@@ -3573,6 +3902,14 @@
               "actor": "同伴7",
               "position": [
                 4,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
                 7,
                 4
               ]
@@ -4008,8 +4345,13 @@
         },
         {
           "speaker_id": 1,
-          "end_event": 0,
+          "end_event": 255,
           "text": "刘备：哈哈哈～\n这些日子以来，真是辛苦大家了！\n我已设好酒宴，今天，咱们就不醉不归，哈哈哈～"
+        },
+        {
+          "speaker_id": 9,
+          "end_event": 0,
+          "text": "魏延：太平来之不易，末将愿守住这太平。"
         }
       ],
       "variants": [

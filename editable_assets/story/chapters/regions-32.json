@@ -159,7 +159,10 @@
         {
           "name": "步骤008",
           "op": "walk_leader",
-          "position": [4, 4],
+          "position": [
+            4,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -257,6 +260,19 @@
               ],
               "facing": 0,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                128,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -310,6 +326,14 @@
               "actor": "同伴6",
               "position": [
                 5,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 5,
                 0
               ]
@@ -478,6 +502,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                96,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -580,6 +617,14 @@
                 3,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                9,
+                3,
+                4
+              ]
             }
           ]
         },
@@ -641,6 +686,14 @@
               "actor": "同伴7",
               "position": [
                 8,
+                5,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                9,
                 5,
                 4
               ]
@@ -1882,7 +1935,10 @@
         {
           "name": "步骤006",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2546,7 +2602,10 @@
         {
           "name": "步骤006",
           "op": "walk_leader",
-          "position": [4, 4],
+          "position": [
+            4,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2650,6 +2709,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                128,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -2714,6 +2786,14 @@
                 5,
                 12
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                4,
+                5,
+                12
+              ]
             }
           ]
         },
@@ -2770,6 +2850,14 @@
               "actor": "客人",
               "position": [
                 6,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 5,
                 0
               ]
@@ -3102,6 +3190,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                416,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -3168,6 +3269,14 @@
               "actor": "同伴7",
               "position": [
                 6,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 9,
                 0
               ]
@@ -3265,6 +3374,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                8,
+                0
+              ]
             }
           ]
         },
@@ -3275,7 +3392,10 @@
         {
           "name": "步骤064",
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3879,6 +3999,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                384,
+                288,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC49"
@@ -3912,6 +4045,14 @@
               "actor": "客人",
               "position": [
                 5,
+                8,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 8,
                 0
               ]
@@ -3976,6 +4117,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                9,
+                8
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 9,
                 8
               ]
@@ -4055,6 +4204,14 @@
                 11,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                11,
+                0
+              ]
             }
           ]
         },
@@ -4121,6 +4278,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                11,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 11,
                 0
               ]
@@ -4743,8 +4908,13 @@
         },
         {
           "speaker_id": 1,
-          "end_event": 0,
+          "end_event": 255,
           "text": "刘备：嗯！"
+        },
+        {
+          "speaker_id": 9,
+          "end_event": 0,
+          "text": "魏延：众将同心，此战必胜！"
         }
       ]
     },

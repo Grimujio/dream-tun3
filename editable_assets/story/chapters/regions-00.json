@@ -2842,6 +2842,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC28"
@@ -2928,6 +2941,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 9,
                 0
               ]
@@ -4893,6 +4914,51 @@
           "actor": "场景人物1"
         },
         {
+          "name": "步骤095",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤096",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC29"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤097",
+          "op": "recruit_character",
+          "character": "魏延",
+          "inherit_leader": false
+        },
+        {
+          "name": "步骤098",
+          "op": "set_formation",
+          "members": [
+            "魏延",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
           "name": "步骤006",
           "op": "music",
           "track": "music_000"
@@ -4904,7 +4970,7 @@
         {
           "name": "步骤008",
           "op": "dialogue",
-          "dialogue": "对白095"
+          "dialogue": "对白魏延挑战"
         },
         {
           "name": "步骤009",
@@ -4915,9 +4981,17 @@
           "effect": "cycle"
         },
         {
+          "name": "步骤099",
+          "op": "battle",
+          "battle": "battles_009",
+          "defeat_after": 240,
+          "victory": "步骤010",
+          "defeat": "步骤010"
+        },
+        {
           "name": "步骤010",
           "op": "dialogue",
-          "dialogue": "对白096"
+          "dialogue": "对白魏延败阵"
         },
         {
           "name": "步骤011",
@@ -4929,6 +5003,92 @@
         },
         {
           "name": "步骤012",
+          "op": "restore_formation"
+        },
+        {
+          "name": "步骤100",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                160,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                192,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [
+                224,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC29"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤101",
+          "op": "dialogue",
+          "dialogue": "对白095"
+        },
+        {
+          "name": "步骤102",
+          "op": "dialogue",
+          "dialogue": "对白096"
+        },
+        {
+          "name": "步骤103",
           "op": "dialogue",
           "dialogue": "对白097"
         },
@@ -4950,11 +5110,25 @@
           "name": "步骤016",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_009"
+          "battle": "battles_009",
+          "defeat_after": 240,
+          "victory": "步骤017",
+          "defeat": "步骤017"
         },
         {
           "name": "步骤017",
           "op": "fade_in"
+        },
+        {
+          "name": "步骤104",
+          "op": "dialogue",
+          "dialogue": "对白魏延入队"
+        },
+        {
+          "name": "步骤105",
+          "op": "recruit_character",
+          "character": "魏延",
+          "inherit_leader": false
         },
         {
           "name": "步骤018",
@@ -5789,9 +5963,22 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
-                "npc": "NPC13"
+                "npc": "NPC43"
               },
               "position": [
                 192,
@@ -6391,6 +6578,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "客人",
               "reference": {
                 "npc": "NPC43"
@@ -6477,6 +6677,14 @@
               "actor": "同伴7",
               "position": [
                 7,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 9,
                 0
               ]
@@ -6592,6 +6800,14 @@
               "actor": "同伴7",
               "position": [
                 5,
+                8,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 8,
                 0
               ]
@@ -14095,6 +14311,72 @@
         }
       ]
     },
+    "对白魏延挑战": [
+      {
+        "speaker": "魏延",
+        "text": "张济！新野百姓岂容你久据？\n今日魏文长独来会你，快出来受死！"
+      },
+      {
+        "speaker": null,
+        "text": "张济：无名小卒，也敢闯本将营寨？\n我倒要看看你有多少斤两！"
+      },
+      {
+        "speaker": "魏延",
+        "text": "少废话！看刀！"
+      }
+    ],
+    "对白魏延败阵": [
+      {
+        "speaker": null,
+        "text": "张济：哈哈哈！就凭你，也敢说夺回新野？"
+      },
+      {
+        "speaker": "魏延",
+        "text": "可恨……只差一线……"
+      },
+      {
+        "speaker": "刘备",
+        "text": "住手！文长不可再战！"
+      },
+      {
+        "speaker": "张飞",
+        "text": "好你个张济，竟敢伤我兄弟！\n俺老张今日便教你认认刘家军！"
+      },
+      {
+        "speaker": "关羽",
+        "text": "先救魏延。张济，交给我们。"
+      },
+      {
+        "speaker": "赵云",
+        "text": "玄德公已到，魏壮士且退后休息。"
+      }
+    ],
+    "对白魏延入队": [
+      {
+        "speaker": "魏延",
+        "text": "若非玄德公相救，魏延今日必死。\n愿随主公讨贼，纵肝脑涂地，亦不敢辞！"
+      },
+      {
+        "speaker": "刘备",
+        "text": "文长武艺不凡，只是切莫再孤身犯险。"
+      },
+      {
+        "speaker": "关羽",
+        "text": "知耻而后勇，便是我辈袍泽。"
+      },
+      {
+        "speaker": "张飞",
+        "text": "哈哈，好汉子！回营再与我比过！"
+      },
+      {
+        "speaker": "赵云",
+        "text": "有魏壮士相助，新野当更加稳固。"
+      },
+      {
+        "speaker": "魏延",
+        "text": "魏延领命！"
+      }
+    ],
     "对白096": {
       "segments": [
         {

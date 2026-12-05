@@ -285,8 +285,11 @@ class Driver {
             tap(tt::InputAction::Confirm);
             require(tt::fs::exists(saves/("slot"+std::to_string(index+1)+".json")),"Save did not use selected slot");
             const auto& preview=menu().recordPreviews[index];
-            require(preview.valid&&preview.frames==app.session()->observe().at("frame")&&
-                    preview.party==app.session()->party().snapshot().formation,"Slot preview did not update");
+            require(preview.valid && preview.frames == app.session()->observe().at("frame") &&
+                        preview.party == tt::recordPreview(app.session()->observe().at("frame"),
+                                                           app.session()->party().snapshot().formation)
+                                             .party,
+                    "Slot preview did not update");
             app.key(VK_F9);
             for(unsigned i=0;i<index;++i)tap(tt::InputAction::South);
             before=now();

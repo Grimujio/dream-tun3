@@ -627,7 +627,10 @@
         {
           "name": "步骤007",
           "op": "walk_leader",
-          "position": [4, 4],
+          "position": [
+            4,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -712,6 +715,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                128,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -757,6 +773,14 @@
               "actor": "同伴5",
               "position": [
                 5,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 5,
                 0
               ]
@@ -884,6 +908,14 @@
               "actor": "同伴6",
               "position": [
                 4,
+                8,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
                 8,
                 0
               ]
@@ -1342,7 +1374,10 @@
         {
           "name": "步骤006",
           "op": "walk_leader",
-          "position": [5, 5],
+          "position": [
+            5,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -1440,6 +1475,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                192,
+                160,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -1496,6 +1544,14 @@
                 5,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                3,
+                5,
+                0
+              ]
             }
           ]
         },
@@ -1541,6 +1597,14 @@
                 4,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                4,
+                0
+              ]
             }
           ]
         },
@@ -1569,6 +1633,14 @@
               "actor": "同伴4",
               "position": [
                 5,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 5,
                 0
               ]
@@ -1630,6 +1702,14 @@
               "actor": "同伴6",
               "position": [
                 5,
+                5,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 5,
                 0
               ]

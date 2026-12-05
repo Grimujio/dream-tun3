@@ -28,7 +28,8 @@ void BattleSession::begin(const BattleRequest& request,const PartyRoster& party,
     const auto stamp=party.encode();
     // Validate rule/content identities against this session before preparing art
     // or allowing any mutable runtime state to change.
-    PartyRoster validated(engine.rules);validated.decode(stamp);
+    PartyRoster validated(engine.rules, party.formationCapacity());
+    validated.decode(stamp);
     std::array<CharacterId,PartyRoster::activeCapacity> selected{};
     if(request.seats)selected=*request.seats;
     else std::copy_n(party.snapshot().formation.begin(),selected.size(),selected.begin());
@@ -46,6 +47,7 @@ void BattleSession::begin(const BattleRequest& request,const PartyRoster& party,
     const unsigned count=setup.clock.allyCount;
     std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].enemyId);
     engine.beginPrepared(std::move(setup),seed);
+    if(request.scriptedDefeatAfter) engine.scriptDefeatAfter(*request.scriptedDefeatAfter);
     if(inventory)engine.bindInventory(*inventory);
     this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
     participants=bindings;participantCount=count;partyAtStart=stamp;pending=true;
@@ -56,7 +58,8 @@ void BattleSession::beginPrepared(const PartyRoster& party,const BattlePrepared&
     if(!setup.clock.allyCount||setup.clock.allyCount>4||setup.clock.enemyCount>4)
         throw std::runtime_error("Invalid prepared battle slot count");
     const auto stamp=party.encode();
-    PartyRoster validated(engine.rules);validated.decode(stamp);
+    PartyRoster validated(engine.rules, party.formationCapacity());
+    validated.decode(stamp);
     std::set<CharacterId> used;
     std::array<CharacterId,4> bindings{};
     for(unsigned slot=0;slot<setup.clock.allyCount;++slot){

@@ -46,8 +46,13 @@ void PartyRoster::decode(const Json& document){
     }
     candidate.rear=identities(document.at("rear"));
     const auto& formation=document.at("formation");
-    if(!formation.is_array() || formation.size()!=formationCapacity)throw std::runtime_error("Party save formation capacity mismatch");
-    for(size_t slot=0;slot<formationCapacity;++slot)candidate.formation[slot]=unsigned(bounded(formation[slot],255));
+    if(!formation.is_array() || formation.size() > capacity)
+        throw std::runtime_error("Party save formation capacity mismatch");
+    // The ordered formation is a prefix: omitted trailing seats are empty.
+    // This keeps one tolerant decode path for older, shorter formations.
+    candidate.formation.assign(capacity, 0);
+    for(size_t slot = 0; slot < formation.size(); ++slot)
+        candidate.formation[slot] = unsigned(bounded(formation[slot], 255));
     restore(std::move(candidate));
 }
 void PartyRoster::saveFile(const fs::path& file) const {

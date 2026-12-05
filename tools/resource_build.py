@@ -101,6 +101,7 @@ def compile_story_project(source, files, documents, chapter=None):
     from event_rewards import validate_rewards
     from mainline_compiler import compile_mainline
     from campaign_compiler import compile_campaign, compile_namespace
+    from event_operations import declared_party_capacity
     from map_triggers import compile_map_triggers
 
     project = load_chapters(source)
@@ -124,7 +125,8 @@ def compile_story_project(source, files, documents, chapter=None):
         else:
             graph = {'nodes': {}, 'dialogues': {}}
             compile_namespace(source, project, namespace, graph, files, glyphs,
-                              lambda event, value: linker.target(package, event, value), selected)
+                              lambda event, value: linker.target(package, event, value), selected,
+                              party_capacity=declared_party_capacity(project.entry))
         from event_contract import validate_event_node
         for key, node in graph['nodes'].items():
             validate_event_node(node, f'{path}/{key}')

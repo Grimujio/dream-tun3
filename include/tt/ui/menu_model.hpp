@@ -29,11 +29,11 @@ struct MenuActor {
 struct MenuPresentation {
     MenuState state;
     uint32_t gold=0,frame=0;
-    std::array<MenuActor,8> actors;
+    std::vector<MenuActor> actors;
     std::vector<InventoryEntryView> bagEntries;
     InventoryEntryView selectedEntry;
     bool selectedItemGroup=false,selectedTacticGroup=false;
     std::vector<KeyItemView> keyItems;
-    std::array<std::array<uint8_t,8>,3> recordActors{};
+    std::array<std::array<uint8_t, PartyRoster::recordPreviewCapacity>, 3> recordActors{};
 };
 }

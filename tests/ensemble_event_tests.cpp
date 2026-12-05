@@ -95,7 +95,7 @@ tt::Json stationary(const tt::SceneActors& actors){
 void endpoint(const tt::WorldSession& w,const std::string& name,int x,int y){const auto& at=w.sceneActors().actor("演出任务/actors/"+name).position;check(at.x==x&&at.y==y,"Wrong named endpoint: "+name);}
 void formationBackupCases(const tt::Content& content,const tt::Json& actions){
     using Access=EnsembleFixture;
-    const tt::Json alternate={2,1,42,0,8,0,0,0},third={8,2,0,0,1,0,42,0};
+    const tt::Json alternate = { 2, 1, 42, 0, 8, 0, 0, 0, 0 }, third = { 8, 2, 0, 0, 1, 0, 42, 0, 0 };
     auto session=Access::session(content);auto& world=*session;
     const auto before=Access::transaction(world);rejects([&]{Access::restoreFormation(world);});
     check(Access::transaction(world)==before,"Empty backup restoration changed the world");
@@ -111,7 +111,9 @@ void formationBackupCases(const tt::Content& content,const tt::Json& actions){
     Access::release(*loaded);
 }
 void formationContextCases(const tt::Content& content,const tt::Json& actions,const tt::fs::path& output){
-    using Access=EnsembleFixture;const tt::Json alternate={2,1,42,0,8,0,0,0};tt::Json results=tt::Json::array();
+    using Access = EnsembleFixture;
+    const tt::Json alternate = { 2, 1, 42, 0, 8, 0, 0, 0, 0 };
+    tt::Json results = tt::Json::array();
     for(const std::string context:{"cast","grid","pixel","leader-walk","ordinary-walk","camera","reaction","prepared-scene","battle"}){
         auto session=Access::session(content);auto& w=*session;Access::rememberFormation(w);
         if(context=="cast")Access::cast(w,actions);
@@ -123,7 +125,13 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
         else if(context=="camera"){Access::action(w,{{"op","pan_camera"},{"x",1},{"y",1},{"speed",2},{"asynchronous",true},{"policy","start"}});check(!w.canSave(),"Queued camera pan allowed a save");}
         else if(context=="reaction"){Access::react(w,{{"effect","pulse"},{"targets",tt::Json::array({{{"actor","fixture.guest"},{"lifetime","layout"},{"reference",{{"kind","npc"},{"id",27}}}}})}});check(!w.canSave(),"Queued reaction allowed a save");}
         else if(context=="prepared-scene")Access::action(w,{{"op","prepare_scene"},{"map",512},{"visual",512}});
-        else{Access::action(w,{{"op","prepare_scene"},{"map",512},{"visual",512}});Access::action(w,{{"op","commit_scene"}});Access::setFormation(w,{1,2,3,42,0,0,0,0});Access::action(w,{{"op","battle"},{"value",0}});check(w.battling(),"Context battle did not start");}
+        else {
+            Access::action(w, { { "op", "prepare_scene" }, { "map", 512 }, { "visual", 512 } });
+            Access::action(w, { { "op", "commit_scene" } });
+            Access::setFormation(w, { 1, 2, 3, 42, 0, 0, 0, 0, 0 });
+            Access::action(w, { { "op", "battle" }, { "value", 0 } });
+            check(w.battling(), "Context battle did not start");
+        }
         const auto before=Access::transaction(w);const auto pixels=w.render();
         for(bool restore:{false,true}){rejects([&]{if(restore)Access::restoreFormation(w);else Access::setFormation(w,alternate);});check(Access::transaction(w)==before&&w.render()==pixels,"Formation refusal changed state or pixels in "+context);}
         unsigned frames=0;
@@ -145,7 +153,7 @@ void formationContextCases(const tt::Content& content,const tt::Json& actions,co
 void menuPartyCases(const tt::Content& content){
     using Access=EnsembleFixture;
     auto session=Access::session(content);auto& world=*session;
-    Access::setFormation(world,{1,2,0,0,8,42,0,0});
+    Access::setFormation(world, { 1, 2, 0, 0, 8, 42, 0, 0, 0 });
     const auto rejected=world.party().encode(),sceneBefore=world.sceneActors().encode();
     const auto& roles=content.storyEvents().at("party_roles");
     auto seatActor=[&](size_t seat){
@@ -159,17 +167,30 @@ void menuPartyCases(const tt::Content& content){
     Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().encode()==rejected&&world.sceneActors().encode()==sceneBefore,"Empty formation slot was accepted");
     Access::menuKey(world,tt::InputAction::North);Access::menuKey(world,tt::InputAction::North);
-    Access::menuKey(world,tt::InputAction::Confirm);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
-    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{2,1,0,0,8,42,0,0}
-          &&seatActor(0)==2&&seatActor(1)==1,"Formal party exchange did not update roster and scene seats");
+    Access::menuKey(world, tt::InputAction::Confirm);
+    Access::menuKey(world, tt::InputAction::South);
+    Access::menuKey(world, tt::InputAction::Confirm);
+    check(world.party().snapshot().formation == tt::PartyFormation{ 2, 1, 0, 0, 8, 42, 0, 0, 0 } && seatActor(0) == 2 &&
+              seatActor(1) == 1,
+          "Formal party exchange did not update roster and scene seats");
     Access::menuKey(world,tt::InputAction::Confirm);
     Access::menuKey(world,tt::InputAction::Confirm);
     check(world.party().isRear(2)&&!world.party().isRear(1),"Formation confirmation did not toggle rear rank");
     Access::menuKey(world,tt::InputAction::Cancel);Access::menuKey(world,tt::InputAction::North);Access::menuKey(world,tt::InputAction::Confirm);
     check(world.fieldInteraction().menuState().page==tt::MenuPage::Reserve,"Party menu did not open the reserve page");
-    Access::menuKey(world,tt::InputAction::Confirm);Access::menuKey(world,tt::InputAction::South);Access::menuKey(world,tt::InputAction::Confirm);
-    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{42,1,0,0,8,2,0,0}
-          &&seatActor(0)==42&&seatActor(5)==2,"Reserve exchange did not update roster and scene seats");
+    check(world.render().size() == 320 * 224, "Expanded reserve menu could not render");
+    Access::menuKey(world, tt::InputAction::Confirm);
+    Access::menuKey(world, tt::InputAction::East);
+    Access::menuKey(world, tt::InputAction::South);
+    Access::menuKey(world, tt::InputAction::Confirm);
+    check(world.party().snapshot().formation == tt::PartyFormation{ 42, 1, 0, 0, 8, 2, 0, 0, 0 } &&
+              seatActor(0) == 42 && seatActor(5) == 2,
+          "Reserve exchange did not update roster and scene seats");
+    Access::menuKey(world, tt::InputAction::East);
+    Access::menuKey(world, tt::InputAction::East);
+    check(world.fieldInteraction().menuState().row == 8,
+          "Reserve menu did not expose the additional third-column slot");
+    check(world.render().size() == 320 * 224, "Third-column reserve slot could not render");
     Access::menuKey(world,tt::InputAction::Cancel);Access::menuKey(world,tt::InputAction::Cancel);
     check(!world.fieldInteraction().active()&&world.canSave(),"Party menu did not close to a stable field");
 }
@@ -284,7 +305,7 @@ int main(int argc,char** argv){try{
     rejectUnchanged([&]{EnsembleFixture::edit(world,{{"targets",tt::Json::array({{{"actor",companion},{"pose",12}},{{"actor","unplaced"},{"pose",12}}})}});});
     rejectUnchanged([&]{EnsembleFixture::react(world,{{"effect","pulse"},{"targets",invalidTargets}});});
     rejectUnchanged([&]{EnsembleFixture::react(world,{{"effect",3},{"targets",tt::Json::array({{{"actor",companion}}})}});});
-    const tt::Json alternate={2,1,42,0,8,0,0,0};
+    const tt::Json alternate = { 2, 1, 42, 0, 8, 0, 0, 0, 0 };
     EnsembleFixture::rememberFormation(world);
     rejects([&]{EnsembleFixture::setFormation(world,alternate);});
     rejects([&]{EnsembleFixture::restoreFormation(world);});
@@ -357,12 +378,18 @@ int main(int argc,char** argv){try{
     check(restored->party().encode()==party&&restored->sceneActors().encode()==base,
           "Formation backup taken during cast did not restore the original projection after load");
     EnsembleFixture::restoreFormation(world);
-    EnsembleFixture::action(*restored,{{"op","assemble_formation"},{"members",{42,3,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
+    EnsembleFixture::action(*restored, { { "op", "assemble_formation" },
+                                         { "members", { 42, 3, 0, 0, 0, 0, 0, 0, 0 } },
+                                         { "retain", tt::Json::array() } });
     const auto enlisted=restored->party().encode();
-    check(restored->party().inParty(3)&&enlisted.at("formation")==tt::Json::array({42,3,0,0,0,0,0,0})&&
-          enlisted.at("records")==party.at("records")&&enlisted.at("rear")==party.at("rear"),
+    check(restored->party().inParty(3) && enlisted.at("formation") == tt::Json::array({ 42, 3, 0, 0, 0, 0, 0, 0, 0 }) &&
+              enlisted.at("records") == party.at("records") && enlisted.at("rear") == party.at("rear"),
           "Assembled team order did not enlist an existing protagonist without replacing records");
-    rejects([&]{EnsembleFixture::action(*restored,{{"op","assemble_formation"},{"members",{42,42,0,0,0,0,0,0}},{"retain",tt::Json::array()}});});
+    rejects([&] {
+        EnsembleFixture::action(*restored, { { "op", "assemble_formation" },
+                                             { "members", { 42, 42, 0, 0, 0, 0, 0, 0, 0 } },
+                                             { "retain", tt::Json::array() } });
+    });
     check(restored->party().encode()==enlisted,"Rejected assembled team order changed the roster");
     check(!stable.at("field").contains("pending_battle"),"Checkpoint retained obsolete battle selection");
     world.startEvent({"演出任务/转场清理/出场",0});

@@ -178,7 +178,7 @@ private:
     Campaign campaign;
     Json battleOutcomes=Json::object();
     Scene scene;
-    std::array<CharacterId,PartyRoster::formationCapacity> rememberedFormation{};
+    PartyFormation rememberedFormation;
     struct PreparedScene {unsigned map,visual;Scene scene;};
     std::optional<PreparedScene> preparedScene;
     MapTerrain terrain;
@@ -275,7 +275,7 @@ private:
     void recruitForEvent(CharacterId id,bool inheritLeader=false);
     void assembleEventFormation(const Json& members,const Json& retained);
     enum class BattlePartySource {Party, Backup};
-    void beginBattle(uint16_t argument,BattlePartySource source);
+    void beginBattle(uint16_t argument, BattlePartySource source, std::optional<unsigned> scriptedDefeatAfter = {});
     void settleBattle(BattleExit exit=BattleExit::Field);
     void battleStep(const InputFrame& input);
     unsigned formalSprite(size_t slot) const;

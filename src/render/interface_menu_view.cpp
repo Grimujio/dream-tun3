@@ -41,9 +41,33 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     for(const auto& presentation:assets->characterResources->presentations()){
         const auto& ui=presentation.at("ui");for(unsigned i=0;i<2;++i)v.glyph(ui.at("name_glyphs").at(i),ui.at("glyph_tiles").at(i));
     }
-    struct Portrait {const SpriteBank* images;int x,y;};std::vector<Portrait> portraits;
-    auto portrait=[&](unsigned id,int x,int y){if(const auto* images=imagesForWorld(id))portraits.push_back({images,x*8,y*8});};
-    auto finish=[&]{auto out=v.render();for(const auto& p:portraits)characterSprite(out,*p.images,"menu",p.x,p.y);return out;};
+    struct Portrait {
+        const SpriteBank* images;
+        int x, y;
+        const char* frame;
+    };
+    std::vector<Portrait> portraits;
+    auto portrait = [&](unsigned id, int x, int y, const char* frame = "menu") {
+        if(const auto* images = imagesForWorld(id)) portraits.push_back({ images, x * 8, y * 8, frame });
+    };
+    auto partyLayout = [&](unsigned capacity) {
+        const unsigned reserveCount =
+            capacity > PartyRoster::activeCapacity ? capacity - PartyRoster::activeCapacity : 0;
+        const unsigned columns = 1 + (reserveCount + PartyRoster::activeCapacity - 1) / PartyRoster::activeCapacity;
+        std::vector<std::pair<unsigned, unsigned>> result;
+        unsigned x = 0;
+        for(unsigned column = 0; column < columns; ++column) {
+            const unsigned width = 32 / columns + (column < 32 % columns ? 1 : 0);
+            result.emplace_back(x, width);
+            x += width;
+        }
+        return result;
+    };
+    auto finish = [&] {
+        auto out = v.render();
+        for(const auto& p : portraits) characterSprite(out, *p.images, p.frame, p.x, p.y);
+        return out;
+    };
     auto summary=[&](size_t seat,int x,int y){
         const auto& character=presentation.actors[seat];
         if(!character.present)return;
@@ -114,15 +138,37 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
         if(menu.action==1&&(menu.stage!=MenuStage::Overview)){v.clear(8,2,6,6);v.frame(7,1,7,7);unsigned row=0;for(unsigned i=0;i<4;++i){if(presentation.actors[i].present&&i!=actorSeat){v.map(uiForWorld(presentation.actors[i].sprite).at("name_map"),4,2,8,2+row*2);++row;}}if(menu.stage==MenuStage::Transfer){arrowX=48;arrowY=16+int(menu.recipient)*16;}}
     }else if(menu.page==MenuPage::Keys){v.frame(1,1,29,25);v.map(a.at("key_map"),28,24,2,2);for(const auto& item:presentation.keyItems)if(!item.empty()&&item.id<10)v.text(definitions.at("key_names").at(item.id),0x200+item.position*16);showArrow=false;}
     else if(menu.page==MenuPage::Reserve){
-        root();for(auto& p:portraits)p.x-=96;auto saved=v.front;v.front={};
-        for(unsigned y=0;y<26;++y)for(unsigned x=0;x<=18;++x)v.front[y*32+x]=saved[y*32+x+12];
-        for(unsigned i=0;i<4;++i){
-            const auto& reserve=presentation.actors[i+4];if(!reserve.present)break;
-            portrait(reserve.sprite,20,2+i*6);v.map(uiForWorld(reserve.sprite).at("name_map"),4,2,26,2+i*6);
-            v.map(a.at("status"),7,3,26,4+i*6);
-            v.small(reserve.level,3,30,4+i*6);v.small(reserve.maxHp,3,30,5+i*6);v.small(reserve.maxMp,3,30,6+i*6);
+        const unsigned capacity = unsigned(presentation.actors.size());
+        const auto layout = partyLayout(capacity);
+        for(const auto& [x, width] : layout) v.frame(int(x), 1, width, 26);
+        for(unsigned slot = 0; slot < capacity; ++slot) {
+            const auto& member = presentation.actors[slot];
+            if(!member.present) continue;
+            unsigned column = 0, row = 0;
+            if(slot >= PartyRoster::activeCapacity) {
+                const unsigned reserve = slot - PartyRoster::activeCapacity;
+                column = 1 + reserve / PartyRoster::activeCapacity;
+                row = reserve % PartyRoster::activeCapacity;
+            } else
+                row = slot;
+            const int x = int(layout.at(column).first), y = 2 + int(row * 6);
+            const int contentX = x + (layout.at(column).second < 11 ? 3 : 4);
+            portrait(member.sprite, x, y + 1, "record");
+            v.map(uiForWorld(member.sprite).at("name_map"), 4, 2, contentX, y + 1);
+            v.map(a.at("status"), 7, 3, contentX, y + 3);
+            v.small(member.level, 3, contentX + 4, y + 3);
+            v.small(member.maxHp, 3, contentX + 4, y + 4);
+            v.small(member.maxMp, 3, contentX + 4, y + 5);
         }
-        arrowX=menu.partyFrom==255?48:192;arrowY=16+int(menu.row)*48;
+        unsigned column = 0, row = 0;
+        if(menu.row >= PartyRoster::activeCapacity) {
+            const unsigned reserve = menu.row - PartyRoster::activeCapacity;
+            column = 1 + reserve / PartyRoster::activeCapacity;
+            row = reserve % PartyRoster::activeCapacity;
+        } else
+            row = menu.row;
+        arrowX = int(layout.at(column).first) * 8 + 4;
+        arrowY = (2 + int(row * 6)) * 8 + 16;
     }
     else if(menu.page==MenuPage::Display){root();v.frame(2,20,9,5);v.map(a.at("display_map"),8,4,3,21);arrowX=8;arrowY=168+int(menu.row)*16;}
     else if(isRecordPage(menu.page)){
@@ -183,7 +229,17 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation)c
     if(menu.page==MenuPage::Items&&(menu.stage!=MenuStage::Overview))v.cursor(out,64+menu.action*56,16,presentation.frame,false);
     if(menu.page==MenuPage::Equipment&&(menu.stage!=MenuStage::Overview))v.cursor(out,oamToScreen(a.at("cursor_xy").at(menu.field*2).get<int>()),oamToScreen(a.at("cursor_xy").at(menu.field*2+1).get<int>()),presentation.frame,false);
     if(menu.page==MenuPage::Tactics&&(menu.stage!=MenuStage::Overview)&&menu.stage!=MenuStage::Recipient){v.cursor(out,0,16+menu.action*16,presentation.frame,false);if(menu.stage==MenuStage::Transfer)v.cursor(out,8+(menu.row&1)*112,112+((menu.row-menu.first)/2)*16,presentation.frame,false);}
-    if(menu.page==MenuPage::Reserve&&menu.partyFrom!=255&&(presentation.frame&3)>1)v.cursor(out,48,16+menu.partyFrom*48,presentation.frame,true);
+    if(menu.page == MenuPage::Reserve && menu.partyFrom != 255 && (presentation.frame & 3) > 1) {
+        unsigned column = 0, row = 0;
+        if(menu.partyFrom >= PartyRoster::activeCapacity) {
+            const unsigned reserve = menu.partyFrom - PartyRoster::activeCapacity;
+            column = 1 + reserve / PartyRoster::activeCapacity;
+            row = reserve % PartyRoster::activeCapacity;
+        } else
+            row = menu.partyFrom;
+        const auto layout = partyLayout(unsigned(presentation.actors.size()));
+        v.cursor(out, int(layout.at(column).first) * 8 + 4, (2 + int(row * 6)) * 8 + 16, presentation.frame, true);
+    }
     if(menu.page==MenuPage::Display)v.cursor(out,8,16+menu.rootRow*16,presentation.frame,false);
     if(menu.page==MenuPage::Records&&(menu.stage!=MenuStage::Overview))v.cursor(out,menu.action*48,8,presentation.frame,false);
     if(showArrow)v.cursor(out,arrowX,arrowY,presentation.frame);

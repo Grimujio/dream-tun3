@@ -874,7 +874,10 @@
         {
           "name": "步骤005",
           "op": "walk_leader",
-          "position": [5, 5],
+          "position": [
+            5,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2578,7 +2581,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [9, 18],
+          "position": [
+            9,
+            18
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2626,7 +2632,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [11, 13],
+          "position": [
+            11,
+            13
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2674,7 +2683,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [13, 5],
+          "position": [
+            13,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2722,7 +2734,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [6, 6],
+          "position": [
+            6,
+            6
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2770,7 +2785,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [10, 9],
+          "position": [
+            10,
+            9
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2818,7 +2836,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [15, 13],
+          "position": [
+            15,
+            13
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2866,7 +2887,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [18, 8],
+          "position": [
+            18,
+            8
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2914,7 +2938,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [18, 12],
+          "position": [
+            18,
+            12
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2962,7 +2989,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [22, 12],
+          "position": [
+            22,
+            12
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3010,7 +3040,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [25, 9],
+          "position": [
+            25,
+            9
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3058,7 +3091,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [25, 13],
+          "position": [
+            25,
+            13
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3106,7 +3142,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [3, 12],
+          "position": [
+            3,
+            12
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3154,7 +3193,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [6, 12],
+          "position": [
+            6,
+            12
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3202,7 +3244,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [9, 13],
+          "position": [
+            9,
+            13
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3250,7 +3295,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [12, 13],
+          "position": [
+            12,
+            13
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3298,7 +3346,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [2, 7],
+          "position": [
+            2,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3346,7 +3397,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [6, 6],
+          "position": [
+            6,
+            6
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3394,7 +3448,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [10, 7],
+          "position": [
+            10,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3442,7 +3499,10 @@
         {
           "name": "步骤003",
           "op": "walk_leader",
-          "position": [6, 16],
+          "position": [
+            6,
+            16
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3589,6 +3649,19 @@
               },
               "position": [
                 -96,
+                192,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                -64,
                 192,
                 12
               ],
@@ -3750,6 +3823,14 @@
                 5,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
+                5,
+                0
+              ]
             }
           ]
         },
@@ -3776,6 +3857,14 @@
                 144,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                224,
+                144,
+                4
+              ]
             }
           ]
         },
@@ -3793,6 +3882,14 @@
               "actor": "客人",
               "position": [
                 6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 6,
                 0
               ]
@@ -3867,6 +3964,14 @@
               "actor": "同伴7",
               "position": [
                 2,
+                6,
+                12
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                3,
                 6,
                 12
               ]
@@ -4031,6 +4136,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                128,
+                224,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "场景人物1",
               "reference": {
                 "npc": "NPC45"
@@ -4085,6 +4203,14 @@
                 112,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                256,
+                112,
+                0
+              ]
             }
           ]
         },
@@ -4111,6 +4237,14 @@
               "actor": "场景人物2",
               "position": [
                 64,
+                136,
+                8
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                96,
                 136,
                 8
               ]
@@ -4201,6 +4335,14 @@
                 144,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                0,
+                144,
+                0
+              ]
             }
           ]
         },
@@ -4288,6 +4430,14 @@
               "actor": "同伴7",
               "position": [
                 5,
+                6,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
                 6,
                 4
               ]

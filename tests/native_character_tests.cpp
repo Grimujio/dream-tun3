@@ -23,16 +23,17 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
     // Digests are over the independent material CSV rows in character-ID and level order.
     constexpr uint64_t basis=14695981039346656037ull;
     auto growthDigest=basis;
-    const std::array<uint64_t,8> joinLevels{1,1,1,35,20,45,55,65};
+    const std::array<uint64_t, 9> joinLevels{ 1, 1, 1, 35, 20, 45, 55, 65, 55 };
     tt::PartyRoster party(rules);
-    for(unsigned id=1;id<=8;++id){
+    for(unsigned id = 1; id <= 9; ++id) {
         check(party.recruit(id)==tt::RecruitmentResult::Joined&&party.character(id).level==joinLevels[id-1],"Incorrect first recruitment level");
         for(uint64_t level=1;level<=500;++level){
             fold(growthDigest,id);fold(growthDigest,level);
             for(auto value:attributes(rules.createCharacter(id,level)))fold(growthDigest,value);
         }
     }
-    check(growthDigest==0x3546a696fb65a438ull,"4,000 V13 attribute rows differ from the material CSV: "+hex(growthDigest));
+    check(growthDigest == 0x6ab286bd03f0bbe7ull,
+          "4,500 attribute rows differ from the material CSV: " + hex(growthDigest));
     check(attributes(rules.createCharacter(8,50))==std::array<uint64_t,6>{327,347,263,162,179,158},"Jiang Wei level-50 attributes differ");
     check(attributes(rules.createCharacter(3,1000))==std::array<uint64_t,6>{17218,14123,9590,5817,4899,4023},"Zhang Fei level-1000 attributes differ");
     check(attributes(rules.createCharacter(5,1000))==std::array<uint64_t,6>{16172,20792,9014,5423,8324,3976},"Zhao Yun level-1000 attributes differ");
@@ -72,11 +73,17 @@ int main(int argc,char** argv){try{
         auto expected=rules.createCharacter(8,level);expected.id=42;
         check(tt::Json(rules.createCharacter(42,level))==tt::Json(expected),"Native ninth growth differs from its authored source");
     }
-    tt::PartyRoster roster(rules);roster.recruit(42);check(roster.inParty(42),"Native ninth recruitment failed");
-    check(roster.snapshot().formation.size()==8&&roster.snapshot().formation[0]==42,"Native ninth expanded or lost formal slots");
-    roster.saveFile(output/"native-party.json");tt::PartyRoster restored(rules);restored.loadFile(output/"native-party.json");
+    tt::PartyRoster roster(rules, content.storyEvents().at("party_roles").size());
+    roster.recruit(42);
+    check(roster.inParty(42), "Native ninth recruitment failed");
+    check(roster.snapshot().formation.size() == 9 && roster.snapshot().formation[0] == 42,
+          "Native ninth expanded or lost formal slots");
+    roster.saveFile(output / "native-party.json");
+    tt::PartyRoster restored(rules, roster.formationCapacity());
+    restored.loadFile(output / "native-party.json");
     check(restored.encode()==roster.encode(),"Native ninth party save changed content identity or records");
-    tt::BattleSession battle(content);battle.begin({512,0,{}},restored,{});
+    tt::BattleSession battle(content);
+    battle.begin({ 512, 0, {}, {} }, restored, {});
     check(battle.runtime().state.party[0].id==42&&battle.runtime().state.party[0].strength==rules.createCharacter(42).strength,"Battle preparation lost declared character identity");
     std::cout<<"PASS 4,000 V13 attribute rows, 1,000 XP rows, extended levels, fixed recruitment and ninth character fixture\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

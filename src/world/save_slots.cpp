@@ -33,11 +33,15 @@ std::array<RecordPreview,3> WorldSaveSlots::previews() const {
                                           ? json_checks::bounded(state.at("field").at("frame"), 0xffffffff)
                                           : 0);
             const auto& formation=state.at("party").at("formation");
-            if(!formation.is_array()||formation.size()!=preview.party.size())continue;
-            for(size_t i=0;i<preview.party.size();++i)preview.party[i]=unsigned(json_checks::bounded(formation.at(i),255));
-            preview.valid=std::all_of(preview.party.begin(),preview.party.end(),[&](auto id){
-                return !id||catalog->characters.contains(id);
-            });
+            if(!formation.is_array() || formation.empty()) continue;
+            const auto partyRoles = content.storyEvents().at("party_roles");
+            if(!partyRoles.is_array() || formation.size() > partyRoles.size()) continue;
+            preview.valid = true;
+            for(size_t i = 0; i < formation.size() && preview.valid; ++i) {
+                const auto id = unsigned(json_checks::bounded(formation.at(i), 255));
+                if(id && !catalog->characters.contains(id)) preview.valid = false;
+                if(i < preview.party.size()) preview.party[i] = id;
+            }
             if(preview.valid)result[slot]=preview;
         }
         catch(const SaveError&){} // A missing or unreadable slot leaves its preview empty.

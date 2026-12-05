@@ -35,6 +35,7 @@ private:
     std::array<std::uint8_t,65536> buildTiles(bool shop) const;
     const Json& uiForWorld(unsigned actor) const;
     const SpriteBank* imagesForWorld(unsigned actor) const;
-    unsigned imageSpacing(const std::array<uint8_t,8>& actors,const char* field="shop_spacing") const;
+    unsigned imageSpacing(const std::array<uint8_t, PartyRoster::recordPreviewCapacity>& actors,
+                          const char* field = "shop_spacing") const;
 };
 }

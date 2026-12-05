@@ -8,6 +8,9 @@ struct BattleRequest {
     uint16_t map,argument;
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
     std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
+    // Story-authored defeat deadline. Natural victory, escape and timeout all
+    // resolve to defeat so the declared outcome cannot be bypassed.
+    std::optional<unsigned> scriptedDefeatAfter;
 };
 struct BattlePrepared {
     CombatSetup setup;
@@ -16,7 +19,7 @@ struct BattlePrepared {
 };
 enum class BattleExit {Field, GameOver};
 // A fight takes its participants from the formal roster, never scene instances.
-// Four ally/enemy slots remain fixed while persistent records can exceed eight.
+// Four ally/enemy slots remain fixed while the formal roster capacity is data-driven.
 class BattleSession {
 public:
     explicit BattleSession(const Content& content,BattlePresentationDriver* driver=nullptr)

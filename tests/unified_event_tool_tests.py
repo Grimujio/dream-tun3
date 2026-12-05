@@ -75,12 +75,12 @@ class UnifiedEventTests(unittest.TestCase):
             self.compile()
         self.setUp()
         aliases=list(self.main['characters'])[:4]
-        self.main['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*4,'retain':[]},
+        self.main['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*5,'retain':[]},
                                               {'name':'结束','op':'end'}]}
         module=self.modules[0];module['characters']=copy.deepcopy(self.main['characters'])
-        module['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*4,'retain':[]},
+        module['events']['组队']={'steps':[{'name':'排序','op':'assemble_formation','members':aliases+[None]*5,'retain':[]},
                                           {'name':'结束','op':'end'}]}
-        result=self.compile();expected=[self.main['characters'][name] for name in aliases]+[0]*4
+        result=self.compile();expected=[self.main['characters'][name] for name in aliases]+[0]*5
         self.assertEqual(result['nodes']['主线/组队/排序']['members'],expected)
         self.assertEqual(result['nodes']['接续/组队/排序']['members'],expected)
     def test_animation_options_through_complete_mainline_and_independent_compilers(self):

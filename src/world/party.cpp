@@ -69,8 +69,11 @@ InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
 }
 void WorldSession::assembleEventFormation(const Json& members,const Json& retained){
-    if(!members.is_array()||members.size()!=PartyRoster::formationCapacity||!retained.is_array())throw std::runtime_error("Invalid assembled formation");
-    std::array<CharacterId,PartyRoster::formationCapacity> order{};
+    if(!members.is_array() || members.size() != roster.formationCapacity() || !retained.is_array())
+        throw std::runtime_error(
+            "Invalid assembled formation: members=" + std::to_string(members.is_array() ? members.size() : 0u) +
+            ", expected=" + std::to_string(roster.formationCapacity()));
+    PartyFormation order(roster.formationCapacity(), 0);
     std::vector<CharacterId> retainedMembers;
     for(size_t seat=0;seat<order.size();++seat){
         const auto id=unsigned(json_checks::bounded(members.at(seat),255));if(!id)continue;
@@ -108,8 +111,11 @@ void WorldSession::togglePartyRank(size_t seat){
 }
 void WorldSession::setEventFormation(const Json& members){
     if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptedWalk||camera.busy()||reaction.active()||battling())throw std::runtime_error("Cannot change formal formation during a scene operation");
-    if(!members.is_array()||members.size()!=PartyRoster::formationCapacity)throw std::runtime_error("Invalid event formation");
-    std::array<CharacterId,PartyRoster::formationCapacity> formation{};
+    if(!members.is_array() || members.size() != roster.formationCapacity())
+        throw std::runtime_error(
+            "Invalid event formation: members=" + std::to_string(members.is_array() ? members.size() : 0u) +
+            ", expected=" + std::to_string(roster.formationCapacity()) + ".");
+    PartyFormation formation(roster.formationCapacity(), 0);
     for(size_t seat=0;seat<formation.size();++seat)formation[seat]=unsigned(json_checks::bounded(members.at(seat),255));
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");
     auto candidate=roster;candidate.setFormation(formation);

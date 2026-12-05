@@ -6,14 +6,18 @@
 #include <stdexcept>
 
 namespace tt {
-WorldSession::WorldSession(const Content& c):content(c),economy(c.economy()),resources(c),rules(c.combatCatalog()),roster(rules),instances(rules.characterCatalog()),
-    combat(c),inventory(c),field(c),decorations(c),credits(c),view(c),interactions(*this),battleInput(combat),interfaceView(c),
-    events(c.storyEvents()),npcScenes(resources.json("npc_scenes.json")),npcDialogues(resources.json("npc_dialogues.json")),
-    mapProgress(resources.json("map_progress.json")),mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")),campaign(events.at("campaign")){
+WorldSession::WorldSession(const Content& c)
+    : content(c), economy(c.economy()), resources(c), rules(c.combatCatalog()),
+      roster(rules, c.storyEvents().at("party_roles").size()), instances(rules.characterCatalog()), combat(c),
+      inventory(c), field(c), decorations(c), credits(c), view(c), interactions(*this), battleInput(combat),
+      interfaceView(c), events(c.storyEvents()), npcScenes(resources.json("npc_scenes.json")),
+      npcDialogues(resources.json("npc_dialogues.json")), mapProgress(resources.json("map_progress.json")),
+      mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(events.at("campaign")) {
     frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");
     overlayImages.emplace(*c.characterResources(),"assets/overlays/sprites.json");
     reactionImages.emplace(*c.characterResources(),"assets/reactions/sprites.json");
     treasureImages.emplace(*c.characterResources(),"assets/treasure/sprites.json");
+    rememberedFormation.assign(roster.formationCapacity(), 0);
 }
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId,unsigned item,unsigned quantity){
     const auto& shelf=economy.shopShelf(shelfId);
@@ -57,7 +61,9 @@ void WorldSession::newGame(){
     presentedPartyRoles={formationRole(0)};
     instances.clear();motion.cancel();pendingMotion.reset();nativeCastBase.reset();nativeCastNames.clear();storyActorNames.clear();
     castStandsForParty=false;
-    rememberedFormation={};preparedScene.reset();combat.reset();
+    rememberedFormation.assign(roster.formationCapacity(), 0);
+    preparedScene.reset();
+    combat.reset();
     campaign.reset();battleOutcomes=Json::object();
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=0;characterPaletteShift=-7;currentMusic.reset();lastPlayback.reset();audioRequests.clear();
@@ -76,9 +82,11 @@ void WorldSession::newGame(){
     }
     scene=loadScene(mapId,visualId);
     PartySnapshot initial;
+    initial.formation.assign(roster.formationCapacity(), 0);
     for(const auto& entry:rules.characterCatalog().entries())initial.records.emplace(entry.first,rules.createCharacter(entry.first));
     const auto& members=start.at("members");
-    if(!members.is_array()||members.empty()||members.size()>PartyRoster::formationCapacity)throw std::runtime_error("Invalid initial formation");
+    if(!members.is_array() || members.empty() || members.size() > roster.formationCapacity())
+        throw std::runtime_error("Invalid initial formation");
     for(size_t seat=0;seat<members.size();++seat){
         const auto id=members.at(seat).get<CharacterId>();rules.characterCatalog().at(id);
         initial.formation[seat]=id;
@@ -112,10 +120,11 @@ bool WorldSession::freeToMove() const {
     return flow==Flow::Field&&sceneIsStable();
 }
 std::vector<PlaybackRequest> WorldSession::drainAudio(){std::vector<PlaybackRequest> result;result.swap(audioRequests);return result;}
-void WorldSession::beginBattle(uint16_t argument,BattlePartySource source){
+void WorldSession::beginBattle(uint16_t argument, BattlePartySource source,
+                               std::optional<unsigned> scriptedDefeatAfter) {
     restoreNativeCast();
     const CombatRandom seed(uint16_t(frame%65536));
-    BattleRequest request{mapId,argument,{}};
+    BattleRequest request{ mapId, argument, {}, scriptedDefeatAfter };
     if(source==BattlePartySource::Backup){
         auto& seats=request.seats.emplace();
         std::copy_n(rememberedFormation.begin(),seats.size(),seats.begin());

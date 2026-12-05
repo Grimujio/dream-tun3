@@ -15,7 +15,19 @@ enum class TreasureStage {Notice,Recipient};
 enum class TacticTransferResult {Moved,Unavailable,Full,Ineligible,AlreadyKnown};
 enum class RecordAction {Save,Load};
 struct RecordRequest {RecordAction action;unsigned slot=0;};
-struct RecordPreview {bool valid=false;uint32_t frames=0;std::array<CharacterId,8> party{};};
+struct RecordPreview {
+    bool valid = false;
+    uint32_t frames = 0;
+    std::array<CharacterId, PartyRoster::recordPreviewCapacity> party{};
+};
+inline RecordPreview recordPreview(uint32_t frames, const PartyFormation& formation) {
+    RecordPreview result;
+    result.valid = true;
+    result.frames = frames;
+    for(size_t slot = 0; slot < result.party.size() && slot < formation.size(); ++slot)
+        result.party[slot] = formation[slot];
+    return result;
+}
 struct MenuState {
     MenuPage page=MenuPage::Root,nextPage=MenuPage::Root;
     MenuStage stage=MenuStage::Overview;

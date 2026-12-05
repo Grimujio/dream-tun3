@@ -12,7 +12,7 @@ public:
     void openLoadRecords();
     void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews);
-    std::array<uint8_t,8> previewSprites(const RecordPreview& record) const;
+    std::array<uint8_t, PartyRoster::recordPreviewCapacity> previewSprites(const RecordPreview& record) const;
     void openShop(const std::string& shelfId);
     const std::vector<unsigned>& merchantShelf() const;
     void openTreasure(const Reward& reward,bool fromBackup=false,bool collectWorldTreasure=true);

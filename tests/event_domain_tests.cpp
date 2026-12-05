@@ -532,10 +532,15 @@ int main(int argc,char** argv){try{
     }
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","remember_formation"}});Access::action(*world,{{"op","select_party_tactic"},{"reward",{{"kind","tactic"},{"id",1}}}});
     check(world->interaction().kind==tt::WorldInteractionKind::TacticRecipient&&world->fieldInteraction().treasureState().fromBackup,"Party tactic selection lost remembered-party context");
-    world=tt::test::stableNewGameSession(content);Access::fixtureMembers(*world);Access::action(*world,{{"op","set_formation"},{"members",{1,2,0,0,0,0,0,0}}});Access::action(*world,{{"op","remember_formation"}});
-    Access::action(*world,{{"op","set_formation"},{"members",{2,1,0,0,0,0,0,0}}});Access::action(*world,{{"op","restore_formation"}});
+    world = tt::test::stableNewGameSession(content);
+    Access::fixtureMembers(*world);
+    Access::action(*world, { { "op", "set_formation" }, { "members", { 1, 2, 0, 0, 0, 0, 0, 0, 0 } } });
+    Access::action(*world, { { "op", "remember_formation" } });
+    Access::action(*world, { { "op", "set_formation" }, { "members", { 2, 1, 0, 0, 0, 0, 0, 0, 0 } } });
+    Access::action(*world, { { "op", "restore_formation" } });
     check(world->party().snapshot().formation[0]==1&&world->party().snapshot().formation[1]==2,"Formation restore did not restore remembered identities");
-    Access::action(*world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",{2}}});
+    Access::action(
+        *world, { { "op", "assemble_formation" }, { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } }, { "retain", { 2 } } });
     check(world->party().snapshot().formation[1]==2,"Assembled formation did not retain its declared member");
     const auto castLayout=[&]{
         auto actors=world->sceneActors().encode().at("actors");
@@ -587,7 +592,9 @@ int main(int argc,char** argv){try{
     Access::action(*world,{{"op","music"},{"value",music}});Access::action(*world,{{"op","sound"},{"value",0x9a}});
     check(world->drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
     world=tt::test::stableNewGameSession(content);
-    Access::action(*world,{{"op","assemble_formation"},{"members",{1,0,0,0,0,0,0,0}},{"retain",tt::Json::array()}});
+    Access::action(*world, { { "op", "assemble_formation" },
+                             { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } },
+                             { "retain", tt::Json::array() } });
     const auto partyBeforeBattle=world->party().encode();
     Access::action(*world,{{"op","battle"},{"value",0}});
     check(world->battling()&&!world->canSave()&&world->battle().state.clock.allyCount==1&&world->battle().state.party[0].id==1&&world->party().encode()==partyBeforeBattle,

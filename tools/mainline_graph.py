@@ -4,7 +4,7 @@ from story_schema import fields,name,number,pixel_coordinate,grid_coordinate
 from event_symbols import EventSymbols
 from mainline_text import compile_dialogue
 from scene_actions import placement, actor_pose
-from event_operations import EventOperations,shared_operation,event_edges,compile_condition,REACTION_EFFECTS
+from event_operations import EventOperations,shared_operation,event_edges,compile_condition,declared_party_capacity,REACTION_EFFECTS
 
 from event_contract import COMPILED_STORY_SCHEMA,OPERATIONS,operand_fields,validate_event_node
 
@@ -93,7 +93,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         return source['symbols'][table][alias]
     world=source['world'];fields(world,('schema','party_roles','following_roles','role_layouts','retained_party_members','falling_effect_delays','map_music','start','system_battle'))
     if type(world['schema']) is not int or world['schema']!=2:raise ValueError('Unsupported world declaration schema')
-    if not isinstance(world['party_roles'],list) or len(world['party_roles'])!=8 or len(set(world['party_roles']))!=8:raise ValueError('Invalid party roles')
+    if not isinstance(world['party_roles'],list) or not 1<=len(world['party_roles'])<=12 or len(set(world['party_roles']))!=len(world['party_roles']):raise ValueError('Invalid party roles')
     for actor in world['party_roles']:name(actor)
     if not isinstance(world['following_roles'],list) or len(set(world['following_roles']))!=len(world['following_roles']) or any(actor not in world['party_roles'] for actor in world['following_roles']):raise ValueError('Invalid following roles')
     if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
@@ -115,7 +115,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         key = source['package']+'/dialogues/'+alias
         profiles[alias] = compile_dialogue(definition, source, glyph_bank, key)
         graph['dialogues'][key] = profiles[alias]
-    operations=EventOperations(source,profiles)
+    operations=EventOperations(source,profiles,declared_party_capacity(source))
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query)
     for event,definition in selected.items():
         rows=definition['steps']

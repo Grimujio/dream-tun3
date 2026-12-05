@@ -28,7 +28,7 @@ int main(int argc,char** argv){
         entry["presentation"]="fixture.ninth";
         const auto fixture=tt::test::withCharacterDefinition(source,tt::fs::u8path(argv[2]),ninth,entry);
         tt::Content content(fixture);tt::OriginalCombatRules rules(content.combatCatalog());
-        tt::PartyRoster party(rules);
+        tt::PartyRoster party(rules, 8);
         check(party.activeMembers().empty()&&party.reserveMembers().empty(),"New roster contains actors");
         for(unsigned id=1;id<=8;++id)
             check(party.recruit(id)==tt::RecruitmentResult::Joined,"Could not recruit original character");
@@ -68,17 +68,18 @@ int main(int argc,char** argv){
         rejects([&]{party.replaceRecord(42,party.character(1));});
         check(describe(party)==before,"Rejected candidate partially replaced roster");
 
-        tt::PartyRoster assembly(rules);
+        tt::PartyRoster assembly(rules, 9);
         for(unsigned id=1;id<=8;++id)check(assembly.recruit(id)==tt::RecruitmentResult::Joined,"Assembly fixture recruitment failed");
         auto assemblyOrder=assembly.snapshot().formation;assemblyOrder[7]=0;assembly.setFormation(assemblyOrder);
         check(assembly.recruit(42)==tt::RecruitmentResult::Joined,"Assembly extension recruitment failed");
         assembly.setRear(42,true);
         before=describe(assembly);
-        rejects([&]{assembly.assemble({1,0,0,0,0,0,0,8},{2,3,4,5,6,7,42});});
+        rejects([&] { assembly.assemble({ 1, 1, 0, 0, 0, 0, 0, 0, 0 }, { 2, 3, 4, 5, 6, 7, 42 }); });
         check(describe(assembly)==before,"Rejected assembled formation partially changed roster");
         assembly.assemble({1,0,0,0,0,0,0,0},{2,3});
-        check(assembly.snapshot().formation==std::array<unsigned,8>{1,2,3,0,0,0,0,0}
-              &&assembly.snapshot().records.size()==9&&!assembly.isRear(42),"Assembled formation did not preserve records and prune ranks");
+        check(assembly.snapshot().formation == tt::PartyFormation{ 1, 2, 3, 0, 0, 0, 0, 0, 0 } &&
+                  assembly.snapshot().records.size() == 9 && !assembly.isRear(42),
+              "Assembled formation did not preserve records and prune ranks");
 
         tt::PartyRoster returning(rules);
         returning.recruit(1);

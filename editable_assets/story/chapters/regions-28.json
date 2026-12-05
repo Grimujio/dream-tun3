@@ -578,7 +578,10 @@
         {
           "name": "步骤005",
           "op": "walk_leader",
-          "position": [4, 6],
+          "position": [
+            4,
+            6
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -669,6 +672,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -722,6 +738,14 @@
               "actor": "同伴6",
               "position": [
                 7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 6,
                 0
               ]
@@ -807,6 +831,14 @@
               "actor": "同伴6",
               "position": [
                 4,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
                 6,
                 0
               ]
@@ -1031,6 +1063,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                192,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴7",
               "reference": {
                 "npc": "NPC13"
@@ -1142,6 +1187,14 @@
                 6,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                6,
+                6,
+                0
+              ]
             }
           ]
         },
@@ -1160,6 +1213,14 @@
               "actor": "同伴7",
               "position": [
                 3,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                4,
                 7,
                 4
               ]
@@ -1224,6 +1285,14 @@
               "actor": "同伴7",
               "position": [
                 4,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
                 9,
                 0
               ]
@@ -2889,7 +2958,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [5, 3],
+          "position": [
+            5,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false

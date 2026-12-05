@@ -9,8 +9,12 @@ namespace tt {
 namespace {
 using json_checks::bounded;
 template<class Container> void numbers(const Json& values,Container& target,uint64_t high){
-    if(!values.is_array()||values.size()!=target.size())throw std::runtime_error("World save array size mismatch");
-    for(size_t i=0;i<target.size();++i)target[i]=static_cast<typename Container::value_type>(bounded(values.at(i),high));
+    if(!values.is_array() || values.size() > target.size()) throw std::runtime_error("World save array size mismatch");
+    // Optional ordered lists are prefixes; omitted trailing entries use the
+    // destination's empty default.
+    std::fill(target.begin(), target.end(), typename Container::value_type{});
+    for(size_t i = 0; i < values.size(); ++i)
+        target[i] = static_cast<typename Container::value_type>(bounded(values.at(i), high));
 }
 }
 
@@ -154,13 +158,13 @@ void WorldSession::restoreField(const Json& value){
         }
     } else {
         // A save without presentation facts presents every active party member.
-        for(size_t seat = 0; seat < PartyRoster::formationCapacity; ++seat)
+        for(size_t seat = 0; seat < roster.formationCapacity(); ++seat)
             if(roster.snapshot().formation[seat]) presentedPartyRoles.insert(formationRole(seat));
     }
     if(value.contains("remembered_formation"))
         numbers(value.at("remembered_formation"), rememberedFormation, 255);
     else
-        rememberedFormation = {};
+        rememberedFormation.assign(roster.formationCapacity(), 0);
     for(const auto id:rememberedFormation)if(id)roster.character(id);
     campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     terrain=planTerrain(scene,mapId,visualId,campaign);

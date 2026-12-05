@@ -9,6 +9,16 @@ from event_contract import validate_event_node
 
 REACTION_EFFECTS=('pulse','cycle','drift')
 
+
+def declared_party_capacity(source):
+    """Resolve the formal party width from the compiled world declaration."""
+    roles=source.get('world',{}).get('party_roles')
+    if isinstance(roles,list) and roles:
+        return len(roles)
+    characters=source.get('characters',{})
+    return max(1,len(characters)) if isinstance(characters,dict) else 1
+
+
 SIMPLE={'end','jump','wait','dialogue','fade_in','fade_out','fade_white','fade_from_white','flash','restore_health','pan_camera','await_camera','actor_reaction','actor_state','release_actors','field_wave','palette_pulse','toggle_palette_pulse','toggle_screen_overlay','fade_settings','set_formation','remember_formation','restore_formation','scene_sequence','screen_overlay','falling_effect','credits','ending_card','scene_object','toggle_scene_object','scene_overlay','walk_leader'}
 def shared_operation(row):
     op=row['op']
@@ -50,8 +60,9 @@ def compile_condition(source,package,query,depth=0):
 
 
 class EventOperations:
-    def __init__(self,source,profiles):
+    def __init__(self,source,profiles,party_capacity=None):
         self.source=source;self.profiles=profiles
+        self.party_capacity=party_capacity if party_capacity is not None else declared_party_capacity(source)
         self.placed=set();self.moved=set()
         actors=source.get('scene_actors',source.get('actors',{}))
         if isinstance(actors,list):actors={}
@@ -89,11 +100,11 @@ class EventOperations:
         elif op=='wait':required|={'ticks'};node['value']=number(row['ticks'],65535,0 if allow_zero_wait else 1)
         elif op in ('fade_in','fade_out','fade_white','fade_from_white','flash','restore_health','await_camera','remember_formation','restore_formation','falling_effect','credits','ending_card','toggle_palette_pulse','toggle_screen_overlay'):pass
         elif op=='set_formation':
-            required.add('members');node['members']=compile_members(row['members'],characters,8,True)
+            required.add('members');node['members']=compile_members(row['members'],characters,self.party_capacity,True)
         elif op=='assemble_formation':
-            required|={'members','retain'};node['members']=compile_members(row['members'],characters,8,True)
+            required|={'members','retain'};node['members']=compile_members(row['members'],characters,self.party_capacity,True)
             retain=row['retain']
-            if not isinstance(retain,list) or len(retain)>8 or any(not isinstance(alias,str) for alias in retain) or len(set(retain))!=len(retain):raise ValueError('Invalid retained formation members')
+            if not isinstance(retain,list) or len(retain)>self.party_capacity or any(not isinstance(alias,str) for alias in retain) or len(set(retain))!=len(retain):raise ValueError('Invalid retained formation members')
             if any(alias not in characters for alias in retain):raise ValueError('Unknown retained formation member')
             node['retain']=[characters[alias] for alias in retain]
         elif op=='field_wave':
@@ -139,8 +150,8 @@ class EventOperations:
             if followers=='party':
                 node['followers']={'kind':'party'}
             else:
-                if not isinstance(followers,list) or len(followers)>7:
-                    raise ValueError('Expected at most seven walk followers: '+key)
+                if not isinstance(followers,list) or len(followers)>self.party_capacity-1:
+                    raise ValueError('Walk followers exceed the declared party capacity: '+key)
                 identities=[]
                 for alias in followers:
                     if not isinstance(alias,str) or alias not in characters:
@@ -268,6 +279,9 @@ class EventOperations:
                 if row['party_source'] not in ('party','backup'):
                     raise ValueError('Battle party_source must be party or backup')
                 node['party_source']=row['party_source']
+            optional.add('defeat_after')
+            if 'defeat_after' in row:
+                node['defeat_after']=number(row['defeat_after'],65535,1)
             if 'victory' in row or 'defeat' in row:
                 required|={'victory','defeat'}
                 if 'victory' not in row or 'defeat' not in row:raise ValueError('Battle outcomes require both victory and defeat')

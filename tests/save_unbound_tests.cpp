@@ -116,7 +116,7 @@ int main(int argc,char** argv){try{
     expected["field"]["gold"] = 0;
     expected["field"]["role_visibility"] = tt::Json::object();
     expected["field"]["visible_scene_objects"] = tt::Json::array();
-    expected["field"]["remembered_formation"] = tt::Json::array({ 0, 0, 0, 0, 0, 0, 0, 0 });
+    expected["field"]["remembered_formation"] = tt::Json::array({ 0, 0, 0, 0, 0, 0, 0, 0, 0 });
     auto minimal = expected;
     for(const auto* key : { "frame", "gold", "role_visibility", "visible_scene_objects", "remembered_formation",
                             "presented_party_roles" })

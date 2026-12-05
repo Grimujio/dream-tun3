@@ -26,7 +26,7 @@ class NativeCharacterTests(unittest.TestCase):
     def setUpClass(cls):
         cls.root=ROOT/'editable_assets';cls.files,cls.documents=prepare_fixture_declarations(cls.root)
         cls.manifest=read_character_manifest(cls.root)
-        cls.source=read_source(cls.root,'characters/jiangwei.json')
+        cls.source=read_source(cls.root,'characters/weiyan.json')
         cls.files['character_packages.json']=encode({'schema':3,'experience':read_source(cls.root,'characters/experience.json'),
             'characters':registry_rows(cls.root,cls.manifest,cls.documents)})
     def compile(self,source,package):
@@ -91,11 +91,11 @@ class NativeCharacterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Invalid growth parameter'):self.compile(source,package)
         source=copy.deepcopy(self.source);source['growth']['tail_start_level']=30
         with self.assertRaises(ValueError):self.compile(source,package)
-        source=copy.deepcopy(self.source);source['initial']['tactics'].append({'slot':5,'skill':84})
+        source=copy.deepcopy(read_source(self.root,'characters/jiangwei.json'));source['initial']['tactics'].append({'slot':5,'skill':84})
         with self.assertRaisesRegex(ValueError,'Excluded skill'):self.compile(source,package)
-        source=copy.deepcopy(self.source);source['initial']['tactics'].append({'slot':4,'skill':3})
+        source=copy.deepcopy(read_source(self.root,'characters/jiangwei.json'));source['initial']['tactics'].append({'slot':4,'skill':3})
         with self.assertRaisesRegex(ValueError,'assigned twice'):self.compile(source,package)
-        source=copy.deepcopy(self.source);source['initial']['tactics'][0]['skill']=999
+        source=copy.deepcopy(read_source(self.root,'characters/jiangwei.json'));source['initial']['tactics'][0]['skill']=999
         with self.assertRaisesRegex(ValueError,'unknown skill ID'):self.compile(source,package)
         boss_only=next(row['id'] for row in self.documents['battle_traits.json']['traits'] if not row['effects'])
         for traits in ([5], [{'id': 999, 'min_level': 1}], [{'id': 15, 'min_level': 0}], [{'id': 15}, {'id': 16, 'min_level': 1}],

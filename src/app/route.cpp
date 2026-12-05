@@ -13,7 +13,7 @@ void prepareVanguardParty(tt::WorldSession& world,const tt::Json& members){
     // party domain owns the records and the ordered formation.
     auto party=world.party();
     if(!members.empty()){
-        std::array<tt::CharacterId,tt::PartyRoster::formationCapacity> order{};
+        tt::PartyFormation order(world.party().formationCapacity(), 0);
         if(!members.is_array()||members.size()>order.size())
             throw std::runtime_error("Invalid staged party");
         for(size_t seat=0;seat<members.size();++seat){

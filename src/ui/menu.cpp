@@ -17,6 +17,44 @@ void FieldInteraction::menuStep(InputActions pressed){
         if(row!=old)sound(SoundId::Cursor);
         if(row<menu.first)menu.first=row&~1u;else if(row>=menu.first+visible)menu.first=(row-visible+2)&~1u;
     };
+    auto partyCell = [&](unsigned slot, unsigned& column, unsigned& row) {
+        if(slot < PartyRoster::activeCapacity) {
+            column = 0;
+            row = slot;
+            return;
+        }
+        const unsigned reserve = slot - PartyRoster::activeCapacity;
+        column = 1 + reserve / PartyRoster::activeCapacity;
+        row = reserve % PartyRoster::activeCapacity;
+    };
+    auto partySlot = [&](unsigned column, unsigned row) {
+        return column ? PartyRoster::activeCapacity + (column - 1) * PartyRoster::activeCapacity + row : row;
+    };
+    auto moveParty = [&](unsigned& slot, unsigned count) {
+        if(!count) {
+            slot = 0;
+            return;
+        }
+        unsigned column = 0, row = 0;
+        partyCell(slot, column, row);
+        const unsigned reserveCount = count > PartyRoster::activeCapacity ? count - PartyRoster::activeCapacity : 0;
+        const unsigned columns = 1 + (reserveCount + PartyRoster::activeCapacity - 1) / PartyRoster::activeCapacity;
+        unsigned next = slot;
+        if(pressed.has(InputAction::North) && row)
+            next = partySlot(column, row - 1);
+        else if(pressed.has(InputAction::South) && partySlot(column, row + 1) < count)
+            next = partySlot(column, row + 1);
+        else if(pressed.has(InputAction::West) && column)
+            next = partySlot(column - 1, row);
+        else if(pressed.has(InputAction::East) && column + 1 < columns) {
+            next = partySlot(column + 1, row);
+            while(next >= count) --next;
+        }
+        if(next != slot) {
+            slot = next;
+            sound(SoundId::Cursor);
+        }
+    };
     if(menu.choosingActor){
         move(menu.actor,4);if(pressed.has(InputAction::Cancel)){menu.choosingActor=false;menu.row=menu.rootRow;sound();return;}
         if(pressed.has(InputAction::Confirm)){if(!world.formalCharacter(menu.actor)){sound(SoundId::Rejected);return;}menu.choosingActor=false;menu.page=menu.nextPage;menu.row=0;menu.stage=MenuStage::Overview;menu.first=0;menu.field=0;menu.action=0;menu.armed=255;sound();}return;
@@ -31,14 +69,33 @@ void FieldInteraction::menuStep(InputActions pressed){
     }
     if(menu.page==MenuPage::Formation||menu.page==MenuPage::Reserve){
         if(pressed.has(InputAction::Cancel)){if(menu.partyFrom!=255){menu.row=menu.partyFrom;menu.partyFrom=255;}else root();sound();return;}
-        if(menu.page==MenuPage::Reserve)move(menu.row,4);else {if(pressed.has(InputAction::North)&&menu.row){--menu.row;sound(SoundId::Cursor);}else if(pressed.has(InputAction::South)&&menu.row<3){++menu.row;sound(SoundId::Cursor);}}
-        if(pressed.has(InputAction::Confirm)){unsigned slot=menu.row+(menu.page==MenuPage::Reserve&&menu.partyFrom!=255?4:0);if(!world.formalCharacter(slot)){sound(SoundId::Rejected);return;}
-            if(menu.partyFrom==255){menu.partyFrom=menu.row;if(menu.page==MenuPage::Reserve)menu.row=0;}
-            else {
+        if(menu.page == MenuPage::Reserve)
+            moveParty(menu.row, unsigned(world.party().formationCapacity()));
+        else {
+            if(pressed.has(InputAction::North) && menu.row) {
+                --menu.row;
+                sound(SoundId::Cursor);
+            } else if(pressed.has(InputAction::South) && menu.row < 3) {
+                ++menu.row;
+                sound(SoundId::Cursor);
+            }
+        }
+        if(pressed.has(InputAction::Confirm)) {
+            const unsigned slot = menu.row;
+            if(!world.formalCharacter(slot)) {
+                sound(SoundId::Rejected);
+                return;
+            }
+            if(menu.partyFrom == 255) {
+                menu.partyFrom = menu.row;
+            } else {
                 if(menu.page==MenuPage::Formation&&menu.partyFrom==menu.row)world.togglePartyRank(slot);
                 else world.exchangePartySlots(menu.partyFrom,slot);
                 menu.row=menu.partyFrom;menu.partyFrom=255;
-            }sound();}return;
+            }
+            sound();
+        }
+        return;
     }
     if(menu.page==MenuPage::Keys){if(pressed.has(InputAction::Cancel)){root();sound();}return;}
     if(menu.page==MenuPage::Display){move(menu.row,2);if(pressed.any(confirmCancelActions)){if(pressed.has(InputAction::Confirm))world.chooseBattleDisplayMode(menu.row);root();sound();}return;}

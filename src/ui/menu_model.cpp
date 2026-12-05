@@ -15,6 +15,7 @@ MenuPresentation WorldSession::menuPresentation() const {
     result.frame=frame;
     result.bagEntries=bagEntries();
     result.keyItems=inventory.keyItems();
+    result.actors.resize(roster.formationCapacity());
 
     for(size_t seat=0;seat<result.actors.size();++seat){
         auto& actor=result.actors[seat];

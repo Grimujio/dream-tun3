@@ -70,9 +70,12 @@ unsigned FieldInteraction::treasureSprite(unsigned slot) const {
 CharacterId FieldInteraction::treasureCharacter(size_t seat) const {
     return world.rewardRecipient(seat,treasure.fromBackup);
 }
-std::array<uint8_t,8> FieldInteraction::previewSprites(const RecordPreview& record) const {
-    std::array<uint8_t,8> result{};
-    if(record.valid)for(size_t slot=0;slot<8;++slot)if(record.party[slot])result[slot]=uint8_t(world.characterSprite(record.party[slot]));
+std::array<uint8_t, PartyRoster::recordPreviewCapacity>
+FieldInteraction::previewSprites(const RecordPreview& record) const {
+    std::array<uint8_t, PartyRoster::recordPreviewCapacity> result{};
+    if(record.valid)
+        for(size_t slot = 0; slot < result.size(); ++slot)
+            if(record.party[slot]) result[slot] = uint8_t(world.characterSprite(record.party[slot]));
     return result;
 }
 Json FieldInteraction::observe() const {

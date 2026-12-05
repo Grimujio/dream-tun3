@@ -1,7 +1,7 @@
 """Assemble namespace events and progress into the project event graph."""
 from story_schema import name, number
 from event_symbols import EventSymbols
-from event_operations import EventOperations, compile_condition, compile_triggers
+from event_operations import EventOperations, compile_condition, compile_triggers, declared_party_capacity
 from event_resources import validate_resources
 from mainline_text import compile_dialogue
 
@@ -30,7 +30,8 @@ def compile_campaign(source, project, documents, files, linker, known):
                 compile_condition(namespace, package, query)
             target = lambda event, value: linker.target(package, event, value)
             if namespace is not project.entry:
-                compile_namespace(source, project, namespace, graph, files, glyphs, target)
+                compile_namespace(source, project, namespace, graph, files, glyphs, target,
+                                  party_capacity=declared_party_capacity(project.entry))
             compile_triggers(namespace, target, progress)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f'{project.locations[package]}: {error}') from error
@@ -44,7 +45,7 @@ def compile_campaign(source, project, documents, files, linker, known):
     graph['campaign'] = progress
 
 
-def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None):
+def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None, party_capacity=None):
     from story_schema import fields
 
     package = namespace['package']
@@ -72,7 +73,7 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
         graph['dialogues'][identity] = profiles[alias]
-    operations = EventOperations(namespace, profiles)
+    operations = EventOperations(namespace, profiles, party_capacity)
     if not events:
         return
     symbols = EventSymbols(package, events)

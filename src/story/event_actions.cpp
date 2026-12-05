@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
+#include "tt/core/validated_json.hpp"
 #include "tt/scene/ensemble.hpp"
 #include <algorithm>
 #include <stdexcept>
@@ -13,7 +14,11 @@ bool WorldSession::executeEventAction(const Json& ins,unsigned value,std::string
     else if(op=="battle"){
         const auto source=ins.value("party_source",std::string("party"));
         if(source!="party"&&source!="backup")throw std::runtime_error("Invalid battle party source");
-        beginBattle(uint16_t(value),source=="backup"?BattlePartySource::Backup:BattlePartySource::Party);
+        std::optional<unsigned> scriptedDefeatAfter;
+        if(ins.contains("defeat_after"))
+            scriptedDefeatAfter = unsigned(json_checks::positive(ins.at("defeat_after"), 65535));
+        beginBattle(uint16_t(value), source == "backup" ? BattlePartySource::Backup : BattlePartySource::Party,
+                    scriptedDefeatAfter);
         battleOutcomes=ins.value("outcomes",Json::object());
     }
     else if(op=="message")beginMessage(ins.at("dialogue"),ins.value("choice",false));

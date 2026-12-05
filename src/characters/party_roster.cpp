@@ -4,8 +4,12 @@
 #include <stdexcept>
 
 namespace tt {
-PartyRoster::PartyRoster(const OriginalCombatRules& source)
-    :rules(std::make_shared<const OriginalCombatRules>(source)){}
+PartyRoster::PartyRoster(const OriginalCombatRules& source, size_t formationCapacity)
+    : rules(std::make_shared<const OriginalCombatRules>(source)),
+      capacity(formationCapacity ? formationCapacity : source.characterCatalog().entries().size()) {
+    if(!capacity || capacity > 255) throw std::runtime_error("Invalid party formation capacity");
+    state.formation.assign(capacity, 0);
+}
 
 const OriginalCharacter& PartyRoster::character(CharacterId id) const {
     const auto found=state.records.find(id);
@@ -31,7 +35,7 @@ std::vector<CharacterId> PartyRoster::activeMembers() const {
 }
 std::vector<CharacterId> PartyRoster::reserveMembers() const {
     std::vector<CharacterId> result;
-    for(size_t slot=activeCapacity;slot<formationCapacity;++slot)
+    for(size_t slot = activeCapacity; slot < capacity; ++slot)
         if(state.formation[slot])result.push_back(state.formation[slot]);
     return result;
 }
@@ -74,7 +78,9 @@ void PartyRoster::setRear(CharacterId id,bool rear){
     else candidate.rear.erase(id);
     restore(std::move(candidate));
 }
-void PartyRoster::setFormation(const std::array<CharacterId,8>& formation){
+void PartyRoster::setFormation(PartyFormation formation) {
+    if(formation.size() > capacity) throw std::runtime_error("Party formation size is outside capacity");
+    formation.resize(capacity, 0);
     auto candidate=state;
     candidate.formation=formation;
     std::set<CharacterId> members;
@@ -85,19 +91,22 @@ void PartyRoster::setFormation(const std::array<CharacterId,8>& formation){
     restore(std::move(candidate));
 }
 void PartyRoster::exchange(size_t first,size_t second){
-    if(first>=formationCapacity || second>=formationCapacity)
-        throw std::runtime_error("Party slot outside formation capacity");
+    if(first >= capacity || second >= capacity) throw std::runtime_error("Party slot outside formation capacity");
     auto candidate=state;
     std::swap(candidate.formation[first],candidate.formation[second]);
     restore(std::move(candidate));
 }
-void PartyRoster::assemble(const std::array<CharacterId,8>& members,const std::vector<CharacterId>& retained){
+void PartyRoster::assemble(PartyFormation members, const std::vector<CharacterId>& retained) {
+    if(members.size() > capacity) throw std::runtime_error("Assembled formation size is outside capacity");
+    members.resize(capacity, 0);
     auto candidate=state;
-    candidate.formation={};
+    candidate.formation.assign(capacity, 0);
+    std::set<CharacterId> assembled;
     for(size_t seat=0;seat<candidate.formation.size();++seat){
         const auto id=members[seat];
         if(!id)continue;
         rules->characterCatalog().at(id);
+        if(!assembled.insert(id).second) throw std::runtime_error("Assembled formation contains duplicate characters");
         candidate.formation[seat]=id;
     }
     for(const auto id:retained){
@@ -106,7 +115,10 @@ void PartyRoster::assemble(const std::array<CharacterId,8>& members,const std::v
            || std::find(candidate.formation.begin(),candidate.formation.end(),id)!=candidate.formation.end())
             continue;
         const auto empty=std::find(candidate.formation.begin(),candidate.formation.end(),0);
-        if(empty==candidate.formation.end())throw std::runtime_error("Assembled formation exceeds capacity");
+        if(empty == candidate.formation.end())
+            throw std::runtime_error("Assembled formation exceeds capacity: members=" + std::to_string(members.size()) +
+                                     ", retained=" + std::to_string(retained.size()) +
+                                     ", capacity=" + std::to_string(capacity));
         *empty=id;
     }
     std::set<CharacterId> partyMembers;
@@ -130,6 +142,7 @@ void PartyRoster::validateRecord(CharacterId id,const OriginalCharacter& record)
         if(skill>=rules->definitions().skills.size())throw std::runtime_error("Unknown character tactic");
 }
 void PartyRoster::validate(const PartySnapshot& candidate) const {
+    if(candidate.formation.size() != capacity) throw std::runtime_error("Party formation capacity mismatch");
     for(const auto& entry:candidate.records)validateRecord(entry.first,entry.second);
     for(CharacterId id:candidate.rear)
         if(!candidate.records.count(id) || std::find(candidate.formation.begin(),candidate.formation.end(),id)==candidate.formation.end())

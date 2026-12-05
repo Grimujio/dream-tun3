@@ -65,7 +65,8 @@ int main(int argc,char** argv){try{
         {"members",members},{"battles",tt::Json::array()},{"scope","Constructed battle/action rendering only; not a natural clear or complete ending verification"}};
     bool passed=true;
     for(unsigned kind:{73u,74u}){
-        tt::BattleSession session(content);session.begin({1792,uint16_t(kind),ids},party,{},&inventory);
+        tt::BattleSession session(content);
+        session.begin({ 1792, uint16_t(kind), ids, {} }, party, {}, &inventory);
         const tt::BattleInteraction controls(session);
         tt::LootProgress loot;
         std::set<std::string> signatures;std::map<int,unsigned> capturedPhases;

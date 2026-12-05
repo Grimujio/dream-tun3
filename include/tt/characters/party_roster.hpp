@@ -7,10 +7,11 @@
 
 namespace tt {
 using CharacterId=unsigned;
+using PartyFormation = std::vector<CharacterId>;
 
 struct PartySnapshot {
     std::map<CharacterId,OriginalCharacter> records;
-    std::array<CharacterId,8> formation{};
+    PartyFormation formation;
     std::set<CharacterId> rear;
 };
 
@@ -20,9 +21,13 @@ enum class RecruitmentResult {Joined,AlreadyInParty,PartyFull};
 // membership and ordering state. Scene actors and battle IDs never enter it.
 class PartyRoster {
 public:
-    static constexpr size_t formationCapacity=8;
     static constexpr size_t activeCapacity=4;
-    explicit PartyRoster(const OriginalCombatRules& rules);
+    static constexpr size_t recordPreviewCapacity = 8;
+    // A zero capacity uses every authored playable character. World sessions
+    // pass the compiled party-role count so story and roster capacities share
+    // one source of truth.
+    explicit PartyRoster(const OriginalCombatRules& rules, size_t formationCapacity = 0);
+    size_t formationCapacity() const { return capacity; }
     const PartySnapshot& snapshot() const {return state;}
     bool inParty(CharacterId id) const;
     const OriginalCharacter& character(CharacterId id) const;
@@ -38,9 +43,9 @@ public:
     bool changeEquipment(OriginalInventory& inventory,CharacterId id,unsigned field,
                          std::optional<InventoryEntryReference> replacement);
     void setRear(CharacterId id,bool rear);
-    void setFormation(const std::array<CharacterId,8>& formation);
+    void setFormation(PartyFormation formation);
     void exchange(size_t first,size_t second);
-    void assemble(const std::array<CharacterId,8>& members,const std::vector<CharacterId>& retained);
+    void assemble(PartyFormation members, const std::vector<CharacterId>& retained);
     // Import/load validates the complete candidate before replacing live state.
     void restore(PartySnapshot candidate);
     Json encode() const;
@@ -51,6 +56,7 @@ public:
     bool consumeEquippedMounts(const std::vector<ItemAmount>& mounts);
 private:
     std::shared_ptr<const OriginalCombatRules> rules;
+    size_t capacity = 0;
     PartySnapshot state;
     void validateRecord(CharacterId id,const OriginalCharacter& record) const;
     void validate(const PartySnapshot& candidate) const;

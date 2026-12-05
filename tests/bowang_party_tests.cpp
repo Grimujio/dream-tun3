@@ -96,7 +96,7 @@ int main(int argc,char** argv){try{
                 if(count==2){
                     check(world.party().inParty(3)&&world.party().inParty(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
                     check(!world.party().inParty(5),"Zhao Yun enlisted before the post-battle reunion");
-                    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{1,2,3,4,0,0,0,0},
+                    check(world.party().snapshot().formation == tt::PartyFormation{ 1, 2, 3, 4, 0, 0, 0, 0, 0 },
                           "Second Bowang battle did not consume the assembled team order");
                 }
                 world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
@@ -145,7 +145,7 @@ int main(int argc,char** argv){try{
     check(arrowCast,"Did not reach the Hanzhong pre-battle cast");
     check(!world.party().inParty(1)&&tt::Json(world.party().character(1))==tt::Json(liubeiBefore),
           "Liu Bei did not leave the ordered party while retaining his permanent record");
-    check(world.party().snapshot().formation==std::array<tt::CharacterId,8>{4,2,3,5,6,7,0,0},
+    check(world.party().snapshot().formation == tt::PartyFormation{ 4, 2, 3, 5, 6, 7, 0, 0, 0 },
           "Post-illness team order still contains Liu Bei or loses the treatment party");
     checkBackupEncounter(world);
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
