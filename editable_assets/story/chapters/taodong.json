@@ -2,6 +2,23 @@
   "schema": 1,
   "chapter": "taodong",
   "package": "主线",
+  "items": {
+    "铁盾": 179
+  },
+  "battles": {
+    "battles_040": {
+      "kind": 76
+    },
+    "battles_041": {
+      "kind": 77
+    },
+    "battles_042": {
+      "kind": 78
+    },
+    "battles_043": {
+      "kind": 79
+    }
+  },
   "conditions": {
     "讨董·黄巾已平": {
       "flag": "进度·讨董·黄巾已平"
@@ -69,6 +86,170 @@
     "讨董对白·赵云切磋后": [
       {
         "text": "赵云：公孙将军既已决意南下，云自当随军同行。关外若再相见，还望玄德公不吝赐教。"
+      }
+    ],
+    "讨董对白·回村老者": [
+      {
+        "text": "老者：玄德，你可算回来了！京中大乱，董卓废立天子，村口刚贴出讨董檄文，快去看看吧！"
+      }
+    ],
+    "讨董对白·回村官差": [
+      {
+        "text": "官差：董卓擅权，废立天子，鸩杀太后，残害忠良！今曹操发檄天下，号召豪杰共讨国贼！"
+      },
+      {
+        "text": "张飞：好个董卓老贼！大哥，咱们这就去宰了这国贼！"
+      }
+    ],
+    "讨董对白·回村信使": [
+      {
+        "text": "幽州信使：北平公孙瓒将军闻玄德公讨平黄巾，特遣小人前来相请，共商讨董大计！"
+      },
+      {
+        "text": "刘备：伯圭兄既有相邀，备义不容辞。烦请回报将军，我兄弟三人随后便到北平！"
+      }
+    ],
+    "讨董对白·公孙初会": [
+      {
+        "text": "公孙瓒：哈哈，玄德一别经年，风采更胜往昔！这两位想必便是云长、翼德贤弟了？"
+      },
+      {
+        "text": "刘备：正是在下二弟关羽、三弟张飞。听闻董卓乱政，特来与伯圭兄共谋大义。"
+      },
+      {
+        "text": "公孙瓒：痛快！只是关外强敌环伺，出征前不妨到城外校场切磋一番，让我瞧瞧贤弟身手！"
+      }
+    ],
+    "讨董对白·公孙战前": [
+      {
+        "text": "公孙瓒：来吧玄德，让我领教你们三兄弟的本事！"
+      }
+    ],
+    "讨董对白·公孙胜利": [
+      {
+        "text": "公孙瓒：好！好一个桃园三兄弟！这面铁盾赠与玄德，我即刻修书袁本初，推举你为先锋！"
+      },
+      {
+        "text": "公孙瓒：我帐下还有一位常山赵子龙，枪马纯熟，日后沙场之上定会大放异彩。"
+      },
+      {
+        "text": "公孙瓒：华雄正守在汜水关。城中兵营军需已为诸位敞开，整备完毕后再来府中见我！"
+      }
+    ],
+    "讨董对白·公孙失败": [
+      {
+        "text": "公孙瓒：今日点到为止。城中驿馆与铁匠铺皆可歇脚整备，诸位养足精神再来切磋！"
+      }
+    ],
+    "讨董对白·公孙再会": [
+      {
+        "text": "公孙瓒：关外军情紧急，华雄已连斩盟军数将。玄德若已整备完毕，我便传令全军开拔。"
+      }
+    ],
+    "讨董对白·汜水会盟": [
+      {
+        "text": "袁绍：诸公既推绍为盟主，当同心协力，共破董贼！"
+      },
+      {
+        "text": "曹操：檄文已发，粮草亦备。公孙将军，你身后这三位壮士是何方豪杰？"
+      },
+      {
+        "text": "公孙瓒：此乃我同窗刘玄德，与其弟关羽、张飞，皆破黄巾之功臣！"
+      }
+    ],
+    "讨董对白·华雄出关": [
+      {
+        "text": "华雄：关东鼠辈，也敢犯我汜水关？谁敢出马，来尝我大刀！"
+      }
+    ],
+    "讨董对白·先锋败退": [
+      {
+        "text": "袁绍：连折俞涉、潘凤二将，莫非联军中竟无人能敌华雄么？"
+      }
+    ],
+    "讨董对白·关羽请战": [
+      {
+        "text": "关羽：小将关羽愿往斩华雄头，献于帐下！"
+      }
+    ],
+    "讨董对白·温酒": [
+      {
+        "text": "曹操：壮士好胆色！且饮此杯热酒，以壮行色！"
+      },
+      {
+        "text": "关羽：酒且斟下，关某去去便来！"
+      }
+    ],
+    "讨董对白·华雄已斩": [
+      {
+        "text": "曹操：哈哈，华雄已斩，其酒尚温！玄德真乃得虎将也！"
+      }
+    ],
+    "讨董对白·华雄再战": [
+      {
+        "text": "关羽：华雄果然骁勇，关某再战！"
+      }
+    ],
+    "讨董对白·吕布出关": [
+      {
+        "text": "吕布：哼，连华雄那蠢材也守不住关口。关东诸侯，一并上来受死吧！"
+      }
+    ],
+    "讨董对白·公孙出战": [
+      {
+        "text": "公孙瓒：休得猖狂！幽州公孙瓒来会你！"
+      }
+    ],
+    "讨董对白·张飞出战": [
+      {
+        "text": "张飞：三姓家奴休走！燕人张飞在此！"
+      }
+    ],
+    "讨董对白·三英合战": [
+      {
+        "text": "关羽：三弟莫急，关某助你！"
+      },
+      {
+        "text": "刘备：伯圭兄且退后歇息！二弟、三弟，随我并力战吕布！"
+      }
+    ],
+    "讨董对白·吕布败退": [
+      {
+        "text": "吕布：唔……这三个无名之辈竟如此难缠！今日且记下了！"
+      }
+    ],
+    "讨董对白·荥阳急报": [
+      {
+        "text": "传令兵：报——董卓焚烧洛阳宫室，挟天子西迁长安！曹将军率部追击，在荥阳中伏！"
+      },
+      {
+        "text": "刘备：孟德有难！二弟、三弟，速随我前去接应！"
+      }
+    ],
+    "讨董对白·郿坞战前": [
+      {
+        "text": "曹操：当日荥阳遇伏多亏玄德相救！今长安司徒王允密信已至，吕布与董卓已生嫌隙！"
+      },
+      {
+        "text": "刘备：国贼众叛亲离，今日便在郿坞了结这场大乱！"
+      },
+      {
+        "text": "董卓：哼，手下败将也敢闯我郿坞？待老夫将你们碎尸万段！"
+      }
+    ],
+    "讨董对白·董卓呼救": [
+      {
+        "text": "董卓：呃啊……护驾！奉先！吾儿奉先何在！"
+      }
+    ],
+    "讨董对白·吕布补刀": [
+      {
+        "text": "吕布：奉诏讨贼，董贼受死！"
+      }
+    ],
+    "讨董对白·郿坞收尾": [
+      {
+        "text": "曹操：国贼已除，天子蒙尘稍安。操欲整军奉迎天子，玄德可先随操回徐州，以待诏命。"
       }
     ]
   },
@@ -805,7 +986,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [160, 320, 0],
+              "position": [
+                160,
+                320,
+                0
+              ],
               "facing": 255,
               "conversation": ""
             }
@@ -819,7 +1004,11 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [160, 192, 12]
+              "position": [
+                160,
+                192,
+                12
+              ]
             }
           ]
         },
@@ -853,7 +1042,11 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [160, 320, 4]
+              "position": [
+                160,
+                320,
+                4
+              ]
             }
           ]
         },
@@ -932,7 +1125,2112 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "condition",
+          "when": "讨董·切磋完成",
+          "yes": "步骤100",
+          "no": "步骤001"
+        },
+        {
+          "name": "步骤001",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙初会"
+        },
+        {
+          "name": "步骤002",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤003",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            "关羽",
+            "张飞"
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤005",
+          "op": "prepare_scene",
+          "map": "地图017"
+        },
+        {
+          "name": "步骤006",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤007",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "讨董公孙瓒"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                160,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                192,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤009",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                224,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙战前"
+        },
+        {
+          "name": "步骤012",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤013",
+          "op": "battle",
+          "battle": "battles_040",
+          "party_source": "party",
+          "victory": "步骤200",
+          "defeat": "步骤300"
+        },
+        {
+          "name": "步骤100",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙再会"
+        },
+        {
+          "name": "步骤101",
+          "op": "choice",
+          "dialogue": "讨董对白·公孙再会",
+          "yes": "步骤110",
+          "no": "步骤119"
+        },
+        {
+          "name": "步骤110",
+          "op": "set_progress",
+          "flag": "进度·讨董·已出征"
+        },
+        {
+          "name": "步骤111",
+          "op": "jump",
+          "target": {
+            "event": "讨董·汜水关",
+            "step": "步骤000"
+          }
+        },
+        {
+          "name": "步骤119",
           "op": "end"
+        },
+        {
+          "name": "步骤200",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 192
+        },
+        {
+          "name": "步骤201",
+          "op": "set_pose",
+          "actor": "同伴5",
+          "pose": 4
+        },
+        {
+          "name": "步骤202",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤203",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤204",
+          "op": "set_progress",
+          "flag": "进度·讨董·切磋完成"
+        },
+        {
+          "name": "步骤205",
+          "op": "grant_item",
+          "item": "铁盾",
+          "success": "步骤206",
+          "failure": "步骤206"
+        },
+        {
+          "name": "步骤206",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙胜利"
+        },
+        {
+          "name": "步骤207",
+          "op": "increment_conversation",
+          "group": "交谈_讨董公孙瓒"
+        },
+        {
+          "name": "步骤208",
+          "op": "restore_formation"
+        },
+        {
+          "name": "步骤209",
+          "op": "set_npc_visibility",
+          "map": "北平·兵营",
+          "visible": [
+            "军需官·战后",
+            "教头",
+            "白马义从"
+          ]
+        },
+        {
+          "name": "步骤210",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤211",
+          "op": "prepare_scene",
+          "map": "北平·公孙府"
+        },
+        {
+          "name": "步骤212",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤213",
+          "op": "position_actor",
+          "actor": "领队",
+          "x": 224,
+          "y": 128
+        },
+        {
+          "name": "步骤214",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 0
+        },
+        {
+          "name": "步骤215",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤216",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤217",
+          "op": "end"
+        },
+        {
+          "name": "步骤300",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤301",
+          "op": "restore_formation"
+        },
+        {
+          "name": "步骤302",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤303",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙失败"
+        },
+        {
+          "name": "步骤304",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤305",
+          "op": "prepare_scene",
+          "map": "北平·公孙府"
+        },
+        {
+          "name": "步骤306",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤307",
+          "op": "position_actor",
+          "actor": "领队",
+          "x": 224,
+          "y": 128
+        },
+        {
+          "name": "步骤308",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 0
+        },
+        {
+          "name": "步骤309",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤310",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤311",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·回村报信": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "楼桑村东口"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC11"
+              },
+              "position": [
+                608,
+                288,
+                12
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC08"
+              },
+              "position": [
+                640,
+                224,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                768,
+                256,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                800,
+                256,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                832,
+                256,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                672,
+                256,
+                8
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                704,
+                256,
+                8
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                736,
+                256,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                672,
+                288,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                704,
+                224,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤009",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                736,
+                288,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                704,
+                288,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                640,
+                288,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤012",
+          "op": "dialogue",
+          "dialogue": "讨董对白·回村老者"
+        },
+        {
+          "name": "步骤013",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                608,
+                288,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                672,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤015",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                640,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤016",
+          "op": "dialogue",
+          "dialogue": "讨董对白·回村官差"
+        },
+        {
+          "name": "步骤017",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤018",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "NPC29"
+              },
+              "position": [
+                768,
+                256,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤019",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "position": [
+                672,
+                256,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤020",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤021",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 12
+        },
+        {
+          "name": "步骤022",
+          "op": "dialogue",
+          "dialogue": "讨董对白·回村信使"
+        },
+        {
+          "name": "步骤023",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤024",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "position": [
+                768,
+                256,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤025",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤026",
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "name": "步骤027",
+          "op": "set_progress",
+          "flag": "进度·讨董·黄巾已平"
+        },
+        {
+          "name": "步骤028",
+          "op": "set_progress",
+          "flag": "进度·讨董·受邀"
+        },
+        {
+          "name": "步骤029",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤030",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤031",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤032",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·汜水关": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图037"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "讨董公孙瓒"
+              },
+              "position": [
+                96,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "npc": "NPC33"
+              },
+              "position": [
+                128,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "NPC23"
+              },
+              "position": [
+                192,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                96,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                160,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "讨董华雄"
+              },
+              "position": [
+                160,
+                160,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "NPC29"
+              },
+              "position": [
+                368,
+                224,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                96,
+                288,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                288,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                160,
+                288,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤006",
+          "op": "dialogue",
+          "dialogue": "讨董对白·汜水会盟"
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                192,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "dialogue",
+          "dialogue": "讨董对白·华雄出关"
+        },
+        {
+          "name": "步骤009",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 196
+        },
+        {
+          "name": "步骤012",
+          "op": "wait",
+          "ticks": 16
+        },
+        {
+          "name": "步骤013",
+          "op": "pixel_walk_animation",
+          "disabled_roles": [
+            "客人"
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 192
+        },
+        {
+          "name": "步骤015",
+          "op": "flash"
+        },
+        {
+          "name": "步骤016",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "position": [
+                224,
+                224,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤017",
+          "op": "pixel_walk_animation",
+          "disabled_roles": []
+        },
+        {
+          "name": "步骤018",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "position": [
+                368,
+                224,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤019",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤020",
+          "op": "remove_actor",
+          "actor": "客人"
+        },
+        {
+          "name": "步骤021",
+          "op": "dialogue",
+          "dialogue": "讨董对白·先锋败退"
+        },
+        {
+          "name": "步骤022",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                288,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤023",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                160,
+                288,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤024",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤025",
+          "op": "dialogue",
+          "dialogue": "讨董对白·关羽请战"
+        },
+        {
+          "name": "步骤026",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "pose": 8
+        },
+        {
+          "name": "步骤027",
+          "op": "set_pose",
+          "actor": "同伴2",
+          "pose": 12
+        },
+        {
+          "name": "步骤028",
+          "op": "dialogue",
+          "dialogue": "讨董对白·温酒"
+        },
+        {
+          "name": "步骤029",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "pose": 0
+        },
+        {
+          "name": "步骤030",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤031",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤032",
+          "op": "assemble_formation",
+          "members": [
+            "关羽"
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤033",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤034",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤035",
+          "op": "battle",
+          "battle": "battles_041",
+          "party_source": "party",
+          "victory": "步骤400",
+          "defeat": "步骤500"
+        },
+        {
+          "name": "步骤400",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤401",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                160,
+                256,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤402",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "pose": 8
+        },
+        {
+          "name": "步骤403",
+          "op": "dialogue",
+          "dialogue": "讨董对白·华雄已斩"
+        },
+        {
+          "name": "步骤404",
+          "op": "restore_formation"
+        },
+        {
+          "name": "步骤405",
+          "op": "jump",
+          "target": {
+            "event": "讨董·虎牢关",
+            "step": "步骤000"
+          }
+        },
+        {
+          "name": "步骤500",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤501",
+          "op": "restore_formation"
+        },
+        {
+          "name": "步骤502",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "讨董华雄"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤503",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤504",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤505",
+          "op": "dialogue",
+          "dialogue": "讨董对白·华雄再战"
+        },
+        {
+          "name": "步骤506",
+          "op": "jump",
+          "target": "步骤029"
+        }
+      ]
+    },
+    "讨董·虎牢关": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图026"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "name": "步骤004",
+          "op": "remove_actor",
+          "actor": "场景人物2"
+        },
+        {
+          "name": "步骤005",
+          "op": "remove_actor",
+          "actor": "场景人物3"
+        },
+        {
+          "name": "步骤006",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC26"
+              },
+              "position": [
+                160,
+                160,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "讨董公孙瓒"
+              },
+              "position": [
+                160,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                192,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "NPC29"
+              },
+              "position": [
+                368,
+                256,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤008",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                192,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "讨董对白·吕布出关"
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤010_刘备待命",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                160,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "dialogue",
+          "dialogue": "讨董对白·公孙出战"
+        },
+        {
+          "name": "步骤012",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤013",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 196
+        },
+        {
+          "name": "步骤015",
+          "op": "wait",
+          "ticks": 16
+        },
+        {
+          "name": "步骤016",
+          "op": "pixel_walk_animation",
+          "disabled_roles": [
+            "同伴6"
+          ]
+        },
+        {
+          "name": "步骤017",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 192
+        },
+        {
+          "name": "步骤018",
+          "op": "flash"
+        },
+        {
+          "name": "步骤019",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤020",
+          "op": "pixel_walk_animation",
+          "disabled_roles": []
+        },
+        {
+          "name": "步骤021",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤022",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                96,
+                256,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤023",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤024",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤025",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤026",
+          "op": "dialogue",
+          "dialogue": "讨董对白·张飞出战"
+        },
+        {
+          "name": "步骤027",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤028",
+          "op": "dialogue",
+          "dialogue": "讨董对白·三英合战"
+        },
+        {
+          "name": "步骤029",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤030",
+          "op": "battle",
+          "battle": "battles_042",
+          "party_source": "party",
+          "victory": "步骤300",
+          "defeat": "步骤400"
+        },
+        {
+          "name": "步骤300",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤301",
+          "op": "dialogue",
+          "dialogue": "讨董对白·吕布败退"
+        },
+        {
+          "name": "步骤302",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                160,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤303",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤304",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤305",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "position": [
+                224,
+                256,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤306",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤307",
+          "op": "dialogue",
+          "dialogue": "讨董对白·荥阳急报"
+        },
+        {
+          "name": "步骤308",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                192,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                224,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤309",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤310",
+          "op": "jump",
+          "target": {
+            "event": "讨董·郿坞",
+            "step": "步骤000"
+          }
+        },
+        {
+          "name": "步骤400",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤401",
+          "op": "jump",
+          "target": "步骤029"
+        }
+      ]
+    },
+    "讨董·郿坞": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "地图016"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "讨董董卓"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                160,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                192,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "NPC23"
+              },
+              "position": [
+                224,
+                336,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "NPC26"
+              },
+              "position": [
+                368,
+                224,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                256,
+                0
+              ]
+            },
+            {
+              "actor": "同伴7",
+              "position": [
+                224,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "dialogue",
+          "dialogue": "讨董对白·郿坞战前"
+        },
+        {
+          "name": "步骤008",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤009",
+          "op": "battle",
+          "battle": "battles_043",
+          "party_source": "party",
+          "victory": "步骤300",
+          "defeat": "步骤200"
+        },
+        {
+          "name": "步骤200",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤201",
+          "op": "jump",
+          "target": "步骤008"
+        },
+        {
+          "name": "步骤300",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤301",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                176,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤302",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 156,
+          "y": 176
+        },
+        {
+          "name": "步骤303",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 164,
+          "y": 176
+        },
+        {
+          "name": "步骤304",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 176
+        },
+        {
+          "name": "步骤305",
+          "op": "dialogue",
+          "dialogue": "讨董对白·董卓呼救"
+        },
+        {
+          "name": "步骤306",
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤307",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                192,
+                224,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤308",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                192,
+                192,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤309",
+          "op": "set_pose",
+          "actor": "同伴5",
+          "pose": 12
+        },
+        {
+          "name": "步骤310",
+          "op": "dialogue",
+          "dialogue": "讨董对白·吕布补刀"
+        },
+        {
+          "name": "步骤311",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 156,
+          "y": 176
+        },
+        {
+          "name": "步骤312",
+          "op": "wait",
+          "ticks": 16
+        },
+        {
+          "name": "步骤313",
+          "op": "pixel_walk_animation",
+          "disabled_roles": [
+            "同伴5"
+          ]
+        },
+        {
+          "name": "步骤314",
+          "op": "flash"
+        },
+        {
+          "name": "步骤314_归位",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 176
+        },
+        {
+          "name": "步骤315",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "position": [
+                160,
+                160,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤316",
+          "op": "pixel_walk_animation",
+          "disabled_roles": []
+        },
+        {
+          "name": "步骤317",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤318",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤319",
+          "op": "wait",
+          "ticks": 20
+        },
+        {
+          "name": "步骤320",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                192,
+                224,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤321",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                368,
+                224,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤322",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤323",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "pose": 8
+        },
+        {
+          "name": "步骤324",
+          "op": "set_pose",
+          "actor": "领队",
+          "pose": 12
+        },
+        {
+          "name": "步骤325",
+          "op": "dialogue",
+          "dialogue": "讨董对白·郿坞收尾"
+        },
+        {
+          "name": "步骤326",
+          "op": "set_progress",
+          "flag": "进度·讨董·董卓已除"
+        },
+        {
+          "name": "步骤327",
+          "op": "jump",
+          "target": {
+            "event": "区域02事件019",
+            "step": "步骤073"
+          }
         }
       ]
     }
