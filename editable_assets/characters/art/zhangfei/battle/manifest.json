@@ -104,7 +104,7 @@
       "parts": [
         {
           "file": "battle/frames/8.png",
-          "sha256": "f6cfccc16ca129018aa98d05ed0c8fab4048b8d9d6cedd8e5289465805508b47",
+          "sha256": "0e6690449adea25feca4c7fb4d36271122eeb8ed33ad0ff134344c9953d3f4cb",
           "x": -16,
           "y": 0,
           "width": 48,
@@ -118,7 +118,7 @@
       "parts": [
         {
           "file": "battle/frames/9.png",
-          "sha256": "8fa9d19b0bdf97620c9c15a4c7af04473a950177bdaa6775196c51389c6ed58b",
+          "sha256": "57743ab16644cd7a1ce415c6c78d72c511d246c9362bf93394d44f9fa3904848",
           "x": -24,
           "y": 0,
           "width": 56,
@@ -132,7 +132,7 @@
       "parts": [
         {
           "file": "battle/frames/10.png",
-          "sha256": "13d11ad6ca0a24ce78169226f2dc694ddd65d96d3ad83a4be4b55bc1da0473cc",
+          "sha256": "c7352915d6795c1443e00656a38f56f1513e075bb459e0c50343a6caecd7cd94",
           "x": -40,
           "y": 0,
           "width": 72,
@@ -146,7 +146,7 @@
       "parts": [
         {
           "file": "battle/frames/11.png",
-          "sha256": "def1ca9420237c8bfc39593c2df2f03493d084a8c506e64a5908a35c1ee90e5e",
+          "sha256": "8a8a3c569dd3eff536bb5f158a2300a8181c36242c32c0381a3212c2b9fefc4f",
           "x": -40,
           "y": -8,
           "width": 72,
@@ -160,7 +160,7 @@
       "parts": [
         {
           "file": "battle/frames/12.png",
-          "sha256": "13d11ad6ca0a24ce78169226f2dc694ddd65d96d3ad83a4be4b55bc1da0473cc",
+          "sha256": "c7352915d6795c1443e00656a38f56f1513e075bb459e0c50343a6caecd7cd94",
           "x": -40,
           "y": 0,
           "width": 72,
@@ -174,7 +174,7 @@
       "parts": [
         {
           "file": "battle/frames/13.png",
-          "sha256": "def1ca9420237c8bfc39593c2df2f03493d084a8c506e64a5908a35c1ee90e5e",
+          "sha256": "8a8a3c569dd3eff536bb5f158a2300a8181c36242c32c0381a3212c2b9fefc4f",
           "x": -40,
           "y": -8,
           "width": 72,
@@ -188,7 +188,7 @@
       "parts": [
         {
           "file": "battle/frames/14.png",
-          "sha256": "13d11ad6ca0a24ce78169226f2dc694ddd65d96d3ad83a4be4b55bc1da0473cc",
+          "sha256": "c7352915d6795c1443e00656a38f56f1513e075bb459e0c50343a6caecd7cd94",
           "x": -40,
           "y": 0,
           "width": 72,
@@ -202,7 +202,7 @@
       "parts": [
         {
           "file": "battle/frames/15.png",
-          "sha256": "def1ca9420237c8bfc39593c2df2f03493d084a8c506e64a5908a35c1ee90e5e",
+          "sha256": "8a8a3c569dd3eff536bb5f158a2300a8181c36242c32c0381a3212c2b9fefc4f",
           "x": -40,
           "y": -8,
           "width": 72,
@@ -216,7 +216,7 @@
       "parts": [
         {
           "file": "battle/frames/16.png",
-          "sha256": "13d11ad6ca0a24ce78169226f2dc694ddd65d96d3ad83a4be4b55bc1da0473cc",
+          "sha256": "c7352915d6795c1443e00656a38f56f1513e075bb459e0c50343a6caecd7cd94",
           "x": -40,
           "y": 0,
           "width": 72,
@@ -230,7 +230,7 @@
       "parts": [
         {
           "file": "battle/frames/17.png",
-          "sha256": "def1ca9420237c8bfc39593c2df2f03493d084a8c506e64a5908a35c1ee90e5e",
+          "sha256": "8a8a3c569dd3eff536bb5f158a2300a8181c36242c32c0381a3212c2b9fefc4f",
           "x": -40,
           "y": -8,
           "width": 72,
