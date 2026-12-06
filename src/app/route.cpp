@@ -60,11 +60,13 @@ struct Route {
     tt::Json tacticCommands=tt::Json::array();
     unsigned recoveryItem=0;
     std::optional<unsigned> stopAtBattle;
+    std::optional<std::string> stopAtNode;
     tt::Json recoveryInputs=tt::Json::array();
     std::set<std::string> observedNodes;
     std::vector<std::string> stagedEntries;
     unsigned frames=0,limit;
     bool usedB=false,usedBNavigation=false,vanguardParty=false;
+    bool stopAtChoice = false, autoBattle = true;
     const bool requireEnding;
     std::string leaderRole,lastNode;
     Route(const tt::Content& content,unsigned maximum,bool endingRequired):world(content),limit(maximum),requireEnding(endingRequired){
@@ -81,7 +83,7 @@ struct Route {
         if(frames>=limit)throw std::runtime_error("Route frame budget exhausted");
         usedB=usedB||(held.has(tt::InputAction::Cancel));usedBNavigation=usedBNavigation||(world.freeToMove()&&held.has(tt::InputAction::Cancel)&&(held.any(tt::directionActions)));
         const bool wasBattling=world.battling();
-        if(world.battling()){
+        if(world.battling() && autoBattle) {
             const auto& battle=world.battle();unsigned target=4;
             while(target<8&&(!battle.state.units[target].active||!battle.state.units[target].hp||battle.state.units[target].outOfFight()))++target;
             if(target<8)for(auto actor:battle.readyAllies()){
@@ -120,12 +122,25 @@ struct Route {
             throw std::runtime_error("World finished before the requested route completed");
     }
     void settle(bool stopAtShop=false){
+        if(stopAtNode && world.eventNode() == *stopAtNode) return;
+        if(stopAtChoice && world.talking() && world.message().choice) return;
+        bool alreadyStoppedAtBattle = stopAtBattle && world.battling() && world.battle().state.kind == *stopAtBattle;
         do {
             while(!world.freeToMove()){
                 if(world.ending())return;
-                if(stopAtBattle&&world.battling()&&world.battle().state.kind==*stopAtBattle)return;
+                if(stopAtBattle) {
+                    if(world.battling() && world.battle().state.kind == *stopAtBattle) {
+                        if(!alreadyStoppedAtBattle) return;
+                    } else {
+                        alreadyStoppedAtBattle = false;
+                    }
+                }
+                if(stopAtNode && world.eventNode() == *stopAtNode) return;
+                if(stopAtChoice && world.talking() && world.message().choice) return;
                 if(world.interaction().kind==tt::WorldInteractionKind::Shop){if(stopAtShop)return;throw std::runtime_error("Shop needs explicit route inputs");}
-                tick(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
+                const bool idleBattle =
+                    world.battling() && !autoBattle && world.battle().phase == tt::BattlePhase::Running;
+                tick((!idleBattle && frames % 17 == 0) ? tt::InputAction::Confirm : tt::InputActions{});
             }
             tick(); // Releasing a button can itself start the next encounter/event.
         } while(!world.freeToMove());
@@ -211,6 +226,42 @@ struct Route {
         if(actor.reference.kind!=tt::SceneActorKind::Npc||actor.position.conversation.empty())throw std::runtime_error("Target is not a conversational NPC");
         approach(cell(actor.position.x),cell(actor.position.y),true,stopAtShop);
     }
+    void bump(int x, int y) {
+        settle();
+        std::vector<int> best;
+        int facing = -1;
+        std::string diagnostics;
+        for(int d = 0; d < 4; ++d) try {
+                auto candidate = path(x - dx[d], y - dy[d]);
+                if(facing < 0 || candidate.size() < best.size()) {
+                    best = std::move(candidate);
+                    facing = d;
+                }
+            } catch(const std::exception& error) {
+                diagnostics = " [" + std::to_string(x - dx[d]) + "," + std::to_string(y - dy[d]) + "] " + error.what();
+            }
+        if(facing < 0)
+            throw std::runtime_error("Bump target has no reachable side at " + std::to_string(x) + "," +
+                                     std::to_string(y) + diagnostics);
+        walk(x - dx[facing], y - dy[facing]);
+        for(unsigned attempt = 0; attempt < 8 && world.freeToMove(); ++attempt) {
+            const auto before = trace.size();
+            tick(tt::inputDirections[facing]);
+            if(world.eventNode().empty() && trace.size() == before) continue;
+            settle();
+            return;
+        }
+        throw std::runtime_error("Bump target did not start its declared event");
+    }
+    void choose(unsigned option) {
+        if(option > 1 || !world.talking() || !world.message().choice)
+            throw std::runtime_error("Route choice is not active");
+        tick();
+        tick(option ? tt::InputAction::South : tt::InputAction::North);
+        tick();
+        tick(tt::InputAction::Confirm);
+        settle();
+    }
     void tap(tt::InputAction button){tick();tick(button);}
     unsigned quantity(unsigned item) const {
         const auto state=world.observe();unsigned result=0;
@@ -247,6 +298,47 @@ struct Route {
             }
             settle(true);
         }
+    }
+    void shopSell(const tt::Json& input) {
+        talk(input.at("actor"), true);
+        if(world.interaction().kind != tt::WorldInteractionKind::Shop)
+            throw std::runtime_error("Requested NPC did not open a sale");
+        const unsigned item = input.at("item"), amount = input.at("quantity");
+        const auto entries = world.bagEntries();
+        const auto found =
+            std::find_if(entries.begin(), entries.end(), [item](const auto& entry) { return entry.item == item; });
+        if(found == entries.end()) throw std::runtime_error("Requested sale item is not owned");
+        const unsigned before = quantity(item), gold = world.observe().at("gold");
+        if(world.sellToMerchant(world.merchantSaleEntry(found->slot), amount) != tt::InventoryResult::Success)
+            throw std::runtime_error("Merchant rejected the requested sale");
+        const auto price = world.merchantPrice(item, true).value_or(0);
+        if(quantity(item) + amount != before || world.observe().at("gold").get<unsigned>() != gold + price * amount)
+            throw std::runtime_error("Sale did not exchange the requested stock for gold");
+        closeShop();
+    }
+    void shopCraft(const tt::Json& input) {
+        talk(input.at("actor"), true);
+        if(world.interaction().kind != tt::WorldInteractionKind::Shop)
+            throw std::runtime_error("Requested NPC did not open a forge");
+        const unsigned first = input.at("first"), second = input.at("second"), product = input.at("product"),
+                       fee = input.at("fee");
+        const unsigned before = quantity(product), gold = world.observe().at("gold");
+        if(world.craftAtMerchant(first, second) != tt::InventoryResult::Success)
+            throw std::runtime_error("Merchant rejected the requested recipe");
+        if(quantity(product) != before + 1 || world.observe().at("gold").get<unsigned>() != gold - fee)
+            throw std::runtime_error("Forge did not publish the product and fee");
+        closeShop();
+    }
+    void closeShop() {
+        for(unsigned attempt = 0; attempt < 4 && !world.freeToMove(); ++attempt) {
+            if(world.interaction().kind == tt::WorldInteractionKind::Shop) {
+                for(unsigned i = 0; world.fieldInteraction().active() && i < 5; ++i) tap(tt::InputAction::Cancel);
+                if(world.fieldInteraction().active()) throw std::runtime_error("Shop did not close");
+                continue;
+            }
+            settle(true);
+        }
+        if(!world.freeToMove()) throw std::runtime_error("Merchant conversation did not return to the field");
     }
     void equip(const tt::Json& input){
         settle();const unsigned id=input.at("character"),field=input.at("field"),item=input.at("item"),row=input.value("row",0u);
@@ -319,7 +411,49 @@ struct Route {
                 stagedEntries.push_back(entry);
                 world.startEvent(*target);
                 settle();
-            }
+            } else if(op == "stage_node") {
+                if(!world.freeToMove()) throw std::runtime_error("Staged node requires a stable field");
+                const auto entry = instruction.at("node").get<std::string>();
+                if(!events.at("nodes").contains(entry))
+                    throw std::runtime_error("Unknown declared story node: " + entry);
+                stagedEntries.push_back(entry);
+                world.startEvent({ entry, 0 });
+                settle();
+            } else if(op == "set_progress") {
+                bool immediate = false;
+                if(!world.executeSceneAction({ { "op", "set_progress" }, { "flag", instruction.at("flag") } },
+                                             immediate))
+                    throw std::runtime_error("Route could not publish progress");
+            } else if(op == "grant_item") {
+                const unsigned item = instruction.at("item"), amount = instruction.at("quantity");
+                for(unsigned i = 0; i < amount; ++i) {
+                    std::string next;
+                    if(!world.executeEventAction(
+                           { { "op", "grant_item" }, { "success", "granted" }, { "failure", "full" } }, item, next) ||
+                       next != "granted")
+                        throw std::runtime_error("Route could not grant the requested item");
+                }
+            } else if(op == "set_party_hp") {
+                auto party = world.party();
+                const auto hp = instruction.at("hp").get<uint64_t>();
+                for(const auto& value : instruction.at("characters")) {
+                    const auto id = value.get<tt::CharacterId>();
+                    if(!party.inParty(id)) throw std::runtime_error("Route HP fixture character is not in the party");
+                    auto record = party.character(id);
+                    record.hp = std::min(hp, record.maxHp);
+                    party.replaceRecord(id, record);
+                }
+                world.commitParty(party.snapshot());
+            } else if(op == "battle_policy") {
+                const auto policy = instruction.at("policy").get<std::string>();
+                if(policy != "attack" && policy != "idle") throw std::runtime_error("Unknown route battle policy");
+                autoBattle = policy == "attack";
+            } else if(op == "stop_at_node")
+                stopAtNode = instruction.at("node").get<std::string>();
+            else if(op == "clear_stop_at_node")
+                stopAtNode.reset();
+            else if(op == "clear_stop_at_battle")
+                stopAtBattle.reset();
             else if(op=="repeat_until_level"){
                 const auto& members=instruction.at("characters");
                 const uint64_t wanted=instruction.at("level");
@@ -346,8 +480,19 @@ struct Route {
                 }
             }
             else if(op=="walk")walk(instruction.at("x"),instruction.at("y"));
-            else if(op=="talk")talk(instruction.at("actor"));
+            else if(op == "talk") {
+                stopAtChoice = instruction.value("stop_at_choice", false);
+                talk(instruction.at("actor"));
+                stopAtChoice = false;
+            } else if(op == "bump")
+                bump(instruction.at("x"), instruction.at("y"));
+            else if(op == "choose")
+                choose(instruction.at("option").get<unsigned>());
             else if(op=="shop")shop(instruction);
+            else if(op == "shop_sell")
+                shopSell(instruction);
+            else if(op == "shop_craft")
+                shopCraft(instruction);
             else if(op=="equip")equip(instruction);
             else if(op=="battle_tactic"){
                 const auto kind=instruction.value("skill_kind",std::string("tactic"));
@@ -377,15 +522,36 @@ struct Route {
             else if(op=="expect_progress"){
                 if(!world.storyProgress().mapFlag(instruction.at("flag").get<std::string>()))
                     throw std::runtime_error("Route progress assertion failed");
-            }
-            else if(op=="expect_party"){if(!world.party().inParty(instruction.at("character").get<unsigned>()))throw std::runtime_error("Route party assertion failed");}
-            else if(op=="expect_full_health"){
+            } else if(op == "expect_no_progress") {
+                const auto flag = instruction.at("flag").get<std::string>();
+                if(world.storyProgress().mapFlag(flag))
+                    throw std::runtime_error("Route absent-progress assertion failed: " + flag);
+            } else if(op == "expect_event_node") {
+                if(world.eventNode() != instruction.at("node").get<std::string>())
+                    throw std::runtime_error("Route event node assertion failed");
+            } else if(op == "expect_item") {
+                if(quantity(instruction.at("item").get<unsigned>()) != instruction.at("quantity").get<unsigned>())
+                    throw std::runtime_error("Route item assertion failed");
+            } else if(op == "expect_gold") {
+                if(world.observe().at("gold").get<unsigned>() != instruction.at("gold").get<unsigned>())
+                    throw std::runtime_error("Route gold assertion failed");
+            } else if(op == "expect_actor_visibility") {
+                const auto& actor = world.sceneActors().actor(instruction.at("actor").get<std::string>());
+                const bool visible = actor.visibility == tt::SceneActorVisibility::Visible;
+                if(visible != instruction.at("visible").get<bool>())
+                    throw std::runtime_error("Route actor visibility assertion failed");
+            } else if(op == "expect_no_role") {
+                if(world.sceneActors().forRole(tt::SceneActorSource::Story, instruction.at("role").get<std::string>()))
+                    throw std::runtime_error("Route story role is still present");
+            } else if(op == "expect_party") {
+                if(!world.party().inParty(instruction.at("character").get<unsigned>()))
+                    throw std::runtime_error("Route party assertion failed");
+            } else if(op == "expect_full_health") {
                 for(const auto& id:instruction.at("characters")){
                     const auto& character=world.party().character(id.get<unsigned>());
                     if(character.hp!=character.maxHp)throw std::runtime_error("Route character health assertion failed");
                 }
-            }
-            else if(op=="expect_scripted_battles"){
+            } else if(op == "expect_scripted_battles") {
                 const auto& expected=instruction.at("battles");
                 if(!expected.is_array())throw std::runtime_error("Route scripted battles must be an array");
                 tt::Json actual=tt::Json::array();
@@ -393,8 +559,8 @@ struct Route {
                 for(const auto& battle:battles)if(battle.at("source")=="story")
                     actual.push_back({{"kind",battle.at("kind")},{"outcome",battle.value("outcome",std::string())}});
                 if(actual!=expected)throw std::runtime_error("Route scripted battle assertion failed: expected "+expected.dump()+", observed "+actual.dump());
-            }
-            else throw std::runtime_error("Unknown route input operation");
+            } else
+                throw std::runtime_error("Unknown route input operation");
             steps.push_back({{"input",instruction},{"frames",frames-begin},{"state",world.observe()}});
         }
     }

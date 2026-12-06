@@ -133,6 +133,54 @@
     },
     {
       "op": "expect_map",
+      "map": 256
+    },
+    {
+      "op": "walk",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 63,
+      "y": 2
+    },
+    {
+      "op": "expect_map",
+      "map": 28672
+    },
+    {
+      "op": "bump",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "op": "expect_map",
+      "map": 28673
+    },
+    {
+      "op": "talk",
+      "actor": "公孙瓒"
+    },
+    {
+      "op": "expect_map",
+      "map": 28673
+    },
+    {
+      "op": "talk",
+      "actor": "公孙瓒",
+      "stop_at_choice": true
+    },
+    {
+      "op": "choose",
+      "option": 0
+    },
+    {
+      "op": "expect_map",
       "map": 771
     },
     {
@@ -148,6 +196,22 @@
         },
         {
           "kind": 2,
+          "outcome": "victory"
+        },
+        {
+          "kind": 76,
+          "outcome": "victory"
+        },
+        {
+          "kind": 77,
+          "outcome": "victory"
+        },
+        {
+          "kind": 78,
+          "outcome": "victory"
+        },
+        {
+          "kind": 79,
           "outcome": "victory"
         }
       ]
@@ -323,7 +387,8 @@
       "op": "equip",
       "character": 3,
       "field": 0,
-      "item": 146
+      "item": 146,
+      "row": 1
     },
     {
       "op": "equip",
@@ -363,6 +428,22 @@
         },
         {
           "kind": 2,
+          "outcome": "victory"
+        },
+        {
+          "kind": 76,
+          "outcome": "victory"
+        },
+        {
+          "kind": 77,
+          "outcome": "victory"
+        },
+        {
+          "kind": 78,
+          "outcome": "victory"
+        },
+        {
+          "kind": 79,
           "outcome": "victory"
         }
       ]
