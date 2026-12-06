@@ -26,6 +26,7 @@ bool Campaign::matches(const Json& query,const PartyRoster& party,const Original
         return value.contains("equals")?current==value.at("equals").get<unsigned>():current>=value.at("at_least").get<unsigned>();
     }
     if(op=="item")return inventory.quantity(value.at("id"))>=value.at("at_least").get<unsigned>();
+    if(op == "flag") return mapFlags.count(value.get<std::string>()) != 0;
     if(op=="not")return !matches(value,party,inventory);
     if(op=="all"||op=="any"){
         const bool all=op=="all";

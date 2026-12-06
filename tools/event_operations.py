@@ -30,10 +30,10 @@ def event_edges(node):
     if node['op']=='select':result+=list(node['targets'].values())
     return result
 
-def compile_condition(source,package,query,depth=0):
+def compile_condition(source,package,query,depth=0,progress_flags=None):
     state=source.get('state',{});characters=source['characters'];items=source.get('items',{})
     qualified=lambda key:package+'/'+name(key)
-    condition=lambda query,depth=0:compile_condition(source,package,query,depth)
+    condition=lambda query,depth=0:compile_condition(source,package,query,depth,progress_flags)
     if depth>8:raise ValueError('Campaign condition nesting/cycle limit')
     if isinstance(query,str):
         if query not in source.get('conditions',{}):raise ValueError('Unknown campaign condition: '+query)
@@ -54,14 +54,18 @@ def compile_condition(source,package,query,depth=0):
         fields(value,('name','at_least'))
         if value['name'] not in items:raise ValueError('Unknown campaign item: '+str(value['name']))
         return {'item':{'id':items[value['name']],'at_least':number(value['at_least'],65535,1)}}
+    if op=='flag':
+        if not isinstance(value,str) or progress_flags is None or value not in progress_flags:
+            raise ValueError('Unknown progress flag: '+str(value))
+        return {'flag':value}
     if op=='not':return {'not':condition(value,depth+1)}
     if op in ('all','any') and isinstance(value,list) and 1<=len(value)<=16:return {op:[condition(child,depth+1) for child in value]}
     raise ValueError('Unsupported campaign condition: '+op)
 
 
 class EventOperations:
-    def __init__(self,source,profiles,party_capacity=None):
-        self.source=source;self.profiles=profiles
+    def __init__(self,source,profiles,party_capacity=None,progress_flags=None):
+        self.source=source;self.profiles=profiles;self.progress_flags=progress_flags
         self.party_capacity=party_capacity if party_capacity is not None else declared_party_capacity(source)
         self.placed=set();self.moved=set()
         actors=source.get('scene_actors',source.get('actors',{}))
@@ -73,7 +77,7 @@ class EventOperations:
         source=self.source;state=source.get('state',{});characters=source['characters'];maps=source['maps'];items=source.get('items',{})
         profiles=self.profiles;actor_refs=self.actor_refs;placed=self.placed;moved=self.moved
         qualified=lambda key:source['package']+'/'+name(key)
-        condition=lambda query:compile_condition(source,source['package'],query)
+        condition=lambda query:compile_condition(source,source['package'],query,progress_flags=self.progress_flags)
         op=row['op'];node={'op':op}
         node['next']=next_key
         required={'name','op'};optional={'next'}
@@ -301,10 +305,10 @@ class EventOperations:
         return node
 
 
-def compile_triggers(source,target,result):
+def compile_triggers(source,target,result,progress_flags=None):
     package=source['package'];maps=source['maps'];entries=source['events']
     qualified=lambda key:package+'/'+name(key)
-    condition=lambda query:compile_condition(source,package,query)
+    condition=lambda query:compile_condition(source,package,query,progress_flags=progress_flags)
     if not isinstance(source['triggers'],list) or len(source['triggers'])>256:raise ValueError('Invalid trigger table')
     trigger_names=set()
     for trigger in source['triggers']:

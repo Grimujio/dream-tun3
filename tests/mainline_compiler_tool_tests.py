@@ -7,12 +7,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import resource_build as builder
 from chapter_test_source import authored_story
 from character_packages import read_source
 from source_fixture_project import prepare_fixture_declarations
 from mainline_graph import compile_graph
-from event_operations import event_edges
+from event_operations import compile_condition,event_edges
 from event_rewards import validate_rewards
 from map_progress import compile_map_progress
 
@@ -75,6 +76,31 @@ class MainlineCompilerTests(unittest.TestCase):
             for target in event_edges(node):self.assertIn(target,graph['nodes'])
         self.assertNotIn('source_pc',json.dumps(graph))
         self.assertNotIn('source_opcode',json.dumps(self.source))
+
+    def test_declared_progress_flags_compile_in_conditions_and_variants(self):
+        flag=self.progress['flags'][0]
+        compound={'all':[{'flag':flag},{'any':[{'not':{'flag':flag}},True]}]}
+        self.source['events']['flag fixture']={'steps':[
+            {'name':'步骤000','op':'condition','when':compound,'yes':'$end','no':'$end'}]}
+        profile=next(profile for profile in self.source['dialogues'].values()
+                     if isinstance(profile,dict) and profile.get('variants'))
+        variant=copy.deepcopy(profile['variants'][0]);variant['when']={'flag':flag}
+        profile['variants'].append(variant)
+        graph=self.compile()
+        row=graph['nodes'][self.source['package']+'/flag fixture/步骤000']
+        self.assertEqual(row['when'],{'all':[{'flag':flag},{'any':[{'not':{'flag':flag}},True]}]})
+        compiled=graph['dialogues'][self.source['package']+'/dialogues/'+next(
+            alias for alias,value in self.source['dialogues'].items() if value is profile)]
+        self.assertEqual(compiled['variants'][-1]['when'],{'flag':flag})
+
+    def test_undeclared_progress_flags_are_rejected(self):
+        for query in ({'flag':'未声明·讨董'},{'any':[True,{'not':{'flag':'未声明·讨董'}}]}):
+            with self.subTest(query=query),self.assertRaisesRegex(ValueError,'Unknown progress flag'):
+                compile_condition(self.source,self.source['package'],query,progress_flags=set(self.progress['flags']))
+        self.source['events']['flag fixture']={'steps':[
+            {'name':'步骤000','op':'condition','when':{'flag':'未声明·讨董'},'yes':'$end','no':'$end'}]}
+        with self.assertRaisesRegex(ValueError,'Unknown progress flag'):
+            self.compile()
 
     def test_animation_policies_use_role_names_and_boolean_freeze(self):
         for event,row in self.rows('grid_walk_animation'):

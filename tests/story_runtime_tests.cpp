@@ -141,12 +141,35 @@ int main(int argc,char** argv){try{
           progress.sceneActors().actor(npcName).visibility==tt::SceneActorVisibility::Hidden,
           "NPC progress did not update the active layout");
     const std::string flag=u8"进度·区域02事件002·步骤030";
+    const OriginalInventory inventory(content);
+    const Json flagQuery = { { "flag", flag } };
+    check(!progress.storyProgress().matches(flagQuery, progress.party(), inventory),
+          "Missing progress flag did not default to false");
     Access::transition(progress,512,512);
     const auto initialTerrain=progress.observe().at("attributes_crc32");
     Access::sceneAction(progress,{{"op","set_progress"},{"flag",flag}});
     const auto changedTerrain=progress.observe().at("attributes_crc32");
     check(progress.storyProgress().mapFlag(flag)&&changedTerrain!=initialTerrain,
           "Map progress did not update the live terrain");
+    check(progress.storyProgress().matches(flagQuery, progress.party(), inventory),
+          "Known progress flag did not match");
+    Json anyFlag = Json::object();
+    anyFlag["any"] = Json::array({ flagQuery, false });
+    Json allFlags = Json::object();
+    allFlags["all"] = Json::array({ flagQuery, anyFlag });
+    check(progress.storyProgress().matches(allFlags, progress.party(), inventory),
+          "all/any progress flag condition changed");
+    check(!progress.storyProgress().matches({ { "not", flagQuery } }, progress.party(), inventory),
+          "not progress flag condition changed");
+    auto legacySession = Access::session(content);
+    auto legacyCheckpoint = legacySession->checkpoint();
+    legacyCheckpoint.at("field").erase("progress_flags");
+    auto legacy = WorldSession::fromCheckpoint(content, legacyCheckpoint);
+    check(!legacy->storyProgress().matches(flagQuery, legacy->party(), inventory),
+          "Old checkpoint without progress flags did not default to false");
+    auto unknownCheckpoint = legacyCheckpoint;
+    unknownCheckpoint["field"]["progress_flags"] = Json::array({ "__unknown_progress_flag__" });
+    rejects([&] { WorldSession::fromCheckpoint(content, unknownCheckpoint); });
     Access::sceneAction(progress,cast);
     Access::cleanup(progress);
     check(!progress.sceneActors().contains(primaryPlacement.at("actor"))&&progress.storyProgress().mapFlag(flag),

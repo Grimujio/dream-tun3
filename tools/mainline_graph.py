@@ -113,10 +113,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
             continue
         name(alias)
         key = source['package']+'/dialogues/'+alias
-        profiles[alias] = compile_dialogue(definition, source, glyph_bank, key)
+        profiles[alias] = compile_dialogue(definition, source, glyph_bank, key, progress_flags=progress_flags)
         graph['dialogues'][key] = profiles[alias]
-    operations=EventOperations(source,profiles,declared_party_capacity(source))
-    for query in source.get('conditions',{}):compile_condition(source,source['package'],query)
+    operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags)
+    for query in source.get('conditions',{}):compile_condition(source,source['package'],query,progress_flags=progress_flags)
     for event,definition in selected.items():
         rows=definition['steps']
         for index,row in enumerate(rows):
@@ -234,7 +234,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                             action = {'op': 'move_actor', 'actor': runtime_actor,
                                       'position': [coordinate(at[0]), coordinate(at[1]), actor_pose(reference['reference'], at[2], actor)]}
                             operations.moved.add(runtime_actor)
-                        node['participants'].append({'when': compile_condition(source, source['package'], participant['when']),
+                        node['participants'].append({'when': compile_condition(source, source['package'], participant['when'], progress_flags=progress_flags),
                                                      'operation': action})
                 if node['op'] not in OPERATIONS:raise ValueError('Unsupported mainline operation: '+op)
                 unexpected=body.keys()-operand_fields(node['op'])

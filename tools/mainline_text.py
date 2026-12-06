@@ -10,7 +10,7 @@ def compile_segment(row,original,bank):
     return result
 
 
-def compile_dialogue(definition, source, bank, location):
+def compile_dialogue(definition, source, bank, location, progress_flags=None):
     from dialogue_turns import speaker_fields
     from event_operations import compile_condition
 
@@ -48,7 +48,7 @@ def compile_dialogue(definition, source, bank, location):
         mode = row['mode']
         if mode not in ('insert', 'replace') or (mode == 'replace' and (offset or len(variants) != 1)):
             raise ValueError(f'{location}/variants/{index}: conflicting conditional dialogue replacement')
-        compiled.append({'when': compile_condition(source, source['package'], row['when']),
+        compiled.append({'when': compile_condition(source, source['package'], row['when'], progress_flags=progress_flags),
                          'mode': mode, 'before': offset, 'segments': turns(row['turns'], 255)})
     profile['variants'] = compiled
     return profile
