@@ -14,9 +14,11 @@
     "story/chapters/regions-28.json",
     "story/chapters/regions-32.json",
     "story/chapters/regions-36.json",
-    "story/chapters/regions-40.json"
+    "story/chapters/regions-40.json",
+    "story/chapters/taodong.json"
   ],
   "npc_scenes": "story/npc_scenes.json",
   "npc_dialogues": "story/npc_dialogues.json",
-  "map_progress": "story/map_progress.json"
+  "map_progress": "story/map_progress.json",
+  "map_triggers": "story/map_triggers.json"
 }

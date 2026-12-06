@@ -13,7 +13,7 @@
 | `TD-00` | BOSS 战斗图处理（3 张）＋ 3 套大地图真彩 NPC 烘焙 | **我（主控）** | 无 | **已完成** |
 | `TD-01` | 剧情条件支持 `flag`（编译侧＋运行侧＋测试） | **MiniMax** | 无 | **已完成** |
 | `TD-02` | 工具链扩展：`map_triggers` 按 `map_id` 广播 ＋ NPC 上限 255 ＋ `npc_art.py` 接入编译 | **MiniMax** | `TD-00` | **已完成** |
-| `TD-03` | 复制 13 个北平场景并按 `80/0` 清理属性，注册地图/音乐/field/progress/`map_triggers.json` | **MiniMax** | `TD-02` | 待执行 |
+| `TD-03` | 复制 13 个北平场景并按 `80/0` 清理属性，注册地图/音乐/field/progress/`map_triggers.json` | **MiniMax** | `TD-02` | **已完成** |
 | `TD-04` | 北平外城＋六座建筑 NPC、4 个商店货架、驿馆、府门四态、赵云伏笔、地图 096 旧档信使 | **MiniMax** | `TD-01`, `TD-03` | 待执行 |
 | `TD-05` | 4 名新敌人（139–142）、4 场遭遇（76–79）、战斗图与名称格注册 ＋ 困难模式 `hard_hp_percent` 改造 | **MiniMax** | `TD-00` | 待执行 |
 | `TD-06` | 讨董主线 7 幕事件与定稿台词（`taodong.json` ＋ `regions-00.json` 接缝 `jump`） | **MiniMax** | `TD-04`, `TD-05` | 待执行 |
