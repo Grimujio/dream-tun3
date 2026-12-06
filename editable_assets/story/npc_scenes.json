@@ -420,7 +420,17 @@
       ]
     },
     "771": {
-      "actors": []
+      "actors": [
+        {
+          "name": "讨董信使",
+          "graphic": 29,
+          "position": [160, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董信使",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "772": {
       "actors": [
@@ -4197,25 +4207,260 @@
       "actors": []
     },
     "28672": {
-      "actors": []
+      "actors": [
+        {
+          "name": "北平门卫",
+          "graphic": 8,
+          "position": [128, 672, 4],
+          "facing": 1,
+          "conversation": "交谈_讨董北平门卫",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "北平引路兵",
+          "graphic": 29,
+          "position": [192, 640, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董北平引路兵",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "巡城军士",
+          "graphic": 29,
+          "position": [416, 288, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董巡城军士",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "北平居民甲",
+          "graphic": 13,
+          "position": [64, 128, 12],
+          "facing": 3,
+          "conversation": "交谈_讨董北平居民甲",
+          "visible": true,
+          "layout": "standard",
+          "roaming": {
+            "area": [64, 128, 96, 160]
+          }
+        },
+        {
+          "name": "北平居民乙",
+          "graphic": 14,
+          "position": [352, 480, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董北平居民乙",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "北平老者",
+          "graphic": 11,
+          "position": [384, 128, 12],
+          "facing": 3,
+          "conversation": "交谈_讨董北平老者",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "北平孩童",
+          "graphic": 16,
+          "position": [224, 448, 8],
+          "facing": 0,
+          "conversation": "交谈_讨董北平孩童",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "28673": {
-      "actors": []
+      "actors": [
+        {
+          "name": "公孙瓒",
+          "graphic": 50,
+          "position": [224, 96, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董公孙瓒",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "公孙府守卫",
+          "graphic": 8,
+          "position": [160, 352, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董公孙府守卫",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "公孙府从事",
+          "graphic": 13,
+          "position": [160, 160, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董公孙府从事",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "传令兵",
+          "graphic": 29,
+          "position": [288, 160, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董传令兵",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "留守校尉",
+          "graphic": 29,
+          "position": [224, 96, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董留守校尉",
+          "visible": false,
+          "layout": "standard"
+        }
+      ]
     },
     "28674": {
-      "actors": []
+      "actors": [
+        {
+          "name": "驿馆掌柜",
+          "graphic": 17,
+          "position": [64, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董驿馆掌柜",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "行商",
+          "graphic": 13,
+          "position": [192, 128, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董行商",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "幽州军士",
+          "graphic": 29,
+          "position": [224, 224, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董幽州军士",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "28675": {
-      "actors": []
+      "actors": [
+        {
+          "name": "军械官",
+          "graphic": 17,
+          "position": [192, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董军械官",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "老军士",
+          "graphic": 29,
+          "position": [96, 192, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董老军士",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "28676": {
-      "actors": []
+      "actors": [
+        {
+          "name": "杂货铺掌柜",
+          "graphic": 17,
+          "position": [64, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董杂货铺掌柜",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "北平妇人",
+          "graphic": 14,
+          "position": [192, 160, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董北平妇人",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "28677": {
-      "actors": []
+      "actors": [
+        {
+          "name": "铁匠",
+          "graphic": 43,
+          "position": [160, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董铁匠",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "铁匠学徒",
+          "graphic": 16,
+          "position": [96, 192, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董铁匠学徒",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     },
     "28678": {
-      "actors": []
+      "actors": [
+        {
+          "name": "军需官·战前",
+          "graphic": 17,
+          "position": [64, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董军需官战前",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "军需官·战后",
+          "graphic": 17,
+          "position": [64, 128, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董军需官战后",
+          "visible": false,
+          "layout": "standard"
+        },
+        {
+          "name": "教头",
+          "graphic": 31,
+          "position": [96, 192, 0],
+          "facing": 255,
+          "conversation": "交谈_讨董教头",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "白马义从",
+          "graphic": 8,
+          "position": [224, 160, 4],
+          "facing": 255,
+          "conversation": "交谈_讨董赵云伏笔",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
     }
   }
 }

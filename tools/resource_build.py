@@ -128,7 +128,8 @@ def compile_story_project(source, files, documents, chapter=None):
             graph = {'nodes': {}, 'dialogues': {}}
             compile_namespace(source, project, namespace, graph, files, glyphs,
                               lambda event, value: linker.target(package, event, value), selected,
-                              party_capacity=declared_party_capacity(project.entry))
+                              party_capacity=declared_party_capacity(project.entry),
+                              progress_flags=set(read_source(source, project.manifest['map_progress'])['flags']))
         from event_contract import validate_event_node
         for key, node in graph['nodes'].items():
             validate_event_node(node, f'{path}/{key}')

@@ -2,11 +2,107 @@
   "schema": 1,
   "chapter": "taodong",
   "package": "主线",
+  "conditions": {
+    "讨董·黄巾已平": {
+      "flag": "进度·讨董·黄巾已平"
+    },
+    "讨董·已受邀": {
+      "flag": "进度·讨董·受邀"
+    },
+    "讨董·切磋完成": {
+      "flag": "进度·讨董·切磋完成"
+    },
+    "讨董·已出征": {
+      "flag": "进度·讨董·已出征"
+    },
+    "讨董·董卓已除": {
+      "flag": "进度·讨董·董卓已除"
+    },
+    "讨董·旧档已越过": {
+      "flag": "进度·区域03事件081·步骤016"
+    },
+    "讨董·战后": {
+      "any": [
+        "讨董·已出征",
+        "讨董·董卓已除",
+        "讨董·旧档已越过"
+      ]
+    },
+    "讨董·黄巾已平且受邀": {
+      "all": [
+        "讨董·黄巾已平",
+        "讨董·已受邀"
+      ]
+    }
+  },
+  "dialogues": {
+    "讨董对白·府门未传召": [
+      {
+        "text": "府门卫兵：将军正在议事，无公孙大人传召，闲杂人等不得入府！"
+      }
+    ],
+    "讨董对白·府门待传召": [
+      {
+        "text": "府门卫兵：公孙大人已遣信使南下相请，若尚未得信，请先往徐州厅寻幽州信使。"
+      }
+    ],
+    "讨董对白·旧档已越过": [
+      {
+        "text": "讨董信使：公孙将军已率幽州兵马南下，北平如今由留守校尉代管。"
+      }
+    ],
+    "讨董对白·旧档已受邀": [
+      {
+        "text": "讨董信使：公孙将军正在北平公孙府候驾，玄德公可随时北上。"
+      }
+    ],
+    "讨董对白·旧档补发": [
+      {
+        "text": "讨董信使：北平公孙瓒将军闻玄德公讨平黄巾，特遣小人前来相请，共商讨董大计！"
+      }
+    ],
+    "讨董对白·赵云切磋前": [
+      {
+        "text": "赵云：在下常山赵子龙，暂在公孙将军帐下听用。久闻玄德公仁厚，今日得见，名不虚传。"
+      }
+    ],
+    "讨董对白·赵云切磋后": [
+      {
+        "text": "赵云：公孙将军既已决意南下，云自当随军同行。关外若再相见，还望玄德公不吝赐教。"
+      }
+    ]
+  },
   "events": {
     "讨董·北平入城": {
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -15,6 +111,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "大地图楼桑村"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -23,6 +145,145 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "condition",
+          "when": "讨董·战后",
+          "yes": "步骤010",
+          "no": "步骤001"
+        },
+        {
+          "name": "步骤001",
+          "op": "condition",
+          "when": "讨董·已受邀",
+          "yes": "步骤020",
+          "no": "步骤002"
+        },
+        {
+          "name": "步骤002",
+          "op": "condition",
+          "when": "讨董·黄巾已平",
+          "yes": "步骤030",
+          "no": "步骤040"
+        },
+        {
+          "name": "步骤010",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤011",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤012",
+          "op": "prepare_scene",
+          "map": "北平·公孙府"
+        },
+        {
+          "name": "步骤013",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤014",
+          "op": "set_npc_visibility",
+          "map": "北平·公孙府",
+          "visible": [
+            "公孙府守卫",
+            "公孙府从事",
+            "传令兵",
+            "留守校尉"
+          ]
+        },
+        {
+          "name": "步骤015",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤016",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤017",
+          "op": "end"
+        },
+        {
+          "name": "步骤020",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤021",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤022",
+          "op": "prepare_scene",
+          "map": "北平·公孙府"
+        },
+        {
+          "name": "步骤023",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤024",
+          "op": "set_npc_visibility",
+          "map": "北平·公孙府",
+          "visible": [
+            "公孙瓒",
+            "公孙府守卫",
+            "公孙府从事",
+            "传令兵"
+          ]
+        },
+        {
+          "name": "步骤025",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤026",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤027",
+          "op": "end"
+        },
+        {
+          "name": "步骤030",
+          "op": "set_npc_visibility",
+          "map": "北平·公孙府",
+          "visible": [
+            "公孙府守卫",
+            "公孙府从事",
+            "传令兵",
+            "留守校尉"
+          ]
+        },
+        {
+          "name": "步骤031",
+          "op": "dialogue",
+          "dialogue": "讨董对白·府门待传召"
+        },
+        {
+          "name": "步骤032",
+          "op": "end"
+        },
+        {
+          "name": "步骤040",
+          "op": "set_npc_visibility",
+          "map": "北平·公孙府",
+          "visible": [
+            "公孙府守卫",
+            "公孙府从事",
+            "传令兵",
+            "留守校尉"
+          ]
+        },
+        {
+          "name": "步骤041",
+          "op": "dialogue",
+          "dialogue": "讨董对白·府门未传召"
+        },
+        {
+          "name": "步骤042",
           "op": "end"
         }
       ]
@@ -31,6 +292,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平·驿馆"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -39,6 +326,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平·军械库"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -47,6 +360,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平·杂货铺"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -55,6 +394,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平·铁匠铺"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -63,6 +428,69 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "door"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平·兵营"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "condition",
+          "when": "讨董·切磋完成",
+          "yes": "步骤005",
+          "no": "步骤007"
+        },
+        {
+          "name": "步骤005",
+          "op": "set_npc_visibility",
+          "map": "北平·兵营",
+          "visible": [
+            "军需官·战后",
+            "教头",
+            "白马义从"
+          ]
+        },
+        {
+          "name": "步骤006",
+          "op": "jump",
+          "target": "步骤009"
+        },
+        {
+          "name": "步骤007",
+          "op": "set_npc_visibility",
+          "map": "北平·兵营",
+          "visible": [
+            "军需官·战前",
+            "教头",
+            "白马义从"
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "jump",
+          "target": "步骤009"
+        },
+        {
+          "name": "步骤009",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤010",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤011",
           "op": "end"
         }
       ]
@@ -71,6 +499,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_府门"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -79,6 +533,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_驿馆"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -87,6 +567,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_军械库"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -95,6 +601,32 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_杂货铺"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
@@ -103,11 +635,300 @@
       "steps": [
         {
           "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_铁匠铺"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
           "op": "end"
         }
       ]
     },
     "讨董·离开兵营": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "scene_overlay",
+          "kind": "exit"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "北平城·正街_兵营"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·杂货铺": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_taodong_general"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·铁匠铺": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_taodong_weapons"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·军械库": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_taodong_armory"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·军需处": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "shop",
+          "shop": "shop_taodong_quartermaster"
+        },
+        {
+          "name": "步骤001",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·驿馆": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "select",
+          "targets": {
+            "0": "步骤001",
+            "1": "步骤010"
+          }
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤003",
+          "op": "inn_restore",
+          "fee": 10
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤006",
+          "op": "end"
+        },
+        {
+          "name": "步骤010",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·赵云伏笔": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "赵云"
+              },
+              "position": [160, 320, 0],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤001",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [160, 192, 12]
+            }
+          ]
+        },
+        {
+          "name": "步骤002",
+          "op": "condition",
+          "when": "讨董·切磋完成",
+          "yes": "步骤003",
+          "no": "步骤005"
+        },
+        {
+          "name": "步骤003",
+          "op": "dialogue",
+          "dialogue": "讨董对白·赵云切磋后"
+        },
+        {
+          "name": "步骤004",
+          "op": "jump",
+          "target": "步骤006"
+        },
+        {
+          "name": "步骤005",
+          "op": "dialogue",
+          "dialogue": "讨董对白·赵云切磋前"
+        },
+        {
+          "name": "步骤006",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [160, 320, 4]
+            }
+          ]
+        },
+        {
+          "name": "步骤007",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤008",
+          "op": "increment_conversation",
+          "group": "交谈_讨董赵云伏笔"
+        },
+        {
+          "name": "步骤009",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·旧档信使": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "condition",
+          "when": "讨董·旧档已越过",
+          "yes": "步骤010",
+          "no": "步骤001"
+        },
+        {
+          "name": "步骤001",
+          "op": "condition",
+          "when": "讨董·黄巾已平且受邀",
+          "yes": "步骤020",
+          "no": "步骤030"
+        },
+        {
+          "name": "步骤010",
+          "op": "dialogue",
+          "dialogue": "讨董对白·旧档已越过"
+        },
+        {
+          "name": "步骤011",
+          "op": "end"
+        },
+        {
+          "name": "步骤020",
+          "op": "dialogue",
+          "dialogue": "讨董对白·旧档已受邀"
+        },
+        {
+          "name": "步骤021",
+          "op": "end"
+        },
+        {
+          "name": "步骤030",
+          "op": "dialogue",
+          "dialogue": "讨董对白·旧档补发"
+        },
+        {
+          "name": "步骤031",
+          "op": "set_progress",
+          "flag": "进度·讨董·黄巾已平"
+        },
+        {
+          "name": "步骤032",
+          "op": "set_progress",
+          "flag": "进度·讨董·受邀"
+        },
+        {
+          "name": "步骤033",
+          "op": "end"
+        }
+      ]
+    },
+    "讨董·公孙会话": {
       "steps": [
         {
           "name": "步骤000",

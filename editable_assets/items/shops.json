@@ -296,6 +296,30 @@
    201,
    269,
    317
+  ],
+  "shop_taodong_general": [
+   1,
+   12,
+   15,
+   16,
+   17
+  ],
+  "shop_taodong_weapons": [
+   50,
+   114,
+   146
+  ],
+  "shop_taodong_armory": [
+   203,
+   242,
+   243,
+   290,
+   291
+  ],
+  "shop_taodong_quartermaster": [
+   2,
+   5,
+   18
   ]
  }
 }

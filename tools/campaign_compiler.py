@@ -11,6 +11,7 @@ def compile_campaign(source, project, documents, files, linker, known):
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
     progress = {'state': {}, 'triggers': []}
+    progress_flags = set(documents['map_progress.json']['flags'])
     for namespace in project.namespaces.values():
         package = namespace['package']
         try:
@@ -27,12 +28,13 @@ def compile_campaign(source, project, documents, files, linker, known):
                 if identity not in known_items:
                     raise ValueError(f'Unknown campaign item: {alias}')
             for query in namespace.get('conditions', {}).values():
-                compile_condition(namespace, package, query)
+                compile_condition(namespace, package, query, progress_flags=progress_flags)
             target = lambda event, value: linker.target(package, event, value)
             if namespace is not project.entry:
                 compile_namespace(source, project, namespace, graph, files, glyphs, target,
-                                  party_capacity=declared_party_capacity(project.entry))
-            compile_triggers(namespace, target, progress)
+                                  party_capacity=declared_party_capacity(project.entry),
+                                  progress_flags=progress_flags)
+            compile_triggers(namespace, target, progress, progress_flags)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f'{project.locations[package]}: {error}') from error
     if len(graph['nodes']) > 65536 or len(progress['state']) > 4096 or len(progress['triggers']) > 4096:
@@ -45,7 +47,8 @@ def compile_campaign(source, project, documents, files, linker, known):
     graph['campaign'] = progress
 
 
-def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None, party_capacity=None):
+def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None, party_capacity=None,
+                      progress_flags=None):
     from story_schema import fields
 
     package = namespace['package']
@@ -69,11 +72,11 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
             continue
         identity = package+'/dialogues/'+name(alias)
         try:
-            profiles[alias] = compile_dialogue(declaration, namespace, glyphs, identity)
+            profiles[alias] = compile_dialogue(declaration, namespace, glyphs, identity, progress_flags=progress_flags)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
         graph['dialogues'][identity] = profiles[alias]
-    operations = EventOperations(namespace, profiles, party_capacity)
+    operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags)
     if not events:
         return
     symbols = EventSymbols(package, events)

@@ -64019,7 +64019,11 @@
       "shop_014": "shop_014",
       "shop_015": "shop_015",
       "shop_016": "shop_016",
-      "shop_017": "shop_017"
+      "shop_017": "shop_017",
+      "shop_taodong_general": "shop_taodong_general",
+      "shop_taodong_weapons": "shop_taodong_weapons",
+      "shop_taodong_armory": "shop_taodong_armory",
+      "shop_taodong_quartermaster": "shop_taodong_quartermaster"
     },
     "scene_objects": {
       "map-1792-object-160-192-frame-98": "map-1792-object-160-192-frame-98",

@@ -174,6 +174,13 @@ class EconomyCompilerTests(unittest.TestCase):
             self.assertEqual(item['price'], 0)
             self.assertEqual(len(item['name_glyphs']), 4)
 
+    def test_taodong_shelves_keep_the_authored_progression(self):
+        shops = json.loads((ROOT / 'editable_assets/items/shops.json').read_text(encoding='utf-8'))['shops']
+        self.assertEqual(shops['shop_taodong_general'], [1, 12, 15, 16, 17])
+        self.assertEqual(shops['shop_taodong_weapons'], [50, 114, 146])
+        self.assertEqual(shops['shop_taodong_armory'], [203, 242, 243, 290, 291])
+        self.assertEqual(shops['shop_taodong_quartermaster'], [2, 5, 18])
+
     def test_authored_json_matches_v3_workbook_cells(self):
         namespace = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
         with zipfile.ZipFile(MATERIALS / 'armor-v3.xlsx') as archive:
