@@ -137,6 +137,26 @@ void enemyCommands(const tt::Content& content){
         }
     }
 }
+void hardModeUsesEnemyData(const tt::OriginalCombatRules& rules) {
+    const auto hero = rules.createCharacter(1, 1);
+    const std::vector<tt::BattleParticipant> participants{ { hero, 0, false } };
+    const auto easy = rules.prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Easy);
+    const auto hard = rules.prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Hard);
+    check(easy.units[4].enemyId == 138 && hard.units[4].enemyId == 138, "Final boss identity changed");
+    check(easy.units[4].hp == rules.enemy(138).hp && hard.units[4].hp == rules.enemy(138).hp * 2,
+          "Hard mode did not use the authored boss HP percentage");
+    for(unsigned kind = 76; kind < 80; ++kind) {
+        const auto normal = rules.prepareBattle(512, uint16_t(kind), participants, {}, tt::BattleDifficulty::Easy);
+        const auto difficult = rules.prepareBattle(512, uint16_t(kind), participants, {}, tt::BattleDifficulty::Hard);
+        const unsigned enemy = kind + 63;
+        check(normal.units[4].enemyId == enemy && difficult.units[4].enemyId == enemy,
+              "Taodong encounter identity changed");
+        check(normal.units[4].hp == rules.enemy(enemy).hp && difficult.units[4].hp == rules.enemy(enemy).hp,
+              "Taodong boss should keep its authored HP in hard mode");
+    }
+    check(rules.enemy(77).hardHpPercent == 200 && rules.enemy(139).hardHpPercent == 100,
+          "Hard-mode HP percentages were not decoded from enemy data");
+}
 class ControlledPlayback : public tt::BattlePresentationDriver {
 public:
     bool contact=false,complete=true;
@@ -369,6 +389,7 @@ int main(int argc,char** argv){try{
     characterBindings(content,rules);
     for(unsigned level:{25u,98u,99u,5000u})battleGrowth(content,rules,level);
     enemyCommands(content);
+    hardModeUsesEnemyData(rules);
     presentationFeedback(content,rules);
     presentationFeedback(content,rules,true);
     jiangWeiAttackTiming(content,rules,false);

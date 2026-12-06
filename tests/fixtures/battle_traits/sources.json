@@ -9,11 +9,6 @@
     "sha256": "e744a1619e64f9b40ad746405c42206ea467e925b733d8437c27e0c14479ad48",
     "scope": "参数对照与模拟口径"
   },
-  "enemy_assignments_138.csv": {
-    "source": "dream_tun3-local/特性/enemy_assignments_138.csv",
-    "sha256": "68d776644056247e4e5138b9026ac6db3be148ebf7f0d4167cc8db49a7892c23",
-    "scope": "138 条敌人类别及槽位"
-  },
   "enemy_traits_35.csv": {
     "source": "dream_tun3-local/特性/enemy_traits_35.csv",
     "sha256": "30cb78edf0b7a8d7add096b320bb7d8d6891551a77e7b04b92d5234d7eee5126",
@@ -23,5 +18,10 @@
     "source": "dream_tun3-local/特性/player_traits_16.csv",
     "sha256": "37c30a967719ebe61b53c1fa7baa91015dd71204a35f41129ca9bd9db327d533",
     "scope": "8 名武将的 16 项特性及解锁等级"
+  },
+  "enemy_assignments_142.csv": {
+    "source": "dream_tun3-local/特性/enemy_assignments_142.csv",
+    "sha256": "10d156c174c8c8b5390c2ef58d3476672f0736dd139b9beccedf230beb6c3249",
+    "scope": "142 条敌人类别及槽位"
   }
 }

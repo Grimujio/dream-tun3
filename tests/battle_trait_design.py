@@ -186,7 +186,7 @@ def expected_document(root):
     stats = {"等级": "level", "HP": "hp", "MP": "mp", "攻击": "attack", "防御": "defense",
              "智力": "intelligence", "速度": "speed"}
     source_enemies = {str(enemy["id"]): enemy for enemy in read_json(assets / "enemies/enemies.json")["enemies"]}
-    for row in read_table("enemy_assignments_138.csv"):
+    for row in read_table("enemy_assignments_142.csv"):
         identity = row["EnemyID"]
         enemy = source_enemies.pop(identity)
         if any(int(row[column]) != enemy[field] for column, field in stats.items()):

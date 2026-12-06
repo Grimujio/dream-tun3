@@ -7421,6 +7421,74 @@
      ]
     }
    ]
+  },
+  {
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 139,
+       "x": 144,
+       "y": 152
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 140,
+       "x": 160,
+       "y": 160
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 141,
+       "x": 152,
+       "y": 144
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "music": 13,
+   "can_escape": false,
+   "choice_count": 0,
+   "formations": [
+    {
+     "choice": 0,
+     "members": [
+      {
+       "enemy": 142,
+       "x": 144,
+       "y": 152
+      }
+     ]
+    }
+   ]
   }
  ],
  "map_encounters": {

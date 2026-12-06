@@ -159,7 +159,7 @@ class EconomyCompilerTests(unittest.TestCase):
         expected = [{'enemy': int(row[0]), 'item': int(row[4]), 'quantity': int(row[8])}
                     for row in rows if row[4].strip() and row[8].strip()]
         self.assertEqual(actual, expected)
-        self.assertEqual(len(expected), 42)
+        self.assertEqual(len(expected), 45)
         self.assertTrue(all(row['category'] == 'boss' for row in enemies if 'first_win' in row))
 
     def test_all_production_equipment_and_recipes_are_compiled(self):

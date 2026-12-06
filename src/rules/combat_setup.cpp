@@ -1,12 +1,10 @@
 #include "tt/rules/combat.hpp"
-#include "tt/rules/checked_unsigned.hpp"
 #include <stdexcept>
 #include <set>
 #include <algorithm>
 
 namespace tt {
 namespace {
-constexpr unsigned hardModeJingzhouBossFirstId=77;
 void randomizeOpening(CombatSetup& setup,OpeningSamples samples){
     // A battle-local stream gives each combatant a separate draw without consuming
     // action or loot randomness. The same encounter input remains reproducible.
@@ -63,9 +61,8 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         const auto& member=members[i];
         auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
         unit.active=true;unit.enemyId=uint8_t(member.enemy);unit.type=uint8_t(definition.element);
-        const bool hardBoss=difficulty==BattleDifficulty::Hard&&definition.category==EnemyCategory::Boss&&
-                            member.enemy>=hardModeJingzhouBossFirstId;
-        unit.hp=hardBoss?checkedMultiply(definition.hp,2):definition.hp;
+        const bool hardBoss = difficulty == BattleDifficulty::Hard && definition.category == EnemyCategory::Boss;
+        unit.hp = hardBoss ? combat_arithmetic::percent(definition.hp, definition.hardHpPercent) : definition.hp;
         unit.maxHp=unit.hp;
         unit.mp=definition.maxMp;
         if(definition.category==EnemyCategory::Boss)result.traitsFor(i+4).useBossEffects();

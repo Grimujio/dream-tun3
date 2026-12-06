@@ -682,6 +682,20 @@
    "file": "enemy_138.png",
    "x": 0,
    "y": 0
+  },
+  "139": {
+   "file": "gongsunzan.png"
+  },
+  "140": {
+   "file": "huaxiong.png"
+  },
+  "141": {
+   "file": "enemy_051.png",
+   "x": 0,
+   "y": 0
+  },
+  "142": {
+   "file": "dongzhuo.png"
   }
  }
 }

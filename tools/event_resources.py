@@ -11,7 +11,7 @@ def battle_argument(definition):
         if definition['encounter'] is not True:raise ValueError('Map encounter declaration must be true')
         return 65535
     fields(definition,('kind',))
-    return number(definition['kind'],75)
+    return number(definition['kind'],255)
 
 
 def resource_argument(source,table,alias):

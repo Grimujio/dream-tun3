@@ -1,7 +1,7 @@
 ﻿文件名,内容,使用说明
 player_traits_16.csv,八名玩家武将16项特性，包含入队等级、解锁等级、效果、结算规则和参数JSON,开发配置主表；张飞采用本轮推荐破军参数C
 enemy_traits_35.csv,35种敌方特性定义、普通怪物/BOSS效果、限制和参数JSON,开发配置主表
-enemy_assignments_138.csv,138名敌人的基础属性、类别、三个特性槽和原特性对照,开发配置主表
+enemy_assignments_142.csv,142名敌人的基础属性、类别、三个特性槽和原特性对照,开发配置主表
 enemy_trait_counts.csv,每种敌方特性的持有敌人数和敌人ID列表,检查分配覆盖
 enemy_trait_coverage_by_category.csv,35种特性在普通怪物/BOSS/剧情特殊类别中的持有数,检查敌方特性分布
 enemy_trait_count_distribution.csv,按普通怪物/BOSS/剧情特殊统计0/1/2/3特性数量,检查特性数量梯度
@@ -24,7 +24,7 @@ simulation_raw_zhangfei_sensitivity.csv,10套破军参数×10BOSS×70阵容×6�
 simulation_assumptions.csv,数据来源、模拟假设、未实现机制和限制,使用结果时必须一并阅读
 decision_log.csv,本轮变更和版本决策记录,便于追踪
 player_growth_v13_1_500.csv,V13八名武将1-500级逐级成长表,成长数据参考；模拟只使用测试等级锚点
-enemy_reference_138_xp.csv,138名敌人属性/经验/分类参考表,仅作经验与分类对照；敌人战斗属性以enemy_assignments_138.csv为本轮特性配置表
+enemy_reference_138_xp.csv,138名敌人属性/经验/分类参考表,仅作经验与分类对照；敌人战斗属性以enemy_assignments_142.csv为本轮特性配置表
 battle_kinds_76.csv,76种战斗kind的编队数量、地图关联和经验区间,用于后续遭遇权重与主线平衡
 map_encounter_kind_261.csv,261条地图ID到随机战斗kind的映射,不包含地图遭遇频率
 simulation_mechanic_summary.csv,奔袭、铁骑、看破、破军的触发与收益统计,用于检查机制实际触发率

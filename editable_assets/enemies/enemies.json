@@ -2911,6 +2911,7 @@
    ],
    "level": 50,
    "hp": 8000,
+   "hard_hp_percent": 200,
    "mp": 500,
    "attack": 310,
    "defense": 210,
@@ -2948,6 +2949,7 @@
    ],
    "level": 53,
    "hp": 5500,
+   "hard_hp_percent": 200,
    "mp": 300,
    "attack": 280,
    "defense": 210,
@@ -2985,6 +2987,7 @@
    ],
    "level": 47,
    "hp": 7000,
+   "hard_hp_percent": 200,
    "mp": 400,
    "attack": 290,
    "defense": 220,
@@ -3020,6 +3023,7 @@
    ],
    "level": 47,
    "hp": 9000,
+   "hard_hp_percent": 200,
    "mp": 500,
    "attack": 340,
    "defense": 230,
@@ -3055,6 +3059,7 @@
    ],
    "level": 56,
    "hp": 10000,
+   "hard_hp_percent": 200,
    "mp": 1000,
    "attack": 360,
    "defense": 200,
@@ -3091,6 +3096,7 @@
    ],
    "level": 60,
    "hp": 11000,
+   "hard_hp_percent": 200,
    "mp": 1000,
    "attack": 370,
    "defense": 230,
@@ -3961,6 +3967,7 @@
    ],
    "level": 66,
    "hp": 14000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 410,
    "defense": 270,
@@ -3996,6 +4003,7 @@
    ],
    "level": 69,
    "hp": 12000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 440,
    "defense": 220,
@@ -4030,6 +4038,7 @@
    ],
    "level": 68,
    "hp": 14000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 440,
    "defense": 220,
@@ -4065,6 +4074,7 @@
    ],
    "level": 61,
    "hp": 14000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 460,
    "defense": 270,
@@ -4100,6 +4110,7 @@
    ],
    "level": 70,
    "hp": 10000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 450,
    "defense": 300,
@@ -4135,6 +4146,7 @@
    ],
    "level": 71,
    "hp": 10000,
+   "hard_hp_percent": 200,
    "mp": 1000,
    "attack": 420,
    "defense": 300,
@@ -4169,6 +4181,7 @@
    ],
    "level": 77,
    "hp": 16000,
+   "hard_hp_percent": 200,
    "mp": 1000,
    "attack": 460,
    "defense": 300,
@@ -4208,6 +4221,7 @@
    ],
    "level": 76,
    "hp": 17000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 460,
    "defense": 310,
@@ -4245,6 +4259,7 @@
    ],
    "level": 86,
    "hp": 20000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 480,
    "defense": 310,
@@ -4904,6 +4919,7 @@
    ],
    "level": 70,
    "hp": 16000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 500,
    "defense": 300,
@@ -4990,6 +5006,7 @@
    ],
    "level": 75,
    "hp": 17000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 580,
    "defense": 340,
@@ -5026,6 +5043,7 @@
    ],
    "level": 73,
    "hp": 19000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 600,
    "defense": 340,
@@ -5063,6 +5081,7 @@
    ],
    "level": 85,
    "hp": 20000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 630,
    "defense": 350,
@@ -5101,6 +5120,7 @@
    ],
    "level": 80,
    "hp": 18000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 650,
    "defense": 350,
@@ -5138,6 +5158,7 @@
    ],
    "level": 72,
    "hp": 21000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 630,
    "defense": 360,
@@ -5176,6 +5197,7 @@
    ],
    "level": 73,
    "hp": 15000,
+   "hard_hp_percent": 200,
    "mp": 0,
    "attack": 640,
    "defense": 380,
@@ -5207,6 +5229,7 @@
    ],
    "level": 73,
    "hp": 15000,
+   "hard_hp_percent": 200,
    "mp": 900,
    "attack": 640,
    "defense": 380,
@@ -5245,6 +5268,7 @@
    ],
    "level": 99,
    "hp": 40000,
+   "hard_hp_percent": 200,
    "mp": 2000,
    "attack": 700,
    "defense": 500,
@@ -5277,6 +5301,135 @@
    "xp_reward": 0,
    "first_win": {
     "item": 318,
+    "quantity": 1
+   }
+  },
+  {
+   "id": 139,
+   "category": "boss",
+   "traits": [
+    107,
+    108
+   ],
+   "level": 14,
+   "hp": 260,
+   "mp": 0,
+   "attack": 56,
+   "defense": 26,
+   "intelligence": 0,
+   "speed": 105,
+   "element": "none",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 100,
+    "wait": 0,
+    "escape": 0,
+    "cast": 0
+   },
+   "skills": [],
+   "gold_reward": 0,
+   "xp_reward": 0
+  },
+  {
+   "id": 140,
+   "category": "boss",
+   "traits": [
+    105,
+    108
+   ],
+   "level": 16,
+   "hp": 320,
+   "mp": 40,
+   "attack": 58,
+   "defense": 26,
+   "intelligence": 20,
+   "speed": 90,
+   "element": "fire",
+   "hit_rate": 100,
+   "critical_rate": 0,
+   "ai": {
+    "attack": 80,
+    "wait": 0,
+    "escape": 0,
+    "cast": 20
+   },
+   "skills": [
+    30
+   ],
+   "gold_reward": 800,
+   "xp_reward": 1000,
+   "first_win": {
+    "item": 246,
+    "quantity": 1
+   }
+  },
+  {
+   "id": 141,
+   "category": "boss",
+   "traits": [
+    106,
+    126
+   ],
+   "level": 20,
+   "hp": 520,
+   "mp": 80,
+   "attack": 76,
+   "defense": 34,
+   "intelligence": 30,
+   "speed": 110,
+   "element": "earth",
+   "hit_rate": 100,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 80,
+    "wait": 0,
+    "escape": 0,
+    "cast": 20
+   },
+   "skills": [
+    18,
+    42
+   ],
+   "gold_reward": 1200,
+   "xp_reward": 1300,
+   "first_win": {
+    "item": 147,
+    "quantity": 1
+   }
+  },
+  {
+   "id": 142,
+   "category": "boss",
+   "traits": [
+    121,
+    122
+   ],
+   "level": 23,
+   "hp": 680,
+   "mp": 150,
+   "attack": 86,
+   "defense": 40,
+   "intelligence": 70,
+   "speed": 90,
+   "element": "fire",
+   "hit_rate": 95,
+   "critical_rate": 5,
+   "ai": {
+    "attack": 45,
+    "wait": 0,
+    "escape": 0,
+    "cast": 55
+   },
+   "skills": [
+    25,
+    33,
+    1
+   ],
+   "gold_reward": 1500,
+   "xp_reward": 1600,
+   "first_win": {
+    "item": 204,
     "quantity": 1
    }
   }

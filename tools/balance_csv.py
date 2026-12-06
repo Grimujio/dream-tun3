@@ -22,7 +22,7 @@ ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'critical_rate', 'period_reduction', 'use_hp', 'use_mp')
 ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
-                 'critical_rate', 'gold_reward', 'xp_reward')
+                 'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent')
 
 # The editable numbers of one item: the column, the field in the JSON entry
 # and the range the resource compiler accepts.
@@ -52,6 +52,7 @@ ENEMY_NUMBERS = (
     ('critical_rate', 'critical_rate', 0, 100),
     ('gold_reward', 'gold_reward', 0, 65535),
     ('xp_reward', 'xp_reward', 0, 0xFFFFFFFF),
+    ('hard_hp_percent', 'hard_hp_percent', 1, 10000),
 )
 PRICE_RANGE = (0, 9999999)
 SELL_PRICE_RANGE = (0, 9999999)
@@ -222,6 +223,9 @@ def plan_enemy_changes(rows, enemies):
             if not text:
                 continue
             if field not in entry:
+                if field == 'hard_hp_percent' and entry.get('category') == 'boss':
+                    updated[field] = integer(text, low, high, f'{location}/{column}')
+                    continue
                 raise ValueError(f'{location}/{column}: enemy {identity} has no {field} field')
             value = integer(text, low, high, f'{location}/{column}')
             if value != entry[field]:

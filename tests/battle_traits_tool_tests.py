@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from combat_compiler import (OPERATIONS, compile_skills, validate_character_traits, validate_enemies, validate_encounters,
                              validate_rules, validate_traits, validate_combat)
 from battle_trait_design import expected_document, read_json
@@ -74,8 +75,8 @@ class BattleTraitDocumentTests(unittest.TestCase):
             self.assertEqual(row.get('traits', []), design['traits'])
         special = {str(row['id']) for row in enemies if row['category'] == 'story_special'}
         self.assertEqual(special, {"28", "29", "30", "129", "130"})
-        self.assertEqual(enemies[-1]['id'], 138)
-        self.assertEqual(enemies[-1]['traits'], [122, 124, 132])
+        self.assertEqual(enemies[-1]['id'], 142)
+        self.assertEqual(enemies[-1]['traits'], [121, 122])
         self.assertFalse(special & {str(row['id']) for row in enemies if row.get('traits')})
 
     def test_enemy_category_decides_which_effects_a_trait_needs(self):
@@ -357,6 +358,20 @@ class BattleTraitDocumentTests(unittest.TestCase):
 
 
 class EnemyRowTests(unittest.TestCase):
+    def test_hard_hp_percent_is_boss_only_and_bounded(self):
+        docs = documents(1)
+        row = docs['enemies.json']['enemies'][0]
+        row.update(category='boss', hard_hp_percent=200)
+        validate_enemies(docs, validate_traits(docs))
+        for value in (0, 10001, True, '200'):
+            row['hard_hp_percent'] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_enemies(docs, validate_traits(docs))
+        row['hard_hp_percent'] = 200
+        row['category'] = 'normal'
+        with self.assertRaisesRegex(ValueError, 'only bosses'):
+            validate_enemies(docs, validate_traits(docs))
+
     def test_drops_and_first_win_rewards(self):
         docs = documents(1)
         row = docs['enemies.json']['enemies'][0]

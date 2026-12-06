@@ -40,6 +40,7 @@ struct EnemyDrop : EnemyReward {unsigned chance=0;};
 struct EnemyDefinition {
     unsigned id=0,hp=0,maxMp=0,attack=0,defense=0,intelligence=0,speed=0,level=0,element=0;
     unsigned hitRate=0,criticalRate=0,goldReward=0,xpReward=0;
+    unsigned hardHpPercent = 100;
     EnemyAiWeights ai;
     std::vector<unsigned> skills;
     EnemyCategory category=EnemyCategory::Normal;

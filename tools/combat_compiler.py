@@ -335,7 +335,7 @@ def validate_enemies(documents, defined, items=None):
             raise ValueError(f"{path}/id: must equal its catalog index")
         required = {"id", "level", "hp", "mp", "attack", "defense", "intelligence", "speed", "element", "hit_rate",
                     "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category"}
-        if not required <= enemy.keys() or not enemy.keys() <= required | {"traits", "drops", "first_win"}:
+        if not required <= enemy.keys() or not enemy.keys() <= required | {"traits", "drops", "first_win", "hard_hp_percent"}:
             raise ValueError(f"{path}: invalid enemy fields {sorted(enemy.keys() ^ required)}")
         for name in ("hp", "mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
             number(enemy[name], 65535, f"{path}/{name}")
@@ -353,6 +353,10 @@ def validate_enemies(documents, defined, items=None):
         for index, skill in enumerate(enemy["skills"]):
             skill_reference(skills, skill, f"{path}/skills/{index}")
         category = named(enemy["category"], ENEMY_CATEGORIES, f"{path}/category")
+        if "hard_hp_percent" in enemy:
+            if category != "boss":
+                raise ValueError(f"{path}/hard_hp_percent: only bosses can declare hard-mode HP")
+            number(enemy["hard_hp_percent"], 10000, f"{path}/hard_hp_percent", 1)
         bound = enemy.get("traits", [])
         if not isinstance(bound, list) or len(bound) > 3:
             raise ValueError(f"{path}/traits: expected up to three trait ids")

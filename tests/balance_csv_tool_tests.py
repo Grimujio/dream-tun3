@@ -96,6 +96,17 @@ class BalanceCsvToolTests(unittest.TestCase):
         self.assertEqual([row['id'] for row in before_items['items']],
                          [row['id'] for row in after_items['items']])
 
+    def test_hard_hp_percent_round_trips_for_authored_bosses(self):
+        self.export()
+        enemies = self.read_rows('enemies.csv')
+        self.assertEqual(enemies[76]['hard_hp_percent'], '200')
+        self.assertEqual(enemies[138]['hard_hp_percent'], '')
+        enemies[138]['hard_hp_percent'] = '150'
+        self.write_rows('enemies.csv', enemies)
+        balance_csv.import_tables(self.source, self.tables)
+        after = json.loads(self.enemies_path.read_text(encoding='utf-8'))['enemies']
+        self.assertEqual(after[138]['hard_hp_percent'], 150)
+
     def test_unknown_id_is_rejected_and_leaves_the_source_untouched(self):
         before = self.items_path.read_bytes()
         self.export()
