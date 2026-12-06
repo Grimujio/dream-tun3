@@ -66,7 +66,7 @@ int main(int argc,char** argv){try{
     bool passed=true;
     for(unsigned kind:{73u,74u}){
         tt::BattleSession session(content);
-        session.begin({ 1792, uint16_t(kind), ids, {} }, party, {}, &inventory);
+        session.begin({ 1792, uint16_t(kind), ids }, party, {}, &inventory);
         const tt::BattleInteraction controls(session);
         tt::LootProgress loot;
         std::set<std::string> signatures;std::map<int,unsigned> capturedPhases;

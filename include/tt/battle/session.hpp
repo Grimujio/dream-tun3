@@ -8,9 +8,6 @@ struct BattleRequest {
     uint16_t map,argument;
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
     std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
-    // Story-authored defeat deadline. Natural victory, escape and timeout all
-    // resolve to defeat so the declared outcome cannot be bypassed.
-    std::optional<unsigned> scriptedDefeatAfter;
 };
 struct BattlePrepared {
     CombatSetup setup;

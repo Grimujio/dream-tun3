@@ -5,7 +5,7 @@
     "actor_state": {"executor": "event", "required": {"next": "string", "targets": "array"}, "optional": {}},
     "assemble_formation": {"executor": "event", "required": {"next": "string", "members": "array", "retain": "array"}, "optional": {}},
     "await_camera": {"executor": "event", "required": {"next": "string"}, "optional": {}},
-    "battle": {"executor": "event", "required": {"next": "string", "value": "integer"}, "optional": {"defeat_after": "integer", "outcomes": "object", "party_source": "string"}},
+    "battle": {"executor": "event", "required": {"next": "string", "value": "integer"}, "optional": {"outcomes": "object", "party_source": "string"}},
     "cast_actors": {"executor": "event", "required": {"next": "string", "operations": "array"}, "optional": {}},
     "clear_progress": {"executor": "scene", "required": {"next": "string", "flag": "string"}, "optional": {}},
     "commit_scene": {"executor": "event", "required": {"next": "string"}, "optional": {}},

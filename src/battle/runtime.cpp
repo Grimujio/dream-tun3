@@ -17,15 +17,8 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     actionSerial = actingSerial = 0;
     actionModifiers = {};
     pendingAtbRewards = {};
-    scriptedDefeatAt.reset();
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
-}
-void OriginalBattle::scriptDefeatAfter(unsigned frames) {
-    if(phase != BattlePhase::Opening && phase != BattlePhase::Running)
-        throw std::runtime_error("Scripted defeat needs an active battle");
-    if(!frames || frames > 65535) throw std::runtime_error("Scripted defeat deadline is outside the supported range");
-    scriptedDefeatAt = frames;
 }
 bool OriginalBattle::canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const{
     return policy.accepts(state,actor,target);
@@ -139,15 +132,14 @@ BattleCommandOptions OriginalBattle::availableCommands(unsigned actor) const {
                         !options.special.empty(),
                         !options.items.empty(),
                         true,
-                        !scriptedDefeatAt && rules.canEscape(state.kind) };
+                        rules.canEscape(state.kind) };
     return options;
 }
 bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
     if(!canChooseCommand(cmd.actor)||(menuCommand&&menuCommand->actor==cmd.actor)||
        std::holds_alternative<BattleWait>(cmd.action)||
        std::holds_alternative<BattleItem>(cmd.action))return false;
-    if(std::holds_alternative<BattleEscape>(cmd.action) && (scriptedDefeatAt || !rules.canEscape(state.kind)))
-        return false;
+    if(std::holds_alternative<BattleEscape>(cmd.action) && !rules.canEscape(state.kind)) return false;
     if(const auto* attack=std::get_if<BattleAttack>(&cmd.action);attack&&
        (!attack->target||!canTarget(cmd.actor,*attack->target,TargetPolicy{})))return false;
     if(const auto* skill=std::get_if<BattleSkill>(&cmd.action);skill&&
@@ -360,7 +352,7 @@ void OriginalBattle::resolvePendingSkill(){
             recordSettlementEvent(EnemyTraitTriggerEvent{pending.actor,repeatTraitId});
     }
     for(auto target:result.misses)view.popup(state,target,0,5);
-    if(result.escaped) beginOutcome(scriptedDefeatAt ? BattlePhase::Defeat : BattlePhase::Escaped);
+    if(result.escaped) beginOutcome(BattlePhase::Escaped);
 }
 void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsigned sourceUnit,bool showPopup){
     SpellEvent applied=event;
@@ -723,15 +715,11 @@ void OriginalBattle::finishAction(unsigned actor){
 }
 void OriginalBattle::checkOutcome(){
     if(phase!=BattlePhase::Running)return;
-    if(scriptedDefeatAt && elapsed >= *scriptedDefeatAt) {
-        beginOutcome(BattlePhase::Defeat);
-        return;
-    }
     if(living(true).empty()) {
         beginOutcome(BattlePhase::Defeat);
         return;
     }
-    if(living(false).empty()) { beginOutcome(scriptedDefeatAt ? BattlePhase::Defeat : BattlePhase::Victory); }
+    if(living(false).empty()) { beginOutcome(BattlePhase::Victory); }
 }
 void OriginalBattle::recordSettlementEvent(BattleSettlementEvent event){
     if(const auto* enemyTrait=std::get_if<EnemyTraitTriggerEvent>(&event)){

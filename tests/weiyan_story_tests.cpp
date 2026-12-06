@@ -25,40 +25,36 @@ int main(int argc,char** argv){
         world.startEvent({u8"主线/区域00事件043/步骤000",43});
 
         unsigned battleCount=0,frames=0;
-        bool firstBattleDone=false;
+        bool challengeDialogueSeen = false, defeatDialogueSeen = false, rescueStarted = false;
         while(frames<60000&&!world.freeToMove()){
+            if(world.talking() && world.eventNode() == u8"主线/区域00事件043/步骤009") challengeDialogueSeen = true;
+            if(world.talking() && world.eventNode() == u8"主线/区域00事件043/步骤011") defeatDialogueSeen = true;
             if(world.battling()){
                 const auto& battle=world.battle();
-                if(!firstBattleDone){
-                    check(battleCount==0&&battle.state.kind==20,"Wei Yan did not duel Zhang Ji in the Xinye encounter");
-                    check(battle.state.characterOrder()==std::array<uint8_t,4>{9,0,0,0},
-                          "Wei Yan's duel did not use him alone");
-                }else{
-                    check(battleCount==1&&battle.state.kind==20,"Unexpected second Xinye battle");
+                if(!rescueStarted) {
+                    check(battleCount == 0 && battle.state.kind == 20, "Unexpected Xinye battle before the rescue");
+                    check(!world.party().inParty(9), "Wei Yan formally fought in Liu Bei's rescue battle");
                     check(battle.state.characterOrder()==std::array<uint8_t,4>{1,2,3,5},
                           "Liu Bei's rescue battle did not use Liu Bei, Guan Yu, Zhang Fei and Zhao Yun");
-                    for(auto actor:battle.readyAllies())
-                        if(const auto target=battle.preferredTarget(actor,{}))
-                            world.battleCommand({actor,tt::BattleAttack{*target}});
+                    rescueStarted = true;
                 }
-            }else if(firstBattleDone&&battleCount==1&&world.party().snapshot().formation[0]==1){
-                check(!world.party().inParty(9),"Wei Yan formally joined before Liu Bei's group won the rescue battle");
+                for(auto actor : battle.readyAllies())
+                    if(const auto target = battle.preferredTarget(actor, {}))
+                        world.battleCommand({ actor, tt::BattleAttack{ *target } });
             }
             const bool wasBattle=world.battling();
             world.step(frames%17?tt::InputActions{}:tt::InputAction::Confirm);
             if(wasBattle&&!world.battling()){
-                check(world.battle().outcome==tt::BattlePhase::Defeat,
-                      "Xinye battle outcome violated the authored duel sequence");
+                check(world.battle().outcome == tt::BattlePhase::Victory,
+                      "Liu Bei's rescue battle did not win normally");
                 ++battleCount;
-                if(battleCount==1){
-                    check(firstBattleDone==false,"First battle settled twice");
-                    firstBattleDone=true;
-                }
             }
             ++frames;
         }
         check(frames<60000,"Xinye story did not return to free movement");
-        check(battleCount==2,"Xinye story did not run Wei Yan's duel and the rescue battle");
+        check(battleCount == 1, "Xinye story ran a battle beyond the rescue battle");
+        check(challengeDialogueSeen && defeatDialogueSeen,
+              "Wei Yan and Zhang Ji's dialogue-only confrontation was skipped");
         check(!world.finished()&&world.canSave(),"Wei Yan's recruitment did not leave a stable checkpoint");
         check(world.party().inParty(9),"Wei Yan did not join after Zhang Ji was defeated");
         check(world.party().snapshot().formation==tt::PartyFormation{1,2,3,5,9,0,0,0,0},
@@ -73,8 +69,9 @@ int main(int argc,char** argv){
               "Record preview did not show only the first eight party members");
         auto loaded=tt::WorldSession::fromCheckpoint(content,checkpoint);
         check(loaded->party().snapshot().formation==world.party().snapshot().formation,"Loaded checkpoint changed party order");
-        std::cout<<"PASS Xinye Wei Yan duel, Liu Bei rescue battle, reserve recruitment and eight-member record preview; "
-                 <<frames<<" frames; constructed event entry, no natural-route claim\n";
+        std::cout << "PASS Xinye Wei Yan dialogue, Liu Bei rescue battle, reserve recruitment and eight-member record "
+                     "preview; "
+                  << frames << " frames; constructed event entry, no natural-route claim\n";
         return 0;
     }catch(const std::exception& error){
         std::cerr<<error.what()<<'\n';

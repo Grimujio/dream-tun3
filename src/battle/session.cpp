@@ -47,7 +47,6 @@ void BattleSession::begin(const BattleRequest& request,const PartyRoster& party,
     const unsigned count=setup.clock.allyCount;
     std::vector<unsigned> enemies;for(unsigned i=0;i<setup.clock.enemyCount;++i)enemies.push_back(setup.units[i+4].enemyId);
     engine.beginPrepared(std::move(setup),seed);
-    if(request.scriptedDefeatAfter) engine.scriptDefeatAfter(*request.scriptedDefeatAfter);
     if(inventory)engine.bindInventory(*inventory);
     this->inventory=inventory;enemyIds=std::move(enemies);plannedLoot.reset();
     participants=bindings;participantCount=count;partyAtStart=stamp;pending=true;

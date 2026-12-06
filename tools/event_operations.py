@@ -279,9 +279,6 @@ class EventOperations:
                 if row['party_source'] not in ('party','backup'):
                     raise ValueError('Battle party_source must be party or backup')
                 node['party_source']=row['party_source']
-            optional.add('defeat_after')
-            if 'defeat_after' in row:
-                node['defeat_after']=number(row['defeat_after'],65535,1)
             if 'victory' in row or 'defeat' in row:
                 required|={'victory','defeat'}
                 if 'victory' not in row or 'defeat' not in row:raise ValueError('Battle outcomes require both victory and defeat')

@@ -22,7 +22,7 @@ void characterBindings(const tt::Content& content,const tt::OriginalCombatRules&
     party.setFormation({7,6,4,8,0,0,0,0});
     party.setRear(6,true);
     tt::BattleSession battle(content);
-    battle.begin({ 4355, 27, {}, {} }, party, {});
+    battle.begin({ 4355, 27, {} }, party, {});
     const auto& runtime=battle.runtime();
     check(runtime.state.characterOrder()==std::array<uint8_t,4>{7,6,4,8},"Battle replaced character IDs with actor numbers");
     check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
@@ -58,7 +58,7 @@ void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rule
     hero.tactics[0]=1;
     party.replaceRecord(1,hero);
     tt::BattleSession battle(content);
-    battle.begin({ 512, 0, {}, {} }, party, {});
+    battle.begin({ 512, 0, {} }, party, {});
     const auto& runtime=battle.runtime();
     check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
     bool cast=false,healed=false,attacked=false;
@@ -336,12 +336,12 @@ int main(int argc,char** argv){try{
     rejects([&]{rules.prepareBattle(512,0,{},random);});
     tt::BattleSession battle(content);
     rejects([&]{battle.settle(party);});
-    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 }, {} }, party, random); });
-    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 }, {} }, party, random); });
+    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 } }, party, random); });
+    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 } }, party, random); });
     check(party.encode()==original&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
-    battle.begin({ 512, 0, {}, {} }, party, random);
+    battle.begin({ 512, 0, {} }, party, random);
     check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
-    rejects([&] { battle.begin({ 512, 0, {}, {} }, party, random); });
+    rejects([&] { battle.begin({ 512, 0, {} }, party, random); });
     rejects([&] { battle.settle(party); });
     unsigned frames=0;
     // A constructed encounter exercises the real runtime; no route or progress injection.
@@ -369,24 +369,6 @@ int main(int argc,char** argv){try{
     characterBindings(content,rules);
     for(unsigned level:{25u,98u,99u,5000u})battleGrowth(content,rules,level);
     enemyCommands(content);
-    {
-        tt::PartyRoster striker(rules, 9);
-        striker.recruit(1);
-        striker.replaceRecord(1, rules.createCharacter(1, 5000));
-        striker.setFormation({ 1 });
-        tt::BattleSession scripted(content);
-        scripted.begin({ 512, 0, {}, 1 }, striker, {});
-        for(unsigned frame = 0; frame < 3000 && scripted.runtime().phase != tt::BattlePhase::Finished; ++frame) {
-            for(auto actor : scripted.runtime().readyAllies())
-                if(const auto target = scripted.runtime().preferredTarget(actor, {}))
-                    scripted.command({ actor, tt::BattleAttack{ *target } });
-            scripted.step();
-        }
-        check(scripted.runtime().phase == tt::BattlePhase::Finished &&
-                  scripted.runtime().outcome == tt::BattlePhase::Defeat,
-              "Scripted defeat did not override an otherwise winning battle");
-        check(scripted.settle(striker) == 0, "Scripted defeat granted victory rewards");
-    }
     presentationFeedback(content,rules);
     presentationFeedback(content,rules,true);
     jiangWeiAttackTiming(content,rules,false);

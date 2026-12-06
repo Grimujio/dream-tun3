@@ -4981,14 +4981,6 @@
           "effect": "cycle"
         },
         {
-          "name": "步骤099",
-          "op": "battle",
-          "battle": "battles_009",
-          "defeat_after": 240,
-          "victory": "步骤010",
-          "defeat": "步骤010"
-        },
-        {
           "name": "步骤010",
           "op": "dialogue",
           "dialogue": "对白魏延败阵"
@@ -5110,10 +5102,7 @@
           "name": "步骤016",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_009",
-          "defeat_after": 240,
-          "victory": "步骤017",
-          "defeat": "步骤017"
+          "battle": "battles_009"
         },
         {
           "name": "步骤017",

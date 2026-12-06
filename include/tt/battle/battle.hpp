@@ -89,7 +89,6 @@ public:
     bool canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const;
     explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
     void beginPrepared(CombatSetup candidate,CombatRandom clock);
-    void scriptDefeatAfter(unsigned frames);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
     void bindInventory(OriginalInventory& bag){inventory=&bag;}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses=false);
@@ -138,7 +137,6 @@ private:
     std::optional<bool> attackPreRolledBonus;
     struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
     std::optional<PendingGuardCounter> pendingGuardCounter;
-    std::optional<unsigned> scriptedDefeatAt;
     bool hasQueuedFollowUp(unsigned actor) const;
     std::vector<BattleSettlementEvent> settlementEventLog;
     void recordSettlementEvent(BattleSettlementEvent event);

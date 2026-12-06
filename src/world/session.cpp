@@ -120,11 +120,10 @@ bool WorldSession::freeToMove() const {
     return flow==Flow::Field&&sceneIsStable();
 }
 std::vector<PlaybackRequest> WorldSession::drainAudio(){std::vector<PlaybackRequest> result;result.swap(audioRequests);return result;}
-void WorldSession::beginBattle(uint16_t argument, BattlePartySource source,
-                               std::optional<unsigned> scriptedDefeatAfter) {
+void WorldSession::beginBattle(uint16_t argument, BattlePartySource source) {
     restoreNativeCast();
     const CombatRandom seed(uint16_t(frame%65536));
-    BattleRequest request{ mapId, argument, {}, scriptedDefeatAfter };
+    BattleRequest request{ mapId, argument, {} };
     if(source==BattlePartySource::Backup){
         auto& seats=request.seats.emplace();
         std::copy_n(rememberedFormation.begin(),seats.size(),seats.begin());

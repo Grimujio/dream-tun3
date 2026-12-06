@@ -83,7 +83,7 @@ int main(int argc,char** argv){try{
     restored.loadFile(output / "native-party.json");
     check(restored.encode()==roster.encode(),"Native ninth party save changed content identity or records");
     tt::BattleSession battle(content);
-    battle.begin({ 512, 0, {}, {} }, restored, {});
+    battle.begin({ 512, 0, {} }, restored, {});
     check(battle.runtime().state.party[0].id==42&&battle.runtime().state.party[0].strength==rules.createCharacter(42).strength,"Battle preparation lost declared character identity");
     std::cout<<"PASS 4,000 V13 attribute rows, 1,000 XP rows, extended levels, fixed recruitment and ninth character fixture\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
