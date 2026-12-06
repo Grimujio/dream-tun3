@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "npcs": [
+    {
+      "id": 50,
+      "hex_id": "32",
+      "name": "公孙瓒",
+      "file": "32/world.png",
+      "layout": "standard",
+      "source_actor": "actors/1B.png",
+      "source_graphic_id": 27,
+      "source_actor_sha256": "658a1757e1c3973d8a8c3cff52caf26d7a9a00ce0f640df90794665684a80eea",
+      "output_sha256": "40f36b3f8ed48f0bda4adfa8d741ec0195df0cfbb49dfef82deab4054f281cf3",
+      "source_actor_untouched": true,
+      "palette": {
+        "1": "#141418",
+        "2": "#9E6345",
+        "3": "#D4956A",
+        "4": "#B87854",
+        "5": "#DCE4EE",
+        "6": "#A8B6C8",
+        "7": "#6E7D92",
+        "9": "#204EA8",
+        "10": "#3D7CE8",
+        "11": "#C8A048",
+        "12": "#7B5C28",
+        "13": "#C4CCD8",
+        "14": "#ECE8E2",
+        "15": "#FFFFFF"
+      }
+    },
+    {
+      "id": 51,
+      "hex_id": "33",
+      "name": "华雄",
+      "file": "33/world.png",
+      "layout": "standard",
+      "source_actor": "actors/1B.png",
+      "source_graphic_id": 27,
+      "source_actor_sha256": "658a1757e1c3973d8a8c3cff52caf26d7a9a00ce0f640df90794665684a80eea",
+      "output_sha256": "6f9c2f344888042bf9175dc7cae7a449783c998f524bb06b0d2093c035a26088",
+      "source_actor_untouched": true,
+      "palette": {
+        "1": "#100C0E",
+        "2": "#8A4E36",
+        "3": "#C4825A",
+        "4": "#A36344",
+        "5": "#666674",
+        "6": "#444450",
+        "7": "#282832",
+        "9": "#A67822",
+        "10": "#E2B43C",
+        "11": "#5A3238",
+        "12": "#341C20",
+        "13": "#8E1E26",
+        "14": "#D8A882",
+        "15": "#F0D890"
+      }
+    },
+    {
+      "id": 52,
+      "hex_id": "34",
+      "name": "董卓",
+      "file": "34/world.png",
+      "layout": "standard",
+      "source_actor": "actors/17.png",
+      "source_graphic_id": 23,
+      "source_actor_sha256": "532ba9c471b41f9cb394cbaf0c17192527a2a2e9fb06fdca146219e588d06bc8",
+      "output_sha256": "405a123a8b7452404a6539740de8344e207e0731a7009d9f17a36de0d5e4134c",
+      "source_actor_untouched": true,
+      "palette": {
+        "1": "#100C0C",
+        "2": "#7C4830",
+        "3": "#B87852",
+        "4": "#9A5C3C",
+        "5": "#523E2A",
+        "6": "#36261A",
+        "7": "#221814",
+        "8": "#E8B838",
+        "9": "#A82020",
+        "10": "#D8382C",
+        "11": "#C89834",
+        "12": "#2A385E",
+        "13": "#7A1A1E",
+        "14": "#B02828",
+        "15": "#F6DC78"
+      }
+    }
+  ]
+}

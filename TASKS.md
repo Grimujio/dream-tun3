@@ -2,7 +2,7 @@
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-当前没有待推进的编号任务：`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04` 已全部验收并提交，过程与逐项验证记录由 Git 保留。新任务按下列规范追加。
+当前待推进专题：**讨董之乱**（`TD-00`–`TD-07`），详细分工、依赖与逐项验收命令见 [TAODONG_TASKS.md](TAODONG_TASKS.md)，设计基准见 [讨董之乱详细设计.md](讨董之乱详细设计.md)。前序 `ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04` 已全部验收并提交，过程与逐项验证记录由 Git 保留。新任务按下列规范追加。
 
 ## 工程债务
 
