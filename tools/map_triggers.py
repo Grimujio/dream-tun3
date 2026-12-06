@@ -37,15 +37,16 @@ def compile_map_triggers(files, events, progress, declarations=None,
                 entries[str(index)] = event
 
     if declarations is not None:
-        fields(declarations, ('schema', 'scenes'))
+        fields(declarations, ('schema', 'scenes'), ('maps',))
         if declarations['schema'] != 1 or not isinstance(declarations['scenes'], dict):
             raise ValueError(f'{declaration_path}: invalid map trigger declarations')
-        for key, rows in declarations['scenes'].items():
-            location = f'{declaration_path}/scenes/{key}'
+        authored = {}
+
+        def apply(key, rows, location):
             if key not in dimensions or not isinstance(rows, list):
                 raise ValueError(f'{location}: unknown scene or invalid trigger list')
             width, height = dimensions[key]
-            authored = set()
+            cells = authored.setdefault(key, set())
             for i, row in enumerate(rows):
                 item = f'{location}/{i}'
                 try:
@@ -57,12 +58,31 @@ def compile_map_triggers(files, events, progress, declarations=None,
                     if row['on'] not in ('step', 'bump', 'interact'):
                         raise ValueError('unknown trigger operation')
                     cell = str(y * width + x)
-                    if cell in authored:
+                    if cell in cells:
                         raise ValueError(f'duplicate trigger at {x},{y}')
-                    authored.add(cell)
+                    cells.add(cell)
                 except ValueError as error:
                     raise ValueError(f'{item}: {error}') from error
                 scenes[key][cell] = {'on': row['on'], 'target': linked(row['target'], item), 'number': 0}
+
+        for key, rows in declarations['scenes'].items():
+            apply(key, rows, f'{declaration_path}/scenes/{key}')
+        broadcasts = declarations.get('maps', {})
+        if not isinstance(broadcasts, dict):
+            raise ValueError(f'{declaration_path}/maps: invalid map trigger broadcast table')
+        for map_key, rows in broadcasts.items():
+            location = f'{declaration_path}/maps/{map_key}'
+            try:
+                map_id = number(int(map_key), 65535)
+            except (TypeError, ValueError) as error:
+                raise ValueError(f'{location}: invalid map identity') from error
+            if str(map_id) != map_key:
+                raise ValueError(f'{location}: noncanonical map identity')
+            keys = sorted(key for key in dimensions if int(key.split('_')[0], 16) == map_id)
+            if not keys:
+                raise ValueError(f'{location}: map has no compiled visual scenes')
+            for key in keys:
+                apply(key, rows, f'{location}/{key}')
 
     changes = {}
     for map_key, rules in progress['maps'].items():

@@ -15,7 +15,7 @@ def actor_references(actors,characters,npcs,prefix,placements=None,placement_pre
             if not placements or alias not in placements or placement_prefix is None:raise ValueError('Unknown scene NPC placement: '+key)
             declaration=placements[alias]
             if not isinstance(declaration,dict) or declaration.get('npc') not in npcs:raise ValueError('Invalid scene NPC placement reference: '+key)
-            runtime_name=placement_prefix+alias;identity=number(npcs[declaration['npc']],49,1)
+            runtime_name=placement_prefix+alias;identity=number(npcs[declaration['npc']],255,1)
             if 'instance' in reference and reference['instance']!=runtime_name:raise ValueError('Placed NPC identity cannot be overridden')
             if len(runtime_name.encode('utf-8'))>128 or any(ord(c)<32 for c in runtime_name):raise ValueError('Story actor name outside runtime limit')
             if runtime_name in runtime_names:raise ValueError('Duplicate runtime actor name: '+runtime_name)
@@ -24,7 +24,7 @@ def actor_references(actors,characters,npcs,prefix,placements=None,placement_pre
             continue
         table=characters if kind=='character' else npcs if kind=='npc' else {}
         if alias not in table:raise ValueError('Unknown actor reference: '+key)
-        identity=number(table[alias],255 if kind=='character' else 49,1)
+        identity=number(table[alias],255,1)
         runtime_name=reference.get('instance',prefix+key)
         if not isinstance(runtime_name,str) or not runtime_name or len(runtime_name.encode('utf-8'))>128 or any(ord(c)<32 for c in runtime_name):raise ValueError('Story actor name outside runtime limit')
         if runtime_name in runtime_names:raise ValueError('Duplicate runtime actor name: '+runtime_name)

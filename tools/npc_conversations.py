@@ -110,7 +110,7 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)
             seen.add(actor_name)
-            graphic = number(actor['graphic'], 49, 1)
+            graphic = number(actor['graphic'], 255, 1)
             position = actor['position']
             if not isinstance(position, list) or len(position) != 3:
                 raise ValueError('Invalid NPC position')

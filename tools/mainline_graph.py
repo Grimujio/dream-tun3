@@ -83,7 +83,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         if not isinstance(reference,dict) or len(reference)!=1:raise ValueError('Invalid typed mainline actor reference')
         kind,alias=next(iter(reference.items()))
         if kind=='character' and alias in character_ids:return {'kind':'character','id':number(character_ids[alias],255,1)}
-        if kind=='npc' and alias in source['npcs']:return {'kind':'npc','id':number(source['npcs'][alias],49,1)}
+        if kind=='npc' and alias in source['npcs']:return {'kind':'npc','id':number(source['npcs'][alias],255,1)}
         raise ValueError('Unknown typed mainline actor reference: '+str(reference))
     def role(alias):
         if alias not in roles:raise ValueError('Unknown mainline scene role: '+str(alias))

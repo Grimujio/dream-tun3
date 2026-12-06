@@ -33,6 +33,13 @@ class CompleteResourceTests(unittest.TestCase):
   for name in ('original_title.png','original_title_start.png','original_title_continue.png','original_opening.gif'):
    self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
   for name in ('characters/jiangwei/definition.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json'):self.assertIn(name,files)
+  for identity in ('32','33','34'):
+   descriptor=json.loads(files[f'npcs/{identity}/world.json'])
+   self.assertEqual((descriptor['schema'],descriptor['format']),(1,'rgba8'))
+   self.assertNotIn('bindings',descriptor)
+   self.assertEqual(set(descriptor['frames']),{str(frame) for frame in range(16)})
+   self.assertEqual(len(files[descriptor['pixels']]),16*32*32*4)
+   self.assertNotIn(f'npcs/{identity}/world.roles',files)
   self.assertNotIn('assets/shared_party_palette.json',files)
   events=json.loads(files['original_events.json'])
   self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)

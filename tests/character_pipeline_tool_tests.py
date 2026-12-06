@@ -12,8 +12,9 @@ from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from character_packages import compile_packages, read_source
-from character_runtime import authored, UNBOUND
+from character_runtime import authored, normalize_npcs, UNBOUND
 from combat_compiler import validate_traits
+from npc_art import compile_npc_art
 from palette import pack_words
 from resource_build import check_content
 
@@ -209,6 +210,18 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(files[descriptor['pixels']][offset:offset + 4], bytes((17, 98, 203, 128)))
             self.assertNotIn('bindings', descriptor)
             self.assertEqual(descriptor['clips'], art['clips'])
+
+    def test_authored_npc_art_is_published_without_legacy_bindings(self):
+        products = compile_npc_art(SOURCE)
+        for identity in ('32', '33', '34'):
+            descriptor = json.loads(products[f'npcs/{identity}/world.json'])
+            self.assertNotIn('bindings', descriptor)
+            self.assertEqual(set(descriptor['frames']), {str(frame) for frame in range(16)})
+            self.assertEqual(len(products[descriptor['pixels']]), 16 * 32 * 32 * 4)
+        collision = dict(products)
+        collision['source/world/sheets/33.bin'] = bytes(16 * 16 * 32)
+        with self.assertRaisesRegex(ValueError, 'both a legacy actor sheet and authored art'):
+            normalize_npcs(collision)
 
     def test_trait_performances_follow_their_character_definition(self):
         from resource_build import build

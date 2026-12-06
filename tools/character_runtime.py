@@ -270,7 +270,10 @@ def normalize_npcs(files):
     for name, data in files.items():
         if name.startswith('source/world/sheets/'):
             identity = name.rsplit('/', 1)[1].removesuffix('.bin')
-            result.update(npc_world(data, f'npcs/{identity}/world', files.get(f'source/world/jumps/actor_{identity}.bin')))
+            prefix = f'npcs/{identity}/world'
+            if prefix + '.json' in files:
+                raise ValueError(f'NPC {identity} has both a legacy actor sheet and authored art')
+            result.update(npc_world(data, prefix, files.get(f'source/world/jumps/actor_{identity}.bin')))
     return result
 
 

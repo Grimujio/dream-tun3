@@ -57,7 +57,7 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
         if f"assets/scenes/{mapping['map']:04X}_{mapping['visual']:04X}/metadata.bin" not in files:
             raise ValueError(f'Missing scene: {alias}')
     for identity in namespace.get('npcs', {}).values():
-        number(identity, 49, 1)
+        number(identity, 255, 1)
     events = namespace['events']
     if selection is not None:
         names, aliases = selection

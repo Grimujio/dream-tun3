@@ -102,6 +102,19 @@ class MainlineCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unknown progress flag'):
             self.compile()
 
+    def test_mainline_npc_references_accept_the_full_byte_range(self):
+        self.source['npcs']['NPC255']=255
+        self.source['scene_actors']['高编号']={'npc':'NPC255'}
+        self.source['events']['npc255 fixture']={'steps':[
+            {'name':'步骤000','op':'cast','actors':[{'actor':'高编号','position':[0,0,0]}]},
+            {'name':'步骤001','op':'end'}]}
+        graph=self.compile()
+        operation=graph['nodes'][self.source['package']+'/npc255 fixture/步骤000']['operations'][0]
+        self.assertEqual(operation['reference'],{'kind':'npc','id':255})
+        self.source['npcs']['NPC255']=256
+        with self.assertRaises(ValueError):
+            self.compile()
+
     def test_animation_policies_use_role_names_and_boolean_freeze(self):
         for event,row in self.rows('grid_walk_animation'):
             node=self.baseline['nodes'][self.key(event,row)]
