@@ -6,7 +6,7 @@
       "parts": [
         {
           "file": "battle/frames/idle.png",
-          "sha256": "d13422c80e7ee9c08ca9dcfa8b9fc70450ab894b52b5fe2b27299b9339fc6806",
+          "sha256": "f70918f5f8eb2ec79173e25bf7e04a49d996a9296e8f81b94fa618f7a6396fb0",
           "x": 3,
           "y": 0,
           "width": 25,
@@ -20,7 +20,7 @@
       "parts": [
         {
           "file": "battle/frames/guard.png",
-          "sha256": "6f1582354b1842439f15f550c8c01858d74886b5606f81217bf789bc5e25608e",
+          "sha256": "4b2adc110e7a857c25d958250dab8c12e2fb4920df4fbdce7abc1abf0dda3d3c",
           "x": -4,
           "y": -5,
           "width": 34,
@@ -34,7 +34,7 @@
       "parts": [
         {
           "file": "battle/frames/chant-closed.png",
-          "sha256": "1d1698230aaedeac7b7f854b5a724706322b490d2a45c64d4b2b465de60d6d4c",
+          "sha256": "9ea71a93aad2da2abd5f5833e45deba9c412926574fdef500c38b37dbcdaa134",
           "x": -3,
           "y": -2,
           "width": 34,
@@ -48,7 +48,7 @@
       "parts": [
         {
           "file": "battle/frames/chant-open.png",
-          "sha256": "426950eb5b6394a8abb7b76cf9eb5cdc298db078e9d85269e9e5292299a2a3d7",
+          "sha256": "c7a3dcc5b48df37c80ddd907fa051de23895015b325220012cf2b5c9a778015d",
           "x": -3,
           "y": -2,
           "width": 34,
@@ -62,7 +62,7 @@
       "parts": [
         {
           "file": "battle/frames/cast_walk_b.png",
-          "sha256": "444e684a367405bd691b0d9a8785f0070a5133a4631cc7d8d731477494f5d51a",
+          "sha256": "981379aaf994fede05c7c756e1eb3590de6ab41152c6e921558486c6ee17e288",
           "x": 1,
           "y": 1,
           "width": 29,
@@ -76,7 +76,7 @@
       "parts": [
         {
           "file": "battle/frames/cast_walk_c.png",
-          "sha256": "09c01c39aebe269ebee7b9945079f71e62e1997a3641300b4bf098149188d8b2",
+          "sha256": "4c443bfe7a472273f74a6e25457fc0d2942697a4a317d623bb426f210668e870",
           "x": 1,
           "y": 1,
           "width": 29,
@@ -90,7 +90,7 @@
       "parts": [
         {
           "file": "battle/frames/retreat_a.png",
-          "sha256": "699cfae6e832b8a1afe326d12b5c826269345b868e7f0f004291eb5c4acc4dce",
+          "sha256": "1ec3690fd5f79f522866948842d3daf84682a21a88ee78bbd874c31ebd99d13e",
           "x": 3,
           "y": 0,
           "width": 25,
@@ -104,7 +104,7 @@
       "parts": [
         {
           "file": "battle/frames/retreat_b.png",
-          "sha256": "082adaa6d8a51b83ad85b196f4305433f22155f13aa7fd13a49a019b601e70ab",
+          "sha256": "cd7de2eac919f7a5b93ace4a57283c6a05a7d3c8f31b991340e6f04edc921818",
           "x": 1,
           "y": 1,
           "width": 29,
@@ -118,7 +118,7 @@
       "parts": [
         {
           "file": "battle/frames/retreat_c.png",
-          "sha256": "3042d78c5dd3e3c0b606a0c26e7096149adc0e55d5f4b60ca68285bd522ad31b",
+          "sha256": "76592d1f3b14852f50da665a071cedec00a72294d8c06fe831c5daaa5e7ca282",
           "x": 1,
           "y": 1,
           "width": 29,
@@ -132,7 +132,7 @@
       "parts": [
         {
           "file": "battle/frames/windup.png",
-          "sha256": "4cb359f6e85f92059f91340023db38700ea5210fa65c02b2c7f2c111d0d27b1d",
+          "sha256": "a020d1329d1b9158ad37cc2671550656d7a2312773d7cb10fcf04094c97b4997",
           "x": 1,
           "y": -7,
           "width": 30,
@@ -146,7 +146,7 @@
       "parts": [
         {
           "file": "battle/frames/sweep.png",
-          "sha256": "4ad85ebec93688a0001b651c45ad12177091ed758080fcc7e29eb5e958f98a3a",
+          "sha256": "5cd43e8660d1f3d4ff9ba629a98c63aa97e1e84ae89ff5d7d74b9001981e16b1",
           "x": -15,
           "y": 2,
           "width": 55,
@@ -160,7 +160,7 @@
       "parts": [
         {
           "file": "battle/frames/low_sweep.png",
-          "sha256": "360e3ecf6e79daa0921fada674671e5aef8fe4b9b6ba059e37d34652d605fe5c",
+          "sha256": "7a3531f8b793332bb0a7434fcc893869ccb3a069f555bd1f7e895eb182d3cad7",
           "x": -16,
           "y": 0,
           "width": 59,
@@ -174,7 +174,7 @@
       "parts": [
         {
           "file": "battle/frames/rising_cut.png",
-          "sha256": "e1eaaf3e9747a3b57dc4decb9dc1b51ed7eaf58052dac7eabe1a815ae6f3027d",
+          "sha256": "cc6c0e19f0c2ff3e4fb415b57368c9abbe0fc58e5e2e8062bc49eda163f5a09b",
           "x": -22,
           "y": -3,
           "width": 65,
@@ -188,7 +188,7 @@
       "parts": [
         {
           "file": "battle/frames/recover.png",
-          "sha256": "f78fc57fe20439baa3ad10ea35f884b27347f9ad5ab666a4401c8a41a522cb8c",
+          "sha256": "46d01a8415f9b7c73799c494a4239c03520a4002ee3120e815ae9e7604376a3f",
           "x": -13,
           "y": 0,
           "width": 53,
@@ -202,7 +202,7 @@
       "parts": [
         {
           "file": "battle/frames/hurt_a.png",
-          "sha256": "ef745657f1c29be3e7c6cb2a572b678aa81079e846f430dfeae683d58633bd80",
+          "sha256": "6b4900a8cc27cedc009de089ab503341a00d722045ff005271e5d0fc72eef310",
           "x": 0,
           "y": -1,
           "width": 33,
@@ -216,7 +216,7 @@
       "parts": [
         {
           "file": "battle/frames/hurt_b.png",
-          "sha256": "ef745657f1c29be3e7c6cb2a572b678aa81079e846f430dfeae683d58633bd80",
+          "sha256": "6b4900a8cc27cedc009de089ab503341a00d722045ff005271e5d0fc72eef310",
           "x": 4,
           "y": -1,
           "width": 33,
@@ -230,7 +230,7 @@
       "parts": [
         {
           "file": "battle/frames/ko.png",
-          "sha256": "6f484212333a1736ede86cefbda1950cca3253c29fb2924ebd6f111b82cc7592",
+          "sha256": "6681d164caabeb51e609b45587e725772d7fddfc302903ae6bcb1f3b8a95f0bc",
           "x": -1,
           "y": 16,
           "width": 38,
@@ -244,7 +244,7 @@
       "parts": [
         {
           "file": "battle/frames/victory_b.png",
-          "sha256": "c55da947804988752d7381f8d6799ae8afd8110d01154a7481c017463accadb4",
+          "sha256": "14ba5c8c7617ee007410893822b0b47ecf2bd266bb2b2a475e5593d15cb116c7",
           "x": -3,
           "y": -2,
           "width": 34,
@@ -306,7 +306,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "attack": {
@@ -356,11 +356,11 @@
       "frames": [
         [
           32768,
-          8
+          12
         ],
         [
           32777,
-          23
+          10
         ],
         [
           32778,
@@ -409,7 +409,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "cast_walk": {
@@ -433,7 +433,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "cast": {
@@ -449,7 +449,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "standing": {
@@ -477,7 +477,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "ko": {
@@ -489,7 +489,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "guard": {
@@ -501,23 +501,23 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "victory": {
       "frames": [
         [
           32768,
-          8
+          6
         ],
         [
           32785,
-          16
+          14
         ]
       ],
       "signals": [],
       "loop": true,
-      "terminal": 249,
+      "terminal": 255,
       "blink_from": -1
     },
     "attack_sound": 79

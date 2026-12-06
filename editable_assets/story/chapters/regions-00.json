@@ -4848,7 +4848,7 @@
               },
               "position": [
                 160,
-                256,
+                336,
                 0
               ],
               "facing": 255,
@@ -4861,7 +4861,7 @@
               },
               "position": [
                 128,
-                256,
+                336,
                 0
               ],
               "facing": 255,
@@ -4874,7 +4874,7 @@
               },
               "position": [
                 192,
-                256,
+                336,
                 0
               ],
               "facing": 255,
@@ -4887,7 +4887,7 @@
               },
               "position": [
                 224,
-                256,
+                336,
                 0
               ],
               "facing": 255,
@@ -4905,32 +4905,16 @@
               ],
               "facing": 255,
               "conversation": ""
-            }
-          ]
-        },
-        {
-          "name": "步骤005",
-          "op": "remove_actor",
-          "actor": "场景人物1"
-        },
-        {
-          "name": "步骤095",
-          "op": "restore_party"
-        },
-        {
-          "name": "步骤096",
-          "op": "cast",
-          "lifetime": "scene",
-          "actors": [
+            },
             {
-              "actor": "同伴5",
+              "actor": "同伴6",
               "reference": {
-                "npc": "NPC29"
+                "character": "魏延"
               },
               "position": [
                 160,
-                192,
-                4
+                256,
+                0
               ],
               "facing": 255,
               "conversation": ""
@@ -4938,25 +4922,9 @@
           ]
         },
         {
-          "name": "步骤097",
-          "op": "recruit_character",
-          "character": "魏延",
-          "inherit_leader": false
-        },
-        {
-          "name": "步骤098",
-          "op": "set_formation",
-          "members": [
-            "魏延",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-          ]
+          "name": "步骤005",
+          "op": "remove_actor",
+          "actor": "场景人物1"
         },
         {
           "name": "步骤006",
@@ -4974,11 +4942,80 @@
         },
         {
           "name": "步骤009",
-          "op": "reaction",
-          "actors": [
-            "同伴5"
-          ],
-          "effect": "cycle"
+          "op": "set_walk_speed",
+          "speed": 4
+        },
+        {
+          "name": "步骤096",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤097",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 196
+        },
+        {
+          "name": "步骤098",
+          "op": "wait",
+          "ticks": 16
+        },
+        {
+          "name": "步骤099",
+          "op": "pixel_walk_animation",
+          "disabled_roles": [
+            "同伴6"
+          ]
+        },
+        {
+          "name": "步骤108",
+          "op": "position_actor",
+          "actor": "同伴5",
+          "x": 160,
+          "y": 192
+        },
+        {
+          "name": "步骤109",
+          "op": "flash"
+        },
+        {
+          "name": "步骤110",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                160,
+                256,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤111",
+          "op": "pixel_walk_animation",
+          "disabled_roles": []
+        },
+        {
+          "name": "步骤112",
+          "op": "set_walk_speed",
+          "speed": 2
         },
         {
           "name": "步骤010",
@@ -4987,85 +5024,118 @@
         },
         {
           "name": "步骤011",
-          "op": "reaction",
-          "actors": [
-            "同伴5"
-          ],
-          "effect": "drift"
-        },
-        {
-          "name": "步骤012",
-          "op": "restore_formation"
-        },
-        {
-          "name": "步骤100",
-          "op": "cast",
-          "lifetime": "scene",
-          "actors": [
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
             {
               "actor": "领队",
-              "reference": {
-                "character": "刘备"
-              },
+              "position": [
+                160,
+                288,
+                0
+              ]
+            },
+            {
+              "actor": "同伴2",
+              "position": [
+                128,
+                288,
+                0
+              ]
+            },
+            {
+              "actor": "同伴3",
+              "position": [
+                192,
+                288,
+                0
+              ]
+            },
+            {
+              "actor": "同伴4",
+              "position": [
+                224,
+                288,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤113",
+          "op": "dialogue",
+          "dialogue": "对白刘备救援"
+        },
+        {
+          "name": "步骤114",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                96,
+                256,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤115",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "position": [
+                96,
+                224,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤118",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
               "position": [
                 160,
                 256,
                 0
-              ],
-              "facing": 255,
-              "conversation": ""
+              ]
             },
             {
               "actor": "同伴2",
-              "reference": {
-                "character": "关羽"
-              },
               "position": [
                 128,
                 256,
                 0
-              ],
-              "facing": 255,
-              "conversation": ""
+              ]
             },
             {
               "actor": "同伴3",
-              "reference": {
-                "character": "张飞"
-              },
               "position": [
                 192,
                 256,
                 0
-              ],
-              "facing": 255,
-              "conversation": ""
+              ]
             },
             {
               "actor": "同伴4",
-              "reference": {
-                "character": "赵云"
-              },
               "position": [
                 224,
                 256,
                 0
-              ],
-              "facing": 255,
-              "conversation": ""
-            },
-            {
-              "actor": "同伴5",
-              "reference": {
-                "npc": "NPC29"
-              },
-              "position": [
-                160,
-                192,
-                4
-              ],
-              "facing": 255,
-              "conversation": ""
+              ]
             }
           ]
         },
@@ -5107,6 +5177,38 @@
         {
           "name": "步骤017",
           "op": "fade_in"
+        },
+        {
+          "name": "步骤116",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                160,
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "步骤117",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "position": [
+                128,
+                224,
+                8
+              ]
+            }
+          ]
         },
         {
           "name": "步骤104",
@@ -5156,6 +5258,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴6",
+              "position": [
+                5,
+                8,
+                0
+              ]
             }
           ]
         },
@@ -5173,6 +5283,11 @@
           "name": "步骤021",
           "op": "remove_actor",
           "actor": "同伴4"
+        },
+        {
+          "name": "步骤107",
+          "op": "remove_actor",
+          "actor": "同伴6"
         },
         {
           "name": "步骤022",
@@ -14303,15 +14418,15 @@
     "对白魏延挑战": [
       {
         "speaker": "魏延",
-        "text": "张济！新野百姓岂容你久据？\n今日魏延独来会你，快出来受死！"
+        "text": "魏延：张济！新野百姓岂容你久据？今日魏延独来会你，快出来受死！"
       },
       {
         "speaker": null,
-        "text": "张济：无名小卒，也敢闯本将营寨？\n我倒要看看你有多少斤两！"
+        "text": "张济：无名小卒，也敢闯本将营寨？我倒要看看你有多少斤两！"
       },
       {
         "speaker": "魏延",
-        "text": "少废话！看刀！"
+        "text": "魏延：少废话！看刀！"
       }
     ],
     "对白魏延败阵": [
@@ -14321,49 +14436,43 @@
       },
       {
         "speaker": "魏延",
-        "text": "可恨……只差一线……"
-      },
+        "text": "魏延：可恨……只差一线……"
+      }
+    ],
+    "对白刘备救援": [
       {
         "speaker": "刘备",
-        "text": "住手！这位壮士已受重伤，不可再战！"
+        "text": "刘备：住手！这位壮士已受重伤，不可再战！"
       },
       {
         "speaker": "张飞",
-        "text": "好你个张济！竟敢欺负孤身壮士。\n今日便让你尝尝俺的厉害！"
-      },
-      {
-        "speaker": "关羽",
-        "text": "先救那位壮士。张济，交给我们。"
-      },
-      {
-        "speaker": "赵云",
-        "text": "玄德公已到，这位壮士且退后休息。"
+        "text": "张飞：好你个张济！竟欺孤身壮士，今日便让你尝尝俺的厉害！"
       }
     ],
     "对白魏延入队": [
       {
         "speaker": "魏延",
-        "text": "多谢诸位搭救！在下义阳魏延，字文长。\n久慕刘皇叔仁德，本欲先取新野献功，\n岂料敌众我寡，反倒落了下风。"
+        "text": "魏延：多谢搭救！在下义阳魏延，字文长。久慕皇叔仁德，特来投奔。本欲先取新野献功，岂料寡不敌众。"
       },
       {
         "speaker": "刘备",
-        "text": "文长肯为新野百姓孤身犯险，此等义勇实乃难得！\n备正求贤若渴，不知文长可愿入我麾下，共扶汉室？"
+        "text": "刘备：文长肯为新野百姓孤身犯险，此等义勇实乃难得！备正求贤若渴，不知文长可愿入我麾下，共扶汉室？"
       },
       {
         "speaker": "关羽",
-        "text": "单刀敢闯敌营，文长确有胆色。\n有你并肩，我军又添一员虎将。"
+        "text": "关羽：单刀直闯敌营，确有胆色。有文长并肩，我军又添一员虎将。"
       },
       {
         "speaker": "张飞",
-        "text": "哈哈，好个血性汉子！\n等伤养好了，回营先与俺痛饮三碗，再比划比划！"
+        "text": "张飞：哈哈，好个血性汉子！等伤养好了，回营先与俺痛饮三碗，再好好比划比划！"
       },
       {
         "speaker": "赵云",
-        "text": "文长不必介怀，胜败乃兵家常事。\n有你相助，新野防务定能更加稳固。"
+        "text": "赵云：胜败乃兵家常事，文长勿忧。有你相助，新野防务定更加稳固。"
       },
       {
         "speaker": "魏延",
-        "text": "主公器重，诸位将军抬爱，延岂敢推辞！\n此后但有差遣，魏延愿作先锋，万死不辞！"
+        "text": "魏延：主公器重，诸位将军抬爱，延岂敢推辞！此后但有差遣，魏延愿作先锋，万死不辞！"
       }
     ],
     "对白096": {
