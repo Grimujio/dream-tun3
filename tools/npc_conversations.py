@@ -6,9 +6,9 @@ from mainline_text import compile_segment
 from story_schema import fields, name, number
 
 
-def compile_project_conversations(manifest, authored, namespaces, documents, source_root, bank, linker):
+def compile_project_conversations(manifest, authored, namespaces, documents, source_root, bank, linker, npc_scenes=None):
     source = read_source(source_root, manifest['npc_dialogues'])
-    scenes = read_source(source_root, manifest['npc_scenes'])
+    scenes = npc_scenes if npc_scenes is not None else read_source(source_root, manifest['npc_scenes'])
     fields(source, ('schema', 'groups'))
     fields(scenes, ('schema', 'maps'))
     if source['schema'] != 2 or scenes['schema'] != 2:

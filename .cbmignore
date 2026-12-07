@@ -1,0 +1,10 @@
+# 代码知识图谱的索引范围：只索引一方代码与文档。
+# 数据资源（editable_assets/）是 735 个大型 JSON/PNG 体量的剧情与场景定义，
+# 逐条建图会耗尽索引 worker 内存，改为按需查具体文件。
+editable_assets/
+
+# 构建产物（.gitignore 已覆盖，这里保留显式声明）
+build/
+
+# 单体 900KB 的第三方 JSON 头文件，非本项目代码
+third_party/json.hpp

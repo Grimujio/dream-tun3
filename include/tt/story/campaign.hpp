@@ -6,12 +6,14 @@
 #include <set>
 
 namespace tt {
+class BuildingSystem;
 // Data and persistent progress only. All event execution uses WorldSession::pollEvent.
 class Campaign {
 public:
     explicit Campaign(std::reference_wrapper<const Json> progress);
     void reset();
-    bool matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const;
+    bool matches(const Json& query, const PartyRoster& party, const OriginalInventory& inventory,
+                 const BuildingSystem* buildings = nullptr) const;
     unsigned variable(const std::string& key) const {return variables.at(key);}
     void setVariable(const std::string& key,unsigned value);
     void incrementVariable(const std::string& key,unsigned amount);
@@ -25,7 +27,8 @@ public:
     void setMapNpcVisibility(unsigned map,const Json& visible,const Json& declaration);
     Json encodeWorldProgress() const;
     void restoreWorldProgress(const Json& state,const Json& flags,const Json& groups,const Json& maps);
-    std::string trigger(const std::string& on,unsigned map,int x,int y,const PartyRoster& party,const OriginalInventory& inventory);
+    std::string trigger(const std::string& on, unsigned map, int x, int y, const PartyRoster& party,
+                        const OriginalInventory& inventory, const BuildingSystem* buildings = nullptr);
     Json encode() const;
     void restore(const Json& state);
 private:

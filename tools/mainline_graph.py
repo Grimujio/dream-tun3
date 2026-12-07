@@ -66,10 +66,14 @@ def validate_operands(node,location):
         if node['op']=='set_hidden_party':
             if not isinstance(node['hidden_roles'],list) or len(set(node['hidden_roles']))!=len(node['hidden_roles']):raise ValueError('Invalid hidden role list')
             for actor in node['hidden_roles']:name(actor)
+        if node['op']=='building_command':
+            name(node['building']);name(node['part'])
+            if node['action'] not in ('open','close','set_open','set_closed'):raise ValueError('Unknown building action: '+str(node['action']))
+            if type(node['await']) is not bool:raise ValueError('Invalid building_command await flag')
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
 
-def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None):
+def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None,buildings=None):
     fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
@@ -183,13 +187,32 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(actor not in world['party_roles'] for actor in hidden):
                         raise ValueError('Unknown hidden party role')
                     node['hidden_roles']=hidden
+                elif op=='building_command':
+                    b_id=name(body.pop('building'));p_name=name(body.pop('part'));act=body.pop('action');aw=body.pop('await')
+                    if act not in ('open','close','set_open','set_closed'):raise ValueError('Unknown building action: '+str(act))
+                    if type(aw) is not bool:raise ValueError('Invalid building_command await')
+                    if buildings is not None:
+                        inst_map={inst['id']:{p['name'] for p in inst['parts']} for inst in buildings['instances']}
+                        if b_id not in inst_map or p_name not in inst_map[b_id]:
+                            raise ValueError(f'Unknown building part {b_id}.{p_name}')
+                    node.update(building=b_id,part=p_name,action=act,await_flag=aw)
+                    node['await']=node.pop('await_flag')
                 elif op=='move':
                     if body.pop('follow_formation') is not True:raise ValueError('Imported movement must declare formation-following semantics')
                     space=body.pop('space')
                     if space not in ('grid','pixel'):raise ValueError('Unknown imported movement space')
                     node['op']='move_roles';node['space']=space;node['follow_formation']=True;node['paths']=[]
                     for path in body.pop('paths'):
-                        fields(path,('actor','position'));at=path['position']
+                        fields(path,('actor',),('position','anchor'))
+                        if ('position' in path)==('anchor' in path):raise ValueError('Movement path needs position or anchor')
+                        if 'anchor' in path:
+                            if space!='pixel' or buildings is None:raise ValueError('Anchor target requires pixel space and buildings catalog')
+                            anc=path['anchor'];fields(anc,('building','name'))
+                            key_anc=(anc['building'],anc['name'])
+                            if key_anc not in buildings['anchors']:raise ValueError(f'Unknown building anchor {key_anc}')
+                            at=buildings['anchors'][key_anc]
+                        else:
+                            at=path['position']
                         if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported movement needs x/y/pose')
                         xy=[grid_coordinate(value) if space=='grid' else pixel_coordinate(value) for value in at[:2]]
                         node['paths'].append({'actor':role(path['actor']),'position':xy+[number(at[2],16)]})
@@ -197,7 +220,16 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if body.pop('lifetime')!='scene':raise ValueError('Imported cast must declare scene lifetime')
                     node['op']='stage_roles';node['actors']=[]
                     for actor in body.pop('actors'):
-                        fields(actor,('actor','reference','position','facing','conversation'));at=actor['position']
+                        fields(actor,('actor','reference','facing','conversation'),('position','anchor'))
+                        if ('position' in actor)==('anchor' in actor):raise ValueError('Cast actor needs position or anchor')
+                        if 'anchor' in actor:
+                            if buildings is None:raise ValueError('Anchor target requires buildings catalog')
+                            anc=actor['anchor'];fields(anc,('building','name'))
+                            key_anc=(anc['building'],anc['name'])
+                            if key_anc not in buildings['anchors']:raise ValueError(f'Unknown building anchor {key_anc}')
+                            at=buildings['anchors'][key_anc]
+                        else:
+                            at=actor['position']
                         if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported cast needs x/y/pose')
                         node['actors'].append({'actor':role(actor['actor']),'reference':actor_reference(actor['reference']),
                                                'position':[pixel_coordinate(at[0]),pixel_coordinate(at[1]),number(at[2],16)],

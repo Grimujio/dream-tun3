@@ -58,6 +58,10 @@ def compile_condition(source,package,query,depth=0,progress_flags=None):
         if not isinstance(value,str) or progress_flags is None or value not in progress_flags:
             raise ValueError('Unknown progress flag: '+str(value))
         return {'flag':value}
+    if op=='building_state':
+        fields(value,('building','part','state'))
+        if value['state'] not in ('open','closed'):raise ValueError('Unknown building state: '+str(value['state']))
+        return {'building_state':{'building':name(value['building']),'part':name(value['part']),'state':value['state']}}
     if op=='not':return {'not':condition(value,depth+1)}
     if op in ('all','any') and isinstance(value,list) and 1<=len(value)<=16:return {op:[condition(child,depth+1) for child in value]}
     raise ValueError('Unsupported campaign condition: '+op)

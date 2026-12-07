@@ -134,6 +134,7 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         }
         instances.restore(std::move(scene));
         roleVisibility=std::move(policy);
+        immediate = true;
     }
     else if(op=="set_progress"||op=="clear_progress"||op=="toggle_progress"){
         const auto flag=instruction.at("flag").get<std::string>();
@@ -150,8 +151,18 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         const auto& declaration=npcDialogues.at("groups").at(group);
         if(op=="set_conversation")campaign.setConversationStage(group,instruction.at("stage").get<std::string>(),declaration);
         else campaign.advanceConversation(group,declaration);
-    }
-    else if(op=="set_npc_visibility"){
+    } else if(op == "building_command") {
+        const auto building = instruction.at("building").get<std::string>();
+        const auto part = instruction.at("part").get<std::string>();
+        const auto action = parseBuildingAction(instruction.at("action").get<std::string>());
+        const bool awaitTransition = instruction.at("await").get<bool>();
+        const auto emitted = buildings.applyCommand({ building, part, action });
+        dispatchBuildingEvents(emitted);
+        if(awaitTransition && buildings.inTransition()) {
+            awaitingBuildingTransition = true;
+            eventReady = false;
+        }
+    } else if(op == "set_npc_visibility") {
         const auto map=unsigned(json_checks::bounded(instruction.at("map"),65535));
         const auto& declaration=npcScenes.at("maps").at(std::to_string(map));
         auto progress=campaign;
@@ -163,8 +174,8 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             instances.restore(std::move(candidate));
         }
         campaign=std::move(progress);
-    }
-    else return false;
+    } else
+        return false;
     return true;
 }
 }

@@ -1,0 +1,379 @@
+{
+  "schema": 1,
+  "instances": [
+    {
+      "id": "beiping.gongsun_mansion",
+      "prototype": "taodong.city_mansion_gate",
+      "map": 28672,
+      "origin": [7, 1],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入公孙府/步骤000",
+          "target_scene": "讨董·公孙府"
+        }
+      },
+      "npcs": [
+        {
+          "name": "公孙府门卫左",
+          "slot": "guard_left",
+          "graphic": 8,
+          "facing": 255,
+          "conversation": "交谈_讨董府门守卫",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "公孙府门卫右",
+          "slot": "guard_right",
+          "graphic": 8,
+          "facing": 255,
+          "conversation": "交谈_讨董府门守卫",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
+    },
+    {
+      "id": "beiping.inn",
+      "prototype": "taodong.city_building_door",
+      "map": 28672,
+      "origin": [3, 8],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入驿馆/步骤000",
+          "target_scene": "讨董·驿馆"
+        }
+      }
+    },
+    {
+      "id": "beiping.armory",
+      "prototype": "taodong.city_building_door",
+      "map": 28672,
+      "origin": [12, 7],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入军械库/步骤000",
+          "target_scene": "讨董·军械库"
+        }
+      }
+    },
+    {
+      "id": "beiping.shop",
+      "prototype": "taodong.city_building_door",
+      "map": 28672,
+      "origin": [5, 13],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入杂货铺/步骤000",
+          "target_scene": "讨董·杂货铺"
+        }
+      }
+    },
+    {
+      "id": "beiping.smithy",
+      "prototype": "taodong.city_building_door",
+      "map": 28672,
+      "origin": [3, 19],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入铁匠铺/步骤000",
+          "target_scene": "讨董·铁匠铺"
+        }
+      }
+    },
+    {
+      "id": "beiping.barracks",
+      "prototype": "taodong.city_building_door",
+      "map": 28672,
+      "origin": [12, 18],
+      "part_overrides": {
+        "door": {
+          "target": "主线/讨董·进入兵营/步骤000",
+          "target_scene": "讨董·兵营"
+        }
+      }
+    },
+    {
+      "id": "beiping.south_gate",
+      "prototype": "taodong.city_south_exit",
+      "map": 28672,
+      "origin": [6, 22],
+      "part_overrides": {
+        "exit": {
+          "target": "主线/讨董·北平出城/步骤000"
+        }
+      },
+      "npcs": [
+        {
+          "name": "城门守卫左",
+          "slot": "guard_left",
+          "graphic": 8,
+          "facing": 255,
+          "conversation": "交谈_讨董幽州城门守卫",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "城门守卫右",
+          "slot": "guard_right",
+          "graphic": 8,
+          "facing": 255,
+          "conversation": "交谈_讨董幽州城门守卫",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
+    },
+    {
+      "id": "beiping.plaza",
+      "prototype": "taodong.city_plaza",
+      "map": 28672,
+      "origin": [0, 0],
+      "npcs": [
+        {
+          "name": "幽州老者",
+          "slot": "elder",
+          "graphic": 11,
+          "facing": 3,
+          "conversation": "交谈_讨董幽州老者",
+          "visible": true,
+          "layout": "standard",
+          "roaming": {"area": [128, 480, 256, 512]}
+        },
+        {
+          "name": "幽州妇人",
+          "slot": "woman",
+          "graphic": 12,
+          "facing": 2,
+          "conversation": "交谈_讨董幽州妇人",
+          "visible": true,
+          "layout": "standard",
+          "roaming": {"area": [320, 480, 448, 480]}
+        },
+        {
+          "name": "幽州书生",
+          "slot": "scholar",
+          "graphic": 13,
+          "facing": 1,
+          "conversation": "交谈_讨董幽州书生",
+          "visible": true,
+          "layout": "standard",
+          "roaming": {"area": [128, 288, 224, 320]}
+        },
+        {
+          "name": "幽州行商",
+          "slot": "merchant",
+          "graphic": 14,
+          "facing": 255,
+          "conversation": "交谈_讨董幽州行商",
+          "visible": true,
+          "layout": "standard"
+        },
+        {
+          "name": "幽州孩童",
+          "slot": "child",
+          "graphic": 15,
+          "facing": 3,
+          "conversation": "交谈_讨董北平孩童",
+          "visible": true,
+          "layout": "standard",
+          "roaming": {"area": [96, 672, 192, 672]}
+        },
+        {
+          "name": "幽州酒客",
+          "slot": "drinker",
+          "graphic": 16,
+          "facing": 255,
+          "conversation": "交谈_讨董幽州酒客",
+          "visible": true,
+          "layout": "standard"
+        }
+      ]
+    },
+    {
+      "id": "indoor.gongsun_mansion",
+      "prototype": "taodong.indoor_hall_16x15",
+      "map": 28673,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开公孙府/步骤000"}
+      },
+      "npcs": [
+        {"name": "公孙瓒", "slot": "lord", "graphic": 50, "facing": 255, "conversation": "交谈_讨董公孙瓒", "visible": true, "layout": "standard"},
+        {"name": "公孙府守卫", "slot": "guard", "graphic": 8, "facing": 255, "conversation": "交谈_讨董公孙府守卫", "visible": true, "layout": "standard"},
+        {"name": "公孙府从事", "slot": "aide", "graphic": 13, "facing": 255, "conversation": "交谈_讨董公孙府从事", "visible": true, "layout": "standard"},
+        {"name": "传令兵", "slot": "messenger", "graphic": 8, "facing": 255, "conversation": "交谈_讨董传令兵", "visible": true, "layout": "standard"},
+        {"name": "留守校尉", "slot": "deputy", "graphic": 8, "facing": 255, "conversation": "交谈_讨董留守校尉", "visible": false, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "indoor.inn",
+      "prototype": "taodong.indoor_shop_10x10",
+      "map": 28674,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开驿馆/步骤000"}
+      },
+      "npcs": [
+        {"name": "驿馆掌柜", "slot": "counter_left", "graphic": 17, "facing": 255, "conversation": "交谈_讨董驿馆掌柜", "visible": true, "layout": "standard"},
+        {"name": "行商", "slot": "floor_east_upper", "graphic": 13, "facing": 255, "conversation": "交谈_讨董行商", "visible": true, "layout": "standard"},
+        {"name": "幽州军士", "slot": "floor_east_lower", "graphic": 8, "facing": 255, "conversation": "交谈_讨董幽州军士", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "indoor.armory",
+      "prototype": "taodong.indoor_shop_10x10",
+      "map": 28675,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开军械库/步骤000"}
+      },
+      "npcs": [
+        {"name": "军械官", "slot": "floor_east_upper", "graphic": 17, "facing": 255, "conversation": "交谈_讨董军械官", "visible": true, "layout": "standard"},
+        {"name": "老军士", "slot": "floor_west_lower", "graphic": 8, "facing": 255, "conversation": "交谈_讨董老军士", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "indoor.shop",
+      "prototype": "taodong.indoor_shop_10x10",
+      "map": 28676,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开杂货铺/步骤000"}
+      },
+      "npcs": [
+        {"name": "杂货铺掌柜", "slot": "counter_left", "graphic": 17, "facing": 255, "conversation": "交谈_讨董杂货铺掌柜", "visible": true, "layout": "standard"},
+        {"name": "北平妇人", "slot": "floor_east_mid", "graphic": 14, "facing": 255, "conversation": "交谈_讨董北平妇人", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "indoor.smithy",
+      "prototype": "taodong.indoor_shop_10x10",
+      "map": 28677,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开铁匠铺/步骤000"}
+      },
+      "npcs": [
+        {"name": "铁匠", "slot": "counter_mid", "graphic": 43, "facing": 255, "conversation": "交谈_讨董铁匠", "visible": true, "layout": "standard"},
+        {"name": "铁匠学徒", "slot": "floor_west_lower", "graphic": 16, "facing": 255, "conversation": "交谈_讨董铁匠学徒", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "indoor.barracks",
+      "prototype": "taodong.indoor_shop_10x10",
+      "map": 28678,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开兵营/步骤000"}
+      },
+      "npcs": [
+        {"name": "军需官·战前", "slot": "counter_left", "graphic": 17, "facing": 255, "conversation": "交谈_讨董军需官战前", "visible": true, "layout": "standard"},
+        {"name": "军需官·战后", "slot": "counter_left", "graphic": 17, "facing": 255, "conversation": "交谈_讨董军需官战后", "visible": false, "layout": "standard"},
+        {"name": "教头", "slot": "floor_west_lower", "graphic": 31, "facing": 255, "conversation": "交谈_讨董教头", "visible": true, "layout": "standard"},
+        {"name": "白马义从", "slot": "floor_far_east", "graphic": 8, "facing": 255, "conversation": "交谈_讨董白马义从", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "camp.coalition_tent",
+      "prototype": "taodong.camp_tent_16x15",
+      "map": 28679,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开盟军大帐/步骤000"}
+      },
+      "npcs": [
+        {"name": "大帐袁绍", "slot": "yuanshao", "graphic": 33, "facing": 255, "conversation": "交谈_讨董大帐议事", "visible": true, "layout": "standard"},
+        {"name": "大帐曹操", "slot": "caocao", "graphic": 23, "facing": 255, "conversation": "交谈_讨董大帐曹操", "visible": true, "layout": "standard"},
+        {"name": "大帐公孙瓒", "slot": "gongsun", "graphic": 50, "facing": 255, "conversation": "交谈_讨董大帐公孙瓒", "visible": true, "layout": "standard"},
+        {"name": "大帐卫兵左", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董大帐卫兵", "visible": true, "layout": "standard"},
+        {"name": "大帐卫兵右", "slot": "guard_right", "graphic": 8, "facing": 255, "conversation": "交谈_讨董大帐卫兵", "visible": true, "layout": "standard"},
+        {"name": "武器商人", "slot": "weapon_merchant", "graphic": 17, "facing": 255, "conversation": "交谈_讨董武器商人", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "camp.youzhou_drill",
+      "prototype": "taodong.camp_tent_16x15",
+      "map": 28683,
+      "origin": [0, 0],
+      "part_overrides": {
+        "exit": {"target": "主线/讨董·离开幽州校场/步骤000"}
+      },
+      "npcs": [
+        {"name": "校场公孙瓒", "slot": "drill_gongsun", "graphic": 50, "facing": 255, "conversation": "交谈_讨董校场公孙瓒", "visible": false, "layout": "standard"},
+        {"name": "校场守将左", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董校场守将", "visible": true, "layout": "standard"},
+        {"name": "校场守将右", "slot": "guard_right", "graphic": 8, "facing": 255, "conversation": "交谈_讨董校场守将", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "gate.sishui",
+      "prototype": "taodong.gatehouse",
+      "map": 28680,
+      "origin": [0, 0],
+      "part_overrides": {
+        "main_gate": {"default_state": "closed", "target": "主线/讨董·穿关汜水北/步骤000"},
+        "exit": {"target": "主线/讨董·离开汜水关/步骤000"}
+      },
+      "npcs": [
+        {"name": "汜水关守将", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董汜水关守将", "visible": false, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "gate.hulao",
+      "prototype": "taodong.gatehouse",
+      "map": 28681,
+      "origin": [0, 0],
+      "tile_patch": {
+        "template_scene": "7008_0700",
+        "cells": [
+          [4, 4], [5, 4], [6, 4],
+          [4, 5], [5, 5], [6, 5],
+          [4, 6], [5, 6], [6, 6]
+        ]
+      },
+      "part_overrides": {
+        "main_gate": {"default_state": "closed", "target": "主线/讨董·穿关虎牢南/步骤000"},
+        "exit": {"target": "主线/讨董·离开虎牢关/步骤000"}
+      },
+      "npcs": [
+        {"name": "虎牢关守将", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董虎牢关守将", "visible": false, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "gate.meiwu",
+      "prototype": "taodong.gatehouse",
+      "map": 28682,
+      "origin": [0, 0],
+      "part_overrides": {
+        "main_gate": {"default_state": "closed"},
+        "exit": {"target": "主线/讨董·离开郿坞/步骤000"}
+      }
+    },
+    {
+      "id": "gate.yanshan",
+      "prototype": "taodong.gatehouse",
+      "map": 28684,
+      "origin": [0, 0],
+      "part_overrides": {
+        "main_gate": {"default_state": "closed", "target": "主线/讨董·穿关燕山北/步骤000"},
+        "exit": {"target": "主线/讨董·离开燕山关/步骤000"}
+      },
+      "npcs": [
+        {"name": "燕山关守将", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董燕山关守将", "visible": true, "layout": "standard"}
+      ]
+    },
+    {
+      "id": "gate.jieqiao",
+      "prototype": "taodong.gatehouse",
+      "map": 28685,
+      "origin": [0, 0],
+      "part_overrides": {
+        "main_gate": {"default_state": "closed", "target": "主线/讨董·穿关界桥南/步骤000"},
+        "exit": {"target": "主线/讨董·离开界桥关/步骤000"}
+      },
+      "npcs": [
+        {"name": "界桥关守将", "slot": "guard_left", "graphic": 8, "facing": 255, "conversation": "交谈_讨董界桥关守将", "visible": true, "layout": "standard"}
+      ]
+    }
+  ]
+}

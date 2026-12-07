@@ -982,6 +982,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                384,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴6",
               "reference": {
                 "character": "黄忠"
@@ -1060,6 +1073,14 @@
               "actor": "同伴5",
               "position": [
                 6,
+                9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 9,
                 0
               ]
@@ -1234,6 +1255,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                8,
+                0
+              ]
             }
           ]
         },
@@ -1256,6 +1285,11 @@
           "name": "步骤032",
           "op": "remove_actor",
           "actor": "同伴5"
+        },
+        {
+          "name": "步骤032_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
         },
         {
           "name": "步骤033",
@@ -1404,6 +1438,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                416,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴6",
               "reference": {
                 "character": "黄忠"
@@ -1496,6 +1543,14 @@
               "position": [
                 5,
                 9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                10,
                 0
               ]
             },
@@ -1673,6 +1728,14 @@
             },
             {
               "actor": "同伴5",
+              "position": [
+                5,
+                8,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
               "position": [
                 5,
                 8,
@@ -1989,6 +2052,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                448,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴6",
               "reference": {
                 "character": "黄忠"
@@ -2093,6 +2169,14 @@
               "actor": "同伴5",
               "position": [
                 9,
+                6,
+                8
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                10,
                 6,
                 8
               ]
@@ -2268,6 +2352,14 @@
               ]
             },
             {
+              "actor": "同伴9",
+              "position": [
+                288,
+                198,
+                4
+              ]
+            },
+            {
               "actor": "同伴6",
               "position": [
                 272,
@@ -2383,6 +2475,19 @@
               "position": [
                 192,
                 160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                192,
+                192,
                 0
               ],
               "facing": 255,
@@ -2560,6 +2665,14 @@
               ]
             },
             {
+              "actor": "同伴9",
+              "position": [
+                6,
+                4,
+                4
+              ]
+            },
+            {
               "actor": "同伴5",
               "position": [
                 6,
@@ -2591,7 +2704,7 @@
             "赵云",
             "黄忠",
             "马超",
-            null,
+            "魏延",
             null
           ],
           "retain": [
@@ -3185,6 +3298,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                160,
+                416,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴6",
               "reference": {
                 "character": "黄忠"
@@ -3290,6 +3416,14 @@
               "position": [
                 5,
                 9,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                10,
                 0
               ]
             },
@@ -3415,6 +3549,14 @@
               "position": [
                 5,
                 11,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                12,
                 0
               ]
             },
@@ -5463,6 +5605,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                256,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴5",
               "reference": {
                 "npc": "NPC26"
@@ -5691,6 +5846,14 @@
                 8,
                 0
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                5,
+                8,
+                0
+              ]
             }
           ]
         },
@@ -5708,6 +5871,11 @@
           "name": "步骤033",
           "op": "remove_actor",
           "actor": "同伴4"
+        },
+        {
+          "name": "步骤033_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
         },
         {
           "name": "步骤034",
@@ -14637,8 +14805,13 @@
         },
         {
           "speaker_id": 1,
-          "end_event": 0,
+          "end_event": 255,
           "text": "刘备：但愿如此···"
+        },
+        {
+          "speaker_id": 9,
+          "end_event": 0,
+          "text": "魏延：吕布狼子野心，主公今日饶他，末将愿为先锋，日后他若有异动，由末将先取其首级！"
         }
       ]
     },

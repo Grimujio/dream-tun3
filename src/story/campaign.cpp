@@ -1,5 +1,6 @@
 #include "tt/story/campaign.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/world/building_system.hpp"
 #include <algorithm>
 
 namespace tt {
@@ -15,7 +16,8 @@ void Campaign::reset(){
     mapNpcVisibility.clear();
 }
 
-bool Campaign::matches(const Json& query,const PartyRoster& party,const OriginalInventory& inventory) const {
+bool Campaign::matches(const Json& query, const PartyRoster& party, const OriginalInventory& inventory,
+                       const BuildingSystem* buildings) const {
     if(query.is_boolean())return query.get<bool>();
     if(!query.is_object()||query.size()!=1)throw std::runtime_error("Invalid story condition query");
     const auto row=query.begin();
@@ -27,10 +29,16 @@ bool Campaign::matches(const Json& query,const PartyRoster& party,const Original
     }
     if(op=="item")return inventory.quantity(value.at("id"))>=value.at("at_least").get<unsigned>();
     if(op == "flag") return mapFlags.count(value.get<std::string>()) != 0;
-    if(op=="not")return !matches(value,party,inventory);
+    if(op == "building_state") {
+        if(!buildings) throw std::runtime_error("Building state condition requires BuildingSystem");
+        return buildings->matchesState(value.at("building").get<std::string>(), value.at("part").get<std::string>(),
+                                       value.at("state").get<std::string>());
+    }
+    if(op == "not") return !matches(value, party, inventory, buildings);
     if(op=="all"||op=="any"){
         const bool all=op=="all";
-        for(const auto& child:value)if(matches(child,party,inventory)!=all)return !all;
+        for(const auto& child : value)
+            if(matches(child, party, inventory, buildings) != all) return !all;
         return all;
     }
     if(op=="in_party"||op=="active"){
@@ -53,10 +61,13 @@ void Campaign::incrementVariable(const std::string& key,unsigned amount){
     current+=amount;
 }
 
-std::string Campaign::trigger(const std::string& on,unsigned map,int x,int y,const PartyRoster& party,const OriginalInventory& inventory){
+std::string Campaign::trigger(const std::string& on, unsigned map, int x, int y, const PartyRoster& party,
+                              const OriginalInventory& inventory, const BuildingSystem* buildings) {
     for(const auto& row:definition.get().at("triggers")){
         const auto key=row.at("name").get<std::string>();
-        if(row.at("on")!=on||row.at("map")!=map||(row.at("once").get<bool>()&&triggerConsumed(key))||!matches(row.at("when"),party,inventory))continue;
+        if(row.at("on") != on || row.at("map") != map || (row.at("once").get<bool>() && triggerConsumed(key)) ||
+           !matches(row.at("when"), party, inventory, buildings))
+            continue;
         if(row.contains("at")&&(row.at("at")[0]!=x||row.at("at")[1]!=y))continue;
         if(row.at("once").get<bool>())consumedTriggers.insert(key);
         return row.at("entry");

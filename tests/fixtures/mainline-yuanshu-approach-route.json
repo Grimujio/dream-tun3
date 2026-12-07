@@ -841,7 +841,7 @@
       "character": 1,
       "field": 3,
       "item": 290,
-      "row": 1
+      "row": 0
     },
     {
       "op": "equip",
@@ -855,7 +855,7 @@
       "character": 2,
       "field": 3,
       "item": 290,
-      "row": 1
+      "row": 0
     },
     {
       "op": "equip",
@@ -869,7 +869,7 @@
       "character": 3,
       "field": 3,
       "item": 290,
-      "row": 1
+      "row": 0
     },
     {
       "op": "enter",

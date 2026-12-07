@@ -42,6 +42,8 @@ std::vector<uint32_t> WorldSession::render(){
         drawImage(decorations.images(),decorations.parts(mapId,unsigned(command[2])),oamToScreen(command[0]),oamToScreen(command[1]));
     };
     for(auto command=fixed.rbegin();command!=fixed.rend();++command)drawScenery(*command);
+    const auto buildingScenery = buildings.sceneryCommands(mapId, visualId, camera.x(), camera.y());
+    for(auto command = buildingScenery.rbegin(); command != buildingScenery.rend(); ++command) drawScenery(*command);
     const auto screen=decorations.screenCommands(uint16_t(frame),screenOverlay);
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
     const auto sequence=sceneSequence.commands();

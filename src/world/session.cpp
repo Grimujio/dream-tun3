@@ -9,8 +9,8 @@ namespace tt {
 WorldSession::WorldSession(const Content& c)
     : content(c), economy(c.economy()), resources(c), rules(c.combatCatalog()),
       roster(rules, c.storyEvents().at("party_roles").size()), instances(rules.characterCatalog()), combat(c),
-      inventory(c), field(c), decorations(c), credits(c), view(c), interactions(*this), battleInput(combat),
-      interfaceView(c), events(c.storyEvents()), npcScenes(resources.json("npc_scenes.json")),
+      inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), credits(c), view(c), interactions(*this),
+      battleInput(combat), interfaceView(c), events(c.storyEvents()), npcScenes(resources.json("npc_scenes.json")),
       npcDialogues(resources.json("npc_dialogues.json")), mapProgress(resources.json("map_progress.json")),
       mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(events.at("campaign")) {
     frameArt=readAsset("assets/dialogue_frame.bin");choiceArt=readAsset("assets/dialogue_choice.bin");
@@ -64,7 +64,10 @@ void WorldSession::newGame(){
     rememberedFormation.assign(roster.formationCapacity(), 0);
     preparedScene.reset();
     combat.reset();
-    campaign.reset();battleOutcomes=Json::object();
+    campaign.reset();
+    buildings.reset();
+    awaitingBuildingTransition = false;
+    battleOutcomes = Json::object();
     dialogue=WorldDialogue{};interactions.reset();battleInput.reset();battleDisplay=0;node.clear();lastOperation.clear();lastMessage.clear();
     frame=commands=transitions=0;characterPaletteShift=-7;currentMusic.reset();lastPlayback.reset();audioRequests.clear();
     walkSpeed=savedCameraSpeed=2;camera=SceneCamera{};flash.reset();textInk=15;
@@ -105,6 +108,7 @@ MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,unsig
     std::copy(destination.attributes.begin(),destination.attributes.end(),target.begin());
     auto triggers=sceneTriggers(*mapTriggerDefinitions,map,visual,destination.attributes.size());
     applyMapProgress(mapProgress,mapTriggerDefinitions->at("progress"),map,progress,target,triggers);
+    buildings.applyTerrain(map, visual, destination.width, destination.height, target, triggers);
     for(const auto& treasure:inventory.worldTreasures(map)){
         if(treasure.cell>=target.size())throw std::runtime_error("Treasure cell out of range");
         if(treasure.collected){target[treasure.cell]=0x50;triggers.erase(treasure.cell);}
@@ -112,8 +116,8 @@ MapTerrain WorldSession::planTerrain(const Scene& destination,unsigned map,unsig
     return {destination.width,destination.height,std::move(target),std::move(triggers)};
 }
 bool WorldSession::sceneIsStable() const {
-    return !preparedScene&&!reaction.active()&&!eventRunning&&!camera.busy()&&!fadeMode
-        &&!scriptedWalk&&!pendingMotion&&!motion.busy();
+    return !preparedScene && !reaction.active() && !eventRunning && !camera.busy() && !fadeMode && !scriptedWalk &&
+           !pendingMotion && !motion.busy() && !buildings.inTransition() && !awaitingBuildingTransition;
 }
 
 bool WorldSession::freeToMove() const {

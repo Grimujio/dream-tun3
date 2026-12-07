@@ -23,6 +23,11 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
                 'characters/packages.json':copy.deepcopy(character_manifest if character_manifest is not None else read_source(root,'characters/packages.json'))}
         if 'map_triggers' in manifest:
             inputs[manifest['map_triggers']]=read_source(root,manifest['map_triggers'])
+        for bfile in ('buildings/prototypes.json', 'buildings/visuals.json', 'buildings/instances.json'):
+            if (root / bfile).is_file():
+                inputs[bfile] = read_source(root, bfile)
+        if (root / 'story/chapters/world.json').is_file():
+            inputs['story/chapters/world.json'] = read_source(root, 'story/chapters/world.json')
         manifest['chapters']=['story/chapters/fixture-mainline.json']
         inputs[manifest['chapters'][0]]={'schema':1,'chapter':'fixture-mainline',**copy.deepcopy(mainline)}
         for index, module in enumerate(modules):
@@ -38,7 +43,9 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         for name, value in resources.items():
             compiled[name]=copy.deepcopy(value)
         compiled['font_glyphs.json']=json.loads(files.get('font_glyphs.json',encode({'schema':1,'glyphs':{}})))
-        compile_story_project(source, files, compiled)
-        resources.update({name:compiled[name] for name in ('original_events.json','npc_scenes.json',
-                          'npc_dialogues.json','map_progress.json','map_triggers.json','font_glyphs.json')})
+        compile_story_project(source, dict(files), compiled)
+        exported=('original_events.json','npc_scenes.json','npc_dialogues.json','map_progress.json','map_triggers.json','font_glyphs.json')
+        resources.update({name:compiled[name] for name in exported})
+        if 'buildings.json' in compiled:
+            resources['buildings.json'] = compiled['buildings.json']
     return {'schema':2,'scope':'Constructed source scenario; no natural-route claim.', 'resources':resources}

@@ -1265,6 +1265,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                128,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -1302,6 +1315,14 @@
               "actor": "同伴4",
               "position": [
                 6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 6,
                 0
               ]
@@ -1411,6 +1432,14 @@
                 6,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                4,
+                6,
+                4
+              ]
             }
           ]
         },
@@ -1428,6 +1457,11 @@
           "name": "步骤027",
           "op": "remove_actor",
           "actor": "同伴4"
+        },
+        {
+          "name": "步骤027_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
         },
         {
           "name": "步骤028",
@@ -2156,6 +2190,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                224,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -2204,6 +2251,14 @@
               "actor": "同伴4",
               "position": [
                 8,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                9,
                 7,
                 0
               ]
@@ -2475,6 +2530,14 @@
               "actor": "同伴4",
               "position": [
                 8,
+                10,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                9,
                 10,
                 0
               ]
@@ -3486,6 +3549,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                128,
+                192,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -3523,6 +3599,14 @@
               "actor": "同伴4",
               "position": [
                 6,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
                 6,
                 0
               ]
@@ -3616,6 +3700,14 @@
                 6,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                4,
+                6,
+                4
+              ]
             }
           ]
         },
@@ -3633,6 +3725,11 @@
           "name": "步骤023",
           "op": "remove_actor",
           "actor": "同伴4"
+        },
+        {
+          "name": "步骤023_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
         },
         {
           "name": "步骤024",

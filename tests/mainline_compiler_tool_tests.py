@@ -48,11 +48,13 @@ class MainlineCompilerTests(unittest.TestCase):
             with self.subTest(effect=value),self.assertRaises(ValueError):self.compile()
     @classmethod
     def setUpClass(cls):
+        from building_compiler import compile_buildings_static
         cls.root=builder.ROOT/'editable_assets'
-        _,cls.documents=prepare_fixture_declarations(cls.root)
+        files,cls.documents=prepare_fixture_declarations(cls.root)
         cls.source=authored_story(cls.root)
         validate_rewards(cls.source,cls.documents['original_inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])
         cls.npcs=read_source(cls.root,'story/npc_scenes.json')
+        cls.buildings=compile_buildings_static(cls.root,dict(files),cls.npcs)
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
         cls.progress=compile_map_progress(cls.root,'story/map_progress.json',cls.npcs)
         cls.baseline=cls.compile_source(cls.source)
@@ -60,7 +62,7 @@ class MainlineCompilerTests(unittest.TestCase):
     @classmethod
     def compile_source(cls,source):
         return compile_graph(source,
-                             npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,map_progress=cls.progress)
+                             npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,map_progress=cls.progress,buildings=cls.buildings)
 
     def setUp(self):self.source=copy.deepcopy(type(self).source)
     def compile(self):return self.compile_source(self.source)
@@ -212,7 +214,7 @@ class MainlineCompilerTests(unittest.TestCase):
         import re
         consumers=set()
         for path in ('src/story/event_actions.cpp','src/story/scene_actions.cpp','src/story/events.cpp'):
-            consumers.update(re.findall(r'op=="([^" ]+)"',(builder.ROOT/path).read_text(encoding='utf-8')))
+            consumers.update(re.findall(r'op\s*==\s*"([^" ]+)"',(builder.ROOT/path).read_text(encoding='utf-8')))
         missing={node['op'] for node in self.baseline['nodes'].values()}-consumers
         self.assertFalse(missing)
         self.assertFalse(self.rows('set_animation_flags'))

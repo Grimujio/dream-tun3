@@ -2176,6 +2176,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                224,
+                160,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -2213,6 +2226,14 @@
               "actor": "同伴4",
               "position": [
                 7,
+                6,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                8,
                 6,
                 0
               ]
@@ -2323,6 +2344,19 @@
               },
               "position": [
                 256,
+                160,
+                8
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                288,
                 160,
                 8
               ],
@@ -2526,6 +2560,14 @@
                 4,
                 4
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                7,
+                4,
+                4
+              ]
             }
           ]
         },
@@ -2543,6 +2585,11 @@
           "name": "步骤037",
           "op": "remove_actor",
           "actor": "同伴4"
+        },
+        {
+          "name": "步骤037_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
         },
         {
           "name": "步骤038",
@@ -4101,8 +4148,13 @@
         },
         {
           "speaker_id": 1,
-          "end_event": 0,
+          "end_event": 255,
           "text": "刘备：该是前往[[ink]]朝天洞[[ink]]与曹军交战的时候了！"
+        },
+        {
+          "speaker_id": 9,
+          "end_event": 0,
+          "text": "魏延：朝天洞地势险要，末将愿为先锋，为主公探路！"
         }
       ]
     },

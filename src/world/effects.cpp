@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -8,7 +9,25 @@ void WorldSession::beginSceneOverlay(OverlayKind kind){
     overlay=SceneOverlay::place(kind,at.x,at.y);
 }
 
+void WorldSession::dispatchBuildingEvents(const std::vector<BuildingEvent>& buildingEvents) {
+    bool refreshTerrain = false;
+    for(const auto& ev : buildingEvents) {
+        if(ev.kind == BuildingEventKind::PlaySound) {
+            requestAudio(readSoundId(Json(ev.soundId)));
+        } else if(ev.kind == BuildingEventKind::TerrainChanged) {
+            refreshTerrain = true;
+        } else if(ev.kind == BuildingEventKind::TransitionFinished) {
+            if(awaitingBuildingTransition && !buildings.inTransition()) {
+                awaitingBuildingTransition = false;
+                eventReady = true;
+            }
+        }
+    }
+    if(refreshTerrain && terrain.valid()) applyProgress();
+}
+
 void WorldSession::updateEffects() {
+    dispatchBuildingEvents(buildings.step());
     if(delay&&--delay==0)eventReady=true;
     if(fadeMode){
         if(fadeStep==7){if(fadeMode==2)palettePulse.resume();fadeMode=0;eventReady=true;return;}

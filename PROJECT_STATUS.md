@@ -1,24 +1,20 @@
 # 当前状态
 
-- **进行中**：讨董之乱全链路演出、关隘通行（含城门开关视觉修正）、地图、城建与魏延入队演出修缮已完成构建与定向路线验证，等待用户实机全链路验收。
+- **状态**：`[DONE]` `TD-08`（讨董编队分合正交化、酸枣张飞叠位、台词与公孙瓒受击闪帧修复）已完成验收，待继续推进 [TASKS.md](TASKS.md) 剩余任务（`TD-09`、`ENG-08`）。
 - **阻断**：无。
-- **未提交改动**：工作区含讨董主线全量改动（大地图、剧情演出、关隘真城门开关、NPC 布局与对话、资源打包与路线夹具）、魏延入队（`区域00事件043`）露脑袋与原地踏步修复，以及 C++ 层对话定帧（`src/story/dialogue.cpp`）、进度解锁保留显式触发器（`src/world/map_progress.cpp`）与路线测试确认键收口（`src/app/route.cpp`）。
-- **最新验证**（2026-12-07，讨董关门开关视觉修正 + 魏延入队修缮）：
-  - `python tools/resource_build.py validate`：通过（4692 资源）。
-  - `windows-mingw` 预设构建：`tunshi_resources`、`tunshi_client`（`tunshi_game.exe`）、`tunshi_route` 通过；规则与分层依赖检查通过（23/39 文件）。
-  - 增量格式检查（`python tools/check_format.py --base HEAD`）：通过（4/4）。
-  - 定向路线验收（`ctest --preset windows-mingw -R "_route$"`）：6/6 全部通过（8.18 秒），涵盖 `mainline_opening_route`、`mainline_first_journey_route`、`mainline_northeast_cave_route`、`mainline_yuanshu_approach_route`、`taodong_city_route`、`taodong_campaign_route`；`mainline_yuanshu_approach_route` 延伸穿过讨董全线后，讨董 BOSS 首杀掉落使背包多出装备，三处 `item 290` 的候选行号后移，已按实测行号校正。
-  - 关门/开门对照图由关卡底图与 `frame 58` 门扇贴图离屏合成（`build/tmp/gate_contact_sheet.png`），确认门扇可见=关门、隐藏=开门。
-  - 已生成张角战后（`map 513`）关羽/张飞 5000 级验收存档 `build/windows-mingw/slot1.json`。
-  - **未执行范围**：按用户要求跳过完整 55 项 CTest；未跑发布候选总检查、`windows-clang-asan` 预设（本机无 `clang++`）及真机手柄逐键验证。
+- **未提交改动**：工作区保留既有 `ARCH-01`（建筑语义层）全量改动，并叠加本轮 `TD-08` 改动（`src/story/scene_actions.cpp`、`editable_assets/story/chapters/taodong.json`、`tests/bowang_party_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`）。
+- **最新验证**（2026-12-08，`TD-08` 验收）：
+  - `python tools/resource_build.py validate`：通过（4693 资源）。
+  - `windows-mingw` 增量构建（`tunshi_resources`、`tunshi_client`、`tunshi_route`、`bowang_party_tests`）：全部编译链接通过；规则与分层依赖检查通过（23/39 文件）。
+  - 全量路线回归（`ctest --preset windows-mingw -R "_route$"`）：6/6 全部通过（`mainline_opening_route`、`mainline_first_journey_route`、`mainline_northeast_cave_route`、`mainline_yuanshu_approach_route`、`taodong_city_route`、`taodong_campaign_route`）。
+  - 新增闪帧单测（`ctest --preset windows-mingw -R "^bowang_party$"`）：通过，覆盖虎牢关 `set_hidden_party` 与 `cast` 交接全程无正式队伍 1 帧闪现。
+  - 增量格式检查（`python tools/check_format.py --base HEAD`）：通过（18/18 文件）。
+  - **未执行范围**：未重跑全量 57 项 CTest、未在交互桌面下复测 `windows_world`/`windows_records`、未跑发布候选总检查与 `windows-clang-asan`。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`5b03e23972670490441870ebafebbd9b59eee8dc3443c0748669a3b6153d3a11`
-  - `source_id`：`aeecce6f23d010c63a9f483ae282ae48643a2b5031ae072e6dc11c8a631221f7`
+  - `content_id`：`83079f816bd7b4c1587aa64d957109e01e3bfcf2e51e0881f43fbf0c7e37d5b9`
+  - `source_id`：`71b10698ff9af68fc134f3eab6966de3c2f33d422201bd20dc593fbaab728e50`
 - **仍生效的设计结论**：
-  - 所有关隘（燕山/汜水/虎牢/界桥/郿坞）使用真实红城门景物对象（`frame: 58`，挂入 `maps-1797-1799` 图库）；关卡底图画的是敞开门洞，门扇贴图可见=关门、隐藏=开门，与 `(5,5)` 格放行前封锁、放行后解锁一致。
-  - 门扇状态由剧情显式设定而非奇偶次开关：进关事件按“是否已放行”设为关门或开门，守将放行与出关/入关演出各自用 `scene_object` 指定可见性，不再使用 `toggle_scene_object`。
-  - 城内民房/店铺/府邸入口按原版徐州规则保留 `scene_overlay: door`；大地图与关隘不再使用 `scene_overlay: door`。
-  - 四座可通行关隘每次踩入均进入关内场景，守将立于门外 `(4,6)`；放行后打开真城门并解锁 `(5,5)`，玩家按入关朝向自行穿门过关。
-  - 所有非固定 NPC 剧情均复用原生编队分合模式（关张从领队处走出、结束后走回领队合并），且单独移动 NPC 时使用 `space: "grid"` 或屏蔽静止角色步态，避免原地踏步；进入对话时自动定帧。
-  - 讨董三名 BOSS 的强度上限是主线袁术（25 级、900 HP、110 攻、50 防、记仇反击）；讨董分支地图（0x7000–0x700D）无随机遭遇。
-  - 记仇反击走派生行动导致主线袁术（id 24）战崩溃的根因见 [TASKS.md](TASKS.md) `ENG-08`。
+  - 自定义场景（`0x7000–0x700D`）的建筑原型、表现与实例分别由 `editable_assets/buildings/{prototypes,visuals,instances}.json` 声明；构建期由 `tools/building_compiler.py` 合成静态瓦片与碰撞、校验 NPC 槽位与漫游区合法性并拦截与 `map_triggers`/`map_progress`/`scene_object`/`scene_overlay` 的双轨冲突，输出只读 `buildings.json`。
+  - 运行时由内容层 `BuildingCatalog` 只读共享静态定义，世界层 `BuildingSystem` 独立持有门/城门稳定态与过渡态并唯一派生碰撞、触发器、门扇画面、进屋门覆盖特效与音效；存档仅序列化非默认稳定动态状态，过渡中禁止存档。
+  - 新增/修改剧情、地图与演出须遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
+  - 讨董三名 BOSS 的强度上限是主线袁术（25 级、900 HP、110 攻、50 防、记仇反击）；讨董分支地图（`0x7000–0x700D`）无随机遭遇；主线袁术记仇反击崩溃见 [TASKS.md](TASKS.md) `ENG-08`。

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "visuals": {
+    "taodong.city_building_door": {
+      "parts": {
+        "door": {
+          "render_mode": "overlay",
+          "overlay": "door"
+        }
+      }
+    },
+    "taodong.city_mansion_gate": {
+      "parts": {
+        "door": {
+          "render_mode": "overlay",
+          "overlay": "door"
+        }
+      }
+    },
+    "taodong.city_south_exit": {
+      "parts": {
+        "exit": {
+          "render_mode": "none"
+        }
+      }
+    },
+    "taodong.city_plaza": {
+      "parts": {}
+    },
+    "taodong.indoor_hall_16x15": {
+      "parts": {
+        "exit": {
+          "render_mode": "none"
+        }
+      }
+    },
+    "taodong.camp_tent_16x15": {
+      "parts": {
+        "exit": {
+          "render_mode": "none"
+        }
+      }
+    },
+    "taodong.indoor_shop_10x10": {
+      "parts": {
+        "exit": {
+          "render_mode": "none"
+        }
+      }
+    },
+    "taodong.gatehouse": {
+      "parts": {
+        "main_gate": {
+          "render_mode": "scenery_frame",
+          "frame": 58,
+          "offset": [152, 160],
+          "visible_when": "closed",
+          "sound_open": "sounds_000",
+          "sound_close": "sounds_000"
+        },
+        "exit": {
+          "render_mode": "none"
+        }
+      }
+    }
+  }
+}

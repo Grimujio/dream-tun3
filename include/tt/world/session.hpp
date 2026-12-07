@@ -14,6 +14,7 @@
 #include "tt/world/field.hpp"
 #include "tt/world/wave.hpp"
 #include "tt/world/decorations.hpp"
+#include "tt/world/building_system.hpp"
 #include "tt/world/narration.hpp"
 #include "tt/world/credits.hpp"
 #include "tt/ui/field_interaction.hpp"
@@ -53,6 +54,7 @@ public:
     const SceneActors& sceneActors() const {return instances;}
     const Scene& map() const {return scene;}
     const Campaign& storyProgress() const {return campaign;}
+    const BuildingSystem& buildingSystem() const { return buildings; }
     // Party domain: publishes a validated party candidate to the roster and
     // to the scene actors that follow it.
     void commitParty(PartySnapshot candidate);
@@ -162,6 +164,8 @@ private:
     OriginalWave fieldWave;
     OriginalPalettePulse palettePulse;
     OriginalDecorations decorations;
+    BuildingSystem buildings;
+    bool awaitingBuildingTransition = false;
     OriginalFalling falling;
     OriginalSceneSequence sceneSequence;
     OriginalNarration narration;
@@ -232,6 +236,7 @@ private:
     void applyProgress();
     MapTerrain planTerrain(const Scene& destination,unsigned map,unsigned visual,const Campaign& progress,bool keepWorkspaceTail=false) const;
     void requestAudio(PlaybackRequest request);
+    void dispatchBuildingEvents(const std::vector<BuildingEvent>& buildingEvents);
     void updateEffects();
     void beginSceneOverlay(OverlayKind kind);
     void pollEvent();

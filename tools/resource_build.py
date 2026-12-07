@@ -122,7 +122,7 @@ def compile_story_project(source, files, documents, chapter=None):
                          for table in ('events', 'dialogues'))
         validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
         if namespace is project.entry:
-            compile_mainline(source, project, documents, glyphs, linker, selected)
+            compile_mainline(source, project, documents, glyphs, linker, selected, files=files)
             graph = documents['original_events.json']
         else:
             graph = {'nodes': {}, 'dialogues': {}}
@@ -137,13 +137,15 @@ def compile_story_project(source, files, documents, chapter=None):
         return len(graph['nodes']), path
     for namespace in project.namespaces.values():
         validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
-    compile_mainline(source, project, documents, glyphs, linker)
+    buildings = compile_mainline(source, project, documents, glyphs, linker, files=files)
     compile_campaign(source, project, documents, files, linker, known)
     declaration = project.manifest.get('map_triggers')
     documents['map_triggers.json'] = compile_map_triggers(
         files, documents['original_events.json'], documents['map_progress.json'],
         read_source(source, declaration) if declaration else None,
         declaration or 'story/map_triggers.json')
+    from building_compiler import finalize_buildings
+    finalize_buildings(source, files, documents, buildings)
     return len(documents['map_triggers.json']['scenes']), None
 
 

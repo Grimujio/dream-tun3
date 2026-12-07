@@ -2727,6 +2727,19 @@
               "conversation": ""
             },
             {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                -192,
+                224,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
               "actor": "同伴6",
               "reference": {
                 "npc": "NPC13"
@@ -2826,6 +2839,14 @@
                 7,
                 12
               ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                -4,
+                7,
+                12
+              ]
             }
           ]
         },
@@ -2876,6 +2897,14 @@
               "actor": "同伴5",
               "position": [
                 3,
+                7,
+                0
+              ]
+            },
+            {
+              "actor": "同伴9",
+              "position": [
+                2,
                 7,
                 0
               ]
@@ -3007,6 +3036,14 @@
             },
             {
               "actor": "同伴5",
+              "position": [
+                5,
+                7,
+                4
+              ]
+            },
+            {
+              "actor": "同伴9",
               "position": [
                 5,
                 7,

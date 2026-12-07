@@ -49,6 +49,7 @@ Json WorldSession::fieldState() const {
                     { "role_visibility", roles },
                     { "gold", gold },
                     { "visible_scene_objects", visibleSceneObjects },
+                    { "buildings", buildings.encode() },
                     { "presented_party_roles", presentedPartyRoles },
                     { "remembered_formation", rememberedFormation } };
     result.update(campaign.encodeWorldProgress());
@@ -166,6 +167,11 @@ void WorldSession::restoreField(const Json& value){
     else
         rememberedFormation.assign(roster.formationCapacity(), 0);
     for(const auto id:rememberedFormation)if(id)roster.character(id);
+    if(value.contains("buildings"))
+        buildings.restore(value.at("buildings"));
+    else
+        buildings.reset();
+    awaitingBuildingTransition = false;
     campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
     terrain=planTerrain(scene,mapId,visualId,campaign);
     // Presentation is rebuilt from the restored map and story state, never read from the save.

@@ -143,6 +143,7 @@ add_library(tunshi_base STATIC
   src/content/character_catalog.cpp
   src/content/combat_catalog.cpp
   src/content/interface_assets.cpp
+  src/content/building_catalog.cpp
 )
 target_include_directories(tunshi_base PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_dependencies(tunshi_base tunshi_rule_dependencies)
@@ -226,6 +227,7 @@ add_library(tunshi_game STATIC
   src/world/field_interaction.cpp
   src/world/world_composition.cpp
   src/world/session.cpp
+  src/world/building_system.cpp
   src/world/party.cpp
   src/world/save_slots.cpp
   src/world/save.cpp
@@ -335,6 +337,12 @@ if(BUILD_TESTING)
   target_link_libraries(final_battle_capture PRIVATE tunshi_core)
   if(MINGW)
     target_link_options(final_battle_capture PRIVATE -static)
+  endif()
+  add_executable(bowang_capture build/tmp/bowang_capture.cpp)
+  target_link_libraries(bowang_capture PRIVATE tunshi_core)
+  target_include_directories(bowang_capture PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+  if(MINGW)
+    target_link_options(bowang_capture PRIVATE -static)
   endif()
   add_executable(tunshi_route src/app/route.cpp)
   target_link_libraries(tunshi_route PRIVATE tunshi_core)
@@ -536,6 +544,10 @@ if(BUILD_TESTING)
   add_test(NAME character_resources COMMAND character_resources_tests
     "${test_content}"
     "test-output/character-resources")
+  add_executable(building_system_tests tests/building_system_tests.cpp)
+  target_link_libraries(building_system_tests PRIVATE tunshi_core)
+  add_test(NAME building_system COMMAND building_system_tests "${test_content}")
+  add_test(NAME building_compiler_tool COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/building_compiler_tool_tests.py")
 endif()
 if(MINGW)
   target_link_options(tunshi_inspect PRIVATE -static)
@@ -552,6 +564,7 @@ if(MINGW)
     target_link_options(party_save_tests PRIVATE -static)
     target_link_options(party_roster_tests PRIVATE -static)
     target_link_options(character_resources_tests PRIVATE -static)
+    target_link_options(building_system_tests PRIVATE -static)
   endif()
 endif()
 

@@ -7,7 +7,8 @@ namespace {
 using namespace tt;
 void beginBowang(WorldSession& world){
     // Guan Yu and Zhang Fei start at level 5000. Zhang Fei and Kongming have
-    // protagonist records but are not in the ordered party yet.
+    // protagonist records but are not in the ordered party yet. Zhao Yun and
+    // Wei Yan also keep records so the Bowang assembly can enlist them.
     auto party=world.party();
     party.recruit(2);
     for(const CharacterId id:{2u,3u})party.replaceRecord(id,party.characterAtLevel(id,5000));
@@ -43,6 +44,33 @@ void beginArrow(WorldSession& world){
     world.startEvent(world.eventEntrance(0,26));
 }
 void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}
+void checkHiddenPartyNoFlash(const Content& content) {
+    auto session = tt::test::stableNewGameSession(content);
+    auto& world = *session;
+    // Enter Hulao Pass first so the map and gate.hulao are loaded via formal event steps.
+    world.startEvent({ u8"主线/讨董·进入虎牢关/步骤002", 0 });
+    for(unsigned i = 0; i < 600 && !world.freeToMove(); ++i) world.step(InputActions{});
+    check(world.freeToMove(), "Failed to enter Hulao Pass for hidden-party flash check");
+
+    world.startEvent({ u8"主线/讨董·进入虎牢关/步骤010", 0 });
+    bool reachedDialogue = false;
+    for(unsigned i = 0; i < 4000; ++i) {
+        world.step(i % 13 ? InputActions{} : InputAction::Confirm);
+        const auto presented = world.actorsForPresentation();
+        for(const auto& actor : presented.snapshot().actors) {
+            if(actor.source == SceneActorSource::Party && actor.reference.kind == SceneActorKind::Character &&
+               actor.reference.id == 1 && actor.visibility == SceneActorVisibility::Visible) {
+                throw std::runtime_error("Formal party leader flashed visible during hidden-party to cast handoff at " +
+                                         world.eventNode());
+            }
+        }
+        if(world.eventNode() == u8"主线/讨董·进入虎牢关/步骤023a") {
+            reachedDialogue = true;
+            break;
+        }
+    }
+    check(reachedDialogue, "Did not reach post-cast Hulao Pass dialogue: " + world.eventNode());
+}
 void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int x,int y){
     const auto& scene=world.sceneActors();
     const auto name=scene.forRole(tt::SceneActorSource::Story,role);
@@ -95,8 +123,9 @@ int main(int argc,char** argv){try{
                 check(battle.state.kind==(count==1?27:28),"Wrong Bowang boss formation");
                 if(count==2){
                     check(world.party().inParty(3)&&world.party().inParty(4),"Second Bowang battle did not enlist Zhang Fei and Kongming");
-                    check(!world.party().inParty(5),"Zhao Yun enlisted before the post-battle reunion");
-                    check(world.party().snapshot().formation == tt::PartyFormation{ 1, 2, 3, 4, 0, 0, 0, 0, 0 },
+                    check(world.party().inParty(5) && world.party().inParty(9),
+                          "Second Bowang battle did not keep Zhao Yun and Wei Yan in the assembled team");
+                    check(world.party().snapshot().formation == tt::PartyFormation{ 1, 2, 3, 4, 5, 9, 0, 0, 0 },
                           "Second Bowang battle did not consume the assembled team order");
                 }
                 world.render();std::cout<<"boss="<<count<<" participants="<<(count==1?2:4)<<'\n';
@@ -115,7 +144,9 @@ int main(int argc,char** argv){try{
     check(world.party().activeMembers()==std::vector<tt::CharacterId>({1,2,3,4}),
           "Zhang Fei and Kongming did not return to the active formation");
     check(world.party().inParty(5),"Bowang reunion lost Zhao Yun");
-    check(world.party().reserveMembers()==std::vector<tt::CharacterId>({5}),"Zhao Yun did not enlist as a reserve after the battle");
+    check(world.party().inParty(9), "Bowang reunion lost Wei Yan");
+    check(world.party().reserveMembers() == std::vector<tt::CharacterId>({ 5, 9 }),
+          "Zhao Yun and Wei Yan did not enlist as reserves after the battle");
     check(world.party().character(3).xp>zhangFeiBefore.xp&&world.party().character(4).xp>kongmingBefore.xp,
           "Battle-time enlistment did not commit experience to Zhang Fei and Kongming");
     const auto liubeiBefore=world.party().character(1);
@@ -145,8 +176,9 @@ int main(int argc,char** argv){try{
     check(arrowCast,"Did not reach the Hanzhong pre-battle cast");
     check(!world.party().inParty(1)&&tt::Json(world.party().character(1))==tt::Json(liubeiBefore),
           "Liu Bei did not leave the ordered party while retaining his permanent record");
-    check(world.party().snapshot().formation == tt::PartyFormation{ 4, 2, 3, 5, 6, 7, 0, 0, 0 },
+    check(world.party().snapshot().formation == tt::PartyFormation{ 4, 2, 3, 5, 6, 7, 9, 0, 0 },
           "Post-illness team order still contains Liu Bei or loses the treatment party");
     checkBackupEncounter(world);
+    checkHiddenPartyNoFlash(content);
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

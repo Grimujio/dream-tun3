@@ -22,6 +22,7 @@ struct InventoryCatalog;
 struct InterfaceAssets;
 class OriginalCharacterResources;
 struct OriginalCombatCatalog;
+class BuildingCatalog;
 struct ResourceBundleData;
 Json readJson(const fs::path& path);
 uint32_t checksum32(const std::string& bytes);
@@ -37,6 +38,8 @@ struct Content {
     const Economy& economy() const;
     const Json& storyEvents() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
+    std::shared_ptr<const BuildingCatalog> buildingCatalog() const;
+
 private:
     friend class ResourceBundle;
     void readFontGlyphs(const ResourceBundle& resources);
@@ -52,5 +55,7 @@ private:
     mutable std::shared_ptr<const Json> storyEventsCache;
     mutable std::unique_ptr<std::once_flag> combatOnce=std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const OriginalCombatCatalog> combatCache;
+    mutable std::unique_ptr<std::once_flag> buildingOnce = std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const BuildingCatalog> buildingCache;
 };
 }

@@ -1,4 +1,5 @@
 #include "tt/core/content.hpp"
+#include "tt/content/building_catalog.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
@@ -37,6 +38,10 @@ const Json& Content::storyEvents() const {
 std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
     std::call_once(*combatOnce,[&]{combatCache=std::make_shared<const OriginalCombatCatalog>(*this);});
     return combatCache;
+}
+std::shared_ptr<const BuildingCatalog> Content::buildingCatalog() const {
+    std::call_once(*buildingOnce, [&] { buildingCache = std::make_shared<const BuildingCatalog>(*this); });
+    return buildingCache;
 }
 
 std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {
