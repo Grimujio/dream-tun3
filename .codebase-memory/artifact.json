@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "4582d0ce097566a7ce0547d9615c8e944335019d",
+    "indexed_at": "2026-12-07T16:07:47Z",
+    "project": "dream_tun3",
+    "nodes": 7774,
+    "edges": 38022,
+    "original_size": 20774912,
+    "compressed_size": 4130759,
+    "compression_level": 9
+}

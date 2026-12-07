@@ -9,17 +9,8 @@
 - **`[DONE]` `TD-08`｜讨董编队分合正交化、酸枣张飞叠位、台词与公孙瓒受击闪帧修复**：
   - 摘要：已重整 `editable_assets/story/chapters/taodong.json` 中酸枣大帐 4 分支、幽州校场、汜水关、虎牢关、郿坞及张角战后回村的站定再分与 `space: "grid"` 正交走位；修正 `讨董对白·汜水认出放行` 明确温酒斩华雄为关羽；调整虎牢关 `步骤022`/`步骤021` 顺序并在 `src/story/scene_actions.cpp` 为 `set_hidden_party` 补上 `immediate = true`；在 `tests/bowang_party_tests.cpp` 新增 `checkHiddenPartyNoFlash` 验证交接无 1 帧闪现。全量路线测试 6/6、`bowang_party` 及增量格式检查通过。
 
-- **`TD-09`｜基于建筑语义层的虎牢关吕布关下开战与开门撤退演出收口**：
-  - 问题：`讨董·进入虎牢关` 开场让吕布从门洞走出、战败撤退时进出关门，需在 `ARCH-01` 建筑语义层落地后改为使用城门语义锚点与类型化门命令编排，杜绝穿门与手写硬编码坐标。
-  - 方案：
-    1. 使用 `ARCH-01` 提供的虎牢关“关下”语义锚点，开场直接将吕布置于关下，城门保持关闭（取消开场开门与穿门出关步骤）。
-    2. 战败撤退时通过 `ARCH-01` 类型化门命令打开虎牢关城门（自动联动音效与真门开启），吕布走入关内并移除，再通过类型化门命令关闭城门。
-    3. 战后虎牢关保持关门，后续仍由虎牢关守将对话通过类型化门命令开门放行。
-  - 依赖：无（`ARCH-01` 已完成；出门特效、虎牢关门洞底图与类型化门命令/关下锚点均已就绪，本任务仅做剧情演出收口）。
-  - 验收门槛：
-    - `python tools/resource_build.py validate` 与 `windows-mingw` 构建通过，`ctest --preset windows-mingw -R "_route$"` 全部通过。
-    - 虎牢关开场吕布立于关下且城门关闭、战败先开门后入关再关门、战后由守将开门放行。
-    - `python tools/check_format.py --base HEAD` 通过。
+- **`[DONE]` `TD-09`｜基于建筑语义层的虎牢关吕布关下开战与开门撤退演出收口**：
+  - 摘要：已更新 `editable_assets/story/chapters/taodong.json` 中 `讨董·进入虎牢关`，取消开场开门与穿门出关，开场直接将吕布置于 `gate.hulao` 关下锚点 `[160, 192, 4]` 且城门保持关闭；战败撤退时通过 `building_command` 开门、正交入关并移除后再关门；战后由守将对话开门放行。全量路线 6/6 与 `bowang_party` 通过。
 
 - **`ENG-08`｜记仇反击与派生行动冲突导致战斗崩溃**：
   - 问题：敌人绑定“记仇”（115）时，玩家直接物理攻击触发的反击是派生行动。派生行动不消耗 ATB，回合内该敌人的时钟可能再次就绪，`chooseEnemyAction` 会用新动作覆盖 `actions[actor]`，而派生攻击的起手阶段仍按 `BattleAttack` 取值，抛出 `std::get: wrong index for variant`。主线袁术（敌人 24，kind 10，`world/battles_017`）带记仇，`taodong_battle_trials` 的 kind 10 场景在第 3160 帧稳定复现，游戏内同一路径同样可触发。

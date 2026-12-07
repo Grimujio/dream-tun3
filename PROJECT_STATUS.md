@@ -1,6 +1,6 @@
 # 当前状态
 
-- **状态**：`[DONE]` `TD-08`（讨董编队分合正交化、酸枣张飞叠位、台词与公孙瓒受击闪帧修复）已完成验收，待继续推进 [TASKS.md](TASKS.md) 剩余任务（`TD-09`、`ENG-08`）。
+- **状态**：`[DONE]` `TD-09`（基于建筑语义层的虎牢关吕布关下开战与开门撤退演出收口）已完成验收，待推进最后一个任务 `ENG-08`。
 - **阻断**：无。
 - **未提交改动**：工作区保留既有 `ARCH-01`（建筑语义层）全量改动，并叠加本轮 `TD-08` 改动（`src/story/scene_actions.cpp`、`editable_assets/story/chapters/taodong.json`、`tests/bowang_party_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`）。
 - **最新验证**（2026-12-08，`TD-08` 验收）：

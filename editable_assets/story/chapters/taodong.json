@@ -4513,6 +4513,19 @@
               ],
               "facing": 255,
               "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "NPC26"
+              },
+              "position": [
+                160,
+                192,
+                4
+              ],
+              "facing": 255,
+              "conversation": ""
             }
           ]
         },
@@ -4523,70 +4536,18 @@
         {
           "name": "步骤012a",
           "op": "move",
-          "space": "pixel",
+          "space": "grid",
           "follow_formation": true,
           "paths": [
             {
               "actor": "同伴6",
               "position": [
-                160,
-                224,
+                5,
+                7,
                 0
               ]
             }
           ]
-        },
-        {
-          "name": "步骤013_snd",
-          "op": "building_command",
-          "building": "gate.hulao",
-          "part": "main_gate",
-          "action": "open",
-          "await": true
-        },
-        {
-          "name": "步骤014",
-          "op": "cast",
-          "lifetime": "scene",
-          "actors": [
-            {
-              "actor": "同伴5",
-              "reference": {
-                "npc": "NPC26"
-              },
-              "position": [
-                160,
-                160,
-                4
-              ],
-              "facing": 255,
-              "conversation": ""
-            }
-          ]
-        },
-        {
-          "name": "步骤015",
-          "op": "move",
-          "space": "pixel",
-          "follow_formation": true,
-          "paths": [
-            {
-              "actor": "同伴5",
-              "position": [
-                160,
-                192,
-                4
-              ]
-            }
-          ]
-        },
-        {
-          "name": "步骤015b_snd",
-          "op": "building_command",
-          "building": "gate.hulao",
-          "part": "main_gate",
-          "action": "close",
-          "await": true
         },
         {
           "name": "步骤016",
@@ -4846,14 +4807,14 @@
         {
           "name": "步骤033",
           "op": "move",
-          "space": "pixel",
+          "space": "grid",
           "follow_formation": true,
           "paths": [
             {
               "actor": "同伴5",
               "position": [
-                160,
-                160,
+                5,
+                5,
                 0
               ]
             }
