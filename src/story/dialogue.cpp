@@ -29,6 +29,15 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
         }
     }
     if(fromEvent)eventReady=false;
+    if(!motion.busy()) {
+        if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
+            auto pos = instances.actor(*name).position;
+            if((pos.pose & 3u) != 0) {
+                pos.pose = uint8_t(pos.pose & ~3u);
+                instances.setPosition(*name, std::move(pos));
+            }
+        }
+    }
     beginDialogueSegment();
     flow=Flow::Dialogue;
 }

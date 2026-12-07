@@ -5308,16 +5308,15 @@
    "id": 139,
    "category": "boss",
    "traits": [
-    107,
-    108
+    107
    ],
-   "level": 14,
-   "hp": 260,
+   "level": 12,
+   "hp": 240,
    "mp": 0,
-   "attack": 56,
-   "defense": 26,
+   "attack": 48,
+   "defense": 22,
    "intelligence": 0,
-   "speed": 105,
+   "speed": 100,
    "element": "none",
    "hit_rate": 100,
    "critical_rate": 0,
@@ -5328,22 +5327,21 @@
     "cast": 0
    },
    "skills": [],
-   "gold_reward": 0,
-   "xp_reward": 0
+   "gold_reward": 300,
+   "xp_reward": 500
   },
   {
    "id": 140,
    "category": "boss",
    "traits": [
-    105,
-    108
+    105
    ],
-   "level": 16,
-   "hp": 320,
-   "mp": 40,
-   "attack": 58,
-   "defense": 26,
-   "intelligence": 20,
+   "level": 13,
+   "hp": 260,
+   "mp": 30,
+   "attack": 50,
+   "defense": 22,
+   "intelligence": 16,
    "speed": 90,
    "element": "fire",
    "hit_rate": 100,
@@ -5368,16 +5366,15 @@
    "id": 141,
    "category": "boss",
    "traits": [
-    106,
-    126
+    106
    ],
-   "level": 20,
-   "hp": 520,
-   "mp": 80,
-   "attack": 76,
-   "defense": 34,
-   "intelligence": 30,
-   "speed": 110,
+   "level": 15,
+   "hp": 420,
+   "mp": 60,
+   "attack": 62,
+   "defense": 28,
+   "intelligence": 22,
+   "speed": 105,
    "element": "earth",
    "hit_rate": 100,
    "critical_rate": 5,
@@ -5388,7 +5385,6 @@
     "cast": 20
    },
    "skills": [
-    18,
     42
    ],
    "gold_reward": 1200,
@@ -5403,26 +5399,25 @@
    "category": "boss",
    "traits": [
     121,
-    122
+    105
    ],
-   "level": 23,
-   "hp": 680,
-   "mp": 150,
-   "attack": 86,
-   "defense": 40,
-   "intelligence": 70,
+   "level": 18,
+   "hp": 500,
+   "mp": 70,
+   "attack": 68,
+   "defense": 32,
+   "intelligence": 28,
    "speed": 90,
    "element": "fire",
-   "hit_rate": 95,
+   "hit_rate": 100,
    "critical_rate": 5,
    "ai": {
-    "attack": 45,
+    "attack": 60,
     "wait": 0,
     "escape": 0,
-    "cast": 55
+    "cast": 40
    },
    "skills": [
-    25,
     33,
     1
    ],

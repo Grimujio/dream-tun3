@@ -1101,7 +1101,7 @@
     },
     {
       "visual": 64,
-      "name": "涿郡",
+      "name": "关东盟军大营",
       "entry": {
         "x": 1440,
         "y": 256,
@@ -1114,43 +1114,43 @@
       "tile": {
         "x": 45,
         "y": 7,
-        "block": 93,
+        "block": 71,
         "attribute": 0
       }
     },
     {
       "visual": 65,
-      "name": "幽州城",
+      "name": "幽州校场",
       "entry": {
-        "x": 1472,
+        "x": 1568,
         "y": 96,
         "direction": "south"
       },
       "camera_cells": {
-        "x": 41,
+        "x": 44,
         "y": 0
       },
       "tile": {
-        "x": 46,
+        "x": 49,
         "y": 2,
-        "block": 93,
+        "block": 71,
         "attribute": 0
       }
     },
     {
       "visual": 66,
-      "name": "北平城",
+      "name": "幽州城",
       "entry": {
-        "x": 2016,
-        "y": 96,
-        "direction": "south"
+        "x": 1920,
+        "y": 64,
+        "direction": "west"
       },
       "camera_cells": {
-        "x": 58,
+        "x": 55,
         "y": 0
       },
       "tile": {
-        "x": 63,
+        "x": 61,
         "y": 2,
         "block": 93,
         "attribute": 0
@@ -1211,6 +1211,128 @@
         "y": 10,
         "block": 73,
         "attribute": 0
+      }
+    },
+    {
+      "visual": 70,
+      "name": "汜水关",
+      "entry": {
+        "x": 1312,
+        "y": 256,
+        "direction": "south"
+      },
+      "camera_cells": {
+        "x": 36,
+        "y": 5
+      },
+      "tile": {
+        "x": 41,
+        "y": 7,
+        "block": 73,
+        "attribute": 0
+      }
+    },
+    {
+      "visual": 71,
+      "name": "虎牢关",
+      "entry": {
+        "x": 1184,
+        "y": 192,
+        "direction": "north"
+      },
+      "camera_cells": {
+        "x": 32,
+        "y": 3
+      },
+      "tile": {
+        "x": 37,
+        "y": 7,
+        "block": 73,
+        "attribute": 0
+      }
+    },
+    {
+      "visual": 72,
+      "name": "郿坞",
+      "entry": {
+        "x": 1152,
+        "y": 256,
+        "direction": "north"
+      },
+      "camera_cells": {
+        "x": 31,
+        "y": 5
+      },
+      "tile": {
+        "x": 36,
+        "y": 9,
+        "block": 93,
+        "attribute": 0
+      }
+    },
+    {
+      "visual": 73,
+      "name": "燕山关北",
+      "entry": {
+        "x": 1760,
+        "y": 128,
+        "direction": "north"
+      },
+      "camera_cells": {
+        "x": 50,
+        "y": 1
+      }
+    },
+    {
+      "visual": 74,
+      "name": "汜水关北",
+      "entry": {
+        "x": 1312,
+        "y": 192,
+        "direction": "north"
+      },
+      "camera_cells": {
+        "x": 36,
+        "y": 3
+      }
+    },
+    {
+      "visual": 75,
+      "name": "虎牢关南",
+      "entry": {
+        "x": 1184,
+        "y": 256,
+        "direction": "south"
+      },
+      "camera_cells": {
+        "x": 32,
+        "y": 5
+      }
+    },
+    {
+      "visual": 76,
+      "name": "界桥关北",
+      "entry": {
+        "x": 1440,
+        "y": 288,
+        "direction": "north"
+      },
+      "camera_cells": {
+        "x": 40,
+        "y": 6
+      }
+    },
+    {
+      "visual": 77,
+      "name": "界桥关南",
+      "entry": {
+        "x": 1440,
+        "y": 352,
+        "direction": "south"
+      },
+      "camera_cells": {
+        "x": 40,
+        "y": 8
       }
     }
   ],

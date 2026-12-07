@@ -133,7 +133,35 @@
     },
     {
       "op": "expect_map",
+      "map": 513
+    },
+    {
+      "op": "walk",
+      "x": 15,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 512
+    },
+    {
+      "op": "walk",
+      "x": 31,
+      "y": 3
+    },
+    {
+      "op": "expect_map",
       "map": 256
+    },
+    {
+      "op": "walk",
+      "x": 3,
+      "y": 8
+    },
+    {
+      "op": "interact",
+      "x": 10,
+      "y": 2
     },
     {
       "op": "walk",
@@ -146,7 +174,29 @@
     },
     {
       "op": "walk",
-      "x": 63,
+      "x": 55,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 28684
+    },
+    {
+      "op": "talk",
+      "actor": "燕山关守将"
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 61,
       "y": 2
     },
     {
@@ -167,17 +217,294 @@
       "actor": "公孙瓒"
     },
     {
+      "op": "walk",
+      "x": 6,
+      "y": 14
+    },
+    {
       "op": "expect_map",
-      "map": 28673
+      "map": 28672
+    },
+    {
+      "op": "walk",
+      "x": 7,
+      "y": 24
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 49,
+      "y": 2
+    },
+    {
+      "op": "expect_map",
+      "map": 28683
     },
     {
       "op": "talk",
-      "actor": "公孙瓒",
-      "stop_at_choice": true
+      "actor": "校场公孙瓒"
     },
     {
-      "op": "choose",
-      "option": 0
+      "op": "walk",
+      "x": 9,
+      "y": 14
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 45,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 41,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28680
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 45,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 41,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28680
+    },
+    {
+      "op": "talk",
+      "actor": "汜水关守将"
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 37,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28681
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 41,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28680
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 45,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 41,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28680
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 37,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28681
+    },
+    {
+      "op": "talk",
+      "actor": "虎牢关守将"
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 36,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 28682
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 37,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28681
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 41,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 28680
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 45,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 45,
+      "y": 10
+    },
+    {
+      "op": "expect_map",
+      "map": 28685
+    },
+    {
+      "op": "talk",
+      "actor": "界桥关守将"
+    },
+    {
+      "op": "walk",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "op": "expect_map",
+      "map": 0
+    },
+    {
+      "op": "walk",
+      "x": 43,
+      "y": 16
+    },
+    {
+      "op": "expect_map",
+      "map": 768
+    },
+    {
+      "op": "bump",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "op": "expect_map",
+      "map": 771
+    },
+    {
+      "op": "talk",
+      "actor": "徐州曹操"
     },
     {
       "op": "expect_map",
@@ -368,7 +695,7 @@
       "character": 1,
       "field": 1,
       "item": 179,
-      "row": 2
+      "row": 3
     },
     {
       "op": "equip",
@@ -381,7 +708,7 @@
       "character": 2,
       "field": 1,
       "item": 179,
-      "row": 2
+      "row": 3
     },
     {
       "op": "equip",
@@ -395,7 +722,7 @@
       "character": 3,
       "field": 1,
       "item": 179,
-      "row": 2
+      "row": 3
     },
     {
       "op": "walk",
@@ -514,7 +841,7 @@
       "character": 1,
       "field": 3,
       "item": 290,
-      "row": 0
+      "row": 1
     },
     {
       "op": "equip",
@@ -528,7 +855,7 @@
       "character": 2,
       "field": 3,
       "item": 290,
-      "row": 0
+      "row": 1
     },
     {
       "op": "equip",
@@ -542,7 +869,7 @@
       "character": 3,
       "field": 3,
       "item": 290,
-      "row": 0
+      "row": 1
     },
     {
       "op": "enter",

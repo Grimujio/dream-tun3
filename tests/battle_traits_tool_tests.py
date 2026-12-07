@@ -76,7 +76,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
         special = {str(row['id']) for row in enemies if row['category'] == 'story_special'}
         self.assertEqual(special, {"28", "29", "30", "129", "130"})
         self.assertEqual(enemies[-1]['id'], 142)
-        self.assertEqual(enemies[-1]['traits'], [121, 122])
+        self.assertEqual(enemies[-1]['traits'], [121, 105])
         self.assertFalse(special & {str(row['id']) for row in enemies if row.get('traits')})
 
     def test_enemy_category_decides_which_effects_a_trait_needs(self):

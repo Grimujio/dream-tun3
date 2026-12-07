@@ -107,22 +107,40 @@ int main(int argc, char** argv) {
         tt::fs::create_directories(output);
         const tt::Content content(tt::fs::u8path(argv[1]));
         const std::vector<Scenario> scenarios{
-            { "公孙瓒切磋", 76, { { 1, 13 }, { 2, 13 }, { 3, 13 } } },
-            { "关羽战华雄", 77, { { 2, 14 } } },
-            { "三英战吕布", 78, { { 1, 14 }, { 2, 14 }, { 3, 14 } } },
-            { "郿坞董卓", 79, { { 1, 15 }, { 2, 15 }, { 3, 15 } } },
+            { "公孙瓒切磋", 76, { { 1, 11 }, { 2, 11 }, { 3, 11 } } },
+            { "关羽战华雄", 77, { { 2, 13 } } },
+            { "三英战吕布", 78, { { 1, 13 }, { 2, 13 }, { 3, 13 } } },
+            { "郿坞董卓·自然进度", 79, { { 1, 12 }, { 2, 12 }, { 3, 12 } } },
+            { "郿坞董卓·刷级后", 79, { { 1, 14 }, { 2, 14 }, { 3, 14 } } },
+            { "袁术对照", 9, { { 1, 14 }, { 2, 14 }, { 3, 14 } } },
         };
         tt::Json report = { { "schema", 1 },
                             { "scope", "Read-only normal-level BattlePrepared trials; formal battle commands only." },
                             { "scenarios", tt::Json::array() } };
-        for(const auto& scenario : scenarios) report["scenarios"].push_back(runScenario(content, scenario));
+        unsigned failures = 0;
+        for(const auto& scenario : scenarios) {
+            // One broken scenario must not hide the results of the others.
+            try {
+                report["scenarios"].push_back(runScenario(content, scenario));
+            } catch(const std::exception& error) {
+                ++failures;
+                report["scenarios"].push_back(
+                    { { "name", scenario.name }, { "kind", scenario.kind }, { "error", error.what() } });
+            }
+        }
         std::ofstream file(output / "report.json");
         file << report.dump(2) << '\n';
         check(bool(file), "Could not write the trial report");
         for(const auto& scenario : report.at("scenarios")) {
-            std::cout << scenario.at("name").get<std::string>() << ": win " << scenario.at("wins") << "/100, actions "
-                      << scenario.at("average_actions") << ", medicine " << scenario.at("average_medicine") << '\n';
+            const auto& name = scenario.at("name").get<std::string>();
+            if(scenario.contains("error")) {
+                std::cout << name << ": failed, " << scenario.at("error").get<std::string>() << '\n';
+                continue;
+            }
+            std::cout << name << ": win " << scenario.at("wins") << "/100, actions " << scenario.at("average_actions")
+                      << ", medicine " << scenario.at("average_medicine") << '\n';
         }
+        if(failures) throw std::runtime_error("Battle trials failed for " + std::to_string(failures) + " scenario(s)");
         return 0;
     } catch(const std::exception& error) {
         std::cerr << error.what() << '\n';

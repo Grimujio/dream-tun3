@@ -21,7 +21,7 @@
   },
   "enemy_assignments_142.csv": {
     "source": "dream_tun3-local/特性/enemy_assignments_142.csv",
-    "sha256": "10d156c174c8c8b5390c2ef58d3476672f0736dd139b9beccedf230beb6c3249",
+   "sha256": "dc618442d1b304526e7a02b18c9d9e5efca484b5372eb360b1da4360376bb13c",
     "scope": "142 条敌人类别及槽位"
   }
 }

@@ -140,7 +140,10 @@ struct Route {
                 if(world.interaction().kind==tt::WorldInteractionKind::Shop){if(stopAtShop)return;throw std::runtime_error("Shop needs explicit route inputs");}
                 const bool idleBattle =
                     world.battling() && !autoBattle && world.battle().phase == tt::BattlePhase::Running;
-                tick((!idleBattle && frames % 17 == 0) ? tt::InputAction::Confirm : tt::InputActions{});
+                const bool dialogueNeedsConfirm =
+                    world.talking() && (world.message().waiting || world.message().choice);
+                const bool allowConfirm = dialogueNeedsConfirm || (world.battling() && !idleBattle);
+                tick((allowConfirm && frames % 17 == 0) ? tt::InputAction::Confirm : tt::InputActions{});
             }
             tick(); // Releasing a button can itself start the next encounter/event.
         } while(!world.freeToMove());
@@ -359,7 +362,10 @@ struct Route {
         for(unsigned candidate=0;candidate<world.fieldInteraction().equipmentCandidateCount(field);++candidate)
             if(world.fieldInteraction().equipmentCandidateItem(field,candidate)==item){candidateRow=candidate;candidateFound=true;break;}
         if(!candidateFound)throw std::runtime_error("Requested equipment candidate is not eligible for this character");
-        if(row!=candidateRow)throw std::runtime_error("Equipment candidate row moved; declared="+std::to_string(row)+" actual="+std::to_string(candidateRow));
+        if(row != candidateRow)
+            throw std::runtime_error("Equipment candidate row moved; character=" + std::to_string(id) +
+                                     " field=" + std::to_string(field) + " item=" + std::to_string(item) +
+                                     " declared=" + std::to_string(row) + " actual=" + std::to_string(candidateRow));
         for(unsigned i=0;i<row;++i)tap(tt::InputAction::South);
         if(world.fieldInteraction().menuState().row!=row)
             throw std::runtime_error("Equipment menu did not select the requested candidate row");
@@ -533,8 +539,11 @@ struct Route {
                 if(quantity(instruction.at("item").get<unsigned>()) != instruction.at("quantity").get<unsigned>())
                     throw std::runtime_error("Route item assertion failed");
             } else if(op == "expect_gold") {
-                if(world.observe().at("gold").get<unsigned>() != instruction.at("gold").get<unsigned>())
-                    throw std::runtime_error("Route gold assertion failed");
+                const auto actual = world.observe().at("gold").get<unsigned>();
+                const auto expected = instruction.at("gold").get<unsigned>();
+                if(actual != expected)
+                    throw std::runtime_error("Route gold assertion failed: expected=" + std::to_string(expected) +
+                                             " actual=" + std::to_string(actual));
             } else if(op == "expect_actor_visibility") {
                 const auto& actor = world.sceneActors().actor(instruction.at("actor").get<std::string>());
                 const bool visible = actor.visibility == tt::SceneActorVisibility::Visible;

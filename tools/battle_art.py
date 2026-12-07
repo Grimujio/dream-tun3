@@ -67,6 +67,13 @@ def _clip_frames(clip):
     return {row[0] for row in clip['frames']}
 
 
+def check_authored_frame(identity, enemy, sheet, location):
+    """An authored picture must cover the frame the battle art table declares for its enemy."""
+    if sheet.width < enemy['width'] or sheet.height < enemy['height']:
+        raise ValueError(f'{location}: the picture is {sheet.width}x{sheet.height}, too small for the '
+                         f'{enemy["width"]}x{enemy["height"]} frame of enemy {identity}')
+
+
 def required_groups(art):
     """Frame images and full-screen layers the playback of `art` can request."""
     groups = {'presentation': {101}, 'presentation_digits': set(range(10)), 'summon_prelude': set()}
@@ -115,6 +122,7 @@ def enemy_images(source, enemies):
                     histogram[sheet.pixels[x, y][3]] += 1
             if sheet.width > 256 or sheet.height > 144 or not histogram[255] or histogram[0] + histogram[255] != sheet.width * sheet.height:
                 raise ValueError(f'{sheet.path}: expected a hard-edged silhouette within the battle viewport')
+            check_authored_frame(identity, enemies[identity], sheet, location)
         yield identity, enemies[identity], entry['file'], sheet.preview()
 
 
@@ -135,6 +143,7 @@ def compile_enemy_art(source, art):
             # with each pixel bound to the nearest color of this enemy's palette for skill recoloring.
             if 'x' in entry or 'y' in entry:
                 raise ValueError(f'{location}: an authored picture has no sprite anchor')
+            check_authored_frame(identity, enemy, sheet, location)
             words = [0] * 16
             words[:len(common)] = common
             offset = enemy['palette_offset']

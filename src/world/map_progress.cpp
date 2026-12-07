@@ -58,8 +58,11 @@ void applyMapProgress(const Json& rules,const Json& triggerChanges,uint16_t mapI
         if(enabled){
             const auto cell=unsigned(json_checks::bounded(rule.at("cell"),attributes.size()-1));
             const auto& change=changes.at(index);
-            if(change.is_null())triggers.erase(cell);
-            else triggers.insert_or_assign(cell,trigger(change));
+            if(change.is_null()) {
+                const auto existing = triggers.find(cell);
+                if(existing != triggers.end() && existing->second.target.number != 0) triggers.erase(existing);
+            } else
+                triggers.insert_or_assign(cell, trigger(change));
             attributes[cell]=uint8_t(json_checks::bounded(rule.at("attribute"),255));
         }
     }
