@@ -2,13 +2,14 @@
 #include <stdexcept>
 
 namespace tt {
-std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& state,BattleActions& actions,
-                                                               const CombatRandom& random) const {
+std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& state, BattleActions& actions,
+                                                               const CombatRandom& random,
+                                                               std::optional<unsigned> blockedSlot) const {
     auto& clock=state.clock;
     auto& units=state.units;
     const auto& party=state.party;
     unsigned slot=4;
-    while(slot<8&&(!clock.ready(slot)||clock.queued(slot)))++slot;
+    while(slot < 8 && (!clock.ready(slot) || clock.queued(slot) || (blockedSlot && slot == *blockedSlot))) ++slot;
     if(slot==8)return std::nullopt;
     auto& unit=units[slot];const auto& definition=enemy(unit.enemyId);
     const unsigned roll=random.enemyDecision(100);

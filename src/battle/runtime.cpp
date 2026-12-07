@@ -1049,7 +1049,8 @@ void OriginalBattle::step(InputActions pressed){
         }
         state.clock.step(state.units,actions);
         for(unsigned i=0;i<state.clock.allyCount;++i){auto& c=state.party[i];if(c.recoveryMeter<33&&c.recoveryQueue){--c.recoveryQueue;++c.recoveryMeter;}}
-        rules.chooseEnemyAction(state,actions,random);
+        rules.chooseEnemyAction(state, actions, random,
+                                performing ? std::optional<unsigned>(performing->action.actor) : std::nullopt);
         if(!active){if(reached(BattleCue::EffectsComplete)){checkOutcome();if(phase==BattlePhase::Running){if(!startDerivedAction()){active=state.clock.acquire();if(active)startPresentation(*active);}}}}
         else stepPresentation(*active);
     }catch(const std::exception& e){

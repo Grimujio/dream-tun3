@@ -169,7 +169,9 @@ public:
         const CombatRandom& random,bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
     CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
         const CombatRandom& random,BattleDifficulty difficulty=BattleDifficulty::Easy) const;
-    std::optional<unsigned> chooseEnemyAction(CombatSetup& state,BattleActions& actions,const CombatRandom& random) const;
+    std::optional<unsigned> chooseEnemyAction(CombatSetup& state, BattleActions& actions, const CombatRandom& random,
+                                              std::optional<unsigned> blockedSlot = std::nullopt) const;
+
 private:
     std::shared_ptr<const OriginalCombatCatalog> catalog;
 };

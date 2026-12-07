@@ -6,17 +6,7 @@
 
 ## 待推进任务
 
-- **`[DONE]` `TD-08`｜讨董编队分合正交化、酸枣张飞叠位、台词与公孙瓒受击闪帧修复**：
-  - 摘要：已重整 `editable_assets/story/chapters/taodong.json` 中酸枣大帐 4 分支、幽州校场、汜水关、虎牢关、郿坞及张角战后回村的站定再分与 `space: "grid"` 正交走位；修正 `讨董对白·汜水认出放行` 明确温酒斩华雄为关羽；调整虎牢关 `步骤022`/`步骤021` 顺序并在 `src/story/scene_actions.cpp` 为 `set_hidden_party` 补上 `immediate = true`；在 `tests/bowang_party_tests.cpp` 新增 `checkHiddenPartyNoFlash` 验证交接无 1 帧闪现。全量路线测试 6/6、`bowang_party` 及增量格式检查通过。
-
-- **`[DONE]` `TD-09`｜基于建筑语义层的虎牢关吕布关下开战与开门撤退演出收口**：
-  - 摘要：已更新 `editable_assets/story/chapters/taodong.json` 中 `讨董·进入虎牢关`，取消开场开门与穿门出关，开场直接将吕布置于 `gate.hulao` 关下锚点 `[160, 192, 4]` 且城门保持关闭；战败撤退时通过 `building_command` 开门、正交入关并移除后再关门；战后由守将对话开门放行。全量路线 6/6 与 `bowang_party` 通过。
-
-- **`ENG-08`｜记仇反击与派生行动冲突导致战斗崩溃**：
-  - 问题：敌人绑定“记仇”（115）时，玩家直接物理攻击触发的反击是派生行动。派生行动不消耗 ATB，回合内该敌人的时钟可能再次就绪，`chooseEnemyAction` 会用新动作覆盖 `actions[actor]`，而派生攻击的起手阶段仍按 `BattleAttack` 取值，抛出 `std::get: wrong index for variant`。主线袁术（敌人 24，kind 10，`world/battles_017`）带记仇，`taodong_battle_trials` 的 kind 10 场景在第 3160 帧稳定复现，游戏内同一路径同样可触发。
-  - 方案：派生行动执行期间禁止时钟为同一 actor 选取新动作（动作选择与派生行动互斥），并在 `battle_interaction_tests` 补一条“记仇反击时 ATB 就绪”的覆盖。
-  - 依赖：无。
-  - 验收门槛：`taodong_battle_trials` 的 kind 10 场景 100 种子无异常；全量 CTest 通过。
+当前批次任务（`ARCH-01`、`TD-08`、`TD-09`、`ENG-08`）已全部验收并提交，暂无待推进功能任务。新任务按下列规范追加。
 
 ## 工程债务
 

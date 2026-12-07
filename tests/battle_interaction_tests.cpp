@@ -548,6 +548,39 @@ int main(int argc, char** argv) {
                   "Non-blocking VFX blocked BattleCue::EffectsComplete");
             check(!vfxView.activeEnemyTraitNotice().has_value(), "Enemy trait notice did not auto-expire");
         }
+        {
+            // Grudge counter (trait 115) while enemy ATB becomes ready must not overwrite the derived action.
+            const tt::Json grudgeInput = { { "formation", { 1, 2, 3, 0 } },
+                                           { "memory_command", 0 },
+                                           { "half_time", false } };
+            world = prepare(
+                content, grudgeInput, false, false,
+                [](tt::PartyRoster& roster) {
+                    for(const unsigned id : { 1u, 2u, 3u }) roster.replaceRecord(id, roster.characterAtLevel(id, 20));
+                },
+                [](tt::BattlePrepared& prepared) {
+                    prepared.setup.kind = 10;
+                    prepared.setup.clock.enemyCount = 1;
+                    prepared.setup.units[4].enemyId = 24; // Yuan Shu (binds Grudge trait 115)
+                    prepared.setup.units[4].hp = 900;
+                    prepared.setup.units[4].maxHp = 900;
+                    prepared.setup.units[4].mp = 200;
+                    prepared.setup.clock.periods[4] = 1;
+                    prepared.setup.clock.meters[4] = 32;
+                    for(unsigned s = 5; s < 8; ++s) {
+                        prepared.setup.units[s].depart();
+                        prepared.setup.clock.remove(s);
+                    }
+                });
+            const auto& battle = world->battle();
+            for(unsigned frame = 0; frame < 1500 && world->battling(); ++frame) {
+                for(const auto actor : battle.readyAllies())
+                    if(const auto target = battle.preferredTarget(actor, {}))
+                        world->battleCommand({ actor, tt::BattleAttack{ *target } });
+                world->step(tt::InputActions{});
+            }
+            check(battle.actionsCompleted > 0, "Grudge counter ATB-ready scenario did not execute actions");
+        }
         std::cout << "PASS " << scenarios << " constructed menu/cancel scenarios, " << renders
                   << " renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";
     } catch(const std::exception& e) {
