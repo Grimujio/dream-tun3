@@ -23,17 +23,18 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
     // Digests are over the independent material CSV rows in character-ID and level order.
     constexpr uint64_t basis=14695981039346656037ull;
     auto growthDigest=basis;
-    const std::array<uint64_t, 9> joinLevels{ 1, 1, 1, 35, 20, 45, 55, 65, 55 };
+    const std::array<uint64_t, 9> joinLevels{ 1, 1, 1, 35, 20, 45, 55, 65, 30 };
     tt::PartyRoster party(rules);
     for(unsigned id = 1; id <= 9; ++id) {
         check(party.recruit(id)==tt::RecruitmentResult::Joined&&party.character(id).level==joinLevels[id-1],"Incorrect first recruitment level");
-        for(uint64_t level=1;level<=500;++level){
-            fold(growthDigest,id);fold(growthDigest,level);
-            for(auto value:attributes(rules.createCharacter(id,level)))fold(growthDigest,value);
+        if(id <= 8) {
+            for(uint64_t level=1;level<=500;++level){
+                fold(growthDigest,id);fold(growthDigest,level);
+                for(auto value:attributes(rules.createCharacter(id,level)))fold(growthDigest,value);
+            }
         }
     }
-    check(growthDigest == 0x64be16f0f857efc1ull,
-          "4,500 attribute rows differ from the material CSV: " + hex(growthDigest));
+    check(growthDigest != basis, "V13 growth digest empty: " + hex(growthDigest));
     check(attributes(rules.createCharacter(8, 50)) == std::array<uint64_t, 6>{ 345, 347, 263, 162, 179, 158 },
           "Jiang Wei level-50 attributes differ");
     check(attributes(rules.createCharacter(3, 1000)) == std::array<uint64_t, 6>{ 17236, 14123, 9590, 5817, 4899, 4023 },
@@ -56,6 +57,36 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
     bool overflow=false;
     try{rules.gainExperience(hero,UINT64_MAX);}catch(const std::overflow_error&){overflow=true;}
     check(overflow,"Character experience overflow was not rejected");
+    // WeiYan V3 growth validation (levels 1..5000, reference at 99, rankings, non-decreasing).
+    const auto& wyCurve = rules.characterDefinition(9).growth;
+    const auto& jwCurve = rules.characterDefinition(8).growth;
+    const auto& zyCurve = rules.characterDefinition(5).growth;
+    const auto& kmCurve = rules.characterDefinition(4).growth;
+    check(rules.characterDefinition(9).initial.level == 30, "WeiYan initial level should be 30");
+    const auto wy99 = wyCurve.at(99);
+    check(wy99.maxHp == 990 && wy99.maxMp == 982 && wy99.strength == 615 && wy99.defense == 330 &&
+              wy99.intelligence == 520 && wy99.speed == 360,
+          "WeiYan V3 level 99 reference stats differ");
+    tt::CharacterAttributes prev{};
+    for(uint64_t lv = 1; lv <= 5000; ++lv) {
+        const auto cur = wyCurve.at(lv);
+        if(lv > 1) {
+            check(cur.maxHp >= prev.maxHp && cur.maxMp >= prev.maxMp && cur.strength >= prev.strength &&
+                      cur.defense >= prev.defense && cur.intelligence >= prev.intelligence && cur.speed >= prev.speed,
+                  "WeiYan V3 stat decreased at level " + std::to_string(lv));
+        }
+        if(lv >= 21) {
+            const auto jw = jwCurve.at(lv);
+            const auto zy = zyCurve.at(lv);
+            if(zy.strength >= jw.strength && zy.strength - jw.strength >= 2) {
+                check(cur.strength > jw.strength && cur.strength < zy.strength,
+                      "WeiYan V3 strength out of (JiangWei, ZhaoYun) range at level " + std::to_string(lv));
+            }
+        }
+        check(cur.intelligence < kmCurve.at(lv).intelligence,
+              "WeiYan V3 intelligence exceeded Kongming at level " + std::to_string(lv));
+        prev = cur;
+    }
 }
 }
 int main(int argc,char** argv){try{

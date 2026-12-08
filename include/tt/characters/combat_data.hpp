@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -33,13 +34,22 @@ struct CharacterStatGrowth {
     double initialSlope=0,acceleration=0,slopeAtFifteen=0,widthAfterFifteen=0,widthAfterMiddle=0;
     double growthAfterFifteen=0,growthAfterMiddle=0,growthAfterTail=0;
 };
+struct CharacterGrowthCurve;
+struct WeiYanV3GrowthRefs;
 struct CharacterGrowthCurve {
     GrowthShape shape{};
     unsigned middleLevel=0;
     unsigned tailStartLevel=0;
     double tailWidth=0;
     std::array<CharacterStatGrowth,6> stats{};
+    std::shared_ptr<const WeiYanV3GrowthRefs> weiYanV3;
     CharacterAttributes at(uint64_t level) const;
+};
+struct WeiYanV3GrowthRefs {
+    CharacterGrowthCurve jiangWei;
+    CharacterGrowthCurve huangZhong;
+    CharacterGrowthCurve liuBei;
+    CharacterGrowthCurve zhaoYun;
 };
 struct CharacterExperienceCurve {
     std::array<uint64_t,1000> requirements{};

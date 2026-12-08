@@ -88,6 +88,15 @@ OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacter
         battleActors.emplace(definition.battleActorId,id);
         definitions.emplace(id,std::move(definition));
     }
+    const auto wy=definitions.find(9);
+    const auto jw=definitions.find(8);
+    const auto hz=definitions.find(6);
+    const auto lb=definitions.find(1);
+    const auto zy=definitions.find(5);
+    if(wy!=definitions.end()&&jw!=definitions.end()&&hz!=definitions.end()&&lb!=definitions.end()&&zy!=definitions.end()){
+        wy->second.growth.weiYanV3=std::make_shared<WeiYanV3GrowthRefs>(
+            WeiYanV3GrowthRefs{jw->second.growth,hz->second.growth,lb->second.growth,zy->second.growth});
+    }
 }
 
 const OriginalCharacterDefinition& OriginalCharacterCatalog::at(unsigned id) const {
