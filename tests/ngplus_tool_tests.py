@@ -81,6 +81,21 @@ class PlaythroughTableTests(unittest.TestCase):
                 for name in ("hp", "attack", "defense"):
                     self.assertLessEqual(rows[(playthrough, weaker)][name], rows[(playthrough, stronger)][name])
 
+    def test_week_one_taodong_bosses_follow_the_same_gradient(self):
+        rows = {row["id"]: row for row in self.enemies["enemies"]}
+        zhang_jiao = rows[6]
+        yuan_shu = rows[23]
+        stats = ("hp", "attack", "defense", "intelligence", "speed")
+        for identity in (139, 140, 141, 142):
+            for name in stats:
+                self.assertGreaterEqual(rows[identity][name], min(zhang_jiao[name], yuan_shu[name]))
+                self.assertLessEqual(rows[identity][name], max(zhang_jiao[name], yuan_shu[name]))
+        for weaker, stronger in ((139, 140), (140, 141), (141, 142)):
+            for name in ("hp", "attack", "defense"):
+                self.assertLess(rows[weaker][name], rows[stronger][name])
+            for name in ("intelligence", "speed"):
+                self.assertLessEqual(rows[weaker][name], rows[stronger][name])
+
     def test_missing_row_is_rejected(self):
         document = copy.deepcopy(self.document)
         document["enemies"].pop(0)
