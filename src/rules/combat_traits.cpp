@@ -663,6 +663,7 @@ uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
         default:break;
         }
     },[&](const TraitEffect& effect){
+        if(effect.effect==Effect::ActionChainRecovery||effect.effect==Effect::QimouFollowUp)return false;
         if(effect.effect==Effect::CleanseOnActionEnd)return unit.ailment.present();
         if(effect.effect==Effect::RegenerateOnActionEnd)return unit.hp<maxHp(state,catalog,actor);
         return true;
@@ -670,6 +671,59 @@ uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
     if(!restored)return 0;
     const auto maximum=maxHp(state,catalog,actor);
     return std::min(restored,maximum-std::min(unit.hp,maximum));
+}
+
+uint64_t qimouFollowUp(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                       unsigned actor,std::optional<unsigned> skill,bool isSpecial,
+                       std::optional<unsigned> target,bool hasEligibleTarget,unsigned elapsed,
+                       unsigned serial,std::vector<DerivedAction>& strikes){
+    auto& unit=state.units[actor];
+    if(unit.actionInterrupted()||unit.unavailable()||unit.hp<=1||!hasEligibleTarget)return 0;
+    uint64_t hpCost=0;
+    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
+        if(definition.effect!=Effect::QimouFollowUp||unit.hp<=1||hpCost)return;
+        const uint64_t rawCost=std::max<uint64_t>(1,unit.hp*static_cast<uint64_t>(definition.primary)/100);
+        hpCost=std::min(rawCost,unit.hp-1);
+        unit.hp-=hpCost;
+        const auto policy=target?(definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal)
+                                :StrikeTargetPolicy::ChooseTarget;
+        strikes.push_back({StrikeOrigin::FollowUp,actor,target,policy,100,serial,skill,isSpecial});
+    },[&](const TraitEffect& effect){
+        return effect.effect==Effect::QimouFollowUp;
+    });
+    return hpCost;
+}
+
+ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                              CombatRandom& random,unsigned actor,uint64_t totalDirectDamage,
+                                              unsigned elapsed){
+    ActionChainRecoveryResult result{};
+    auto& unit=state.units[actor];
+    if(!totalDirectDamage||unit.unavailable())return result;
+    const uint64_t maxH=maxHp(state,catalog,actor);
+    const uint64_t maxM=unit.ally?state.party[actor].maxMp:unit.mp;
+    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
+        if(definition.effect!=Effect::ActionChainRecovery)return;
+        bool recoverMp=false;
+        if(definition.resourceMode==ChainRecoveryResourceMode::MpOnly){
+            recoverMp=true;
+        }else if(definition.resourceMode==ChainRecoveryResourceMode::HpFirstThenMp){
+            recoverMp=unit.hp>=maxH;
+        }
+        const uint64_t selectedMax=recoverMp?maxM:maxH;
+        const uint64_t current=recoverMp?unit.mp:unit.hp;
+        const uint64_t missing=selectedMax>current?selectedMax-current:0;
+        if(!missing)return;
+        const uint64_t recovery=totalDirectDamage*static_cast<uint64_t>(definition.primary)/100;
+        const uint64_t cap=selectedMax*static_cast<uint64_t>(definition.secondary)/1000;
+        const uint64_t actual=std::min({recovery,cap,missing});
+        if(!actual)return;
+        if(recoverMp)result.healMp=checkedAdd(result.healMp,actual);
+        else result.healHp=checkedAdd(result.healHp,actual);
+    },[&](const TraitEffect& effect){
+        return effect.effect==Effect::ActionChainRecovery;
+    });
+    return result;
 }
 
 void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog){

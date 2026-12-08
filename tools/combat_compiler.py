@@ -32,7 +32,7 @@ TRAIT_EFFECTS = {
     "weaken_next_tactic", "exchange_attack_element",
     "initial_atb", "drain_atb", "refund_kill_atb", "cleanse_on_action_end", "shorten_ailment",
     "regenerate_on_action_end", "poison_on_hit", "drain_special_gauge", "prefer_low_hp_target",
-    "seal_combat_traits",
+    "seal_combat_traits", "action_chain_recovery", "qimou_follow_up",
 }
 # Each effect kind only binds to the trigger events whose settlement stage
 # provides the data the effect needs.
@@ -83,6 +83,8 @@ TRAIT_EFFECT_EVENTS = {
     "cleanse_on_action_end": {"action_end"},
     "shorten_ailment": {"ailment_duration"},
     "regenerate_on_action_end": {"action_end"},
+    "action_chain_recovery": {"action_end"},
+    "qimou_follow_up": {"action_end"},
     "poison_on_hit": {"attack_landed"},
     "drain_special_gauge": {"attack_landed"},
     "prefer_low_hp_target": {"enemy_attack_target"},
@@ -671,9 +673,13 @@ def validate_effect(entry, path):
     if effect == "reflect_percent":
         number(entry.get("secondary", 0), 100, f"{path}/secondary")
     if "replace_defeated_target" in entry and (
-        effect != "combo_strike" or type(entry["replace_defeated_target"]) is not bool
+        effect not in {"combo_strike", "qimou_follow_up"} or type(entry["replace_defeated_target"]) is not bool
     ):
-        raise ValueError(f"{path}/replace_defeated_target: expected a boolean on a combo strike")
+        raise ValueError(f"{path}/replace_defeated_target: expected a boolean on a follow-up strike")
+    if "resource_mode" in entry:
+        mode = entry["resource_mode"]
+        if effect != "action_chain_recovery" or mode not in {"hp_first_then_mp", "hp_only", "mp_only"}:
+            raise ValueError(f"{path}/resource_mode: expected a known recovery mode on action_chain_recovery")
     if "low_hp_guard_probability" in entry:
         if effect != "guard_substitute":
             raise ValueError(f"{path}/low_hp_guard_probability: expected a guard effect")
@@ -718,6 +724,14 @@ def validate_effect(entry, path):
     if effect in {"shorten_ailment", "regenerate_on_action_end", "prefer_low_hp_target"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
+    if effect == "action_chain_recovery":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive recovery ratio percentage")
+        if not number(entry.get("secondary", 0), 1000, f"{path}/secondary"):
+            raise ValueError(f"{path}/secondary: expected a positive cap per-mille (1..1000)")
+    if effect == "qimou_follow_up":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive HP cost percentage")
     if effect == "seal_combat_traits" and entry.get("primary", 0) < 1:
         raise ValueError(f"{path}/primary: trait seal needs a positive allied action limit")
     number(entry.get("max_uses", 0), 255, path + "/max_uses")

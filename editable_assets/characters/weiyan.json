@@ -111,5 +111,14 @@
     }
   ],
   "excluded_skills": [],
-  "traits": []
+  "traits": [
+    {
+      "id": 17,
+      "min_level": 30
+    },
+    {
+      "id": 18,
+      "min_level": 30
+    }
+  ]
 }

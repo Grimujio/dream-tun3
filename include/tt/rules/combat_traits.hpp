@@ -100,10 +100,13 @@ enum class TraitEffectKind : uint8_t {
     DrainSpecialGauge,
     PreferLowHpTarget,
     SealCombatTraits,
+    ActionChainRecovery,
+    QimouFollowUp,
 };
 
 enum class DamageOrigin : uint8_t {NormalAttack,DerivedAttack,Splash,AdditionalPhysical,Tactic,Special,Item,ElementalFollowup};
 enum class DamageFilter : uint8_t {AnyDirect,Physical,PhysicalOrTactic,Tactic,NormalAttack,Elemental};
+enum class ChainRecoveryResourceMode : uint8_t {HpFirstThenMp,HpOnly,MpOnly};
 struct DamageContext {
     unsigned attacker,defender;
     DamageOrigin origin;
@@ -124,6 +127,7 @@ struct TraitEffect {
     DamageFilter damageFilter=DamageFilter::AnyDirect;
     bool replaceDefeatedTarget=false;
     std::optional<uint8_t> lowHpGuardProbability;
+    ChainRecoveryResourceMode resourceMode=ChainRecoveryResourceMode::HpFirstThenMp;
 };
 
 struct TraitDefinition {
@@ -234,6 +238,11 @@ struct DerivedAction {
     unsigned powerPercent=100;
     unsigned sourceSerial=0;
     std::optional<unsigned> tactic;
+    bool isSpecial=false;
+};
+struct ActionChainRecoveryResult {
+    uint64_t healHp=0;
+    uint64_t healMp=0;
 };
 
 struct SplashStrike {
@@ -332,6 +341,16 @@ unsigned enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
 uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
                    unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes,
                    std::vector<uint16_t>* triggeredTraitsOut=nullptr);
+// Evaluates Qimou follow-up after an active normal attack or non-healing skill succeeds.
+// Returns HP cost deducted when triggered, or 0 when not triggered.
+uint64_t qimouFollowUp(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+                       unsigned actor,std::optional<unsigned> skill,bool isSpecial,
+                       std::optional<unsigned> target,bool hasEligibleTarget,unsigned elapsed,
+                       unsigned serial,std::vector<DerivedAction>& strikes);
+// Settles Kuanggu (ActionChainRecovery) once an active action chain fully ends.
+ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalCombatCatalog& catalog,
+                                              CombatRandom& random,unsigned actor,uint64_t totalDirectDamage,
+                                              unsigned elapsed);
 void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog);
 unsigned shortenedAilmentDuration(const CombatSetup& state,const OriginalCombatCatalog& catalog,
                                   unsigned defender,unsigned turns);

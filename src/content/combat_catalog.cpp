@@ -294,7 +294,13 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         {"shorten_ailment",TraitEffectKind::ShortenAilment},{"regenerate_on_action_end",TraitEffectKind::RegenerateOnActionEnd},
         {"poison_on_hit",TraitEffectKind::PoisonOnHit},{"drain_special_gauge",TraitEffectKind::DrainSpecialGauge},
         {"prefer_low_hp_target",TraitEffectKind::PreferLowHpTarget},
-        {"seal_combat_traits",TraitEffectKind::SealCombatTraits}};
+        {"seal_combat_traits",TraitEffectKind::SealCombatTraits},
+        {"action_chain_recovery",TraitEffectKind::ActionChainRecovery},
+        {"qimou_follow_up",TraitEffectKind::QimouFollowUp}};
+    static const std::map<std::string,ChainRecoveryResourceMode> resourceModes{
+        {"hp_first_then_mp",ChainRecoveryResourceMode::HpFirstThenMp},
+        {"hp_only",ChainRecoveryResourceMode::HpOnly},
+        {"mp_only",ChainRecoveryResourceMode::MpOnly}};
     static const std::map<std::string,DamageFilter> damageFilters{
         {"any_direct",DamageFilter::AnyDirect},{"physical",DamageFilter::Physical},
         {"physical_or_tactic",DamageFilter::PhysicalOrTactic},{"tactic",DamageFilter::Tactic},
@@ -334,10 +340,20 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         if(definition.effect==TraitEffectKind::ReflectPercent&&(secondary<0||secondary>100))
             throw std::runtime_error("Invalid reflection cap");
         if(row.contains("replace_defeated_target")){
-            if(definition.effect!=TraitEffectKind::ComboStrike||!row.at("replace_defeated_target").is_boolean())
-                throw std::runtime_error("Replacement target option requires a combo strike");
+            if((definition.effect!=TraitEffectKind::ComboStrike&&definition.effect!=TraitEffectKind::QimouFollowUp)||
+               !row.at("replace_defeated_target").is_boolean())
+                throw std::runtime_error("Replacement target option requires a follow-up strike");
             definition.replaceDefeatedTarget=row.at("replace_defeated_target");
         }
+        if(row.contains("resource_mode")){
+            if(definition.effect!=TraitEffectKind::ActionChainRecovery)
+                throw std::runtime_error("Resource mode is only valid on action_chain_recovery");
+            definition.resourceMode=namedValue(row.at("resource_mode"),resourceModes);
+        }
+        if(definition.effect==TraitEffectKind::ActionChainRecovery&&(primary<1||primary>100||secondary<1||secondary>1000))
+            throw std::runtime_error("Invalid action chain recovery ratio or cap");
+        if(definition.effect==TraitEffectKind::QimouFollowUp&&(primary<1||primary>100))
+            throw std::runtime_error("Invalid Qimou HP cost percentage");
         const unsigned probability=row.value("probability",100u);
         if(row.contains("low_hp_guard_probability")){
             const auto& value=row.at("low_hp_guard_probability");
@@ -457,6 +473,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
             case TraitEffectKind::CriticalDefensePierce:
             case TraitEffectKind::CriticalChancePoints:
             case TraitEffectKind::CriticalDamagePercent:return definition.event==TraitEvent::AttackResolving;
+            case TraitEffectKind::ActionChainRecovery:
+            case TraitEffectKind::QimouFollowUp:return definition.event==TraitEvent::ActionEnd;
             }
             return false;
         }();

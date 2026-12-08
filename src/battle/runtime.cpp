@@ -303,6 +303,9 @@ void OriginalBattle::resolvePendingSkill(){
         change(effect,heal?recoverySource:RecoverySource::None,pending.actor,!splitSkill);
         if(directDamage){
             const auto lost=before-state.units[effect.target].hp;
+            if(state.units[pending.actor].ally!=state.units[effect.target].ally&&
+               actionChain.active&&actionChain.actor==pending.actor&&actionChain.serial==actingSerial)
+                actionChain.totalDirectDamage+=lost;
             const uint64_t basePart=dmgDetail.traitSplit?std::min(lost,dmgDetail.baseAmount):lost;
             const uint64_t bonusPart=lost-basePart;
             if(splitSkill)view.popup(state,effect.target,basePart>0?basePart:effect.amount,1);
@@ -350,6 +353,18 @@ void OriginalBattle::resolvePendingSkill(){
             policy.shape==TargetShape::Single?damagedTarget:std::nullopt,elapsed,actingSerial,derivedActions,&repeatTraitId);
         if(repeatTraitId&&!state.units[pending.actor].ally)
             recordSettlementEvent(EnemyTraitTriggerEvent{pending.actor,repeatTraitId});
+    }
+    if(!performing&&!pending.fromItem&&(origin==DamageOrigin::Tactic||origin==DamageOrigin::Special)&&
+       skill.operation!=SkillOperation::Heal&&skill.operation!=SkillOperation::Revive&&
+       !state.units[pending.actor].unavailable()){
+        const auto singleTarget=policy.shape==TargetShape::Single&&!pending.targets.empty()
+                                    ?std::optional<unsigned>{pending.targets.front()}:std::nullopt;
+        const bool hasEligible=policy.shape==TargetShape::Single
+                                   ?selectTarget(pending.actor,policy,singleTarget).has_value()
+                                   :!policy.candidates(state,pending.actor).empty();
+        combat_traits::qimouFollowUp(state,rules.definitions(),random,pending.actor,pending.skill,
+                                     origin==DamageOrigin::Special,singleTarget,hasEligible,elapsed,
+                                     actingSerial,derivedActions);
     }
     for(auto target:result.misses)view.popup(state,target,0,5);
     if(result.escaped) beginOutcome(BattlePhase::Escaped);
@@ -522,6 +537,8 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
         const bool splitPrimary=primaryDetail.traitSplit&&view.hasDualPopupTrait(state,actor);
         change({target,scratch.damage,CombatChange::DamageHp},RecoverySource::None,actor,!splitPrimary);
         const auto lost=beforeHp-defender.hp;
+        if(unit.ally!=defender.ally&&actionChain.active&&actionChain.actor==actor&&actionChain.serial==actingSerial)
+            actionChain.totalDirectDamage+=lost;
         AttackSettlementEvent attackEvent{
             actor,attackOriginalTarget,target,guardedActual,true,scratch.critical,attackRetriedAfterMiss,
             scratch.critical&&actionModifiers.criticalPiercePercent>0,
@@ -613,6 +630,13 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
         recordSettlementEvent(AttackSettlementEvent{actor,attackOriginalTarget,target,guardedActual,false,false,attackRetriedAfterMiss});
         view.hurt(state,target,false);view.popup(state,target,0,5);
     }
+    if(!performing&&!unit.unavailable()){
+        TargetPolicy policy{};
+        if(unit.ailment.has(CombatStatus::Confusion))policy.side=TargetSide::Ally;
+        const bool hasEligible=selectTarget(actor,policy,target).has_value();
+        combat_traits::qimouFollowUp(state,rules.definitions(),random,actor,std::nullopt,false,
+                                     target,hasEligible,elapsed,actingSerial,derivedActions);
+    }
 }
 void OriginalBattle::resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack,DamageSettlementDetail* detail){
     auto modifiers=actionModifiers;
@@ -684,9 +708,23 @@ void OriginalBattle::applyAtbRewards(){
     }
     pendingAtbRewards={};
 }
+void OriginalBattle::settleActionChainRecovery(unsigned actor){
+    if(!actionChain.active||actionChain.actor!=actor||actionChain.serial!=actingSerial)return;
+    const bool hasPendingInChain=std::any_of(derivedActions.begin(),derivedActions.end(),[&](const DerivedAction& s){
+        return s.actor==actor&&s.sourceSerial==actionChain.serial;
+    });
+    if(hasPendingInChain)return;
+    const uint64_t totalDamage=actionChain.totalDirectDamage;
+    actionChain={};
+    if(!totalDamage||state.units[actor].unavailable())return;
+    const auto rec=combat_traits::actionChainRecovery(state,rules.definitions(),random,actor,totalDamage,elapsed);
+    if(rec.healHp)change({actor,rec.healHp,CombatChange::HealHp});
+    if(rec.healMp)change({actor,rec.healMp,CombatChange::HealMp});
+}
 void OriginalBattle::finishAction(unsigned actor){
     auto& unit=state.units[actor];
     if(performing){
+        settleActionChainRecovery(actor);
         // A derived action does not consume ATB: the clock, the poison tick
         // and the enemy gauge reset keep their pre-action semantics, and a
         // queued command stashed for the strike is restored untouched.
@@ -696,6 +734,7 @@ void OriginalBattle::finishAction(unsigned actor){
         applyAtbRewards();
         return;
     }
+    settleActionChainRecovery(actor);
     if(std::holds_alternative<BattleSkill>(actions[actor]))
         combat_traits::expireTacticMarks(state,actor);
     std::vector<uint16_t> endTraits;
@@ -747,6 +786,7 @@ void OriginalBattle::enterActionStage(BattleActionStage stage){
 void OriginalBattle::startPresentation(unsigned actor){
     lastAttackTarget=8;
     actingSerial=performing&&performing->action.sourceSerial?performing->action.sourceSerial:++actionSerial;
+    if(!performing)actionChain={true,actor,actingSerial,0};
     actionModifiers={};
     const auto& action=actions[actor];
     if(std::holds_alternative<BattleAttack>(action))enterActionStage(BattleActionStage::AttackWindup);
@@ -999,7 +1039,7 @@ bool OriginalBattle::startDerivedAction(){
         }else if(policy.candidates(state,strike.actor).empty())continue;
         PendingDerived pending{strike,{}};active=strike.actor;
         if(!std::holds_alternative<BattleWait>(actions[strike.actor]))pending.stashed=actions[strike.actor];
-        if(strike.tactic)actions[strike.actor]=BattleSkill{BattleSkillKind::Tactic,*strike.tactic,target};
+        if(strike.tactic)actions[strike.actor]=BattleSkill{strike.isSpecial?BattleSkillKind::Special:BattleSkillKind::Tactic,*strike.tactic,target};
         else actions[strike.actor]=BattleAttack{target};
         performing=std::move(pending);
         if(!strike.tactic&&strike.origin==StrikeOrigin::FollowUp&&view.isAtAttackPosition(strike.actor)&&

@@ -137,6 +137,12 @@ private:
     std::optional<bool> attackPreRolledBonus;
     struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
     std::optional<PendingGuardCounter> pendingGuardCounter;
+    struct ActionChainTracker {
+        bool active=false;
+        unsigned actor=8,serial=0;
+        uint64_t totalDirectDamage=0;
+    } actionChain;
+    void settleActionChainRecovery(unsigned actor);
     bool hasQueuedFollowUp(unsigned actor) const;
     std::vector<BattleSettlementEvent> settlementEventLog;
     void recordSettlementEvent(BattleSettlementEvent event);
