@@ -34,6 +34,78 @@ def _scene_dimensions(files, scene_key):
     return meta[0], meta[1]
 
 
+def _foreground_rects(value, location):
+    if not isinstance(value, list):
+        raise ValueError(f'{location}: expected a list of [x0, y0, x1, y1] rectangles')
+    rects = []
+    for index, row in enumerate(value):
+        if not isinstance(row, list) or len(row) != 4 or any(type(part) is not int for part in row):
+            raise ValueError(f'{location}[{index}]: expected [x0, y0, x1, y1] pixel integers')
+        if any(part % 8 for part in row):
+            raise ValueError(f'{location}[{index}]: rectangle must align to 8-pixel tiles')
+        if row[0] >= row[2] or row[1] >= row[3]:
+            raise ValueError(f'{location}[{index}]: rectangle must have positive area')
+        rects.append(row)
+    return rects
+
+
+def _apply_foreground(files, scene_key, rects, origin, location):
+    """Set the scene block foreground bit for every 8-pixel tile covered by a rectangle."""
+    prefix = f'assets/scenes/{scene_key}/'
+    width, height = _scene_dimensions(files, scene_key)
+    ox, oy = origin
+    masks = {}
+    for index, (x0, y0, x1, y1) in enumerate(rects):
+        ax0, ay0 = ox * 32 + x0, oy * 32 + y0
+        ax1, ay1 = ox * 32 + x1, oy * 32 + y1
+        if ax0 < 0 or ay0 < 0 or ax1 > width * 32 or ay1 > height * 32:
+            raise ValueError(f'{location}[{index}]: rectangle outside scene {scene_key} ({width*32}x{height*32})')
+        for gy in range(ay0 // 32, (ay1 - 1) // 32 + 1):
+            for gx in range(ax0 // 32, (ax1 - 1) // 32 + 1):
+                mask = 0
+                for sy in range(max(ay0, gy * 32) // 8, (min(ay1, gy * 32 + 32) - 1) // 8 + 1):
+                    for sx in range(max(ax0, gx * 32) // 8, (min(ax1, gx * 32 + 32) - 1) // 8 + 1):
+                        mask |= 1 << ((sy - gy * 4) * 4 + (sx - gx * 4))
+                if mask:
+                    masks[(gx, gy)] = masks.get((gx, gy), 0) | mask
+
+    if not masks:
+        return
+    for name in ('layout.bin', 'blocks.bin'):
+        if prefix + name not in files:
+            raise ValueError(f'{location}: scene {scene_key} lacks {name} for a foreground mask')
+    layout = bytearray(files[prefix + 'layout.bin'])
+    blocks = bytearray(files[prefix + 'blocks.bin'])
+    if len(blocks) % 32:
+        raise ValueError(f'{location}: invalid block table length in {scene_key}')
+    # Clone the touched blocks instead of mutating shared ones, so distant cells that reuse
+    # the same tile block keep their own foreground state.
+    block_map = {}
+    for index in range(len(blocks) // 32):
+        block_map.setdefault(bytes(blocks[index * 32:(index + 1) * 32]), index)
+    for (gx, gy), mask in masks.items():
+        cell = gy * width + gx
+        source = layout[cell]
+        if (source + 1) * 32 > len(blocks):
+            raise ValueError(f'{location}: block reference out of range at ({gx},{gy})')
+        chunk = bytearray(blocks[source * 32:(source + 1) * 32])
+        for part in range(16):
+            if mask >> part & 1:
+                chunk[part * 2] |= 0x80
+        key = bytes(chunk)
+        if key in block_map:
+            target = block_map[key]
+        else:
+            target = len(blocks) // 32
+            if target > 255:
+                raise ValueError(f'{location}: target block table exceeds 256 blocks')
+            blocks.extend(chunk)
+            block_map[key] = target
+        layout[cell] = target
+    files[prefix + 'layout.bin'] = bytes(layout)
+    files[prefix + 'blocks.bin'] = bytes(blocks)
+
+
 def _apply_tile_patch(files, target_key, patch, origin, location):
     template_key = patch.get('template_scene')
     if not isinstance(template_key, str) or f'assets/scenes/{template_key}/metadata.bin' not in files:
@@ -135,11 +207,7 @@ def compile_buildings_static(source, files, npc_scenes):
             seen_coll.add((dx, dy))
             collision.append([dx, dy, attr])
 
-        foreground = []
-        for row in proto.get('foreground', []):
-            if not isinstance(row, list) or len(row) != 2:
-                raise ValueError(f'{loc}/foreground: expected [dx, dy]')
-            foreground.append([number(row[0], pw - 1), number(row[1], ph - 1)])
+        foreground = _foreground_rects(proto.get('foreground', []), f'{loc}/foreground')
 
         anchors = {}
         if not isinstance(proto['anchors'], dict):
@@ -257,7 +325,8 @@ def compile_buildings_static(source, files, npc_scenes):
 
     for inst_idx, inst in enumerate(instances_src, start=1):
         loc = f'buildings/instances[{inst_idx - 1}]'
-        fields(inst, ('id', 'prototype', 'map', 'origin'), ('visuals', 'part_overrides', 'npcs', 'tile_patch'))
+        fields(inst, ('id', 'prototype', 'map', 'origin'),
+               ('visuals', 'part_overrides', 'npcs', 'tile_patch', 'foreground'))
         inst_id = name(inst['id'])
         if inst_id in seen_inst_ids:
             raise ValueError(f'{loc}: duplicate building instance id {inst_id!r}')
@@ -288,12 +357,16 @@ def compile_buildings_static(source, files, npc_scenes):
 
         # Synthesize tile patches & static collisions into each matching scene binary.
         patch = inst.get('tile_patch') or proto.get('tile_patches')
+        foreground = (_foreground_rects(inst['foreground'], f'{loc}/foreground')
+                      if 'foreground' in inst else proto['foreground'])
         for sk in scene_keys:
             sw, sh = _scene_dimensions(files, sk)
             if ox + pw > sw or oy + ph > sh:
                 raise ValueError(f'{loc}: instance {inst_id} ({ox},{oy})+{pw}x{ph} exceeds scene {sk} ({sw}x{sh})')
             if patch:
                 _apply_tile_patch(files, sk, patch, (ox, oy), f'{loc}/tile_patch')
+            if foreground:
+                _apply_foreground(files, sk, foreground, (ox, oy), f'{loc}/foreground')
 
             attrs = bytearray(files[f'assets/scenes/{sk}/attributes.bin'])
             occ = occupied_cells.setdefault(sk, {})
@@ -419,6 +492,7 @@ def compile_buildings_static(source, files, npc_scenes):
             'anchors': inst_anchors,
             'parts': compiled_parts,
             'npcs': [n['name'] for n in inst_npcs],
+            'foreground': foreground,
         })
 
     # Inject building-owned NPCs into npc_scenes.json and reject duplicate legacy declarations.

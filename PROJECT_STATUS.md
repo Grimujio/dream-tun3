@@ -1,14 +1,25 @@
 # 当前状态
 
-- **状态**：`[DONE]` 虎牢关三英镜头外待命与同时入场已完成并验收。
-- **当前任务**：无进行中任务；`FIX-01` 已收口，下一编号为 `FIX-02` 幽州城建筑前景遮罩。
-- **本轮验收（2026-12-08，`FIX-01`）**：
-  - `python tools/resource_build.py validate`：通过（4693 资源）。
-  - `windows-mingw` 目标 `tunshi_resources`：通过（资源已是最新）。
-  - `windows-mingw` 目标 `bowang_party_tests`：编译链接通过，规则与分层依赖检查通过（23/39 文件）。
-  - `build/windows-mingw/bowang_party_tests.exe build/windows-mingw/resources`：PASS（13907 帧）。
-  - 增量格式检查 `python tools/check_format.py --base 106df71^`：PASS（1 个文件）。
-  - **未执行范围**：未重跑全量 CTest 与发布候选检查；本轮为定向验收。
+- **状态**：`[IN_PROGRESS]` 正在实现幽州城建筑前景遮罩。
+- **当前任务**：`FIX-02` 幽州城建筑前景遮罩。
+- **锁定修改白名单**：
+  - `TASKS.md`
+  - `PROJECT_STATUS.md`
+  - `tools/building_compiler.py`
+  - `editable_assets/buildings/instances.json`
+  - `tests/building_compiler_tool_tests.py`
+  - `tests/world_view_tests.cpp`
+- **本轮预期改动**：
+  - 建筑实例可声明 8px 对齐的前景矩形，编译器把覆盖到的 8×8 子块写入场景块 `0x8000`，并校验越界、未对齐与空掩码。
+  - 幽州五间店铺房按各自屋顶位置声明前景带；只覆盖门格以北的屋顶，门格与门前通道保持不遮。
+  - 编译器合同测试覆盖写入位、越界与未对齐拒绝；运行时测试覆盖七个幽州画面版本的遮罩一致性，以及屋后角色被遮、门前角色与府门门卫不被误遮。
+- **验收命令**：
+  - `python -m unittest tests.building_compiler_tool_tests -v`（或 `python tests/building_compiler_tool_tests.py`）
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target world_view_tests`
+  - `build/windows-mingw/world_view_tests.exe build/windows-mingw/resources`
+  - `python tools/check_format.py --base HEAD`
 - **阻断**：无。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
   - `content_id`：`0f68d9860c73db91ed5d039f36e90d300839317168f0074a023781577320df2a`

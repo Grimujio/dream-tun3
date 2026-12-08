@@ -66,9 +66,15 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     meta = bytearray(12)
     meta[0], meta[1] = 6, 6
     attrs = bytearray([0] * 36)
+    layout = bytearray([0] * 36)
+    blocks = bytearray(32)
+    tiles = bytearray(32)
     files = {
         'assets/scenes/7008_0700/metadata.bin': bytes(meta),
         'assets/scenes/7008_0700/attributes.bin': bytes(attrs),
+        'assets/scenes/7008_0700/layout.bin': bytes(layout),
+        'assets/scenes/7008_0700/blocks.bin': bytes(blocks),
+        'assets/scenes/7008_0700/tiles.bin': bytes(tiles),
     }
     npc_scenes = {'schema': 2, 'maps': {'28680': {'actors': []}}}
     documents = {
@@ -162,6 +168,58 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             docs['map_progress.json']['maps']['28680'].append({'x': 1, 'y': 1, 'attribute': 0})
             with self.assertRaisesRegex(ValueError, 'legacy map_progress'):
                 finalize_buildings(src, files, docs, compiled)
+
+    def test_foreground_rect_sets_only_covered_tiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [1, 2],
+                'foreground': [[0, 0, 16, 8]],
+            }])
+            compiled = compile_buildings_static(src, files, npc_scenes)
+            layout = files['assets/scenes/7008_0700/layout.bin']
+            blocks = files['assets/scenes/7008_0700/blocks.bin']
+            block = layout[2 * 6 + 1]
+            self.assertNotEqual(block, 0, 'foreground must clone the block shared with other cells')
+            self.assertEqual(layout[0], 0, 'unrelated cells keep their own block')
+            chunk = blocks[block * 32:(block + 1) * 32]
+            self.assertEqual(int.from_bytes(chunk[0:2], 'big') & 0x8000, 0x8000)
+            self.assertEqual(int.from_bytes(chunk[2:4], 'big') & 0x8000, 0x8000)
+            self.assertEqual(int.from_bytes(chunk[4:6], 'big') & 0x8000, 0)
+            self.assertEqual(int.from_bytes(blocks[0:2], 'big'), 0, 'the original block stays untouched')
+            self.assertEqual(compiled['instances'][0]['foreground'], [[0, 0, 16, 8]])
+
+    def test_prototype_foreground_defaults_to_every_building_cell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [1, 2],
+            }])
+            prototype_path = Path(tmp) / 'buildings/prototypes.json'
+            document = json.loads(prototype_path.read_text(encoding='utf-8'))
+            document['prototypes']['test.gate']['foreground'] = [[0, 0, 8, 8]]
+            prototype_path.write_text(json.dumps(document), encoding='utf-8')
+            compile_buildings_static(src, files, npc_scenes)
+            layout = files['assets/scenes/7008_0700/layout.bin']
+            blocks = files['assets/scenes/7008_0700/blocks.bin']
+            block = layout[2 * 6 + 1]
+            self.assertEqual(block, 1)
+            self.assertEqual(blocks[block * 32] & 0x80, 0x80)
+            self.assertEqual(blocks[block * 32 + 2] & 0x80, 0)
+
+    def test_foreground_rect_rejects_unaligned_and_out_of_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'foreground': [[1, 0, 16, 8]],
+            }])
+            with self.assertRaisesRegex(ValueError, 'align to 8-pixel'):
+                compile_buildings_static(src, files, npc_scenes)
+        with tempfile.TemporaryDirectory() as tmp:
+            src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'foreground': [[0, 0, 200, 8]],
+            }])
+            with self.assertRaisesRegex(ValueError, 'outside scene'):
+                compile_buildings_static(src, files, npc_scenes)
 
 
 if __name__ == '__main__':

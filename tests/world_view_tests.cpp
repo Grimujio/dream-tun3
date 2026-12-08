@@ -50,6 +50,55 @@ int main(int argc,char** argv){try{
     const auto before=loaded.layout;
     rejects([&]{loaded.load(resources,"assets/scenes/missing");});
     check(loaded.layout==before,"Rejected scene load changed the current map");
+
+    // Youzhou building foreground bands: all seven visuals share the same masks, a character behind
+    // the shop roof is clipped, and the door threshold plus the mansion guard stay visible.
+    for(const char* visual : { "0300", "0301", "0302", "0303", "0304", "0305", "0306" }) {
+        tt::Scene shop;
+        shop.load(resources, std::string("assets/scenes/7000_") + visual);
+        check(shop.hasForegroundPixel(160, 370), "Youzhou shop roof lacks its foreground mask");
+        check(!shop.hasForegroundPixel(160, 440), "Youzhou shop door threshold must stay unfenced");
+    }
+    tt::Scene beiping;
+    beiping.load(resources, "assets/scenes/7000_0300");
+    tt::WorldViewOptions shopOptions;
+    shopOptions.cameraY = 288;
+    shopOptions.palette = tt::WorldView::palette(beiping);
+    const auto shopBackground = view.renderBackground(beiping, shopOptions);
+    tt::SceneActors behind(rules.characterCatalog());
+    behind.place({ "hero", tt::SceneActorReference::character(1), { 160, 351, 0, 255, {} } });
+    const auto occluded = view.render(beiping, behind, shopOptions);
+    unsigned foregroundChanges = 0, openChanges = 0;
+    for(int y = 0; y < 224; ++y)
+        for(int x = 0; x < 320; ++x) {
+            const size_t offset = size_t(y) * 320 + x;
+            if(occluded[offset] == shopBackground[offset]) continue;
+            if(beiping.hasForegroundPixel(x, y + shopOptions.cameraY))
+                ++foregroundChanges;
+            else
+                ++openChanges;
+        }
+    check(foregroundChanges == 0 && openChanges > 0,
+          "Character behind the Youzhou shop roof was not occluded by the foreground band");
+    tt::SceneActors front(rules.characterCatalog());
+    front.place({ "hero", tt::SceneActorReference::character(1), { 160, 470, 0, 255, {} } });
+    const auto frontPixels = view.render(beiping, front, shopOptions);
+    unsigned frontChanges = 0;
+    for(size_t index = 0; index < shopBackground.size(); ++index)
+        if(frontPixels[index] != shopBackground[index]) ++frontChanges;
+    check(frontChanges > 0, "Character in front of the Youzhou shop door was falsely occluded");
+    tt::WorldViewOptions gateOptions;
+    gateOptions.palette = tt::WorldView::palette(beiping);
+    const auto gateBackground = view.renderBackground(beiping, gateOptions);
+    tt::SceneActors guard(rules.characterCatalog());
+    guard.place({ "guard", tt::SceneActorReference::character(8), { 224, 95, 0, 255, {} } });
+    const auto guardPixels = view.render(beiping, guard, gateOptions);
+    unsigned guardChanges = 0;
+    for(size_t index = 0; index < gateBackground.size(); ++index)
+        if(guardPixels[index] != gateBackground[index]) ++guardChanges;
+    check(guardChanges > 0, "Mansion guard was falsely occluded by the gate foreground");
+    check(!beiping.hasForegroundPixel(232, 48), "Mansion guard cell must not carry a foreground mask");
+
     // The staff card keeps a palette place per pixel: the highlight cycle works on the live palette
     // rows 33..47 and must change the card on screen.
     tt::OriginalCredits credits(content);credits.begin();
