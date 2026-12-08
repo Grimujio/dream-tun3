@@ -3279,6 +3279,26 @@
           "op": "commit_scene"
         },
         {
+          "name": "步骤017_补同伴9",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "position": [
+                256,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
           "name": "步骤018",
           "op": "move",
           "space": "grid",
