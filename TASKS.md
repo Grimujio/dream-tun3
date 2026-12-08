@@ -117,10 +117,10 @@
 
 - [ ] `BT-01` 魏延「奇谋」与「狂骨」数值加强
   - **问题**：魏延现有「奇谋」触发率与「狂骨」回复比例偏低，状态介绍仍显示旧数值。
-  - **方案**：「奇谋」触发概率由 25% 提升到 35%；「狂骨」按对敌实际总伤害的回复比例由 15% 提升到 25%；同步两项状态介绍与生产配置测试。
+  - **方案**：「奇谋」触发概率由 25% 提升到 35%；「狂骨」按对敌实际总伤害的回复比例由 15% 提升到 25%；同步两项状态介绍、生产配置测试与版本化设计基准。
   - **依赖**：沿用现有数据驱动特性与魏延 30 级绑定，不修改战斗规则实现、角色绑定或其他特性。
-  - **验收**：资源校验与资源构建通过；`battle_traits` 定向测试确认生产数值及 25% 回复结算；增量格式检查通过。
-  - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`tests/battle_traits_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+  - **验收**：资源校验与资源构建通过；`battle_traits` 定向测试确认生产数值及 25% 回复结算；`resource_tools` 确认版本化设计基准与生产表一致；增量格式检查通过。
+  - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`tests/battle_traits_tests.cpp`、`tests/battle_trait_design.py`、`tests/battle_traits_tool_tests.py`、`tests/fixtures/battle_traits/player_traits_16.csv`、`tests/fixtures/battle_traits/sources.json`、`TASKS.md`、`PROJECT_STATUS.md`。
 
 ## 工程债务
 
