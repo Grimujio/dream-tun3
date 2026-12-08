@@ -57,8 +57,9 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "audio|resource_tools" --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-02` 消除道具回满魔数 `999`
+### - [x] `MD-02` 消除道具回满魔数 `999`
 - **目标**：将 `items.json` 中表示“回满 HP/MP”的魔数 `999` 替换为显式布尔字段 `"full_hp": true` / `"full_mp": true`。
+- **完成摘要**：九转丹改写为 `full_hp`、神农药引改写为 `full_mp`、瑶池仙桃改写为 `full_hp` + `full_mp`；`tools/economy_compiler.py`（道具 `use` 的源级契约）与 `tools/combat_compiler.py`（构建边界复核）都接受布尔 `full_hp` / `full_mp`，并拒绝 `hp == 999` / `mp == 999` 与“数值与回满语义并存”；运行时新增 `ItemUseEffect.fullHp/fullMp` 与 `BattleItemDefinition.fullHp/fullMp`，野外与战斗都直接恢复至 `maxHp` / `maxMp`（战斗中的回满沿用复活路径的固定额度，不参与回复特性增减）。门禁指标 `items_sentinel_999` 已锁为 `0`。新增用例覆盖“上限高于 999 时仍能回满”与“999 / 混用被拒绝”。
 - **具体执行步骤**：
   1. 修改 `editable_assets/items/items.json` 中 3 个道具：
      - ID 4（九转丹）：`"hp": 999` → `"full_hp": true`
