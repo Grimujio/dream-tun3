@@ -23,7 +23,7 @@
   - **验收**：`python tools/resource_build.py validate` 与资源构建通过；`ngplus.json` 行数 = 4 × 普通/BOSS 数（548 行）；缺行、重复、越界、周目 1、剧情特殊行均被拒；讨董四名 BOSS 的 HP/攻击/防御/速度位于张角与袁术之间；工具测试通过；增量格式检查通过。
   - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`tools/resource_build.py`（如需）、`tests/*tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
 
-- [ ] `NG-03` 周目状态进入存档与世界会话
+- [x] `NG-03` 周目状态进入存档与世界会话（2026-12-08 验收通过）
   - **问题**：存档和 `WorldSession` 没有周目字段，读档后无法知道该用哪一档敌人数值，也无法在结局后推进周目。
   - **方案**：`WorldSession` 增加 `playthrough`（1–5，默认 1），`newGame()` 固定为 1；`checkpoint()` 写入 `playthrough`，`restoreCheckpoint()` 缺省读 1、越界拒绝；`observe()` 暴露；`RecordPreview` 增加周目并随存档槽预览读取。存档版本升到 12，读侧仍接受 10–12，不写迁移层；旧档缺字段按 1 处理。
   - **依赖**：NG-02 的 `ngplus.json` 已能提供 2–5 周目数据。

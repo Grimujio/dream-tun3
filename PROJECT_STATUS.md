@@ -1,25 +1,22 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-02` 多周目敌人表与一周目讨董梯度均已验收。
-- **当前任务**：无进行中任务；下一个编号为 `NG-03` 周目状态进入存档与世界会话。
+- **状态**：`[DONE]` `NG-03` 周目状态已进入存档与世界会话。
+- **当前任务**：无进行中任务；下一个编号为 `NG-04` 战斗按周目装配敌人数值与 ATB。
 - **本轮改动**：
-  - 根目录 NG-01 CSV 迁为 `editable_assets/enemies/ngplus.csv`，成为唯一编辑源；只保留 `周目、敌人ID、HP、攻击、防御、智力、速度、经验、金币` 9 列。
-  - 多周目表共 548 行 = 4 周目 × 137 个普通/BOSS；剧情特殊敌人 5 名不入表。
-  - `enemies.json` 的一周目 `139`–`142` 已改为：公孙瓒 `240/48/22/20/90`、华雄 `320/54/26/24/90`、吕布 `420/62/30/28/90`、董卓 `520/70/34/32/90`（HP/攻击/防御/智力/速度）。
-  - 一周目与二至五周目统一遵循“张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术”的章节强度梯度；技能、特性、AI、掉落与首胜奖励未变。
-  - `tools/combat_compiler.py` 生成 `ngplus.json`（schema 1）并校验周目、覆盖、敌人类别、数值范围与 ATB 档位。
-  - `tests/ngplus_tool_tests.py` 同时覆盖多周目区间和一周目基础表梯度；战斗特性设计夹具与摘要已同步。
+  - `WorldSession` 新增 `playthrough` 状态（1–5，新游戏固定为 1），并通过 `playthrough()` 与 `observe().playthrough` 暴露。
+  - `checkpoint()` 写入 `playthrough`；`restoreCheckpoint()` 缺字段按 1、0/6 越界拒绝；存档版本升到 12，读侧仍接受 10–12，不写迁移层。
+  - `RecordPreview` 增加周目字段，`WorldSaveSlots::previews()` 从存档读取；`recordPreview` 调用方已全部更新。
+  - 存档槽预览、世界观察、窗口保存路径与相关测试同步更新。
 - **验收结果**（2026-12-08）：
-  - `python tools/resource_build.py validate`：通过，4694 个资源。
-  - `cmake --build --preset windows-mingw --target tunshi_resources`：通过，4694 个资源。
-  - `python -m unittest discover -s tests -p "*tool_tests.py" -v`：232 项通过，1 项因当前 Windows 无符号链接权限跳过。
-  - `python tools/check_format.py --base HEAD`：通过（本轮无 C++ 改动）。
+  - `save_unbound`：通过，覆盖 1/3/5 周目存读、旧档缺字段默认 1、0/6 拒绝、三槽预览周目。
+  - `windows_records`、`weiyan_story`：通过。
+  - `economy_integration`、`npc_conversation`、`unified_event`、`campaign`、`scene_transition`、`party_save`：全部通过。
+  - `python tools/check_format.py --base HEAD`：PASS（11 个 C++ 文件）。
 - **资源指纹**：
   - `editable_assets/enemies/enemies.json` SHA-256 `9B154A04154F74DB6F24E2132D6663504F2C293D654C6C4FC4225529AC26145B`。
   - `editable_assets/enemies/ngplus.csv` SHA-256 `FF7279F004FF78CB56B991DCC7CAEEF9B0C3FBE64E056D56FB87DA46934111C8`。
   - `build/windows-mingw/resources/ngplus.json` SHA-256 `3BDB5F3AB5D0793FAE3EA595E473399A1FF5A9AAE5298694D7388F4BCC4CBD17`。
 - **仍待后续编号处理**：
-  - `NG-03`：周目字段进入存档、`WorldSession` 与存档槽预览。
   - `NG-04`：战斗按周目装配敌人数值与 ATB，剧情特殊敌人继续使用基础值。
   - `NG-05`：按编队经验池生成二至五周目经验/金币覆盖；当前 `ngplus.csv` 的经验/金币列为基础权重。
 - **仍生效的设计结论**：

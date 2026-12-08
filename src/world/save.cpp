@@ -8,7 +8,7 @@
 namespace tt {
 namespace {
 using json_checks::bounded;
-template<class Container> void numbers(const Json& values,Container& target,uint64_t high){
+template <class Container> void numbers(const Json& values, Container& target, uint64_t high) {
     if(!values.is_array() || values.size() > target.size()) throw std::runtime_error("World save array size mismatch");
     // Optional ordered lists are prefixes; omitted trailing entries use the
     // destination's empty default.
@@ -19,30 +19,29 @@ template<class Container> void numbers(const Json& values,Container& target,uint
 }
 
 bool WorldSession::canSave() const {
-    const auto kind=interaction().kind;
-    const auto& sceneActors=instances.snapshot().actors;
-    const bool temporary=std::any_of(sceneActors.begin(),sceneActors.end(),[](const SceneActor& actor){
-        return actor.lifetime==SceneActorLifetime::Transient;
+    const auto kind = interaction().kind;
+    const auto& sceneActors = instances.snapshot().actors;
+    const bool temporary = std::any_of(sceneActors.begin(), sceneActors.end(), [](const SceneActor& actor) {
+        return actor.lifetime == SceneActorLifetime::Transient;
     });
-    const bool menu=flow==Flow::Interaction&&kind==WorldInteractionKind::Menu;
-    if((flow!=Flow::Field&&!menu)||!sceneIsStable()||nativeCastBase||temporary)return false;
-    const auto name=instances.forRole(SceneActorSource::Party,formationRole(0));
-    if(!name)return false;
-    const auto& actor=instances.actor(*name);
-    return actor.reference.kind==SceneActorKind::Character
-        &&actor.reference.id==roster.snapshot().formation[0]
-        &&actor.position.x>=0&&actor.position.y>=0
-        &&actor.position.x<scene.width*32&&actor.position.y<scene.height*32;
+    const bool menu = flow == Flow::Interaction && kind == WorldInteractionKind::Menu;
+    if((flow != Flow::Field && !menu) || !sceneIsStable() || nativeCastBase || temporary) return false;
+    const auto name = instances.forRole(SceneActorSource::Party, formationRole(0));
+    if(!name) return false;
+    const auto& actor = instances.actor(*name);
+    return actor.reference.kind == SceneActorKind::Character && actor.reference.id == roster.snapshot().formation[0] &&
+           actor.position.x >= 0 && actor.position.y >= 0 && actor.position.x < scene.width * 32 &&
+           actor.position.y < scene.height * 32;
 }
 
-Json WorldSession::saveContentIdentity() const {
-    return {{"bundle",resources.identity()}};
-}
+Json WorldSession::saveContentIdentity() const { return { { "bundle", resources.identity() } }; }
 
 Json WorldSession::fieldState() const {
-    Json roles=Json::object();
-    for(const auto& entry:roleVisibility)
-        roles[entry.first]=entry.second==SceneActorVisibility::Visible?"visible":entry.second==SceneActorVisibility::Hidden?"hidden":"blink";
+    Json roles = Json::object();
+    for(const auto& entry : roleVisibility)
+        roles[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
+                             : entry.second == SceneActorVisibility::Hidden ? "hidden"
+                                                                            : "blink";
     Json result = { { "frame", frame },
                     { "map", mapId },
                     { "visual", visualId },
@@ -57,23 +56,27 @@ Json WorldSession::fieldState() const {
 }
 
 Json WorldSession::checkpoint() const {
-    if(!canSave())throw std::runtime_error("只能在自由行走或世界菜单中保存");
-    return { { "format", "tunshi.world" }, { "version", worldSaveVersion },   { "content", saveContentIdentity() },
-             { "party", roster.encode() }, { "scene", instances.encode() },   { "inventory", inventory.snapshot() },
-             { "field", fieldState() },    { "campaign", campaign.encode() }, { "loot", lootProgress.encode() } };
+    if(!canSave()) throw std::runtime_error("只能在自由行走或世界菜单中保存");
+    return { { "format", "tunshi.world" },          { "version", worldSaveVersion },
+             { "playthrough", playthroughValue },   { "content", saveContentIdentity() },
+             { "party", roster.encode() },          { "scene", instances.encode() },
+             { "inventory", inventory.snapshot() }, { "field", fieldState() },
+             { "campaign", campaign.encode() },     { "loot", lootProgress.encode() } };
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
-    if(!canSave())throw SaveError(SaveFailure::Unavailable,file,"只能在自由行走或世界菜单中保存");
-    writeCheckedJson(file,worldSaveEnvelope,resources.identity(),checkpoint());
+    if(!canSave()) throw SaveError(SaveFailure::Unavailable, file, "只能在自由行走或世界菜单中保存");
+    writeCheckedJson(file, worldSaveEnvelope, resources.identity(), checkpoint());
 }
 
-void WorldSession::restoreCheckpoint(const Json& checkpoint){
+void WorldSession::restoreCheckpoint(const Json& checkpoint) {
     json_checks::requiredFields(checkpoint, { "format", "party", "scene", "inventory", "field", "campaign", "loot" });
     if(checkpoint.at("format") != "tunshi.world") throw std::runtime_error("Unsupported world checkpoint format");
     const auto version =
         checkpoint.contains("version") ? bounded(checkpoint.at("version"), worldSaveVersion) : oldestWorldSaveVersion;
     if(version < oldestWorldSaveVersion) throw std::runtime_error("Unsupported world checkpoint version");
+    playthroughValue =
+        unsigned(checkpoint.contains("playthrough") ? json_checks::positive(checkpoint.at("playthrough"), 5) : 1);
     // The bundle label is provenance, not a save compatibility gate.
     if(checkpoint.contains("content")) {
         const auto& label = checkpoint.at("content");
@@ -83,40 +86,42 @@ void WorldSession::restoreCheckpoint(const Json& checkpoint){
     roster.decode(checkpoint.at("party"));
     instances.decode(checkpoint.at("scene"));
     inventory.restore(checkpoint.at("inventory"));
-    lootProgress.restore(checkpoint.at("loot"),inventory);
-    for(const auto& actor:instances.snapshot().actors)
-        if(actor.reference.kind==SceneActorKind::Character)roster.character(actor.reference.id);
+    lootProgress.restore(checkpoint.at("loot"), inventory);
+    for(const auto& actor : instances.snapshot().actors)
+        if(actor.reference.kind == SceneActorKind::Character) roster.character(actor.reference.id);
     restoreField(checkpoint.at("field"));
     campaign.restore(checkpoint.at("campaign"));
-    if(!canSave())throw std::runtime_error("World checkpoint is not a stable field");
+    if(!canSave()) throw std::runtime_error("World checkpoint is not a stable field");
 }
 
-std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content,const Json& checkpoint){
-    auto world=std::make_unique<WorldSession>(content);
+std::unique_ptr<WorldSession> WorldSession::fromCheckpoint(const Content& content, const Json& checkpoint) {
+    auto world = std::make_unique<WorldSession>(content);
     world->restoreCheckpoint(checkpoint);
     world->render();
     return world;
 }
 
-std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content,const fs::path& file){
-    const auto state=readSaveState(file,worldSaveEnvelope);
-    auto world=std::make_unique<WorldSession>(content);
-    try{world->restoreCheckpoint(state);}
-    catch(const ResourceError&){throw;}
-    catch(const Json::exception& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
-    catch(const std::runtime_error& error){throw SaveError(SaveFailure::InvalidData,file,error.what());}
+std::unique_ptr<WorldSession> WorldSession::fromSave(const Content& content, const fs::path& file) {
+    const auto state = readSaveState(file, worldSaveEnvelope);
+    auto world = std::make_unique<WorldSession>(content);
+    try {
+        world->restoreCheckpoint(state);
+    } catch(const ResourceError&) { throw; } catch(const Json::exception& error) {
+        throw SaveError(SaveFailure::InvalidData, file, error.what());
+    } catch(const std::runtime_error& error) { throw SaveError(SaveFailure::InvalidData, file, error.what()); }
     world->render();
     return world;
 }
 
-void WorldSession::restoreField(const Json& value){
+void WorldSession::restoreField(const Json& value) {
     json_checks::requiredFields(value, { "map", "visual" });
-    const auto number=[&](const char* key,uint64_t high){return bounded(value.at(key),high);};
+    const auto number = [&](const char* key, uint64_t high) { return bounded(value.at(key), high); };
     const auto optionalNumber = [&](const char* key, uint64_t high, uint64_t fallback) {
         return value.contains(key) ? bounded(value.at(key), high) : fallback;
     };
-    mapId=uint16_t(number("map",65535));visualId=uint16_t(number("visual",65535));
-    scene=loadScene(mapId,visualId,SceneLookup::SavedReference);
+    mapId = uint16_t(number("map", 65535));
+    visualId = uint16_t(number("visual", 65535));
+    scene = loadScene(mapId, visualId, SceneLookup::SavedReference);
     frame = uint32_t(optionalNumber("frame", 0xffffffff, 0));
     roleVisibility.clear();
     if(value.contains("role_visibility")) {
@@ -166,14 +171,15 @@ void WorldSession::restoreField(const Json& value){
         numbers(value.at("remembered_formation"), rememberedFormation, 255);
     else
         rememberedFormation.assign(roster.formationCapacity(), 0);
-    for(const auto id:rememberedFormation)if(id)roster.character(id);
+    for(const auto id : rememberedFormation)
+        if(id) roster.character(id);
     if(value.contains("buildings"))
         buildings.restore(value.at("buildings"));
     else
         buildings.reset();
     awaitingBuildingTransition = false;
-    campaign.restoreWorldProgress(value,mapProgress.at("flags"),npcDialogues.at("groups"),npcScenes.at("maps"));
-    terrain=planTerrain(scene,mapId,visualId,campaign);
+    campaign.restoreWorldProgress(value, mapProgress.at("flags"), npcDialogues.at("groups"), npcScenes.at("maps"));
+    terrain = planTerrain(scene, mapId, visualId, campaign);
     // Presentation is rebuilt from the restored map and story state, never read from the save.
     node.clear();
     lastOperation.clear();
@@ -210,10 +216,10 @@ void WorldSession::restoreField(const Json& value){
     pendingEvent.reset();
     eventReady = true;
     interactionCell = 0;
-    const auto& player=leader();
-    if(player.reference.kind!=SceneActorKind::Character||player.reference.id!=roster.snapshot().formation[0]
-       ||player.position.x<0||player.position.y<0
-       ||player.position.x>=scene.width*32||player.position.y>=scene.height*32)
+    const auto& player = leader();
+    if(player.reference.kind != SceneActorKind::Character || player.reference.id != roster.snapshot().formation[0] ||
+       player.position.x < 0 || player.position.y < 0 || player.position.x >= scene.width * 32 ||
+       player.position.y >= scene.height * 32)
         throw std::runtime_error("Checkpoint leader outside map");
     const int maxX = std::max(0, int(scene.width) * 32 - 320), maxY = std::max(0, int(scene.height) * 32 - 224);
     camera = SceneCamera{};

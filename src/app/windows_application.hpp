@@ -142,7 +142,8 @@ class WindowsApplication {
     bool saveSlot(){
         try{
             slots.save(slot,*world);++previewRevision;
-            recordPreviews[slot] = tt::recordPreview(world->observe().at("frame"), world->party().snapshot().formation);
+            recordPreviews[slot] = tt::recordPreview(world->observe().at("frame"), world->playthrough(),
+                                                     world->party().snapshot().formation);
             haveRecordPreviews=true;
             world->setRecordPreviews(recordPreviews);world->recordFeedback(true,"已保存");return true;
         }

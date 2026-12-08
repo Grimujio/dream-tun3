@@ -1,7 +1,7 @@
 #pragma once
 #include "tt/world/session.hpp"
 namespace tt {
-inline constexpr unsigned worldSaveVersion = 11;
+inline constexpr unsigned worldSaveVersion = 12;
 inline constexpr unsigned oldestWorldSaveVersion = 10;
 inline constexpr char worldSaveEnvelope[]="tunshi-world-v8";
 

@@ -17,12 +17,14 @@ enum class RecordAction {Save,Load};
 struct RecordRequest {RecordAction action;unsigned slot=0;};
 struct RecordPreview {
     bool valid = false;
+    unsigned playthrough = 1;
     uint32_t frames = 0;
     std::array<CharacterId, PartyRoster::recordPreviewCapacity> party{};
 };
-inline RecordPreview recordPreview(uint32_t frames, const PartyFormation& formation) {
+inline RecordPreview recordPreview(uint32_t frames, unsigned playthrough, const PartyFormation& formation) {
     RecordPreview result;
     result.valid = true;
+    result.playthrough = playthrough;
     result.frames = frames;
     for(size_t slot = 0; slot < result.party.size() && slot < formation.size(); ++slot)
         result.party[slot] = formation[slot];
