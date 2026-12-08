@@ -6,38 +6,90 @@
 #include "tt/rules/combat_catalog.hpp"
 #include "tt/story/event_schema.hpp"
 #include <fstream>
+#include <set>
 #include <stdexcept>
 
 namespace tt {
+namespace {
+void applyPlaythroughOverrides(OriginalCombatCatalog& catalog, const Json& document, unsigned playthrough) {
+    if(!document.is_object() || document.at("schema") != 1 || !document.contains("enemies") ||
+       !document.at("enemies").is_array())
+        throw std::runtime_error("Invalid compiled playthrough enemy table");
+    std::set<unsigned> seen;
+    for(const auto& row : document.at("enemies")) {
+        if(!row.is_object() || json_checks::bounded(row.at("playthrough"), 5) != playthrough) continue;
+        const auto id = unsigned(json_checks::positive(row.at("id"), 65535));
+        if(!id || id > catalog.enemies.size()) throw std::runtime_error("Playthrough enemy ID is out of range");
+        auto& enemy = catalog.enemies[id - 1];
+        if(enemy.category == EnemyCategory::StorySpecial)
+            throw std::runtime_error("Story special enemy cannot have a playthrough override");
+        if(!seen.insert(id).second) throw std::runtime_error("Duplicate playthrough enemy override");
+        const auto hp = json_checks::positive(row.at("hp"), 65535);
+        const auto attack = json_checks::positive(row.at("attack"), 65535);
+        const auto defense = json_checks::positive(row.at("defense"), 65535);
+        const auto intelligence = json_checks::bounded(row.at("intelligence"), 65535);
+        const auto speed = json_checks::positive(row.at("speed"), 65535);
+        enemy.hp = unsigned(hp);
+        enemy.attack = unsigned(attack);
+        enemy.defense = unsigned(defense);
+        enemy.intelligence = unsigned(intelligence);
+        enemy.speed = unsigned(speed);
+        enemy.xpReward = unsigned(json_checks::bounded(row.at("xp_reward"), 0xffffffff));
+        enemy.goldReward = unsigned(json_checks::bounded(row.at("gold_reward"), 65535));
+    }
+    for(const auto& enemy : catalog.enemies)
+        if(enemy.category != EnemyCategory::StorySpecial && seen.find(enemy.id) == seen.end())
+            throw std::runtime_error("Playthrough table does not cover every regular enemy");
+}
+} // namespace
+
 Json readJson(const fs::path& path) {
     std::ifstream file(path);
-    if(!file) throw std::runtime_error("Cannot open: "+path.u8string());
-    try { Json value; file>>value; return value; }
-    catch(const Json::exception& e) { throw std::runtime_error(path.u8string()+": "+e.what()); }
+    if(!file) throw std::runtime_error("Cannot open: " + path.u8string());
+    try {
+        Json value;
+        file >> value;
+        return value;
+    } catch(const Json::exception& e) { throw std::runtime_error(path.u8string() + ": " + e.what()); }
 }
-Content::Content(const fs::path& directory):root(fs::absolute(directory)) {
+Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
     const ResourceBundle resources(root);
-    resourceData=resources.data;
+    resourceData = resources.data;
     readFontGlyphs(resources);
 }
 
 const Json& Content::storyEvents() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
-    if(!storyEventsCache){
-        auto events=ResourceBundle(*this).jsonDocument("original_events.json");
-        if(events->at("schema")!=compiledStorySchema||events->contains("source_rom_sha256")||events->contains("source_bank_sha256"))
+    if(!storyEventsCache) {
+        auto events = ResourceBundle(*this).jsonDocument("original_events.json");
+        if(events->at("schema") != compiledStorySchema || events->contains("source_rom_sha256") ||
+           events->contains("source_bank_sha256"))
             throw std::runtime_error("Unsupported world event schema");
-        const auto& progress=events->at("campaign");
-        json_checks::fields(progress,{"state","triggers"});
-        if(!progress.at("state").is_object()||!progress.at("triggers").is_array())
+        const auto& progress = events->at("campaign");
+        json_checks::fields(progress, { "state", "triggers" });
+        if(!progress.at("state").is_object() || !progress.at("triggers").is_array())
             throw std::runtime_error("Invalid chapter progress declaration");
-        storyEventsCache=std::move(events);
+        storyEventsCache = std::move(events);
     }
     return *storyEventsCache;
 }
 std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
-    std::call_once(*combatOnce,[&]{combatCache=std::make_shared<const OriginalCombatCatalog>(*this);});
+    std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const OriginalCombatCatalog>(*this); });
     return combatCache;
+}
+std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog(unsigned playthrough) const {
+    if(playthrough < 1 || playthrough > 5) throw std::invalid_argument("Playthrough outside 1..5");
+    if(playthrough == 1) return combatCatalog();
+    std::call_once(*playthroughOnce, [&] {
+        const auto base = combatCatalog();
+        const auto document = ResourceBundle(*this).json("ngplus.json");
+        for(unsigned cycle = 2; cycle <= 5; ++cycle) {
+            auto catalog = std::make_shared<OriginalCombatCatalog>(*base);
+            applyPlaythroughOverrides(*catalog, document, cycle);
+            playthroughCaches[cycle - 2] = catalog;
+        }
+    });
+    return playthroughCaches[playthrough - 2];
 }
 std::shared_ptr<const BuildingCatalog> Content::buildingCatalog() const {
     std::call_once(*buildingOnce, [&] { buildingCache = std::make_shared<const BuildingCatalog>(*this); });
@@ -46,7 +98,7 @@ std::shared_ptr<const BuildingCatalog> Content::buildingCatalog() const {
 
 std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
-    if(!characterCache)characterCache=std::make_shared<OriginalCharacterResources>(*this);
+    if(!characterCache) characterCache = std::make_shared<OriginalCharacterResources>(*this);
     return characterCache;
 }
 }

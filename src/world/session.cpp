@@ -185,6 +185,7 @@ void WorldSession::beginBattle(uint16_t argument, BattlePartySource source) {
     restoreNativeCast();
     const CombatRandom seed(uint16_t(frame % 65536));
     BattleRequest request{ mapId, argument, {} };
+    request.playthrough = playthroughValue;
     if(source == BattlePartySource::Backup) {
         auto& seats = request.seats.emplace();
         std::copy_n(rememberedFormation.begin(), seats.size(), seats.begin());
@@ -238,7 +239,9 @@ void WorldSession::battleStep(const InputFrame& input) {
     requestAudio(music);
 }
 void WorldSession::beginPreparedBattle(const BattlePrepared& prepared) {
-    combat.beginPrepared(roster, prepared, &inventory);
+    auto preparedForCycle = prepared;
+    preparedForCycle.playthrough = playthroughValue;
+    combat.beginPrepared(roster, preparedForCycle, &inventory);
     battleInput.reset();
     flow = Flow::Battle;
     while(combat.runtime().phase == BattlePhase::Opening) combat.step();

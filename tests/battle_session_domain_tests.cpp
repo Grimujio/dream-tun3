@@ -9,130 +9,159 @@
 #include <stdexcept>
 
 namespace {
-void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
-template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid battle transaction accepted");}
-void characterBindings(const tt::Content& content,const tt::OriginalCombatRules& rules){
+void check(bool ok, const char* message) {
+    if(!ok) throw std::runtime_error(message);
+}
+template <class Action> void rejects(Action action) {
+    bool rejected = false;
+    try {
+        action();
+    } catch(const std::exception&) { rejected = true; }
+    check(rejected, "Invalid battle transaction accepted");
+}
+void characterBindings(const tt::Content& content, const tt::OriginalCombatRules& rules) {
     tt::PartyRoster party(rules);
-    for(auto id:{7u,6u,4u,8u}){
+    for(auto id : { 7u, 6u, 4u, 8u }) {
         party.recruit(id);
-        auto character=rules.createCharacter(id,60);
-        character.recoveryMeter=33;
-        party.replaceRecord(id,character);
+        auto character = rules.createCharacter(id, 60);
+        character.recoveryMeter = 33;
+        party.replaceRecord(id, character);
     }
-    party.setFormation({7,6,4,8,0,0,0,0});
-    party.setRear(6,true);
+    party.setFormation({ 7, 6, 4, 8, 0, 0, 0, 0 });
+    party.setRear(6, true);
     tt::BattleSession battle(content);
     battle.begin({ 4355, 27, {} }, party, {});
-    const auto& runtime=battle.runtime();
-    check(runtime.state.characterOrder()==std::array<uint8_t,4>{7,6,4,8},"Battle replaced character IDs with actor numbers");
-    check(runtime.state.units[1].rear&&!runtime.state.units[0].rear,"Rear rank was not carried by the combat unit");
-    check(runtime.view.frameLibrary(0)=="machao"&&runtime.view.frameLibrary(1)=="huangzhong"&&runtime.view.frameLibrary(2)=="kongming",
+    const auto& runtime = battle.runtime();
+    check(runtime.state.characterOrder() == std::array<uint8_t, 4>{ 7, 6, 4, 8 },
+          "Battle replaced character IDs with actor numbers");
+    check(runtime.state.units[1].rear && !runtime.state.units[0].rear, "Rear rank was not carried by the combat unit");
+    check(runtime.view.frameLibrary(0) == "machao" && runtime.view.frameLibrary(1) == "huangzhong" &&
+              runtime.view.frameLibrary(2) == "kongming",
           "Battle art was not selected by character");
     // Original BIN table at 0x105A00, indexed by original battle actors 6, 4, 7.
-    check(rules.specialSkills(runtime.state.party[0])==std::vector<unsigned>({79,84,83}),"Ma Chao received another character's skills");
-    check(rules.specialSkills(runtime.state.party[1])==std::vector<unsigned>({82,86}),"Huang Zhong received another character's skills");
-    check(rules.specialSkills(runtime.state.party[2])==std::vector<unsigned>({79}),"Kongming received another character's skills");
-    for(unsigned slot=0;slot<3;++slot)
-        check(runtime.preferredTarget(slot,{tt::TargetSide::Ally})==slot,"Default ally target was selected using a presentation identity");
-    const std::array<unsigned,2> own{84,82},other{82,84};
-    std::array<bool,2> queued{};
-    for(unsigned frame=0;frame<3000&&runtime.actionsCompleted<2;++frame){
-        for(auto slot:runtime.readyAllies())if(slot<queued.size()&&!queued[slot]){
-            check(!battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,other[slot],4}}),"Accepted another character's special skill");
-            queued[slot]=battle.command({slot,tt::BattleSkill{tt::BattleSkillKind::Special,own[slot],4}});
-            check(queued[slot],"Rejected the character's own special skill");
-        }
+    check(rules.specialSkills(runtime.state.party[0]) == std::vector<unsigned>({ 79, 84, 83 }),
+          "Ma Chao received another character's skills");
+    check(rules.specialSkills(runtime.state.party[1]) == std::vector<unsigned>({ 82, 86 }),
+          "Huang Zhong received another character's skills");
+    check(rules.specialSkills(runtime.state.party[2]) == std::vector<unsigned>({ 79 }),
+          "Kongming received another character's skills");
+    for(unsigned slot = 0; slot < 3; ++slot)
+        check(runtime.preferredTarget(slot, { tt::TargetSide::Ally }) == slot,
+              "Default ally target was selected using a presentation identity");
+    const std::array<unsigned, 2> own{ 84, 82 }, other{ 82, 84 };
+    std::array<bool, 2> queued{};
+    for(unsigned frame = 0; frame < 3000 && runtime.actionsCompleted < 2; ++frame) {
+        for(auto slot : runtime.readyAllies())
+            if(slot < queued.size() && !queued[slot]) {
+                check(!battle.command({ slot, tt::BattleSkill{ tt::BattleSkillKind::Special, other[slot], 4 } }),
+                      "Accepted another character's special skill");
+                queued[slot] = battle.command({ slot, tt::BattleSkill{ tt::BattleSkillKind::Special, own[slot], 4 } });
+                check(queued[slot], "Rejected the character's own special skill");
+            }
         battle.step();
     }
-    check(queued[0]&&queued[1]&&runtime.actionsCompleted>=2,"Character specials did not run");
+    check(queued[0] && queued[1] && runtime.actionsCompleted >= 2, "Character specials did not run");
     runtime.render();
 }
-void battleGrowth(const tt::Content& content,const tt::OriginalCombatRules& rules,unsigned startingLevel){
+void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rules, unsigned startingLevel) {
     tt::PartyRoster party(rules);
     party.recruit(1);
-    auto hero=rules.createCharacter(1,startingLevel);
-    const unsigned healCost=rules.skill(1).mpCost;
-    hero.hp=hero.maxHp/2;
-    if(startingLevel<=99)
-        static_cast<tt::CharacterCombatData&>(hero)=rules.gainExperience(hero,hero.remainingXp-1).character;
-    hero.tactics[0]=1;
-    party.replaceRecord(1,hero);
+    auto hero = rules.createCharacter(1, startingLevel);
+    const unsigned healCost = rules.skill(1).mpCost;
+    hero.hp = hero.maxHp / 2;
+    if(startingLevel <= 99)
+        static_cast<tt::CharacterCombatData&>(hero) = rules.gainExperience(hero, hero.remainingXp - 1).character;
+    hero.tactics[0] = 1;
+    party.replaceRecord(1, hero);
     tt::BattleSession battle(content);
     battle.begin({ 512, 0, {} }, party, {});
-    const auto& runtime=battle.runtime();
-    check(runtime.state.units[0].hp==hero.hp&&runtime.state.units[0].mp==hero.mp,"Entry lost character HP or MP");
-    bool cast=false,healed=false,attacked=false;
+    const auto& runtime = battle.runtime();
+    check(runtime.state.units[0].hp == hero.hp && runtime.state.units[0].mp == hero.mp,
+          "Entry lost character HP or MP");
+    bool cast = false, healed = false, attacked = false;
     std::optional<tt::OriginalCharacter> beforeGrowth;
-    for(unsigned frame=0;frame<30000&&runtime.phase!=tt::BattlePhase::Finished;++frame){
-        for(auto actor:runtime.readyAllies()){
-            if(!cast){
-                cast=battle.command({actor,tt::BattleSkill{tt::BattleSkillKind::Tactic,1,actor}});
-            }else{
-                const auto target=runtime.preferredTarget(actor,{});
-                if(target&&battle.command({actor,tt::BattleAttack{*target}}))attacked=true;
+    for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
+        for(auto actor : runtime.readyAllies()) {
+            if(!cast) {
+                cast = battle.command({ actor, tt::BattleSkill{ tt::BattleSkillKind::Tactic, 1, actor } });
+            } else {
+                const auto target = runtime.preferredTarget(actor, {});
+                if(target && battle.command({ actor, tt::BattleAttack{ *target } })) attacked = true;
             }
         }
-        const auto previousHp=runtime.state.units[0].hp;
-        battle.step(frame%17==0?tt::InputAction::Confirm:tt::InputActions{});
-        if(!beforeGrowth&&runtime.phase==tt::BattlePhase::Victory)
-            beforeGrowth=runtime.state.participantRecord(0);
-        if(!healed&&runtime.phase==tt::BattlePhase::Running&&runtime.state.units[0].hp>previousHp){
-            healed=true;
-            check(runtime.state.units[0].mp==hero.mp-healCost,"Healing did not spend MP from the active unit");
-            auto background=runtime.render();
-            check(tt::InterfaceView(content).battle(tt::buildBattleHud(runtime,{}),background,false).size()==320*224,"Battle with updated HP/MP did not render");
+        const auto previousHp = runtime.state.units[0].hp;
+        battle.step(frame % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+        if(!beforeGrowth && runtime.phase == tt::BattlePhase::Victory)
+            beforeGrowth = runtime.state.participantRecord(0);
+        if(!healed && runtime.phase == tt::BattlePhase::Running && runtime.state.units[0].hp > previousHp) {
+            healed = true;
+            check(runtime.state.units[0].mp == hero.mp - healCost, "Healing did not spend MP from the active unit");
+            auto background = runtime.render();
+            check(tt::InterfaceView(content).battle(tt::buildBattleHud(runtime, {}), background, false).size() ==
+                      320 * 224,
+                  "Battle with updated HP/MP did not render");
         }
     }
-    check(cast,"Resource fixture did not submit healing");
-    check(healed,"Resource fixture did not heal the active unit");
-    check(attacked&&runtime.phase==tt::BattlePhase::Finished&&
-          runtime.outcome==tt::BattlePhase::Victory,"Resource fixture did not finish with a victory");
-    const auto& unit=runtime.state.units[0];
-    check(beforeGrowth.has_value(),"Missing pre-growth resource observation");
-    const auto growth=rules.gainExperience(*beforeGrowth,runtime.xpReward);
-    const auto& expected=growth.character;
-    const auto created=rules.createCharacter(hero.id,expected.level);
-    check(expected.maxHp==created.maxHp&&expected.maxMp==created.maxMp&&expected.strength==created.strength&&
-          expected.defense==created.defense&&expected.intelligence==created.intelligence&&expected.speed==created.speed,
+    check(cast, "Resource fixture did not submit healing");
+    check(healed, "Resource fixture did not heal the active unit");
+    check(attacked && runtime.phase == tt::BattlePhase::Finished && runtime.outcome == tt::BattlePhase::Victory,
+          "Resource fixture did not finish with a victory");
+    const auto& unit = runtime.state.units[0];
+    check(beforeGrowth.has_value(), "Missing pre-growth resource observation");
+    const auto growth = rules.gainExperience(*beforeGrowth, runtime.xpReward);
+    const auto& expected = growth.character;
+    const auto created = rules.createCharacter(hero.id, expected.level);
+    check(expected.maxHp == created.maxHp && expected.maxMp == created.maxMp && expected.strength == created.strength &&
+              expected.defense == created.defense && expected.intelligence == created.intelligence &&
+              expected.speed == created.speed,
           "Victory and character creation used different attribute growth");
-    if(startingLevel==25){
-        check(!growth.levels.empty()&&growth.levels.front().learnedSkill==86&&growth.restoreResources,
+    if(startingLevel == 25) {
+        check(!growth.levels.empty() && growth.levels.front().learnedSkill == 86 && growth.restoreResources,
               "Level 26 did not produce a skill notification and recovery");
-    }else if(startingLevel<=99)check(expected.level==startingLevel+1&&growth.restoreResources,"Victory could not grow through level 99");
-    else check(expected.level==startingLevel&&!growth.restoreResources,"Victory without a level-up restored resources");
-    const tt::OriginalCharacter record{expected,growth.restoreResources?expected.maxHp:beforeGrowth->hp,
-                                       growth.restoreResources?expected.maxMp:beforeGrowth->mp};
-    check(tt::Json(runtime.state.participantRecord(0))==tt::Json(record),"Victory did not apply the prepared growth result");
-    check(party.character(1).hp==hero.hp&&party.character(1).mp==hero.mp,"Battle mutated formal HP/MP before settlement");
+    } else if(startingLevel <= 99)
+        check(expected.level == startingLevel + 1 && growth.restoreResources,
+              "Victory could not grow through level 99");
+    else
+        check(expected.level == startingLevel && !growth.restoreResources,
+              "Victory without a level-up restored resources");
+    const tt::OriginalCharacter record{ expected, growth.restoreResources ? expected.maxHp : beforeGrowth->hp,
+                                        growth.restoreResources ? expected.maxMp : beforeGrowth->mp };
+    check(tt::Json(runtime.state.participantRecord(0)) == tt::Json(record),
+          "Victory did not apply the prepared growth result");
+    check(party.character(1).hp == hero.hp && party.character(1).mp == hero.mp,
+          "Battle mutated formal HP/MP before settlement");
     battle.settle(party);
-    check(party.character(1).hp==unit.hp&&party.character(1).mp==unit.mp,"Settlement did not publish active HP/MP");
-    for(unsigned frame=0;frame<8;++frame)battle.step(tt::InputAction::Confirm);
-    rejects([&]{battle.settle(party);});
-    check(tt::Json(party.character(1))==tt::Json(record),"Replaying the result advanced growth again");
+    check(party.character(1).hp == unit.hp && party.character(1).mp == unit.mp,
+          "Settlement did not publish active HP/MP");
+    for(unsigned frame = 0; frame < 8; ++frame) battle.step(tt::InputAction::Confirm);
+    rejects([&] { battle.settle(party); });
+    check(tt::Json(party.character(1)) == tt::Json(record), "Replaying the result advanced growth again");
 }
-void enemyCommands(const tt::Content& content){
+void enemyCommands(const tt::Content& content) {
     tt::OriginalCombatRules rules(content.combatCatalog());
-    const auto hero=rules.createCharacter(1,60);
-    const auto prepared=rules.prepareBattle(512,0,{{hero,0,false}},{});
-    const unsigned enemy=prepared.units[4].enemyId;
-    for(unsigned decision:{0u,1u,2u,3u}){
-        auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
-        fixture->enemies[enemy-1].level=1;
-        fixture->enemies[enemy-1].skills={1};
-        fixture->enemies[enemy-1].ai={decision==0?100u:0u,decision==1?100u:0u,decision==2?100u:0u,decision==3?100u:0u};
+    const auto hero = rules.createCharacter(1, 60);
+    const auto prepared = rules.prepareBattle(512, 0, { { hero, 0, false } }, {});
+    const unsigned enemy = prepared.units[4].enemyId;
+    for(unsigned decision : { 0u, 1u, 2u, 3u }) {
+        auto fixture = std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+        fixture->enemies[enemy - 1].level = 1;
+        fixture->enemies[enemy - 1].skills = { 1 };
+        fixture->enemies[enemy - 1].ai = { decision == 0 ? 100u : 0u, decision == 1 ? 100u : 0u,
+                                           decision == 2 ? 100u : 0u, decision == 3 ? 100u : 0u };
         const tt::OriginalCombatRules decisionRules(std::move(fixture));
-        auto state=prepared;
-        state.units[4].mp=100;
+        auto state = prepared;
+        state.units[4].mp = 100;
         state.clock.markReady(4);
         tt::BattleActions actions;
-        check(decisionRules.chooseEnemyAction(state,actions,{})==4&&state.clock.queued(4),
+        check(decisionRules.chooseEnemyAction(state, actions, {}) == 4 && state.clock.queued(4),
               "AI decision did not enqueue an action");
-        if(decision==0)check(std::holds_alternative<tt::BattleAttack>(actions[4]),"AI did not queue an attack");
-        if(decision==1)check(std::holds_alternative<tt::BattleWait>(actions[4]),"AI wait was reinterpreted as an attack");
-        if(decision==2)check(std::holds_alternative<tt::BattleEscape>(actions[4]),"AI did not queue escape");
-        if(decision==3){
-            const auto* cast=std::get_if<tt::BattleSkill>(&actions[4]);
-            check(cast&&cast->kind==tt::BattleSkillKind::Tactic&&cast->id==1&&!cast->target,
+        if(decision == 0) check(std::holds_alternative<tt::BattleAttack>(actions[4]), "AI did not queue an attack");
+        if(decision == 1)
+            check(std::holds_alternative<tt::BattleWait>(actions[4]), "AI wait was reinterpreted as an attack");
+        if(decision == 2) check(std::holds_alternative<tt::BattleEscape>(actions[4]), "AI did not queue escape");
+        if(decision == 3) {
+            const auto* cast = std::get_if<tt::BattleSkill>(&actions[4]);
+            check(cast && cast->kind == tt::BattleSkillKind::Tactic && cast->id == 1 && !cast->target,
                   "AI skill payload did not carry the requested skill");
         }
     }
@@ -157,245 +186,365 @@ void hardModeUsesEnemyData(const tt::OriginalCombatRules& rules) {
     check(rules.enemy(77).hardHpPercent == 200 && rules.enemy(139).hardHpPercent == 100,
           "Hard-mode HP percentages were not decoded from enemy data");
 }
+void playthroughCatalogs(const tt::Content& content) {
+    const auto base = content.combatCatalog(1);
+    const auto second = content.combatCatalog(2);
+    const auto fifth = content.combatCatalog(5);
+    check(content.combatCatalog() == base, "Default combat catalog is not playthrough 1");
+    check(second != base && fifth != second && second == content.combatCatalog(2),
+          "Playthrough catalogs were not cached separately");
+    const auto& early = second->enemy(1);
+    check(early.hp == 350 && early.attack == 346 && early.defense == 155 && early.intelligence == 0 &&
+              early.speed == 180,
+          "Playthrough 2 enemy stats do not match the ngplus table");
+    const auto& late = fifth->enemy(1);
+    check(late.hp == 1170 && late.attack == 1344 && late.defense == 421 && late.intelligence == 0 && late.speed == 330,
+          "Playthrough 5 enemy stats do not match the ngplus table");
+    check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 60,
+          "Playthrough 1 changed the base enemy table");
+    const auto& taodongTwo = second->enemy(139);
+    check(taodongTwo.hp == 15550 && taodongTwo.attack == 454 && taodongTwo.defense == 343 &&
+              taodongTwo.intelligence == 0 && taodongTwo.speed == 210,
+          "Taodong boss did not use the playthrough 2 override");
+    check(fifth->enemy(139).hp == 38000 && fifth->enemy(139).speed == 360,
+          "Taodong boss did not use the playthrough 5 override");
+    check(second->enemy(28).hp == 60000 && second->enemy(28).attack == 1000 && second->enemy(28).speed == 400 &&
+              fifth->enemy(28).hp == 60000 && fifth->enemy(28).speed == 400,
+          "Story special enemy was scaled by the playthrough table");
+    tt::CombatUnit enemy;
+    enemy.enemyId = 1;
+    check(tt::OriginalCombatRules(second).atbPeriod(nullptr, enemy) == 16,
+          "Playthrough 2 speed did not produce the expected ATB period");
+    check(tt::OriginalCombatRules(fifth).atbPeriod(nullptr, enemy) == 6,
+          "Playthrough 5 speed did not produce the expected ATB period");
+
+    const auto baseRules = tt::OriginalCombatRules(base);
+    tt::PartyRoster party(baseRules);
+    party.recruit(1);
+    party.replaceRecord(1, baseRules.createCharacter(1, 1));
+    tt::BattleRequest request{ 512, 0, {} };
+    request.playthrough = 2;
+    tt::BattleSession battle(content);
+    battle.begin(request, party, {});
+    const auto& runtime = battle.runtime();
+    check(runtime.state.clock.enemyCount > 0, "Playthrough battle has no enemies");
+    for(unsigned slot = 4; slot < 4u + runtime.state.clock.enemyCount; ++slot) {
+        const auto id = runtime.state.units[slot].enemyId;
+        check(runtime.state.units[slot].hp == second->enemy(id).hp,
+              "BattleSession did not prepare from the selected playthrough catalog");
+    }
+    check(runtime.state.clock.periods[4] == tt::OriginalCombatRules(second).atbPeriod(nullptr, runtime.state.units[4]),
+          "BattleSession ATB period did not use the selected playthrough speed");
+
+    const std::vector<tt::BattleParticipant> participants{ { baseRules.createCharacter(1, 1), 0, false } };
+    const auto hard =
+        tt::OriginalCombatRules(second).prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Hard);
+    check(hard.units[4].enemyId == 138 && hard.units[4].hp == second->enemy(138).hp * 2,
+          "Hard-mode boss HP did not stack on the playthrough HP");
+
+    tt::BattlePrepared prepared;
+    prepared.playthrough = 2;
+    prepared.setup = tt::OriginalCombatRules(second).prepareBattle(512, 0, participants, prepared.random);
+    tt::BattleSession preparedBattle(content);
+    preparedBattle.beginPrepared(party, prepared);
+    check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 350,
+          "Prepared battle validation did not use the selected playthrough catalog");
+}
 class ControlledPlayback : public tt::BattlePresentationDriver {
 public:
-    bool contact=false,complete=true;
-    tt::BattleMotionProgress advanceMotion(tt::BattleMotion,const tt::CombatSetup&,unsigned) override{
+    bool contact = false, complete = true;
+    tt::BattleMotionProgress advanceMotion(tt::BattleMotion, const tt::CombatSetup&, unsigned) override {
         return tt::BattleMotionProgress::Complete;
     }
-    tt::BattleFeedback feedback(tt::BattleCue cue,const tt::CombatSetup&,unsigned) const override{
-        const bool reached=cue==tt::BattleCue::AttackContact?contact:
-                           cue==tt::BattleCue::EffectsComplete?complete:true;
-        return reached?tt::BattleFeedback::Reached:tt::BattleFeedback::Pending;
+    tt::BattleFeedback feedback(tt::BattleCue cue, const tt::CombatSetup&, unsigned) const override {
+        const bool reached = cue == tt::BattleCue::AttackContact     ? contact
+                             : cue == tt::BattleCue::EffectsComplete ? complete
+                                                                     : true;
+        return reached ? tt::BattleFeedback::Reached : tt::BattleFeedback::Pending;
     }
 };
-void presentationFeedback(const tt::Content& content,const tt::OriginalCombatRules& rules,bool targetFalls=false){
+void presentationFeedback(const tt::Content& content, const tt::OriginalCombatRules& rules, bool targetFalls = false) {
     tt::PartyRoster party(rules);
     party.recruit(1);
-    party.replaceRecord(1,rules.createCharacter(1,60));
+    party.replaceRecord(1, rules.createCharacter(1, 60));
     ControlledPlayback playback;
-    tt::BattleSession battle(content,&playback);
+    tt::BattleSession battle(content, &playback);
     tt::BattlePrepared prepared;
-    prepared.setup=rules.prepareBattle(512,0,{{party.character(1),0,false}},prepared.random);
-    for(unsigned enemy=4;enemy<8;++enemy)prepared.setup.clock.pause(enemy);
-    if(targetFalls){
+    prepared.setup = rules.prepareBattle(512, 0, { { party.character(1), 0, false } }, prepared.random);
+    for(unsigned enemy = 4; enemy < 8; ++enemy) prepared.setup.clock.pause(enemy);
+    if(targetFalls) {
         prepared.setup.units[4].knockOut();
         prepared.setup.clock.remove(4);
     }
-    battle.beginPrepared(party,prepared);
-    const auto& runtime=battle.runtime();
-    while(runtime.phase==tt::BattlePhase::Opening)battle.step();
-    for(unsigned frame=0;frame<2000&&runtime.readyAllies().empty();++frame)battle.step();
-    const auto target=runtime.preferredTarget(0,{});
-    check(target&&battle.command({0,tt::BattleAttack{target}}),"Could not queue feedback fixture attack");
-    for(unsigned frame=0;frame<80&&runtime.actionStage()!=tt::BattleActionStage::SwingHit;++frame)battle.step();
-    check(runtime.actionStage()==tt::BattleActionStage::SwingHit,"Controlled playback did not reach contact");
-    const unsigned hp=runtime.state.units[*target].hp;
-    const auto formal=party.encode();
-    for(unsigned frame=0;frame<3;++frame)battle.step();
-    check(runtime.state.units[*target].hp==hp&&runtime.actionsCompleted==0,"Attack resolved before contact feedback");
-    const auto elapsed=runtime.elapsed;
-    const auto random=runtime.random;
-    const auto pixels=runtime.render();
-    check(runtime.render()==pixels&&runtime.elapsed==elapsed&&runtime.random.snapshot()==random.snapshot()&&runtime.state.units[*target].hp==hp&&party.encode()==formal,
+    battle.beginPrepared(party, prepared);
+    const auto& runtime = battle.runtime();
+    while(runtime.phase == tt::BattlePhase::Opening) battle.step();
+    for(unsigned frame = 0; frame < 2000 && runtime.readyAllies().empty(); ++frame) battle.step();
+    const auto target = runtime.preferredTarget(0, {});
+    check(target && battle.command({ 0, tt::BattleAttack{ target } }), "Could not queue feedback fixture attack");
+    for(unsigned frame = 0; frame < 80 && runtime.actionStage() != tt::BattleActionStage::SwingHit; ++frame)
+        battle.step();
+    check(runtime.actionStage() == tt::BattleActionStage::SwingHit, "Controlled playback did not reach contact");
+    const unsigned hp = runtime.state.units[*target].hp;
+    const auto formal = party.encode();
+    for(unsigned frame = 0; frame < 3; ++frame) battle.step();
+    check(runtime.state.units[*target].hp == hp && runtime.actionsCompleted == 0,
+          "Attack resolved before contact feedback");
+    const auto elapsed = runtime.elapsed;
+    const auto random = runtime.random;
+    const auto pixels = runtime.render();
+    check(runtime.render() == pixels && runtime.elapsed == elapsed && runtime.random.snapshot() == random.snapshot() &&
+              runtime.state.units[*target].hp == hp && party.encode() == formal,
           "Rendering advanced the controlled battle");
-    auto impact=target;
-    if(targetFalls)check(impact&&impact!=4,"Knockout fixture had no eligible replacement");
-    const auto impactHp=runtime.state.units[*impact].hp;
-    playback.contact=true;
-    playback.complete=false;
+    auto impact = target;
+    if(targetFalls) check(impact && impact != 4, "Knockout fixture had no eligible replacement");
+    const auto impactHp = runtime.state.units[*impact].hp;
+    playback.contact = true;
+    playback.complete = false;
     battle.step();
-    check(runtime.menuMemory[0].targetSlot==impact&&runtime.state.units[*impact].hp<impactHp,
+    check(runtime.menuMemory[0].targetSlot == impact && runtime.state.units[*impact].hp < impactHp,
           "Contact feedback did not apply attack damage to the valid target");
-    for(unsigned frame=0;frame<12;++frame)battle.step();
-    check(runtime.actionStage()==tt::BattleActionStage::Effects&&runtime.actionsCompleted==0,
+    for(unsigned frame = 0; frame < 12; ++frame) battle.step();
+    check(runtime.actionStage() == tt::BattleActionStage::Effects && runtime.actionsCompleted == 0,
           "Attack completed before effects feedback");
-    playback.complete=true;
+    playback.complete = true;
     battle.step();
-    check(runtime.actionsCompleted==1&&party.encode()==formal,
+    check(runtime.actionsCompleted == 1 && party.encode() == formal,
           "Completion feedback did not finish exactly one attack");
 }
-void jiangWeiAttackTiming(const tt::Content& content,const tt::OriginalCombatRules& rules,bool confused){
-    constexpr tt::CharacterId jiangWei=8;
-    constexpr auto confusion=tt::CombatStatus::Confusion;
+void jiangWeiAttackTiming(const tt::Content& content, const tt::OriginalCombatRules& rules, bool confused) {
+    constexpr tt::CharacterId jiangWei = 8;
+    constexpr auto confusion = tt::CombatStatus::Confusion;
     tt::PartyRoster party(rules);
     party.recruit(jiangWei);
-    party.replaceRecord(jiangWei,rules.createCharacter(jiangWei,50));
-    const auto& fighter=party.character(jiangWei);
+    party.replaceRecord(jiangWei, rules.createCharacter(jiangWei, 50));
+    const auto& fighter = party.character(jiangWei);
 
     // Pause enemies to isolate the attack. When confused, Jiang Wei is the
     // sole eligible ally and the normal timer selects his self-attack.
     tt::BattlePrepared prepared;
-    prepared.setup=rules.prepareBattle(512,0,{{fighter,0,false}},prepared.random);
-    if(confused)prepared.setup.units[0].ailment.apply(confusion,3,rules.definitions().statusFrames.at(unsigned(confusion)));
-    for(unsigned slot=4;slot<8;++slot)prepared.setup.clock.pause(slot);
+    prepared.setup = rules.prepareBattle(512, 0, { { fighter, 0, false } }, prepared.random);
+    if(confused)
+        prepared.setup.units[0].ailment.apply(confusion, 3, rules.definitions().statusFrames.at(unsigned(confusion)));
+    for(unsigned slot = 4; slot < 8; ++slot) prepared.setup.clock.pause(slot);
     tt::BattleSession battle(content);
-    battle.beginPrepared(party,prepared);
-    const auto& runtime=battle.runtime();
-    const unsigned target=confused?0:4;
-    const auto hpBeforeHit=runtime.state.units[target].hp;
-    for(unsigned frame=0;frame<2000&&runtime.actionStage()!=tt::BattleActionStage::SwingSound;++frame){
-        if(!confused&&!runtime.readyAllies().empty())
-            check(battle.command({0,tt::BattleAttack{target}}),"Could not queue Jiang Wei's normal attack");
+    battle.beginPrepared(party, prepared);
+    const auto& runtime = battle.runtime();
+    const unsigned target = confused ? 0 : 4;
+    const auto hpBeforeHit = runtime.state.units[target].hp;
+    for(unsigned frame = 0; frame < 2000 && runtime.actionStage() != tt::BattleActionStage::SwingSound; ++frame) {
+        if(!confused && !runtime.readyAllies().empty())
+            check(battle.command({ 0, tt::BattleAttack{ target } }), "Could not queue Jiang Wei's normal attack");
         battle.step();
     }
-    check(runtime.actionStage()==tt::BattleActionStage::SwingSound,"Jiang Wei did not start his attack animation");
-    constexpr unsigned attackHitTicks=37;
-    for(unsigned tick=1;tick<attackHitTicks;++tick){
+    check(runtime.actionStage() == tt::BattleActionStage::SwingSound, "Jiang Wei did not start his attack animation");
+    constexpr unsigned attackHitTicks = 37;
+    for(unsigned tick = 1; tick < attackHitTicks; ++tick) {
         battle.step();
-        check(runtime.state.units[target].hp==hpBeforeHit,"Jiang Wei hit before rising_cut contact");
+        check(runtime.state.units[target].hp == hpBeforeHit, "Jiang Wei hit before rising_cut contact");
     }
     battle.step();
-    const auto hpAfterHit=runtime.state.units[target].hp;
-    check(hpAfterHit<hpBeforeHit&&runtime.actionStage()==tt::BattleActionStage::SwingEnd,
+    const auto hpAfterHit = runtime.state.units[target].hp;
+    check(hpAfterHit < hpBeforeHit && runtime.actionStage() == tt::BattleActionStage::SwingEnd,
           "Jiang Wei did not hit on rising_cut and enter SwingEnd");
-    if(confused)check(hpAfterHit>0,"Jiang Wei's self-hit fixture was lethal");
-    for(unsigned frame=0;frame<300&&runtime.actionsCompleted==0;++frame)battle.step();
-    check(runtime.actionsCompleted==1&&runtime.actionStage()==tt::BattleActionStage::Idle,
+    if(confused) check(hpAfterHit > 0, "Jiang Wei's self-hit fixture was lethal");
+    for(unsigned frame = 0; frame < 300 && runtime.actionsCompleted == 0; ++frame) battle.step();
+    check(runtime.actionsCompleted == 1 && runtime.actionStage() == tt::BattleActionStage::Idle,
           "Jiang Wei's attack did not complete");
-    check(runtime.state.units[target].hp==hpAfterHit,"Jiang Wei's attack dealt damage twice");
+    check(runtime.state.units[target].hp == hpAfterHit, "Jiang Wei's attack dealt damage twice");
 }
-void criticalAttackNotice(const tt::Content& content,bool enemy,const tt::fs::path& screenshots){
-    auto catalog=std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
+void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::path& screenshots) {
+    auto catalog = std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
     tt::OriginalBattle battle(content);
-    battle.rules=tt::OriginalCombatRules(catalog);
+    battle.rules = tt::OriginalCombatRules(catalog);
     tt::PartyRoster party(battle.rules);
     // A level-99 party and deterministic accuracy isolate the presentation path.
     party.recruit(1);
-    auto fighter=battle.rules.createCharacter(1,99);
-    fighter.hp=std::min<uint64_t>(fighter.hp,999);
-    fighter.mp=std::min<uint64_t>(fighter.mp,999);
-    party.replaceRecord(1,fighter);
-    const auto& hero=party.character(1);
-    auto& weapon=catalog->equipment.at(hero.equipment[0]);
-    weapon.hitRate=weapon.criticalRate=100;
-    std::fill(catalog->accuracy.partyLevelHitRates.begin(),catalog->accuracy.partyLevelHitRates.end(),100u);
-    std::fill(catalog->accuracy.enemyLevelHitRates.begin(),catalog->accuracy.enemyLevelHitRates.end(),100u);
-    auto setup=battle.rules.prepareBattle(512,0,{{hero,0,false}},{});
-    auto& opponent=catalog->enemies.at(setup.units[4].enemyId-1);
-    opponent.hitRate=opponent.criticalRate=100;
-    opponent.ai={100,0,0,0};
-    const unsigned actor=enemy?4:0,target=enemy?0:4;
-    for(unsigned slot=0;slot<setup.units.size();++slot)if(slot!=actor)setup.clock.pause(slot);
-    battle.beginPrepared(std::move(setup),{});
-    while(battle.phase==tt::BattlePhase::Opening)battle.step();
+    auto fighter = battle.rules.createCharacter(1, 99);
+    fighter.hp = std::min<uint64_t>(fighter.hp, 999);
+    fighter.mp = std::min<uint64_t>(fighter.mp, 999);
+    party.replaceRecord(1, fighter);
+    const auto& hero = party.character(1);
+    auto& weapon = catalog->equipment.at(hero.equipment[0]);
+    weapon.hitRate = weapon.criticalRate = 100;
+    std::fill(catalog->accuracy.partyLevelHitRates.begin(), catalog->accuracy.partyLevelHitRates.end(), 100u);
+    std::fill(catalog->accuracy.enemyLevelHitRates.begin(), catalog->accuracy.enemyLevelHitRates.end(), 100u);
+    auto setup = battle.rules.prepareBattle(512, 0, { { hero, 0, false } }, {});
+    auto& opponent = catalog->enemies.at(setup.units[4].enemyId - 1);
+    opponent.hitRate = opponent.criticalRate = 100;
+    opponent.ai = { 100, 0, 0, 0 };
+    const unsigned actor = enemy ? 4 : 0, target = enemy ? 0 : 4;
+    for(unsigned slot = 0; slot < setup.units.size(); ++slot)
+        if(slot != actor) setup.clock.pause(slot);
+    battle.beginPrepared(std::move(setup), {});
+    while(battle.phase == tt::BattlePhase::Opening) battle.step();
     std::ofstream recording;
     std::optional<tt::InterfaceView> view;
-    const std::string name=enemy?"enemy-critical":"party-critical";
-    if(!screenshots.empty()){
+    const std::string name = enemy ? "enemy-critical" : "party-critical";
+    if(!screenshots.empty()) {
         tt::fs::create_directories(screenshots);
-        recording.open(screenshots/(name+".rgb"),std::ios::binary);
-        check(bool(recording),"Could not open critical attack recording");
+        recording.open(screenshots / (name + ".rgb"), std::ios::binary);
+        check(bool(recording), "Could not open critical attack recording");
         view.emplace(content);
     }
-    const auto capture=[&](std::ostream& file){
-        auto background=battle.render();
-        for(auto pixel:view->battle(tt::buildBattleHud(battle,{}),background))for(unsigned shift:{16u,8u,0u})file.put(char(pixel>>shift));
-        check(bool(file),"Could not write the critical attack capture");
+    const auto capture = [&](std::ostream& file) {
+        auto background = battle.render();
+        for(auto pixel : view->battle(tt::buildBattleHud(battle, {}), background))
+            for(unsigned shift : { 16u, 8u, 0u }) file.put(char(pixel >> shift));
+        check(bool(file), "Could not write the critical attack capture");
     };
-    const auto advance=[&]{
-        if(view)capture(recording);
+    const auto advance = [&] {
+        if(view) capture(recording);
         battle.step();
     };
     battle.state.clock.markReady(actor);
-    if(!enemy)check(battle.command({actor,tt::BattleAttack{target}}),"Could not queue critical attack fixture");
-    const auto hp=battle.state.units[target].hp;
-    for(unsigned tick=0;tick<60&&battle.actionStage()!=tt::BattleActionStage::AttackNotice;++tick)advance();
-    check(battle.actionStage()==tt::BattleActionStage::AttackNotice,"Critical attack did not open its notice");
-    if(view){
-        std::ofstream file(screenshots/(name+".ppm"),std::ios::binary);
-        file<<"P6\n320 224\n255\n";
+    if(!enemy) check(battle.command({ actor, tt::BattleAttack{ target } }), "Could not queue critical attack fixture");
+    const auto hp = battle.state.units[target].hp;
+    for(unsigned tick = 0; tick < 60 && battle.actionStage() != tt::BattleActionStage::AttackNotice; ++tick) advance();
+    check(battle.actionStage() == tt::BattleActionStage::AttackNotice, "Critical attack did not open its notice");
+    if(view) {
+        std::ofstream file(screenshots / (name + ".ppm"), std::ios::binary);
+        file << "P6\n320 224\n255\n";
         capture(file);
     }
-    for(unsigned tick=0;tick<32;++tick){
-        check(battle.actionStage()==tt::BattleActionStage::AttackNotice&&battle.state.units[target].hp==hp,
+    for(unsigned tick = 0; tick < 32; ++tick) {
+        check(battle.actionStage() == tt::BattleActionStage::AttackNotice && battle.state.units[target].hp == hp,
               "Critical notice did not keep the original pre-attack delay");
         advance();
     }
-    check(battle.actionStage()==(enemy?tt::BattleActionStage::EnemyStrike:tt::BattleActionStage::Leap),
+    check(battle.actionStage() == (enemy ? tt::BattleActionStage::EnemyStrike : tt::BattleActionStage::Leap),
           "Attack motion did not start after the critical notice");
-    for(unsigned tick=0;tick<200&&battle.state.units[target].hp==hp;++tick)advance();
-    check(battle.state.units[target].hp<hp,"Critical attack did not apply its damage at impact");
-    if(view)for(unsigned tick=0;tick<45;++tick)advance();
+    for(unsigned tick = 0; tick < 200 && battle.state.units[target].hp == hp; ++tick) advance();
+    check(battle.state.units[target].hp < hp, "Critical attack did not apply its damage at impact");
+    if(view)
+        for(unsigned tick = 0; tick < 45; ++tick) advance();
 }
 }
-int main(int argc,char** argv){try{
-    check(argc==2||argc==3,"Expected candidate content and optional screenshot directory");
-    tt::Content content(tt::fs::u8path(argv[1]));
-    tt::OriginalCombatRules rules(content.combatCatalog());tt::PartyRoster party(rules);
-    party.recruit(1);party.recruit(8);party.recruit(2);party.setRear(8,true);
-    party.setFormation({8,0,0,1,0,0,0,0});
-    const auto original=party.encode();const tt::CombatRandom random;
-    const std::vector<tt::BattleParticipant> participants{{party.character(8),0,true},{party.character(1),3,false}};
-    const auto setup=rules.prepareBattle(512,0,participants,random);
-    check(setup.clock.allyCount==2&&setup.party[0].id==8&&setup.party[1].id==1,"Preparation lost persistent identities across formation gaps");
-    check(setup.x[0]==312&&setup.y[0]==160&&setup.x[1]==340&&setup.y[1]==232,"Formation placement or rear displacement changed");
-    check(setup.units[0].rear&&!setup.units[1].rear&&setup.units[0].enemyId==0,"Ally identity and rear rank were conflated");
-    std::set<std::array<uint8_t,8>> openings;
-    for(unsigned seed=0;seed<64;++seed){
-        const tt::CombatRandom input(uint16_t(seed*256+uint8_t(seed*7)));
-        const auto opening=rules.prepareBattle(512,0,participants,input);
-        unsigned fast=0;
-        for(unsigned slot=0;slot<8;++slot){
-            const auto& unit=opening.units[slot];const auto meter=opening.clock.meters[slot];
-            if(unit.active&&unit.hp){check(meter>0&&meter<33,"Opening gauge is empty or already ready");if(unit.ally&&meter>=17)++fast;}
-            else check(meter==0,"Inactive combatant received a gauge");
+int main(int argc, char** argv) {
+    try {
+        check(argc == 2 || argc == 3, "Expected candidate content and optional screenshot directory");
+        tt::Content content(tt::fs::u8path(argv[1]));
+        tt::OriginalCombatRules rules(content.combatCatalog());
+        tt::PartyRoster party(rules);
+        party.recruit(1);
+        party.recruit(8);
+        party.recruit(2);
+        party.setRear(8, true);
+        party.setFormation({ 8, 0, 0, 1, 0, 0, 0, 0 });
+        const auto original = party.encode();
+        const tt::CombatRandom random;
+        const std::vector<tt::BattleParticipant> participants{ { party.character(8), 0, true },
+                                                               { party.character(1), 3, false } };
+        const auto setup = rules.prepareBattle(512, 0, participants, random);
+        check(setup.clock.allyCount == 2 && setup.party[0].id == 8 && setup.party[1].id == 1,
+              "Preparation lost persistent identities across formation gaps");
+        check(setup.x[0] == 312 && setup.y[0] == 160 && setup.x[1] == 340 && setup.y[1] == 232,
+              "Formation placement or rear displacement changed");
+        check(setup.units[0].rear && !setup.units[1].rear && setup.units[0].enemyId == 0,
+              "Ally identity and rear rank were conflated");
+        std::set<std::array<uint8_t, 8>> openings;
+        for(unsigned seed = 0; seed < 64; ++seed) {
+            const tt::CombatRandom input(uint16_t(seed * 256 + uint8_t(seed * 7)));
+            const auto opening = rules.prepareBattle(512, 0, participants, input);
+            unsigned fast = 0;
+            for(unsigned slot = 0; slot < 8; ++slot) {
+                const auto& unit = opening.units[slot];
+                const auto meter = opening.clock.meters[slot];
+                if(unit.active && unit.hp) {
+                    check(meter > 0 && meter < 33, "Opening gauge is empty or already ready");
+                    if(unit.ally && meter >= 17) ++fast;
+                } else
+                    check(meter == 0, "Inactive combatant received a gauge");
+            }
+            check(fast >= 2, "Opening lacks two living allies above half");
+            check(opening.clock.meters == rules.prepareBattle(512, 0, participants, input).clock.meters,
+                  "Opening seed is not reproducible");
+            openings.insert(opening.clock.meters);
         }
-        check(fast>=2,"Opening lacks two living allies above half");
-        check(opening.clock.meters==rules.prepareBattle(512,0,participants,input).clock.meters,"Opening seed is not reproducible");
-        openings.insert(opening.clock.meters);
+        check(openings.size() > 32, "Opening gauges do not vary between encounters");
+        auto wounded = participants;
+        wounded[0].character.hp = 0;
+        const auto single = rules.prepareBattle(512, 0, wounded, random);
+        check(single.clock.meters[0] == 0 && single.clock.meters[1] >= 17,
+              "Dead ally counted toward opening guarantee");
+        auto invalid = participants;
+        invalid[1].character = invalid[0].character;
+        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        invalid = participants;
+        invalid[1].formationPosition = 0;
+        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        invalid = participants;
+        invalid[1].formationPosition = 4;
+        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        invalid = participants;
+        std::swap(invalid[0], invalid[1]);
+        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        rejects([&] { rules.prepareBattle(512, 0, {}, random); });
+        tt::BattleSession battle(content);
+        rejects([&] { battle.settle(party); });
+        rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 } }, party, random); });
+        rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 } }, party, random); });
+        check(party.encode() == original && battle.runtime().phase == tt::BattlePhase::Inactive,
+              "Rejected battle changed formal state");
+        battle.begin({ 512, 0, {} }, party, random);
+        check(battle.runtime().state.characterOrder() == setup.characterOrder(),
+              "Session preparation changed identity order");
+        rejects([&] { battle.begin({ 512, 0, {} }, party, random); });
+        rejects([&] { battle.settle(party); });
+        unsigned frames = 0;
+        // A constructed encounter exercises the real runtime; no route or progress injection.
+        for(; frames < 30000 && battle.runtime().phase != tt::BattlePhase::Finished; ++frames) {
+            const auto& runtime = battle.runtime();
+            unsigned target = 4;
+            while(target < 8 && (!runtime.state.units[target].active || !runtime.state.units[target].hp ||
+                                 (runtime.state.units[target].outOfFight())))
+                ++target;
+            if(target < 8)
+                for(auto actor : runtime.readyAllies()) battle.command({ actor, tt::BattleAttack{ target } });
+            battle.step(frames % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+        }
+        check(battle.runtime().phase == tt::BattlePhase::Finished, "Constructed encounter did not finish");
+        check(party.encode() == original, "Combat wrote through to the formal roster before commit");
+        const auto baseline = party.snapshot();
+        auto edited = party.character(2);
+        edited.hp = edited.hp ? edited.hp - 1 : 1;
+        party.replaceRecord(2, edited);
+        const auto changed = party.encode();
+        rejects([&] { battle.settle(party); });
+        check(party.encode() == changed, "Rejected commit published records");
+        party.restore(baseline);
+        const auto& result = battle.runtime();
+        const auto expectedReward = result.outcome == tt::BattlePhase::Victory ? unsigned(result.goldReward) : 0u;
+        check(battle.settle(party) == expectedReward && party.snapshot().formation == baseline.formation &&
+                  party.snapshot().rear == baseline.rear,
+              "Settlement changed formation, rank policy or rewards");
+        for(unsigned index = 0; index < result.state.clock.allyCount; ++index) {
+            const auto record = result.state.participantRecord(index);
+            const auto id = record.id;
+            check(tt::Json(party.character(id)) == tt::Json(record),
+                  "Commit did not address participant by persistent identity");
+        }
+        check(tt::Json(party.character(2)) == tt::Json(baseline.records.at(2)), "Commit changed a nonparticipant");
+        const auto committed = party.encode();
+        rejects([&] { battle.settle(party); });
+        check(party.encode() == committed, "Repeated settlement changed party records");
+        characterBindings(content, rules);
+        for(unsigned level : { 25u, 98u, 99u, 5000u }) battleGrowth(content, rules, level);
+        enemyCommands(content);
+        hardModeUsesEnemyData(rules);
+        playthroughCatalogs(content);
+        presentationFeedback(content, rules);
+        presentationFeedback(content, rules, true);
+        jiangWeiAttackTiming(content, rules, false);
+        jiangWeiAttackTiming(content, rules, true);
+        const auto screenshots = argc == 3 ? tt::fs::u8path(argv[2]) : tt::fs::path{};
+        criticalAttackNotice(content, false, screenshots);
+        criticalAttackNotice(content, true, screenshots);
+        std::cout << "Battle domain checks passed; " << frames
+                  << " constructed encounter frames, no natural-route claim\n";
+        return 0;
+    } catch(const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
     }
-    check(openings.size()>32,"Opening gauges do not vary between encounters");
-    auto wounded=participants;wounded[0].character.hp=0;
-    const auto single=rules.prepareBattle(512,0,wounded,random);
-    check(single.clock.meters[0]==0&&single.clock.meters[1]>=17,"Dead ally counted toward opening guarantee");
-    auto invalid=participants;invalid[1].character=invalid[0].character;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
-    invalid=participants;invalid[1].formationPosition=0;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
-    invalid=participants;invalid[1].formationPosition=4;rejects([&]{rules.prepareBattle(512,0,invalid,random);});
-    invalid=participants;std::swap(invalid[0],invalid[1]);rejects([&]{rules.prepareBattle(512,0,invalid,random);});
-    rejects([&]{rules.prepareBattle(512,0,{},random);});
-    tt::BattleSession battle(content);
-    rejects([&]{battle.settle(party);});
-    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 } }, party, random); });
-    rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 } }, party, random); });
-    check(party.encode()==original&&battle.runtime().phase==tt::BattlePhase::Inactive,"Rejected battle changed formal state");
-    battle.begin({ 512, 0, {} }, party, random);
-    check(battle.runtime().state.characterOrder()==setup.characterOrder(),"Session preparation changed identity order");
-    rejects([&] { battle.begin({ 512, 0, {} }, party, random); });
-    rejects([&] { battle.settle(party); });
-    unsigned frames=0;
-    // A constructed encounter exercises the real runtime; no route or progress injection.
-    for(;frames<30000&&battle.runtime().phase!=tt::BattlePhase::Finished;++frames){
-        const auto& runtime=battle.runtime();unsigned target=4;
-        while(target<8&&(!runtime.state.units[target].active||!runtime.state.units[target].hp||(runtime.state.units[target].outOfFight())))++target;
-        if(target<8)for(auto actor:runtime.readyAllies())battle.command({actor,tt::BattleAttack{target}});
-        battle.step(frames%17==0?tt::InputAction::Confirm:tt::InputActions{});
-    }
-    check(battle.runtime().phase==tt::BattlePhase::Finished,"Constructed encounter did not finish");
-    check(party.encode()==original,"Combat wrote through to the formal roster before commit");
-    const auto baseline=party.snapshot();auto edited=party.character(2);edited.hp=edited.hp?edited.hp-1:1;party.replaceRecord(2,edited);
-    const auto changed=party.encode();rejects([&]{battle.settle(party);});
-    check(party.encode()==changed,"Rejected commit published records");party.restore(baseline);
-    const auto& result=battle.runtime();
-    const auto expectedReward=result.outcome==tt::BattlePhase::Victory?unsigned(result.goldReward):0u;
-    check(battle.settle(party)==expectedReward&&party.snapshot().formation==baseline.formation&&party.snapshot().rear==baseline.rear,
-          "Settlement changed formation, rank policy or rewards");
-    for(unsigned index=0;index<result.state.clock.allyCount;++index){
-        const auto record=result.state.participantRecord(index);const auto id=record.id;
-        check(tt::Json(party.character(id))==tt::Json(record),"Commit did not address participant by persistent identity");
-    }
-    check(tt::Json(party.character(2))==tt::Json(baseline.records.at(2)),"Commit changed a nonparticipant");
-    const auto committed=party.encode();rejects([&]{battle.settle(party);});check(party.encode()==committed,"Repeated settlement changed party records");
-    characterBindings(content,rules);
-    for(unsigned level:{25u,98u,99u,5000u})battleGrowth(content,rules,level);
-    enemyCommands(content);
-    hardModeUsesEnemyData(rules);
-    presentationFeedback(content,rules);
-    presentationFeedback(content,rules,true);
-    jiangWeiAttackTiming(content,rules,false);
-    jiangWeiAttackTiming(content,rules,true);
-    const auto screenshots=argc==3?tt::fs::u8path(argv[2]):tt::fs::path{};
-    criticalAttackNotice(content,false,screenshots);
-    criticalAttackNotice(content,true,screenshots);
-    std::cout<<"Battle domain checks passed; "<<frames<<" constructed encounter frames, no natural-route claim\n";return 0;
-}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
+}

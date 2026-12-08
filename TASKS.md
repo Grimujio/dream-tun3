@@ -30,11 +30,11 @@
   - **验收**：存/读 1、3、5 周目；旧档（无字段）读为 1；0/6 周目被拒；存档预览显示周目；`recordPreview` 调用方全部更新；存档隔离测试通过；增量格式检查通过。
   - **改动白名单**：`include/tt/world/session.hpp`、`src/world/save.cpp`、`include/tt/world/save_slots.hpp`、`src/world/save_slots.cpp`、`include/tt/ui/field_state.hpp`、`src/world/observe.cpp`、`src/app/windows_application.hpp`、相关测试。
 
-- [ ] `NG-04` 战斗按周目装配敌人数值与 ATB
+- [x] `NG-04` 战斗按周目装配敌人数值与 ATB（2026-12-08 验收通过）
   - **问题**：`prepareBattle` 只读 `enemies.json` 基础值；即使有周目表，HP/攻击/防御/速度也不会生效，ATB 周期仍按一周目速度。
   - **方案**：`Content` 缓存 5 份不可变 `OriginalCombatCatalog`：1 周目为基础，2–5 周目在基础副本上套用 `ngplus.json` 的普通/BOSS 数值；剧情特殊保持基础值。`BattleSession` 在 `begin` 时按 `WorldSession::playthrough` 选择目录并交给 `OriginalBattle::rules`；`prepareBattle` 的 HP 与 `atbPeriod` 自然使用覆盖后的速度。困难模式的 `hard_hp_percent` 在周目 HP 之上继续生效，规则写入 README。
   - **依赖**：NG-03 提供周目字段。
-  - **验收**：同一敌人 1/2/5 周目 HP/攻/防/速符合表；1 周目逐项等于基础；剧情特殊 2–5 周目不变；速度对应的 ATB 周期正确；困难 Boss HP = 周目 HP × `hard_hp_percent`；`beginPrepared` 校验使用同一目录；战斗定向测试通过；增量格式检查通过。
+  - **验收**：同一敌人 1/2/5 周目 HP/攻/防/速符合表；1 周目逐项等于基础；剧情特殊 2–5 周目不变；速度对应的 ATB 周期正确；困难 Boss HP = 周目 HP × `hard_hp_percent`；`beginPrepared` 校验使用同一目录；重复/未知/缺行/剧情特殊覆盖均拒绝；战斗定向测试通过；增量格式检查通过。
   - **改动白名单**：`include/tt/core/content.hpp`、`src/core/content.cpp`、`src/content/combat_catalog.cpp`、`include/tt/battle/session.hpp`、`src/battle/session.cpp`、`src/rules/combat_setup.cpp`、`include/tt/rules/combat.hpp`、`include/tt/world/session.hpp`、`src/world/session.cpp`、相关测试。
 
 - [ ] `NG-05` 多周目经验与金币投放

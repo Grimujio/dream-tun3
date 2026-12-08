@@ -5,48 +5,56 @@
 
 namespace tt {
 struct BattleRequest {
-    uint16_t map,argument;
+    uint16_t map, argument;
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
-    std::optional<std::array<CharacterId,PartyRoster::activeCapacity>> seats;
+    std::optional<std::array<CharacterId, PartyRoster::activeCapacity>> seats;
+    unsigned playthrough = 1;
 };
 struct BattlePrepared {
     CombatSetup setup;
     CombatRandom random;
-    std::array<BattleMenuMemory,4> menuMemory{};
+    std::array<BattleMenuMemory, 4> menuMemory{};
+    unsigned playthrough = 1;
 };
-enum class BattleExit {Field, GameOver};
+enum class BattleExit { Field, GameOver };
 // A fight takes its participants from the formal roster, never scene instances.
 // Four ally/enemy slots remain fixed while the formal roster capacity is data-driven.
 class BattleSession {
 public:
-    explicit BattleSession(const Content& content,BattlePresentationDriver* driver=nullptr)
-        :engine(content,driver),economy(content.economy()){}
+    explicit BattleSession(const Content& content, BattlePresentationDriver* driver = nullptr)
+        : engine(content, driver), economy(content.economy()), content(content) {}
     void reset();
-    void begin(const BattleRequest& request,const PartyRoster& party,CombatRandom seed,OriginalInventory* inventory=nullptr);
-    void beginPrepared(const PartyRoster& party,const BattlePrepared& prepared,OriginalInventory* inventory=nullptr);
-    const OriginalBattle& runtime() const {return engine;}
-    bool command(const BattleCommand& command,bool defer=false){return engine.command(command,defer);}
-    bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool defer=false){return engine.commandItem(actor,target,entry,defer);}
-    void finishMenuCommand(){engine.finishMenuCommand();}
-    void step(InputActions pressed={}){engine.step(pressed);}
-    void setHalfTime(bool enabled){engine.state.clock.halfTime=enabled;}
-    void setDifficulty(BattleDifficulty mode){battleDifficulty=mode;}
-    BattleDifficulty difficulty() const {return battleDifficulty;}
+    void begin(const BattleRequest& request, const PartyRoster& party, CombatRandom seed,
+               OriginalInventory* inventory = nullptr);
+    void beginPrepared(const PartyRoster& party, const BattlePrepared& prepared,
+                       OriginalInventory* inventory = nullptr);
+    const OriginalBattle& runtime() const { return engine; }
+    bool command(const BattleCommand& command, bool defer = false) { return engine.command(command, defer); }
+    bool commandItem(unsigned actor, unsigned target, InventoryEntryReference entry, bool defer = false) {
+        return engine.commandItem(actor, target, entry, defer);
+    }
+    void finishMenuCommand() { engine.finishMenuCommand(); }
+    void step(InputActions pressed = {}) { engine.step(pressed); }
+    void setHalfTime(bool enabled) { engine.state.clock.halfTime = enabled; }
+    void setDifficulty(BattleDifficulty mode) { battleDifficulty = mode; }
+    BattleDifficulty difficulty() const { return battleDifficulty; }
     std::vector<PlaybackRequest> drainAudio();
-    unsigned settle(PartyRoster& party,LootProgress* loot=nullptr,BattleExit exit=BattleExit::Field);
+    unsigned settle(PartyRoster& party, LootProgress* loot = nullptr, BattleExit exit = BattleExit::Field);
     void prepareLoot(const LootProgress& loot);
-    const std::vector<LootLine>& lootReceipt() const {return engine.lootRewards;}
+    const std::vector<LootLine>& lootReceipt() const { return engine.lootRewards; }
+
 private:
     friend class BattleInteraction;
     OriginalBattle engine;
     const Economy& economy;
-    OriginalInventory* inventory=nullptr;
+    const Content& content;
+    OriginalInventory* inventory = nullptr;
     std::vector<unsigned> enemyIds;
     std::optional<VictoryLootPlan> plannedLoot;
     Json partyAtStart;
-    std::array<CharacterId,4> participants{};
-    unsigned participantCount=0;
-    bool pending=false;
-    BattleDifficulty battleDifficulty=BattleDifficulty::Easy;
+    std::array<CharacterId, 4> participants{};
+    unsigned participantCount = 0;
+    bool pending = false;
+    BattleDifficulty battleDifficulty = BattleDifficulty::Easy;
 };
 }

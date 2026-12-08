@@ -1,27 +1,31 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-03` 周目状态已进入存档与世界会话。
-- **当前任务**：无进行中任务；下一个编号为 `NG-04` 战斗按周目装配敌人数值与 ATB。
+- **状态**：`[DONE]` `NG-04` 战斗已按周目装配敌人数值与 ATB。
+- **当前任务**：无进行中任务；下一个编号为 `NG-05` 多周目经验与金币投放。
 - **本轮改动**：
-  - `WorldSession` 新增 `playthrough` 状态（1–5，新游戏固定为 1），并通过 `playthrough()` 与 `observe().playthrough` 暴露。
-  - `checkpoint()` 写入 `playthrough`；`restoreCheckpoint()` 缺字段按 1、0/6 越界拒绝；存档版本升到 12，读侧仍接受 10–12，不写迁移层。
-  - `RecordPreview` 增加周目字段，`WorldSaveSlots::previews()` 从存档读取；`recordPreview` 调用方已全部更新。
-  - 存档槽预览、世界观察、窗口保存路径与相关测试同步更新。
+  - `Content::combatCatalog(unsigned playthrough)`：1 周目返回基础目录；2–5 周目按 `ngplus.json` 惰性装配并各自缓存，覆盖普通敌人与 BOSS 的 HP、攻击、防御、智力、速度、经验与金币。
+  - 周目目录拒绝未知 ID、重复行、缺行以及剧情特殊敌人覆盖；特性、类别、技能、AI 与掉落保持不变。
+  - `BattleRequest` / `BattlePrepared` 增加 `playthrough`，`BattleSession::begin` 与 `beginPrepared` 使用对应周目目录；`WorldSession` 开战时写入当前周目。
+  - `README.md` 增加多周目战斗说明：困难 Boss HP 在周目 HP 之上乘以 `hard_hp_percent`。
 - **验收结果**（2026-12-08）：
-  - `save_unbound`：通过，覆盖 1/3/5 周目存读、旧档缺字段默认 1、0/6 拒绝、三槽预览周目。
-  - `windows_records`、`weiyan_story`：通过。
-  - `economy_integration`、`npc_conversation`、`unified_event`、`campaign`、`scene_transition`、`party_save`：全部通过。
-  - `python tools/check_format.py --base HEAD`：PASS（11 个 C++ 文件）。
+  - `battle_session_domain`：通过；覆盖 1/2/5 周目敌人数值、ATB 周期 16/6、剧情特殊不缩放、困难 Boss HP 叠加与预制战斗。
+  - `battle_traits`、`battle_interaction`、`economy_integration`、`inventory_transaction`、`event_domain`、`equipment_effect`、`taodong_battle_trials`、`save_unbound`：全部通过。
+  - 完整 `windows-mingw` 构建：通过。
+  - `python tools/check_format.py --base HEAD`：PASS（6 个 C++ 文件）。
 - **资源指纹**：
   - `editable_assets/enemies/enemies.json` SHA-256 `9B154A04154F74DB6F24E2132D6663504F2C293D654C6C4FC4225529AC26145B`。
   - `editable_assets/enemies/ngplus.csv` SHA-256 `FF7279F004FF78CB56B991DCC7CAEEF9B0C3FBE64E056D56FB87DA46934111C8`。
   - `build/windows-mingw/resources/ngplus.json` SHA-256 `3BDB5F3AB5D0793FAE3EA595E473399A1FF5A9AAE5298694D7388F4BCC4CBD17`。
 - **仍待后续编号处理**：
-  - `NG-04`：战斗按周目装配敌人数值与 ATB，剧情特殊敌人继续使用基础值。
-  - `NG-05`：按编队经验池生成二至五周目经验/金币覆盖；当前 `ngplus.csv` 的经验/金币列为基础权重。
+  - `NG-05`：按编队经验池生成二至五周目经验/金币覆盖；当前 `ngplus.csv` 的经验、金币仍为基础权重。
+  - `NG-06`：结局后进入下一周目并处理继承与重置。
+  - `NG-07`：5 名剧情特殊敌人的 2–5 周目人工配置。
+  - `NG-08`：周目显示、存档预览文案与完整说明。
+  - `NG-09`：一至五周目全流程、存读档与困难模式闭环验收。
 - **仍生效的设计结论**：
+  - 一周目基础梯度：张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术；公孙瓒 `240/48/22/20/90`、华雄 `320/54/26/24/90`、吕布 `420/62/30/28/90`、董卓 `520/70/34/32/90`（HP/攻击/防御/智力/速度）。
   - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
   - 角色最大 HP = 成长基础 + 永久 `bonusHp` + 装备 HP。
   - 多周目目标手感：杂兵 1～2 轮、Boss 8～12 轮、杂兵约 6 下倒、Boss 约 5 下倒。
-  - 多周目上限暂定 5 个；从通关结局连续进入下一周目，继承角色成长/装备/背包/金币/掉落进度，重置剧情、地图、建筑与编队；剧情特殊敌人逐周目值留待 `NG-07` 人工配置。
+  - 多周目上限暂定 5 个；从通关结局连续进入下一周目，继承角色成长/装备/背包/金币/掉落进度，重置剧情、地图、建筑与编队。
   - 新增/修改剧情、地图与演出遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。

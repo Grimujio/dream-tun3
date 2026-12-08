@@ -26,8 +26,8 @@ class BuildingCatalog;
 struct ResourceBundleData;
 Json readJson(const fs::path& path);
 uint32_t checksum32(const std::string& bytes);
-void writeCheckedJson(const fs::path& file,const std::string& format,const std::string& identity,const Json& state);
-Json readCheckedJson(const fs::path& file,const std::string& format,const std::string& identity);
+void writeCheckedJson(const fs::path& file, const std::string& format, const std::string& identity, const Json& state);
+Json readCheckedJson(const fs::path& file, const std::string& format, const std::string& identity);
 struct Content {
     fs::path root;
     explicit Content(const fs::path& directory);
@@ -38,6 +38,7 @@ struct Content {
     const Economy& economy() const;
     const Json& storyEvents() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
+    std::shared_ptr<const OriginalCombatCatalog> combatCatalog(unsigned playthrough) const;
     std::shared_ptr<const BuildingCatalog> buildingCatalog() const;
 
 private:
@@ -45,16 +46,18 @@ private:
     void readFontGlyphs(const ResourceBundle& resources);
     std::shared_ptr<const std::unordered_map<unsigned, GlyphBitmap>> fontGlyphs;
     std::shared_ptr<const ResourceBundleData> resourceData;
-    mutable std::unique_ptr<std::mutex> catalogMutex=std::make_unique<std::mutex>();
+    mutable std::unique_ptr<std::mutex> catalogMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const OriginalCharacterResources> characterCache;
-    mutable std::unique_ptr<std::once_flag> inventoryOnce=std::make_unique<std::once_flag>();
-    mutable std::unique_ptr<std::once_flag> interfaceOnce=std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::once_flag> inventoryOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::once_flag> interfaceOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const InventoryCatalog> inventoryCache;
     mutable std::shared_ptr<const InterfaceAssets> interfaceCache;
     mutable std::shared_ptr<const Economy> economyCache;
     mutable std::shared_ptr<const Json> storyEventsCache;
-    mutable std::unique_ptr<std::once_flag> combatOnce=std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::once_flag> combatOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const OriginalCombatCatalog> combatCache;
+    mutable std::unique_ptr<std::once_flag> playthroughOnce = std::make_unique<std::once_flag>();
+    mutable std::array<std::shared_ptr<const OriginalCombatCatalog>, 4> playthroughCaches{};
     mutable std::unique_ptr<std::once_flag> buildingOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const BuildingCatalog> buildingCache;
 };
