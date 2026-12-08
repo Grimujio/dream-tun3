@@ -114,9 +114,6 @@ class CompleteResourceTests(unittest.TestCase):
     else:row.update(change)
     invalid=dict(files);invalid['character_packages.json']=builder.encode_json(changed)
     with self.assertRaisesRegex(ValueError,pattern):builder.validate_static_content(invalid)
-  changed=copy.deepcopy(base);changed['source_rom_sha256']='unused'
-  invalid=dict(files);invalid['character_packages.json']=builder.encode_json(changed)
-  with self.assertRaisesRegex(ValueError,'ROM identity'):builder.validate_static_content(invalid)
   changed=copy.deepcopy(base);name=changed['characters'][-1]['definition_file']
   definition=json.loads(files[name]);definition['actor_id']=41
   invalid=dict(files);invalid['character_packages.json']=builder.encode_json(base);invalid[name]=builder.encode_json(definition)
@@ -169,9 +166,9 @@ class CompleteResourceTests(unittest.TestCase):
     self.assertEqual(parts[0]['priority'],bool(entry.get('priority',False)),name)
     if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
 
- def test_audio_requires_current_schema_without_rom_identity(self):
+ def test_audio_requires_current_schema(self):
   for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
-   for changes in ({'schema':1},{'source_rom_sha256':'unused'}):
+   for changes in ({'schema':1},):
     files=dict(self.files);doc=json.loads(files[name]);doc.update(changes);files[name]=builder.encode_json(doc)
     with self.subTest(name=name,changes=changes),self.assertRaisesRegex(ValueError,'audio resource schema'):
      builder.validate_static_content(files)

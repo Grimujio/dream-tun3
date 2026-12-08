@@ -67,7 +67,7 @@ BASELINES = {
     'rom_sound_hex': 10,
     'bin_asset_load': 5,
     # tools
-    'rom_tool_scripts': 5,
+    'rom_tool_scripts': 0,
 }
 
 # Line based detectors for include/tt and src.

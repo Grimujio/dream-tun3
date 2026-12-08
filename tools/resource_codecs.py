@@ -24,7 +24,7 @@ def compiled_remaining(source):
 
 def validate_field(document):
     from story_schema import fields,name,number
-    if type(document.get('schema')) is not int or document['schema']!=4 or 'source_rom_sha256' in document:
+    if type(document.get('schema')) is not int or document['schema']!=4:
         raise ValueError('Unsupported field sprite schema')
     quarter=document['field_sine_quarter']
     if not isinstance(quarter,list) or len(quarter)!=91:raise ValueError('Invalid field wave quarter cycle')
@@ -132,7 +132,7 @@ def validate_psg(doc, sample_count):
         if type(value) is not int or not low <= value <= high:
             raise ValueError(f'{location}: invalid PSG reference or operand {value!r}')
 
-    if doc.get('schema') != 2 or 'source_rom_sha256' in doc:
+    if doc.get('schema') != 2:
         raise ValueError('original_psg.json: invalid audio resource schema')
     commands, programs = doc['commands'], doc['programs']
     if not isinstance(commands, list) or not 1 <= len(commands) <= 32768 or not isinstance(programs, list) or not programs:

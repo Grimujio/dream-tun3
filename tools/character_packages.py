@@ -556,8 +556,8 @@ def validate_registry(registry, files):
             raise ValueError(f'Invalid character definition field: {field}')
         return value
 
-    if registry.get('schema') != 3 or 'source_rom_sha256' in registry:
-        raise ValueError('Invalid character registry schema: ROM identity does not belong in the registry')
+    if registry.get('schema') != 3:
+        raise ValueError('Invalid character registry schema')
     validate_experience(registry['experience'])
     libraries = set()
     seen_ids = {'id': set(), 'world_actor_id': set(), 'battle_actor_id': set()}

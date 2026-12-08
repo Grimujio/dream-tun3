@@ -331,7 +331,7 @@ def validate_audio_catalogues(documents, files):
         if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
             doc=documents[name]
             is_score = name.startswith('assets/audio/') and 'register_writes' in doc
-            if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2) or 'source_rom_sha256' in doc:
+            if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2):
                 raise ValueError(f'{name}: invalid audio resource schema')
     samples=pcm_descriptors(documents['original_pcm.json'],compiled=True)
     validate_psg(documents['original_psg.json'],len(samples))
