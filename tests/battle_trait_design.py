@@ -54,6 +54,10 @@ PLAYER_EFFECTS = {
              "basic_to_next_element_spell_extra_pct"),),
     "志继": (("damage_dealt", "elemental_damage", "element_spell_and_wenwu_extra_damage_bonus_pct",
              "element_weakness_extra_bonus_pct"),),
+    "狂骨": (("action_end", "action_chain_recovery", "recovery_pct_of_total_direct_damage",
+             "recovery_cap_per_mille", {"resource_mode": "resource_mode"}),),
+    "奇谋": (("action_end", "qimou_follow_up", "hp_cost_pct", None,
+             {"probability": "followup_chance_pct", "replace_defeated_target": True}),),
 }
 
 ENEMY_EFFECTS = {

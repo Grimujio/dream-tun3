@@ -63,7 +63,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
         expected = expected_document(ROOT)
         data = read_json(ROOT / "editable_assets/documents/json/battle_traits.json")
         self.assertEqual(data, {'schema': 2, 'traits': expected['traits']})
-        self.assertEqual(len(data["traits"]), 16 + 35)
+        self.assertEqual(len(data["traits"]), 18 + 35)
         characters = {row['id']: row for row in read_json(ROOT / 'editable_assets/characters/packages.json')['packages']}
         for owner, bindings in expected['characters'].items():
             source = read_json(ROOT / 'editable_assets' / characters[owner]['definition'])

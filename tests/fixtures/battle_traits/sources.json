@@ -16,8 +16,8 @@
   },
   "player_traits_16.csv": {
     "source": "dream_tun3-local/特性/player_traits_16.csv",
-    "sha256": "37c30a967719ebe61b53c1fa7baa91015dd71204a35f41129ca9bd9db327d533",
-    "scope": "8 名武将的 16 项特性及解锁等级"
+    "sha256": "d4a49d0bd16edefc3b4c17e374d7235deff414e60d4125d29eb8dcc2918e4ad1",
+    "scope": "9 名武将的 18 项特性及解锁等级"
   },
   "enemy_assignments_142.csv": {
     "source": "dream_tun3-local/特性/enemy_assignments_142.csv",
