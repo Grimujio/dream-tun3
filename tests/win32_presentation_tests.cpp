@@ -183,6 +183,23 @@ int main(int argc, char** argv) {
                 "Save-slot playthrough labels were missing, misplaced or drawn over the slot border");
         writePpm("test-output/win32-presentation/records-three-cycles.ppm", laterCycles);
 
+        auto renderCashPopup = [&](unsigned amount) {
+            tt::TreasurePresentation tp;
+            tp.state.stage = tt::TreasureStage::Notice;
+            tp.state.reward = tt::Reward{ tt::RewardKind::Cash, 0, amount };
+            tp.palette[32 + 9] = 0x0222;
+            tp.palette[32 + 15] = 0x0eee;
+            std::vector<uint32_t> pixels(320 * 224, 0);
+            const std::vector<uint8_t> empty;
+            interfaceView.treasure(tp, pixels, empty, empty);
+            return pixels;
+        };
+        const auto cash100 = renderCashPopup(100);
+        const auto cash1000 = renderCashPopup(1000);
+        const auto cash100000 = renderCashPopup(100000);
+        require(cash100 != cash1000 && cash1000 != cash100000 && cash100 != cash100000,
+                "Cash treasure popups rendered identical text for different amounts");
+
         tt::WorldSession world(content);
         world.newGame();
         unsigned frames = 0;

@@ -505,9 +505,16 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
     panel(a.at("popup"), 14, 4, 104, 32);
     const auto& reward = treasure.reward;
     Json glyphs;
-    if(reward.kind == RewardKind::Cash)
-        glyphs = definitions.at("skill_names").at(reward.id);
-    else if(reward.kind == RewardKind::Item) {
+    if(reward.kind == RewardKind::Cash) {
+        static constexpr unsigned cashTiers[] = { 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
+        unsigned cashIndex = 0;
+        for(unsigned i = 0; i < 10; ++i)
+            if(reward.amount == cashTiers[i]) {
+                cashIndex = i;
+                break;
+            }
+        glyphs = definitions.at("skill_names").at(cashIndex);
+    } else if(reward.kind == RewardKind::Item) {
         for(const auto& glyph : this->assets->itemNames.at(reward.id)) glyphs.push_back(glyph);
     } else if(reward.kind == RewardKind::Tactic) {
         for(const auto& glyph : this->assets->skillNames.at(reward.id)) glyphs.push_back(glyph);
