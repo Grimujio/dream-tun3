@@ -12,18 +12,14 @@ from resource_pack import INDEX_NAME, check_file, check_file_list, fingerprint, 
 from resource_pipeline import digest
 
 
-DIAGNOSTIC_ROUTES = {
-    'mainline_first_journey_route': 'mainline-first-journey-route.json',
-    'mainline_northeast_cave_route': 'mainline-northeast-cave-route.json',
-    'mainline_yuanshu_approach_route': 'mainline-yuanshu-approach-route.json',
-}
+DIAGNOSTIC_ROUTES = {}
 REQUIRED_CHECKS = {
     'resource_bundle', 'resource_tools', 'current_source_fixtures', 'native_character',
     'mainline_opening_route', 'mainline_source', 'unified_event', 'npc_conversation',
     'ensemble_event', 'event_domain', 'event_reward', 'story_runtime',
     'scene_motion', 'scene_transition', 'world_view', 'win32_presentation',
     'inventory_transaction', 'armor_crafting', 'economy_integration', 'field_treasure',
-    'battle_session_domain', 'battle_interaction', 'bowang_party', 'audio',
+    'battle_session_domain', 'battle_interaction', 'audio',
     'windows_opening', 'windows_world', 'windows_audio', 'windows_records', 'windows_startup',
     'gamepad', 'windows_gamepad',
 }
@@ -117,15 +113,15 @@ def check(source, build, output, jobs):
         report['resource_manifest_sha256'] = digest(manifest_path.read_bytes())
 
         def run_tests():
-            excluded = '^(' + '|'.join(DIAGNOSTIC_ROUTES) + ')$'
-            listing = run('test-list', ['ctest', '--test-dir', build, '--show-only=json-v1', '-E', excluded])
+            exclude_args = ['-E', '^(' + '|'.join(DIAGNOSTIC_ROUTES) + ')$'] if DIAGNOSTIC_ROUTES else []
+            listing = run('test-list', ['ctest', '--test-dir', build, '--show-only=json-v1', *exclude_args])
             planned = {test['name'] for test in json.loads(listing.read_bytes())['tests']}
             for missing in sorted(REQUIRED_CHECKS - planned):
                 record_failure(missing, 'Required CTest check was not discovered')
             report['checks'] = sorted(planned)
             junit = output/'ctest.xml'
             run('tests', ['ctest', '--test-dir', build, '--no-tests=error', '--output-on-failure',
-                          '-j', 1, '-E', excluded, '--output-junit', junit], accepted=(0, 8))
+                          '-j', 1, *exclude_args, '--output-junit', junit], accepted=(0, 8))
             failed = [case for case in ET.parse(junit).iter('testcase')
                       if case.find('failure') is not None or case.find('error') is not None]
             for case in failed:
