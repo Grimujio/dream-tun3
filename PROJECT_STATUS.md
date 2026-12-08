@@ -1,23 +1,25 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-01` 多周目敌人数值已按目标轮次重算并完成审计。
-- **当前任务**：无进行中任务；多周目后续已拆为 `NG-02`–`NG-09`（见 [TASKS.md](TASKS.md)）。
+- **状态**：`[DONE]` `NG-02` 多周目敌人表已迁入资源并完成编译校验。
+- **当前任务**：无进行中任务；下一个编号为 `NG-03` 周目状态进入存档与世界会话。
 - **本轮改动**：
-  - `吞食天地III_NGplus敌人递推配置_初版.csv`：二至五周目 532 行重算；一周目 138 行逐行保持不变。
-  - 剧情特殊 20 行仅把状态说明改为“剧情特殊：保持原值，单独手工配置”，HP/攻击/防御/速度数值不变。
-  - `TASKS.md`：`NG-01` 标记 `[x]`。
-- **验收结果**（2026-12-08，数据表审计脚本）：
-  - 690 行 × 29 列不变；UTF-8 BOM、LF 换行；一周目逐行一致；无 0/负值。
-  - 二周目起目标等级 70～270（每 10 级）中位值：
-    - 杂兵：单目标约 1.5～1.9 刀击杀；约 6.0 下打死玩家。
-    - Boss：4 人队约 10.0 轮击杀；约 5.0 下打死玩家。
-    - 速度：70 级 180/210，80 级 240/270，90 级 270/300，100 级起 330/360；玩家行动频率优势压到杂兵 ≤3 倍、Boss ≤2 倍（原后期约 9～10 倍）。
-  - 普通怪 HP 保留原生成值，以维持黄巾贼等弱怪与山贼等厚血怪的相对差异；攻击/防御个体差异按 ±12%（Boss ±8%）压缩。
-  - `python tools/check_format.py --base HEAD` 通过（本轮无 C++ 改动）。
-- **资源指纹**：CSV SHA-256 `D8F2ACD261A5FA1D3B5B835395D20174C4117B261470B16190F5CA20804FA15C`，340,737 字节。
-- **仍待实机验证**：
-  - 目标值基于角色平均成长与“+250 HP / +310 攻击 / +3 防御”强装备估算，实际配装与出战组合会造成偏差。
-  - 剧情特殊敌人（5 名 × 2～5 周目）仍保留原值，需要单独手工配置。
+  - 根目录 NG-01 CSV 迁为 `editable_assets/enemies/ngplus.csv`，成为唯一编辑源；只保留 `周目、敌人ID、HP、攻击、防御、智力、速度、经验、金币` 9 列。
+  - 表内共 548 行 = 4 周目 × 137 个普通/BOSS；剧情特殊敌人 5 名不入表，一周目仍由 `enemies.json` 提供。
+  - 补入讨董新增 BOSS `139`–`142`；公孙瓒、华雄、吕布、董卓按“张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术”的章节强度递进，HP/攻击/防御/速度位于张角与袁术对应周目的区间内；公孙瓒无施法，智力保持 0。
+  - `tools/combat_compiler.py` 新增 `ngplus.csv` 严格解析、`ngplus.json`（schema 1）生成与全量覆盖校验；拒绝周目 1、缺行、重复、未知/剧情特殊敌人、越界数值与非 ATB 档位速度。
+  - 新增 `tests/ngplus_tool_tests.py`，并同步 `complete_resource_tool_tests.py`、`battle_traits_tool_tests.py` 的资源清单与行数断言。
+- **验收结果**（2026-12-08）：
+  - `python tools/resource_build.py validate`：通过，4694 个资源。
+  - `cmake --build --preset windows-mingw --target tunshi_resources`：通过，4694 个资源，已生成 `build/windows-mingw/resources/ngplus.json`。
+  - `python -m unittest discover -s tests -p "*tool_tests.py" -v`：231 项通过，1 项因当前 Windows 无符号链接权限跳过。
+  - `python tools/check_format.py --base HEAD`：通过（本轮无 C++ 改动）。
+- **资源指纹**：
+  - `editable_assets/enemies/ngplus.csv` SHA-256 `FF7279F004FF78CB56B991DCC7CAEEF9B0C3FBE64E056D56FB87DA46934111C8`，19,539 字节。
+  - `build/windows-mingw/resources/ngplus.json` SHA-256 `3BDB5F3AB5D0793FAE3EA595E473399A1FF5A9AAE5298694D7388F4BCC4CBD17`，115,960 字节。
+- **仍待后续编号处理**：
+  - `NG-03`：周目字段进入存档、`WorldSession` 与存档槽预览。
+  - `NG-04`：战斗按周目装配敌人数值与 ATB，剧情特殊敌人继续使用基础值。
+  - `NG-05`：按编队经验池生成二至五周目经验/金币覆盖；当前 `ngplus.csv` 的经验/金币列为基础权重。
 - **仍生效的设计结论**：
   - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
   - 角色最大 HP = 成长基础 + 永久 `bonusHp` + 装备 HP。

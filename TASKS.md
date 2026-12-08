@@ -16,11 +16,11 @@
   - **依赖**：`EQ-01` 已完成；不改运行时循环/存档逻辑，本轮只修数值表。
   - **验收**：690 行 × 29 列不变；一周目逐行一致；剧情特殊数值未变；二周目起杂兵约 1.5～1.9 刀被杀、约 6 下倒，Boss 4 人队约 10 轮、约 5 下倒；速度按 180/210～330/360 档位设置；`python tools/check_format.py --base HEAD` 通过。
 
-- [ ] `NG-02` 多周目敌人表迁入资源并编译校验
+- [x] `NG-02` 多周目敌人表迁入资源并编译校验（2026-12-08 验收通过）
   - **问题**：NG-01 的数值表在仓库根目录，构建不读取，运行时拿不到二至五周目数值；表中还混有设计备注、经验与状态列，不能直接作为运行时契约。
-  - **方案**：把 `吞食天地III_NGplus敌人递推配置_初版.csv` 迁到 `editable_assets/enemies/ngplus.csv` 作为唯一编辑源；只保留运行时需要的列（周目、敌人ID、HP、攻击、防御、智力、速度，以及经验/金币投放列），二至五周目各一行；由 `tools/combat_compiler.py` 读取并生成 `ngplus.json`（schema 1），随资源包发布。校验：周目仅 2–5；每周期敌人 ID 唯一且覆盖全部普通/BOSS；剧情特殊不入表；数值 1–65535；速度落在已声明的 ATB 档位；一周目不得出现。
+  - **方案**：把 `吞食天地III_NGplus敌人递推配置_初版.csv` 迁到 `editable_assets/enemies/ngplus.csv` 作为唯一编辑源；只保留运行时需要的列（周目、敌人ID、HP、攻击、防御、智力、速度，以及经验/金币投放列），二至五周目各一行；由 `tools/combat_compiler.py` 读取并生成 `ngplus.json`（schema 1），随资源包发布。讨董四名 BOSS（公孙瓒、华雄、吕布、董卓）按“张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术”的章节强度递进，四项战斗数值均位于张角与袁术对应周目的区间内。校验：周目仅 2–5；每周期敌人 ID 唯一且覆盖全部普通/BOSS；剧情特殊不入表；数值 1–65535（无施法敌人的智力允许 0）；速度落在已声明的 ATB 档位；一周目不得出现。
   - **依赖**：NG-01 已完成；不改变 `enemies.json` 的一周目定义；不改运行时战斗。
-  - **验收**：`python tools/resource_build.py validate` 与资源构建通过；`ngplus.json` 行数 = 4 × 普通/BOSS 数；缺行、重复、越界、周目 1、剧情特殊行均被拒；工具测试通过；增量格式检查通过。
+  - **验收**：`python tools/resource_build.py validate` 与资源构建通过；`ngplus.json` 行数 = 4 × 普通/BOSS 数（548 行）；缺行、重复、越界、周目 1、剧情特殊行均被拒；讨董四名 BOSS 的 HP/攻击/防御/速度位于张角与袁术之间；工具测试通过；增量格式检查通过。
   - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`tools/resource_build.py`（如需）、`tests/*tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
 
 - [ ] `NG-03` 周目状态进入存档与世界会话
