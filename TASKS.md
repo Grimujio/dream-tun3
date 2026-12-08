@@ -8,11 +8,69 @@
 
 ### Batch：多周目
 
+目标：一周目内容保持不变；二至五周目按已重算的敌人表换数值，玩家继承成长与持有物，剧情/地图重置；通关结局后可选择进入下一周目或返回标题。
+
 - [x] `NG-01` 多周目敌人数值按目标轮次重算（2026-12-08 验收通过）
   - **问题**：现表二周目起杂兵防御增长快过玩家攻击，后期不可击杀；Boss HP 过高；敌方速度未缩放导致 ATB 行动比失衡。
   - **方案**：一周目与剧情特殊保持原值；二周目起按目标等级玩家 HP/攻击/防御反推。杂兵防御约 25% 玩家攻击、攻击约 6 下倒、编队 1～2 轮；Boss 防御约 45% 玩家攻击、HP 约 10 个玩家轮次、攻击约 5 下倒；速度按目标 ATB 周期设置，并压缩个体差异。
   - **依赖**：`EQ-01` 已完成；不改运行时循环/存档逻辑，本轮只修数值表。
   - **验收**：690 行 × 29 列不变；一周目逐行一致；剧情特殊数值未变；二周目起杂兵约 1.5～1.9 刀被杀、约 6 下倒，Boss 4 人队约 10 轮、约 5 下倒；速度按 180/210～330/360 档位设置；`python tools/check_format.py --base HEAD` 通过。
+
+- [ ] `NG-02` 多周目敌人表迁入资源并编译校验
+  - **问题**：NG-01 的数值表在仓库根目录，构建不读取，运行时拿不到二至五周目数值；表中还混有设计备注、经验与状态列，不能直接作为运行时契约。
+  - **方案**：把 `吞食天地III_NGplus敌人递推配置_初版.csv` 迁到 `editable_assets/enemies/ngplus.csv` 作为唯一编辑源；只保留运行时需要的列（周目、敌人ID、HP、攻击、防御、智力、速度，以及经验/金币投放列），二至五周目各一行；由 `tools/combat_compiler.py` 读取并生成 `ngplus.json`（schema 1），随资源包发布。校验：周目仅 2–5；每周期敌人 ID 唯一且覆盖全部普通/BOSS；剧情特殊不入表；数值 1–65535；速度落在已声明的 ATB 档位；一周目不得出现。
+  - **依赖**：NG-01 已完成；不改变 `enemies.json` 的一周目定义；不改运行时战斗。
+  - **验收**：`python tools/resource_build.py validate` 与资源构建通过；`ngplus.json` 行数 = 4 × 普通/BOSS 数；缺行、重复、越界、周目 1、剧情特殊行均被拒；工具测试通过；增量格式检查通过。
+  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`tools/resource_build.py`（如需）、`tests/*tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
+
+- [ ] `NG-03` 周目状态进入存档与世界会话
+  - **问题**：存档和 `WorldSession` 没有周目字段，读档后无法知道该用哪一档敌人数值，也无法在结局后推进周目。
+  - **方案**：`WorldSession` 增加 `playthrough`（1–5，默认 1），`newGame()` 固定为 1；`checkpoint()` 写入 `playthrough`，`restoreCheckpoint()` 缺省读 1、越界拒绝；`observe()` 暴露；`RecordPreview` 增加周目并随存档槽预览读取。存档版本升到 12，读侧仍接受 10–12，不写迁移层；旧档缺字段按 1 处理。
+  - **依赖**：NG-02 的 `ngplus.json` 已能提供 2–5 周目数据。
+  - **验收**：存/读 1、3、5 周目；旧档（无字段）读为 1；0/6 周目被拒；存档预览显示周目；`recordPreview` 调用方全部更新；存档隔离测试通过；增量格式检查通过。
+  - **改动白名单**：`include/tt/world/session.hpp`、`src/world/save.cpp`、`include/tt/world/save_slots.hpp`、`src/world/save_slots.cpp`、`include/tt/ui/field_state.hpp`、`src/world/observe.cpp`、`src/app/windows_application.hpp`、相关测试。
+
+- [ ] `NG-04` 战斗按周目装配敌人数值与 ATB
+  - **问题**：`prepareBattle` 只读 `enemies.json` 基础值；即使有周目表，HP/攻击/防御/速度也不会生效，ATB 周期仍按一周目速度。
+  - **方案**：`Content` 缓存 5 份不可变 `OriginalCombatCatalog`：1 周目为基础，2–5 周目在基础副本上套用 `ngplus.json` 的普通/BOSS 数值；剧情特殊保持基础值。`BattleSession` 在 `begin` 时按 `WorldSession::playthrough` 选择目录并交给 `OriginalBattle::rules`；`prepareBattle` 的 HP 与 `atbPeriod` 自然使用覆盖后的速度。困难模式的 `hard_hp_percent` 在周目 HP 之上继续生效，规则写入 README。
+  - **依赖**：NG-03 提供周目字段。
+  - **验收**：同一敌人 1/2/5 周目 HP/攻/防/速符合表；1 周目逐项等于基础；剧情特殊 2–5 周目不变；速度对应的 ATB 周期正确；困难 Boss HP = 周目 HP × `hard_hp_percent`；`beginPrepared` 校验使用同一目录；战斗定向测试通过；增量格式检查通过。
+  - **改动白名单**：`include/tt/core/content.hpp`、`src/core/content.cpp`、`src/content/combat_catalog.cpp`、`include/tt/battle/session.hpp`、`src/battle/session.cpp`、`src/rules/combat_setup.cpp`、`include/tt/rules/combat.hpp`、`include/tt/world/session.hpp`、`src/world/session.cpp`、相关测试。
+
+- [ ] `NG-05` 多周目经验与金币投放
+  - **问题**：敌人经验/金币仍是基础值；二周目目标等级 70–260，按原奖励无法升级，数值表的目标等级落不了地。
+  - **方案**：按 CSV 的 `经验参考目标等级`、`V13升下一级经验参考`、`单人每战目标经验`、`编队经验池目标` 定义 Stage/Formation 级奖励池；表内 `编队池 = 4 × 单人`，按 4 人队总池实现。先建立 encounter kind/formation → Stage 目标等级映射（表中暂无 Stage ID），再在 `ngplus.json` 增加每敌人经验/金币覆盖（经验按编队经验池在成员间按原始经验权重分配；金币优先新增 `生成金币` 列，未新增前按经验同倍率缩放并记录），由周目目录覆盖 `EnemyDefinition.xpReward/goldReward`。不改掉落、首胜、金币上限与升级公式。
+  - **依赖**：NG-04 的周目目录；Stage/Formation → 目标等级的映射需先补齐。
+  - **验收**：70/120/170/220/260 级标准 4 敌编队总经验约等于表内 `编队经验池目标`；4 名存活角色均分；金币不溢出；1 周目奖励不变；脚本化战斗与升级测试通过。
+  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/battle/runtime_outcome.cpp`（如需池化）、相关测试。
+
+- [ ] `NG-06` 结局后进入下一周目（继承与重置）
+  - **问题**：`Flow::Ending` 现在不接收确认，`WindowsApplication` 在 `finished()` 时按确认直接开全新一周目；没有继承、周目推进或返回标题的选择。
+  - **方案**：`WorldSession::startNextCycle()` 按 MVP 约定继承角色记录（等级/经验/永久属性/装备）、背包、金币、掉落进度，重置剧情变量/触发器、地图进度、建筑状态、战斗分支、场景与编队；恢复全员满 HP/MP，初始编队取 `events.start.members`，周目 +1（上限 5）。结局卡提供两项选择：“进入第 N 周目”与“返回标题”；确认后进入下一周目，取消返回标题；失败不推进周目。进入新周目后提示选择存档槽（或沿用当前槽），确保通关进度可保存。
+  - **依赖**：NG-03/NG-04；结局事件 `finale.json` 的 `ending_card` 之后不再追加剧情。
+  - **验收**：通关结局→确认→第 2 周目开局，等级/装备/背包/金币保留，剧情与地图重置，初始三人编队正确；取消返回标题；第 5 周目通关不再推进；失败不推进；存/读新周目正常；全流程路线测试通过。
+  - **改动白名单**：`include/tt/world/session.hpp`、`src/world/session.cpp`、`src/world/save.cpp`、`src/app/windows_application.hpp`、`src/world/world_composition.cpp`、`src/render/interface_*`（提示）、`src/story/event_actions.cpp`（如需新 op）、相关测试。
+
+- [ ] `NG-07` 剧情特殊敌人逐周目配置
+  - **问题**：NG-01 明确保留 5 名剧情特殊敌人的基础值；二至五周目若继续用基础值，会和同阶段普通/BOSS 的强度脱节。
+  - **方案**：在 `ngplus.csv` 增加剧情特殊区块（或独立表），按目标等级与 Boss 公式人工填写 5 名敌人 × 2–5 周目的 HP/攻/防/速；保留“无特性、免疫封锁/斩杀”的类别规则；运行时允许这些 ID 使用覆盖值，但不得改变类别与特性。
+  - **依赖**：NG-02 的表结构、NG-04 的覆盖管线。
+  - **验收**：5 × 4 行齐全且数值非零；剧情特殊敌人仍无特性、免疫规则不变；各周目战斗可用且败北分支不被破坏；校验与定向测试通过。
+  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、相关测试。
+
+- [ ] `NG-08` 周目显示、存档预览与说明
+  - **问题**：玩家看不到当前周目，存档槽也无法区分周目；结局选择缺少明确提示。
+  - **方案**：在存档/读档槽预览、世界菜单或标题显示“第 N 周目”；结局卡提示两项操作；README 补充多周目继承/重置规则、上限与困难模式叠加规则。使用现有字体与 320×224 布局，不新增按角色/敌人 ID 的特判。
+  - **依赖**：NG-03/NG-06。
+  - **验收**：3 个存档槽均能显示周目；结局提示在 320×224 下不溢出；读档/存档预览测试与展示截图通过；README 与 TASKS 状态同步。
+  - **改动白名单**：`src/render/interface_*`、`src/ui/*`、`src/app/*`、`README.md`、相关测试。
+
+- [ ] `NG-09` 多周目全流程验收与交付
+  - **问题**：单点测试不能证明“结局→下一周目→战斗→存档→再通关”的闭环。
+  - **方案**：增加路线级夹具：一周目结局→进入二周目→代表性战斗（普通/Boss/剧情特殊/困难）→中途存档读档→连续推进到五周目上限；核对敌人数值、经验/金币、ATB 与继承数据；更新 PROJECT_STATUS 与 README 的验证范围。
+  - **依赖**：NG-02–NG-08 全部完成。
+  - **验收**：定向 CTest、`tunshi_route --require-ending` 多周目路线、资源校验、增量格式检查全部通过；记录实际资源指纹与未执行范围。
+  - **改动白名单**：`tests/*`、`src/app/route.cpp`（如需）、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`。
 
 ### Batch：装备数值规则调整
 
@@ -66,4 +124,9 @@
 
 ## 待确认的数据决定
 
+- **多周目继承范围（NG-06 暂按此实现）**：继承角色等级/经验/永久属性/装备、背包、金币、掉落进度；重置剧情变量与触发器、地图进度、建筑状态、战斗分支、场景与编队。若希望每周目重新获得首胜奖励或重开宝箱，需要把“掉落进度”改为部分重置。
+- **周目入口（NG-06 暂按此实现）**：只允许从通关结局连续进入下一周目，不在标题直接选择周目；第 5 周目为上限。若需要标题自由选周目，另开任务扩展标题与存档预览。
+- **困难模式叠加（NG-04 暂按此实现）**：困难模式的 `hard_hp_percent` 在周目 Boss HP 之上继续生效；若实测二周目以上过难，再单独调整困难规则。
+- **多周目经验池（NG-05 暂按此实现）**：按 `编队经验池 = 4 × 单人每战目标经验` 计算标准 4 敌编队总池，池内按原始经验权重分配；金币优先新增 `生成金币` 列，未新增前按经验同倍率缩放。表内只有全局强度序号与目标等级、没有 Stage/Formation ID，NG-05 需要先定义 encounter kind/formation 到 Stage 目标等级的映射。
+- **剧情特殊敌人（NG-07）**：5 名敌人 × 2～5 周目需要人工给定 HP/攻/防/速；在填表前运行时继续使用基础值。
 - **场景序列与落物特效只在特定地图可用**：`scene_sequence`（装饰帧 76–84）和 `falling_effect`（帧 93–97）的图片只存在于个别地图的装饰库里（见 `graphics/scenery/manifest.json`），屏幕遮罩（帧 63–66）只在地图 4355 存在。剧情目前只在这些地图触发它们；要在别的地图使用，需要先给对应地图的装饰库补上图片，否则运行时会报 `Scenery sprite has no image on this map`。
