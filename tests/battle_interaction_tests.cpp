@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
+#include "tt/render/pixel_ops.hpp"
 #include "battle_menu_observation.hpp"
 #include "world_view_fixture.hpp"
 #include "inventory_fixture.hpp"
@@ -442,6 +443,51 @@ int main(int argc, char** argv) {
                 }.dump(2);
                 check(bool(capture), "Failed to record the representative skill effect");
             }
+        {
+            // 龙王's red hemisphere is solid on the normal half of the battle window
+            // flash; the other half is a full white field, not a transparent dome.
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false,
+                [](tt::PartyRoster& roster) {
+                    auto caster = roster.character(1);
+                    caster.tactics.fill(65);
+                    roster.replaceRecord(1, caster);
+                },
+                [](tt::BattlePrepared&) {});
+            const auto& battle = world->battle();
+            const auto targets = battle.rules.skillTargetPolicy(65).candidates(battle.state, 0);
+            check(!targets.empty() &&
+                      world->battleCommand({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, 65, targets.front() } }),
+                  "Summon scene fixture command rejected");
+            bool sawDome = false, sawBlink = false;
+            unsigned blinkRed = 0, blinkWhite = 0;
+            for(unsigned step = 0; step < 3000 && !battle.actionsCompleted; ++step) {
+                world->step(tt::InputActions{});
+                if(!battle.view.activeSkillEffect()) continue;
+                const bool windowOpen = battle.view.windowPosition() != 0;
+                const auto image = world->render();
+                unsigned red = 0, white = 0;
+                for(unsigned y = 0; y < 144; ++y)
+                    for(unsigned x = 32; x < 288; ++x) {
+                        const auto pixel = image[y * 320 + x];
+                        const auto r = (pixel >> 16) & 255, g = (pixel >> 8) & 255, b = pixel & 255;
+                        if(r > 180 && g < 40 && b < 40) ++red;
+                        if(pixel == 0xffffff) ++white;
+                    }
+                if(windowOpen && red > 3000) {
+                    sawDome = true;
+                } else if(sawDome && !windowOpen) {
+                    sawBlink = true;
+                    blinkRed = red;
+                    blinkWhite = white;
+                    break;
+                }
+            }
+            check(sawDome && sawBlink, "Summon scene did not alternate its foreground window");
+            check(blinkRed < 1500, "Window blink kept the solid summon dome visible");
+            check(blinkWhite > 144 * 256 / 2, "Window blink did not show the original white field");
+        }
         // Normal clocks and opponents: commands enter through held confirm only.
         // This is an isolated battle fixture, not a route or injected progress.
         const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 0 }, { "half_time", false } };

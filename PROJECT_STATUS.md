@@ -11,6 +11,11 @@
   - `cmake --build --preset windows-mingw --target tunshi_resources native_character_tests battle_traits_tests tunshi_game`：通过（4694 项资源）。
   - `ctest --preset windows-mingw -R "^native_character$"`：通过（含魏延 V3 1~5000 级与 99 级参考值校验）。
   - `ctest --preset windows-mingw -R "^battle_traits$"`：通过（含狂骨/奇谋规则与行动链战斗集成测试）。
+- **FIX-05 追加**（2026-12-08）：
+  - `src/render/battle_effect_instance.cpp` / `battle_view.cpp`：窗口闪烁每帧只推进一次，保留召唤 2× 演出；ATB 维持 1×/帧，不做补步。
+  - `src/render/battle_renderer.cpp`：窗口关闭帧把战斗区域填为纯白，红球只在正常帧显示。
+  - `tests/battle_interaction_tests.cpp`：新增龙王 65 白闪/红球/窗口交替回归。
+  - 验证：`battle_interaction`、`battle_session_domain`、`battle_traits`、`taodong_battle_trials` 通过；帧捕获确认白/正常/白与实心红球。
 - **仍生效的设计结论**：
   - 一周目顺序：张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术；后四名讨董 BOSS 的 HP/攻击/防御/智力/速度逐项递进。
   - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。

@@ -288,6 +288,12 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
             }
     }
     renderTransientVfx(pixels,priority);
+    if(!windowOpen) {
+        // The original battle interrupt fills the closed half of the window flash
+        // with a white field. It covers the background, actors and the scene layer.
+        for(unsigned y = 0; y < 144; ++y)
+            for(unsigned x = 0; x < 256; ++x) pixels[y * 320 + x + 32] = 0xffffff;
+    }
     if(enemyTraitFlash.ticks&&bannerKind!=1)
         renderTextBanner(pixels,1,enemyTraitFlash.glyphs.data(),enemyTraitFlash.count);
     if(battleShake.offsetY!=0){

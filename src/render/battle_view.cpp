@@ -799,6 +799,7 @@ void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned a
 void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
     signalCounts={};
     soundRequests.clear();
+    if(skillPlayback) skillPlayback->windowFlash.step();
     if(skillPlayback)skillPlayback->beforeActors(setup,raster);
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];
         if(standingTicks[slot]&&!--standingTicks[slot])pose(setup,slot,"idle");

@@ -84,7 +84,6 @@ void OriginalBattleView::EffectInstance::cancel() noexcept{
 
 void OriginalBattleView::EffectInstance::beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker){
     flickerEnabled=flicker;
-    windowFlash.step();
     paletteFlash.step(view.palette);
     paletteCycle.step(view.palette);
     if(summonActive())stepSummonPrelude(setup);
