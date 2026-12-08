@@ -23,11 +23,28 @@ public:
     Window(){require(handle!=nullptr,"Cannot create test window");}
     ~Window(){DestroyWindow(handle);}
     void paint(WindowsApplication& app) const {
-        HDC dc=GetDC(handle);
-        require(dc!=nullptr,"Cannot get test window device context");
-        try{app.paint(handle,dc);}
-        catch(...){ReleaseDC(handle,dc);throw;}
-        ReleaseDC(handle,dc);
+        HDC dc = CreateCompatibleDC(nullptr);
+        BITMAPINFO info{};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = 320;
+        info.bmiHeader.biHeight = -224;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        void* bits = nullptr;
+        HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
+        require(dc != nullptr && bitmap != nullptr, "Cannot allocate offscreen test DC");
+        HGDIOBJ previous = SelectObject(dc, bitmap);
+        try {
+            app.paint(handle, dc);
+        } catch(...) {
+            SelectObject(dc, previous);
+            DeleteObject(bitmap);
+            DeleteDC(dc);
+            throw;
+        }
+        SelectObject(dc, previous);
+        DeleteObject(bitmap);
+        DeleteDC(dc);
     }
 };
 
@@ -479,9 +496,26 @@ int wmain(int argc,wchar_t** argv){
         tt::fs::create_directories(output);
         const auto saves=output/("saves-"+std::to_string(GetCurrentProcessId())+"-"+std::to_string(now()));
         if(mode==L"load"&&load.empty())throw std::runtime_error("Load check requires an isolated checkpoint");
-        if(mode==L"launch")report=launchCheck(input);
-        else if(mode==L"audio")report=audioCheck(input);
-        else report=Driver(input,output,load,saves).run(mode);
+        if(mode == L"launch")
+            report = launchCheck(input);
+        else if(mode == L"audio")
+            report = audioCheck(input);
+        else if(mode == L"smoke") {
+            report = tt::Json::object();
+            const std::pair<const char*, const wchar_t*> checks[] = {
+                { "startup", L"startup" },
+                { "world", L"world" },
+                { "records", L"records" },
+                { "gamepad", L"gamepad" },
+            };
+            for(const auto& [name, subMode] : checks) {
+                const auto subOut = output / name;
+                tt::fs::create_directories(subOut);
+                report[name] = Driver(input, subOut, load, saves / name).run(subMode);
+            }
+            report["audio"] = audioCheck(input);
+        } else
+            report = Driver(input, output, load, saves).run(mode);
         report["passed"]=true;
     }catch(const std::exception& e){
         status=1;

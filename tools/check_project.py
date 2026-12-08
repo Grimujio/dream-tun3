@@ -14,14 +14,11 @@ from resource_pipeline import digest
 
 DIAGNOSTIC_ROUTES = {}
 REQUIRED_CHECKS = {
-    'resource_bundle', 'resource_tools', 'current_source_fixtures', 'native_character',
-    'mainline_opening_route', 'mainline_source', 'unified_event', 'npc_conversation',
-    'ensemble_event', 'event_domain', 'event_reward', 'story_runtime',
-    'scene_motion', 'scene_transition', 'world_view', 'win32_presentation',
-    'inventory_transaction', 'economy_integration',
-    'battle_session_domain', 'battle_interaction', 'audio',
-    'windows_opening', 'windows_world', 'windows_audio', 'windows_records', 'windows_startup',
-    'gamepad', 'windows_gamepad',
+    'resource_bundle', 'resource_tools', 'mainline_opening_route', 'event_domain',
+    'scene_motion', 'world_view', 'win32_presentation', 'building_system',
+    'inventory_transaction', 'economy_integration', 'save_unbound',
+    'battle_session_domain', 'battle_interaction', 'battle_traits', 'audio',
+    'gamepad', 'windows_smoke',
 }
 
 

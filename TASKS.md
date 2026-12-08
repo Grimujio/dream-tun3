@@ -122,6 +122,15 @@
   - **验收**：资源校验与资源构建通过；`battle_traits` 定向测试确认生产数值及 25% 回复结算；`resource_tools` 确认版本化设计基准与生产表一致；增量格式检查通过。
   - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`tests/battle_traits_tests.cpp`、`tests/battle_trait_design.py`、`tests/battle_traits_tool_tests.py`、`tests/fixtures/battle_traits/player_traits_16.csv`、`tests/fixtures/battle_traits/sources.json`、`TASKS.md`、`PROJECT_STATUS.md`。
 
+### Batch：测试减负与工程治理
+
+- [x] `TEST-01` 移除历史假资源夹具测试并合并 Windows 冒烟 CTest（2026-12-09 验收通过）
+  - **问题**：CTest 膨胀到 40 项（含每次重建 7 套假资源包的 `current_source_fixtures` 链条 10 项测试及 6 个独立进程 `windows_*` 冒烟），编译链接与执行成本高，且过期假夹具会在后续去魔数重构中制造大量无效维护成本。
+  - **方案**：移除 `current_source_fixtures` 及其 8 个下游假资源 C++ 测试、`character_resources_tests` 及对应过期 Python 夹具脚本；移除 `scene_reaction_tests.cpp` 的 16-bit 溢出回绕 MD 断言；将 6 个 `windows_*` CTest 合并为单个 `windows_smoke`（保留 `launch` 供 `check_project.py` 使用）；同步更新 `CMakeLists.txt` 与 `tools/check_project.py`。
+  - **依赖**：保留全部核心领域与契约测试（存档、战斗、剧情执行、经济/库存、建筑、路线、资源工具校验）。
+  - **验收**：`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、Python `*tool_tests.py` 与 `python tools/check_format.py --base HEAD` 全部通过。
+  - **改动白名单**：`CMakeLists.txt`、`tools/check_project.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+
 ## 工程债务
 
 - **全量格式化欠账**：`python tools/check_format.py --all` 仍会报告历史格式差异；提交前与 CI 只检查相对基准改动过的行。待单独任务按模块批量格式化并提交。

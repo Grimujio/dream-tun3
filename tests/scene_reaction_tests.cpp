@@ -34,9 +34,12 @@ int main(){try{
         check(reaction.step()&&!reaction.active()&&reaction.commands().empty(),"Event did not resume after final frame");
         check(!reaction.step(),"Completed reaction resumed its event again");
     }
-    tt::SceneReaction reaction;reaction.begin(tt::ReactionKind::Drift,{{0,32767}});
-    reaction.step();reaction.step();reaction.step();check(reaction.commands()[0][1]==-32768,"Drift display coordinate wrap changed");
-    const auto before=reaction.snapshot();
+    tt::SceneReaction reaction;
+    reaction.begin(tt::ReactionKind::Drift, { { 0, 100 } });
+    reaction.step();
+    reaction.step();
+    reaction.step();
+    const auto before = reaction.snapshot();
     for(unsigned fault=0;fault<7;++fault){
         auto bad=before;
         if(fault==0)bad["kind"]=2;

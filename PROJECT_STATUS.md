@@ -1,21 +1,10 @@
 # 当前状态
 
-- **状态**：`[DONE]` 魏延「奇谋」触发概率提升到 35%，「狂骨」按伤害回复比例提升到 25%，状态介绍与版本化设计基准已同步。
-- **当前任务**：无进行中任务。
-- **本轮改动**：
-  - `editable_assets/documents/json/battle_traits.json`：奇谋 `probability` 25→35，狂骨 `primary` 15→25，两项介绍同步更新。
-  - `tests/battle_traits_tests.cpp`：同步生产数值断言与狂骨 25% 回复结算。
-  - 版本化特性设计基准补入魏延两项特性，并更新来源摘要与特性总数断言。
-- **验收结果**（2026-12-09）：
-  - `python tools/resource_build.py validate`：通过（4694 resources）。
-  - `windows-mingw` 完整构建：通过。
-  - `battle_traits`：通过（1/1）。
-  - `resource_tools`：通过（1/1）。
-  - `python tools/check_format.py --base fafd751`：通过。
-  - 候选包已重新生成，候选资源中的奇谋 35%、狂骨 25% 及介绍已核对。
-- **交付指纹**：
-  - 构建源码：`8eee4089bbc1a8f7f91284d33a11ef0058f97aad`。
-  - 资源 `source_id`：`1556f1012c98fcb6fb6e58b09f2a666276687bc2ce579682ee8ec0329edf3cf0`。
-  - 资源 `content_id`：`9f4a26c3f30e9dbdeb61409a0d863a6127d8928278543ed4908adae3fb6a63dd`。
-- **未执行范围**：完整 CTest、五周目长路线与 `tools/check_project.py` 总检查未执行。
-- **候选包注意**：清理测试临时目录时误删了整个被忽略的 `build/`，随后已完成全量重建并重新生成标准候选包；原候选目录中未纳入版本管理的 `游戏介绍.txt`、`赞赏码.jpg`、`slot2.json` 无法自动恢复，当前候选包不包含这三项附加文件。
+- **状态**：`[DONE]` `TEST-01` 测试套件减负与 CTest 瘦身验收通过。
+- **最新完成任务**：`TEST-01` 移除 `current_source_fixtures` 链条 10 项历史假资源测试及过期 Python 夹具（共删除 21 个文件），移除 `scene_reaction_tests.cpp` 的 16-bit 回绕残留断言，将 6 个独立 `windows_*` CTest 合并为单一 `windows_smoke`（使用离屏内存 DC 避免锁屏/无头桌面 `BitBlt` 失败），并同步更新 `CMakeLists.txt` 与 `tools/check_project.py`。
+- **最新验证范围与结果**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`：通过（0 告警）。
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`：26/26 全通过（含 `resource_tools` 全部 Python 工具测试与 `windows_smoke`）。
+  - `python tools/check_format.py --base HEAD`：通过。
+- **未执行范围**：完整交付包总检查（`tools/check_project.py`）与五周目长路线留待正式交付阶段执行。
+- **阻断项**：无。
