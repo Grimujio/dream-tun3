@@ -1,26 +1,23 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-05` 多周目经验与金币投放已完成。
-- **当前任务**：无进行中任务；下一个编号为 `NG-06` 结局后进入下一周目。
+- **状态**：`[DONE]` `NG-06` 结局后进入下一周目已完成。
+- **当前任务**：无进行中任务；下一个编号为 `NG-07` 剧情特殊敌人逐周目配置。
 - **本轮改动**：
-  - `ngplus.csv` 增加 `目标等级`、`编队经验池`；`经验` 改为每名敌人的目标份额，`金币` 按基础金币 × 经验倍率生成；`ngplus.json` 升至 schema 2。
-  - `prepareBattle` 按编队内最高目标等级的池分配经验，池内按原始经验权重；单人 BOSS 领取完整池。金币池按同一倍率生成后按基础金币权重分配。
-  - 讨董四名 BOSS 的经验档位：公孙瓒、华雄使用张角档；吕布、董卓使用袁术档；剧情特殊敌人继续使用基础奖励。
-  - 战斗金币累计与 `BattleSession::settle` 扩到 64 位，世界结算仍封顶 9,999,999。
-  - `README.md` 补充多周目经验池与金币生成规则。
+  - `WorldSession` 新增 `canStartNextCycle()` 与 `startNextCycle()`；仅结局且周目 <5 可推进。
+  - 继承角色等级/经验/永久属性/装备、背包、金币与掉落进度；重置剧情、地图、建筑、战斗分支、场景与编队；全员满 HP/MP，初始编队取 `events.start.members`。
+  - 窗口层结局确认进入下一周目，取消返回标题；第五周目与失败不推进；新周目开场结束后自动打开存档槽。
+  - `README.md` 补充多周目继承/重置与结局操作说明。
 - **验收结果**（2026-12-08）：
-  - `battle_session_domain`：通过；覆盖 4 敌编队完整经验池、4 名存活角色均分、单人 BOSS 完整池、金币超过 65535 仍正确结算、一周目奖励不变。
-  - `battle_traits`、`battle_interaction`、`economy_integration`、`inventory_transaction`、`event_domain`、`equipment_effect`、`taodong_battle_trials`、`save_unbound`：全部通过。
-  - `ngplus_tool_tests`（16 项）、`complete_resource_tool_tests`（16 项）、`resource_pipeline_tool_tests`（9 项）、`battle_traits_tool_tests`（30 项）：全部通过。
-  - `python tools/resource_build.py validate`：通过（4694 项资源）。
+  - `event_domain`：通过；覆盖结局→第 2 周目继承、剧情/地图重置、初始编队、第五周目上限与失败不推进。
+  - `save_unbound`、`campaign`、`party_save`、`scene_transition`、`current_source_fixtures`：通过。
+  - `windows_world`、`windows_records`、`windows_startup`：通过。
   - 完整 `windows-mingw` 构建：通过。
-  - `python tools/check_format.py --base HEAD`：PASS（10 个 C++ 文件）。
+  - `python tools/check_format.py --base HEAD`：PASS（4 个 C++ 文件）。
 - **资源指纹**：
   - `editable_assets/enemies/enemies.json` SHA-256 `9B154A04154F74DB6F24E2132D6663504F2C293D654C6C4FC4225529AC26145B`。
   - `editable_assets/enemies/ngplus.csv` SHA-256 `2463E52BBEAED544F85E1E979D3B204110FA91D64ED76D3EDD2FDCDC5A0BBA15`。
   - `build/windows-mingw/resources/ngplus.json` SHA-256 `7C23F27F275C4E3C24A82D1A7B565E1A424002E5E0E155901F265B50A9A19D8E`。
 - **仍待后续编号处理**：
-  - `NG-06`：结局后进入下一周目并处理继承与重置。
   - `NG-07`：5 名剧情特殊敌人的 2–5 周目人工配置。
   - `NG-08`：周目显示、存档预览文案与完整说明。
   - `NG-09`：一至五周目全流程、存读档与困难模式闭环验收。

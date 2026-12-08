@@ -33,12 +33,15 @@ class WorldSession {
     enum class Flow { Field, Dialogue, Interaction, Battle, Narration, Credits, Ending, WorldMap, Defeat };
 
 public:
+    static constexpr unsigned maximumPlaythrough = 5;
     explicit WorldSession(const Content& content);
     WorldSession(const WorldSession&) = delete;
     WorldSession& operator=(const WorldSession&) = delete;
     WorldSession(WorldSession&&) = delete;
     WorldSession& operator=(WorldSession&&) = delete;
     void newGame();
+    bool canStartNextCycle() const { return ending() && playthroughValue < maximumPlaythrough; }
+    void startNextCycle();
     bool canSave() const;
     Json checkpoint() const;
     void saveFile(const fs::path& file) const;

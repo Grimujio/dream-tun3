@@ -20,6 +20,8 @@ struct EventScenarioObservation {
 
 namespace {
 using namespace tt;
+void check(bool ok, const char* text);
+template <class Action> void rejects(Action action);
 struct EventFixture {
     static const SceneActor& leader(const WorldSession& world){return world.sceneActors().actor("party/"+std::to_string(world.party().activeMembers().front()));}
     static void message(WorldSession& world){action(world,{{"op","message"},{"dialogue","fixture.message"}});}
@@ -115,6 +117,11 @@ struct EventFixture {
                 ", recordHp="+std::to_string(w.party().character(2).hp)+
                 ", phase="+std::to_string(unsigned(battle.phase))+
                 ", outcome="+std::to_string(unsigned(battle.outcome)));
+        if(gameOver) {
+            const auto cycle = w.playthrough();
+            rejects([&] { w.startNextCycle(); });
+            check(w.playthrough() == cycle, "Defeat advanced the playthrough");
+        }
     }
     static void dialoguePacing(const Content& content){
         for(bool scripted:{false,true}){
@@ -365,6 +372,62 @@ struct EventFixture {
     static Json variables(const WorldSession& w){return w.storyProgress().encode().at("state");}
     static unsigned quantity(const WorldSession& w,unsigned item){return test::inventoryQuantity(w,item);}
     static void fixtureMembers(WorldSession& w){auto party=w.party();party.recruit(2);w.commitParty(party.snapshot());}
+    static void nextPlaythrough(const Content& content) {
+        auto session = test::stableNewGameSession(content);
+        auto& world = *session;
+        auto party = world.party();
+        for(CharacterId id : { 2u, 3u }) party.recruit(id);
+        const auto equipment = party.characterAtLevel(2, 77).equipment;
+        for(CharacterId id : { 1u, 2u, 3u }) {
+            auto record = party.characterAtLevel(id, 77);
+            record.bonusHp = 111;
+            record.bonusMp = 22;
+            record.equipment = equipment;
+            record.hp = 1;
+            record.mp = 0;
+            party.replaceRecord(id, record);
+        }
+        world.commitParty(party.snapshot());
+        const auto stock = world.merchantStock("shop_000");
+        check(!stock.empty(), "Merchant fixture has no stock");
+        const auto item = stock.front();
+        check(world.buyFromMerchant("shop_000", item, 1) == InventoryResult::Success,
+              "Could not place a carried inventory item");
+        const auto gold = world.observe().at("gold").get<uint64_t>();
+        const auto itemCount = test::inventoryQuantity(world, item);
+        action(world, { { "op", "ending_card" } });
+        check(world.ending() && world.canStartNextCycle(), "Ending did not allow the next playthrough");
+        world.startNextCycle();
+        check(world.playthrough() == 2 && !world.ending(), "Next playthrough did not advance");
+        for(unsigned frame = 0; frame < 8000 && !world.canSave(); ++frame)
+            world.step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
+        check(world.canSave(), "Next playthrough did not reach a stable field");
+        check(world.observe().at("gold").get<uint64_t>() == gold, "Gold was not inherited");
+        check(test::inventoryQuantity(world, item) == itemCount, "Inventory was not inherited");
+        const auto& start = content.storyEvents().at("start");
+        PartyFormation expected(world.party().formationCapacity(), 0);
+        for(size_t seat = 0; seat < start.at("members").size(); ++seat)
+            expected[seat] = start.at("members").at(seat).get<CharacterId>();
+        check(world.party().snapshot().formation == expected, "Initial formation was not restored");
+        for(const auto id : expected) {
+            if(!id) continue;
+            const auto& record = world.party().character(id);
+            check(record.level == 77 && record.bonusHp == 111 && record.bonusMp == 22 && record.equipment == equipment,
+                  "Character growth or equipment was not inherited");
+            check(record.hp == record.maxHp && record.mp == record.maxMp, "Next playthrough did not restore HP/MP");
+        }
+        auto fresh = test::stableNewGameSession(content);
+        check(world.observe().at("map") == fresh->observe().at("map"), "Map was not reset");
+        check(world.storyProgress().encode() == fresh->storyProgress().encode(), "Campaign state was not reset");
+        auto checkpoint = world.checkpoint();
+        checkpoint["playthrough"] = 5;
+        auto capped = WorldSession::fromCheckpoint(content, checkpoint);
+        action(*capped, { { "op", "ending_card" } });
+        check(capped->ending() && !capped->canStartNextCycle(), "Fifth playthrough still offered another cycle");
+        rejects([&] { capped->startNextCycle(); });
+        auto normal = test::stableNewGameSession(content);
+        rejects([&] { normal->startNextCycle(); });
+    }
     static Json visibleNpcs(const WorldSession& w){
         Json names=Json::array();
         for(const auto& actor:w.sceneActors().snapshot().actors)
@@ -603,6 +666,7 @@ int main(int argc,char** argv){try{
     Access::action(*world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Observation::narration(*world)&&!Access::ready(*world),"Narration did not hold its event");
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","credits"}});check(Observation::credits(*world)&&!Access::ready(*world),"Credits did not hold its event");
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","ending_card"}});check(world->finished()&&Observation::credits(*world)&&!world->canSave(),"Ending action did not enter its terminal state");
+    Access::nextPlaythrough(content);
     world=tt::test::stableNewGameSession(content);world->step(tt::InputAction::Menu);
     auto recordTap=[&](tt::InputAction key){world->step(tt::InputActions{});world->step(key);};
     for(unsigned i=0;i<8;++i)recordTap(tt::InputAction::South);

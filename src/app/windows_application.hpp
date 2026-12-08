@@ -36,6 +36,7 @@ class WindowsApplication {
     std::future<std::unique_ptr<tt::WorldSession>> preparedWorld;
     std::future<std::unique_ptr<tt::WorldSession>> pendingLoad;
     bool loadBlackPresented=false;
+    bool pendingCycleSave = false;
     std::future<std::array<tt::RecordPreview,3>> preparedPreviews;
     std::array<tt::RecordPreview,3> recordPreviews{};
     uint64_t previewRevision=0,previewReadRevision=0;
@@ -68,8 +69,31 @@ class WindowsApplication {
                 title.resetAttract();
             return;
         }
-        if(action == KeyAction::Restart || (world->finished() && action == KeyAction::Confirm)) {
+        if(action == KeyAction::Restart) {
             start();
+            return;
+        }
+        if(world->ending()) {
+            if(action == KeyAction::Confirm) {
+                if(world->canStartNextCycle()) {
+                    world->startNextCycle();
+                    pendingCycleSave = true;
+                    suppressConfirm = true;
+                    pacer.reset();
+                    audio.stop();
+                    pending.clear();
+                } else
+                    returnToTitle();
+            } else if(action == KeyAction::Cancel)
+                returnToTitle();
+            return;
+        }
+        if(world->finished() && action == KeyAction::Confirm) {
+            start();
+            return;
+        }
+        if(world->finished() && action == KeyAction::Cancel) {
+            returnToTitle();
             return;
         }
         if(world->canSave()) {
@@ -120,7 +144,11 @@ class WindowsApplication {
         auto candidate=preparedWorld.get();const bool records=*requestedStart;
         candidate->setBattleDifficulty(difficulty);
         if(records){candidate->openLoadRecords();candidate->setRecordPreviews(recordPreviews);}
-        audio.stop();pending.clear();world=std::move(candidate);recordsFromTitle=records;
+        audio.stop();
+        pending.clear();
+        world = std::move(candidate);
+        recordsFromTitle = records;
+        pendingCycleSave = false;
         requestedStart.reset();suppressConfirm=true;pacer.reset();
     }
     void start(bool records=false){
@@ -129,12 +157,23 @@ class WindowsApplication {
         completeStart();
     }
     void returnToTitle(){
-        world.reset();recordsFromTitle=false;title.showMenu(1);suppressConfirm=true;audio.stop();pending={tt::MusicId::Title};
+        world.reset();
+        recordsFromTitle = false;
+        pendingCycleSave = false;
+        title.showMenu(1);
+        suppressConfirm = true;
+        audio.stop();
+        pending = { tt::MusicId::Title };
         haveRecordPreviews=false;
         prepareStart();
     }
     void stepWorld(tt::InputActions held){
         world->step(held);
+        if(pendingCycleSave && world->canSave()) {
+            pendingCycleSave = false;
+            world->openRecords(tt::RecordAction::Save);
+            recordIO();
+        }
         if(recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::Root)returnToTitle();
         recordIO();
         collect();
@@ -161,7 +200,13 @@ class WindowsApplication {
         try{
             auto next=pendingLoad.get();
             next->setBattleDifficulty(difficulty);
-            audio.stop();pending.clear();world=std::move(next);recordsFromTitle=false;suppressConfirm=true;pacer.reset();
+            audio.stop();
+            pending.clear();
+            world = std::move(next);
+            recordsFromTitle = false;
+            pendingCycleSave = false;
+            suppressConfirm = true;
+            pacer.reset();
             world->recordFeedback(true,"已读取");collect();
             if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
         }catch(const tt::SaveError& e){

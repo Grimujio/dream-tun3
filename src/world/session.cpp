@@ -151,6 +151,36 @@ void WorldSession::newGame() {
     startEvent(eventEntrance(mapId, start.at("event")));
     eventReady = false;
 }
+void WorldSession::startNextCycle() {
+    if(!canStartNextCycle()) throw std::runtime_error("The next playthrough is unavailable");
+    const auto carriedParty = roster.encode();
+    const auto carriedBag = inventory.snapshot();
+    const auto carriedLoot = lootProgress.encode();
+    const auto carriedGold = gold;
+    const auto nextPlaythrough = playthroughValue + 1;
+    newGame();
+    PartyRoster carriedRoster(rules, roster.formationCapacity());
+    carriedRoster.decode(carriedParty);
+    auto snapshot = roster.snapshot();
+    for(const auto& entry : carriedRoster.snapshot().records) snapshot.records[entry.first] = entry.second;
+    for(auto& entry : snapshot.records) {
+        auto& record = entry.second;
+        record.hp = record.maxHp;
+        record.mp = record.maxMp;
+        record.recoveryQueue = record.recoveryCarry = record.recoveryMeter = 0;
+    }
+    PartyFormation formation(roster.formationCapacity(), 0);
+    const auto& members = events.at("start").at("members");
+    for(size_t seat = 0; seat < members.size(); ++seat) formation[seat] = members.at(seat).get<CharacterId>();
+    snapshot.formation = std::move(formation);
+    snapshot.rear.clear();
+    roster.restore(std::move(snapshot));
+    inventory.restore(carriedBag);
+    lootProgress.restore(carriedLoot, inventory);
+    gold = carriedGold;
+    playthroughValue = nextPlaythrough;
+    applyProgress();
+}
 void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualId, campaign, terrain.valid()); }
 
 MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual, const Campaign& progress,
