@@ -1,12 +1,12 @@
 {
     "schema_version": 2,
-    "commit": "03313b8a683a7b8e1e8bf04cb7b141fd4a932e2b",
-    "indexed_at": "2026-12-08T04:58:22Z",
+    "commit": "40e967bb53f60c6453e0bd46482c43d1165c59ee",
+    "indexed_at": "2026-12-08T05:01:46Z",
     "project": "dream_tun3",
     "nodes": 7775,
-    "edges": 38033,
+    "edges": 38030,
     "original_size": 20840448,
-    "compressed_size": 4134749,
+    "compressed_size": 4134169,
     "compression_level": 9,
     "reconcile_basis": "git-clean-head"
 }
