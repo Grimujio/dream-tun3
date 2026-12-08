@@ -1,37 +1,21 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` 正在修复虎牢关三英镜头外待命与同时入场。
-- **当前任务**：`FIX-01` 虎牢关三英镜头外待命与同时入场。
-- **锁定修改白名单**：
-  - `TASKS.md`
-  - `PROJECT_STATUS.md`
-  - `editable_assets/story/chapters/taodong.json`
-  - `tests/bowang_party_tests.cpp`
-- **本轮预期改动**：
-  - 公孙瓒开战前把刘备、关羽、张飞作为三个独立剧情 Actor 投放到镜头外。
-  - 由剧情领队接管正式队伍后隐藏正式队伍，避免交接闪现与剧情 Actor 继承 Hidden。
-  - 公孙瓒败退后用一个正交移动批次让三人同时入场。
-  - 增加正式接口回归，逐帧确认前段无正式队伍呈现、三名剧情 Actor 可见且不重叠。
-  - 吕布战败后的开门、撤退、对白与收场不改。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target bowang_party_tests`
-  - `build/windows-mingw/bowang_party_tests.exe build/windows-mingw/resources`
-  - `python tools/check_format.py --base HEAD`
-- **阻断**：无。
-- **上一轮最新验证**（2026-12-08，`ENG-08` 及上一批次全量收口）：
+- **状态**：`[DONE]` 虎牢关三英镜头外待命与同时入场已完成并验收。
+- **当前任务**：无进行中任务；`FIX-01` 已收口，下一编号为 `FIX-02` 幽州城建筑前景遮罩。
+- **本轮验收（2026-12-08，`FIX-01`）**：
   - `python tools/resource_build.py validate`：通过（4693 资源）。
-  - `windows-mingw` 预设全量构建：全部目标编译链接通过（`-Wall -Wextra -Wpedantic -Werror` 零告警）；规则与分层依赖检查通过（23/39 文件）。
-  - `taodong_battle_trials`（含主线袁术 kind 10 场景 100 种子）与 `battle_interaction`（含新增记仇反击期间 ATB 就绪覆盖）：2/2 通过。
-  - 全量 CTest（`ctest --preset windows-mingw`）：57 项中 55 项通过（含全部 6 项路线测试、`bowang_party`、`building_system`、`building_compiler_tool`、`resource_tools` 等）；仅 `windows_world` 与 `windows_records` 因当前后台非交互桌面的 Win32 GDI `BitBlt`（`Cannot present completed frame`）环境失败。
-  - 增量格式检查（`python tools/check_format.py --base HEAD`）：通过（4/4 文件）。
-  - **未执行范围**：未在交互桌面下复测 `windows_world`/`windows_records`；未跑发布候选总检查与 `windows-clang-asan`（本机无 `clang++`）。
+  - `windows-mingw` 目标 `tunshi_resources`：通过（资源已是最新）。
+  - `windows-mingw` 目标 `bowang_party_tests`：编译链接通过，规则与分层依赖检查通过（23/39 文件）。
+  - `build/windows-mingw/bowang_party_tests.exe build/windows-mingw/resources`：PASS（13907 帧）。
+  - 增量格式检查 `python tools/check_format.py --base 106df71^`：PASS（1 个文件）。
+  - **未执行范围**：未重跑全量 CTest 与发布候选检查；本轮为定向验收。
+- **阻断**：无。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`c1cd99236ca0def49b7a4aeabb5cfdd4d4165d4f02ec44067715b2cecf219069`
-  - `source_id`：`581b46520db60543023006384fd64e822f0a60e078e1336095ef3968b8f7c36c`
+  - `content_id`：`0f68d9860c73db91ed5d039f36e90d300839317168f0074a023781577320df2a`
+  - `source_id`：`4c8c3a99841f1535dddf23083a9d0ee0bde6949cfb070350f8276f75292149d2`
 - **仍生效的设计结论**：
   - 自定义场景（`0x7000–0x700D`）的建筑原型、表现与实例分别由 `editable_assets/buildings/{prototypes,visuals,instances}.json` 声明；构建期由 `tools/building_compiler.py` 合成静态瓦片与碰撞、校验 NPC 槽位与漫游区合法性并拦截双轨冲突，输出只读 `buildings.json`。
   - 运行时由内容层 `BuildingCatalog` 只读共享静态定义，世界层 `BuildingSystem` 独立持有门/城门稳定态与过渡态并唯一派生碰撞、触发器、门扇画面、进屋门覆盖特效与音效；存档仅序列化非默认稳定动态状态，过渡中禁止存档。
   - 派生行动执行期间通过 `chooseEnemyAction(..., blockedSlot)` 与敌方 ATB 行动选择互斥，避免记仇反击等派生动作被新选动作覆盖。
   - 新增/修改剧情、地图与演出须遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
+  - 虎牢关前段：刘备/关羽/张飞以独立剧情 Actor 在镜头外（y=352，x=160/128/192）待命；剧情领队先接管正式队伍，再由 `set_hidden_party` 隐藏正式队伍；公孙瓒败退后三人以同一正交移动批次同时入场至 (160/128/192, 256)，解除隐藏时由剧情角色占位，避免正式队伍闪现与同格重叠。
