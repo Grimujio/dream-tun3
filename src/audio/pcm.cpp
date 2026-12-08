@@ -9,8 +9,8 @@ OriginalPcm::OriginalPcm(const ResourceBundle& resources){
     try{
         const auto& metadata=resources.json(name);
         const auto& samples=metadata.at("samples");
-        if(metadata.at("schema")!=2||metadata.at("z80_clock")!=3579545
-           ||!samples.is_array()||samples.empty()||samples.size()>127)
+        if(metadata.at("schema") != 2 || metadata.at("z80_clock") != 3579545 || !samples.is_array() ||
+           samples.empty() || samples.size() > 127)
             throw std::runtime_error("Invalid PCM declaration");
         clips.reserve(samples.size());
         for(const auto& entry:samples){

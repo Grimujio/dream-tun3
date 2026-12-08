@@ -46,8 +46,8 @@ struct OriginalAudio::Impl {
         try{
             const auto& manifest=resources.json(source);
             const auto& rows=manifest.at("tracks");
-            if(manifest.at("schema")!=2||manifest.at("frame_rate")!=60
-               ||manifest.at("fm_clock")!=7670454||!rows.is_array()||rows.empty())
+            if(manifest.at("schema") != 2 || manifest.at("frame_rate") != 60 || manifest.at("fm_clock") != 7670454 ||
+               !rows.is_array() || rows.empty())
                 throw std::runtime_error("Invalid music catalog");
             for(const auto& row:rows){
                 const auto id=readMusicId(row.at("command"));
@@ -60,8 +60,7 @@ struct OriginalAudio::Impl {
             if(!manifest.contains("pcm_parameters"))return;
             source=audioResource(manifest.at("pcm_parameters"));
             const auto& parameters=resources.json(source);
-            if(parameters.at("schema")!=2||parameters.at("frame_rate")!=60
-               ||!parameters.at("tracks").is_array())
+            if(parameters.at("schema") != 2 || parameters.at("frame_rate") != 60 || !parameters.at("tracks").is_array())
                 throw std::runtime_error("Invalid PCM parameter catalog");
             std::set<MusicId> seen;
             for(const auto& row:parameters.at("tracks")){
@@ -102,8 +101,8 @@ struct OriginalAudio::Impl {
             const auto& track=found->second;
             const auto& data=resources.json(track.resource);
             Score parsed;
-            if(data.at("schema")!=3||data.at("command")!=unsigned(id)
-               ||data.at("frames")!=track.frames||data.at("loop_frame")!=track.loop)
+            if(data.at("schema") != 3 || data.at("command") != unsigned(id) || data.at("frames") != track.frames ||
+               data.at("loop_frame") != track.loop)
                 throw ResourceError(track.resource+": score does not match the music catalog");
             parsed.frames=track.frames;parsed.parameters=track.parameters;
             if(!data.at("register_writes").is_array()||data.at("register_writes").size()>200000)
