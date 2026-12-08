@@ -1,8 +1,26 @@
 # 当前状态
 
-- **状态**：`[DONE]` 当前批次全部任务（`ARCH-01`、`TD-08`、`TD-09`、`ENG-08`）已完成验收并提交，工作区洁净。
+- **状态**：`[IN_PROGRESS]` 正在修复虎牢关三英镜头外待命与同时入场。
+- **当前任务**：`FIX-01` 虎牢关三英镜头外待命与同时入场。
+- **锁定修改白名单**：
+  - `TASKS.md`
+  - `PROJECT_STATUS.md`
+  - `editable_assets/story/chapters/taodong.json`
+  - `tests/bowang_party_tests.cpp`
+- **本轮预期改动**：
+  - 公孙瓒开战前把刘备、关羽、张飞作为三个独立剧情 Actor 投放到镜头外。
+  - 由剧情领队接管正式队伍后隐藏正式队伍，避免交接闪现与剧情 Actor 继承 Hidden。
+  - 公孙瓒败退后用一个正交移动批次让三人同时入场。
+  - 增加正式接口回归，逐帧确认前段无正式队伍呈现、三名剧情 Actor 可见且不重叠。
+  - 吕布战败后的开门、撤退、对白与收场不改。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target bowang_party_tests`
+  - `build/windows-mingw/bowang_party_tests.exe build/windows-mingw/resources`
+  - `python tools/check_format.py --base HEAD`
 - **阻断**：无。
-- **最新验证**（2026-12-08，`ENG-08` 及本批次全量收口）：
+- **上一轮最新验证**（2026-12-08，`ENG-08` 及上一批次全量收口）：
   - `python tools/resource_build.py validate`：通过（4693 资源）。
   - `windows-mingw` 预设全量构建：全部目标编译链接通过（`-Wall -Wextra -Wpedantic -Werror` 零告警）；规则与分层依赖检查通过（23/39 文件）。
   - `taodong_battle_trials`（含主线袁术 kind 10 场景 100 种子）与 `battle_interaction`（含新增记仇反击期间 ATB 就绪覆盖）：2/2 通过。
@@ -10,8 +28,8 @@
   - 增量格式检查（`python tools/check_format.py --base HEAD`）：通过（4/4 文件）。
   - **未执行范围**：未在交互桌面下复测 `windows_world`/`windows_records`；未跑发布候选总检查与 `windows-clang-asan`（本机无 `clang++`）。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`83079f816bd7b4c1587aa64d957109e01e3bfcf2e51e0881f43fbf0c7e37d5b9`
-  - `source_id`：`71b10698ff9af68fc134f3eab6966de3c2f33d422201bd20dc593fbaab728e50`
+  - `content_id`：`c1cd99236ca0def49b7a4aeabb5cfdd4d4165d4f02ec44067715b2cecf219069`
+  - `source_id`：`581b46520db60543023006384fd64e822f0a60e078e1336095ef3968b8f7c36c`
 - **仍生效的设计结论**：
   - 自定义场景（`0x7000–0x700D`）的建筑原型、表现与实例分别由 `editable_assets/buildings/{prototypes,visuals,instances}.json` 声明；构建期由 `tools/building_compiler.py` 合成静态瓦片与碰撞、校验 NPC 槽位与漫游区合法性并拦截双轨冲突，输出只读 `buildings.json`。
   - 运行时由内容层 `BuildingCatalog` 只读共享静态定义，世界层 `BuildingSystem` 独立持有门/城门稳定态与过渡态并唯一派生碰撞、触发器、门扇画面、进屋门覆盖特效与音效；存档仅序列化非默认稳定动态状态，过渡中禁止存档。
