@@ -92,6 +92,30 @@ class EconomyCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'non-weapon must have hit_rate=0 and critical_rate=0'):
             self.compile(self.valid, items_override=bad_armor)
 
+    def test_full_restore_replaces_the_999_sentinel(self):
+        base_items = json.loads((ROOT / 'editable_assets/items/items.json').read_text(encoding='utf-8'))
+        by_id = {row['id']: row for row in base_items['items']}
+        self.assertEqual(by_id[4]['use'], {'kind': 'restore', 'full_hp': True, 'all_targets': False, 'battle': True})
+        self.assertEqual(by_id[8]['use'], {'kind': 'restore', 'full_mp': True, 'all_targets': False, 'battle': True})
+        self.assertEqual(by_id[11]['use'], {'kind': 'restore', 'full_hp': True, 'full_mp': True,
+                                           'all_targets': False, 'battle': True})
+        for field in ('hp', 'mp'):
+            broken = copy.deepcopy(base_items)
+            next(row for row in broken['items'] if row['id'] == 4)['use'][field] = 999
+            with self.assertRaisesRegex(ValueError, '999 is not a restoration amount'):
+                self.compile(self.valid, items_override=broken)
+        broken = copy.deepcopy(base_items)
+        next(row for row in broken['items'] if row['id'] == 4)['use']['hp'] = 100
+        with self.assertRaisesRegex(ValueError, 'mutually exclusive'):
+            self.compile(self.valid, items_override=broken)
+        broken = copy.deepcopy(base_items)
+        next(row for row in broken['items'] if row['id'] == 4)['use']['full_hp'] = 1
+        with self.assertRaisesRegex(ValueError, 'full_hp and full_mp must be booleans'):
+            self.compile(self.valid, items_override=broken)
+        compiled = {row['id']: row for row in json.loads(self.compile(self.valid)['items.json'])['items']}
+        self.assertEqual(compiled[4]['use']['full_hp'], True)
+        self.assertEqual(compiled[11]['use']['full_mp'], True)
+
     def test_rejects_unknown_items_counts_duplicates_and_money(self):
         for field, value in [('gold', -1), ('gold', 10000000), ('gold', True)]:
             data = copy.deepcopy(self.valid); data['recipes'][0][field] = value

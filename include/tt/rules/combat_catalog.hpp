@@ -60,6 +60,7 @@ struct EquipmentBattleDefinition {
 struct BattleItemDefinition {
     BattleItemOperation operation=BattleItemOperation::Unavailable;
     unsigned amount=0,skill=0;
+    bool fullHp = false, fullMp = false;
     TargetPolicy targets;
 };
 struct FormationMember {unsigned enemy=0,x=0,y=0;};

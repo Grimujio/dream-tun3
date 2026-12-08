@@ -389,6 +389,32 @@ void recoveryModifiers(const tt::Content& content){
     check(plainBag.quantity(1)==2&&boostedBag.quantity(1)==2,"Battle item healing consumed the wrong item count");
 }
 
+void fullRestoreItem(const tt::Content& content) {
+    // A full restore states the intent instead of the old 999 cap: the target
+    // reaches its own ceiling even when that ceiling is above 999.
+    Harness fixture(content, false);
+    auto hero = fixture.character();
+    check(hero.maxHp > 999, "Full restore fixture needs an HP ceiling above the old 999 cap");
+    hero.hp = hero.maxHp - 1000;
+    const auto* definition = fixture.rules.battleItem(4);
+    check(definition && definition->fullHp && definition->operation == tt::BattleItemOperation::HealHealth,
+          "Full restore item lost its explicit full HP contract");
+    tt::OriginalInventory bag(content);
+    tt::test::installInventorySlots(bag, { { 0, { 4, 3 } } });
+    fixture.prepare({ { hero, 0, false } });
+    fixture.runOpening();
+    fixture.pauseAll();
+    fixture.battle.bindInventory(bag);
+    const auto reference = bag.referenceAt(0);
+    fixture.ready(0);
+    check(fixture.battle.commandItem(0, 0, reference), "Could not queue the full restore battle item");
+    fixture.run([&] { return fixture.battle.actionsCompleted > 0; }, 4000, "Full restore item timed out");
+    fixture.settle(80);
+    check(fixture.battle.state.units[0].hp == fixture.battle.state.party[0].maxHp,
+          "Full restore item did not reach the HP ceiling");
+    check(bag.quantity(4) == 2, "Full restore item consumed the wrong item count");
+}
+
 void healingSourcesAndDiscountedTactic(const tt::Content& content){
     Harness fixture(content,false);
     constexpr uint16_t healing=9202,discount=9203;
@@ -2431,6 +2457,7 @@ int main(int argc,char** argv){try{
     attackModifiers(content);
     accuracyAndPierce(content);
     recoveryModifiers(content);
+    fullRestoreItem(content);
     healingSourcesAndDiscountedTactic(content);
     woundConsumedByEffectiveTreatment(content);
     activeTeamDamageAfterTreatment(content);

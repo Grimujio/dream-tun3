@@ -94,8 +94,10 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
                 definition.use.kind=ItemUseEffect::Kind::Restore;
                 definition.use.hp=use.value("hp",0u);
                 definition.use.mp=use.value("mp",0u);
+                definition.use.fullHp = use.value("full_hp", false);
+                definition.use.fullMp = use.value("full_mp", false);
                 definition.use.allTargets=use.at("all_targets").get<bool>();
-                if(!definition.use.hp&&!definition.use.mp)
+                if(!definition.use.hp && !definition.use.mp && !definition.use.fullHp && !definition.use.fullMp)
                     throw std::runtime_error("Restoration item has no effect amount");
             }else if(kind=="increase_maximum"){
                 definition.use.kind=ItemUseEffect::Kind::IncreaseMaximum;
@@ -286,7 +288,7 @@ const ItemUseEffect* OriginalInventory::useEffect(unsigned item) const {
     const auto found=items().find(item);
     if(found==items().end())return nullptr;
     const auto& effect=found->second.use;
-    if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return nullptr;
+    if(!effect.hp && !effect.mp && !effect.maxHp && !effect.maxMp && !effect.fullHp && !effect.fullMp) return nullptr;
     return &effect;
 }
 const FieldTacticEffect* OriginalInventory::fieldTactic(unsigned skill) const {
@@ -360,17 +362,19 @@ bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>&
     const auto found=items().find(stack.id);
     if(found==items().end())throw std::runtime_error("Item stack outside definition directory");
     const auto& effect=found->second.use;
-    if(!effect.hp&&!effect.mp&&!effect.maxHp&&!effect.maxMp)return false;
+    if(!effect.hp && !effect.mp && !effect.maxHp && !effect.maxMp && !effect.fullHp && !effect.fullMp) return false;
     if(targets.empty()||std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))return false;
     using combat_arithmetic::restored;
     bool changed=false;
     if(effect.kind==ItemUseEffect::Kind::Restore){
-        for(const auto* target:targets)
-            changed|=(effect.hp&&target->hp!=target->maxHp)||(effect.mp&&target->mp!=target->maxMp);
+        for(const auto* target : targets) {
+            if(effect.hp || effect.fullHp) changed |= target->hp != target->maxHp;
+            if(effect.mp || effect.fullMp) changed |= target->mp != target->maxMp;
+        }
         if(!changed)return false;
         for(auto* target:targets){
-            target->hp=restored(target->hp,effect.hp,target->maxHp);
-            target->mp=restored(target->mp,effect.mp,target->maxMp);
+            target->hp = effect.fullHp ? target->maxHp : restored(target->hp, effect.hp, target->maxHp);
+            target->mp = effect.fullMp ? target->maxMp : restored(target->mp, effect.mp, target->maxMp);
         }
     }else{
         auto* target=targets.front();

@@ -123,10 +123,17 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
     if(kind=="restore"){
         if(!use.value("battle",false))return std::nullopt;
         const unsigned hp=use.value("hp",0u),mp=use.value("mp",0u);
-        if(hp&&mp){item.operation=BattleItemOperation::HealBoth;item.amount=hp;}
-        else if(hp){item.operation=BattleItemOperation::HealHealth;item.amount=hp;}
-        else if(mp){item.operation=BattleItemOperation::HealMana;item.amount=mp;}
-        else return std::nullopt;
+        item.fullHp = use.value("full_hp", false);
+        item.fullMp = use.value("full_mp", false);
+        const bool healsHp = hp || item.fullHp, healsMp = mp || item.fullMp;
+        if(!healsHp && !healsMp) return std::nullopt;
+        if(healsHp && healsMp)
+            item.operation = BattleItemOperation::HealBoth;
+        else if(healsHp)
+            item.operation = BattleItemOperation::HealHealth;
+        else
+            item.operation = BattleItemOperation::HealMana;
+        item.amount = hp ? hp : mp;
         item.targets.side=TargetSide::Ally;
         item.targets.shape=use.at("all_targets").get<bool>()?TargetShape::Group:TargetShape::Single;
         return item;

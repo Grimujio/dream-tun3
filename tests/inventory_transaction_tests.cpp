@@ -381,6 +381,25 @@ int main(int argc,char** argv){try{
         check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
     }
     {
+        tt::OriginalInventory field(content);
+        auto character = rules.createCharacter(3, 5000);
+        check(character.maxHp > 999, "Full restore fixture needs an HP ceiling above the old 999 cap");
+        const auto fullHp = std::find_if(field.items().begin(), field.items().end(),
+                                         [](const auto& item) { return item.second.use.fullHp; });
+        const auto fullMp = std::find_if(field.items().begin(), field.items().end(),
+                                         [](const auto& item) { return item.second.use.fullMp; });
+        check(fullHp != field.items().end() && fullMp != field.items().end(),
+              "No full restore item in the field catalog");
+        character.hp = character.maxHp - 1000;
+        character.mp = character.maxMp - 1000;
+        check(field.add(fullHp->first) && field.use(0, character) && character.hp == character.maxHp &&
+                  field.quantity(fullHp->first) == 0,
+              "Full HP restore did not reach the HP ceiling");
+        check(field.add(fullMp->first) && field.use(0, character) && character.mp == character.maxMp &&
+                  field.quantity(fullMp->first) == 0,
+              "Full MP restore did not reach the MP ceiling");
+    }
+    {
         tt::OriginalInventory field(content);auto character=rules.createCharacter(3,5000);
         const auto tonic=std::find_if(field.items().begin(),field.items().end(),[](const auto& item){return item.second.use.maxHp!=0;});
         check(tonic!=field.items().end(),"No permanent HP item in the field catalog");

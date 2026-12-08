@@ -13,6 +13,7 @@ struct ItemUseEffect {
     Kind kind=Kind::Restore;
     unsigned hp=0,mp=0,maxHp=0,maxMp=0;
     bool allTargets=false;
+    bool fullHp = false, fullMp = false;
 };
 struct FieldTacticEffect {
     unsigned hp=0;

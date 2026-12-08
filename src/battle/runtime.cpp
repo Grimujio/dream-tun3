@@ -225,11 +225,18 @@ void OriginalBattle::resolvePendingItem(unsigned actor){
     auto pending=std::move(*pendingItem);pendingItem.reset();
     const auto& definition=*rules.battleItem(pending.identity);
     const auto operation=definition.operation;const auto amount=definition.amount;
-    for(auto target:pending.targets)if(!state.units[target].outOfFight()){
-        // Recovery traits boost item healing; revive and resource transfers
-        // keep their original fixed amounts.
-        if(operation!=BattleItemOperation::HealMana)change({target,amount,CombatChange::HealHp},RecoverySource::Item,actor);
-        if(operation!=BattleItemOperation::HealHealth)change({target,amount,CombatChange::HealMp},RecoverySource::Item,actor);
+    for(auto target : pending.targets) {
+        if(state.units[target].outOfFight()) continue;
+        // Recovery traits boost item healing; a full restore and the revive
+        // path keep their original fixed amounts.
+        const auto healedHp = definition.fullHp ? state.party[target].maxHp : amount;
+        const auto healedMp = definition.fullMp ? state.party[target].maxMp : amount;
+        if(operation != BattleItemOperation::HealMana)
+            change({ target, healedHp, CombatChange::HealHp },
+                   definition.fullHp ? RecoverySource::None : RecoverySource::Item, actor);
+        if(operation != BattleItemOperation::HealHealth)
+            change({ target, healedMp, CombatChange::HealMp },
+                   definition.fullMp ? RecoverySource::None : RecoverySource::Item, actor);
     }
 }
 void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive){
