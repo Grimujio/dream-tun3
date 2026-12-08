@@ -22,14 +22,14 @@
       ]
     },
     "taodong.city_mansion_gate": {
-      "size": [3, 2],
+      "size": [3, 3],
       "collision": [[1, 0, 80]],
       "anchors": {
         "door_front": [32, 32, 0]
       },
       "npc_slots": {
-        "guard_left": {"offset": [0, 1], "pose": 4, "embedded": true},
-        "guard_right": {"offset": [2, 1], "pose": 4, "embedded": true}
+        "guard_left": {"offset": [0, 2], "pose": 4, "embedded": false},
+        "guard_right": {"offset": [2, 2], "pose": 4, "embedded": false}
       },
       "parts": [
         {

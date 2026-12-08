@@ -35,9 +35,10 @@ void BattleOverlays::FloatingNumber::reveal(const std::array<int,4>& bounds){
     const int bottom = bounds[1] + ((bounds[3] + 1) & 255);
     sprite.xOffset=bounds[2]/2-offset+staggerX;
     sprite.y = bottom - 9 + staggerY;
-    // Battle sprites are drawn from greater depth to smaller depth. Keep the number one
-    // step in front of the target model's bottom without moving its authored float origin.
-    sprite.depth = bounds[1] + bounds[3] - 1;
+    // Battle sprites are sorted from greater depth to smaller depth, and earlier
+    // sprites claim occupied pixels first. Keep the number strictly in front of
+    // its target model's bottom without moving its authored float origin.
+    sprite.depth = bounds[1] + bounds[3] + 1;
     visible=true;
 }
 

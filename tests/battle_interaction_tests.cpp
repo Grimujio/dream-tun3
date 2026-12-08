@@ -565,7 +565,7 @@ int main(int argc, char** argv) {
                 const auto popups = bossView.activePopups(4);
                 const auto bounds = bossView.unitBounds(setup, 4);
                 check(popups.size() == 1, "Boss damage popup did not reveal for battle " + std::to_string(kind));
-                check(popups.front().depth < bounds[1] + bounds[3],
+                check(popups.front().depth > bounds[1] + bounds[3],
                       "Boss damage popup was not layered in front of its model for battle " + std::to_string(kind));
                 check(popups.front().y == bounds[1] + ((bounds[3] + 1) & 255) - 9,
                       "Boss damage popup float origin changed for battle " + std::to_string(kind));
