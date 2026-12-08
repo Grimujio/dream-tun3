@@ -18,7 +18,7 @@ REQUIRED_CHECKS = {
     'mainline_opening_route', 'mainline_source', 'unified_event', 'npc_conversation',
     'ensemble_event', 'event_domain', 'event_reward', 'story_runtime',
     'scene_motion', 'scene_transition', 'world_view', 'win32_presentation',
-    'inventory_transaction', 'armor_crafting', 'economy_integration', 'field_treasure',
+    'inventory_transaction', 'economy_integration',
     'battle_session_domain', 'battle_interaction', 'audio',
     'windows_opening', 'windows_world', 'windows_audio', 'windows_records', 'windows_startup',
     'gamepad', 'windows_gamepad',

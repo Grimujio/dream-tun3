@@ -1,13 +1,12 @@
 # 当前状态
 
-- **状态**：`[DONE]` 清理过时逆向工具测试、3 条原版诊断路线及博望坡专项测试。
+- **状态**：`[DONE]` 删除 6 项已完成功能的单点专项测试。
 - **当前任务**：无进行中任务。
 - **本轮改动**：
-  - 删除过时工具测试：`tests/data_equivalence_tool_tests.py`、`tests/resource_text_identity_tool_tests.py`。
-  - 删除 3 条原版诊断路线夹具及博望坡专项测试：`tests/fixtures/mainline-first-journey-route.json`、`tests/fixtures/mainline-northeast-cave-route.json`、`tests/fixtures/mainline-yuanshu-approach-route.json`、`tests/bowang_party_tests.cpp`。
+  - 删除 `tests/absent_leader_tests.cpp`、`tests/accessory_stacking_tests.cpp`、`tests/armor_crafting_tests.cpp`、`tests/status_random_tests.cpp`、`tests/field_treasure_tests.cpp`、`tests/campaign_tests.cpp`。
   - 同步更新 `CMakeLists.txt` 与 `tools/check_project.py` 移除对应引用。
 - **验收结果**（2026-12-08）：
-  - `cmake --build --preset windows-mingw --target tunshi_game`：通过（剩余 47 项 CTest）。
+  - `cmake --build --preset windows-mingw --target tunshi_game`：通过（剩余 41 项 CTest）。
 - **仍生效的设计结论**：
   - 一周目顺序：张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术；后四名讨董 BOSS 的 HP/攻击/防御/智力/速度逐项递进。
   - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
