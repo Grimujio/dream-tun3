@@ -135,6 +135,13 @@ def _format(path):
     return text or '<root>'
 
 
+def _relative(path):
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _source_files():
     for name in SOURCE_ROOTS:
         for path in sorted((ROOT/name).rglob('*')):
@@ -144,7 +151,7 @@ def _source_files():
 
 def _source_lines():
     for path in _source_files():
-        relative = path.relative_to(ROOT).as_posix()
+        relative = _relative(path)
         text = path.read_text(encoding='utf-8', errors='replace')
         for number, line in enumerate(text.splitlines(), 1):
             yield relative, number, line
@@ -171,7 +178,7 @@ class Findings:
 
 def _collect_story(findings):
     for path in sorted(CHAPTERS.glob('*.json')):
-        relative = path.relative_to(ROOT).as_posix()
+        relative = _relative(path)
         document = json.loads(path.read_text(encoding='utf-8'))
         for event_name, event in document.get('events', {}).items():
             for index, step in enumerate(event.get('steps', [])):
@@ -222,7 +229,7 @@ def _collect_story(findings):
             findings.record('items_sentinel_999', f'items.json:{_format(path)} hp/mp 999')
 
     for path in sorted(BUILDINGS.glob('*.json')):
-        relative = path.relative_to(ROOT).as_posix()
+        relative = _relative(path)
         document = json.loads(path.read_text(encoding='utf-8'))
         for node_path, node in _walk(document):
             for key in ('closed_attribute', 'open_attribute'):
@@ -239,7 +246,7 @@ def _collect_sources(findings):
                 findings.record(metric, f'{relative}:{number}')
 
     sound = re.compile(SOUND_PATTERN)
-    relative = SOUND_TABLE.relative_to(ROOT).as_posix()
+    relative = _relative(SOUND_TABLE)
     for number, line in enumerate(SOUND_TABLE.read_text(encoding='utf-8').splitlines(), 1):
         if sound.search(line):
             findings.record(SOUND_METRIC, f'{relative}:{number}')
@@ -251,7 +258,7 @@ def _collect_tools(findings):
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
         if any(marker in text for marker in ROM_TOOL_MARKERS):
-            findings.record(ROM_TOOL_METRIC, path.relative_to(ROOT).as_posix())
+            findings.record(ROM_TOOL_METRIC, _relative(path))
 
 
 def collect():

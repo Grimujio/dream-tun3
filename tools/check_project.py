@@ -97,6 +97,7 @@ def check(source, build, output, jobs):
         report['resource_source_id'] = fingerprint(input_fingerprints(source))
         report['resource_source'] = str(source)
         run('content', [sys.executable, ROOT/'tools/resource_build.py', 'check', '--source', source])
+        run('md-remnants', [sys.executable, ROOT/'tools/check_md_remnants.py'])
         resources = build/'resources'
         run('configure', ['cmake', '--preset', 'windows-mingw', '-B', build,
                           f'-DPython3_EXECUTABLE={sys.executable}', f'-DTUNSHI_RESOURCE_SOURCE={source}',

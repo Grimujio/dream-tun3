@@ -25,17 +25,17 @@
 
 ## Batch 1：清零门禁与工具链清理
 
-### - [ ] `MD-00` 建立全仓 MD/ROM 残留量化棘轮门禁脚本
+### - [x] `MD-00` 建立全仓 MD/ROM 残留量化棘轮门禁脚本
 - **目标**：用自动化脚本锁死全仓全部 MD/ROM 残留基线（只允许下降、不允许新增），后续每完成一个 `MD-*` 任务就把对应指标上限改为 `0`。
 - **具体执行步骤**：
-  1. 新建 `tools/check_md_remnants.py`，扫描以下 3 块并统计数量：
-     - `editable_assets/story/chapters/*.json`：`cast`/`move` 3 元组整数 `pose`（当前基线 1716）、`facing: 255`（当前 585）、`set_pose` 整数（当前 191）、`select`/`read_facing`/`count_progress`（当前 91）、`fade_settings` 的 `banks`（当前 92）、`scene_overlay`（当前 96）、`toggle_scene_object`（当前 50）。
-     - `editable_assets/story/map_progress.json`（裸 `attribute` 规则 137）、`editable_assets/story/npc_scenes.json`（`facing: 255` 152、裸整数 `graphic` 207）、`editable_assets/items/items.json`（`hp: 999` 或 `mp: 999` 3 处）。
-     - `include/tt/` 与 `src/`：`mdColorToRgb` / `0xeee` / `array<uint16_t, 64|16>`（83 处）、`oamOrigin` / `oamToScreen` / `screenToOam` / `0x130`（32 处）、VDP 位掩码 `0x8000`/`0x1000`/`0x800`/`0x2000`/`& 2047`/`- 512`（40 处）、4bpp nibble 解包（18 处）、显存魔数 Tile ID（15 处）、`direction = 255` / `pose >> 2`（7 处）、`map / 256`（3 处）、`uint8_t enemyId` / `workspaceSize = 8192` / `CombatChange` `0x81`（5 处）、`0x10000` 偏移（10 处）、`Original*` 类型定义（49 处）。
-     - `tools/`：含 `吞食天地3.bin` / `source_rom_sha256` / `original-bin` 的脚本数（当前 5 个）。
+  1. 新建 `tools/check_md_remnants.py`，扫描以下 4 块并统计数量。JSON 指标按“违规数据条目”计数，C++ 指标按“命中源码行”计数；指标名与上限即脚本 `BASELINES` 的键值，后续任务直接把对应键改为 `0`：
+     - `editable_assets/story/chapters/*.json`：`cast_3tuple_int_pose` 598、`move_3tuple_int_pose` 1118、`cast_facing_255` 585、`set_pose_int` 191、`op_select` 55、`op_read_facing` 32、`op_count_progress` 4、`op_fade_settings_banks` 92、`op_scene_overlay` 96、`op_toggle_scene_object` 50、`op_audio_magic_int` 0。
+     - `editable_assets/story/map_progress.json`（`raw_attribute_rules` 137）、`editable_assets/story/npc_scenes.json`（`npc_facing_255` 152、`npc_int_graphic` 207）、`editable_assets/items/items.json`（`items_sentinel_999` 3）、`editable_assets/buildings/*.json`（`building_raw_attribute` 16）。
+     - `include/tt/` 与 `src/`：`mdColorToRgb_or_9bit_color` 83、`oam_offset_128` 32、`vdp_bitflags` 40、`vdp_4bpp_nibble` 10、`vram_magic_tiles` 14、`rom_facing_255_or_pose_shift` 7、`rom_map_div_256` 3、`rom_8bit_limits` 5、`unicode_0x10000_offset` 10、`Original_class_or_type` 49、`rom_lcg_or_sw` 8、`rom_sound_hex` 10、`bin_asset_load` 5。
+     - `tools/`：含 `吞食天地3.bin` / `source_rom_sha256` / `original-bin` 的脚本数（`rom_tool_scripts` 5 个，门禁脚本自身不计）。
   2. 在脚本顶部用 `BASELINES = { ... }` 字典定义上述每一项的允许上限。运行脚本时：若任一项实际值 `> BASELINES[k]` 则打印超标明细并以退出码 `1` 失败；若所有项均 `<=` 则打印汇总表并退出 `0`。
   3. 在 `tools/check_project.py` 的 `check()` 中（`content` 检查之后）调用 `run('md-remnants', [sys.executable, ROOT / 'tools/check_md_remnants.py'])`。
-  4. 新增 `tests/md_remnants_tool_tests.py` 验证门禁脚本在当前仓库返回 0。
+  4. 新增 `tests/md_remnants_tool_tests.py` 验证门禁脚本在当前仓库返回 0，并验证注入新残留、收紧基线时能正确失败。
 - **改动白名单**：`tools/check_md_remnants.py`、`tools/check_project.py`、`tests/md_remnants_tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
   - `python tools/check_md_remnants.py`（必须输出所有指标与基线并返回 0）
@@ -146,7 +146,7 @@
   1. 统计 `editable_assets/story/chapters/*.json` 中 `fade_settings` 全部 `banks` 组合，映射为语义枚举 `"scope": "all" | "scene" | "actors" | "ui"`（若存在其他组合按语义命名），删除 `banks` 数组。
   2. 统计 `editable_assets/story/map_progress.json` 中全部 `attribute` 整数值（如 `0`, `40`, `80`, `96` 等），对照 `src/world/terrain.cpp` 确认每个数值对应的真实地形通道/触发语义，将其定义为可读枚举字符串（如 `"open"`, `"blocked"`, `"conditional"`, `"exit"`, `"door_closed"` 等）。
   3. 同步更新 `editable_assets/buildings/*.json`（如有 `closed_attribute` / `open_attribute`）、`tools/building_compiler.py`、`tools/map_progress` 编译逻辑、`src/story/event_actions.cpp` 与 `src/world/map_progress.cpp`。
-  4. 将 `tools/check_md_remnants.py` 中 `op_fade_settings_banks`、`raw_attribute_rules` 基线锁为 `0`。
+  4. 将 `tools/check_md_remnants.py` 中 `op_fade_settings_banks`、`raw_attribute_rules`、`building_raw_attribute` 基线锁为 `0`。
 - **改动白名单**：`editable_assets/story/chapters/*.json`、`editable_assets/story/map_progress.json`、`editable_assets/buildings/*`、`schemas/*`、`tools/*`、`include/tt/content/building_catalog.hpp`、`src/content/building_catalog.cpp`、`src/world/map_progress.cpp`、`src/story/event_actions.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
   - `python tools/check_md_remnants.py`

@@ -1,0 +1,78 @@
+"""The MD/ROM remnant gate must lock the baseline and reject new remnants."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT/'tools'/'check_md_remnants.py'
+sys.path.insert(0, str(ROOT/'tools'))
+import check_md_remnants  # noqa: E402
+
+
+class MdRemnantsToolTests(unittest.TestCase):
+    def test_repository_stays_within_the_baseline(self):
+        findings = check_md_remnants.collect()
+        rows, failures, unknown = check_md_remnants.evaluate(findings)
+        self.assertEqual(unknown, [])
+        self.assertEqual(failures, [])
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertLessEqual(row['count'], row['baseline'], row['metric'])
+
+    def test_command_line_reports_every_metric(self):
+        result = subprocess.run([sys.executable, str(TOOL)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for metric in check_md_remnants.BASELINES:
+            self.assertIn(metric, result.stdout)
+
+    def test_a_new_remnant_breaks_the_ratchet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            chapters = Path(folder)/'chapters'
+            chapters.mkdir()
+            for path in (ROOT/'editable_assets/story/chapters').glob('*.json'):
+                shutil.copyfile(path, chapters/path.name)
+            target = chapters/'regions-00.json'
+            document = json.loads(target.read_text(encoding='utf-8'))
+            event = next(iter(document['events'].values()))
+            event['steps'].append(self._injected_cast())
+            target.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding='utf-8')
+            original = check_md_remnants.CHAPTERS
+            check_md_remnants.CHAPTERS = chapters
+            try:
+                findings = check_md_remnants.collect()
+            finally:
+                check_md_remnants.CHAPTERS = original
+        self.assertEqual(findings.count('cast_3tuple_int_pose'),
+                         check_md_remnants.BASELINES['cast_3tuple_int_pose'] + 1)
+        self.assertEqual(findings.count('cast_facing_255'),
+                         check_md_remnants.BASELINES['cast_facing_255'] + 1)
+        _, failures, _ = check_md_remnants.evaluate(findings)
+        self.assertEqual({failure['metric'] for failure in failures},
+                         {'cast_3tuple_int_pose', 'cast_facing_255'})
+
+    def test_a_tightened_baseline_reports_the_offenders(self):
+        findings = check_md_remnants.collect()
+        metric = 'cast_facing_255'
+        original = check_md_remnants.BASELINES[metric]
+        try:
+            check_md_remnants.BASELINES[metric] = original - 1
+            _, failures, _ = check_md_remnants.evaluate(findings)
+        finally:
+            check_md_remnants.BASELINES[metric] = original
+        self.assertEqual(len(failures), 1)
+        self.assertEqual(failures[0]['metric'], metric)
+        self.assertEqual(len(failures[0]['locations']), original)
+
+    @staticmethod
+    def _injected_cast():
+        actor = {'actor': '注入角色', 'position': [1, 2, 3], 'facing': 255}
+        return {'name': '注入步骤', 'op': 'cast', 'actors': [actor]}
+
+
+if __name__ == '__main__':
+    unittest.main()
