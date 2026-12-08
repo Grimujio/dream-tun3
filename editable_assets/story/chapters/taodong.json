@@ -4488,6 +4488,59 @@
           "visible": []
         },
         {
+          "name": "步骤022",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "position": [
+                160,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤022a2",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "position": [
+                128,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "position": [
+                192,
+                352,
+                0
+              ],
+              "facing": 255,
+              "conversation": ""
+            }
+          ]
+        },
+        {
           "name": "步骤010",
           "op": "set_hidden_party",
           "hidden_roles": [
@@ -4601,31 +4654,6 @@
           "dialogue": "讨董对白·虎牢公孙败退"
         },
         {
-          "name": "步骤022",
-          "op": "cast",
-          "lifetime": "scene",
-          "actors": [
-            {
-              "actor": "领队",
-              "reference": {
-                "character": "刘备"
-              },
-              "position": [
-                160,
-                352,
-                0
-              ],
-              "facing": 255,
-              "conversation": ""
-            }
-          ]
-        },
-        {
-          "name": "步骤021",
-          "op": "set_hidden_party",
-          "hidden_roles": []
-        },
-        {
           "name": "步骤022a",
           "op": "move",
           "space": "grid",
@@ -4638,48 +4666,7 @@
                 8,
                 0
               ]
-            }
-          ]
-        },
-        {
-          "name": "步骤022a2",
-          "op": "cast",
-          "lifetime": "scene",
-          "actors": [
-            {
-              "actor": "同伴2",
-              "reference": {
-                "character": "关羽"
-              },
-              "position": [
-                160,
-                256,
-                0
-              ],
-              "facing": 255,
-              "conversation": ""
             },
-            {
-              "actor": "同伴3",
-              "reference": {
-                "character": "张飞"
-              },
-              "position": [
-                160,
-                256,
-                0
-              ],
-              "facing": 255,
-              "conversation": ""
-            }
-          ]
-        },
-        {
-          "name": "步骤022b",
-          "op": "move",
-          "space": "grid",
-          "follow_formation": true,
-          "paths": [
             {
               "actor": "同伴2",
               "position": [
@@ -4697,6 +4684,11 @@
               ]
             }
           ]
+        },
+        {
+          "name": "步骤021",
+          "op": "set_hidden_party",
+          "hidden_roles": []
         },
         {
           "name": "步骤023",

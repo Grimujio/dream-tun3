@@ -1,6 +1,8 @@
 #include "tt/world/session.hpp"
 #include "story_checkpoint_fixture.hpp"
 #include "tt/characters/character_record.hpp"
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <stdexcept>
 namespace {
@@ -44,31 +46,69 @@ void beginArrow(WorldSession& world){
     world.startEvent(world.eventEntrance(0,26));
 }
 void check(bool ok,const std::string& text){if(!ok)throw std::runtime_error(text);}
-void checkHiddenPartyNoFlash(const Content& content) {
+void checkHulaoPartyHandoff(const Content& content) {
     auto session = tt::test::stableNewGameSession(content);
     auto& world = *session;
     // Enter Hulao Pass first so the map and gate.hulao are loaded via formal event steps.
     world.startEvent({ u8"主线/讨董·进入虎牢关/步骤002", 0 });
     for(unsigned i = 0; i < 600 && !world.freeToMove(); ++i) world.step(InputActions{});
-    check(world.freeToMove(), "Failed to enter Hulao Pass for hidden-party flash check");
+    check(world.freeToMove(), "Failed to enter Hulao Pass for the party handoff check");
 
-    world.startEvent({ u8"主线/讨董·进入虎牢关/步骤010", 0 });
-    bool reachedDialogue = false;
+    // The staged leader takes over the formal party before the formal actors are hidden.
+    world.startEvent({ u8"主线/讨董·进入虎牢关/步骤022", 0 });
+    const std::array<std::string, 3> roles{ u8"领队", u8"同伴2", u8"同伴3" };
+    const std::array<CharacterId, 3> characters{ 1, 2, 3 };
+    const std::array<int, 3> waitingX{ 160, 128, 192 };
+    const std::array<int, 3> enteredX{ 160, 128, 192 };
+    bool allStaged = false, entered = false, reachedDialogue = false;
     for(unsigned i = 0; i < 4000; ++i) {
         world.step(i % 13 ? InputActions{} : InputAction::Confirm);
-        const auto presented = world.actorsForPresentation();
-        for(const auto& actor : presented.snapshot().actors) {
-            if(actor.source == SceneActorSource::Party && actor.reference.kind == SceneActorKind::Character &&
-               actor.reference.id == 1 && actor.visibility == SceneActorVisibility::Visible) {
-                throw std::runtime_error("Formal party leader flashed visible during hidden-party to cast handoff at " +
+        const auto snapshot = world.actorsForPresentation().snapshot();
+        std::array<const SceneActor*, 3> staged{};
+        for(const auto& actor : snapshot.actors) {
+            if(actor.source == SceneActorSource::Party)
+                throw std::runtime_error("Formal party actor flashed during the Hulao handoff at " + world.eventNode());
+            if(actor.source != SceneActorSource::Story || actor.reference.kind != SceneActorKind::Character) continue;
+            const auto role = std::find(roles.begin(), roles.end(), actor.role);
+            if(role == roles.end()) continue;
+            const auto index = size_t(role - roles.begin());
+            if(staged[index]) throw std::runtime_error("Duplicate Hulao staged role at " + world.eventNode());
+            if(actor.reference.id != characters[index] || actor.visibility != SceneActorVisibility::Visible)
+                throw std::runtime_error("Hulao staged actor has the wrong identity or visibility at " +
                                          world.eventNode());
+            staged[index] = &actor;
+        }
+        allStaged = std::all_of(staged.begin(), staged.end(), [](const SceneActor* actor) { return actor != nullptr; });
+        if(allStaged) {
+            for(size_t first = 0; first < staged.size(); ++first)
+                for(size_t second = first + 1; second < staged.size(); ++second)
+                    check(staged[first]->position.x != staged[second]->position.x ||
+                              staged[first]->position.y != staged[second]->position.y,
+                          "Hulao staged actors overlap at " + world.eventNode());
+            const bool moving = std::any_of(staged.begin(), staged.end(),
+                                            [](const SceneActor* actor) { return actor->position.y != 352; });
+            if(moving && !entered) {
+                entered = true;
+                check(std::all_of(staged.begin(), staged.end(),
+                                  [](const SceneActor* actor) { return actor->position.y < 352; }),
+                      "Hulao staged actors did not begin walking together at " + world.eventNode());
+            }
+            if(!entered) {
+                for(size_t index = 0; index < staged.size(); ++index)
+                    check(staged[index]->position.x == waitingX[index] && staged[index]->position.y == 352,
+                          "Hulao staged actor left its off-screen waiting cell at " + world.eventNode());
             }
         }
         if(world.eventNode() == u8"主线/讨董·进入虎牢关/步骤023a") {
+            check(allStaged && entered, "Hulao party handoff ended before the staged entrance completed");
+            for(size_t index = 0; index < staged.size(); ++index)
+                check(staged[index]->position.x == enteredX[index] && staged[index]->position.y == 256,
+                      "Hulao staged actor did not reach its entrance cell");
             reachedDialogue = true;
             break;
         }
     }
+    check(allStaged, "Hulao party handoff never staged all three heroes");
     check(reachedDialogue, "Did not reach post-cast Hulao Pass dialogue: " + world.eventNode());
 }
 void checkActor(const tt::WorldSession& world,const char* role,unsigned npc,int x,int y){
@@ -179,6 +219,6 @@ int main(int argc,char** argv){try{
     check(world.party().snapshot().formation == tt::PartyFormation{ 4, 2, 3, 5, 6, 7, 9, 0, 0 },
           "Post-illness team order still contains Liu Bei or loses the treatment party");
     checkBackupEncounter(world);
-    checkHiddenPartyNoFlash(content);
+    checkHulaoPartyHandoff(content);
     std::cout<<"PASS Bowang team-order battles, real commands, post-battle reunion and arrow transition; "<<frames+arrowFrames<<" frames; constructed entry, no natural-route claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
