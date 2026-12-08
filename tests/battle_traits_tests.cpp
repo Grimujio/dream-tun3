@@ -2325,15 +2325,14 @@ void weiYanKuangguAndQimou(const tt::Content& content){
     const auto prodCatalog=content.combatCatalog();
     const auto* kuangguDef=prodCatalog->trait(17);
     const auto* qimouDef=prodCatalog->trait(18);
-    check(kuangguDef&&kuangguDef->effects.size()==1&&
-          kuangguDef->effects[0].effect==Effect::ActionChainRecovery&&
-          kuangguDef->effects[0].primary==15&&kuangguDef->effects[0].secondary==0&&
-          kuangguDef->effects[0].resourceMode==tt::ChainRecoveryResourceMode::HpFirstThenMp,
+    check(kuangguDef && kuangguDef->effects.size() == 1 &&
+              kuangguDef->effects[0].effect == Effect::ActionChainRecovery && kuangguDef->effects[0].primary == 25 &&
+              kuangguDef->effects[0].secondary == 0 &&
+              kuangguDef->effects[0].resourceMode == tt::ChainRecoveryResourceMode::HpFirstThenMp,
           "Kuanggu production trait config mismatch");
-    check(qimouDef&&qimouDef->effects.size()==1&&
-          qimouDef->effects[0].effect==Effect::QimouFollowUp&&
-          qimouDef->effects[0].primary==10&&qimouDef->effects[0].probability==25&&
-          qimouDef->effects[0].replaceDefeatedTarget,
+    check(qimouDef && qimouDef->effects.size() == 1 && qimouDef->effects[0].effect == Effect::QimouFollowUp &&
+              qimouDef->effects[0].primary == 10 && qimouDef->effects[0].probability == 35 &&
+              qimouDef->effects[0].replaceDefeatedTarget,
           "Qimou production trait config mismatch");
     const auto& wyDef=prodCatalog->characters.at(9);
     check(wyDef.traits.size()==2&&wyDef.traits[0].id==17&&wyDef.traits[0].minLevel==30&&
@@ -2341,7 +2340,7 @@ void weiYanKuangguAndQimou(const tt::Content& content){
           "WeiYan trait bindings or unlock levels mismatch");
 
     // Direct rule checks: HP cost floor/min-1, HP<=1 no trigger, 0-damage no Kuanggu,
-    // 15% floor, 2.5% cap, HP-first then MP when HP full.
+    // 25% floor, missing-resource cap, HP-first then MP when HP full.
     {
         Harness fixture(content);
         fixture.catalog->traits.push_back(*kuangguDef);
@@ -2371,10 +2370,10 @@ void weiYanKuangguAndQimou(const tt::Content& content){
         const auto zeroRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,0,4);
         check(zeroRec.healHp==0&&zeroRec.healMp==0,"Kuanggu triggered on 0 damage");
 
-        // 4) 15% floor & uncapped up to missing HP
+        // 4) 25% floor & uncapped up to missing HP
         setup.units[0].hp=500;
         const auto smallRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,67,5);
-        check(smallRec.healHp==10&&smallRec.healMp==0,"Kuanggu 15% floor mismatch (floor(67*0.15)=10)");
+        check(smallRec.healHp == 16 && smallRec.healMp == 0, "Kuanggu 25% floor mismatch (floor(67*0.25)=16)");
         const auto cappedRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,6);
         const uint64_t expectedMissingHp=setup.party[0].maxHp-500;
         check(cappedRec.healHp==expectedMissingHp&&cappedRec.healMp==0,"Kuanggu uncapped HP recovery mismatch");
@@ -2407,7 +2406,7 @@ void weiYanKuangguAndQimou(const tt::Content& content){
                     2000,"WeiYan Qimou+Kuanggu attack chain timed out");
         fixture.settle(200);
         // Qimou triggered exactly once (no infinite chain), deducted 50 HP (500 -> 450),
-        // then Kuanggu healed once capped at 2.5% of maxHp.
+        // then Kuanggu healed once capped only by missing HP.
         check(fixture.battle.state.traitsFor(0).activations(18,Event::ActionEnd,Effect::QimouFollowUp)==1,
               "Qimou did not trigger exactly once on normal attack");
         check(fixture.battle.state.traitsFor(0).activations(17,Event::ActionEnd,Effect::ActionChainRecovery)==1,
