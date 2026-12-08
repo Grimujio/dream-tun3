@@ -62,6 +62,7 @@ private:
 struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0,rawAttack=0,baseDamage=0;};
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
+    uint64_t maxHp = 0;
     unsigned periodReduction=0;
 };
 // Only actual participants cross into combat preparation, in formation order.

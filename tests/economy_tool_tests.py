@@ -213,7 +213,14 @@ class EconomyCompilerTests(unittest.TestCase):
         for row in sheets['装备总表'][1:]:
             item = equipment[int(row[0])]
             self.assertEqual(item['name'], row[1])
-            self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']], list(map(int, row[9:13])))
+            attack, defense, intelligence, speed = map(int, row[9:13])
+            if item['type'] in ('armor', 'helmet'):
+                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
+                                 [attack, 0, intelligence, speed])
+                self.assertEqual(item['max_hp'], (defense * 6 + 2) // 5)
+            else:
+                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
+                                 [attack, defense, intelligence, speed])
             self.assertEqual(item['passive']['id'], row[14])
             self.assertEqual(item['passive']['percent'], 100 if row[16] == '完全免疫' else int(row[16].rstrip('%')))
         with (MATERIALS / 'recipes-v4.csv').open(encoding='utf-8-sig') as stream:

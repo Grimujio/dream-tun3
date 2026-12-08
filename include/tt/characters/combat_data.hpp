@@ -9,7 +9,7 @@ struct CharacterCombatData {
     uint8_t id=0;
     uint64_t level=1,intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0;
     uint64_t remainingXp=0,xp=0;
-    uint64_t bonusHp=0,bonusMp=0;
+    uint64_t bonusHp = 0, bonusMp = 0, equipmentHp = 0;
     std::array<uint16_t,6> equipment{};
     std::array<uint8_t,30> tactics{};
     uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;

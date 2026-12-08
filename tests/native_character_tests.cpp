@@ -32,12 +32,15 @@ void verifyProgression(const tt::OriginalCombatRules& rules){
             for(auto value:attributes(rules.createCharacter(id,level)))fold(growthDigest,value);
         }
     }
-    check(growthDigest == 0x6ab286bd03f0bbe7ull,
+    check(growthDigest == 0x64be16f0f857efc1ull,
           "4,500 attribute rows differ from the material CSV: " + hex(growthDigest));
-    check(attributes(rules.createCharacter(8,50))==std::array<uint64_t,6>{327,347,263,162,179,158},"Jiang Wei level-50 attributes differ");
-    check(attributes(rules.createCharacter(3,1000))==std::array<uint64_t,6>{17218,14123,9590,5817,4899,4023},"Zhang Fei level-1000 attributes differ");
-    check(attributes(rules.createCharacter(5,1000))==std::array<uint64_t,6>{16172,20792,9014,5423,8324,3976},"Zhao Yun level-1000 attributes differ");
-    check(rules.createCharacter(3,5000).maxHp==88751,"Zhang Fei level-5000 HP differs");
+    check(attributes(rules.createCharacter(8, 50)) == std::array<uint64_t, 6>{ 345, 347, 263, 162, 179, 158 },
+          "Jiang Wei level-50 attributes differ");
+    check(attributes(rules.createCharacter(3, 1000)) == std::array<uint64_t, 6>{ 17236, 14123, 9590, 5817, 4899, 4023 },
+          "Zhang Fei level-1000 attributes differ");
+    check(attributes(rules.createCharacter(5, 1000)) == std::array<uint64_t, 6>{ 16190, 20792, 9014, 5423, 8324, 3976 },
+          "Zhao Yun level-1000 attributes differ");
+    check(rules.createCharacter(3, 5000).maxHp == 88769, "Zhang Fei level-5000 HP differs");
     const auto& experience=rules.characterCatalog().experience();
     auto xpDigest=basis;
     for(uint64_t level=1;level<=1000;++level){

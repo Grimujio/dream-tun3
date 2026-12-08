@@ -1,19 +1,24 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-04` 讨董 Boss 掉血数字层级已完成并验收；“场景演出与遮挡修复”批次全部收口。
+- **状态**：`[DONE]` `EQ-01` 盔甲/头盔改为按防御数值 1.2 倍提供最大 HP，防御归零。
 - **当前任务**：无进行中任务。
-- **本轮验收（2026-12-08，`FIX-04`）**：
-  - 浮动数字的视觉纵坐标与绘制深度已解耦，起始行不变；数字按目标模型底边前一层绘制，不使用敌人 ID 特判。
-  - `windows-mingw` 目标 `battle_interaction_tests`：编译链接通过；规则与分层依赖检查通过（23/39 文件）。
-  - `battle_interaction`：PASS（新增华雄战 `kind 77`、董卓战 `kind 79` 大型 Boss 数字层级回归）。
-  - `battle_traits`：PASS。
-  - 增量格式检查 `python tools/check_format.py --base HEAD`：PASS（2 个 C++ 文件）。
-  - **未执行范围**：未重跑全量 CTest 与发布候选检查；本轮为定向验收。
+- **本轮验收（2026-12-08，`EQ-01`）**：
+  - `editable_assets/items/items.json`：88 件 `armor`/`helmet` 已写入 `max_hp`，范围 7～152，合计 5941；`defense` 全部归零；其他装备类型未写入 `max_hp`。
+  - `python tools/resource_build.py validate`：PASS（4693 resources）。
+  - `windows-mingw` 目标 `armor_crafting_tests`、`native_character_tests`、`party_save_tests`、`equipment_effect_tests`、`inventory_transaction_tests`、`battle_session_domain_tests`、`battle_traits_tests`、`tunshi_resources`：编译链接通过；规则与分层依赖检查通过（23/39 文件）。
+  - 定向 CTest：`equipment_effect`、`armor_crafting`、`inventory_transaction`、`current_source_fixtures`、`native_character`、`battle_traits`、`battle_session_domain`、`party_save`、`economy_tools` 全部 PASS。
+  - 扩展回归：`economy_integration`、`mainline_opening_route`、`mainline_first_journey_route`、`taodong_campaign_route`、`accessory_stacking`、`battle_interaction`、`taodong_battle_trials`、`party_roster`、`character_resources` 全部 PASS。
+  - `resource_tools`：PASS（186 秒，220 项工具测试，1 项因本机无符号链接权限跳过）。
+  - 增量格式检查 `python tools/check_format.py --base HEAD`：PASS（11 个 C++ 文件）。
+  - **未执行范围**：未重跑全量 57 项 CTest 与发布候选检查；本轮为定向验收加完整工具测试。
 - **阻断**：无。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`6a9fc80d414c2be84d14788aafebbc089ff85ba292892fba51385bf8dbe5168e`
-  - `source_id`：`262d2d89ed9064e2efb51a64e46d0ae515c9f6796e8c73ebb1d4673992ed992b`
+  - `content_id`：`ffd20dbaf8dd17459296d5a3944c97dd98c529d57f39685be2dfab3144014e10`
+  - `source_id`：`a057a5f7931d6eec59799559fd897c451900b6b11650fe3e9639be4cf847701e`
 - **仍生效的设计结论**：
+  - 盔甲/头盔的旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，不再提供防御；盾牌、武器、饰品保持原规则。
+  - 角色最大 HP 统一为“成长基础 + 永久 `bonusHp` + 装备 HP”；装备切换保持已损失 HP 比例语义，降上限时当前 HP 收束到新上限。
+  - 队伍存档读侧用成长、永久奖励和当前装备重算 `equipmentHp` 与 `maxHp`；存档中 `hp > max_hp` 仍按非法记录拒绝。
   - 新增/修改剧情、地图与演出须遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
   - 汜水关华雄的战前与战败剧情分支必须保持同一站位；战斗编队位置独立维护。
   - 战斗精灵按深度从远到近绘制；数字、状态图标和特效必须显式确定相对角色的前后层级，不能依赖插入顺序。

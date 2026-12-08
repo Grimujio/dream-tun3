@@ -15,6 +15,25 @@ int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled content");tt::Content content(tt::fs::u8path(argv[1]));
     tt::Economy economy(content);tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);
     tt::PartyRoster party(rules);party.recruit(1);
+    {
+        const auto partyBefore = party.encode();
+        const auto inventoryBefore = inventory.snapshot();
+        const auto before = party.character(1);
+        const auto previousHp = rules.equipment(before.equipment[2]).maxHp;
+        const auto replacementHp = rules.equipment(242).maxHp;
+        installInventorySlots(inventory, { { 0, { 242, 1 } }, { 1, { 241, 1 } } });
+        check(party.changeEquipment(inventory, 1, 2, inventory.referenceAt(0)), "HP armor fixture was rejected");
+        const auto after = party.character(1);
+        check(after.maxHp == before.maxHp - previousHp + replacementHp, "Equipping armor did not move maximum HP");
+        check(after.hp == before.hp - previousHp + replacementHp, "Equipping armor did not preserve missing HP");
+        check(rules.equipment(242).defense == 0 &&
+                  rules.equipmentStats(after).defense == rules.equipmentStats(before).defense,
+              "Armor still contributes defense");
+        check(party.changeEquipment(inventory, 1, 2, inventory.referenceAt(1)), "HP armor could not be swapped back");
+        check(party.character(1).maxHp == before.maxHp, "Swapping HP armor did not restore its maximum HP");
+        party.decode(partyBefore);
+        inventory.restore(inventoryBefore);
+    }
     const auto itemsDoc=tt::ResourceBundle(content.root).json("items.json");
     std::vector<tt::Json> customItems;
     for(const auto& item:itemsDoc.at("items"))if(item.at("id").get<unsigned>()>=369)customItems.push_back(item);
@@ -61,12 +80,25 @@ int main(int argc,char** argv){try{
         check(rules.atbPeriod(&character,unit)==rules.atbPeriod(&flat,unit),"New armor speed was not used by the battle clock");
         flat=character;flat.equipment={};flat.intelligence=uint16_t(int(flat.intelligence)+item.at("intelligence").get<int>());
         check(rules.spellAmounts(1,unit,&character,{unit},{character}).perTarget==rules.spellAmounts(1,unit,&flat,{unit},{flat}).perTarget,"New armor intelligence was not used by spell amounts");
-        flat=character;flat.equipment={};flat.defense=uint16_t(flat.defense+item.at("defense").get<unsigned>());
-        tt::AttackScratch geared;geared.hit=true;geared.power=600;
-        tt::AttackScratch equivalent=geared;tt::CombatRandom one{},two{};
-        auto defender=unit,control=unit;
-        rules.damage(defender,&character,one.attack(),geared);rules.damage(control,&flat,two.attack(),equivalent);
-        check(geared.damage==rules.equipmentDamage(character,unit.hp,equivalent.damage,false),"New armor defense did not reach physical damage calculation");
+        if(def->type == tt::ItemType::Armor || def->type == tt::ItemType::Helmet) {
+            check(item.at("defense").get<unsigned>() == 0, "Armor/helmet defense was not cleared");
+            check(rules.equipmentStats(character).maxHp == item.at("max_hp").get<unsigned>(),
+                  "Armor/helmet maximum HP is not live");
+        } else {
+            flat = character;
+            flat.equipment = {};
+            flat.defense = uint16_t(flat.defense + item.at("defense").get<unsigned>());
+            tt::AttackScratch geared;
+            geared.hit = true;
+            geared.power = 600;
+            tt::AttackScratch equivalent = geared;
+            tt::CombatRandom one{}, two{};
+            auto defender = unit, control = unit;
+            rules.damage(defender, &character, one.attack(), geared);
+            rules.damage(control, &flat, two.attack(), equivalent);
+            check(geared.damage == rules.equipmentDamage(character, unit.hp, equivalent.damage, false),
+                  "Equipment defense did not reach physical damage calculation");
+        }
         character.equipment[field]=0;check(!rules.equipmentEffect(character,effect),"Unequipping armor retained passive");
     }
     // An equipped mount is consumed only when the other input, capacity and fee fit.

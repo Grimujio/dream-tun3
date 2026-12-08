@@ -2,6 +2,7 @@
 #include "tt/characters/character_record.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/core/save_file.hpp"
+#include "tt/rules/checked_unsigned.hpp"
 #include <fstream>
 #include <stdexcept>
 
@@ -41,6 +42,11 @@ void PartyRoster::decode(const Json& document){
     PartySnapshot candidate;
     for(const auto& value:records){
         auto record=decodeCharacterRecord(value);
+        if(record.hp > record.maxHp) throw std::runtime_error("Character HP exceeds saved maximum");
+        record.equipmentHp = rules->equipmentStats(record).maxHp;
+        const auto base = rules->characterDefinition(record.id).growth.at(record.level).maxHp;
+        record.maxHp = checkedAdd(checkedAdd(base, record.bonusHp), record.equipmentHp);
+        if(record.hp > record.maxHp) record.hp = record.maxHp;
         const unsigned id=record.id;
         if(!candidate.records.emplace(id,std::move(record)).second)throw std::runtime_error("Duplicate party character record");
     }

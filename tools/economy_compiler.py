@@ -113,10 +113,14 @@ def compile_items(source, skills_doc, font):
                         'attack', 'defense', 'intelligence', 'speed',
                         'hit_rate', 'critical_rate', 'period_reduction'}
             allowed = required | {'passive'}
+            if item_type in {'armor', 'helmet'}:
+                allowed.add('max_hp')
             if not required.issubset(entry) or not set(entry).issubset(allowed):
                 raise ValueError(f'{location}: invalid equipment fields')
             integer(entry['attack'], 0, 65535, f'{location}/attack')
             integer(entry['defense'], 0, 65535, f'{location}/defense')
+            if 'max_hp' in entry:
+                integer(entry['max_hp'], 0, 65535, f'{location}/max_hp')
             integer(entry['intelligence'], -128, 127, f'{location}/intelligence')
             integer(entry['speed'], -128, 255, f'{location}/speed')
             hit_rate = integer(entry['hit_rate'], 0, 100, f'{location}/hit_rate')

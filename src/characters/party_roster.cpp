@@ -1,4 +1,5 @@
 #include "tt/characters/party_roster.hpp"
+#include "tt/rules/checked_unsigned.hpp"
 #include <algorithm>
 #include <map>
 #include <stdexcept>
@@ -65,8 +66,21 @@ bool PartyRoster::changeEquipment(OriginalInventory& inventory,CharacterId id,un
                                   std::optional<InventoryEntryReference> replacement){
     if(!inParty(id))return false;
     auto character=this->character(id);
+    const auto previousEquipmentHp = character.equipmentHp;
     auto candidate=inventory;
     if(!candidate.changeEquipment(character,field,replacement))return false;
+    character.equipmentHp = rules->equipmentStats(character).maxHp;
+    if(character.equipmentHp >= previousEquipmentHp) {
+        const auto gain = character.equipmentHp - previousEquipmentHp;
+        character.maxHp = checkedAdd(character.maxHp, gain);
+        character.hp = checkedAdd(character.hp, gain);
+        if(character.hp > character.maxHp) character.hp = character.maxHp;
+    } else {
+        const auto loss = previousEquipmentHp - character.equipmentHp;
+        if(character.maxHp < loss) throw std::runtime_error("Equipment HP exceeds character maximum");
+        character.maxHp -= loss;
+        if(character.hp > character.maxHp) character.hp = character.maxHp;
+    }
     replaceRecord(id,character);
     inventory.commitCandidate(candidate);
     return true;

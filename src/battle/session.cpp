@@ -5,13 +5,13 @@
 namespace tt {
 namespace {
 bool sameCombatData(const CharacterCombatData& left,const CharacterCombatData& right){
-    return left.id==right.id&&left.level==right.level&&left.intelligence==right.intelligence&&
-           left.speed==right.speed&&left.maxHp==right.maxHp&&left.maxMp==right.maxMp&&
-           left.strength==right.strength&&left.defense==right.defense&&left.remainingXp==right.remainingXp&&
-           left.xp==right.xp&&left.bonusHp==right.bonusHp&&left.bonusMp==right.bonusMp&&
-           left.equipment==right.equipment&&left.tactics==right.tactics&&
-           left.recoveryQueue==right.recoveryQueue&&left.recoveryCarry==right.recoveryCarry&&
-           left.recoveryMeter==right.recoveryMeter;
+    return left.id == right.id && left.level == right.level && left.intelligence == right.intelligence &&
+           left.speed == right.speed && left.maxHp == right.maxHp && left.maxMp == right.maxMp &&
+           left.strength == right.strength && left.defense == right.defense && left.remainingXp == right.remainingXp &&
+           left.xp == right.xp && left.bonusHp == right.bonusHp && left.bonusMp == right.bonusMp &&
+           left.equipmentHp == right.equipmentHp && left.equipment == right.equipment &&
+           left.tactics == right.tactics && left.recoveryQueue == right.recoveryQueue &&
+           left.recoveryCarry == right.recoveryCarry && left.recoveryMeter == right.recoveryMeter;
 }
 }
 void BattleSession::reset(){

@@ -32,7 +32,7 @@ uint64_t roundGrowthValue(double value){
 
 void applyLevel(CharacterCombatData& character,uint64_t level,const CharacterGrowthCurve& curve){
     const auto attributes=curve.at(level);
-    character.maxHp=checkedAdd(attributes.maxHp,character.bonusHp);
+    character.maxHp = checkedAdd(checkedAdd(attributes.maxHp, character.bonusHp), character.equipmentHp);
     character.maxMp=checkedAdd(attributes.maxMp,character.bonusMp);
     character.strength=attributes.strength;
     character.defense=attributes.defense;
@@ -97,6 +97,7 @@ OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,uint64_t leve
     const auto& definition=characterDefinition(id);
     const auto& experience=characterCatalog().experience();
     auto character=definition.initial;
+    character.equipmentHp = equipmentStats(character).maxHp;
     character.xp=experience.atLevel(level);
     character.remainingXp=experience.toNextLevel(level);
     applyLevel(character,level,definition.growth);

@@ -50,6 +50,7 @@ struct EnemyDefinition {
 };
 struct EquipmentBattleDefinition {
     int attack=0,defense=0,intelligence=0,speed=0;
+    unsigned maxHp = 0;
     unsigned periodReduction=0,hitRate=0,criticalRate=0;
     EquipmentPassive passive=EquipmentPassive::None;
     unsigned rate=0;

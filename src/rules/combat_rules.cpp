@@ -21,6 +21,7 @@ EquipmentStats OriginalCombatRules::equipmentStats(const CharacterCombatData& ch
         const unsigned item=character.equipment[slot];
         if(!item)continue;
         const auto& gear=equipment(item);
+        result.maxHp += gear.maxHp;
         result.attack+=gear.attack;
         result.defense+=gear.defense;
         result.intelligence+=gear.intelligence;

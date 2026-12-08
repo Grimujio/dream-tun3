@@ -103,6 +103,7 @@ EquipmentBattleDefinition readEquipment(const Json& row){
     };
     EquipmentBattleDefinition result;
     result.attack=row.at("attack");result.defense=row.at("defense");
+    result.maxHp = row.value("max_hp", 0u);
     result.intelligence=row.at("intelligence");result.speed=row.at("speed");
     result.hitRate=row.at("hit_rate");result.criticalRate=row.at("critical_rate");
     result.periodReduction=row.at("period_reduction");
