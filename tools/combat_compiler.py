@@ -261,6 +261,10 @@ def ngplus_enemy_categories(enemies_doc):
     return expected
 
 
+def ngplus_story_specials(enemies_doc):
+    return {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}
+
+
 def ngplus_speed_values(rules):
     try:
         bands = rules["atb"]["speed_bands"]
@@ -281,6 +285,7 @@ def compile_ngplus(source, documents):
 def parse_ngplus(text, location, enemies_doc, rules):
     import csv, io
     expected = ngplus_enemy_categories(enemies_doc)
+    special = ngplus_story_specials(enemies_doc)
     speeds = ngplus_speed_values(rules)
     if text.startswith("\ufeff"):
         text = text[1:]
@@ -303,10 +308,9 @@ def parse_ngplus(text, location, enemies_doc, rules):
             raise ValueError(f"{at}: missing column value")
         playthrough = csv_number(raw["周目"], 2, 5, f"{at}/周目")
         identity = csv_number(raw["敌人ID"], 1, 65535, f"{at}/敌人ID")
-        if identity not in expected:
-            if identity in {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}:
-                raise ValueError(f"{at}/敌人ID: story special enemies cannot have a playthrough override")
+        if identity not in expected and identity not in special:
             raise ValueError(f"{at}/敌人ID: unknown enemy")
+        story_special = identity in special
         key = (playthrough, identity)
         if key in seen:
             raise ValueError(f"{at}: duplicate playthrough/enemy row")
@@ -321,22 +325,27 @@ def parse_ngplus(text, location, enemies_doc, rules):
         target_level = csv_number(raw["目标等级"], 70, 270, f"{at}/目标等级")
         if target_level % 10:
             raise ValueError(f"{at}/目标等级: expected a ten-level stage boundary")
-        pool_xp = csv_number(raw["编队经验池"], 1, 0xFFFF_FFFF, f"{at}/编队经验池")
+        pool_xp = csv_number(raw["编队经验池"], 0 if story_special else 1, 0xFFFF_FFFF,
+                             f"{at}/编队经验池")
         xp_reward = csv_number(raw["经验"], 0, 0xFFFF_FFFF, f"{at}/经验")
         gold_reward = csv_number(raw["金币"], 0, 0xFFFF_FFFF, f"{at}/金币")
-        if abs(pool_xp - 4 * xp_reward) > 3:
-            raise ValueError(f"{at}/经验: expected one quarter of the formation pool")
-        previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
-        if previous_pool != pool_xp:
-            raise ValueError(f"{at}/编队经验池: inconsistent pool for target level {target_level}")
-        base_enemy = base_enemies[identity]
-        base_xp = base_enemy.get("xp_reward")
-        base_gold = base_enemy.get("gold_reward")
-        if type(base_xp) is not int or type(base_gold) is not int:
-            raise ValueError(f"{at}: enemies.json reward fields are invalid")
-        expected_gold = base_gold if base_xp == 0 else (base_gold * xp_reward + base_xp // 2) // base_xp
-        if gold_reward != expected_gold:
-            raise ValueError(f"{at}/金币: expected {expected_gold} from the experience multiplier")
+        if story_special:
+            if pool_xp or xp_reward or gold_reward:
+                raise ValueError(f"{at}: story special enemies must keep zero reward overrides")
+        else:
+            if abs(pool_xp - 4 * xp_reward) > 3:
+                raise ValueError(f"{at}/经验: expected one quarter of the formation pool")
+            previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
+            if previous_pool != pool_xp:
+                raise ValueError(f"{at}/编队经验池: inconsistent pool for target level {target_level}")
+            base_enemy = base_enemies[identity]
+            base_xp = base_enemy.get("xp_reward")
+            base_gold = base_enemy.get("gold_reward")
+            if type(base_xp) is not int or type(base_gold) is not int:
+                raise ValueError(f"{at}: enemies.json reward fields are invalid")
+            expected_gold = base_gold if base_xp == 0 else (base_gold * xp_reward + base_xp // 2) // base_xp
+            if gold_reward != expected_gold:
+                raise ValueError(f"{at}/金币: expected {expected_gold} from the experience multiplier")
         target_by_enemy.setdefault(identity, {})[playthrough] = target_level
         row["target_level"] = target_level
         row["pool_xp"] = pool_xp
@@ -356,6 +365,7 @@ def parse_ngplus(text, location, enemies_doc, rules):
 
 def validate_ngplus(document, enemies_doc, rules):
     expected = ngplus_enemy_categories(enemies_doc)
+    special = ngplus_story_specials(enemies_doc)
     speeds = ngplus_speed_values(rules)
     if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 2:
         raise ValueError("ngplus.json: expected schema 2 with enemies rows")
@@ -373,8 +383,9 @@ def validate_ngplus(document, enemies_doc, rules):
         if playthrough == 1:
             raise ValueError(f"{path}/playthrough: playthrough 1 must use enemies.json")
         identity = number(row["id"], len(enemies_doc["enemies"]), f"{path}/id", 1)
-        if identity not in expected:
-            raise ValueError(f"{path}/id: story special or unknown enemy")
+        if identity not in expected and identity not in special:
+            raise ValueError(f"{path}/id: unknown enemy")
+        story_special = identity in special
         for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("intelligence", 0), ("speed", 1)):
             number(row[name], 65535, f"{path}/{name}", minimum)
         if row["speed"] not in speeds:
@@ -382,23 +393,28 @@ def validate_ngplus(document, enemies_doc, rules):
         target_level = number(row["target_level"], 270, f"{path}/target_level", 70)
         if target_level % 10:
             raise ValueError(f"{path}/target_level: expected a ten-level stage boundary")
-        pool_xp = number(row["pool_xp"], 0xFFFF_FFFF, f"{path}/pool_xp", 1)
+        pool_xp = number(row["pool_xp"], 0xFFFF_FFFF, f"{path}/pool_xp", 0 if story_special else 1)
         xp_reward = number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
-        if abs(pool_xp - 4 * xp_reward) > 3:
-            raise ValueError(f"{path}/xp_reward: expected one quarter of the formation pool")
-        previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
-        if previous_pool != pool_xp:
-            raise ValueError(f"{path}/pool_xp: inconsistent pool for target level {target_level}")
+        gold_reward = number(row["gold_reward"], 0xFFFF_FFFF, f"{path}/gold_reward")
+        if story_special:
+            if pool_xp or xp_reward or gold_reward:
+                raise ValueError(f"{path}: story special enemies must keep zero reward overrides")
+        else:
+            if abs(pool_xp - 4 * xp_reward) > 3:
+                raise ValueError(f"{path}/xp_reward: expected one quarter of the formation pool")
+            previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
+            if previous_pool != pool_xp:
+                raise ValueError(f"{path}/pool_xp: inconsistent pool for target level {target_level}")
         target_by_enemy.setdefault(identity, {})[playthrough] = target_level
-        number(row["gold_reward"], 0xFFFF_FFFF, f"{path}/gold_reward")
         key = (playthrough, identity)
         if key in seen:
             raise ValueError(f"{path}: duplicate playthrough/enemy row")
         seen.add(key)
     for playthrough in range(2, 6):
         present = {identity for week, identity in seen if week == playthrough}
-        missing = sorted(set(expected) - present)
-        extra = sorted(present - set(expected))
+        required = set(expected) | special
+        missing = sorted(required - present)
+        extra = sorted(present - required)
         if missing or extra:
             raise ValueError(f"ngplus.json: playthrough {playthrough} missing {missing} extra {extra}")
     for identity, levels in target_by_enemy.items():

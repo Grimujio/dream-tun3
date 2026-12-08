@@ -209,9 +209,11 @@ void playthroughCatalogs(const tt::Content& content) {
           "Taodong boss did not use the playthrough 2 override");
     check(fifth->enemy(139).hp == 38000 && fifth->enemy(139).speed == 360,
           "Taodong boss did not use the playthrough 5 override");
-    check(second->enemy(28).hp == 60000 && second->enemy(28).attack == 1000 && second->enemy(28).speed == 400 &&
-              fifth->enemy(28).hp == 60000 && fifth->enemy(28).speed == 400,
-          "Story special enemy was scaled by the playthrough table");
+    check(second->enemy(28).hp == 22860 && second->enemy(28).attack == 814 && second->enemy(28).defense == 480 &&
+              second->enemy(28).speed == 360 && second->enemy(129).hp == 17084 && second->enemy(129).speed == 300 &&
+              fifth->enemy(28).hp == 45900 && second->enemy(28).category == tt::EnemyCategory::StorySpecial &&
+              second->enemy(28).traits.empty(),
+          "Story special enemy did not use its playthrough stats without changing its category or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
     check(tt::OriginalCombatRules(second).atbPeriod(nullptr, enemy) == 16,
@@ -238,6 +240,28 @@ void playthroughCatalogs(const tt::Content& content) {
           "BattleSession ATB period did not use the selected playthrough speed");
 
     const std::vector<tt::BattleParticipant> participants{ { baseRules.createCharacter(1, 1), 0, false } };
+    const auto trio = tt::OriginalCombatRules(second).prepareBattle(0, 3, participants, {});
+    check(trio.clock.enemyCount == 3 && trio.units[4].hp == second->enemy(28).hp && trio.units[5].enemyId == 29 &&
+              trio.units[6].enemyId == 30 && !trio.useFormationRewards,
+          "Story special trio did not use its playthrough stats");
+    const auto pair = tt::OriginalCombatRules(second).prepareBattle(0, 67, participants, {});
+    check(pair.clock.enemyCount == 2 && pair.units[4].enemyId == 129 && pair.units[5].enemyId == 130 &&
+              pair.units[4].hp == second->enemy(129).hp && !pair.useFormationRewards,
+          "Story special pair did not use its playthrough stats");
+    tt::BattlePrepared specialPrepared;
+    specialPrepared.playthrough = 2;
+    specialPrepared.setup = trio;
+    tt::BattleSession specialBattle(content);
+    specialBattle.beginPrepared(party, specialPrepared);
+    check(specialBattle.runtime().phase == tt::BattlePhase::Opening &&
+              specialBattle.runtime().state.clock.enemyCount == 3,
+          "Story special trio could not start a playthrough battle");
+    specialBattle.reset();
+    specialPrepared.setup = pair;
+    specialBattle.beginPrepared(party, specialPrepared);
+    check(specialBattle.runtime().phase == tt::BattlePhase::Opening &&
+              specialBattle.runtime().state.clock.enemyCount == 2,
+          "Story special pair could not start a playthrough battle");
     const auto hard =
         tt::OriginalCombatRules(second).prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Hard);
     check(hard.units[4].enemyId == 138 && hard.units[4].hp == second->enemy(138).hp * 2,
@@ -259,9 +283,9 @@ void playthroughRewards(const tt::Content& content) {
     check(second->enemy(1).xpReward == 6865 && second->enemy(1).goldReward == 19614 &&
               second->enemy(1).targetLevel == 70 && second->enemy(1).xpPool == 27460,
           "Playthrough 2 enemy rewards do not match the stage table");
-    check(second->enemy(28).targetLevel == 0 && second->enemy(28).xpReward == base->enemy(28).xpReward &&
-              second->enemy(28).goldReward == base->enemy(28).goldReward,
-          "Story special rewards were scaled by the playthrough table");
+    check(second->enemy(28).targetLevel == 120 && second->enemy(28).xpPool == 0 && second->enemy(28).xpReward == 0 &&
+              second->enemy(28).goldReward == 0 && second->enemy(28).category == tt::EnemyCategory::StorySpecial,
+          "Story special rewards or category changed with the playthrough table");
 
     tt::PartyRoster party(rules);
     for(unsigned id = 1; id <= 4; ++id) {

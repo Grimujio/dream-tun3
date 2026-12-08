@@ -32,15 +32,15 @@ class PlaythroughTableTests(unittest.TestCase):
     def parse(self, rows, fields=NGPLUS_FIELDS):
         return parse_ngplus(csv_text(rows, fields), "enemies/ngplus.csv", self.enemies, self.rules)
 
-    def test_production_table_covers_every_regular_enemy(self):
+    def test_production_table_covers_every_enemy(self):
         expected = {row["id"] for row in self.enemies["enemies"] if row["category"] != "story_special"}
         special = {row["id"] for row in self.enemies["enemies"] if row["category"] == "story_special"}
         self.assertEqual(len(expected), 137)
-        self.assertEqual(len(self.rows), 4 * len(expected))
-        self.assertFalse(special & {int(row["敌人ID"]) for row in self.rows})
+        self.assertEqual(len(special), 5)
+        self.assertEqual(len(self.rows), 4 * (len(expected) + len(special)))
         for playthrough in range(2, 6):
             ids = {int(row["敌人ID"]) for row in self.rows if int(row["周目"]) == playthrough}
-            self.assertEqual(ids, expected)
+            self.assertEqual(ids, expected | special)
         speeds = {row["speed_up_to"] for row in self.rules["atb"]["speed_bands"]}
         for row in self.rows:
             self.assertLessEqual(1, int(row["HP"]))
@@ -52,7 +52,21 @@ class PlaythroughTableTests(unittest.TestCase):
             pool = int(row["编队经验池"])
             share = int(row["经验"])
             self.assertEqual(target % 10, 0)
-            self.assertLessEqual(abs(pool - 4 * share), 3)
+            if int(row["敌人ID"]) in special:
+                self.assertEqual((pool, share, int(row["金币"])), (0, 0, 0))
+            else:
+                self.assertLessEqual(abs(pool - 4 * share), 3)
+
+    def test_story_specials_receive_stats_without_reward_overrides(self):
+        rows = {(row["playthrough"], row["id"]): row for row in self.document["enemies"]}
+        for identity in (28, 29, 30, 129, 130):
+            for playthrough in range(2, 6):
+                row = rows[(playthrough, identity)]
+                self.assertEqual(row["pool_xp"], 0)
+                self.assertEqual(row["xp_reward"], 0)
+                self.assertEqual(row["gold_reward"], 0)
+                for name in ("hp", "attack", "defense", "speed"):
+                    self.assertGreater(row[name], 0)
 
     def test_compiled_document_is_sorted_and_has_only_runtime_columns(self):
         self.assertEqual(set(self.document), {"schema", "enemies"})
@@ -129,10 +143,11 @@ class PlaythroughTableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"2\.\.5"):
             self.parse(rows)
 
-    def test_story_special_enemy_is_rejected(self):
+    def test_story_special_rewards_must_remain_zero(self):
         rows = copy.deepcopy(self.rows)
-        rows[0]["敌人ID"] = "28"
-        with self.assertRaisesRegex(ValueError, "story special"):
+        row = next(row for row in rows if row["敌人ID"] == "28")
+        row["编队经验池"] = "1"
+        with self.assertRaisesRegex(ValueError, "zero reward"):
             self.parse(rows)
 
     def test_out_of_range_stat_is_rejected(self):

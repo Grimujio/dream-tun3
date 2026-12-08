@@ -22,34 +22,39 @@ void applyPlaythroughOverrides(OriginalCombatCatalog& catalog, const Json& docum
         const auto id = unsigned(json_checks::positive(row.at("id"), 65535));
         if(!id || id > catalog.enemies.size()) throw std::runtime_error("Playthrough enemy ID is out of range");
         auto& enemy = catalog.enemies[id - 1];
-        if(enemy.category == EnemyCategory::StorySpecial)
-            throw std::runtime_error("Story special enemy cannot have a playthrough override");
         if(!seen.insert(id).second) throw std::runtime_error("Duplicate playthrough enemy override");
+        const bool storySpecial = enemy.category == EnemyCategory::StorySpecial;
         const auto hp = json_checks::positive(row.at("hp"), 65535);
         const auto attack = json_checks::positive(row.at("attack"), 65535);
         const auto defense = json_checks::positive(row.at("defense"), 65535);
         const auto intelligence = json_checks::bounded(row.at("intelligence"), 65535);
         const auto speed = json_checks::positive(row.at("speed"), 65535);
         const auto targetLevel = json_checks::bounded(row.at("target_level"), 270);
-        const auto poolXp = json_checks::positive(row.at("pool_xp"), 0xffffffff);
+        const auto poolXp = json_checks::bounded(row.at("pool_xp"), 0xffffffff);
         if(targetLevel < 70 || targetLevel % 10)
             throw std::runtime_error("Playthrough target level is outside the ten-level stages");
-        const auto [stage, inserted] = stagePools.emplace(unsigned(targetLevel), unsigned(poolXp));
-        if(!inserted && stage->second != unsigned(poolXp))
-            throw std::runtime_error("Inconsistent playthrough experience pool");
+        const auto xpReward = json_checks::bounded(row.at("xp_reward"), 0xffffffff);
+        const auto goldReward = json_checks::bounded(row.at("gold_reward"), 0xffffffff);
+        if(storySpecial) {
+            if(poolXp || xpReward || goldReward)
+                throw std::runtime_error("Story special enemy must keep zero reward overrides");
+        } else {
+            const auto [stage, inserted] = stagePools.emplace(unsigned(targetLevel), unsigned(poolXp));
+            if(!inserted && stage->second != unsigned(poolXp))
+                throw std::runtime_error("Inconsistent playthrough experience pool");
+        }
         enemy.hp = unsigned(hp);
         enemy.attack = unsigned(attack);
         enemy.defense = unsigned(defense);
         enemy.intelligence = unsigned(intelligence);
         enemy.speed = unsigned(speed);
         enemy.targetLevel = unsigned(targetLevel);
-        enemy.xpPool = unsigned(poolXp);
-        enemy.xpReward = unsigned(json_checks::bounded(row.at("xp_reward"), 0xffffffff));
-        enemy.goldReward = unsigned(json_checks::bounded(row.at("gold_reward"), 0xffffffff));
+        enemy.xpPool = storySpecial ? 0 : unsigned(poolXp);
+        enemy.xpReward = storySpecial ? 0 : unsigned(xpReward);
+        enemy.goldReward = storySpecial ? 0 : unsigned(goldReward);
     }
     for(const auto& enemy : catalog.enemies)
-        if(enemy.category != EnemyCategory::StorySpecial && seen.find(enemy.id) == seen.end())
-            throw std::runtime_error("Playthrough table does not cover every regular enemy");
+        if(seen.find(enemy.id) == seen.end()) throw std::runtime_error("Playthrough table does not cover every enemy");
 }
 } // namespace
 

@@ -69,9 +69,10 @@ class CompleteResourceTests(unittest.TestCase):
   ngplus=json.loads(self.files['ngplus.json'])
   self.assertEqual(ngplus['schema'],2)
   expected={row['id'] for row in enemies['enemies'] if row['category']!='story_special'}
-  self.assertEqual(len(ngplus['enemies']),4*len(expected))
+  self.assertEqual(len(ngplus['enemies']),4*len(enemies['enemies']))
   for playthrough in range(2,6):
-   self.assertEqual({row['id'] for row in ngplus['enemies'] if row['playthrough']==playthrough},expected)
+   self.assertEqual({row['id'] for row in ngplus['enemies'] if row['playthrough']==playthrough},
+                    {row['id'] for row in enemies['enemies']})
   items={row['id']:row for row in json.loads(self.files['items.json'])['items']}
   self.assertIn('hit_rate',items[49])
   self.assertIn('critical_rate',items[49])
