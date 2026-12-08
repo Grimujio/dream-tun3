@@ -1,24 +1,25 @@
 # 当前状态
 
-- **状态**：`[DONE]` `EQ-01` 盔甲/头盔改为按防御数值 1.2 倍提供最大 HP，防御归零。
+- **状态**：`[DONE]` `NG-01` 多周目敌人数值已按目标轮次重算并完成审计。
 - **当前任务**：无进行中任务。
-- **本轮验收（2026-12-08，`EQ-01`）**：
-  - `editable_assets/items/items.json`：88 件 `armor`/`helmet` 已写入 `max_hp`，范围 7～152，合计 5941；`defense` 全部归零；其他装备类型未写入 `max_hp`。
-  - `python tools/resource_build.py validate`：PASS（4693 resources）。
-  - `windows-mingw` 目标 `armor_crafting_tests`、`native_character_tests`、`party_save_tests`、`equipment_effect_tests`、`inventory_transaction_tests`、`battle_session_domain_tests`、`battle_traits_tests`、`tunshi_resources`：编译链接通过；规则与分层依赖检查通过（23/39 文件）。
-  - 定向 CTest：`equipment_effect`、`armor_crafting`、`inventory_transaction`、`current_source_fixtures`、`native_character`、`battle_traits`、`battle_session_domain`、`party_save`、`economy_tools` 全部 PASS。
-  - 扩展回归：`economy_integration`、`mainline_opening_route`、`mainline_first_journey_route`、`taodong_campaign_route`、`accessory_stacking`、`battle_interaction`、`taodong_battle_trials`、`party_roster`、`character_resources` 全部 PASS。
-  - `resource_tools`：PASS（186 秒，220 项工具测试，1 项因本机无符号链接权限跳过）。
-  - 增量格式检查 `python tools/check_format.py --base HEAD`：PASS（11 个 C++ 文件）。
-  - **未执行范围**：未重跑全量 57 项 CTest 与发布候选检查；本轮为定向验收加完整工具测试。
-- **阻断**：无。
-- **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`ffd20dbaf8dd17459296d5a3944c97dd98c529d57f39685be2dfab3144014e10`
-  - `source_id`：`a057a5f7931d6eec59799559fd897c451900b6b11650fe3e9639be4cf847701e`
+- **本轮改动**：
+  - `吞食天地III_NGplus敌人递推配置_初版.csv`：二至五周目 532 行重算；一周目 138 行逐行保持不变。
+  - 剧情特殊 20 行仅把状态说明改为“剧情特殊：保持原值，单独手工配置”，HP/攻击/防御/速度数值不变。
+  - `TASKS.md`：`NG-01` 标记 `[x]`。
+- **验收结果**（2026-12-08，数据表审计脚本）：
+  - 690 行 × 29 列不变；UTF-8 BOM、LF 换行；一周目逐行一致；无 0/负值。
+  - 二周目起目标等级 70～270（每 10 级）中位值：
+    - 杂兵：单目标约 1.5～1.9 刀击杀；约 6.0 下打死玩家。
+    - Boss：4 人队约 10.0 轮击杀；约 5.0 下打死玩家。
+    - 速度：70 级 180/210，80 级 240/270，90 级 270/300，100 级起 330/360；玩家行动频率优势压到杂兵 ≤3 倍、Boss ≤2 倍（原后期约 9～10 倍）。
+  - 普通怪 HP 保留原生成值，以维持黄巾贼等弱怪与山贼等厚血怪的相对差异；攻击/防御个体差异按 ±12%（Boss ±8%）压缩。
+  - `python tools/check_format.py --base HEAD` 通过（本轮无 C++ 改动）。
+- **资源指纹**：CSV SHA-256 `D8F2ACD261A5FA1D3B5B835395D20174C4117B261470B16190F5CA20804FA15C`，340,737 字节。
+- **仍待实机验证**：
+  - 目标值基于角色平均成长与“+250 HP / +310 攻击 / +3 防御”强装备估算，实际配装与出战组合会造成偏差。
+  - 剧情特殊敌人（5 名 × 2～5 周目）仍保留原值，需要单独手工配置。
 - **仍生效的设计结论**：
-  - 盔甲/头盔的旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，不再提供防御；盾牌、武器、饰品保持原规则。
-  - 角色最大 HP 统一为“成长基础 + 永久 `bonusHp` + 装备 HP”；装备切换保持已损失 HP 比例语义，降上限时当前 HP 收束到新上限。
-  - 队伍存档读侧用成长、永久奖励和当前装备重算 `equipmentHp` 与 `maxHp`；存档中 `hp > max_hp` 仍按非法记录拒绝。
-  - 新增/修改剧情、地图与演出须遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
-  - 汜水关华雄的战前与战败剧情分支必须保持同一站位；战斗编队位置独立维护。
-  - 战斗精灵按深度从远到近绘制；数字、状态图标和特效必须显式确定相对角色的前后层级，不能依赖插入顺序。
+  - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
+  - 角色最大 HP = 成长基础 + 永久 `bonusHp` + 装备 HP。
+  - 多周目目标手感：杂兵 1～2 轮、Boss 8～12 轮、杂兵约 6 下倒、Boss 约 5 下倒。
+  - 新增/修改剧情、地图与演出遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
