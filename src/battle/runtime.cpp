@@ -1009,6 +1009,12 @@ void OriginalBattle::stepActionRecovery(unsigned actor){
         completePresentation(actor);
         return;
     }
+    if(!performing&&!state.units[actor].outOfFight()&&hasQueuedFollowUpCast(actor)){
+        castFollowUpInPlace=true;
+        completePresentation(actor);
+        if(phase==BattlePhase::Running&&startDerivedAction())return;
+        castFollowUpInPlace=false;
+    }
     view.pose(state,actor,"retreat");
     enterActionStage(BattleActionStage::Retreat);
 }
@@ -1021,6 +1027,17 @@ bool OriginalBattle::hasQueuedFollowUp(unsigned actor) const{
     if(strike.targetPolicy==StrikeTargetPolicy::RequireOriginal)
         return strike.target&&policy.accepts(state,actor,*strike.target);
     return selectTarget(actor,policy,strike.target).has_value();
+}
+bool OriginalBattle::hasQueuedFollowUpCast(unsigned actor) const{
+    if(derivedActions.empty())return false;
+    const auto& strike=derivedActions.front();
+    if(strike.actor!=actor||!strike.tactic||strike.origin!=StrikeOrigin::FollowUp)return false;
+    const TargetPolicy policy=rules.skillTargetPolicy(*strike.tactic);
+    if(strike.targetPolicy==StrikeTargetPolicy::RequireOriginal)
+        return strike.target&&policy.accepts(state,actor,*strike.target);
+    if(strike.targetPolicy==StrikeTargetPolicy::ReplaceOriginal)
+        return selectTarget(actor,policy,strike.target).has_value();
+    return !policy.candidates(state,actor).empty();
 }
 bool OriginalBattle::startDerivedAction(){
     while(!derivedActions.empty()){
@@ -1049,7 +1066,14 @@ bool OriginalBattle::startDerivedAction(){
             actionModifiers={};
             prepareAttack(strike.actor);
             enterActionStage(BattleActionStage::StartSwing);
+        }else if(strike.tactic&&strike.origin==StrikeOrigin::FollowUp&&castFollowUpInPlace&&actorUnit.ally){
+            castFollowUpInPlace=false;
+            actingSerial=performing->action.sourceSerial?performing->action.sourceSerial:++actionSerial;
+            actionModifiers={};
+            view.pose(state,strike.actor,"cast");
+            enterActionStage(BattleActionStage::CastImpact);
         }else{
+            castFollowUpInPlace=false;
             startPresentation(strike.actor);
         }
         return true;

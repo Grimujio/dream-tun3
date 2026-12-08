@@ -144,6 +144,8 @@ private:
     } actionChain;
     void settleActionChainRecovery(unsigned actor);
     bool hasQueuedFollowUp(unsigned actor) const;
+    bool hasQueuedFollowUpCast(unsigned actor) const;
+    bool castFollowUpInPlace=false;
     std::vector<BattleSettlementEvent> settlementEventLog;
     void recordSettlementEvent(BattleSettlementEvent event);
     enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
