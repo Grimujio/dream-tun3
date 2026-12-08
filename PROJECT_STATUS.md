@@ -1,9 +1,11 @@
 # 当前状态
 
-- **状态**：`[DONE]` 修复主线 `区域11事件088` 切图到 `地图013` 后 `move` `同伴9` 报错崩溃的问题。
+- **状态**：`[DONE]` 修复剩余 4 处 `同伴9` 存活暗雷及徐州篇打车胄前刘备房间曹操残留问题。
 - **当前任务**：无进行中任务。
 - **本轮改动**：
-  - `editable_assets/story/chapters/regions-08.json`：`区域11事件088` 在 `步骤017`（`commit_scene` 切入 `地图013`）与 `步骤018`（`move`）之间补上 `同伴9`（魏延）的 `cast`（`lifetime: "scene"`），避免切图后找不到 `同伴9` 抛出 `Unknown scene movement role: 同伴9`。
+  - `editable_assets/story/chapters/finale.json`（`最终战前集结` `步骤071`、`步骤085`）：移除未 `cast` 的多余 `同伴9` 移动路径。
+  - `editable_assets/story/chapters/regions-24.json`（`区域24事件018` `步骤046`、`步骤048`）：移除未 `cast` 的多余 `同伴9` 移动路径。
+  - `editable_assets/story/chapters/regions-00.json`（`区域03事件099`）：在 `步骤062` 后追加隐藏 `地图096`（771）的 `徐州曹操`。
 - **验收结果**（2026-12-08）：
   - `cmake --build --preset windows-mingw --target tunshi_resources`：通过（4694 resources）。
   - 已同步更新 `build/release-check/candidate/content/`。

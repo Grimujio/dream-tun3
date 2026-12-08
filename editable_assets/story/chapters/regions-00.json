@@ -13863,6 +13863,14 @@
           "visible": []
         },
         {
+          "name": "步骤062_隐徐州房曹操",
+          "op": "set_npc_visibility",
+          "map": "地图096",
+          "visible": [
+            "讨董信使"
+          ]
+        },
+        {
           "name": "步骤063",
           "op": "set_progress",
           "flag": "进度·区域03事件099·步骤063"
