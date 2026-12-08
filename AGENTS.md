@@ -28,7 +28,6 @@
 - **MCP 工具**（首选）：`mcp__codebase_memory_mcp__*`，即 `list_projects`、`index_status`、`index_repository`、`search_graph`、`trace_path`、`get_code_snippet`、`get_architecture`、`query_graph`、`check_index_coverage`。未列出时按名字检索加载。
 - **已索引项目**：本仓库固定为 `dream_tun3`（根路径 `D:/code/dream_tun3`，分支 `main`）。会话开始直接调用 `index_status(project="dream_tun3")` 确认图的新鲜度，**无需再调 `list_projects`**；仅当返回项目不存在或索引缺失时，才用 `list_projects` 核对或重建。
 - **标准流程**：会话开始或上下文压缩后先 `index_status(project="dream_tun3")` 确认图的新鲜度 → `search_graph` 找准 qualified name → `trace_path` 追调用链 → `get_code_snippet` 回读源码 → `check_index_coverage` 核对涉及路径的覆盖。
-- **Codex scout 档位**：Codex 侧 MCP 以 `--tool-profile=scout` 启动，只暴露 8 个只读工具（`search_graph`、`trace_path`、`get_code_snippet`、`get_file_outline`、`get_architecture`、`list_projects`、`index_status`、`check_index_coverage`），不含 `index_repository`、`query_graph`。刷新图谱改用 CLI：`codebase-memory-mcp cli index_repository --repo-path D:/code/dream_tun3 --persistence true`。
 - **证据要求**：图是索引快照而非运行时事实；下"不存在／全部／无影响"这类结论前必须按覆盖报告回读源码，不能只凭图断言，并说明结论对应 Scout／Verify／Auditor 哪一档证据。
 - **无索引或图查询失败**：先说明情况，再用 `index_repository` 建索引，或退回 grep 与读源码，并讲明原因。
 - **索引范围**：由仓库根目录 `.cbmignore` 限定（排除 `editable_assets/`、`build/`、`third_party/json.hpp`），资源数据文件不在图内，查资源定义直接读文件；索引未开 watch 自动同步，**每次完成代码改动并提交后，需重跑 `index_repository` 刷新图谱**，确保下一任 Agent 读到最新结构。
