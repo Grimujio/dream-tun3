@@ -1,0 +1,133 @@
+import copy
+import csv
+import io
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from combat_compiler import NGPLUS_FIELDS, parse_ngplus, validate_ngplus
+
+
+def csv_text(rows, fields=NGPLUS_FIELDS):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
+class PlaythroughTableTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        source = ROOT / "editable_assets"
+        cls.enemies = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
+        cls.rules = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
+        cls.text = (source / "enemies" / "ngplus.csv").read_text(encoding="utf-8-sig")
+        cls.rows = list(csv.DictReader(io.StringIO(cls.text)))
+        cls.document = parse_ngplus(cls.text, "enemies/ngplus.csv", cls.enemies, cls.rules)
+
+    def parse(self, rows, fields=NGPLUS_FIELDS):
+        return parse_ngplus(csv_text(rows, fields), "enemies/ngplus.csv", self.enemies, self.rules)
+
+    def test_production_table_covers_every_regular_enemy(self):
+        expected = {row["id"] for row in self.enemies["enemies"] if row["category"] != "story_special"}
+        special = {row["id"] for row in self.enemies["enemies"] if row["category"] == "story_special"}
+        self.assertEqual(len(expected), 137)
+        self.assertEqual(len(self.rows), 4 * len(expected))
+        self.assertFalse(special & {int(row["敌人ID"]) for row in self.rows})
+        for playthrough in range(2, 6):
+            ids = {int(row["敌人ID"]) for row in self.rows if int(row["周目"]) == playthrough}
+            self.assertEqual(ids, expected)
+        speeds = {row["speed_up_to"] for row in self.rules["atb"]["speed_bands"]}
+        for row in self.rows:
+            self.assertLessEqual(1, int(row["HP"]))
+            self.assertLessEqual(1, int(row["攻击"]))
+            self.assertLessEqual(1, int(row["防御"]))
+            self.assertGreaterEqual(int(row["智力"]), 0)
+            self.assertIn(int(row["速度"]), speeds)
+
+    def test_compiled_document_is_sorted_and_has_only_runtime_columns(self):
+        self.assertEqual(set(self.document), {"schema", "enemies"})
+        self.assertEqual(self.document["schema"], 1)
+        keys = [(row["playthrough"], row["id"]) for row in self.document["enemies"]]
+        self.assertEqual(keys, sorted(keys))
+        self.assertEqual(set(self.document["enemies"][0]),
+                         {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
+                          "xp_reward", "gold_reward"})
+        validate_ngplus(self.document, self.enemies, self.rules)
+
+    def test_taodong_bosses_sit_between_zhang_jiao_and_yuan_shu(self):
+        rows = {(row["playthrough"], row["id"]): row for row in self.document["enemies"]}
+        stats = ("hp", "attack", "defense", "intelligence", "speed")
+        for playthrough in range(2, 6):
+            zhang_jiao = rows[(playthrough, 6)]
+            yuan_shu = rows[(playthrough, 23)]
+            bounds = {name: sorted((zhang_jiao[name], yuan_shu[name])) for name in stats}
+            for identity in (139, 140, 141, 142):
+                boss = rows[(playthrough, identity)]
+                # The sparring boss has no spells, so intelligence does not affect its strength.
+                checked = ("hp", "attack", "defense", "speed") if identity == 139 else stats
+                for name in checked:
+                    self.assertGreaterEqual(boss[name], bounds[name][0])
+                    self.assertLessEqual(boss[name], bounds[name][1])
+            spar = rows[(playthrough, 139)]
+            huaxiong = rows[(playthrough, 140)]
+            for name in ("hp", "attack", "defense"):
+                self.assertLessEqual(spar[name], huaxiong[name])
+            for weaker, stronger in ((140, 141), (141, 142)):
+                for name in ("hp", "attack", "defense"):
+                    self.assertLessEqual(rows[(playthrough, weaker)][name], rows[(playthrough, stronger)][name])
+
+    def test_missing_row_is_rejected(self):
+        document = copy.deepcopy(self.document)
+        document["enemies"].pop(0)
+        with self.assertRaisesRegex(ValueError, "playthrough 2 missing"):
+            validate_ngplus(document, self.enemies, self.rules)
+
+    def test_duplicate_row_is_rejected(self):
+        document = copy.deepcopy(self.document)
+        document["enemies"].append(copy.deepcopy(document["enemies"][0]))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            validate_ngplus(document, self.enemies, self.rules)
+
+    def test_playthrough_one_is_rejected(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["周目"] = "1"
+        with self.assertRaisesRegex(ValueError, r"2\.\.5"):
+            self.parse(rows)
+
+    def test_story_special_enemy_is_rejected(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["敌人ID"] = "28"
+        with self.assertRaisesRegex(ValueError, "story special"):
+            self.parse(rows)
+
+    def test_out_of_range_stat_is_rejected(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["HP"] = "0"
+        with self.assertRaisesRegex(ValueError, r"1\.\.65535"):
+            self.parse(rows)
+
+    def test_speed_must_be_a_declared_atb_boundary(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["速度"] = "400"
+        with self.assertRaisesRegex(ValueError, "ATB band boundary"):
+            self.parse(rows)
+
+    def test_unknown_enemy_is_rejected(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["敌人ID"] = "9999"
+        with self.assertRaisesRegex(ValueError, "unknown enemy"):
+            self.parse(rows)
+
+    def test_runtime_columns_are_exact(self):
+        rows = copy.deepcopy(self.rows)
+        with self.assertRaisesRegex(ValueError, "exactly the columns"):
+            self.parse(rows, NGPLUS_FIELDS + ("备注",))
+
+
+if __name__ == "__main__":
+    unittest.main()

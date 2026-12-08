@@ -49,7 +49,8 @@ def validate(data):
 
 def production():
     import json
-    names = ('battle_traits.json', 'skills.json', 'items.json', 'enemies.json', 'encounters.json', 'combat_rules.json')
+    names = ('battle_traits.json', 'skills.json', 'items.json', 'enemies.json', 'encounters.json',
+             'combat_rules.json', 'ngplus.json')
     docs = {}
     for name in names:
         path = ROOT / 'build/windows-mingw/resources' / name

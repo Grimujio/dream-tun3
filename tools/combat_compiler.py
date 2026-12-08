@@ -97,6 +97,9 @@ NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
 STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
 ELEMENT_OUTCOMES = ("resisted", "weak")
 ENEMY_CATEGORIES = ("normal", "boss", "story_special")
+NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度", "经验", "金币")
+# Enemies without spellcasting legitimately use intelligence 0.
+NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0, "速度": 1}
 characterTraitCapacity = 2
 AI_ACTIONS = ("attack", "wait", "escape", "cast")
 SKILL_FIELDS = {"id", "name", "description", "category", "mp_cost", "all_targets", "operation", "learnable",
@@ -229,6 +232,131 @@ def compile_combat_tables(source, documents):
     documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
     documents["encounters.json"] = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
     documents["combat_rules.json"] = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
+    documents["ngplus.json"] = compile_ngplus(source, documents)
+
+
+def csv_number(value, minimum, maximum, location):
+    import re
+    text = value.strip() if isinstance(value, str) else ""
+    if not re.fullmatch(r"[0-9]+", text):
+        raise ValueError(f"{location}: expected integer {minimum}..{maximum}")
+    result = int(text)
+    if not minimum <= result <= maximum:
+        raise ValueError(f"{location}: expected integer {minimum}..{maximum}")
+    return result
+
+
+def ngplus_enemy_categories(enemies_doc):
+    if not isinstance(enemies_doc, dict) or enemies_doc.get("schema") != 1 \
+            or not isinstance(enemies_doc.get("enemies"), list) or not enemies_doc["enemies"]:
+        raise ValueError("enemies.json: expected schema 1 with non-empty enemies list")
+    expected = {}
+    for row in enemies_doc["enemies"]:
+        if not isinstance(row, dict) or type(row.get("id")) is not int:
+            raise ValueError("enemies.json: invalid enemy identity")
+        category = named(row.get("category"), ENEMY_CATEGORIES, f"enemies.json/{row['id']}/category")
+        if category != "story_special":
+            expected[row["id"]] = category
+    return expected
+
+
+def ngplus_speed_values(rules):
+    try:
+        bands = rules["atb"]["speed_bands"]
+        speeds = {row["speed_up_to"] for row in bands}
+    except (KeyError, TypeError):
+        raise ValueError("combat_rules.json/atb/speed_bands: missing playthrough speed bands") from None
+    if not speeds or any(type(value) is not int for value in speeds):
+        raise ValueError("combat_rules.json/atb/speed_bands: invalid playthrough speed bands")
+    return speeds
+
+
+def compile_ngplus(source, documents):
+    path = source / "enemies" / "ngplus.csv"
+    return parse_ngplus(path.read_text(encoding="utf-8-sig"), "enemies/ngplus.csv",
+                        documents["enemies.json"], documents["combat_rules.json"])
+
+
+def parse_ngplus(text, location, enemies_doc, rules):
+    import csv, io
+    expected = ngplus_enemy_categories(enemies_doc)
+    speeds = ngplus_speed_values(rules)
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    reader = csv.DictReader(io.StringIO(text))
+    fields = list(reader.fieldnames or [])
+    if fields and fields[0].startswith("\ufeff"):
+        fields[0] = fields[0][1:]
+    if tuple(fields) != NGPLUS_FIELDS:
+        raise ValueError(f"{location}: expected exactly the columns {list(NGPLUS_FIELDS)}")
+    rows = []
+    seen = set()
+    for line, raw in enumerate(reader, 2):
+        at = f"{location}/{line}"
+        if None in raw:
+            raise ValueError(f"{at}: too many columns")
+        if any(raw[field] is None for field in NGPLUS_FIELDS):
+            raise ValueError(f"{at}: missing column value")
+        playthrough = csv_number(raw["周目"], 2, 5, f"{at}/周目")
+        identity = csv_number(raw["敌人ID"], 1, 65535, f"{at}/敌人ID")
+        if identity not in expected:
+            if identity in {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}:
+                raise ValueError(f"{at}/敌人ID: story special enemies cannot have a playthrough override")
+            raise ValueError(f"{at}/敌人ID: unknown enemy")
+        key = (playthrough, identity)
+        if key in seen:
+            raise ValueError(f"{at}: duplicate playthrough/enemy row")
+        seen.add(key)
+        row = {"playthrough": playthrough, "id": identity}
+        for csv_field, json_field in (("HP", "hp"), ("攻击", "attack"), ("防御", "defense"),
+                                      ("智力", "intelligence"), ("速度", "speed")):
+            row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 65535,
+                                         f"{at}/{csv_field}")
+        if row["speed"] not in speeds:
+            raise ValueError(f"{at}/速度: expected an ATB band boundary")
+        row["xp_reward"] = csv_number(raw["经验"], 0, 0xFFFF_FFFF, f"{at}/经验")
+        row["gold_reward"] = csv_number(raw["金币"], 0, 65535, f"{at}/金币")
+        rows.append(row)
+    document = {"schema": 1, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
+    validate_ngplus(document, enemies_doc, rules)
+    return document
+
+
+def validate_ngplus(document, enemies_doc, rules):
+    expected = ngplus_enemy_categories(enemies_doc)
+    speeds = ngplus_speed_values(rules)
+    if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 1:
+        raise ValueError("ngplus.json: expected schema 1 with enemies rows")
+    rows = document["enemies"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("ngplus.json/enemies: expected a non-empty list")
+    seen = set()
+    for index, row in enumerate(rows):
+        path = f"ngplus.json/enemies/{index}"
+        section(row, {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
+                      "xp_reward", "gold_reward"}, path)
+        playthrough = number(row["playthrough"], 5, f"{path}/playthrough", 1)
+        if playthrough == 1:
+            raise ValueError(f"{path}/playthrough: playthrough 1 must use enemies.json")
+        identity = number(row["id"], len(enemies_doc["enemies"]), f"{path}/id", 1)
+        if identity not in expected:
+            raise ValueError(f"{path}/id: story special or unknown enemy")
+        for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("intelligence", 0), ("speed", 1)):
+            number(row[name], 65535, f"{path}/{name}", minimum)
+        if row["speed"] not in speeds:
+            raise ValueError(f"{path}/speed: expected an ATB band boundary")
+        number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
+        number(row["gold_reward"], 65535, f"{path}/gold_reward")
+        key = (playthrough, identity)
+        if key in seen:
+            raise ValueError(f"{path}: duplicate playthrough/enemy row")
+        seen.add(key)
+    for playthrough in range(2, 6):
+        present = {identity for week, identity in seen if week == playthrough}
+        missing = sorted(set(expected) - present)
+        extra = sorted(present - set(expected))
+        if missing or extra:
+            raise ValueError(f"ngplus.json: playthrough {playthrough} missing {missing} extra {extra}")
 
 
 def section(document, keys, location):
@@ -422,6 +550,9 @@ def validate_combat(documents):
     items = {item["id"] for item in documents["items.json"]["items"]} if "items.json" in documents else None
     enemies = validate_enemies(documents, defined, items)
     validate_encounters(documents, len(enemies))
+    if "ngplus.json" not in documents:
+        raise ValueError("ngplus.json: missing compiled playthrough table")
+    validate_ngplus(documents["ngplus.json"], documents["enemies.json"], documents["combat_rules.json"])
 
     for item in documents["items.json"]["items"]:
         use = item.get("use")
