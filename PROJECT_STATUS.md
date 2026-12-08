@@ -1,12 +1,21 @@
 # 当前状态
 
-- **状态**：`[DONE]` 彻底删除多余的 `徐州曹操` NPC、`讨董·徐州接缝` 及相关清理补丁。
-- **当前任务**：无进行中任务。
+- **状态**：`[IN_PROGRESS]` 加强魏延的「奇谋」与「狂骨」战斗特性。
+- **当前任务**：`BT-01` 将「奇谋」触发概率由 25% 提升到 35%，将「狂骨」按伤害回复比例由 15% 提升到 75%，并同步状态介绍。
+- **锁定修改白名单**：
+  - `editable_assets/documents/json/battle_traits.json`
+  - `tests/battle_traits_tests.cpp`
+  - `TASKS.md`
+  - `PROJECT_STATUS.md`
+- **本轮预期改动**：
+  - 更新特性 17「狂骨」的 `primary` 与状态介绍。
+  - 更新特性 18「奇谋」的 `probability` 与状态介绍。
+  - 同步生产特性配置与规则测试中的数值断言。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R battle_traits`
+  - `python tools/check_format.py --base HEAD`
 - **本轮改动**：
-  - `editable_assets/story/chapters/taodong.json`：删除 `讨董·徐州接缝` 事件及 `步骤067_显徐州曹操`。
-  - `editable_assets/story/npc_scenes.json`：删除 `771` 房间多余的 `徐州曹操` NPC。
-  - `editable_assets/story/npc_dialogues.json`：删除 `交谈_讨董徐州曹操`。
-  - `editable_assets/story/chapters/regions-00.json`：移除临时加的 `步骤062_隐徐州房曹操`。
-- **验收结果**（2026-12-08）：
-  - `cmake --build --preset windows-mingw --target tunshi_resources`：通过（4694 resources）。
-  - 已同步更新 `build/release-check/candidate/content/`。
+  - 尚无；已完成占坑，等待资源与测试修改。
+- **验收结果**：待执行。
