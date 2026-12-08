@@ -1,10 +1,18 @@
 # 当前状态
 
-- **状态**：`[DONE]` `TEST-01` 测试套件减负与 CTest 瘦身验收通过。
-- **最新完成任务**：`TEST-01` 移除 `current_source_fixtures` 链条 10 项历史假资源测试及过期 Python 夹具（共删除 21 个文件），移除 `scene_reaction_tests.cpp` 的 16-bit 回绕残留断言，将 6 个独立 `windows_*` CTest 合并为单一 `windows_smoke`（使用离屏内存 DC 避免锁屏/无头桌面 `BitBlt` 失败），并同步更新 `CMakeLists.txt` 与 `tools/check_project.py`。
-- **最新验证范围与结果**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`：通过（0 告警）。
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`：26/26 全通过（含 `resource_tools` 全部 Python 工具测试与 `windows_smoke`）。
-  - `python tools/check_format.py --base HEAD`：通过。
+- **状态**：`[IN_PROGRESS]` `MD-00` 建立全仓 MD/ROM 残留量化棘轮门禁脚本。
+- **当前任务编号与目标描述**：`MD-00`——新增 `tools/check_md_remnants.py`，用 `BASELINES` 字典锁死全仓 MD/ROM 残留基线（只允许下降、不允许新增）；随后每个 `MD-*` 任务把对应指标上限改为 `0`。
+- **锁定修改白名单**：`tools/check_md_remnants.py`、`tools/check_project.py`、`tests/md_remnants_tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **本轮预期改动清单**：
+  1. 新建 `tools/check_md_remnants.py`：扫描 `editable_assets/story/chapters/*.json`、`editable_assets/story/map_progress.json`、`editable_assets/story/npc_scenes.json`、`editable_assets/items/items.json`、`editable_assets/buildings/*.json`、`include/tt/`、`src/`、`tools/*.py`，统计残留指标并与 `BASELINES` 比较，超标打印明细并以退出码 `1` 失败。
+  2. 在 `tools/check_project.py` 的 `check()` 中 `content` 检查之后接入 `run('md-remnants', ...)`。
+  3. 新建 `tests/md_remnants_tool_tests.py`：验证门禁脚本在当前仓库返回 0，且超标时能正确失败（自动并入 CTest `resource_tools`）。
+  4. `TASKS.md` 勾选 `MD-00`，并把任务描述中的基线数字改为脚本 `BASELINES` 的实测值。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`（必须输出所有指标与基线并返回 0）
+  - `python -m unittest tests/md_remnants_tool_tests.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
 - **未执行范围**：完整交付包总检查（`tools/check_project.py`）与五周目长路线留待正式交付阶段执行。
 - **阻断项**：无。

@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Ratchet gate for the MD/ROM remnants that the ``MD-*`` batch removes.
+
+Every metric counts one concrete remnant of the original ROM encoding that is
+still present in the editable assets, the C++ sources or the resource tooling.
+``BASELINES`` is the ratchet: a metric may only shrink, a new or larger remnant
+fails the run.  Each ``MD-*`` task lowers the metrics it owns down to zero.
+
+Counting rules:
+  JSON metrics count offending data items, not files.  A ``cast`` actor with a
+  three element integer ``position`` is one remnant.
+  C++ metrics count source lines.  A line that mentions several remnants of
+  the same kind is one remnant, so removing a line can never leave the ratchet
+  stuck behind a stale occurrence count.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SELF = Path(__file__).resolve()
+
+CHAPTERS = ROOT/'editable_assets/story/chapters'
+STORY = ROOT/'editable_assets/story'
+BUILDINGS = ROOT/'editable_assets/buildings'
+ITEMS = ROOT/'editable_assets/items/items.json'
+SOURCE_ROOTS = ('include/tt', 'src')
+SOURCE_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx', '.inl', '.ipp'}
+
+# Every metric is "number of remaining remnants".  The value is the current
+# ceiling; a task that removes remnants lowers the ceiling by the same amount.
+BASELINES = {
+    # editable_assets/story/chapters/*.json
+    'cast_3tuple_int_pose': 598,
+    'move_3tuple_int_pose': 1118,
+    'cast_facing_255': 585,
+    'set_pose_int': 191,
+    'op_select': 55,
+    'op_read_facing': 32,
+    'op_count_progress': 4,
+    'op_fade_settings_banks': 92,
+    'op_scene_overlay': 96,
+    'op_toggle_scene_object': 50,
+    'op_audio_magic_int': 0,
+    # other editable assets
+    'npc_facing_255': 152,
+    'npc_int_graphic': 207,
+    'raw_attribute_rules': 137,
+    'building_raw_attribute': 16,
+    'items_sentinel_999': 3,
+    # include/tt and src
+    'mdColorToRgb_or_9bit_color': 83,
+    'oam_offset_128': 32,
+    'vdp_bitflags': 40,
+    'vdp_4bpp_nibble': 10,
+    'vram_magic_tiles': 14,
+    'rom_facing_255_or_pose_shift': 7,
+    'rom_map_div_256': 3,
+    'rom_8bit_limits': 5,
+    'unicode_0x10000_offset': 10,
+    'Original_class_or_type': 49,
+    'rom_lcg_or_sw': 8,
+    'rom_sound_hex': 10,
+    'bin_asset_load': 5,
+    # tools
+    'rom_tool_scripts': 5,
+}
+
+# Line based detectors for include/tt and src.
+SOURCE_METRICS = {
+    # 9-bit MD palette values and the 16-bit palette arrays that carry them.
+    'mdColorToRgb_or_9bit_color': r'mdColorToRgb|0xeee\b|array<uint16_t,\s*(?:64|16)>',
+    # OAM coordinates keep the ROM +128 origin.
+    'oam_offset_128': r'oamOrigin|oamToScreen|screenToOam|0x130\b',
+    # VDP attribute words: palette bit, flip bits, bank bit and tile index.
+    'vdp_bitflags': r'0x8000u?\b|0x1000u?\b|0x800u?\b|0x2000u?\b|&\s*2047\b|-\s*512\b',
+    # 4bpp nibble unpacking: pick the high or low nibble of a packed byte.
+    'vdp_4bpp_nibble': r'(?=.*&\s*1\b)(?=.*&\s*15\b)(?=.*>>\s*4\b)',
+    # Hard coded VRAM tile indices (frame, battle HUD and number tiles).
+    'vram_magic_tiles': (r'\b0x[89][1-9a-f][0-9a-f]{2}\b|(?<!-=)\b0x2[0-9a-f]{2}\b'
+                          r'|\b0x700\b'),
+    # The ROM facing sentinel and the packed pose byte.
+    'rom_facing_255_or_pose_shift': r'direction\s*=\s*255|pose\s*>>\s*2',
+    # Region split by dividing the map id with 256.
+    'rom_map_div_256': r'\bmap(?:Id)?\s*/\s*256',
+    # 8-bit enemy ids, the 8 KiB terrain workspace and the ROM change codes.
+    'rom_8bit_limits': r'\buint8_t\s+enemyId\b|\bworkspaceSize\b|\b0x81\b',
+    # Pseudo Unicode glyph ids that are offset by 0x10000.
+    'unicode_0x10000_offset': r'0x10000u?\b',
+    # Types still named after the reverse engineering phase.
+    'Original_class_or_type': r'\b(?:class|struct)\s+Original[A-Za-z0-9_]*',
+    # The ROM linear congruential generator and the 16-bit sign helper.
+    'rom_lcg_or_sw': r'\bsw\s*\(|0x7fcf\b|0x7fed\b',
+    # Versionless binary assets loaded straight from the resource bundle.
+    'bin_asset_load': r'\.bin\b',
+}
+
+# The sound request table still spells every effect as a hex ROM command.
+SOUND_TABLE = ROOT/'include/tt/audio/requests.hpp'
+SOUND_METRIC = 'rom_sound_hex'
+SOUND_PATTERN = r'=\s*0x[0-9a-f]{2}\b'
+
+# Tooling that still depends on the original ROM image.
+ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
+ROM_TOOL_METRIC = 'rom_tool_scripts'
+
+
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_triple(value):
+    return isinstance(value, list) and len(value) == 3 and all(_is_int(item) for item in value)
+
+
+def _walk(node, path=()):
+    """Yield ``(path, object)`` for every object inside a JSON document."""
+    if isinstance(node, dict):
+        yield path, node
+        for key, value in node.items():
+            yield from _walk(value, path + (key,))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _walk(value, path + (index,))
+
+
+def _format(path):
+    text = ''
+    for part in path:
+        text += f'[{part}]' if isinstance(part, int) else f'.{part}' if text else str(part)
+    return text or '<root>'
+
+
+def _source_files():
+    for name in SOURCE_ROOTS:
+        for path in sorted((ROOT/name).rglob('*')):
+            if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES:
+                yield path
+
+
+def _source_lines():
+    for path in _source_files():
+        relative = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding='utf-8', errors='replace')
+        for number, line in enumerate(text.splitlines(), 1):
+            yield relative, number, line
+
+
+class Findings:
+    """Remnant locations grouped by metric name."""
+
+    def __init__(self):
+        self._items = {}
+
+    def record(self, metric, location):
+        self._items.setdefault(metric, []).append(location)
+
+    def locations(self, metric):
+        return self._items.get(metric, [])
+
+    def count(self, metric):
+        return len(self._items.get(metric, ()))
+
+    def metrics(self):
+        return sorted(self._items)
+
+
+def _collect_story(findings):
+    for path in sorted(CHAPTERS.glob('*.json')):
+        relative = path.relative_to(ROOT).as_posix()
+        document = json.loads(path.read_text(encoding='utf-8'))
+        for event_name, event in document.get('events', {}).items():
+            for index, step in enumerate(event.get('steps', [])):
+                where = f'{relative}:{event_name}[{index}]'
+                operation = step.get('op')
+                if operation == 'cast':
+                    for actor in step.get('actors', []):
+                        label = f'{where} cast {actor.get("actor")}'
+                        if _is_triple(actor.get('position')):
+                            findings.record('cast_3tuple_int_pose', f'{label} position')
+                        if actor.get('facing') == 255:
+                            findings.record('cast_facing_255', f'{label} facing')
+                elif operation == 'move':
+                    for entry in step.get('paths', []):
+                        if _is_triple(entry.get('position')):
+                            findings.record('move_3tuple_int_pose',
+                                            f'{where} move {entry.get("actor")} position')
+                elif operation == 'set_pose':
+                    if _is_int(step.get('pose')):
+                        findings.record('set_pose_int', f'{where} set_pose {step.get("actor")}')
+                elif operation == 'fade_settings':
+                    if 'banks' in step:
+                        findings.record('op_fade_settings_banks', f'{where} fade_settings banks')
+                elif operation in ('select', 'read_facing', 'count_progress'):
+                    findings.record(f'op_{operation}', f'{where} {operation}')
+                elif operation in ('scene_overlay', 'toggle_scene_object'):
+                    findings.record(f'op_{operation}', f'{where} {operation}')
+                if operation in ('music', 'sound'):
+                    reference = step.get('track', step.get('sound'))
+                    if _is_int(reference):
+                        findings.record('op_audio_magic_int', f'{where} {operation} {reference}')
+
+    scenes = json.loads((STORY/'npc_scenes.json').read_text(encoding='utf-8'))
+    for path, node in _walk(scenes):
+        if node.get('facing') == 255:
+            findings.record('npc_facing_255', f'npc_scenes.json:{_format(path)} facing')
+        if 'graphic' in node and _is_int(node['graphic']):
+            findings.record('npc_int_graphic', f'npc_scenes.json:{_format(path)} graphic')
+
+    progress = json.loads((STORY/'map_progress.json').read_text(encoding='utf-8'))
+    for path, node in _walk(progress):
+        if 'attribute' in node:
+            findings.record('raw_attribute_rules', f'map_progress.json:{_format(path)} attribute')
+
+    items = json.loads(ITEMS.read_text(encoding='utf-8'))
+    for path, node in _walk(items):
+        if node.get('hp') == 999 or node.get('mp') == 999:
+            findings.record('items_sentinel_999', f'items.json:{_format(path)} hp/mp 999')
+
+    for path in sorted(BUILDINGS.glob('*.json')):
+        relative = path.relative_to(ROOT).as_posix()
+        document = json.loads(path.read_text(encoding='utf-8'))
+        for node_path, node in _walk(document):
+            for key in ('closed_attribute', 'open_attribute'):
+                if key in node:
+                    findings.record('building_raw_attribute',
+                                    f'{relative}:{_format(node_path)} {key}')
+
+
+def _collect_sources(findings):
+    patterns = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
+    for relative, number, line in _source_lines():
+        for metric, regex in patterns.items():
+            if regex.search(line):
+                findings.record(metric, f'{relative}:{number}')
+
+    sound = re.compile(SOUND_PATTERN)
+    relative = SOUND_TABLE.relative_to(ROOT).as_posix()
+    for number, line in enumerate(SOUND_TABLE.read_text(encoding='utf-8').splitlines(), 1):
+        if sound.search(line):
+            findings.record(SOUND_METRIC, f'{relative}:{number}')
+
+
+def _collect_tools(findings):
+    for path in sorted((ROOT/'tools').glob('*.py')):
+        if path.resolve() == SELF:
+            continue
+        text = path.read_text(encoding='utf-8', errors='replace')
+        if any(marker in text for marker in ROM_TOOL_MARKERS):
+            findings.record(ROM_TOOL_METRIC, path.relative_to(ROOT).as_posix())
+
+
+def collect():
+    findings = Findings()
+    _collect_story(findings)
+    _collect_sources(findings)
+    _collect_tools(findings)
+    return findings
+
+
+def evaluate(findings):
+    """Return ``(rows, failures, unknown)`` for the collected findings."""
+    rows = []
+    failures = []
+    for metric, baseline in BASELINES.items():
+        count = findings.count(metric)
+        rows.append({'metric': metric, 'count': count, 'baseline': baseline,
+                     'status': 'ok' if count <= baseline else 'over'})
+        if count > baseline:
+            failures.append({'metric': metric, 'count': count, 'baseline': baseline,
+                             'locations': findings.locations(metric)})
+    unknown = [metric for metric in findings.metrics() if metric not in BASELINES]
+    return rows, failures, unknown
+
+
+def _report(rows, failures, unknown):
+    width = max(len(row['metric']) for row in rows)
+    print(f'{"metric".ljust(width)}  count  limit  status')
+    for row in rows:
+        print(f'{row["metric"].ljust(width)}  {row["count"]:5}  {row["baseline"]:5}  {row["status"]}')
+    for metric in unknown:
+        print(f'WARNING untracked metric: {metric}')
+    for failure in failures:
+        print(f'FAIL {failure["metric"]}: {failure["count"]} remnants exceed the limit of '
+              f'{failure["baseline"]}')
+        for location in failure['locations']:
+            print(f'  {location}')
+    return not failures and not unknown
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--json', action='store_true', help='Emit the summary as JSON')
+    arguments = parser.parse_args()
+    findings = collect()
+    rows, failures, unknown = evaluate(findings)
+    if arguments.json:
+        print(json.dumps({'rows': rows, 'failures': failures, 'unknown': unknown},
+                         indent=2, ensure_ascii=False))
+    else:
+        _report(rows, failures, unknown)
+    if failures or unknown:
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
