@@ -120,6 +120,14 @@ Python 工具测试（`tests/*tool_tests.py`，覆盖资源编译器和数据表
 python -m unittest discover -s tests -p "*tool_tests.py"
 ```
 
+五周目闭环可用阶段化结局节点单独验收：
+
+```powershell
+.\build\windows-mingw\tunshi_route.exe build/windows-mingw/resources tests/fixtures/mainline-five-cycle-route.json build/windows-mingw/test-output/five-cycle-route --require-ending
+```
+
+该路线连续推进 1→5 周目，逐周核对普通敌人、BOSS、剧情特殊敌人和困难 BOSS 的 HP/攻击/防御/速度/ATB/经验/金币，并在每周期执行一次存档文件往返。为控制长路线成本，结局从最终战的 `ending_card` 节点阶段化进入，因此它验证周目闭环与战斗数值，不等同于从新游戏自然走完整主线的通关声明。
+
 准备交付时运行总检查。它会编译资源和 Windows 客户端，顺序运行 CTest，核对候选包文件与哈希，并执行隔离启动和代表性主线路线检查。
 
 ```powershell

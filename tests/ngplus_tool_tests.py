@@ -115,6 +115,14 @@ class PlaythroughTableTests(unittest.TestCase):
         zhang_jiao = rows[6]
         yuan_shu = rows[23]
         stats = ("hp", "attack", "defense", "intelligence", "speed")
+        expected = {
+            139: (240, 48, 22, 20, 90),
+            140: (320, 54, 26, 24, 90),
+            141: (420, 62, 30, 28, 90),
+            142: (520, 70, 34, 32, 90),
+        }
+        for identity, values in expected.items():
+            self.assertEqual(tuple(rows[identity][name] for name in stats), values)
         for identity in (139, 140, 141, 142):
             for name in stats:
                 self.assertGreaterEqual(rows[identity][name], min(zhang_jiao[name], yuan_shu[name]))

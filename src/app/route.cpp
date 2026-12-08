@@ -48,6 +48,8 @@ tt::InputActions routeActions(const tt::Json& names){
 }
 int cell(int value){return value/32-(value%32<0?1:0);}
 struct Route {
+    const tt::Content& content;
+    const tt::fs::path& output;
     tt::WorldSession world;
     tt::Json events,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
     struct TacticPolicy {
@@ -64,12 +66,13 @@ struct Route {
     tt::Json recoveryInputs=tt::Json::array();
     std::set<std::string> observedNodes;
     std::vector<std::string> stagedEntries;
-    unsigned frames=0,limit;
+    unsigned frames = 0, limit, checkpoints = 0;
     bool usedB=false,usedBNavigation=false,vanguardParty=false;
     bool stopAtChoice = false, autoBattle = true;
     const bool requireEnding;
     std::string leaderRole,lastNode;
-    Route(const tt::Content& content,unsigned maximum,bool endingRequired):world(content),limit(maximum),requireEnding(endingRequired){
+    Route(const tt::Content& content, unsigned maximum, bool endingRequired, const tt::fs::path& output)
+        : content(content), output(output), world(content), limit(maximum), requireEnding(endingRequired) {
         tt::ResourceBundle resources(content);events=resources.json("original_events.json");
         leaderRole=events.at("party_roles").at(0);world.newGame();
     }
@@ -147,6 +150,138 @@ struct Route {
             }
             tick(); // Releasing a button can itself start the next encounter/event.
         } while(!world.freeToMove());
+    }
+    void expectPlaythrough(const tt::Json& input) {
+        const auto expected = input.at("playthrough").get<unsigned>();
+        if(world.playthrough() != expected)
+            throw std::runtime_error("Route playthrough assertion failed: expected " + std::to_string(expected) +
+                                     ", observed " + std::to_string(world.playthrough()));
+    }
+    void expectCharacterLevel(const tt::Json& input) {
+        const auto id = input.at("character").get<tt::CharacterId>();
+        const auto expected = input.at("level").get<uint64_t>();
+        if(!world.party().inParty(id))
+            throw std::runtime_error("Route character-level assertion used an absent character");
+        const auto observed = world.party().character(id).level;
+        if(observed != expected)
+            throw std::runtime_error("Route character level assertion failed: expected " + std::to_string(expected) +
+                                     ", observed " + std::to_string(observed));
+    }
+    void checkpointRoundTrip() {
+        if(!world.canSave()) throw std::runtime_error("Save/load checkpoint requires a stable field");
+        const auto checkpoint = world.checkpoint();
+        const auto file = output / ("checkpoint-" + std::to_string(checkpoints++) + ".json");
+        world.saveFile(file);
+        auto restored = tt::WorldSession::fromSave(content, file);
+        if(restored->playthrough() != world.playthrough() || restored->checkpoint() != checkpoint)
+            throw std::runtime_error("Save/load checkpoint changed the world state");
+    }
+    void preparedBattle(const tt::Json& input) {
+        if(!world.freeToMove()) throw std::runtime_error("Prepared battle requires a stable field");
+        const auto map = input.at("map").get<uint16_t>();
+        const auto kind = input.at("kind").get<unsigned>();
+        const auto difficultyName = input.value("difficulty", std::string("easy"));
+        const auto difficulty = difficultyName == "easy" ? tt::BattleDifficulty::Easy
+                                : difficultyName == "hard"
+                                    ? tt::BattleDifficulty::Hard
+                                    : throw std::runtime_error("Unknown prepared-battle difficulty");
+        const auto formation = world.party().snapshot().formation;
+        std::vector<tt::BattleParticipant> participants;
+        for(unsigned seat = 0; seat < std::min<size_t>(tt::PartyRoster::activeCapacity, formation.size()); ++seat) {
+            const auto id = formation[seat];
+            if(id) participants.push_back({ world.party().character(id), seat, world.party().isRear(id) });
+        }
+        if(participants.empty()) throw std::runtime_error("Prepared battle has no active party");
+        const tt::OriginalCombatRules rules(content.combatCatalog(world.playthrough()));
+        const tt::CombatRandom random(uint16_t((frames + kind * 257u) & 0xffffu));
+        auto setup = rules.prepareBattle(map, uint16_t(kind), participants, random, difficulty);
+        if(input.contains("expect")) {
+            const auto& expected = input.at("expect");
+            if(expected.contains("count") && setup.clock.enemyCount != expected.at("count").get<unsigned>())
+                throw std::runtime_error("Prepared battle enemy-count assertion failed");
+            if(!setup.clock.enemyCount) throw std::runtime_error("Prepared battle has no enemies");
+            const auto& first = setup.units[4];
+            if(expected.contains("enemies")) {
+                const auto& identities = expected.at("enemies");
+                if(identities.size() != setup.clock.enemyCount)
+                    throw std::runtime_error("Prepared battle enemy-identity count changed");
+                for(unsigned slot = 0; slot < setup.clock.enemyCount; ++slot)
+                    if(setup.units[slot + 4].enemyId != identities.at(slot).get<unsigned>())
+                        throw std::runtime_error("Prepared battle enemy identity assertion failed");
+            }
+            const auto& definition = rules.enemy(first.enemyId);
+            if(expected.contains("hp") && first.hp != expected.at("hp").get<uint64_t>())
+                throw std::runtime_error("Prepared battle HP assertion failed");
+            if(expected.contains("attack") && definition.attack != expected.at("attack").get<uint64_t>())
+                throw std::runtime_error("Prepared battle attack assertion failed");
+            if(expected.contains("defense") && definition.defense != expected.at("defense").get<uint64_t>())
+                throw std::runtime_error("Prepared battle defense assertion failed");
+            if(expected.contains("speed") && definition.speed != expected.at("speed").get<uint64_t>())
+                throw std::runtime_error("Prepared battle speed assertion failed");
+            if(expected.contains("atb") && setup.clock.periods[4] != expected.at("atb").get<unsigned>())
+                throw std::runtime_error("Prepared battle ATB assertion failed");
+        }
+        tt::BattlePrepared prepared;
+        prepared.playthrough = world.playthrough();
+        prepared.setup = std::move(setup);
+        prepared.random = random;
+        world.beginPreparedBattle(prepared);
+        const auto& battle = world.battle();
+        battles.push_back({ { "start_frame", frames },
+                            { "kind", battle.state.kind },
+                            { "choice", battle.state.choice },
+                            { "participants", battle.state.characterOrder() },
+                            { "source", "prepared" },
+                            { "continuation", world.eventNode() } });
+        settle();
+        if(input.contains("expect")) {
+            const auto& expected = input.at("expect");
+            if(expected.contains("xp") && world.battle().xpReward != expected.at("xp").get<uint64_t>())
+                throw std::runtime_error("Prepared battle experience assertion failed");
+            if(expected.contains("gold") && world.battle().goldReward != expected.at("gold").get<uint64_t>())
+                throw std::runtime_error("Prepared battle gold assertion failed");
+        }
+    }
+    void nextPlaythrough() {
+        if(!world.ending() || !world.canStartNextCycle()) throw std::runtime_error("Next playthrough is unavailable");
+        const auto previous = world.playthrough();
+        const auto beforeParty = world.party().encode();
+        const auto beforeGold = world.observe().at("gold");
+        const auto beforeInventory = world.observe().at("inventory");
+        world.startNextCycle();
+        settle();
+        if(world.playthrough() != previous + 1 || !world.freeToMove())
+            throw std::runtime_error("Next playthrough did not reach its opening field");
+        if(world.observe().at("gold") != beforeGold || world.observe().at("inventory") != beforeInventory)
+            throw std::runtime_error("Next playthrough did not preserve gold or inventory");
+        const auto afterParty = world.party().encode();
+        const auto& beforeRecords = beforeParty.at("records");
+        const auto& afterRecords = afterParty.at("records");
+        for(const auto& before : beforeRecords) {
+            const auto id = before.at("id").get<unsigned>();
+            const auto found = std::find_if(afterRecords.begin(), afterRecords.end(),
+                                            [id](const tt::Json& row) { return row.at("id").get<unsigned>() == id; });
+            if(found == afterRecords.end()) throw std::runtime_error("Next playthrough lost a character record");
+            for(const char* field : { "level", "intelligence", "speed", "strength", "defense", "remaining_xp", "xp",
+                                      "bonus_hp", "bonus_mp", "equipment", "tactics" }) {
+                if(before.at(field) != found->at(field))
+                    throw std::runtime_error("Next playthrough changed character inheritance field " +
+                                             std::string(field));
+            }
+        }
+        tt::PartyFormation expectedFormation(world.party().formationCapacity(), 0);
+        const auto& startMembers = events.at("start").at("members");
+        for(size_t seat = 0; seat < startMembers.size(); ++seat)
+            expectedFormation[seat] = startMembers.at(seat).get<tt::CharacterId>();
+        if(world.party().snapshot().formation != expectedFormation)
+            throw std::runtime_error("Next playthrough did not restore the opening formation");
+        for(const auto id : expectedFormation) {
+            if(!id) continue;
+            const auto& character = world.party().character(id);
+            if(character.hp != character.maxHp || character.mp != character.maxMp)
+                throw std::runtime_error("Next playthrough did not restore HP/MP");
+        }
+        checkpointRoundTrip();
     }
     std::vector<int> path(int targetX,int targetY) const {
         const auto& scene=world.map();const auto& at=position();
@@ -405,7 +540,7 @@ struct Route {
             const auto begin=frames;const auto op=instruction.at("op").get<std::string>();
             if(op=="settle")settle();
             else if(op=="prepare_vanguard_party"){
-                if(vanguardParty||!world.freeToMove())throw std::runtime_error("Vanguard fixture requires a single stable field entry");
+                if(!world.freeToMove()) throw std::runtime_error("Vanguard fixture requires a stable field entry");
                 prepareVanguardParty(world,instruction.value("members",tt::Json::array()));
                 vanguardParty=true;
             }
@@ -425,6 +560,20 @@ struct Route {
                 stagedEntries.push_back(entry);
                 world.startEvent({ entry, 0 });
                 settle();
+            } else if(op == "expect_playthrough") {
+                expectPlaythrough(instruction);
+            } else if(op == "expect_character_level") {
+                expectCharacterLevel(instruction);
+            } else if(op == "prepared_battle") {
+                preparedBattle(instruction);
+            } else if(op == "checkpoint_roundtrip") {
+                checkpointRoundTrip();
+            } else if(op == "next_playthrough") {
+                nextPlaythrough();
+            } else if(op == "restore_party_health") {
+                std::string next;
+                if(!world.freeToMove() || !world.executeEventAction({ { "op", "restore_health" } }, 0, next))
+                    throw std::runtime_error("Route could not restore party health");
             } else if(op == "set_progress") {
                 bool immediate = false;
                 if(!world.executeSceneAction({ { "op", "set_progress" }, { "flag", instruction.at("flag") } },
@@ -580,10 +729,36 @@ struct Route {
         if(!world.ending())throw std::runtime_error("Route ended before reaching the game's ending");
     }
     tt::Json report(bool passed,const std::string& error) const {
-        return {{"passed",passed},{"error",error},{"frames",frames},{"steps",steps},{"trace",trace},{"battles",battles},{"tactic_commands",tacticCommands},{"field_recovery_inputs",recoveryInputs},{"observed_scheduler_positions",observedNodes},
-            {"world",world.observe()},{"natural_new_game",!vanguardParty&&stagedEntries.empty()},{"progress_injected",vanguardParty||!stagedEntries.empty()},{"staged_story_entries",stagedEntries},{"fixture_party_level",vanguardParty?tt::Json(5000):tt::Json(nullptr)},{"fixture_party_members",vanguardParty?tt::Json::array({2,3}):tt::Json::array()},{"b_button_used",usedB},{"source_b_navigation",usedBNavigation},{"real_user_saves_used",false},
-            {"active_battle",world.battling()},{"stop_at_battle",stopAtBattle?tt::Json(*stopAtBattle):tt::Json()},
-            {"ending_reached",world.ending()},{"full_game_verified",passed&&requireEnding&&world.ending()&&stagedEntries.empty()},{"scope","New-game inputs, a declared level-5000 Guan Yu/Zhang Fei vanguard fixture when requested, public battle commands and ordinary shop/equipment/recovery button inputs; tactic attempts and item recovery are recorded. An active battle at a declared stopping boundary does not prove its outcome. Scheduler observations are not complete executed-node/branch coverage. Planned navigation avoids incidental triggers and uses current map progress; explicit B button inputs are reported separately."}};
+        return { { "passed", passed },
+                 { "error", error },
+                 { "frames", frames },
+                 { "steps", steps },
+                 { "trace", trace },
+                 { "battles", battles },
+                 { "tactic_commands", tacticCommands },
+                 { "field_recovery_inputs", recoveryInputs },
+                 { "observed_scheduler_positions", observedNodes },
+                 { "world", world.observe() },
+                 { "natural_new_game", !vanguardParty && stagedEntries.empty() },
+                 { "progress_injected", vanguardParty || !stagedEntries.empty() },
+                 { "staged_story_entries", stagedEntries },
+                 { "fixture_party_level", vanguardParty ? tt::Json(5000) : tt::Json(nullptr) },
+                 { "fixture_party_members", vanguardParty ? tt::Json::array({ 2, 3 }) : tt::Json::array() },
+                 { "b_button_used", usedB },
+                 { "source_b_navigation", usedBNavigation },
+                 { "real_user_saves_used", false },
+                 { "checkpoint_roundtrips", checkpoints },
+                 { "active_battle", world.battling() },
+                 { "stop_at_battle", stopAtBattle ? tt::Json(*stopAtBattle) : tt::Json() },
+                 { "ending_reached", world.ending() },
+                 { "full_game_verified", passed && requireEnding && world.ending() && stagedEntries.empty() },
+                 { "scope", "New-game inputs, a declared level-5000 Guan Yu/Zhang Fei vanguard fixture when requested, "
+                            "public battle commands and ordinary shop/equipment/recovery button inputs; tactic "
+                            "attempts and item recovery are recorded. Prepared battles and staged story nodes are "
+                            "explicitly reported and do not prove a natural full-route clear. An active battle at a "
+                            "declared stopping boundary does not prove its outcome. Scheduler observations are not "
+                            "complete executed-node/branch coverage. Planned navigation avoids incidental triggers and "
+                            "uses current map progress; explicit B button inputs are reported separately." } };
     }
 };
 }
@@ -595,7 +770,8 @@ int main(int argc,char** argv){try{
     for(const auto& part:output)if(part=="test-output")isolated=true;
     if(!isolated)throw std::runtime_error("Route output must be inside isolated test-output");
     tt::fs::create_directories(output);const auto plan=tt::readJson(tt::fs::u8path(argv[2]));
-    const tt::Content content(tt::fs::u8path(argv[1]));Route route(content,plan.value("max_frames",100000u),requireEnding);
+    const tt::Content content(tt::fs::u8path(argv[1]));
+    Route route(content, plan.value("max_frames", 100000u), requireEnding, output);
     bool passed=true;std::string error;try{route.run(plan);route.verifyEnding();}catch(const std::exception& failure){passed=false;error=failure.what();}
     auto report=route.report(passed,error);report["content_id"]=tt::ResourceBundle(content).identity();report["route_sha256"]=tt::sha256(plan.dump());
     std::ofstream file(output/"report.json");file<<report.dump(2)<<'\n';if(!file)throw std::runtime_error("Cannot write route report");
