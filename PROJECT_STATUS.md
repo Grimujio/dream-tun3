@@ -1,32 +1,24 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` 正在实现幽州城建筑前景遮罩。
-- **当前任务**：`FIX-02` 幽州城建筑前景遮罩。
-- **锁定修改白名单**：
-  - `TASKS.md`
-  - `PROJECT_STATUS.md`
-  - `tools/building_compiler.py`
-  - `editable_assets/buildings/instances.json`
-  - `tests/building_compiler_tool_tests.py`
-  - `tests/world_view_tests.cpp`
-- **本轮预期改动**：
-  - 建筑实例可声明 8px 对齐的前景矩形，编译器把覆盖到的 8×8 子块写入场景块 `0x8000`，并校验越界、未对齐与空掩码。
-  - 幽州五间店铺房按各自屋顶位置声明前景带；只覆盖门格以北的屋顶，门格与门前通道保持不遮。
-  - 编译器合同测试覆盖写入位、越界与未对齐拒绝；运行时测试覆盖七个幽州画面版本的遮罩一致性，以及屋后角色被遮、门前角色与府门门卫不被误遮。
-- **验收命令**：
-  - `python -m unittest tests.building_compiler_tool_tests -v`（或 `python tests/building_compiler_tool_tests.py`）
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target world_view_tests`
-  - `build/windows-mingw/world_view_tests.exe build/windows-mingw/resources`
-  - `python tools/check_format.py --base HEAD`
+- **状态**：`[DONE]` 幽州城建筑前景遮罩已完成并验收；“场景演出与遮挡修复”批次全部收口。
+- **当前任务**：无进行中任务。
+- **本轮验收（2026-12-08，`FIX-02`）**：
+  - `python -m unittest tests.building_compiler_tool_tests -v`：9/9 通过（覆盖前景写入、共享块隔离、越界与未对齐拒绝）。
+  - `python tools/resource_build.py validate`：通过（4693 资源）。
+  - `windows-mingw` 目标 `tunshi_resources`：通过（七个幽州画面生成一致前景遮罩）。
+  - `windows-mingw` 目标 `world_view_tests`、`building_system_tests`：编译链接通过；规则与分层依赖检查通过（23/39 文件）。
+  - `build/windows-mingw/world_view_tests.exe build/windows-mingw/resources`：PASS（屋后角色被遮、门前角色与府门门卫不被误遮、七个画面一致）。
+  - `build/windows-mingw/building_system_tests.exe build/windows-mingw/resources`：PASS。
+  - 增量格式检查 `python tools/check_format.py --base HEAD`：PASS。
+  - **未执行范围**：未重跑全量 CTest 与发布候选检查；本轮为定向验收。
 - **阻断**：无。
 - **当前资源指纹**（与 `build/windows-mingw/resources/build-manifest.json` 核对一致）：
-  - `content_id`：`0f68d9860c73db91ed5d039f36e90d300839317168f0074a023781577320df2a`
-  - `source_id`：`4c8c3a99841f1535dddf23083a9d0ee0bde6949cfb070350f8276f75292149d2`
+  - `content_id`：`7c2f9fb71b57482a6ecf1093ae2cb6d45a44ccfacf71c26e1a50c00fe658227b`
+  - `source_id`：`3423e230829c5a2a802077c9b805a2de8aeef52a6272f0f08a93f48de8cb95a2`
 - **仍生效的设计结论**：
   - 自定义场景（`0x7000–0x700D`）的建筑原型、表现与实例分别由 `editable_assets/buildings/{prototypes,visuals,instances}.json` 声明；构建期由 `tools/building_compiler.py` 合成静态瓦片与碰撞、校验 NPC 槽位与漫游区合法性并拦截双轨冲突，输出只读 `buildings.json`。
   - 运行时由内容层 `BuildingCatalog` 只读共享静态定义，世界层 `BuildingSystem` 独立持有门/城门稳定态与过渡态并唯一派生碰撞、触发器、门扇画面、进屋门覆盖特效与音效；存档仅序列化非默认稳定动态状态，过渡中禁止存档。
   - 派生行动执行期间通过 `chooseEnemyAction(..., blockedSlot)` 与敌方 ATB 行动选择互斥，避免记仇反击等派生动作被新选动作覆盖。
   - 新增/修改剧情、地图与演出须遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
+  - 建筑实例可用 8px 对齐的 `foreground` 矩形声明前景遮罩；`tools/building_compiler.py` 以克隆块方式写入场景块 `0x8000`，只影响目标格，构建期拒绝未对齐与越界；幽州五间店铺房只遮门格以北屋顶，门格与门前通道保持不遮。
   - 虎牢关前段：刘备/关羽/张飞以独立剧情 Actor 在镜头外（y=352，x=160/128/192）待命；剧情领队先接管正式队伍，再由 `set_hidden_party` 隐藏正式队伍；公孙瓒败退后三人以同一正交移动批次同时入场至 (160/128/192, 256)，解除隐藏时由剧情角色占位，避免正式队伍闪现与同格重叠。
