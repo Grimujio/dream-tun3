@@ -727,8 +727,7 @@ def validate_effect(entry, path):
     if effect == "action_chain_recovery":
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive recovery ratio percentage")
-        if not number(entry.get("secondary", 0), 1000, f"{path}/secondary"):
-            raise ValueError(f"{path}/secondary: expected a positive cap per-mille (1..1000)")
+        number(entry.get("secondary", 0), 1000, f"{path}/secondary")
     if effect == "qimou_follow_up":
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive HP cost percentage")

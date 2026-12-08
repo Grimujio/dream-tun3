@@ -715,8 +715,10 @@ ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalC
         const uint64_t missing=selectedMax>current?selectedMax-current:0;
         if(!missing)return;
         const uint64_t recovery=totalDirectDamage*static_cast<uint64_t>(definition.primary)/100;
-        const uint64_t cap=selectedMax*static_cast<uint64_t>(definition.secondary)/1000;
-        const uint64_t actual=std::min({recovery,cap,missing});
+        const uint64_t uncapped=std::min(recovery,missing);
+        const uint64_t actual=definition.secondary>0
+                                  ?std::min(uncapped,selectedMax*static_cast<uint64_t>(definition.secondary)/1000)
+                                  :uncapped;
         if(!actual)return;
         if(recoverMp)result.healMp=checkedAdd(result.healMp,actual);
         else result.healHp=checkedAdd(result.healHp,actual);

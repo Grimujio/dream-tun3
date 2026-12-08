@@ -2327,7 +2327,7 @@ void weiYanKuangguAndQimou(const tt::Content& content){
     const auto* qimouDef=prodCatalog->trait(18);
     check(kuangguDef&&kuangguDef->effects.size()==1&&
           kuangguDef->effects[0].effect==Effect::ActionChainRecovery&&
-          kuangguDef->effects[0].primary==15&&kuangguDef->effects[0].secondary==25&&
+          kuangguDef->effects[0].primary==15&&kuangguDef->effects[0].secondary==0&&
           kuangguDef->effects[0].resourceMode==tt::ChainRecoveryResourceMode::HpFirstThenMp,
           "Kuanggu production trait config mismatch");
     check(qimouDef&&qimouDef->effects.size()==1&&
@@ -2371,20 +2371,20 @@ void weiYanKuangguAndQimou(const tt::Content& content){
         const auto zeroRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,0,4);
         check(zeroRec.healHp==0&&zeroRec.healMp==0,"Kuanggu triggered on 0 damage");
 
-        // 4) 15% floor & 2.5% cap on HP (maxHp = 990 => cap = floor(990*0.025) = 24)
+        // 4) 15% floor & uncapped up to missing HP
         setup.units[0].hp=500;
         const auto smallRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,67,5);
         check(smallRec.healHp==10&&smallRec.healMp==0,"Kuanggu 15% floor mismatch (floor(67*0.15)=10)");
         const auto cappedRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,6);
-        const uint64_t expectedHpCap=setup.party[0].maxHp*25/1000;
-        check(cappedRec.healHp==expectedHpCap&&cappedRec.healMp==0,"Kuanggu 2.5% HP cap mismatch");
+        const uint64_t expectedMissingHp=setup.party[0].maxHp-500;
+        check(cappedRec.healHp==expectedMissingHp&&cappedRec.healMp==0,"Kuanggu uncapped HP recovery mismatch");
 
-        // 5) Full HP recovers MP up to 2.5% maxMp
+        // 5) Full HP recovers MP up to missing MP
         setup.units[0].hp=setup.party[0].maxHp;
         setup.units[0].mp=100;
         const auto mpRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,7);
-        const uint64_t expectedMpCap=setup.party[0].maxMp*25/1000;
-        check(mpRec.healHp==0&&mpRec.healMp==expectedMpCap,"Kuanggu full-HP MP recovery mismatch");
+        const uint64_t expectedMissingMp=setup.party[0].maxMp-100;
+        check(mpRec.healHp==0&&mpRec.healMp==expectedMissingMp,"Kuanggu full-HP MP recovery mismatch");
     }
 
     // Battle integration: normal attack + Qimou follow-up shares one Kuanggu cap and does not recurse.
@@ -2412,9 +2412,8 @@ void weiYanKuangguAndQimou(const tt::Content& content){
               "Qimou did not trigger exactly once on normal attack");
         check(fixture.battle.state.traitsFor(0).activations(17,Event::ActionEnd,Effect::ActionChainRecovery)==1,
               "Kuanggu did not settle exactly once for the combined action chain");
-        const uint64_t expectedCap=fixture.battle.state.party[0].maxHp*25/1000;
-        check(fixture.battle.state.units[0].hp<=450+expectedCap&&fixture.battle.state.units[0].hp>450,
-              "Combined attack+Qimou chain violated shared Kuanggu cap");
+        check(fixture.battle.state.units[0].hp>450&&fixture.battle.state.units[0].hp<=fixture.battle.state.party[0].maxHp,
+              "Combined attack+Qimou chain did not apply Kuanggu recovery");
     }
 }
 

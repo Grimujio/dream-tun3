@@ -261,13 +261,13 @@
     {
       "id": 17,
       "name": "狂骨",
-      "description": "主动行动链结束后按对敌实际总伤害的15%回复HP（满HP时回MP），单次行动链上限2.5%。",
+      "description": "主动行动链结束后按对敌实际总伤害的15%回复HP（满HP时回MP）。",
       "effects": [
         {
           "event": "action_end",
           "effect": "action_chain_recovery",
           "primary": 15,
-          "secondary": 25,
+          "secondary": 0,
           "resource_mode": "hp_first_then_mp"
         }
       ]

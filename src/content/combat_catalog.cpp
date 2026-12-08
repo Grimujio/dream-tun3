@@ -350,7 +350,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
                 throw std::runtime_error("Resource mode is only valid on action_chain_recovery");
             definition.resourceMode=namedValue(row.at("resource_mode"),resourceModes);
         }
-        if(definition.effect==TraitEffectKind::ActionChainRecovery&&(primary<1||primary>100||secondary<1||secondary>1000))
+        if(definition.effect==TraitEffectKind::ActionChainRecovery&&(primary<1||primary>100||secondary<0||secondary>1000))
             throw std::runtime_error("Invalid action chain recovery ratio or cap");
         if(definition.effect==TraitEffectKind::QimouFollowUp&&(primary<1||primary>100))
             throw std::runtime_error("Invalid Qimou HP cost percentage");
