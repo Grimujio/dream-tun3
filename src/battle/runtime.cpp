@@ -400,8 +400,15 @@ void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsign
     }
     view.ko(applied.target);state.clock.remove(applied.target);
     if(!unit.ally){
-        goldReward=uint16_t(goldReward+rules.enemy(unit.enemyId).goldReward);
-        xpReward=checkedAdd(xpReward,rules.enemy(unit.enemyId).xpReward);unit.active=false;
+        if(state.useFormationRewards) {
+            const auto& reward = state.enemyRewards[applied.target - 4];
+            goldReward += reward.gold;
+            xpReward = checkedAdd(xpReward, reward.xp);
+        } else {
+            goldReward += rules.enemy(unit.enemyId).goldReward;
+            xpReward = checkedAdd(xpReward, rules.enemy(unit.enemyId).xpReward);
+        }
+        unit.active = false;
     }else refundItem(applied.target);
 }
 void OriginalBattle::execute(unsigned actor){

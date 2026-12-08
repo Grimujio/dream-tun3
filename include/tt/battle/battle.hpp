@@ -71,7 +71,7 @@ public:
     CombatSetup state;
     CombatRandom random;
     BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
-    uint16_t goldReward=0;
+    uint64_t goldReward = 0;
     uint64_t xpReward=0;
     unsigned elapsed=0,actionsCompleted=0;
     std::vector<PlaybackRequest> audioRequests;

@@ -39,7 +39,7 @@ public:
     void setDifficulty(BattleDifficulty mode) { battleDifficulty = mode; }
     BattleDifficulty difficulty() const { return battleDifficulty; }
     std::vector<PlaybackRequest> drainAudio();
-    unsigned settle(PartyRoster& party, LootProgress* loot = nullptr, BattleExit exit = BattleExit::Field);
+    uint64_t settle(PartyRoster& party, LootProgress* loot = nullptr, BattleExit exit = BattleExit::Field);
     void prepareLoot(const LootProgress& loot);
     const std::vector<LootLine>& lootReceipt() const { return engine.lootRewards; }
 

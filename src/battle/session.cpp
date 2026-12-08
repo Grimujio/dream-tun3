@@ -138,7 +138,7 @@ void BattleSession::prepareLoot(const LootProgress& loot) {
     engine.lootRewards = std::move(plan.receipt);
     plannedLoot = std::move(plan);
 }
-unsigned BattleSession::settle(PartyRoster& party, LootProgress* loot, BattleExit exit) {
+uint64_t BattleSession::settle(PartyRoster& party, LootProgress* loot, BattleExit exit) {
     if(!pending || engine.phase != BattlePhase::Finished)
         throw std::runtime_error("Battle result is not ready to commit");
     if(party.encode() != partyAtStart) throw std::runtime_error("Formal party changed during battle");

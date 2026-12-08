@@ -66,6 +66,8 @@ EnemyDefinition readEnemy(const Json& row){
     definition.element=namedValue(row.at("element"),elements);
     definition.hitRate=row.at("hit_rate");definition.criticalRate=row.at("critical_rate");
     definition.goldReward=row.at("gold_reward");definition.xpReward=row.at("xp_reward");
+    definition.goldWeight = definition.goldReward;
+    definition.xpWeight = definition.xpReward;
     definition.hardHpPercent = unsigned(json_checks::positive(row.value("hard_hp_percent", 100u), 10000));
     definition.ai=weights;definition.skills=row.at("skills").get<std::vector<unsigned>>();
     const auto& category=row.at("category").get_ref<const std::string&>();

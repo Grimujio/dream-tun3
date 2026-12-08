@@ -22,6 +22,41 @@ void randomizeOpening(CombatSetup& setup,OpeningSamples samples){
         if(meter<17)meter=uint8_t(17+samples.index(16));
     }
 }
+void prepareFormationRewards(CombatSetup& setup, const OriginalCombatCatalog& catalog) {
+    if(catalog.playthrough <= 1) return;
+    uint64_t pool = 0, xpWeight = 0, goldWeight = 0;
+    unsigned regular = 0;
+    for(unsigned slot = 0; slot < setup.clock.enemyCount; ++slot) {
+        const auto& enemy = catalog.enemy(setup.units[slot + 4].enemyId);
+        if(!enemy.targetLevel || !enemy.xpPool) continue;
+        pool = std::max(pool, uint64_t(enemy.xpPool));
+        xpWeight += enemy.xpWeight;
+        goldWeight += enemy.goldWeight;
+        ++regular;
+    }
+    if(!regular) return;
+    setup.useFormationRewards = true;
+    const uint64_t goldPool = xpWeight ? goldWeight * pool / xpWeight : 0;
+    uint64_t xpBefore = 0, goldBefore = 0, cumulativeXpWeight = 0, cumulativeGoldWeight = 0;
+    unsigned index = 0;
+    for(unsigned slot = 0; slot < setup.clock.enemyCount; ++slot) {
+        const auto& enemy = catalog.enemy(setup.units[slot + 4].enemyId);
+        auto& reward = setup.enemyRewards[slot];
+        if(!enemy.targetLevel || !enemy.xpPool) {
+            reward = { enemy.xpReward, enemy.goldReward };
+            continue;
+        }
+        cumulativeXpWeight += enemy.xpWeight;
+        cumulativeGoldWeight += enemy.goldWeight;
+        const uint64_t xpAfter = xpWeight ? pool * cumulativeXpWeight / xpWeight : pool * (index + 1) / regular;
+        const uint64_t goldAfter =
+            goldWeight ? goldPool * cumulativeGoldWeight / goldWeight : goldPool * (index + 1) / regular;
+        reward = { xpAfter - xpBefore, goldAfter - goldBefore };
+        xpBefore = xpAfter;
+        goldBefore = goldAfter;
+        ++index;
+    }
+}
 }
 
 CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
@@ -81,6 +116,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
         if(found!=catalog->enemyTraits.end())
             for(const auto id:found->second)result.traitsFor(i+4).bind(id);
     }
+    prepareFormationRewards(result, *catalog);
     randomizeOpening(result,random.opening());
     combat_traits::adjustOpeningAtb(result,*catalog);
     return result;

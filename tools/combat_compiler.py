@@ -97,7 +97,8 @@ NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
 STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
 ELEMENT_OUTCOMES = ("resisted", "weak")
 ENEMY_CATEGORIES = ("normal", "boss", "story_special")
-NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度", "经验", "金币")
+NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度", "目标等级", "编队经验池",
+                 "经验", "金币")
 # Enemies without spellcasting legitimately use intelligence 0.
 NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0, "速度": 1}
 characterTraitCapacity = 2
@@ -291,6 +292,9 @@ def parse_ngplus(text, location, enemies_doc, rules):
         raise ValueError(f"{location}: expected exactly the columns {list(NGPLUS_FIELDS)}")
     rows = []
     seen = set()
+    stage_pools = {}
+    target_by_enemy = {}
+    base_enemies = {row["id"]: row for row in enemies_doc["enemies"]}
     for line, raw in enumerate(reader, 2):
         at = f"{location}/{line}"
         if None in raw:
@@ -314,10 +318,38 @@ def parse_ngplus(text, location, enemies_doc, rules):
                                          f"{at}/{csv_field}")
         if row["speed"] not in speeds:
             raise ValueError(f"{at}/速度: expected an ATB band boundary")
-        row["xp_reward"] = csv_number(raw["经验"], 0, 0xFFFF_FFFF, f"{at}/经验")
-        row["gold_reward"] = csv_number(raw["金币"], 0, 65535, f"{at}/金币")
+        target_level = csv_number(raw["目标等级"], 70, 270, f"{at}/目标等级")
+        if target_level % 10:
+            raise ValueError(f"{at}/目标等级: expected a ten-level stage boundary")
+        pool_xp = csv_number(raw["编队经验池"], 1, 0xFFFF_FFFF, f"{at}/编队经验池")
+        xp_reward = csv_number(raw["经验"], 0, 0xFFFF_FFFF, f"{at}/经验")
+        gold_reward = csv_number(raw["金币"], 0, 0xFFFF_FFFF, f"{at}/金币")
+        if abs(pool_xp - 4 * xp_reward) > 3:
+            raise ValueError(f"{at}/经验: expected one quarter of the formation pool")
+        previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
+        if previous_pool != pool_xp:
+            raise ValueError(f"{at}/编队经验池: inconsistent pool for target level {target_level}")
+        base_enemy = base_enemies[identity]
+        base_xp = base_enemy.get("xp_reward")
+        base_gold = base_enemy.get("gold_reward")
+        if type(base_xp) is not int or type(base_gold) is not int:
+            raise ValueError(f"{at}: enemies.json reward fields are invalid")
+        expected_gold = base_gold if base_xp == 0 else (base_gold * xp_reward + base_xp // 2) // base_xp
+        if gold_reward != expected_gold:
+            raise ValueError(f"{at}/金币: expected {expected_gold} from the experience multiplier")
+        target_by_enemy.setdefault(identity, {})[playthrough] = target_level
+        row["target_level"] = target_level
+        row["pool_xp"] = pool_xp
+        row["xp_reward"] = xp_reward
+        row["gold_reward"] = gold_reward
         rows.append(row)
-    document = {"schema": 1, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
+    for identity, levels in target_by_enemy.items():
+        if sorted(levels) != [2, 3, 4, 5]:
+            raise ValueError(f"{location}/{identity}: target levels do not cover playthroughs 2..5")
+        for playthrough in range(3, 6):
+            if levels[playthrough] - levels[playthrough - 1] != 50:
+                raise ValueError(f"{location}/{identity}: target level must advance by 50 per playthrough")
+    document = {"schema": 2, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
     validate_ngplus(document, enemies_doc, rules)
     return document
 
@@ -325,16 +357,18 @@ def parse_ngplus(text, location, enemies_doc, rules):
 def validate_ngplus(document, enemies_doc, rules):
     expected = ngplus_enemy_categories(enemies_doc)
     speeds = ngplus_speed_values(rules)
-    if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 1:
-        raise ValueError("ngplus.json: expected schema 1 with enemies rows")
+    if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 2:
+        raise ValueError("ngplus.json: expected schema 2 with enemies rows")
     rows = document["enemies"]
     if not isinstance(rows, list) or not rows:
         raise ValueError("ngplus.json/enemies: expected a non-empty list")
     seen = set()
+    stage_pools = {}
+    target_by_enemy = {}
     for index, row in enumerate(rows):
         path = f"ngplus.json/enemies/{index}"
         section(row, {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
-                      "xp_reward", "gold_reward"}, path)
+                      "target_level", "pool_xp", "xp_reward", "gold_reward"}, path)
         playthrough = number(row["playthrough"], 5, f"{path}/playthrough", 1)
         if playthrough == 1:
             raise ValueError(f"{path}/playthrough: playthrough 1 must use enemies.json")
@@ -345,8 +379,18 @@ def validate_ngplus(document, enemies_doc, rules):
             number(row[name], 65535, f"{path}/{name}", minimum)
         if row["speed"] not in speeds:
             raise ValueError(f"{path}/speed: expected an ATB band boundary")
-        number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
-        number(row["gold_reward"], 65535, f"{path}/gold_reward")
+        target_level = number(row["target_level"], 270, f"{path}/target_level", 70)
+        if target_level % 10:
+            raise ValueError(f"{path}/target_level: expected a ten-level stage boundary")
+        pool_xp = number(row["pool_xp"], 0xFFFF_FFFF, f"{path}/pool_xp", 1)
+        xp_reward = number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
+        if abs(pool_xp - 4 * xp_reward) > 3:
+            raise ValueError(f"{path}/xp_reward: expected one quarter of the formation pool")
+        previous_pool = stage_pools.setdefault((playthrough, target_level), pool_xp)
+        if previous_pool != pool_xp:
+            raise ValueError(f"{path}/pool_xp: inconsistent pool for target level {target_level}")
+        target_by_enemy.setdefault(identity, {})[playthrough] = target_level
+        number(row["gold_reward"], 0xFFFF_FFFF, f"{path}/gold_reward")
         key = (playthrough, identity)
         if key in seen:
             raise ValueError(f"{path}: duplicate playthrough/enemy row")
@@ -357,6 +401,12 @@ def validate_ngplus(document, enemies_doc, rules):
         extra = sorted(present - set(expected))
         if missing or extra:
             raise ValueError(f"ngplus.json: playthrough {playthrough} missing {missing} extra {extra}")
+    for identity, levels in target_by_enemy.items():
+        if sorted(levels) != [2, 3, 4, 5]:
+            raise ValueError(f"ngplus.json: enemy {identity} target levels do not cover playthroughs 2..5")
+        for playthrough in range(3, 6):
+            if levels[playthrough] - levels[playthrough - 1] != 50:
+                raise ValueError(f"ngplus.json: enemy {identity} target level must advance by 50 per playthrough")
 
 
 def section(document, keys, location):

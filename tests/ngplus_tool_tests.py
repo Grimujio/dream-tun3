@@ -48,16 +48,31 @@ class PlaythroughTableTests(unittest.TestCase):
             self.assertLessEqual(1, int(row["防御"]))
             self.assertGreaterEqual(int(row["智力"]), 0)
             self.assertIn(int(row["速度"]), speeds)
+            target = int(row["目标等级"])
+            pool = int(row["编队经验池"])
+            share = int(row["经验"])
+            self.assertEqual(target % 10, 0)
+            self.assertLessEqual(abs(pool - 4 * share), 3)
 
     def test_compiled_document_is_sorted_and_has_only_runtime_columns(self):
         self.assertEqual(set(self.document), {"schema", "enemies"})
-        self.assertEqual(self.document["schema"], 1)
+        self.assertEqual(self.document["schema"], 2)
         keys = [(row["playthrough"], row["id"]) for row in self.document["enemies"]]
         self.assertEqual(keys, sorted(keys))
         self.assertEqual(set(self.document["enemies"][0]),
                          {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
-                          "xp_reward", "gold_reward"})
+                          "target_level", "pool_xp", "xp_reward", "gold_reward"})
         validate_ngplus(self.document, self.enemies, self.rules)
+
+    def test_target_levels_advance_by_fifty_per_playthrough(self):
+        levels = {}
+        for row in self.document["enemies"]:
+            levels.setdefault(row["id"], {})[row["playthrough"]] = row["target_level"]
+        for identity, by_cycle in levels.items():
+            self.assertEqual(sorted(by_cycle), [2, 3, 4, 5])
+            for cycle in range(3, 6):
+                self.assertEqual(by_cycle[cycle] - by_cycle[cycle - 1], 50)
+                self.assertEqual(by_cycle[cycle] % 10, 0)
 
     def test_taodong_bosses_sit_between_zhang_jiao_and_yuan_shu(self):
         rows = {(row["playthrough"], row["id"]): row for row in self.document["enemies"]}
@@ -131,6 +146,28 @@ class PlaythroughTableTests(unittest.TestCase):
         rows[0]["速度"] = "400"
         with self.assertRaisesRegex(ValueError, "ATB band boundary"):
             self.parse(rows)
+
+    def test_experience_must_match_the_formation_pool(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["经验"] = "1"
+        with self.assertRaisesRegex(ValueError, "one quarter"):
+            self.parse(rows)
+
+    def test_stage_pool_must_be_consistent(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["编队经验池"] = str(int(rows[0]["编队经验池"]) + 1)
+        with self.assertRaisesRegex(ValueError, "inconsistent pool"):
+            self.parse(rows)
+
+    def test_target_level_must_advance_by_fifty(self):
+        document = copy.deepcopy(self.document)
+        for row in document["enemies"]:
+            if row["id"] == 1 and row["playthrough"] == 3:
+                row["target_level"] = 140
+                row["pool_xp"] = 122280
+                row["xp_reward"] = 30570
+        with self.assertRaisesRegex(ValueError, "advance by 50"):
+            validate_ngplus(document, self.enemies, self.rules)
 
     def test_unknown_enemy_is_rejected(self):
         rows = copy.deepcopy(self.rows)

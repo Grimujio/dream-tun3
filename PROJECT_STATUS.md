@@ -1,23 +1,25 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-04` 战斗已按周目装配敌人数值与 ATB。
-- **当前任务**：无进行中任务；下一个编号为 `NG-05` 多周目经验与金币投放。
+- **状态**：`[DONE]` `NG-05` 多周目经验与金币投放已完成。
+- **当前任务**：无进行中任务；下一个编号为 `NG-06` 结局后进入下一周目。
 - **本轮改动**：
-  - `Content::combatCatalog(unsigned playthrough)`：1 周目返回基础目录；2–5 周目按 `ngplus.json` 惰性装配并各自缓存，覆盖普通敌人与 BOSS 的 HP、攻击、防御、智力、速度、经验与金币。
-  - 周目目录拒绝未知 ID、重复行、缺行以及剧情特殊敌人覆盖；特性、类别、技能、AI 与掉落保持不变。
-  - `BattleRequest` / `BattlePrepared` 增加 `playthrough`，`BattleSession::begin` 与 `beginPrepared` 使用对应周目目录；`WorldSession` 开战时写入当前周目。
-  - `README.md` 增加多周目战斗说明：困难 Boss HP 在周目 HP 之上乘以 `hard_hp_percent`。
+  - `ngplus.csv` 增加 `目标等级`、`编队经验池`；`经验` 改为每名敌人的目标份额，`金币` 按基础金币 × 经验倍率生成；`ngplus.json` 升至 schema 2。
+  - `prepareBattle` 按编队内最高目标等级的池分配经验，池内按原始经验权重；单人 BOSS 领取完整池。金币池按同一倍率生成后按基础金币权重分配。
+  - 讨董四名 BOSS 的经验档位：公孙瓒、华雄使用张角档；吕布、董卓使用袁术档；剧情特殊敌人继续使用基础奖励。
+  - 战斗金币累计与 `BattleSession::settle` 扩到 64 位，世界结算仍封顶 9,999,999。
+  - `README.md` 补充多周目经验池与金币生成规则。
 - **验收结果**（2026-12-08）：
-  - `battle_session_domain`：通过；覆盖 1/2/5 周目敌人数值、ATB 周期 16/6、剧情特殊不缩放、困难 Boss HP 叠加与预制战斗。
+  - `battle_session_domain`：通过；覆盖 4 敌编队完整经验池、4 名存活角色均分、单人 BOSS 完整池、金币超过 65535 仍正确结算、一周目奖励不变。
   - `battle_traits`、`battle_interaction`、`economy_integration`、`inventory_transaction`、`event_domain`、`equipment_effect`、`taodong_battle_trials`、`save_unbound`：全部通过。
+  - `ngplus_tool_tests`（16 项）、`complete_resource_tool_tests`（16 项）、`resource_pipeline_tool_tests`（9 项）、`battle_traits_tool_tests`（30 项）：全部通过。
+  - `python tools/resource_build.py validate`：通过（4694 项资源）。
   - 完整 `windows-mingw` 构建：通过。
-  - `python tools/check_format.py --base HEAD`：PASS（6 个 C++ 文件）。
+  - `python tools/check_format.py --base HEAD`：PASS（10 个 C++ 文件）。
 - **资源指纹**：
   - `editable_assets/enemies/enemies.json` SHA-256 `9B154A04154F74DB6F24E2132D6663504F2C293D654C6C4FC4225529AC26145B`。
-  - `editable_assets/enemies/ngplus.csv` SHA-256 `FF7279F004FF78CB56B991DCC7CAEEF9B0C3FBE64E056D56FB87DA46934111C8`。
-  - `build/windows-mingw/resources/ngplus.json` SHA-256 `3BDB5F3AB5D0793FAE3EA595E473399A1FF5A9AAE5298694D7388F4BCC4CBD17`。
+  - `editable_assets/enemies/ngplus.csv` SHA-256 `2463E52BBEAED544F85E1E979D3B204110FA91D64ED76D3EDD2FDCDC5A0BBA15`。
+  - `build/windows-mingw/resources/ngplus.json` SHA-256 `7C23F27F275C4E3C24A82D1A7B565E1A424002E5E0E155901F265B50A9A19D8E`。
 - **仍待后续编号处理**：
-  - `NG-05`：按编队经验池生成二至五周目经验/金币覆盖；当前 `ngplus.csv` 的经验、金币仍为基础权重。
   - `NG-06`：结局后进入下一周目并处理继承与重置。
   - `NG-07`：5 名剧情特殊敌人的 2–5 周目人工配置。
   - `NG-08`：周目显示、存档预览文案与完整说明。

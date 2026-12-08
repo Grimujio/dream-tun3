@@ -12,10 +12,11 @@
 namespace tt {
 namespace {
 void applyPlaythroughOverrides(OriginalCombatCatalog& catalog, const Json& document, unsigned playthrough) {
-    if(!document.is_object() || document.at("schema") != 1 || !document.contains("enemies") ||
+    if(!document.is_object() || document.at("schema") != 2 || !document.contains("enemies") ||
        !document.at("enemies").is_array())
         throw std::runtime_error("Invalid compiled playthrough enemy table");
     std::set<unsigned> seen;
+    std::map<unsigned, unsigned> stagePools;
     for(const auto& row : document.at("enemies")) {
         if(!row.is_object() || json_checks::bounded(row.at("playthrough"), 5) != playthrough) continue;
         const auto id = unsigned(json_checks::positive(row.at("id"), 65535));
@@ -29,13 +30,22 @@ void applyPlaythroughOverrides(OriginalCombatCatalog& catalog, const Json& docum
         const auto defense = json_checks::positive(row.at("defense"), 65535);
         const auto intelligence = json_checks::bounded(row.at("intelligence"), 65535);
         const auto speed = json_checks::positive(row.at("speed"), 65535);
+        const auto targetLevel = json_checks::bounded(row.at("target_level"), 270);
+        const auto poolXp = json_checks::positive(row.at("pool_xp"), 0xffffffff);
+        if(targetLevel < 70 || targetLevel % 10)
+            throw std::runtime_error("Playthrough target level is outside the ten-level stages");
+        const auto [stage, inserted] = stagePools.emplace(unsigned(targetLevel), unsigned(poolXp));
+        if(!inserted && stage->second != unsigned(poolXp))
+            throw std::runtime_error("Inconsistent playthrough experience pool");
         enemy.hp = unsigned(hp);
         enemy.attack = unsigned(attack);
         enemy.defense = unsigned(defense);
         enemy.intelligence = unsigned(intelligence);
         enemy.speed = unsigned(speed);
+        enemy.targetLevel = unsigned(targetLevel);
+        enemy.xpPool = unsigned(poolXp);
         enemy.xpReward = unsigned(json_checks::bounded(row.at("xp_reward"), 0xffffffff));
-        enemy.goldReward = unsigned(json_checks::bounded(row.at("gold_reward"), 65535));
+        enemy.goldReward = unsigned(json_checks::bounded(row.at("gold_reward"), 0xffffffff));
     }
     for(const auto& enemy : catalog.enemies)
         if(enemy.category != EnemyCategory::StorySpecial && seen.find(enemy.id) == seen.end())
@@ -85,6 +95,7 @@ std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog(unsigned pla
         const auto document = ResourceBundle(*this).json("ngplus.json");
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
             auto catalog = std::make_shared<OriginalCombatCatalog>(*base);
+            catalog->playthrough = cycle;
             applyPlaythroughOverrides(*catalog, document, cycle);
             playthroughCaches[cycle - 2] = catalog;
         }

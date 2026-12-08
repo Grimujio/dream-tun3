@@ -67,7 +67,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertEqual(encounters['schema'],1)
   self.assertEqual(len(encounters['encounters']),80)
   ngplus=json.loads(self.files['ngplus.json'])
-  self.assertEqual(ngplus['schema'],1)
+  self.assertEqual(ngplus['schema'],2)
   expected={row['id'] for row in enemies['enemies'] if row['category']!='story_special'}
   self.assertEqual(len(ngplus['enemies']),4*len(expected))
   for playthrough in range(2,6):
