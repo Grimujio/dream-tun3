@@ -41,8 +41,9 @@
   - `python tools/check_md_remnants.py`（必须输出所有指标与基线并返回 0）
   - `python -m unittest tests/md_remnants_tool_tests.py`
 
-### - [ ] `MD-01` 移除 ROM 逆向期导出脚本与 `source_rom_sha256` 残留
+### - [x] `MD-01` 移除 ROM 逆向期导出脚本与 `source_rom_sha256` 残留
 - **目标**：正式二开工程不再依赖原版 ROM，彻底清理 `tools/` 与 `src/audio/` 中残留的 ROM 逆向脚本和历史 `source_rom_sha256` 检查。
+- **完成摘要**：两个逆向期导出脚本已 `git rm`；`tools/character_packages.py`、`tools/resource_build.py`、`tools/resource_codecs.py` 与 `src/audio/synthesis.cpp`、`src/audio/psg.cpp`、`src/audio/pcm.cpp` 中的 `source_rom_sha256` 拒绝分支已整体删除（不留兼容双轨）；`tests/complete_resource_tool_tests.py` 与 `tests/resource_bundle_tests.cpp` 的对应断言同步改为只校验真实 schema 契约；门禁指标 `rom_tool_scripts` 已锁为 `0`。`src/core/content.cpp` 的同名检查位于 `src/core/`，不在本任务目标范围内，保持不动。
 - **具体执行步骤**：
   1. 用 `git rm` 删除 `tools/export_original_bin_rea.py` 和 `tools/export_original_bin_tables.py`。
   2. 搜索并清理 `tools/character_packages.py`、`tools/resource_build.py`、`tools/resource_codecs.py`、`src/audio/synthesis.cpp`（第 49、63 行）及对应测试中残留的 `source_rom_sha256` / `吞食天地3.bin` 引用。

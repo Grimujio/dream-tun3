@@ -161,8 +161,8 @@ int main(int argc,char** argv){try{
     check(compiled.json("original_pcm.json").at("schema")==2,"Current PCM schema differs");
     check(compiled.json("original_psg.json").at("schema")==2,"Current PSG schema differs");
     const auto audio=compiled.json("assets/audio/manifest.json");
-    // An independent audio-only fixture deliberately omits the story graph and
-    // ROM identity. Retain just the compiler-declared audio resource set.
+    // An independent audio-only fixture deliberately omits the story graph.
+    // Retain just the compiler-declared audio resource set.
     const auto audioRoot=root/"audio";tt::Json audioFiles=tt::Json::object();
     const auto compiledManifest=tt::readJson(content/"build-manifest.json");
     for(const auto& row:compiledManifest.at("files").items()){
@@ -178,13 +178,16 @@ int main(int argc,char** argv){try{
     for(const auto& name:{std::string("original_pcm.json"),std::string("original_psg.json"),
             std::string("assets/audio/manifest.json"),std::string("assets/audio/pcm-parameters.json"),score}){
         const auto originalBytes=compiled.bytes(name);const auto originalEntry=audioFiles.at(name);
-        for(bool oldSchema:{false,true}){
-            auto invalid=tt::Json::parse(originalBytes);
-            if(oldSchema)invalid["schema"]=1;else invalid["source_rom_sha256"]="unused";
-            const auto data=invalid.dump();write(audioRoot/tt::fs::u8path(name),data);
-            audioFiles[name]=entry(data);manifest(audioRoot,audioFiles);
-            rejects([&]{tt::OriginalAudio rejected{tt::ResourceBundle(audioRoot)};rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
-        }
+        auto invalid = tt::Json::parse(originalBytes);
+        invalid["schema"] = 1;
+        const auto data = invalid.dump();
+        write(audioRoot / tt::fs::u8path(name), data);
+        audioFiles[name] = entry(data);
+        manifest(audioRoot, audioFiles);
+        rejects([&] {
+            tt::OriginalAudio rejected{ tt::ResourceBundle(audioRoot) };
+            rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
+        });
         write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
     }
     // The standard pack does not reference the final PCM descriptor. A new
