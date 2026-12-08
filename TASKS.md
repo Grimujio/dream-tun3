@@ -1,157 +1,323 @@
-# 剩余开发任务
+# 开发任务队列：MD/ROM 残留彻底清零与现代 RPG 工程化
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-前序 `ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04` 及 **讨董之乱**（`TD-00`–`TD-07`）已全部验收并提交，过程与逐项验证记录由 Git 保留。新任务按下列规范追加。
-
-## 待推进任务
-
-### Batch：多周目
-
-目标：一周目内容保持不变；二至五周目按已重算的敌人表换数值，玩家继承成长与持有物，剧情/地图重置；通关结局后可选择进入下一周目或返回标题。
-
-- [x] `NG-01` 多周目敌人数值按目标轮次重算（2026-12-08 验收通过）
-  - **问题**：现表二周目起杂兵防御增长快过玩家攻击，后期不可击杀；Boss HP 过高；敌方速度未缩放导致 ATB 行动比失衡。
-  - **方案**：一周目与剧情特殊保持原值；二周目起按目标等级玩家 HP/攻击/防御反推。杂兵防御约 25% 玩家攻击、攻击约 6 下倒、编队 1～2 轮；Boss 防御约 45% 玩家攻击、HP 约 10 个玩家轮次、攻击约 5 下倒；速度按目标 ATB 周期设置，并压缩个体差异。
-  - **依赖**：`EQ-01` 已完成；不改运行时循环/存档逻辑，本轮只修数值表。
-  - **验收**：690 行 × 29 列不变；一周目逐行一致；剧情特殊数值未变；二周目起杂兵约 1.5～1.9 刀被杀、约 6 下倒，Boss 4 人队约 10 轮、约 5 下倒；速度按 180/210～330/360 档位设置；`python tools/check_format.py --base HEAD` 通过。
-
-- [x] `NG-02` 多周目敌人表迁入资源并编译校验（2026-12-08 验收通过，含一周目梯度修正）
-  - **问题**：NG-01 的数值表在仓库根目录，构建不读取，运行时拿不到二至五周目数值；表中还混有设计备注、经验与状态列，不能直接作为运行时契约。
-  - **方案**：把 `吞食天地III_NGplus敌人递推配置_初版.csv` 迁到 `editable_assets/enemies/ngplus.csv` 作为唯一编辑源；只保留运行时需要的列（周目、敌人ID、HP、攻击、防御、智力、速度，以及经验/金币投放列），二至五周目各一行；由 `tools/combat_compiler.py` 读取并生成 `ngplus.json`（schema 1），随资源包发布。讨董四名 BOSS（公孙瓒、华雄、吕布、董卓）按“张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术”的章节强度递进，四项战斗数值均位于张角与袁术对应周目的区间内。校验：周目仅 2–5；每周期敌人 ID 唯一且覆盖全部普通/BOSS；剧情特殊不入表；数值 1–65535（无施法敌人的智力允许 0）；速度落在已声明的 ATB 档位；一周目不得出现。
-  - **依赖**：NG-01 已完成；不改变 `enemies.json` 的一周目定义；不改运行时战斗。
-  - **验收**：`python tools/resource_build.py validate` 与资源构建通过；`ngplus.json` 行数 = 4 × 普通/BOSS 数（548 行）；缺行、重复、越界、周目 1、剧情特殊行均被拒；讨董四名 BOSS 的 HP/攻击/防御/速度位于张角与袁术之间；工具测试通过；增量格式检查通过。
-  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`tools/resource_build.py`（如需）、`tests/*tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
-
-- [x] `NG-03` 周目状态进入存档与世界会话（2026-12-08 验收通过）
-  - **问题**：存档和 `WorldSession` 没有周目字段，读档后无法知道该用哪一档敌人数值，也无法在结局后推进周目。
-  - **方案**：`WorldSession` 增加 `playthrough`（1–5，默认 1），`newGame()` 固定为 1；`checkpoint()` 写入 `playthrough`，`restoreCheckpoint()` 缺省读 1、越界拒绝；`observe()` 暴露；`RecordPreview` 增加周目并随存档槽预览读取。存档版本升到 12，读侧仍接受 10–12，不写迁移层；旧档缺字段按 1 处理。
-  - **依赖**：NG-02 的 `ngplus.json` 已能提供 2–5 周目数据。
-  - **验收**：存/读 1、3、5 周目；旧档（无字段）读为 1；0/6 周目被拒；存档预览显示周目；`recordPreview` 调用方全部更新；存档隔离测试通过；增量格式检查通过。
-  - **改动白名单**：`include/tt/world/session.hpp`、`src/world/save.cpp`、`include/tt/world/save_slots.hpp`、`src/world/save_slots.cpp`、`include/tt/ui/field_state.hpp`、`src/world/observe.cpp`、`src/app/windows_application.hpp`、相关测试。
-
-- [x] `NG-04` 战斗按周目装配敌人数值与 ATB（2026-12-08 验收通过）
-  - **问题**：`prepareBattle` 只读 `enemies.json` 基础值；即使有周目表，HP/攻击/防御/速度也不会生效，ATB 周期仍按一周目速度。
-  - **方案**：`Content` 缓存 5 份不可变 `OriginalCombatCatalog`：1 周目为基础，2–5 周目在基础副本上套用 `ngplus.json` 的普通/BOSS 数值；剧情特殊保持基础值。`BattleSession` 在 `begin` 时按 `WorldSession::playthrough` 选择目录并交给 `OriginalBattle::rules`；`prepareBattle` 的 HP 与 `atbPeriod` 自然使用覆盖后的速度。困难模式的 `hard_hp_percent` 在周目 HP 之上继续生效，规则写入 README。
-  - **依赖**：NG-03 提供周目字段。
-  - **验收**：同一敌人 1/2/5 周目 HP/攻/防/速符合表；1 周目逐项等于基础；剧情特殊 2–5 周目不变；速度对应的 ATB 周期正确；困难 Boss HP = 周目 HP × `hard_hp_percent`；`beginPrepared` 校验使用同一目录；重复/未知/缺行/剧情特殊覆盖均拒绝；战斗定向测试通过；增量格式检查通过。
-  - **改动白名单**：`include/tt/core/content.hpp`、`src/core/content.cpp`、`src/content/combat_catalog.cpp`、`include/tt/battle/session.hpp`、`src/battle/session.cpp`、`src/rules/combat_setup.cpp`、`include/tt/rules/combat.hpp`、`include/tt/world/session.hpp`、`src/world/session.cpp`、相关测试。
-
-- [x] `NG-05` 多周目经验与金币投放（2026-12-08 验收通过）
-  - **问题**：敌人经验/金币仍是基础值；二周目目标等级 70–260，按原奖励无法升级，数值表的目标等级落不了地。
-  - **方案**：`ngplus.csv` 增加 `目标等级`、`编队经验池` 列，`经验` 存每名敌人的目标份额，`金币` 按基础金币 × 经验倍率生成；`ngplus.json` 升至 schema 2，随行发布目标等级与经验池。`prepareBattle` 以编队内最高目标等级的池为准，按原始经验权重分配经验；金币池按同一倍率生成后按基础金币权重分配。讨董四名 BOSS 使用张角/袁术相邻档位（公孙瓒、华雄=张角档；吕布、董卓=袁术档）。不改掉落、首胜、金币上限与升级公式。
-  - **依赖**：NG-04 的周目目录；Stage/Formation → 目标等级的映射需先补齐。
-  - **验收**：二至五周目标准 4 敌编队总经验等于编队池；单名 BOSS 领取完整编队池；4 名存活角色均分；金币累计使用 64 位且世界上限仍为 9,999,999；1 周目奖励不变；`ngplus_tool_tests`、资源校验、战斗定向测试与相关回归通过。
-  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/battle/runtime_outcome.cpp`（如需池化）、相关测试。
-
-- [x] `NG-06` 结局后进入下一周目（继承与重置）（2026-12-08 验收通过）
-  - **问题**：`Flow::Ending` 现在不接收确认，`WindowsApplication` 在 `finished()` 时按确认直接开全新一周目；没有继承、周目推进或返回标题的选择。
-  - **方案**：新增 `WorldSession::canStartNextCycle()` 与 `startNextCycle()`。仅结局且周目 <5 可推进；继承角色记录（等级/经验/永久属性/装备）、背包、金币、掉落进度；重置剧情变量/触发器、地图进度、建筑状态、战斗分支、场景与编队；全员满 HP/MP，初始编队取 `events.start.members`。窗口层结局确认进入下一周目，取消返回标题；失败与第五周目不推进；新周目开场结束后自动打开存档槽。
-  - **依赖**：NG-03/NG-04；结局事件 `finale.json` 的 `ending_card` 之后不再追加剧情。
-  - **验收**：通关结局→第 2 周目开局，等级/装备/背包/金币保留，剧情与地图重置，初始三人编队正确；第 5 周目不再推进；失败不推进；`event_domain`、`save_unbound`、`campaign`、`party_save`、`windows_records`、`windows_world`、`windows_startup` 通过。
-  - **改动白名单**：`include/tt/world/session.hpp`、`src/world/session.cpp`、`src/world/save.cpp`、`src/app/windows_application.hpp`、`src/world/world_composition.cpp`、`src/render/interface_*`（提示）、`src/story/event_actions.cpp`（如需新 op）、相关测试。
-
-- [x] `NG-07` 剧情特殊敌人逐周目配置（2026-12-08 验收通过）
-  - **问题**：NG-01 明确保留 5 名剧情特殊敌人的基础值；二至五周目若继续用基础值，会和同阶段普通/BOSS 的强度脱节。
-  - **方案**：`ngplus.csv` 增加 28/29/30 与 129/130 的 2–5 周目共 20 行。28/29/30 使用 120/170/220/270 的后期三人战档位；129/130 使用 90/140/190/240 的中期双人战档位；只覆盖 HP/攻/防/速，智力保持 1000，奖励池固定 0。编译器允许这些 ID 覆盖数值但强制零奖励；运行时保留 `StorySpecial` 类别、空特性与免疫规则。
-  - **依赖**：NG-02 的表结构、NG-04 的覆盖管线。
-  - **验收**：5 × 4 行齐全且 HP/攻/防/速非零；目标等级按周目 +50；剧情特殊敌人仍无特性、零奖励且类别不变；三人战与双人战在 2 周目可正常装配；`ngplus_tool_tests`、`complete_resource_tool_tests`、`battle_session_domain`、`taodong_battle_trials`、`event_domain` 通过。
-  - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、相关测试。
-
-- [x] `NG-08` 周目显示、存档预览与说明（2026-12-08 验收通过）
-  - **问题**：玩家看不到当前周目，存档槽也无法区分周目；结局选择缺少明确提示。
-  - **方案**：在存档/读档槽预览、世界菜单或标题显示“第 N 周目”；结局卡提示两项操作；README 补充多周目继承/重置规则、上限与困难模式叠加规则。使用现有字体与 320×224 布局，不新增按角色/敌人 ID 的特判。
-  - **依赖**：NG-03/NG-06。
-  - **验收**：3 个存档槽均能显示周目；结局提示在 320×224 下不溢出；读档/存档预览测试与展示截图通过；README 与 TASKS 状态同步。
-  - **改动白名单**：`src/render/interface_*`、`src/ui/*`、`src/app/*`、`README.md`、相关测试。
-
-- [x] `NG-09` 多周目全流程验收与交付（2026-12-08 验收通过）
-  - **问题**：单点测试不能证明“结局→下一周目→战斗→存档→再通关”的闭环。
-  - **方案**：增加路线级夹具：一周目结局→进入二周目→代表性战斗（普通/Boss/剧情特殊/困难）→中途存档读档→连续推进到五周目上限；核对敌人数值、经验/金币、ATB 与继承数据；更新 PROJECT_STATUS 与 README 的验证范围。
-  - **依赖**：NG-02–NG-08 全部完成。
-  - **实施**：`tunshi_route` 增加周目断言/推进、预制战斗数值断言、存档文件往返和队伍恢复操作；`mainline-five-cycle-route.json` 连续执行 1→5 周目并覆盖 21 场代表性战斗与 9 次存档往返。
-  - **验收**：完整 CTest 57/57、`tunshi_route --require-ending` 五周目路线、资源校验与增量格式检查全部通过；该路线从阶段化 `ending_card` 节点进入，不声称自然走完整主线。
-  - **改动白名单**：`tests/*`、`src/app/route.cpp`（如需）、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`。
-
-### Batch：装备数值规则调整
-
-- [x] `EQ-01` 盔甲/头盔改为 1.2 倍防御数值的最大 HP（2026-12-08 验收通过）
-  - **问题**：盔甲与头盔当前只提供防御，防御在高等级成长中收益递减；需要把这两类装备的数值转为最大 HP。
-  - **方案**：装备表为 `armor`/`helmet` 增加 `max_hp`，其值按原 `defense × 1.2` 四舍五入，原 `defense` 归零；运行时把装备 HP 与角色成长基础、永久 `bonusHp` 一起装配最大 HP。
-  - **依赖**：不改变盾牌、武器、饰品与剧情特殊规则；不引入多周目战斗缩放。
-  - **验收**：资源校验通过；装备/角色/存档定向测试通过；一周目角色基础成长与未装备状态不变；`python tools/check_format.py --base HEAD` 通过。
-
-### Batch：场景演出与遮挡修复
-
-- [x] `FIX-01` 虎牢关三英镜头外待命与同时入场（2026-12-08 验收通过）
-  - **问题**：虎牢关前段先隐藏正式队伍，再依次投放刘备、解除隐藏、于可见坐标投放关羽和张飞；这会造成正式领队交接闪现、剧情刘备继承 Hidden，以及关羽/张飞在同坐标重叠入场。
-  - **方案**：公孙瓒开战前将刘备、关羽、张飞作为三个独立剧情 Actor 投放到镜头外，由剧情领队接管正式队伍后再隐藏正式队伍；公孙瓒败退后三者以同一批正交移动进入场地。吕布战败后的开门、撤退与收场保持不变。
-  - **依赖**：遵循 `STORY_AUTHORING_GUIDELINES.md` 的角色隐藏与剧情接管时序；不修改后段战斗结果与对白。
-  - **验收**：资源校验通过；虎牢关前段无正式队伍呈现、三名剧情 Actor 在镜头外保持可见且坐标互异；公孙瓒败退后三人同时到达目标格；`bowang_party` 定向测试通过；增量格式检查通过。
-
-- [x] `FIX-02` 幽州城建筑前景遮罩（2026-12-08 验收通过）
-  - **问题**：幽州城建筑 facade/屋顶的场景块未带 foreground，角色会画到墙体或屋顶之上；建筑编译器虽解析 `foreground`，却未落实到场景块。
-  - **方案**：让建筑静态定义能够声明并编译精确前景遮罩，保持单一编辑源与构建期校验；为府门门卫、店铺屋顶与跟随角色补充遮挡回归。
-  - **依赖**：`FIX-01` 验收后推进；遵循建筑静态定义、运行状态与只读呈现分层。
-  - **验收**：七个幽州画面版本均生成一致前景遮罩；建筑后方的角色像素被遮住、建筑前方角色不被误遮；建筑编译工具测试、运行时遮挡测试与资源校验通过。
-
-- [x] `FIX-03` 汜水关华雄剧情站位上移（2026-12-08 验收通过）
-  - **问题**：华雄在汜水关战前与战败分支的剧情投放位置偏低，与镜头中的城门构图不协调。
-  - **方案**：将 `taodong.json` 战前 `步骤010` 与战败 `步骤032` 的华雄剧情 Actor 从 `(160, 192)` 统一上移到 `(160, 160)`；战斗编队坐标保持不动。
-  - **依赖**：遵循 `STORY_AUTHORING_GUIDELINES.md` 的 NPC 站位与剧情投放规则；两个胜负分支保持同一站位。
-  - **验收**：资源校验和资源构建通过；讨董主线路线测试通过；增量格式检查通过。
-
-- [x] `FIX-04` 讨董 Boss 掉血数字层级（2026-12-08 验收通过）
-  - **问题**：大型 Boss 的伤害数字与模型使用同一底边深度，稳定排序后模型先绘制并占住像素，数字被模型遮挡。
-  - **方案**：将浮动数字的视觉纵坐标与绘制深度解耦，保持数字上浮起点不变，并让数字稳定排在目标模型之前；不为特定敌人 ID 写特判。
-  - **依赖**：`FIX-03` 验收后推进；保留守护跃迁等既有动作层级。
-  - **验收**：华雄或董卓等大型 Boss 的伤害数字完整显示在模型之上；战斗交互测试与增量格式检查通过。
-
-- [x] `FIX-05` 召唤演出窗口推进与白闪前景修复（2026-12-08 验收通过）
-  - **问题**：召唤技第二次 `beforeActors()` 让 `windowFlash` 每帧翻转两次并长期停在关闭状态；同时窗口关闭帧直接露出黑色 backdrop，而原版是整屏白色闪帧。
-  - **方案**：保留召唤技当前 2× 演出推进（ATB 仍按 1×/帧推进，不做补步，避免拖条）；`windowFlash` 收敛到 `OriginalBattleView::step()` 每帧一次；窗口关闭帧把战斗区域填为纯白，红球只在正常帧显示。
-  - **依赖**：不改变召唤技 65～74 的现有时间轴与 ATB 结算；白闪固定为每渲染帧一次。
-  - **验收**：龙王召唤按“白 / 正常 / 白”交替，红球正常帧实心显示；当前 2× 释放速度保持；`battle_interaction`、`battle_session_domain`、`battle_traits`、`taodong_battle_trials` 与增量格式检查通过。
-
-### Batch：战斗特性数值调整
-
-- [x] `BT-01` 魏延「奇谋」与「狂骨」数值加强（2026-12-09 验收通过）
-  - **问题**：魏延现有「奇谋」触发率与「狂骨」回复比例偏低，状态介绍仍显示旧数值。
-  - **方案**：「奇谋」触发概率由 25% 提升到 35%；「狂骨」按对敌实际总伤害的回复比例由 15% 提升到 25%；同步两项状态介绍、生产配置测试与版本化设计基准。
-  - **依赖**：沿用现有数据驱动特性与魏延 30 级绑定，不修改战斗规则实现、角色绑定或其他特性。
-  - **验收**：资源校验与资源构建通过；`battle_traits` 定向测试确认生产数值及 25% 回复结算；`resource_tools` 确认版本化设计基准与生产表一致；增量格式检查通过。
-  - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`tests/battle_traits_tests.cpp`、`tests/battle_trait_design.py`、`tests/battle_traits_tool_tests.py`、`tests/fixtures/battle_traits/player_traits_16.csv`、`tests/fixtures/battle_traits/sources.json`、`TASKS.md`、`PROJECT_STATUS.md`。
-
-### Batch：测试减负与工程治理
-
-- [x] `TEST-01` 移除历史假资源夹具测试并合并 Windows 冒烟 CTest（2026-12-09 验收通过）
-  - **问题**：CTest 膨胀到 40 项（含每次重建 7 套假资源包的 `current_source_fixtures` 链条 10 项测试及 6 个独立进程 `windows_*` 冒烟），编译链接与执行成本高，且过期假夹具会在后续去魔数重构中制造大量无效维护成本。
-  - **方案**：移除 `current_source_fixtures` 及其 8 个下游假资源 C++ 测试、`character_resources_tests` 及对应过期 Python 夹具脚本；移除 `scene_reaction_tests.cpp` 的 16-bit 溢出回绕 MD 断言；将 6 个 `windows_*` CTest 合并为单个 `windows_smoke`（保留 `launch` 供 `check_project.py` 使用）；同步更新 `CMakeLists.txt` 与 `tools/check_project.py`。
-  - **依赖**：保留全部核心领域与契约测试（存档、战斗、剧情执行、经济/库存、建筑、路线、资源工具校验）。
-  - **验收**：`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、Python `*tool_tests.py` 与 `python tools/check_format.py --base HEAD` 全部通过。
-  - **改动白名单**：`CMakeLists.txt`、`tools/check_project.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-
-## 工程债务
-
-- **全量格式化欠账**：`python tools/check_format.py --all` 仍会报告历史格式差异；提交前与 CI 只检查相对基准改动过的行。待单独任务按模块批量格式化并提交。
-- **clang-tidy**：`.clang-tidy` 已配置精选检查集，存量告警尚未清理，也未接入 CI。
-- **ASan/UBSan**：`windows-clang-asan` 预设已就绪，但本机没有 `clang++`，尚未实际编译验证；MinGW GCC 缺少 sanitizer 运行库，开启 `TUNSHI_SANITIZE` 时配置会明确失败。
-- **崩溃报告**：`crash_report` 测试覆盖日志、minidump 写入、构建信息与安装幂等；尚未做真实访问冲突崩溃的端到端手工验证。
-
-## 执行规范（必读）
-
-1. **一次只做一个编号**：按队列顺序推进，禁止跨任务顺手修改后续编号的代码。
-2. **禁止双轨与兼容层**：替换结构或接口时同步修改全部调用方并删除旧实现。
-3. **单条简单命令**：每次终端只执行一条简单命令（不使用 `&&`、`;`、管道或内联脚本）；构建与测试使用 `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe` 与 `ctest.exe`。
-4. **完成即清理并提交**：每个任务通过验收门槛后，清理 `build/tmp/`、`build/windows-mingw/Testing` 与 `test-output`，勾选或移除对应条目，并**单独执行一次 `git commit`**。
+前序所有历史批次（`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04`、讨董之乱 `TD-00`–`TD-07`、多周目 `NG-01`–`NG-09`、`EQ-01`、`FIX-01`–`FIX-05`、`BT-01`、`TEST-01`）已全部验收并提交，完整记录由 Git 保留。
 
 ---
 
-## 待确认的数据决定
+## 执行铁律（任何模型/Agent 必读，逐条照做）
 
-- **多周目继承范围（NG-06 已实现）**：继承角色等级/经验/永久属性/装备、背包、金币、掉落进度；重置剧情变量与触发器、地图进度、建筑状态、战斗分支、场景与编队。若希望每周目重新获得首胜奖励或重开宝箱，需要把“掉落进度”改为部分重置。
-- **周目入口（NG-06 已实现）**：只允许从通关结局连续进入下一周目，不在标题直接选择周目；第 5 周目为上限。结局确认进入下一周目，取消返回标题。
-- **困难模式叠加（NG-04 暂按此实现）**：困难模式的 `hard_hp_percent` 在周目 Boss HP 之上继续生效；若实测二周目以上过难，再单独调整困难规则。
-- **多周目经验池（NG-05 已实现）**：编队按成员最高目标等级取 `编队经验池`，池内按原始经验权重分配；单人 BOSS 领取完整池。金币按 `基础金币 × 编队池 / 基础经验总和` 生成并按基础金币权重分配。剧情特殊敌人的奖励池固定为 0，继续使用基础奖励。
-- **剧情特殊敌人（NG-07 已实现）**：28/29/30 使用 120/170/220/270 档，129/130 使用 90/140/190/240 档；只覆盖 HP/攻/防/速，智力与零奖励保持不变，特性与免疫规则不变。
-- **场景序列与落物特效只在特定地图可用**：`scene_sequence`（装饰帧 76–84）和 `falling_effect`（帧 93–97）的图片只存在于个别地图的装饰库里（见 `graphics/scenery/manifest.json`），屏幕遮罩（帧 63–66）只在地图 4355 存在。剧情目前只在这些地图触发它们；要在别的地图使用，需要先给对应地图的装饰库补上图片，否则运行时会报 `Scenery sprite has no image on this map`。
+1. **动代码前先占坑**：在改动任何 `.cpp` / `.hpp` / `.py` / `.json` 前，必须先覆写 `PROJECT_STATUS.md` 顶部为 `[IN_PROGRESS]`，写明当前任务编号、锁定白名单与验收命令。
+2. **一次只做一个编号**：按顺序从第一个 `[ ]` 任务开始，严禁跨任务顺手改后续编号的文件。
+3. **禁止双轨与兼容层**：替换 JSON 字段、枚举或接口时，同步用 Python 迁移脚本批量更新 `editable_assets/` 和所有 C++ 调用方，然后直接删除旧字段/旧分支；绝不保留“同时支持新旧两种格式”的分支（存档读侧宽容忽略未知键除外）。
+4. **单条简单命令**：每次终端调用只能执行一条命令，禁止 `&&`、`;`、管道 `|`、`python -c`。写临时迁移脚本先放 `build/tmp/`，跑完立刻删除。
+5. **标准构建与验收命令**（Windows MinGW 预设）：
+   - 资源校验：`python tools/resource_build.py validate`
+   - 资源编译：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+   - 全量编译：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+   - 定向测试：`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R <测试名> --output-on-failure`
+   - 全量测试：`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+   - 格式检查：`python tools/check_format.py --base HEAD`
+6. **验收后收尾**：删除 `build/windows-mingw/Testing`、`build/windows-mingw/test-output`、`build/tmp/` 中本次临时文件；勾选 `TASKS.md` 中对应任务为 `[x]`；覆写 `PROJECT_STATUS.md` 为 `[DONE]`；执行一次干净的 `git commit`。
+
+---
+
+## Batch 1：清零门禁与工具链清理
+
+### - [ ] `MD-00` 建立全仓 MD/ROM 残留量化棘轮门禁脚本
+- **目标**：用自动化脚本锁死全仓全部 MD/ROM 残留基线（只允许下降、不允许新增），后续每完成一个 `MD-*` 任务就把对应指标上限改为 `0`。
+- **具体执行步骤**：
+  1. 新建 `tools/check_md_remnants.py`，扫描以下 3 块并统计数量：
+     - `editable_assets/story/chapters/*.json`：`cast`/`move` 3 元组整数 `pose`（当前基线 1716）、`facing: 255`（当前 585）、`set_pose` 整数（当前 191）、`select`/`read_facing`/`count_progress`（当前 91）、`fade_settings` 的 `banks`（当前 92）、`scene_overlay`（当前 96）、`toggle_scene_object`（当前 50）。
+     - `editable_assets/story/map_progress.json`（裸 `attribute` 规则 137）、`editable_assets/story/npc_scenes.json`（`facing: 255` 152、裸整数 `graphic` 207）、`editable_assets/items/items.json`（`hp: 999` 或 `mp: 999` 3 处）。
+     - `include/tt/` 与 `src/`：`mdColorToRgb` / `0xeee` / `array<uint16_t, 64|16>`（83 处）、`oamOrigin` / `oamToScreen` / `screenToOam` / `0x130`（32 处）、VDP 位掩码 `0x8000`/`0x1000`/`0x800`/`0x2000`/`& 2047`/`- 512`（40 处）、4bpp nibble 解包（18 处）、显存魔数 Tile ID（15 处）、`direction = 255` / `pose >> 2`（7 处）、`map / 256`（3 处）、`uint8_t enemyId` / `workspaceSize = 8192` / `CombatChange` `0x81`（5 处）、`0x10000` 偏移（10 处）、`Original*` 类型定义（49 处）。
+     - `tools/`：含 `吞食天地3.bin` / `source_rom_sha256` / `original-bin` 的脚本数（当前 5 个）。
+  2. 在脚本顶部用 `BASELINES = { ... }` 字典定义上述每一项的允许上限。运行脚本时：若任一项实际值 `> BASELINES[k]` 则打印超标明细并以退出码 `1` 失败；若所有项均 `<=` 则打印汇总表并退出 `0`。
+  3. 在 `tools/check_project.py` 的 `check()` 中（`content` 检查之后）调用 `run('md-remnants', [sys.executable, ROOT / 'tools/check_md_remnants.py'])`。
+  4. 新增 `tests/md_remnants_tool_tests.py` 验证门禁脚本在当前仓库返回 0。
+- **改动白名单**：`tools/check_md_remnants.py`、`tools/check_project.py`、`tests/md_remnants_tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`（必须输出所有指标与基线并返回 0）
+  - `python -m unittest tests/md_remnants_tool_tests.py`
+
+### - [ ] `MD-01` 移除 ROM 逆向期导出脚本与 `source_rom_sha256` 残留
+- **目标**：正式二开工程不再依赖原版 ROM，彻底清理 `tools/` 与 `src/audio/` 中残留的 ROM 逆向脚本和历史 `source_rom_sha256` 检查。
+- **具体执行步骤**：
+  1. 用 `git rm` 删除 `tools/export_original_bin_rea.py` 和 `tools/export_original_bin_tables.py`。
+  2. 搜索并清理 `tools/character_packages.py`、`tools/resource_build.py`、`tools/resource_codecs.py`、`src/audio/synthesis.cpp`（第 49、63 行）及对应测试中残留的 `source_rom_sha256` / `吞食天地3.bin` 引用。
+  3. 将 `tools/check_md_remnants.py` 中 ROM 工具脚本基线更新为 `0`。
+- **禁止事项**：不要修改 `editable_assets/` 中任何音频或角色资产内容。
+- **改动白名单**：`tools/export_original_bin_rea.py`、`tools/export_original_bin_tables.py`、`tools/character_packages.py`、`tools/resource_build.py`、`tools/resource_codecs.py`、`tools/check_md_remnants.py`、`src/audio/synthesis.cpp`、`tests/*tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target audio_tests`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "audio|resource_tools" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-02` 消除道具回满魔数 `999`
+- **目标**：将 `items.json` 中表示“回满 HP/MP”的魔数 `999` 替换为显式布尔字段 `"full_hp": true` / `"full_mp": true`。
+- **具体执行步骤**：
+  1. 修改 `editable_assets/items/items.json` 中 3 个道具：
+     - ID 4（九转丹）：`"hp": 999` → `"full_hp": true`
+     - ID 8（神农药引）：`"mp": 999` → `"full_mp": true`
+     - ID 11（瑶池仙桃）：`"hp": 999, "mp": 999` → `"full_hp": true, "full_mp": true`
+  2. 更新 `tools/combat_compiler.py` 与 `tools/resource_codecs.py`（检查并编译 `full_hp` / `full_mp` 布尔字段，且禁止 `restore` 道具再写 `hp == 999` 或 `mp == 999` 而不带显式语义）。
+  3. 更新 C++ 结构体与结算逻辑：
+     - `include/tt/inventory/inventory.hpp`：`ItemUseEffect` 增加 `bool fullHp = false, fullMp = false;`。
+     - `include/tt/rules/combat_catalog.hpp`：`BattleItemDefinition` 同步增加 `bool fullHp = false, fullMp = false;`。
+     - 查找所有判断 `== 999` 作为回满的代码（用 `codegraph_explore` 搜索 `ItemUseEffect` / `BattleItemDefinition` / `999`），改为读取 `fullHp` / `fullMp`，直接恢复至 `maxHp` / `maxMp`。
+  4. 将 `tools/check_md_remnants.py` 中 `items_sentinel_999` 基线改为 `0`。
+- **改动白名单**：`editable_assets/items/items.json`、`tools/combat_compiler.py`、`tools/resource_codecs.py`、`tools/check_md_remnants.py`、`include/tt/inventory/inventory.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/inventory/inventory.cpp`、`src/rules/combat_effects.cpp`、`src/battle/runtime.cpp`、`src/ui/menu.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "inventory_transaction|battle_session_domain|battle_interaction|resource_tools" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+---
+
+## Batch 2：剧情与关卡 JSON 彻底去魔数化
+
+### - [ ] `MD-03` 消除剧情与 NPC 中的 `facing: 255` 与裸整数 `pose`
+- **目标**：彻底清零 `editable_assets/story/chapters/*.json` 与 `npc_scenes.json` 中 1,716 处 3 元组 `[x, y, pose]`、737 处 `facing: 255`、191 处整数 `set_pose` 以及 C++ 中 `direction = 255` / `pose >> 2`。
+- **新 Schema 契约（必须严格遵守）**：
+  - 朝向字符串枚举：`facing` 仅允许 `"north" | "south" | "west" | "east" | "keep"`（原 `0=north, 1=south, 2=west, 3=east, 255=keep`，具体映射必须先核对 `src/scene/motion.cpp` 与 `src/world/field.cpp` 确认一致，不得猜测！）。
+  - 姿态结构：原 `pose`（`0..16`）由“方向 0..3 × 步态帧 0..3”及特殊姿态 16 组成。拆分为语义字段：
+    - 常规站立/行走：`facing: "north"|"south"|"west"|"east"` + 可选 `frame: 0..3`（默认 0，即站立帧），特殊姿态用 `"pose": "special"`（对应原 16）。
+  - 位置格式：
+    - 改造前：`"position": [288, 416, 0], "facing": 255`
+    - 改造后：`"at": [288, 416], "facing": "north"`（若步态非 0 则附加 `"frame": 1`；若仅保持不转头则 `"facing": "keep"`）。
+  - `set_pose` 指令：改造为 `"op": "set_pose", "actor": "...", "facing": "south"`（可选 `"frame"` 或 `"pose": "special"`）。
+- **具体执行步骤**：
+  1. 先用 `codegraph_explore` 核对 `ScenePosition`、`src/scene/motion.cpp`、`src/scene/ensemble.cpp`、`src/story/scene_actions.cpp`、`src/story/dialogue.cpp`、`src/world/npcs.cpp`、`tools/event_operations.py`、`tools/campaign_compiler.py`、`tools/npc_compiler.py`（或相关编译脚本）中 `0/1/2/3` 对应的真实东南西北方向。
+  2. 写一次性迁移脚本到 `build/tmp/migrate_pose_facing.py`，将全部 14 个 `editable_assets/story/chapters/*.json` 和 `editable_assets/story/npc_scenes.json` 批量转换为新格式，跑完后删除脚本。
+  3. 更新离线编译器（`tools/`）：只接受新格式，拒绝整数 `facing`、拒绝 3 元组 `position`、拒绝整数 `set_pose`；编译输出仍可生成紧凑整型供当前渲染器消费，但在 `editable_assets/` 和 `schemas/` 层彻底清零魔数。
+  4. 更新 C++ `ScenePosition`（`include/tt/scene/actors.hpp`）：引入强类型 `enum class ActorFacing : uint8_t { North, South, West, East, Keep };`，替换 `uint8_t direction = 255` 与 `pose >> 2`。
+  5. 更新 `tools/check_md_remnants.py`，将 `cast_3tuple_int_pose`、`move_3tuple_int_pose`、`cast_facing_255`、`npc_facing_255`、`set_pose_int`、`rom_facing_255_or_pose_shift` 全部基线锁为 `0`。
+- **改动白名单**：`editable_assets/story/chapters/*.json`、`editable_assets/story/npc_scenes.json`、`schemas/*`、`tools/*`、`include/tt/scene/actors.hpp`、`src/scene/*`、`src/story/*`、`src/world/npcs.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-04` 消除汇编寄存器 `selector` 与 `read_facing` / `count_progress` / `select`
+- **目标**：彻底删除 `WorldSession::selector` 单字节寄存器和 91 处汇编跳转指令（32 处 `read_facing` + 4 处 `count_progress` + 55 处 `select`）。
+- **新 Schema 契约**：
+  - 原 `read_facing` + `select`（`"0"/"1"/"2"/"3"`）替换为单条指令：
+    ```json
+    {
+      "name": "...",
+      "op": "branch_facing",
+      "targets": { "north": "步骤A", "south": "步骤B", "west": "步骤C", "east": "步骤D" }
+    }
+    ```
+  - 原 `count_progress` + `select` 替换为单条指令：
+    ```json
+    {
+      "name": "...",
+      "op": "branch_flag_count",
+      "flags": ["...", "..."],
+      "sound": "...",
+      "targets": { "0": "...", "1": "...", "2": "..." }
+    }
+    ```
+  - 原带选择框的 `dialogue (choice: true)` + `select ("0"/"1")` 替换为显式 `"yes"` / `"no"` 分支或 `"op": "branch_choice", "yes": "...", "no": "..."`。
+- **具体执行步骤**：
+  1. 先写一次性检查脚本核对全部 55 处 `select` 的前驱指令类型（确认是否只有 `read_facing`、`count_progress`、`dialogue(choice)` 三种来源；如有第 4 种一并列出并给出对应语义指令）。
+  2. 写一次性迁移脚本到 `build/tmp/migrate_select.py` 批量改写 14 个章节 JSON，跑完删除脚本。
+  3. 更新 `schemas/event_operations.json`、`tools/event_operations.py`、`tools/event_contract.py`、`src/story/events.cpp`、`src/story/scene_actions.cpp`，彻底删除 `selector` 成员变量与 `select`/`read_facing`/`count_progress` 分支。
+  4. 将 `tools/check_md_remnants.py` 中 `op_select`、`op_read_facing`、`op_count_progress` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/story/chapters/*.json`、`schemas/event_operations.json`、`tools/*`、`include/tt/world/session.hpp`、`src/story/*`、`src/world/observe.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|mainline_opening_route|resource_tools" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-05` 消除 `fade_settings.banks` 与 `map_progress.json` 裸地形字节 `attribute`
+- **目标**：清零剧情中 92 处 MD 调色板槽 `banks: [0,1,2,3]`，清零 `map_progress.json` 中 137 条裸地形字节 `attribute` 及 `BuildingPartDef` 的 `closedAttribute = 80`。
+- **具体执行步骤**：
+  1. 统计 `editable_assets/story/chapters/*.json` 中 `fade_settings` 全部 `banks` 组合，映射为语义枚举 `"scope": "all" | "scene" | "actors" | "ui"`（若存在其他组合按语义命名），删除 `banks` 数组。
+  2. 统计 `editable_assets/story/map_progress.json` 中全部 `attribute` 整数值（如 `0`, `40`, `80`, `96` 等），对照 `src/world/terrain.cpp` 确认每个数值对应的真实地形通道/触发语义，将其定义为可读枚举字符串（如 `"open"`, `"blocked"`, `"conditional"`, `"exit"`, `"door_closed"` 等）。
+  3. 同步更新 `editable_assets/buildings/*.json`（如有 `closed_attribute` / `open_attribute`）、`tools/building_compiler.py`、`tools/map_progress` 编译逻辑、`src/story/event_actions.cpp` 与 `src/world/map_progress.cpp`。
+  4. 将 `tools/check_md_remnants.py` 中 `op_fade_settings_banks`、`raw_attribute_rules` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/story/chapters/*.json`、`editable_assets/story/map_progress.json`、`editable_assets/buildings/*`、`schemas/*`、`tools/*`、`include/tt/content/building_catalog.hpp`、`src/content/building_catalog.cpp`、`src/world/map_progress.cpp`、`src/story/event_actions.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-06` 消除剧情/NPC/敌人跨表裸数字引用与 `map / 256` 区域切分
+- **目标**：在 `editable_assets/` 中用语义键替代裸整数跨表引用，并消除运行时 `map / 256` 拆 Region 的 ROM 编码。
+- **具体执行步骤**：
+  1. 在场景注册表中为每张地图声明显式 `region` 字段，更新 `src/story/events.cpp`（L6）、`src/story/npc_conversations.cpp`（L7）、`src/world/decorations.cpp`（L126）读取地图元数据 `region`，不再做 `map / 256`。
+  2. 为 `npc_scenes.json` 中 207 个 NPC 的 `graphic` 整数建立语义外观名（对应 `editable_assets/graphics/npcs/` 下的资源键），批量迁移 `npc_scenes.json` 并由编译器校验。
+  3. 为剧情章节中的 `music` / `sound` 整数命令号建立语义名表（如 `"bgm/title"`、`"sfx/confirm"`），批量迁移 14 个章节中的整数音频引用。
+  4. 将 `tools/check_md_remnants.py` 中 `rom_map_div_256`、`npc_int_graphic`、`op_audio_magic_int` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/story/*`、`editable_assets/scenes/*`、`editable_assets/scores/*`、`tools/*`、`src/story/events.cpp`、`src/story/npc_conversations.cpp`、`src/world/decorations.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-07` 收敛剩余 `scene_overlay` 与 `toggle_scene_object` 至 `BuildingSystem`
+- **目标**：清零剧情中剩余的 96 处手写 `scene_overlay` 与 50 处 `toggle_scene_object`，全部由 `BuildingSystem` 统一驱动。
+- **具体执行步骤**：
+  1. 扫描 14 个章节中所有 `scene_overlay` 和 `toggle_scene_object` 对应的地图、坐标与门/物件名。
+  2. 补齐对应地图在 `editable_assets/buildings/` 中的建筑与门部件定义，将剧情指令替换为 `building_action`（open/close/set_open/set_closed）。
+  3. 删除 `src/story/event_actions.cpp` 与 `schemas/event_operations.json` 中已无调用的 `scene_overlay` / `toggle_scene_object` 旧分支。
+  4. 将 `tools/check_md_remnants.py` 中 `op_scene_overlay`、`op_toggle_scene_object` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/buildings/*`、`editable_assets/story/chapters/*.json`、`schemas/event_operations.json`、`tools/*`、`src/story/event_actions.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "building_system|event_domain|mainline_opening_route|resource_tools" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+---
+
+## Batch 3：热路径去 JSON、RNG/数值现代化与拆上帝对象
+
+### - [ ] `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON
+- **目标**：消除 `src/render/interface_battle_view.cpp` 每帧拷贝并修改 4 个 JSON 数组的严重性能/架构违规，以及 `src/render/` 渲染热路径中的所有 `Json` 访问。
+- **具体执行步骤**：
+  1. 在 `include/tt/content/interface_assets.hpp` / `src/content/interface_assets.cpp` 中，将 `original_interface.json` 的 `battle` / `menu` / `shop` 模板在加载期一次性解码为定长/紧凑 `std::vector<uint16_t>` 与 POD 结构体（如 `BattleInterfaceLayout`、`ShopInterfaceLayout`）。
+  2. 改造 `src/render/interface_battle_view.cpp`、`src/render/interface_menu_view.cpp`、`src/render/interface_shop_view.cpp`、`src/render/interface_plane.hpp`，只消费预解码结构体，彻底移除每帧 `Json enemy = a.at(...)` 拷贝。
+  3. 同步改造 `include/tt/ui/shop_model.hpp`：移除 `Json labels`，改用强类型 `ShopLabels` 结构体；将 `std::array<ShopActor, 8>` 改为 `std::vector<ShopActor>` 以支持 9+ 名武将。
+- **改动白名单**：`include/tt/content/interface_assets.hpp`、`src/content/interface_assets.cpp`、`include/tt/ui/shop_model.hpp`、`src/ui/shop_model.cpp`、`src/render/interface_*.hpp`、`src/render/interface_*.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|battle_session_domain|economy_integration|win32_presentation|windows_smoke" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-09` 剧情 VM 与条件系统编译期强类型 IR 化
+- **目标**：将剧情节点与条件查询在 `Content` 载入期一次性反序列化为强类型 C++ 指令（`std::variant`）与条件树（`ConditionExpr`），运行时 `src/story/` 零 `Json` 访问。
+- **具体执行步骤**：
+  1. 新建 `include/tt/content/story_catalog.hpp` 与 `src/content/story_catalog.cpp`，定义 `StoryCatalog`、`StoryInstruction`（`std::variant<WaitOp, BattleOp, MessageOp, ...>`）与 `ConditionExpr`（`std::variant<...>`），在 `Content::storyCatalog()` 中用 `std::call_once` 一次性解码并做完整引用校验。
+  2. 改造 `src/story/events.cpp`、`src/story/event_actions.cpp`、`src/story/scene_actions.cpp`、`src/story/campaign.cpp`，用 `std::visit` 执行强类型指令，彻底删除运行时的 `.at("op")` 字符串分发。
+  3. 删除 `Content::storyEvents()` 暴露原始 `Json` 的旧接口（遵循“禁止双轨”）。
+- **改动白名单**：`CMakeLists.txt`、`include/tt/core/content.hpp`、`src/core/content.cpp`、`include/tt/content/story_catalog.hpp`、`src/content/story_catalog.cpp`、`include/tt/story/*`、`src/story/*`、`include/tt/world/session.hpp`、`src/world/*`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-10` 清理 ROM 数值上限、双轨 RNG 与裸槽位索引
+- **目标**：清零规则层与实体层剩余的 ROM 8-bit/16-bit 限制与退化随机算法。
+- **具体执行步骤**：
+  1. `include/tt/rules/combat.hpp`：将 `CombatUnit::enemyId` 由 `uint8_t` 扩为 `uint16_t`；将 `CombatSetup::kind` 由 `uint8_t` 扩为 `uint16_t`；将 `CombatChange` 枚举值去掉 ROM 字节码 `0x81..0x84`（改为常规 `0..3`）。
+  2. `src/rules/combat_setup.cpp`：拆分“地图随机遇敌”与“指定战斗 ID”为显式结构体/枚举，删除 `argument == 65535` 哨兵与 `argument & 255` 截断。
+  3. `include/tt/world/terrain.hpp`：移除 `MapTerrain::workspaceSize = 8192`。
+  4. `src/rules/random.cpp`：删除 ROM 双字节拒绝采样函数 `sample()`（512 次不收敛抛异常），统一为单一确定性 `xorshift32` / PCG32（所有采样方法均为非 `const` 且推进状态）；中毒伤害改为从战斗配置读取百分比或上下限。
+  5. `src/world/field.cpp`：删除 16-bit 补码回绕函数 `sw()` 与硬编码 LCG `0x7fcf / 0x7fed`，改用标准 `int` 运算与标准 PRNG。
+  6. `include/tt/characters/party_roster.hpp` 与调用方：引入 `enum class EquipmentSlot : uint8_t { Weapon, Armor, Helmet, Shield, Accessory1, Accessory2 }` 替换裸 `unsigned field`。
+  7. 将 `tools/check_md_remnants.py` 中 `rom_8bit_limits`、`rom_lcg_or_sw` 基线锁为 `0`。
+- **改动白名单**：`include/tt/rules/combat.hpp`、`include/tt/rules/random.hpp`、`src/rules/*`、`include/tt/world/terrain.hpp`、`src/world/field.cpp`、`include/tt/characters/party_roster.hpp`、`src/characters/*`、`src/ui/*`、`src/battle/*`、`tools/check_md_remnants.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-11` 拆分 `WorldSession` 上帝对象并解除 `FieldInteraction` 双向耦合
+- **目标**：将 `WorldSession` 瘦身回纯协调者与事务提交入口。
+- **具体执行步骤**：
+  1. 抽出 `include/tt/story/story_runtime.hpp` + `src/story/story_runtime.cpp` 托管剧情执行指针、延迟计时、等待条件与指令调度。
+  2. 抽出 `include/tt/world/field_effects.hpp` + `src/world/field_effects.cpp` 托管淡入淡出、闪光、波浪、落物、装饰序列与调色板脉冲状态。
+  3. 解除 `FieldInteraction`（`include/tt/ui/field_interaction.hpp`）对 `WorldSession&` 的反向强引用，改为通过窄上下文接口（只读查询 + 提交动作结构体）交互。
+- **改动白名单**：`CMakeLists.txt`、`include/tt/world/*`、`src/world/*`、`include/tt/story/*`、`src/story/*`、`include/tt/ui/*`、`src/ui/*`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+---
+
+## Batch 4：渲染/字库/音频去硬件化与历史命名清零
+
+### - [ ] `MD-12` 消除 OAM `+128` 坐标偏移与规则层硬编码战斗站位
+- **目标**：离线编译期将所有精灵/战斗/建筑/野外坐标归一化到标准 `(0, 0)` 原点屏幕/世界坐标系，彻底删除 `oamOrigin`、`oamToScreen`、`screenToOam` 与 `0x130`。
+- **具体执行步骤**：
+  1. 在 `tools/` 对应编译器中，将原版 OAM 偏移坐标统一减去 `128` 后写入编译产物（版本号递增）。
+  2. 将 `src/rules/combat_setup.cpp` 第 52 行硬编码的我方站位公式迁入战斗配置表（`editable_assets/combat/`），由资源加载。
+  3. 删除 `include/tt/render/pixel_ops.hpp` 中的 `oamOrigin` / `oamToScreen` / `screenToOam` 及全仓 10 个文件的调用。
+  4. 将 `tools/check_md_remnants.py` 中 `oam_offset_128` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/combat/*`、`tools/*`、`include/tt/render/pixel_ops.hpp`、`src/render/*`、`src/rules/combat_setup.cpp`、`src/world/*`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-13` 消除 9-bit MD 调色板，渲染管线统一为 32-bit RGBA8
+- **目标**：彻底清除 `mdColorToRgb`、`color & ~0xeeeu`、`std::array<uint16_t, 64>` 等 9-bit MD 颜色表示（25 文件 / 83 处），内部全链路统一 `uint32_t` RGB/RGBA8。
+- **具体执行步骤**：
+  1. 离线编译器输出场景/战斗/UI 调色板时直接转换为 32-bit `0xRRGGBB` 整数（或 RGBA8）。
+  2. 改造 `include/tt/render/palette.hpp`、`world_view.hpp`、`battle_view.hpp`、`treasure_model.hpp`、`battle_hud_model.hpp` 及对应 `.cpp`，把调色板数组改为 `std::array<uint32_t, 64>`，淡入/闪白/脉冲直接按 8-bit 通道插值。
+  3. 删除 `mdColorToRgb`。
+  4. 将 `tools/check_md_remnants.py` 中 `mdColorToRgb_or_9bit_color` 基线锁为 `0`。
+- **改动白名单**：`tools/*`、`include/tt/render/*`、`include/tt/ui/*`、`include/tt/world/*`、`src/render/*`、`src/world/*`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-14` 消除 VDP 16-bit 属性字、4bpp Nibble 解包、显存魔数 Tile ID 与无版本头 `.bin` 产物
+- **目标**：把场景与 UI 的编译产物从 MD 4bpp/metatile `.bin` 升级为带版本头的结构化图块/图集格式，运行时零位掩码（`0x8000`/`0x1000`/`0x800`/`0x2000`/`& 2047`/`- 512`）与零 4bpp 解包，并消除 `0x8144`/`0x700`/`0x200`/`0x21d` 显存魔数与 32px 黑边魔数。
+- **具体执行步骤**：
+  1. 在 `tools/` 场景与界面编译器中，将 `metadata.bin`/`layout.bin`/`blocks.bin`/`tiles.bin`/`palette.bin` 合并编译为带版本头的紧凑格式（预展开为 8×8 图块索引 + `flipX/flipY/foreground` 标志 + 连续像素表）。
+  2. 重写 `src/render/scene.cpp`、`src/render/interface_plane.hpp`、`src/render/battle_renderer.cpp`，彻底移除 4bpp nibble 解包、VDP 位运算和硬编码显存 Tile 编号；引入统一 `Viewport` 常量替代散落的 `320*224` / `+32` / `-32`。
+  3. 将 `tools/check_md_remnants.py` 中 `vdp_bitflags`、`vdp_4bpp_nibble`、`vram_magic_tiles`、`bin_asset_load` 基线锁为 `0`。
+- **改动白名单**：`tools/*`、`include/tt/render/*`、`src/render/*`、`src/world/session.cpp`、`src/world/assets.cpp`、`src/world/world_composition.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲
+- **目标**：全链路统一使用标准 Unicode 码点 / UTF-8 字符串，移除 `0x10000` 码点偏移与 `WorldDialogue` 的定长 `std::array<int, 48>` 与 `Json profile`。
+- **具体执行步骤**：
+  1. 更新 `tools/unicode_font.py` 与 `src/content/text.cpp`：字库键直接使用标准 Unicode 码点（`uint32_t`），移除 `0x10000` 偏移（涉及 7 个 C++ 文件共 10 处）。
+  2. 重构 `include/tt/world/dialogue.hpp` 与 `src/story/dialogue.cpp`：对话文本改为标准 UTF-8 / `std::u32string` 动态缓冲，移除 `Json profile` 与定长 48 格数组。
+  3. 将 `tools/check_md_remnants.py` 中 `unicode_0x10000_offset` 基线锁为 `0`。
+- **改动白名单**：`tools/*`、`src/content/text.cpp`、`include/tt/world/dialogue.hpp`、`src/story/dialogue.cpp`、`src/render/*`、`src/world/narration.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `MD-16` 音频语义接口抽象与全仓 `Original*` 历史命名清零
+- **目标**：消除十六进制音效命令码（`0x5e..0x9f`），在音频层增加通用 WAV/PCM 音轨支持（不再强绑定 YM2612 寄存器流），并统一清理全仓 49 处 `Original*` 类型名与 13 个 `original_*` 资产文件名。
+- **具体执行步骤**：
+  1. `include/tt/audio/requests.hpp` / `music_id.hpp`：去除十六进制原版命令码，改由资源清单映射语义音效/音乐 ID，并在 `src/audio/` 支持直接播放编译期打包的 WAV/PCM 轨。
+  2. 按模块批量重命名 `Original*` 类名（如 `OriginalBattle` → `BattleRuntime`、`OriginalCombatRules` → `CombatRules`、`OriginalCombatCatalog` → `CombatCatalog`、`OriginalBattleView` → `BattleView`、`OriginalInventory` → `Inventory`、`OriginalField` → `FieldEncounters`、`OriginalAudio` → `AudioEngine`），同步重命名 13 个 `original_*` 资产文件与全部引用（不保留旧别名）。
+  3. 将 `tools/check_md_remnants.py` 中 `Original_class_or_type`、`rom_sound_hex` 基线锁为 `0`。
+- **改动白名单**：`editable_assets/*`、`tools/*`、`include/tt/*`、`src/*`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`（全表基线均为 0！）
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+---
+
+## 工程债务（独立按需清理）
+
+- **全量格式化欠账**：`python tools/check_format.py --all` 仍会报告历史格式差异；提交前与 CI 只检查增量改动行。
+- **clang-tidy**：`.clang-tidy` 已配置精选检查集，存量告警尚未清理，也未接入 CI。
+- **ASan/UBSan**：`windows-clang-asan` 预设已就绪，需 LLVM-MinGW 的 `clang++` 验证。
