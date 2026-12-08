@@ -2321,10 +2321,108 @@ void vfx06EnemyTraitsAndInspect(const tt::Content& content){
     }
 }
 
+void weiYanKuangguAndQimou(const tt::Content& content){
+    const auto prodCatalog=content.combatCatalog();
+    const auto* kuangguDef=prodCatalog->trait(17);
+    const auto* qimouDef=prodCatalog->trait(18);
+    check(kuangguDef&&kuangguDef->effects.size()==1&&
+          kuangguDef->effects[0].effect==Effect::ActionChainRecovery&&
+          kuangguDef->effects[0].primary==15&&kuangguDef->effects[0].secondary==25&&
+          kuangguDef->effects[0].resourceMode==tt::ChainRecoveryResourceMode::HpFirstThenMp,
+          "Kuanggu production trait config mismatch");
+    check(qimouDef&&qimouDef->effects.size()==1&&
+          qimouDef->effects[0].effect==Effect::QimouFollowUp&&
+          qimouDef->effects[0].primary==10&&qimouDef->effects[0].probability==25&&
+          qimouDef->effects[0].replaceDefeatedTarget,
+          "Qimou production trait config mismatch");
+    const auto& wyDef=prodCatalog->characters.at(9);
+    check(wyDef.traits.size()==2&&wyDef.traits[0].id==17&&wyDef.traits[0].minLevel==30&&
+          wyDef.traits[1].id==18&&wyDef.traits[1].minLevel==30,
+          "WeiYan trait bindings or unlock levels mismatch");
+
+    // Direct rule checks: HP cost floor/min-1, HP<=1 no trigger, 0-damage no Kuanggu,
+    // 15% floor, 2.5% cap, HP-first then MP when HP full.
+    {
+        Harness fixture(content);
+        fixture.catalog->traits.push_back(*kuangguDef);
+        fixture.catalog->traits.push_back(*qimouDef);
+        fixture.bind(9,{17,18});
+        auto wy=fixture.battle.rules.createCharacter(9,99);
+        auto setup=fixture.prepare({{wy,0,false}});
+        tt::CombatRandom rng;
+        // 1) HP <= 1 does not trigger Qimou
+        setup.units[0].hp=1;
+        std::vector<tt::DerivedAction> strikes;
+        const auto costAt1=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,1,1,strikes);
+        check(costAt1==0&&strikes.empty()&&setup.units[0].hp==1,"Qimou triggered at HP <= 1");
+
+        // 2) Qimou with 100% test probability: cost = max(1, floor(hp * 10%)), at least 1 HP left
+        for(auto& t:fixture.catalog->traits)if(t.id==18)t.effects[0].probability=100;
+        setup.units[0].hp=505;
+        const auto cost505=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,2,2,strikes);
+        check(cost505==50&&setup.units[0].hp==455&&strikes.size()==1,"Qimou 10% HP cost floor mismatch");
+        strikes.clear();
+        setup.units[0].hp=2;
+        const auto cost2=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,3,3,strikes);
+        check(cost2==1&&setup.units[0].hp==1&&strikes.size()==1,"Qimou did not retain at least 1 HP");
+
+        // 3) 0 damage does not trigger Kuanggu
+        setup.units[0].hp=100;
+        const auto zeroRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,0,4);
+        check(zeroRec.healHp==0&&zeroRec.healMp==0,"Kuanggu triggered on 0 damage");
+
+        // 4) 15% floor & 2.5% cap on HP (maxHp = 990 => cap = floor(990*0.025) = 24)
+        setup.units[0].hp=500;
+        const auto smallRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,67,5);
+        check(smallRec.healHp==10&&smallRec.healMp==0,"Kuanggu 15% floor mismatch (floor(67*0.15)=10)");
+        const auto cappedRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,6);
+        const uint64_t expectedHpCap=setup.party[0].maxHp*25/1000;
+        check(cappedRec.healHp==expectedHpCap&&cappedRec.healMp==0,"Kuanggu 2.5% HP cap mismatch");
+
+        // 5) Full HP recovers MP up to 2.5% maxMp
+        setup.units[0].hp=setup.party[0].maxHp;
+        setup.units[0].mp=100;
+        const auto mpRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,7);
+        const uint64_t expectedMpCap=setup.party[0].maxMp*25/1000;
+        check(mpRec.healHp==0&&mpRec.healMp==expectedMpCap,"Kuanggu full-HP MP recovery mismatch");
+    }
+
+    // Battle integration: normal attack + Qimou follow-up shares one Kuanggu cap and does not recurse.
+    {
+        Harness fixture(content);
+        fixture.singleFormation();
+        fixture.catalog->traits.push_back(*kuangguDef);
+        fixture.catalog->traits.push_back(*qimouDef);
+        fixture.bind(9,{17,18});
+        for(auto& t:fixture.catalog->traits)if(t.id==18)t.effects[0].probability=100;
+        auto wy=fixture.battle.rules.createCharacter(9,99);
+        fixture.prepare({{wy,0,false}});
+        fixture.battle.state.units[4].hp=50000;
+        fixture.battle.state.units[0].hp=500;
+        fixture.runOpening();
+        fixture.pauseAll();
+        fixture.ready(0);
+        fixture.allyAttack(4);
+        fixture.run([&]{return fixture.battle.actionsCompleted>=1&&fixture.battle.actionStage()==tt::BattleActionStage::Idle;},
+                    2000,"WeiYan Qimou+Kuanggu attack chain timed out");
+        fixture.settle(200);
+        // Qimou triggered exactly once (no infinite chain), deducted 50 HP (500 -> 450),
+        // then Kuanggu healed once capped at 2.5% of maxHp.
+        check(fixture.battle.state.traitsFor(0).activations(18,Event::ActionEnd,Effect::QimouFollowUp)==1,
+              "Qimou did not trigger exactly once on normal attack");
+        check(fixture.battle.state.traitsFor(0).activations(17,Event::ActionEnd,Effect::ActionChainRecovery)==1,
+              "Kuanggu did not settle exactly once for the combined action chain");
+        const uint64_t expectedCap=fixture.battle.state.party[0].maxHp*25/1000;
+        check(fixture.battle.state.units[0].hp<=450+expectedCap&&fixture.battle.state.units[0].hp>450,
+              "Combined attack+Qimou chain violated shared Kuanggu cap");
+    }
+}
+
 int main(int argc,char** argv){try{
     check(argc==2,"Expected compiled content directory");
     tt::Content content(tt::fs::u8path(argv[1]));
     productionTraits(content);
+    weiYanKuangguAndQimou(content);
     lockstepWithoutTraits(content,99);
     lockstepWithoutTraits(content,5000);
     structuredSettlementEvents(content);

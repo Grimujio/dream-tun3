@@ -294,6 +294,62 @@
           "priority": false
         }
       ]
+    },
+    "32789": {
+      "name": "sweep_white",
+      "parts": [
+        {
+          "file": "battle/frames/sweep_white.png",
+          "sha256": "d7d6571e416d23ec625b1d8a5974c597f70e934a01cf716e716f83f8fba01981",
+          "x": -15,
+          "y": 2,
+          "width": 55,
+          "height": 38,
+          "priority": false
+        }
+      ]
+    },
+    "32790": {
+      "name": "low_sweep_white",
+      "parts": [
+        {
+          "file": "battle/frames/low_sweep_white.png",
+          "sha256": "87e0e52b3894691d066146c3e78b3b699182090739576448ea5d374b7f1db448",
+          "x": -16,
+          "y": 0,
+          "width": 59,
+          "height": 41,
+          "priority": false
+        }
+      ]
+    },
+    "32791": {
+      "name": "rising_cut_white",
+      "parts": [
+        {
+          "file": "battle/frames/rising_cut_white.png",
+          "sha256": "2654fd224e15f1a4eb0884cceae2de7713481340a05ddc08006eceffbb7c3b42",
+          "x": -22,
+          "y": -3,
+          "width": 65,
+          "height": 45,
+          "priority": false
+        }
+      ]
+    },
+    "32792": {
+      "name": "recover_white",
+      "parts": [
+        {
+          "file": "battle/frames/recover_white.png",
+          "sha256": "c49f1a768edc2c5393e315e6a720d57be8b77d5898b9c9e0dfd7e554d4c51611",
+          "x": -13,
+          "y": 0,
+          "width": 53,
+          "height": 41,
+          "priority": false
+        }
+      ]
     }
   },
   "clips": {
@@ -310,6 +366,49 @@
       "blink_from": -1
     },
     "attack": {
+      "frames": [
+        [
+          32768,
+          12
+        ],
+        [
+          32777,
+          10
+        ],
+        [
+          32789,
+          3
+        ],
+        [
+          32790,
+          4
+        ],
+        [
+          32791,
+          8
+        ],
+        [
+          32792,
+          6
+        ],
+        [
+          32768,
+          12
+        ]
+      ],
+      "signals": [
+        4,
+        5
+      ],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1,
+      "signal_frames": {
+        "sound": "low_sweep_white",
+        "damage": "rising_cut_white"
+      }
+    },
+    "combo": {
       "frames": [
         [
           32768,
