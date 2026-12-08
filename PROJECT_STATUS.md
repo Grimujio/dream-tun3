@@ -1,11 +1,12 @@
 # 当前状态
 
-- **状态**：`[DONE]` 修复剩余 4 处 `同伴9` 存活暗雷及徐州篇打车胄前刘备房间曹操残留问题。
+- **状态**：`[DONE]` 彻底删除多余的 `徐州曹操` NPC、`讨董·徐州接缝` 及相关清理补丁。
 - **当前任务**：无进行中任务。
 - **本轮改动**：
-  - `editable_assets/story/chapters/finale.json`（`最终战前集结` `步骤071`、`步骤085`）：移除未 `cast` 的多余 `同伴9` 移动路径。
-  - `editable_assets/story/chapters/regions-24.json`（`区域24事件018` `步骤046`、`步骤048`）：移除未 `cast` 的多余 `同伴9` 移动路径。
-  - `editable_assets/story/chapters/regions-00.json`（`区域03事件099`）：在 `步骤062` 后追加隐藏 `地图096`（771）的 `徐州曹操`。
+  - `editable_assets/story/chapters/taodong.json`：删除 `讨董·徐州接缝` 事件及 `步骤067_显徐州曹操`。
+  - `editable_assets/story/npc_scenes.json`：删除 `771` 房间多余的 `徐州曹操` NPC。
+  - `editable_assets/story/npc_dialogues.json`：删除 `交谈_讨董徐州曹操`。
+  - `editable_assets/story/chapters/regions-00.json`：移除刚才临时加的 `步骤062_隐徐州房曹操`。
 - **验收结果**（2026-12-08）：
   - `cmake --build --preset windows-mingw --target tunshi_resources`：通过（4694 resources）。
   - 已同步更新 `build/release-check/candidate/content/`。

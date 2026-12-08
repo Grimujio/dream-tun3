@@ -1347,31 +1347,6 @@
         }
       ]
     },
-    "讨董·徐州接缝": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "set_progress",
-          "flag": "进度·讨董·徐州已接"
-        },
-        {
-          "name": "步骤001",
-          "op": "set_npc_visibility",
-          "map": "地图096",
-          "visible": [
-            "讨董信使"
-          ]
-        },
-        {
-          "name": "步骤002",
-          "op": "jump",
-          "target": {
-            "event": "区域02事件019",
-            "step": "步骤073"
-          }
-        }
-      ]
-    },
     "讨董·北平入城": {
       "steps": [
         {
@@ -5557,14 +5532,6 @@
           "name": "步骤061",
           "op": "set_progress",
           "flag": "进度·讨董·曹操手谕"
-        },
-        {
-          "name": "步骤067_显徐州曹操",
-          "op": "set_npc_visibility",
-          "map": "地图096",
-          "visible": [
-            "徐州曹操"
-          ]
         },
         {
           "name": "步骤062",

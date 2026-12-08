@@ -459,19 +459,6 @@
           "conversation": "交谈_讨董信使",
           "visible": true,
           "layout": "standard"
-        },
-        {
-          "name": "徐州曹操",
-          "graphic": 23,
-          "position": [
-            224,
-            96,
-            4
-          ],
-          "facing": 255,
-          "conversation": "交谈_讨董徐州曹操",
-          "visible": false,
-          "layout": "standard"
         }
       ]
     },
