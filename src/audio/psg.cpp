@@ -13,7 +13,7 @@ OriginalPsgDriver::OriginalPsgDriver(const ResourceBundle& resources,const Origi
     try{
         const auto& commandRows=definitions.at("commands");
         const auto& programRows=definitions.at("programs");
-        if(definitions.at("schema")!=2||definitions.contains("source_rom_sha256")
+        if(definitions.at("schema")!=2
            ||!commandRows.is_array()||commandRows.empty()||commandRows.size()>32768
            ||!programRows.is_array()||programRows.empty())
             throw std::runtime_error("Invalid PSG declaration");
