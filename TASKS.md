@@ -58,7 +58,7 @@
   - **验收**：5 × 4 行齐全且 HP/攻/防/速非零；目标等级按周目 +50；剧情特殊敌人仍无特性、零奖励且类别不变；三人战与双人战在 2 周目可正常装配；`ngplus_tool_tests`、`complete_resource_tool_tests`、`battle_session_domain`、`taodong_battle_trials`、`event_domain` 通过。
   - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、相关测试。
 
-- [ ] `NG-08` 周目显示、存档预览与说明
+- [x] `NG-08` 周目显示、存档预览与说明（2026-12-08 验收通过）
   - **问题**：玩家看不到当前周目，存档槽也无法区分周目；结局选择缺少明确提示。
   - **方案**：在存档/读档槽预览、世界菜单或标题显示“第 N 周目”；结局卡提示两项操作；README 补充多周目继承/重置规则、上限与困难模式叠加规则。使用现有字体与 320×224 布局，不新增按角色/敌人 ID 的特判。
   - **依赖**：NG-03/NG-06。

@@ -1,30 +1,28 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-07` 剧情特殊敌人逐周目配置已完成。
-- **当前任务**：无进行中任务；下一个编号为 `NG-08` 周目显示、存档预览与说明。
+- **状态**：`[DONE]` `NG-08` 周目显示、存档预览与说明已完成。
+- **当前任务**：无进行中任务；下一个编号为 `NG-09` 多周目全流程验收与交付。
 - **本轮改动**：
-  - `ngplus.csv` 增加 28/29/30 与 129/130 的 2–5 周目 20 行配置，总行数 568。
-  - 28/29/30 使用 120/170/220/270 后期三人战档位；129/130 使用 90/140/190/240 中期双人战档位；只覆盖 HP/攻/防/速，智力 1000，奖励池 0。
-  - 编译器与运行时允许剧情特殊敌人覆盖数值，同时强制零奖励、保留 `StorySpecial` 类别、空特性与免疫规则。
-  - `README.md` 更新剧情特殊敌人的多周目规则。
+  - 存档与读档三槽在槽位顶行显示“第 N 周目”，标签范围为 `x=208..263`、`y=40/104/168..+15`，不覆盖槽位边框或队伍头像。
+  - 结局卡在底部显示当前周目；一至四周目显示“确认：进入下一周目 / 取消：返回标题”，第五周目显示上限与返回标题文案。
+  - README 明确三槽周目显示、结局操作、五周目上限、继承/重置范围，以及困难模式只叠加 BOSS 当前周目 HP。
 - **验收结果**（2026-12-08）：
-  - `ngplus_tool_tests`（17 项）、`complete_resource_tool_tests`（16 项）：通过。
-  - `python tools/resource_build.py validate`：通过（4694 项资源）。
-  - `battle_session_domain`：通过；覆盖 20 行数值、零奖励、类别/特性不变、三人战与双人战装配。
-  - `battle_traits`、`battle_interaction`、`taodong_battle_trials`、`event_domain`、`save_unbound`：通过。
+  - `win32_presentation`：通过；结局提示双操作与第五周目文案均在 320×224 内，三槽周目标签逐槽变化且无越界。
+  - `event_domain`：通过；三槽请求与结局状态回归通过。
+  - `windows_records`：通过；实际窗口截图已重新生成并人工核对。
   - 完整 `windows-mingw` 构建：通过。
-  - `python tools/check_format.py --base HEAD`：通过（2 个文件）。
+  - `python tools/check_format.py --base HEAD`：通过（4 个文件）。
+- **截图证据**：
+  - `build/windows-mingw/test-output/window-records/records-three-slots.ppm`
+  - `build/windows-mingw/test-output/win32-presentation/ending-cycle-prompt.ppm`
+  - `build/windows-mingw/test-output/win32-presentation/ending-cycle-limit.ppm`
 - **资源指纹**：
   - `editable_assets/enemies/enemies.json` SHA-256 `9B154A04154F74DB6F24E2132D6663504F2C293D654C6C4FC4225529AC26145B`。
   - `editable_assets/enemies/ngplus.csv` SHA-256 `29BEA2186E5BE09C5A6E6812F75BD0B804C43FA1C8E8FB441977FD081BD6C258`。
   - `build/windows-mingw/resources/ngplus.json` SHA-256 `8E1345FBB015A227DB4A3A9B99565E5A0292A4B215390EE3B698127AB6DC5FCA`。
-- **仍待后续编号处理**：
-  - `NG-08`：周目显示、存档预览文案与完整说明。
-  - `NG-09`：一至五周目全流程、存读档与困难模式闭环验收。
 - **仍生效的设计结论**：
   - 一周目基础梯度：张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术；公孙瓒 `240/48/22/20/90`、华雄 `320/54/26/24/90`、吕布 `420/62/30/28/90`、董卓 `520/70/34/32/90`（HP/攻击/防御/智力/速度）。
   - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
   - 角色最大 HP = 成长基础 + 永久 `bonusHp` + 装备 HP。
   - 多周目目标手感：杂兵 1～2 轮、Boss 8～12 轮、杂兵约 6 下倒、Boss 约 5 下倒。
-  - 多周目上限暂定 5 个；从通关结局连续进入下一周目，继承角色成长/装备/背包/金币/掉落进度，重置剧情、地图、建筑与编队。
-  - 新增/修改剧情、地图与演出遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
+  - 多周目上限为 5；从通关结局连续进入下一周目，继承角色成长/装备/背包/金币/掉落进度，重置剧情、地图、建筑与编队。

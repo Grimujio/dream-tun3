@@ -9,6 +9,7 @@
 #include "../platform/win32_audio.hpp"
 #include "../platform/win32_client_surface.hpp"
 #include "../platform/win32_gamepad.hpp"
+#include "../render/interface_ending_overlay.hpp"
 #include "title_screen.hpp"
 #include <chrono>
 #include <functional>
@@ -28,19 +29,19 @@ class WindowsApplication {
     tt::GamepadState previousGamepad{};
     std::function<tt::GamepadState()> gamepadSource;
     bool gamepadEnabled = true;
-    tt::BattleDifficulty difficulty=tt::BattleDifficulty::Easy;
-    std::vector<tt::PlaybackRequest> pending{tt::MusicId::Title};
-    bool recordsFromTitle=false,suppressConfirm=false,muted=false;
-    unsigned slot=0;
-    HWND currentWindow=nullptr;
+    tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
+    std::vector<tt::PlaybackRequest> pending{ tt::MusicId::Title };
+    bool recordsFromTitle = false, suppressConfirm = false, muted = false;
+    unsigned slot = 0;
+    HWND currentWindow = nullptr;
     std::future<std::unique_ptr<tt::WorldSession>> preparedWorld;
     std::future<std::unique_ptr<tt::WorldSession>> pendingLoad;
-    bool loadBlackPresented=false;
+    bool loadBlackPresented = false;
     bool pendingCycleSave = false;
-    std::future<std::array<tt::RecordPreview,3>> preparedPreviews;
-    std::array<tt::RecordPreview,3> recordPreviews{};
-    uint64_t previewRevision=0,previewReadRevision=0;
-    bool haveRecordPreviews=false;
+    std::future<std::array<tt::RecordPreview, 3>> preparedPreviews;
+    std::array<tt::RecordPreview, 3> recordPreviews{};
+    uint64_t previewRevision = 0, previewReadRevision = 0;
+    bool haveRecordPreviews = false;
     std::optional<bool> requestedStart;
     // One dispatch path for both devices: the keyboard resolves a key code and
     // the gamepad resolves a control, then both publish the same key actions.
@@ -115,48 +116,71 @@ class WindowsApplication {
         previousGamepad = state;
         return gamepadKeys.actions(state);
     }
-    void collect(){if(world){auto requests=world->drainAudio();pending.insert(pending.end(),requests.begin(),requests.end());}}
-    void prepareRecordPreviews(){
-        if(preparedPreviews.valid())return;
-        previewReadRevision=previewRevision;
-        preparedPreviews=std::async(std::launch::async,[this]{return slots.previews();});
+    void collect() {
+        if(world) {
+            auto requests = world->drainAudio();
+            pending.insert(pending.end(), requests.begin(), requests.end());
+        }
     }
-    void collectRecordPreviews(){
+    void prepareRecordPreviews() {
+        if(preparedPreviews.valid()) return;
+        previewReadRevision = previewRevision;
+        preparedPreviews = std::async(std::launch::async, [this] { return slots.previews(); });
+    }
+    void collectRecordPreviews() {
         using namespace std::chrono_literals;
-        if(!preparedPreviews.valid()||preparedPreviews.wait_for(0ms)!=std::future_status::ready)return;
-        auto loaded=preparedPreviews.get();
-        if(previewReadRevision==previewRevision){recordPreviews=std::move(loaded);haveRecordPreviews=true;}
-        else {prepareRecordPreviews();return;}
-        if(world&&world->interaction().kind==tt::WorldInteractionKind::Menu&&tt::isRecordPage(world->fieldInteraction().menuState().page))
+        if(!preparedPreviews.valid() || preparedPreviews.wait_for(0ms) != std::future_status::ready) return;
+        auto loaded = preparedPreviews.get();
+        if(previewReadRevision == previewRevision) {
+            recordPreviews = std::move(loaded);
+            haveRecordPreviews = true;
+        } else {
+            prepareRecordPreviews();
+            return;
+        }
+        if(world && world->interaction().kind == tt::WorldInteractionKind::Menu &&
+           tt::isRecordPage(world->fieldInteraction().menuState().page))
             world->setRecordPreviews(recordPreviews);
     }
-    void prepareStart(){
-        if(!haveRecordPreviews)prepareRecordPreviews();
-        if(!preparedWorld.valid())preparedWorld=std::async(std::launch::async,[this]{
-            auto candidate=std::make_unique<tt::WorldSession>(content);candidate->newGame();candidate->render();return candidate;
-        });
+    void prepareStart() {
+        if(!haveRecordPreviews) prepareRecordPreviews();
+        if(!preparedWorld.valid())
+            preparedWorld = std::async(std::launch::async, [this] {
+                auto candidate = std::make_unique<tt::WorldSession>(content);
+                candidate->newGame();
+                candidate->render();
+                return candidate;
+            });
     }
-    void completeStart(){
+    void completeStart() {
         using namespace std::chrono_literals;
         collectRecordPreviews();
-        if(!requestedStart||preparedWorld.wait_for(0ms)!=std::future_status::ready
-           ||(*requestedStart&&!haveRecordPreviews))return;
-        auto candidate=preparedWorld.get();const bool records=*requestedStart;
+        if(!requestedStart || preparedWorld.wait_for(0ms) != std::future_status::ready ||
+           (*requestedStart && !haveRecordPreviews))
+            return;
+        auto candidate = preparedWorld.get();
+        const bool records = *requestedStart;
         candidate->setBattleDifficulty(difficulty);
-        if(records){candidate->openLoadRecords();candidate->setRecordPreviews(recordPreviews);}
+        if(records) {
+            candidate->openLoadRecords();
+            candidate->setRecordPreviews(recordPreviews);
+        }
         audio.stop();
         pending.clear();
         world = std::move(candidate);
         recordsFromTitle = records;
         pendingCycleSave = false;
-        requestedStart.reset();suppressConfirm=true;pacer.reset();
+        requestedStart.reset();
+        suppressConfirm = true;
+        pacer.reset();
     }
-    void start(bool records=false){
-        if(requestedStart)return;
-        prepareStart();requestedStart=records;
+    void start(bool records = false) {
+        if(requestedStart) return;
+        prepareStart();
+        requestedStart = records;
         completeStart();
     }
-    void returnToTitle(){
+    void returnToTitle() {
         world.reset();
         recordsFromTitle = false;
         pendingCycleSave = false;
@@ -164,41 +188,50 @@ class WindowsApplication {
         suppressConfirm = true;
         audio.stop();
         pending = { tt::MusicId::Title };
-        haveRecordPreviews=false;
+        haveRecordPreviews = false;
         prepareStart();
     }
-    void stepWorld(tt::InputActions held){
+    void stepWorld(tt::InputActions held) {
         world->step(held);
         if(pendingCycleSave && world->canSave()) {
             pendingCycleSave = false;
             world->openRecords(tt::RecordAction::Save);
             recordIO();
         }
-        if(recordsFromTitle&&world->fieldInteraction().menuState().page==tt::MenuPage::Root)returnToTitle();
+        if(recordsFromTitle && world->fieldInteraction().menuState().page == tt::MenuPage::Root) returnToTitle();
         recordIO();
         collect();
     }
-    bool saveSlot(){
-        try{
-            slots.save(slot,*world);++previewRevision;
+    bool saveSlot() {
+        try {
+            slots.save(slot, *world);
+            ++previewRevision;
             recordPreviews[slot] = tt::recordPreview(world->observe().at("frame"), world->playthrough(),
                                                      world->party().snapshot().formation);
-            haveRecordPreviews=true;
-            world->setRecordPreviews(recordPreviews);world->recordFeedback(true,"已保存");return true;
+            haveRecordPreviews = true;
+            world->setRecordPreviews(recordPreviews);
+            world->recordFeedback(true, "已保存");
+            return true;
+        } catch(const tt::SaveError& e) {
+            world->recordFeedback(false, e.detail());
+            return false;
         }
-        catch(const tt::SaveError& e){world->recordFeedback(false,e.detail());return false;}
     }
-    bool loadSlot(bool emptyStartsNewGame=false){
-        if(pendingLoad.valid())return false;
-        loadBlackPresented=false;
-        pendingLoad=std::async(std::launch::async,[this,selected=slot,emptyStartsNewGame]{return slots.load(selected,emptyStartsNewGame);});
-        suppressConfirm=true;return true;
+    bool loadSlot(bool emptyStartsNewGame = false) {
+        if(pendingLoad.valid()) return false;
+        loadBlackPresented = false;
+        pendingLoad = std::async(std::launch::async, [this, selected = slot, emptyStartsNewGame] {
+            return slots.load(selected, emptyStartsNewGame);
+        });
+        suppressConfirm = true;
+        return true;
     }
-    void completeLoad(){
+    void completeLoad() {
         using namespace std::chrono_literals;
-        if(!pendingLoad.valid()||!loadBlackPresented||pendingLoad.wait_for(0ms)!=std::future_status::ready)return;
-        try{
-            auto next=pendingLoad.get();
+        if(!pendingLoad.valid() || !loadBlackPresented || pendingLoad.wait_for(0ms) != std::future_status::ready)
+            return;
+        try {
+            auto next = pendingLoad.get();
             next->setBattleDifficulty(difficulty);
             audio.stop();
             pending.clear();
@@ -207,55 +240,75 @@ class WindowsApplication {
             pendingCycleSave = false;
             suppressConfirm = true;
             pacer.reset();
-            world->recordFeedback(true,"已读取");collect();
-            if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 已读取");
-        }catch(const tt::SaveError& e){
-            if(world)world->recordFeedback(false,e.detail());
+            world->recordFeedback(true, "已读取");
             collect();
-            pacer.reset();suppressConfirm=true;
-            if(currentWindow)SetWindowTextW(currentWindow,L"吞食天地 III · 无法读取该存档");
+            if(currentWindow) SetWindowTextW(currentWindow, L"吞食天地 III · 已读取");
+        } catch(const tt::SaveError& e) {
+            if(world) world->recordFeedback(false, e.detail());
+            collect();
+            pacer.reset();
+            suppressConfirm = true;
+            if(currentWindow) SetWindowTextW(currentWindow, L"吞食天地 III · 无法读取该存档");
         }
-        if(currentWindow)InvalidateRect(currentWindow,nullptr,FALSE);
+        if(currentWindow) InvalidateRect(currentWindow, nullptr, FALSE);
     }
-    void recordIO(){
+    void recordIO() {
         collectRecordPreviews();
-        if(!world)return;
-        if(const auto request=world->takeRecordRequest()){
-            slot=request->slot;
-            const bool saved=request->action==tt::RecordAction::Save;
-            const bool success=saved?saveSlot():loadSlot(recordsFromTitle);
-            if(currentWindow)SetWindowTextW(currentWindow,success?(saved?L"吞食天地 III · 已保存":L"吞食天地 III · 正在载入"):(saved?L"吞食天地 III · 当前无法保存":L"吞食天地 III · 无法读取该存档"));
+        if(!world) return;
+        if(const auto request = world->takeRecordRequest()) {
+            slot = request->slot;
+            const bool saved = request->action == tt::RecordAction::Save;
+            const bool success = saved ? saveSlot() : loadSlot(recordsFromTitle);
+            if(currentWindow)
+                SetWindowTextW(currentWindow,
+                               success ? (saved ? L"吞食天地 III · 已保存" : L"吞食天地 III · 正在载入")
+                                       : (saved ? L"吞食天地 III · 当前无法保存" : L"吞食天地 III · 无法读取该存档"));
         }
-        if(world->interaction().kind==tt::WorldInteractionKind::Menu&&tt::isRecordPage(world->fieldInteraction().menuState().page)&&!world->fieldInteraction().menuState().recordPreviewsLoaded)
+        if(world->interaction().kind == tt::WorldInteractionKind::Menu &&
+           tt::isRecordPage(world->fieldInteraction().menuState().page) &&
+           !world->fieldInteraction().menuState().recordPreviewsLoaded)
             world->setRecordPreviews(recordPreviews);
     }
+
 public:
-    WindowsApplication(const tt::fs::path& contentRoot,const tt::fs::path& saveDirectory,
-                       const tt::fs::path& checkpoint={})
-        :content(contentRoot),slots(content,saveDirectory),title(tt::ResourceBundle(content)),audio(tt::ResourceBundle(content)){
+    WindowsApplication(const tt::fs::path& contentRoot, const tt::fs::path& saveDirectory,
+                       const tt::fs::path& checkpoint = {})
+        : content(contentRoot), slots(content, saveDirectory), title(tt::ResourceBundle(content)),
+          audio(tt::ResourceBundle(content)) {
         prepareRecordPreviews();
-        if(checkpoint.empty())prepareStart();
+        if(checkpoint.empty())
+            prepareStart();
         else {
-            world=tt::WorldSession::fromSave(content,checkpoint);
-            pending.clear();suppressConfirm=true;
+            world = tt::WorldSession::fromSave(content, checkpoint);
+            pending.clear();
+            suppressConfirm = true;
         }
     }
-    const TitleScreen& titleScreen() const {return title;}
-    const tt::WorldSession* session() const {return world.get();}
-    const NativeAudioDevice& audioDevice() const {return audio;}
-    bool loading() const {return pendingLoad.valid();}
-    std::vector<uint32_t> render(){return loading()?std::vector<uint32_t>(320*224,0):world?world->render():title.render();}
-    const tt::KeyboardBindings& bindings() const {return keyboard;}
-    void setBindings(const tt::KeyboardBindings& bindings){keyboard=bindings;}
+    const TitleScreen& titleScreen() const { return title; }
+    const tt::WorldSession* session() const { return world.get(); }
+    const NativeAudioDevice& audioDevice() const { return audio; }
+    bool loading() const { return pendingLoad.valid(); }
+    std::vector<uint32_t> render() {
+        if(loading()) return std::vector<uint32_t>(320 * 224, 0);
+        if(!world) return title.render();
+        auto pixels = world->render();
+        if(world->ending()) tt::drawEndingPrompt(content, pixels, world->playthrough(), world->canStartNextCycle());
+        return pixels;
+    }
+    const tt::KeyboardBindings& bindings() const { return keyboard; }
+    void setBindings(const tt::KeyboardBindings& bindings) { keyboard = bindings; }
     const tt::GamepadBindings& gamepadBindings() const { return gamepadKeys; }
     void setGamepadBindings(const tt::GamepadBindings& bindings) { gamepadKeys = bindings; }
     void setGamepadEnabled(bool enabled) { gamepadEnabled = enabled; }
     void setGamepadSource(std::function<tt::GamepadState()> source) { gamepadSource = std::move(source); }
-    tt::BattleDifficulty battleDifficulty() const {return difficulty;}
-    void setDifficulty(tt::BattleDifficulty mode){difficulty=mode;if(world)world->setBattleDifficulty(mode);}
-    unsigned audioVolume() const {return audio.volume();}
-    void setVolume(unsigned percent){audio.setVolume(percent);}
-    void key(unsigned code){
+    tt::BattleDifficulty battleDifficulty() const { return difficulty; }
+    void setDifficulty(tt::BattleDifficulty mode) {
+        difficulty = mode;
+        if(world) world->setBattleDifficulty(mode);
+    }
+    unsigned audioVolume() const { return audio.volume(); }
+    void setVolume(unsigned percent) { audio.setVolume(percent); }
+    void key(unsigned code) {
         using tt::KeyAction;
         for(unsigned index = 0; index < unsigned(KeyAction::Count); ++index)
             if(keyboard.matches(KeyAction(index), code)) {
@@ -265,46 +318,58 @@ public:
         // The unassigned space bar still confirms on the title screen.
         if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
     }
-    void click(int x,int y,int width,int height){
-        if(world||requestedStart||!clientToGame(x,y,width,height))return;
-        if(title.attracting())title.activateMenu();else if(title.menuReady()&&y>=132&&y<166){title.choice=y<149?0:1;start(title.choice==1);}
+    void click(int x, int y, int width, int height) {
+        if(world || requestedStart || !clientToGame(x, y, width, height)) return;
+        if(title.attracting())
+            title.activateMenu();
+        else if(title.menuReady() && y >= 132 && y < 166) {
+            title.choice = y < 149 ? 0 : 1;
+            start(title.choice == 1);
+        }
     }
-    void paint(HWND window,HDC target){
-        RECT bounds{};GetClientRect(window,&bounds);
-        const auto image=render();
-        const auto interaction=world&&!loading()?world->interaction().kind:tt::WorldInteractionKind::None;
+    void paint(HWND window, HDC target) {
+        RECT bounds{};
+        GetClientRect(window, &bounds);
+        const auto image = render();
+        const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
-        const bool menuPlane=interaction==tt::WorldInteractionKind::Menu||interaction==tt::WorldInteractionKind::Shop;
-        surface.present(target,bounds.right,bounds.bottom,nullptr,320,224,&image,menuPlane?256:320);
-        if(pendingLoad.valid())loadBlackPresented=true;
+        const bool menuPlane =
+            interaction == tt::WorldInteractionKind::Menu || interaction == tt::WorldInteractionKind::Shop;
+        surface.present(target, bounds.right, bounds.bottom, nullptr, 320, 224, &image, menuPlane ? 256 : 320);
+        if(pendingLoad.valid()) loadBlackPresented = true;
     }
-    void focus(bool active){pacer.reset();if(!active)audio.pump(pending,false,muted,false);}
-    unsigned tick(HWND window,uint64_t timestamp,bool enabled,tt::InputActions held){
-        currentWindow=window;
+    void focus(bool active) {
+        pacer.reset();
+        if(!active) audio.pump(pending, false, muted, false);
+    }
+    unsigned tick(HWND window, uint64_t timestamp, bool enabled, tt::InputActions held) {
+        currentWindow = window;
         completeStart();
         completeLoad();
-        if(loading()){
-            audio.pump(pending,false,muted,false);
+        if(loading()) {
+            audio.pump(pending, false, muted, false);
             return 0;
         }
         held |= pollGamepad(enabled);
-        const unsigned count=pacer.due(timestamp,enabled);
-        if(suppressConfirm){
-            if(!held.any(tt::battleConfirmActions))suppressConfirm=false;
-            held=held.without(tt::battleConfirmActions);
+        const unsigned count = pacer.due(timestamp, enabled);
+        if(suppressConfirm) {
+            if(!held.any(tt::battleConfirmActions)) suppressConfirm = false;
+            held = held.without(tt::battleConfirmActions);
         }
-        for(unsigned i=0;i<count;++i){
-            if(!requestedStart){
-                if(world)stepWorld(held);
-                else title.advance();
+        for(unsigned i = 0; i < count; ++i) {
+            if(!requestedStart) {
+                if(world)
+                    stepWorld(held);
+                else
+                    title.advance();
             }
-            if(loading()){
-                audio.pump(pending,false,muted,false);
-                return i+1;
+            if(loading()) {
+                audio.pump(pending, false, muted, false);
+                return i + 1;
             }
-            audio.pump(pending,enabled,muted);
+            audio.pump(pending, enabled, muted);
         }
-        if(!count)audio.pump(pending,enabled,muted,false);
+        if(!count) audio.pump(pending, enabled, muted, false);
         return count;
     }
 };
