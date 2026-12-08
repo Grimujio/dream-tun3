@@ -6,13 +6,7 @@
   - `editable_assets/story/chapters/taodong.json`：删除 `讨董·徐州接缝` 事件及 `步骤067_显徐州曹操`。
   - `editable_assets/story/npc_scenes.json`：删除 `771` 房间多余的 `徐州曹操` NPC。
   - `editable_assets/story/npc_dialogues.json`：删除 `交谈_讨董徐州曹操`。
-  - `editable_assets/story/chapters/regions-00.json`：移除刚才临时加的 `步骤062_隐徐州房曹操`。
+  - `editable_assets/story/chapters/regions-00.json`：移除临时加的 `步骤062_隐徐州房曹操`。
 - **验收结果**（2026-12-08）：
   - `cmake --build --preset windows-mingw --target tunshi_resources`：通过（4694 resources）。
   - 已同步更新 `build/release-check/candidate/content/`。
-- **仍生效的设计结论**：
-  - 一周目顺序：张角 → 公孙瓒 → 华雄 → 吕布 → 董卓 → 袁术；后四名讨董 BOSS 的 HP/攻击/防御/智力/速度逐项递进。
-  - 盔甲/头盔旧防御数值按 `round(1.2 × defense)` 转为 `max_hp`，防御归零；盾牌、武器、饰品保持原规则。
-  - 角色最大 HP = 成长基础 + 永久 `bonusHp` + 装备 HP。
-  - 多周目上限为 5；通关后确认进入下一周目，继承角色成长/装备/背包/金币/掉落进度，重置剧情、地图、建筑与编队。
-  - 新增/修改剧情、地图与演出遵循 [STORY_AUTHORING_GUIDELINES.md](STORY_AUTHORING_GUIDELINES.md)。
