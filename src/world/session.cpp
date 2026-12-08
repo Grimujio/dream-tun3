@@ -169,11 +169,30 @@ void WorldSession::startNextCycle() {
         record.mp = record.maxMp;
         record.recoveryQueue = record.recoveryCarry = record.recoveryMeter = 0;
     }
+    // The next playthrough inherits every general, not only the opening party:
+    // the carried seats keep the order the player finished with and the empty
+    // seats take the remaining generals in catalog order.
     PartyFormation formation(roster.formationCapacity(), 0);
-    const auto& members = events.at("start").at("members");
-    for(size_t seat = 0; seat < members.size(); ++seat) formation[seat] = members.at(seat).get<CharacterId>();
+    std::set<CharacterId> assigned;
+    const auto& carriedFormation = carriedRoster.snapshot().formation;
+    for(size_t seat = 0; seat < formation.size() && seat < carriedFormation.size(); ++seat) {
+        const auto id = carriedFormation[seat];
+        if(!id) continue;
+        formation[seat] = id;
+        assigned.insert(id);
+    }
+    for(const auto& entry : rules.characterCatalog().entries()) {
+        if(assigned.count(entry.first)) continue;
+        const auto empty = std::find(formation.begin(), formation.end(), CharacterId(0));
+        if(empty == formation.end()) break;
+        *empty = entry.first;
+        assigned.insert(entry.first);
+    }
     snapshot.formation = std::move(formation);
-    snapshot.rear.clear();
+    std::set<CharacterId> rear;
+    for(const auto id : carriedRoster.snapshot().rear)
+        if(assigned.count(id)) rear.insert(id);
+    snapshot.rear = std::move(rear);
     roster.restore(std::move(snapshot));
     inventory.restore(carriedBag);
     lootProgress.restore(carriedLoot, inventory);
