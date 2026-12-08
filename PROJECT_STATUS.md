@@ -5,17 +5,30 @@
 - **锁定修改白名单**：
   - `editable_assets/documents/json/battle_traits.json`
   - `tests/battle_traits_tests.cpp`
+  - `tests/battle_trait_design.py`
+  - `tests/battle_traits_tool_tests.py`
+  - `tests/fixtures/battle_traits/player_traits_16.csv`
+  - `tests/fixtures/battle_traits/sources.json`
   - `TASKS.md`
   - `PROJECT_STATUS.md`
 - **本轮预期改动**：
   - 更新特性 17「狂骨」的 `primary` 与状态介绍。
   - 更新特性 18「奇谋」的 `probability` 与状态介绍。
   - 同步生产特性配置与规则测试中的数值断言。
+  - 将魏延两项特性补入版本化设计基准并更新其来源摘要，使资源工具测试恢复通过。
 - **验收命令**：
   - `python tools/resource_build.py validate`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R battle_traits`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R resource_tools`
   - `python tools/check_format.py --base HEAD`
 - **本轮改动**：
-  - 尚无；已完成占坑，等待资源与测试修改。
-- **验收结果**：待执行。
+  - 生产特性表已更新为「奇谋」35%、「狂骨」25%，状态介绍同步完成。
+  - `battle_traits` 定向测试与增量格式检查已通过。
+  - `resource_tools` 首轮发现版本化设计基准缺少魏延两项特性；正在补齐并重跑。
+- **验收结果**：
+  - `python tools/resource_build.py validate`：通过（4694 resources）。
+  - `tunshi_resources`：通过（4694 resources）。
+  - `battle_traits`：通过（1/1）。
+  - `python tools/check_format.py --base HEAD`：通过。
+  - `resource_tools`：首轮 223/224 通过、1 项失败；待修复后重跑。
