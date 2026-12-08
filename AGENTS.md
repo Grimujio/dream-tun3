@@ -21,16 +21,17 @@
 
 ---
 
-## 一、结构化代码探索走 codebase-memory
+## 一、结构化代码探索走 CodeGraph
 
-凡涉及理解或定位代码结构的任务（谁调用了什么、符号在哪、模块划分、调用链与依赖、死代码/高扇入扇出、架构分层），**先用 codebase-memory 知识图谱查询，再考虑 grep 或整文件阅读**；本工具优先于其他代码检索方式。
+凡涉及理解或定位代码结构的任务（谁调用了什么、符号在哪、模块划分、调用链与依赖、死代码/高扇入扇出、架构分层），**先用 CodeGraph 查询，再考虑 grep 或整文件阅读**；本工具优先于其他代码检索方式。
 
-- **MCP 工具**（首选）：`mcp__codebase_memory_mcp__*`，即 `list_projects`、`index_status`、`index_repository`、`search_graph`、`trace_path`、`get_code_snippet`、`get_architecture`、`query_graph`、`check_index_coverage`。未列出时按名字检索加载。
-- **已索引项目**：本仓库固定为 `dream_tun3`（根路径 `D:/code/dream_tun3`，分支 `main`）。会话开始直接调用 `index_status(project="dream_tun3")` 确认图的新鲜度，**无需再调 `list_projects`**；仅当返回项目不存在或索引缺失时，才用 `list_projects` 核对或重建。
-- **标准流程**：会话开始或上下文压缩后先 `index_status(project="dream_tun3")` 确认图的新鲜度 → `search_graph` 找准 qualified name → `trace_path` 追调用链 → `get_code_snippet` 回读源码 → `check_index_coverage` 核对涉及路径的覆盖。
-- **证据要求**：图是索引快照而非运行时事实；下"不存在／全部／无影响"这类结论前必须按覆盖报告回读源码，不能只凭图断言，并说明结论对应 Scout／Verify／Auditor 哪一档证据。
-- **无索引或图查询失败**：先说明情况，再用 `index_repository` 建索引，或退回 grep 与读源码，并讲明原因。
-- **索引范围**：由仓库根目录 `.cbmignore` 限定（排除 `editable_assets/`、`build/`、`third_party/json.hpp`），资源数据文件不在图内，查资源定义直接读文件；索引未开 watch 自动同步，**每次完成代码改动并提交后，需重跑 `index_repository` 刷新图谱**，确保下一任 Agent 读到最新结构。
+- **MCP 工具**（首选）：`codegraph_explore`。一次调用可取得相关符号的源码、调用路径和影响范围；未出现在当前工具列表时，按名字检索加载。
+- **命令行回退**：`codegraph explore "<符号名或问题>"`。
+- **已索引项目**：本仓库根目录已有 `.codegraph/`。会话开始或上下文压缩后先用 `codegraph status` 确认索引状态；索引默认自动同步，异常时运行 `codegraph sync`。
+- **标准流程**：`codegraph status` 确认索引新鲜度 → `codegraph_explore` 定位符号与调用链 → 回读涉及源码核对 → 需要时用 `codegraph affected` 检查改动影响面。
+- **证据要求**：图是索引快照而非运行时事实；下“不存在／全部／无影响”这类结论前必须回读源码，不能只凭图断言。
+- **无索引或查询失败**：先运行 `codegraph init` 建索引，或退回 grep 与读源码，并说明原因。
+- **索引范围**：遵循仓库 `.gitignore` 与 CodeGraph 默认排除规则；资源数据文件不在图中时直接读文件。代码改动后依赖自动同步，必要时手动执行 `codegraph sync`。
 
 ---
 
