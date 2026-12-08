@@ -51,7 +51,7 @@ BASELINES = {
     'npc_int_graphic': 207,
     'raw_attribute_rules': 137,
     'building_raw_attribute': 16,
-    'items_sentinel_999': 3,
+    'items_sentinel_999': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 83,
     'oam_offset_128': 32,

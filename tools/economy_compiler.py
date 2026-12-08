@@ -42,12 +42,20 @@ def validate_use(use, skills, location):
         raise ValueError(f'{location}: expected use object with kind')
     kind = use['kind']
     if kind == 'restore':
-        allowed = {'kind', 'hp', 'mp', 'all_targets', 'battle'}
+        allowed = {'kind', 'hp', 'mp', 'full_hp', 'full_mp', 'all_targets', 'battle'}
         if not set(use).issubset(allowed) or not isinstance(use.get('all_targets'), bool) or not isinstance(use.get('battle'), bool):
             raise ValueError(f'{location}: invalid restore use fields')
         hp = integer(use.get('hp', 0), 0, 65535, f'{location}/hp')
         mp = integer(use.get('mp', 0), 0, 65535, f'{location}/mp')
-        if not hp and not mp:
+        full_hp = use.get('full_hp', False)
+        full_mp = use.get('full_mp', False)
+        if not isinstance(full_hp, bool) or not isinstance(full_mp, bool):
+            raise ValueError(f'{location}: full_hp and full_mp must be booleans')
+        if hp == 999 or mp == 999:
+            raise ValueError(f'{location}: 999 is not a restoration amount, use full_hp or full_mp')
+        if (full_hp or full_mp) and (hp or mp):
+            raise ValueError(f'{location}: hp/mp amounts and full_hp/full_mp are mutually exclusive')
+        if not hp and not mp and not full_hp and not full_mp:
             raise ValueError(f'{location}: restore item needs hp or mp')
     elif kind == 'increase_maximum':
         allowed = {'kind', 'max_hp', 'max_mp'}

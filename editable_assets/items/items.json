@@ -54,7 +54,7 @@
     "kind": "restore",
     "all_targets": false,
     "battle": true,
-    "hp": 999
+    "full_hp": true
    }
   },
   {
@@ -110,7 +110,7 @@
     "kind": "restore",
     "all_targets": false,
     "battle": true,
-    "mp": 999
+    "full_mp": true
    }
   },
   {
@@ -154,8 +154,8 @@
     "kind": "restore",
     "all_targets": false,
     "battle": true,
-    "hp": 999,
-    "mp": 999
+    "full_hp": true,
+    "full_mp": true
    }
   },
   {

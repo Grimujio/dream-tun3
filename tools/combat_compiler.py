@@ -628,6 +628,23 @@ def validate_combat(documents):
             path = f"items.json/{item['id']}/use/skill"
             if not skill_reference(skills, use.get("skill"), path):
                 raise ValueError(f"{path}: item needs a skill")
+        elif use and use["kind"] == "restore":
+            validate_restore_use(use, f"items.json/{item['id']}/use")
+
+
+def validate_restore_use(use, path):
+    """A restore effect states either an amount or an explicit full restore."""
+    for field in ("full_hp", "full_mp"):
+        if field in use and type(use[field]) is not bool:
+            raise ValueError(f"{path}/{field}: expected boolean")
+    hp = use.get("hp", 0)
+    mp = use.get("mp", 0)
+    if hp == 999 or mp == 999:
+        raise ValueError(f"{path}: 999 is not a restoration amount, use full_hp or full_mp")
+    if (use.get("full_hp") or use.get("full_mp")) and (hp or mp):
+        raise ValueError(f"{path}: hp/mp amounts and full_hp/full_mp are mutually exclusive")
+    if not hp and not mp and not use.get("full_hp") and not use.get("full_mp"):
+        raise ValueError(f"{path}: restore item needs hp or mp")
 
 
 def validate_effect(entry, path):
