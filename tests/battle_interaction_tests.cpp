@@ -37,7 +37,7 @@ Json observe(const tt::WorldSession& w) {
 std::unique_ptr<tt::WorldSession> prepare(
     const tt::Content& content, const tt::Json& input, bool controlled = true, bool authoredSkill = false,
     std::function<void(tt::PartyRoster&)> rosterSetup = [](tt::PartyRoster&) {},
-    std::function<void(tt::BattlePrepared&)> battleSetup = [](tt::BattlePrepared&) {}) {
+    std::function<void(tt::BattlePrepared&)> battleSetup = [](tt::BattlePrepared&) {}, unsigned battleKind = 0) {
     auto checkpoint = tt::test::stableNewGameCheckpoint(content);
     checkpoint = tt::test::bagFixture(std::move(checkpoint), { { 0, 1, 1 },
                                                                { 1, 2, 2 },
@@ -65,7 +65,7 @@ std::unique_ptr<tt::WorldSession> prepare(
     for(unsigned slot = 0; slot < seats.size(); ++slot)
         if(seats[slot]) participants.push_back({ party.character(seats[slot]), slot, party.isRear(seats[slot]) });
     tt::BattlePrepared prepared;
-    prepared.setup = world->battle().rules.prepareBattle(512, 0, participants, prepared.random);
+    prepared.setup = world->battle().rules.prepareBattle(512, uint16_t(battleKind), participants, prepared.random);
     prepared.menuMemory[0].command = input.at("memory_command");
     if(controlled) {
         for(unsigned slot = 0; slot < 8; ++slot) prepared.setup.clock.pause(slot);
@@ -547,6 +547,29 @@ int main(int argc, char** argv) {
             check(vfxView.feedback(tt::BattleCue::EffectsComplete, setup, 0) == tt::BattleFeedback::Reached,
                   "Non-blocking VFX blocked BattleCue::EffectsComplete");
             check(!vfxView.activeEnemyTraitNotice().has_value(), "Enemy trait notice did not auto-expire");
+        }
+        {
+            // Large Boss models and damage numbers share the same screen space. The
+            // number must sort in front of its target without changing its float start.
+            const tt::Json bossInput = { { "formation", { 1, 2, 3, 0 } },
+                                         { "memory_command", 0 },
+                                         { "half_time", false } };
+            for(const unsigned kind : { 77u, 79u }) {
+                world =
+                    prepare(content, bossInput, true, false, [](tt::PartyRoster&) {}, [](tt::BattlePrepared&) {}, kind);
+                const auto& battle = world->battle();
+                const auto setup = battle.state;
+                tt::OriginalBattleView bossView(content);
+                bossView.begin(setup);
+                bossView.popup(setup, 4, 4321, 2);
+                const auto popups = bossView.activePopups(4);
+                const auto bounds = bossView.unitBounds(setup, 4);
+                check(popups.size() == 1, "Boss damage popup did not reveal for battle " + std::to_string(kind));
+                check(popups.front().depth < bounds[1] + bounds[3],
+                      "Boss damage popup was not layered in front of its model for battle " + std::to_string(kind));
+                check(popups.front().y == bounds[1] + ((bounds[3] + 1) & 255) - 9,
+                      "Boss damage popup float origin changed for battle " + std::to_string(kind));
+            }
         }
         {
             // Grudge counter (trait 115) while enemy ATB becomes ready must not overwrite the derived action.
