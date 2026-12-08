@@ -1,34 +1,21 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` 加强魏延的「奇谋」与「狂骨」战斗特性。
-- **当前任务**：`BT-01` 将「奇谋」触发概率由 25% 提升到 35%，将「狂骨」按伤害回复比例由 15% 提升到 25%，并同步状态介绍。
-- **锁定修改白名单**：
-  - `editable_assets/documents/json/battle_traits.json`
-  - `tests/battle_traits_tests.cpp`
-  - `tests/battle_trait_design.py`
-  - `tests/battle_traits_tool_tests.py`
-  - `tests/fixtures/battle_traits/player_traits_16.csv`
-  - `tests/fixtures/battle_traits/sources.json`
-  - `TASKS.md`
-  - `PROJECT_STATUS.md`
-- **本轮预期改动**：
-  - 更新特性 17「狂骨」的 `primary` 与状态介绍。
-  - 更新特性 18「奇谋」的 `probability` 与状态介绍。
-  - 同步生产特性配置与规则测试中的数值断言。
-  - 将魏延两项特性补入版本化设计基准并更新其来源摘要，使资源工具测试恢复通过。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R battle_traits`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R resource_tools`
-  - `python tools/check_format.py --base HEAD`
+- **状态**：`[DONE]` 魏延「奇谋」触发概率提升到 35%，「狂骨」按伤害回复比例提升到 25%，状态介绍与版本化设计基准已同步。
+- **当前任务**：无进行中任务。
 - **本轮改动**：
-  - 生产特性表已更新为「奇谋」35%、「狂骨」25%，状态介绍同步完成。
-  - `battle_traits` 定向测试与增量格式检查已通过。
-  - `resource_tools` 首轮发现版本化设计基准缺少魏延两项特性；正在补齐并重跑。
-- **验收结果**：
+  - `editable_assets/documents/json/battle_traits.json`：奇谋 `probability` 25→35，狂骨 `primary` 15→25，两项介绍同步更新。
+  - `tests/battle_traits_tests.cpp`：同步生产数值断言与狂骨 25% 回复结算。
+  - 版本化特性设计基准补入魏延两项特性，并更新来源摘要与特性总数断言。
+- **验收结果**（2026-12-09）：
   - `python tools/resource_build.py validate`：通过（4694 resources）。
-  - `tunshi_resources`：通过（4694 resources）。
+  - `windows-mingw` 完整构建：通过。
   - `battle_traits`：通过（1/1）。
-  - `python tools/check_format.py --base HEAD`：通过。
-  - `resource_tools`：首轮 223/224 通过、1 项失败；待修复后重跑。
+  - `resource_tools`：通过（1/1）。
+  - `python tools/check_format.py --base fafd751`：通过。
+  - 候选包已重新生成，候选资源中的奇谋 35%、狂骨 25% 及介绍已核对。
+- **交付指纹**：
+  - 构建源码：`8eee4089bbc1a8f7f91284d33a11ef0058f97aad`。
+  - 资源 `source_id`：`1556f1012c98fcb6fb6e58b09f2a666276687bc2ce579682ee8ec0329edf3cf0`。
+  - 资源 `content_id`：`9f4a26c3f30e9dbdeb61409a0d863a6127d8928278543ed4908adae3fb6a63dd`。
+- **未执行范围**：完整 CTest、五周目长路线与 `tools/check_project.py` 总检查未执行。
+- **候选包注意**：清理测试临时目录时误删了整个被忽略的 `build/`，随后已完成全量重建并重新生成标准候选包；原候选目录中未纳入版本管理的 `游戏介绍.txt`、`赞赏码.jpg`、`slot2.json` 无法自动恢复，当前候选包不包含这三项附加文件。
