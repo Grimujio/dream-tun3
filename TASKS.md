@@ -2,7 +2,7 @@
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-前序 `ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04` 及 **讨董之乱**（`TD-00`–`TD-07`，清单见 [TAODONG_TASKS.md](TAODONG_TASKS.md)，设计基准见 [讨董之乱详细设计.md](讨董之乱详细设计.md)）已全部验收并提交，过程与逐项验证记录由 Git 保留。新任务按下列规范追加。
+前序 `ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04` 及 **讨董之乱**（`TD-00`–`TD-07`）已全部验收并提交，过程与逐项验证记录由 Git 保留。新任务按下列规范追加。
 
 ## 待推进任务
 
