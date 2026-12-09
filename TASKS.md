@@ -282,7 +282,7 @@
   - `python tools/check_format.py --base HEAD`
   - **验收结果**：`tools/palette.py` 直接输出 `0xRRGGBB`，场景 `palette.bin` 为 64 × `uint32_t`（256 字节）；共享 `tt::Palette` 统一调色板容器，`mdColorToRgb` 与 9-bit 通道运算全部删除，淡入/闪白/脉冲改为 8-bit 通道插值；`mdColorToRgb_or_9bit_color` 基线锁为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `98447f1`。
 
-### - [ ] `MD-14` 消除 VDP 16-bit 属性字、4bpp Nibble 解包、显存魔数 Tile ID 与无版本头 `.bin` 产物
+### - [x] `MD-14` 消除 VDP 16-bit 属性字、4bpp Nibble 解包、显存魔数 Tile ID 与无版本头 `.bin` 产物
 - **目标**：把场景与 UI 的编译产物从 MD 4bpp/metatile `.bin` 升级为带版本头的结构化图块/图集格式，运行时零位掩码（`0x8000`/`0x1000`/`0x800`/`0x2000`/`& 2047`/`- 512`）与零 4bpp 解包，并消除 `0x8144`/`0x700`/`0x200`/`0x21d` 显存魔数与 32px 黑边魔数。
 - **具体执行步骤**：
   1. 在 `tools/` 场景与界面编译器中，将 `metadata.bin`/`layout.bin`/`blocks.bin`/`tiles.bin`/`palette.bin` 合并编译为带版本头的紧凑格式（预展开为 8×8 图块索引 + `flipX/flipY/foreground` 标志 + 连续像素表）。
@@ -294,6 +294,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：场景统一为 `TTSC` 版本化容器（8×8 `TileCell` + 连续 8-bit 像素 + 32-bit 调色板），UI/战斗图集为 `.atlas` `indexed8`；运行时不再解包 4bpp、不再解析 VDP 属性位；`vdp_bitflags`、`vdp_4bpp_nibble`、`vram_magic_tiles`、`bin_asset_load` 基线均为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `274853d`。
 
 ### - [ ] `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲
 - **目标**：全链路统一使用标准 Unicode 码点 / UTF-8 字符串，移除 `0x10000` 码点偏移与 `WorldDialogue` 的定长 `std::array<int, 48>` 与 `Json profile`。
