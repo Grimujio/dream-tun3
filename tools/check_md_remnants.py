@@ -48,7 +48,7 @@ BASELINES = {
     'op_audio_magic_int': 0,
     # other editable assets
     'npc_facing_255': 0,
-    'npc_int_graphic': 207,
+    'npc_int_graphic': 0,
     'raw_attribute_rules': 0,
     'building_raw_attribute': 0,
     'items_sentinel_999': 0,
@@ -59,7 +59,7 @@ BASELINES = {
     'vdp_4bpp_nibble': 10,
     'vram_magic_tiles': 14,
     'rom_facing_255_or_pose_shift': 0,
-    'rom_map_div_256': 3,
+    'rom_map_div_256': 0,
     'rom_8bit_limits': 5,
     'unicode_0x10000_offset': 10,
     'Original_class_or_type': 49,
