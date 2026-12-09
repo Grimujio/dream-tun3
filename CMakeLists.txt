@@ -205,6 +205,15 @@ add_library(tunshi_render STATIC
   src/render/battle_renderer.cpp
   src/render/battle_overlays.cpp
   src/render/battle_effect_instance.cpp
+  src/render/battle_effect_support.cpp
+  src/render/battle_effect_projectiles.cpp
+  src/render/battle_effect_impacts.cpp
+  src/render/battle_effect_elements.cpp
+  src/render/battle_effect_status.cpp
+  src/render/battle_effect_summons.cpp
+  src/render/battle_effect_portraits.cpp
+  src/render/battle_effect_scenes.cpp
+  src/render/battle_effect_heroes.cpp
   src/render/battle_opening.cpp
   src/render/battle_result_view.cpp
 )
