@@ -1,16 +1,16 @@
 # 当前状态
 
-- **状态**：`[DONE]` `REF-05` 战斗渲染热路径彻底去 JSON（`BattleArtCatalog` 预解码）。
+- **状态**：`[DONE]` `REF-06` 按特效家族拆分 `battle_effect_instance.cpp`。
 - **完成内容**：
-  - 新增 `BattleArtCatalog`：一次性解码 `battle_art.json`（表现、横幅、覆盖层、结算字体/数字、背景/敌人、命中、召唤、67 个技能特效、11 个道具特效）、角色战斗帧/`combo`/`retry`/`item_cast`/16 类特质表现、`skills.json` / `items.json` 名称字形与 `economy.json` 结算标签。
-  - `BattleView` 构造期不再拼装或修改 `Json`；动画、特效、横幅、结算视图全部消费强类型 `BattleClip` / `BattleEffectDef` / `BattlePartyArt` / `BattleEnemyArt` / `BattleTraitArt` / `BattleOverlaySpec` / `BattleResultLabels`。
-  - `CharacterResources` 删除 `forCharacter` / `forWorldActor` / `forBattleActor` / `traitEffect` 的 `const Json*` 查询；战斗渲染不再读取 `SpriteBank::document()`。
-  - `tools/check_md_remnants.py` 新增 `render_battle_json` 零基线门禁，`tests/md_remnants_tool_tests.py` 覆盖失败分支。
+  - REF-05 后源文件实为 2,552 行；按家族拆为 10 个实现文件：`battle_effect_instance.cpp` 333、`support` 468、`projectiles` 426、`impacts` 334、`elements` 437、`status` 239、`summons` 503、`portraits` 255、`scenes` 233、`heroes` 521（clang-format 20 后行数，均 ≤ 550）。
+  - `battle_effect_common.hpp` 收敛 `effectSound` / `paletteWords` / `requiredClip` / `requiredTrajectory` / `requiredParty`；`stepSceneEffect` 保留为分组调度器，`SceneRebuild` / `SceneRestore` 继续集中于调度器处理。
+  - 所有新实现注册到 `CMakeLists.txt` 的 `tunshi_render`；纯结构迁移，未修改特效算法、数值或时序。
 - **验证结果**：
-  - `python tools/check_md_remnants.py`：全部指标 0（含 `render_battle_json`）；`python tools/check_rule_dependencies.py`：23/40 文件通过。
-  - Python 工具定向测试：`md_remnants` 9 项通过。
-  - Windows MinGW 全量构建通过；定向 CTest（battle_interaction / battle_session_domain / battle_traits / content_runtime_contract / win32_presentation / scene_effect_state）6/6 通过；全量 CTest 27/27 通过。
+  - 行数硬核验：10 个 `.cpp` 全部 ≤ 550（最大 521）。
+  - Windows MinGW 全量构建通过；全量 CTest 27/27 通过（含 `resource_tools` 101.04s）。
+  - `python tools/check_rule_dependencies.py`：Rule 23 files / Layer 50 files 通过。
+  - `python tools/check_md_remnants.py`：全部指标 0（含 `render_battle_json`）。
+  - `python tools/check_format.py --base HEAD`：12 file(s) checked 通过。
   - 候选包已同步新的 `tunshi_game.exe` / `游戏设置.exe`；`tunshi_windows_checks.exe launch` 隔离启动通过（`message_loop_verified=true`，未使用真实存档）。
-  - `python tools/check_format.py --base HEAD` 通过。
 - **未执行范围**：本轮未跑完整五周目长路线；正式交付时按 `README.md` 重跑。
-- **下一任务**：`REF-06` 按特效家族拆分 `battle_effect_instance.cpp`（单文件 ≤ 550 行）。
+- **下一任务**：`REF-07` 拆分 `FieldInteractionContext` 胖接口并收拢 `WorldSession` 剧情演出态。

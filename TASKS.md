@@ -57,8 +57,9 @@
 
 ---
 
-### - [ ] `REF-06` 按特效家族拆分 1,991 行的 `battle_effect_instance.cpp`
-- **目标**：将全仓最大文件 `src/render/battle_effect_instance.cpp`（1,991 行）按特效家族拆分为 5 个职责清晰、**单文件 ≤ 550 行**的实现文件，零行为变更。
+### - [x] `REF-06` 按特效家族拆分 `battle_effect_instance.cpp`（REF-05 后 2,552 行）
+- **完成摘要**：按 550 行上限与 clang-format 后的实际行数，拆为 10 个职责清晰的实现文件（instance/support/projectiles/impacts/elements/status/summons/portraits/scenes/heroes），共享辅助收敛到 `battle_effect_common.hpp`；全部文件格式化后 ≤ 550 行（最大 521 行）。全量构建与 27/27 CTest 通过，规则/层依赖、残留门禁与格式检查通过。
+- **目标**：将全仓最大文件 `src/render/battle_effect_instance.cpp` 按特效家族拆分为**单文件 ≤ 550 行**的实现文件，零行为变更。
 - **前置核对**：
   - 需在 `REF-05` 完成后执行；通读 `src/render/battle_effect_instance.hpp/.cpp`，列出全部成员函数及其行数区间。
 - **具体执行步骤**：
