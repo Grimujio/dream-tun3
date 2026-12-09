@@ -14,5 +14,5 @@
   - 全量 CTest 26/26 通过（283.51 秒），含 `resource_tools`、`world_view`。
   - `check_format.py --base HEAD` 通过。
   - 编译产物核对：`null_open=23`、`null_conditional=11`、`769 rules=0`、`10244 open=4`；候选 `content/` 与 `build-manifest.json` 哈希一致。
-- **候选包**：`package-manifest.json` revision `main-fix08`，`content_id` `fee44b1fb957386a547eaff55b79bde352c7f92788c37e298c13ca505231d420`；`tunshi_game.exe` SHA-256 `3b95a641b0e25c7909156a9bb353978d429821b7bb8424b90b2ae3bbcfc688d3`，`游戏设置.exe` SHA-256 `1b4af80c245ec5621e3de5803f321d686ab39b87996c3cf5abf35f8031ff6e37`；`slot1.json`、游戏介绍、赞赏码保留；候选启动检查通过。
+- **候选包**：`package-manifest.json` revision `main-fix08`，`content_id` `fee44b1fb957386a547eaff55b79bde352c7f92788c37e298c13ca505231d420`；`tunshi_game.exe` SHA-256 `1170d9f647f8e35254ebf3b1c4e282bd54eafadc91aed17d1d390ffd813e125c`，`游戏设置.exe` SHA-256 `79607e2fcce03c3bddc47a2389469653d85c27a92bf91d26bca3ff22734632f0`；`slot1.json` 保持 `27145` 字节 / `897af80d4e21ccbaf8599d436ed38a74e707822d616152be3322662a72fc31fd`，游戏介绍、赞赏码保留；候选启动检查通过。
 - **阻断项**：无。`GATE-01` 仍未实现，属后续跨层门禁加固。
