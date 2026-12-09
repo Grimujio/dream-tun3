@@ -26,7 +26,7 @@ class CompleteResourceTests(unittest.TestCase):
   font=json.loads(self.files['font_glyphs.json'])
   self.assertEqual(font['schema'],1)
   from unicode_font import rows_for
-  for key,rows in font['glyphs'].items():self.assertEqual(rows,rows_for(chr(int(key)-0x10000)))
+  for key,rows in font['glyphs'].items():self.assertEqual(rows,rows_for(chr(int(key))))
 
  def test_playable_build_includes_jiangwei_without_runtime_reads(self):
   files=self.files
@@ -189,7 +189,7 @@ class CompleteResourceTests(unittest.TestCase):
    with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_static_content(files)
 
  def test_unicode_edit_compiles_with_no_manual_glyph_identity(self):
-  self.assertEqual(compile_tokens('新',{}),[{'type':'authored_glyph','value':0x10000+ord('新')}])
+  self.assertEqual(compile_tokens('新',{}),[{'type':'authored_glyph','value':ord('新')}])
   with self.assertRaisesRegex(ValueError,'unsupported Unicode'):compile_tokens('\U0010ffff',{})
 
  def test_psg_bad_reference_rejected(self):

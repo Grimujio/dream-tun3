@@ -153,12 +153,13 @@ struct EventFixture {
             auto& world=*session;
             if(!world.talking())throw std::runtime_error("Pacing dialogue did not open");
             for(unsigned i=0;i<9;++i)world.step();
-            if(world.message().count)throw std::runtime_error("Dialogue opening timing changed");
+            if(world.message().glyphs.size()) throw std::runtime_error("Dialogue opening timing changed");
             for(unsigned i=0;i<8;++i)world.step();
-            if(world.message().count!=(scripted?4:16))throw std::runtime_error("Dialogue reveal is not twice the original rate");
+            if(world.message().glyphs.size() != size_t(scripted ? 4 : 16))
+                throw std::runtime_error("Dialogue reveal is not twice the original rate");
             if(!scripted){
                 for(unsigned i=0;i<80;++i)world.step();
-                if(world.message().count!=48||!world.message().waiting)
+                if(world.message().glyphs.size() != 48 || !world.message().waiting)
                     throw std::runtime_error("Faster text skipped the page barrier");
             }
         }

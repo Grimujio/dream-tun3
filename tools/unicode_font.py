@@ -60,7 +60,7 @@ def rows_for(char, location='text'):
 
 def register(char, glyphs=None, location='text'):
     rows = rows_for(char, location)
-    identity = 0x10000 + ord(char)
+    identity = ord(char)
     if glyphs is not None:
         key = str(identity)
         if key in glyphs and glyphs[key] != rows:
@@ -78,7 +78,7 @@ def validate_font(documents):
     if not isinstance(glyphs, dict) or len(glyphs) > 65536:
         raise ValueError(f'{path}/glyphs: invalid glyph bank')
     for key, rows in glyphs.items():
-        if not re.fullmatch(r'[1-9][0-9]{4,6}', key) or not 0x10000 <= int(key) <= 0x11ffff or 0x1d800 <= int(key) <= 0x1dfff:
+        if not re.fullmatch(r'[1-9][0-9]*', key) or int(key) > 0x10ffff or 0xd800 <= int(key) <= 0xdfff:
             raise ValueError(f'{path}/glyphs/{key}: invalid glyph ID')
         if not isinstance(rows, list) or len(rows) != 16 or any(not isinstance(row, str) or not re.fullmatch(r'[0-9A-Fa-f]{4}', row) for row in rows):
             raise ValueError(f'{path}/glyphs/{key}: expected sixteen hexadecimal rows')

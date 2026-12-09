@@ -31,7 +31,7 @@ inline void panelText(const Content& content, std::vector<uint32_t>& pixels, Gly
                       uint32_t ink) {
     for(size_t i = 0; i < glyphs.size; ++i) {
         const auto id = glyphs[i];
-        const bool ascii = id < 0x10080;
+        const bool ascii = id < 0x80;
         const int width = ascii ? 8 : 16;
         if(x + width > 280) break;
         const auto& rows = content.dialogueGlyph(id);
@@ -66,14 +66,14 @@ inline std::vector<unsigned> utf8Glyphs(const std::string& text) {
             ++i;
             continue;
         }
-        result.push_back(0x10000u + cp);
+        result.push_back(cp);
     }
     return result;
 }
 inline void panelUtf8Line(const Content& content, std::vector<uint32_t>& pixels, const std::string& text, int x, int y,
                           int maxX, uint32_t ink) {
     for(const unsigned id : utf8Glyphs(text)) {
-        const bool ascii = id < 0x10080;
+        const bool ascii = id < 0x80;
         const int width = ascii ? 8 : 16;
         if(x + width > maxX) break;
         const auto& rows = content.dialogueGlyph(id);
@@ -90,7 +90,7 @@ inline void panelUtf8Wrapped(const Content& content, std::vector<uint32_t>& pixe
                              int topY, int maxWidth, int maxLines, uint32_t ink) {
     int x = leftX, y = topY, line = 0;
     for(const unsigned id : utf8Glyphs(text)) {
-        const bool ascii = id < 0x10080;
+        const bool ascii = id < 0x80;
         const int width = ascii ? 8 : 16;
         if(x + width > leftX + maxWidth) {
             if(++line >= maxLines) break;
@@ -218,7 +218,7 @@ struct Plane {
                                 }
                             }
                         } else {
-                            const auto& glyphRows = content.dialogueGlyph(0x10000u + unsigned(letter));
+                            const auto& glyphRows = content.dialogueGlyph(unsigned(letter));
                             const auto bits = glyphRows[rows == 1 ? 2 * y : 8 * row + y];
                             for(unsigned src = first; src < last; ++src)
                                 if(bits & (1u << (11 - src))) {
@@ -270,7 +270,7 @@ struct Plane {
                 const auto tile = digit ? unsigned(digits[unsigned(character - '0')]) : 0;
                 const auto& sourceColumns = character == '1' ? oneColumns : columns;
                 for(unsigned row = 0; row < 8; ++row) {
-                    const auto bits = digit ? 0 : content.dialogueGlyph(0x10000u + unsigned(character))[2 * row];
+                    const auto bits = digit ? 0 : content.dialogueGlyph(unsigned(character))[2 * row];
                     for(size_t column = 0; column < columns.size(); ++column) {
                         const auto pixelX = x + column;
                         const auto color = digit ? rawPixel(tile, sourceColumns[column], row)

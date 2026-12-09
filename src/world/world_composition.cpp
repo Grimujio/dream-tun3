@@ -106,8 +106,24 @@ std::vector<uint32_t> WorldSession::render(){
                         if(value) put((x + 3) * 8 + int(px), (top + y) * 8 + int(py), colors[2 * 16 + value]);
                     }
             }
-        if(!dialogue.opening&&!(dialogue.closing&&!dialogue.waiting))for(size_t i=0;i<48;++i){int glyph=dialogue.glyphs[i];if(glyph<0)continue;const auto& rows=content.dialogueGlyph(unsigned(glyph));int row=(int(i/16)+3-dialogue.origin)%3;
-            for(int y=0;y<16;++y){unsigned bits=rows[size_t(y)];for(int x=0;x<16;++x)put(32+int(i%16)*16+x,(top+1)*8+row*16+y,colors[2*16+((((bits&(1u<<(15-x)))?unsigned(dialogue.ink[i]):9u))&15)]);}
+        if(!dialogue.opening && !(dialogue.closing && !dialogue.waiting)) {
+            constexpr size_t lineCells = 16, pageLines = 3;
+            const size_t total = dialogue.glyphs.size();
+            const size_t lines = (total + lineCells - 1) / lineCells;
+            const size_t firstLine = lines > pageLines ? lines - pageLines : 0;
+            for(size_t row = 0; row < pageLines; ++row)
+                for(size_t col = 0; col < lineCells; ++col) {
+                    const size_t index = (firstLine + row) * lineCells + col;
+                    if(index >= total || !dialogue.glyphs[index]) continue;
+                    const auto& rows = content.dialogueGlyph(dialogue.glyphs[index]);
+                    for(int y = 0; y < 16; ++y) {
+                        const unsigned bits = rows[size_t(y)];
+                        for(int x = 0; x < 16; ++x)
+                            put(32 + int(col) * 16 + x, (top + 1) * 8 + int(row) * 16 + y,
+                                colors[2 * 16 +
+                                       (((bits & (1u << (15 - x))) ? unsigned(dialogue.ink[index]) : 9u) & 15)]);
+                    }
+                }
         }
         if(dialogue.choice) {
             int cx = (frame & 15) > 7 ? 36 : 32, cy = 176 + (storyRuntime.choice == StoryChoice::No ? 16 : 0);

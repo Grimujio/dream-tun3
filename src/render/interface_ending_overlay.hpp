@@ -8,7 +8,7 @@
 namespace tt {
 inline int interfaceTextWidth(const std::string& text) {
     int width = 0;
-    for(const unsigned glyph : utf8Glyphs(text)) width += glyph < 0x10080 ? 8 : 16;
+    for(const unsigned glyph : utf8Glyphs(text)) width += glyph < 0x80 ? 8 : 16;
     return width;
 }
 

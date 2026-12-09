@@ -61,7 +61,7 @@ BASELINES = {
     'rom_facing_255_or_pose_shift': 0,
     'rom_map_div_256': 0,
     'rom_8bit_limits': 0,
-    'unicode_0x10000_offset': 10,
+    'unicode_0x10000_offset': 0,
     'Original_class_or_type': 49,
     'rom_lcg_or_sw': 0,
     'rom_sound_hex': 10,

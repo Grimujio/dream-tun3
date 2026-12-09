@@ -85,10 +85,10 @@ int main(int argc,char** argv){try{
     check(cachedGlyphs.get()==repeatedGlyphs.get(),"Cached JSON readers received separate decoded objects");
     check(beforeCache.fileReads==afterCache.fileReads && beforeCache.checksums==afterCache.checksums
           && beforeCache.jsonDecodes==afterCache.jsonDecodes,"Repeated JSON access repeated resource work");
-    const auto bank=tt::Json{{"schema",1},{"glyphs",{{"65601",std::vector<std::string>(16,"8000")}}}};
+    const auto bank = tt::Json{ { "schema", 1 }, { "glyphs", { { "19968", std::vector<std::string>(16, "8000") } } } };
     const auto bankBytes=bank.dump();
     auto invalid=bank;
-    invalid["glyphs"]["65601"][0]="0XFG";
+    invalid["glyphs"]["19968"][0] = "0XFG";
     const auto checkFontFailure=[&](const tt::Json& files){
         manifest(optional,files);
         try{tt::Content content(optional);}
@@ -108,10 +108,11 @@ int main(int argc,char** argv){try{
     optionalFiles={{"font_glyphs.json",entry(bankBytes)},{"original_events.json",entry("unavailable")}};
     manifest(optional,optionalFiles);
     tt::Content independent(optional);
-    const auto& decodedGlyph=independent.dialogueGlyph(65601);
+    const auto& decodedGlyph = independent.dialogueGlyph(19968);
     bool glyphMatches=decodedGlyph.size()==16;
     for(size_t row=0;row<16&&glyphMatches;++row)
-        glyphMatches=decodedGlyph[row]==uint16_t(std::stoul(bank["glyphs"]["65601"][row].get<std::string>(),nullptr,16));
+        glyphMatches =
+            decodedGlyph[row] == uint16_t(std::stoul(bank["glyphs"]["19968"][row].get<std::string>(), nullptr, 16));
     check(glyphMatches,"Base font depended on declared story contents");
     check(tt::ResourceBundle(independent).statistics().fileReads==1,"Base Content read the event graph");
     // Two consumers of one Content share loaded objects; a second Content

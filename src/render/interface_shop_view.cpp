@@ -68,7 +68,7 @@ public:
         panelText(plane.content,image,glyphs,x,y,selectedMaterial?0xffdf70:plane.palette[2]);
     }
     void multiplier(std::vector<uint32_t>& image,int x,int y)const{
-        static const std::array<uint32_t, 1> multiplierGlyph{ 0x10000u + 'x' };
+        static const std::array<uint32_t, 1> multiplierGlyph{ uint32_t('x') };
         text(image, multiplierGlyph, x, y);
     }
     void cursor(std::vector<uint32_t>& image,int x,int y,unsigned frame,bool blink=true)const{

@@ -29,9 +29,9 @@ class MainlineTextTests(unittest.TestCase):
         self.assertEqual(result['end_event'], 78)
         self.assertEqual(result['speaker_id'], 4)
         self.assertEqual([token['value'] for token in result['tokens']],
-                         [0x10000 + ord(char) for char in '维领命。'])
+                         [ord(char) for char in '维领命。'])
         self.assertEqual(original['tokens'], [{'type': 'newline'}])
-        self.assertEqual(set(bank), {str(0x10000 + ord(char)) for char in '维领命。'})
+        self.assertEqual(set(bank), {str(ord(char)) for char in '维领命。'})
 
     def test_controls_and_newline_have_direct_tokens(self):
         result = compile_segment({'text': '甲[[ink]][[speed=7]]\n乙'}, {'end_event': 0}, {})

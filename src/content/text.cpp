@@ -20,8 +20,9 @@ void Content::readFontGlyphs(const ResourceBundle& resources){
     for(const auto& entry:glyphs.items()){
         unsigned long id=0;size_t used=0;
         try{id=std::stoul(entry.key(),&used);}catch(...){throw std::runtime_error("font_glyphs.json: invalid font glyph ID");}
-        if(used!=entry.key().size()||std::to_string(id)!=entry.key()||id<0x10000||id>0x11ffff
-            ||(id>=0x1d800&&id<=0x1dfff))throw std::runtime_error("font_glyphs.json: invalid Unicode scalar in font");
+        if(used != entry.key().size() || std::to_string(id) != entry.key() || id < 1 || id > 0x10ffff ||
+           (id >= 0xd800 && id <= 0xdfff))
+            throw std::runtime_error("font_glyphs.json: invalid Unicode scalar in font");
         const auto& rows=entry.value();
         if(!rows.is_array()||rows.size()!=16)throw std::runtime_error("font_glyphs.json: glyph needs sixteen rows");
         GlyphBitmap bitmap{};

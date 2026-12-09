@@ -184,7 +184,7 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
         else if((b0&0xf0u)==0xe0u&&i+2<label.size()){cp=((b0&0x0fu)<<12)|((uint8_t(label[i+1])&0x3fu)<<6)|(uint8_t(label[i+2])&0x3fu);i+=3;}
         else if((b0&0xf8u)==0xf0u&&i+3<label.size()){cp=((b0&0x07u)<<18)|((uint8_t(label[i+1])&0x3fu)<<12)|((uint8_t(label[i+2])&0x3fu)<<6)|(uint8_t(label[i+3])&0x3fu);i+=4;}
         else {++i;continue;}
-        glyphs.push_back(0x10000u+cp);
+        glyphs.push_back(cp);
     }
     for(size_t i=0;i<glyphs.size();++i){
         const unsigned tileBase=0x520+unsigned(i)*4;

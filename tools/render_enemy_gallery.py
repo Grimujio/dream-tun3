@@ -30,7 +30,7 @@ class EnemyGallery:
         self.names = {}
         for identity in self.enemies:
             cells = name_cells[identity * 3:identity * 3 + 3]
-            self.names[identity] = "".join(chr(cell - 0x10000) for cell in cells if cell).strip()
+            self.names[identity] = "".join(chr(cell) for cell in cells if cell).strip()
 
     def render(self, identity, scale=1):
         image = self.images.get(identity)

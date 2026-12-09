@@ -36,7 +36,7 @@ void OriginalNarration::step(){
         if(op=="blank"){++cells;continue;}
         if(op!="glyph")throw std::runtime_error("Unknown narration operation");
         unsigned glyph=ins.at("glyph");
-        const bool unicode=glyph>=0x10000&&glyph<=0x11ffff&&!(glyph>=0x1d800&&glyph<=0x1dfff);
+        const bool unicode = glyph > 0 && glyph <= 0x10ffff && !(glyph >= 0xd800 && glyph <= 0xdfff);
         if(!unicode)throw std::runtime_error("Invalid narration glyph");
         glyphs[cells++]=int(glyph);++visible;tick=0;return;
     }

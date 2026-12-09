@@ -2,17 +2,23 @@
 #include <stdexcept>
 
 namespace tt {
+namespace {
+constexpr size_t dialogueLineCells = 16;
+constexpr size_t dialoguePageLines = 3;
+constexpr size_t dialoguePageCells = dialogueLineCells * dialoguePageLines;
+} // namespace
+
 void WorldSession::beginDialogueSegment() {
     const auto& segment = dialogue.profile->segments.at(dialogue.segment);
     if(segment.speakerId >= 0) dialogue.speaker = segment.speakerId;
-    dialogue.token = dialogue.count = dialogue.origin = 0;
+    dialogue.token = 0;
     dialogue.opening = 1;
     dialogue.closing = false;
     dialogue.closeFrame = 0;
     dialogue.waiting = false;
     dialogue.choice = false;
-    dialogue.glyphs.fill(-1);
-    dialogue.ink.fill(15);
+    dialogue.glyphs.clear();
+    dialogue.ink.clear();
     textInk = 15;
     dialogue.speed = dialogue.fromEvent ? 3 : 0;
     dialogue.placement = 0;
@@ -117,7 +123,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
                 }
                 dialogue.closing = true;
                 dialogue.closeFrame = 0;
-                if(dialogue.count % 48) dialogue.waiting = true;
+                if(dialogue.glyphs.size() % dialoguePageCells) dialogue.waiting = true;
                 return;
             }
             const auto& token = tokens.at(dialogue.token++);
@@ -125,20 +131,16 @@ void WorldSession::dialogueStep(InputActions pressed) {
             case StoryDialogueToken::Kind::InkToggle: textInk = textInk == 15 ? 3 : 15; continue;
             case StoryDialogueToken::Kind::Speed: dialogue.speed = token.value; continue;
             case StoryDialogueToken::Kind::Newline:
-                dialogue.count = (dialogue.count & ~15) + 16;
-                if(dialogue.count % 48) continue;
+                dialogue.glyphs.resize(
+                    (dialogue.glyphs.size() + dialogueLineCells - 1) / dialogueLineCells * dialogueLineCells, 0);
+                dialogue.ink.resize(dialogue.glyphs.size(), 15);
+                if(dialogue.glyphs.size() % dialoguePageCells) continue;
                 dialogue.waiting = true;
                 return;
             case StoryDialogueToken::Kind::Glyph: {
-                const unsigned slot = unsigned(dialogue.count) % 48, row = slot / 16;
-                if(dialogue.count >= 48 && slot % 16 == 0) {
-                    for(unsigned i = row * 16; i < row * 16 + 16; ++i) dialogue.glyphs[i] = -1;
-                    dialogue.origin = int((row + 1) % 3);
-                }
-                dialogue.glyphs[slot] = token.value;
-                dialogue.ink[slot] = textInk;
-                ++dialogue.count;
-                if(dialogue.count % 48 == 0) {
+                dialogue.glyphs.push_back(uint32_t(token.value));
+                dialogue.ink.push_back(textInk);
+                if(dialogue.glyphs.size() % dialoguePageCells == 0) {
                     dialogue.waiting = true;
                     return;
                 }

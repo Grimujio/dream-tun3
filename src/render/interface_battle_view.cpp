@@ -92,7 +92,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             std::vector<unsigned> glyphs;
             for(unsigned j = 0; j < 3; ++j) {
                 unsigned glyph = a.enemyNames[enemy.enemyId * 3 + j];
-                if(!glyph || glyph == 0x13000u || glyph == 0x10020u) continue;
+                if(!glyph || glyph == 0x3000u || glyph == 0x20u) continue;
                 glyphs.push_back(glyph);
             }
             enemyBarRows.push_back({ packed, enemy.slot, std::move(glyphs), enemy.hp, enemy.maxHp, enemy.meter });

@@ -325,9 +325,8 @@ void OriginalBattleView::showEnemyTraitNotice(const std::vector<unsigned>& glyph
     enemyTraitFlash.ticks=durationFrames;
     enemyTraitFlash.count=unsigned(std::min<size_t>(4,glyphIds.size()));
     enemyTraitFlash.label.clear();
-    enemyTraitFlash.glyphs.fill(0x13000);
-    for(size_t i=0;i<enemyTraitFlash.count;++i)
-        enemyTraitFlash.glyphs[i]=glyphIds[i]?glyphIds[i]:0x13000;
+    enemyTraitFlash.glyphs.fill(0x3000);
+    for(size_t i = 0; i < enemyTraitFlash.count; ++i) enemyTraitFlash.glyphs[i] = glyphIds[i] ? glyphIds[i] : 0x3000;
 }
 void OriginalBattleView::showEnemyTraitNotice(const std::string& utf8Name,unsigned durationFrames){
     if(!durationFrames)return;
@@ -340,7 +339,7 @@ void OriginalBattleView::showEnemyTraitNotice(const std::string& utf8Name,unsign
         else if((b0&0xf0u)==0xe0u&&i+2<utf8Name.size()){cp=((b0&0x0fu)<<12)|((uint8_t(utf8Name[i+1])&0x3fu)<<6)|(uint8_t(utf8Name[i+2])&0x3fu);i+=3;}
         else if((b0&0xf8u)==0xf0u&&i+3<utf8Name.size()){cp=((b0&0x07u)<<18)|((uint8_t(utf8Name[i+1])&0x3fu)<<12)|((uint8_t(utf8Name[i+2])&0x3fu)<<6)|(uint8_t(utf8Name[i+3])&0x3fu);i+=4;}
         else {++i;continue;}
-        glyphs.push_back(0x10000u+cp);
+        glyphs.push_back(cp);
     }
     showEnemyTraitNotice(glyphs,durationFrames);
     enemyTraitFlash.label=utf8Name;
@@ -407,7 +406,7 @@ void OriginalBattleView::actionNotice(const Json& glyphs,bool enemy){
     for(unsigned i=0;i<4;++i)loadNameGlyph(glyphs.at(i),0x41b+i*4,2,11);
 }
 void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
-    const auto& rows=content.dialogueGlyph(glyph?glyph:0x13000);
+    const auto& rows = content.dialogueGlyph(glyph ? glyph : 0x3000);
     for(unsigned t = 0; t < 4; ++t)
         for(unsigned y = 0; y < 8; ++y) {
             unsigned bits = rows[(t / 2) * 8 + y];

@@ -9,12 +9,13 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
     const auto labels=resources.json("economy.json").at("labels");
     Json glyphs=labels.at(reward.received?"received":"pending");
     for(const auto& glyph:itemNameGlyphs.at(reward.item.item))glyphs.push_back(glyph);
-    for(unsigned i=0;i<15;++i)loadNameGlyph(i<glyphs.size()?glyphs.at(i).get<unsigned>():0x13000u,0x41b+i*4,2,11);
+    for(unsigned i = 0; i < 15; ++i)
+        loadNameGlyph(i < glyphs.size() ? glyphs.at(i).get<unsigned>() : 0x3000u, 0x41b + i * 4, 2, 11);
     // Two standard 8px ASCII glyphs share one cell, keeping a full uint32 count visible.
     const auto quantity="x"+std::to_string(reward.item.quantity);
     for(unsigned i=0;i<quantity.size();i+=2){
-        const auto& left=content.dialogueGlyph(0x10000u+unsigned(quantity[i]));
-        const auto& right=content.dialogueGlyph(0x10000u+(i+1<quantity.size()?unsigned(quantity[i+1]):unsigned(' ')));
+        const auto& left = content.dialogueGlyph(unsigned(quantity[i]));
+        const auto& right = content.dialogueGlyph(i + 1 < quantity.size() ? unsigned(quantity[i + 1]) : unsigned(' '));
         const unsigned tile=0x41b+(unsigned(glyphs.size())+i/2)*4;
         for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){
             const auto row=(t/2)*8+y;
