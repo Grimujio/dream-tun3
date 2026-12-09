@@ -31,6 +31,16 @@
 
 ---
 
+## 热修
+
+### - [ ] `FIX-06` 修复剧本同伴导致的 `walk_leader` 重复目标
+- **问题**：`区域21事件006` 在场景中仅有剧本同伴 `同伴6`、没有剧本领队时执行 `walk_leader`，`WorldSession::walkingParty()` 先收集剧本同伴，再回退真实队伍并以 `cast.front()` 去重，导致领队实例被加入两次，`SceneMotion::begin` 抛出 `Movement has more targets than scene instances`。
+- **方案**：恢复重构前的单一语义：只有场景中存在剧本领队角色时，才用剧本领队及其 `followsParty` 同伴代替队伍；否则只返回真实队伍实例，忽略剧本同伴。新增事件域回归测试，验证剧本同伴不会随队伍走动。
+- **改动白名单**：`src/world/actors.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target event_domain_tests tunshi_client`；`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|mainline_opening_route" --output-on-failure`；`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`；`python tools/check_format.py --base HEAD`。
+
+---
+
 ## Batch 1：文档同步、门禁盲区清零与音频/场景热路径优化
 
 ### - [x] `REF-01` 文档契约同步、残余 `Original` 文案、对话结束码魔数与 `FieldEffects` 去 JSON
