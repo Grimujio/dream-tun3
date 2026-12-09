@@ -77,18 +77,6 @@ struct MotionFixture {
         rejects([&]{event(world,{{"op","increment_variable"},{"key",key},{"value",1}});});
         check(world.storyProgress().encode()==before,"Rejected counter overflow changed state");
     }
-    static void progress(WorldSession& world,const Content& content){
-        const auto bundle=ResourceBundle(content);
-        const auto& flags=bundle.json("map_progress.json").at("flags");
-        action(world,{{"op","set_progress"},{"flag",flags.at(0)}});
-        action(world,{{"op","set_progress"},{"flag",flags.at(2)}});
-        const auto chosen=Json::array({flags.at(0),flags.at(1),flags.at(2)});
-        action(world,{{"op","count_progress"},{"flags",chosen},{"sound",0x77}});
-        check(world.observe().at("selector")==2&&world.observe().at("last_audio")==Json(PlaybackRequest(SoundId::Progress)),"Named progress count or sound changed");
-        const auto before=world.observe();
-        rejects([&]{action(world,{{"op","count_progress"},{"flags",{flags.at(0),flags.at(0)}},{"sound",0x77}});});
-        check(world.observe()==before,"Rejected progress count mutated output");
-    }
     static void drawingOrder(const Content& content){
         const std::set<std::string> shown={"map-1792-object-160-192-frame-98","map-1792-object-160-192-frame-99"};
         const auto commands=OriginalDecorations(content).commands(1792,0,0,shown);
@@ -294,7 +282,9 @@ int main(int argc,char** argv){try{
     Access::action(world,{{"op","step_actor"},{"actor","hero"},{"direction","south"}});Access::finish(world);
     check(Access::position(world, "hero").y == 64 && Access::position(world, "hero").pose() == 4,
           "Named scripted step changed direction or distance");
-    Access::counter(world,content);Access::progress(world,content);Access::drawingOrder(content);Access::participants(world);
+    Access::counter(world, content);
+    Access::drawingOrder(content);
+    Access::participants(world);
     const std::string object="map-2308-object-224-136-frame-57";
     Access::event(world,{{"op","scene_object"},{"object",object},{"visible",true}});
     check(Access::objects(world).count(object),"Named object did not become visible");

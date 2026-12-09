@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/audio_requests.hpp"
 #include "story_checkpoint_fixture.hpp"
 #include "source_fixture_bundle.hpp"
 #include <algorithm>
@@ -465,6 +466,8 @@ template<class Action>void rejects(Action action){bool rejected=false;try{action
 tt::Json storyFixture(const tt::ResourceBundle& resources){
     auto events=resources.json("original_events.json");
     const auto counter=events.at("campaign").at("state").begin().key();
+    const auto& progressFlags = resources.json("map_progress.json").at("flags");
+    const auto first = progressFlags.at(0), second = progressFlags.at(1);
     auto npcDialogues=resources.json("npc_dialogues.json");
     const auto& conversations=npcDialogues.at("groups");
     events["dialogues"]["fixture.message"]=conversations.begin().value().at("profiles").begin().value();
@@ -474,12 +477,33 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
     events["dialogues"]["fixture.pacing"]=profile;
     npcDialogues["groups"]["fixture.pacing"]={{"initial","default"},{"order",{"default"}},{"profiles",{{"default",profile}}}};
     events["nodes"].update(tt::Json{
-        {"component.condition",{{"op","condition"},{"when",{{"state",{{"name",counter},{"equals",0}}}}},{"yes","component.yes"},{"no","component.no"},{"next","component.done"}}},
-        {"component.select",{{"op","select"},{"targets",{{"0","component.yes"},{"1","component.no"}}}}},
-        {"component.loop",{{"op","jump"},{"next","component.loop"}}},
-        {"component.yes",{{"op","set_variable"},{"key",counter},{"value",1},{"next","component.done"}}},
-        {"component.no",{{"op","set_variable"},{"key",counter},{"value",2},{"next","component.done"}}},
-        {"component.done",{{"op","end"}}}});
+        { "component.condition",
+          { { "op", "condition" },
+            { "when", { { "state", { { "name", counter }, { "equals", 0 } } } } },
+            { "yes", "component.yes" },
+            { "no", "component.no" },
+            { "next", "component.done" } } },
+        { "component.facing",
+          { { "op", "branch_facing" }, { "targets", { { "north", "component.yes" }, { "south", "component.no" } } } } },
+        { "component.choice", { { "op", "branch_choice" }, { "yes", "component.yes" }, { "no", "component.no" } } },
+        { "component.count",
+          { { "op", "branch_flag_count" },
+            { "flags", { first, second } },
+            { "sound", 0x9a },
+            { "targets", { { "0", "component.yes" }, { "1", "component.no" }, { "2", "component.many" } } } } },
+        { "component.dupcount",
+          { { "op", "branch_flag_count" },
+            { "flags", { first, first } },
+            { "sound", 0x9a },
+            { "targets", { { "0", "component.yes" } } } } },
+        { "component.loop", { { "op", "jump" }, { "next", "component.loop" } } },
+        { "component.yes",
+          { { "op", "set_variable" }, { "key", counter }, { "value", 1 }, { "next", "component.done" } } },
+        { "component.no",
+          { { "op", "set_variable" }, { "key", counter }, { "value", 2 }, { "next", "component.done" } } },
+        { "component.many",
+          { { "op", "set_variable" }, { "key", counter }, { "value", 3 }, { "next", "component.done" } } },
+        { "component.done", { { "op", "end" } } } });
     return {{"schema",2},{"resources",{{"original_events.json",std::move(events)},{"npc_dialogues.json",std::move(npcDialogues)}}}};
 }
 }
@@ -536,11 +560,23 @@ int main(int argc,char** argv){try{
     for(unsigned i=0;i<100&&Observation::falling(*world);++i)world->step();
     check(!Observation::falling(*world),"Falling action never completed");
     world=tt::test::stableNewGameSession(content);const auto first=resources.json("map_progress.json").at("flags").at(0),second=resources.json("map_progress.json").at("flags").at(1);
+    const auto progressCounter = Access::variables(*world).begin().key();
     Access::action(*world,{{"op","set_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(*world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(*world)==2,"Named progress count did not include both flags");
+    Access::action(*world, { { "op", "set_variable" }, { "key", progressCounter }, { "value", 0 } });
+    Access::program(*world, "component.count");
+    for(unsigned i = 0; i < 4 && Access::running(*world); ++i) world->step();
+    check(Access::variables(*world).at(progressCounter) == 3, "Named progress count did not include both flags");
+    check(world->observe().at("last_audio") == Json(PlaybackRequest(SoundId::BattleCursor)),
+          "Named progress count did not play the declared sound");
     Access::action(*world,{{"op","clear_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
-    Access::action(*world,{{"op","count_progress"},{"flags",{first,second}},{"sound",0x9a}});check(Access::selector(*world)==0,"Named progress clear/toggle did not remove flags");
-    before=world->observe();rejects([&]{Access::action(*world,{{"op","count_progress"},{"flags",{first,first}},{"sound",0x9a}});});check(world->observe()==before,"Duplicate progress count changed state");
+    Access::action(*world, { { "op", "set_variable" }, { "key", progressCounter }, { "value", 0 } });
+    Access::program(*world, "component.count");
+    for(unsigned i = 0; i < 4 && Access::running(*world); ++i) world->step();
+    check(Access::variables(*world).at(progressCounter) == 1, "Named progress clear/toggle did not remove flags");
+    Access::program(*world, "component.dupcount");
+    const auto duplicateState = Access::variables(*world);
+    rejects([&] { world->step(); });
+    check(Access::variables(*world) == duplicateState, "Duplicate progress count changed state");
     for(const auto& row:resources.json("npc_dialogues.json").at("groups").items())if(row.value().at("order").size()>1){
         const auto& order=row.value().at("order");Access::action(*world,{{"op","increment_conversation"},{"group",row.key()}});check(world->storyProgress().conversationStage(row.key(),row.value())==order.at(1),"Conversation increment did not use declared order");
         Access::action(*world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world->observe();
@@ -581,13 +617,17 @@ int main(int argc,char** argv){try{
         check(!Access::running(*world)&&Access::variables(*world).at(counter)==(start?2:1),"Scheduler did not execute the selected condition arm");
     }
     for(unsigned facing:{0u,1u}){
-        Access::action(*world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",facing*4}});Access::action(*world,{{"op","read_facing"}});
-        Access::program(*world,"component.select");for(unsigned i=0;i<4&&Access::running(*world);++i)world->step();
-        check(!Access::running(*world)&&Access::variables(*world).at(counter)==(facing?2:1),"Selector did not execute its declared arm");
+        Access::action(*world, { { "op", "set_pose" }, { "actor", roles.at(0) }, { "pose", facing * 4 } });
+        Access::program(*world, "component.facing");
+        for(unsigned i = 0; i < 4 && Access::running(*world); ++i) world->step();
+        check(!Access::running(*world) && Access::variables(*world).at(counter) == (facing ? 2 : 1),
+              "Facing branch did not execute its declared arm");
     }
-    Access::action(*world,{{"op","set_pose"},{"actor",roles.at(0)},{"pose",8}});Access::action(*world,{{"op","read_facing"}});
-    Access::program(*world,"component.select");const auto selectedState=Access::variables(*world);
-    rejects([&]{world->step();});check(Access::variables(*world)==selectedState,"Unknown selector arm changed named state");
+    Access::action(*world, { { "op", "set_pose" }, { "actor", roles.at(0) }, { "pose", 8 } });
+    Access::program(*world, "component.facing");
+    const auto selectedState = Access::variables(*world);
+    rejects([&] { world->step(); });
+    check(Access::variables(*world) == selectedState, "Unknown facing arm changed named state");
     Access::program(*world,"component.loop");
     const auto loopState=Access::variables(*world);rejects([&]{world->step();});check(Access::variables(*world)==loopState,"Instruction budget guard altered named progress");
     world=tt::test::stableNewGameSession(content);

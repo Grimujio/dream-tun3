@@ -47,19 +47,6 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
     }
     else if(op=="move_roles")queueRoleMovement(instruction);
     else if(op=="step_actor")queueRoleStep(instruction);
-    else if(op=="count_progress"){
-        const auto& flags=instruction.at("flags");
-        if(!flags.is_array()||flags.empty()||flags.size()>255)throw std::runtime_error("Invalid counted progress flags");
-        std::set<std::string> unique;unsigned count=0;
-        for(const auto& value:flags){
-            const auto flag=value.get<std::string>();const auto& declared=mapProgress.at("flags");
-            if(std::find(declared.begin(),declared.end(),Json(flag))==declared.end()||!unique.insert(flag).second)
-                throw std::runtime_error("Unknown or duplicate counted progress flag");
-            count+=unsigned(campaign.mapFlag(flag));
-        }
-        const auto sound=readSoundId(instruction.at("sound"));
-        selector=uint8_t(count);requestAudio(sound);
-    }
     else if(op=="set_pose"||op=="position_actor"){
         const auto role=instruction.at("actor").get<std::string>();
         if(const auto name=actorForScriptRole(role)){
@@ -95,9 +82,8 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
                 positions.push_back({position.x,position.y});
             }
         if(!positions.empty())beginReaction(reactionKind(instruction.at("effect")),positions);
-    } else if(op == "read_facing")
-        selector = uint8_t(unsigned(leader().position.facing));
-    else if(op=="restore_party")regroupSceneParty();
+    } else if(op == "restore_party")
+        regroupSceneParty();
     else if(op=="grid_walk_animation"){
         if(!instruction.at("frozen").is_boolean())throw std::runtime_error("Invalid grid walk animation policy");
         freezeWalkAnimation=instruction.at("frozen").get<bool>();

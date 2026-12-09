@@ -195,9 +195,9 @@ class MainlineCompilerTests(unittest.TestCase):
 
     def test_bad_named_scene_declarations_rejected(self):
         from event_resources import validate_resources
-        for disabled in ([],['missing'],self.rows('count_progress')[0][1]['flags']*2):
+        for disabled in ([],['missing'],self.rows('branch_flag_count')[0][1]['flags']*2):
             self.source=copy.deepcopy(type(self).source)
-            _,row=self.rows('count_progress')[0];row['flags']=disabled
+            _,row=self.rows('branch_flag_count')[0];row['flags']=disabled
             with self.subTest(flags=disabled),self.assertRaises(ValueError):self.compile()
         self.source=copy.deepcopy(type(self).source)
         _,row=self.rows('step_actor')[0];row['direction']=1
@@ -239,7 +239,7 @@ class MainlineCompilerTests(unittest.TestCase):
                 self.compile()
 
     def test_scene_commands_require_complete_operands(self):
-        for op,missing in (('position_actor','x'),('position_actor','y'),('walk_leader','position'),('select','targets')):
+        for op,missing in (('position_actor','x'),('position_actor','y'),('walk_leader','position'),('branch_facing','targets')):
             self.source=copy.deepcopy(type(self).source)
             _,row=self.rows(op)[0];del row[missing]
             with self.subTest(op=op,missing=missing),self.assertRaises(ValueError):self.compile()
@@ -262,8 +262,8 @@ class MainlineCompilerTests(unittest.TestCase):
         for op,field,value in (('set_walk_speed','speed',3),('set_walk_speed','speed',256),
                                ('walk_leader','position',[256,0]),('walk_leader','position',[0,256]),
                                ('walk_leader','followers','unknown'),('walk_leader','await_arrival',1),
-                               ('select','targets',{}),('select','targets',{'256':'$end'}),
-                               ('select','targets',{'01':'$end'})):
+                               ('branch_facing','targets',{}),('branch_facing','targets',{'256':'$end'}),
+                               ('branch_facing','targets',{'01':'$end'})):
             self.source=copy.deepcopy(type(self).source)
             _,row=self.rows(op)[0];row[field]=value
             with self.subTest(op=op,field=field,value=value),self.assertRaises(ValueError):self.compile()

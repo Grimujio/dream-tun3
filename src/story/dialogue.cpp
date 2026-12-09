@@ -49,7 +49,17 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
 
 void WorldSession::dialogueStep(InputActions pressed) {
     bool confirm=pressed.has(InputAction::Confirm);
-    if(dialogue.choice){if(pressed.has(InputAction::North))selector=0;else if(pressed.has(InputAction::South))selector=1;if(!confirm)return;dialogue.choice=false;dialogue.closing=true;dialogue.closeFrame=0;return;}
+    if(dialogue.choice) {
+        if(pressed.has(InputAction::North))
+            choice = StoryChoice::Yes;
+        else if(pressed.has(InputAction::South))
+            choice = StoryChoice::No;
+        if(!confirm) return;
+        dialogue.choice = false;
+        dialogue.closing = true;
+        dialogue.closeFrame = 0;
+        return;
+    }
     if(dialogue.waiting){if(!confirm)return;dialogue.waiting=false;}
     if(dialogue.closing){if(++dialogue.closeFrame<7)return;
         const auto& segment=dialogue.profile.at("segments").at(dialogue.segment);int event=segment.at("end_event");
@@ -72,7 +82,12 @@ void WorldSession::dialogueStep(InputActions pressed) {
         bool emitted=false;
         for(unsigned budget=0;budget<256;++budget){
             if(dialogue.token>=int(tokens.size())){
-                int event=segment.at("end_event");if(event==78){dialogue.choice=true;selector=0;return;}
+                int event = segment.at("end_event");
+                if(event == 78) {
+                    dialogue.choice = true;
+                    choice = StoryChoice::None;
+                    return;
+                }
                 dialogue.closing=true;dialogue.closeFrame=0;if(dialogue.count%48)dialogue.waiting=true;return;
             }
             const auto& token=tokens.at(dialogue.token++);std::string type=token.at("type");

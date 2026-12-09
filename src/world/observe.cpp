@@ -53,7 +53,9 @@ Json WorldSession::observe() const {
                     { "characters", characters },
                     { "animation", { { "frozen", freezeWalkAnimation }, { "disabled", disabledAnimationRoles } } },
                     { "role_visibility", roleVisibilityState },
-                    { "selector", selector },
+                    { "choice", choice == StoryChoice::Yes  ? "yes"
+                                : choice == StoryChoice::No ? "no"
+                                                            : "none" },
                     { "gold", gold },
                     { "loot", lootProgress.encode() },
                     { "attributes_crc32", attributesCrc },

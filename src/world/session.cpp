@@ -96,7 +96,8 @@ void WorldSession::newGame() {
     disabledAnimationRoles.clear();
     delay = 0;
     pendingEvent.reset();
-    selector = fadeStep = 0;
+    choice = StoryChoice::None;
+    fadeStep = 0;
     fadeMask = 15;
     fadeRate = 1;
     fadeMode = 2;

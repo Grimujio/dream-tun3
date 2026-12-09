@@ -198,7 +198,7 @@ void WorldSession::restoreField(const Json& value) {
     fadeRate = 1;
     flash.reset();
     textInk = 15;
-    selector = 0;
+    choice = StoryChoice::None;
     battleDisplay = 0;
     targetPalette = WorldView::palette(scene);
     livePalette = targetPalette;

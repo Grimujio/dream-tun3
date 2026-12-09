@@ -89,7 +89,16 @@ std::vector<uint32_t> WorldSession::render(){
         if(!dialogue.opening&&!(dialogue.closing&&!dialogue.waiting))for(size_t i=0;i<48;++i){int glyph=dialogue.glyphs[i];if(glyph<0)continue;const auto& rows=content.dialogueGlyph(unsigned(glyph));int row=(int(i/16)+3-dialogue.origin)%3;
             for(int y=0;y<16;++y){unsigned bits=rows[size_t(y)];for(int x=0;x<16;++x)put(32+int(i%16)*16+x,(top+1)*8+row*16+y,colors[2*16+((((bits&(1u<<(15-x)))?unsigned(dialogue.ink[i]):9u))&15)]);}
         }
-        if(dialogue.choice){int cx=(frame&15)>7?36:32,cy=176+selector*16;if(dialogue.placement&1)cy-=144;for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){unsigned tile=(x/8)*2+y/8,value=choiceArt.at(tile*32+(y%8)*4+(x%8)/2);value=x&1?value&15:value>>4;if(value)put(cx+int(x),cy+int(y),colors[2*16+value]);}}
+        if(dialogue.choice) {
+            int cx = (frame & 15) > 7 ? 36 : 32, cy = 176 + (choice == StoryChoice::No ? 16 : 0);
+            if(dialogue.placement & 1) cy -= 144;
+            for(unsigned y = 0; y < 16; ++y)
+                for(unsigned x = 0; x < 16; ++x) {
+                    unsigned tile = (x / 8) * 2 + y / 8, value = choiceArt.at(tile * 32 + (y % 8) * 4 + (x % 8) / 2);
+                    value = x & 1 ? value & 15 : value >> 4;
+                    if(value) put(cx + int(x), cy + int(y), colors[2 * 16 + value]);
+                }
+        }
     }
     if(interactions.current().kind==WorldInteractionKind::Treasure || interactions.current().kind==WorldInteractionKind::TacticRecipient)
         interfaceView.treasure(treasurePresentation(),pixels,frameArt,choiceArt);

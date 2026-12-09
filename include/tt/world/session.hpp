@@ -31,6 +31,8 @@ namespace tt {
 // geometry; movement and presentation refer to those instances by name.
 class WorldSession {
     enum class Flow { Field, Dialogue, Interaction, Battle, Narration, Credits, Ending, WorldMap, Defeat };
+    // The player's answer to a dialogue choice; every branch reads it explicitly.
+    enum class StoryChoice : uint8_t { None, Yes, No };
 
 public:
     static constexpr unsigned maximumPlaythrough = 5;
@@ -221,7 +223,8 @@ private:
     bool freezeWalkAnimation = false;
     std::map<std::string, SceneActorVisibility> roleVisibility;
     std::set<std::string> disabledAnimationRoles;
-    uint8_t selector = 0, fadeMode = 0, fadeStep = 0, fadeMask = 15, fadeRate = 1;
+    StoryChoice choice = StoryChoice::None;
+    uint8_t fadeMode = 0, fadeStep = 0, fadeMask = 15, fadeRate = 1;
     uint16_t delay = 0;
     std::optional<MapEventTarget> pendingEvent;
     bool eventRunning = false, eventReady = true;
