@@ -3,12 +3,12 @@
 #include <stdexcept>
 namespace tt {
 namespace {
-uint16_t word(const std::vector<uint8_t>& bytes, size_t at) {
-    return uint16_t(unsigned(bytes.at(at)) | (unsigned(bytes.at(at + 1)) << 8));
+uint16_t word(const uint8_t* bytes, size_t at) {
+    return uint16_t(unsigned(bytes[at]) | (unsigned(bytes[at + 1]) << 8));
 }
-uint32_t dword(const std::vector<uint8_t>& bytes, size_t at) {
-    return uint32_t(bytes.at(at)) | (uint32_t(bytes.at(at + 1)) << 8) | (uint32_t(bytes.at(at + 2)) << 16) |
-           (uint32_t(bytes.at(at + 3)) << 24);
+uint32_t dword(const uint8_t* bytes, size_t at) {
+    return uint32_t(bytes[at]) | (uint32_t(bytes[at + 1]) << 8) | (uint32_t(bytes[at + 2]) << 16) |
+           (uint32_t(bytes[at + 3]) << 24);
 }
 } // namespace
 void Scene::load(const ResourceBundle& resources, const std::string& directory) {
@@ -18,7 +18,7 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     const auto raw = resources.bytes(directory + "/scene.ttsc");
     if(raw.size() < 36 || raw[0] != 'T' || raw[1] != 'T' || raw[2] != 'S' || raw[3] != 'C')
         throw invalid("Bad scene header");
-    const auto bytes = std::vector<uint8_t>(raw.begin(), raw.end());
+    const auto* bytes = reinterpret_cast<const uint8_t*>(raw.data());
     if(word(bytes, 4) != 1 || word(bytes, 6) != 36) throw invalid("Unsupported scene version");
     Scene next;
     next.width = word(bytes, 8);
@@ -27,8 +27,8 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     next.cameraY = int16_t(word(bytes, 14));
     next.entryX = word(bytes, 16);
     next.entryY = word(bytes, 18);
-    next.facing = bytes.at(20);
-    next.pose = bytes.at(21);
+    next.facing = bytes[20];
+    next.pose = bytes[21];
     const auto tileCount = word(bytes, 22);
     const auto paletteCount = word(bytes, 24);
     const auto cellCount = dword(bytes, 28);
@@ -38,17 +38,17 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
        attributeCount != size_t(next.width) * next.height)
         throw invalid("Invalid scene dimensions");
     const size_t expected = 36 + size_t(paletteCount) * 4 + attributeCount + cellCount * 4 + size_t(tileCount) * 64;
-    if(bytes.size() != expected) throw invalid("Invalid scene lengths");
+    if(raw.size() != expected) throw invalid("Invalid scene lengths");
     size_t at = 36;
     for(unsigned i = 0; i < paletteCount; ++i, at += 4) next.palette[i] = dword(bytes, at) & 0xffffff;
-    next.attributes.assign(bytes.begin() + at, bytes.begin() + at + attributeCount);
+    next.attributes.assign(bytes + at, bytes + at + attributeCount);
     at += attributeCount;
     next.cells.reserve(cellCount);
     for(size_t i = 0; i < cellCount; ++i, at += 4) {
         TileCell cell;
         cell.tile = word(bytes, at);
-        cell.paletteBank = bytes.at(at + 2);
-        const auto flags = bytes.at(at + 3);
+        cell.paletteBank = bytes[at + 2];
+        const auto flags = bytes[at + 3];
         cell.flipX = (flags & 1) != 0;
         cell.flipY = (flags & 2) != 0;
         cell.foreground = (flags & 4) != 0;
@@ -56,29 +56,37 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
         if(cell.tile != emptyTile && cell.tile >= tileCount) throw invalid("Tile reference out of bounds");
         next.cells.push_back(cell);
     }
-    next.tilePixels.assign(bytes.begin() + at, bytes.end());
+    next.tilePixels.assign(bytes + at, bytes + raw.size());
     *this = std::move(next);
 }
-std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette* paletteOverride,
-                                    const std::vector<int>* rowOffsets) const {
+void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h, const Palette* paletteOverride,
+                       const std::vector<int>* rowOffsets) const {
     if(w < 1 || h < 1 || w > 4096 || h > 4096) throw std::runtime_error("Invalid render dimensions");
     if(rowOffsets && rowOffsets->size() != size_t(h)) throw std::runtime_error("Invalid render row offsets");
     uint32_t colors[64];
     for(size_t i = 0; i < 64; ++i) colors[i] = paletteOverride ? (*paletteOverride)[i] : palette[i];
-    std::vector<uint32_t> out(size_t(w) * h, colors[0]);
+    out.assign(size_t(w) * h, colors[0]);
     const int cellsWide = width * 4;
+    const int mapWidth = width * 32, mapHeight = height * 32;
+    const auto* cellsData = cells.data();
+    const auto* tileData = tilePixels.data();
     for(int y = 0; y < h; ++y)
         for(int x = 0; x < w; ++x) {
             int wx = cx + x, wy = cy + y;
             if(rowOffsets) wx -= (*rowOffsets)[size_t(y)];
-            if(wx < 0 || wy < 0 || wx >= width * 32 || wy >= height * 32) continue;
-            const auto& cell = cells.at(size_t(wy / 8) * cellsWide + size_t(wx / 8));
+            if(wx < 0 || wy < 0 || wx >= mapWidth || wy >= mapHeight) continue;
+            const auto& cell = cellsData[size_t(wy / 8) * cellsWide + size_t(wx / 8)];
             if(cell.tile == emptyTile) continue;
             const unsigned px = cell.flipX ? 7 - unsigned(wx & 7) : unsigned(wx & 7);
             const unsigned py = cell.flipY ? 7 - unsigned(wy & 7) : unsigned(wy & 7);
-            const auto value = tilePixels.at(size_t(cell.tile) * 64 + py * 8 + px);
+            const auto value = tileData[size_t(cell.tile) * 64 + py * 8 + px];
             out[size_t(y) * w + x] = colors[value ? cell.paletteBank * 16 + value : 0];
         }
+}
+std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette* paletteOverride,
+                                    const std::vector<int>* rowOffsets) const {
+    std::vector<uint32_t> out;
+    renderInto(out, cx, cy, w, h, paletteOverride, rowOffsets);
     return out;
 }
 bool Scene::hasForegroundPixel(int worldX, int worldY) const {

@@ -40,11 +40,25 @@ WorldView::WorldView(const Content& content):resources(content.characterResource
 }
 Palette WorldView::palette(const Scene& scene) { return scene.palette; }
 std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& actors,const WorldViewOptions& options) const{
-    auto pixels=renderBackground(source,options);drawActors(pixels,source,actors,options);return pixels;
+    std::vector<uint32_t> pixels;
+    renderInto(pixels, source, actors, options);
+    return pixels;
+}
+void WorldView::renderInto(std::vector<uint32_t>& out, const Scene& source, const SceneActors& actors,
+                           const WorldViewOptions& options) const {
+    renderBackgroundInto(out, source, options);
+    drawActors(out, source, actors, options);
 }
 std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const WorldViewOptions& options) const{
+    std::vector<uint32_t> pixels;
+    renderBackgroundInto(pixels, source, options);
+    return pixels;
+}
+void WorldView::renderBackgroundInto(std::vector<uint32_t>& out, const Scene& source,
+                                     const WorldViewOptions& options) const {
     if(!options.wave.empty() && options.wave.size()!=224)throw std::runtime_error("World wave requires 224 rows");
-    return source.render(options.cameraX,options.cameraY,320,224,&options.palette,options.wave.empty()?nullptr:&options.wave);
+    source.renderInto(out, options.cameraX, options.cameraY, 320, 224, &options.palette,
+                      options.wave.empty() ? nullptr : &options.wave);
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                            std::vector<int>* actorDepth) const{

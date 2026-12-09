@@ -26,10 +26,29 @@ int main(int argc,char** argv){try{
     tt::WorldViewOptions options;options.palette=tt::WorldView::palette(scene);
     tt::SceneActors actors(rules.characterCatalog());
     const auto background=view.renderBackground(scene,options);
+    std::vector<uint32_t> backgroundFrame;
+    view.renderBackgroundInto(backgroundFrame, scene, options);
+    check(backgroundFrame == background, "WorldView::renderBackgroundInto differs from renderBackground");
+    const auto backgroundCapacity = backgroundFrame.capacity();
+    view.renderBackgroundInto(backgroundFrame, scene, options);
+    check(backgroundFrame.capacity() == backgroundCapacity,
+          "WorldView::renderBackgroundInto reallocated a sufficient buffer");
     actors.place({ "hero", tt::SceneActorReference::character(1),
                    tt::ScenePosition{ 64, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto single=view.render(scene,actors,options);
     check(single.size()==320*224&&single!=background,"First character did not render");
+    std::vector<uint32_t> composedFrame;
+    view.renderInto(composedFrame, scene, actors, options);
+    check(composedFrame == single, "WorldView::renderInto differs from render");
+    const auto composedCapacity = composedFrame.capacity();
+    view.renderInto(composedFrame, scene, actors, options);
+    check(composedFrame.capacity() == composedCapacity, "WorldView::renderInto reallocated a sufficient buffer");
+    std::vector<uint32_t> sceneFrame;
+    scene.renderInto(sceneFrame, 0, 0, 320, 224);
+    check(sceneFrame == scene.render(0, 0, 320, 224), "Scene::renderInto differs from render");
+    const auto sceneCapacity = sceneFrame.capacity();
+    scene.renderInto(sceneFrame, 0, 0, 320, 224);
+    check(sceneFrame.capacity() == sceneCapacity, "Scene::renderInto reallocated a sufficient buffer");
     actors.place({ "guest", tt::SceneActorReference::character(8),
                    tt::ScenePosition{ 160, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto together=view.render(scene,actors,options);

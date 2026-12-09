@@ -30,7 +30,10 @@ class WorldView {
 public:
     explicit WorldView(const Content& content);
     std::vector<uint32_t> render(const Scene& scene,const SceneActors& actors,const WorldViewOptions& options) const;
+    void renderInto(std::vector<uint32_t>& out, const Scene& scene, const SceneActors& actors,
+                    const WorldViewOptions& options) const;
     std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options) const;
+    void renderBackgroundInto(std::vector<uint32_t>& out, const Scene& scene, const WorldViewOptions& options) const;
     void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                     std::vector<int>* actorDepth=nullptr) const;
     static Palette palette(const Scene& scene);

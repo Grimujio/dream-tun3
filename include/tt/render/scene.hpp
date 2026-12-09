@@ -14,6 +14,9 @@ struct Scene {
     std::vector<uint8_t> tilePixels;
     Palette palette{};
     void load(const ResourceBundle& resources,const std::string& directory);
+    // Reuses the caller's buffer; a sufficient capacity performs no heap allocation.
+    void renderInto(std::vector<uint32_t>& out, int cameraX, int cameraY, int w, int h,
+                    const Palette* paletteOverride = nullptr, const std::vector<int>* rowOffsets = nullptr) const;
     // A palette override replaces the baked scene colours; row offsets shift one screen row each.
     std::vector<uint32_t> render(int cameraX, int cameraY, int w, int h, const Palette* paletteOverride = nullptr,
                                  const std::vector<int>* rowOffsets = nullptr) const;
