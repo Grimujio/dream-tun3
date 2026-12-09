@@ -3,6 +3,50 @@
 # Facing names in walking order; the standing pose of a facing is its index times four.
 FACINGS=('north','south','west','east')
 
+# The palette bank groups a fade can target: the scene tiles, the sprite
+# palettes and the palette the character colour shift cycles through.
+FADE_SCOPES={
+    'all':(0,1,2,3),
+    'scene':(0,1),
+    'sprites':(2,3),
+    'sprite_palette':(2,),
+    'shifted_sprite_palette':(3,),
+}
+
+# The terrain byte of a cell states its passage; the walkable classes stay
+# below the conditional byte and the blocked classes above it.
+TERRAIN_PASSAGES={'open':0,'conditional':80,'blocked':81}
+
+
+def fade_scope(value):
+    if value not in FADE_SCOPES:raise ValueError('Unknown fade scope: '+str(value))
+    return FADE_SCOPES[value]
+
+
+def terrain_attribute(value):
+    if value not in TERRAIN_PASSAGES:raise ValueError('Unknown terrain passage: '+str(value))
+    return TERRAIN_PASSAGES[value]
+
+
+def progress_trigger(value):
+    """Validate the trigger a map progress rule installs on its cell."""
+    if value is None:return None
+    if not isinstance(value,dict) or set(value)!={'on','event'}:
+        raise ValueError('Map progress trigger needs on and event')
+    if value['on'] not in ('step','bump','interact'):
+        raise ValueError('Unknown map progress trigger operation: '+str(value['on']))
+    if not isinstance(value['event'],str) or not value['event']:
+        raise ValueError('Map progress trigger needs a named event')
+    return {'on':value['on'],'event':value['event']}
+
+
+def progress_attribute(trigger):
+    """The terrain byte a progress rule writes: a step trigger opens the cell,
+    a bump or interact trigger blocks it and a rule without a trigger keeps it
+    conditionally passable."""
+    if trigger is None:return TERRAIN_PASSAGES['conditional']
+    return TERRAIN_PASSAGES['open'] if trigger['on']=='step' else TERRAIN_PASSAGES['blocked']
+
 def fields(value,required,optional=()):
     if not isinstance(value,dict) or set(value)-set(required)-set(optional) or set(required)-set(value):
         raise ValueError('Story fields mismatch: '+str(value.keys() if isinstance(value,dict) else value))
