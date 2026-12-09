@@ -170,12 +170,12 @@ Json LootProgress::encode() const {
     Json items=Json::array();for(const auto& item:pending)items.push_back({{"item",item.item},{"quantity",item.quantity}});
     return {{"random",random},{"pending",std::move(items)},{"first_wins",firstWins}};
 }
-VictoryLootPlan::VictoryLootPlan(const Inventory& inventory,const LootProgress& loot)
-    :source(&inventory),revision(inventory.bagGeneration),previousProgress(loot.encode()),stock(inventory),progress(loot){
+VictoryLootPlan::VictoryLootPlan(const Inventory& inventory, const LootProgress& loot)
+    : source(&inventory), revision(inventory.bagGeneration), previousProgress(loot), stock(inventory), progress(loot) {
     if(!inventory.reservations.empty())throw std::runtime_error("Cannot prepare victory loot with reserved items");
 }
 void VictoryLootPlan::verify(const Inventory& inventory,const LootProgress& loot) const{
-    if(&inventory!=source||inventory.bagGeneration!=revision||loot.encode()!=previousProgress)
+    if(&inventory != source || inventory.bagGeneration != revision || loot != previousProgress)
         throw std::runtime_error("Loot state changed after the battle receipt was prepared");
 }
 void VictoryLootPlan::publish(Inventory& inventory,LootProgress& loot) && noexcept{

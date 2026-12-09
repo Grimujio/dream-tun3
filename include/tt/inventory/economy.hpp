@@ -30,6 +30,10 @@ struct LootProgress {
     uint32_t random=0x6d2b79f5;
     std::vector<ItemAmount> pending;
     std::set<unsigned> firstWins;
+    bool operator==(const LootProgress& other) const {
+        return random == other.random && pending == other.pending && firstWins == other.firstWins;
+    }
+    bool operator!=(const LootProgress& other) const { return !(*this == other); }
     Json encode() const;
     void restore(const Json& value,const Inventory& inventory);
     void defer(ItemAmount item);
@@ -46,7 +50,7 @@ class VictoryLootPlan {
 
     const Inventory* source;
     uint64_t revision;
-    Json previousProgress;
+    LootProgress previousProgress;
     Inventory stock;
     LootProgress progress;
     std::vector<LootLine> receipt;

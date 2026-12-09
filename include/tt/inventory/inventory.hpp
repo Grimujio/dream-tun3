@@ -7,7 +7,11 @@
 
 namespace tt {
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
-struct ItemAmount {unsigned item=0,quantity=0;};
+struct ItemAmount {
+    unsigned item = 0, quantity = 0;
+    bool operator==(const ItemAmount& other) const { return item == other.item && quantity == other.quantity; }
+    bool operator!=(const ItemAmount& other) const { return !(*this == other); }
+};
 struct ItemUseEffect {
     enum class Kind {Restore,IncreaseMaximum};
     Kind kind=Kind::Restore;
