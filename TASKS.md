@@ -323,7 +323,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
-  - **验收结果**：`SoundId` 改为语义序号并由 `psg.json/signals` 映射到原命令；音频引擎支持 FM 与 RIFF/WAVE（8/16-bit、单/双声道）音轨，源码编译与运行测试均覆盖；全部 `Original*` 类型与 13 个 `original_*` 资产文件完成改名且无别名；`check_md_remnants.py` 全表为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `d9841d7`。
+  - **验收结果**：`SoundId` 改为语义序号并由 `psg.json/signals` 映射到原命令；音频引擎支持 FM 与 RIFF/WAVE（8/16-bit、单/双声道）音轨，源码编译与运行测试均覆盖；全部 `Original*` 类型与 13 个 `original_*` 资产文件完成改名且无别名；`check_md_remnants.py` 全表为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `2f07775`。
 
 ---
 
