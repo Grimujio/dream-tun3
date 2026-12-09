@@ -3,15 +3,12 @@
 #include <stdexcept>
 
 namespace tt {
-BattleOverlays::BattleOverlays(const Json& presentation)
-    : path(presentation.at("popup_y").get<std::vector<int>>()),
-      colors(presentation.at("popup_colors").get<std::array<uint32_t, 5>>()) {
-    for(const auto& source:presentation.at("status_animations")){
-        IconClip clip{source.at("frames").get<std::vector<std::array<unsigned,2>>>(),
-                      source.at("loop").get<bool>()};
+BattleOverlays::BattleOverlays(const BattleOverlaySpec& spec) : path(spec.popupPath), colors(spec.popupColors) {
+    for(const auto& source : spec.statusClips) {
+        const IconClip& clip = source.second;
         if(clip.frames.empty())throw std::runtime_error("Empty battle status animation");
-        const unsigned first=clip.frames.front()[0];
-        if(!clips.emplace(first,std::move(clip)).second)throw std::runtime_error("Duplicate battle status animation");
+        const unsigned first = clip.frames.front().frame;
+        if(!clips.emplace(first, clip).second) throw std::runtime_error("Duplicate battle status animation");
     }
 }
 
@@ -156,7 +153,7 @@ void BattleOverlays::Icon::step(unsigned frame,const IconClip& clip){
     if(frame!=source){
         source=frame;
         index=0;
-        ticks=uint8_t(clip.frames.front()[1]);
+        ticks = uint8_t(clip.frames.front().ticks);
         stopped=false;
     }
     if(stopped||--ticks)return;
@@ -166,7 +163,7 @@ void BattleOverlays::Icon::step(unsigned frame,const IconClip& clip){
         return;
     }
     index=next<clip.frames.size()?next:0;
-    ticks=uint8_t(clip.frames[index][1]);
+    ticks = uint8_t(clip.frames[index].ticks);
 }
 
 void BattleOverlays::stepIcon(unsigned slot,unsigned source){
@@ -184,6 +181,6 @@ unsigned BattleOverlays::iconFrame(unsigned slot,unsigned source) const{
     const auto clip=clips.find(source);
     if(clip==clips.end())return 0;
     const auto& icon=icons.at(slot);
-    return icon.source==source?clip->second.frames[icon.index][0]:source;
+    return icon.source == source ? clip->second.frames[icon.index].frame : source;
 }
 }

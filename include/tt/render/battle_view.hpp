@@ -7,6 +7,7 @@
 #include "tt/core/palette.hpp"
 #include "tt/core/tile_data.hpp"
 #include "tt/render/effect_motion.hpp"
+#include "tt/content/battle_art_catalog.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include "tt/render/battle_overlays.hpp"
@@ -19,21 +20,6 @@
 #include <vector>
 namespace tt {
 enum class BattleNotice {Victory,Experience,Gold,Level,Learned,Defeat,EscapeAttempt,EscapeFailed,Escaped,EnemyDeparture};
-// A battle banner, pre-parsed from the presentation table: placement in cells
-// and the tile map, ready for the frame loop.
-struct BattleBannerSpec {
-    unsigned x=0, y=0, width=0, height=0;
-    std::vector<TileCell> map;
-};
-// A weapon recolour rule of one trait effect, pre-parsed from the character
-// presentation: the crop rectangle, the per-frame rectangles and the palette
-// of every element.
-struct WeaponRecolorSpec {
-    std::array<int,4> cropRect{};
-    std::unordered_map<std::string,std::array<int,4>> frameRects;
-    std::array<std::vector<uint32_t>, 6> elementPalettes;
-    std::array<bool,6> elementPresent{};
-};
 struct TransientVfxSpec {
     enum class Kind {ChargeRing,SparkBurst,PierceBeam,StarSpark,SwordQi,ImpactTint};
     Kind kind=Kind::SparkBurst;
@@ -158,7 +144,8 @@ private:
     bool busy() const;
     bool finishesAttackClip(const CombatSetup& setup,unsigned slot) const;
     unsigned normalHitKind(const CombatSetup& setup,unsigned slot) const;
-    const Content& content;Json definitions;
+    const Content& content;
+    std::shared_ptr<const BattleArtCatalog> art;
     std::optional<LootLine> currentLoot;
     std::shared_ptr<const CharacterResources> characterResources;
     std::map<std::string,SpriteBank> characterBanks;
@@ -181,7 +168,6 @@ private:
     std::array<uint32_t, 10> enemyBasePalette{};
     std::vector<std::array<int,2>> defaultTargetShake;
     std::array<uint32_t,4> enemyKoColors{};
-    std::map<unsigned, std::array<uint32_t, 13>> summonFormPalettes;
     std::string uiTilesKey,digitTilesKey;
     unsigned activeBackgroundKind=0;
     std::string backgroundOverrideKey;
@@ -189,9 +175,7 @@ private:
     std::map<unsigned,unsigned> characterHitKinds;
     std::map<unsigned,bool> attackClipCompletion;
     std::map<unsigned,uint16_t> comboClipTraits,retryClipTraits,itemCastTraits;
-    std::map<unsigned,Json> characterLevelNames;
-    std::map<unsigned,Json> itemNameGlyphs;
-    std::map<unsigned,Json> skillNameGlyphs;
+    std::map<unsigned, std::vector<BattleGlyph>> characterLevelNames;
     std::array<std::string,8> frameLibraries;
     std::vector<uint8_t> atlas = std::vector<uint8_t>(interfaceAtlasBytes, 0);
     // Overlay buffers reused by every frame of a battle.
@@ -202,7 +186,7 @@ private:
     Palette openingPalette{};
     // Banners and weapon recolours are resolved once, so a frame never reads JSON.
     std::vector<BattleBannerSpec> banners;
-    std::unordered_map<unsigned,std::vector<WeaponRecolorSpec>> weaponRecolors;
+    std::unordered_map<unsigned, std::vector<BattleTraitArt::WeaponRecolor>> weaponRecolors;
     // The brightness the party fades through while the battle opens and closes.
     int partyBrightness=0;
     std::array<uint16_t,72> openingLines{};
@@ -223,7 +207,7 @@ private:
     int bannerKind=-1;
     void loadBank(const std::string& key,unsigned tile);
     void loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper);
-    void actionNotice(const Json& glyphs,bool enemy);
+    void actionNotice(const std::vector<uint32_t>& glyphs, bool enemy);
     struct AfterimageSample {unsigned frame=0;int x=0,y=0,depth=0;std::string library{};};
     struct AfterimageState {
         bool active=false,fading=false;
@@ -263,8 +247,9 @@ private:
     void renderTransientVfx(std::vector<uint32_t>& pixels,const std::vector<bool>& priority) const;
     void renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerIndex,
                           const unsigned* glyphs,unsigned count) const;
-    const Json* findTraitSpec(const CombatSetup& setup,unsigned slot,const char* key,uint16_t* traitIdOut=nullptr) const;
-    const Json& animation(const CombatSetup& setup,unsigned slot) const;
+    const BattleTraitArt* findTraitSpec(const CombatSetup& setup, unsigned slot, const char* key,
+                                        uint16_t* traitIdOut = nullptr) const;
+    const BattleClip& animation(const CombatSetup& setup, unsigned slot) const;
     std::array<int,4> bounds(const CombatSetup& setup,unsigned slot)const;
 };
 }

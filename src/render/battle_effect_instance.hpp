@@ -5,8 +5,8 @@ namespace tt {
 class BattleView::EffectInstance {
 public:
     explicit EffectInstance(BattleView& owner);
-    void startEffect(const CombatSetup& setup,const Json& effect,unsigned skill,
-                     const std::vector<unsigned>& selected,bool item,unsigned caster,bool summonPrepared=false);
+    void startEffect(const CombatSetup& setup, const BattleEffectDef& effect, unsigned skill,
+                     const std::vector<unsigned>& selected, bool item, unsigned caster, bool summonPrepared = false);
     void startSummon(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& selected,unsigned caster);
     void beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker=true);
     void afterActors();
@@ -24,18 +24,10 @@ public:
 
 private:
     friend class BattleView;
-    enum class Family {
-        AlternatingVolley, CenteredSigils, ChargedGroup, ChargedProjectile, DrainStreams, DriftingImpact, EscapeSmoke,
-        FallingImpacts, FallingSparks, FrostPulse, GroupHealing, HealingMotes, HeroDive, HeroFlare,
-        HorizontalGusts, IceQueen, IceVeil, Inspection, MonkScene, PoisonMist, Revival,
-        RisingFlare, RisingShower, RockVolley, RowStorm, SerpentScene, SevenOrbs, SkyFigure,
-        SnowField, StaggeredImpacts, StaggeredTempest, StatOrbits, SummonPortrait, SummonScene, SustainedQuake,
-        SweepingRider, SwordServant, TargetBurst, WindField, WindPortrait, CureSparkles, RecoveryOrbits
-    };
-    static Family effectFamily(const Json& effect);
+    using Family = BattleEffectFamily;
     using Update=void (EffectInstance::*)(const CombatSetup&,uint8_t);
     BattleView& view;
-    const Json* definition=nullptr;
+    const BattleEffectDef* definition = nullptr;
     Family family=Family::CureSparkles;
     Update update=nullptr;
     Palette initialPalette;
@@ -146,6 +138,6 @@ private:
     void stepRevival(const CombatSetup&,uint8_t);
     void stepRecoveryOrbit(const CombatSetup&,uint8_t);
     void advanceParticles();
-    void inspectPanel(const CombatSetup& setup,const Json& effect);
+    void inspectPanel(const CombatSetup& setup, const BattleEffectDef& effect);
 };
 }

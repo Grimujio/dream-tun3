@@ -140,6 +140,7 @@ add_library(tunshi_base STATIC
   src/core/save_file.cpp
   src/content/text.cpp
   src/content/character_resources.cpp
+  src/content/battle_art_catalog.cpp
   src/content/character_catalog.cpp
   src/content/combat_catalog.cpp
   src/content/interface_assets.cpp

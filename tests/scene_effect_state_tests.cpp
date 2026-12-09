@@ -11,8 +11,14 @@ template<class Action>void rejects(Action action){bool failed=false;try{action()
 
 void battleOverlays(){
     // A small authored presentation fixture isolates queue and icon timing.
-    tt::BattleOverlays overlays({{"popup_y",{2,-1}},{"popup_colors",{0,2,4,6,8}},
-        {"status_animations",tt::Json::array({{{"frames",{{71,2},{72,2}}},{"loop",true}}})}});
+    tt::BattleOverlaySpec spec;
+    spec.popupPath = { 2, -1 };
+    spec.popupColors = { 0, 2, 4, 6, 8 };
+    tt::BattleClip clip;
+    clip.frames = { { 71, 2 }, { 72, 2 } };
+    clip.loop = true;
+    spec.statusClips.emplace(71, clip);
+    tt::BattleOverlays overlays(spec);
     tt::Palette palette{};
     const std::array<int,4> bounds{256,160,32,40};
     overlays.begin();

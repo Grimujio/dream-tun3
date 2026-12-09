@@ -1,5 +1,5 @@
 #pragma once
-#include "tt/core/content.hpp"
+#include "tt/content/battle_art_catalog.hpp"
 #include "tt/core/palette.hpp"
 #include <array>
 #include <deque>
@@ -15,7 +15,7 @@ struct BattlePopup {
 
 class BattleOverlays {
 public:
-    explicit BattleOverlays(const Json& presentation);
+    explicit BattleOverlays(const BattleOverlaySpec& spec);
     void begin();
     void end() noexcept;
     void showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
@@ -48,10 +48,7 @@ private:
         std::deque<FloatingNumber> waiting;
         std::vector<FloatingNumber> concurrent;
     };
-    struct IconClip {
-        std::vector<std::array<unsigned,2>> frames;
-        bool loop=false;
-    };
+    using IconClip = BattleClip;
     struct Icon {
         unsigned source=0,index=0;
         uint8_t ticks=0;

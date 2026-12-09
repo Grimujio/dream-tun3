@@ -7,166 +7,72 @@
 #include <numeric>
 #include <stdexcept>
 #include <set>
+#include <string_view>
 namespace tt {
+namespace {
+bool traitHas(const BattleTraitArt& trait, std::string_view key) {
+    if(key == "dual_popup") return trait.dualPopup.has_value();
+    if(key == "dash") return trait.dash.has_value();
+    if(key == "guard_leap") return trait.guardLeap.has_value();
+    if(key == "charge_ring") return trait.chargeRing.has_value();
+    if(key == "hitstop_frames") return trait.hasHitstopFrames;
+    if(key == "spark_burst") return trait.sparkBurst.has_value();
+    if(key == "overlay_burst") return trait.overlayBurst.has_value();
+    if(key == "target_flash") return trait.targetFlash.has_value();
+    if(key == "kill_shake") return trait.killShake.has_value();
+    if(key == "screen_shake") return trait.screenShake.has_value();
+    if(key == "kill_flash_frames") return trait.hasKillFlashFrames;
+    if(key == "weapon_recolor") return trait.weaponRecolor.has_value();
+    return false;
+}
+} // namespace
 BattleView::BattleView(const Content& c)
-    : content(c), definitions(ResourceBundle(c).json("battle_art.json")), characterResources(c.characterResources()),
-      overlays(definitions.at("presentation")) {
-    orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
-    if(definitions.at("schema") != 6) throw std::runtime_error("Invalid battle art schema");
-    // Menu lists and cast/result notices share the same current text source.
-    // The presentation document retains its original layout and animation data.
-    const ResourceBundle bundle(c);
-    const auto skillsDoc=bundle.json("skills.json");
-    for(const auto& row:skillsDoc.at("skills"))skillNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
-    const auto itemsDoc=bundle.json("items.json");
-    for(const auto& row:itemsDoc.at("items"))itemNameGlyphs.emplace(row.at("id").get<unsigned>(),row.at("name_glyphs"));
-    std::map<std::string,unsigned> customHits;
-    const auto nameLayout=definitions.at("presentation").at("result_fonts").at("level_names").at(0);
-    definitions["party"]=Json::object();
-    for(const auto& character:characterResources->characters()){
-        const unsigned characterId=character.at("id");
-        const auto& presentation=*characterResources->forCharacter(characterId);
-        const auto& resource=presentation.at("battle");
-        const std::string characterKey=std::to_string(characterId);
-        const std::string library=resource.at("library");
-        auto bank=characterBanks.find(library);
-            if(bank==characterBanks.end())bank=characterBanks.emplace(library,SpriteBank(*characterResources,resource.at("file"))).first;
-        const auto& descriptor=bank->second.document();
-        const auto validateClip=[&](const Json& clip){
-            if(clip.at("frames").empty())throw std::runtime_error("Empty character animation");
-            for(const auto& frame:clip.at("frames")){
-                if(!descriptor.at("frames").contains(std::to_string(frame.at(0).get<unsigned>()))||!frame.at(1).is_number_integer()||frame.at(1).get<int>()<1||frame.at(1).get<int>()>255)
-                    throw std::runtime_error("Invalid character animation frame/timing");
-            }
-        };
-        for(const auto& clip:descriptor.at("clips"))if(clip.is_object())validateClip(clip);
-        unsigned hit=resource.at("hit_kind");
-        if(descriptor.contains("hit")){
-            validateClip(descriptor.at("hit").at("animation"));
-            if(customHits.count(library))hit=customHits.at(library);
-            else {hit=unsigned(definitions.at("hits").size());definitions["hits"].push_back(descriptor.at("hit"));hitLibraries.emplace(hit,library);customHits.emplace(library,hit);}
+    : content(c), art(c.battleArtCatalog()), characterResources(c.characterResources()), overlays(art->overlays()) {
+    orbitSine = art->orbitSine();
+    for(const auto& item : art->parties()) {
+        const auto& character = item.second;
+        characterBanks.emplace(character.library, SpriteBank(*characterResources, character.file));
+        characterLibraries.emplace(character.id, character.library);
+        characterHitKinds.emplace(character.id, character.hitKind);
+        attackClipCompletion.emplace(character.id, character.finishAttackClip);
+        characterLevelNames.emplace(character.id, character.levelName);
+        std::vector<BattleTraitArt::WeaponRecolor> recolors;
+        for(const auto& trait : character.traits) {
+            if(trait.second.weaponRecolor) recolors.push_back(*trait.second.weaponRecolor);
+            if(trait.second.comboClip) comboClipTraits.emplace(character.id, trait.first);
+            if(trait.second.retryClip) retryClipTraits.emplace(character.id, trait.first);
+            if(trait.second.itemCast) itemCastTraits.emplace(character.id, trait.first);
         }
-        definitions["party"][characterKey]=descriptor.at("clips");
-        if(resource.contains("trait_effects")&&resource.at("trait_effects").is_object()){
-            for(const auto& item:resource.at("trait_effects").items()){
-                const uint16_t tid=uint16_t(std::stoul(item.key()));
-                if(item.value().contains("combo_clip")){
-                    Json combo=item.value().at("combo_clip");
-                    combo["loop"]=false;
-                    validateClip(combo);
-                    definitions["party"][characterKey]["combo"]=std::move(combo);
-                    comboClipTraits.emplace(characterId,tid);
-                }
-                if(item.value().contains("retry_clip")){
-                    Json retry=item.value().at("retry_clip");
-                    retry["loop"]=false;
-                    validateClip(retry);
-                    definitions["party"][characterKey]["retry"]=std::move(retry);
-                    retryClipTraits.emplace(characterId,tid);
-                }
-                if(item.value().contains("item_cast")){
-                    Json ic=item.value().at("item_cast");
-                    ic["loop"]=false;
-                    ic["signals"]=Json::array();
-                    validateClip(ic);
-                    definitions["party"][characterKey]["item_cast"]=std::move(ic);
-                    itemCastTraits.emplace(characterId,tid);
-                }
-            }
-        }
-        characterLibraries.emplace(characterId,library);characterHitKinds.emplace(characterId,hit);
-        attackClipCompletion.emplace(characterId,resource.at("finish_attack_clip").get<bool>());
-        const auto& ui=presentation.at("ui");
-        Json name=nameLayout;
-        const auto& glyphs=ui.at("name_glyphs");
-        if(glyphs.size()!=2)throw std::runtime_error("Character level name requires two glyphs");
-        for(unsigned i=0;i<2;++i)name[i+1][0]=glyphs.at(i);
-        characterLevelNames.emplace(characterId,std::move(name));
-        // Weapon recolours are read once so the sprite loop never touches JSON.
-        if(resource.contains("trait_effects")&&resource.at("trait_effects").is_object()){
-            std::vector<WeaponRecolorSpec> recolors;
-            for(const auto& item:resource.at("trait_effects").items()){
-                if(!item.value().contains("weapon_recolor"))continue;
-                const auto& source=item.value().at("weapon_recolor");
-                WeaponRecolorSpec spec;
-                const auto& crop=source.at("crop_rect");
-                for(size_t i=0;i<4;++i)spec.cropRect[i]=crop.at(i).get<int>();
-                if(source.contains("frame_rects"))for(const auto& frame:source.at("frame_rects").items()){
-                    std::array<int,4> rect{};
-                    for(size_t i=0;i<4;++i)rect[i]=frame.value().at(i).get<int>();
-                    spec.frameRects.emplace(frame.key(),rect);
-                }
-                if(source.contains("element_palettes"))for(const auto& element:source.at("element_palettes").items()){
-                    const unsigned index=elementIndex(element.key());
-                    if(index==unsigned(-1))continue;
-                    spec.elementPresent[index]=true;
-                    for(const auto& word : element.value()) spec.elementPalettes[index].push_back(word.get<uint32_t>());
-                }
-                recolors.push_back(std::move(spec));
-            }
-            if(!recolors.empty())weaponRecolors.emplace(characterId,std::move(recolors));
-        }
+        if(!recolors.empty()) weaponRecolors.emplace(character.id, std::move(recolors));
     }
-    // Banners are read once so the frame loop never touches JSON.
-    for(const auto& banner:definitions.at("presentation").at("banners")){
-        BattleBannerSpec spec;
-        spec.x=banner.at("x").get<unsigned>();
-        spec.y=banner.at("y").get<unsigned>();
-        spec.width=banner.at("width").get<unsigned>();
-        spec.height=banner.at("height").get<unsigned>();
-        for(const auto& value : banner.at("map")) {
-            if(!value.is_array() || value.size() != 5) throw std::runtime_error("Invalid battle banner map");
-            TileCell cell;
-            if(!value.at(0).is_null()) cell.tile = uint16_t(value.at(0).get<unsigned>());
-            cell.paletteBank = uint8_t(value.at(1).get<unsigned>());
-            cell.flipX = value.at(2).get<bool>();
-            cell.flipY = value.at(3).get<bool>();
-            cell.foreground = value.at(4).get<bool>();
-            spec.map.push_back(cell);
-        }
-        banners.push_back(std::move(spec));
-    }
-    for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
-    defaultTargetShake=definitions.at("presentation").at("target_shake").get<std::vector<std::array<int,2>>>();
-    for(unsigned i = 0; i < 4; ++i)
-        enemyKoColors[i] = definitions.at("presentation").at("enemy_ko_colors").at(i).get<unsigned>();
-    uiTilesKey=definitions.at("presentation").at("ui_tiles").get<std::string>();
-    digitTilesKey=definitions.at("presentation").at("digit_tiles").get<std::string>();
-    for(const auto& item:definitions.at("summon_forms").items()){
-        std::array<uint32_t, 13> pal{};
-        for(unsigned i=0;i<13;++i)pal[i]=item.value().at("palette").at(i);
-        summonFormPalettes.emplace(unsigned(std::stoul(item.key())),pal);
-    }
-    battleBackgrounds.reserve(definitions.at("backgrounds").size());
-    for(const auto& bg:definitions.at("backgrounds")){
+    for(unsigned kind = 0; kind < art->hits().size(); ++kind)
+        if(!art->hits()[kind].library.empty()) hitLibraries.emplace(kind, art->hits()[kind].library);
+    banners = art->banners();
+    partyBasePalette = art->partyPalette();
+    enemyBasePalette = art->enemyPalette();
+    defaultTargetShake = art->targetShake();
+    enemyKoColors = art->enemyKoColors();
+    uiTilesKey = art->uiTiles();
+    digitTilesKey = art->digitTiles();
+    battleBackgrounds.reserve(art->backgrounds().size());
+    for(const auto& bg : art->backgrounds()) {
         BattleBackground entry{};
-        if(!bg.is_null()){
-            entry.valid=true;
-            for(unsigned i=0;i<16;++i)entry.palette[i]=bg.at("palette").at(i);
-        }
+        entry.valid = bg.valid;
+        entry.palette = bg.palette;
         battleBackgrounds.push_back(entry);
     }
-    for(unsigned i=0;i<10;++i)enemyBasePalette[i]=definitions.at("enemy_palette").at(i);
-    for(const auto& item:definitions.at("enemies").items()){
-        const unsigned eid=unsigned(std::stoul(item.key()));
-        EnemyVisual entry{item.value().at("width"),item.value().at("height"),item.value().at("sprite"),false,0,{}};
-        entry.authored=item.value().value("authored",false);
-        entry.paletteOffset=item.value().at("palette_offset");
-        const auto& palette=item.value().at("palette");
-        if(palette.size()+entry.paletteOffset>16)throw std::runtime_error("Enemy palette outside the enemy palette row");
-        entry.palette.resize(palette.size());
-        for(size_t i=0;i<palette.size();++i)entry.palette[i]=palette.at(i);
-        enemyVisuals.emplace(eid,entry);
-        if(!characterBanks.count(entry.sprite))
-            characterBanks.emplace(entry.sprite,SpriteBank(*characterResources,entry.sprite));
+    for(const auto& item : art->enemies()) {
+        const auto& e = item.second;
+        enemyVisuals.emplace(item.first,
+                             EnemyVisual{ e.width, e.height, e.sprite, e.authored, e.paletteOffset, e.palette });
+        if(!characterBanks.count(e.sprite)) characterBanks.emplace(e.sprite, SpriteBank(*characterResources, e.sprite));
     }
-    effectSpritesLibrary=definitions.at("effect_sprites").get<std::string>();
-    characterBanks.emplace(effectSpritesLibrary,SpriteBank(*characterResources,effectSpritesLibrary));
-    backgroundBank.emplace(*characterResources,definitions.at("background_sprites").get<std::string>());
-    foregroundBank.emplace(*characterResources,definitions.at("foreground_sprites").get<std::string>());
-    const auto iconsFile=characterResources->statusIconsFile();
-    if(!iconsFile.empty())
-        traitStatusBank.emplace(*characterResources,iconsFile);
+    effectSpritesLibrary = art->effectSprites();
+    characterBanks.emplace(effectSpritesLibrary, SpriteBank(*characterResources, effectSpritesLibrary));
+    backgroundBank.emplace(*characterResources, art->backgroundSprites());
+    foregroundBank.emplace(*characterResources, art->foregroundSprites());
+    const auto iconsFile = art->statusIconsFile();
+    if(!iconsFile.empty()) traitStatusBank.emplace(*characterResources, iconsFile);
 }
 unsigned BattleView::normalHitKind(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
@@ -178,19 +84,21 @@ bool BattleView::finishesAttackClip(const CombatSetup& setup,unsigned slot) cons
     return unit.ally && attackClipCompletion.at(setup.party.at(slot).id);
 }
 void BattleView::loadBank(const std::string& key,unsigned tile){
-    const auto& bank=definitions.at("banks").at(key);
-    if(!bankCache.count(key))bankCache[key]=characterResources->bytes(bank.at("file").get<std::string>());
+    const auto& bank = art->imageBank(key);
+    if(!bankCache.count(key)) bankCache[key] = characterResources->bytes(bank.file);
     const auto& bytes=*bankCache.at(key);
-    if(bytes.size() != bank.at("bytes").get<size_t>()) throw std::runtime_error("Invalid battle image bank " + key);
+    if(bytes.size() != bank.bytes) throw std::runtime_error("Invalid battle image bank " + key);
     const auto decoded = TileAtlas::load(std::vector<uint8_t>(bytes.begin(), bytes.end()), key);
     if(tile * tilePixelCount + decoded.pixels.size() > atlas.size())
         throw std::runtime_error("Invalid battle image bank " + key);
     std::copy(decoded.pixels.begin(), decoded.pixels.end(), atlas.begin() + tile * tilePixelCount);
 }
-const Json& BattleView::animation(const CombatSetup& setup,unsigned slot) const {
+const BattleClip& BattleView::animation(const CombatSetup& setup, unsigned slot) const {
     const auto& unit=setup.units.at(slot);
     if(!unit.ally)throw std::runtime_error("Enemy pose has no multi-frame animation");
-    return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at(modes.at(slot));
+    const auto* character = art->party(setup.party.at(slot).id);
+    if(!character) throw std::runtime_error("Battle party art missing");
+    return character->clips.at(modes.at(slot));
 }
 void BattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
     const auto& unit=setup.units.at(slot);if(!unit.ally&&name!="idle")throw std::runtime_error("Enemy pose has no imported clip");
@@ -208,8 +116,10 @@ void BattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& 
         return;
     }
     frameLibraries[slot]=characterLibraries.at(setup.party.at(slot).id);
-    const auto& frames=animation(setup,slot).at("frames");if(frames.empty())throw std::runtime_error("Empty combat pose");
-    frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
+    const auto& frames = animation(setup, slot).frames;
+    if(frames.empty()) throw std::runtime_error("Empty combat pose");
+    frameIds[slot] = frames.at(0).frame;
+    ticks[slot] = frames.at(0).ticks;
 }
 void BattleView::begin(const CombatSetup& setup){
     end();
@@ -250,15 +160,17 @@ std::array<int,2> BattleView::targetCursorPosition(const CombatSetup& setup,unsi
 }
 void BattleView::hurt(const CombatSetup&,unsigned slot,bool landed){hurtPending.at(slot)=true;hurtLanded.at(slot)=landed;}
 void BattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){
-    if(!kind||kind>=definitions.at("hits").size())throw std::runtime_error("Unknown hit effect");
-    const auto& entry=definitions.at("hits").at(kind);
-    if(entry.contains("palette"))for(unsigned i=0;i<entry.at("palette").size();++i)palette.at(51+i)=entry.at("palette").at(i);
+    if(!kind || kind >= art->hits().size()) throw std::runtime_error("Unknown hit effect");
+    const auto& entry = art->hits().at(kind);
+    for(unsigned i = 0; i < entry.palette.size(); ++i) palette.at(51 + i) = entry.palette.at(i);
     auto box=bounds(setup,slot);auto& effect=effects.at(slot);effect={};effect.active=true;effect.kind=kind;
     effect.library=hitLibraries.count(kind)?hitLibraries.at(kind):effectSpritesLibrary;
-    effect.x=box[0]+offsetX[slot]+byteSigned(unsigned(box[2]/2-entry.at("x").get<int>()));
-    effect.y=box[1]+offsetY[slot]+byteSigned(unsigned(box[3]/2-entry.at("y").get<int>()));
+    effect.x = box[0] + offsetX[slot] + byteSigned(unsigned(box[2] / 2 - entry.x));
+    effect.y = box[1] + offsetY[slot] + byteSigned(unsigned(box[3] / 2 - entry.y));
     effect.depth=box[1]+offsetY[slot]+((box[3]+1)&255);
-    const auto& frames=entry.at("animation").at("frames");effect.frame=frames.at(0).at(0);effect.ticks=frames.at(0).at(1);
+    const auto& frames = entry.animation.frames;
+    effect.frame = frames.at(0).frame;
+    effect.ticks = frames.at(0).ticks;
 }
 BattleView::~BattleView()=default;
 
@@ -397,13 +309,10 @@ void BattleView::stepNonBlockingVfx(const CombatSetup& setup){
     if(enemyTraitFlash.ticks)--enemyTraitFlash.ticks;
 }
 void BattleView::castNotice(unsigned identity,bool item,bool enemy){
-    actionNotice((item?itemNameGlyphs:skillNameGlyphs).at(identity),enemy);
+    actionNotice(item ? art->itemNameGlyphs(identity) : art->skillNameGlyphs(identity), enemy);
 }
-void BattleView::criticalNotice(bool enemy){
-    const auto& labels=definitions.at("presentation").at("critical_notices");
-    actionNotice(labels.at(enemy?"enemy":"party"),enemy);
-}
-void BattleView::actionNotice(const Json& glyphs,bool enemy){
+void BattleView::criticalNotice(bool enemy) { actionNotice(art->criticalNotice(enemy), enemy); }
+void BattleView::actionNotice(const std::vector<uint32_t>& glyphs, bool enemy) {
     bannerKind=enemy?1:0;
     for(unsigned i=0;i<4;++i)loadNameGlyph(glyphs.at(i),0x41b+i*4,2,11);
 }
@@ -420,8 +329,9 @@ void BattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigne
 }
 PsgCommand BattleView::attackSound(const CombatSetup& setup, unsigned slot) const {
     if(!setup.units.at(slot).ally) return content.soundCommand(SoundSignal::EnemyAttack);
-    return PsgCommand{ uint16_t(
-        definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<unsigned>()) };
+    const auto* character = art->party(setup.party.at(slot).id);
+    if(!character) throw std::runtime_error("Battle party art missing");
+    return PsgCommand{ uint16_t(character->attackSound) };
 }
 bool BattleView::busy()const{
     if((skillPlayback&&skillPlayback->active())||overlays.hasPopups())return true;
@@ -466,10 +376,10 @@ BattleMotionProgress BattleView::advanceMotion(BattleMotion motion,const CombatS
             ++state.elapsed;
             break;
         }
-        const auto& leap=definitions.at("presentation").at("party_leap_y");
+        const auto& leap = art->partyLeapY();
         if(state.elapsed==leap.size())return complete();
         offsetX[actor]-=2;
-        offsetY[actor]+=leap.at(state.elapsed++).get<int>();
+        offsetY[actor] += leap.at(state.elapsed++);
         break;
     }
     case BattleMotion::EnemyStrike:
@@ -519,13 +429,14 @@ void BattleView::walkOff(const CombatSetup& setup){
     for(unsigned i=0;i<setup.clock.allyCount;++i)
         if(!setup.units[i].outOfFight())offsetX[i]+=3;
 }
-const Json* BattleView::findTraitSpec(const CombatSetup& setup,unsigned slot,const char* key,uint16_t* traitIdOut) const{
+const BattleTraitArt* BattleView::findTraitSpec(const CombatSetup& setup, unsigned slot, const char* key,
+                                                uint16_t* traitIdOut) const {
     if(slot>=8||!setup.units[slot].ally)return nullptr;
     const unsigned charId=setup.party[slot].id;
     for(const uint16_t tid:setup.traitsFor(slot).bindings()){
-        if(const auto* spec=characterResources->traitEffect(charId,tid)){
-            if(spec->value("silent",false))continue;
-            if(spec->contains(key)){
+        if(const auto* spec = art->trait(charId, tid)) {
+            if(spec->silent) continue;
+            if(traitHas(*spec, key)) {
                 if(traitIdOut)*traitIdOut=tid;
                 return spec;
             }
@@ -540,8 +451,11 @@ void BattleView::splashImpact(const CombatSetup& setup,unsigned actor,unsigned t
     if(!setup.units.at(actor).ally){attackImpact(setup,actor,target);return;}
     const unsigned charId=setup.party[actor].id;
     for(const uint16_t tid:setup.traitsFor(actor).bindings()){
-        if(const auto* spec=characterResources->traitEffect(charId,tid)){
-            if(!spec->value("silent",false)){attackImpact(setup,actor,target);return;}
+        if(const auto* spec = art->trait(charId, tid)) {
+            if(!spec->silent) {
+                attackImpact(setup, actor, target);
+                return;
+            }
         }
     }
 }
@@ -549,12 +463,11 @@ void BattleView::healPopup(const CombatSetup& setup,unsigned caster,unsigned tar
                                      uint64_t baseRestored,uint64_t bonusRestored,bool boostedByTrait){
     if(boostedByTrait){
         if(const auto* spec=findTraitSpec(setup,caster,"dual_popup")){
-            const auto& dp=spec->at("dual_popup");
+            const auto& dp = *spec->dualPopup;
             const uint64_t primary=(baseRestored||bonusRestored)?baseRestored:totalAmount;
             popup(setup,target,primary,2);
             if(bonusRestored>0){
-                staggeredPopup(setup,target,bonusRestored,2,dp.at("delay_frames").get<unsigned>(),
-                               dp.at("offset_x").get<int>(),dp.at("offset_y").get<int>());
+                staggeredPopup(setup, target, bonusRestored, 2, dp.delayFrames, dp.offsetX, dp.offsetY);
             }
             return;
         }
@@ -584,12 +497,10 @@ bool BattleView::beginItemCast(const CombatSetup& setup,unsigned slot){
     if(found==itemCastTraits.end())return false;
     const auto& bindings=setup.traitsFor(slot).bindings();
     if(std::find(bindings.begin(),bindings.end(),found->second)==bindings.end())return false;
-    const auto* spec=characterResources->traitEffect(setup.party[slot].id,found->second);
-    if(!spec||!spec->contains("item_cast"))return false;
+    const auto* spec = art->trait(setup.party[slot].id, found->second);
+    if(!spec || !spec->itemCast) return false;
     pose(setup,slot,"item_cast");
-    const auto& ic=spec->at("item_cast");
-    const unsigned tintFrames=ic.at("tint_frames").get<unsigned>();
-    if(tintFrames) triggerTargetFlash(slot, tintFrames, ic.at("tint_color").get<unsigned>(), 180);
+    if(spec->itemCastTintFrames) triggerTargetFlash(slot, spec->itemCastTintFrames, spec->itemCastTintColor, 180);
     return true;
 }
 void BattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor,bool openingStrike,unsigned targetSlot){
@@ -601,34 +512,27 @@ void BattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor,bool op
     if(!spec)return;
     const bool hasAtbBonus=targetSlot<8&&setup.units[targetSlot].active&&setup.clock.meters[targetSlot]<CombatClock::fullMeter;
     if(!openingStrike&&!hasAtbBonus)return;
-    const auto& ds=spec->at("dash");
-    activeDash.at(actor)={true,ds.at("frames").get<unsigned>(),ds.at("step_x").get<int>()};
-    const auto& ai=ds.at("afterimage");
-    std::vector<uint8_t> alphas;
-    for(const auto& a:ai.at("alphas"))alphas.push_back(uint8_t(a.get<unsigned>()));
-    const auto& tr=ai.at("tint_rgb");
-    startAfterimage(actor,ai.at("layers").get<unsigned>(),ai.at("lag_frames").get<unsigned>(),
-                    std::move(alphas),ai.at("fade_frames").get<unsigned>(),
-                    {uint8_t(tr.at(0).get<unsigned>()),uint8_t(tr.at(1).get<unsigned>()),uint8_t(tr.at(2).get<unsigned>())});
+    const auto& ds = *spec->dash;
+    activeDash.at(actor) = { true, ds.frames, ds.stepX };
+    startAfterimage(actor, ds.layers, ds.lagFrames, ds.alphas, ds.fadeFrames, ds.tintRgb);
 }
 void BattleView::beginGuardLeap(const CombatSetup& setup,unsigned guardSlot,unsigned guardedSlot){
     if(guardSlot>=8||guardedSlot>=8||!setup.units[guardSlot].ally||guardSlot==guardedSlot)return;
     const auto* spec=findTraitSpec(setup,guardSlot,"guard_leap");
     if(!spec)return;
-    const auto& gl=spec->at("guard_leap");
+    const auto& gl = *spec->guardLeap;
     const size_t distIdx=size_t(std::clamp<int>(std::abs(int(guardSlot)-int(guardedSlot))-1,0,2));
     auto& st=guardLeaps.at(guardSlot);
     st={};
     st.phase=GuardLeapState::Phase::Windup;
-    st.duration=gl.at("durations_by_distance").at(distIdx).get<unsigned>();
+    st.duration = gl.durationsByDistance.at(distIdx);
     st.deltaX=int(setup.x[guardedSlot])-28-int(setup.x[guardSlot]);
     st.deltaY=int(setup.y[guardedSlot])-int(setup.y[guardSlot]);
-    st.windupFrame=gl.at("windup_frame").get<unsigned>();
-    st.guardFrame=gl.at("guard_frame").get<unsigned>();
-    for(const auto& f:gl.at("approach_frames"))st.approachFrames.push_back(f.get<unsigned>());
-    for(const auto& f:gl.at("retreat_frames"))st.retreatFrames.push_back(f.get<unsigned>());
-    for(const auto& row:gl.at("counter_frames"))
-        st.counterFrames.push_back({row.at(0).get<unsigned>(),row.at(1).get<unsigned>()});
+    st.windupFrame = gl.windupFrame;
+    st.guardFrame = gl.guardFrame;
+    st.approachFrames = gl.approachFrames;
+    st.retreatFrames = gl.retreatFrames;
+    st.counterFrames = gl.counterFrames;
     frameIds[guardSlot]=st.windupFrame;
 }
 void BattleView::triggerGuardCounter(const CombatSetup&,unsigned guardSlot){
@@ -649,8 +553,8 @@ void BattleView::beginTraitAttack(const CombatSetup& setup,unsigned actor,bool b
     if(findTraitSpec(setup,actor,"hitstop_frames")||findTraitSpec(setup,actor,"spark_burst"))
         activeAttackFollowThrough.at(actor)=true;
     if(ringSpec){
-        const auto& cr=ringSpec->at("charge_ring");
-        const unsigned pause=cr.at("pause_frames").get<unsigned>();
+        const auto& cr = *ringSpec->chargeRing;
+        const unsigned pause = cr.pauseFrames;
         animPauseTicks.at(actor)=pause;
         const auto box=bounds(setup,actor);
         TransientVfxSpec vfx;
@@ -660,10 +564,10 @@ void BattleView::beginTraitAttack(const CombatSetup& setup,unsigned actor,bool b
         vfx.depth=box[1]+((box[3]+1)&255);
         vfx.delay=0;
         vfx.duration=pause;
-        vfx.colorPrimary = cr.at("color").get<unsigned>();
+        vfx.colorPrimary = cr.color;
         vfx.colorSecondary=0xffffff;
-        vfx.radiusStart=cr.at("radius_start").get<int>();
-        vfx.radiusEnd=cr.at("radius_end").get<int>();
+        vfx.radiusStart = cr.radiusStart;
+        vfx.radiusEnd = cr.radiusEnd;
         spawnTransientVfx(std::move(vfx));
     }
 }
@@ -672,55 +576,53 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,un
                                                 bool executed,bool weaknessHit,bool criticalPierceTriggered){
     if(criticalPierceTriggered){
         if(const auto* obSpec=findTraitSpec(setup,actor,"overlay_burst")){
-            const auto& ob=obSpec->at("overlay_burst");
-            if(ob.at("kind")=="pierce_beam"){
+            const auto& ob = *obSpec->overlayBurst;
+            if(ob.kind == "pierce_beam") {
                 const auto box=bounds(setup,target);
-                const auto& pal=ob.at("palette");
+                const auto& pal = ob.palette;
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::PierceBeam;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
                 vfx.depth=box[1]+((box[3]+1)&255);
-                vfx.delay=ob.value("delay_frames",0u);
-                vfx.duration=ob.at("duration_frames").get<unsigned>();
-                vfx.colorPrimary = pal.at(0).get<unsigned>();
-                vfx.colorSecondary = pal.size() > 1 ? pal.at(1).get<unsigned>() : 0xffffff;
+                vfx.delay = ob.delayFrames;
+                vfx.duration = ob.durationFrames;
+                vfx.colorPrimary = pal.at(0);
+                vfx.colorSecondary = pal.size() > 1 ? pal.at(1) : 0xffffff;
                 spawnTransientVfx(std::move(vfx));
             }
         }
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
-            const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target, tf.at("frames").get<unsigned>(), tf.at("color").get<unsigned>(),
-                               uint8_t(tf.at("alpha").get<unsigned>()));
+            const auto& tf = *tfSpec->targetFlash;
+            triggerTargetFlash(target, tf.frames, tf.color, uint8_t(tf.alpha));
         }
     }
     if(weaknessHit){
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
-            const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target, tf.at("frames").get<unsigned>(), tf.at("color").get<unsigned>(),
-                               uint8_t(tf.at("alpha").get<unsigned>()));
+            const auto& tf = *tfSpec->targetFlash;
+            triggerTargetFlash(target, tf.frames, tf.color, uint8_t(tf.alpha));
         }
     }
     if(traitBonusElement>0&&traitBonusDamage>0){
         if(const auto* obSpec=findTraitSpec(setup,actor,"overlay_burst")){
-            const auto& ob=obSpec->at("overlay_burst");
-            if(ob.at("kind")=="impact_tint"&&ob.contains("frames")){
+            const auto& ob = *obSpec->overlayBurst;
+            if(ob.kind == "impact_tint" && !ob.frames.empty()) {
                 const auto box=bounds(setup,target);
-                uint32_t elemColor = ob.at("palette").at(0).get<unsigned>();
+                uint32_t elemColor = ob.palette.at(0);
                 if(const auto* wrSpec=findTraitSpec(setup,actor,"weapon_recolor")){
-                    const auto& ep=wrSpec->at("weapon_recolor").at("element_palettes");
-                    const auto ekey=elementName(traitBonusElement);
-                    if(ep.contains(ekey)) elemColor = ep.at(ekey).back().get<unsigned>();
+                    const auto& recolor = *wrSpec->weaponRecolor;
+                    if(traitBonusElement < 6 && recolor.elementPresent[traitBonusElement])
+                        elemColor = recolor.elementPalettes[traitBonusElement].back();
                 }
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::ImpactTint;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
                 vfx.depth=box[1]+((box[3]+1)&255);
-                vfx.delay=ob.value("delay_frames",0u);
-                vfx.duration=ob.at("duration_frames").get<unsigned>();
+                vfx.delay = ob.delayFrames;
+                vfx.duration = ob.durationFrames;
                 vfx.colorPrimary=elemColor;
                 vfx.colorSecondary=0xffffff;
                 vfx.library=frameLibraries.at(actor);
-                for(const auto& fid:ob.at("frames"))vfx.frames.push_back(fid.get<unsigned>());
+                vfx.frames = ob.frames;
                 spawnTransientVfx(std::move(vfx));
             }
         }
@@ -730,42 +632,40 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,un
         activeAttackFollowThrough.at(actor)=false;
         return;
     }
-    if(const auto* hs=findTraitSpec(setup,actor,"hitstop_frames"))
-        animPauseTicks.at(actor)=hs->at("hitstop_frames").get<unsigned>();
+    if(const auto* hs = findTraitSpec(setup, actor, "hitstop_frames")) animPauseTicks.at(actor) = hs->hitstopFrames;
     if(executed){
         if(const auto* ks=findTraitSpec(setup,actor,"kill_shake")){
-            const auto& sk=ks->at("kill_shake");
-            triggerBattleShake(sk.at("amplitude").get<unsigned>(),sk.at("frames").get<unsigned>());
+            const auto& sk = *ks->killShake;
+            triggerBattleShake(sk.amplitude, sk.frames);
         }else if(const auto* ss=findTraitSpec(setup,actor,"screen_shake")){
-            const auto& sk=ss->at("screen_shake");
-            triggerBattleShake(sk.at("amplitude").get<unsigned>(),sk.at("frames").get<unsigned>());
+            const auto& sk = *ss->screenShake;
+            triggerBattleShake(sk.amplitude, sk.frames);
         }
         if(const auto* kf=findTraitSpec(setup,actor,"kill_flash_frames"))
-            triggerTargetFlash(target,kf->at("kill_flash_frames").get<unsigned>(),0xffffff,220);
+            triggerTargetFlash(target, kf->killFlashFrames, 0xffffff, 220);
     }else if(const auto* ss=findTraitSpec(setup,actor,"screen_shake")){
-        const auto& sk=ss->at("screen_shake");
-        triggerBattleShake(sk.at("amplitude").get<unsigned>(),sk.at("frames").get<unsigned>());
+        const auto& sk = *ss->screenShake;
+        triggerBattleShake(sk.amplitude, sk.frames);
     }
     if(const auto* sbSpec=findTraitSpec(setup,actor,"spark_burst")){
-        const auto& sb=sbSpec->at("spark_burst");
+        const auto& sb = *sbSpec->sparkBurst;
         const auto box=bounds(setup,target);
-        const auto& pal=sb.at(executed?"kill_palette":"normal_palette");
+        const auto& pal = executed ? sb.killPalette : sb.normalPalette;
         TransientVfxSpec vfx;
         vfx.kind=TransientVfxSpec::Kind::SparkBurst;
         vfx.x=box[0]+box[2]/2;
         vfx.y=box[1]+box[3]/2;
         vfx.depth=box[1]+((box[3]+1)&255);
-        vfx.delay=sb.at("delay_frames").get<unsigned>();
-        vfx.duration=sb.at("duration_frames").get<unsigned>();
-        vfx.colorPrimary = pal.at(0).get<unsigned>();
-        vfx.colorSecondary = pal.size() > 1 ? pal.at(1).get<unsigned>() : 0xffffff;
+        vfx.delay = sb.delayFrames;
+        vfx.duration = sb.durationFrames;
+        vfx.colorPrimary = pal.at(0);
+        vfx.colorSecondary = pal.size() > 1 ? pal.at(1) : 0xffffff;
         spawnTransientVfx(std::move(vfx));
     }
     if(traitBonusDamage>0){
         if(const auto* dpSpec=findTraitSpec(setup,actor,"dual_popup")){
-            const auto& dp=dpSpec->at("dual_popup");
-            staggeredPopup(setup,target,traitBonusDamage,0+1,dp.at("delay_frames").get<unsigned>(),
-                           dp.at("offset_x").get<int>(),dp.at("offset_y").get<int>());
+            const auto& dp = *dpSpec->dualPopup;
+            staggeredPopup(setup, target, traitBonusDamage, 0 + 1, dp.delayFrames, dp.offsetX, dp.offsetY);
         }
     }
 }
@@ -775,27 +675,26 @@ void BattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
                                                unsigned target,uint64_t traitBonusDamage,bool weaknessHit){
     if(markedTarget&&*markedTarget==target){
         if(const auto* obSpec=findTraitSpec(setup,actor,"overlay_burst")){
-            const auto& ob=obSpec->at("overlay_burst");
-            if(ob.at("kind")=="star_spark"){
+            const auto& ob = *obSpec->overlayBurst;
+            if(ob.kind == "star_spark") {
                 const auto box=bounds(setup,target);
-                const auto& pal=ob.at("palette");
+                const auto& pal = ob.palette;
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::StarSpark;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
                 vfx.depth=box[1]+((box[3]+1)&255);
-                vfx.delay=ob.value("delay_frames",0u);
-                vfx.duration=ob.at("duration_frames").get<unsigned>();
-                vfx.colorPrimary = pal.at(0).get<unsigned>();
-                vfx.colorSecondary = pal.size() > 1 ? pal.at(1).get<unsigned>() : 0xffffff;
+                vfx.delay = ob.delayFrames;
+                vfx.duration = ob.durationFrames;
+                vfx.colorPrimary = pal.at(0);
+                vfx.colorSecondary = pal.size() > 1 ? pal.at(1) : 0xffffff;
                 spawnTransientVfx(std::move(vfx));
             }
         }
     }
     if(weaknessHit){
         if(const auto* tfSpec=findTraitSpec(setup,actor,"target_flash")){
-            const auto& tf=tfSpec->at("target_flash");
-            triggerTargetFlash(target, tf.at("frames").get<unsigned>(), tf.at("color").get<unsigned>(),
-                               uint8_t(tf.at("alpha").get<unsigned>()));
+            const auto& tf = *tfSpec->targetFlash;
+            triggerTargetFlash(target, tf.frames, tf.color, uint8_t(tf.alpha));
         }
     }
     if(traitBonusDamage>0){
@@ -812,9 +711,8 @@ void BattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
             spawnTransientVfx(std::move(vfx));
         }
         if(const auto* dpSpec=findTraitSpec(setup,actor,"dual_popup")){
-            const auto& dp=dpSpec->at("dual_popup");
-            staggeredPopup(setup,target,traitBonusDamage,1,dp.at("delay_frames").get<unsigned>(),
-                           dp.at("offset_x").get<int>(),dp.at("offset_y").get<int>());
+            const auto& dp = *dpSpec->dualPopup;
+            staggeredPopup(setup, target, traitBonusDamage, 1, dp.delayFrames, dp.offsetX, dp.offsetY);
         }
     }
 }
@@ -907,7 +805,12 @@ void BattleView::step(const CombatSetup& setup,uint8_t raster){
             else if(unit.ally)signalCounts[slot]=advanceBattleAnimation(animation(setup,slot),frameIndices[slot],ticks[slot],frameIds[slot],stopped[slot]);
         }
         overlays.stepIcon(slot,unit.active&&!unit.outOfFight()?unit.ailment.icon():0);
-        auto& effect=effects[slot];if(effect.active){const auto& clip=definitions.at("hits").at(effect.kind).at("animation");if(advanceBattleAnimation(clip,effect.index,effect.ticks,effect.frame,effect.stopped))effect.active=false;}
+        auto& effect = effects[slot];
+        if(effect.active) {
+            const auto& clip = art->hits().at(effect.kind).animation;
+            if(advanceBattleAnimation(clip, effect.index, effect.ticks, effect.frame, effect.stopped))
+                effect.active = false;
+        }
         if(overlays.hasActiveTrack(slot)){
             auto box=bounds(setup,slot);
             box[1]+=offsetY[slot];
@@ -939,8 +842,7 @@ void BattleView::step(const CombatSetup& setup,uint8_t raster){
 }
 bool BattleView::summonedSkillEffect(const CombatSetup& setup,unsigned skill,
                                             const std::vector<unsigned>& selected,unsigned caster){
-    const auto key=std::to_string(skill);
-    if(!summonFormPalettes.count(skill)||selected.empty()||caster>=8||!setup.units[caster].active)return false;
+    if(!art->summonForm(skill) || selected.empty() || caster >= 8 || !setup.units[caster].active) return false;
     if(busy()||(setup.units[caster].ally&&caster>=setup.clock.allyCount))
         throw std::runtime_error("Invalid summon caster or overlapping effect");
     auto candidate=std::make_unique<EffectInstance>(*this);
@@ -963,9 +865,8 @@ bool BattleView::itemEffect(const CombatSetup& setup,unsigned item,unsigned targ
 }
 
 bool BattleView::startEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,bool item,unsigned caster){
-    const auto& table=definitions.at(item?"item_effects":"skill_effects");
-    const auto effect=table.find(std::to_string(skill));
-    if(targets.empty()||effect==table.end())return false;
+    const auto* effect = item ? art->itemEffect(skill) : art->skillEffect(skill);
+    if(targets.empty() || !effect) return false;
     if(skillPlayback&&skillPlayback->active())throw std::runtime_error("Overlapping skill presentations");
     auto candidate=std::make_unique<EffectInstance>(*this);
     try{

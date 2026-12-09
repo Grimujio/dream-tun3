@@ -116,7 +116,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
     if(bannerKind>=0){const auto& banner=banners.at(unsigned(bannerKind));
         unsigned bx=banner.x*8,by=banner.y*8,w=banner.width,h=banner.height;
         for(unsigned y=0;y<h*8;++y)for(unsigned x=0;x<w*8;++x){unsigned dx=bx+x,dy=by+y;if(dx>=256||dy>=224)continue;
-                const auto& cell = banner.map.at((y / 8) * w + x / 8);
+                const auto& cell = banner.cells.at((y / 8) * w + x / 8);
                 const unsigned sx = cell.flipX ? 7 - (x & 7) : (x & 7), sy = cell.flipY ? 7 - (y & 7) : (y & 7);
                 unsigned color = cell.tile == emptyTile ? 0 : sample(cell.tile, sx, sy), at = dy * 256 + dx;
                 if(color && (!priority[at] || cell.foreground)) {
@@ -224,7 +224,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
             const auto& colors=dynamicColors;
-            const WeaponRecolorSpec* weaponRecolor=nullptr;
+            const BattleTraitArt::WeaponRecolor* weaponRecolor = nullptr;
             const std::array<int,4>* weaponRect=nullptr;
             unsigned weaponElement=0;
             if(!sprite.isAfterimage&&sprite.slotIndex>=0&&sprite.slotIndex<8&&setup.units[size_t(sprite.slotIndex)].ally){
@@ -410,7 +410,7 @@ void BattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerI
     };
     for(unsigned ty=0;ty<h;++ty)for(unsigned tx=0;tx<w;++tx){
         const unsigned srcTx=(tx==0)?0:(tx==w-1)?(srcW-1):1;
-        const auto& attr = banner.map.at(ty * srcW + srcTx);
+        const auto& attr = banner.cells.at(ty * srcW + srcTx);
         if(attr.tile >= 0x41b && attr.tile <= 0x42a) continue;
         for(unsigned py=0;py<8;++py)for(unsigned px=0;px<8;++px){
             const unsigned dx=bx+tx*8+px,dy=by+ty*8+py;

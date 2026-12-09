@@ -86,6 +86,14 @@ class MdRemnantsToolTests(unittest.TestCase):
             'src/story/dialogue.cpp', '// The original layout is documented above.'))
         self.assertNotIn('original_error_strings', lowercase)
 
+    def test_render_battle_json_is_a_zero_baseline(self):
+        for relative in ('src/render/battle_view.cpp', 'include/tt/render/battle_view.hpp'):
+            metrics = set(check_md_remnants._source_line_metrics(relative, 'Json definitions;'))
+            self.assertIn('render_battle_json', metrics, relative)
+        outside = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp', 'Json definitions;'))
+        self.assertNotIn('render_battle_json', outside)
+        self.assertEqual(check_md_remnants.BASELINES['render_battle_json'], 0)
+
     def test_decimal_map_references_and_placeholders_break_the_ratchet(self):
         document = {
             'maps': {'256': {'region': 1}},

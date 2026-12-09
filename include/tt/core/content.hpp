@@ -25,6 +25,7 @@ struct InterfaceAssets;
 struct StoryCatalog;
 class WorldMapCatalog;
 class CharacterResources;
+class BattleArtCatalog;
 struct CombatCatalog;
 class BuildingCatalog;
 struct ResourceBundleData;
@@ -37,6 +38,7 @@ struct Content {
     explicit Content(const fs::path& directory);
     const GlyphBitmap& dialogueGlyph(unsigned id) const;
     std::shared_ptr<const CharacterResources> characterResources() const;
+    std::shared_ptr<const BattleArtCatalog> battleArtCatalog() const;
     std::shared_ptr<const InventoryCatalog> inventoryCatalog() const;
     std::shared_ptr<const InterfaceAssets> interfaceAssets() const;
     const Economy& economy() const;
@@ -55,6 +57,8 @@ private:
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const CharacterResources> characterCache;
+    mutable std::unique_ptr<std::once_flag> battleArtOnce = std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const BattleArtCatalog> battleArtCache;
     mutable std::unique_ptr<std::once_flag> inventoryOnce = std::make_unique<std::once_flag>();
     mutable std::unique_ptr<std::once_flag> interfaceOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const InventoryCatalog> inventoryCache;

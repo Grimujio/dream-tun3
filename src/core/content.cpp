@@ -1,5 +1,6 @@
 #include "tt/core/content.hpp"
 #include "tt/content/building_catalog.hpp"
+#include "tt/content/battle_art_catalog.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/content/story_catalog.hpp"
@@ -129,5 +130,9 @@ std::shared_ptr<const CharacterResources> Content::characterResources() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
     if(!characterCache) characterCache = std::make_shared<CharacterResources>(*this);
     return characterCache;
+}
+std::shared_ptr<const BattleArtCatalog> Content::battleArtCatalog() const {
+    std::call_once(*battleArtOnce, [&] { battleArtCache = std::make_shared<BattleArtCatalog>(*this); });
+    return battleArtCache;
 }
 }

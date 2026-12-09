@@ -75,6 +75,8 @@ BASELINES = {
     'story_reward_serial_alias': 0,
     'building_presentation_serial': 0,
     'items_skills_mixed_width_text': 0,
+    # REF-05: battle rendering consumes the decoded catalog, never Json.
+    'render_battle_json': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
@@ -159,6 +161,8 @@ ASSET_SERIAL_PATTERNS = {
     'building_presentation_serial': re.compile(r'mainline\.presentation\.'),
 }
 MIXED_WIDTH_PATTERN = re.compile(r'[Ａ-Ｚａ-ｚ０-９]')
+RENDER_BATTLE_PREFIXES = ('src/render/battle_', 'include/tt/render/battle_')
+RENDER_BATTLE_PATTERN = re.compile(r'\bJson\b')
 
 # Tooling that still depends on the original ROM image.
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
@@ -302,6 +306,8 @@ def _source_line_metrics(relative, line):
     for metric, (regex, scopes) in SCOPED_SOURCE_PATTERNS.items():
         if relative.startswith(scopes) and regex.search(line):
             yield metric
+    if any(relative.startswith(prefix) for prefix in RENDER_BATTLE_PREFIXES) and RENDER_BATTLE_PATTERN.search(line):
+        yield 'render_battle_json'
 
 
 def _collect_sources(findings):
