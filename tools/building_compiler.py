@@ -606,8 +606,7 @@ def finalize_buildings(source, files, documents, compiled):
         raise ValueError(
             f'buildings: legacy gate scene_objects still present in original_decorations.json: {sorted(legacy_gate_objects)}')
 
-    # 3. Validate targets and resolve sounds; reject legacy scene_overlay on building-triggered events.
-    building_target_events = set()
+    # 3. Validate targets and resolve sounds.
     catalog_instances = []
     for inst in compiled['instances']:
         inst_copy = dict(inst)
@@ -618,7 +617,6 @@ def finalize_buildings(source, files, documents, compiled):
             if p['target']:
                 if p['target'] not in nodes or nodes[p['target']]['op'] in ('invalid', 'unsupported'):
                     raise ValueError(f'buildings: {inst["id"]}.{p["name"]} target {p["target"]!r} not found in events')
-                building_target_events.add(p['target'])
             if 'sound_open' in vis:
                 s = vis['sound_open']
                 vis['sound_open_id'] = s if isinstance(s, int) else number(sound_symbols[s], 65535)
@@ -630,25 +628,9 @@ def finalize_buildings(source, files, documents, compiled):
         inst_copy['parts'] = resolved_parts
         catalog_instances.append(inst_copy)
 
-    # Reject scene_overlay inside any entry event triggered directly by a building part.
-    for entry_node in sorted(building_target_events):
-        cur = entry_node
-        visited = set()
-        steps = 0
-        while cur and cur in nodes and cur not in visited and steps < 64:
-            visited.add(cur)
-            steps += 1
-            node = nodes[cur]
-            if node['op'] == 'scene_overlay':
-                raise ValueError(
-                    f'buildings: event {cur} triggered by a building part must not use legacy scene_overlay')
-            if node['op'] in ('end', 'commit_scene', 'condition', 'select'):
-                break
-            cur = node.get('next', '')
-
-    # Also reject any event node using scene_object / toggle_scene_object on removed gate objects.
+    # Reject scene_object on objects owned by a presentation building or removed gate decoration.
     for node_id, node in nodes.items():
-        if node['op'] in ('scene_object', 'toggle_scene_object'):
+        if node['op'] == 'scene_object':
             obj = node.get('object', '')
             if obj in replaced_scene_objects:
                 raise ValueError(f'buildings: event {node_id} still drives building-managed scene_object {obj!r}')

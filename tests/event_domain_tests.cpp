@@ -542,23 +542,45 @@ int main(int argc,char** argv){try{
     }
     check(Access::shift(*world)==0,"Fade from white did not restore the character palette shift");
     // Maps are actual declarations used by the corresponding authored effects.
-    Access::scene(*world,4355,4358);
-    Access::action(*world,{{"op","screen_overlay"},{"enabled",true}});check(Access::overlay(*world),"Screen overlay did not enable");
-    Access::action(*world,{{"op","toggle_screen_overlay"}});check(!Access::overlay(*world),"Screen overlay did not toggle off");
-    const auto scenery=resources.json("original_decorations.json").at("objects").at(0).at("name");
-    Access::action(*world,{{"op","scene_object"},{"object",scenery},{"visible",true}});
-    auto visible=world->observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)!=visible.end(),"Named scene object did not become visible");
-    Access::action(*world,{{"op","toggle_scene_object"},{"object",scenery}});
-    visible=world->observe().at("visible_scene_objects");check(std::find(visible.begin(),visible.end(),scenery)==visible.end(),"Named scene object toggle did not hide it");
-    auto before=world->observe();rejects([&]{Access::action(*world,{{"op","scene_object"},{"object","undeclared"},{"visible",true}});});check(world->observe()==before,"Bad scene object changed state");
-    Access::scene(*world,1798,1792);
-    Access::action(*world,{{"op","scene_sequence"},{"enabled",true},{"phase",28}});
-    check(Observation::sequence(*world).at(1).at(2)==0x52,"Scene sequence action did not display the requested phase");
-    before=world->observe();rejects([&]{Access::action(*world,{{"op","scene_sequence"},{"enabled",true},{"phase",31}});});check(world->observe()==before,"Invalid sequence phase changed state");
-    Access::action(*world,{{"op","scene_sequence"},{"enabled",false},{"phase",0}});check(Observation::sequence(*world).empty(),"Disabled sequence retained commands");
-    Access::scene(*world,1800,1792);Access::action(*world,{{"op","falling_effect"}});check(Observation::falling(*world),"Falling action did not start");
-    for(unsigned i=0;i<100&&Observation::falling(*world);++i)world->step();
-    check(!Observation::falling(*world),"Falling action never completed");
+    Access::scene(*world, 4355, 4358);
+    Access::action(*world, { { "op", "screen_overlay" }, { "enabled", true } });
+    check(Access::overlay(*world), "Screen overlay did not enable");
+    Access::action(*world, { { "op", "toggle_screen_overlay" } });
+    check(!Access::overlay(*world), "Screen overlay did not toggle off");
+    std::string scenery;
+    for(const auto& row : resources.json("original_decorations.json").at("objects")) {
+        const auto name = row.at("name").get<std::string>();
+        if(!content.buildingCatalog()->replacesSceneObject(name)) {
+            scenery = name;
+            break;
+        }
+    }
+    check(!scenery.empty(), "No decoration object remains outside building ownership");
+    Access::action(*world, { { "op", "scene_object" }, { "object", scenery }, { "visible", true } });
+    auto visible = world->observe().at("visible_scene_objects");
+    check(std::find(visible.begin(), visible.end(), scenery) != visible.end(),
+          "Named scene object did not become visible");
+    Access::action(*world, { { "op", "scene_object" }, { "object", scenery }, { "visible", false } });
+    visible = world->observe().at("visible_scene_objects");
+    check(std::find(visible.begin(), visible.end(), scenery) == visible.end(), "Named scene object did not hide");
+    auto before = world->observe();
+    rejects(
+        [&] { Access::action(*world, { { "op", "scene_object" }, { "object", "undeclared" }, { "visible", true } }); });
+    check(world->observe() == before, "Bad scene object changed state");
+    Access::scene(*world, 1798, 1792);
+    Access::action(*world, { { "op", "scene_sequence" }, { "enabled", true }, { "phase", 28 } });
+    check(Observation::sequence(*world).at(1).at(2) == 0x52,
+          "Scene sequence action did not display the requested phase");
+    before = world->observe();
+    rejects([&] { Access::action(*world, { { "op", "scene_sequence" }, { "enabled", true }, { "phase", 31 } }); });
+    check(world->observe() == before, "Invalid sequence phase changed state");
+    Access::action(*world, { { "op", "scene_sequence" }, { "enabled", false }, { "phase", 0 } });
+    check(Observation::sequence(*world).empty(), "Disabled sequence retained commands");
+    Access::scene(*world, 1800, 1792);
+    Access::action(*world, { { "op", "falling_effect" } });
+    check(Observation::falling(*world), "Falling action did not start");
+    for(unsigned i = 0; i < 100 && Observation::falling(*world); ++i) world->step();
+    check(!Observation::falling(*world), "Falling action never completed");
     world=tt::test::stableNewGameSession(content);const auto first=resources.json("map_progress.json").at("flags").at(0),second=resources.json("map_progress.json").at("flags").at(1);
     const auto progressCounter = Access::variables(*world).begin().key();
     Access::action(*world,{{"op","set_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});

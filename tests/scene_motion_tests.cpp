@@ -285,15 +285,20 @@ int main(int argc,char** argv){try{
     Access::counter(world, content);
     Access::drawingOrder(content);
     Access::participants(world);
-    const std::string object="map-2308-object-224-136-frame-57";
-    Access::event(world,{{"op","scene_object"},{"object",object},{"visible",true}});
-    check(Access::objects(world).count(object),"Named object did not become visible");
-    const auto shown=Access::objects(world);
-    Access::event(world,{{"op","toggle_scene_object"},{"object",object}});
-    check(!Access::objects(world).count(object),"Named object toggle did not hide it");
-    Access::event(world,{{"op","toggle_scene_object"},{"object",object}});
-    check(Access::objects(world)==shown,"Object toggle changed unrelated visibility");
-    rejects([&]{Access::event(world,{{"op","toggle_scene_object"},{"object","missing"}});});
-    check(Access::objects(world)==shown,"Rejected object identity mutated visibility");
-    std::cout<<"PASS named motion component, world actions and named counters (constructed fixtures)\n";return 0;
-}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
+    const std::string object = "map-1797-object-152-160-frame-58";
+    Access::event(world, { { "op", "scene_object" }, { "object", object }, { "visible", true } });
+    check(Access::objects(world).count(object), "Named object did not become visible");
+    const auto shown = Access::objects(world);
+    Access::event(world, { { "op", "scene_object" }, { "object", object }, { "visible", false } });
+    check(!Access::objects(world).count(object), "Named object did not hide");
+    Access::event(world, { { "op", "scene_object" }, { "object", object }, { "visible", true } });
+    check(Access::objects(world) == shown, "Object visibility changed unrelated entries");
+    rejects([&] { Access::event(world, { { "op", "scene_object" }, { "object", "missing" }, { "visible", true } }); });
+    check(Access::objects(world) == shown, "Rejected object identity mutated visibility");
+    std::cout << "PASS named motion component, world actions and named counters (constructed fixtures)\n";
+    return 0;
+    } catch(const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

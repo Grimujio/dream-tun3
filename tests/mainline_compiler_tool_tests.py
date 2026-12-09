@@ -174,10 +174,14 @@ class MainlineCompilerTests(unittest.TestCase):
         from event_resources import validate_resources
         validate_resources(self.source,self.documents)
         known={row['name'] for row in self.documents['original_decorations.json']['objects']}
-        for event,row in self.rows('toggle_scene_object'):
+        self.assertFalse(self.rows('toggle_scene_object'))
+        self.assertFalse(self.rows('scene_overlay'))
+        rows=self.rows('building_command');self.assertTrue(rows)
+        for event,row in rows:
             node=self.baseline['nodes'][self.key(event,row)]
-            self.assertEqual(node['object'],self.source['resources']['scene_objects'][row['object']])
-            self.assertIn(node['object'],known);self.assertNotIn('value',node)
+            self.assertEqual(node['op'],'building_command')
+            self.assertEqual((node['building'],node['part'],node['action']),
+                             (row['building'],row['part'],row['action']))
         self.assertTrue(set(self.baseline['start']['visible_objects'])<=known)
         self.assertNotIn('scenery_mask',self.baseline['start'])
         for event,row in self.rows('step_actor'):

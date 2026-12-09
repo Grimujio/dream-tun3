@@ -103,23 +103,16 @@ bool WorldSession::executeEventAction(const Json& ins, unsigned value, std::stri
         const bool enabled = op == "toggle_screen_overlay" ? !screenOverlay : ins.at("enabled").get<bool>();
         if(enabled) decorations.requireFrames(mapId, 0x3f, 0x42);
         screenOverlay = enabled;
-    } else if(op == "scene_object" || op == "toggle_scene_object") {
+    } else if(op == "scene_object") {
         const auto name = ins.at("object").get<std::string>();
         if(buildings.catalog().replacesSceneObject(name))
             throw std::runtime_error("Scene object is managed by a building: " + name);
         decorations.object(name);
-        const bool visible =
-            op == "toggle_scene_object" ? !visibleSceneObjects.count(name) : ins.at("visible").get<bool>();
+        const bool visible = ins.at("visible").get<bool>();
         if(visible)
             visibleSceneObjects.insert(name);
         else
             visibleSceneObjects.erase(name);
-    } else if(op == "scene_overlay") {
-        const auto kind = ins.at("kind").get<std::string>();
-        if(kind == "none")
-            overlay.reset();
-        else
-            beginSceneOverlay(overlayKind(kind));
     } else if(op == "scene_sequence") {
         auto candidate = sceneSequence;
         candidate.configure(ins.at("enabled").get<bool>(), ins.at("phase").get<unsigned>());

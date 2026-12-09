@@ -19,7 +19,7 @@ def declared_party_capacity(source):
     return max(1,len(characters)) if isinstance(characters,dict) else 1
 
 
-SIMPLE={'end','jump','wait','dialogue','fade_in','fade_out','fade_white','fade_from_white','flash','restore_health','pan_camera','await_camera','actor_reaction','actor_state','release_actors','field_wave','palette_pulse','toggle_palette_pulse','toggle_screen_overlay','fade_settings','set_formation','remember_formation','restore_formation','scene_sequence','screen_overlay','falling_effect','credits','ending_card','scene_object','toggle_scene_object','scene_overlay','walk_leader'}
+SIMPLE={'end','jump','wait','dialogue','fade_in','fade_out','fade_white','fade_from_white','flash','restore_health','pan_camera','await_camera','actor_reaction','actor_state','release_actors','field_wave','palette_pulse','toggle_palette_pulse','toggle_screen_overlay','fade_settings','set_formation','remember_formation','restore_formation','scene_sequence','screen_overlay','falling_effect','credits','ending_card','scene_object','walk_leader'}
 def shared_operation(row):
     op=row['op']
     return op in SIMPLE or op in {'condition','set_variable','increment_variable','grant_item','reward','treasure','select_party_tactic','choice','scene','release_cast','recruit_character','battle','assemble_formation'} or (op in RESOURCE_OPERATIONS and RESOURCE_OPERATIONS[op][1] in row) or (op=='cast' and 'lifetime' not in row) or (op=='move' and not row.get('follow_formation',False))
@@ -120,17 +120,11 @@ class EventOperations:
             required.add('mode');fields(row,required,optional);mode=row['mode']
             if not isinstance(mode,str) or mode not in ('off','grow','shrink'):raise ValueError('Unknown field wave mode: '+key)
             node['mode']=mode
-        elif op in ('scene_object','toggle_scene_object'):
-            required.add('object')
+        elif op=='scene_object':
+            required|={'object','visible'}
             node['object']=resource_argument(source,'scene_objects',row['object'])
-            if op=='scene_object':
-                required.add('visible')
-                if type(row['visible']) is not bool:raise ValueError('Invalid scene object visibility: '+key)
-                node['visible']=row['visible']
-        elif op=='scene_overlay':
-            required.add('kind')
-            if not isinstance(row['kind'],str) or row['kind'] not in ('none','door','exit'):raise ValueError('Unknown scene overlay kind: '+key)
-            node['kind']=row['kind']
+            if type(row['visible']) is not bool:raise ValueError('Invalid scene object visibility: '+key)
+            node['visible']=row['visible']
         elif op=='scene_sequence':
             required|={'enabled','phase'}
             if type(row['enabled']) is not bool:raise ValueError('Invalid scene sequence switch: '+key)

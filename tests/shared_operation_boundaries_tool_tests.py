@@ -125,7 +125,7 @@ class SharedOperationBoundaries(unittest.TestCase):
                 'world':{'start':{'visible_objects':['object-79']}}}
         validate_resources(source,documents)
         node=self.compile({**self.source('actors'),**source},
-                          {'op':'toggle_scene_object','object':'last'})
+                          {'op':'scene_object','object':'last','visible':True})
         self.assertEqual(node['object'],'object-79');self.assertNotIn('value',node)
         duplicate=copy.deepcopy(definitions);duplicate['objects'].append(copy.deepcopy(duplicate['objects'][0]))
         with self.assertRaisesRegex(ValueError,'Duplicate scene object'):validate_scene_objects(duplicate)
@@ -169,8 +169,6 @@ class SharedOperationBoundaries(unittest.TestCase):
             bad.append({'op': 'fade_settings', 'scope': scope, 'interval': 1})
         for interval in (0, 3, 257, True):
             bad.append({'op': 'fade_settings', 'scope': 'all', 'interval': interval})
-        for kind in (None, True, 0, 'invalid'):
-            bad.append({'op': 'scene_overlay', 'kind': kind})
         for visible in (None, 0, 1, 'yes'):
             bad.append({'op': 'scene_object', 'object': 'missing', 'visible': visible})
         bad.append({'op': 'scene_object', 'object': 'missing', 'visible': True})
