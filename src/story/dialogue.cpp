@@ -21,10 +21,15 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
         const auto& npc=instances.actor(npcActor);
         if(npc.reference.kind!=SceneActorKind::Npc)throw std::runtime_error("Dialogue speaker is not an NPC");
         dialogue.speaker=instances.renderActorId(npcActor);
-        dialogue.previousPose=npc.position.pose;dialogue.previousDirection=npc.position.direction;
-        if(npc.position.direction!=0xfe){
-            const uint8_t facing[4]={4,0,12,8};
-            auto position=npc.position;position.pose=facing[leader().position.direction&3];position.direction=255;
+        dialogue.previousPose = npc.position.pose();
+        dialogue.previousDirection = int(npc.position.heading);
+        {
+            // The speaker turns to face the leader while the dialogue runs.
+            auto position = npc.position;
+            position.facing = oppositeFacing(leader().position.facing);
+            position.frame = 0;
+            position.jump = false;
+            position.heading = ActorFacing::Keep;
             instances.setPosition(npcActor,std::move(position));
         }
     }
@@ -32,8 +37,8 @@ void WorldSession::startDialogue(const Json& profile,bool fromEvent,const std::s
     if(!motion.busy()) {
         if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
             auto pos = instances.actor(*name).position;
-            if((pos.pose & 3u) != 0) {
-                pos.pose = uint8_t(pos.pose & ~3u);
+            if(pos.frame != 0) {
+                pos.frame = 0;
                 instances.setPosition(*name, std::move(pos));
             }
         }
@@ -52,7 +57,8 @@ void WorldSession::dialogueStep(InputActions pressed) {
         flow=Flow::Field;dialogue.resultEvent=event;eventReady=true;
         if(!dialogue.npcActor.empty()){
             auto position=instances.actor(dialogue.npcActor).position;
-            position.pose=uint8_t(dialogue.previousPose);position.direction=uint8_t(dialogue.previousDirection);
+            position.setPose(uint8_t(dialogue.previousPose));
+            position.heading = facingFromIndex(unsigned(dialogue.previousDirection));
             instances.setPosition(dialogue.npcActor,std::move(position));
             if(dialogue.profile.contains("continuation"))continueNpcDialogue();else if(event)pendingEvent=eventEntrance(mapId,unsigned(event));
         }

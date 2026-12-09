@@ -28,8 +28,8 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
             if(!at.is_array()||at.size()!=3)throw std::runtime_error("Invalid staged actor position");
             ScenePosition position;
             position.x=at[0].get<int>();position.y=at[1].get<int>();
-            position.pose=uint8_t(json_checks::bounded(at[2],16));
-            position.direction=uint8_t(json_checks::bounded(row.at("facing"),255));
+            position.setPose(uint8_t(json_checks::bounded(at[2], 16)));
+            position.heading = ActorFacing::Keep;
             position.conversation=row.at("conversation").get<std::string>();
             SceneActor actor{"role/"+role,reference,std::move(position),SceneActorLifetime::Layout,SceneActorSource::Story};
             actor.role=role;
@@ -65,8 +65,8 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
         if(const auto name=actorForScriptRole(role)){
             auto position=instances.actor(*name).position;
             if(op=="set_pose"){
-                position.pose=uint8_t(json_checks::bounded(instruction.at("pose"),16));
-                position.direction=255;
+                position.setPose(uint8_t(json_checks::bounded(instruction.at("pose"), 16)));
+                position.heading = ActorFacing::Keep;
             }else{
                 position.x=instruction.at("x").get<int>();
                 position.y=instruction.at("y").get<int>();
@@ -95,8 +95,8 @@ bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
                 positions.push_back({position.x,position.y});
             }
         if(!positions.empty())beginReaction(reactionKind(instruction.at("effect")),positions);
-    }
-    else if(op=="read_facing")selector=uint8_t(leader().position.pose>>2);
+    } else if(op == "read_facing")
+        selector = uint8_t(unsigned(leader().position.facing));
     else if(op=="restore_party")regroupSceneParty();
     else if(op=="grid_walk_animation"){
         if(!instruction.at("frozen").is_boolean())throw std::runtime_error("Invalid grid walk animation policy");

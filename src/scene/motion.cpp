@@ -5,18 +5,32 @@
 
 namespace tt {
 namespace {
-constexpr int dx[8]={0,0,-1,1,-1,1,-1,1},dy[8]={-1,1,0,0,-1,-1,1,1};
+constexpr int dx[4] = { 0, 0, -1, 1 }, dy[4] = { -1, 1, 0, 0 };
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
 void SceneMotion::velocity(ScenePosition& actor,SceneMotionPath& path){
     const int x=actor.x-path.target.x,y=actor.y-path.target.y;
     if(!x&&!y)return;
-    if(!x){path.major=1;path.vy=y<0?1:-1;actor.direction=y<0?1:0;}
-    else if(!y){path.major=0;path.vx=x<0?1:-1;actor.direction=x<0?3:2;}
-    else if(std::abs(y)<std::abs(x)){
-        path.major=0;path.vx=x<0?1:-1;path.minorRate=std::abs(y)*100/std::abs(x);path.minorSign=y<0?1:-1;actor.direction=x<0?3:2;
-    }else{
-        path.major=1;path.vy=y<0?1:-1;path.minorRate=std::abs(x)*100/std::abs(y);path.minorSign=x<0?1:-1;actor.direction=y<0?1:0;
+    if(!x) {
+        path.major = 1;
+        path.vy = y < 0 ? 1 : -1;
+        actor.heading = y < 0 ? ActorFacing::South : ActorFacing::North;
+    } else if(!y) {
+        path.major = 0;
+        path.vx = x < 0 ? 1 : -1;
+        actor.heading = x < 0 ? ActorFacing::East : ActorFacing::West;
+    } else if(std::abs(y) < std::abs(x)) {
+        path.major = 0;
+        path.vx = x < 0 ? 1 : -1;
+        path.minorRate = std::abs(y) * 100 / std::abs(x);
+        path.minorSign = y < 0 ? 1 : -1;
+        actor.heading = x < 0 ? ActorFacing::East : ActorFacing::West;
+    } else {
+        path.major = 1;
+        path.vy = y < 0 ? 1 : -1;
+        path.minorRate = std::abs(x) * 100 / std::abs(y);
+        path.minorSign = x < 0 ? 1 : -1;
+        actor.heading = y < 0 ? ActorFacing::South : ActorFacing::North;
     }
 }
 void SceneMotion::begin(SceneActors& actors,SceneMotionKind kind,const std::vector<SceneMotionTarget>& targets,
@@ -31,7 +45,9 @@ void SceneMotion::begin(SceneActors& actors,SceneMotionKind kind,const std::vect
     candidate.options=std::move(options);candidate.generation=actors.generation();
     auto preview=actors;std::vector<std::pair<std::string,ScenePosition>> changes;
     for(const auto& target:targets){
-        auto position=actors.actor(target.actor).position;auto final=position;final.pose=target.pose;
+        auto position = actors.actor(target.actor).position;
+        auto final = position;
+        final.setPose(target.pose);
         final.x=target.x;final.y=target.y;
         if(kind==SceneMotionKind::Grid){
             if(target.x < -32768||target.x>32768||target.y < -32768||target.y>32768)throw std::runtime_error("Grid target outside supported coordinates");
@@ -62,8 +78,10 @@ void SceneMotion::step(SceneActors& actors,uint32_t frame){
         for(auto& instance:scene.actors){
             const auto found=candidate.paths.find(instance.name);if(found==candidate.paths.end())continue;
             auto& actor=instance.position;auto& path=found->second;const auto& target=path.target;
-            if(actor.x==target.x&&actor.y==target.y){actor.pose=target.pose;actor.direction=255;}
-            else{
+            if(actor.x == target.x && actor.y == target.y) {
+                actor.setPose(target.pose);
+                actor.heading = ActorFacing::Keep;
+            } else {
                 unsigned steps=speed;if(!steps)steps=(candidate.pixelTicks&1)?0:1;
                 for(unsigned step=0;step<steps;++step){
                     if(path.major==0){
@@ -81,11 +99,15 @@ void SceneMotion::step(SceneActors& actors,uint32_t frame){
             unsigned phase=candidate.pixelTicks>>2;
             if(speed!=4){phase>>=1;if(speed!=2){phase>>=1;if(speed!=1)phase>>=1;}}
             phase&=3;
-            constexpr uint8_t poses[2][8]={{0,4,8,12,8,12,8,12},{4,0,12,8,12,8,12,8}};
             for(auto& actor:scene.actors){
                 if(candidate.options.onlyTargetAnimation&&!candidate.paths.count(actor.name))continue;
-                if(actor.position.direction>=8||candidate.options.disabledAnimation.count(actor.name))continue;
-                actor.position.pose=uint8_t(poses[candidate.options.alternateAnimation.count(actor.name)?1:0][actor.position.direction]+phase);
+                if(actor.position.heading == ActorFacing::Keep || candidate.options.disabledAnimation.count(actor.name))
+                    continue;
+                actor.position.facing = candidate.options.alternateAnimation.count(actor.name)
+                                            ? oppositeFacing(actor.position.heading)
+                                            : actor.position.heading;
+                actor.position.frame = uint8_t(phase);
+                actor.position.jump = false;
             }
             ++candidate.pixelTicks;
         }else{candidate.kind=SceneMotionKind::None;candidate.status=SceneMotionStatus::Completed;}
@@ -97,26 +119,39 @@ void SceneMotion::step(SceneActors& actors,uint32_t frame){
             auto& actor=instance.position;const auto found=candidate.paths.find(instance.name);
             if(found!=candidate.paths.end()){
                 const auto& target=found->second.target;const int x=cell(actor.x),y=cell(actor.y);
-                if(x!=target.x||y!=target.y){actor.direction=x!=target.x?(x>target.x?2:3):(y>target.y?0:1);moving=true;continue;}
-                actor.pose=target.pose;
+                if(x != target.x || y != target.y) {
+                    actor.heading = x != target.x ? (x > target.x ? ActorFacing::West : ActorFacing::East)
+                                                  : (y > target.y ? ActorFacing::North : ActorFacing::South);
+                    moving = true;
+                    continue;
+                }
+                actor.setPose(target.pose);
             }
-            actor.direction=255;
+            actor.heading = ActorFacing::Keep;
         }
         if(moving)candidate.remaining=32;else{candidate.kind=SceneMotionKind::None;candidate.status=SceneMotionStatus::Completed;}
     }
     if(candidate.kind!=SceneMotionKind::Pixel&&!candidate.options.freezeGridAnimation&&(candidate.remaining==32||candidate.remaining==16)){
-        constexpr uint8_t poses[8]={0,4,8,12,8,12,8,12};
         for(auto& instance:scene.actors){
-            if(!candidate.gridParticipants.count(instance.name)||instance.position.direction>7)continue;
-            auto& actor=instance.position;actor.pose=uint8_t(poses[actor.direction]+((candidate.remaining-1)>>4));
-            if((speed==1&&(frame&63)>31)||(speed!=1&&(frame&31)>15))actor.pose+=2;
+            if(!candidate.gridParticipants.count(instance.name) || instance.position.heading == ActorFacing::Keep)
+                continue;
+            auto& actor = instance.position;
+            uint8_t gait = uint8_t((candidate.remaining - 1) >> 4);
+            if((speed == 1 && (frame & 63) > 31) || (speed != 1 && (frame & 31) > 15)) gait = uint8_t(gait + 2);
+            actor.facing = actor.heading;
+            actor.frame = gait;
+            actor.jump = false;
         }
     }
     if(candidate.remaining){
         candidate.lastGridStep=speed;candidate.remaining-=speed;
         for(auto& instance:scene.actors){
-            if(!candidate.gridParticipants.count(instance.name)||instance.position.direction>=8)continue;
-            auto& actor=instance.position;actor.x+=dx[actor.direction]*speed;actor.y+=dy[actor.direction]*speed;
+            if(!candidate.gridParticipants.count(instance.name) || instance.position.heading == ActorFacing::Keep)
+                continue;
+            auto& actor = instance.position;
+            const auto index = unsigned(actor.heading);
+            actor.x += dx[index] * speed;
+            actor.y += dy[index] * speed;
         }
     }
     std::vector<std::pair<std::string,ScenePosition>> changes;

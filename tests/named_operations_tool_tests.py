@@ -58,8 +58,8 @@ class NamedAnimationCompilerTests(unittest.TestCase):
                     for animation in variants:
                         with self.subTest(mainline=mainline, space=space, speed=speed, animation=animation):
                             row = {'name': 'move', 'op': 'move', 'space': space, 'speed': speed,
-                                   'paths': [{'actor': 'hero', 'position': [0, 4, 8]},
-                                             {'actor': 'npc', 'position': [0, 3, 0]}]}
+                                   'paths': [{'actor': 'hero', 'at': [0, 4], 'facing': 'west'},
+                                             {'actor': 'npc', 'at': [0, 3], 'facing': 'north'}]}
                             if animation is not None:
                                 row['animation'] = animation
                             before = copy.deepcopy(row)

@@ -18,11 +18,17 @@ void WorldSession::applyMetadata(const Scene& scene,SceneActors& actors,SceneCam
     auto position=actors.actor(*name).position;
     position.x=int(metadata[6])*256+metadata[7];
     position.y=int(metadata[8])*256+metadata[9];
-    position.direction=metadata[10];position.pose=metadata[11];
+    position.heading = facingFromIndex(metadata[10]);
+    position.setPose(metadata[11]);
     std::vector<std::pair<std::string,ScenePosition>> placements;
     for(const auto& actor:actors.snapshot().actors)if(actor.name==*name||actor.followsParty){
         auto placed=actor.position;
-        placed.x=position.x;placed.y=position.y;placed.direction=position.direction;placed.pose=position.pose;
+        placed.x = position.x;
+        placed.y = position.y;
+        placed.heading = position.heading;
+        placed.facing = position.facing;
+        placed.frame = position.frame;
+        placed.jump = position.jump;
         placements.emplace_back(actor.name,std::move(placed));
     }
     actors.applyPositions(placements);

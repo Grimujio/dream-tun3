@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from character_runtime import normalize_npcs
 from npc_art import compile_npc_art, read_manifest
-from npc_conversations import compile_project_conversations
+from npc_conversations import compile_npc_scenes, compile_project_conversations
 from scene_actions import actor_references
 
 
@@ -117,7 +117,7 @@ class NpcArtTests(unittest.TestCase):
             root = Path(directory)
             (root / 'story').mkdir()
             (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 2, 'groups': {}}), encoding='utf-8')
-            actor = {'name': '高编号', 'graphic': 255, 'position': [0, 0, 0], 'facing': 255,
+            actor = {'name': '高编号', 'graphic': 255, 'at': [0, 0], 'facing': 'north',
                      'conversation': '', 'visible': True, 'layout': 'standard'}
             scenes = {'schema': 2, 'maps': {'1': {'actors': [actor]}}}
             (root / 'story/npc_scenes.json').write_text(json.dumps(scenes, ensure_ascii=False), encoding='utf-8')
@@ -126,14 +126,12 @@ class NpcArtTests(unittest.TestCase):
             documents = {}
             compile_project_conversations(
                 {'npc_dialogues': 'story/npc_dialogues.json', 'npc_scenes': 'story/npc_scenes.json'},
-                authored, [authored], documents, root, {}, None)
+                authored, [authored], documents, root, {}, None,
+                npc_scenes=compile_npc_scenes(root, scenes))
             self.assertEqual(documents['npc_scenes.json']['maps']['1']['actors'][0]['graphic'], 255)
             scenes['maps']['1']['actors'][0]['graphic'] = 256
-            (root / 'story/npc_scenes.json').write_text(json.dumps(scenes, ensure_ascii=False), encoding='utf-8')
             with self.assertRaises(ValueError):
-                compile_project_conversations(
-                    {'npc_dialogues': 'story/npc_dialogues.json', 'npc_scenes': 'story/npc_scenes.json'},
-                    authored, [authored], {}, root, {}, None)
+                compile_npc_scenes(root, scenes)
 
 
 if __name__ == '__main__':

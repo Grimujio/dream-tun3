@@ -26,10 +26,12 @@ int main(int argc,char** argv){try{
     tt::WorldViewOptions options;options.palette=tt::WorldView::palette(scene);
     tt::SceneActors actors(rules.characterCatalog());
     const auto background=view.renderBackground(scene,options);
-    actors.place({"hero",tt::SceneActorReference::character(1),{64,80,0,255,{}}});
+    actors.place({ "hero", tt::SceneActorReference::character(1),
+                   tt::ScenePosition{ 64, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto single=view.render(scene,actors,options);
     check(single.size()==320*224&&single!=background,"First character did not render");
-    actors.place({"guest",tt::SceneActorReference::character(8),{160,80,0,255,{}}});
+    actors.place({ "guest", tt::SceneActorReference::character(8),
+                   tt::ScenePosition{ 160, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto together=view.render(scene,actors,options);
     check(together!=single,"Second character did not render independently");
     auto alone=actors;alone.erase("guest");
@@ -66,7 +68,9 @@ int main(int argc,char** argv){try{
     shopOptions.palette = tt::WorldView::palette(beiping);
     const auto shopBackground = view.renderBackground(beiping, shopOptions);
     tt::SceneActors behind(rules.characterCatalog());
-    behind.place({ "hero", tt::SceneActorReference::character(1), { 160, 351, 0, 255, {} } });
+    behind.place({ "hero",
+                   tt::SceneActorReference::character(1),
+                   { 160, 351, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto occluded = view.render(beiping, behind, shopOptions);
     unsigned foregroundChanges = 0, openChanges = 0;
     for(int y = 0; y < 224; ++y)
@@ -81,7 +85,9 @@ int main(int argc,char** argv){try{
     check(foregroundChanges == 0 && openChanges > 0,
           "Character behind the Youzhou shop roof was not occluded by the foreground band");
     tt::SceneActors front(rules.characterCatalog());
-    front.place({ "hero", tt::SceneActorReference::character(1), { 160, 470, 0, 255, {} } });
+    front.place({ "hero",
+                  tt::SceneActorReference::character(1),
+                  { 160, 470, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto frontPixels = view.render(beiping, front, shopOptions);
     unsigned frontChanges = 0;
     for(size_t index = 0; index < shopBackground.size(); ++index)
@@ -91,7 +97,9 @@ int main(int argc,char** argv){try{
     gateOptions.palette = tt::WorldView::palette(beiping);
     const auto gateBackground = view.renderBackground(beiping, gateOptions);
     tt::SceneActors guard(rules.characterCatalog());
-    guard.place({ "guard", tt::SceneActorReference::character(8), { 224, 95, 0, 255, {} } });
+    guard.place({ "guard",
+                  tt::SceneActorReference::character(8),
+                  { 224, 95, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
     const auto guardPixels = view.render(beiping, guard, gateOptions);
     unsigned guardChanges = 0;
     for(size_t index = 0; index < gateBackground.size(); ++index)

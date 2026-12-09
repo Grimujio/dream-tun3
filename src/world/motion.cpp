@@ -84,7 +84,8 @@ void WorldSession::updateMotion(){
                        ||std::find(scriptedWalk->selectedFollowers.begin(),scriptedWalk->selectedFollowers.end(),
                                    member.reference.id)==scriptedWalk->selectedFollowers.end())continue;
                 }
-                targets.push_back({name,cell(position.x)+dx[direction],cell(position.y)+dy[direction],position.pose});
+                targets.push_back(
+                    { name, cell(position.x) + dx[direction], cell(position.y) + dy[direction], position.pose() });
             }
             std::vector<std::string> walkers;
             for(const auto& target:targets)walkers.push_back(target.actor);

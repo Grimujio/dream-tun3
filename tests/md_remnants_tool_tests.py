@@ -57,7 +57,7 @@ class MdRemnantsToolTests(unittest.TestCase):
 
     def test_a_tightened_baseline_reports_the_offenders(self):
         findings = check_md_remnants.collect()
-        metric = 'cast_facing_255'
+        metric = 'op_select'
         original = check_md_remnants.BASELINES[metric]
         try:
             check_md_remnants.BASELINES[metric] = original - 1

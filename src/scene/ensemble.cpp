@@ -20,7 +20,10 @@ ScenePosition namedActorPosition(const Json& target,ScenePosition current){
         if(!at.is_array()||at.size()!=2)throw std::runtime_error("Actor state position needs two pixel coordinates");
         current.x=coordinate(at[0]);current.y=coordinate(at[1]);
     }
-    if(target.contains("pose")){current.pose=uint8_t(json_checks::bounded(target.at("pose"),16));current.direction=255;}
+    if(target.contains("pose")) {
+        current.setPose(uint8_t(json_checks::bounded(target.at("pose"), 16)));
+        current.heading = ActorFacing::Keep;
+    }
     return current;
 }
 
@@ -91,7 +94,13 @@ SceneCastBackup placeSceneActors(SceneActors& actors,const Json& operations){
         }
         const auto& at=action.at("position");
         if(!at.is_array()||at.size()!=3)throw std::runtime_error("Scene actor needs x, y and pose");
-        SceneActor instance{name,reference,{coordinate(at[0]),coordinate(at[1]),uint8_t(json_checks::bounded(at[2],16)),255,{}},SceneActorLifetime::Transient,SceneActorSource::Story};
+        ScenePosition placement;
+        placement.x = coordinate(at[0]);
+        placement.y = coordinate(at[1]);
+        placement.setPose(uint8_t(json_checks::bounded(at[2], 16)));
+        placement.heading = ActorFacing::Keep;
+        SceneActor instance{ name, reference, std::move(placement), SceneActorLifetime::Transient,
+                             SceneActorSource::Story };
         instance.role=action.contains("role")?action.at("role").get<std::string>():inheritedRole;
         if(action.contains("layout"))instance.layout=action.at("layout").get<std::string>();
         if(action.contains("follows_party")){

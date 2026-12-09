@@ -21,7 +21,10 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     if(direction<0)return;
     const auto actor=leader();
     auto position=actor.position;
-    position.direction=uint8_t(direction);position.pose=uint8_t(direction*4);
+    position.heading = ActorFacing(unsigned(direction));
+    position.facing = position.heading;
+    position.frame = 0;
+    position.jump = false;
     instances.setPosition(actor.name,position);
     const int x=terrainCoordinate(position.x)+dx[direction],y=terrainCoordinate(position.y)+dy[direction];
     const auto tile=terrainCell(x,y);
@@ -43,10 +46,11 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     SceneMotionOptions options;options.speed=walkSpeed;options.freezeGridAnimation=freezeWalkAnimation;
     std::vector<std::string> participants=partyInstances();
     if(std::find(participants.begin(),participants.end(),actor.name)==participants.end())participants.push_back(actor.name);
-    std::vector<SceneMotionTarget> targets{{actor.name,x,y,position.pose}};
+    std::vector<SceneMotionTarget> targets{ { actor.name, x, y, position.pose() } };
     for(const auto& name:participants)if(name!=actor.name){
         const auto& follower=instances.actor(name).position;
-        targets.push_back({name,terrainCoordinate(follower.x)+dx[direction],terrainCoordinate(follower.y)+dy[direction],position.pose});
+        targets.push_back({ name, terrainCoordinate(follower.x) + dx[direction],
+                            terrainCoordinate(follower.y) + dy[direction], position.pose() });
     }
     motion.begin(instances,SceneMotionKind::Grid,targets,std::move(options),std::move(participants));
     if(const auto target = mapTrigger(x, y, MapTriggerKind::Step)) {
@@ -59,7 +63,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
 
 void WorldSession::interact(){
     const auto& player=leader().position;
-    const int direction=player.direction&3;
+    const int direction = unsigned(player.heading) & 3;
     const int x=terrainCoordinate(player.x)+dx[direction],y=terrainCoordinate(player.y)+dy[direction];
     if(const auto target=mapTrigger(x,y,MapTriggerKind::Interact)){
         if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))

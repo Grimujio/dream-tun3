@@ -8,10 +8,22 @@ Json SceneActors::encode() const {
         const auto& position=actor.position;
         const auto visibility=actor.visibility==SceneActorVisibility::Visible?"visible":actor.visibility==SceneActorVisibility::Hidden?"hidden":"blink";
         const char* source=actor.source==SceneActorSource::Party?"party":actor.source==SceneActorSource::Map?"map":"story";
-        actors.push_back({{"name",actor.name},{"role",actor.role},{"layout",actor.layout},{"follows_party",actor.followsParty},{"visibility",visibility},{"source",source},
-            {"reference",{{"kind",actor.reference.kind==SceneActorKind::Character?"character":"npc"},{"id",actor.reference.id}}},
-            {"position",{{"x",position.x},{"y",position.y},{"pose",position.pose},{"direction",position.direction},{"conversation",position.conversation}}},
-            {"lifetime",actor.lifetime==SceneActorLifetime::Layout?"layout":"transient"}});
+        actors.push_back({ { "name", actor.name },
+                           { "role", actor.role },
+                           { "layout", actor.layout },
+                           { "follows_party", actor.followsParty },
+                           { "visibility", visibility },
+                           { "source", source },
+                           { "reference",
+                             { { "kind", actor.reference.kind == SceneActorKind::Character ? "character" : "npc" },
+                               { "id", actor.reference.id } } },
+                           { "position",
+                             { { "x", position.x },
+                               { "y", position.y },
+                               { "pose", position.pose() },
+                               { "direction", facingIndex(position.heading) },
+                               { "conversation", position.conversation } } },
+                           { "lifetime", actor.lifetime == SceneActorLifetime::Layout ? "layout" : "transient" } });
     }
     return {{"format","tunshi.scene-actors"},{"version",3},{"actors",actors}};
 }
@@ -51,7 +63,11 @@ void SceneActors::decode(const Json& document){
         else throw std::runtime_error("Unknown scene actor visibility");
         const auto& position = row.at("position");
         requiredFields(position, { "x", "y", "pose", "direction", "conversation" });
-        actor.position={coordinate(position.at("x")),coordinate(position.at("y")),uint8_t(bounded(position.at("pose"),16)),uint8_t(bounded(position.at("direction"),255)),position.at("conversation").get<std::string>()};
+        actor.position.x = coordinate(position.at("x"));
+        actor.position.y = coordinate(position.at("y"));
+        actor.position.setPose(uint8_t(bounded(position.at("pose"), 16)));
+        actor.position.heading = facingFromIndex(bounded(position.at("direction"), 255));
+        actor.position.conversation = position.at("conversation").get<std::string>();
         candidate.actors.push_back(std::move(actor));
     }
     restore(std::move(candidate));

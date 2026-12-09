@@ -53,7 +53,8 @@ bool WorldSession::tryCampaignTrigger(const std::string& on){
     const auto& player=leader().position;
     int x=player.x/32,y=player.y/32;
     if(on=="interact"){
-        constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};const auto direction=player.direction&3;
+        constexpr int dx[4] = { 0, 0, -1, 1 }, dy[4] = { -1, 1, 0, 0 };
+        const auto direction = unsigned(player.heading) & 3;
         x+=dx[direction];y+=dy[direction];
     }
     auto entry = campaign.trigger(on, mapId, x, y, roster, inventory, &buildings);

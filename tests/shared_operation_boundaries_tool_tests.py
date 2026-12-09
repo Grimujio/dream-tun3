@@ -24,24 +24,24 @@ class SharedOperationBoundaries(unittest.TestCase):
             with self.subTest(row=row),self.assertRaises(ValueError):self.compile(source,row)
     def test_pixel_geometry_preserves_signed_coordinates(self):
         source=self.source('actors')
-        cast=self.compile(source,{'op':'cast','actors':[{'actor':'临时','position':[-32,-64,0]}]})
+        cast=self.compile(source,{'op':'cast','actors':[{'actor':'临时','at':[-32,-64],'facing':'north'}]})
         self.assertEqual(cast['operations'][0]['position'],[-32,-64,0])
-        move=self.compile(source,{'op':'move','space':'pixel','paths':[{'actor':'临时','position':[-4,-32,12]}]})
+        move=self.compile(source,{'op':'move','space':'pixel','paths':[{'actor':'临时','at':[-4,-32],'facing':'east'}]})
         self.assertEqual(move['targets'][0]['position'],[-4,-32,12])
         state=self.compile(source,{'op':'actor_state','actors':[{'actor':'临时','position':[-64,-96]}]})
         self.assertEqual(state['targets'][0]['position'],[-64,-96])
-        grid=self.compile(source,{'op':'move','space':'grid','paths':[{'actor':'临时','position':[-1,-2,0]}]})
+        grid=self.compile(source,{'op':'move','space':'grid','paths':[{'actor':'临时','at':[-1,-2],'facing':'north'}]})
         self.assertEqual(grid['targets'][0]['position'],[-1,-2,0])
-        with self.assertRaises(ValueError):self.compile(source,{'op':'move','space':'grid','paths':[{'actor':'临时','position':[-32769,0,0]}]})
+        with self.assertRaises(ValueError):self.compile(source,{'op':'move','space':'grid','paths':[{'actor':'临时','at':[-32769,0],'facing':'north'}]})
     def test_named_scene_batches_are_not_limited_by_party_capacity(self):
         for table in ('scene_actors','actors'):
             source=self.source(table);names=['crowd-'+str(n) for n in range(40)]
             source[table].update({name:{'npc':'向导'} for name in names})
-            nodes=[self.compile(source,{'op':'cast','actors':[{'actor':name,'position':[0,0,0]} for name in names]})]
+            nodes=[self.compile(source,{'op':'cast','actors':[{'actor':name,'at':[0,0],'facing':'north'} for name in names]})]
             for effect in ('pulse','cycle','drift'):
                 nodes.append(self.compile(source,{'op':'actor_reaction','actors':names,'effect':effect}))
-            nodes.append(self.compile(source,{'op':'actor_state','actors':[{'actor':name,'pose':0} for name in names]}))
-            nodes.append(self.compile(source,{'op':'move','paths':[{'actor':name,'position':[0,0,0]} for name in names]}))
+            nodes.append(self.compile(source,{'op':'actor_state','actors':[{'actor':name,'facing':'north'} for name in names]}))
+            nodes.append(self.compile(source,{'op':'move','paths':[{'actor':name,'at':[0,0],'facing':'north'} for name in names]}))
             nodes.append(self.compile(source,{'op':'release_actors','actors':names}))
             for node in nodes:self.assertEqual(len(node.get('targets',node.get('operations',[]))),40)
     @staticmethod
@@ -67,15 +67,16 @@ class SharedOperationBoundaries(unittest.TestCase):
             bad.append({'op': 'pan_camera', 'position': [0, 0], 'asynchronous': asynchronous})
         for policy in (0,True,None,'replace'):
             bad.append({'op':'pan_camera','position':[0,0],'policy':policy})
-        for edits in ([], [{'actor': 'missing', 'pose': 0}], [{'actor': '临时'}],
-                      [{'actor': '临时', 'pose': 0}] * 2,
-                      [{'actor': '临时', 'pose': 0}] * 9,
-                      [{'actor': '临时', 'position': [0]}],
-                      [{'actor': '临时', 'position': [-1048577, 0]}],
-                      [{'actor': '临时', 'position': [1048577, 0]}],
-                      [{'actor': '临时', 'pose': True}], [{'actor': '临时', 'pose': 17}],
-                      [{'actor': '高号', 'pose': 16}],
-                      [{'actor': '临时', 'pose': 0, 'extra': 1}]):
+        for edits in ([], [{'actor': 'missing', 'facing': 'north'}], [{'actor': '临时'}],
+                      [{'actor': '临时', 'facing': 'north'}] * 2,
+                      [{'actor': '临时', 'facing': 'north'}] * 9,
+                      [{'actor': '临时', 'at': [0]}],
+                      [{'actor': '临时', 'at': [-1048577, 0]}],
+                      [{'actor': '临时', 'at': [1048577, 0]}],
+                      [{'actor': '临时', 'facing': True}], [{'actor': '临时', 'facing': 'nowhere'}],
+                      [{'actor': '临时', 'facing': 'north', 'frame': 4}],
+                      [{'actor': '高号', 'pose': 'special'}],
+                      [{'actor': '临时', 'facing': 'north', 'extra': 1}]):
             bad.append({'op': 'actor_state', 'actors': edits})
         for actors in ([], ['missing'], ['临时', '临时'], ['临时'] * 9):
             bad.append({'op': 'actor_reaction', 'actors': actors, 'effect': 'pulse'})
@@ -108,7 +109,7 @@ class SharedOperationBoundaries(unittest.TestCase):
                 source['npcs']['大图'] = identity
                 source['npc_placements']['高位'] = {'npc': '大图', 'when': False}
                 source[table]['高号'] = {'placement': '高位'}
-                row = {'op': 'actor_state', 'actors': [{'actor': '高号', 'pose': 16}]}
+                row = {'op': 'actor_state', 'actors': [{'actor': '高号', 'pose': 'special'}]}
                 if identity <= 7:
                     self.assertEqual(self.compile(source, row)['targets'][0]['pose'], 16)
                 else:

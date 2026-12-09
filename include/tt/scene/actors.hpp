@@ -7,6 +7,19 @@ enum class SceneActorKind {Character,Npc};
 enum class SceneActorLifetime {Layout,Transient};
 enum class SceneActorVisibility {Visible,Hidden,Blink};
 enum class SceneActorSource {Party,Map,Story};
+// The cardinal facings in walking order; Keep marks an actor without a heading.
+enum class ActorFacing : uint8_t { North = 0, South = 1, West = 2, East = 3, Keep = 4 };
+inline unsigned facingIndex(ActorFacing facing) { return facing == ActorFacing::Keep ? 255 : unsigned(facing); }
+inline ActorFacing facingFromIndex(unsigned value) { return value > 3 ? ActorFacing::Keep : ActorFacing(value); }
+inline ActorFacing oppositeFacing(ActorFacing facing) {
+    switch(facing) {
+    case ActorFacing::North: return ActorFacing::South;
+    case ActorFacing::South: return ActorFacing::North;
+    case ActorFacing::West: return ActorFacing::East;
+    case ActorFacing::East: return ActorFacing::West;
+    default: return ActorFacing::Keep;
+    }
+}
 struct SceneActorReference {
     SceneActorKind kind=SceneActorKind::Character;
     unsigned id=0;
@@ -15,8 +28,23 @@ struct SceneActorReference {
 };
 struct ScenePosition {
     int x=0,y=0;
-    uint8_t pose=0,direction=255;
+    ActorFacing facing = ActorFacing::North; // the sprite facing
+    uint8_t frame = 0;                       // the gait frame inside the facing
+    bool jump = false;                       // the jump pose
+    ActorFacing heading = ActorFacing::Keep; // the movement heading
     std::string conversation;
+    // The compiled sprite frame of the authored facing.
+    uint8_t pose() const { return jump ? 16 : uint8_t(unsigned(facing) * 4 + frame); }
+    // Decode a compiled sprite frame into its facing and gait frame.
+    void setPose(uint8_t value) {
+        if(value >= 16) {
+            jump = true;
+            return;
+        }
+        jump = false;
+        facing = ActorFacing(value / 4);
+        frame = uint8_t(value % 4);
+    }
 };
 struct SceneActor {
     std::string name;

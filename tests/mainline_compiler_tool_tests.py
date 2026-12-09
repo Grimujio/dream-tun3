@@ -25,10 +25,10 @@ class MainlineCompilerTests(unittest.TestCase):
             for row in definition['steps']:
                 if row['op'] not in ('cast','move'):continue
                 for actor in row.get('actors',row.get('paths',[])):
-                    if any(value<0 for value in actor['position'][:2]):
+                    if any(value<0 for value in actor['at']):
                         negatives+=1;node=self.baseline['nodes'][self.key(event,row)]
                         compiled=node.get('actors',node.get('paths',node.get('targets',node.get('operations',[]))))
-                        self.assertIn(actor['position'],[target['position'] for target in compiled])
+                        self.assertIn(actor['at'],[target['position'][:2] for target in compiled])
         self.assertGreater(negatives,0)
     def test_camera_and_formation_actions_have_one_shared_contract(self):
         rows=self.rows('remember_formation');self.assertTrue(rows)
@@ -108,7 +108,7 @@ class MainlineCompilerTests(unittest.TestCase):
         self.source['npcs']['NPC255']=255
         self.source['scene_actors']['高编号']={'npc':'NPC255'}
         self.source['events']['npc255 fixture']={'steps':[
-            {'name':'步骤000','op':'cast','actors':[{'actor':'高编号','position':[0,0,0]}]},
+            {'name':'步骤000','op':'cast','actors':[{'actor':'高编号','at':[0,0],'facing':'north'}]},
             {'name':'步骤001','op':'end'}]}
         graph=self.compile()
         operation=graph['nodes'][self.source['package']+'/npc255 fixture/步骤000']['operations'][0]
@@ -226,8 +226,8 @@ class MainlineCompilerTests(unittest.TestCase):
                 self.source=copy.deepcopy(type(self).source)
                 _,row=self.rows(op)[0]
                 if op=='set_pose':row['pose']=pose
-                elif op=='cast':row['actors'][0]['position'][2]=pose
-                else:row['paths'][0]['position'][2]=pose
+                elif op=='cast':row['actors'][0]['facing']=pose
+                else:row['paths'][0]['facing']=pose
                 with self.subTest(op=op,pose=pose),self.assertRaises(ValueError):self.compile()
 
     def test_role_batches_reject_duplicate_targets_before_publication(self):

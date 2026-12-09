@@ -131,7 +131,9 @@ struct EventFixture {
             else{
                 auto checkpoint=session->checkpoint();
                 auto actors=session->sceneActors();
-                actors.place({"fixture.pacing",SceneActorReference::npc(2),{32,32,0,255,"fixture.pacing"}});
+                actors.place(
+                    { "fixture.pacing", SceneActorReference::npc(2),
+                      ScenePosition{ 32, 32, ActorFacing::North, 0, false, ActorFacing::Keep, "fixture.pacing" } });
                 checkpoint.at("scene")=actors.encode();
                 checkpoint=test::faceLeader(std::move(checkpoint),32,0);
                 session=WorldSession::fromCheckpoint(content,checkpoint);
@@ -232,7 +234,7 @@ struct EventFixture {
         for(const auto& actor:w.sceneActors().snapshot().actors){
             if(actor.source!=SceneActorSource::Party||(!actor.followsParty&&actor.role!=role))continue;
             const auto& at=actor.position;
-            if(at.x!=before.x+32||at.y!=before.y||at.pose!=4||at.direction!=255)
+            if(at.x != before.x + 32 || at.y != before.y || at.pose() != 4 || at.heading != ActorFacing::Keep)
                 throw std::runtime_error("Party regroup lost the staged leader endpoint or facing");
         }
     }
@@ -637,7 +639,7 @@ int main(int argc,char** argv){try{
     for(unsigned i=0;i<100&&Access::moving(*world);++i)world->step(tt::InputActions{});
     check(!Access::moving(*world)&&world->sceneActors().actor("component.cast").position.x==at.x+4,"Named actor move did not complete");
     Access::action(*world,{{"op","actor_state"},{"targets",tt::Json::array({{{"actor","component.cast"},{"pose",8}}})}});
-    check(world->sceneActors().actor("component.cast").position.pose==8,"Actor state action lost its pose");
+    check(world->sceneActors().actor("component.cast").position.pose() == 8, "Actor state action lost its pose");
     Access::action(*world,{{"op","actor_reaction"},{"effect","pulse"},{"targets",tt::Json::array({{{"actor","component.cast"}}})}});
     for(unsigned i=0;i<100&&Access::moving(*world);++i)world->step(tt::InputActions{});
     check(!Access::moving(*world),"Named actor reaction did not finish");

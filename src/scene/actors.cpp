@@ -31,7 +31,8 @@ unsigned SceneActors::renderActorId(const std::string& name) const {
 }
 void SceneActors::validateActor(const SceneActor& value) const {
     label(value.name);label(value.role,true);label(value.layout,true);label(value.position.conversation,true);
-    if(value.position.x < -1048576||value.position.x>1048576||value.position.y < -1048576||value.position.y>1048576||value.position.pose>16)
+    if(value.position.x < -1048576 || value.position.x > 1048576 || value.position.y < -1048576 ||
+       value.position.y > 1048576 || value.position.frame > 3 || value.position.facing == ActorFacing::Keep)
         throw std::runtime_error("Scene actor geometry outside supported range: "+value.name);
     if(value.reference.kind==SceneActorKind::Character)catalog->at(value.reference.id);
     else if(value.reference.kind==SceneActorKind::Npc){

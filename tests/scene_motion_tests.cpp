@@ -13,7 +13,11 @@ template<class F> void rejects(F operation){
     check(rejected,"Invalid named motion policy accepted");
 }
 tt::SceneActor actor(std::string name,int x,int y,uint8_t pose=16){
-    tt::SceneActor result{name,tt::SceneActorReference::npc(1),{x,y,pose,255,""},tt::SceneActorLifetime::Layout};
+    tt::ScenePosition position;
+    position.x = x;
+    position.y = y;
+    position.setPose(pose);
+    tt::SceneActor result{ name, tt::SceneActorReference::npc(1), std::move(position), tt::SceneActorLifetime::Layout };
     result.role=name;return result;
 }
 }
@@ -22,9 +26,11 @@ namespace {
 using namespace tt;
 struct MotionFixture {
     static void stage(WorldSession& world,const char* role,int x,int y){
-        action(world,{{"op","stage_roles"},{"actors",Json::array({{{"actor",role},
-            {"reference",{{"kind","npc"},{"id",1}}},{"position",{x,y,16}},
-            {"facing",255},{"conversation",""}}})}});
+        action(world, { { "op", "stage_roles" },
+                        { "actors", Json::array({ { { "actor", role },
+                                                    { "reference", { { "kind", "npc" }, { "id", 1 } } },
+                                                    { "position", { x, y, 16 } },
+                                                    { "conversation", "" } } }) } });
     }
     static bool moving(const WorldSession& world){
         const auto state=world.observe().at("motion");
@@ -89,7 +95,11 @@ struct MotionFixture {
         check(commands.size()==2&&commands[0][2]==98&&commands[1][2]==99,"Named objects changed overlap precedence");
         SceneActors actors(content.combatCatalog()->characters);
         actors.place(actor("before",0,0));
-        actors.place({"formal",SceneActorReference::character(1),{32,32,4,255,{}}});
+        tt::ScenePosition formal;
+        formal.x = 32;
+        formal.y = 32;
+        formal.setPose(4);
+        actors.place({ "formal", SceneActorReference::character(1), std::move(formal) });
         actors.place(actor("after",64,64));
         const auto backup=placeSceneActors(actors,Json::array({{{"op","place_actor"},{"actor","cast.hero"},
             {"reference",{{"kind","character"},{"id",1}}},{"position",{96,96,8}}}}));
@@ -137,18 +147,22 @@ int main(int argc,char** argv){try{
     tt::SceneMotion motion;tt::SceneMotionOptions options;options.speed=2;options.freezeGridAnimation=true;
     motion.begin(scene,tt::SceneMotionKind::Grid,{{"moving",2,1,12}},options);
     motion.step(scene,1);
-    check(scene.actor("moving").position.x==34&&scene.actor("moving").position.pose==16,"Frozen grid movement changed its pose or position rule");
+    check(scene.actor("moving").position.x == 34 && scene.actor("moving").position.pose() == 16,
+          "Frozen grid movement changed its pose or position rule");
     for(unsigned frame=2;frame<40&&motion.busy();++frame)motion.step(scene,frame);
-    check(!motion.busy()&&scene.actor("moving").position.x==64&&scene.actor("moving").position.pose==12,"Grid movement did not commit final pose");
+    check(!motion.busy() && scene.actor("moving").position.x == 64 && scene.actor("moving").position.pose() == 12,
+          "Grid movement did not commit final pose");
     options={};options.speed=2;options.disabledAnimation.insert("moving");
     motion.begin(scene,tt::SceneMotionKind::Pixel,{{"moving",96,32,8}},options);
     motion.step(scene,1);
-    check(scene.actor("moving").position.x==66&&scene.actor("moving").position.pose==12,"Disabled pixel animation did not preserve pose");
+    check(scene.actor("moving").position.x == 66 && scene.actor("moving").position.pose() == 12,
+          "Disabled pixel animation did not preserve pose");
     for(unsigned frame=2;frame<40&&motion.busy();++frame)motion.step(scene,frame);
-    check(!motion.busy()&&scene.actor("moving").position.pose==8,"Pixel movement did not commit final pose");
+    check(!motion.busy() && scene.actor("moving").position.pose() == 8, "Pixel movement did not commit final pose");
     motion.begin(scene,tt::SceneMotionKind::Pixel,{{"moving",-4,32,8}},options);
     motion.step(scene,1);
-    check(scene.actor("moving").position.x==94&&scene.actor("moving").position.direction==2,"Offscreen exit did not move left");
+    check(scene.actor("moving").position.x == 94 && scene.actor("moving").position.heading == ActorFacing::West,
+          "Offscreen exit did not move left");
     for(unsigned frame=2;frame<60&&motion.busy();++frame)motion.step(scene,frame);
     check(!motion.busy()&&scene.actor("moving").position.x==-4,"Signed offscreen exit did not finish within its pixel distance");
     auto boundary=scene.actor("moving").position;boundary.x=0;scene.setPosition("moving",boundary);
@@ -157,7 +171,7 @@ int main(int argc,char** argv){try{
     check(!motion.busy()&&scene.actor("moving").position.x==-32,"Signed grid exit did not stop at the offscreen cell");
     options={};options.speed=2;options.alternateAnimation.insert("moving");options.onlyTargetAnimation=true;
     motion.begin(scene,tt::SceneMotionKind::Pixel,{{"moving",128,32,12}},options);motion.step(scene,1);
-    check(scene.actor("moving").position.pose==8,"Scoped alternate animation lost its facing rule");
+    check(scene.actor("moving").position.pose() == 8, "Scoped alternate animation lost its facing rule");
     scene.erase("moving");motion.step(scene,2);
     check(!motion.busy()&&motion.snapshot().status==tt::SceneMotionStatus::Cancelled,"Topology change did not cancel stale paths");
     scene.place(actor("moving",32,32));options={};options.speed=2;
@@ -256,7 +270,7 @@ int main(int argc,char** argv){try{
           "Story motion fixture did not own its named actor");
     Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});
     Access::move(world,"grid","hero",2,1,12);Access::tick(world);
-    check(Access::position(world,"hero").pose==16,"World grid policy was not passed to named motion");
+    check(Access::position(world, "hero").pose() == 16, "World grid policy was not passed to named motion");
     Access::finish(world);
     Access::action(world,{{"op","grid_walk_animation"},{"frozen",false}});
     rejects([&]{Access::action(world,{{"op","grid_walk_animation"},{"frozen",1}});});
@@ -268,14 +282,18 @@ int main(int argc,char** argv){try{
         check(Access::disabled(world)==policy,"Rejected pixel policy mutated state");
     }
     Access::move(world,"pixel","hero",96,32,8);Access::tick(world);
-    check(Access::position(world,"hero").pose==12,"World pixel policy was not passed to named motion");Access::finish(world);
+    check(Access::position(world, "hero").pose() == 12, "World pixel policy was not passed to named motion");
+    Access::finish(world);
     Access::stage(world,"later",96,64);Access::move(world,"pixel","later",128,64,8);Access::tick(world);
-    check(Access::position(world,"later").pose==16,"Policy failed for a role placed after declaration");Access::finish(world);
+    check(Access::position(world, "later").pose() == 16, "Policy failed for a role placed after declaration");
+    Access::finish(world);
     Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
     Access::move(world,"pixel","hero",128,32,12);Access::tick(world);
-    check(Access::position(world,"hero").pose==12,"Clearing pixel policy did not resume walking animation");Access::finish(world);
+    check(Access::position(world, "hero").pose() == 12, "Clearing pixel policy did not resume walking animation");
+    Access::finish(world);
     Access::action(world,{{"op","step_actor"},{"actor","hero"},{"direction","south"}});Access::finish(world);
-    check(Access::position(world,"hero").y==64&&Access::position(world,"hero").pose==4,"Named scripted step changed direction or distance");
+    check(Access::position(world, "hero").y == 64 && Access::position(world, "hero").pose() == 4,
+          "Named scripted step changed direction or distance");
     Access::counter(world,content);Access::progress(world,content);Access::drawingOrder(content);Access::participants(world);
     const std::string object="map-2308-object-224-136-frame-57";
     Access::event(world,{{"op","scene_object"},{"object",object},{"visible",true}});

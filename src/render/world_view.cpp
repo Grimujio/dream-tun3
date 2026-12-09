@@ -77,7 +77,7 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         }else{
             file="npcs/"+hex(actor.reference.id)+"/world.json";
         }
-        const auto pose=actor.position.pose;
+        const auto pose = actor.position.pose();
         auto found=characterImages.find(file);
         if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(*resources,file)).first;
         const auto& images=found->second;
