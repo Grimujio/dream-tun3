@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace tt {
@@ -47,6 +48,7 @@ struct BuildingPartDef {
     int offsetY = 0;
     BuildingPartState visibleWhen = BuildingPartState::Closed;
     bool presentationOnly = false;
+    std::string replacesSceneObject;
     std::string overlayKind;
     std::optional<unsigned> soundOpenId;
     std::optional<unsigned> soundCloseId;
@@ -81,12 +83,14 @@ public:
     const BuildingInstanceDef* instance(const std::string& id) const;
     const BuildingPartDef* part(const std::string& buildingId, const std::string& partName) const;
     const BuildingAnchor* anchor(const std::string& buildingId, const std::string& anchorName) const;
+    bool replacesSceneObject(const std::string& name) const { return replacedSceneObjects_.count(name) != 0; }
     std::vector<const BuildingInstanceDef*> forMap(unsigned map, unsigned visual) const;
 
 private:
     std::vector<BuildingInstanceDef> instances_;
     std::unordered_map<std::string, size_t> byId_;
     std::unordered_map<unsigned, std::vector<size_t>> byMap_;
+    std::unordered_set<std::string> replacedSceneObjects_;
 };
 
 } // namespace tt

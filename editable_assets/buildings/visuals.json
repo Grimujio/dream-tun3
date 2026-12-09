@@ -76,7 +76,8 @@
             8
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-0-object-896-1256-frame-73"
         }
       }
     },
@@ -90,7 +91,8 @@
             24
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-0-object-1632-1208-frame-74"
         }
       }
     },
@@ -302,7 +304,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-1792-object-160-192-frame-98"
         },
         "object_99": {
           "render_mode": "scenery_frame",
@@ -312,7 +315,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-1792-object-160-192-frame-99"
         }
       }
     },
@@ -326,7 +330,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-1799-object-152-160-frame-58"
         }
       }
     },
@@ -385,7 +390,8 @@
             8
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-2308-object-224-136-frame-57"
         }
       }
     },
@@ -507,7 +513,8 @@
             16
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3584-object-200-816-frame-59"
         }
       }
     },
@@ -521,7 +528,8 @@
             16
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3584-object-392-368-frame-60"
         }
       }
     },
@@ -535,7 +543,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3584-object-856-704-frame-61"
         }
       }
     },
@@ -549,7 +558,8 @@
             16
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3584-object-1352-368-frame-60"
         }
       }
     },
@@ -563,7 +573,8 @@
             16
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3584-object-1576-816-frame-59"
         }
       }
     },
@@ -577,7 +588,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-3844-object-144-128-frame-62"
         }
       }
     },
@@ -726,7 +738,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5632-object-448-192-frame-67"
         }
       }
     },
@@ -740,7 +753,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-96-480-frame-67"
         }
       }
     },
@@ -754,7 +768,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-224-704-frame-68"
         }
       }
     },
@@ -768,7 +783,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-384-288-frame-71"
         }
       }
     },
@@ -782,7 +798,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-480-384-frame-71"
         }
       }
     },
@@ -796,7 +813,8 @@
             8
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-608-72-frame-72"
         }
       }
     },
@@ -810,7 +828,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-768-288-frame-71"
         }
       }
     },
@@ -824,7 +843,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-864-384-frame-71"
         }
       }
     },
@@ -838,7 +858,8 @@
             8
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5633-object-896-72-frame-72"
         }
       }
     },
@@ -852,7 +873,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5635-object-864-512-frame-68"
         }
       }
     },
@@ -866,7 +888,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-5891-object-160-160-frame-57"
         }
       }
     },
@@ -880,7 +903,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-6146-object-120-160-frame-75"
         }
       }
     },
@@ -1029,7 +1053,8 @@
             24
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-6913-object-224-88-frame-85"
         }
       }
     },
@@ -1079,7 +1104,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-7425-object-144-128-frame-86"
         }
       }
     },
@@ -1093,7 +1119,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-7939-object-128-96-frame-87"
         }
       }
     },
@@ -1107,7 +1134,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-8194-object-128-64-frame-88"
         }
       }
     },
@@ -1121,7 +1149,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-8456-object-160-64-frame-88"
         }
       }
     },
@@ -1306,7 +1335,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10241-object-192-256-frame-89"
         }
       }
     },
@@ -1320,7 +1350,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10242-object-192-96-frame-89"
         }
       }
     },
@@ -1334,7 +1365,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10243-object-128-96-frame-91"
         }
       }
     },
@@ -1348,7 +1380,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10243-object-128-128-frame-92"
         }
       }
     },
@@ -1362,7 +1395,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10244-object-128-128-frame-90"
         }
       }
     },
@@ -1376,7 +1410,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10244-object-128-160-frame-90"
         }
       }
     },
@@ -1390,7 +1425,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10244-object-128-192-frame-90"
         }
       }
     },
@@ -1404,7 +1440,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10244-object-128-224-frame-90"
         }
       }
     },
@@ -1418,7 +1455,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10245-object-192-224-frame-89"
         }
       }
     },
@@ -1432,7 +1470,8 @@
             0
           ],
           "visible_when": "open",
-          "presentation_only": true
+          "presentation_only": true,
+          "replaces_object": "map-10248-object-192-224-frame-89"
         }
       }
     }

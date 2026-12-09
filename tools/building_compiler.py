@@ -277,11 +277,15 @@ def compile_buildings_static(source, files, npc_scenes):
                 raise ValueError(f'{vloc}/parts: missing visual for part {pname!r}')
             pv = vis['parts'][pname]
             fields(pv, ('render_mode',), ('frame', 'offset', 'visible_when', 'overlay', 'sound_open',
-                                          'sound_close', 'presentation_only'))
+                                          'sound_close', 'presentation_only', 'replaces_object'))
             if pv['render_mode'] not in RENDER_MODES:
                 raise ValueError(f'{vloc}/parts/{pname}/render_mode: invalid {pv["render_mode"]!r}')
             if 'presentation_only' in pv and type(pv['presentation_only']) is not bool:
                 raise ValueError(f'{vloc}/parts/{pname}/presentation_only: expected boolean')
+            if 'replaces_object' in pv:
+                if pv['render_mode'] != 'scenery_frame' or pv.get('presentation_only') is not True:
+                    raise ValueError(f'{vloc}/parts/{pname}/replaces_object: requires a presentation-only scenery_frame')
+                name(pv['replaces_object'])
             if pv['render_mode'] == 'scenery_frame':
                 number(pv['frame'], 65535)
                 if not isinstance(pv.get('offset'), list) or len(pv['offset']) != 2:
@@ -528,12 +532,30 @@ def finalize_buildings(source, files, documents, compiled):
     map_progress = documents['map_progress.json']['maps']
     decorations = documents['original_decorations.json']
     audio_sounds = documents.get('original_audio_symbols', {})
+    decoration_names = {row['name'] for row in decorations.get('objects', [])}
+    replaced_scene_objects = set()
+    for inst in compiled['instances']:
+        for part in inst['parts']:
+            replaced = part['visual'].get('replaces_object')
+            if not replaced:
+                continue
+            if replaced not in decoration_names:
+                raise ValueError(
+                    f'buildings: {inst["id"]}.{part["name"]} replaces unknown scene object {replaced!r}')
+            if replaced in replaced_scene_objects:
+                raise ValueError(f'buildings: scene object {replaced!r} is claimed by two building parts')
+            replaced_scene_objects.add(replaced)
 
     # Build sound symbol lookup from world.json symbols if available.
     sound_symbols = {}
     world_path = Path(source) / 'story/chapters/world.json'
     if world_path.is_file():
         world_doc = _read_json(world_path)
+        initial_objects = set(world_doc.get('world', {}).get('start', {}).get('visible_objects', []))
+        still_initial = sorted(initial_objects & replaced_scene_objects)
+        if still_initial:
+            raise ValueError(
+                f'buildings: initial visible scene objects are managed by building parts: {still_initial}')
         sound_symbols = {
             **world_doc.get('symbols', {}).get('sounds', {}),
             **world_doc.get('resources', {}).get('sounds', {}),
@@ -628,6 +650,8 @@ def finalize_buildings(source, files, documents, compiled):
     for node_id, node in nodes.items():
         if node['op'] in ('scene_object', 'toggle_scene_object'):
             obj = node.get('object', '')
+            if obj in replaced_scene_objects:
+                raise ValueError(f'buildings: event {node_id} still drives building-managed scene_object {obj!r}')
             if obj.startswith('map-2868') and obj.endswith('-gate-door'):
                 raise ValueError(f'buildings: event {node_id} still uses legacy scene_object {obj!r}')
 

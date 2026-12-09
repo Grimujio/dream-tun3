@@ -8,16 +8,17 @@
 
 namespace {
 void check(bool condition, const std::string& message) {
-    if(!condition) throw std::runtime_error("building_system_tests: " + message);
+    if(!condition) {
+        std::cerr << "building_system_tests: " << message << '\n';
+        throw std::runtime_error("building_system_tests: " + message);
+    }
 }
 
 template <class Fn> void expectThrows(Fn&& fn, const std::string& message) {
     bool threw = false;
     try {
         fn();
-    } catch(const std::exception&) {
-        threw = true;
-    }
+    } catch(const std::exception&) { threw = true; }
     check(threw, message);
 }
 } // namespace
@@ -30,6 +31,10 @@ int main(int argc, char** argv) {
     const tt::Content content(argv[1]);
     const auto catalog = content.buildingCatalog();
     check(!catalog->empty(), "BuildingCatalog should load compiled buildings.json");
+    check(catalog->replacesSceneObject("map-5633-object-384-288-frame-71"),
+          "presentation scenery must claim its replaced scene object");
+    check(!catalog->replacesSceneObject("map-1797-object-152-160-frame-58"),
+          "unmigrated decoration must stay outside building ownership");
 
     // 1. Catalog lookup: instances, numeric IDs, anchors, overlays.
     const auto* hulao = catalog->instance("gate.hulao");
@@ -43,8 +48,7 @@ int main(int argc, char** argv) {
 
     // 2. State machine, transition consistency, atomic rollback on invalid commands.
     tt::BuildingSystem system(catalog);
-    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Closed,
-          "gate.hulao starts closed");
+    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Closed, "gate.hulao starts closed");
     check(!system.inTransition(), "initial state must not be transitioning");
 
     // Closed state derives blocked attribute (80), no pass-through trigger, and closed gate leaf frame 58.
@@ -93,8 +97,7 @@ int main(int argc, char** argv) {
         }
     }
     check(sawFinished && !system.inTransition(), "transition must finish after 12 ticks");
-    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open,
-          "gate.hulao must become open");
+    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open, "gate.hulao must become open");
 
     attrs.assign(11 * 10, 0);
     triggers.clear();
@@ -140,19 +143,34 @@ int main(int argc, char** argv) {
     expectThrows([&] { restored.restore(tt::Json{ { "gate.missing", { { "main_gate", "open" } } } }); },
                  "unknown building in save must throw");
 
-    // 5. WorldSession integration: transitioning building blocks saving; stable building command persists across save/load.
+    // 5. WorldSession integration: transitioning building blocks saving; stable building command persists across
+    // save/load.
     tt::WorldSession world(content);
     world.newGame();
+    for(const auto& name : world.observe().at("visible_scene_objects"))
+        check(!catalog->replacesSceneObject(name.get<std::string>()),
+              "new game must not expose building-managed scene objects as decorations");
+    expectThrows(
+        [&] {
+            std::string next;
+            world.executeEventAction(tt::Json{ { "op", "scene_object" },
+                                               { "object", "map-5633-object-384-288-frame-71" },
+                                               { "visible", true } },
+                                     0, next);
+        },
+        "scene_object must reject a building-managed decoration");
     // Advance until opening fade finishes or test executeSceneAction directly on stable state.
     for(int i = 0; i < 60 && !world.freeToMove(); ++i) {
         world.step(tt::InputAction::Confirm);
         world.step();
     }
     bool immediate = false;
-    world.executeSceneAction(
-        tt::Json{ { "op", "building_command" }, { "building", "gate.hulao" }, { "part", "main_gate" },
-                  { "action", "open" }, { "await", false } },
-        immediate);
+    world.executeSceneAction(tt::Json{ { "op", "building_command" },
+                                       { "building", "gate.hulao" },
+                                       { "part", "main_gate" },
+                                       { "action", "open" },
+                                       { "await", false } },
+                             immediate);
     check(world.buildingSystem().inTransition(), "WorldSession building_command must start transition");
     check(!world.canSave(), "WorldSession must reject saving during building transition");
     for(int i = 0; i < 12; ++i) world.step();
@@ -160,12 +178,16 @@ int main(int argc, char** argv) {
     check(world.buildingSystem().partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open,
           "WorldSession gate.hulao must be open after transition");
     if(world.canSave()) {
-        const auto cp = world.checkpoint();
+        auto cp = world.checkpoint();
         check(cp.at("field").at("buildings").at("gate.hulao").at("main_gate") == "open",
               "WorldSession checkpoint must contain stable building state");
+        cp["field"]["visible_scene_objects"].push_back("map-5633-object-384-288-frame-71");
         auto reloaded = tt::WorldSession::fromCheckpoint(content, cp);
         check(reloaded->buildingSystem().partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open,
               "WorldSession::fromCheckpoint must restore building state");
+        for(const auto& name : reloaded->observe().at("visible_scene_objects"))
+            check(name != "map-5633-object-384-288-frame-71",
+                  "checkpoint restore must drop building-managed scene objects");
     }
 
     return 0;

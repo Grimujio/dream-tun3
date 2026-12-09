@@ -125,6 +125,7 @@ void WorldSession::newGame() {
     for(const auto& value : start.at("visible_objects")) {
         const auto name = value.get<std::string>();
         decorations.object(name);
+        if(buildings.catalog().replacesSceneObject(name)) continue;
         if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate initial scene object");
     }
     scene = loadScene(mapId, visualId);

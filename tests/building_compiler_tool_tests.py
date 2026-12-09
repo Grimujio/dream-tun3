@@ -193,6 +193,54 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 'on': 'bump', 'target': 'ev/pass', 'number': 1}
             finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
 
+    def test_replaced_scene_object_has_one_building_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prototypes = {
+                'presentation.object': {
+                    'size': [1, 1], 'collision': [], 'anchors': {}, 'npc_slots': {},
+                    'parts': [{
+                        'name': 'object_58', 'kind': 'gate', 'default_state': 'open',
+                        'cells': [[0, 0]], 'closed_attribute': 'open', 'open_attribute': 'open',
+                        'transition_ticks': 0,
+                    }],
+                },
+            }
+            visuals = {'presentation.object': {'parts': {
+                'object_58': {'render_mode': 'scenery_frame', 'frame': 58, 'offset': [0, 0],
+                              'visible_when': 'open', 'presentation_only': True,
+                              'replaces_object': 'object-58'},
+            }}}
+            instances = [{'id': 'presentation.object', 'prototype': 'presentation.object',
+                          'map': 28680, 'origin': [0, 0]}]
+            src, files, npc_scenes, docs = _make_minimal_env(
+                tmp, instances_override=instances, prototypes_override=prototypes,
+                visuals_override=visuals)
+            docs['original_decorations.json']['objects'] = [
+                {'name': 'object-58', 'map': 28680, 'x': 0, 'y': 0, 'frame': 58}]
+            finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
+            self.assertEqual(
+                docs['buildings.json']['instances'][0]['parts'][0]['visual']['replaces_object'], 'object-58')
+
+            docs['original_events.json']['nodes']['ev/legacy'] = {
+                'op': 'scene_object', 'object': 'object-58', 'visible': True}
+            with self.assertRaisesRegex(ValueError, 'building-managed scene_object'):
+                finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
+
+            del docs['original_events.json']['nodes']['ev/legacy']
+            docs['original_decorations.json']['objects'][0]['name'] = 'other-object'
+            with self.assertRaisesRegex(ValueError, 'unknown scene object'):
+                finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
+
+    def test_replaced_scene_object_requires_presentation_scenery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            visuals = {'test.gate': {'parts': {
+                'main_gate': {'render_mode': 'scenery_frame', 'frame': 58, 'offset': [32, 32],
+                              'visible_when': 'closed', 'replaces_object': 'object-58'},
+            }}}
+            src, files, npc_scenes, _ = _make_minimal_env(tmp, visuals_override=visuals)
+            with self.assertRaisesRegex(ValueError, 'presentation-only scenery_frame'):
+                compile_buildings_static(src, files, npc_scenes)
+
     def test_foreground_rect_sets_only_covered_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{

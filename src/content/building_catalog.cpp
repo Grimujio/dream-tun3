@@ -48,8 +48,8 @@ bool BuildingInstanceDef::matchesVisual(unsigned visual) const {
 }
 
 const BuildingPartDef* BuildingInstanceDef::part(const std::string& partName) const {
-    const auto found = std::find_if(parts.begin(), parts.end(),
-                                    [&](const BuildingPartDef& p) { return p.name == partName; });
+    const auto found =
+        std::find_if(parts.begin(), parts.end(), [&](const BuildingPartDef& p) { return p.name == partName; });
     return found == parts.end() ? nullptr : &*found;
 }
 
@@ -77,9 +77,8 @@ BuildingCatalog::BuildingCatalog(const Content& content) {
         inst.height = row.at("size").at(1).get<int>();
         for(const auto& entry : row.at("anchors").items()) {
             const auto& pos = entry.value();
-            inst.anchors.emplace(entry.key(),
-                                 BuildingAnchor{ pos.at(0).get<int>(), pos.at(1).get<int>(),
-                                                 uint8_t(bounded(pos.at(2), 16)) });
+            inst.anchors.emplace(entry.key(), BuildingAnchor{ pos.at(0).get<int>(), pos.at(1).get<int>(),
+                                                              uint8_t(bounded(pos.at(2), 16)) });
         }
         for(const auto& p : row.at("parts")) {
             BuildingPartDef part;
@@ -109,6 +108,9 @@ BuildingCatalog::BuildingCatalog(const Content& content) {
                 part.overlayKind = vis.at("overlay").get<std::string>();
             }
             part.presentationOnly = vis.value("presentation_only", false);
+            part.replacesSceneObject = vis.value("replaces_object", std::string());
+            if(!part.replacesSceneObject.empty() && !replacedSceneObjects_.insert(part.replacesSceneObject).second)
+                throw std::runtime_error("Building part replaces a scene object twice");
             if(vis.contains("sound_open_id")) part.soundOpenId = unsigned(bounded(vis.at("sound_open_id"), 65535));
             if(vis.contains("sound_close_id")) part.soundCloseId = unsigned(bounded(vis.at("sound_close_id"), 65535));
             inst.parts.push_back(std::move(part));
