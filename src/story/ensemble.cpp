@@ -127,7 +127,7 @@ void WorldSession::beginReaction(ReactionKind kind, const std::vector<std::array
     std::vector<std::array<int, 2>> origins;
     for(const auto& position : positions) origins.push_back({ position[0] - camera.x(), position[1] - camera.y() });
     reaction.begin(kind, std::move(origins));
-    eventReady = false;
+    storyRuntime.ready = false;
 }
 
 void WorldSession::releaseNamedActors(const StoryOperation& instruction) {
@@ -191,6 +191,6 @@ void WorldSession::beginNamedMovement(const StoryOperation& instruction) {
                           options, std::move(participants));
     instances = std::move(candidateActors);
     motion = std::move(candidateMotion);
-    eventReady = false;
+    storyRuntime.ready = false;
 }
 } // namespace tt

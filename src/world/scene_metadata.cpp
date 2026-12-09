@@ -12,7 +12,7 @@ void WorldSession::applyMetadata(const Scene& scene,SceneActors& actors,SceneCam
         // An event may intentionally remove the staged leader (for example,
         // when Liu Bei is wounded) before assembling the next cast. Stable
         // free exploration still requires a formal leader.
-        if(!eventRunning)throw std::runtime_error("Scene placement requires a leader");
+        if(!storyRuntime.running) throw std::runtime_error("Scene placement requires a leader");
         nextCamera.reset(x*32,y*32);return;
     }
     auto position=actors.actor(*name).position;

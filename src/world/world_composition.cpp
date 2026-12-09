@@ -12,16 +12,25 @@ std::vector<uint32_t> WorldSession::render(){
     if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(shopPresentation());
     if(battling()){auto frame=combat.runtime().render();return interfaceView.battle(buildBattleHud(combat.runtime(),battleInput.state()),frame);}
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
-    options.characterPaletteShift=characterPaletteShift;options.palette=livePalette;
-    const auto waveLines=fieldWave.displacements(field.definitions.at("field_sine_quarter"));
-    if(fieldWave.active())for(unsigned y=0;y<224;++y)options.wave.push_back(waveLines[y]);
+    options.characterPaletteShift = effects.paletteShift();
+    options.palette = livePalette;
+    const auto waveLines = effects.wave().displacements(field.definitions.at("field_sine_quarter"));
+    if(effects.wave().active())
+        for(unsigned y = 0; y < 224; ++y) options.wave.push_back(waveLines[y]);
     auto pixels=view.renderBackground(scene,options);
-    if(flash.visible()){std::fill(pixels.begin(),pixels.end(),0xffffff);return pixels;}
+    if(effects.flashEffect().visible()) {
+        std::fill(pixels.begin(), pixels.end(), 0xffffff);
+        return pixels;
+    }
     // The sprite colour table: rows 0..63 of the live palette, repeated in the 256..319 window that
     // baked images address by palette bank.
     std::vector<uint32_t> colors(320,0);for(size_t i=0;i<64;++i)colors[i]=colors[256+i]=mdColorToRgb(livePalette[i]);
     auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
-    auto priority=[&](int x,int y){int wx=x+camera.x(),wy=y+camera.y();if(fieldWave.active()&&y>=0&&y<224)wx-=waveLines[size_t(y)];return scene.hasForegroundPixel(wx,wy);};
+    auto priority = [&](int x, int y) {
+        int wx = x + camera.x(), wy = y + camera.y();
+        if(effects.wave().active() && y >= 0 && y < 224) wx -= waveLines[size_t(y)];
+        return scene.hasForegroundPixel(wx, wy);
+    };
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the
     // earlier part covers the later; a part without the over-sprite flag yields to foreground map cells.
     auto drawImage=[&](const SpriteBank& images,const std::vector<SpritePart>& parts,int originX,int originY){
@@ -46,7 +55,7 @@ std::vector<uint32_t> WorldSession::render(){
     for(auto command = buildingScenery.rbegin(); command != buildingScenery.rend(); ++command) drawScenery(*command);
     const auto screen=decorations.screenCommands(uint16_t(frame),screenOverlay);
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
-    const auto sequence=sceneSequence.commands();
+    const auto sequence = effects.sequence().commands();
     for(auto command=sequence.rbegin();command!=sequence.rend();++command)drawScenery(*command);
     const auto treasures=inventory.worldTreasures(mapId);
     const bool hasTreasures=std::any_of(treasures.begin(),treasures.end(),[](const auto& t){return t.hasPosition;});
@@ -82,7 +91,7 @@ std::vector<uint32_t> WorldSession::render(){
     const auto reactionCommands=reaction.commands();
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it)
         drawImage(*reactionImages,reactionImages->frame(std::to_string(unsigned((*it)[2]))).parts,(*it)[0],(*it)[1]);
-    const auto fallingCommands=falling.commands();
+    const auto fallingCommands = effects.fallingEffect().commands();
     for(auto command=fallingCommands.rbegin();command!=fallingCommands.rend();++command)drawScenery(*command);
     if(talking()){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}
         for(int y=0;y<=height;++y)for(int x=0;x<=33;++x){bool edge=x==0||x==33;unsigned tile=(y==0||y==height)?(edge?0:1):(edge?2:3);for(unsigned py=0;py<8;++py)for(unsigned px=0;px<8;++px){unsigned sx=x==33?7-px:px,sy=y==height?7-py:py,value=frameArt.at(tile*32+sy*4+sx/2);value=sx&1?value&15:value>>4;if(value)put((x+3)*8+int(px),(top+y)*8+int(py),colors[2*16+value]);}}
@@ -90,7 +99,7 @@ std::vector<uint32_t> WorldSession::render(){
             for(int y=0;y<16;++y){unsigned bits=rows[size_t(y)];for(int x=0;x<16;++x)put(32+int(i%16)*16+x,(top+1)*8+row*16+y,colors[2*16+((((bits&(1u<<(15-x)))?unsigned(dialogue.ink[i]):9u))&15)]);}
         }
         if(dialogue.choice) {
-            int cx = (frame & 15) > 7 ? 36 : 32, cy = 176 + (choice == StoryChoice::No ? 16 : 0);
+            int cx = (frame & 15) > 7 ? 36 : 32, cy = 176 + (storyRuntime.choice == StoryChoice::No ? 16 : 0);
             if(dialogue.placement & 1) cy -= 144;
             for(unsigned y = 0; y < 16; ++y)
                 for(unsigned x = 0; x < 16; ++x) {

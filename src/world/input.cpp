@@ -33,7 +33,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
         if(const auto target = mapTrigger(x, y, MapTriggerKind::Bump)) {
             if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
                 beginSceneOverlay(overlayKind(Json(*kind)));
-            pendingEvent = *target;
+            storyRuntime.pendingEvent = *target;
         }
         return;
     }
@@ -56,7 +56,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     if(const auto target = mapTrigger(x, y, MapTriggerKind::Step)) {
         if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
             beginSceneOverlay(overlayKind(Json(*kind)));
-        pendingEvent = *target;
+        storyRuntime.pendingEvent = *target;
     }
     if(camera.moving())updateCamera();
 }
@@ -69,7 +69,7 @@ void WorldSession::interact(){
         if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
             beginSceneOverlay(overlayKind(Json(*kind)));
         interactionCell=uint16_t(size_t(y)*scene.width+x);
-        pendingEvent=*target;
+        storyRuntime.pendingEvent = *target;
         return;
     }
     for(const auto& npc:instances.snapshot().actors){

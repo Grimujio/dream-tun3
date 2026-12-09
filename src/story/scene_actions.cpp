@@ -147,7 +147,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
         dispatchBuildingEvents(emitted);
         if(ins.await && buildings.inTransition()) {
             awaitingBuildingTransition = true;
-            eventReady = false;
+            storyRuntime.ready = false;
         }
         break;
     }

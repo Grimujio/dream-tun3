@@ -239,10 +239,10 @@ void WorldSession::restoreField(const Json& value) {
     campaign.restoreWorldProgress(worldProgressValue(value));
     terrain = planTerrain(scene, mapId, visualId, campaign);
     // Presentation is rebuilt from the restored map and story state, never read from the save.
-    node.clear();
-    lastOperation.clear();
+    storyRuntime.reset();
+    effects.reset();
     lastMessage.clear();
-    commands = transitions = lastEvent = 0;
+    transitions = 0;
     currentMusic = MusicId(uint16_t(story.mapMusic(mapId)));
     const auto& tracks = resources.json("assets/audio/manifest.json").at("tracks");
     if(std::none_of(tracks.begin(), tracks.end(),
@@ -251,28 +251,15 @@ void WorldSession::restoreField(const Json& value) {
     walkSpeed = savedCameraSpeed = 2;
     freezeWalkAnimation = false;
     disabledAnimationRoles.clear();
-    fadeMode = fadeStep = 0;
-    fadeMask = 15;
-    fadeRate = 1;
-    flash.reset();
     textInk = 15;
-    choice = StoryChoice::None;
     battleDisplay = 0;
     targetPalette = WorldView::palette(scene);
     livePalette = targetPalette;
-    characterPaletteShift = 0;
     screenOverlay = false;
     overlay.reset();
     field.reset();
     field.load(mapId);
-    fieldWave = OriginalWave{};
-    palettePulse = OriginalPalettePulse{};
-    falling = OriginalFalling{};
-    sceneSequence = OriginalSceneSequence{};
     reaction = SceneReaction{};
-    delay = 0;
-    pendingEvent.reset();
-    eventReady = true;
     interactionCell = 0;
     const auto& player = leader();
     if(player.reference.kind != SceneActorKind::Character || player.reference.id != roster.snapshot().formation[0] ||

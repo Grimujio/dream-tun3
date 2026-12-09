@@ -10,8 +10,8 @@
 
 namespace tt {
 struct EventScenarioObservation {
-    static auto sequence(const WorldSession& world){return world.sceneSequence.commands();}
-    static bool falling(const WorldSession& world){return world.falling.active;}
+    static auto sequence(const WorldSession& world) { return world.effects.sequence().commands(); }
+    static bool falling(const WorldSession& world) { return world.effects.fallingEffect().active; }
     static bool narration(const WorldSession& world){return world.narration.active;}
     static bool credits(const WorldSession& world){return world.credits.active;}
     static bool sharesStory(const WorldSession& a,const WorldSession& b){

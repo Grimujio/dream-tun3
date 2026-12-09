@@ -44,7 +44,7 @@ void WorldSession::startDialogue(const StoryDialogue& profile, bool fromEvent, c
         position.heading = ActorFacing::Keep;
         instances.setPosition(npcActor, std::move(position));
     }
-    if(fromEvent) eventReady = false;
+    if(fromEvent) storyRuntime.ready = false;
     if(!motion.busy()) {
         if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
             auto pos = instances.actor(*name).position;
@@ -62,9 +62,9 @@ void WorldSession::dialogueStep(InputActions pressed) {
     const bool confirm = pressed.has(InputAction::Confirm);
     if(dialogue.choice) {
         if(pressed.has(InputAction::North))
-            choice = StoryChoice::Yes;
+            storyRuntime.choice = StoryChoice::Yes;
         else if(pressed.has(InputAction::South))
-            choice = StoryChoice::No;
+            storyRuntime.choice = StoryChoice::No;
         if(!confirm) return;
         dialogue.choice = false;
         dialogue.closing = true;
@@ -86,7 +86,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
         }
         flow = Flow::Field;
         dialogue.resultEvent = event;
-        eventReady = true;
+        storyRuntime.ready = true;
         if(!dialogue.npcActor.empty()) {
             auto position = instances.actor(dialogue.npcActor).position;
             position.setPose(uint8_t(dialogue.previousPose));
@@ -95,7 +95,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
             if(dialogue.profile->continuation)
                 continueNpcDialogue();
             else if(event)
-                pendingEvent = eventEntrance(mapId, unsigned(event));
+                storyRuntime.pendingEvent = eventEntrance(mapId, unsigned(event));
         }
         return;
     }
@@ -112,7 +112,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
             if(dialogue.token >= int(tokens.size())) {
                 if(segment.endEvent == 78) {
                     dialogue.choice = true;
-                    choice = StoryChoice::None;
+                    storyRuntime.choice = StoryChoice::None;
                     return;
                 }
                 dialogue.closing = true;

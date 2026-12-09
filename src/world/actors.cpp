@@ -9,7 +9,9 @@ SceneActorVisibility WorldSession::visibilityForRole(const std::string& role) co
 }
 const SceneActor& WorldSession::actorForRole(const std::string& role) const {
     const auto name=instances.forRole(SceneActorSource::Party,role);
-    if(!name)throw std::runtime_error("Scene role is unavailable: "+role+" at "+node+" ("+lastOperation+")");
+    if(!name)
+        throw std::runtime_error("Scene role is unavailable: " + role + " at " + storyRuntime.node + " (" +
+                                 storyRuntime.lastOperation + ")");
     return instances.actor(*name);
 }
 std::optional<std::string> WorldSession::actorForScriptRole(const std::string& role) const {

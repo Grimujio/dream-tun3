@@ -30,21 +30,18 @@ std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::strin
 
 void WorldSession::startEvent(const MapEventTarget& target) {
     if(nativeCastBase || !storyActorNames.empty()) clearStoryActors();
-    node = target.node;
-    lastEvent = target.number;
-    commands = 0;
-    eventRunning = eventReady = true;
+    storyRuntime.start(target);
     savedCameraSpeed = uint8_t(camera.speed());
 }
 
 void WorldSession::pollEvent() {
-    if(flow != Flow::Field || !eventRunning || !eventReady || awaitingBuildingTransition ||
+    if(flow != Flow::Field || !storyRuntime.running || !storyRuntime.ready || awaitingBuildingTransition ||
        (scriptedWalk && scriptedWalk->awaitArrival) || motion.busy() || pendingMotion)
         return;
     for(int budget = 0; budget < 256; ++budget) {
-        const auto& ins = story.node(node);
+        const auto& ins = story.node(storyRuntime.node);
         const auto& op = operationOf(ins);
-        lastOperation = storyOperationName(op.op);
+        storyRuntime.lastOperation = storyOperationName(op.op);
         bool immediate = false, handled = false, finished = false, countCommand = true;
         std::string next = op.next;
         std::visit(
@@ -54,15 +51,15 @@ void WorldSession::pollEvent() {
                     switch(op.op) {
                     case StoryOp::End:
                         clearStoryActors();
-                        eventRunning = false;
-                        pendingEvent.reset();
+                        storyRuntime.finish();
                         camera.setSpeed(savedCameraSpeed);
                         walkSpeed = 2;
                         restoreRetainedParty();
                         finished = true;
                         return;
                     case StoryOp::Invalid:
-                    case StoryOp::Unsupported: throw std::runtime_error("Undefined event " + node + ": " + op.reason);
+                    case StoryOp::Unsupported:
+                        throw std::runtime_error("Undefined event " + storyRuntime.node + ": " + op.reason);
                     case StoryOp::Jump:
                     case StoryOp::Label: countCommand = false; break;
                     case StoryOp::BranchFacing: {
@@ -85,7 +82,7 @@ void WorldSession::pollEvent() {
                         next = found->second;
                         break;
                     }
-                    case StoryOp::BranchChoice: next = choice == StoryChoice::No ? op.no : op.yes; break;
+                    case StoryOp::BranchChoice: next = storyRuntime.choice == StoryChoice::No ? op.no : op.yes; break;
                     case StoryOp::Condition:
                         next = campaign.matches(op.when, roster, inventory, &buildings) ? op.yes : op.no;
                         break;
@@ -105,10 +102,10 @@ void WorldSession::pollEvent() {
         if(finished) return;
         if(!handled)
             throw std::runtime_error("Undispatched event action " + std::string(storyOperationName(op.op)) + " in " +
-                                     node);
+                                     storyRuntime.node);
         applySceneParticipants(participantsOf(ins));
-        node = next;
-        if(countCommand) ++commands;
+        storyRuntime.node = std::move(next);
+        if(countCommand) storyRuntime.countCommand();
         if(immediate) continue;
         return;
     }
@@ -126,9 +123,7 @@ bool WorldSession::tryCampaignTrigger(const std::string& on) {
     }
     auto entry = campaign.trigger(on, mapId, x, y, roster, inventory, &buildings);
     if(entry.empty()) return false;
-    node = std::move(entry);
-    commands = 0;
-    eventRunning = eventReady = true;
+    storyRuntime.startNode(std::move(entry));
     savedCameraSpeed = uint8_t(camera.speed());
     return true;
 }

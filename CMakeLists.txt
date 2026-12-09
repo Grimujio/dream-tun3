@@ -242,6 +242,7 @@ add_library(tunshi_game STATIC
   src/world/camera.cpp
   src/world/input.cpp
   src/world/effects.cpp
+  src/world/field_effects.cpp
   src/world/audio.cpp
   src/world/field.cpp
   src/world/wave.cpp
@@ -252,6 +253,7 @@ add_library(tunshi_game STATIC
   src/world/map_progress.cpp
   src/world/terrain.cpp
   src/story/session.cpp
+  src/story/story_runtime.cpp
   src/story/events.cpp
   src/story/scene_actions.cpp
   src/story/event_actions.cpp

@@ -9,7 +9,8 @@ constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
 void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
-    if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptedWalk||camera.busy()||fadeMode||battling())
+    if(nativeCastBase || preparedScene || pendingMotion || motion.busy() || scriptedWalk || camera.busy() ||
+       effects.fading() || battling())
         throw std::runtime_error("Cannot begin leader walking during a scene operation");
     const auto x = int(instruction.x);
     const auto y = int(instruction.y);
@@ -44,10 +45,13 @@ void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
     }
     scriptedWalk=std::move(walk);
     walkSpeed=uint8_t(speed);
-    eventReady=false;camera.setSpeed(walkSpeed);
+    storyRuntime.ready = false;
+    camera.setSpeed(walkSpeed);
 }
 
-void WorldSession::updateCameraPan(){if(camera.advancePan())eventReady=true;}
+void WorldSession::updateCameraPan() {
+    if(camera.advancePan()) storyRuntime.ready = true;
+}
 
 void WorldSession::updateMotion(){
     if(pendingMotion){
@@ -65,8 +69,10 @@ void WorldSession::updateMotion(){
         else if(y>scriptedWalk->targetY)direction=0;
         else if(x<scriptedWalk->targetX)direction=3;
         else if(x>scriptedWalk->targetX)direction=2;
-        if(direction<0){scriptedWalk.reset();eventReady=true;}
-        else{
+        if(direction < 0) {
+            scriptedWalk.reset();
+            storyRuntime.ready = true;
+        } else {
             const int screenX=actor.position.x-camera.x(),screenY=actor.position.y-camera.y();
             const bool canScroll=direction==0?camera.targetCellY()>0:
                 direction==1?camera.targetCellY()<scene.height-7:
@@ -96,6 +102,6 @@ void WorldSession::updateMotion(){
     updateCameraPan();
     if(!motion.busy())return;
     motion.step(instances,frame);
-    if(!motion.busy()&&!scriptedWalk)eventReady=true;
+    if(!motion.busy() && !scriptedWalk) storyRuntime.ready = true;
 }
 }

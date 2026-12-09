@@ -79,29 +79,21 @@ void WorldSession::newGame() {
     interactions.reset();
     battleInput.reset();
     battleDisplay = 0;
-    node.clear();
-    lastOperation.clear();
+    storyRuntime.reset();
+    effects.reset();
     lastMessage.clear();
-    frame = commands = transitions = 0;
-    characterPaletteShift = -7;
+    frame = transitions = 0;
+    effects.setPaletteShift(-7);
     currentMusic.reset();
     lastPlayback.reset();
     audioRequests.clear();
     walkSpeed = savedCameraSpeed = 2;
     camera = SceneCamera{};
-    flash.reset();
     textInk = 15;
     freezeWalkAnimation = false;
     roleVisibility.clear();
     disabledAnimationRoles.clear();
-    delay = 0;
-    pendingEvent.reset();
-    choice = StoryChoice::None;
-    fadeStep = 0;
-    fadeMask = 15;
-    fadeRate = 1;
-    fadeMode = 2;
-    eventRunning = eventReady = false;
+    effects.beginFade(2);
     scriptedWalk.reset();
     inputTracker.reset();
     screenOverlay = false;
@@ -110,10 +102,6 @@ void WorldSession::newGame() {
     inventory.reset();
     lootProgress = {};
     field.reset();
-    fieldWave = {};
-    palettePulse = {};
-    falling = {};
-    sceneSequence = {};
     narration.reset();
     credits.reset();
     flow = Flow::Field;
@@ -150,7 +138,7 @@ void WorldSession::newGame() {
     livePalette.fill(0);
     requestAudio(MusicId(uint16_t(story.mapMusic(mapId))));
     startEvent(eventEntrance(mapId, start.event));
-    eventReady = false;
+    storyRuntime.ready = false;
 }
 void WorldSession::startNextCycle() {
     if(!canStartNextCycle()) { throw std::runtime_error("The next playthrough is unavailable"); }
@@ -219,8 +207,9 @@ MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, uns
     return { destination.width, destination.height, std::move(target), std::move(triggers) };
 }
 bool WorldSession::sceneIsStable() const {
-    return !preparedScene && !reaction.active() && !eventRunning && !camera.busy() && !fadeMode && !scriptedWalk &&
-           !pendingMotion && !motion.busy() && !buildings.inTransition() && !awaitingBuildingTransition;
+    return !preparedScene && !reaction.active() && !storyRuntime.running && !camera.busy() && !effects.fading() &&
+           !scriptedWalk && !pendingMotion && !motion.busy() && !buildings.inTransition() &&
+           !awaitingBuildingTransition;
 }
 
 bool WorldSession::freeToMove() const { return flow == Flow::Field && sceneIsStable(); }
@@ -239,10 +228,10 @@ void WorldSession::beginBattle(BattleSelection selection, BattlePartySource sour
         std::copy_n(rememberedFormation.begin(), seats.size(), seats.begin());
     }
     combat.begin(request, roster, seed, &inventory);
-    palettePulse.enabled = false;
+    effects.setPaletteEnabled(false);
     battleInput.reset();
     flow = Flow::Battle;
-    eventReady = false;
+    storyRuntime.ready = false;
     requestAudio(combat.runtime().state.music);
 }
 void WorldSession::settleBattle(BattleExit exit) {
@@ -260,7 +249,7 @@ void WorldSession::battleStep(const InputFrame& input) {
        combat.runtime().state.kind != 0x43) {
         settleBattle(BattleExit::GameOver);
         flow = Flow::Defeat;
-        eventReady = false;
+        storyRuntime.ready = false;
         return;
     }
     auto nextScene = loadScene(mapId, visualId);
@@ -272,7 +261,7 @@ void WorldSession::battleStep(const InputFrame& input) {
                                                     : battleDefeatNext.value_or(std::string{});
     settleBattle(BattleExit::Field);
     if(branches) {
-        node = std::move(nextNode);
+        storyRuntime.node = std::move(nextNode);
         battleVictoryNext.reset();
         battleDefeatNext.reset();
     }
@@ -283,7 +272,7 @@ void WorldSession::battleStep(const InputFrame& input) {
     overlay.reset();
     camera.resetVerticalOrigin();
     flow = Flow::Field;
-    eventReady = true;
+    storyRuntime.ready = true;
     requestAudio(music);
 }
 void WorldSession::beginPreparedBattle(const BattlePrepared& prepared) {
@@ -312,27 +301,27 @@ void WorldSession::stepFieldPresentation(InputActions held) {
     if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
         const auto& player = instances.actor(*name).position;
         context.player = std::array<int, 2>{ player.x, player.y };
-    } else if(!eventRunning)
+    } else if(!storyRuntime.running)
         throw std::runtime_error("Field has no leader outside an event");
     context.width = unsigned(scene.width);
     context.height = unsigned(scene.height);
     context.walkSpeed = walkSpeed;
     context.held = held;
-    context.eventRunning = eventRunning;
+    context.eventRunning = storyRuntime.running;
     context.terrain = &terrain;
     field.step(context);
-    fieldWave.step(camera.verticalScroll());
-    if(falling.step()) requestAudio(SoundId::Falling);
-    sceneSequence.step();
+    effects.stepWave(camera.verticalScroll());
+    if(effects.stepFalling()) requestAudio(SoundId::Falling);
+    effects.stepSequence();
 }
 
 void WorldSession::stepScene(const InputFrame& input) {
     const auto pressed = input.pressed;
     updateCamera();
     updateEffects();
-    palettePulse.step(uint16_t(frame), targetPalette, livePalette);
+    effects.stepPalette(uint16_t(frame), targetPalette, livePalette);
     if(talking()) dialogueStep(pressed);
-    if(pendingEvent && !eventRunning) startEvent(*pendingEvent);
+    if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     pollEvent();
     if(flow == Flow::Battle || flow == Flow::Interaction) return;
     if(!field.contact && freeToMove()) {
@@ -348,13 +337,13 @@ void WorldSession::stepScene(const InputFrame& input) {
             playerInput(input.held,
                         input.isHeld(InputAction::Cancel) ? TravelMode::AllowConditional : TravelMode::Normal);
     }
-    if(pendingEvent && !eventRunning) startEvent(*pendingEvent);
+    if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     stepFieldPresentation(input.held);
-    if(!eventRunning && field.contact && !motion.busy() && !pendingMotion) {
-        palettePulse.enabled = false;
-        node = story.systemBattleNode();
-        commands = 0;
-        eventRunning = eventReady = true;
+    if(!storyRuntime.running && field.contact && !motion.busy() && !pendingMotion) {
+        effects.setPaletteEnabled(false);
+        storyRuntime.node = story.systemBattleNode();
+        storyRuntime.commands = 0;
+        storyRuntime.running = storyRuntime.ready = true;
         pollEvent();
         if(battling()) field.consumeContact();
     }
@@ -389,14 +378,14 @@ void WorldSession::step(InputActions held) {
             narration.step();
             if(!narration.active) {
                 flow = Flow::Field;
-                eventReady = true;
+                storyRuntime.ready = true;
             }
             break;
         case Flow::Credits:
             credits.step(uint16_t(frame));
             if(!credits.active) {
                 flow = Flow::Field;
-                eventReady = true;
+                storyRuntime.ready = true;
             }
             break;
         case Flow::Ending:
@@ -405,8 +394,8 @@ void WorldSession::step(InputActions held) {
         }
     } catch(const std::exception& failure) {
         throw std::runtime_error("World step, frame " + std::to_string(frame) + ", map " + std::to_string(mapId) + "/" +
-                                 std::to_string(visualId) + ", event " + node + ", operation " + lastOperation + ": " +
-                                 failure.what());
+                                 std::to_string(visualId) + ", event " + storyRuntime.node + ", operation " +
+                                 storyRuntime.lastOperation + ": " + failure.what());
     }
 }
 }

@@ -9,7 +9,7 @@ void WorldSession::beginNarration(unsigned id) {
     narration.begin(definitions.at("messages").at(std::to_string(id)));
     lastMessage = "narration/" + std::to_string(id);
     flow = Flow::Narration;
-    eventReady = false;
+    storyRuntime.ready = false;
 }
 void OriginalNarration::reset(){*this=OriginalNarration{};glyphs.fill(-1);}
 void OriginalNarration::begin(const Json& profile){

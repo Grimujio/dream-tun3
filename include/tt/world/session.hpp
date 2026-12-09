@@ -25,15 +25,17 @@
 #include "tt/render/interface_view.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include "tt/story/campaign.hpp"
+#include "tt/story/story_runtime.hpp"
 #include "tt/content/story_catalog.hpp"
+#include "tt/world/field_effects.hpp"
 
 namespace tt {
 // The roster owns persistent characters. Named scene instances own all active
 // geometry; movement and presentation refer to those instances by name.
-class WorldSession {
+class WorldSession : public FieldInteractionContext {
     enum class Flow { Field, Dialogue, Interaction, Battle, Narration, Credits, Ending, WorldMap, Defeat };
     // The player's answer to a dialogue choice; every branch reads it explicitly.
-    enum class StoryChoice : uint8_t { None, Yes, No };
+    using StoryChoice = StoryRuntime::Choice;
 
 public:
     static constexpr unsigned maximumPlaythrough = 5;
@@ -96,7 +98,7 @@ public:
     }
     bool battling() const { return flow == Flow::Battle; }
     bool viewingWorldMap() const { return flow == Flow::WorldMap; }
-    const std::string& eventNode() const { return node; }
+    const std::string& eventNode() const { return storyRuntime.node; }
     Json observe() const;
     std::vector<uint32_t> render();
     std::vector<PlaybackRequest> drainAudio();
@@ -177,13 +179,11 @@ private:
     OriginalInventory inventory;
     LootProgress lootProgress;
     OriginalField field;
-    OriginalWave fieldWave;
-    OriginalPalettePulse palettePulse;
     OriginalDecorations decorations;
     BuildingSystem buildings;
     bool awaitingBuildingTransition = false;
-    OriginalFalling falling;
-    OriginalSceneSequence sceneSequence;
+    FieldEffects effects;
+    StoryRuntime storyRuntime;
     OriginalNarration narration;
     OriginalCredits credits;
     WorldView view;
@@ -206,28 +206,21 @@ private:
     std::array<uint16_t, 64> targetPalette{}, livePalette{};
     WorldDialogue dialogue;
     unsigned battleDisplay = 0;
-    std::string node, lastOperation;
     uint16_t mapId = 0, visualId = 0, interactionCell = 0;
-    uint32_t frame = 0, commands = 0, gold = 0;
+    uint32_t frame = 0, gold = 0;
     std::set<std::string> visibleSceneObjects;
     // Scene staging controls who is presented; roster membership does not imply visibility.
     std::set<std::string> presentedPartyRoles;
-    unsigned transitions = 0, lastEvent = 0;
+    unsigned transitions = 0;
     std::string lastMessage;
     std::optional<MusicId> currentMusic;
     std::optional<PlaybackRequest> lastPlayback;
-    int characterPaletteShift = 0;
     std::vector<PlaybackRequest> audioRequests;
     uint8_t walkSpeed = 2, savedCameraSpeed = 2;
     uint8_t textInk = 15;
     bool freezeWalkAnimation = false;
     std::map<std::string, SceneActorVisibility> roleVisibility;
     std::set<std::string> disabledAnimationRoles;
-    StoryChoice choice = StoryChoice::None;
-    uint8_t fadeMode = 0, fadeStep = 0, fadeMask = 15, fadeRate = 1;
-    uint16_t delay = 0;
-    std::optional<MapEventTarget> pendingEvent;
-    bool eventRunning = false, eventReady = true;
     struct LeaderWalk {
         int targetX = 0, targetY = 0;
         bool partyFollowers = false;
@@ -241,7 +234,6 @@ private:
     bool screenOverlay = false;
     SceneReaction reaction;
     SceneCamera camera;
-    SceneFlash flash;
     std::optional<SceneOverlay> overlay;
     std::vector<uint8_t> frameArt, choiceArt;
     std::optional<SpriteBank> overlayImages, reactionImages, treasureImages;

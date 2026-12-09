@@ -6,8 +6,8 @@ namespace tt {
 void WorldSession::queueRoleStep(const StoryOperation& instruction) {
     const auto actor = actorForScriptRole(instruction.actor);
     if(!actor)
-        throw std::runtime_error("Scene role is unavailable: " + instruction.actor + " at " + node + " (" +
-                                 lastOperation + ")");
+        throw std::runtime_error("Scene role is unavailable: " + instruction.actor + " at " + storyRuntime.node + " (" +
+                                 storyRuntime.lastOperation + ")");
     const auto& at = instances.actor(*actor).position;
     static const std::array<std::string, 4> names = { "north", "south", "west", "east" };
     const auto found = std::find(names.begin(), names.end(), instruction.direction);
@@ -57,6 +57,6 @@ void WorldSession::queueRoleMovement(const StoryOperation& instruction) {
     for(const auto& role : disabledAnimationRoles)
         if(const auto actor = actorForScriptRole(role)) request.options.disabledAnimation.insert(*actor);
     pendingMotion = std::move(request);
-    eventReady = false;
+    storyRuntime.ready = false;
 }
 } // namespace tt

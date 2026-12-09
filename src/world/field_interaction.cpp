@@ -6,29 +6,29 @@ namespace tt {
 void WorldSession::openFieldMenu(){
     interactions.openMenu();
     flow=Flow::Interaction;
-    palettePulse.suspend();
+    effects.palette().suspend();
 }
 
 void WorldSession::openLoadRecords(){
     interactions.openLoadRecords();
     flow=Flow::Interaction;
-    palettePulse.suspend();
+    effects.palette().suspend();
 }
 
 void WorldSession::openRecords(RecordAction action){
     interactions.openRecords(action);
     flow=Flow::Interaction;
-    palettePulse.suspend();
+    effects.palette().suspend();
 }
 
 void WorldSession::openMerchant(const std::string& shelfId){
     interactions.openShop(shelfId);
     flow=Flow::Interaction;
-    eventReady=false;
+    storyRuntime.ready = false;
 }
 
 void WorldSession::presentReward(const Reward& reward,bool fromBackup,bool collectTreasure){
-    eventReady=false;
+    storyRuntime.ready = false;
     interactions.openTreasure(reward,fromBackup,collectTreasure);
     flow=Flow::Interaction;
 }
@@ -41,10 +41,10 @@ void WorldSession::stepFieldInteraction(const InputFrame& input){
     if(interactions.active())return;
     flow=Flow::Field;
     switch(kind){
-    case WorldInteractionKind::Menu:palettePulse.resume();break;
+    case WorldInteractionKind::Menu: effects.palette().resume(); break;
     case WorldInteractionKind::Shop:
     case WorldInteractionKind::Treasure:
-    case WorldInteractionKind::TacticRecipient:eventReady=true;break;
+    case WorldInteractionKind::TacticRecipient: storyRuntime.ready = true; break;
     case WorldInteractionKind::None:break;
     }
 }

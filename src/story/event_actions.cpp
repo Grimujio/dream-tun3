@@ -22,10 +22,7 @@ Reward rewardOf(const StoryReward& reward) {
 bool WorldSession::executeEventAction(const EventInstruction& instruction, std::string& next) {
     const auto& ins = instruction.operation;
     switch(ins.op) {
-    case StoryOp::Wait:
-        delay = uint16_t(ins.value);
-        eventReady = false;
-        break;
+    case StoryOp::Wait: storyRuntime.wait(ins.value); break;
     case StoryOp::Battle:
         beginBattle(ins.battleKind == StoryBattleKind::MapEncounter ? BattleSelection{MapEncounter{}}
                                                                     : BattleSelection{FormationBattle{ins.battleId}},
@@ -53,14 +50,14 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::Credits:
         credits.begin();
         flow = Flow::Credits;
-        eventReady = false;
+        storyRuntime.ready = false;
         break;
     case StoryOp::EndingCard:
         clearStoryActors();
         restoreRetainedParty();
         credits.beginEnding();
         flow = Flow::Ending;
-        eventReady = false;
+        storyRuntime.ready = false;
         break;
     case StoryOp::Treasure: presentReward(rewardOf(ins.reward), false, true); break;
     case StoryOp::SelectPartyTactic: presentReward(rewardOf(ins.reward), true, false); break;
@@ -76,37 +73,33 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         if(scriptedWalk || (ins.policy == "start" && camera.busy()))
             throw std::runtime_error("Cannot replace an active camera operation");
         camera.panTo(ins.x, ins.y, ins.speed, ins.asynchronous);
-        if(!ins.asynchronous) eventReady = false;
+        if(!ins.asynchronous) storyRuntime.ready = false;
         break;
     }
     case StoryOp::AwaitCamera:
-        if(camera.awaitPan()) eventReady = false;
+        if(camera.awaitPan()) storyRuntime.ready = false;
         break;
     case StoryOp::FadeOut:
-        palettePulse.suspend();
-        fadeMode = 1;
-        fadeStep = 0;
-        eventReady = false;
+        effects.suspendPalette();
+        effects.beginFade(1);
+        storyRuntime.ready = false;
         break;
     case StoryOp::FadeIn:
-        fadeMode = 2;
-        fadeStep = 0;
-        eventReady = false;
+        effects.beginFade(2);
+        storyRuntime.ready = false;
         break;
     case StoryOp::FadeWhite:
-        fadeMode = 3;
-        fadeStep = 0;
-        eventReady = false;
+        effects.beginFade(3);
+        storyRuntime.ready = false;
         break;
     case StoryOp::FadeFromWhite:
-        fadeMode = 4;
-        fadeStep = 0;
-        eventReady = false;
+        effects.beginFade(4);
+        storyRuntime.ready = false;
         break;
-    case StoryOp::Flash: flash.begin(); break;
-    case StoryOp::FieldWave: fieldWave.setMode(ins.mode); break;
-    case StoryOp::PalettePulse: palettePulse.setEnabled(ins.enabled); break;
-    case StoryOp::TogglePalettePulse: palettePulse.toggle(); break;
+    case StoryOp::Flash: effects.beginFlash(); break;
+    case StoryOp::FieldWave: effects.setWaveMode(ins.mode); break;
+    case StoryOp::PalettePulse: effects.setPaletteEnabled(ins.enabled); break;
+    case StoryOp::TogglePalettePulse: effects.togglePalette(); break;
     case StoryOp::ScreenOverlay:
         if(ins.enabled) decorations.requireFrames(mapId, 0x3f, 0x42);
         screenOverlay = ins.enabled;
@@ -126,19 +119,19 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         break;
     }
     case StoryOp::SceneSequence: {
-        auto candidate = sceneSequence;
+        auto candidate = effects.sequence();
         candidate.configure(ins.enabled, ins.phase);
         if(candidate.enabled) decorations.requireFrames(mapId, 0x4c, 0x54);
-        sceneSequence = std::move(candidate);
+        effects.sequence() = std::move(candidate);
         break;
     }
     case StoryOp::FallingEffect:
         decorations.requireFrames(mapId, 0x5d, 0x61);
-        falling.begin(story.fallingEffectDelays());
+        effects.startFalling(story.fallingEffectDelays());
         break;
     case StoryOp::FadeSettings:
-        fadeMask = uint8_t(ins.mask);
-        fadeRate = uint8_t(ins.rate);
+        effects.setFadeMask(uint8_t(ins.mask));
+        effects.setFadeRate(uint8_t(ins.rate));
         break;
     case StoryOp::Music: requestAudio(MusicId(uint16_t(ins.value))); break;
     case StoryOp::Sound: requestAudio(SoundId(uint16_t(ins.value))); break;
@@ -148,8 +141,8 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         const auto destination = ins.map;
         const auto visual = ins.visual;
         if(screenOverlay) decorations.requireFrames(destination, 0x3f, 0x42);
-        if(sceneSequence.enabled) decorations.requireFrames(destination, 0x4c, 0x54);
-        if(falling.active) decorations.requireFrames(destination, 0x5d, 0x61);
+        if(effects.sequence().enabled) decorations.requireFrames(destination, 0x4c, 0x54);
+        if(effects.fallingEffect().active) decorations.requireFrames(destination, 0x5d, 0x61);
         auto candidate = loadScene(destination, visual);
         preparedScene = PreparedScene{ destination, visual, std::move(candidate) };
         break;
