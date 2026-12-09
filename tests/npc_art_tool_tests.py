@@ -117,7 +117,9 @@ class NpcArtTests(unittest.TestCase):
             root = Path(directory)
             (root / 'story').mkdir()
             (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 2, 'groups': {}}), encoding='utf-8')
-            actor = {'name': '高编号', 'graphic': 255, 'at': [0, 0], 'facing': 'north',
+            (root / 'actors').mkdir()
+            (root / 'actors/FF.png').write_bytes(b'')
+            actor = {'name': '高编号', 'appearance': 'npc/FF', 'at': [0, 0], 'facing': 'north',
                      'conversation': '', 'visible': True, 'layout': 'standard'}
             scenes = {'schema': 2, 'maps': {'1': {'actors': [actor]}}}
             (root / 'story/npc_scenes.json').write_text(json.dumps(scenes, ensure_ascii=False), encoding='utf-8')
@@ -129,7 +131,7 @@ class NpcArtTests(unittest.TestCase):
                 authored, [authored], documents, root, {}, None,
                 npc_scenes=compile_npc_scenes(root, scenes))
             self.assertEqual(documents['npc_scenes.json']['maps']['1']['actors'][0]['graphic'], 255)
-            scenes['maps']['1']['actors'][0]['graphic'] = 256
+            scenes['maps']['1']['actors'][0]['appearance'] = 'npc/100'
             with self.assertRaises(ValueError):
                 compile_npc_scenes(root, scenes)
 

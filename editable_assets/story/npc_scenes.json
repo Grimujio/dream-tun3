@@ -8,7 +8,6 @@
       "actors": [
         {
           "name": "npc_0100_448_512",
-          "graphic": 13,
           "at": [
             448,
             512
@@ -25,11 +24,11 @@
               512
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0100_128_320",
-          "graphic": 11,
           "at": [
             128,
             320
@@ -38,11 +37,11 @@
           "conversation": "交谈_那黄巾贼真是作恶_b75dde64e1",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0100_608_64",
-          "graphic": 14,
           "at": [
             608,
             64
@@ -59,11 +58,11 @@
               352
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0100_192_32",
-          "graphic": 16,
           "at": [
             192,
             32
@@ -80,11 +79,11 @@
               192
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_0100_288_128",
-          "graphic": 3,
           "at": [
             288,
             128
@@ -93,11 +92,11 @@
           "conversation": "交谈_张飞黄巾贼呀哼老_25bd87ac15",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/03"
         },
         {
           "name": "西口老者",
-          "graphic": 11,
           "at": [
             96,
             224
@@ -105,11 +104,11 @@
           "facing": "south",
           "conversation": "交谈_讨董西口老者",
           "visible": false,
-          "layout": "standard"
+          "layout": "standard",
+          "appearance": "npc/0B"
         },
         {
           "name": "幽州传令兵",
-          "graphic": 8,
           "at": [
             352,
             64
@@ -117,7 +116,8 @@
           "facing": "south",
           "conversation": "交谈_讨董楼桑传令兵",
           "visible": false,
-          "layout": "standard"
+          "layout": "standard",
+          "appearance": "npc/08"
         }
       ]
     },
@@ -125,7 +125,6 @@
       "actors": [
         {
           "name": "npc_0101_160_160",
-          "graphic": 17,
           "at": [
             160,
             160
@@ -134,7 +133,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -142,7 +142,6 @@
       "actors": [
         {
           "name": "npc_0102_64_160",
-          "graphic": 17,
           "at": [
             64,
             160
@@ -151,7 +150,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -159,7 +159,6 @@
       "actors": [
         {
           "name": "npc_0103_132_160",
-          "graphic": 17,
           "at": [
             132,
             160
@@ -168,11 +167,11 @@
           "conversation": "交谈_客官呀喝了一口这_2a601563f8",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         },
         {
           "name": "npc_0103_160_288",
-          "graphic": 13,
           "at": [
             160,
             288
@@ -181,11 +180,11 @@
           "conversation": "交谈_呢嗝不要吵了喝够_e9ae4dc93a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0103_192_320",
-          "graphic": 11,
           "at": [
             192,
             320
@@ -194,11 +193,11 @@
           "conversation": "交谈_没想到都一把年纪_f1fc85808a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0103_320_224",
-          "graphic": 2,
           "at": [
             320,
             224
@@ -207,7 +206,8 @@
           "conversation": "交谈_关羽黄巾贼哼全是_c968e3ee0a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/02"
         }
       ]
     },
@@ -218,7 +218,6 @@
       "actors": [
         {
           "name": "npc_0105_160_128",
-          "graphic": 14,
           "at": [
             160,
             128
@@ -235,7 +234,8 @@
               160
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -243,7 +243,6 @@
       "actors": [
         {
           "name": "npc_0106_160_96",
-          "graphic": 12,
           "at": [
             160,
             96
@@ -252,7 +251,8 @@
           "conversation": "交谈_刘母咳咳咳咳呢_61efdf3998",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -272,7 +272,6 @@
       "actors": [
         {
           "name": "npc_0300_416_288",
-          "graphic": 31,
           "at": [
             416,
             288
@@ -281,11 +280,11 @@
           "conversation": "交谈_陈登刘大人呀久仰_4e6e0d9912",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1F"
         },
         {
           "name": "npc_0300_64_128",
-          "graphic": 13,
           "at": [
             64,
             128
@@ -302,11 +301,11 @@
               192
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0300_352_480",
-          "graphic": 14,
           "at": [
             352,
             480
@@ -315,11 +314,11 @@
           "conversation": "交谈_你见过曹操大人吗_affabd22ba",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0300_384_128",
-          "graphic": 11,
           "at": [
             384,
             128
@@ -328,11 +327,11 @@
           "conversation": "交谈_呵呵年老了就是不_484839a243",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0300_224_448",
-          "graphic": 13,
           "at": [
             224,
             448
@@ -341,11 +340,11 @@
           "conversation": "交谈_北方的袁术在称帝_2594a2f576",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0300_128_672",
-          "graphic": 16,
           "at": [
             128,
             672
@@ -362,7 +361,8 @@
               704
             ]
           },
-          "role": "场景人物6"
+          "role": "场景人物6",
+          "appearance": "npc/10"
         }
       ]
     },
@@ -370,7 +370,6 @@
       "actors": [
         {
           "name": "npc_0301_224_96",
-          "graphic": 23,
           "at": [
             224,
             96
@@ -379,7 +378,8 @@
           "conversation": "交谈_曹操快至东北的洞_c70cd94d0e",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/17"
         }
       ]
     },
@@ -387,7 +387,6 @@
       "actors": [
         {
           "name": "npc_0302_96_96",
-          "graphic": 14,
           "at": [
             96,
             96
@@ -404,11 +403,11 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0302_192_128",
-          "graphic": 12,
           "at": [
             192,
             128
@@ -417,7 +416,8 @@
           "conversation": "交谈_你们是外地来的吧_dc3dabc744",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -425,7 +425,6 @@
       "actors": [
         {
           "name": "讨董信使",
-          "graphic": 8,
           "at": [
             160,
             128
@@ -433,7 +432,8 @@
           "facing": "south",
           "conversation": "交谈_讨董信使",
           "visible": true,
-          "layout": "standard"
+          "layout": "standard",
+          "appearance": "npc/08"
         }
       ]
     },
@@ -441,7 +441,6 @@
       "actors": [
         {
           "name": "npc_0304_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -450,7 +449,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -458,7 +458,6 @@
       "actors": [
         {
           "name": "npc_0305_64_96",
-          "graphic": 15,
           "at": [
             64,
             96
@@ -475,11 +474,11 @@
               224
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_0305_160_160",
-          "graphic": 13,
           "at": [
             160,
             160
@@ -488,7 +487,8 @@
           "conversation": "交谈_我们家小牛最爱乱_1fabb41c91",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -496,7 +496,6 @@
       "actors": [
         {
           "name": "npc_0306_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -505,7 +504,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -537,7 +537,6 @@
       "actors": [
         {
           "name": "npc_0500_256_384",
-          "graphic": 11,
           "at": [
             256,
             384
@@ -554,11 +553,11 @@
               512
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0500_96_320",
-          "graphic": 13,
           "at": [
             96,
             320
@@ -567,11 +566,11 @@
           "conversation": "交谈_你们知道吗这荆州_41c8f9e5f8",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0500_672_288",
-          "graphic": 14,
           "at": [
             672,
             288
@@ -580,11 +579,11 @@
           "conversation": "交谈_唉若是刘表的身子_a811e14079",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0500_448_128",
-          "graphic": 16,
           "at": [
             448,
             128
@@ -593,11 +592,11 @@
           "conversation": "交谈_华儿大叔就是你了_61e69444e9",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_0500_160_544",
-          "graphic": 12,
           "at": [
             160,
             544
@@ -606,11 +605,11 @@
           "conversation": "交谈_听说隆中出现了一_4be4f5e334",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_0500_288_224",
-          "graphic": 13,
           "at": [
             288,
             224
@@ -627,7 +626,8 @@
               224
             ]
           },
-          "role": "场景人物6"
+          "role": "场景人物6",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -635,7 +635,6 @@
       "actors": [
         {
           "name": "npc_0501_192_128",
-          "graphic": 11,
           "at": [
             192,
             128
@@ -644,7 +643,8 @@
           "conversation": "交谈_你知道妖兽的传说_410e038bc0",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -652,7 +652,6 @@
       "actors": [
         {
           "name": "npc_0502_160_128",
-          "graphic": 15,
           "at": [
             160,
             128
@@ -669,11 +668,11 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_0502_64_160",
-          "graphic": 13,
           "at": [
             64,
             160
@@ -682,7 +681,8 @@
           "conversation": "交谈_听说北方袁绍的二_0d895fbc2d",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -690,7 +690,6 @@
       "actors": [
         {
           "name": "npc_0503_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -699,7 +698,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -707,7 +707,6 @@
       "actors": [
         {
           "name": "npc_0504_160_96",
-          "graphic": 14,
           "at": [
             160,
             96
@@ -716,7 +715,8 @@
           "conversation": "交谈_听说吕布曾被貂蝉_03a3157cd6",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -724,7 +724,6 @@
       "actors": [
         {
           "name": "npc_0505_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -733,7 +732,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -741,7 +741,6 @@
       "actors": [
         {
           "name": "npc_0506_224_96",
-          "graphic": 35,
           "at": [
             224,
             96
@@ -750,11 +749,11 @@
           "conversation": "交谈_刘表那吕布如今攻_b4b31f22fc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/23"
         },
         {
           "name": "npc_0506_160_128",
-          "graphic": 42,
           "at": [
             160,
             128
@@ -763,7 +762,8 @@
           "conversation": "交谈_蔡瑁哼_eb5a0bf03c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/2A"
         }
       ]
     },
@@ -771,7 +771,6 @@
       "actors": [
         {
           "name": "npc_0600_640_352",
-          "graphic": 13,
           "at": [
             640,
             352
@@ -788,11 +787,11 @@
               384
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0600_64_192",
-          "graphic": 11,
           "at": [
             64,
             192
@@ -801,11 +800,11 @@
           "conversation": "交谈_刘备杀了袁绍大人_2e133eb5c8",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0600_736_224",
-          "graphic": 12,
           "at": [
             736,
             224
@@ -822,11 +821,11 @@
               352
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_0600_352_128",
-          "graphic": 14,
           "at": [
             352,
             128
@@ -835,11 +834,11 @@
           "conversation": "交谈_听说关羽落入了曹_b6db5f6028",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0600_768_32",
-          "graphic": 15,
           "at": [
             768,
             32
@@ -848,7 +847,8 @@
           "conversation": "交谈_呀吓了我一大跳我_b60eea2a99",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0F"
         }
       ]
     },
@@ -856,7 +856,6 @@
       "actors": [
         {
           "name": "npc_0601_224_96",
-          "graphic": 33,
           "at": [
             224,
             96
@@ -865,7 +864,8 @@
           "conversation": "交谈_袁绍你们速至白马_297e853592",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/21"
         }
       ]
     },
@@ -873,7 +873,6 @@
       "actors": [
         {
           "name": "npc_0602_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -882,7 +881,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -890,7 +890,6 @@
       "actors": [
         {
           "name": "npc_0603_96_192",
-          "graphic": 13,
           "at": [
             96,
             192
@@ -907,7 +906,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -915,7 +915,6 @@
       "actors": [
         {
           "name": "npc_0604_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -924,11 +923,11 @@
           "conversation": "交谈_来呦本店的烧鸭可_51c17140c1",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         },
         {
           "name": "npc_0604_288_128",
-          "graphic": 11,
           "at": [
             288,
             128
@@ -937,11 +936,11 @@
           "conversation": "交谈_呵啊这一天喝个几_200fba6181",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0604_384_224",
-          "graphic": 13,
           "at": [
             384,
             224
@@ -950,7 +949,8 @@
           "conversation": "交谈_听说关羽为掩护刘_0812304f36",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -958,7 +958,6 @@
       "actors": [
         {
           "name": "npc_0605_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -967,7 +966,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -975,7 +975,6 @@
       "actors": [
         {
           "name": "npc_0606_192_160",
-          "graphic": 16,
           "at": [
             192,
             160
@@ -992,11 +991,11 @@
               160
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_0606_128_96",
-          "graphic": 14,
           "at": [
             128,
             96
@@ -1005,7 +1004,8 @@
           "conversation": "交谈_我们家小花最近攀_6bcd2c59d1",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -1013,7 +1013,6 @@
       "actors": [
         {
           "name": "npc_0607_160_96",
-          "graphic": 12,
           "at": [
             160,
             96
@@ -1022,7 +1021,8 @@
           "conversation": "交谈_西方的白马关是与_885fa0e6fa",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -1030,7 +1030,6 @@
       "actors": [
         {
           "name": "npc_0700_160_192",
-          "graphic": 8,
           "at": [
             160,
             192
@@ -1039,7 +1038,8 @@
           "conversation": "交谈_这里是袁绍的领土_970a4e2fde",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/08"
         }
       ]
     },
@@ -1047,7 +1047,6 @@
       "actors": [
         {
           "name": "npc_0701_160_192",
-          "graphic": 29,
           "at": [
             160,
             192
@@ -1056,7 +1055,8 @@
           "conversation": "交谈_郭图来者何人这里_8e5ce94e0f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1D"
         }
       ]
     },
@@ -1064,7 +1064,6 @@
       "actors": [
         {
           "name": "npc_0702_160_192",
-          "graphic": 8,
           "at": [
             160,
             192
@@ -1073,7 +1072,8 @@
           "conversation": "交谈_士兵你们是谁快点_a286074ac9",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/08"
         }
       ]
     },
@@ -1081,7 +1081,6 @@
       "actors": [
         {
           "name": "npc_0703_160_192",
-          "graphic": 29,
           "at": [
             160,
             192
@@ -1090,7 +1089,8 @@
           "conversation": "交谈_张济何等小辈又想_d61cc8f73c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1D"
         }
       ]
     },
@@ -1098,7 +1098,6 @@
       "actors": [
         {
           "name": "npc_0704_160_192",
-          "graphic": 29,
           "at": [
             160,
             192
@@ -1107,7 +1106,8 @@
           "conversation": "交谈_郭汜哈哈哈你们是_7c40074b71",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1D"
         }
       ]
     },
@@ -1118,7 +1118,6 @@
       "actors": [
         {
           "name": "npc_0706_160_40",
-          "graphic": 7,
           "at": [
             160,
             40
@@ -1127,11 +1126,11 @@
           "conversation": "",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/07"
         },
         {
           "name": "npc_0706_96_32",
-          "graphic": 8,
           "at": [
             96,
             32
@@ -1140,11 +1139,11 @@
           "conversation": "交谈_关羽黄巾贼哼全是_89eacd04fc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/08"
         },
         {
           "name": "npc_0706_224_32",
-          "graphic": 8,
           "at": [
             224,
             32
@@ -1153,7 +1152,8 @@
           "conversation": "交谈_关羽黄巾贼哼全是_89eacd04fc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/08"
         }
       ]
     },
@@ -1167,7 +1167,6 @@
       "actors": [
         {
           "name": "npc_0800_96_128",
-          "graphic": 13,
           "at": [
             96,
             128
@@ -1176,11 +1175,11 @@
           "conversation": "交谈_这里是夷陵村_653b935e3a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0800_512_160",
-          "graphic": 13,
           "at": [
             512,
             160
@@ -1197,11 +1196,11 @@
               224
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0800_352_256",
-          "graphic": 15,
           "at": [
             352,
             256
@@ -1218,11 +1217,11 @@
               384
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_0800_320_416",
-          "graphic": 14,
           "at": [
             320,
             416
@@ -1231,11 +1230,11 @@
           "conversation": "交谈_最近西方洞窟中来_7242c5f3bd",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_0800_672_416",
-          "graphic": 11,
           "at": [
             672,
             416
@@ -1244,7 +1243,8 @@
           "conversation": "交谈_呜小花小顺子呜我_2c365ddc07",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -1252,7 +1252,6 @@
       "actors": [
         {
           "name": "npc_0801_96_128",
-          "graphic": 17,
           "at": [
             96,
             128
@@ -1261,7 +1260,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1269,7 +1269,6 @@
       "actors": [
         {
           "name": "npc_0802_128_160",
-          "graphic": 11,
           "at": [
             128,
             160
@@ -1278,7 +1277,8 @@
           "conversation": "交谈_村长是外地来的客_ecea8fc723",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -1286,7 +1286,6 @@
       "actors": [
         {
           "name": "npc_0803_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -1295,7 +1294,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1303,7 +1303,6 @@
       "actors": [
         {
           "name": "npc_0804_32_128",
-          "graphic": 13,
           "at": [
             32,
             128
@@ -1320,7 +1319,8 @@
               224
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -1328,7 +1328,6 @@
       "actors": [
         {
           "name": "npc_0805_160_128",
-          "graphic": 12,
           "at": [
             160,
             128
@@ -1337,7 +1336,8 @@
           "conversation": "交谈_哎这里是曹操的境_0235c3b0c5",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -1360,7 +1360,6 @@
       "actors": [
         {
           "name": "npc_0A00_400_384",
-          "graphic": 13,
           "at": [
             400,
             384
@@ -1369,11 +1368,11 @@
           "conversation": "交谈_诸葛均这里的人都_cf75c426ef",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0A00_416_384",
-          "graphic": 13,
           "at": [
             416,
             384
@@ -1382,7 +1381,8 @@
           "conversation": "交谈_诸葛均这里的人都_cf75c426ef",
           "visible": false,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -1390,7 +1390,6 @@
       "actors": [
         {
           "name": "npc_0A01_128_160",
-          "graphic": 4,
           "at": [
             128,
             160
@@ -1399,7 +1398,8 @@
           "conversation": "交谈_孔明北方迷幻穴中_adc7dce439",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/04"
         }
       ]
     },
@@ -1410,7 +1410,6 @@
       "actors": [
         {
           "name": "npc_0B00_288_416",
-          "graphic": 16,
           "at": [
             288,
             416
@@ -1427,11 +1426,11 @@
               512
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_0B00_160_384",
-          "graphic": 13,
           "at": [
             160,
             384
@@ -1440,11 +1439,11 @@
           "conversation": "交谈_笨牛吕布一占领了_eb67ddbbf8",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0B00_640_288",
-          "graphic": 11,
           "at": [
             640,
             288
@@ -1453,11 +1452,11 @@
           "conversation": "交谈_唉这荆州实在是个_c6c35d9509",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0B00_256_224",
-          "graphic": 12,
           "at": [
             256,
             224
@@ -1474,11 +1473,11 @@
               320
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_0B00_672_512",
-          "graphic": 14,
           "at": [
             672,
             512
@@ -1487,7 +1486,8 @@
           "conversation": "交谈_在江夏城的刘琦因_84767cf6b5",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -1498,7 +1498,6 @@
       "actors": [
         {
           "name": "npc_0B02_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -1507,7 +1506,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1515,7 +1515,6 @@
       "actors": [
         {
           "name": "npc_0B03_96_128",
-          "graphic": 17,
           "at": [
             96,
             128
@@ -1524,7 +1523,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1532,7 +1532,6 @@
       "actors": [
         {
           "name": "npc_0B04_96_128",
-          "graphic": 14,
           "at": [
             96,
             128
@@ -1549,7 +1548,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -1557,7 +1557,6 @@
       "actors": [
         {
           "name": "npc_0B05_64_160",
-          "graphic": 14,
           "at": [
             64,
             160
@@ -1566,7 +1565,8 @@
           "conversation": "交谈_娘一直告诉我如果_b997a01d39",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -1574,7 +1574,6 @@
       "actors": [
         {
           "name": "npc_0B06_160_96",
-          "graphic": 13,
           "at": [
             160,
             96
@@ -1583,7 +1582,8 @@
           "conversation": "交谈_听住在冀州城的朋_388f77570f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -1591,7 +1591,6 @@
       "actors": [
         {
           "name": "npc_0C00_416_480",
-          "graphic": 12,
           "at": [
             416,
             480
@@ -1600,11 +1599,11 @@
           "conversation": "交谈_这里是居阳村_bc40c9b1de",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_0C00_224_224",
-          "graphic": 13,
           "at": [
             224,
             224
@@ -1621,11 +1620,11 @@
               320
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_0C00_416_64",
-          "graphic": 11,
           "at": [
             416,
             64
@@ -1634,11 +1633,11 @@
           "conversation": "交谈_你听过孔明这个人_e3361dede0",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_0C00_416_288",
-          "graphic": 15,
           "at": [
             416,
             288
@@ -1655,11 +1654,11 @@
               352
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_0C00_64_480",
-          "graphic": 14,
           "at": [
             64,
             480
@@ -1676,7 +1675,8 @@
               512
             ]
           },
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -1684,7 +1684,6 @@
       "actors": [
         {
           "name": "npc_0C01_192_160",
-          "graphic": 12,
           "at": [
             192,
             160
@@ -1693,7 +1692,8 @@
           "conversation": "交谈_犯了风湿已久只要_0d21092af7",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -1701,7 +1701,6 @@
       "actors": [
         {
           "name": "npc_0C02_96_96",
-          "graphic": 34,
           "at": [
             96,
             96
@@ -1710,7 +1709,8 @@
           "conversation": "交谈_司马徽自从认识了_e8797a1254",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/22"
         }
       ]
     },
@@ -1718,7 +1718,6 @@
       "actors": [
         {
           "name": "npc_0C03_96_128",
-          "graphic": 13,
           "at": [
             96,
             128
@@ -1735,7 +1734,8 @@
               128
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -1743,7 +1743,6 @@
       "actors": [
         {
           "name": "npc_0C04_128_128",
-          "graphic": 17,
           "at": [
             128,
             128
@@ -1752,7 +1751,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1760,7 +1760,6 @@
       "actors": [
         {
           "name": "npc_0C05_100_96",
-          "graphic": 17,
           "at": [
             100,
             96
@@ -1769,7 +1768,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -1864,7 +1864,6 @@
       "actors": [
         {
           "name": "npc_1200_160_512",
-          "graphic": 13,
           "at": [
             160,
             512
@@ -1881,11 +1880,11 @@
               544
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1200_544_448",
-          "graphic": 12,
           "at": [
             544,
             448
@@ -1894,11 +1893,11 @@
           "conversation": "交谈_喔听说那个刘备来_dc2a1f3ba1",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_1200_672_480",
-          "graphic": 13,
           "at": [
             672,
             480
@@ -1907,11 +1906,11 @@
           "conversation": "交谈_曹操就要举兵进犯_65532ce283",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1200_192_128",
-          "graphic": 15,
           "at": [
             192,
             128
@@ -1928,11 +1927,11 @@
               224
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_1200_608_320",
-          "graphic": 14,
           "at": [
             608,
             320
@@ -1949,11 +1948,11 @@
               320
             ]
           },
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1200_320_288",
-          "graphic": 11,
           "at": [
             320,
             288
@@ -1962,7 +1961,8 @@
           "conversation": "交谈_那荆州的刘大人与_e3eb7ac01e",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物6"
+          "role": "场景人物6",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -1970,7 +1970,6 @@
       "actors": [
         {
           "name": "npc_1201_224_96",
-          "graphic": 24,
           "at": [
             224,
             96
@@ -1979,11 +1978,11 @@
           "conversation": "交谈_孙权刘备呀造船之_4746d6959f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/18"
         },
         {
           "name": "npc_1201_288_128",
-          "graphic": 25,
           "at": [
             288,
             128
@@ -1992,7 +1991,8 @@
           "conversation": "交谈_周瑜孔明呀就麻烦_7595be70dc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/19"
         }
       ]
     },
@@ -2000,7 +2000,6 @@
       "actors": [
         {
           "name": "npc_1202_128_128",
-          "graphic": 17,
           "at": [
             128,
             128
@@ -2009,7 +2008,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2020,7 +2020,6 @@
       "actors": [
         {
           "name": "npc_1204_160_128",
-          "graphic": 31,
           "at": [
             160,
             128
@@ -2029,7 +2028,8 @@
           "conversation": "交谈_鲁肃刘大人很抱歉_360b84776a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1F"
         }
       ]
     },
@@ -2037,7 +2037,6 @@
       "actors": [
         {
           "name": "npc_1205_96_128",
-          "graphic": 12,
           "at": [
             96,
             128
@@ -2054,7 +2053,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -2062,7 +2062,6 @@
       "actors": [
         {
           "name": "npc_1206_192_128",
-          "graphic": 13,
           "at": [
             192,
             128
@@ -2071,7 +2070,8 @@
           "conversation": "交谈_周瑜是孙大人最得_409ee61455",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2079,7 +2079,6 @@
       "actors": [
         {
           "name": "npc_1207_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2088,7 +2087,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "actors": [
         {
           "name": "npc_1300_96_288",
-          "graphic": 14,
           "at": [
             96,
             288
@@ -2105,11 +2104,11 @@
           "conversation": "交谈_这里是长沙城_e0a895fc13",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1300_288_64",
-          "graphic": 13,
           "at": [
             288,
             64
@@ -2126,11 +2125,11 @@
               160
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1300_576_32",
-          "graphic": 15,
           "at": [
             576,
             32
@@ -2139,11 +2138,11 @@
           "conversation": "交谈_没有骗你真的没有_f7e22d2bdd",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_1300_192_160",
-          "graphic": 11,
           "at": [
             192,
             160
@@ -2152,11 +2151,11 @@
           "conversation": "交谈_北边的桥呀我看只_4a4a5b0e9d",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_1300_448_352",
-          "graphic": 13,
           "at": [
             448,
             352
@@ -2165,7 +2164,8 @@
           "conversation": "交谈_王婆的儿子被妖兽_fa0a209e62",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2173,7 +2173,6 @@
       "actors": [
         {
           "name": "npc_1301_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2182,7 +2181,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2190,7 +2190,6 @@
       "actors": [
         {
           "name": "npc_1302_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2199,7 +2198,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2207,7 +2207,6 @@
       "actors": [
         {
           "name": "npc_1303_192_128",
-          "graphic": 12,
           "at": [
             192,
             128
@@ -2216,11 +2215,11 @@
           "conversation": "交谈_王婆呀年轻人你救_0bb43c56a5",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_1303_96_192",
-          "graphic": 13,
           "at": [
             96,
             192
@@ -2229,7 +2228,8 @@
           "conversation": "交谈_阿勇啊是恩人真是_2ae712e11a",
           "visible": false,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2237,7 +2237,6 @@
       "actors": [
         {
           "name": "npc_1304_192_192",
-          "graphic": 13,
           "at": [
             192,
             192
@@ -2254,7 +2253,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2262,7 +2262,6 @@
       "actors": [
         {
           "name": "npc_1305_64_128",
-          "graphic": 14,
           "at": [
             64,
             128
@@ -2279,7 +2278,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -2287,7 +2287,6 @@
       "actors": [
         {
           "name": "npc_1400_256_384",
-          "graphic": 16,
           "at": [
             256,
             384
@@ -2296,11 +2295,11 @@
           "conversation": "交谈_这里是襄阳城呦_e52b2606cb",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_1400_416_192",
-          "graphic": 14,
           "at": [
             416,
             192
@@ -2309,11 +2308,11 @@
           "conversation": "交谈_听说那蔡瑁死了真_67ca2c6016",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1400_96_192",
-          "graphic": 13,
           "at": [
             96,
             192
@@ -2322,11 +2321,11 @@
           "conversation": "交谈_那蔡瑁还真是没志_a870bbda43",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1400_192_32",
-          "graphic": 12,
           "at": [
             192,
             32
@@ -2335,7 +2334,8 @@
           "conversation": "交谈_往北方走就是襄阳_5a7fc4a1d0",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -2343,7 +2343,6 @@
       "actors": [
         {
           "name": "npc_1401_128_128",
-          "graphic": 17,
           "at": [
             128,
             128
@@ -2352,7 +2351,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2360,7 +2360,6 @@
       "actors": [
         {
           "name": "npc_1402_128_128",
-          "graphic": 11,
           "at": [
             128,
             128
@@ -2377,7 +2376,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -2385,7 +2385,6 @@
       "actors": [
         {
           "name": "npc_1403_128_96",
-          "graphic": 13,
           "at": [
             128,
             96
@@ -2394,7 +2393,8 @@
           "conversation": "交谈_听说刘备和孙大人_6eb94e191a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2402,7 +2402,6 @@
       "actors": [
         {
           "name": "npc_1404_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2411,7 +2410,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2437,7 +2437,6 @@
       "actors": [
         {
           "name": "npc_1602_128_128",
-          "graphic": 44,
           "at": [
             128,
             128
@@ -2454,7 +2453,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/2C"
         }
       ]
     },
@@ -2486,7 +2486,6 @@
       "actors": [
         {
           "name": "npc_1900_928_128",
-          "graphic": 14,
           "at": [
             928,
             128
@@ -2503,11 +2502,11 @@
               224
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1900_672_160",
-          "graphic": 11,
           "at": [
             672,
             160
@@ -2516,11 +2515,11 @@
           "conversation": "交谈_这里原是汉中的前_94214f21ed",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_1900_480_160",
-          "graphic": 13,
           "at": [
             480,
             160
@@ -2529,11 +2528,11 @@
           "conversation": "交谈_想要往北追赶曹操_f5e21c73de",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1900_96_96",
-          "graphic": 13,
           "at": [
             96,
             96
@@ -2550,7 +2549,8 @@
               224
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2558,7 +2558,6 @@
       "actors": [
         {
           "name": "npc_1901_128_128",
-          "graphic": 17,
           "at": [
             128,
             128
@@ -2567,7 +2566,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2575,7 +2575,6 @@
       "actors": [
         {
           "name": "npc_1902_128_128",
-          "graphic": 13,
           "at": [
             128,
             128
@@ -2584,7 +2583,8 @@
           "conversation": "交谈_曹操失去了马超后_cdd4d8ad14",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2592,7 +2592,6 @@
       "actors": [
         {
           "name": "npc_1903_160_128",
-          "graphic": 12,
           "at": [
             160,
             128
@@ -2601,7 +2600,8 @@
           "conversation": "交谈_北方的汉中城住了_8e9c31f25c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -2609,7 +2609,6 @@
       "actors": [
         {
           "name": "npc_1904_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2618,7 +2617,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2626,7 +2626,6 @@
       "actors": [
         {
           "name": "npc_1A00_128_672",
-          "graphic": 14,
           "at": [
             128,
             672
@@ -2643,11 +2642,11 @@
               672
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1A00_288_448",
-          "graphic": 12,
           "at": [
             288,
             448
@@ -2656,11 +2655,11 @@
           "conversation": "交谈_你知道吗西南方有_93d132fba7",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_1A00_160_288",
-          "graphic": 13,
           "at": [
             160,
             288
@@ -2677,11 +2676,11 @@
               384
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1A00_416_224",
-          "graphic": 14,
           "at": [
             416,
             224
@@ -2690,11 +2689,11 @@
           "conversation": "交谈_东北方有个千魂冢_7e9cb074ed",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1A00_64_288",
-          "graphic": 11,
           "at": [
             64,
             288
@@ -2703,7 +2702,8 @@
           "conversation": "交谈_曹操这次被刘备避_0b95f14250",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -2711,7 +2711,6 @@
       "actors": [
         {
           "name": "npc_1A01_96_128",
-          "graphic": 17,
           "at": [
             96,
             128
@@ -2720,7 +2719,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2728,7 +2728,6 @@
       "actors": [
         {
           "name": "npc_1A02_96_128",
-          "graphic": 15,
           "at": [
             96,
             128
@@ -2745,11 +2744,11 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_1A02_160_160",
-          "graphic": 14,
           "at": [
             160,
             160
@@ -2758,7 +2757,8 @@
           "conversation": "交谈_是男子汉就该战死_65ad6b4759",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -2766,7 +2766,6 @@
       "actors": [
         {
           "name": "npc_1A03_160_160",
-          "graphic": 13,
           "at": [
             160,
             160
@@ -2775,7 +2774,8 @@
           "conversation": "交谈_马超在以前是个孝_08338461ea",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2783,7 +2783,6 @@
       "actors": [
         {
           "name": "npc_1A04_160_96",
-          "graphic": 12,
           "at": [
             160,
             96
@@ -2792,7 +2791,8 @@
           "conversation": "交谈_呦年轻人哪你的眉_e47f86f794",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         }
       ]
     },
@@ -2800,7 +2800,6 @@
       "actors": [
         {
           "name": "npc_1A05_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -2809,7 +2808,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2817,7 +2817,6 @@
       "actors": [
         {
           "name": "npc_1B00_64_448",
-          "graphic": 12,
           "at": [
             64,
             448
@@ -2826,11 +2825,11 @@
           "conversation": "交谈_呵呵这里是汉中城_770f7f3dcc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_1B00_512_480",
-          "graphic": 11,
           "at": [
             512,
             480
@@ -2839,11 +2838,11 @@
           "conversation": "交谈_城中的华佗医术可_181ba7f71f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_1B00_512_192",
-          "graphic": 13,
           "at": [
             512,
             192
@@ -2860,11 +2859,11 @@
               352
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1B00_224_128",
-          "graphic": 14,
           "at": [
             224,
             128
@@ -2873,11 +2872,11 @@
           "conversation": "交谈_听说刘备所中的毒_7c4ab99475",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_1B00_128_224",
-          "graphic": 15,
           "at": [
             128,
             224
@@ -2894,7 +2893,8 @@
               480
             ]
           },
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0F"
         }
       ]
     },
@@ -2902,7 +2902,6 @@
       "actors": [
         {
           "name": "npc_1B01_192_96",
-          "graphic": 34,
           "at": [
             192,
             96
@@ -2911,7 +2910,8 @@
           "conversation": "交谈_华佗孔明呀你采到_efb8a6837a",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/22"
         }
       ]
     },
@@ -2919,7 +2919,6 @@
       "actors": [
         {
           "name": "npc_1B02_64_128",
-          "graphic": 13,
           "at": [
             64,
             128
@@ -2936,7 +2935,8 @@
               224
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -2944,7 +2944,6 @@
       "actors": [
         {
           "name": "npc_1B03_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2953,7 +2952,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2961,7 +2961,6 @@
       "actors": [
         {
           "name": "npc_1B04_192_128",
-          "graphic": 14,
           "at": [
             192,
             128
@@ -2970,7 +2969,8 @@
           "conversation": "交谈_前阵子曹操占领这_5c7a1d16c3",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -2978,7 +2978,6 @@
       "actors": [
         {
           "name": "npc_1B05_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -2987,7 +2986,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -2998,7 +2998,6 @@
       "actors": [
         {
           "name": "npc_1C00_416_320",
-          "graphic": 11,
           "at": [
             416,
             320
@@ -3007,11 +3006,11 @@
           "conversation": "交谈_这里是继安村_271cd11a1c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_1C00_64_160",
-          "graphic": 13,
           "at": [
             64,
             160
@@ -3028,11 +3027,11 @@
               256
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_1C00_416_224",
-          "graphic": 12,
           "at": [
             416,
             224
@@ -3041,11 +3040,11 @@
           "conversation": "交谈_北方的壶芦谷经年_2f7385abdc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_1C00_64_352",
-          "graphic": 14,
           "at": [
             64,
             352
@@ -3054,7 +3053,8 @@
           "conversation": "交谈_最近曹操积极的搜_28f2fc41cb",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3062,7 +3062,6 @@
       "actors": [
         {
           "name": "npc_1C01_128_128",
-          "graphic": 13,
           "at": [
             128,
             128
@@ -3071,7 +3070,8 @@
           "conversation": "交谈_曹操逃进了壶芦谷_75d2581fd1",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -3079,7 +3079,6 @@
       "actors": [
         {
           "name": "npc_1C02_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -3088,7 +3087,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3096,7 +3096,6 @@
       "actors": [
         {
           "name": "npc_1C03_100_96",
-          "graphic": 17,
           "at": [
             100,
             96
@@ -3105,7 +3104,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3113,7 +3113,6 @@
       "actors": [
         {
           "name": "npc_1C04_96_128",
-          "graphic": 11,
           "at": [
             96,
             128
@@ -3130,7 +3129,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -3138,7 +3138,6 @@
       "actors": [
         {
           "name": "npc_1D00_32_112",
-          "graphic": 40,
           "at": [
             32,
             112
@@ -3147,11 +3146,11 @@
           "conversation": "交谈_骷髅我的眼睛放在_eec9610b08",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/28"
         },
         {
           "name": "npc_1D00_240_32",
-          "graphic": 40,
           "at": [
             240,
             32
@@ -3160,7 +3159,8 @@
           "conversation": "交谈_骷髅我的心脏被捣_cd22b1c704",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/28"
         }
       ]
     },
@@ -3288,7 +3288,6 @@
       "actors": [
         {
           "name": "npc_2300_224_480",
-          "graphic": 16,
           "at": [
             224,
             480
@@ -3305,11 +3304,11 @@
               544
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_2300_160_288",
-          "graphic": 14,
           "at": [
             160,
             288
@@ -3318,11 +3317,11 @@
           "conversation": "交谈_再往北方走就是街_add8c5f365",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_2300_320_672",
-          "graphic": 11,
           "at": [
             320,
             672
@@ -3331,11 +3330,11 @@
           "conversation": "交谈_自从司马懿接替曹_38c04ea1ac",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_2300_96_192",
-          "graphic": 12,
           "at": [
             96,
             192
@@ -3344,11 +3343,11 @@
           "conversation": "交谈_现在的我只要听说_a34234967c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_2300_352_128",
-          "graphic": 14,
           "at": [
             352,
             128
@@ -3365,7 +3364,8 @@
               288
             ]
           },
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3376,7 +3376,6 @@
       "actors": [
         {
           "name": "npc_2302_128_128",
-          "graphic": 17,
           "at": [
             128,
             128
@@ -3385,7 +3384,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3393,7 +3393,6 @@
       "actors": [
         {
           "name": "npc_2303_128_192",
-          "graphic": 15,
           "at": [
             128,
             192
@@ -3402,7 +3401,8 @@
           "conversation": "交谈_呀你们是小偷吗喝_d5aab0825d",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         }
       ]
     },
@@ -3410,7 +3410,6 @@
       "actors": [
         {
           "name": "npc_2304_64_96",
-          "graphic": 14,
           "at": [
             64,
             96
@@ -3427,7 +3426,8 @@
               96
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3435,7 +3435,6 @@
       "actors": [
         {
           "name": "npc_2305_96_128",
-          "graphic": 11,
           "at": [
             96,
             128
@@ -3444,7 +3443,8 @@
           "conversation": "交谈_你们知道吗那刘备_f7985f0540",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -3452,7 +3452,6 @@
       "actors": [
         {
           "name": "npc_2306_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -3461,7 +3460,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3469,7 +3469,6 @@
       "actors": [
         {
           "name": "npc_2400_544_192",
-          "graphic": 14,
           "at": [
             544,
             192
@@ -3478,11 +3477,11 @@
           "conversation": "交谈_这里是安定城_587e3b752f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_2400_160_192",
-          "graphic": 13,
           "at": [
             160,
             192
@@ -3499,11 +3498,11 @@
               320
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_2400_480_128",
-          "graphic": 12,
           "at": [
             480,
             128
@@ -3512,11 +3511,11 @@
           "conversation": "交谈_奇怪呀真是奇怪姜_73f312a194",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_2400_448_256",
-          "graphic": 11,
           "at": [
             448,
             256
@@ -3533,11 +3532,11 @@
               416
             ]
           },
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_2400_384_352",
-          "graphic": 14,
           "at": [
             384,
             352
@@ -3546,7 +3545,8 @@
           "conversation": "交谈_司马懿篡占了曹操_c7f5c7979b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3554,7 +3554,6 @@
       "actors": [
         {
           "name": "npc_2401_160_160",
-          "graphic": 17,
           "at": [
             160,
             160
@@ -3563,7 +3562,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3571,7 +3571,6 @@
       "actors": [
         {
           "name": "npc_2402_128_128",
-          "graphic": 15,
           "at": [
             128,
             128
@@ -3580,11 +3579,11 @@
           "conversation": "交谈_小二子呢肚子好饿_e3533605b5",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         },
         {
           "name": "npc_2402_192_96",
-          "graphic": 14,
           "at": [
             192,
             96
@@ -3601,7 +3600,8 @@
               192
             ]
           },
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3609,7 +3609,6 @@
       "actors": [
         {
           "name": "npc_2403_192_160",
-          "graphic": 13,
           "at": [
             192,
             160
@@ -3618,7 +3617,8 @@
           "conversation": "交谈_许仪是刘备吗想必_9a6abf5a8f",
           "visible": false,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0D"
         }
       ]
     },
@@ -3626,7 +3626,6 @@
       "actors": [
         {
           "name": "npc_2404_160_128",
-          "graphic": 11,
           "at": [
             160,
             128
@@ -3643,7 +3642,8 @@
               192
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -3651,7 +3651,6 @@
       "actors": [
         {
           "name": "npc_2405_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -3660,7 +3659,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3668,7 +3668,6 @@
       "actors": [
         {
           "name": "npc_2500_224_256",
-          "graphic": 11,
           "at": [
             224,
             256
@@ -3685,11 +3684,11 @@
               352
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0B"
         },
         {
           "name": "npc_2500_64_160",
-          "graphic": 12,
           "at": [
             64,
             160
@@ -3698,11 +3697,11 @@
           "conversation": "交谈_这个村子都是居住_7a321f7664",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_2500_64_384",
-          "graphic": 14,
           "at": [
             64,
             384
@@ -3711,7 +3710,8 @@
           "conversation": "交谈_我爹马钧他可是一_1bb2c4623b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3719,7 +3719,6 @@
       "actors": [
         {
           "name": "npc_2501_36_160",
-          "graphic": 17,
           "at": [
             36,
             160
@@ -3728,7 +3727,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3736,7 +3736,6 @@
       "actors": [
         {
           "name": "npc_2502_128_160",
-          "graphic": 17,
           "at": [
             128,
             160
@@ -3745,7 +3744,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3753,7 +3753,6 @@
       "actors": [
         {
           "name": "npc_2503_192_160",
-          "graphic": 30,
           "at": [
             192,
             160
@@ -3762,7 +3761,8 @@
           "conversation": "交谈_马钧呵呵这个阵势_b0816b3b1c",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/1E"
         }
       ]
     },
@@ -3773,7 +3773,6 @@
       "actors": [
         {
           "name": "npc_2600_448_352",
-          "graphic": 16,
           "at": [
             448,
             352
@@ -3790,11 +3789,11 @@
               352
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/10"
         },
         {
           "name": "npc_2600_160_192",
-          "graphic": 13,
           "at": [
             160,
             192
@@ -3803,11 +3802,11 @@
           "conversation": "交谈_再往北走通过铁门_12eff3af3f",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物2"
+          "role": "场景人物2",
+          "appearance": "npc/0D"
         },
         {
           "name": "npc_2600_256_96",
-          "graphic": 14,
           "at": [
             256,
             96
@@ -3824,11 +3823,11 @@
               160
             ]
           },
-          "role": "场景人物3"
+          "role": "场景人物3",
+          "appearance": "npc/0E"
         },
         {
           "name": "npc_2600_672_224",
-          "graphic": 12,
           "at": [
             672,
             224
@@ -3837,11 +3836,11 @@
           "conversation": "交谈_前阵子看见匆忙撤_60b666aada",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物4"
+          "role": "场景人物4",
+          "appearance": "npc/0C"
         },
         {
           "name": "npc_2600_288_288",
-          "graphic": 11,
           "at": [
             288,
             288
@@ -3850,7 +3849,8 @@
           "conversation": "交谈_那个张辽他实在是_c82062dd73",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物5"
+          "role": "场景人物5",
+          "appearance": "npc/0B"
         }
       ]
     },
@@ -3858,7 +3858,6 @@
       "actors": [
         {
           "name": "npc_2601_160_96",
-          "graphic": 14,
           "at": [
             160,
             96
@@ -3867,7 +3866,8 @@
           "conversation": "交谈_呀你就是刘备哇要_e87447f50d",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0E"
         }
       ]
     },
@@ -3875,7 +3875,6 @@
       "actors": [
         {
           "name": "npc_2602_96_128",
-          "graphic": 15,
           "at": [
             96,
             128
@@ -3892,7 +3891,8 @@
               224
             ]
           },
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/0F"
         }
       ]
     },
@@ -3900,7 +3900,6 @@
       "actors": [
         {
           "name": "npc_2603_64_128",
-          "graphic": 17,
           "at": [
             64,
             128
@@ -3909,7 +3908,8 @@
           "conversation": "交谈_客官里面请住宿费_20b452dffc",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },
@@ -3917,7 +3917,6 @@
       "actors": [
         {
           "name": "npc_2604_160_128",
-          "graphic": 17,
           "at": [
             160,
             128
@@ -3926,7 +3925,8 @@
           "conversation": "交谈_客官需要点什么_04f20b123b",
           "visible": true,
           "layout": "standard",
-          "role": "场景人物1"
+          "role": "场景人物1",
+          "appearance": "npc/11"
         }
       ]
     },

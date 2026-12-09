@@ -3,6 +3,7 @@ import copy
 
 from character_packages import read_source
 from mainline_text import compile_segment
+from npc_appearances import resolve as resolve_appearance
 from story_schema import fields, name, number, facing_pose, facing_index
 
 
@@ -28,13 +29,14 @@ def compile_npc_scenes(source_root, scenes):
             raise ValueError('Invalid NPC map actor list')
         rows = []
         for actor in scene['actors']:
-            fields(actor, ('name', 'graphic', 'at', 'facing', 'conversation', 'visible', 'layout'),
+            fields(actor, ('name', 'appearance', 'at', 'facing', 'conversation', 'visible', 'layout'),
                    ('roaming', 'role', 'frame', 'pose'))
             actor_name = name(actor['name'])
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)
             seen.add(actor_name)
-            graphic = number(actor['graphic'], 255, 1)
+            graphic = resolve_appearance(source_root, actor['appearance'],
+                                         f'npc_scenes/{map_key}/{actor_name}')
             at = actor['at']
             if not isinstance(at, list) or len(at) != 2:
                 raise ValueError('Invalid NPC position')
