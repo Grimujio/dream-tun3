@@ -1,26 +1,22 @@
 # 当前状态
 
-- **状态**：`[DONE]` `CLN-01` 地图语义通行与进度契约完成。
+- **状态**：`[DONE]` `CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷。
 - **完成内容**：
-  - `editable_assets/story/flags.json`（schema 1）为全局进度标记唯一来源；`campaign.json` schema 4 声明该文件。
-  - `map_progress.json` schema 3 仅使用语义地图名，规则支持 `location`、`x`/`y`、`cells`、`rect`，每条规则携带 `when`、`cell`、显式 `passage` 与可选 `trigger`。
-  - `map_triggers.json` schema 2 仅含 `scenes`/`maps` 的显式 `{on, at, target}` 声明，不再有平行 `progress` 段。
-  - 642 份 `scene.json`（schema 4）与 `overworld_locations.json` 以 `open`/`conditional`/`blocked` 表达通行；建筑原型改用 `closed_passage`/`open_passage`。
-  - 运行时 `Scene`、`MapTerrain`、`BuildingSystem`、进度应用与宝箱收集统一消费强类型 `Passage`；`MapTriggerSource` 显式标记场景/进度/建筑来源；删除 `0x50`、`<= 79`、`== 80`、`target.number != 0` 地形分支。
-  - `Campaign` 以编译期 flag 顺序使用 `vector<uint64_t>` 位图，存档与观察仍写语义 flag 名；`WorldMapCatalog` 不再重复解析 NPC 场景。
-  - 新增只读 `WorldSession::npcLayoutSnapshot(map, progress)` 与逐地图契约测试；`attributes_crc32` 观察改名 `passage_crc32`。
-  - 零基线门禁覆盖原始场景通行字节、`map_triggers.json["progress"]` 平行段与 `src/world/` 地形字节比较。
-- **最新验证**（2026-12-10）：
+  - 建筑实例 41 处裸 `graphic` 迁移为语义 `appearance`，37 处 `facing:255` 删除；建筑槽位姿态拆为 `facing`/`frame`。
+  - NPC 场景 schema 3 使用 `at`、`appearance`、显式 `facing`/`frame`/`special pose` 与可选 `heading`，漫游朝向不再依赖哨兵。
+  - 章节 schema 2 完成 801 处 `end_event`→`end_action`、801 处 `speaker_id`→语义 `speaker`；NPC 对白 schema 3 删除 224 处 `header_byte`。
+  - 运行时删除 `ActorFacing::Keep`，`ScenePosition.heading` 改为 `std::optional<ActorFacing>`；对白编译产物直接消费语义 `speaker` 与 `end_action`，不再解码 `255/78/0`。
+  - 跳跃帧能力按 `editable_assets/remaining/manifest.json` 的实际 `actor_XX.bin` 判断，删除 `id <= 7` 规则。
+  - `overworld_locations.py shift` 校验并同步 `map_progress` schema 3、`map_triggers` schema 2（含 `scenes` 行）与 `field` schema 4；大地图源继续保持 schema 2。
+  - 建筑开关门音效校验覆盖实际生效的 `sound_open_id`/`sound_close_id`，`content_runtime_contract_tests` 将开门音效送入 `AudioEngine`。
+  - `check_md_remnants.py` 新增建筑裸 `graphic`/`facing:255`、章节裸 `end_event`、数字 `speaker_id`、NPC 对白 `header_byte` 与工具回编旧对白字段的零基线门禁。
+- **最新验证（2026-12-10）**：
   - `python tools/resource_build.py validate`：1084 resources 通过。
-  - `python tools/check_md_remnants.py`：全部指标为 0。
-  - `python tools/check_rule_dependencies.py`：Rule 23 / Layer 50 通过。
-  - `python tools/check_format.py --base d323b9d`：31 个文件通过。
-  - MinGW 全量构建通过；CTest 27/27 通过（含 `resource_tools`、`content_runtime_contract`、`event_domain`、`building_system`）。
-  - `tunshi_windows_checks.exe checkpoint-battle`：`checkpoint_battle_triggered=true`、`passed=true`、`real_user_saves_used=false`。
-  - `tunshi_windows_checks.exe launch build/release-check/candidate/tunshi_game.exe`：`message_loop_verified=true`。
-  - `build/release-check/candidate/` 已同步 `tunshi_game.exe`、`游戏设置.exe` 与 `content/`；`build/release-check/slot1.json` 保持原文件。
-- **遗留与说明**：
-  - `editable_assets/documents/json/field.json` 的 `terrain_limit` 仍在资源契约内校验，但运行时已不消费；该文件不在 CLN-01 白名单，留待后续任务清理或语义化。
-  - `editable_assets/scenes/overworld_locations.json` 顶层 `triggers` 现仅承载瓦片覆盖（`x`/`y`/`block`/`passage`），名称沿用旧契约，重命名留待后续任务。
-  - 候选目录 `package-manifest.json` 与旧 `1.5.5.1.zip` 未按本轮重新生成；本轮只按要求同步客户端与内容。
-- **下一任务**：`CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷。
+  - `python tools/check_md_remnants.py`：全部指标 0。
+  - `python tools/check_rule_dependencies.py`：规则 23 文件、分层 50 文件通过。
+  - MinGW 全量构建通过；全量 CTest 27/27 通过。
+  - `python tools/check_format.py --base HEAD`：17 文件通过。
+  - 候选包同步：`tunshi_game.exe` SHA-256 `CF6187AC2270E249DBB62FBD93CAAF9C4A2F9080CB0F7593F2232BDA66B9659D`，`游戏设置.exe` SHA-256 `4751CF0A94EF078256FBE3CD24B9F428F3B080543D98351435A693AEFC5B3FF9`，`content/` 1085 文件哈希一致。
+  - `build/release-check/slot1.json` 载入并触发黄忠战：`checkpoint_battle_triggered=true`、`passed=true`、`real_user_saves_used=false`。
+  - 候选客户端隔离启动：`message_loop_verified=true`、`passed=true`、`real_user_saves_used=false`。
+- **下一步**：`CLN-03` 清除 ROM 跳转表/反汇编残桩与规则/剧情/UI 硬编码 ID 与哨兵。

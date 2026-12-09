@@ -130,7 +130,8 @@
 
 ---
 
-### - [ ] `CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷
+### - [x] `CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷
+- **完成摘要**：建筑实例 41 处裸 `graphic` 改为语义 `appearance`、37 处 `facing:255` 删除；NPC 与建筑姿态拆为 `facing`/`frame`/`special pose`，漫游朝向改为可选 `heading`；章节 801 处裸 `end_event` 改为 `end_action`、801 处数字 `speaker_id` 改为语义 `speaker`，NPC 对白删除 224 处 `header_byte`。删除 `ActorFacing::Keep` 与 `255/78/0` 回编解码，`ScenePosition.heading` 改为 `std::optional`，跳跃帧按 `actor_XX.bin` 实际存在判断；`overworld_locations.py shift` 校验并同步 `map_progress` schema 3、`map_triggers` schema 2 与 `field` schema 4；建筑开关门音效纳入内容契约与 `AudioEngine` 运行时投递测试；新增对应零基线门禁。全量构建与 27/27 CTest 通过，候选存档触发黄忠战与隔离启动通过。
 - **覆盖审计项**：第一档 #2（NPC `255`/`pose`/`id<=7`）、第一档 #3（对话 `end_event:255/78` 与 `header_byte`）、`ActorFacing::Keep`、`overworld_locations.py`、`GATE-01` 建筑音效校验补强。
 - **目标**：彻底清零源资产与编译器重新制造的 `facing: 255`、打包 `pose`、`end_event: 255/78`、`header_byte` 等绕过旧门禁的 ROM 魔数。
 - **方案**：
