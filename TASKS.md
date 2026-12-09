@@ -76,7 +76,8 @@
 
 ---
 
-### - [ ] `REF-07` 拆分 `FieldInteractionContext` 胖接口并收拢 `WorldSession` 剧情演出态
+### - [x] `REF-07` 拆分 `FieldInteractionContext` 胖接口并收拢 `WorldSession` 剧情演出态
+- **完成摘要**：36 项虚方法的 `FieldInteractionContext` 拆为 `FieldAudioContext` / `MenuInteractionContext` / `ShopInteractionContext` / `TreasureInteractionContext`，`WorldSession` 直接实现四接口，`FieldInteraction` 持有四个引用；新增 `StoryStageState` 托管 8 项演出临时态并提供 `reset()` / `clearCast()`，`WorldSession` 仅保留 `storyStage`；`role_visibility` 存档键与编解码保持不变。全量构建、27/27 CTest、定向 save/event_domain/mainline_opening_route/win32_presentation 5/5、依赖与残留门禁、格式检查通过。
 - **目标**：拆窄 36 方法胖基类 `FieldInteractionContext`；将 `WorldSession` 中散落的剧情演出临时态收拢为 `StoryStageState`。
 - **前置核对**：
   - 用 `codegraph_explore` 查 `FieldInteractionContext`、`FieldInteraction`、`nativeCastBase`、`nativeCastNames`、`storyActorNames`、`castStandsForParty`、`scriptedWalk`、`pendingMotion`、`roleVisibility`、`disabledAnimationRoles` 的全部读写点。
