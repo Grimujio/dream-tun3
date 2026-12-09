@@ -252,7 +252,7 @@
 
 ## Batch 4：渲染/字库/音频去硬件化与历史命名清零
 
-### - [ ] `MD-12` 消除 OAM `+128` 坐标偏移与规则层硬编码战斗站位
+### - [x] `MD-12` 消除 OAM `+128` 坐标偏移与规则层硬编码战斗站位
 - **目标**：离线编译期将所有精灵/战斗/建筑/野外坐标归一化到标准 `(0, 0)` 原点屏幕/世界坐标系，彻底删除 `oamOrigin`、`oamToScreen`、`screenToOam` 与 `0x130`。
 - **具体执行步骤**：
   1. 在 `tools/` 对应编译器中，将原版 OAM 偏移坐标统一减去 `128` 后写入编译产物（版本号递增）。
@@ -265,6 +265,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：编译产物统一输出左上原点坐标，`oam_offset_128` 基线锁为 `0`；我方站位改由 `editable_assets/combat/rules.json` 的 `party_formation` 驱动；全量 CTest 26/26 通过，格式检查通过，候选包已刷新。
 
 ### - [ ] `MD-13` 消除 9-bit MD 调色板，渲染管线统一为 32-bit RGBA8
 - **目标**：彻底清除 `mdColorToRgb`、`color & ~0xeeeu`、`std::array<uint16_t, 64>` 等 9-bit MD 颜色表示（25 文件 / 83 处），内部全链路统一 `uint32_t` RGB/RGBA8。
