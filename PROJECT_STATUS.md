@@ -1,7 +1,7 @@
 # 当前状态
 
-- **状态**：`[DONE]` `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲。
-- **验收结果**：字库与全部文本 token 使用标准 Unicode 码点；`WorldDialogue` 动态码点/ink 缓冲按最后三行滚动；`unicode_0x10000_offset` 基线为 `0`。
+- **状态**：`[DONE]` `MD-16` 音频语义接口抽象与历史命名清零；`MD-10` 至 `MD-16` 全部完成。
+- **验收结果**：`SoundId` 语义化并由资源清单映射；音频引擎支持 FM 与通用 RIFF/WAVE PCM 音轨；全部 `Original*` 类型与 13 个 `original_*` 资产文件改名完成。
+- **检查基线**：`check_md_remnants.py` 全表为 `0`。
 - **验证范围**：`check_md_remnants.py`、`resource_build.py validate`、MinGW 全量构建、全量 CTest 26/26、`check_format.py` 均通过。
-- **后续**：进入 `MD-16`。
 - **阻断项**：无。

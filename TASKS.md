@@ -196,7 +196,7 @@
 ### - [x] `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON
 - **目标**：消除 `src/render/interface_battle_view.cpp` 每帧拷贝并修改 4 个 JSON 数组的严重性能/架构违规，以及 `src/render/` 渲染热路径中的所有 `Json` 访问。
 - **具体执行步骤**：
-  1. 在 `include/tt/content/interface_assets.hpp` / `src/content/interface_assets.cpp` 中，将 `original_interface.json` 的 `battle` / `menu` / `shop` 模板在加载期一次性解码为定长/紧凑 `std::vector<uint16_t>` 与 POD 结构体（如 `BattleInterfaceLayout`、`ShopInterfaceLayout`）。
+  1. 在 `include/tt/content/interface_assets.hpp` / `src/content/interface_assets.cpp` 中，将 `interface.json` 的 `battle` / `menu` / `shop` 模板在加载期一次性解码为定长/紧凑 `std::vector<uint16_t>` 与 POD 结构体（如 `BattleInterfaceLayout`、`ShopInterfaceLayout`）。
   2. 改造 `src/render/interface_battle_view.cpp`、`src/render/interface_menu_view.cpp`、`src/render/interface_shop_view.cpp`、`src/render/interface_plane.hpp`，只消费预解码结构体，彻底移除每帧 `Json enemy = a.at(...)` 拷贝。
   3. 同步改造 `include/tt/ui/shop_model.hpp`：移除 `Json labels`，改用强类型 `ShopLabels` 结构体；将 `std::array<ShopActor, 8>` 改为 `std::vector<ShopActor>` 以支持 9+ 名武将。
 - **改动白名单**：`include/tt/content/interface_assets.hpp`、`src/content/interface_assets.cpp`、`include/tt/ui/shop_model.hpp`、`src/ui/shop_model.cpp`、`src/render/interface_*.hpp`、`src/render/interface_*.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
@@ -310,7 +310,7 @@
   - `python tools/check_format.py --base HEAD`
   - **验收结果**：字库键、文本 token、UI/战斗图块统一为标准 Unicode 码点；`WorldDialogue` 改为动态 `std::vector<uint32_t>` 码点与动态 ink，按最后三行滚动显示，移除 48 格定长数组与 origin 逻辑；`unicode_0x10000_offset` 基线锁为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `d720176`。
 
-### - [ ] `MD-16` 音频语义接口抽象与全仓 `Original*` 历史命名清零
+### - [x] `MD-16` 音频语义接口抽象与全仓 `Original*` 历史命名清零
 - **目标**：消除十六进制音效命令码（`0x5e..0x9f`），在音频层增加通用 WAV/PCM 音轨支持（不再强绑定 YM2612 寄存器流），并统一清理全仓 49 处 `Original*` 类型名与 13 个 `original_*` 资产文件名。
 - **具体执行步骤**：
   1. `include/tt/audio/requests.hpp` / `music_id.hpp`：去除十六进制原版命令码，改由资源清单映射语义音效/音乐 ID，并在 `src/audio/` 支持直接播放编译期打包的 WAV/PCM 轨。
@@ -323,6 +323,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：`SoundId` 改为语义序号并由 `psg.json/signals` 映射到原命令；音频引擎支持 FM 与 RIFF/WAVE（8/16-bit、单/双声道）音轨，源码编译与运行测试均覆盖；全部 `Original*` 类型与 13 个 `original_*` 资产文件完成改名且无别名；`check_md_remnants.py` 全表为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `d9841d7`。
 
 ---
 
