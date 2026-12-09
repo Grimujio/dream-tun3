@@ -121,7 +121,7 @@ struct TreasureInterfaceLayout {
 struct CharacterInterface {
     std::string file;
     std::array<uint32_t, 2> nameGlyphs{};
-    std::array<uint16_t, 2> glyphTiles{};
+    uint16_t nameTile = 0;
     TileCells<8> nameMap{};
     uint16_t battleNameBackground = 0;
     uint16_t shopSpacing = 32;

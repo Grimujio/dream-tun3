@@ -62,7 +62,7 @@ class CharacterPipelineTests(unittest.TestCase):
                 self.assertEqual(set(package['assets']), {'format', 'source'})
                 self.assertEqual(package['assets']['format'], 'png_frames')
                 self.assertEqual(set(package['battle']), {'hit_kind', 'finish_attack_clip'})
-                self.assertEqual(set(package['ui']), {'glyph_tiles', 'battle_name_background', 'shop_spacing', 'record_spacing'})
+                self.assertEqual(set(package['ui']), {'battle_name_background', 'shop_spacing', 'record_spacing'})
             definition = read_source(SOURCE, package['definition'])
             self.assertEqual(definition['schema'], 3)
             self.assertNotRegex(json.dumps(definition), r'parameters_by_stat|base_level_1|name_resource|notifications|show_notice|palette_words')
@@ -227,7 +227,12 @@ class CharacterPipelineTests(unittest.TestCase):
         from resource_build import build
         files = build(SOURCE)
         registry = json.loads(files['character_packages.json'])
+        self.assertNotIn('source_dependencies', registry)
         self.assertEqual(registry.get('status_icons'), 'assets/battle/trait_status_icons.json')
+        for presentation in registry['presentations'].values():
+            ui = presentation['ui']
+            self.assertEqual(set(ui) - {'format', 'file', 'name_glyphs', 'battle_name_background',
+                                        'shop_spacing', 'record_spacing'}, set())
         icon_desc = json.loads(files['assets/battle/trait_status_icons.json'])
         self.assertEqual(set(icon_desc['frames']), {'feng', 'po'})
         for key in ('feng', 'po'):

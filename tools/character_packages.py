@@ -1,6 +1,5 @@
 """Compile declarative character packages, isolated graphics and presentation references."""
 import copy
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import tempfile
@@ -63,19 +62,6 @@ def encode(document):
     return (json.dumps(document,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
 
 
-def validate_asset_sources(selected):
-    # Admit explicitly declared roots, then verify every file used by the codec.
-    names={'battle/manifest.json'}
-    names.update(f'world/frames/pose-{pose:02}.png' for pose in range(17))
-    names.update(f'ui/{role}.png' for role in ('menu','record','shop_first','shop_second'))
-    revision=read_source(selected,'battle/manifest.json')
-    for frame in revision['frames'].values():
-        for part in frame['parts']:
-            names.add(part['file'])
-    return {source_file(selected,name).relative_to(selected.resolve()).as_posix():
-            hashlib.sha256(source_file(selected,name).read_bytes()).hexdigest() for name in sorted(names)}
-
-
 def compile_ui_names(manifest, source):
     """Validate name declarations and generate the runtime glyphs and tile maps."""
     from unicode_font import register
@@ -103,37 +89,26 @@ def compile_ui_names(manifest, source):
     if any(package_presentations(package) and package['key'] not in presentations for package in manifest['packages']):
         raise ValueError('Missing character presentation reference')
 
-    glyphs, names, tile_owners = {}, {}, {}
+    glyphs, names = {}, {}
     for key, package in presentations.items():
         location = f'{key}/ui'
         ui = package['ui']
-        if set(ui) != {'glyph_tiles', 'battle_name_background', 'shop_spacing', 'record_spacing'}:
+        if set(ui) != {'battle_name_background', 'shop_spacing', 'record_spacing'}:
             raise ValueError(f'{location}: invalid interface fields')
         for field in ('name_glyphs', 'name_map', 'name_tile', 'name'):
             if field in ui:
-                raise ValueError(f'{location}/{field}: the character definition owns the name; declare glyph_tiles instead')
+                raise ValueError(f'{location}/{field}: the character definition owns the name')
         definition = read_source(source, package['definition'])
         name = definition.get('name') if isinstance(definition, dict) else None
         if not isinstance(name, str) or not 1 <= len(name) <= 2:
             raise ValueError(f'{location}/name: character name must fit the two original display cells')
-        tiles = ui.get('glyph_tiles')
-        if not isinstance(tiles, list) or len(tiles) != 2 or any(type(tile) is not int or not 0 <= tile <= 2044 for tile in tiles):
-            raise ValueError(f'{location}/glyph_tiles: expected two starting tiles in the range 0 to 2044')
         for field, minimum, maximum in (('battle_name_background', 0, 15), ('shop_spacing', 1, 32), ('record_spacing', 1, 32)):
             value = ui.get(field)
             if type(value) is not int or not minimum <= value <= maximum:
                 raise ValueError(f'{location}/{field}: expected an integer in the range {minimum} to {maximum}')
 
         name_glyphs = [register(char, glyphs, f'{location}/name/{i}') for i, char in enumerate(name.ljust(2, '　'))]
-        for base, glyph in zip(tiles, name_glyphs):
-            for tile in range(base, base + 4):
-                owner_base, owner_glyph, owner = tile_owners.setdefault(tile, (base, glyph, key))
-                if (base, glyph) != (owner_base, owner_glyph):
-                    raise ValueError(f'{location}/glyph_tiles: tile {tile} overlaps the name tiles of {owner}')
-        left, right = tiles
-        name_map = [[tile, 0, False, False, False] for tile in
-                    (left, left + 1, right, right + 1, left + 2, left + 3, right + 2, right + 3)]
-        names[key] = {'name_glyphs': name_glyphs, 'name_map': name_map}
+        names[key] = {'name_glyphs': name_glyphs}
     return glyphs, names
 
 
@@ -423,7 +398,6 @@ def compile_packages(source, documents, resource_files):
     """Compile every character package: definitions, art banks and the registry in one pass."""
     from character_source import compile_character, validate_experience
     from combat_compiler import validate_traits
-    manifest_path = 'characters/packages.json'
     manifest = read_character_manifest(source)
     experience = read_source(source, 'characters/experience.json')
     validate_experience(experience)
@@ -431,7 +405,6 @@ def compile_packages(source, documents, resource_files):
     from unicode_font import register
     for suffix in 'KMBTPE':
         register(suffix, name_glyphs, 'character number units')
-    manifest_digest = hashlib.sha256(source_file(source, manifest_path).read_bytes()).hexdigest()
     additions = {}
     replacements = {}
     keys = set()
@@ -442,9 +415,6 @@ def compile_packages(source, documents, resource_files):
     battle_ids = set()
     libraries = set()
     defined_traits = validate_traits(documents)
-    dependencies = {}
-    document_inputs = ['field.json', 'battle_art.json', 'battle_traits.json']
-    document_digests = {name: hashlib.sha256(encode(documents[name])).hexdigest() for name in document_inputs}
     occupied = {name.casefold() for name in resource_files}
 
     def put(name, data):
@@ -459,15 +429,10 @@ def compile_packages(source, documents, resource_files):
         if not isinstance(key, str) or not re.fullmatch(r'[a-z][a-z0-9_-]*', key) or key in keys:
             raise ValueError(f'Duplicate or invalid character package key: {key}')
         keys.add(key)
-        inputs = {'editable/' + manifest_path: manifest_digest}
         assets = package.get('assets')
-        dependencies[key] = {'asset_root': assets['source'] if assets else None, 'files': inputs,
-                             'documents': document_digests}
         definition_source = package['definition']
         if not isinstance(definition_source, str):
             raise ValueError(f'{key}: definition must name the character definition source')
-        inputs['editable/' + definition_source] = hashlib.sha256(
-            source_file(source, definition_source).read_bytes()).hexdigest()
         compiled, performances, progression, excluded = compile_character(
             read_source(source, definition_source), package, documents['skills.json'], documents['items.json'],
             defined_traits)
@@ -498,7 +463,6 @@ def compile_packages(source, documents, resource_files):
         selected = (source / assets['source']).resolve()
         if not selected.is_relative_to(source.resolve()):
             raise ValueError(f'Character asset root escapes source: {key}')
-        inputs.update({'graphics/' + name: digest for name, digest in validate_asset_sources(selected).items()})
         products = authored(selected, prefix)
         for name, data in products.items():
             put(name, data)
@@ -517,7 +481,7 @@ def compile_packages(source, documents, resource_files):
         presentation = {area: {'format': 'rgba8', 'file': prefix + '/' + area + '.json'} for area in ('world', 'battle', 'ui')}
         presentation['battle'].update(library=library, **battle_spec)
         name = names[key]
-        presentation['ui'].update(name_glyphs=name['name_glyphs'], glyph_tiles=ui['glyph_tiles'], name_map=name['name_map'],
+        presentation['ui'].update(name_glyphs=name['name_glyphs'],
                                   battle_name_background=ui['battle_name_background'],
                                   shop_spacing=ui['shop_spacing'], record_spacing=ui['record_spacing'])
         presentations[key] = presentation
@@ -533,7 +497,6 @@ def compile_packages(source, documents, resource_files):
         replacements['font_glyphs.json'] = encode(font)
     registry = {'schema': 3, 'characters': characters, 'presentations': presentations, 'experience': experience,
                 'status_icons': 'assets/battle/trait_status_icons.json'}
-    registry['source_dependencies'] = dependencies
     interface = copy.deepcopy(documents['interface.json'])
     for field in ('portraits', 'portrait_map', 'names', 'record_portraits'):
         interface['menu'].pop(field, None)

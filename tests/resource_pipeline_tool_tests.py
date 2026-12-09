@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import resource_pipeline as pipeline
 from asset_attributes import decode_cell, encode_cell
-from editable_assets import unpack_tiles, write_json
+from editable_assets import decode_tiles, unpack_tiles, write_json
 
 
 class PipelineTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class PipelineTests(unittest.TestCase):
     def make_source(self, root):
         data = bytes(range(32))
         unpack_tiles(data).save(root / 'tiles.png')
-        entry = {'name': 'assets/test.bin', 'codec': 'packed4bpp', 'source': 'tiles.png',
+        entry = {'name': 'assets/test.atlas', 'codec': 'indexed8', 'source': 'tiles.png',
                  'tiles': 1, 'columns': 16}
         write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
         return data, entry
@@ -63,14 +63,16 @@ class PipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             data, entry = self.make_source(root)
-            self.assertEqual(list(pipeline.compiled_graphics(root))[0][1], data)
+            expected = decode_tiles(data, 1)
+            compiled = list(pipeline.compiled_graphics(root))[0][1]
+            self.assertEqual(compiled[16:], expected)
             image = pipeline.open_indices(root / 'tiles.png', (128, 8))
             image.putpixel((0, 0), 15)
             image.save(root / 'tiles.png')
             changed = list(pipeline.compiled_graphics(root))[0][1]
-            self.assertEqual(changed[0], 240)
-            self.assertEqual(changed[1:], data[1:])
-            self.assertNotEqual(pipeline.digest(changed), pipeline.digest(data))
+            self.assertEqual(changed[16], 15)
+            self.assertEqual(changed[17:], expected[1:])
+            self.assertNotEqual(pipeline.digest(changed), pipeline.digest(compiled))
 
     def test_invalid_image_mode_and_index(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -92,10 +94,11 @@ class PipelineTests(unittest.TestCase):
             write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry, entry]})
             with self.assertRaisesRegex(ValueError, 'Duplicate'):
                 list(pipeline.compiled_graphics(root))
-            entry['codec'] = 'unknown'
-            write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
-            with self.assertRaisesRegex(ValueError, 'Unknown codec'):
-                list(pipeline.compiled_graphics(root))
+            for codec in ('packed4bpp', 'unknown'):
+                entry['codec'] = codec
+                write_json(root / 'manifest.json', {'schema': 1, 'entries': [entry]})
+                with self.assertRaisesRegex(ValueError, 'Unknown codec'):
+                    list(pipeline.compiled_graphics(root))
 
     def test_reference_pointers(self):
         value = {'a/b': ['assets/missing.bin', {'~file': 'assets/ok.bin'}], 'number': 23}

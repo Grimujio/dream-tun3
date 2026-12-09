@@ -248,7 +248,8 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
         criticalParty.push_back(code.get<uint32_t>());
     for(const auto& code : presentation.at("critical_notices").at("enemy"))
         criticalEnemy.push_back(code.get<uint32_t>());
-    for(const auto& value : presentation.at("reward_digits")) rewardDigitTiles.push_back(uint8_t(value.get<unsigned>()));
+    rewardDigitTiles =
+        decodeHexTiles(presentation.at("reward_digits").get<std::string>(), 20 * 64, "battle reward digit sheet");
     partyRow = decodeWordArray<16>(art.at("party_palette"));
     enemyRow = decodeWordArray<10>(art.at("enemy_palette"));
     koColors = decodeWordArray<4>(presentation.at("enemy_ko_colors"));

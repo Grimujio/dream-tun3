@@ -20,82 +20,10 @@
       "descriptor": "battle_art.json"
     },
     {
-      "name": "source/interface/menu-portraits.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-portraits.png",
-      "tiles": 175,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_1.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_1.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_2.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_2.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_3.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_3.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_4.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_4.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_5.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_5.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_6.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_6.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/menu-record_actor_7.bin",
-      "codec": "packed4bpp",
-      "source": "interface/menu-record_actor_7.png",
-      "tiles": 16,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
       "name": "assets/interface/shop-back_tiles.atlas",
       "codec": "indexed8",
       "source": "interface/shop-back_tiles.png",
       "tiles": 50,
-      "columns": 16,
-      "descriptor": "interface.json"
-    },
-    {
-      "name": "source/interface/shop-portraits.bin",
-      "codec": "packed4bpp",
-      "source": "interface/shop-portraits.png",
-      "tiles": 224,
       "columns": 16,
       "descriptor": "interface.json"
     },

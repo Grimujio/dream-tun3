@@ -11,7 +11,29 @@ inline constexpr unsigned tileHeight = 8;
 inline constexpr unsigned tilePixelCount = tileWidth * tileHeight;
 inline constexpr unsigned interfaceTileCapacity = 2048;
 inline constexpr unsigned interfaceAtlasBytes = interfaceTileCapacity * tilePixelCount;
+inline constexpr uint16_t characterNameTileBase = 0x600;
+inline constexpr unsigned characterNameTileStride = 8;
 inline constexpr uint16_t emptyTile = 0xffff;
+
+inline std::vector<uint8_t> decodeHexTiles(const std::string& hex, size_t minimum, const char* location) {
+    if(hex.size() % 2) throw std::runtime_error(std::string("Invalid ") + location);
+    std::vector<uint8_t> bytes;
+    bytes.reserve(hex.size() / 2);
+    for(size_t at = 0; at < hex.size(); at += 2) {
+        const auto digit = [](char value) -> int {
+            if(value >= '0' && value <= '9') return value - '0';
+            if(value >= 'a' && value <= 'f') return value - 'a' + 10;
+            if(value >= 'A' && value <= 'F') return value - 'A' + 10;
+            return -1;
+        };
+        const int high = digit(hex[at]), low = digit(hex[at + 1]);
+        if(high < 0 || low < 0) throw std::runtime_error(std::string("Invalid ") + location);
+        bytes.push_back(uint8_t(high * 16 + low));
+    }
+    if(bytes.size() < minimum || bytes.size() % 64)
+        throw std::runtime_error(std::string("Invalid ") + location);
+    return bytes;
+}
 
 // One 8x8 map cell. The compiler resolves every VDP attribute bit into
 // explicit fields, so runtime drawing never decodes a packed tile word.

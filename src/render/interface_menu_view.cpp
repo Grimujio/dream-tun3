@@ -20,6 +20,9 @@ std::array<std::uint8_t, interfaceAtlasBytes> InterfaceView::buildTiles(bool sho
     load(assets->shop.backTilesFile, 0x500);
     const GlyphListView labels = shopMode ? GlyphListView(assets->shop.labels) : GlyphListView(assets->menu.labels);
     for(unsigned i = 0; i < labels.size && labels[i]; ++i) rasterGlyph(tiles, content, labels[i], 4 + i * 4);
+    for(const auto& presentation : assets->characterPresentations)
+        for(unsigned i = 0; i < 2; ++i)
+            rasterGlyph(tiles, content, presentation.nameGlyphs[i], presentation.nameTile + i * 4);
     return tiles;
 }
 const CharacterInterface& InterfaceView::uiForWorld(unsigned actor) const { return assets->worldActorInterface(actor); }
@@ -46,9 +49,6 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
     Plane v(content, *this->assets, false, menuTiles);
     const auto& a = assets->menu;
     const auto& s = assets->shop;
-    for(const auto& presentation : assets->characterPresentations) {
-        for(unsigned i = 0; i < 2; ++i) v.glyph(presentation.nameGlyphs[i], presentation.glyphTiles[i]);
-    }
     struct Portrait {
         const SpriteBank* images;
         int x, y;

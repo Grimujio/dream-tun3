@@ -70,34 +70,17 @@ std::vector<std::vector<uint32_t>> glyphLists(const Json& value, const char* loc
     }
     return result;
 }
-// The battle menu digits are published as one hexadecimal string of 8x8 tiles; decode it once.
-std::vector<uint8_t> decodeTiles(const std::string& hex, size_t minimum) {
-    if(hex.size() % 2) throw std::runtime_error("Invalid battle digit sheet");
-    std::vector<uint8_t> bytes;
-    bytes.reserve(hex.size() / 2);
-    for(size_t at = 0; at < hex.size(); at += 2) {
-        const auto digit = [](char value) -> int {
-            if(value >= '0' && value <= '9') return value - '0';
-            if(value >= 'a' && value <= 'f') return value - 'a' + 10;
-            if(value >= 'A' && value <= 'F') return value - 'A' + 10;
-            return -1;
-        };
-        const int high = digit(hex[at]), low = digit(hex[at + 1]);
-        if(high < 0 || low < 0) throw std::runtime_error("Invalid battle digit sheet");
-        bytes.push_back(uint8_t(high * 16 + low));
-    }
-    if(bytes.size() < minimum || bytes.size() % 64) throw std::runtime_error("Invalid battle digit sheet");
-    return bytes;
-}
-CharacterInterface decodeCharacterInterface(const Json& ui) {
-    json_checks::fields(ui, { "format", "file", "name_glyphs", "glyph_tiles", "name_map", "battle_name_background",
+CharacterInterface decodeCharacterInterface(const Json& ui, unsigned index) {
+    json_checks::fields(ui, { "format", "file", "name_glyphs", "battle_name_background",
                               "shop_spacing", "record_spacing" });
     if(ui.at("format") != "rgba8") throw std::runtime_error("Unsupported character interface format");
     CharacterInterface result;
     result.file = ui.at("file").get<std::string>();
     result.nameGlyphs = glyphArray<2>(ui.at("name_glyphs"), "character name glyphs");
-    result.glyphTiles = tileArray<2>(ui.at("glyph_tiles"), "character glyph tiles");
-    result.nameMap = cellArray<8>(ui.at("name_map"), "character name map");
+    result.nameTile = uint16_t(characterNameTileBase + index * characterNameTileStride);
+    static constexpr std::array<uint16_t, 8> nameMap{ 0, 1, 4, 5, 2, 3, 6, 7 };
+    for(unsigned i = 0; i < nameMap.size(); ++i)
+        result.nameMap[i] = TileCell{ uint16_t(result.nameTile + nameMap[i]) };
     result.battleNameBackground = uint16_t(json_checks::bounded(ui.at("battle_name_background"), 63));
     result.shopSpacing = uint16_t(json_checks::bounded(ui.at("shop_spacing"), 255));
     result.recordSpacing = uint16_t(json_checks::bounded(ui.at("record_spacing"), 255));
@@ -234,7 +217,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->battle.packedNumberTileBase = uint16_t(json_checks::bounded(battle.at("packed_number_tile_base"), 65535));
     this->battle.listTextTileBase = uint16_t(json_checks::bounded(battle.at("list_text_tile_base"), 65535));
     this->battle.listDigitTileBase = uint16_t(json_checks::bounded(battle.at("list_digit_tile_base"), 65535));
-    battleListDigits = decodeTiles(battle.at("list_digits").get_ref<const std::string&>(), 10 * 64);
+    battleListDigits =
+        decodeHexTiles(battle.at("list_digits").get_ref<const std::string&>(), 10 * 64, "battle digit sheet");
 
     const auto& treasure = definitions->at("treasure");
     json_checks::fields(treasure, { "popup", "selection", "party_names" });
@@ -250,8 +234,11 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     prompts = glyphLists(definitions->at("prompts"), "prompts", 5, 0);
 
     std::map<std::string, CharacterInterface> presentationInterfaces;
+    unsigned presentationIndex = 0;
     for(const auto& entry : characterResources->presentations().items()) {
-        const auto decoded = decodeCharacterInterface(entry.value().at("ui"));
+        if(presentationIndex >= (interfaceTileCapacity - characterNameTileBase) / characterNameTileStride)
+            throw std::runtime_error("Character name tile atlas exhausted");
+        const auto decoded = decodeCharacterInterface(entry.value().at("ui"), presentationIndex++);
         characterPresentations.push_back(decoded);
         presentationInterfaces.emplace(entry.key(), decoded);
     }

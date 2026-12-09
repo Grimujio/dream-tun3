@@ -174,6 +174,16 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertEqual(check_md_remnants.BASELINES['tools_window_origin'], 0)
         self.assertEqual(check_md_remnants.BASELINES['battle_render_8bit_mask'], 0)
 
+    def test_cln06_packed_tiles_and_scene_intermediates_are_zero(self):
+        for line in ('codec = "packed4bpp"', 'blocks = read("blocks.bin")', 'layout = read("layout.bin")',
+                     'attributes = read("attributes.bin")'):
+            metrics = set(check_md_remnants._tool_line_metrics(line))
+            self.assertTrue(metrics & {'tool_packed4bpp', 'tool_scene_intermediate_bin'}, line)
+        untouched = set(check_md_remnants._tool_line_metrics('codec = "indexed8"'))
+        self.assertFalse(untouched & {'tool_packed4bpp', 'tool_scene_intermediate_bin'})
+        self.assertEqual(check_md_remnants.BASELINES['tool_packed4bpp'], 0)
+        self.assertEqual(check_md_remnants.BASELINES['tool_scene_intermediate_bin'], 0)
+
     def test_terrain_byte_comparisons_are_scoped_to_the_map_runtime(self):
         for expression in ('attributes[cell] = 0x50;', 'if(value <= 79) return;', 'if(value == 80) return;',
                            'if(target.number != 0) erase();'):

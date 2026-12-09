@@ -193,10 +193,13 @@ def compiled_documents(source):
             doc['battle']['list_digits'] = decode_tiles(pack_tiles(image, count, columns), count).hex()
         elif name == 'battle_art.json':
             digits = doc['presentation']['reward_digits']
-            if (not isinstance(digits, list) or len(digits) != 640
-                    or any(type(value) is not int or not 0 <= value <= 255 for value in digits)):
-                raise ValueError('battle_art.json/presentation/reward_digits: expected 20 packed tiles')
-            doc['presentation']['reward_digits'] = list(decode_tiles(bytes(digits), 20))
+            if not isinstance(digits, str) or len(digits) != 20 * 64 * 2:
+                raise ValueError('battle_art.json/presentation/reward_digits: expected 20 indexed8 tiles')
+            try:
+                bytes.fromhex(digits)
+            except ValueError as error:
+                raise ValueError('battle_art.json/presentation/reward_digits: expected indexed8 hex') from error
+            doc['presentation']['reward_digits'] = digits.lower()
         yield name, doc
 
 

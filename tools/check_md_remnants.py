@@ -120,6 +120,9 @@ BASELINES = {
     'rom_tool_scripts': 0,
     'tools_rom_map_division': 0,
     'tool_one_off_gate_migration': 0,
+    # CLN-06: scenes and sprites compile directly from PNG/indexed8 data.
+    'tool_packed4bpp': 0,
+    'tool_scene_intermediate_bin': 0,
 }
 
 # Line based detectors for include/tt and src.
@@ -260,6 +263,8 @@ TOOL_SOURCE_PATTERNS = {
     'tools_rom_map_division': re.compile(r'\bmap_?id\s*//\s*256\b', re.IGNORECASE),
     'tool_one_off_gate_migration': re.compile(r'map-2868|-gate-door'),
     'tools_window_origin': re.compile(r'WINDOW_ORIGIN\s*=\s*128'),
+    'tool_packed4bpp': re.compile(r'\bpacked4bpp\b'),
+    'tool_scene_intermediate_bin': re.compile(r'\b(?:blocks|layout|attributes)\.bin\b'),
 }
 
 

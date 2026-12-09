@@ -50,7 +50,9 @@ def source_data(source, cache=None):
     )
     files, documents = {}, {}
     for category, roots, read in groups:
-        resources = cache.convert(category, roots, read) if cache else read()
+        # Structured scene records intentionally stay in memory; the byte cache
+        # serializes only binary resources and JSON documents.
+        resources = cache.convert(category, roots, read) if cache and category != 'scenes-and-actors' else read()
         for name, value in resources:
             if name in files or name in documents:
                 raise ValueError(f'Duplicate compiled output: {name}')

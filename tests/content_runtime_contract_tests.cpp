@@ -18,10 +18,6 @@ void check(bool value, const char* message) {
     if(!value) throw std::runtime_error(message);
 }
 
-bool endsWith(const std::string& value, const std::string& suffix) {
-    return value.size() >= suffix.size() && value.compare(value.size() - suffix.size(), suffix.size(), suffix) == 0;
-}
-
 tt::Scene loadScene(const tt::ResourceBundle& resources, const std::string& key) {
     tt::Scene scene;
     scene.load(resources, "assets/scenes/" + key);
@@ -58,7 +54,6 @@ int main(int argc, char** argv) {
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::ResourceBundle resources(content);
         const auto catalog = content.worldMapCatalog();
-        const auto manifest = tt::readJson(content.root / "build-manifest.json");
         tt::BuildingSystem buildings(content.buildingCatalog());
         tt::Campaign noFlags(*content.storyCatalog());
         tt::Campaign allFlags(*content.storyCatalog());
@@ -70,12 +65,10 @@ int main(int argc, char** argv) {
         unsigned progressTriggers = 0;
         unsigned buildingTriggers = 0;
         std::set<unsigned> maps;
-        for(const auto& file : manifest.at("files").items()) {
-            const std::string name = file.key();
-            const std::string suffix = "/scene.ttsc";
-            if(name.rfind("assets/scenes/", 0) != 0 || !endsWith(name, suffix)) continue;
-            const std::string directory = name.substr(0, name.size() - suffix.size());
-            const std::string key = directory.substr(directory.size() - 9);
+        for(const auto& entry : tt::fs::directory_iterator(content.root / "assets/scenes")) {
+            if(!entry.is_directory()) continue;
+            const std::string key = entry.path().filename().u8string();
+            check(key.size() == 9 && key[4] == '_', "Invalid published scene directory");
             const unsigned map = unsigned(std::stoul(key.substr(0, 4), nullptr, 16));
             const unsigned visual = unsigned(std::stoul(key.substr(5, 4), nullptr, 16));
             auto scene = loadScene(resources, key);
@@ -148,14 +141,13 @@ int main(int argc, char** argv) {
             if(buildingSound) break;
         }
         check(buildingSound, "BuildingSystem never delivered an opening sound");
-        for(const auto& file : manifest.at("files").items()) {
-            const std::string name = file.key();
-            if(name.rfind("characters/", 0) == 0 && endsWith(name, "/battle.json")) {
-                const auto& battle = resources.json(name);
-                if(battle.contains("clips") && battle.at("clips").contains("attack_sound")) {
-                    audio.play(tt::PsgCommand{ uint16_t(battle.at("clips").at("attack_sound").get<int>()) });
-                    ++sounds;
-                }
+        for(const auto& entry : tt::fs::recursive_directory_iterator(content.root / "characters")) {
+            if(!entry.is_regular_file() || entry.path().filename() != "battle.json") continue;
+            const auto name = entry.path().lexically_relative(content.root).generic_u8string();
+            const auto& battle = resources.json(name);
+            if(battle.contains("clips") && battle.at("clips").contains("attack_sound")) {
+                audio.play(tt::PsgCommand{ uint16_t(battle.at("clips").at("attack_sound").get<int>()) });
+                ++sounds;
             }
         }
         walkSounds(resources.json("battle_art.json"), audio, sounds);

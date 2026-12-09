@@ -16,10 +16,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          4,
-          56
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -40,10 +36,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          12,
-          16
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -64,10 +56,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          20,
-          24
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -88,10 +76,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          28,
-          32
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -112,10 +96,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          68,
-          72
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -136,10 +116,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          176,
-          180
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -160,10 +136,6 @@
         "finish_attack_clip": false
       },
       "ui": {
-        "glyph_tiles": [
-          184,
-          220
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
@@ -184,10 +156,6 @@
         "finish_attack_clip": true
       },
       "ui": {
-        "glyph_tiles": [
-          1088,
-          1092
-        ],
         "battle_name_background": 11,
         "shop_spacing": 28,
         "record_spacing": 28
@@ -208,10 +176,6 @@
         "finish_attack_clip": true
       },
       "ui": {
-        "glyph_tiles": [
-          1096,
-          1100
-        ],
         "battle_name_background": 11,
         "shop_spacing": 32,
         "record_spacing": 32
