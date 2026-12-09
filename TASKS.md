@@ -144,7 +144,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|mainline_opening_route|resource_tools" --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-05` 消除 `fade_settings.banks` 与 `map_progress.json` 裸地形字节 `attribute`
+### - [x] `MD-05` 消除 `fade_settings.banks` 与 `map_progress.json` 裸地形字节 `attribute`
 - **目标**：清零剧情中 92 处 MD 调色板槽 `banks: [0,1,2,3]`，清零 `map_progress.json` 中 137 条裸地形字节 `attribute` 及 `BuildingPartDef` 的 `closedAttribute = 80`。
 - **具体执行步骤**：
   1. 统计 `editable_assets/story/chapters/*.json` 中 `fade_settings` 全部 `banks` 组合，映射为语义枚举 `"scope": "all" | "scene" | "actors" | "ui"`（若存在其他组合按语义命名），删除 `banks` 数组。
