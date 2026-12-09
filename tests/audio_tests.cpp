@@ -11,9 +11,177 @@
 #include <set>
 #include <stdexcept>
 #include <vector>
-namespace {void check(bool c,const char* m){if(!c)throw std::runtime_error(m);}void word(std::ofstream& f,uint32_t v,unsigned n){for(unsigned i=0;i<n;++i)f.put(char(v>>(i*8)));}}
+namespace {
+void check(bool c, const char* m) {
+    if(!c) throw std::runtime_error(m);
+}
+void word(std::ofstream& f, uint32_t v, unsigned n) {
+    for(unsigned i = 0; i < n; ++i) f.put(char(v >> (i * 8)));
+}
+void append16(std::string& out, unsigned value) {
+    out.push_back(char(value & 255));
+    out.push_back(char((value >> 8) & 255));
+}
+void append32(std::string& out, unsigned value) {
+    append16(out, value & 0xffff);
+    append16(out, value >> 16);
+}
+std::string chunk(const char* id, const std::string& payload, bool pad = true) {
+    std::string result(id, 4);
+    append32(result, unsigned(payload.size()));
+    result += payload;
+    if(pad && (payload.size() & 1)) result.push_back('\0');
+    return result;
+}
+std::string waveFile(const std::string& chunks) {
+    std::string result("RIFF", 4);
+    append32(result, unsigned(chunks.size() + 4));
+    result += "WAVE";
+    return result + chunks;
+}
+std::string waveFormat(unsigned rate, unsigned channels, unsigned bits) {
+    std::string payload;
+    append16(payload, 1);
+    append16(payload, channels);
+    append32(payload, rate);
+    append32(payload, rate * channels * (bits / 8));
+    append16(payload, channels * (bits / 8));
+    append16(payload, bits);
+    return chunk("fmt ", payload);
+}
+std::string wave16Samples(unsigned frames = 800) {
+    std::string samples;
+    for(unsigned i = 0; i < frames; ++i) {
+        const int16_t value = (i / 8) % 2 ? 9000 : -9000;
+        append16(samples, unsigned(uint16_t(value)));
+    }
+    return samples;
+}
+std::string wave16Mono(unsigned rate = 8000, unsigned frames = 800) {
+    return waveFile(waveFormat(rate, 1, 16) + chunk("data", wave16Samples(frames)));
+}
+std::string wave8MonoOdd() {
+    std::string samples;
+    samples.push_back(char(64));
+    samples.push_back(char(192));
+    samples.push_back(char(128));
+    return waveFile(waveFormat(8000, 1, 8) + chunk("data", samples, false));
+}
+void writeAudioFixture(const tt::fs::path& path, const std::string& bytes) {
+    tt::fs::create_directories(path.parent_path());
+    std::ofstream output(path, std::ios::binary);
+    output.write(bytes.data(), std::streamsize(bytes.size()));
+    check(bool(output), "Cannot write audio fixture");
+}
+void writeWaveBundle(const tt::fs::path& root, const std::string& wave) {
+    const std::string fm =
+        R"({"schema":3,"command":201,"frames":2,"loop_frame":0,"register_writes":[],"cold_fm":[],"pcm_requests":[],"selection_pcm":0,"parameter_start":0,"tick_frames":[1],"loop_tick":0})";
+    const std::string manifest =
+        R"({"schema":2,"frame_rate":60,"fm_clock":7670454,"tracks":[{"command":200,"file":"wave-test.wav","format":"wav","loop":true},{"command":201,"file":"fm-test.json","frames":2,"loop_frame":0}]})";
+    const std::string psg =
+        R"({"schema":2,"signals":{"enemy_attack":0,"field_recovery":0,"confirm":0,"cursor":0,"progress":0,"treasure_open":0,"enemy_defeated":0,"rejected":0,"battle_cursor":0,"falling":0},"commands":[{"operation":"psg","voice":0,"priority":15,"program":1}],"programs":[{"instructions":[{"op":"end"}]},{"instructions":[{"op":"volume","value":0},{"op":"write","first":1,"second":10},{"op":"rest"},{"op":"end"}]}]})";
+    const std::string pcm =
+        R"({"schema":2,"z80_clock":3579545,"samples":[{"id":1,"file":"assets/pcm/tick.bin","length":1,"delay":1}]})";
+    const std::vector<std::pair<std::string, std::string>> files = {
+        { "font_glyphs.json", R"({"schema":1,"glyphs":{}})" },
+        { "pcm.json", pcm },
+        { "psg.json", psg },
+        { "assets/pcm/tick.bin", std::string(1, char(128)) },
+        { "assets/audio/manifest.json", manifest },
+        { "assets/audio/wave-test.wav", wave },
+        { "assets/audio/fm-test.json", fm },
+    };
+    tt::Json entries = tt::Json::object();
+    for(const auto& [name, bytes] : files) {
+        writeAudioFixture(root / tt::fs::u8path(name), bytes);
+        entries[name] = { { "bytes", bytes.size() }, { "sha256", tt::sha256(bytes) } };
+    }
+    const tt::Json inputs = tt::Json::object();
+    tt::Json document;
+    document["schema"] = 3;
+    document["format"] = "tunshi-resource-pack";
+    document["files"] = entries;
+    document["inputs"] = inputs;
+    document["source_id"] = tt::sha256(inputs.dump(-1, ' ', true));
+    document["content_id"] = tt::sha256(entries.dump(-1, ' ', true));
+    writeAudioFixture(root / "build-manifest.json", document.dump(2));
+}
+bool waveRejected(const tt::fs::path& root, const std::string& wave) {
+    writeWaveBundle(root, wave);
+    tt::Content data(root);
+    tt::ResourceBundle resources(data);
+    try {
+        tt::AudioEngine audio(resources);
+    } catch(const tt::ResourceError&) { return true; }
+    return false;
+}
+void testWaveLayer(const tt::fs::path& testOutput) {
+    const auto valid = testOutput / "wave-valid";
+    writeWaveBundle(valid, wave16Mono());
+    tt::Content validData(valid);
+    tt::ResourceBundle validResources(validData);
+    tt::AudioEngine audio(validResources);
+    auto rendered = [&](unsigned frames) {
+        std::vector<int16_t> samples(frames * 2);
+        audio.render(samples.data(), frames);
+        const auto nonzero = std::count_if(samples.begin(), samples.end(), [](int16_t sample) { return sample != 0; });
+        return std::pair(std::move(samples), nonzero);
+    };
+    audio.play(tt::MusicId(200));
+    check(audio.currentMusic() == tt::MusicId(200), "WAV track did not become current");
+    check(rendered(735 * 8).second > 1000, "WAV track is silent");
+    audio.stop();
+    audio.play(tt::MusicId(200));
+    auto plain = rendered(735 * 2);
+    audio.stop();
+    audio.play(tt::MusicId(200));
+    audio.play(tt::SoundId::Confirm);
+    auto mixed = rendered(735 * 2);
+    check(plain.first != mixed.first, "WAV playback ignored a sound effect");
+    audio.play(tt::MusicId(201));
+    check(audio.currentMusic() == tt::MusicId(201), "FM track did not become current after WAV");
+    rendered(735);
+    audio.play(tt::MusicId(200));
+    check(audio.currentMusic() == tt::MusicId(200), "WAV track did not resume after FM");
+    check(rendered(735 * 4).second > 1000, "WAV track after FM is silent");
+    audio.stop();
+    check(!audio.currentMusic(), "Stopped WAV track kept its identity");
+
+    check(
+        waveRejected(testOutput / "wave-bad-rate", waveFile(waveFormat(4000, 1, 16) + chunk("data", wave16Samples()))),
+        "WAV below the supported sample rate was accepted");
+    check(waveRejected(testOutput / "wave-bad-align",
+                       waveFile(waveFormat(8000, 2, 16) + chunk("data", std::string(6, '\0')))),
+          "Misaligned WAV data was accepted");
+    std::string truncated = "data";
+    append32(truncated, 100);
+    truncated.append(8, '\0');
+    check(waveRejected(testOutput / "wave-truncated", waveFile(waveFormat(8000, 1, 16) + truncated)),
+          "Truncated WAV chunk was accepted");
+    check(waveRejected(testOutput / "wave-missing-fmt", waveFile(chunk("data", std::string(4, '\0')))),
+          "WAV without a fmt chunk was accepted");
+    check(waveRejected(testOutput / "wave-duplicate-fmt", waveFile(waveFormat(8000, 1, 16) + waveFormat(8000, 1, 16) +
+                                                                   chunk("data", std::string(4, '\0')))),
+          "WAV with duplicate fmt chunks was accepted");
+    check(waveRejected(testOutput / "wave-duplicate-data",
+                       waveFile(waveFormat(8000, 1, 16) + chunk("data", std::string(4, '\0')) +
+                                chunk("data", std::string(4, '\0')))),
+          "WAV with duplicate data chunks was accepted");
+    const auto odd = testOutput / "wave-odd";
+    writeWaveBundle(odd, wave8MonoOdd());
+    tt::Content oddData(odd);
+    tt::ResourceBundle oddResources(oddData);
+    tt::AudioEngine oddAudio(oddResources);
+    oddAudio.play(tt::MusicId(200));
+    std::vector<int16_t> oddSamples(735 * 2);
+    oddAudio.render(oddSamples.data(), 735);
+    check(std::any_of(oddSamples.begin(), oddSamples.end(), [](int16_t sample) { return sample != 0; }),
+          "Odd-sized WAV data without a pad byte was rejected or silent");
+}
+} // namespace
 int main(int argc,char** argv){try{
     const auto testOutput=tt::fs::u8path(argv[argc-1]);tt::fs::create_directories(testOutput);
+    testWaveLayer(testOutput);
     tt::fs::path content=argc>1?argv[1]:"content";tt::Content data(content);const tt::ResourceBundle resources(data);
     tt::AudioEngine audio(resources);std::vector<int16_t> pcm(44100*2*3);tt::Json results=tt::Json::array();
     // The original music clear overlaps only the first PSG priority byte;

@@ -27,12 +27,17 @@ struct AudioEngine::Impl {
         unsigned sampleRate = 44100;
         bool loop = true;
     };
+    struct WaveTrackEntry {
+        std::string resource;
+        bool loop = true;
+    };
     ResourceBundle resources;
     PcmPlayer pcm;
     PsgDriver effects;
     PsgSynth psg;
     std::map<MusicId,Track> tracks;
-    std::map<MusicId, WaveTrack> waveTracks;
+    std::map<MusicId, WaveTrackEntry> waveEntries;
+    std::map<MusicId, WaveTrack> waveCache;
     std::map<MusicId,Score> cache;
     ymfm::ymfm_interface interface;std::unique_ptr<ymfm::ym2612> chip=std::make_unique<ymfm::ym2612>(interface);
     const Score* score=nullptr;
@@ -59,46 +64,66 @@ struct AudioEngine::Impl {
         return unsigned(uint8_t(data[0])) | (unsigned(uint8_t(data[1])) << 8);
     }
     static unsigned little32(const char* data) { return little16(data) | (little16(data + 2) << 16); }
-    static WaveTrack readWave(const std::string& data, const std::string& source) {
-        auto invalid = [&](const char* message) -> WaveTrack { throw ResourceError(source + ": " + message); };
-        if(data.size() < 12 || std::memcmp(data.data(), "RIFF", 4) || std::memcmp(data.data() + 8, "WAVE", 4))
-            return invalid("invalid WAV header");
-        size_t position = 12;
+    struct WaveLayout {
         unsigned format = 0, channels = 0, bits = 0, rate = 0;
         const char* samples = nullptr;
-        size_t sampleBytes = 0;
-        while(position + 8 <= data.size()) {
+        size_t sampleBytes = 0, frameBytes = 0;
+    };
+    static WaveLayout validateWaveHeader(const std::string& data, const std::string& source) {
+        auto invalid = [&](const char* message) -> WaveLayout { throw ResourceError(source + ": " + message); };
+        if(data.size() < 12 || std::memcmp(data.data(), "RIFF", 4) || std::memcmp(data.data() + 8, "WAVE", 4))
+            return invalid("invalid WAV header");
+        WaveLayout layout;
+        bool haveFormat = false, haveData = false;
+        size_t position = 12;
+        while(position < data.size()) {
+            if(data.size() - position < 8) return invalid("truncated WAV chunk");
             const char* chunk = data.data() + position;
-            const auto size = little32(chunk + 4);
+            const auto size = size_t(little32(chunk + 4));
             position += 8;
             if(size > data.size() - position) return invalid("truncated WAV chunk");
             if(!std::memcmp(chunk, "fmt ", 4)) {
+                if(haveFormat) return invalid("duplicate WAV fmt chunk");
                 if(size < 16) return invalid("short WAV fmt chunk");
-                format = little16(data.data() + position);
-                channels = little16(data.data() + position + 2);
-                rate = little32(data.data() + position + 4);
-                bits = little16(data.data() + position + 14);
+                haveFormat = true;
+                layout.format = little16(data.data() + position);
+                layout.channels = little16(data.data() + position + 2);
+                layout.rate = little32(data.data() + position + 4);
+                layout.bits = little16(data.data() + position + 14);
             } else if(!std::memcmp(chunk, "data", 4)) {
-                samples = data.data() + position;
-                sampleBytes = size;
+                if(haveData) return invalid("duplicate WAV data chunk");
+                haveData = true;
+                layout.samples = data.data() + position;
+                layout.sampleBytes = size;
             }
-            position += size + (size & 1);
+            if((size & 1) && size == data.size() - position)
+                position = data.size();
+            else
+                position += size + (size & 1);
         }
-        if(format != 1 || (bits != 8 && bits != 16) || (channels != 1 && channels != 2) || !rate || !samples)
+        if(!haveFormat || !haveData) return invalid("missing WAV fmt or data chunk");
+        if(layout.format != 1 || (layout.bits != 8 && layout.bits != 16) ||
+           (layout.channels != 1 && layout.channels != 2))
             return invalid("unsupported WAV encoding");
-        const size_t frameBytes = size_t(channels) * (bits / 8);
-        if(!frameBytes || sampleBytes < frameBytes) return invalid("empty WAV data");
+        if(layout.rate < 8000 || layout.rate > 192000) return invalid("unsupported WAV sample rate");
+        layout.frameBytes = size_t(layout.channels) * (layout.bits / 8);
+        if(!layout.frameBytes || layout.sampleBytes < layout.frameBytes) return invalid("empty WAV data");
+        if(layout.sampleBytes % layout.frameBytes) return invalid("misaligned WAV data");
+        return layout;
+    }
+    static WaveTrack readWave(const std::string& data, const std::string& source) {
+        const auto layout = validateWaveHeader(data, source);
         WaveTrack track;
-        track.sampleRate = rate;
-        track.frames.reserve(sampleBytes / frameBytes);
-        for(size_t offset = 0; offset + frameBytes <= sampleBytes; offset += frameBytes) {
+        track.sampleRate = layout.rate;
+        track.frames.reserve(layout.sampleBytes / layout.frameBytes);
+        for(size_t offset = 0; offset < layout.sampleBytes; offset += layout.frameBytes) {
             const auto sample = [&](unsigned channel) {
-                const char* at = samples + offset + channel * (bits / 8);
-                if(bits == 8) return int16_t((int(uint8_t(*at)) - 128) << 8);
+                const char* at = layout.samples + offset + channel * (layout.bits / 8);
+                if(layout.bits == 8) return int16_t((int(uint8_t(*at)) - 128) << 8);
                 return static_cast<int16_t>(uint16_t(uint8_t(at[0])) | (uint16_t(uint8_t(at[1])) << 8));
             };
             const auto left = sample(0);
-            track.frames.push_back({ left, channels == 2 ? sample(1) : left });
+            track.frames.push_back({ left, layout.channels == 2 ? sample(1) : left });
         }
         return track;
     }
@@ -135,9 +160,9 @@ struct AudioEngine::Impl {
                 const auto format = row.value("format", std::string("fm"));
                 if(format == "wav") {
                     const auto path = audioFile(row.at("file"), ".wav");
-                    auto waveTrack = readWave(resources.bytes(path), path);
-                    waveTrack.loop = row.value("loop", true);
-                    if(tracks.count(id) || !waveTracks.emplace(id, std::move(waveTrack)).second)
+                    const auto loop = row.value("loop", true);
+                    validateWaveHeader(resources.bytes(path), path);
+                    if(tracks.count(id) || !waveEntries.emplace(id, WaveTrackEntry{ path, loop }).second)
                         throw std::runtime_error("Duplicate music ID " + std::to_string(unsigned(id)));
                     continue;
                 }
@@ -146,7 +171,7 @@ struct AudioEngine::Impl {
                 const auto frames=unsigned(bounded(row.at("frames"),18001));
                 if(frames<2)throw std::runtime_error("Music must have at least two frames");
                 const auto loop=unsigned(bounded(row.at("loop_frame"),frames-2));
-                if(waveTracks.count(id) ||
+                if(waveEntries.count(id) ||
                    !tracks.emplace(id, Track{ audioResource(row.at("file")), frames, loop, {} }).second)
                     throw std::runtime_error("Duplicate music ID "+std::to_string(unsigned(id)));
             }
@@ -188,10 +213,16 @@ struct AudioEngine::Impl {
         else if(port==0&&reg==0x27){if(value&32)timerFlag=false;if(!(value&2)||!(timerControl&2))timerElapsed=0;timerControl=value;}
     }
     void select(MusicId id){
-        if(const auto waveTrack = waveTracks.find(id); waveTrack != waveTracks.end()) {
+        if(const auto entry = waveEntries.find(id); entry != waveEntries.end()) {
+            auto cached = waveCache.find(id);
+            if(cached == waveCache.end()) {
+                auto track = readWave(resources.bytes(entry->second.resource), entry->second.resource);
+                track.loop = entry->second.loop;
+                cached = waveCache.emplace(id, std::move(track)).first;
+            }
             effects.onMusicRequest();
             score = nullptr;
-            wave = &waveTrack->second;
+            wave = &cached->second;
             wavePosition = 0;
             current = id;
             return;
@@ -292,7 +323,7 @@ void AudioEngine::play(MusicId music){impl->select(music);}
 void AudioEngine::play(SoundId sound) {
     impl->effects.request(sound);
     impl->flushEffects();
-    if(!impl->score) {
+    if(!impl->score && !impl->wave) {
         impl->write(0, 0x2b, 128);
         impl->write(1, 0xb6, 192);
     }
