@@ -372,6 +372,26 @@ struct EventFixture {
             if(actor.source==SceneActorSource::Party&&actor.reference.id==1)leaderBack=true;
         if(!leaderBack||!w.canSave())throw std::runtime_error("Party did not return to the stage at restore_party");
     }
+    // A staged follower without a staged leader stays at its authored position;
+    // walking the real party must not mix it in or duplicate the leader target.
+    static void stagedFollowerDoesNotJoinPartyWalk(const Content& content){
+        auto session=test::stableNewGameSession(content);auto& w=*session;
+        const auto origin=leader(w).position;
+        action(w,{{"op","stage_roles"},{"actors",Json::array({
+            {{"actor","同伴2"},{"reference",{{"kind","character"},{"id",2}}},
+             {"position",{origin.x+32,origin.y,0}},{"facing",0},{"conversation",""}}})}});
+        const auto stagedStart=w.sceneActors().actor("role/同伴2").position;
+        const int destinationX=origin.x/32+1,destinationY=origin.y/32;
+        action(w,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},
+                  {"await_arrival",true},{"followers",{{"kind","party"}}}});
+        for(unsigned i=0;i<200&&!w.freeToMove();++i)w.step(InputActions{});
+        const auto& walked=w.sceneActors().actor("party/1").position;
+        const auto& follower=w.sceneActors().actor("role/同伴2").position;
+        if(!w.freeToMove()||walked.x!=destinationX*32||walked.y!=destinationY*32)
+            throw std::runtime_error("Staged follower blocked the real party leader walk");
+        if(follower.x!=stagedStart.x||follower.y!=stagedStart.y)
+            throw std::runtime_error("Staged follower moved with the real party walk");
+    }
     static bool overlay(const WorldSession& w){return w.observe().at("screen_overlay").get<bool>();}
     static bool ready(const WorldSession& w){return w.observe().at("event").at(1).get<bool>();}
     static unsigned fade(const WorldSession& w){return w.observe().at("fade").at(0);}
@@ -550,6 +570,7 @@ int main(int argc,char** argv){try{
     Access::zhangLiaoEntrance(content);
     Access::stagedLeaderWalksOn(content);
     Access::castStandsForTheParty(content);
+    Access::stagedFollowerDoesNotJoinPartyWalk(content);
     world=tt::test::stableNewGameSession(content);
     for(const auto* mode:{"grow","shrink","off"}){Access::action(*world,{{"op","field_wave"},{"mode",mode}});check(world->observe().at("wave").at("mode")==mode,"Wave action did not publish the selected domain mode");}
     const auto wave=world->observe();rejects([&]{Access::action(*world,{{"op","field_wave"},{"mode","unknown"}});});check(world->observe()==wave,"Bad wave action changed the world");
