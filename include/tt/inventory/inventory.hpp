@@ -54,14 +54,17 @@ struct ItemDefinition {
         }
     }
     bool isEquipment() const {return type!=ItemType::Medicine&&type!=ItemType::Tool;}
-    unsigned equipmentSlot() const {
+    std::optional<EquipmentSlot> equipmentSlot() const {
         switch(type){
-        case ItemType::Sword:case ItemType::Bow:case ItemType::Blade:case ItemType::Spear:return 0;
-        case ItemType::Shield:return 1;
-        case ItemType::Helmet:return 2;
-        case ItemType::Armor:return 3;
-        case ItemType::Accessory:return 4;
-        default:return 6;
+        case ItemType::Sword:
+        case ItemType::Bow:
+        case ItemType::Blade:
+        case ItemType::Spear: return EquipmentSlot::Weapon;
+        case ItemType::Shield: return EquipmentSlot::Shield;
+        case ItemType::Helmet: return EquipmentSlot::Helmet;
+        case ItemType::Armor: return EquipmentSlot::Armor;
+        case ItemType::Accessory: return EquipmentSlot::Accessory1;
+        default: return std::nullopt;
         }
     }
     unsigned shopIcon() const {
@@ -125,15 +128,17 @@ public:
     std::optional<ItemReservation> reserve(unsigned slot);
     void release(ItemReservation reservation);
     void spend(ItemReservation reservation);
-    bool eligible(unsigned actor,unsigned field,unsigned item) const;
+    bool eligible(unsigned actor, EquipmentSlot slot, unsigned item) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
     const ItemUseEffect* useEffect(unsigned item) const;
     const FieldTacticEffect* fieldTactic(unsigned skill) const;
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;
     std::vector<KeyItemView> keyItems() const;
     bool collectWorldTreasure(unsigned map,unsigned cell);
-    std::vector<std::optional<InventoryEntryView>> equipmentChoices(const OriginalCharacter& character,unsigned field) const;
-    bool changeEquipment(OriginalCharacter& character,unsigned field,std::optional<InventoryEntryReference> replacement);
+    std::vector<std::optional<InventoryEntryView>> equipmentChoices(const OriginalCharacter& character,
+                                                                    EquipmentSlot slot) const;
+    bool changeEquipment(OriginalCharacter& character, EquipmentSlot slot,
+                         std::optional<InventoryEntryReference> replacement);
     bool use(unsigned slot,const std::vector<OriginalCharacter*>& targets);
     bool use(unsigned bagSlot,OriginalCharacter& character);
     bool useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets);
@@ -144,7 +149,7 @@ private:
     friend class VictoryLootPlan;
     friend class WorldSession;
     friend class PartyRoster;
-    bool canUnequip(const OriginalCharacter& character,unsigned field) const;
+    bool canUnequip(const OriginalCharacter& character, EquipmentSlot slot) const;
     void commitCandidate(const OriginalInventory& candidate) noexcept;
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};

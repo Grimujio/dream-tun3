@@ -40,7 +40,7 @@ public:
 
     RecruitmentResult recruit(CharacterId id);
     void replaceRecord(CharacterId id,const OriginalCharacter& record);
-    bool changeEquipment(OriginalInventory& inventory,CharacterId id,unsigned field,
+    bool changeEquipment(OriginalInventory& inventory, CharacterId id, EquipmentSlot slot,
                          std::optional<InventoryEntryReference> replacement);
     void setRear(CharacterId id,bool rear);
     void setFormation(PartyFormation formation);

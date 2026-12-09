@@ -3,9 +3,19 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <vector>
 
 namespace tt {
+enum class EquipmentSlot : uint8_t { Weapon = 0, Shield = 1, Helmet = 2, Armor = 3, Accessory1 = 4, Accessory2 = 5 };
+inline constexpr std::array<EquipmentSlot, 6> equipmentSlots{ EquipmentSlot::Weapon,     EquipmentSlot::Shield,
+                                                              EquipmentSlot::Helmet,     EquipmentSlot::Armor,
+                                                              EquipmentSlot::Accessory1, EquipmentSlot::Accessory2 };
+inline size_t equipmentSlotIndex(EquipmentSlot slot) { return size_t(slot); }
+inline EquipmentSlot equipmentSlotFromIndex(unsigned index) {
+    if(index >= equipmentSlots.size()) throw std::out_of_range("Equipment slot outside the supported range");
+    return equipmentSlots.at(index);
+}
 struct CharacterCombatData {
     uint8_t id=0;
     uint64_t level=1,intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0;

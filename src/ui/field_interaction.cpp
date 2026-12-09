@@ -21,13 +21,13 @@ unsigned FieldInteraction::equipmentCandidateCount(unsigned field) const {
     const auto* character=world.formalCharacter(menu.actor);
     if(request.kind!=WorldInteractionKind::Menu||menu.page!=MenuPage::Equipment||menu.stage!=MenuStage::List
         ||menu.field!=field||!character)throw std::runtime_error("Equipment candidates are not active");
-    return unsigned(world.equipmentOptions(character->id,field).size());
+    return unsigned(world.equipmentOptions(character->id, equipmentSlotFromIndex(field)).size());
 }
 unsigned FieldInteraction::equipmentCandidateItem(unsigned field,unsigned row) const {
     const auto count=equipmentCandidateCount(field);
     if(row>=count)throw std::runtime_error("Equipment candidate row outside list");
     const auto* character=world.formalCharacter(menu.actor);
-    const auto rows=world.equipmentOptions(character->id,field);
+    const auto rows = world.equipmentOptions(character->id, equipmentSlotFromIndex(field));
     const auto& entry=rows.at(row);return entry?entry->item:0;
 }
 void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool collectWorldTreasure){

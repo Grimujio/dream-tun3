@@ -275,7 +275,8 @@ class EventOperations:
         elif op=='battle':
             required.add('battle')
             if 'battle' not in row:raise ValueError('Battle action requires a named declaration')
-            node['value']=resource_argument(source,'battles',row['battle'])
+            value=resource_argument(source,'battles',row['battle'])
+            if value is not None:node['value']=value
             optional.add('party_source')
             if 'party_source' in row:
                 if row['party_source'] not in ('party','backup'):

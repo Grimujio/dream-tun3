@@ -134,7 +134,7 @@ struct Harness {
         }
         auto participants=source;
         if(fixture.allyHp)participants.front().character.hp=*fixture.allyHp;
-        const auto random=tt::CombatRandom(uint16_t(seed));
+        auto random = tt::CombatRandom(uint16_t(seed));
         auto setup=battle.rules.prepareBattle(512,tt::FormationBattle{0},participants,random);
         if(fixture.allyPeriod){
             setup.clock.periods[0]=uint8_t(fixture.allyPeriod);
@@ -927,9 +927,11 @@ void characterTraitUnlock(const tt::Content& content){
     party.setFormation({7,1,0,0,0,0,0,0});
     party.replaceRecord(1,party.characterAtLevel(1,17));
 
-    const auto prepare=[&]{
-        return fixture.rules.prepareBattle(
-            512, tt::FormationBattle{0}, {{party.character(7),0,false},{party.character(1),1,false}}, {});
+    const auto prepare = [&] {
+        tt::CombatRandom random;
+        return fixture.rules.prepareBattle(512, tt::FormationBattle{ 0 },
+                                           { { party.character(7), 0, false }, { party.character(1), 1, false } },
+                                           random);
     };
     const auto before=prepare();
     check(before.party[0].level==55&&before.traitsFor(0).bindings()==std::vector<uint16_t>{9302},
@@ -1442,7 +1444,8 @@ void limitsProbabilityAndState(const tt::Content& content){
         const auto before=chance.battle.random.snapshot();
         const auto settled=tt::combat_traits::settleDamage(chance.battle.state,*chance.catalog,chance.battle.random,hit,0,100);
         if(settled==200)fired++;
-        else check(chance.battle.random.snapshot()==before,"Failed trait chance still consumed randomness");
+        else
+            check(chance.battle.random.snapshot() != before, "Failed trait chance did not consume randomness");
     }
     check(fired>0&&fired<100,"Five-percent trait chance never varied");
     chance.catalog->traits.back().effects.front().probability=100;
@@ -1613,10 +1616,13 @@ void productionTraits(const tt::Content& content){
     auto plain=std::make_shared<tt::OriginalCombatCatalog>(*catalog);
     plain->enemyTraits.clear();
     const tt::OriginalCombatRules withoutEnemyTraits(plain);
-    const auto random=tt::CombatRandom(uint16_t(0x5eed));
-    const auto verifyAgility=[&](unsigned kind,unsigned identity,unsigned bonus,const tt::CombatRandom& seed){
-        const auto setup=rules.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),seed);
-        const auto baseline=withoutEnemyTraits.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),seed);
+    auto random = tt::CombatRandom(uint16_t(0x5eed));
+    const auto verifyAgility = [&](unsigned kind, unsigned identity, unsigned bonus, tt::CombatRandom& seed) {
+        auto setupSeed = seed;
+        auto baselineSeed = seed;
+        const auto setup = rules.prepareBattle(512, tt::FormationBattle{ uint16_t(kind) }, participants(), setupSeed);
+        const auto baseline =
+            withoutEnemyTraits.prepareBattle(512, tt::FormationBattle{ uint16_t(kind) }, participants(), baselineSeed);
         bool observed=false;
         for(unsigned combatant=4;combatant<4u+setup.clock.enemyCount;++combatant){
             if(setup.units[combatant].enemyId!=identity||baseline.clock.meters[combatant]>33-bonus)continue;
@@ -1628,7 +1634,7 @@ void productionTraits(const tt::Content& content){
     };
     bool ordinaryAgility=false,bossAgility=false;
     for(unsigned seed=1;seed<=256&&!(ordinaryAgility&&bossAgility);++seed){
-        const auto sample=tt::CombatRandom(uint16_t(seed*257));
+        auto sample = tt::CombatRandom(uint16_t(seed * 257));
         ordinaryAgility=ordinaryAgility||verifyAgility(8,22,4,sample); // Flying cats
         bossAgility=bossAgility||verifyAgility(13,27,8,sample);       // Zhang Liao
     }
@@ -1666,7 +1672,7 @@ void productionTraits(const tt::Content& content){
     tt::OriginalBattle battle(content,&playback);
     bool sealedOnOpening=false;
     for(unsigned trial=1;trial<=32&&!sealedOnOpening;++trial){
-        const auto seed=tt::CombatRandom(uint16_t(trial*257));
+        auto seed = tt::CombatRandom(uint16_t(trial * 257));
         const auto setup=rules.prepareBattle(512,tt::FormationBattle{74},participants(),seed);
         battle.beginPrepared(setup,seed);
         for(unsigned frame=0;frame<400&&battle.actionsCompleted==0;++frame){

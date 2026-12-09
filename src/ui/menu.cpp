@@ -152,12 +152,12 @@ void FieldInteraction::menuStep(InputActions pressed){
     }
     if(menu.page==MenuPage::Equipment){
         if(menu.stage==MenuStage::Overview){if(pressed.has(InputAction::Cancel)){backActor();sound();return;}unsigned old=menu.field;if(pressed.has(InputAction::North)&&menu.field>=2)menu.field-=2;else if(pressed.has(InputAction::South)&&menu.field<4)menu.field+=2;else if(pressed.has(InputAction::West)&&menu.field)--menu.field;else if(pressed.has(InputAction::East)&&menu.field<5)++menu.field;if(old!=menu.field)sound(SoundId::Cursor);if(pressed.has(InputAction::Confirm)){menu.stage=MenuStage::List;menu.row=0;menu.first=0;sound();}return;}
-        const auto rows=world.equipmentOptions(actor,menu.field);
+        const auto rows = world.equipmentOptions(actor, equipmentSlotFromIndex(menu.field));
         if(rows.empty()){menu.stage=MenuStage::Overview;sound(SoundId::Rejected);return;}
         menu.row%=unsigned(rows.size());move(menu.row,unsigned(rows.size()));if(menu.row<menu.first)menu.first=menu.row;else if(menu.row>=menu.first+6)menu.first=menu.row-5;
         if(pressed.has(InputAction::Cancel)){menu.stage=MenuStage::Overview;sound();}
         else if(pressed.has(InputAction::Confirm)){
-            const auto changed=world.equipFromBag(actor,menu.field,rows[menu.row]);
+            const auto changed = world.equipFromBag(actor, equipmentSlotFromIndex(menu.field), rows[menu.row]);
             menu.stage=MenuStage::Overview;sound(changed?SoundId::Confirm:SoundId::Rejected);
         }
         return;

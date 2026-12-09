@@ -311,7 +311,7 @@ void WorldSession::stepFieldPresentation(InputActions held) {
     context.frame = frame;
     if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
         const auto& player = instances.actor(*name).position;
-        context.player = std::array<uint16_t, 2>{ uint16_t(player.x), uint16_t(player.y) };
+        context.player = std::array<int, 2>{ player.x, player.y };
     } else if(!eventRunning)
         throw std::runtime_error("Field has no leader outside an event");
     context.width = unsigned(scene.width);

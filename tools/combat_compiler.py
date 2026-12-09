@@ -435,7 +435,8 @@ def section(document, keys, location):
 
 def validate_rules(rules):
     location = "combat_rules.json"
-    section(rules, ("schema", "accuracy", "atb", "element_matchup", "recovery", "effect_chance", "status_frames"), location)
+    section(rules, ("schema", "accuracy", "atb", "element_matchup", "recovery", "effect_chance",
+                    "poison_damage", "status_frames"), location)
     if rules["schema"] != 2:
         raise ValueError(f"{location}: expected schema 2")
     accuracy = section(rules["accuracy"], ("level_bands",), f"{location}/accuracy")
@@ -488,6 +489,10 @@ def validate_rules(rules):
         number(ec[k], 100, f"{location}/effect_chance/{k}")
     if ec["min_percent"] > ec["max_percent"]:
         raise ValueError("combat_rules.json/effect_chance: min_percent exceeds max_percent")
+    poison = section(rules["poison_damage"], ("minimum", "maximum"), f"{location}/poison_damage")
+    minimum = number(poison["minimum"], 65535, f"{location}/poison_damage/minimum", 1)
+    if number(poison["maximum"], 65535, f"{location}/poison_damage/maximum", 1) < minimum:
+        raise ValueError("combat_rules.json/poison_damage: maximum is below minimum")
     frames = section(rules["status_frames"], STATUS_NAMES, f"{location}/status_frames")
     for st, frame in frames.items():
         number(frame, 65535, f"{location}/status_frames/{st}")

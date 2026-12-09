@@ -15,10 +15,11 @@ class SharedOperationBoundaries(unittest.TestCase):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 battle_argument(old)
         self.assertEqual(battle_argument({'kind': 1}), 1)
-        self.assertEqual(battle_argument({'encounter': True}), 65535)
+        self.assertIsNone(battle_argument({'encounter': True}))
         source=self.source('actors')
         source['battles']={'对战':{'kind':1},'遭遇':{'encounter':True}}
         self.assertEqual(self.compile(source,{'op':'battle','battle':'对战'})['value'],1)
+        self.assertNotIn('value',self.compile(source,{'op':'battle','battle':'遭遇'}))
         for row in ({'op':'battle','argument':0}, {'op':'battle','argument':{'kind':1}},
                     {'op':'battle','battle':'对战','argument':0}):
             with self.subTest(row=row),self.assertRaises(ValueError):self.compile(source,row)

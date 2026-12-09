@@ -62,13 +62,13 @@ void PartyRoster::replaceRecord(CharacterId id,const OriginalCharacter& record){
     validateRecord(id,record);
     state.records.at(id)=record;
 }
-bool PartyRoster::changeEquipment(OriginalInventory& inventory,CharacterId id,unsigned field,
-                                  std::optional<InventoryEntryReference> replacement){
+bool PartyRoster::changeEquipment(OriginalInventory& inventory, CharacterId id, EquipmentSlot slot,
+                                  std::optional<InventoryEntryReference> replacement) {
     if(!inParty(id))return false;
     auto character=this->character(id);
     const auto previousEquipmentHp = character.equipmentHp;
     auto candidate=inventory;
-    if(!candidate.changeEquipment(character,field,replacement))return false;
+    if(!candidate.changeEquipment(character, slot, replacement)) return false;
     character.equipmentHp = rules->equipmentStats(character).maxHp;
     if(character.equipmentHp >= previousEquipmentHp) {
         const auto gain = character.equipmentHp - previousEquipmentHp;

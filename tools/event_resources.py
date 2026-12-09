@@ -11,7 +11,7 @@ def battle_argument(definition):
     if isinstance(definition,dict) and 'encounter' in definition:
         fields(definition,('encounter',))
         if definition['encounter'] is not True:raise ValueError('Map encounter declaration must be true')
-        return 65535
+        return None
     fields(definition,('kind',))
     return number(definition['kind'],255)
 
@@ -146,7 +146,7 @@ def validate_resources(source,documents):
     if not isinstance(battles,dict):raise ValueError('Expected battle declarations')
     for alias,definition in battles.items():
         name(alias);value=battle_argument(definition)
-        if value==65535:continue
+        if value is None:continue
         encounters=documents['encounters.json']['encounters'];kind=value&255
         number(kind,len(encounters)-1)
         if not encounters[kind]['formations']:raise ValueError('Missing battle formation: '+alias)

@@ -3,7 +3,7 @@
 
 namespace tt {
 std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& state, BattleActions& actions,
-                                                               const CombatRandom& random,
+                                                               CombatRandom& random,
                                                                std::optional<unsigned> blockedSlot) const {
     auto& clock=state.clock;
     auto& units=state.units;

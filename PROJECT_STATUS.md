@@ -2,7 +2,7 @@
 
 - **状态**：`[IN_PROGRESS]` `MD-10` 清理 ROM 数值上限、双轨 RNG 与裸槽位索引。
 - **本轮目标**：移除战斗 ID/改变类型的 8-bit 限制、地图遇敌哨兵、固定地形工作区、ROM RNG/回绕函数和装备裸索引。
-- **锁定白名单**：`include/tt/rules/combat.hpp`、`include/tt/rules/random.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/rules/*`、`src/content/combat_catalog.cpp`、`include/tt/world/terrain.hpp`、`include/tt/world/field.hpp`、`src/world/field.cpp`、`src/world/session.cpp`、`include/tt/characters/combat_data.hpp`、`include/tt/characters/party_roster.hpp`、`src/characters/*`、`src/inventory/*`、`src/ui/*`、`src/battle/*`、`src/render/battle_effect_instance.hpp`、`tools/check_md_remnants.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **锁定白名单**：`include/tt/rules/combat.hpp`、`include/tt/rules/random.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/rules/*`、`src/content/combat_catalog.cpp`、`include/tt/world/terrain.hpp`、`include/tt/world/field.hpp`、`src/world/field.cpp`、`src/world/session.cpp`、`include/tt/characters/combat_data.hpp`、`include/tt/characters/party_roster.hpp`、`src/characters/*`、`src/inventory/*`、`src/ui/*`、`src/battle/*`、`src/render/battle_effect_instance.hpp`、`schemas/event_operations.json`、`tools/event_resources.py`、`tools/event_operations.py`、`tools/check_md_remnants.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **本轮预期改动**：
   - `CombatUnit::enemyId`、`CombatSetup::kind` 扩宽，`CombatChange` 改为常规枚举；战斗请求区分地图遇敌与显式战斗。
   - 地形改用场景实际尺寸，不再依赖固定 8192 工作区。

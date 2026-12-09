@@ -119,9 +119,9 @@ public:
     void moveTactic(CharacterId actor, unsigned first, unsigned second);
     void forgetTactic(CharacterId actor, unsigned row);
     TacticTransferResult transferTactic(CharacterId actor, unsigned row, CharacterId target);
-    std::vector<std::optional<InventoryEntryView>> equipmentOptions(CharacterId actor, unsigned field) const;
-    bool equipFromBag(CharacterId actor, unsigned field, const std::optional<InventoryEntryView>& choice);
-    EquipmentStats equipmentPreview(CharacterId actor, unsigned field,
+    std::vector<std::optional<InventoryEntryView>> equipmentOptions(CharacterId actor, EquipmentSlot slot) const;
+    bool equipFromBag(CharacterId actor, EquipmentSlot slot, const std::optional<InventoryEntryView>& choice);
+    EquipmentStats equipmentPreview(CharacterId actor, EquipmentSlot slot,
                                     const std::optional<InventoryEntryView>& choice) const;
     MenuPresentation menuPresentation() const;
     size_t characterTraitCount(CharacterId id) const;
@@ -316,7 +316,7 @@ private:
     void stepScene(const InputFrame& input);
     void stepFieldPresentation(InputActions held);
     bool sceneIsStable() const;
-    bool changeEquipment(CharacterId actor, unsigned field, std::optional<InventoryEntryReference> replacement);
+    bool changeEquipment(CharacterId actor, EquipmentSlot slot, std::optional<InventoryEntryReference> replacement);
     void setEventFormation(const std::vector<unsigned>& members);
     Json saveContentIdentity() const;
     Json fieldState() const;

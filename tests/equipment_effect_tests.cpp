@@ -63,7 +63,7 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     rules.settle(veteranUnit,&veteran,70000,tt::CombatChange::DamageMp);
     check(veteranUnit.mp==veteran.maxMp-70000,"Extended mana loss narrowed during settlement");
     check(rules.specialSkills(veteran)==rules.specialSkills(rules.createCharacter(8,99)),"Extended level lost existing special moves");
-    auto battle=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
+    auto battle = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, random);
     // Verify high enemy ID band resolves cleanly through the percentage formula without crashing.
     battle.units[4].enemyId=100;
     battle.units[4].hp=20;
@@ -71,7 +71,7 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     unsigned skill=0;
     while(skill<skills.size()&&skills.at(skill).operation!=tt::SkillOperation::Assassinate)++skill;
     check(skill<skills.size(),"Assassination skill missing");
-    const auto assn=rules.resolveSkill(battle,0,skill,{4},{});
+    const auto assn = rules.resolveSkill(battle, 0, skill, { 4 }, random);
     check(!assn.changes.empty()||!assn.misses.empty(),"Assassination formula produced no outcome");
 }
 void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalCombatRules& rules){
@@ -81,14 +81,18 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
     if(actors.size()<2)throw std::runtime_error("Equipment fixture needs two characters");
     unsigned oppositeSamples=0;
     for(unsigned field=0;field<6;++field){
+        const auto slot = tt::equipmentSlotFromIndex(field);
         unsigned allowed=0,denied=0,opposite=0,oppositeActor=0;
         for(const auto& [item,definition]:inventory.items()){
-            if(!allowed&&inventory.eligible(actors.front(),field,item))allowed=item;
-            if(!denied&&!inventory.eligible(actors.front(),field,item)&&definition.price)denied=item;
-            if(!opposite&&inventory.eligible(actors.front(),field,item))
-                for(size_t index=1;index<actors.size();++index)if(!inventory.eligible(actors[index],field,item)){
-                    opposite=item;oppositeActor=actors[index];break;
-                }
+            if(!allowed && inventory.eligible(actors.front(), slot, item)) allowed = item;
+            if(!denied && !inventory.eligible(actors.front(), slot, item) && definition.price) denied = item;
+            if(!opposite && inventory.eligible(actors.front(), slot, item))
+                for(size_t index = 1; index < actors.size(); ++index)
+                    if(!inventory.eligible(actors[index], slot, item)) {
+                        opposite = item;
+                        oppositeActor = actors[index];
+                        break;
+                    }
             if(allowed&&denied&&opposite)break;
         }
         if(!allowed||!denied)throw std::runtime_error("Six-slot eligibility fixture is incomplete: field="+std::to_string(field)
@@ -97,23 +101,31 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
         tt::OriginalInventory stock(content);
         tt::test::installInventorySlots(stock,{{0,{uint16_t(allowed),1}},{1,{uint16_t(denied),1}}});
         auto first=rules.createCharacter(actors.front());
-        const bool menuAllowed=stock.eligible(first.id,field,allowed),menuDenied=stock.eligible(first.id,field,denied);
+        const bool menuAllowed = stock.eligible(first.id, slot, allowed),
+                   menuDenied = stock.eligible(first.id, slot, denied);
         unsigned deniedSlot=1;
-        if(!stock.changeEquipment(first,field,stock.referenceAt(0))||first.equipment.at(field)!=allowed)throw std::runtime_error("Allowed equipment was rejected");
+        if(!stock.changeEquipment(first, slot, stock.referenceAt(0)) || first.equipment.at(field) != allowed)
+            throw std::runtime_error("Allowed equipment was rejected");
         for(const auto& entry:stock.entries())if(entry.item==denied)deniedSlot=entry.slot;
-        if(stock.changeEquipment(first,field,stock.referenceAt(deniedSlot)))throw std::runtime_error("Denied equipment was accepted");
+        if(stock.changeEquipment(first, slot, stock.referenceAt(deniedSlot)))
+            throw std::runtime_error("Denied equipment was accepted");
         if(!menuAllowed||menuDenied)throw std::runtime_error("Menu eligibility disagreed with the domain result");
         if(opposite){
             tt::OriginalInventory otherStock(content);
             tt::test::installInventorySlots(otherStock,{{0,{uint16_t(opposite),1}}});
             auto other=rules.createCharacter(oppositeActor);
-            if(otherStock.changeEquipment(other,field,otherStock.referenceAt(0)))throw std::runtime_error("Opposite actor accepted incompatible equipment");
+            if(otherStock.changeEquipment(other, slot, otherStock.referenceAt(0)))
+                throw std::runtime_error("Opposite actor accepted incompatible equipment");
         }
     }
     if(!oppositeSamples)throw std::runtime_error("No actor-specific equipment compatibility sample was found");
     // Verify Ma Chao (7) uses blades and Huang Zhong (6) uses bows.
-    check(inventory.eligible(7,0,113)&&!inventory.eligible(7,0,81),"Ma Chao weapon_types must allow blade and reject bow");
-    check(inventory.eligible(6,0,81)&&!inventory.eligible(6,0,113),"Huang Zhong weapon_types must allow bow and reject blade");
+    check(inventory.eligible(7, tt::EquipmentSlot::Weapon, 113) &&
+              !inventory.eligible(7, tt::EquipmentSlot::Weapon, 81),
+          "Ma Chao weapon_types must allow blade and reject bow");
+    check(inventory.eligible(6, tt::EquipmentSlot::Weapon, 81) &&
+              !inventory.eligible(6, tt::EquipmentSlot::Weapon, 113),
+          "Huang Zhong weapon_types must allow bow and reject blade");
 }
 void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRules& rules){
     auto character=rules.createCharacter(1);character.equipment={};
@@ -198,7 +210,8 @@ int main(int argc,char** argv){try{
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second)==90,"Element-specific passive not applied");
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
     // Real spell amount kernel: armor and original mount grant a single 50% resistance.
-    auto setup=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
+    tt::CombatRandom openingRandom;
+    auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, openingRandom);
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
     auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
@@ -219,14 +232,21 @@ int main(int argc,char** argv){try{
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
-            auto unprotected=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});unprotected.units[4].enemyId=138;
-            const tt::CombatRandom random(uint16_t(seed*257));
+            tt::CombatRandom openingRandom;
+            auto unprotected =
+                rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, openingRandom);
+            unprotected.units[4].enemyId = 138;
+            auto random = tt::CombatRandom(uint16_t(seed * 257));
             const auto result=rules.resolveSkill(unprotected,4,skill,{0},random);
             const bool applied=operation==tt::SkillOperation::Assassinate?!result.changes.empty():unprotected.units[0].ailment.present();
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
-            auto protectedState=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});protectedState.units[4].enemyId=138;
-            const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random);
+            tt::CombatRandom protectedOpening;
+            auto protectedState =
+                rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, protectedOpening);
+            protectedState.units[4].enemyId = 138;
+            auto protectedRandom = random;
+            const auto blocked = rules.resolveSkill(protectedState, 4, skill, { 0 }, protectedRandom);
             check(blocked.changes.empty()&&blocked.misses.empty()&&!protectedState.units[0].ailment.present(),"Inherited immunity failed or produced an extra notice");
             verified=true;
         }
@@ -241,7 +261,9 @@ int main(int argc,char** argv){try{
     auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
     fixture->enemies[0].attack=200;
     battle.rules=tt::OriginalCombatRules(std::move(fixture));
-    auto reflection=battle.rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
+    tt::CombatRandom reflectionOpening;
+    auto reflection =
+        battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, reflectionOpening);
     reflection.units[4].hp=500;
     for(unsigned slot=0;slot<8;++slot)if(slot!=4)reflection.clock.pause(slot);
     reflection.clock.meters[4]=32;

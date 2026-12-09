@@ -1,7 +1,7 @@
 #include "tt/battle/battle.hpp"
 
 namespace tt {
-bool OriginalBattle::tryEscape(unsigned actor)const{
+bool OriginalBattle::tryEscape(unsigned actor) {
     const auto& unit=state.units[actor];auto opponents=living(!unit.ally);if(opponents.empty())return false;
     uint64_t average=0;
     if(unit.ally){

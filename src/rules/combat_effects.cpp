@@ -16,12 +16,13 @@ bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigne
     return rollPercent<effectChancePercent(catalog.effectChance,attackBand,defenseBand,penalty);
 }
 }
-bool OriginalCombatRules::escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const {
+bool OriginalCombatRules::escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const {
     return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChancePercent());
 }
-SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state,unsigned casterSlot,unsigned skill,
-    const std::vector<unsigned>& targets,const CombatRandom& random,bool fromItem,unsigned powerPercent,
-    std::optional<uint64_t> itemPower) const {
+SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state, unsigned casterSlot, unsigned skill,
+                                                  const std::vector<unsigned>& targets, CombatRandom& random,
+                                                  bool fromItem, unsigned powerPercent,
+                                                  std::optional<uint64_t> itemPower) const {
     if(casterSlot>=8||!state.units[casterSlot].active)throw std::runtime_error("Inactive spell caster");
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell targets");
     const auto policy=skillTargetPolicy(skill);

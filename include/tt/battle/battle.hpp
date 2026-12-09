@@ -112,7 +112,7 @@ private:
     std::optional<unsigned> skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const;
     bool queueAlly(const BattleCommand& command);
     std::optional<unsigned> selectTarget(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> remembered) const;
-    std::vector<unsigned> resolveTargets(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> selected) const;
+    std::vector<unsigned> resolveTargets(unsigned actor, const TargetPolicy& policy, std::optional<unsigned> selected);
     BattleActions actions{};
     std::optional<unsigned> active;
     std::optional<BattleCommand> menuCommand;
@@ -180,7 +180,7 @@ private:
     void stepActionRecovery(unsigned actor);
     void stepEscape(unsigned actor);
     void completePresentation(unsigned actor);
-    bool tryEscape(unsigned actor)const;
+    bool tryEscape(unsigned actor);
     void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
     void change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8,bool showPopup=true);

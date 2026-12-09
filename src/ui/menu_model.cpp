@@ -55,10 +55,11 @@ MenuPresentation WorldSession::menuPresentation() const {
     if(selected.present&&result.state.page==MenuPage::Equipment){
         const auto* character=formalCharacter(menuActor);
         const auto field=std::min<unsigned>(result.state.field,unsigned(selected.equipmentItems.size()-1));
-        selected.equipmentOptions=equipmentOptions(character->id,field);
+        const auto slot = equipmentSlotFromIndex(field);
+        selected.equipmentOptions = equipmentOptions(character->id, slot);
         if(result.state.row<selected.equipmentOptions.size()){
             const auto& choice=selected.equipmentOptions[result.state.row];
-            if(choice)selected.equipmentPreview=equipmentPreview(character->id,field,choice);
+            if(choice) selected.equipmentPreview = equipmentPreview(character->id, slot, choice);
         }
     }
 

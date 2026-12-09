@@ -146,14 +146,16 @@ TacticTransferResult WorldSession::transferTactic(CharacterId actor,unsigned row
     return TacticTransferResult::Full;
 }
 
-std::vector<std::optional<InventoryEntryView>> WorldSession::equipmentOptions(CharacterId actor,unsigned field) const {
-    return inventory.equipmentChoices(roster.character(actor),field);
+std::vector<std::optional<InventoryEntryView>> WorldSession::equipmentOptions(CharacterId actor,
+                                                                              EquipmentSlot slot) const {
+    return inventory.equipmentChoices(roster.character(actor), slot);
 }
 
-bool WorldSession::equipFromBag(CharacterId actor,unsigned field,const std::optional<InventoryEntryView>& choice){
+bool WorldSession::equipFromBag(CharacterId actor, EquipmentSlot slot,
+                                const std::optional<InventoryEntryView>& choice) {
     std::optional<InventoryEntryReference> reference;
     if(choice)reference=inventory.referenceAt(choice->slot);
-    return changeEquipment(actor,field,reference);
+    return changeEquipment(actor, slot, reference);
 }
 
 const std::vector<unsigned>& WorldSession::merchantStock(const std::string& shelfId) const {

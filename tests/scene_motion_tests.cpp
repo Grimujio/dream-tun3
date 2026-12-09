@@ -253,13 +253,35 @@ int main(int argc,char** argv){try{
     // Explicit behavior/rule fixture: decision timing and random draws are observable.
     const auto initial=tt::Json{{"name","pursuer"},{"id",27},{"bank",0},{"x",96},{"y",96},{"facing","west"},{"walking",false},{"behavior","wander"}};
     field.definitions["maps"]["60002"]={{"objects",tt::Json::array({initial})},{"graphics",tt::Json::array()}};
-    context.frame=0;context.player=std::array<uint16_t,2>{128,96};field.load(60002);field.rng=0;field.step(context);
+    context.frame = 0;
+    context.player = std::array<int, 2>{ 128, 96 };
+    field.load(60002);
+    field.rng = 0;
+    field.step(context);
     check(field.actors[0].behavior==tt::FieldBehavior::Chase&&field.actors[0].facing==tt::FieldFacing::East&&field.actors[0].walking&&field.actors[0].x==97&&field.rng==0,"Clear pursuit changed movement or consumed randomness");
-    field.load(60002);field.rng=0;attributes[3*64+4]=2;terrain=tt::MapTerrain(64,64,attributes);field.step(context);
-    check(field.actors[0].behavior==tt::FieldBehavior::Wander&&!field.actors[0].walking&&field.actors[0].facing==tt::FieldFacing::West&&field.actors[0].x==96&&field.rng==3,"Blocked pursuit did not try one random alternative and retain idle facing");
-    attributes[3*64+4]=0;terrain=tt::MapTerrain(64,64,attributes);context.player.reset();field.load(60002);field.rng=0;field.actors[0].behavior=tt::FieldBehavior::Chase;field.step(context);
-    check(field.actors[0].behavior==tt::FieldBehavior::Wander&&field.actors[0].x==97&&field.rng==3,"Missing player did not return pursuit to ordinary wandering");
-    context.player=std::array<uint16_t,2>{100,96};context.eventRunning=false;field.load(60002);field.rng=0;field.contact=false;field.step(context);
+    field.load(60002);
+    field.rng = 3;
+    attributes[3 * 64 + 4] = 2;
+    terrain = tt::MapTerrain(64, 64, attributes);
+    field.step(context);
+    check(field.actors[0].behavior == tt::FieldBehavior::Wander && !field.actors[0].walking &&
+              field.actors[0].facing == tt::FieldFacing::West && field.actors[0].x == 96 && field.rng == 201886211u,
+          "Blocked pursuit did not try one random alternative and retain idle facing");
+    attributes[3 * 64 + 4] = 0;
+    terrain = tt::MapTerrain(64, 64, attributes);
+    context.player.reset();
+    field.load(60002);
+    field.rng = 3;
+    field.actors[0].behavior = tt::FieldBehavior::Chase;
+    field.step(context);
+    check(field.actors[0].behavior == tt::FieldBehavior::Wander && field.actors[0].x == 97 && field.rng == 201886211u,
+          "Missing player did not return pursuit to ordinary wandering");
+    context.player = std::array<int, 2>{ 100, 96 };
+    context.eventRunning = false;
+    field.load(60002);
+    field.rng = 0;
+    field.contact = false;
+    field.step(context);
     check(field.contact&&field.actors[0].active&&!field.actors[0].walking&&field.actors[0].behavior==tt::FieldBehavior::Chase,"Contact removed the enemy before the battle transition");
     field.consumeContact();
     check(!field.contact&&!field.actors[0].active,"Battle transition did not consume the contacted enemy");

@@ -89,6 +89,7 @@ struct OriginalCombatCatalog {
     std::map<unsigned,unsigned> mapKinds;
     CombatProbabilityTables accuracy;
     EffectChanceFormula effectChance;
+    PoisonDamageRange poisonDamage;
     std::vector<std::vector<unsigned>> elementalDefense,recoveryRows;
     std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,statusFrames;
     std::vector<unsigned> formationChoices,escapeAllowed;

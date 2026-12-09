@@ -26,10 +26,26 @@ struct EconomyFixture {
         LootProgress result;result.restore(lootState(w),inventory(content,w));return result;
     }
     static unsigned quantity(const WorldSession& w,unsigned item){return test::inventoryQuantity(w,item);}
+    static std::vector<unsigned> battleEnemies(const Content& content, const WorldSession& world, unsigned kind,
+                                               uint16_t seed) {
+        auto party = world.party();
+        std::vector<BattleParticipant> participants;
+        for(unsigned slot = 0; slot < 4; ++slot) {
+            const auto id = party.snapshot().formation[slot];
+            if(id) participants.push_back({ party.character(id), slot, party.isRear(id) });
+        }
+        auto random = CombatRandom(seed);
+        const auto setup = OriginalCombatRules(content.combatCatalog())
+                               .prepareBattle(512, tt::FormationBattle{ uint16_t(kind) }, participants, random);
+        std::vector<unsigned> result;
+        for(unsigned slot = 4; slot < 4u + setup.clock.enemyCount; ++slot) result.push_back(setup.units[slot].enemyId);
+        return result;
+    }
     static void equipAuthored(WorldSession& w,unsigned item,unsigned field){
         const auto entries=w.bagEntries();
         const auto found=std::find_if(entries.begin(),entries.end(),[item](const auto& entry){return entry.item==item;});
-        check(found!=entries.end()&&w.equipFromBag(1,field,*found),"Crafted product cannot be equipped");
+        check(found != entries.end() && w.equipFromBag(1, tt::equipmentSlotFromIndex(field), *found),
+              "Crafted product cannot be equipped");
     }
     static const FieldInteraction& ui(const WorldSession& w){return w.fieldInteraction();}
     static void step(WorldSession& w,InputAction action){w.step();w.step(action);}
@@ -55,7 +71,9 @@ struct EconomyFixture {
     }
     // Explicit battle setup: victory, defeat and escape are produced by the real
     // command and settlement paths. No phase/outcome is assigned at runtime.
-    static unsigned finishBattle(const Content& content,std::unique_ptr<WorldSession>& world,BattlePhase outcome,unsigned kind=0,unsigned choice=0,std::optional<uint32_t> seed=std::nullopt,bool enemyEscaped=false,bool normalCatalog=false){
+    static unsigned finishBattle(const Content& content, std::unique_ptr<WorldSession>& world, BattlePhase outcome,
+                                 unsigned kind = 0, unsigned choice = 1, std::optional<uint32_t> seed = std::nullopt,
+                                 bool enemyEscaped = false, bool normalCatalog = false) {
         if(seed){
             auto checkpoint=world->checkpoint();
             checkpoint.at("loot")["random"]=*seed;
@@ -261,16 +279,25 @@ int main(int argc,char** argv){try{
             check(enemy!=0,"Production forging material lacks a repeatable drop source");
             bool supplied=false;
             for(const auto& formation:rules.definitions().formations){
-                std::vector<unsigned> enemies;bool found=false;
-                for(const auto& member:formation.members){enemies.push_back(member.enemy);found|=member.enemy==enemy;}
-                if(!found)continue;
-                for(uint32_t seed=0;seed<100000&&!supplied;++seed){auto random=seed;const auto loot=catalog.roll(enemies,random);
-                    if(std::none_of(loot.begin(),loot.end(),[material](const auto& item){return item.item==material;}))continue;
-                    A::finishBattle(production,playable,tt::BattlePhase::Victory,formation.kind,formation.choice,seed,false,true);
-                    check(!A::lastLootImage.empty(),"Production battle did not show loot in the normal result sequence");
-                    tt::test::writePpm(output/"production-battle-loot.ppm",A::lastLootImage);
-                    check(A::quantity(*playable,material)>0,"Authored encounter/seed did not deliver required material");
-                    A::closeReceipt(*playable);supplied=true;
+                for(uint16_t battleSeed = 0; battleSeed < 256 && !supplied; ++battleSeed) {
+                    const auto enemies = A::battleEnemies(production, *playable, formation.kind, battleSeed);
+                    if(std::find(enemies.begin(), enemies.end(), enemy) == enemies.end()) continue;
+                    for(uint32_t lootSeed = 0; lootSeed < 100000 && !supplied; ++lootSeed) {
+                        auto random = lootSeed;
+                        const auto loot = catalog.roll(enemies, random);
+                        if(std::none_of(loot.begin(), loot.end(),
+                                        [material](const auto& item) { return item.item == material; }))
+                            continue;
+                        A::finishBattle(production, playable, tt::BattlePhase::Victory, formation.kind, battleSeed,
+                                        lootSeed, false, true);
+                        check(!A::lastLootImage.empty(),
+                              "Production battle did not show loot in the normal result sequence");
+                        tt::test::writePpm(output / "production-battle-loot.ppm", A::lastLootImage);
+                        check(A::quantity(*playable, material) > 0,
+                              "Authored encounter/seed did not deliver required material");
+                        A::closeReceipt(*playable);
+                        supplied = true;
+                    }
                 }
                 if(supplied)break;
             }
@@ -441,7 +468,7 @@ int main(int argc,char** argv){try{
     world=A::session(content,100,{{1,2,99}},true);
     uint32_t expectedRandom=7;
     for(unsigned i=0;i<defeated;++i)expectedRandom=expectedRandom*1664525u+1013904223u;
-    A::finishBattle(content,world,tt::BattlePhase::Victory,0,0,7);
+    A::finishBattle(content, world, tt::BattlePhase::Victory, 0, 1, 7);
     const auto deferred=A::loot(content,*world).pending;
     check(deferred.size()==2&&deferred[0].item==177&&deferred[0].quantity==defeated&&
           deferred[1].item==2&&deferred[1].quantity==1&&A::loot(content,*world).firstWins.count(1)==1,

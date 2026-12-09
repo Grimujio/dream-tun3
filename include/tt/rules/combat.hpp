@@ -169,15 +169,17 @@ public:
     SpellAmounts spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
         const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,
         bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
-    bool escapeRoll(uint64_t level,uint64_t opponent,uint8_t penalty,const CombatRandom& random) const;
+    bool escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const;
     AilmentAttempt tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
                               StatusSamples& rolls) const;
     TargetPolicy skillTargetPolicy(unsigned skill) const;
-    SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
-        const CombatRandom& random,bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
-    CombatSetup prepareBattle(uint16_t map,BattleSelection selection,const std::vector<BattleParticipant>& participants,
-        const CombatRandom& random,BattleDifficulty difficulty=BattleDifficulty::Easy) const;
-    std::optional<unsigned> chooseEnemyAction(CombatSetup& state, BattleActions& actions, const CombatRandom& random,
+    SpellResolution resolveSkill(CombatSetup& state, unsigned caster, unsigned skill,
+                                 const std::vector<unsigned>& targets, CombatRandom& random, bool fromItem = false,
+                                 unsigned powerPercent = 100, std::optional<uint64_t> itemPower = {}) const;
+    CombatSetup prepareBattle(uint16_t map, BattleSelection selection,
+                              const std::vector<BattleParticipant>& participants, CombatRandom& random,
+                              BattleDifficulty difficulty = BattleDifficulty::Easy) const;
+    std::optional<unsigned> chooseEnemyAction(CombatSetup& state, BattleActions& actions, CombatRandom& random,
                                               std::optional<unsigned> blockedSlot = std::nullopt) const;
 
 private:

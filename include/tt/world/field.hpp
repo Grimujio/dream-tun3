@@ -11,17 +11,25 @@ enum class FieldBehavior {Wander,Chase,Stationary};
 struct FieldActor {
     std::string name;
     uint8_t id=0,bank=0;
-    uint16_t x=0,y=0;
+    int x = 0, y = 0;
     FieldFacing facing=FieldFacing::East;
     FieldBehavior behavior=FieldBehavior::Wander;
     bool walking=false,active=true;
 };
-struct FieldContext {unsigned frame=0;std::optional<std::array<uint16_t,2>> player;unsigned width=0,height=0;uint8_t walkSpeed=2;InputActions held;bool eventRunning=false;const MapTerrain* terrain=nullptr;};
+struct FieldContext {
+    unsigned frame = 0;
+    std::optional<std::array<int, 2>> player;
+    unsigned width = 0, height = 0;
+    uint8_t walkSpeed = 2;
+    InputActions held;
+    bool eventRunning = false;
+    const MapTerrain* terrain = nullptr;
+};
 class OriginalField {
 public:
     Json definitions;
     std::vector<FieldActor> actors;
-    uint16_t rng=0;
+    uint32_t rng = 0;
     uint32_t animationFrame=0;
     bool contact=false;
     explicit OriginalField(const Content& content);

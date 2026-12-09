@@ -53,8 +53,8 @@ bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPoli
     }
     return false;
 }
-std::vector<unsigned> OriginalBattle::resolveTargets(unsigned actor,const TargetPolicy& policy,
-                                                      std::optional<unsigned> selected) const{
+std::vector<unsigned> OriginalBattle::resolveTargets(unsigned actor, const TargetPolicy& policy,
+                                                     std::optional<unsigned> selected) {
     if(policy.shape==TargetShape::Group)return policy.candidates(state,actor);
     if(!selected){
         const auto eligible=policy.candidates(state,actor);
@@ -406,7 +406,7 @@ void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsign
         if(showPopup)view.healPopup(state,sourceUnit,applied.target,applied.amount,baseRestored,bonusRestored,recoveryDetail.boostedByTrait);
         recordSettlementEvent(HealingSettlementEvent{sourceUnit,applied.target,source,baseRestored,bonusRestored});
     }else if(showPopup){
-        view.popup(state,applied.target,applied.amount,unsigned(applied.kind)&127);
+        view.popup(state, applied.target, applied.amount, 1 + unsigned(applied.kind));
     }
     if(recovery&&unit.hp>beforeHp)
         combat_traits::healthRecoveryCompleted(state,rules.definitions(),random,*recovery,elapsed,unit.hp-beforeHp);
@@ -750,7 +750,8 @@ void OriginalBattle::finishAction(unsigned actor){
         recordSettlementEvent(EnemyTraitTriggerEvent{actor,tid});
     if(restored)change({actor,restored,CombatChange::HealHp});
     if(unit.ailment.has(CombatStatus::Poison)&&!unit.outOfFight()){
-        if(unit.ailment.tick())change({actor,random.poisonDamage(),CombatChange::DamageHp});
+        if(unit.ailment.tick())
+            change({ actor, random.poisonDamage(rules.definitions().poisonDamage), CombatChange::DamageHp });
     }
     state.clock.complete(actor);
     actions[actor]=BattleWait{};

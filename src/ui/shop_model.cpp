@@ -66,8 +66,10 @@ ShopPresentation WorldSession::shopPresentation() const {
             actor.highlighted=true;
             continue;
         }
-        const unsigned slot=selectedDef->equipmentSlot();
-        actor.highlighted=inventory.eligible(recipient,slot,result.selected);
+        const auto selectedSlot = selectedDef->equipmentSlot();
+        if(!selectedSlot) continue;
+        const unsigned slot = unsigned(equipmentSlotIndex(*selectedSlot));
+        actor.highlighted = inventory.eligible(recipient, *selectedSlot, result.selected);
         if(!actor.highlighted)continue;
         const auto& equipment=formalCharacter(seat)->equipment;
         if(slot==0){

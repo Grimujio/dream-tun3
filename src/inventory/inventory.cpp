@@ -267,14 +267,17 @@ void OriginalInventory::spend(ItemReservation reservation){
     if(!stack.quantity&&std::none_of(reservations.begin(),reservations.end(),[slot](const auto& other){return other.second==slot;}))stack.id=0;
     ++bagGeneration;
 }
-bool OriginalInventory::eligible(unsigned actor,unsigned field,unsigned item) const {
-    if(!catalog->combat->characters.contains(actor)||field>=6||!item)return false;
+bool OriginalInventory::eligible(unsigned actor, EquipmentSlot slot, unsigned item) const {
+    if(!catalog->combat->characters.contains(actor) || !item) return false;
     const auto found=items().find(item);
     if(found==items().end()||!found->second.isEquipment())return false;
-    const unsigned slot=found->second.equipmentSlot();
-    const bool slotMatches=slot==4?(field==4||field==5):(slot==field);
+    const auto itemSlot = found->second.equipmentSlot();
+    if(!itemSlot) return false;
+    const bool slotMatches = *itemSlot == EquipmentSlot::Accessory1
+                                 ? (slot == EquipmentSlot::Accessory1 || slot == EquipmentSlot::Accessory2)
+                                 : (*itemSlot == slot);
     if(!slotMatches)return false;
-    if(slot!=0)return true;
+    if(*itemSlot != EquipmentSlot::Weapon) return true;
     const char* weaponType=found->second.weaponTypeName();
     const auto& allowed=catalog->combat->characters.at(actor).weaponTypes;
     return weaponType&&std::find(allowed.begin(),allowed.end(),weaponType)!=allowed.end();
@@ -330,30 +333,36 @@ bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
     }
     return false;
 }
-bool OriginalInventory::canUnequip(const OriginalCharacter& character,unsigned field) const {
-    return field<character.equipment.size()&&character.equipment[field]&&(field==4||field==5);
+bool OriginalInventory::canUnequip(const OriginalCharacter& character, EquipmentSlot slot) const {
+    const auto index = equipmentSlotIndex(slot);
+    return index < character.equipment.size() && character.equipment[index] &&
+           (slot == EquipmentSlot::Accessory1 || slot == EquipmentSlot::Accessory2);
 }
-std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,unsigned field) const {
+std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,
+                                                                                   EquipmentSlot slot) const {
     std::vector<std::optional<InventoryEntryView>> result;
-    if(canUnequip(character,field))result.push_back(std::nullopt);
+    if(canUnequip(character, slot)) result.push_back(std::nullopt);
     for(const auto& entry:entries())
-        if(!entry.empty()&&eligible(character.id,field,entry.item))result.push_back(entry);
+        if(!entry.empty() && eligible(character.id, slot, entry.item)) result.push_back(entry);
     return result;
 }
-bool OriginalInventory::changeEquipment(OriginalCharacter& character,unsigned field,std::optional<InventoryEntryReference> replacement){
-    if(!reservations.empty()||field>=character.equipment.size())return false;
+bool OriginalInventory::changeEquipment(OriginalCharacter& character, EquipmentSlot slot,
+                                        std::optional<InventoryEntryReference> replacement) {
+    const auto index = equipmentSlotIndex(slot);
+    if(!reservations.empty() || index >= character.equipment.size()) return false;
     auto candidate=*this;
     unsigned equipped=0;
     if(replacement){
         const auto selected=entry(*replacement);
-        if(!selected||!eligible(character.id,field,selected->item))return false;
+        if(!selected || !eligible(character.id, slot, selected->item)) return false;
         equipped=selected->item;
         if(!candidate.consume(selected->slot))return false;
-    }else if(!canUnequip(character,field))return false;
-    const unsigned previous=character.equipment[field];
+    } else if(!canUnequip(character, slot))
+        return false;
+    const unsigned previous = character.equipment[index];
     if(previous&&!candidate.add(previous))return false;
     commitCandidate(candidate);
-    character.equipment[field]=uint16_t(equipped);
+    character.equipment[index] = uint16_t(equipped);
     return true;
 }
 bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>& targets){

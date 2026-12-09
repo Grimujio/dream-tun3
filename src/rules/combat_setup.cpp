@@ -59,9 +59,9 @@ void prepareFormationRewards(CombatSetup& setup, const OriginalCombatCatalog& ca
 }
 }
 
-CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,BattleSelection selection,
-    const std::vector<BattleParticipant>& participants,
-    const CombatRandom& random,BattleDifficulty difficulty) const {
+CombatSetup OriginalCombatRules::prepareBattle(uint16_t map, BattleSelection selection,
+                                               const std::vector<BattleParticipant>& participants, CombatRandom& random,
+                                               BattleDifficulty difficulty) const {
     CombatSetup result;
     if(participants.empty()||participants.size()>4)throw std::runtime_error("Invalid combat participant count");
     std::set<unsigned> identities;unsigned previousPosition=0;bool first=true;

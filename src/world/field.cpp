@@ -2,13 +2,14 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/render/pixel_ops.hpp"
+#include "tt/rules/random.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <set>
 #include <limits>
 #include <stdexcept>
 namespace tt {
 namespace {
-int sw(unsigned n){return n<32768?int(n):int(n)-65536;}
 const char* const FACINGS[]={"north","south","west","east"};
 FieldFacing facing(const Json& value){
     for(unsigned index=0;index<4;++index)if(value==FACINGS[index])return FieldFacing(index);
@@ -67,7 +68,8 @@ void OriginalField::load(unsigned map){
         a.id=uint8_t(json_checks::bounded(r.at("id"),definitions.at("definitions").size()));
         if(!a.id)throw std::runtime_error("Field object needs a resource kind");
         readBehavior(a,r);
-        a.x=uint16_t(json_checks::bounded(r.at("x"),65535));a.y=uint16_t(json_checks::bounded(r.at("y"),65535));
+        a.x = int(json_checks::bounded(r.at("x"), 1000000));
+        a.y = int(json_checks::bounded(r.at("y"), 1000000));
         a.bank=uint8_t(json_checks::bounded(r.at("bank"),arts.size()-1));
         planned.push_back(std::move(a));
     }
@@ -81,16 +83,36 @@ void OriginalField::load(unsigned map){
 }
 unsigned OriginalField::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
 bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
-    unsigned x=a.x>>5,y=a.y>>5,dir=unsigned(a.facing);
-    if(dir==0){if(!y)return true;--y;}else if(dir==1){if(y==uint8_t(c.height-1))return true;++y;}else if(dir==2){if(!x)return true;--x;}else{if(x==uint8_t(c.width-1))return true;++x;}
-    const unsigned index=uint16_t(x+c.width*y);
+    int x = a.x / 32, y = a.y / 32, dir = int(a.facing);
+    if(dir == 0) {
+        if(y <= 0) return true;
+        --y;
+    } else if(dir == 1) {
+        if(y >= int(c.height) - 1) return true;
+        ++y;
+    } else if(dir == 2) {
+        if(x <= 0) return true;
+        --x;
+    } else {
+        if(x >= int(c.width) - 1) return true;
+        ++x;
+    }
+    const unsigned index = unsigned(x) + c.width * unsigned(y);
     if(!c.terrain->allowsFieldActor(index,terrain))return true;
-    uint16_t tx=a.x,ty=a.y;if(dir==0)ty=uint16_t(ty-32);else if(dir==1)ty=uint16_t(ty+32);else if(dir==2)tx=uint16_t(tx-32);else if(dir==3)tx=uint16_t(tx+32);else return false;
-    for(const auto& b:actors){if(b.name==a.name||!b.active)continue;uint16_t ox=b.x,oy=b.y;
-        if(ox>tx){ox=uint16_t(ox-32);if(sw(ox)>=sw(tx))continue;}else if(uint16_t(ox+32)<=tx)continue;
-        if(oy>ty){oy=uint16_t(oy-32);if(sw(oy)>=sw(ty))continue;}else if(uint16_t(oy+32)<=ty)continue;
-        return true;
-    }return false;
+    int tx = a.x, ty = a.y;
+    if(dir == 0)
+        ty -= 32;
+    else if(dir == 1)
+        ty += 32;
+    else if(dir == 2)
+        tx -= 32;
+    else
+        tx += 32;
+    for(const auto& b : actors) {
+        if(b.name == a.name || !b.active) continue;
+        if(tx < b.x + 32 && tx + 32 > b.x && ty < b.y + 32 && ty + 32 > b.y) return true;
+    }
+    return false;
 }
 void OriginalField::direction(const FieldContext& c,FieldActor& a,const MovementRules& rules){
     if(a.behavior==FieldBehavior::Stationary)return;
@@ -99,16 +121,19 @@ void OriginalField::direction(const FieldContext& c,FieldActor& a,const Movement
     if((a.x&31)||(a.y&31))return;
     if(c.player){
         const auto [playerX,playerY]=*c.player;
-        const unsigned dx=uint16_t(a.x-playerX),dy=uint16_t(a.y-playerY);
-        const unsigned ax=sw(dx)>0?dx:uint16_t(0-dx),ay=sw(dy)>0?dy:uint16_t(0-dy);
-        if(std::max(ax,ay)<=rules.chaseDistance){
+        const int dx = a.x - playerX, dy = a.y - playerY;
+        const int ax = std::abs(dx), ay = std::abs(dy);
+        if(unsigned(std::max(ax, ay)) <= rules.chaseDistance) {
             a.behavior=FieldBehavior::Chase;
-            a.facing=ax>ay?(sw(dx)<0?FieldFacing::East:FieldFacing::West):(sw(dy)<0?FieldFacing::South:FieldFacing::North);
+            a.facing = ax > ay ? (dx < 0 ? FieldFacing::East : FieldFacing::West)
+                               : (dy < 0 ? FieldFacing::South : FieldFacing::North);
             a.walking=true;if(!pathBlocked(c,a,rules.terrain))return;
             a.facing=idleFacing;a.walking=false;a.behavior=FieldBehavior::Wander;
-        }else if(a.behavior==FieldBehavior::Chase)a.behavior=FieldBehavior::Wander;
+        } else if(a.behavior == FieldBehavior::Chase)
+            a.behavior = FieldBehavior::Wander;
     }else if(a.behavior==FieldBehavior::Chase)a.behavior=FieldBehavior::Wander;
-    rng=uint16_t((uint32_t(rng)*0x7fcf+3)%0x7fed);a.facing=FieldFacing(rng&3);a.walking=true;
+    a.facing = FieldFacing(nextRandom(rng) & 3u);
+    a.walking = true;
     if(pathBlocked(c,a,rules.terrain)){a.facing=idleFacing;a.walking=false;}
 }
 void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
@@ -116,8 +141,14 @@ void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
     const unsigned mask=tickMask(c,step);if(c.walkSpeed==1)step>>=1;if(!step)step=1;if(c.frame&mask)return;
     const bool vertical=a.facing==FieldFacing::North||a.facing==FieldFacing::South;
     auto& pos=vertical?a.y:a.x;
-    if(a.facing==FieldFacing::North||a.facing==FieldFacing::West){if(!pos)return;pos=uint16_t(pos-step);}
-    else{unsigned limit=uint16_t(uint8_t((vertical?c.height:c.width)-1)*32);if(pos==limit)return;pos=uint16_t(pos+step);}
+    if(a.facing == FieldFacing::North || a.facing == FieldFacing::West) {
+        if(pos <= 0) return;
+        pos -= int(step);
+    } else {
+        const int limit = int((vertical ? c.height : c.width) - 1) * 32;
+        if(pos >= limit) return;
+        pos += int(step);
+    }
 }
 
 unsigned OriginalField::pose(uint32_t animationFrame,const FieldActor& a) const {
@@ -142,9 +173,7 @@ void OriginalField::step(const FieldContext& c){
         direction(c,a,rules);move(c,a,rules.step);
         if(c.player&&!contact&&!c.held.has(InputAction::Cancel)){
             const auto [playerX,playerY]=*c.player;
-            bool overlap=true;
-            if(a.x>playerX){if(a.x>uint16_t(playerX+28))overlap=false;}else if(uint16_t(a.x+28)<=playerX)overlap=false;
-            if(a.y>playerY){if(sw(a.y)>=sw(uint16_t(playerY+28)))overlap=false;}else if(uint16_t(a.y+28)<=playerY)overlap=false;
+            const bool overlap = a.x < playerX + 28 && a.x + 28 > playerX && a.y < playerY + 28 && a.y + 28 > playerY;
             if(overlap&&!c.eventRunning){contact=true;a.walking=false;contactedActor=index;}
         }
     }
@@ -158,7 +187,7 @@ std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint
     std::vector<std::array<int,4>> result;
     for(const auto& actor:actors){
         if(!actor.active)continue;
-        const int x=sw(uint16_t(actor.x-cameraX)),y=sw(uint16_t(actor.y-cameraY));
+        const int x = actor.x - int(cameraX), y = actor.y - int(cameraY);
         if(x>320||x<-32||y>240||y<-32)continue;
         result.push_back({screenToOam(x),screenToOam(y),int(pose(animationFrame,actor)),int(actor.bank)});
     }
@@ -183,9 +212,10 @@ void OriginalField::restore(const Json& state,unsigned map){
         if(!row.at("active").is_boolean())throw std::runtime_error("Invalid field activity state");
         found->active=row.at("active").get<bool>();
         readBehavior(*found,row);
-        found->x=uint16_t(json_checks::bounded(row.at("x"),65535));found->y=uint16_t(json_checks::bounded(row.at("y"),65535));
+        found->x = int(json_checks::bounded(row.at("x"), 1000000));
+        found->y = int(json_checks::bounded(row.at("y"), 1000000));
     }
-    candidate.rng=uint16_t(json_checks::bounded(state.at("rng"),65535));
+    candidate.rng = uint32_t(json_checks::bounded(state.at("rng"), std::numeric_limits<uint32_t>::max()));
     candidate.animationFrame=uint32_t(json_checks::bounded(state.at("animation_frame"),std::numeric_limits<uint32_t>::max()));
     if(!state.at("contact").is_boolean())throw std::runtime_error("Invalid saved field contact");
     candidate.contact=state.at("contact").get<bool>();

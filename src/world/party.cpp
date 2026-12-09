@@ -51,17 +51,18 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
     }catch(...){inventory=oldInventory;gold=oldGold;roster.restore(oldRoster);throw;}
     return RewardClaimResult::Granted;
 }
-bool WorldSession::changeEquipment(CharacterId actor,unsigned field,std::optional<InventoryEntryReference> replacement){
-    return roster.changeEquipment(inventory,actor,field,replacement);
+bool WorldSession::changeEquipment(CharacterId actor, EquipmentSlot slot,
+                                   std::optional<InventoryEntryReference> replacement) {
+    return roster.changeEquipment(inventory, actor, slot, replacement);
 }
-EquipmentStats WorldSession::equipmentPreview(CharacterId actor,unsigned field,
-                                               const std::optional<InventoryEntryView>& choice) const {
+EquipmentStats WorldSession::equipmentPreview(CharacterId actor, EquipmentSlot slot,
+                                              const std::optional<InventoryEntryView>& choice) const {
     auto character=roster.character(actor);
     if(choice){
         const auto selected=inventory.entry(inventory.referenceAt(choice->slot));
-        if(!selected||!inventory.eligible(actor,field,selected->item))
+        if(!selected || !inventory.eligible(actor, slot, selected->item))
             throw std::logic_error("Invalid equipment preview candidate");
-        character.equipment[field]=uint16_t(selected->item);
+        character.equipment[equipmentSlotIndex(slot)] = uint16_t(selected->item);
     }
     return rules.equipmentStats(character);
 }

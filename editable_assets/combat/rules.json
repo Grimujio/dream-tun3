@@ -284,6 +284,10 @@
     "min_percent": 5,
     "max_percent": 100
   },
+  "poison_damage": {
+    "minimum": 3,
+    "maximum": 20
+  },
   "status_frames": {
     "sleep": 532,
     "blind": 534,

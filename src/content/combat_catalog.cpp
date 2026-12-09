@@ -237,6 +237,8 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     const auto& ec=rulesDoc.at("effect_chance");
     effectChance={ec.at("base_percent"),ec.at("band_step_percent"),ec.at("penalty_step_percent"),
                   ec.at("min_percent"),ec.at("max_percent")};
+    const auto& pd = rulesDoc.at("poison_damage");
+    poisonDamage = { pd.at("minimum"), pd.at("maximum") };
     static const std::array<const char*,5> statusOrder{"sleep","blind","poison","confusion","silence"};
     const auto& sf=rulesDoc.at("status_frames");
     statusFrames.clear();

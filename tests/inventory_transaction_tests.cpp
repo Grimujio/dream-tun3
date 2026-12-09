@@ -239,8 +239,9 @@ struct InventoryFixture {
         check(bool(reservation),"Could not prepare reserved inventory");
         const auto reservedStock=inventory.snapshot();
         auto roster=world->party();
-        check(!roster.changeEquipment(inventory,1,4,std::nullopt)&&
-              inventory.snapshot()==reservedStock&&roster.encode()==party,"Reserved inventory accepted unequip");
+        check(!roster.changeEquipment(inventory, 1, tt::EquipmentSlot::Accessory1, std::nullopt) &&
+                  inventory.snapshot() == reservedStock && roster.encode() == party,
+              "Reserved inventory accepted unequip");
         inventory.release(*reservation);
         press(InputAction::Confirm);press(InputAction::Confirm);
         check(!world->party().character(1).equipment.at(4)&&test::inventoryQuantity(*world,351)==1,
