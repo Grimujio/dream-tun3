@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-04",
   "package": "主线",
   "events": {
@@ -3697,8 +3697,8 @@
     "对白071": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "吕虔",
+          "end_action": "close",
           "text": "吕虔：什么人！敢犯我曹军地境，纳命来！"
         }
       ]
@@ -3706,8 +3706,8 @@
     "对白072": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "文丑",
+          "end_action": "close",
           "text": "文丑：啊！刘大人。\n这里的喽啰就交给你们，白马关我们收复就够了。\n还请大人务必阻断此处援兵，保重！"
         }
       ]
@@ -3715,8 +3715,8 @@
     "对白073": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "吕虔",
+          "end_action": "close",
           "text": "吕虔：可恶，竟然无视我的存在，我要你们为此付出代价！"
         }
       ]
@@ -3724,13 +3724,13 @@
     "对白074": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：必须往白马关支援！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 0,
+          "speaker": "张飞",
+          "end_action": "close",
           "text": "张飞：真不痛快，功劳全被抢走了。"
         }
       ]
@@ -3738,18 +3738,18 @@
     "对白045": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "袁术",
+          "end_action": "next",
           "text": "袁术：你们！！\n刘备！！\n哼！被发现了吗？\n哈哈～是曹操指派你来的吧？\n好个曹操，竟想借朕之手，除掉眼中钉呀～"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：住口！\n自你称帝以来，无辜百姓受害无数，是你挑起不必要的战火。\n今天，我就是奉旨来收拾你的！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁术",
+          "end_action": "close",
           "text": "袁术：哼！原本朕还看你是个有骨气的英雄；\n到头来，也只是曹操手下的走狗。\n就凭你，也敢来与朕对战，真是愚蠢。\n你们呀～就带着怨恨，下地狱去大眼瞪小眼吧！"
         }
       ]
@@ -3757,8 +3757,8 @@
     "对白046": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁术",
+          "end_action": "close",
           "text": "袁术：可···可恶，我不是··我不是真命··天子吗？\n朕··朕··好··恨～"
         }
       ]
@@ -3766,23 +3766,23 @@
     "对白090": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：玄德，你就是玄德吗？咳咳··你来看我了吗？\n十多年了···那时的你，还是一个小孩儿呢！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：小弟过了这许久，才来探望景升兄，还望见谅！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：你的事我··咳咳··我已经听说了！\n没有关系！你尽管待在我这儿··虽然···\n···咳咳～我这年老多病的身体，不晓得还能撑多久···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：景升兄！你千万要保重自己的身体！"
         }
       ]
@@ -3790,8 +3790,8 @@
     "对白091": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "蔡瑁",
+          "end_action": "close",
           "text": "蔡瑁：哼！\n你不用再假惺惺了，谁都知道你来的目的！\n你把这荆州当成了什么？避难所吗？你这一来，直接就破坏了我们与曹操好不容易维持的关系！"
         }
       ]
@@ -3799,8 +3799,8 @@
     "对白092": {
       "segments": [
         {
-          "speaker_id": 3,
-          "end_event": 0,
+          "speaker": "张飞",
+          "end_action": "close",
           "text": "张飞：你在鼓吹个什么鸟劲，你如果再对俺大哥无礼的话，俺就一棒打扁你！"
         }
       ]
@@ -3808,38 +3808,38 @@
     "对白093": {
       "segments": [
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：三弟！克制一点你的脾气！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：没有关系的，玄德～蔡瑁说话一向直来直往，没有恶意的。\n你就安心的待在这儿吧！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：多谢景升兄。\n但有件事希望蔡总督及景升兄能了解。曹操如想统领这全天下，就必先要取这处要冲的荆州。\n而如今你们与曹操的友好关系，不过是表面功夫。\n难道，你们认为如此便可安稳地保住荆州？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：····"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：这就是我一直所担心的！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：如果没有错的话，曹操一心想统领中原，很可能最近就会发动攻击··"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "蔡瑁",
+          "end_action": "close",
           "text": "蔡瑁：哼！你要是真有这个心，就先收拾南方的吕布来证明你的诚心吧。"
         }
       ]
@@ -3847,28 +3847,28 @@
     "对白094": {
       "segments": [
         {
-          "speaker_id": 5,
-          "end_event": 255,
+          "speaker": "赵云",
+          "end_action": "next",
           "text": "赵云：吕布！吕布不是早在铲除董卓时，便传出了死讯吗？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：那毕竟只是个传闻罢了···而如今，吕布已攻下了[[ink]]新野[[ink]]及[[ink]]居阳村[[ink]]。\n因为吕布的威猛，使得一连数次的出兵，都无功而返···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：····\n我愿意征讨为乱的吕布，景升兄，我这就前往。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：玄德～咳咳，一切千万小心为上！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：我会的，景升兄。"
         }
       ]
@@ -3876,28 +3876,28 @@
     "对白103": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：景升兄，我们回来了！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：哼！！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：呀！玄德，我果然没有看错人，你有着过人的才智与胆识，咳咳～"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：景升兄，你要保重身体。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "刘表",
+          "end_action": "close",
           "text": "刘表：为了奖赏你打退吕布所立的大功，我决定将新野送给你。\n从现在起··咳咳～新野就由你来镇守。"
         }
       ]
@@ -3905,43 +3905,43 @@
     "对白104": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：··！！\n什么？我绝对反对，这新野，没有理由落入外人手中！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：····"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：···咳咳～\n玄德不是外人哪！他可是我的同族兄弟。\n再说，他可是立了一桩大功哪！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：可是，那可是我···"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：蔡总督，我知道你想捍卫荆州的决心，但是，我的时日无多了。\n我这年老体衰的身体，就快跨进棺材了，这荆州，就要靠你和玄德一起守护了。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：····"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：景升兄，您别这么说，依我看来，再过五十年，您还是会一样健朗。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "刘表",
+          "end_action": "close",
           "text": "刘表：是吗？哈哈哈～"
         }
       ]
@@ -3949,23 +3949,23 @@
     "对白105": {
       "segments": [
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：恭喜大哥，奔波了这么多年，总算稳定了。\n俺现在好像看得到，大哥收复天下的情形呢～"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：哈哈～三弟呀，你那张嘴什么时候变得这么甜呢？\n难道是怕被某人拿刀剃烂了你的嘴吗？"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：哈哈哈～"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：其实要谈到我们的理想，现在才刚刚起步！"
         }
       ]
@@ -3973,8 +3973,8 @@
     "对白106": {
       "segments": [
         {
-          "speaker_id": 10,
-          "end_event": 0,
+          "speaker": "吕布",
+          "end_action": "close",
           "text": "吕布：刘大人！"
         }
       ]
@@ -3982,13 +3982,13 @@
     "对白107": {
       "segments": [
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：吕布！你闯入新野，有何目的？\n至少，这里还有我在，容不得你放肆！"
         },
         {
-          "speaker_id": 10,
-          "end_event": 0,
+          "speaker": "吕布",
+          "end_action": "close",
           "text": "吕布：关羽！你那绷紧的心弦，也该放松一下了吧！\n我曾说过，我定会报玄德公不杀之恩！\n若玄德公不嫌弃，我愿加入麾下，助玄德公一臂之力。"
         }
       ]
@@ -3996,13 +3996,13 @@
     "对白108": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "士兵",
+          "end_action": "next",
           "text": "士兵：报告刘将军，在北方的[[ink]]朝天洞[[ink]]发现了曹军的行踪。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：嗯！你下去吧。"
         }
       ]
@@ -4010,38 +4010,38 @@
     "对白109": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：曹操果真来犯了，可是，一旦贸然攻去，只怕曹军从后方渗透··"
         },
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：这件事就交给我，后方的防务，就由我来担当！\n玄德公，你尽管放手与曹军交战，后方一切有我！"
         },
         {
-          "speaker_id": 5,
-          "end_event": 255,
+          "speaker": "赵云",
+          "end_action": "next",
           "text": "赵云：····"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：吕布，我很高兴你能向正道走来。\n这后方的守备就交由你了。"
         },
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：····"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：该是前往[[ink]]朝天洞[[ink]]与曹军交战的时候了！"
         },
         {
-          "speaker_id": 9,
-          "end_event": 0,
+          "speaker": "魏延",
+          "end_action": "close",
           "text": "魏延：朝天洞地势险要，末将愿为先锋，为主公探路！"
         }
       ]
@@ -4049,8 +4049,8 @@
     "对白065": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁绍",
+          "end_action": "close",
           "text": "袁绍：玄德！！你们还敢来见我！\n来人，拖下去斩了。"
         }
       ]
@@ -4058,38 +4058,38 @@
     "对白066": {
       "segments": [
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：！！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：且慢，且容我说几句，明公再杀不迟。\n放眼天下，曹操挟天子以令诸侯，打着朝廷旗号征讨平叛。\n若是贸然攻来，想必明公也无法与之抗衡吧。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "袁绍",
+          "end_action": "next",
           "text": "袁绍：哼！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：而袁公路自立为帝，四处残害无辜，这已违背了人和。\n这是百姓所唾弃的。\n难道说，明公和无道的袁公路所持的立场相同吗？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "袁绍",
+          "end_action": "next",
           "text": "袁绍：胡说！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：当今之计，应暂时抛开私怨，联手抗敌才行。\n况且，我们有个共同的敌人～曹操！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁绍",
+          "end_action": "close",
           "text": "袁绍：···\n哼！那丧弟之仇就这么算了吗？"
         }
       ]
@@ -4097,8 +4097,8 @@
     "对白067": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "士兵",
+          "end_action": "close",
           "text": "士兵：报告主公，前线传来急讯，白马关被曹军所占！"
         }
       ]
@@ -4106,8 +4106,8 @@
     "对白068": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁绍",
+          "end_action": "close",
           "text": "袁绍：什么！！\n知道了，你下去。"
         }
       ]
@@ -4115,28 +4115,28 @@
     "对白069": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "袁绍",
+          "end_action": "next",
           "text": "袁绍：曹操终于开始行动了···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：为表示我等诚意，我愿与张飞领兵征讨。\n这天下，不能就这样沦入曹操之手。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "袁绍",
+          "end_action": "next",
           "text": "袁绍：好！袁术之仇我就暂时撇在一旁。\n你们速至[[ink]]白马关[[ink]]击溃曹军。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：是！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "袁绍",
+          "end_action": "close",
           "text": "袁绍：颜良、文丑，你们两个前往支援刘备，务必收复白马关。"
         }
       ]
@@ -4144,8 +4144,8 @@
     "对白070": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "颜良",
+          "end_action": "close",
           "text": "颜良：是！"
         }
       ]

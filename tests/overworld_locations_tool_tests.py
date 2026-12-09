@@ -69,6 +69,11 @@ class OverworldLocationsToolTests(unittest.TestCase):
             assets = Path(folder)/'editable_assets'
             scenes = assets/'scenes'
             table = scenes/'overworld_locations.json'
+            self.write(scenes/'maps.json', {
+                'schema': 1,
+                'maps': {'测试/大地图': {'id': 256}},
+                'scenes': {'测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0}},
+            })
             self.write(table, {
                 'schema': 2,
                 'map': '测试/大地图',
@@ -91,7 +96,7 @@ class OverworldLocationsToolTests(unittest.TestCase):
             map_triggers = assets/'story/map_triggers.json'
             self.write(map_triggers, {
                 'schema': 2,
-                'scenes': {},
+                'scenes': {'0100_0000': {'5': {'on': 'step', 'at': [3, 4], 'target': '事件'}}},
                 'maps': {'测试/大地图': [{'on': 'step', 'at': [3, 4], 'target': '事件'}]},
             })
             self.write(field, {
@@ -122,6 +127,7 @@ class OverworldLocationsToolTests(unittest.TestCase):
             self.assertEqual(self.read(map_progress)['maps']['测试/大地图'],
                              [{'when': True, 'x': 4, 'y': 6, 'passage': 'open'}])
             self.assertEqual(self.read(map_triggers)['maps']['测试/大地图'][0]['at'], [4, 6])
+            self.assertEqual(self.read(map_triggers)['scenes']['0100_0000']['5']['at'], [4, 6])
             self.assertEqual(self.read(field)['maps']['测试/大地图']['objects'], [{'x': 128, 'y': 192}])
             self.assertEqual(self.read(decorations)['objects'][0], {
                 'name': '测试装饰', 'map': '测试/大地图', 'x': 128, 'y': 192})

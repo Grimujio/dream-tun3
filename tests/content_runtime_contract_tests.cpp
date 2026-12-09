@@ -93,8 +93,9 @@ int main(int argc, char** argv) {
             }
             if(maps.insert(map).second) {
                 for(const auto& actor : content.storyCatalog()->npcActors(uint16_t(map))) {
-                    check(actor.pose <= 16 && (actor.facing <= 3 || actor.facing == 255),
-                          "Compiled NPC has an invalid facing or pose");
+                    check(actor.facing <= 3 && actor.frame <= 3, "Compiled NPC has an invalid facing or frame");
+                    check(!actor.specialPose || actor.facing <= 3, "Compiled NPC has an invalid special pose");
+                    if(actor.heading) check(*actor.heading <= 3, "Compiled NPC has an invalid heading");
                 }
             }
             ++scenes;
@@ -108,10 +109,13 @@ int main(int argc, char** argv) {
             std::vector<std::string> shown;
             for(size_t index = 0; index < declared.size(); ++index) {
                 const auto& actor = declared[index];
+                const unsigned pose = actor.specialPose ? 16u : unsigned(actor.facing) * 4 + actor.frame;
                 check(rows.at(index).at("name") == actor.name, "NPC layout query reordered actors");
-                check(rows.at(index).at("pose") == actor.pose, "NPC layout query lost the authored pose");
-                const unsigned heading = actor.facing <= 3 ? actor.facing : 255;
-                check(rows.at(index).at("heading") == heading, "NPC facing did not become the scene heading");
+                check(rows.at(index).at("pose") == pose, "NPC layout query lost the authored pose");
+                if(actor.heading)
+                    check(rows.at(index).at("heading") == *actor.heading, "NPC heading did not reach the scene layout");
+                else
+                    check(rows.at(index).at("heading").is_null(), "Static NPC invented a movement heading");
                 check(rows.at(index).at("visible") == actor.visible, "NPC default story visibility was lost");
                 if(!actor.visible) shown.push_back(actor.name);
             }
@@ -126,6 +130,24 @@ int main(int argc, char** argv) {
         }
 
         tt::AudioEngine audio(resources);
+        bool buildingSound = false;
+        for(const auto& instance : resources.json("buildings.json").at("instances")) {
+            for(const auto& part : instance.at("parts")) {
+                if(!part.at("visual").contains("sound_open_id")) continue;
+                const auto events =
+                    buildings.applyCommand({ instance.at("id").get<std::string>(), part.at("name").get<std::string>(),
+                                             tt::BuildingAction::Open });
+                for(const auto& event : events) {
+                    if(event.kind != tt::BuildingEventKind::PlaySound) continue;
+                    audio.play(content.soundCommand(tt::SoundSignal(uint16_t(event.soundId))));
+                    ++sounds;
+                    buildingSound = true;
+                }
+                break;
+            }
+            if(buildingSound) break;
+        }
+        check(buildingSound, "BuildingSystem never delivered an opening sound");
         for(const auto& file : manifest.at("files").items()) {
             const std::string name = file.key();
             if(name.rfind("characters/", 0) == 0 && endsWith(name, "/battle.json")) {

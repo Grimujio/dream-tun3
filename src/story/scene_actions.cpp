@@ -31,7 +31,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             position.x = row.x;
             position.y = row.y;
             position.setPose(row.pose);
-            position.heading = ActorFacing::Keep;
+            position.heading.reset();
             position.conversation = row.conversation;
             SceneActor actor{ "role/" + role, reference, std::move(position), SceneActorLifetime::Layout,
                               SceneActorSource::Story };
@@ -56,7 +56,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             auto position = instances.actor(*name).position;
             if(ins.op == StoryOp::SetPose) {
                 position.setPose(ins.pose);
-                position.heading = ActorFacing::Keep;
+                position.heading.reset();
             } else {
                 position.x = int(ins.x);
                 position.y = int(ins.y);

@@ -77,7 +77,7 @@ def validate_operands(node,location):
 
 
 def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
-                  buildings=None,catalog=None,progress_flags=None):
+                  buildings=None,catalog=None,progress_flags=None,source_root=None):
     fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
@@ -137,7 +137,8 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         key = source['package']+'/dialogues/'+alias
         profiles[alias] = compile_dialogue(definition, source, glyph_bank, key, progress_flags=progress_flags)
         graph['dialogues'][key] = profiles[alias]
-    operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags,catalog=catalog)
+    operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags,
+                               catalog=catalog,source_root=source_root)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query,progress_flags=progress_flags)
     for event,definition in selected.items():
         rows=definition['steps']
@@ -287,13 +288,15 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                         actor_row = {key: participant[key]
                                      for key in ('actor', 'at', 'facing', 'frame', 'pose') if key in participant}
                         if node['op'] == 'stage_roles':
-                            action = actor_placement(operations.actor_refs, actor_row)
+                            action = actor_placement(operations.actor_refs, actor_row, operations.jumpable)
                             operations.placed.add(runtime_actor)
                         else:
                             at = placement(participant, 32768, -32768) if node['space'] == 'grid' \
                                 else placement(participant, 1048576, -1048576)
                             action = {'op': 'move_actor', 'actor': runtime_actor,
-                                      'position': [at[0], at[1], actor_pose(reference['reference'], at[2], actor)]}
+                                      'position': [at[0], at[1],
+                                                   actor_pose(reference['reference'], at[2], actor,
+                                                              operations.jumpable)]}
                             operations.moved.add(runtime_actor)
                         node['participants'].append({'when': compile_condition(source, source['package'], participant['when'], progress_flags=progress_flags),
                                                      'operation': action})

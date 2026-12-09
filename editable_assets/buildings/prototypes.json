@@ -67,7 +67,7 @@
             0,
             2
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "guard_right": {
@@ -75,7 +75,7 @@
             2,
             2
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },
@@ -119,7 +119,7 @@
             0,
             0
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "guard_right": {
@@ -127,7 +127,7 @@
             3,
             0
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },
@@ -169,7 +169,7 @@
             5,
             16
           ],
-          "pose": 12,
+          "facing": "east",
           "embedded": false
         },
         "woman": {
@@ -177,7 +177,7 @@
             11,
             15
           ],
-          "pose": 8,
+          "facing": "west",
           "embedded": false
         },
         "scholar": {
@@ -185,7 +185,7 @@
             6,
             9
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "merchant": {
@@ -193,7 +193,7 @@
             10,
             8
           ],
-          "pose": 8,
+          "facing": "west",
           "embedded": false
         },
         "child": {
@@ -201,7 +201,7 @@
             4,
             21
           ],
-          "pose": 12,
+          "facing": "east",
           "embedded": false
         },
         "drinker": {
@@ -209,7 +209,7 @@
             4,
             14
           ],
-          "pose": 12,
+          "facing": "east",
           "embedded": false
         }
       },
@@ -234,7 +234,7 @@
             7,
             3
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "guard": {
@@ -242,7 +242,7 @@
             5,
             11
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "aide": {
@@ -250,7 +250,7 @@
             5,
             5
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "messenger": {
@@ -258,7 +258,7 @@
             9,
             5
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "deputy": {
@@ -266,7 +266,7 @@
             7,
             3
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },
@@ -323,7 +323,7 @@
             8,
             4
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "caocao": {
@@ -331,7 +331,7 @@
             10,
             4
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "gongsun": {
@@ -339,7 +339,7 @@
             11,
             5
           ],
-          "pose": 8,
+          "facing": "west",
           "embedded": false
         },
         "drill_gongsun": {
@@ -347,7 +347,7 @@
             9,
             5
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "guard_left": {
@@ -355,7 +355,7 @@
             7,
             12
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "guard_right": {
@@ -363,7 +363,7 @@
             11,
             12
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "weapon_merchant": {
@@ -371,7 +371,7 @@
             4,
             11
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },
@@ -423,7 +423,7 @@
             2,
             4
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": true
         },
         "counter_mid": {
@@ -431,7 +431,7 @@
             5,
             4
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": true
         },
         "floor_east_upper": {
@@ -439,7 +439,7 @@
             6,
             4
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "floor_east_mid": {
@@ -447,7 +447,7 @@
             6,
             5
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "floor_east_lower": {
@@ -455,7 +455,7 @@
             6,
             6
           ],
-          "pose": 12,
+          "facing": "east",
           "embedded": false
         },
         "floor_west_lower": {
@@ -463,7 +463,7 @@
             3,
             6
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         },
         "floor_far_east": {
@@ -471,7 +471,7 @@
             7,
             5
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },
@@ -534,7 +534,7 @@
             4,
             6
           ],
-          "pose": 4,
+          "facing": "south",
           "embedded": false
         }
       },

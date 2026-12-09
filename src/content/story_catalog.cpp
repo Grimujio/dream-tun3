@@ -26,6 +26,14 @@ unsigned number(const Json& value, const std::string& location, unsigned maximum
     return unsigned(json_checks::bounded(value, maximum));
 }
 
+uint8_t facingIndex(const std::string& value, const std::string& location) {
+    if(value == "north") return 0;
+    if(value == "south") return 1;
+    if(value == "west") return 2;
+    if(value == "east") return 3;
+    invalid(location, "unknown facing");
+}
+
 int signedNumber(const Json& value, const std::string& location, int minimum, int maximum) {
     if(!value.is_number_integer()) invalid(location, "expected an integer");
     const auto result = value.get<int64_t>();
@@ -220,20 +228,26 @@ StoryDialogueToken token(const Json& value, const std::string& location) {
 }
 
 StoryDialogueSegment segment(const Json& value, const std::string& location) {
-    fields(value, { "tokens", "end_event" }, { "speaker_id", "header_byte" }, location);
+    fields(value, { "tokens", "end_action" }, { "speaker", "event" }, location);
     StoryDialogueSegment result;
-    if(value.contains("speaker_id"))
-        result.speakerId = int(number(value.at("speaker_id"), location + ".speaker_id", 65535));
-    const auto end = number(value.at("end_event"), location + ".end_event", 65535);
-    switch(end) {
-    case 255: result.endAction = DialogueEndAction::NextSegment; break;
-    case 78: result.endAction = DialogueEndAction::Choice; break;
-    case 0: result.endAction = DialogueEndAction::Close; break;
-    default:
+    if(value.contains("speaker")) result.speaker = text(value.at("speaker"), location + ".speaker");
+    const auto action = text(value.at("end_action"), location + ".end_action");
+    if(action == "next")
+        result.endAction = DialogueEndAction::NextSegment;
+    else if(action == "close")
+        result.endAction = DialogueEndAction::Close;
+    else if(action == "choice")
+        result.endAction = DialogueEndAction::Choice;
+    else if(action == "event") {
         result.endAction = DialogueEndAction::TriggerEvent;
-        result.endEvent = end;
-        break;
+        if(!value.contains("event")) invalid(location + ".event", "missing event number");
+        result.endEvent = number(value.at("event"), location + ".event", 65535);
+        if(!result.endEvent) invalid(location + ".event", "event number must be positive");
+    } else {
+        invalid(location + ".end_action", "unknown dialogue end action");
     }
+    if(result.endAction != DialogueEndAction::TriggerEvent && value.contains("event"))
+        invalid(location + ".event", "only an event end action carries an event number");
     const auto& tokens = value.at("tokens");
     if(!tokens.is_array()) invalid(location + ".tokens", "expected an array");
     for(size_t i = 0; i < tokens.size(); ++i)
@@ -758,7 +772,7 @@ StoryCatalog::StoryCatalog(const Content& content) {
     const auto progressFlags = resources.jsonDocument("progress_flags.json");
 
     if(events->at("schema") != 6) invalid("events.json", "unsupported event schema");
-    if(npcDialogues->at("schema") != 2 || npcScenes->at("schema") != 2 || progressFlags->at("schema") != 1)
+    if(npcDialogues->at("schema") != 3 || npcScenes->at("schema") != 3 || progressFlags->at("schema") != 1)
         invalid("story resources", "unsupported NPC/progress flag schema");
 
     const auto& roleRows = events->at("party_roles");
@@ -833,16 +847,25 @@ StoryCatalog::StoryCatalog(const Content& content) {
         auto& result = npcMaps[uint16_t(map)];
         for(const auto& row : actors) {
             fields(row, { "name", "graphic", "position", "facing", "conversation", "visible", "layout" },
-                   { "role", "roaming" }, "npc_scenes/actor");
+                   { "role", "roaming", "frame", "pose", "heading" }, "npc_scenes/actor");
             NpcSceneActor actor;
             actor.name = text(row.at("name"), "npc_scenes/name");
             actor.graphic = number(row.at("graphic"), "npc_scenes/graphic", 65535);
             const auto& at = row.at("position");
-            if(!at.is_array() || at.size() != 3) invalid("npc_scenes/position", "expected x, y and pose");
+            if(!at.is_array() || at.size() != 2) invalid("npc_scenes/position", "expected x and y");
             actor.x = signedNumber(at.at(0), "npc_scenes/position.x", -1048576, 1048576);
             actor.y = signedNumber(at.at(1), "npc_scenes/position.y", -1048576, 1048576);
-            actor.pose = uint8_t(number(at.at(2), "npc_scenes/pose", 16));
-            actor.facing = uint8_t(number(row.at("facing"), "npc_scenes/facing", 255));
+            actor.facing = facingIndex(text(row.at("facing"), "npc_scenes/facing"), "npc_scenes/facing");
+            if(row.contains("frame")) actor.frame = uint8_t(number(row.at("frame"), "npc_scenes/frame", 3));
+            if(row.contains("pose")) {
+                if(text(row.at("pose"), "npc_scenes/pose") != "special")
+                    invalid("npc_scenes/pose", "expected \"special\"");
+                actor.specialPose = true;
+            }
+            if(row.contains("heading"))
+                actor.heading = facingIndex(text(row.at("heading"), "npc_scenes/heading"), "npc_scenes/heading");
+            if(actor.heading && !row.contains("roaming"))
+                invalid("npc_scenes/heading", "only a roaming NPC declares a heading");
             actor.conversation = text(row.at("conversation"), "npc_scenes/conversation");
             actor.visible = boolean(row.at("visible"), "npc_scenes/visible");
             actor.layout = text(row.at("layout"), "npc_scenes/layout");

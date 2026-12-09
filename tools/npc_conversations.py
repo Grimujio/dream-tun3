@@ -1,24 +1,24 @@
 """Compile native named NPC dialogue and map declarations."""
-import copy
-
 from character_packages import read_source
+from dialogue_turns import speaker_fields
 from mainline_text import compile_segment
 from map_catalog import load as load_map_catalog
-from npc_appearances import resolve as resolve_appearance
-from story_schema import fields, name, number, facing_pose, facing_index
+from npc_appearances import jump_identities, resolve as resolve_appearance
+from story_schema import fields, name, number, facing_pose
 
 
 def compile_npc_scenes(source_root, scenes):
     """Validate the authored NPC map tables and emit their compiled form."""
     fields(scenes, ('schema', 'maps'))
-    if scenes['schema'] != 2:
+    if scenes['schema'] != 3:
         raise ValueError('Unsupported NPC declaration schema')
     if not isinstance(scenes['maps'], dict):
         raise ValueError('NPC declarations need named maps')
     known_layouts = read_source(source_root, 'world_layouts.json')['profiles']
+    jumpable = jump_identities(source_root)
     catalog = load_map_catalog(source_root)
     seen = set()
-    compiled = {'schema': 2, 'maps': {}}
+    compiled = {'schema': 3, 'maps': {}}
     for map_key, scene in scenes['maps'].items():
         map_id = catalog.map_id(map_key)
         fields(scene, ('actors',))
@@ -40,7 +40,7 @@ def compile_npc_scenes(source_root, scenes):
             for coordinate in at:
                 number(coordinate, 65535)
             pose = facing_pose(actor)
-            if graphic > 7 and pose == 16:
+            if pose == 16 and graphic not in jumpable:
                 raise ValueError('NPC jump pose lacks an image')
             if 'roaming' in actor:
                 fields(actor['roaming'], ('area',))
@@ -54,13 +54,18 @@ def compile_npc_scenes(source_root, scenes):
                 raise ValueError('Invalid NPC visibility')
             if actor['layout'] not in known_layouts:
                 raise ValueError('Unknown NPC layout: ' + actor['layout'])
-            row = {'name': actor_name, 'graphic': graphic, 'position': [at[0], at[1], pose],
-                   'facing': facing_index(actor['facing']) if 'roaming' in actor else 255,
+            row = {'name': actor_name, 'graphic': graphic, 'position': [at[0], at[1]],
+                   'facing': actor['facing'],
                    'conversation': actor['conversation'], 'visible': actor['visible'],
                    'layout': actor['layout']}
+            if 'frame' in actor:
+                row['frame'] = actor['frame']
+            if 'pose' in actor:
+                row['pose'] = 'special'
             if 'role' in actor:
                 row['role'] = actor['role']
             if 'roaming' in actor:
+                row['heading'] = actor['facing']
                 row['roaming'] = {'area': list(actor['roaming']['area'])}
             rows.append(row)
         compiled['maps'][str(map_id)] = {'actors': rows}
@@ -72,7 +77,7 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
     scenes = npc_scenes if npc_scenes is not None else read_source(source_root, manifest['npc_scenes'])
     fields(source, ('schema', 'groups'))
     fields(scenes, ('schema', 'maps'))
-    if source['schema'] != 2 or scenes['schema'] != 2:
+    if source['schema'] != 3 or scenes['schema'] != 3:
         raise ValueError('Unsupported NPC declaration schema')
     if not isinstance(source['groups'], dict) or not isinstance(scenes['maps'], dict):
         raise ValueError('NPC declarations need named groups and maps')
@@ -127,18 +132,13 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             if not isinstance(turns, list) or not 1 <= len(turns) <= 64:
                 raise ValueError('Invalid NPC segment count: ' + group_name)
             next_action = continuation(stage['finish'])
-            callback = 78 if next_action is not None and 'yes' in next_action else 0
+            callback = 'choice' if next_action is not None and 'yes' in next_action else 'close'
             segments = []
             for index, row in enumerate(turns):
-                fields(row, ('text',), ('speaker', 'speaker_id', 'header_byte'))
-                template = {key: copy.deepcopy(value) for key, value in row.items()
-                            if key in ('speaker_id', 'header_byte')}
+                fields(row, ('text',), ('speaker',))
+                template = speaker_fields(row, f'{group_name}/{stage_name}/{index}')
                 segment = compile_segment({'text': row['text']}, template, bank)
-                if 'speaker' in row:
-                    if authored is None or row['speaker'] not in authored['characters']:
-                        raise ValueError('Unknown NPC dialogue speaker')
-                    segment['speaker_id'] = authored['characters'][row['speaker']]
-                segment['end_event'] = 255 if index + 1 < len(turns) else callback
+                segment['end_action'] = 'next' if index + 1 < len(turns) else callback
                 segments.append(segment)
             profile = {'segments': segments}
             if next_action is not None:
@@ -163,5 +163,5 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             seen.add(actor_name)
             if actor['conversation'] and actor['conversation'] not in groups:
                 raise ValueError('Unknown NPC conversation: ' + actor['conversation'])
-    documents['npc_dialogues.json'] = {'schema': 2, 'groups': groups}
+    documents['npc_dialogues.json'] = {'schema': 3, 'groups': groups}
     documents['npc_scenes.json'] = scenes

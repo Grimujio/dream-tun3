@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-36",
   "package": "主线",
   "events": {
@@ -4477,8 +4477,8 @@
     "对白296": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马钧",
+          "end_action": "close",
           "text": "马钧：嗯～这就是磁石没错，呵呵～我这老头子，已经好久没这么动了。你们就稍候一下吧！"
         }
       ]
@@ -4486,8 +4486,8 @@
     "对白297": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马钧",
+          "end_action": "close",
           "text": "马钧：呵呵～这就是指北车了。\n有了这个，你们一定可以顺利通过迷魂阵的！"
         }
       ]
@@ -4495,8 +4495,8 @@
     "对白262": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 0,
+          "speaker": "姜维",
+          "end_action": "close",
           "text": "姜维：王朗，快放开我娘！"
         }
       ]
@@ -4504,8 +4504,8 @@
     "对白263": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "姜维之母",
+          "end_action": "close",
           "text": "姜维之母：呀···～"
         }
       ]
@@ -4513,18 +4513,18 @@
     "对白264": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：···！！\n王朗！！在我尚有理智前，劝你快放开我娘！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "王朗",
+          "end_action": "next",
           "text": "王朗：哎呀，我可是怕得要死呀～\n但是呀～姜维，你可有考虑过你现在的立场吗？\n现在的你，可以这么趾高气昂的这么说我吗？"
         },
         {
-          "speaker_id": 13,
-          "end_event": 0,
+          "speaker": "姜维",
+          "end_action": "close",
           "text": "姜维：你！"
         }
       ]
@@ -4532,18 +4532,18 @@
     "对白265": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "王朗",
+          "end_action": "next",
           "text": "王朗：你不要动，如果你不想看到你染血的老娘了！"
         },
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：哼～卑鄙！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "王朗",
+          "end_action": "close",
           "text": "王朗：哈哈哈～真是好听的赞美！"
         }
       ]
@@ -4551,8 +4551,8 @@
     "对白266": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "王朗",
+          "end_action": "close",
           "text": "王朗：哇哈哈～这么轻轻的一下，想必我们的姜大将军，不会有什么感觉吧！"
         }
       ]
@@ -4560,38 +4560,38 @@
     "对白267": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：·····刘豫州？！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：王朗！你这个卑鄙的小人！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "王朗",
+          "end_action": "next",
           "text": "王朗：你们··可恶，姜维，原来你们早有预谋！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：哇啊～俺几乎都忘了，把人打进地底是什么滋味了。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "王朗",
+          "end_action": "next",
           "text": "王朗：啊！我···我也是受人命令的··这··这和我无关··"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：或许镶在石头上，也是不错的选择。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "王朗",
+          "end_action": "close",
           "text": "王朗：哼～看来我没有后路可退了！别忘了，被逼急的狗，可是会咬人的！"
         }
       ]
@@ -4599,38 +4599,38 @@
     "对白268": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：刘大人不顾凶险救出家母，维感激不尽。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：伯约不必多礼。如今世道艰难，我正欲与众将一同平定乱世，不知伯约可愿助我？"
         },
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：大人心怀百姓，维十分敬佩。只是家母年迈，方才又受了惊吓，我实在放心不下。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "姜母",
+          "end_action": "next",
           "text": "姜母：孩儿不必挂念我。刘大人仁义，你有一身本领，理当追随他，去做有益百姓的事。\n刘备：老夫人的安危，备会安排妥当，绝不再让她受此惊扰。"
         },
         {
-          "speaker_id": 13,
-          "end_event": 255,
+          "speaker": "姜维",
+          "end_action": "next",
           "text": "姜维：如此，维便可安心了。刘大人若不嫌弃，姜维愿随军效力！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：得伯约相助，实乃幸事！"
         },
         {
-          "speaker_id": 13,
-          "end_event": 0,
+          "speaker": "姜维",
+          "end_action": "close",
           "text": "姜维：此地不宜久留。天水城的情形我尚且熟悉，诸位请随我来。"
         }
       ]
@@ -4638,8 +4638,8 @@
     "对白270": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 0,
+          "speaker": "姜维",
+          "end_action": "close",
           "text": "姜维：天水城的典韦虽然武艺高强，却是个无谋的莽夫。只要设法激怒他，引他出城，便可破城。\n维先护送家母离山，随后回来与诸位同行。"
         }
       ]
@@ -4647,8 +4647,7 @@
     "对白269": {
       "segments": [
         {
-          "speaker_id": 13,
-          "end_event": 0,
+          "end_action": "close",
           "text": "姜维安顿好母亲，赶来与众人会合。\n姜维加入队伍。"
         }
       ]

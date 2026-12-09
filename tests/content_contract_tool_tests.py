@@ -23,7 +23,8 @@ class ContentContractTests(unittest.TestCase):
                 {'map': 0, 'cell': 11, 'reward': {'kind': 'item', 'id': 1}}]}},
             'items.json': {'items': [{'id': 1}]},
             'skills.json': {'skills': [{'id': 1}]},
-            'npc_scenes.json': {'maps': {'0': {'actors': [{'facing': 0, 'position': [0, 0, 0]}]}}},
+            'npc_scenes.json': {'schema': 3, 'maps': {'0': {'actors': [
+                {'facing': 'north', 'position': [0, 0]}]}}},
             'events.json': {'nodes': {}, 'map_music': {}},
             'encounters.json': {'encounters': [{'music': 2, 'formations': [
                 {'members': [{'enemy': 1, 'x': -4, 'y': 8}]}]}], 'map_encounters': {'0': 0}},
@@ -93,13 +94,20 @@ class ContentContractTests(unittest.TestCase):
             self.validate(documents)
 
         documents = self.documents()
-        documents['npc_scenes.json']['maps']['0']['actors'][0]['facing'] = 4
-        with self.assertRaisesRegex(ValueError, 'invalid facing 4'):
+        documents['npc_scenes.json']['maps']['0']['actors'][0]['facing'] = 'up'
+        with self.assertRaisesRegex(ValueError, 'invalid facing up'):
             self.validate(documents)
 
         documents = self.documents()
-        documents['npc_scenes.json']['maps']['0']['actors'][0]['position'][2] = 17
-        with self.assertRaisesRegex(ValueError, 'invalid pose 17'):
+        documents['npc_scenes.json']['maps']['0']['actors'][0]['frame'] = 4
+        with self.assertRaisesRegex(ValueError, 'invalid frame 4'):
+            self.validate(documents)
+
+        documents = self.documents()
+        documents['buildings.json']['instances'] = [{
+            'id': '门', 'map': 0, 'visuals': [0],
+            'parts': [{'name': 'door', 'cells': [], 'visual': {'sound_open_id': 1}}]}]
+        with self.assertRaisesRegex(ValueError, 'unknown building sound id 1'):
             self.validate(documents)
 
         documents = self.documents()

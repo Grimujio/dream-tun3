@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 APPEARANCE = re.compile(r'npc/([0-9A-F]{2})')
+JUMP_SHEET = re.compile(r'source/world/jumps/actor_([0-9A-F]{2})\.bin')
 
 
 def available(source_root):
@@ -29,3 +30,21 @@ def resolve(source_root, value, location='appearance'):
     if identity == 0 or identity not in available(source_root):
         raise ValueError(f'{location}: unknown NPC appearance {value}')
     return identity
+
+
+def jump_identities(source_root):
+    """Return the NPC identities whose compiled world bank carries the jump pose."""
+    manifest = Path(source_root) / 'remaining/manifest.json'
+    if not manifest.is_file():
+        return set()
+    document = json.loads(manifest.read_text(encoding='utf-8'))
+    identities = set()
+    for row in document.get('entries', []):
+        match = JUMP_SHEET.fullmatch(row.get('name', ''))
+        if match:
+            identities.add(int(match.group(1), 16))
+    return identities
+
+
+def supports_jump(source_root, identity):
+    return identity in jump_identities(source_root)

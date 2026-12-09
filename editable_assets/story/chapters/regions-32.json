@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-32",
   "package": "主线",
   "events": {
@@ -4560,18 +4560,18 @@
     "对白238": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "妖兽",
+          "end_action": "next",
           "text": "妖兽：你们是谁，怎么闯入了我的世界中？"
         },
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：～大哥！！\n你这妖怪，快放走我大哥！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "妖兽",
+          "end_action": "close",
           "text": "妖兽：那可不行，这可是我的猎物。呵呵～不要急，现在，就轮到你们来当我的猎物了！"
         }
       ]
@@ -4579,8 +4579,8 @@
     "对白239": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "妖兽",
+          "end_action": "close",
           "text": "妖兽：叽··叽··我终于败了吗？哈哈哈～看来这乱世，就要平定了。"
         }
       ]
@@ -4588,33 +4588,33 @@
     "对白240": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：你们还好吧，孔明先生？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：主公··！\n真高兴你又渡过了这一劫呀！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "华佗",
+          "end_action": "next",
           "text": "华佗：哈哈哈～看到了病人再度恢复健康，我真是太开心了。\n也就是如此吧，才让我乐此不疲的救人！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：谢谢你们大家！\n先生，曹操那边如何了？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：曹操目前就在北方的继安村中，看来，决战的时刻到了。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：嗯！是该告一段落了！\n这就出发，讨伐曹操！"
         }
       ]
@@ -4622,33 +4622,33 @@
     "对白243": {
       "segments": [
         {
-          "speaker_id": 8,
-          "end_event": 255,
+          "speaker": "曹操",
+          "end_action": "next",
           "text": "曹操：玄德，今日你我终究要有个了断。我曹操起兵至今，所求不过是平定乱世。纵然今日败在你手，我也不认为自己走错了路。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：孟德，论雄才大略，你确是当世英雄。\n你我都想结束这乱世，让百姓不再流离失所。\n可你以强兵、严法定天下，等到四海归一，百姓便能真正安居吗？"
         },
         {
-          "speaker_id": 8,
-          "end_event": 255,
+          "speaker": "曹操",
+          "end_action": "next",
           "text": "曹操：哈哈哈！玄德，到了今日，你问的仍是百姓。\n我岂会不知百姓疾苦？可乱世一日不平，百姓便一日不得安宁。天下不先归一，百姓又何来安居？我宁愿背负骂名，也要以铁腕平定乱世！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：孟德，我从未怀疑你想结束乱世的心。\n可百姓若只是免于战火，却仍要活在恐惧之中，那便不是我想要的太平。"
         },
         {
-          "speaker_id": 8,
-          "end_event": 255,
+          "speaker": "曹操",
+          "end_action": "next",
           "text": "曹操：够了，玄德··你我各有自己的道，再说下去也不会有结果。\n成王败寇，我认。但胜负未定之前，我曹操绝不会束手就擒。\n这最后一程，我亲自送你。\n哈哈哈！\n动手！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：·····"
         }
       ]
@@ -4656,8 +4656,8 @@
     "对白244": {
       "segments": [
         {
-          "speaker_id": 8,
-          "end_event": 0,
+          "speaker": "曹操",
+          "end_action": "close",
           "text": "曹操：···？？"
         }
       ]
@@ -4665,28 +4665,28 @@
     "对白245": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "士兵",
+          "end_action": "next",
           "text": "士兵：丞相，谷中的火药··已经··已经···"
         },
         {
-          "speaker_id": 8,
-          "end_event": 255,
+          "speaker": "曹操",
+          "end_action": "next",
           "text": "曹操：怎么回事？快说！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "士兵",
+          "end_action": "next",
           "text": "士兵：谷中湿气太重，火药全都受潮了，已经无法引燃···"
         },
         {
-          "speaker_id": 8,
-          "end_event": 255,
+          "speaker": "曹操",
+          "end_action": "next",
           "text": "曹操：这··怎么会这样····"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：孟德····"
         }
       ]
@@ -4694,8 +4694,8 @@
     "对白246": {
       "segments": [
         {
-          "speaker_id": 8,
-          "end_event": 0,
+          "speaker": "曹操",
+          "end_action": "close",
           "text": "曹操：玄德··你说，这可不可笑？我算尽了人心，却没算到这谷中的湿气··哈哈哈！\n没想到，我曹操也会落到这般田地···\n既然最后一计已败，那便由我亲自与你一决高下！看看你我，谁才是真正能平定天下的英雄！"
         }
       ]
@@ -4703,8 +4703,8 @@
     "对白247": {
       "segments": [
         {
-          "speaker_id": 8,
-          "end_event": 0,
+          "speaker": "曹操",
+          "end_action": "close",
           "text": "曹操：哈哈哈！天命啊··你终究还是不肯选择我，是吗···\n哈··玄德··我败了，彻底败了···\n如果··还有来生，我还是··会··这么做····\n哈··哈哈哈··"
         }
       ]
@@ -4712,8 +4712,8 @@
     "对白248": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：······孟德，来世相见，再论英雄。"
         }
       ]
@@ -4721,38 +4721,38 @@
     "对白250": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：这天下··究竟要何时，才能回归平静···"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：曹操死后，北方原为曹操部下的司马懿代而起之。\n而就司马懿的才智而言，必是我们最大的敌患。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：先生，难道～要让百姓远离无情的战火，只是一个遥不可及的梦想吗？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：不！这不是梦想，而它就要实现了。\n司马懿在曹操死后，乘机占领了原来曹操所属的北方领地。\n更把原来曹操残余的家族，全都赶尽杀绝。\n看似司马懿占尽了地利，但他却尚未有足够的时间，建立最重要的～人和！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：人和？如何说起？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：许多曹操身边的猛将，要他们在短时间内，折服于一个未知实力的领导者··\n那是不可能的。\n司马懿纵有再多的才智，也无法一下子恢复到曹操全盛期的实力···\n现在，就正是我们讨伐的最佳时机！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：先生一番话，让我的烦恼顿时烟消云散！\n而现在，务必讨伐羽翼未丰的司马懿！"
         }
       ]
@@ -4760,13 +4760,13 @@
     "对白251": {
       "segments": [
         {
-          "speaker_id": 7,
-          "end_event": 255,
+          "speaker": "马超",
+          "end_action": "next",
           "text": "马超：主公，再前面就是司马懿的阵地了！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：嗯！"
         }
       ]
@@ -4774,48 +4774,48 @@
     "对白252": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：大家！为了天下百姓的安乐、和平，请再次将你们的能力借与我吧！"
         },
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：大哥，我一定倾尽所能，助大哥一臂之力！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：哈哈哈～大哥，你怎么说出那么见外的话。\n桃园之誓，言犹在耳！只要大哥一句话，就算刀山火海，俺老张也陪你闯到底！"
         },
         {
-          "speaker_id": 5,
-          "end_event": 255,
+          "speaker": "赵云",
+          "end_action": "next",
           "text": "赵云：能够为主公尽我这绵薄之力，是我最大的荣幸。"
         },
         {
-          "speaker_id": 6,
-          "end_event": 255,
+          "speaker": "黄忠",
+          "end_action": "next",
           "text": "黄忠：只要是主公的愿望，我黄忠一定誓死完成。"
         },
         {
-          "speaker_id": 7,
-          "end_event": 255,
+          "speaker": "马超",
+          "end_action": "next",
           "text": "马超：只要天下苍生能得太平，相信爹在天之灵，也会感到欣慰···"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：主公得天所助，一定能达成这个理想的！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：嗯！"
         },
         {
-          "speaker_id": 9,
-          "end_event": 0,
+          "speaker": "魏延",
+          "end_action": "close",
           "text": "魏延：众将同心，此战必胜！"
         }
       ]
@@ -4823,8 +4823,8 @@
     "对白285": {
       "segments": [
         {
-          "speaker_id": 14,
-          "end_event": 0,
+          "speaker": "司马懿",
+          "end_action": "close",
           "text": "司马懿：什么！孔明死了！\n哈哈哈～这真的是太好了！\n这个时候，我若往天水攻去，想必刘备会吓得胆颤心惊吧！"
         }
       ]
@@ -4832,13 +4832,13 @@
     "对白286": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "司马昭",
+          "end_action": "next",
           "text": "司马昭：爹～这可能是孔明传开的假情报呀！"
         },
         {
-          "speaker_id": 14,
-          "end_event": 0,
+          "speaker": "司马懿",
+          "end_action": "close",
           "text": "司马懿：不可能，孔明一定是伤在我的地雷阵之下。\n现在，是我们反攻的最佳时机！\n走吧，攻往天水，杀刘备个措手不及！"
         }
       ]
@@ -4846,13 +4846,13 @@
     "对白287": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：哈哈哈～司马懿，等候多时了！\n如何～这个简单的饵，却能勾住你这只大鱼。"
         },
         {
-          "speaker_id": 14,
-          "end_event": 0,
+          "speaker": "司马懿",
+          "end_action": "close",
           "text": "司马懿：啊！··中计了！\n可恶！看来只有全力一战了！"
         }
       ]
@@ -4860,8 +4860,8 @@
     "对白288": {
       "segments": [
         {
-          "speaker_id": 14,
-          "end_event": 0,
+          "speaker": "司马懿",
+          "end_action": "close",
           "text": "司马懿：可恶，不要以为，这样就结束了。"
         }
       ]
@@ -4869,8 +4869,8 @@
     "对白289": {
       "segments": [
         {
-          "speaker_id": 14,
-          "end_event": 0,
+          "speaker": "司马懿",
+          "end_action": "close",
           "text": "司马懿：全军，撤退！"
         }
       ]
@@ -4878,8 +4878,8 @@
     "对白290": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：司马懿往北方逃去了。\n现在，是追杀司马懿的好时机！\n全力追杀司马懿！"
         }
       ]

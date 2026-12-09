@@ -136,15 +136,17 @@ def cmd_shift(args):
         if 'tile' in loc:
             loc['tile']['x'] += args.dx
             loc['tile']['y'] += args.dy
-    for trig in doc.get('triggers', []):
-        trig['x'] += args.dx
-        trig['y'] += args.dy
+    for trigger in doc.get('triggers', []):
+        trigger['x'] += args.dx
+        trigger['y'] += args.dy
     save_table(doc, args.table)
 
     mp_shifted = 0
     mp_path = ROOT / 'editable_assets' / 'story' / 'map_progress.json'
     if not args.table_only and mp_path.is_file():
         mp = load_json(mp_path)
+        if mp.get('schema') != 3:
+            raise SystemExit(f'{mp_path}: unsupported map_progress schema {mp.get("schema")}')
         for rule in mp.get('maps', {}).get(map_name, []):
             if 'x' in rule and 'y' in rule:
                 rule['x'] += args.dx
@@ -165,10 +167,21 @@ def cmd_shift(args):
     trigger_path = ROOT / 'editable_assets' / 'story' / 'map_triggers.json'
     if not args.table_only and trigger_path.is_file():
         document = load_json(trigger_path)
+        if document.get('schema') != 2:
+            raise SystemExit(f'{trigger_path}: unsupported map_triggers schema {document.get("schema")}')
+        map_id = load_map_catalog(ROOT / 'editable_assets').map_id(map_name)
         for trigger in document.get('maps', {}).get(map_name, []):
             trigger['at'][0] += args.dx
             trigger['at'][1] += args.dy
             trigger_shifted += 1
+        prefix = f'{map_id:04X}_'
+        for scene_key, rows in document.get('scenes', {}).items():
+            if not scene_key.startswith(prefix):
+                continue
+            for trigger in (rows.values() if isinstance(rows, dict) else rows):
+                trigger['at'][0] += args.dx
+                trigger['at'][1] += args.dy
+                trigger_shifted += 1
         if trigger_shifted:
             save_table(document, trigger_path)
 
@@ -176,6 +189,8 @@ def cmd_shift(args):
     field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'field.json'
     if not args.table_only and field_path.is_file():
         fld = load_json(field_path)
+        if fld.get('schema') != 4:
+            raise SystemExit(f'{field_path}: unsupported field schema {fld.get("schema")}')
         for obj in fld.get('maps', {}).get(map_name, {}).get('objects', []):
             obj['x'] += args.dx * 32
             obj['y'] += args.dy * 32

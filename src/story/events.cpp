@@ -117,7 +117,7 @@ bool WorldSession::tryCampaignTrigger(const std::string& on) {
     int x = player.x / 32, y = player.y / 32;
     if(on == "interact") {
         constexpr int dx[4] = { 0, 0, -1, 1 }, dy[4] = { -1, 1, 0, 0 };
-        const auto direction = unsigned(player.heading) & 3;
+        const auto direction = player.heading ? unsigned(*player.heading) & 3 : 0;
         x += dx[direction];
         y += dy[direction];
     }

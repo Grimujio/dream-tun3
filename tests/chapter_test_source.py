@@ -19,5 +19,5 @@ def append_guest(source):
     profile = next(profile for profile in chapter['dialogues'].values()
                    if isinstance(profile, dict) and any(row['mode'] == 'insert' for row in profile.get('variants', [])))
     profile['variants'].append({**profile['variants'][0], 'when':'guest present',
-                                'turns':[{'speaker':'guest','text':'维领命。'}]})
+                                'turns':[{'speaker':'客将','text':'客将：维领命。'}]})
     return chapter

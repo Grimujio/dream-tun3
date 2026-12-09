@@ -69,9 +69,11 @@ def compile_condition(source,package,query,depth=0,progress_flags=None):
 
 
 class EventOperations:
-    def __init__(self,source,profiles,party_capacity=None,progress_flags=None,catalog=None):
+    def __init__(self,source,profiles,party_capacity=None,progress_flags=None,catalog=None,source_root=None):
         self.source=source;self.profiles=profiles;self.progress_flags=progress_flags
         self.catalog=catalog
+        from npc_appearances import jump_identities
+        self.jumpable=jump_identities(source_root) if source_root is not None else set()
         self.party_capacity=party_capacity if party_capacity is not None else declared_party_capacity(source)
         self.placed=set();self.moved=set()
         actors=source.get('scene_actors',source.get('actors',{}))
@@ -201,7 +203,7 @@ class EventOperations:
                     if not isinstance(at,list) or len(at)!=2:raise ValueError('Actor state position needs two pixel coordinates: '+key)
                     target_row['position']=[number(value,1048576,-1048576) for value in at]
                 if 'facing' in update or 'pose' in update:
-                    pose=actor_pose(reference['reference'],facing_pose(update),key+'/'+alias)
+                    pose=actor_pose(reference['reference'],facing_pose(update),key+'/'+alias,self.jumpable)
                     target_row['pose']=pose
                 if 'position' not in update and 'facing' not in update and 'pose' not in update:raise ValueError('Actor state needs a position or pose: '+key)
                 targets.append(target_row)
@@ -221,7 +223,7 @@ class EventOperations:
         elif op=='cast':
             required|={'actors'};placements=row['actors']
             if not isinstance(placements,list) or not 1<=len(placements)<=65536:raise ValueError('Cast outside transient capacity: '+key)
-            operations=[actor_placement(actor_refs,actor) for actor in placements]
+            operations=[actor_placement(actor_refs,actor,self.jumpable) for actor in placements]
             names=[operation['actor'] for operation in operations]
             people=[operation['reference']['id'] for operation in operations if operation['reference']['kind']=='character']
             if len(set(names))!=len(names) or len(set(people))!=len(people):raise ValueError('Duplicate actor/character in cast: '+key)
@@ -239,7 +241,7 @@ class EventOperations:
                 if actor in names:raise ValueError('Duplicate movement actor: '+key)
                 at=placement(path,32768,-32768) if space=='grid' else placement(path,1048576,-1048576)
                 reference=actor_refs[path['actor']]['reference']
-                actor_pose(reference,at[2],key+'/'+path['actor'])
+                actor_pose(reference,at[2],key+'/'+path['actor'],self.jumpable)
                 names.add(actor);target_row=target_reference(actor_refs[path['actor']]);target_row['position']=at
                 targets.append(target_row)
             moved.update(names);node.update(op='move_actors',space=space,speed=speed,targets=targets)
@@ -266,7 +268,7 @@ class EventOperations:
             if row['dialogue'] not in profiles:raise ValueError('Unknown dialogue: '+str(row['dialogue']))
             if op=='choice':
                 segments=profiles[row['dialogue']]['segments']
-                if not isinstance(segments,list) or not segments or any(segment.get('end_event')!=255 for segment in segments[:-1]):raise ValueError('Choice dialogue must reach its final segment: '+key)
+                if not isinstance(segments,list) or not segments or any(segment.get('end_action')!='next' for segment in segments[:-1]):raise ValueError('Choice dialogue must reach its final segment: '+key)
             node.update(op='message',dialogue=qualified('dialogues')+'/'+row['dialogue'])
             if op=='choice':node['choice']=True
             if op=='choice':

@@ -60,6 +60,12 @@ BASELINES = {
     # other editable assets
     'npc_facing_255': 0,
     'npc_int_graphic': 0,
+    'building_npc_raw_graphic': 0,
+    'building_npc_facing_255': 0,
+    'chapter_raw_end_event': 0,
+    'chapter_numeric_speaker': 0,
+    'npc_dialogue_header_byte': 0,
+    'tool_rom_dialogue_codes': 0,
     'raw_attribute_rules': 0,
     'raw_scene_passage_bytes': 0,
     'map_trigger_progress_section': 0,
@@ -175,6 +181,7 @@ RENDER_BATTLE_PATTERN = re.compile(r'\bJson\b')
 # Tooling that still depends on the original ROM image.
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
 ROM_TOOL_METRIC = 'rom_tool_scripts'
+DIALOGUE_TOOL_MARKERS = ('end_event', 'speaker_id', 'header_byte')
 
 
 def _is_int(value):
@@ -286,6 +293,26 @@ def _collect_story(findings):
         if 'graphic' in node and _is_int(node['graphic']):
             findings.record('npc_int_graphic', f'npc_scenes.json:{_format(path)} graphic')
 
+    instances = json.loads((BUILDINGS/'instances.json').read_text(encoding='utf-8'))
+    for path, node in _walk(instances):
+        if 'graphic' in node and _is_int(node['graphic']):
+            findings.record('building_npc_raw_graphic', f'buildings/instances.json:{_format(path)} graphic')
+        if node.get('facing') == 255:
+            findings.record('building_npc_facing_255', f'buildings/instances.json:{_format(path)} facing')
+
+    for chapter in sorted(CHAPTERS.glob('*.json')):
+        document = json.loads(chapter.read_text(encoding='utf-8'))
+        for path, node in _walk(document):
+            if 'end_event' in node:
+                findings.record('chapter_raw_end_event', f'{_relative(chapter)}:{_format(path)} end_event')
+            if 'speaker_id' in node:
+                findings.record('chapter_numeric_speaker', f'{_relative(chapter)}:{_format(path)} speaker_id')
+
+    npc_dialogues = json.loads((STORY/'npc_dialogues.json').read_text(encoding='utf-8'))
+    for path, node in _walk(npc_dialogues):
+        if 'header_byte' in node:
+            findings.record('npc_dialogue_header_byte', f'npc_dialogues.json:{_format(path)} header_byte')
+
     progress = json.loads((STORY/'map_progress.json').read_text(encoding='utf-8'))
     if 'flags' in progress:
         findings.record('raw_attribute_rules', 'map_progress.json.flags')
@@ -365,6 +392,8 @@ def _collect_tools(findings):
         text = path.read_text(encoding='utf-8', errors='replace')
         if any(marker in text for marker in ROM_TOOL_MARKERS):
             findings.record(ROM_TOOL_METRIC, _relative(path))
+        if any(marker in text for marker in DIALOGUE_TOOL_MARKERS):
+            findings.record('tool_rom_dialogue_codes', _relative(path))
 
 
 def _collect_map_remnant_document(findings, relative, document):

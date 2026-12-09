@@ -3,35 +3,38 @@
 #include <optional>
 
 namespace tt {
-enum class SceneActorKind {Character,Npc};
-enum class SceneActorLifetime {Layout,Transient};
-enum class SceneActorVisibility {Visible,Hidden,Blink};
-enum class SceneActorSource {Party,Map,Story};
-// The cardinal facings in walking order; Keep marks an actor without a heading.
-enum class ActorFacing : uint8_t { North = 0, South = 1, West = 2, East = 3, Keep = 4 };
-inline unsigned facingIndex(ActorFacing facing) { return facing == ActorFacing::Keep ? 255 : unsigned(facing); }
-inline ActorFacing facingFromIndex(unsigned value) { return value > 3 ? ActorFacing::Keep : ActorFacing(value); }
+enum class SceneActorKind { Character, Npc };
+enum class SceneActorLifetime { Layout, Transient };
+enum class SceneActorVisibility { Visible, Hidden, Blink };
+enum class SceneActorSource { Party, Map, Story };
+// The cardinal facings in walking order. No heading is represented by std::nullopt.
+enum class ActorFacing : uint8_t { North = 0, South = 1, West = 2, East = 3 };
+inline unsigned facingIndex(ActorFacing facing) { return unsigned(facing); }
+inline std::optional<ActorFacing> facingFromIndex(unsigned value) {
+    if(value > 3) return std::nullopt;
+    return ActorFacing(value);
+}
 inline ActorFacing oppositeFacing(ActorFacing facing) {
     switch(facing) {
     case ActorFacing::North: return ActorFacing::South;
     case ActorFacing::South: return ActorFacing::North;
     case ActorFacing::West: return ActorFacing::East;
     case ActorFacing::East: return ActorFacing::West;
-    default: return ActorFacing::Keep;
+    default: return ActorFacing::North;
     }
 }
 struct SceneActorReference {
-    SceneActorKind kind=SceneActorKind::Character;
-    unsigned id=0;
-    static SceneActorReference character(CharacterId id){return {SceneActorKind::Character,id};}
-    static SceneActorReference npc(unsigned identity){return {SceneActorKind::Npc,identity};}
+    SceneActorKind kind = SceneActorKind::Character;
+    unsigned id = 0;
+    static SceneActorReference character(CharacterId id) { return { SceneActorKind::Character, id }; }
+    static SceneActorReference npc(unsigned identity) { return { SceneActorKind::Npc, identity }; }
 };
 struct ScenePosition {
-    int x=0,y=0;
+    int x = 0, y = 0;
     ActorFacing facing = ActorFacing::North; // the sprite facing
     uint8_t frame = 0;                       // the gait frame inside the facing
     bool jump = false;                       // the jump pose
-    ActorFacing heading = ActorFacing::Keep; // the movement heading
+    std::optional<ActorFacing> heading;      // the movement heading; empty keeps the facing
     std::string conversation;
     // The compiled sprite frame of the authored facing.
     uint8_t pose() const { return jump ? 16 : uint8_t(unsigned(facing) * 4 + frame); }
@@ -50,11 +53,11 @@ struct SceneActor {
     std::string name;
     SceneActorReference reference;
     ScenePosition position;
-    SceneActorLifetime lifetime=SceneActorLifetime::Layout;
-    SceneActorSource source=SceneActorSource::Story;
-    std::string role{},layout{};
-    bool followsParty=false;
-    SceneActorVisibility visibility=SceneActorVisibility::Visible;
+    SceneActorLifetime lifetime = SceneActorLifetime::Layout;
+    SceneActorSource source = SceneActorSource::Story;
+    std::string role{}, layout{};
+    bool followsParty = false;
+    SceneActorVisibility visibility = SceneActorVisibility::Visible;
 };
 struct SceneActorSnapshot {
     // Declaration order controls drawing precedence; it is never an identity.
@@ -66,26 +69,27 @@ struct SceneActorSnapshot {
 class SceneActors {
 public:
     explicit SceneActors(const CharacterCatalog& catalog);
-    const SceneActorSnapshot& snapshot() const {return state;}
-    uint64_t generation() const {return revision;}
+    const SceneActorSnapshot& snapshot() const { return state; }
+    uint64_t generation() const { return revision; }
     bool contains(const std::string& name) const;
     const SceneActor& actor(const std::string& name) const;
-    std::optional<std::string> forRole(SceneActorSource source,const std::string& role) const;
+    std::optional<std::string> forRole(SceneActorSource source, const std::string& role) const;
     unsigned renderActorId(const std::string& name) const;
 
     void restore(SceneActorSnapshot candidate);
     void place(SceneActor actor);
     void erase(const std::string& name);
-    void setPosition(const std::string& name,ScenePosition position);
-    void applyPositions(const std::vector<std::pair<std::string,ScenePosition>>& updates);
-    void remove(SceneActorSource source,const std::string& name);
+    void setPosition(const std::string& name, ScenePosition position);
+    void applyPositions(const std::vector<std::pair<std::string, ScenePosition>>& updates);
+    void remove(SceneActorSource source, const std::string& name);
     void clear();
     Json encode() const;
     void decode(const Json& document);
+
 private:
     std::shared_ptr<const CharacterCatalog> catalog;
     SceneActorSnapshot state;
-    uint64_t revision=0;
+    uint64_t revision = 0;
     void validateActor(const SceneActor& actor) const;
     void validate(const SceneActorSnapshot& candidate) const;
 };

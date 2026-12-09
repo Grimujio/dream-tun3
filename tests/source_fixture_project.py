@@ -32,12 +32,12 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         if (root / 'story/chapters/world.json').is_file():
             inputs['story/chapters/world.json'] = read_source(root, 'story/chapters/world.json')
         manifest['chapters']=['story/chapters/fixture-mainline.json']
-        inputs[manifest['chapters'][0]]={'schema':1,'chapter':'fixture-mainline',**copy.deepcopy(mainline)}
+        inputs[manifest['chapters'][0]]={'schema':2,'chapter':'fixture-mainline',**copy.deepcopy(mainline)}
         for index, module in enumerate(modules):
             chapter=f'fixture-module-{index}'
             path=f'story/chapters/{chapter}.json'
             manifest['chapters'].append(path)
-            inputs[path]={'schema':1,'chapter':chapter,**copy.deepcopy(module)}
+            inputs[path]={'schema':2,'chapter':chapter,**copy.deepcopy(module)}
         inputs['story/campaign.json']=manifest
         for name,value in inputs.items():
             path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(encode(value))

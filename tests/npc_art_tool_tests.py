@@ -116,7 +116,7 @@ class NpcArtTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'story').mkdir()
-            (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 2, 'groups': {}}), encoding='utf-8')
+            (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 3, 'groups': {}}), encoding='utf-8')
             (root / 'scenes').mkdir()
             (root / 'scenes/maps.json').write_text(json.dumps({
                 'schema': 1,
@@ -127,7 +127,7 @@ class NpcArtTests(unittest.TestCase):
             (root / 'actors/FF.png').write_bytes(b'')
             actor = {'name': '高编号', 'appearance': 'npc/FF', 'at': [0, 0], 'facing': 'north',
                      'conversation': '', 'visible': True, 'layout': 'standard'}
-            scenes = {'schema': 2, 'maps': {'测试场景': {'actors': [actor]}}}
+            scenes = {'schema': 3, 'maps': {'测试场景': {'actors': [actor]}}}
             (root / 'story/npc_scenes.json').write_text(json.dumps(scenes, ensure_ascii=False), encoding='utf-8')
             shutil.copy2(SOURCE / 'world_layouts.json', root / 'world_layouts.json')
             authored = {'package': '主线', 'actors': [], 'characters': {}, 'regions': {}}

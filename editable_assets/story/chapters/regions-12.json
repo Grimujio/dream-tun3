@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-12",
   "package": "主线",
   "events": {
@@ -3795,8 +3795,8 @@
     "对白110": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "曹昂",
+          "end_action": "close",
           "text": "曹昂：玄德公，你们终于还是来了。\n我本无意与将军交战，只是奉了父亲之命，不得不上阵。\n还请将军出手，昂当尽力而为！"
         }
       ]
@@ -3804,18 +3804,18 @@
     "对白111": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "曹昂",
+          "end_action": "next",
           "text": "曹昂：可··可叹···\n我奉父命而来，明知此举欠妥，却无法违抗···\n今日落败，昂···并无怨言···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：··！！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "曹昂",
+          "end_action": "close",
           "text": "曹昂：刘将军···请善待荆州百姓···"
         }
       ]
@@ -3823,8 +3823,7 @@
     "对白160": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "还要踩下三个踏板，大殿的门才会打开。"
         }
       ]
@@ -3832,8 +3831,7 @@
     "对白161": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "还要踩下两个踏板，大殿的门才会打开。"
         }
       ]
@@ -3841,8 +3839,7 @@
     "对白162": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "还要踩下一个踏板，大殿的门才会打开。"
         }
       ]
@@ -3850,8 +3847,7 @@
     "对白163": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "大殿的门已经打开。"
         }
       ]
@@ -3859,8 +3855,7 @@
     "对白159": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "这道门被机关锁住了。"
         }
       ]
@@ -3868,13 +3863,13 @@
     "对白118": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "李傕",
+          "end_action": "next",
           "text": "李傕：哈哈哈～你们来晚了，刘表已不在这里了！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "刘琦",
+          "end_action": "close",
           "text": "刘琦：叔父！救··我呀！"
         }
       ]
@@ -3882,8 +3877,8 @@
     "对白119": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "李傕",
+          "end_action": "close",
           "text": "李傕：要你多嘴吗？受的苦，难道还不够多吗？"
         }
       ]
@@ -3891,8 +3886,8 @@
     "对白120": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "刘琦",
+          "end_action": "close",
           "text": "刘琦：··呀··叔父··父亲在··"
         }
       ]
@@ -3900,8 +3895,8 @@
     "对白121": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "李傕",
+          "end_action": "close",
           "text": "李傕：哎呦～还来不及说就死了啊！干脆我替你说了吧！"
         }
       ]
@@ -3909,8 +3904,8 @@
     "对白122": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "李傕",
+          "end_action": "close",
           "text": "李傕：刘表现在[[ink]]雅雀林[[ink]]中，要是你到晚了，呵呵～\n那刘表，可能就会跟刘琦一样下场呦～"
         }
       ]
@@ -3918,8 +3913,8 @@
     "对白123": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：可恶的畜牲！"
         }
       ]
@@ -3927,8 +3922,8 @@
     "对白124": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：····一切都是我的错！\n··必须尽快赶往[[ink]]雅雀林[[ink]]，救出刘表！"
         }
       ]
@@ -3936,8 +3931,7 @@
     "对白164": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "end_action": "close",
           "text": "全员HＰ和MＰ完全回复。"
         }
       ]
@@ -3945,18 +3939,18 @@
     "对白136": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "妖兽",
+          "end_action": "next",
           "text": "妖兽：哈哈哈～这真是天命啊！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：这···"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "妖兽",
+          "end_action": "close",
           "text": "妖兽：哈哈～就让我跟着你，帮助你完成理想吧～"
         }
       ]

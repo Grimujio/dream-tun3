@@ -69,7 +69,7 @@ class MainlineCompilerTests(unittest.TestCase):
         return compile_graph(source,
                              npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,
                              buildings=cls.buildings,catalog=cls.catalog,
-                             progress_flags=set(cls.progress_flags['flags']))
+                             progress_flags=set(cls.progress_flags['flags']),source_root=cls.root)
 
     def setUp(self):self.source=copy.deepcopy(type(self).source)
     def compile(self):return self.compile_source(self.source)

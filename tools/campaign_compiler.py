@@ -77,7 +77,8 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
         graph['dialogues'][identity] = profiles[alias]
-    operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags, catalog=catalog)
+    operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags,
+                                 catalog=catalog, source_root=source)
     if not events:
         return
     symbols = EventSymbols(package, events)

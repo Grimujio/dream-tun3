@@ -449,7 +449,29 @@ def validate_content_contracts(documents, files, scene_sizes):
 
     buildings = documents.get('buildings.json')
     if buildings is not None:
-        signals = set(documents['psg.json'].get('signals', {}))
+        psg = documents['psg.json']
+        signals = psg.get('signals', {})
+        signal_names = list(signals)
+        command_count = len(psg.get('commands', []))
+        for name, command in signals.items():
+            if type(command) is not int or not 0 <= command < command_count:
+                raise ValueError(f'psg.json/signals/{name}: command {command!r} outside the command table')
+
+        def check_sound(part, location, source):
+            for signal_key, id_key in (('sound_open', 'sound_open_id'), ('sound_close', 'sound_close_id')):
+                if signal_key not in source and id_key not in source:
+                    continue
+                signal = source.get(signal_key)
+                if signal is not None:
+                    if not isinstance(signal, str) or signal not in signals:
+                        raise ValueError(f'{location}/{signal_key}: unknown sound signal {signal!r}')
+                sound_id = source.get(id_key)
+                if sound_id is not None:
+                    if type(sound_id) is not int or not 0 <= sound_id < len(signal_names):
+                        raise ValueError(f'{location}/{id_key}: unknown building sound id {sound_id!r}')
+                    if signal is not None and signal_names[sound_id] != signal:
+                        raise ValueError(f'{location}/{id_key}: sound id does not match {signal!r}')
+
         for instance in buildings.get('instances', []):
             for visual in instance.get('visuals', []):
                 scene_key = f'{instance["map"]:04X}_{visual:04X}'
@@ -457,6 +479,8 @@ def validate_content_contracts(documents, files, scene_sizes):
                     raise ValueError(f'buildings.json/instances/{instance.get("id")}: missing scene {scene_key}')
                 width, height = scene_sizes[scene_key]
                 for part in instance.get('parts', []):
+                    check_sound(part, f'buildings.json/instances/{instance.get("id")}/parts/{part.get("name")}',
+                                part.get('visual', {}))
                     for cell in part.get('cells', []):
                         x, y = cell
                         if not (0 <= x < width and 0 <= y < height):
@@ -464,11 +488,7 @@ def validate_content_contracts(documents, files, scene_sizes):
                                              f'cell ({x},{y}) outside {width}x{height}')
         for prototype in buildings.get('prototypes', []):
             for part in prototype.get('parts', []):
-                for key in ('sound_open', 'sound_close'):
-                    value = part.get(key)
-                    if value is not None and (not isinstance(value, str) or value not in signals):
-                        raise ValueError(f'buildings.json/prototypes/{prototype.get("id")}/parts/{part.get("name")}/{key}: '
-                                         f'unknown sound signal {value!r}')
+                check_sound(part, f'buildings.json/prototypes/{prototype.get("id")}/parts/{part.get("name")}', part)
 
     inventory = documents.get('inventory.json')
     if inventory is not None:
@@ -489,11 +509,21 @@ def validate_content_contracts(documents, files, scene_sizes):
         for map_key, scene in npcs.get('maps', {}).items():
             for index, actor in enumerate(scene.get('actors', [])):
                 facing = actor.get('facing')
-                pose = actor.get('position', [0, 0, None])[2]
-                if facing not in (0, 1, 2, 3, 255):
+                position = actor.get('position')
+                frame = actor.get('frame', 0)
+                if facing not in ('north', 'south', 'west', 'east'):
                     raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid facing {facing}')
-                if type(pose) is not int or not 0 <= pose <= 16:
-                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid pose {pose}')
+                if not isinstance(position, list) or len(position) != 2:
+                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid position')
+                if type(frame) is not int or not 0 <= frame <= 3:
+                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid frame {frame}')
+                if 'pose' in actor and actor['pose'] != 'special':
+                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid pose {actor["pose"]}')
+                if 'heading' in actor:
+                    if actor['heading'] not in ('north', 'south', 'west', 'east'):
+                        raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid heading')
+                    if 'roaming' not in actor:
+                        raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: heading without roaming')
 
     psg = documents.get('psg.json')
     manifest = documents.get('assets/audio/manifest.json')

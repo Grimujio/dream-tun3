@@ -21,8 +21,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
             'collision': [[1, 1, 'conditional']],
             'anchors': {'front': [32, 64, 0]},
             'npc_slots': {
-                'normal_guard': {'offset': [0, 2], 'pose': 4, 'embedded': False},
-                'embedded_guard': {'offset': [1, 1], 'pose': 4, 'embedded': True},
+                'normal_guard': {'offset': [0, 2], 'facing': 'south', 'embedded': False},
+                'embedded_guard': {'offset': [1, 1], 'facing': 'south', 'embedded': True},
             },
             'parts': [{
                 'name': 'main_gate',
@@ -63,6 +63,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     (src / 'buildings/instances.json').write_text(
         json.dumps({'schema': 1, 'instances': instances}), encoding='utf-8')
     (src / 'scenes').mkdir(parents=True, exist_ok=True)
+    (src / 'actors').mkdir(parents=True, exist_ok=True)
+    (src / 'actors/08.png').write_bytes(b'')
     (src / 'scenes/maps.json').write_text(json.dumps({
         'schema': 1,
         'maps': {'测试/汜水关': {'id': 28680}},
@@ -82,7 +84,7 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
         'assets/scenes/7008_0700/blocks.bin': bytes(blocks),
         'assets/scenes/7008_0700/tiles.bin': bytes(tiles),
     }
-    npc_scenes = {'schema': 2, 'maps': {'28680': {'actors': []}}}
+    npc_scenes = {'schema': 3, 'maps': {'28680': {'actors': []}}}
     documents = {
         'events.json': {'nodes': {'ev/pass': {'op': 'end'}}},
         'map_triggers.json': {'schema': 2, 'scenes': {'7008_0700': {}}},
@@ -104,8 +106,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 'npcs': [{
                     'name': 'gate_guard',
                     'slot': 'embedded_guard',
-                    'graphic': 8,
-                    'facing': 255,
+                    'appearance': 'npc/08',
                     'conversation': 'conv_guard',
                     'visible': True,
                     'layout': 'standard',
@@ -138,7 +139,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
                 'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'npcs': [{
-                    'name': 'bad_guard', 'slot': 'normal_guard', 'graphic': 8, 'facing': 255,
+                    'name': 'bad_guard', 'slot': 'normal_guard', 'appearance': 'npc/08',
                     'conversation': 'conv', 'visible': True, 'layout': 'standard',
                 }],
             }])
@@ -154,7 +155,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
                 'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'npcs': [{
-                    'name': 'roamer', 'slot': 'normal_guard', 'graphic': 8, 'facing': 255,
+                    'name': 'roamer', 'slot': 'normal_guard', 'appearance': 'npc/08', 'heading': 'south',
                     'conversation': 'conv', 'visible': True, 'layout': 'standard',
                     'roaming': {'area': [0, 32, 32, 64]},  # covers (1,1) which has collision 80
                 }],

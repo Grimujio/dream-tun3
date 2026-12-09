@@ -50,8 +50,8 @@ def load_chapters(source):
                 raise ValueError('Expected a canonical JSON path below story/chapters/')
             document = read_source(source, path)
             fields(document, ('schema', 'chapter', 'package'), (*TABLES, *SINGLE, 'triggers'))
-            if type(document['schema']) is not int or document['schema'] != 1:
-                raise ValueError('Expected chapter schema 1')
+            if type(document['schema']) is not int or document['schema'] != 2:
+                raise ValueError('Expected chapter schema 2')
             chapter, package = name(document['chapter']), name(document['package'])
             if chapter in chapters or path in chapters.values():
                 raise ValueError(f'Duplicate chapter {chapter}')

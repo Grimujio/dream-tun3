@@ -28,6 +28,11 @@ Json WorldSession::observe() const {
     passageBytes.reserve(passages.size());
     for(const auto passage : passages) passageBytes.push_back(char(passage));
     const auto passageCrc = checksum32(passageBytes);
+    Json dialogueSpeaker = nullptr;
+    if(dialogue.profile && dialogue.segment >= 0 && size_t(dialogue.segment) < dialogue.profile->segments.size()) {
+        const auto& speaker = dialogue.profile->segments.at(dialogue.segment).speaker;
+        if(speaker) dialogueSpeaker = *speaker;
+    }
     Json result = { { "playthrough", playthroughValue },
                     { "frame", frame },
                     { "map", mapId },
@@ -91,7 +96,7 @@ Json WorldSession::observe() const {
                         { "choice", dialogue.choice },
                         { "count", dialogue.glyphs.size() },
                         { "speed", dialogue.speed },
-                        { "speaker", dialogue.speaker },
+                        { "speaker", dialogueSpeaker },
                         { "npc_actor", dialogue.npcActor },
                         { "placement", dialogue.placement },
                         { "glyphs", dialogue.glyphs },

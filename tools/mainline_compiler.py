@@ -21,7 +21,7 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
     try:
         graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, selection,
                               buildings=buildings, catalog=catalog,
-                              progress_flags=set(progress_flags['flags']))
+                              progress_flags=set(progress_flags['flags']), source_root=source)
     except (KeyError, TypeError, ValueError) as error:
         prefix, _, location = str(error).partition('/')
         event = location.partition('/')[0]

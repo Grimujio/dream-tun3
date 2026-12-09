@@ -4,7 +4,8 @@ import struct
 from pathlib import Path
 
 from map_catalog import load as load_map_catalog
-from story_schema import fields, name, number, terrain_passage
+from npc_appearances import resolve as resolve_appearance
+from story_schema import fields, name, number, terrain_passage, facing_index
 
 
 PART_KINDS = ('gate', 'door', 'exit')
@@ -228,7 +229,7 @@ def compile_buildings_static(source, files, npc_scenes):
         for slot_name, slot in proto['npc_slots'].items():
             name(slot_name)
             sloc = f'{loc}/npc_slots/{slot_name}'
-            fields(slot, ('offset', 'pose', 'embedded'))
+            fields(slot, ('offset', 'facing', 'embedded'), ('frame',))
             off = slot['offset']
             if not isinstance(off, list) or len(off) != 2:
                 raise ValueError(f'{sloc}/offset: expected [dx, dy]')
@@ -236,9 +237,11 @@ def compile_buildings_static(source, files, npc_scenes):
                 raise ValueError(f'{sloc}/embedded: expected boolean')
             npc_slots[slot_name] = {
                 'offset': [number(off[0], pw - 1), number(off[1], ph - 1)],
-                'pose': number(slot['pose'], 16),
+                'facing': slot['facing'],
+                'frame': number(slot.get('frame', 0), 3),
                 'embedded': slot['embedded'],
             }
+            facing_index(npc_slots[slot_name]['facing'])
 
         if proto_id not in visuals_src:
             raise ValueError(f'{loc}: missing matching visual definition in visuals.json')
@@ -440,7 +443,8 @@ def compile_buildings_static(source, files, npc_scenes):
         inst_npcs = []
         for n_idx, npc in enumerate(inst.get('npcs', [])):
             nloc = f'{loc}/npcs[{n_idx}]'
-            fields(npc, ('name', 'slot', 'graphic', 'facing', 'conversation', 'visible', 'layout'), ('roaming', 'role'))
+            fields(npc, ('name', 'slot', 'appearance', 'conversation', 'visible', 'layout'),
+                   ('roaming', 'role', 'heading'))
             nname = name(npc['name'])
             slot_name = npc['slot']
             if slot_name not in proto['npc_slots']:
@@ -472,16 +476,25 @@ def compile_buildings_static(source, files, npc_scenes):
                 px, py = gx * 32, gy * 32
                 if not (l <= px <= r and t <= py <= b):
                     raise ValueError(f'{rloc}/area: NPC {nname!r} start ({px},{py}) outside roaming area {area}')
+            if 'heading' in npc and 'roaming' not in npc:
+                raise ValueError(f'{nloc}/heading: only a roaming NPC declares a heading')
+            if 'roaming' in npc and 'heading' not in npc:
+                raise ValueError(f'{nloc}/heading: a roaming NPC declares its initial heading')
+            if 'heading' in npc:
+                facing_index(npc['heading'])
 
             entry = {
                 'name': nname,
-                'graphic': number(npc['graphic'], 255, 1),
-                'position': [gx * 32, gy * 32, slot['pose']],
-                'facing': number(npc['facing'], 255),
+                'graphic': resolve_appearance(source, npc['appearance'], f'{nloc}/appearance'),
+                'position': [gx * 32, gy * 32],
+                'facing': slot['facing'],
+                'frame': slot['frame'],
                 'conversation': name(npc['conversation']) if npc['conversation'] else '',
                 'visible': bool(npc['visible']),
                 'layout': name(npc['layout']),
             }
+            if 'heading' in npc:
+                entry['heading'] = npc['heading']
             if 'role' in npc:
                 entry['role'] = name(npc['role'])
             if 'roaming' in npc:

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-28",
   "package": "主线",
   "events": {
@@ -3203,8 +3203,8 @@
     "对白219": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "战魂",
+          "end_action": "close",
           "text": "战魂：冤呀～还我的命来～\n好苦呀～谁能救～救我～\n你们～呵～呵～也一起来～陪我们吧～"
         }
       ]
@@ -3212,8 +3212,8 @@
     "对白220": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马岱",
+          "end_action": "close",
           "text": "马岱：···爹···有一段时间没来看您了吧！\n只是··大哥他··实在是太顽固了··"
         }
       ]
@@ -3221,8 +3221,8 @@
     "对白221": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马岱",
+          "end_action": "close",
           "text": "马岱：···！！\n这···这凶器是曹操的····\n··我想··一切我都清楚了～"
         }
       ]
@@ -3230,8 +3230,8 @@
     "对白222": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马岱",
+          "end_action": "close",
           "text": "马岱：··谁！！"
         }
       ]
@@ -3239,43 +3239,43 @@
     "对白223": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：在下刘备，想必你就是马将军吧！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "马岱",
+          "end_action": "next",
           "text": "马岱：原来是刘豫州，让您跑到这种地方，真是不好意思···\n你们来此找我，一定是为了大哥的事吧！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：是的！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "马岱",
+          "end_action": "next",
           "text": "马岱：知道大哥为何这么恨您入骨吗？"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：这正是我想知道的。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "马岱",
+          "end_action": "next",
           "text": "马岱：我爹本来是镇守西凉的汉室诸侯···\n后来曹操挟天子以令诸侯，将我爹召进许都，我爹便一直策划着行刺曹操的行动。\n就在曹操逃至汉中后，爹认为机不可失，便欲行刺曹操，谁知···\n谁知行踪败露，爹也因此惨死，而曹操更把父亲的死，推至刘豫州身上。爹欲行动时，都没告诉我及大哥··但是，还是被我发现了···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：所以，曹操也就可以成功地拉拢你兄长？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "马岱",
+          "end_action": "close",
           "text": "马岱：嗯！\n如今，我已查明了真相，一定可以说服大哥。\n刘豫州，我先走一步了。"
         }
       ]
@@ -3283,8 +3283,8 @@
     "对白235": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：这···这一定就是梦幻花吧！\n主公他有救了！"
         }
       ]
@@ -3292,8 +3292,8 @@
     "对白236": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：得尽快赶回汉中，唤醒昏睡中的主公！"
         }
       ]

@@ -1,4 +1,4 @@
-"""An explicit character identity must not silently become narrator zero."""
+"""An explicit speaker must match the name written into its text."""
 from pathlib import Path
 import sys
 import unittest
@@ -8,14 +8,14 @@ from dialogue_turns import speaker_fields
 
 
 class SpeakerIdentityTests(unittest.TestCase):
-    def test_explicit_character_zero_is_rejected(self):
+    def test_speaker_without_a_matching_prefix_is_rejected(self):
         with self.assertRaises(ValueError):
-            speaker_fields({'text': '维领命。', 'speaker': 'zero'}, {'zero': 0})
+            speaker_fields({'text': '维领命。', 'speaker': '维'})
 
-    def test_narrator_inheritance_and_character_are_distinct(self):
-        self.assertEqual(speaker_fields({'text': '维领命。'}, {}), {})
-        self.assertEqual(speaker_fields({'text': '维领命。', 'speaker': None}, {}), {'speaker_id': 0})
-        self.assertEqual(speaker_fields({'text': '维领命。', 'speaker': 'hero'}, {'hero': 8}), {'speaker_id': 8})
+    def test_speaker_is_carried_semantically(self):
+        self.assertEqual(speaker_fields({'text': '维领命。'}), {})
+        self.assertEqual(speaker_fields({'text': '维领命。', 'speaker': None}), {})
+        self.assertEqual(speaker_fields({'text': '维：领命。', 'speaker': '维'}), {'speaker': '维'})
 
 
 if __name__ == '__main__':

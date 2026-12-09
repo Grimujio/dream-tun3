@@ -9,8 +9,6 @@ constexpr size_t dialoguePageCells = dialogueLineCells * dialoguePageLines;
 } // namespace
 
 void WorldSession::beginDialogueSegment() {
-    const auto& segment = dialogue.profile->segments.at(dialogue.segment);
-    if(segment.speakerId >= 0) dialogue.speaker = segment.speakerId;
     dialogue.token = 0;
     dialogue.opening = 1;
     dialogue.closing = false;
@@ -42,12 +40,12 @@ void WorldSession::startDialogue(const StoryDialogue& profile, bool fromEvent, c
         if(npc.reference.kind != SceneActorKind::Npc) throw std::runtime_error("Dialogue speaker is not an NPC");
         dialogue.speaker = instances.renderActorId(npcActor);
         dialogue.previousPose = npc.position.pose();
-        dialogue.previousDirection = int(npc.position.heading);
+        dialogue.previousDirection = npc.position.heading ? int(facingIndex(*npc.position.heading)) : -1;
         auto position = npc.position;
         position.facing = oppositeFacing(leader().position.facing);
         position.frame = 0;
         position.jump = false;
-        position.heading = ActorFacing::Keep;
+        position.heading.reset();
         instances.setPosition(npcActor, std::move(position));
     }
     if(fromEvent) storyRuntime.ready = false;
@@ -100,7 +98,8 @@ void WorldSession::dialogueStep(InputActions pressed) {
         if(!dialogue.npcActor.empty()) {
             auto position = instances.actor(dialogue.npcActor).position;
             position.setPose(uint8_t(dialogue.previousPose));
-            position.heading = facingFromIndex(unsigned(dialogue.previousDirection));
+            position.heading =
+                dialogue.previousDirection < 0 ? std::nullopt : facingFromIndex(unsigned(dialogue.previousDirection));
             instances.setPosition(dialogue.npcActor, std::move(position));
             if(dialogue.profile->continuation)
                 continueNpcDialogue();

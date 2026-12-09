@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
         check(backgroundFrame.capacity() == backgroundCapacity,
               "WorldView::renderBackgroundInto reallocated a sufficient buffer");
         actors.place({ "hero", tt::SceneActorReference::character(1),
-                       tt::ScenePosition{ 64, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
+                       tt::ScenePosition{ 64, 80, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto single = view.render(scene, actors, options);
         check(single.size() == 320 * 224 && single != background, "First character did not render");
         std::vector<uint32_t> composedFrame;
@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
         scene.renderInto(sceneFrame, 0, 0, 320, 224);
         check(sceneFrame.capacity() == sceneCapacity, "Scene::renderInto reallocated a sufficient buffer");
         actors.place({ "guest", tt::SceneActorReference::character(8),
-                       tt::ScenePosition{ 160, 80, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
+                       tt::ScenePosition{ 160, 80, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto together = view.render(scene, actors, options);
         check(together != single, "Second character did not render independently");
         auto alone = actors;
@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
         tt::SceneActors behind(rules.characterCatalog());
         behind.place({ "hero",
                        tt::SceneActorReference::character(1),
-                       { 160, 351, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
+                       { 160, 351, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto occluded = view.render(beiping, behind, shopOptions);
         unsigned foregroundChanges = 0, openChanges = 0;
         for(int y = 0; y < 224; ++y)
@@ -117,7 +117,7 @@ int main(int argc, char** argv) {
         tt::SceneActors front(rules.characterCatalog());
         front.place({ "hero",
                       tt::SceneActorReference::character(1),
-                      { 160, 470, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
+                      { 160, 470, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto frontPixels = view.render(beiping, front, shopOptions);
         unsigned frontChanges = 0;
         for(size_t index = 0; index < shopBackground.size(); ++index)
@@ -129,7 +129,7 @@ int main(int argc, char** argv) {
         tt::SceneActors guard(rules.characterCatalog());
         guard.place({ "guard",
                       tt::SceneActorReference::character(8),
-                      { 224, 95, tt::ActorFacing::North, 0, false, tt::ActorFacing::Keep, {} } });
+                      { 224, 95, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto guardPixels = view.render(beiping, guard, gateOptions);
         unsigned guardChanges = 0;
         for(size_t index = 0; index < gateBackground.size(); ++index)

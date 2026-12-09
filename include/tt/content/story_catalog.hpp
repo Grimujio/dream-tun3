@@ -233,7 +233,7 @@ struct StoryDialogueToken {
 enum class DialogueEndAction : uint8_t { Close, NextSegment, Choice, TriggerEvent };
 
 struct StoryDialogueSegment {
-    int speakerId = -1;
+    std::optional<std::string> speaker;
     DialogueEndAction endAction = DialogueEndAction::Close;
     unsigned endEvent = 0;
     std::vector<StoryDialogueToken> tokens;
@@ -272,8 +272,10 @@ struct NpcSceneActor {
     std::string name;
     unsigned graphic = 0;
     int x = 0, y = 0;
-    uint8_t pose = 0;
     uint8_t facing = 0;
+    uint8_t frame = 0;
+    bool specialPose = false;
+    std::optional<uint8_t> heading;
     std::string conversation;
     bool visible = false;
     std::string layout;

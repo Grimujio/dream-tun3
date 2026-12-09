@@ -78,7 +78,6 @@ def facing_pose(row):
         return 16
     facing=row.get('facing')
     if facing is None:raise ValueError('Story row needs a facing')
-    if facing=='keep':return 0
     frame=row.get('frame',0)
     if type(frame) is not int or not 0<=frame<=3:raise ValueError('Story frame outside 0..3')
     return facing_index(facing)*4+frame

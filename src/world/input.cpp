@@ -22,7 +22,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     const auto actor=leader();
     auto position=actor.position;
     position.heading = ActorFacing(unsigned(direction));
-    position.facing = position.heading;
+    position.facing = *position.heading;
     position.frame = 0;
     position.jump = false;
     instances.setPosition(actor.name,position);
@@ -63,7 +63,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
 
 void WorldSession::interact(){
     const auto& player=leader().position;
-    const int direction = unsigned(player.heading) & 3;
+    const int direction = player.heading ? unsigned(*player.heading) & 3 : 0;
     const int x=terrainCoordinate(player.x)+dx[direction],y=terrainCoordinate(player.y)+dy[direction];
     if(const auto target=mapTrigger(x,y,MapTriggerKind::Interact)){
         if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))

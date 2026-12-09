@@ -39,17 +39,17 @@ def target_reference(reference):
     return target
 
 
-def actor_pose(reference,pose,context=''):
+def actor_pose(reference,pose,context='',jumpable=None):
     pose=number(pose,16)
-    if reference['kind']=='npc' and reference['id']>7 and pose==16:
+    if reference['kind']=='npc' and pose==16 and (jumpable is None or reference['id'] not in jumpable):
         raise ValueError('NPC jump pose outside resource layout'+(': '+context if context else ''))
     return pose
 
 
-def actor_placement(references,row):
+def actor_placement(references,row,jumpable=None):
     fields(row,('actor','at'),('facing','frame','pose'))
     if row['actor'] not in references:raise ValueError('Unknown scene actor: '+str(row['actor']))
     reference=references[row['actor']];at=story_placement(row,1048576,-1048576)
     if reference.get('lifetime')=='layout':raise ValueError('Existing NPC placement cannot be cast; move it directly')
-    actor_pose(reference['reference'],at[2],row['actor'])
+    actor_pose(reference['reference'],at[2],row['actor'],jumpable)
     return {'op':'place_actor',**reference,'position':at}

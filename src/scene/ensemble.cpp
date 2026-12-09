@@ -22,7 +22,7 @@ ScenePosition namedActorPosition(const Json& target,ScenePosition current){
     }
     if(target.contains("pose")) {
         current.setPose(uint8_t(json_checks::bounded(target.at("pose"), 16)));
-        current.heading = ActorFacing::Keep;
+        current.heading.reset();
     }
     return current;
 }
@@ -98,7 +98,7 @@ SceneCastBackup placeSceneActors(SceneActors& actors,const Json& operations){
         placement.x = coordinate(at[0]);
         placement.y = coordinate(at[1]);
         placement.setPose(uint8_t(json_checks::bounded(at[2], 16)));
-        placement.heading = ActorFacing::Keep;
+        placement.heading.reset();
         SceneActor instance{ name, reference, std::move(placement), SceneActorLifetime::Transient,
                              SceneActorSource::Story };
         instance.role=action.contains("role")?action.at("role").get<std::string>():inheritedRole;

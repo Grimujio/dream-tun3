@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-16",
   "package": "主线",
   "events": {
@@ -5689,33 +5689,33 @@
     "对白125": {
       "segments": [
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：我还以为是那个蠢材刘备来了，原来是你呀，蔡瑁！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：我来是和你商量一件事。"
         },
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：哦！\n这倒引起我很大的兴趣！说来听听～"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：对于刘表的死活，我一点兴趣都没有！\n只要你除掉了刘备，我可以与你平分荆州的领地！"
         },
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：蔡瑁呀，你还真是个蠢材！\n你以为我处心积虑，是为了什么？就是为了除掉刘备，夺得荆州。而你现在居然拿荆州，作为交易的条件，哈哈哈～"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "蔡瑁",
+          "end_action": "close",
           "text": "蔡瑁：···！！"
         }
       ]
@@ -5723,13 +5723,13 @@
     "对白126": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：吕布！\n我真是看走了眼，果真当初就该一刀杀了你！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "蔡瑁",
+          "end_action": "close",
           "text": "蔡瑁：呀！刘备，主公就在这[[ink]]森林的深处[[ink]]。\n为了避免更多的意外，这里就交给你了，我先行救出主公。"
         }
       ]
@@ -5737,13 +5737,13 @@
     "对白127": {
       "segments": [
         {
-          "speaker_id": 10,
-          "end_event": 255,
+          "speaker": "吕布",
+          "end_action": "next",
           "text": "吕布：哼！说到忘恩负义的家伙，有人比我还过分。\n玄德呀！这就是你放了我的代价！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：吕布！这次我不会再妇人之仁了。"
         }
       ]
@@ -5751,8 +5751,8 @@
     "对白128": {
       "segments": [
         {
-          "speaker_id": 10,
-          "end_event": 0,
+          "speaker": "吕布",
+          "end_action": "close",
           "text": "吕布：呀～我···刘备你··为什么老是··要阻挠我···\n为什么···我···我···"
         }
       ]
@@ -5760,8 +5760,8 @@
     "对白129": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：刘表与蔡瑁还在[[ink]]森林的深处[[ink]]，必须前往察看情形。"
         }
       ]
@@ -5769,43 +5769,43 @@
     "对白130": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：景升兄··！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：···玄··德··我···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：景升兄！振作点！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：哼！这一切都是你害的，刘备！\n主公！快下令处死刘备，就是因为他放走吕布，才会演变至今的！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "刘表",
+          "end_action": "next",
           "text": "刘表：··没有··关系··的···\n我就快死了···蔡瑁···我知道你一向··与玄德不合··\n答应我··你会与玄德··一起守护··这块·荆州的··土地···"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "蔡瑁",
+          "end_action": "next",
           "text": "蔡瑁：我···我答应便是了。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：小弟一定尽力守护这片土地！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "刘表",
+          "end_action": "close",
           "text": "刘表：··那我··就··可以··放心地··走···"
         }
       ]
@@ -5813,13 +5813,13 @@
     "对白131": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：····\n景升兄的死，全都是我的责任···"
         },
         {
-          "speaker_id": 2,
-          "end_event": 0,
+          "speaker": "关羽",
+          "end_action": "close",
           "text": "关羽：大哥，你不用再如此的自责，你爱才之心，并没有错呀！"
         }
       ]
@@ -5827,13 +5827,13 @@
     "对白132": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "士兵",
+          "end_action": "next",
           "text": "士兵：报告刘大人，北方发现曹操大军，正有往西绕之势。\n照方向看来，将会从[[ink]]博望坡[[ink]]攻进荆州。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：！！\n知道了，你下去吧。"
         }
       ]
@@ -5841,38 +5841,38 @@
     "对白133": {
       "segments": [
         {
-          "speaker_id": 5,
-          "end_event": 255,
+          "speaker": "赵云",
+          "end_action": "next",
           "text": "赵云：以我现在的军力，要和曹操抗衡，无疑是螳臂挡车之举。\n该如何是好呢，主公？"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：你说得没错，以我目前情况，蔡瑁又前往襄阳训练水军。\n况且依蔡瑁之情形，绝不可能与我合作，共退曹军。\n···对了，还有一人？"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：大哥，是什么人？"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：自从到了荆州，便听闻隆中有位诸葛亮，字孔明，人称卧龙先生。\n如有他的帮助，一定能大破曹军！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：孔明···？"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：没有错，而孔明就在[[ink]]隆中[[ink]]的小村子隐居。\n当务之急，务必请孔明帮助我军共退曹兵。\n事不宜迟，这就前往[[ink]]隆中村[[ink]]。"
         },
         {
-          "speaker_id": 9,
-          "end_event": 0,
+          "speaker": "魏延",
+          "end_action": "close",
           "text": "魏延：主公亲自去隆中请贤，末将愿随行护卫！"
         }
       ]
@@ -5880,8 +5880,8 @@
     "对白140": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "曹仁",
+          "end_action": "close",
           "text": "曹仁：哈哈～刘备，你以这些兵力就想与我们对抗。\n哈哈～我看荆州是铁定要落在丞相的手中了。"
         }
       ]
@@ -5889,8 +5889,8 @@
     "对白141": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "曹仁",
+          "end_action": "close",
           "text": "曹仁：可···可恶！\n看来只靠这前锋的兵力，是打不倒你们的。"
         }
       ]
@@ -5898,8 +5898,8 @@
     "对白142": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "夏侯惇",
+          "end_action": "close",
           "text": "夏侯惇：包围起来！"
         }
       ]
@@ -5907,18 +5907,18 @@
     "对白165": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "夏侯惇",
+          "end_action": "next",
           "text": "夏侯惇：刘备！今日你就算长出了翅膀，也难从我手中脱走了！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：····"
         },
         {
-          "speaker_id": 2,
-          "end_event": 0,
+          "speaker": "关羽",
+          "end_action": "close",
           "text": "关羽：大哥··可恶，只有背水一战了。"
         }
       ]
@@ -5926,8 +5926,8 @@
     "对白143": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "夏侯惇",
+          "end_action": "close",
           "text": "夏侯惇：可··可恶！中计了，快撤！"
         }
       ]
@@ -5935,13 +5935,13 @@
     "对白144": {
       "segments": [
         {
-          "speaker_id": 5,
-          "end_event": 255,
+          "speaker": "赵云",
+          "end_action": "next",
           "text": "赵云：主公，你快随后追赶，而后方的残余兵力，就交给我了！"
         },
         {
-          "speaker_id": 9,
-          "end_event": 0,
+          "speaker": "魏延",
+          "end_action": "close",
           "text": "魏延：子龙放心，后方有我二人足矣！"
         }
       ]
@@ -5949,8 +5949,8 @@
     "对白145": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：尽速追击夏侯惇！"
         }
       ]
@@ -5958,18 +5958,18 @@
     "对白146": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "曹仁",
+          "end_action": "next",
           "text": "曹仁：··！！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：····！！不··会···吧！！"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：子孝呀，我在此处等候多时了！"
         }
       ]
@@ -5977,13 +5977,13 @@
     "对白147": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "曹仁",
+          "end_action": "next",
           "text": "曹仁：莫非，今日我注定丧命此地～"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "夏侯惇",
+          "end_action": "close",
           "text": "夏侯惇：不会的，有我在，谁都不能伤你一根汗毛！"
         }
       ]
@@ -5991,8 +5991,8 @@
     "对白148": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "曹仁",
+          "end_action": "close",
           "text": "曹仁：可恶！刘备，我一定会再回来的！"
         }
       ]
@@ -6000,8 +6000,8 @@
     "对白149": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：哈哈哈～"
         }
       ]
@@ -6009,28 +6009,28 @@
     "对白150": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：素闻先生的智慧，果然不同凡响。"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：大··哥··，没·没我的事，我就··先退下了。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：翼德呀！想走可以，但头～可是必须留下的呦～"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：～咕噜～··这个··开开玩笑罢了，何必认真呢？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：军令如山，我不这么做，下次你会再有如此轻蔑的行为，这是兵家之大忌。\n来呀～将张飞拖下去斩了。"
         }
       ]
@@ -6038,28 +6038,28 @@
     "对白151": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：先生，张飞乃是我的三弟，难道不能有所容情吗？\n我们三兄弟曾经发过同生共死的誓言，张飞要是死了，我不会苟且的活在世上。"
         },
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：我也是！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：大哥、二哥···"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：····\n就因为主公缘故，我就放了你一次。但你所欠我的人头，就必须立下军功来还我！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 0,
+          "speaker": "张飞",
+          "end_action": "close",
           "text": "张飞：好的！\n我以后一定不会再如此轻蔑军师的计策了！"
         }
       ]
@@ -6067,18 +6067,18 @@
     "对白152": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "士兵",
+          "end_action": "next",
           "text": "士兵：报告刘将军，东吴派遣使者来访。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：东吴···，是孙权派来的吗？\n快传！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "士兵",
+          "end_action": "close",
           "text": "士兵：是！"
         }
       ]
@@ -6086,23 +6086,23 @@
     "对白153": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "鲁肃",
+          "end_action": "next",
           "text": "鲁肃：吴使鲁肃，参见刘豫州。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：鲁大夫辛苦了。\n这次前来，有何事相谈呢？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "鲁肃",
+          "end_action": "next",
           "text": "鲁肃：听闻荆州刘表逝世，我家主公深感悲恸，特遣小使前来吊祭！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：多谢仲谋有此心意。"
         }
       ]
@@ -6110,8 +6110,8 @@
     "对白154": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "士兵",
+          "end_action": "close",
           "text": "士兵：报告刘将军，前线传来情报，曹操军队大举向南移动。\n其百万军队的声威，就要直逼而下。"
         }
       ]
@@ -6119,13 +6119,13 @@
     "对白155": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：····"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：嗯···"
         }
       ]
@@ -6133,28 +6133,28 @@
     "对白156": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：先生，该如何是好？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：无法可施！\n曹操如果挥军南下，只怕除了荆州外，连南方的江东都难以幸免呀！\n若我与东吴仍是这般泛泛之交···"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "鲁肃",
+          "end_action": "next",
           "text": "鲁肃：···！！\n我有个建议，不如刘豫州南下一趟，与江东同时联手，或可共抗曹军。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：···嗯，如此一来，或有机会可抗曹了！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "鲁肃",
+          "end_action": "close",
           "text": "鲁肃：··！\n事不宜迟，我这就带你们到江东，见我家主公。"
         }
       ]
@@ -6162,13 +6162,13 @@
     "对白166": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "鲁肃",
+          "end_action": "next",
           "text": "鲁肃：禀主公，刘豫州已到江东，现正在大殿外等候。"
         },
         {
-          "speaker_id": 11,
-          "end_event": 0,
+          "speaker": "孙权",
+          "end_action": "close",
           "text": "孙权：快快有请！"
         }
       ]
@@ -6176,28 +6176,28 @@
     "对白167": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：仲谋，许久不见面，近来可好！"
         },
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：哈哈～托玄德公的福呀！\n难道玄德公千里迢迢而来，只是为了问候几句？"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：哈哈～仲谋还是一点都没变，一点都不拖泥带水。\n自曹操屡次犯我荆州失利之后，在他急心于统治天下的野心下··\n已汇集了强盛的兵力，准备南下举兵！\n而这就是我此次来江东的目的。"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：其实，曹操最主要的目的，是为了征服荆州这块肥地吧！\n刘豫州，我东吴与您合作，不是会伤了我对曹操的友好关系吗～？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：···哈哈哈，哇哈哈哈～"
         }
       ]
@@ -6205,33 +6205,33 @@
     "对白168": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：想必这位就是大败曹军于博望坡的孔明先生吧！\n请问先生为何大笑呢？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：我笑这天下驰名的周公瑾，原来不过是头脑迂腐的庸才！"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：这话怎么说呢？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：曹操的野心，怎会因为得到一小块荆州而停止呢？\n再说，并吞荆州后的曹操，如果乘势南征呢，那可就不妙了···\n仲谋有把握胜过这样子的曹操吗？"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：难道，你认为我们无法抵抗强势的曹操吗？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：··是如此吗？\n主公啊！看来，我们这趟来是来错了。\n曹军这次南征，大约有百万的兵力，若是加上我荆州的军力···\n大约有一百五十万的兵力吧！\n主公哪，我们将可以与曹操瓜分这丰腴的江南之地了。"
         }
       ]
@@ -6239,8 +6239,8 @@
     "对白169": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 0,
+          "speaker": "孙权",
+          "end_action": "close",
           "text": "孙权：玄德公，请留步！"
         }
       ]
@@ -6248,8 +6248,8 @@
     "对白170": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 0,
+          "speaker": "孙权",
+          "end_action": "close",
           "text": "孙权：···公瑾？"
         }
       ]
@@ -6257,53 +6257,53 @@
     "对白171": {
       "segments": [
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：哈哈哈～真是精彩！\n素闻孔明的神通广大，能谋善辩，我终于见识到了！"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：仲谋与公瑾的待客之道，还真是特殊呀！"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：若你二人当真是无能之辈，我东吴又怎会放心与你们结盟？\n不过啊，孔明，你也着实厉害！\n明知我只是在试探，却乘势将我一军，骂得我哑口无言。\n脸都不晓得往哪里放呢～"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：过奖了。\n公瑾呀，其实你也是怕我家主公就这么头也不回的走了吧！\n想同盟之心，不只是我们有而已吧？"
         },
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：与你们同盟，对抗曹操，这不是问题。\n而真正的问题，现在才开始···"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：虽然与你们同盟了，但若与曹军正面冲突，只怕双方都没有好处···\n素闻孔明先生才智过人，可有妙计可行？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：哈哈～这又是另一项试探吗？曹军地处于北方的陆地中，在陆上的骁勇善战，众所皆知。\n但若在水上交战，情势就不同了···"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：····"
         },
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：真是好计策！\n这样一来，或许就可以对抗曹操了！"
         },
         {
-          "speaker_id": 12,
-          "end_event": 0,
+          "speaker": "周瑜",
+          "end_action": "close",
           "text": "周瑜：还不行！\n选在水上交战，固然是个好计策，但是，江东并无如此众多的船只···接下来，就得看刘豫州的诚意了！"
         }
       ]
@@ -6311,18 +6311,18 @@
     "对白172": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：！！\n江东地处南方，可谓河湖之国···"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：我们知道了，七天之内，定将足以交战的船只，交至仲谋手上。"
         },
         {
-          "speaker_id": 12,
-          "end_event": 0,
+          "speaker": "周瑜",
+          "end_action": "close",
           "text": "周瑜：那就麻烦刘豫州了。"
         }
       ]
@@ -6330,43 +6330,43 @@
     "对白173": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：···\n先生，现在该如何是好？"
         },
         {
-          "speaker_id": 2,
-          "end_event": 255,
+          "speaker": "关羽",
+          "end_action": "next",
           "text": "关羽：哼！\n周瑜处处刁难，分明是有意阻挠··\n不过，军师··七日之内，真能弄得到这许多船只？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：这个嘛··我自有计较。"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "张飞",
+          "end_action": "next",
           "text": "张飞：哇！那··那··\n你这黄毛书生，分明没本事，偏答应得这般干脆！"
         },
         {
-          "speaker_id": 3,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：张飞，且收敛些脾气，莫忘了你立的军令状还在我手里！\n我几时说过要造？这些船，原是要借的！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：借船？\n先生要如何借到这么多的船只？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：主公还记得[[ink]]襄阳[[ink]]训练水兵的[[ink]]蔡瑁[[ink]]吗？\n只要他肯帮忙，一切就没有问题。\n而若是他执意不从，必要时···"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：···我知道了。\n只好如此了，事不宜迟，[[ink]]襄阳[[ink]]就在西北方的湖中。\n即刻行动。"
         }
       ]
@@ -6374,38 +6374,38 @@
     "对白187": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：辛苦您了，玄德公。"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：····\n孔明先生，破曹之计我已筹思多日····\n只是天时不顺，心中总有一事难安··\n还望先生为我解这心头之忧。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：都督不必忧心。曹军船舰以铁索相连，正宜用火攻破之。\n兵法的运用，就是要出奇制胜，攻其不备！\n都督万事俱备，只欠东风。"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：···！！\n先生竟知我心事……不愧是卧龙····\n只是如今正值隆冬，北风不止，我忧的正是天时。\n若天公不作美，这番筹谋只怕都要付诸东流。\n这便如何是好～"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：都督放心，此计可行。曹操三日后，就会到了吧。\n到时，我定借来一阵强烈的东南风！"
         },
         {
-          "speaker_id": 12,
-          "end_event": 255,
+          "speaker": "周瑜",
+          "end_action": "next",
           "text": "周瑜：···！！"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：时间紧迫，我们这就告辞。"
         }
       ]
@@ -6413,13 +6413,13 @@
     "对白188": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：周瑜··你认为如何？"
         },
         {
-          "speaker_id": 12,
-          "end_event": 0,
+          "speaker": "周瑜",
+          "end_action": "close",
           "text": "周瑜：··太可怕··太可怕了···\n有了孔明相助，刘备日后必成大患。\n此人绝不能留，绝不能留！"
         }
       ]
@@ -6427,28 +6427,28 @@
     "对白189": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：先生如此坚定的表情，是有了改变风向的计策吗？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：可以这么说，授我兵法的恩师，有一位擅奇门遁甲的奇人，名为[[ink]]左慈[[ink]]。\n有了他，定能改变风向。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：可是要如何找到左慈先生呢？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：很凑巧的，他就在东南方的[[ink]]耸天塔[[ink]]中。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：东南方的[[ink]]耸天塔[[ink]]吗？这就立刻行动，寻求[[ink]]左慈[[ink]]先生的帮助。"
         }
       ]
@@ -6456,33 +6456,33 @@
     "对白193": {
       "segments": [
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：真是不可思议，原本强猛的北风，竟在刹那间改成了东南风！\n孔明呀，你究竟是怎么办到的？"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：这不过是上天相助，让我们这一仗打得漂亮罢了。"
         },
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：曹操快要到赤壁了，如今兵力部署大致如此，\n由周瑜率领海上的船舰，与曹军正面交战，并以火攻。\n而玄德公则拦劫逃亡中的曹操，斩除后患！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：好的。"
         },
         {
-          "speaker_id": 11,
-          "end_event": 255,
+          "speaker": "孙权",
+          "end_action": "next",
           "text": "孙权：军机为上，各位这就行动吧！"
         },
         {
-          "speaker_id": 12,
-          "end_event": 0,
+          "speaker": "周瑜",
+          "end_action": "close",
           "text": "周瑜：刘豫州千万小心，切莫让曹操跑了。"
         }
       ]
@@ -6490,8 +6490,8 @@
     "对白194": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：主公，我们这就到北方的[[ink]]赤壁战场[[ink]]，拦劫战败的曹军吧！"
         }
       ]

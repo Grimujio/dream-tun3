@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "chapter": "regions-20",
   "package": "主线",
   "events": {
@@ -3186,8 +3186,8 @@
     "对白184": {
       "segments": [
         {
-          "speaker_id": 6,
-          "end_event": 0,
+          "speaker": "黄忠",
+          "end_action": "close",
           "text": "黄忠：刘大人···\n您要的船只··我已都准备好了。\n但是，在那之前，先让我知道你们的实力！"
         }
       ]
@@ -3195,33 +3195,33 @@
     "对白185": {
       "segments": [
         {
-          "speaker_id": 6,
-          "end_event": 255,
+          "speaker": "黄忠",
+          "end_action": "next",
           "text": "黄忠：果然···我的眼光没有错！"
         },
         {
-          "speaker_id": 1,
-          "end_event": 255,
+          "speaker": "刘备",
+          "end_action": "next",
           "text": "刘备：汉升···"
         },
         {
-          "speaker_id": 6,
-          "end_event": 255,
+          "speaker": "黄忠",
+          "end_action": "next",
           "text": "黄忠：这样做虽然违背了蔡瑁大人的遗言，但是···\n与其和曹操同流合污、苟且偷生，倒不如轰轰烈烈地与曹军决一死战。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：黄将军～你可真是愚忠！\n明知蔡瑁的做法，只会让自己更深陷泥沼，而你却还一直帮他～"
         },
         {
-          "speaker_id": 6,
-          "end_event": 255,
+          "speaker": "黄忠",
+          "end_action": "next",
           "text": "黄忠：···人要懂得报恩···\n而现在，见了刘大人后，我不再迷惘了。\n刘大人，是否可让我加入对抗曹军的行列，尽我一己绵薄之力。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：有了将军相助，想必便多了一分战胜曹操的希望。"
         }
       ]
@@ -3229,13 +3229,13 @@
     "对白186": {
       "segments": [
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：如今船只已到手，必须回柴桑覆命了。"
         },
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：先生说得甚是。"
         }
       ]
@@ -3243,38 +3243,38 @@
     "对白190": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：孔明呀！你果然是来了。\n看来你这小子想通了，竟然帮起刘备来了。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：好久不见了，左老师。\n想来你已算到了我此次前来的目的了。"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：你这小子，从小就只会出一些难题让我伤透脑筋。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：是吗？可是每次的难题都没有难倒过左老师呢～"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：想改变风向，并不是件容易的事···\n但是，也并不是件不可能的事。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：看吧！没有一件事可以难得倒左慈老师！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "左慈",
+          "end_action": "close",
           "text": "左慈：你先别高兴得太早，在帮助你之前，就让我看看，你是否还是当年的黄毛小子。"
         }
       ]
@@ -3282,23 +3282,23 @@
     "对白191": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：呼～真是不简单，竟打得倒这人人敬如鬼神的左慈！\n看来，不帮你是不行了。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 255,
+          "speaker": "孔明",
+          "end_action": "next",
           "text": "孔明：若不是左老师有意相让，我怎么可能赢得您呢？"
         },
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：是呀～哈哈哈～\n这是我的镇塔之宝～九龙幡，有了它，相信你便可以随心所欲地操控风了。"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：谢谢左老师！"
         }
       ]
@@ -3306,13 +3306,13 @@
     "对白192": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "左慈",
+          "end_action": "next",
           "text": "左慈：你这令人伤透脑筋的小子，没事不要再来了！"
         },
         {
-          "speaker_id": 4,
-          "end_event": 0,
+          "speaker": "孔明",
+          "end_action": "close",
           "text": "孔明：哈哈哈～\n那么就告辞了！"
         }
       ]
@@ -3320,8 +3320,8 @@
     "对白174": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "阿勇",
+          "end_action": "close",
           "text": "阿勇：啊～你····你不要过来！"
         }
       ]
@@ -3329,13 +3329,13 @@
     "对白175": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 255,
+          "speaker": "阿勇",
+          "end_action": "next",
           "text": "阿勇：你··你不要吃我··我家里还有位老母亲。\n我不能就这样死掉！"
         },
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "妖兽",
+          "end_action": "close",
           "text": "妖兽：喔～叽喔～"
         }
       ]
@@ -3343,8 +3343,8 @@
     "对白176": {
       "segments": [
         {
-          "speaker_id": 1,
-          "end_event": 0,
+          "speaker": "刘备",
+          "end_action": "close",
           "text": "刘备：幸好还来得及！\n阿勇，你别怕，我们这就来救你！"
         }
       ]
@@ -3352,8 +3352,8 @@
     "对白177": {
       "segments": [
         {
-          "speaker_id": 0,
-          "end_event": 0,
+          "speaker": "阿勇",
+          "end_action": "close",
           "text": "阿勇：谢谢各位的救命之恩！\n···娘一定很担心····\n很抱歉，没有什么能回报你们··\n如果日后有需要我的地方，我一定会帮忙到底的！\n再次谢谢你们！"
         }
       ]

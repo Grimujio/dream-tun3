@@ -1,7 +1,9 @@
 """Value boundaries in the shared compiler used by both event entry families."""
 import copy
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -103,19 +105,31 @@ class SharedOperationBoundaries(unittest.TestCase):
                 node = self.compile(source, {'op': 'actor_reaction', 'actors': ['地图', '临时'], 'effect': effect})
                 self.assertEqual(len(node['targets']), 2)
 
-    def test_npc_jump_domain_before_runtime_resource_loading(self):
+    def test_npc_jump_domain_uses_declared_sprite_frames(self):
         for table in ('scene_actors', 'actors'):
-            for identity in range(1, 50):
-                source = self.source(table)
-                source['npcs']['大图'] = identity
-                source['npc_placements']['高位'] = {'npc': '大图', 'when': False}
-                source[table]['高号'] = {'placement': '高位'}
-                row = {'op': 'actor_state', 'actors': [{'actor': '高号', 'pose': 'special'}]}
-                if identity <= 7:
-                    self.assertEqual(self.compile(source, row)['targets'][0]['pose'], 16)
-                else:
-                    with self.subTest(table=table, identity=identity), self.assertRaisesRegex(ValueError, 'NPC jump pose'):
-                        self.compile(source, row)
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'remaining').mkdir()
+                (root / 'remaining/manifest.json').write_text(json.dumps({
+                    'schema': 1,
+                    'entries': [{'name': 'source/world/jumps/actor_07.bin'}],
+                }), encoding='utf-8')
+                for identity in (1, 7, 8, 49):
+                    source = self.source(table)
+                    source['npcs']['大图'] = identity
+                    source['npc_placements']['高位'] = {'npc': '大图', 'when': False}
+                    source[table]['高号'] = {'placement': '高位'}
+                    row = {'op': 'actor_state', 'actors': [{'actor': '高号', 'pose': 'special'}]}
+                    compile_with_root = lambda: EventOperations(
+                        source, {}, source_root=root).compile(
+                            '流程', dict(name='边界', **row), 'probe', 'end',
+                            lambda event, target: target, {})
+                    if identity == 7:
+                        self.assertEqual(compile_with_root()['targets'][0]['pose'], 16)
+                    else:
+                        with self.subTest(table=table, identity=identity), \
+                                self.assertRaisesRegex(ValueError, 'NPC jump pose'):
+                            compile_with_root()
 
     def test_named_scene_objects_are_dynamic_and_reject_old_indices(self):
         from event_resources import validate_resources,validate_scene_objects

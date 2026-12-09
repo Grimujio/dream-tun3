@@ -19,8 +19,7 @@
         {
           "name": "公孙府门卫左",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董府门守卫",
           "visible": true,
           "layout": "standard"
@@ -28,8 +27,7 @@
         {
           "name": "公孙府门卫右",
           "slot": "guard_right",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董府门守卫",
           "visible": true,
           "layout": "standard"
@@ -168,8 +166,7 @@
         {
           "name": "城门守卫左",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董幽州城门守卫",
           "visible": true,
           "layout": "standard"
@@ -177,8 +174,7 @@
         {
           "name": "城门守卫右",
           "slot": "guard_right",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董幽州城门守卫",
           "visible": true,
           "layout": "standard"
@@ -197,8 +193,8 @@
         {
           "name": "幽州老者",
           "slot": "elder",
-          "graphic": 11,
-          "facing": 3,
+          "appearance": "npc/0B",
+          "heading": "east",
           "conversation": "交谈_讨董幽州老者",
           "visible": true,
           "layout": "standard",
@@ -214,8 +210,8 @@
         {
           "name": "幽州妇人",
           "slot": "woman",
-          "graphic": 12,
-          "facing": 2,
+          "appearance": "npc/0C",
+          "heading": "west",
           "conversation": "交谈_讨董幽州妇人",
           "visible": true,
           "layout": "standard",
@@ -231,8 +227,8 @@
         {
           "name": "幽州书生",
           "slot": "scholar",
-          "graphic": 13,
-          "facing": 1,
+          "appearance": "npc/0D",
+          "heading": "south",
           "conversation": "交谈_讨董幽州书生",
           "visible": true,
           "layout": "standard",
@@ -248,8 +244,7 @@
         {
           "name": "幽州行商",
           "slot": "merchant",
-          "graphic": 14,
-          "facing": 255,
+          "appearance": "npc/0E",
           "conversation": "交谈_讨董幽州行商",
           "visible": true,
           "layout": "standard"
@@ -257,8 +252,8 @@
         {
           "name": "幽州孩童",
           "slot": "child",
-          "graphic": 15,
-          "facing": 3,
+          "appearance": "npc/0F",
+          "heading": "east",
           "conversation": "交谈_讨董北平孩童",
           "visible": true,
           "layout": "standard",
@@ -274,8 +269,7 @@
         {
           "name": "幽州酒客",
           "slot": "drinker",
-          "graphic": 16,
-          "facing": 255,
+          "appearance": "npc/10",
           "conversation": "交谈_讨董幽州酒客",
           "visible": true,
           "layout": "standard"
@@ -299,8 +293,7 @@
         {
           "name": "公孙瓒",
           "slot": "lord",
-          "graphic": 50,
-          "facing": 255,
+          "appearance": "npc/32",
           "conversation": "交谈_讨董公孙瓒",
           "visible": true,
           "layout": "standard"
@@ -308,8 +301,7 @@
         {
           "name": "公孙府守卫",
           "slot": "guard",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董公孙府守卫",
           "visible": true,
           "layout": "standard"
@@ -317,8 +309,7 @@
         {
           "name": "公孙府从事",
           "slot": "aide",
-          "graphic": 13,
-          "facing": 255,
+          "appearance": "npc/0D",
           "conversation": "交谈_讨董公孙府从事",
           "visible": true,
           "layout": "standard"
@@ -326,8 +317,7 @@
         {
           "name": "传令兵",
           "slot": "messenger",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董传令兵",
           "visible": true,
           "layout": "standard"
@@ -335,8 +325,7 @@
         {
           "name": "留守校尉",
           "slot": "deputy",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董留守校尉",
           "visible": false,
           "layout": "standard"
@@ -360,8 +349,7 @@
         {
           "name": "驿馆掌柜",
           "slot": "counter_left",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董驿馆掌柜",
           "visible": true,
           "layout": "standard"
@@ -369,8 +357,7 @@
         {
           "name": "行商",
           "slot": "floor_east_upper",
-          "graphic": 13,
-          "facing": 255,
+          "appearance": "npc/0D",
           "conversation": "交谈_讨董行商",
           "visible": true,
           "layout": "standard"
@@ -378,8 +365,7 @@
         {
           "name": "幽州军士",
           "slot": "floor_east_lower",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董幽州军士",
           "visible": true,
           "layout": "standard"
@@ -403,8 +389,7 @@
         {
           "name": "军械官",
           "slot": "floor_east_upper",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董军械官",
           "visible": true,
           "layout": "standard"
@@ -412,8 +397,7 @@
         {
           "name": "老军士",
           "slot": "floor_west_lower",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董老军士",
           "visible": true,
           "layout": "standard"
@@ -437,8 +421,7 @@
         {
           "name": "杂货铺掌柜",
           "slot": "counter_left",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董杂货铺掌柜",
           "visible": true,
           "layout": "standard"
@@ -446,8 +429,7 @@
         {
           "name": "北平妇人",
           "slot": "floor_east_mid",
-          "graphic": 14,
-          "facing": 255,
+          "appearance": "npc/0E",
           "conversation": "交谈_讨董北平妇人",
           "visible": true,
           "layout": "standard"
@@ -471,8 +453,7 @@
         {
           "name": "铁匠",
           "slot": "counter_mid",
-          "graphic": 43,
-          "facing": 255,
+          "appearance": "npc/2B",
           "conversation": "交谈_讨董铁匠",
           "visible": true,
           "layout": "standard"
@@ -480,8 +461,7 @@
         {
           "name": "铁匠学徒",
           "slot": "floor_west_lower",
-          "graphic": 16,
-          "facing": 255,
+          "appearance": "npc/10",
           "conversation": "交谈_讨董铁匠学徒",
           "visible": true,
           "layout": "standard"
@@ -505,8 +485,7 @@
         {
           "name": "军需官·战前",
           "slot": "counter_left",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董军需官战前",
           "visible": true,
           "layout": "standard"
@@ -514,8 +493,7 @@
         {
           "name": "军需官·战后",
           "slot": "counter_left",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董军需官战后",
           "visible": false,
           "layout": "standard"
@@ -523,8 +501,7 @@
         {
           "name": "教头",
           "slot": "floor_west_lower",
-          "graphic": 31,
-          "facing": 255,
+          "appearance": "npc/1F",
           "conversation": "交谈_讨董教头",
           "visible": true,
           "layout": "standard"
@@ -532,8 +509,7 @@
         {
           "name": "白马义从",
           "slot": "floor_far_east",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董白马义从",
           "visible": true,
           "layout": "standard"
@@ -557,8 +533,7 @@
         {
           "name": "大帐袁绍",
           "slot": "yuanshao",
-          "graphic": 33,
-          "facing": 255,
+          "appearance": "npc/21",
           "conversation": "交谈_讨董大帐议事",
           "visible": true,
           "layout": "standard"
@@ -566,8 +541,7 @@
         {
           "name": "大帐曹操",
           "slot": "caocao",
-          "graphic": 23,
-          "facing": 255,
+          "appearance": "npc/17",
           "conversation": "交谈_讨董大帐曹操",
           "visible": true,
           "layout": "standard"
@@ -575,8 +549,7 @@
         {
           "name": "大帐公孙瓒",
           "slot": "gongsun",
-          "graphic": 50,
-          "facing": 255,
+          "appearance": "npc/32",
           "conversation": "交谈_讨董大帐公孙瓒",
           "visible": true,
           "layout": "standard"
@@ -584,8 +557,7 @@
         {
           "name": "大帐卫兵左",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董大帐卫兵",
           "visible": true,
           "layout": "standard"
@@ -593,8 +565,7 @@
         {
           "name": "大帐卫兵右",
           "slot": "guard_right",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董大帐卫兵",
           "visible": true,
           "layout": "standard"
@@ -602,8 +573,7 @@
         {
           "name": "武器商人",
           "slot": "weapon_merchant",
-          "graphic": 17,
-          "facing": 255,
+          "appearance": "npc/11",
           "conversation": "交谈_讨董武器商人",
           "visible": true,
           "layout": "standard"
@@ -627,8 +597,7 @@
         {
           "name": "校场公孙瓒",
           "slot": "drill_gongsun",
-          "graphic": 50,
-          "facing": 255,
+          "appearance": "npc/32",
           "conversation": "交谈_讨董校场公孙瓒",
           "visible": false,
           "layout": "standard"
@@ -636,8 +605,7 @@
         {
           "name": "校场守将左",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董校场守将",
           "visible": true,
           "layout": "standard"
@@ -645,8 +613,7 @@
         {
           "name": "校场守将右",
           "slot": "guard_right",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董校场守将",
           "visible": true,
           "layout": "standard"
@@ -674,8 +641,7 @@
         {
           "name": "汜水关守将",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董汜水关守将",
           "visible": false,
           "layout": "standard"
@@ -744,8 +710,7 @@
         {
           "name": "虎牢关守将",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董虎牢关守将",
           "visible": false,
           "layout": "standard"
@@ -790,8 +755,7 @@
         {
           "name": "燕山关守将",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董燕山关守将",
           "visible": true,
           "layout": "standard"
@@ -819,8 +783,7 @@
         {
           "name": "界桥关守将",
           "slot": "guard_left",
-          "graphic": 8,
-          "facing": 255,
+          "appearance": "npc/08",
           "conversation": "交谈_讨董界桥关守将",
           "visible": true,
           "layout": "standard"

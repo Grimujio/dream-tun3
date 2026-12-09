@@ -31,7 +31,7 @@ ScenePosition actorPosition(const StoryActorTarget& target, ScenePosition curren
     }
     if(target.pose) {
         current.setPose(*target.pose);
-        current.heading = ActorFacing::Keep;
+        current.heading.reset();
     }
     return current;
 }
@@ -75,7 +75,7 @@ SceneCastBackup placeTypedCast(SceneActors& actors, const std::vector<StoryPlace
         position.x = action.x;
         position.y = action.y;
         position.setPose(action.pose);
-        position.heading = ActorFacing::Keep;
+        position.heading.reset();
         SceneActor instance{ action.actor, reference, std::move(position), SceneActorLifetime::Transient,
                              SceneActorSource::Story };
         instance.role = action.role.empty() ? inheritedRole : action.role;
