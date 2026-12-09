@@ -77,7 +77,8 @@
 
 ---
 
-### - [ ] `REF-02` 音频层 WAV 懒加载缓存、边界校验加固与音轨切换清理
+### - [x] `REF-02` 音频层 WAV 懒加载缓存、边界校验加固与音轨切换清理
+- **完成摘要**：WAV 曲目在 `readTracks()` 仅保存资源路径与循环标记并做零分配 RIFF/WAVE 头校验，首次 `select()` 才解码并写入 `waveCache`；`readWave()` 增加 8k–192k 采样率、帧对齐、缺失/重复/截断 chunk 与奇数填充边界校验；WAV 播放期间 `play(SoundId)` 不再写 YM2612 DAC 寄存器；新增合法 WAV/FM 往返、WAV+SFX 混音、6 类畸形 WAV 与无填充奇数字节用例。
 - **目标**：消除 `AudioEngine` 启动期全量预解码所有 WAV 曲目导致的内存与启动开销；加固 RIFF/WAVE 解码器边界检查；修复播放 WAV BGM 时 `play(SoundId)` 误写 YM2612 寄存器的语义瑕疵。
 - **前置核对**：
   - 通读 `src/audio/synthesis.cpp`（重点第 20–160 行、190–261 行、291–339 行）和 `tests/audio_tests.cpp`。
