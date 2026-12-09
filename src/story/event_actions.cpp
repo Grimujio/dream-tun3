@@ -1,6 +1,5 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
-#include "tt/scene/ensemble.hpp"
 #include <stdexcept>
 
 namespace tt {

@@ -2,7 +2,7 @@
 
 #include "tt/characters/party_roster.hpp"
 #include "tt/scene/actors.hpp"
-#include "tt/scene/ensemble.hpp"
+#include "tt/scene/actors.hpp"
 #include "tt/scene/motion.hpp"
 
 #include <map>

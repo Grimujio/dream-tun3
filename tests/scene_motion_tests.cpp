@@ -105,8 +105,15 @@ struct MotionFixture {
         formal.setPose(4);
         actors.place({ "formal", SceneActorReference::character(1), std::move(formal) });
         actors.place(actor("after",64,64));
-        const auto backup=placeSceneActors(actors,Json::array({{{"op","place_actor"},{"actor","cast.hero"},
-            {"reference",{{"kind","character"},{"id",1}}},{"position",{96,96,8}}}}));
+        SceneCastBackup backup;
+        for(const auto& instance : actors.snapshot().actors) backup.drawOrder.push_back(instance.name);
+        backup.actors.push_back(actors.actor("formal"));
+        actors.erase("formal");
+        ScenePosition hero;
+        hero.x = 96;
+        hero.y = 96;
+        hero.setPose(8);
+        actors.place({ "cast.hero", SceneActorReference::character(1), std::move(hero) });
         auto before=actors.actor("before").position;before.x=7;actors.setPosition("before",before);
         actors.place(actor("new.bystander",128,128));
         const auto staged=actors.encode();const auto generation=actors.generation();auto invalid=backup;

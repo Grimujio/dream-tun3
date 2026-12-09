@@ -1,5 +1,6 @@
 #include "tt/scene/actors.hpp"
 #include <algorithm>
+#include <map>
 #include <stdexcept>
 
 namespace tt {
@@ -93,4 +94,25 @@ void SceneActors::remove(SceneActorSource source,const std::string& name){
     erase(name);
 }
 void SceneActors::clear(){restore({});}
+void restoreSceneCast(SceneActors& actors, const SceneCastBackup& backup, const std::set<std::string>& cast) {
+    auto candidate = actors;
+    for(const auto& name : cast)
+        if(candidate.contains(name)) candidate.erase(name);
+    for(const auto& actor : backup.actors) {
+        if(candidate.contains(actor.name)) throw std::runtime_error("Displaced actor name was reused: " + actor.name);
+        candidate.place(actor);
+    }
+    std::map<std::string, size_t> ranks;
+    for(const auto& name : backup.drawOrder)
+        if(!ranks.emplace(name, ranks.size()).second) throw std::runtime_error("Duplicate cast drawing order");
+    auto restored = candidate.snapshot();
+    const auto rank = [&](const SceneActor& actor) {
+        const auto found = ranks.find(actor.name);
+        return found == ranks.end() ? ranks.size() : found->second;
+    };
+    std::stable_sort(restored.actors.begin(), restored.actors.end(),
+                     [&](const SceneActor& a, const SceneActor& b) { return rank(a) < rank(b); });
+    candidate.restore(std::move(restored));
+    actors = std::move(candidate);
+}
 }

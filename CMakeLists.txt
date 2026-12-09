@@ -192,7 +192,6 @@ add_library(tunshi_render STATIC
   src/scene/reaction.cpp
   src/scene/camera.cpp
   src/scene/overlay.cpp
-  src/scene/ensemble.cpp
   src/render/scene.cpp
   src/render/world_view.cpp
   src/render/world_map.cpp

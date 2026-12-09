@@ -6,7 +6,7 @@
 #include "tt/world/dialogue.hpp"
 #include "tt/render/world_view.hpp"
 #include "tt/scene/motion.hpp"
-#include "tt/scene/ensemble.hpp"
+#include "tt/scene/actors.hpp"
 #include "tt/scene/reaction.hpp"
 #include "tt/scene/camera.hpp"
 #include "tt/scene/flash.hpp"

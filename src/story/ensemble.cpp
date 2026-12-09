@@ -1,5 +1,4 @@
 #include "tt/world/session.hpp"
-#include "tt/scene/ensemble.hpp"
 #include <algorithm>
 #include <set>
 #include <stdexcept>

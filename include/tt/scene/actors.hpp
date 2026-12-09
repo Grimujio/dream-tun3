@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/characters/party_roster.hpp"
 #include <optional>
+#include <set>
 
 namespace tt {
 enum class SceneActorKind { Character, Npc };
@@ -93,4 +94,13 @@ private:
     void validateActor(const SceneActor& actor) const;
     void validate(const SceneActorSnapshot& candidate) const;
 };
+
+struct SceneCastBackup {
+    std::vector<SceneActor> actors;
+    // Names retain drawing precedence; only displaced actors retain geometry.
+    std::vector<std::string> drawOrder;
+};
+// Restore a displaced cast atomically, removing the staged names first and
+// reinstating the retained drawing precedence.
+void restoreSceneCast(SceneActors& actors, const SceneCastBackup& backup, const std::set<std::string>& cast);
 }
