@@ -67,16 +67,16 @@
 
 ## 验收门禁加固（热修之后、重构之前）
 
-### - [ ] `GATE-01` 建立跨层资源-运行时契约校验与全链路集成冒烟
+### - [x] `GATE-01` 建立跨层资源-运行时契约校验与全链路集成冒烟
 - **目标**：彻底堵住“编译通过、门禁全 0、单测全绿，但实机一走就崩/卡关”的跨层盲区（直接覆盖 `FIX-07` 音效枚举越界、`FIX-08` 地图进度越界/语义丢失及同类资产-引擎脱节 Bug），在进入后续 `REF-*` / `CLN-*` 重构前先筑牢自动兜底网。
 - **方案**：
   1. **静态构建期跨层契约校验**（`tools/resource_build.py` 的 `validate_static_content`）：
-     - **音频 ID 分域校验**：明确区分语义 `SoundId`（`0..9`）与原始 PSG 命令号（`0..len(psg.json["commands"])-1`），全量核对 `battle.json`（`clips.attack_sound`）、`battle_art.json`（`sound`/`impact_sound`/`start_sound`）、`buildings.json`（`sound_open_id`/`sound_close_id`）、`events.json` 音频指令，以及所有 `music` ID 均存在于 `audio/manifest.json`；
+     - **音频 ID 校验（单一 `PsgCommand` 通路）**：不引入 `SoundId` 兼容层，全量核对 `battle.json`（`clips.attack_sound`）、`battle_art.json`（`sound`/`impact_sound`/`start_sound`）、`buildings.json`（`sound_open_id`/`sound_close_id`）、`events.json` 音频指令的 PSG 命令号落在 `psg.json` 命令表范围内，以及所有 `music` ID 均存在于 `audio/manifest.json`；
      - **场景维度与格子边界闭环校验**：从每份 `scene.ttsc` 读取真实 `width × height`，校验 `map_progress.json`、`map_triggers.json`、`buildings.json`、`inventory.json` 中全部 `cell < width * height`，拦截任何越界格子；
      - **角色/遭遇/技能/道具引用校验**：核对 `encounters.json` 敌人 ID 与坐标范围、NPC/角色 `facing`/`pose` 合法区间及 `items`/`skills`/`character_packages` 跨表引用。
   2. **C++ 运行期全量资产契约测试**（新增 CTest 目标 `content_runtime_contract_tests`，注册到 `CMakeLists.txt`）：
      - **全地图 × 全进度状态遍历**：加载真实编译 `Content`，遍历全部已发布场景（`map × visual`），分别在“全 flag 置 `false`”与“全 flag 置 `true`”下调用真实 `applyMapProgress`、`sceneTriggers`、`buildings.applyTerrain` 与 `loadNpcs`，零异常通过，直接兜底 `FIX-08` 类越界与坏配置；
-     - **全角色/全战斗特效 + 真实 `AudioEngine` 音频派发校验**：实例化真实 `AudioEngine` / `PsgDriver`，遍历全部角色普攻与 `battle_art.json` 技能/特效音效，将解析出的 `PlaybackRequest`（`SoundId` / `PsgCommand`）逐一送入 `AudioEngine::play(...)`，直接兜底 `FIX-07` 类跨层枚举越界；
+     - **全角色/全战斗特效 + 真实 `AudioEngine` 音频派发校验**：实例化真实 `AudioEngine` / `PsgDriver`，遍历全部角色普攻与 `battle_art.json` 技能/特效音效，将解析出的 `PlaybackRequest`（`PsgCommand`）逐一送入 `AudioEngine::play(...)`，直接兜底 `FIX-07` 类跨层枚举越界；
      - **关键开门/开关门通行回归**：校验 `10244` 四机关开门与 `5633` 开关门在 `TravelMode::Normal` 下的通行状态变化。
   3. **测试与文档接入**：新增对应 Python 失败分支测试（故意构造越界 `cell`、非法音效 ID 时 `validate_static_content` 必报错），并将 `content_runtime_contract_tests` 纳入全量 CTest 默认清单。
 - **改动白名单**：`tools/resource_build.py`、`CMakeLists.txt`、`tests/content_runtime_contract_tests.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
@@ -86,6 +86,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "content_runtime_contract|resource_build" --output-on-failure`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-09）**：静态契约 `validate_content_contracts()` 与运行期全量契约测试已落地；遍历 719 场景 × 275 地图 × 全 flag，派发 103 个音效请求，回归 `10244`/`5633` 门与讨董 boss 负坐标；修复 `FormationMember`/`CombatSetup` 有符号坐标与 `BattleView` 光标绕回；全量 CTest 27/27、资源校验 1083 resources；候选包 `main-gate01` 已同步并通过隔离启动验证。
 
 ---
 
