@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
                                protect_project_inputs)
-from editable_assets import WORLD_ATTRIBUTE_CELLS, compiled_files
+from editable_assets import WORLD_PASSAGE_CELLS, compiled_files
 from map_catalog import load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
@@ -106,9 +106,12 @@ def compile_story_project(source, files, documents, chapter=None):
     from campaign_compiler import compile_campaign, compile_namespace
     from event_operations import declared_party_capacity
     from map_triggers import compile_map_triggers
+    from map_progress import compile_progress_flags
 
     project = load_chapters(source)
     catalog = load_map_catalog(source)
+    progress_flags = compile_progress_flags(source, project.manifest['flags'])
+    documents['progress_flags.json'] = progress_flags
     if chapter is not None and chapter not in project.chapters:
         raise ValueError(f'Unknown chapter {chapter!r}')
     active_namespaces = [space for space in project.namespaces.values() if space['events']]
@@ -131,7 +134,7 @@ def compile_story_project(source, files, documents, chapter=None):
             compile_namespace(source, project, namespace, graph, files, glyphs,
                               lambda event, value: linker.target(package, event, value), selected,
                               party_capacity=declared_party_capacity(project.entry),
-                              progress_flags=set(read_source(source, project.manifest['map_progress'])['flags']),
+                              progress_flags=set(progress_flags['flags']),
                               catalog=catalog)
         from event_contract import validate_event_node
         for key, node in graph['nodes'].items():
@@ -226,8 +229,8 @@ def check_content(source, chapter=None):
     for prefix, dimensions, attributes in scene_trigger_entries(source):
         if f'{prefix}/metadata.bin' not in files:
             files[f'{prefix}/metadata.bin'] = dimensions
-        if f'{prefix}/attributes.bin' not in files:
-            files[f'{prefix}/attributes.bin'] = attributes
+        if f'{prefix}/passage.bin' not in files:
+            files[f'{prefix}/passage.bin'] = attributes
     count, path = compile_story_project(source, files, documents, chapter)
     finalize_scene_assets(files)
     if chapter is None:
@@ -317,16 +320,16 @@ def validate_static_content(files):
             raise ValueError(f'Invalid scene resource directory: {prefix}')
         name = prefix + '/scene.ttsc'
         data = files.get(name)
-        if data is None or len(data) < 36 or data[:4] != b'TTSC' or int.from_bytes(data[4:6], 'little') != 1:
+        if data is None or len(data) < 36 or data[:4] != b'TTSC' or int.from_bytes(data[4:6], 'little') != 2:
             raise ValueError(f'Missing or invalid scene container: {name}')
         width = int.from_bytes(data[8:10], 'little')
         height = int.from_bytes(data[10:12], 'little')
         tile_count = int.from_bytes(data[22:24], 'little')
         cell_count = int.from_bytes(data[28:32], 'little')
-        attribute_count = int.from_bytes(data[32:36], 'little')
-        if not width or not height or width * height > WORLD_ATTRIBUTE_CELLS or cell_count != width * height * 16:
+        passage_count = int.from_bytes(data[32:36], 'little')
+        if not width or not height or width * height > WORLD_PASSAGE_CELLS or cell_count != width * height * 16:
             raise ValueError(f'Invalid scene dimensions: {name}')
-        expected = 36 + 256 + attribute_count + cell_count * 4 + tile_count * 64
+        expected = 36 + 256 + passage_count + cell_count * 4 + tile_count * 64
         if len(data) != expected:
             raise ValueError(f'Invalid scene container length: {name}')
         scene_sizes[prefix.rsplit('/',1)[1]]=(width,height)
@@ -420,12 +423,19 @@ def validate_content_contracts(documents, files, scene_sizes):
 
     progress = documents.get('map_progress.json')
     if progress is not None:
+        if progress.get('schema') != 3:
+            raise ValueError('map_progress.json: expected schema 3')
         for map_key, rules in progress.get('maps', {}).items():
             limit = scene_limit(int(map_key))
             for index, rule in enumerate(rules):
                 cell = rule.get('cell') if isinstance(rule, dict) else None
                 if type(cell) is not int or not 0 <= cell < limit:
                     raise ValueError(f'map_progress/maps/{map_key}/{index}: cell outside {limit} cells')
+                if rule.get('passage') not in ('open', 'conditional', 'blocked'):
+                    raise ValueError(f'map_progress/maps/{map_key}/{index}: invalid passage')
+    flags = documents.get('progress_flags.json')
+    if flags is None or flags.get('schema') != 1 or not isinstance(flags.get('flags'), list):
+        raise ValueError('progress_flags.json: missing or invalid progress flags')
 
     triggers = documents.get('map_triggers.json')
     if triggers is not None:

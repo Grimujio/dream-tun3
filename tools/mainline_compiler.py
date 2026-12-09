@@ -13,11 +13,15 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
     if files is not None:
         from building_compiler import compile_buildings_static
         buildings = compile_buildings_static(source, files, npc_scenes)
-    from map_progress import compile_map_progress
-    map_progress = compile_map_progress(source, manifest['map_progress'], npc_scenes)
+    from map_progress import compile_map_progress, compile_progress_flags
+    progress_flags = compile_progress_flags(source, manifest['flags'])
+    documents['progress_flags.json'] = progress_flags
+    map_progress = compile_map_progress(source, manifest['map_progress'], progress_flags)
     documents['map_progress.json'] = map_progress
     try:
-        graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, map_progress, selection, buildings=buildings, catalog=catalog)
+        graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, selection,
+                              buildings=buildings, catalog=catalog,
+                              progress_flags=set(progress_flags['flags']))
     except (KeyError, TypeError, ValueError) as error:
         prefix, _, location = str(error).partition('/')
         event = location.partition('/')[0]

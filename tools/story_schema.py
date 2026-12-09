@@ -13,9 +13,10 @@ FADE_SCOPES={
     'shifted_sprite_palette':(3,),
 }
 
-# The terrain byte of a cell states its passage; the walkable classes stay
-# below the conditional byte and the blocked classes above it.
-TERRAIN_PASSAGES={'open':0,'conditional':80,'blocked':81}
+# Compiled scene passage codes.  Authored assets always spell the semantic
+# value; the numeric form is confined to the versioned scene container.
+PASSAGE_VALUES={'blocked':0,'open':1,'conditional':2}
+PASSAGES=tuple(PASSAGE_VALUES)
 
 
 def fade_scope(value):
@@ -23,32 +24,22 @@ def fade_scope(value):
     return FADE_SCOPES[value]
 
 
-def terrain_attribute(value):
-    if value not in TERRAIN_PASSAGES:raise ValueError('Unknown terrain passage: '+str(value))
-    return TERRAIN_PASSAGES[value]
+def terrain_passage(value):
+    if value not in PASSAGE_VALUES:
+        raise ValueError('Unknown terrain passage: '+str(value))
+    return PASSAGE_VALUES[value]
 
 
 def progress_trigger(value):
     """Validate the trigger a map progress rule installs on its cell."""
     if value is None:return None
-    if not isinstance(value,dict) or set(value)!={'on','event'}:
-        raise ValueError('Map progress trigger needs on and event')
+    if not isinstance(value,dict) or set(value)!={'on','target'}:
+        raise ValueError('Map progress trigger needs on and target')
     if value['on'] not in ('step','bump','interact'):
         raise ValueError('Unknown map progress trigger operation: '+str(value['on']))
-    if not isinstance(value['event'],str) or not value['event']:
-        raise ValueError('Map progress trigger needs a named event')
-    return {'on':value['on'],'event':value['event']}
-
-
-def progress_attribute(trigger, passage=None):
-    """The terrain byte a progress rule writes: a step trigger opens the cell,
-    a bump or interact trigger blocks it, and a rule without a trigger states
-    whether the cell stays open or conditionally passable."""
-    if trigger is not None:
-        return TERRAIN_PASSAGES['open'] if trigger['on']=='step' else TERRAIN_PASSAGES['blocked']
-    if passage not in ('open','conditional'):
-        raise ValueError('Map progress rule without trigger needs passage open or conditional')
-    return TERRAIN_PASSAGES[passage]
+    if not isinstance(value['target'],str) or not value['target']:
+        raise ValueError('Map progress trigger needs a named event target')
+    return {'on':value['on'],'target':value['target']}
 
 def fields(value,required,optional=()):
     if not isinstance(value,dict) or set(value)-set(required)-set(optional) or set(required)-set(value):

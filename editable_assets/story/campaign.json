@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "entry_namespace": "主线",
   "chapters": [
     "story/chapters/world.json",
@@ -20,5 +20,6 @@
   "npc_scenes": "story/npc_scenes.json",
   "npc_dialogues": "story/npc_dialogues.json",
   "map_progress": "story/map_progress.json",
-  "map_triggers": "story/map_triggers.json"
+  "map_triggers": "story/map_triggers.json",
+  "flags": "story/flags.json"
 }

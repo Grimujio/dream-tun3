@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from map_catalog import load as load_map_catalog
+from story_schema import PASSAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENES_DIR = ROOT / 'editable_assets' / 'scenes'
@@ -47,7 +48,7 @@ def cmd_list(args):
     for loc in doc['locations']:
         e = loc['entry']
         tile = loc.get('tile')
-        extra = f" tile=({tile['x']},{tile['y']}) block={tile.get('block')} attr={tile.get('attribute')}" if tile else ''
+        extra = f" tile=({tile['x']},{tile['y']}) block={tile.get('block')} passage={tile.get('passage')}" if tile else ''
         visual = catalog.scene(loc['name']).visual
         print(f"visual={visual:3d} (0x{visual:04X})  name={loc['name']:16s}  grid=({e['x']//32:2d},{e['y']//32:2d})  entry=({e['x']},{e['y']}){extra}")
 
@@ -76,7 +77,7 @@ def cmd_add(args):
         'entry': {'x': args.gx * 32, 'y': args.gy * 32, 'direction': DIRECTIONS[args.direction]},
         'camera_cells': clamp_camera(args.gx, args.gy, width, height),
     }
-    if args.block is not None or args.attribute is not None:
+    if args.block is not None or args.passage is not None:
         tx = args.tile_x if args.tile_x is not None else args.gx
         ty = args.tile_y if args.tile_y is not None else args.gy
         if not (0 <= tx < width and 0 <= ty < height):
@@ -84,8 +85,10 @@ def cmd_add(args):
         tile = {'x': tx, 'y': ty}
         if args.block is not None:
             tile['block'] = args.block
-        if args.attribute is not None:
-            tile['attribute'] = args.attribute
+        if args.passage is not None:
+            if args.passage not in PASSAGES:
+                raise SystemExit(f'Unknown passage {args.passage!r}')
+            tile['passage'] = args.passage
         loc['tile'] = tile
     doc['locations'].append(loc)
     order = {item['name']: catalog.scene(item['name']).visual for item in doc['locations']
@@ -147,8 +150,27 @@ def cmd_shift(args):
                 rule['x'] += args.dx
                 rule['y'] += args.dy
                 mp_shifted += 1
+            for cell in rule.get('cells', []):
+                cell[0] += args.dx
+                cell[1] += args.dy
+                mp_shifted += 1
+            if 'rect' in rule:
+                rule['rect'][0] += args.dx
+                rule['rect'][1] += args.dy
+                mp_shifted += 1
         if mp_shifted:
             save_table(mp, mp_path)
+
+    trigger_shifted = 0
+    trigger_path = ROOT / 'editable_assets' / 'story' / 'map_triggers.json'
+    if not args.table_only and trigger_path.is_file():
+        document = load_json(trigger_path)
+        for trigger in document.get('maps', {}).get(map_name, []):
+            trigger['at'][0] += args.dx
+            trigger['at'][1] += args.dy
+            trigger_shifted += 1
+        if trigger_shifted:
+            save_table(document, trigger_path)
 
     field_shifted = 0
     field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'field.json'
@@ -175,7 +197,8 @@ def cmd_shift(args):
 
     print(
         f"Shifted {len(doc['locations'])} overworld locations, {len(doc.get('triggers', []))} triggers, "
-        f"{mp_shifted} map_progress rules, {field_shifted} field objects, {dec_shifted} decorations "
+        f"{mp_shifted} map_progress cells, {trigger_shifted} map triggers, {field_shifted} field objects, "
+        f"{dec_shifted} decorations "
         f"by dx={args.dx}, dy={args.dy}"
     )
 
@@ -197,7 +220,7 @@ def main():
     p_add.add_argument('--tile-x', type=int, default=None)
     p_add.add_argument('--tile-y', type=int, default=None)
     p_add.add_argument('--block', type=int, default=None)
-    p_add.add_argument('--attribute', type=int, default=None)
+    p_add.add_argument('--passage', choices=PASSAGES, default=None)
     p_add.set_defaults(func=cmd_add)
 
     p_move = sub.add_parser('move', help='Move an existing overworld location')

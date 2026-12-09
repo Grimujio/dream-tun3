@@ -24,6 +24,7 @@ def audit(content):
 
     graph = json.loads(read(content / 'events.json'))
     progress = json.loads(read(content / 'map_progress.json'))
+    map_triggers = json.loads(read(content / 'map_triggers.json'))
     npc_dialogues = json.loads(read(content / 'npc_dialogues.json'))
     if npc_dialogues.get('schema') != 2 or not isinstance(npc_dialogues.get('groups'), dict):
         raise ValueError('Invalid named NPC dialogue resource')
@@ -47,19 +48,16 @@ def audit(content):
         data = read(path)
         if len(data) < 36 or data[:4] != b'TTSC':
             raise ValueError(f'Invalid scene container: {path}')
-        attributes = data[36 + 64 * 4:36 + 64 * 4 + int.from_bytes(data[32:36], 'little')]
-        region = int(path.parent.name.split('_')[0], 16) // 256
-        for event in set(attributes):
-            if 1 <= event <= 175 and event != 80:
-                root(region, event, 'map:' + path.parent.name)
+    for scene_key, rows in map_triggers['scenes'].items():
+        for cell, row in rows.items():
+            seeds[row['target']].add(f'map:{scene_key}:{cell}')
     writes = 0
     for map_key, rules in progress['maps'].items():
         for rule in rules:
             writes += 1
-            event = rule['attribute']
-            if 1 <= event <= 175 and event != 80:
-                root(int(map_key) // 256, event,
-                     'progress:' + map_key + '/' + str(rule['cell']))
+            trigger = rule.get('trigger')
+            if trigger is not None:
+                seeds[trigger['target']].add('progress:' + map_key + '/' + str(rule['cell']))
     npc_continuations = set()
     for group_name, group in npc_dialogues['groups'].items():
         for profile in group['profiles'].values():

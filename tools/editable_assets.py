@@ -7,8 +7,8 @@ from map_catalog import load as load_map_catalog
 from palette import pack
 
 ROOT = Path(__file__).resolve().parents[1]
-# Expanded field-attribute workspace (supports larger overworld maps such as 72x66 / 72x72).
-WORLD_ATTRIBUTE_CELLS = 8192
+# Expanded semantic passage workspace (supports larger overworld maps such as 72x66 / 72x72).
+WORLD_PASSAGE_CELLS = 8192
 # Facing names in walking order; the standing pose of a facing is its index times four.
 DIRECTIONS = ('north', 'south', 'west', 'east')
 
@@ -92,21 +92,28 @@ def byte_grid(grid, width, height):
     return bytes(value for row in grid for value in row)
 
 
+def passage_grid(grid, width, height):
+    from story_schema import terrain_passage
+    if len(grid) != height or any(len(row) != width for row in grid):
+        raise ValueError('Scene passage grid dimensions disagree with width/height')
+    return bytes(terrain_passage(value) for row in grid for value in row)
+
+
 def scene_dimensions(data, source):
     width, height = data['width'], data['height']
-    if data['schema'] != 3:
+    if data['schema'] != 4:
         raise ValueError(f'{source}/scene.json/schema: unsupported scene schema')
     for name,value in (('width',width),('height',height)):
         if type(value) is not int or not 1<=value<=255:
             raise ValueError(f'{source}/scene.json/{name}: expected integer in 1..255')
-    if width*height>WORLD_ATTRIBUTE_CELLS:
-        raise ValueError(f'{source}/scene.json/dimensions: exceeds native {WORLD_ATTRIBUTE_CELLS}-cell workspace')
+    if width*height>WORLD_PASSAGE_CELLS:
+        raise ValueError(f'{source}/scene.json/dimensions: exceeds semantic {WORLD_PASSAGE_CELLS}-cell workspace')
     return width, height
 
 
 def scene_trigger_inputs(data, source):
     width, height = scene_dimensions(data, source)
-    return bytes((width, height)), byte_grid(data['attributes'], width, height)
+    return bytes((width, height)), passage_grid(data['passage'], width, height)
 
 
 def scene_direction(entry, source):
@@ -130,7 +137,8 @@ def _pack_scene_metadata(data, dimensions, entry, camera_cells):
 def _apply_location_tiles(data, locations, triggers, source_name):
     width, height = data['width'], data['height']
     layout = [list(row) for row in data['layout']]
-    attributes = [list(row) for row in data['attributes']]
+    passage = [list(row) for row in data['passage']]
+    from story_schema import PASSAGES
     entries = [loc['tile'] for loc in locations if loc.get('tile') is not None] + list(triggers)
     seen_coords = set()
     for tile in entries:
@@ -142,22 +150,13 @@ def _apply_location_tiles(data, locations, triggers, source_name):
         seen_coords.add((x, y))
         if 'block' in tile:
             layout[y][x] = tile['block']
-        if 'attribute' in tile:
-            attributes[y][x] = tile['attribute']
-    seen_attrs = {}
-    for y, row in enumerate(attributes):
-        for x, attr in enumerate(row):
-            if attr in (0, 80):
-                continue
-            if attr in seen_attrs:
-                px, py = seen_attrs[attr]
-                raise ValueError(
-                    f'{source_name}: duplicate overworld event attribute {attr} at ({px},{py}) and ({x},{y})'
-                )
-            seen_attrs[attr] = (x, y)
+        if 'passage' in tile:
+            if tile['passage'] not in PASSAGES:
+                raise ValueError(f'{source_name}: unknown tile passage {tile["passage"]!r}')
+            passage[y][x] = tile['passage']
     patched = dict(data)
     patched['layout'] = layout
-    patched['attributes'] = attributes
+    patched['passage'] = passage
     return patched
 
 
@@ -209,7 +208,7 @@ def _load_overworld_locations(scenes_dir):
 def compile_scene(source, data=None):
     if data is None:
         data = read_json(source / 'scene.json')
-    dimensions, attributes = scene_trigger_inputs(data, source)
+    dimensions, passage = scene_trigger_inputs(data, source)
     width, height = dimensions
     metadata = _pack_scene_metadata(data, dimensions, data['entry'], data['camera_cells'])
     count, columns = data['tile_count'], data['tile_sheet_columns']
@@ -247,7 +246,7 @@ def compile_scene(source, data=None):
         if any(part['tile'] is not None and not 0 <= part['tile'] < count for part in cells[block * 16:block * 16 + 16]):
             raise ValueError('A used block refers outside the scene tile bank')
     return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64I', *words),
-            'layout.bin': layout, 'attributes.bin': attributes,
+            'layout.bin': layout, 'passage.bin': passage,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
 
 
@@ -258,13 +257,15 @@ def scene_bundle(files, prefix):
         raise ValueError(f'{prefix}metadata.bin: invalid scene metadata')
     width, height = metadata[0], metadata[1]
     layout = files[prefix + 'layout.bin']
-    attributes = files[prefix + 'attributes.bin']
+    passage = files[prefix + 'passage.bin']
     blocks = files[prefix + 'blocks.bin']
     tiles = files[prefix + 'tiles.bin']
     palette = files[prefix + 'palette.bin']
     cell_count = width * height * 16
-    if len(layout) != width * height or len(attributes) != width * height or len(blocks) % 32:
+    if len(layout) != width * height or len(passage) != width * height or len(blocks) % 32:
         raise ValueError(f'{prefix}: scene grids disagree with their dimensions')
+    if any(value > 2 for value in passage):
+        raise ValueError(f'{prefix}: invalid semantic passage value')
     if len(palette) != 64 * 4 or len(tiles) % 32:
         raise ValueError(f'{prefix}: scene palette or tile bank has an invalid length')
     tile_count = len(tiles) // 32
@@ -287,10 +288,10 @@ def scene_bundle(files, prefix):
     colors = b''.join(struct.pack('<I', int.from_bytes(palette[i * 4:i * 4 + 4], 'big')) for i in range(64))
     camera_x = metadata[4] - 256 if metadata[4] >= 128 else metadata[4]
     camera_y = metadata[5] - 256 if metadata[5] >= 128 else metadata[5]
-    header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 1, 36, width, height, camera_x, camera_y,
+    header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 2, 36, width, height, camera_x, camera_y,
                          int.from_bytes(metadata[6:8], 'big'), int.from_bytes(metadata[8:10], 'big'),
-                         metadata[10], metadata[11], tile_count, 64, 0, cell_count, len(attributes))
-    return header + colors + attributes + bytes(cells) + decode_tiles(tiles, tile_count)
+                         metadata[10], metadata[11], tile_count, 64, 0, cell_count, len(passage))
+    return header + colors + passage + bytes(cells) + decode_tiles(tiles, tile_count)
 
 
 def finalize_scene_assets(files):
@@ -299,7 +300,7 @@ def finalize_scene_assets(files):
                        if name.startswith('assets/scenes/') and name.endswith('/metadata.bin')})
     for prefix in prefixes:
         files[prefix + 'scene.ttsc'] = scene_bundle(files, prefix)
-        for name in ('metadata.bin', 'layout.bin', 'attributes.bin', 'tiles.bin', 'blocks.bin', 'palette.bin'):
+        for name in ('metadata.bin', 'layout.bin', 'passage.bin', 'tiles.bin', 'blocks.bin', 'palette.bin'):
             del files[prefix + name]
 
 

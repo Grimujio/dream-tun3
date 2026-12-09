@@ -18,7 +18,7 @@
         "x": 43,
         "y": 16,
         "block": 93,
-        "attribute": 1
+        "passage": "open"
       }
     },
     {
@@ -36,7 +36,7 @@
         "x": 61,
         "y": 12,
         "block": 56,
-        "attribute": 81
+        "passage": "blocked"
       }
     },
     {
@@ -54,7 +54,7 @@
         "x": 58,
         "y": 21,
         "block": 73,
-        "attribute": 2
+        "passage": "open"
       }
     },
     {
@@ -84,7 +84,7 @@
         "x": 68,
         "y": 21,
         "block": 93,
-        "attribute": 3
+        "passage": "open"
       }
     },
     {
@@ -102,7 +102,7 @@
         "x": 54,
         "y": 23,
         "block": 82,
-        "attribute": 4
+        "passage": "open"
       }
     },
     {
@@ -132,7 +132,7 @@
         "x": 49,
         "y": 23,
         "block": 73,
-        "attribute": 5
+        "passage": "open"
       }
     },
     {
@@ -162,7 +162,7 @@
         "x": 64,
         "y": 35,
         "block": 73,
-        "attribute": 8
+        "passage": "open"
       }
     },
     {
@@ -192,7 +192,7 @@
         "x": 52,
         "y": 28,
         "block": 71,
-        "attribute": 6
+        "passage": "open"
       }
     },
     {
@@ -222,7 +222,7 @@
         "x": 44,
         "y": 26,
         "block": 56,
-        "attribute": 82
+        "passage": "blocked"
       }
     },
     {
@@ -240,7 +240,7 @@
         "x": 57,
         "y": 33,
         "block": 82,
-        "attribute": 7
+        "passage": "open"
       }
     },
     {
@@ -270,7 +270,7 @@
         "x": 46,
         "y": 31,
         "block": 93,
-        "attribute": 9
+        "passage": "open"
       }
     },
     {
@@ -300,7 +300,7 @@
         "x": 44,
         "y": 39,
         "block": 71,
-        "attribute": 12
+        "passage": "open"
       }
     },
     {
@@ -330,7 +330,7 @@
         "x": 31,
         "y": 33,
         "block": 93,
-        "attribute": 11
+        "passage": "open"
       }
     },
     {
@@ -348,7 +348,7 @@
         "x": 40,
         "y": 43,
         "block": 71,
-        "attribute": 13
+        "passage": "open"
       }
     },
     {
@@ -366,7 +366,7 @@
         "x": 55,
         "y": 44,
         "block": 93,
-        "attribute": 14
+        "passage": "open"
       }
     },
     {
@@ -384,7 +384,7 @@
         "x": 19,
         "y": 26,
         "block": 56,
-        "attribute": 83
+        "passage": "blocked"
       }
     },
     {
@@ -402,7 +402,7 @@
         "x": 41,
         "y": 36,
         "block": 82,
-        "attribute": 84
+        "passage": "blocked"
       }
     },
     {
@@ -420,7 +420,7 @@
         "x": 59,
         "y": 42,
         "block": 82,
-        "attribute": 15
+        "passage": "open"
       }
     },
     {
@@ -438,7 +438,7 @@
         "x": 19,
         "y": 39,
         "block": 116,
-        "attribute": 16
+        "passage": "open"
       }
     },
     {
@@ -456,7 +456,7 @@
         "x": 59,
         "y": 51,
         "block": 93,
-        "attribute": 18
+        "passage": "open"
       }
     },
     {
@@ -474,7 +474,7 @@
         "x": 28,
         "y": 51,
         "block": 93,
-        "attribute": 19
+        "passage": "open"
       }
     },
     {
@@ -504,7 +504,7 @@
         "x": 31,
         "y": 46,
         "block": 93,
-        "attribute": 20
+        "passage": "open"
       }
     },
     {
@@ -522,7 +522,7 @@
         "x": 59,
         "y": 57,
         "block": 142,
-        "attribute": 86
+        "passage": "blocked"
       }
     },
     {
@@ -540,7 +540,7 @@
         "x": 18,
         "y": 48,
         "block": 56,
-        "attribute": 85
+        "passage": "blocked"
       }
     },
     {
@@ -570,7 +570,7 @@
         "x": 19,
         "y": 43,
         "block": 73,
-        "attribute": 17
+        "passage": "open"
       }
     },
     {
@@ -588,7 +588,7 @@
         "x": 3,
         "y": 33,
         "block": 73,
-        "attribute": 24
+        "passage": "open"
       }
     },
     {
@@ -618,7 +618,7 @@
         "x": 10,
         "y": 42,
         "block": 93,
-        "attribute": 22
+        "passage": "open"
       }
     },
     {
@@ -648,7 +648,7 @@
         "x": 3,
         "y": 23,
         "block": 93,
-        "attribute": 26
+        "passage": "open"
       }
     },
     {
@@ -678,7 +678,7 @@
         "x": 8,
         "y": 19,
         "block": 71,
-        "attribute": 27
+        "passage": "open"
       }
     },
     {
@@ -708,7 +708,7 @@
         "x": 11,
         "y": 31,
         "block": 119,
-        "attribute": 23
+        "passage": "open"
       }
     },
     {
@@ -726,7 +726,7 @@
         "x": 3,
         "y": 27,
         "block": 82,
-        "attribute": 25
+        "passage": "open"
       }
     },
     {
@@ -756,7 +756,7 @@
         "x": 8,
         "y": 27,
         "block": 116,
-        "attribute": 28
+        "passage": "open"
       }
     },
     {
@@ -774,7 +774,7 @@
         "x": 3,
         "y": 51,
         "block": 82,
-        "attribute": 30
+        "passage": "open"
       }
     },
     {
@@ -792,7 +792,7 @@
         "x": 2,
         "y": 12,
         "block": 7,
-        "attribute": 29
+        "passage": "open"
       }
     },
     {
@@ -810,7 +810,7 @@
         "x": 17,
         "y": 22,
         "block": 93,
-        "attribute": 32
+        "passage": "open"
       }
     },
     {
@@ -840,7 +840,7 @@
         "x": 32,
         "y": 26,
         "block": 93,
-        "attribute": 31
+        "passage": "open"
       }
     },
     {
@@ -858,7 +858,7 @@
         "x": 37,
         "y": 29,
         "block": 73,
-        "attribute": 10
+        "passage": "open"
       }
     },
     {
@@ -876,7 +876,7 @@
         "x": 22,
         "y": 15,
         "block": 73,
-        "attribute": 34
+        "passage": "open"
       }
     },
     {
@@ -906,7 +906,7 @@
         "x": 33,
         "y": 20,
         "block": 93,
-        "attribute": 36
+        "passage": "open"
       }
     },
     {
@@ -936,7 +936,7 @@
         "x": 25,
         "y": 23,
         "block": 7,
-        "attribute": 33
+        "passage": "open"
       }
     },
     {
@@ -954,7 +954,7 @@
         "x": 9,
         "y": 12,
         "block": 23,
-        "attribute": 87
+        "passage": "blocked"
       }
     },
     {
@@ -972,7 +972,7 @@
         "x": 35,
         "y": 13,
         "block": 52,
-        "attribute": 37
+        "passage": "open"
       }
     },
     {
@@ -1002,7 +1002,7 @@
         "x": 24,
         "y": 18,
         "block": 82,
-        "attribute": 35
+        "passage": "open"
       }
     },
     {
@@ -1032,7 +1032,7 @@
         "x": 57,
         "y": 7,
         "block": 71,
-        "attribute": 70
+        "passage": "open"
       }
     },
     {
@@ -1050,7 +1050,7 @@
         "x": 45,
         "y": 7,
         "block": 71,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1068,7 +1068,7 @@
         "x": 49,
         "y": 2,
         "block": 71,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1086,7 +1086,7 @@
         "x": 61,
         "y": 2,
         "block": 93,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1104,7 +1104,7 @@
         "x": 55,
         "y": 5,
         "block": 73,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1122,7 +1122,7 @@
         "x": 45,
         "y": 10,
         "block": 73,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1140,7 +1140,7 @@
         "x": 54,
         "y": 10,
         "block": 73,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1158,7 +1158,7 @@
         "x": 41,
         "y": 7,
         "block": 73,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1176,7 +1176,7 @@
         "x": 37,
         "y": 7,
         "block": 73,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1194,7 +1194,7 @@
         "x": 36,
         "y": 9,
         "block": 93,
-        "attribute": 0
+        "passage": "open"
       }
     },
     {
@@ -1263,7 +1263,7 @@
       "x": 40,
       "y": 23,
       "block": 93,
-      "attribute": 38
+      "passage": "open"
     }
   ]
 }

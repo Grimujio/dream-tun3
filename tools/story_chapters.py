@@ -32,10 +32,11 @@ class StoryProject:
 def load_chapters(source):
     manifest = read_source(source, MANIFEST)
     try:
-        fields(manifest, ('schema', 'entry_namespace', 'chapters', 'npc_scenes', 'npc_dialogues', 'map_progress'),
+        fields(manifest, ('schema', 'entry_namespace', 'chapters', 'npc_scenes', 'npc_dialogues',
+                          'flags', 'map_progress'),
                ('map_triggers',))
-        if type(manifest['schema']) is not int or manifest['schema'] != 3:
-            raise ValueError('Expected chapter manifest schema 3')
+        if type(manifest['schema']) is not int or manifest['schema'] != 4:
+            raise ValueError('Expected chapter manifest schema 4')
         entry = name(manifest['entry_namespace'])
         paths = manifest['chapters']
         if not isinstance(paths, list) or not 1 <= len(paths) <= 256:

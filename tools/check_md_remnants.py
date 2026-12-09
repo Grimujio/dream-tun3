@@ -61,6 +61,8 @@ BASELINES = {
     'npc_facing_255': 0,
     'npc_int_graphic': 0,
     'raw_attribute_rules': 0,
+    'raw_scene_passage_bytes': 0,
+    'map_trigger_progress_section': 0,
     'building_raw_attribute': 0,
     'items_sentinel_999': 0,
     # editable map references use scenes/maps.json; compiled resources stay numeric.
@@ -93,6 +95,7 @@ BASELINES = {
     'rom_lcg_or_sw': 0,
     'rom_sound_hex': 0,
     'bin_asset_load': 0,
+    'terrain_byte_comparison': 0,
     # tools
     'rom_tool_scripts': 0,
 }
@@ -137,6 +140,11 @@ SCOPED_SOURCE_METRICS = {
     'dialogue_magic_end_event': (r'endEvent\s*(?:==|!=|=)\s*(?:255|78)\b', ('src/story/',)),
     # Error text still naming the reverse engineering phase.
     'original_error_strings': (r'"Original\s+', ('src/', 'include/tt/')),
+    'terrain_byte_comparison': (
+        r'0x50\b|<=\s*79\b|==\s*80\b|number\s*!=\s*0',
+        ('src/world/session.cpp', 'src/world/building_system.cpp', 'src/world/terrain.cpp',
+         'src/world/map_progress.cpp'),
+    ),
 }
 
 SOURCE_PATTERNS = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
@@ -279,9 +287,37 @@ def _collect_story(findings):
             findings.record('npc_int_graphic', f'npc_scenes.json:{_format(path)} graphic')
 
     progress = json.loads((STORY/'map_progress.json').read_text(encoding='utf-8'))
+    if 'flags' in progress:
+        findings.record('raw_attribute_rules', 'map_progress.json.flags')
     for path, node in _walk(progress):
         if 'attribute' in node and _is_int(node['attribute']):
             findings.record('raw_attribute_rules', f'map_progress.json:{_format(path)} attribute')
+
+    for scene in sorted((ROOT/'editable_assets/scenes').glob('*/scene.json')):
+        document = json.loads(scene.read_text(encoding='utf-8'))
+        for path, node in _walk(document):
+            if 'attributes' in node:
+                findings.record('raw_scene_passage_bytes', f'{_relative(scene)}:{_format(path)} attributes')
+            if path and path[-1] == 'passage' and isinstance(node, list):
+                for row_index, row in enumerate(node):
+                    if isinstance(row, list) and any(_is_int(value) for value in row):
+                        findings.record(
+                            'raw_scene_passage_bytes',
+                            f'{_relative(scene)}:{_format(path + (row_index,))} integer passage',
+                        )
+
+    triggers = json.loads((STORY/'map_triggers.json').read_text(encoding='utf-8'))
+    if 'progress' in triggers:
+        findings.record('map_trigger_progress_section', 'map_triggers.json.progress')
+
+    locations = json.loads((ROOT/'editable_assets/scenes/overworld_locations.json').read_text(encoding='utf-8'))
+    for path, node in _walk(locations):
+        if 'attribute' in node:
+            findings.record('raw_scene_passage_bytes',
+                            f'overworld_locations.json:{_format(path)} attribute')
+        if 'passage' in node and 'x' in node and _is_int(node['passage']):
+            findings.record('raw_scene_passage_bytes',
+                            f'overworld_locations.json:{_format(path)} integer passage')
 
     items = json.loads(ITEMS.read_text(encoding='utf-8'))
     for path, node in _walk(items):

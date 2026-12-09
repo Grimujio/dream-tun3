@@ -11,7 +11,7 @@ def compile_campaign(source, project, documents, files, linker, known, catalog):
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
     progress = {'state': {}, 'triggers': []}
-    progress_flags = set(documents['map_progress.json']['flags'])
+    progress_flags = set(documents['progress_flags.json']['flags'])
     for namespace in project.namespaces.values():
         package = namespace['package']
         try:

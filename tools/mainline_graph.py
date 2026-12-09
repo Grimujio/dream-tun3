@@ -76,15 +76,17 @@ def validate_operands(node,location):
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
 
-def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None,buildings=None,catalog=None):
+def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
+                  buildings=None,catalog=None,progress_flags=None):
     fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
-    if npc_scenes is None or npc_dialogues is None or map_progress is None:raise ValueError('Scene, dialogue and progress declarations are required')
+    if npc_scenes is None or npc_dialogues is None or progress_flags is None:
+        raise ValueError('Scene, dialogue and progress flag declarations are required')
     if catalog is None:raise ValueError('A map catalog is required')
     npc_groups=npc_dialogues['groups']
-    progress_flags=set(map_progress['flags'])
+    progress_flags=set(progress_flags)
     map_regions={}
     for key,mapping in source['maps'].items():
         fields(mapping,('region',))

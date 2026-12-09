@@ -4,7 +4,7 @@ import struct
 from pathlib import Path
 
 from map_catalog import load as load_map_catalog
-from story_schema import fields, name, number, terrain_attribute
+from story_schema import fields, name, number, terrain_passage
 
 
 PART_KINDS = ('gate', 'door', 'exit')
@@ -203,11 +203,11 @@ def compile_buildings_static(source, files, npc_scenes):
         for row in proto['collision']:
             if not isinstance(row, list) or len(row) != 3:
                 raise ValueError(f'{loc}/collision: expected [dx, dy, attr]')
-            dx, dy, attr = number(row[0], pw - 1), number(row[1], ph - 1), terrain_attribute(row[2])
+            dx, dy, passage = number(row[0], pw - 1), number(row[1], ph - 1), terrain_passage(row[2])
             if (dx, dy) in seen_coll:
                 raise ValueError(f'{loc}/collision: duplicate cell ({dx},{dy})')
             seen_coll.add((dx, dy))
-            collision.append([dx, dy, attr])
+            collision.append([dx, dy, passage])
 
         foreground = _foreground_rects(proto.get('foreground', []), f'{loc}/foreground')
 
@@ -251,8 +251,8 @@ def compile_buildings_static(source, files, npc_scenes):
         parts = []
         seen_parts = set()
         for part in proto['parts']:
-            fields(part, ('name', 'kind', 'default_state', 'cells', 'closed_attribute',
-                          'open_attribute', 'transition_ticks'), ('trigger',))
+            fields(part, ('name', 'kind', 'default_state', 'cells', 'closed_passage',
+                          'open_passage', 'transition_ticks'), ('trigger',))
             pname = name(part['name'])
             if pname in seen_parts:
                 raise ValueError(f'{loc}/parts: duplicate part {pname!r}')
@@ -303,8 +303,8 @@ def compile_buildings_static(source, files, npc_scenes):
                 'kind': part['kind'],
                 'default_state': part['default_state'],
                 'cells': cells,
-                'closed_attribute': terrain_attribute(part['closed_attribute']),
-                'open_attribute': terrain_attribute(part['open_attribute']),
+                'closed_passage': part['closed_passage'],
+                'open_passage': part['open_passage'],
                 'transition_ticks': number(part['transition_ticks'], 600),
                 'trigger': trigger,
                 'visual': dict(pv),
@@ -377,14 +377,14 @@ def compile_buildings_static(source, files, npc_scenes):
             if foreground:
                 _apply_foreground(files, sk, foreground, (ox, oy), f'{loc}/foreground')
 
-            attrs = bytearray(files[f'assets/scenes/{sk}/attributes.bin'])
+            attrs = bytearray(files[f'assets/scenes/{sk}/passage.bin'])
             occ = occupied_cells.setdefault(sk, {})
-            for dx, dy, attr in proto['collision']:
+            for dx, dy, passage in proto['collision']:
                 gx, gy = ox + dx, oy + dy
                 if (gx, gy) in occ and occ[(gx, gy)] != inst_id:
                     raise ValueError(f'{loc}: cell ({gx},{gy}) overlaps building {occ[(gx, gy)]!r} in {sk}')
                 occ[(gx, gy)] = inst_id
-                attrs[gy * sw + gx] = attr
+                attrs[gy * sw + gx] = passage
 
             for part in proto['parts']:
                 for dx, dy in part['cells']:
@@ -393,7 +393,7 @@ def compile_buildings_static(source, files, npc_scenes):
                         raise ValueError(f'{loc}: part cell ({gx},{gy}) overlaps building {occ[(gx, gy)]!r} in {sk}')
                     occ[(gx, gy)] = inst_id
                     building_part_cells.setdefault(sk, {})[(gx, gy)] = (inst_id, part['name'])
-            files[f'assets/scenes/{sk}/attributes.bin'] = bytes(attrs)
+            files[f'assets/scenes/{sk}/passage.bin'] = bytes(attrs)
 
         # Resolve semantic anchors in world pixel coordinates.
         inst_anchors = {}
@@ -424,8 +424,8 @@ def compile_buildings_static(source, files, npc_scenes):
                 'kind': part['kind'],
                 'default_state': dstate,
                 'cells': [[ox + dx, oy + dy] for dx, dy in part['cells']],
-                'closed_attribute': part['closed_attribute'],
-                'open_attribute': part['open_attribute'],
+                'closed_passage': part['closed_passage'],
+                'open_passage': part['open_passage'],
                 'transition_ticks': part['transition_ticks'],
                 'trigger': part['trigger'],
                 'target': ov.get('target', ''),
@@ -436,7 +436,7 @@ def compile_buildings_static(source, files, npc_scenes):
         # Validate NPCs bound to prototype slots against synthesized scene walkability.
         first_sk = scene_keys[0]
         sw, sh = _scene_dimensions(files, first_sk)
-        first_attrs = files[f'assets/scenes/{first_sk}/attributes.bin']
+        first_passage = files[f'assets/scenes/{first_sk}/passage.bin']
         inst_npcs = []
         for n_idx, npc in enumerate(inst.get('npcs', [])):
             nloc = f'{loc}/npcs[{n_idx}]'
@@ -449,10 +449,10 @@ def compile_buildings_static(source, files, npc_scenes):
             gx, gy = ox + slot['offset'][0], oy + slot['offset'][1]
             if not (0 <= gx < sw and 0 <= gy < sh):
                 raise ValueError(f'{nloc}: slot ({gx},{gy}) out of bounds')
-            cell_attr = first_attrs[gy * sw + gx]
-            if not slot['embedded'] and cell_attr != 0:
+            cell_passage = first_passage[gy * sw + gx]
+            if not slot['embedded'] and cell_passage != terrain_passage('open'):
                 raise ValueError(
-                    f'{nloc}: normal NPC slot {slot_name!r} for {nname!r} at ({gx},{gy}) falls on blocked cell attr={cell_attr}')
+                    f'{nloc}: normal NPC slot {slot_name!r} for {nname!r} at ({gx},{gy}) is not open')
             if 'roaming' in npc:
                 rloc = f'{nloc}/roaming'
                 fields(npc['roaming'], ('area',))
@@ -466,9 +466,9 @@ def compile_buildings_static(source, files, npc_scenes):
                     raise ValueError(f'{rloc}/area: roaming box {area} exceeds scene {sw*32}x{sh*32}')
                 for ry in range(t // 32, b // 32 + 1):
                     for rx in range(l // 32, r // 32 + 1):
-                        if first_attrs[ry * sw + rx] != 0:
+                        if first_passage[ry * sw + rx] != terrain_passage('open'):
                             raise ValueError(
-                                f'{rloc}/area: roaming box for {nname!r} covers blocked cell ({rx},{ry}) attr={first_attrs[ry * sw + rx]}')
+                                f'{rloc}/area: roaming box for {nname!r} covers blocked cell ({rx},{ry})')
                 px, py = gx * 32, gy * 32
                 if not (l <= px <= r and t <= py <= b):
                     raise ValueError(f'{rloc}/area: NPC {nname!r} start ({px},{py}) outside roaming area {area}')
