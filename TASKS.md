@@ -174,7 +174,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-07` 收敛剩余 `scene_overlay` 与 `toggle_scene_object` 至 `BuildingSystem`
+### - [x] `MD-07` 收敛剩余 `scene_overlay` 与 `toggle_scene_object` 至 `BuildingSystem`
 - **目标**：清零剧情中剩余的 96 处手写 `scene_overlay` 与 50 处 `toggle_scene_object`，全部由 `BuildingSystem` 统一驱动。
 - **具体执行步骤**：
   1. 扫描 14 个章节中所有 `scene_overlay` 和 `toggle_scene_object` 对应的地图、坐标与门/物件名。
