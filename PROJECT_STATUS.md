@@ -1,18 +1,22 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NAM-01` 全仓地图标识语义化已完成；下一任务 `NAM-02` 尚未启动。
-- **完成内容**：
-  - `editable_assets/scenes/maps.json` 成为唯一权威目录：275 张逻辑地图、719 个编译场景、13 个待 `CLN-03` 清理的不可达入口及 1 个作者别名，共 733 条场景记录。
-  - 目标源资产已全量改用语义地图名；`tools/map_catalog.py` 统一解析目录，编译产物继续输出原数值格式，不存在语义名与数值名的双轨解析。
-  - `tools/check_md_remnants.py` 新增 `decimal_map_key`、`decimal_map_field`、`map_placeholder_name` 三项零基线门禁及失败分支测试。
-  - `tools/overworld_locations.py` 的新增地点会同步目录，联动 `shift` 可正确更新 `map_progress`、`field` 与装饰表。
-- **最新验证（源码 b0d3892）**：
-  - 迁移前后各 1083 个资源；文件集合一致，除 `build-manifest.json` 的输入指纹外逐字节一致。
+- **状态**：`[IN_PROGRESS]` `NAM-02` 主线事件节点、进度标记、实体名称与文案全量语义化。
+- **任务目标**：消除 1,200 个 `区域XX事件YYY`、76 个 `进度·...·步骤NNN`、26 个 `NPCxx`、40+4 个 `battles_*`、163 个 `rewards_*`、130 个 `mainline.presentation.*`，并修正道具/技能半角全角混用、`interface.json` 的 MD A/B 按键提示、`field.json` 19 处名称坐标不一致。
+- **锁定白名单**：`editable_assets/story/*`、`editable_assets/buildings/*`、`editable_assets/items/*`、`editable_assets/skills/*`、`editable_assets/documents/json/*`、`tools/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **本轮预期改动**：
+  - 剧情事件/进度 flag/NPC/战斗/奖励/表现物件全部改为语义名，源资产内不再保留数值流水号。
+  - `interface.json` 拆分 `cash_names` 与 `skill_names`，编译期仍合并为运行时 20 项表；按键提示改为 J/K。
+  - `items.json`/`skills.json` 描述统一半角 ASCII；`field.json` 19 个野外对象名称对齐实际坐标。
+  - `tools/check_md_remnants.py` 新增 7 项零基线门禁及失败分支测试。
+- **已完成并验证**：
+  - 1,641 条重命名映射；1,200 个事件、76 个进度 flag、28 个 NPC 别名、44 个战斗、163 个奖励、130 个表现原型。
+  - 源资产逆映射比对：除四类预期文案/格式修正外全部与 `HEAD` 完全一致。
+  - 编译产物 1084 个文件，1072 个逐字节一致；其余 12 个均为名称、文案或字形编号变化。
   - `python tools/resource_build.py validate`：1083 resources 通过。
-  - `python tools/check_md_remnants.py`：全部指标 0，新增三项门禁为 0。
+  - `python tools/check_md_remnants.py`：全部指标 0。
   - `python tools/check_rule_dependencies.py`：规则依赖 23 文件、层级依赖 40 文件通过。
-  - Python 工具测试：220 项通过，1 项既有跳过。
-  - Windows MinGW 全量构建通过；CTest 27/27 通过。
-  - `check_format.py --base HEAD`：本次无 C++ 改动需检查。
-  - 候选包已同步并校验 1092 个清单文件；隔离启动 `passed=true`、`message_loop_verified=true`、未使用真实存档；保留既有 4 个附加文件。
-- **未执行范围**：`tools/check_project.py` 包含的长路线与正式发布总检查留待交付阶段执行。
+  - 定向 Python 工具测试：`md_remnants` + `mainline_compiler` 31 项通过。
+- **待完成验收**：
+  - 全量 Python 工具测试、Windows MinGW 全量构建、CTest 27/27。
+  - 同步候选包资源并验证隔离启动、`slot1.json` 载入触发黄忠战。
+  - `python tools/check_format.py --base HEAD`、最终提交与 `[DONE]` 状态翻转。

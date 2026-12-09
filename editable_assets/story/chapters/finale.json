@@ -126,7 +126,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC49"
+                "npc": "长戟武将立绘"
               },
               "at": [
                 160,
@@ -614,7 +614,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC09"
+                "npc": "魏延立绘"
               },
               "at": [
                 224,
@@ -824,12 +824,12 @@
         {
           "name": "步骤042",
           "op": "set_progress",
-          "flag": "进度·天水后续异变·步骤042"
+          "flag": "进度·天水后续异变"
         },
         {
           "name": "步骤043",
           "op": "set_progress",
-          "flag": "进度·天水后续异变·步骤043"
+          "flag": "进度·天水后续异变·其二"
         },
         {
           "name": "步骤044",
@@ -966,7 +966,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC27"
+                "npc": "面罩武将立绘"
               },
               "at": [
                 160,
@@ -1110,7 +1110,7 @@
           "name": "步骤013",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_005"
+          "battle": "战斗·张辽"
         },
         {
           "name": "步骤014",
@@ -1268,7 +1268,7 @@
         {
           "name": "步骤029",
           "op": "set_progress",
-          "flag": "进度·最后城关会见·步骤029"
+          "flag": "进度·最后城关会见"
         },
         {
           "name": "步骤030",
@@ -1399,7 +1399,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC43"
+                "npc": "铠甲士兵立绘"
               },
               "at": [
                 160,
@@ -1411,7 +1411,7 @@
             {
               "actor": "场景人物1",
               "reference": {
-                "npc": "NPC43"
+                "npc": "铠甲士兵立绘"
               },
               "at": [
                 192,
@@ -1542,7 +1542,7 @@
             {
               "actor": "场景人物1",
               "reference": {
-                "npc": "NPC49"
+                "npc": "长戟武将立绘"
               },
               "at": [
                 160,
@@ -1562,7 +1562,7 @@
           "name": "步骤012",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_006"
+          "battle": "战斗·司马师司马昭"
         },
         {
           "name": "步骤013",
@@ -1699,7 +1699,7 @@
         {
           "name": "步骤027",
           "op": "building_command",
-          "building": "mainline.presentation.1792.5.6",
+          "building": "表现物件·曹袁交界-关隘一·5_6",
           "part": "object_98",
           "action": "toggle",
           "await": false
@@ -1722,7 +1722,7 @@
         {
           "name": "步骤031",
           "op": "building_command",
-          "building": "mainline.presentation.1792.5.6",
+          "building": "表现物件·曹袁交界-关隘一·5_6",
           "part": "object_99",
           "action": "toggle",
           "await": false
@@ -1730,7 +1730,7 @@
         {
           "name": "步骤032",
           "op": "building_command",
-          "building": "mainline.presentation.1792.5.6",
+          "building": "表现物件·曹袁交界-关隘一·5_6",
           "part": "object_98",
           "action": "toggle",
           "await": false
@@ -1762,7 +1762,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC49"
+                "npc": "长戟武将立绘"
               },
               "at": [
                 160,
@@ -1776,7 +1776,7 @@
         {
           "name": "步骤038",
           "op": "building_command",
-          "building": "mainline.presentation.1792.5.6",
+          "building": "表现物件·曹袁交界-关隘一·5_6",
           "part": "object_99",
           "action": "toggle",
           "await": false
@@ -1797,7 +1797,7 @@
           "name": "步骤041",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_007"
+          "battle": "战斗·司马懿"
         },
         {
           "name": "步骤042",
@@ -2146,7 +2146,7 @@
             {
               "actor": "领队",
               "reference": {
-                "npc": "NPC25"
+                "npc": "华冠武将立绘"
               },
               "at": [
                 224,
@@ -2334,7 +2334,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC27"
+                "npc": "面罩武将立绘"
               },
               "at": [
                 160,
@@ -2549,7 +2549,7 @@
         {
           "name": "步骤018",
           "op": "building_command",
-          "building": "mainline.presentation.1799.4.5",
+          "building": "表现物件·曹袁交界-关隘六·4_5",
           "part": "object_58",
           "action": "toggle",
           "await": false
@@ -2596,7 +2596,7 @@
           "name": "步骤023",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_013"
+          "battle": "战斗·典韦"
         },
         {
           "name": "步骤024",
@@ -2746,7 +2746,7 @@
         {
           "name": "步骤037",
           "op": "set_progress",
-          "flag": "进度·天水城会见·步骤037"
+          "flag": "进度·天水城会见"
         },
         {
           "name": "步骤038",
@@ -2772,7 +2772,7 @@
         {
           "name": "步骤003",
           "op": "building_command",
-          "building": "mainline.presentation.10243.4.4",
+          "building": "表现物件·四机关迷宫-机关室三·4_4",
           "part": "object_92",
           "action": "toggle",
           "await": false
@@ -3010,7 +3010,7 @@
         {
           "name": "步骤012",
           "op": "building_command",
-          "building": "mainline.presentation.10243.4.4",
+          "building": "表现物件·四机关迷宫-机关室三·4_4",
           "part": "object_92",
           "action": "toggle",
           "await": false
@@ -3024,7 +3024,7 @@
           "name": "步骤014",
           "op": "battle",
           "party_source": "backup",
-          "battle": "battles_038"
+          "battle": "战斗·炎神"
         },
         {
           "name": "步骤015",
@@ -3033,7 +3033,7 @@
         {
           "name": "步骤016",
           "op": "select_party_tactic",
-          "reward": "rewards_147"
+          "reward": "战利品·真红炎神"
         },
         {
           "name": "步骤017",
@@ -3161,7 +3161,7 @@
         {
           "name": "步骤021",
           "op": "building_command",
-          "building": "mainline.presentation.10243.4.3",
+          "building": "表现物件·四机关迷宫-机关室三·4_3",
           "part": "object_91",
           "action": "toggle",
           "await": false
@@ -3169,7 +3169,7 @@
         {
           "name": "步骤022",
           "op": "treasure",
-          "reward": "rewards_148"
+          "reward": "战利品·磁石"
         },
         {
           "name": "步骤023",
@@ -3261,12 +3261,12 @@
         {
           "name": "步骤025",
           "op": "clear_progress",
-          "flag": "进度·四机关后战斗与钥匙·步骤025"
+          "flag": "进度·四机关后战斗与钥匙·其二"
         },
         {
           "name": "步骤026",
           "op": "set_progress",
-          "flag": "进度·区域37事件087·步骤027"
+          "flag": "进度·四机关后战斗与钥匙"
         },
         {
           "name": "步骤027",
@@ -3434,7 +3434,7 @@
             {
               "actor": "客人",
               "reference": {
-                "npc": "NPC30"
+                "npc": "紫袍武将立绘"
               },
               "at": [
                 -32,
@@ -3842,12 +3842,12 @@
         {
           "name": "步骤030",
           "op": "set_progress",
-          "flag": "进度·循环通道相遇·步骤030"
+          "flag": "进度·循环通道相遇"
         },
         {
           "name": "步骤031",
           "op": "set_progress",
-          "flag": "进度·四机关后战斗与钥匙·步骤025"
+          "flag": "进度·四机关后战斗与钥匙·其二"
         },
         {
           "name": "步骤032",
@@ -3860,7 +3860,7 @@
         {
           "name": "步骤000",
           "op": "battle",
-          "battle": "battles_039"
+          "battle": "野战遭遇"
         },
         {
           "name": "步骤001",

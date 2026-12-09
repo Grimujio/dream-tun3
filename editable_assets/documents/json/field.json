@@ -757,7 +757,7 @@
           "x": 1728,
           "y": 416,
           "bank": 0,
-          "name": "field-0-1728-96-kind-2",
+          "name": "field-0-1728-416-kind-2",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -767,7 +767,7 @@
           "x": 1568,
           "y": 576,
           "bank": 1,
-          "name": "field-0-1568-256-kind-3",
+          "name": "field-0-1568-576-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -777,7 +777,7 @@
           "x": 1984,
           "y": 928,
           "bank": 0,
-          "name": "field-0-1984-608-kind-2",
+          "name": "field-0-1984-928-kind-2",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -787,7 +787,7 @@
           "x": 1792,
           "y": 1184,
           "bank": 1,
-          "name": "field-0-1792-864-kind-3",
+          "name": "field-0-1792-1184-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -797,7 +797,7 @@
           "x": 1120,
           "y": 1024,
           "bank": 0,
-          "name": "field-0-1120-704-kind-5",
+          "name": "field-0-1120-1024-kind-5",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -807,7 +807,7 @@
           "x": 736,
           "y": 1024,
           "bank": 1,
-          "name": "field-0-736-704-kind-3",
+          "name": "field-0-736-1024-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -817,7 +817,7 @@
           "x": 1088,
           "y": 1184,
           "bank": 0,
-          "name": "field-0-1088-864-kind-5",
+          "name": "field-0-1088-1184-kind-5",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -827,7 +827,7 @@
           "x": 1568,
           "y": 1440,
           "bank": 1,
-          "name": "field-0-1568-1120-kind-3",
+          "name": "field-0-1568-1440-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -837,7 +837,7 @@
           "x": 1792,
           "y": 1568,
           "bank": 0,
-          "name": "field-0-1792-1248-kind-2",
+          "name": "field-0-1792-1568-kind-2",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -847,7 +847,7 @@
           "x": 1184,
           "y": 1536,
           "bank": 1,
-          "name": "field-0-1184-1216-kind-3",
+          "name": "field-0-1184-1536-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -857,7 +857,7 @@
           "x": 1024,
           "y": 1728,
           "bank": 0,
-          "name": "field-0-1024-1408-kind-5",
+          "name": "field-0-1024-1728-kind-5",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -867,7 +867,7 @@
           "x": 768,
           "y": 1664,
           "bank": 1,
-          "name": "field-0-768-1344-kind-3",
+          "name": "field-0-768-1664-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -877,7 +877,7 @@
           "x": 480,
           "y": 1696,
           "bank": 0,
-          "name": "field-0-480-1376-kind-5",
+          "name": "field-0-480-1696-kind-5",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -887,7 +887,7 @@
           "x": 1216,
           "y": 1792,
           "bank": 1,
-          "name": "field-0-1216-1472-kind-3",
+          "name": "field-0-1216-1792-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -897,7 +897,7 @@
           "x": 1536,
           "y": 1792,
           "bank": 0,
-          "name": "field-0-1536-1472-kind-2",
+          "name": "field-0-1536-1792-kind-2",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -907,7 +907,7 @@
           "x": 416,
           "y": 1408,
           "bank": 1,
-          "name": "field-0-416-1088-kind-3",
+          "name": "field-0-416-1408-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -917,7 +917,7 @@
           "x": 768,
           "y": 1344,
           "bank": 0,
-          "name": "field-0-768-1024-kind-2",
+          "name": "field-0-768-1344-kind-2",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -927,7 +927,7 @@
           "x": 192,
           "y": 1280,
           "bank": 1,
-          "name": "field-0-192-960-kind-3",
+          "name": "field-0-192-1280-kind-3",
           "behavior": "wander",
           "facing": "east",
           "walking": false
@@ -937,7 +937,7 @@
           "x": 480,
           "y": 608,
           "bank": 0,
-          "name": "field-0-480-288-kind-5",
+          "name": "field-0-480-608-kind-5",
           "behavior": "wander",
           "facing": "east",
           "walking": false

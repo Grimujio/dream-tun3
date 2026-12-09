@@ -183,7 +183,7 @@ struct EventFixture {
         auto session=test::stableNewGameSession(content);auto& w=*session;w.startEvent(w.eventEntrance(0,31));
         for(unsigned i=0;i<3000;++i){
             w.step(i%17?tt::InputActions{}:tt::InputAction::Confirm);
-            if(w.talking()&&w.eventNode()==u8"主线/区域00事件031/步骤010")break;
+            if(w.talking() && w.eventNode() == u8"主线/大地图·夏侯渊剧情/步骤010") break;
         }
         if(!w.talking())
             throw std::runtime_error("Anding dialogue fixture failed");
@@ -265,7 +265,8 @@ struct EventFixture {
             if(w.battling())for(const auto actor:w.battle().readyAllies())
                 if(const auto target=w.battle().preferredTarget(actor,{}))w.battleCommand({actor,BattleAttack{*target}});
             w.step(frame%17?InputActions{}:InputAction::Confirm);
-            if(w.talking()&&(w.eventNode()==u8"主线/区域00事件042/步骤018"||w.eventNode()==u8"主线/区域00事件042/步骤020")){
+            if(w.talking() && (w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤018" ||
+                               w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤020")) {
                 const auto scene=w.actorsForPresentation();
                 const auto visibleRole=[&](const std::string& role){
                     for(const auto source:{SceneActorSource::Story,SceneActorSource::Map,SceneActorSource::Party})
@@ -279,10 +280,10 @@ struct EventFixture {
                 if(guard.reference.kind!=SceneActorKind::Npc||guard.reference.id!=8||guard.position.x!=128||guard.position.y!=192
                    ||general.reference.kind!=SceneActorKind::Npc||general.reference.id!=27||general.position.x!=160)
                     throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
-                if(w.eventNode()==u8"主线/区域00事件042/步骤018"){
+                if(w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤018") {
                     if(general.position.y!=160)throw std::runtime_error("Zhang Liao first entrance position differs");
                     first=true;
-                }else{
+                } else {
                     if(general.position.y!=192)throw std::runtime_error("Zhang Liao approach did not complete");
                     second=true;
                 }
@@ -294,7 +295,7 @@ struct EventFixture {
         if(!first||!second||!w.canSave()||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
             throw std::runtime_error("Zhang Liao scene failed to restore field presentation");
     }
-    // Lingyun Pass (区域00事件039): after the soldier lets the party through, the
+    // Lingyun Pass (大地图·士兵剧情): after the soldier lets the party through, the
     // staged companion leaves and the staged leader walks on. The original script
     // has no restore_party before that walk.
     static void stagedLeaderWalksOn(const Content& content){

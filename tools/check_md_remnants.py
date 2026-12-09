@@ -67,6 +67,14 @@ BASELINES = {
     'decimal_map_key': 0,
     'decimal_map_field': 0,
     'map_placeholder_name': 0,
+    # NAM-02: story identities and authored text use names, not ROM serials.
+    'story_event_serial_name': 0,
+    'story_progress_serial_flag': 0,
+    'story_npc_serial_alias': 0,
+    'story_battle_serial_alias': 0,
+    'story_reward_serial_alias': 0,
+    'building_presentation_serial': 0,
+    'items_skills_mixed_width_text': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
@@ -141,6 +149,16 @@ SOUND_METRIC = 'rom_sound_hex'
 SOUND_PATTERN = r'=\s*0x[0-9a-f]{2}\b'
 DECIMAL_KEY_PATTERN = re.compile(r'^[0-9]+$')
 MAP_PLACEHOLDER_PATTERN = re.compile(r'地图[0-9]{3}')
+ASSETS_ROOT = ROOT/'editable_assets'
+ASSET_SERIAL_PATTERNS = {
+    'story_event_serial_name': re.compile(r'区域\d+事件\d+'),
+    'story_progress_serial_flag': re.compile(r'进度·区域\d+事件\d+'),
+    'story_npc_serial_alias': re.compile(r'"NPC\d{2}"'),
+    'story_battle_serial_alias': re.compile(r'"battles_\d{3}"'),
+    'story_reward_serial_alias': re.compile(r'"rewards_\d{3}"'),
+    'building_presentation_serial': re.compile(r'mainline\.presentation\.'),
+}
+MIXED_WIDTH_PATTERN = re.compile(r'[Ａ-Ｚａ-ｚ０-９]')
 
 # Tooling that still depends on the original ROM image.
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
@@ -335,10 +353,31 @@ def _collect_map_remnants(findings):
         _collect_map_remnant_document(findings, _relative(path), document)
 
 
+def _collect_asset_serials(findings, root=None):
+    """Count ROM serials and mixed-width text still authored in the assets."""
+    root = ASSETS_ROOT if root is None else root
+    for path in sorted(root.rglob('*.json')):
+        relative = _relative(path)
+        text = path.read_text(encoding='utf-8', errors='replace')
+        for metric, pattern in ASSET_SERIAL_PATTERNS.items():
+            for match in pattern.finditer(text):
+                line = text.count('\n', 0, match.start()) + 1
+                findings.record(metric, f'{relative}:{line} {match.group(0)}')
+        if path.name in ('items.json', 'skills.json'):
+            document = json.loads(text)
+            rows = document.get('items', document.get('skills', []))
+            for index, row in enumerate(rows):
+                description = row.get('description')
+                if isinstance(description, str) and MIXED_WIDTH_PATTERN.search(description):
+                    findings.record('items_skills_mixed_width_text',
+                                    f'{relative}:{index} {description}')
+
+
 def collect():
     findings = Findings()
     _collect_story(findings)
     _collect_map_remnants(findings)
+    _collect_asset_serials(findings)
     _collect_sources(findings)
     _collect_tools(findings)
     return findings

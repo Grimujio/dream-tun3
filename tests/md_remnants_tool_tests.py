@@ -104,6 +104,36 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertEqual({failure['metric'] for failure in failures},
                          {'decimal_map_key', 'decimal_map_field', 'map_placeholder_name'})
 
+    def test_story_serials_and_mixed_width_text_break_the_ratchet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'story').mkdir()
+            (root/'story'/'chapter.json').write_text(json.dumps({
+                'events': {'区域00事件001': {'steps': []}},
+                'npcs': {'NPC42': 42},
+                'battles': {'battles_000': {'kind': 1}},
+                'rewards': {'rewards_000': {'kind': 'cash', 'amount': 1}},
+                'when': {'flag': '进度·区域00事件001·步骤000'},
+                'building': 'mainline.presentation.256.3.3',
+            }, ensure_ascii=False), encoding='utf-8')
+            (root/'items.json').write_text(json.dumps({
+                'items': [{'description': 'HＰ恢复５0'}]}, ensure_ascii=False), encoding='utf-8')
+            (root/'skills.json').write_text(json.dumps({
+                'skills': [{'description': '恢复我方一人HＰ'}]}, ensure_ascii=False), encoding='utf-8')
+            findings = check_md_remnants.Findings()
+            check_md_remnants._collect_asset_serials(findings, root)
+        self.assertEqual(findings.count('story_event_serial_name'), 2)
+        self.assertEqual(findings.count('story_progress_serial_flag'), 1)
+        self.assertEqual(findings.count('story_npc_serial_alias'), 1)
+        self.assertEqual(findings.count('story_battle_serial_alias'), 1)
+        self.assertEqual(findings.count('story_reward_serial_alias'), 1)
+        self.assertEqual(findings.count('building_presentation_serial'), 1)
+        self.assertEqual(findings.count('items_skills_mixed_width_text'), 2)
+        _, failures, _ = check_md_remnants.evaluate(findings)
+        self.assertEqual({failure['metric'] for failure in failures},
+                         set(check_md_remnants.ASSET_SERIAL_PATTERNS)
+                         | {'items_skills_mixed_width_text'})
+
     @staticmethod
     def _injected_cast():
         actor = {'actor': '注入角色', 'position': [1, 2, 3], 'facing': 255}

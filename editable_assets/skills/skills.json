@@ -4,7 +4,7 @@
   {
    "id": 1,
    "name": "铜仙计",
-   "description": "恢复我方一人HＰ",
+   "description": "恢复我方一人HP",
    "category": "field_heal",
    "mp_cost": 5,
    "all_targets": false,
@@ -15,7 +15,7 @@
   {
    "id": 2,
    "name": "银仙计",
-   "description": "恢复我方一人HＰ",
+   "description": "恢复我方一人HP",
    "category": "field_heal",
    "mp_cost": 10,
    "all_targets": false,
@@ -26,7 +26,7 @@
   {
    "id": 3,
    "name": "金仙计",
-   "description": "恢复我方一人HＰ",
+   "description": "恢复我方一人HP",
    "category": "field_heal",
    "mp_cost": 19,
    "all_targets": false,
@@ -37,7 +37,7 @@
   {
    "id": 4,
    "name": "诸复计",
-   "description": "恢复我方全体HＰ",
+   "description": "恢复我方全体HP",
    "category": "field_heal",
    "mp_cost": 29,
    "all_targets": true,
@@ -48,7 +48,7 @@
   {
    "id": 5,
    "name": "华佗计",
-   "description": "恢复我方全体HＰ",
+   "description": "恢复我方全体HP",
    "category": "field_heal",
    "mp_cost": 36,
    "all_targets": true,
@@ -124,7 +124,7 @@
   {
    "id": 12,
    "name": "尸还计",
-   "description": "复活，HＰ少许回复",
+   "description": "复活，HP少许回复",
    "category": "support",
    "mp_cost": 25,
    "all_targets": false,
@@ -134,7 +134,7 @@
   {
    "id": 13,
    "name": "回生计",
-   "description": "复活，HＰ全数回复",
+   "description": "复活，HP全数回复",
    "category": "support",
    "mp_cost": 45,
    "all_targets": false,
@@ -145,7 +145,7 @@
   {
    "id": 14,
    "name": "夺魂计",
-   "description": "吸取敌方HＰ",
+   "description": "吸取敌方HP",
    "category": "support",
    "mp_cost": 25,
    "all_targets": false,
@@ -155,7 +155,7 @@
   {
    "id": 15,
    "name": "夺气计",
-   "description": "吸取敌方MＰ",
+   "description": "吸取敌方MP",
    "category": "support",
    "mp_cost": 1,
    "all_targets": false,

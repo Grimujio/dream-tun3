@@ -4,7 +4,7 @@
   {
    "id": 1,
    "name": "铜仙丹",
-   "description": "HＰ恢复５0",
+   "description": "HP恢复50",
    "type": "medicine",
    "price": 15,
    "sell_price": 7,
@@ -18,7 +18,7 @@
   {
    "id": 2,
    "name": "银仙丹",
-   "description": "HＰ恢复１00",
+   "description": "HP恢复100",
    "type": "medicine",
    "price": 250,
    "sell_price": 125,
@@ -32,7 +32,7 @@
   {
    "id": 3,
    "name": "金仙丹",
-   "description": "HＰ恢复300",
+   "description": "HP恢复300",
    "type": "medicine",
    "price": 700,
    "sell_price": 350,
@@ -46,7 +46,7 @@
   {
    "id": 4,
    "name": "九转丹",
-   "description": "HＰ恢复到MAＸ",
+   "description": "HP恢复到MAX",
    "type": "medicine",
    "price": 2000,
    "sell_price": 1000,
@@ -60,7 +60,7 @@
   {
    "id": 5,
    "name": "气还丹",
-   "description": "MＰ恢复40",
+   "description": "MP恢复40",
    "type": "medicine",
    "price": 500,
    "sell_price": 250,
@@ -74,7 +74,7 @@
   {
    "id": 6,
    "name": "天山灵芝",
-   "description": "MＰ恢复80",
+   "description": "MP恢复80",
    "type": "medicine",
    "price": 1300,
    "sell_price": 650,
@@ -88,7 +88,7 @@
   {
    "id": 7,
    "name": "赤蟾胆",
-   "description": "MＰ恢复１00",
+   "description": "MP恢复100",
    "type": "medicine",
    "price": 3200,
    "sell_price": 1600,
@@ -102,7 +102,7 @@
   {
    "id": 8,
    "name": "神农药引",
-   "description": "MＰ恢复到MAＸ",
+   "description": "MP恢复到MAX",
    "type": "medicine",
    "price": 5000,
    "sell_price": 2500,
@@ -116,7 +116,7 @@
   {
    "id": 9,
    "name": "华佗神丹",
-   "description": "HＰ、MＰ恢复１00",
+   "description": "HP、MP恢复100",
    "type": "medicine",
    "price": 1500,
    "sell_price": 750,
@@ -131,7 +131,7 @@
   {
    "id": 10,
    "name": "转生金丹",
-   "description": "HＰ、MＰ恢复300",
+   "description": "HP、MP恢复300",
    "type": "medicine",
    "price": 4000,
    "sell_price": 2000,
@@ -146,7 +146,7 @@
   {
    "id": 11,
    "name": "瑶池仙桃",
-   "description": "HＰ、MＰ恢复到MAＸ",
+   "description": "HP、MP恢复到MAX",
    "type": "medicine",
    "price": 25000,
    "sell_price": 12500,
@@ -173,7 +173,7 @@
   {
    "id": 13,
    "name": "凤凰羽",
-   "description": "复活、HＰ MAＸ",
+   "description": "复活、HP MAX",
    "type": "tool",
    "price": 3000,
    "sell_price": 1500,
@@ -185,7 +185,7 @@
   {
    "id": 14,
    "name": "不老神丹",
-   "description": "复活、HＰ、MＰMAＸ",
+   "description": "复活、HP、MPMAX",
    "type": "tool",
    "price": 40000,
    "sell_price": 20000,
@@ -441,7 +441,7 @@
   {
    "id": 47,
    "name": "血神果",
-   "description": "HＰ上限增加",
+   "description": "HP上限增加",
    "type": "medicine",
    "price": 2,
    "sell_price": 1,
@@ -453,7 +453,7 @@
   {
    "id": 48,
    "name": "聚魂丹",
-   "description": "MＰ上限增加",
+   "description": "MP上限增加",
    "type": "medicine",
    "price": 60,
    "sell_price": 30,
@@ -3709,7 +3709,7 @@
   {
    "id": 339,
    "name": "撼威神驹",
-   "description": "攻击力+１0",
+   "description": "攻击力+10",
    "type": "accessory",
    "price": 4000,
    "sell_price": 2000,
@@ -3739,7 +3739,7 @@
   {
    "id": 341,
    "name": "龟纹驹",
-   "description": "防御力+１0",
+   "description": "防御力+10",
    "type": "accessory",
    "price": 7500,
    "sell_price": 3750,

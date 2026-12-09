@@ -356,6 +356,23 @@ class Driver {
         report["startup_checkpoint_loaded"]=true;
     }
 
+    void checkpointBattle() {
+        advance(1);
+        require(app.session() && app.session()->freeToMove(), "Startup checkpoint did not restore field control");
+        for(unsigned i = 0; i < 3000 && !app.session()->battling(); ++i) {
+            if(app.session()->freeToMove())
+                step(tt::InputAction::North);
+            else
+                step(i % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+        }
+        require(app.session()->battling(), "Checkpoint did not trigger the Huang Zhong battle");
+        bool huangZhong = false;
+        for(const auto& unit : app.session()->battle().state.units)
+            if(!unit.ally && unit.enemyId == 80) huangZhong = true;
+        require(huangZhong, "Checkpoint battle is not the Huang Zhong encounter");
+        report["checkpoint_battle_triggered"] = true;
+    }
+
 public:
     Driver(const tt::fs::path& resourceRoot, const tt::fs::path& outputRoot, const tt::fs::path& load,
            const tt::fs::path& saveRoot)
@@ -373,6 +390,8 @@ public:
         else if(mode == L"gamepad")
             gamepad();
         else if(mode==L"load")checkpoint();
+        else if(mode == L"checkpoint-battle")
+            checkpointBattle();
         else throw std::runtime_error("Unknown application test");
         report["simulation_frames"]=frames;
         report["record_io_complete"]=true;

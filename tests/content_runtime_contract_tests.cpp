@@ -37,8 +37,9 @@ void walkSounds(const tt::Json& node, tt::AudioEngine& audio, unsigned& count) {
     if(node.is_object()) {
         for(const auto& item : node.items()) {
             if((item.key() == "sound" || item.key() == "impact_sound" || item.key() == "start_sound" ||
-                item.key() == "attack_sound") && item.value().is_number_integer()) {
-                audio.play(tt::PsgCommand{uint16_t(item.value().get<int>())});
+                item.key() == "attack_sound") &&
+               item.value().is_number_integer()) {
+                audio.play(tt::PsgCommand{ uint16_t(item.value().get<int>()) });
                 ++count;
             } else {
                 walkSounds(item.value(), audio, count);
@@ -97,7 +98,7 @@ int main(int argc, char** argv) {
             if(name.rfind("characters/", 0) == 0 && endsWith(name, "/battle.json")) {
                 const auto& battle = resources.json(name);
                 if(battle.contains("clips") && battle.at("clips").contains("attack_sound")) {
-                    audio.play(tt::PsgCommand{uint16_t(battle.at("clips").at("attack_sound").get<int>())});
+                    audio.play(tt::PsgCommand{ uint16_t(battle.at("clips").at("attack_sound").get<int>()) });
                     ++sounds;
                 }
             }
@@ -106,15 +107,15 @@ int main(int argc, char** argv) {
         const auto& events = resources.json("events.json");
         for(const auto& node : events.at("nodes").items()) {
             if(node.value().value("op", "") == "sound") {
-                audio.play(tt::PsgCommand{uint16_t(node.value().at("value").get<int>())});
+                audio.play(tt::PsgCommand{ uint16_t(node.value().at("value").get<int>()) });
                 ++sounds;
             }
         }
 
         auto mechanismScene = loadScene(resources, "2804_2811");
         tt::Campaign mechanisms(*content.storyCatalog());
-        for(const char* flag : { "进度·区域40事件113·步骤003", "进度·区域40事件130·步骤003",
-                                 "进度·区域40事件131·步骤003", "进度·区域40事件132·步骤003" })
+        for(const char* flag : { "进度·四机关迷宫-机关室一·音效", "进度·四机关迷宫-机关室二·音效",
+                                 "进度·四机关迷宫-机关室五·音效", "进度·四机关迷宫-机关室四·音效" })
             check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
         auto mechanismTriggers = tt::sceneTriggers(*catalog, 10244, 0x2811, mechanismScene.attributes.size());
         tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.attributes, mechanismTriggers);
@@ -123,7 +124,7 @@ int main(int argc, char** argv) {
 
         auto switchScene = loadScene(resources, "1601_1604");
         tt::Campaign switchOne(*content.storyCatalog());
-        check(switchOne.setMapFlag("进度·区域22事件113·步骤001", true), "Missing switch progress flag");
+        check(switchOne.setMapFlag("进度·左慈洞府-内府·音效·其二", true), "Missing switch progress flag");
         auto switchTriggers = tt::sceneTriggers(*catalog, 5633, 0x1604, switchScene.attributes.size());
         tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.attributes, switchTriggers);
         check(!walkable(switchScene, 12, 9) && walkable(switchScene, 15, 12),

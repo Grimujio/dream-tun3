@@ -6,16 +6,16 @@
     "血神果": 47
   },
   "battles": {
-    "battles_040": {
+    "战斗·公孙瓒": {
       "kind": 76
     },
-    "battles_041": {
+    "战斗·华雄": {
       "kind": 77
     },
-    "battles_042": {
+    "战斗·虎牢关吕布": {
       "kind": 78
     },
-    "battles_043": {
+    "战斗·董卓": {
       "kind": 79
     }
   },
@@ -60,7 +60,7 @@
       "flag": "进度·讨董·徐州已接"
     },
     "讨董·旧档已越过": {
-      "flag": "进度·区域03事件081·步骤016"
+      "flag": "进度·徐州-主街·曹操剧情·其二"
     },
     "讨董·战后": {
       "any": [
@@ -1521,7 +1521,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "npc": "NPC08"
+                "npc": "姜维立绘"
               },
               "at": [
                 352,
@@ -1800,7 +1800,7 @@
         {
           "name": "步骤006",
           "op": "battle",
-          "battle": "battles_040",
+          "battle": "战斗·公孙瓒",
           "party_source": "party",
           "victory": "步骤010",
           "defeat": "步骤030"
@@ -2367,7 +2367,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "npc": "NPC08"
+                "npc": "姜维立绘"
               },
               "at": [
                 288,
@@ -2473,7 +2473,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "npc": "NPC23"
+                "npc": "白袍文官立绘"
               },
               "at": [
                 320,
@@ -2615,7 +2615,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "npc": "NPC08"
+                "npc": "姜维立绘"
               },
               "at": [
                 288,
@@ -2851,7 +2851,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "npc": "NPC08"
+                "npc": "姜维立绘"
               },
               "at": [
                 288,
@@ -4039,7 +4039,7 @@
         {
           "name": "步骤018",
           "op": "battle",
-          "battle": "battles_041",
+          "battle": "战斗·华雄",
           "party_source": "party",
           "victory": "步骤020",
           "defeat": "步骤030"
@@ -4477,7 +4477,7 @@
             {
               "actor": "同伴5",
               "reference": {
-                "npc": "NPC26"
+                "npc": "角盔武将立绘"
               },
               "at": [
                 160,
@@ -4680,7 +4680,7 @@
         {
           "name": "步骤030",
           "op": "battle",
-          "battle": "battles_042",
+          "battle": "战斗·虎牢关吕布",
           "party_source": "party",
           "victory": "步骤031",
           "defeat": "步骤040"
@@ -4914,7 +4914,7 @@
             {
               "actor": "同伴7",
               "reference": {
-                "npc": "NPC23"
+                "npc": "白袍文官立绘"
               },
               "at": [
                 224,
@@ -5034,7 +5034,7 @@
         {
           "name": "步骤017",
           "op": "battle",
-          "battle": "battles_043",
+          "battle": "战斗·董卓",
           "party_source": "party",
           "victory": "步骤020",
           "defeat": "步骤080"
@@ -5064,7 +5064,7 @@
             {
               "actor": "同伴6",
               "reference": {
-                "npc": "NPC26"
+                "npc": "角盔武将立绘"
               },
               "at": [
                 160,

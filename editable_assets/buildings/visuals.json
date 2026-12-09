@@ -66,7 +66,7 @@
         }
       }
     },
-    "mainline.presentation.0.28.49": {
+    "表现物件·大地图·28_49": {
       "parts": {
         "object_73": {
           "render_mode": "scenery_frame",
@@ -81,7 +81,7 @@
         }
       }
     },
-    "mainline.presentation.0.51.47": {
+    "表现物件·大地图·51_47": {
       "parts": {
         "object_74": {
           "render_mode": "scenery_frame",
@@ -96,7 +96,7 @@
         }
       }
     },
-    "mainline.presentation.256.3.3": {
+    "表现物件·楼桑村-主街·3_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -105,7 +105,7 @@
         }
       }
     },
-    "mainline.presentation.256.4.15": {
+    "表现物件·楼桑村-主街·4_15": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -114,7 +114,7 @@
         }
       }
     },
-    "mainline.presentation.256.6.9": {
+    "表现物件·楼桑村-主街·6_9": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -123,7 +123,7 @@
         }
       }
     },
-    "mainline.presentation.256.14.8": {
+    "表现物件·楼桑村-主街·14_8": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -132,7 +132,7 @@
         }
       }
     },
-    "mainline.presentation.256.16.3": {
+    "表现物件·楼桑村-主街·16_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -141,7 +141,7 @@
         }
       }
     },
-    "mainline.presentation.256.19.14": {
+    "表现物件·楼桑村-主街·19_14": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -150,7 +150,7 @@
         }
       }
     },
-    "mainline.presentation.768.3.8": {
+    "表现物件·徐州-主街·3_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -159,7 +159,7 @@
         }
       }
     },
-    "mainline.presentation.768.3.19": {
+    "表现物件·徐州-主街·3_19": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -168,7 +168,7 @@
         }
       }
     },
-    "mainline.presentation.768.5.13": {
+    "表现物件·徐州-主街·5_13": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -177,7 +177,7 @@
         }
       }
     },
-    "mainline.presentation.768.12.7": {
+    "表现物件·徐州-主街·12_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -186,7 +186,7 @@
         }
       }
     },
-    "mainline.presentation.768.12.18": {
+    "表现物件·徐州-主街·12_18": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -195,7 +195,7 @@
         }
       }
     },
-    "mainline.presentation.1280.4.13": {
+    "表现物件·荆州-主街·4_13": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -204,7 +204,7 @@
         }
       }
     },
-    "mainline.presentation.1280.5.7": {
+    "表现物件·荆州-主街·5_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -213,7 +213,7 @@
         }
       }
     },
-    "mainline.presentation.1280.12.10": {
+    "表现物件·荆州-主街·12_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -222,7 +222,7 @@
         }
       }
     },
-    "mainline.presentation.1280.18.14": {
+    "表现物件·荆州-主街·18_14": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -231,7 +231,7 @@
         }
       }
     },
-    "mainline.presentation.1280.19.8": {
+    "表现物件·荆州-主街·19_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -240,7 +240,7 @@
         }
       }
     },
-    "mainline.presentation.1536.3.4": {
+    "表现物件·冀州-主街·3_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -249,7 +249,7 @@
         }
       }
     },
-    "mainline.presentation.1536.3.10": {
+    "表现物件·冀州-主街·3_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -258,7 +258,7 @@
         }
       }
     },
-    "mainline.presentation.1536.11.7": {
+    "表现物件·冀州-主街·11_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -267,7 +267,7 @@
         }
       }
     },
-    "mainline.presentation.1536.19.8": {
+    "表现物件·冀州-主街·19_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -276,7 +276,7 @@
         }
       }
     },
-    "mainline.presentation.1536.27.4": {
+    "表现物件·冀州-主街·27_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -285,7 +285,7 @@
         }
       }
     },
-    "mainline.presentation.1536.28.10": {
+    "表现物件·冀州-主街·28_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -294,7 +294,7 @@
         }
       }
     },
-    "mainline.presentation.1792.5.6": {
+    "表现物件·曹袁交界-关隘一·5_6": {
       "parts": {
         "object_98": {
           "render_mode": "scenery_frame",
@@ -320,7 +320,7 @@
         }
       }
     },
-    "mainline.presentation.1799.4.5": {
+    "表现物件·曹袁交界-关隘六·4_5": {
       "parts": {
         "object_58": {
           "render_mode": "scenery_frame",
@@ -335,7 +335,7 @@
         }
       }
     },
-    "mainline.presentation.2048.5.3": {
+    "表现物件·夷陵村-主街·5_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -344,7 +344,7 @@
         }
       }
     },
-    "mainline.presentation.2048.7.10": {
+    "表现物件·夷陵村-主街·7_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -353,7 +353,7 @@
         }
       }
     },
-    "mainline.presentation.2048.13.5": {
+    "表现物件·夷陵村-主街·13_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -362,7 +362,7 @@
         }
       }
     },
-    "mainline.presentation.2048.19.3": {
+    "表现物件·夷陵村-主街·19_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -371,7 +371,7 @@
         }
       }
     },
-    "mainline.presentation.2048.19.10": {
+    "表现物件·夷陵村-主街·19_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -380,7 +380,7 @@
         }
       }
     },
-    "mainline.presentation.2308.7.4": {
+    "表现物件·困龙谷-谷底·7_4": {
       "parts": {
         "object_57": {
           "render_mode": "scenery_frame",
@@ -395,7 +395,7 @@
         }
       }
     },
-    "mainline.presentation.2560.4.5": {
+    "表现物件·隆中村-村口·4_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -404,7 +404,7 @@
         }
       }
     },
-    "mainline.presentation.2560.6.10": {
+    "表现物件·隆中村-村口·6_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -413,7 +413,7 @@
         }
       }
     },
-    "mainline.presentation.2816.3.7": {
+    "表现物件·新野-主街·3_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -422,7 +422,7 @@
         }
       }
     },
-    "mainline.presentation.2816.5.16": {
+    "表现物件·新野-主街·5_16": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -431,7 +431,7 @@
         }
       }
     },
-    "mainline.presentation.2816.7.11": {
+    "表现物件·新野-主街·7_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -440,7 +440,7 @@
         }
       }
     },
-    "mainline.presentation.2816.16.9": {
+    "表现物件·新野-主街·16_9": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -449,7 +449,7 @@
         }
       }
     },
-    "mainline.presentation.2816.16.15": {
+    "表现物件·新野-主街·16_15": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -458,7 +458,7 @@
         }
       }
     },
-    "mainline.presentation.3072.3.10": {
+    "表现物件·居阳村-主街·3_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -467,7 +467,7 @@
         }
       }
     },
-    "mainline.presentation.3072.5.4": {
+    "表现物件·居阳村-主街·5_4": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -476,7 +476,7 @@
         }
       }
     },
-    "mainline.presentation.3072.6.15": {
+    "表现物件·居阳村-主街·6_15": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -485,7 +485,7 @@
         }
       }
     },
-    "mainline.presentation.3072.12.6": {
+    "表现物件·居阳村-主街·12_6": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -494,7 +494,7 @@
         }
       }
     },
-    "mainline.presentation.3072.12.13": {
+    "表现物件·居阳村-主街·12_13": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -503,7 +503,7 @@
         }
       }
     },
-    "mainline.presentation.3584.6.25": {
+    "表现物件·荆州大殿-大殿·6_25": {
       "parts": {
         "object_59": {
           "render_mode": "scenery_frame",
@@ -518,7 +518,7 @@
         }
       }
     },
-    "mainline.presentation.3584.12.11": {
+    "表现物件·荆州大殿-大殿·12_11": {
       "parts": {
         "object_60": {
           "render_mode": "scenery_frame",
@@ -533,7 +533,7 @@
         }
       }
     },
-    "mainline.presentation.3584.26.22": {
+    "表现物件·荆州大殿-大殿·26_22": {
       "parts": {
         "object_61": {
           "render_mode": "scenery_frame",
@@ -548,7 +548,7 @@
         }
       }
     },
-    "mainline.presentation.3584.42.11": {
+    "表现物件·荆州大殿-大殿·42_11": {
       "parts": {
         "object_60": {
           "render_mode": "scenery_frame",
@@ -563,7 +563,7 @@
         }
       }
     },
-    "mainline.presentation.3584.49.25": {
+    "表现物件·荆州大殿-大殿·49_25": {
       "parts": {
         "object_59": {
           "render_mode": "scenery_frame",
@@ -578,7 +578,7 @@
         }
       }
     },
-    "mainline.presentation.3844.4.4": {
+    "表现物件·迷幻穴-风姬祭坛·4_4": {
       "parts": {
         "object_62": {
           "render_mode": "scenery_frame",
@@ -593,7 +593,7 @@
         }
       }
     },
-    "mainline.presentation.4608.3.7": {
+    "表现物件·柴桑-主街·3_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -602,7 +602,7 @@
         }
       }
     },
-    "mainline.presentation.4608.4.14": {
+    "表现物件·柴桑-主街·4_14": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -611,7 +611,7 @@
         }
       }
     },
-    "mainline.presentation.4608.12.8": {
+    "表现物件·柴桑-主街·12_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -620,7 +620,7 @@
         }
       }
     },
-    "mainline.presentation.4608.12.15": {
+    "表现物件·柴桑-主街·12_15": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -629,7 +629,7 @@
         }
       }
     },
-    "mainline.presentation.4608.19.13": {
+    "表现物件·柴桑-主街·19_13": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -638,7 +638,7 @@
         }
       }
     },
-    "mainline.presentation.4608.20.6": {
+    "表现物件·柴桑-主街·20_6": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -647,7 +647,7 @@
         }
       }
     },
-    "mainline.presentation.4864.4.4": {
+    "表现物件·长沙-主街·4_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -656,7 +656,7 @@
         }
       }
     },
-    "mainline.presentation.4864.6.10": {
+    "表现物件·长沙-主街·6_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -665,7 +665,7 @@
         }
       }
     },
-    "mainline.presentation.4864.13.8": {
+    "表现物件·长沙-主街·13_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -674,7 +674,7 @@
         }
       }
     },
-    "mainline.presentation.4864.18.5": {
+    "表现物件·长沙-主街·18_5": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -683,7 +683,7 @@
         }
       }
     },
-    "mainline.presentation.4864.19.10": {
+    "表现物件·长沙-主街·19_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -692,7 +692,7 @@
         }
       }
     },
-    "mainline.presentation.5120.4.10": {
+    "表现物件·襄阳-主街·4_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -701,7 +701,7 @@
         }
       }
     },
-    "mainline.presentation.5120.5.5": {
+    "表现物件·襄阳-主街·5_5": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -710,7 +710,7 @@
         }
       }
     },
-    "mainline.presentation.5120.10.9": {
+    "表现物件·襄阳-主街·10_9": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -719,7 +719,7 @@
         }
       }
     },
-    "mainline.presentation.5120.11.4": {
+    "表现物件·襄阳-主街·11_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -728,7 +728,7 @@
         }
       }
     },
-    "mainline.presentation.5632.14.6": {
+    "表现物件·左慈洞府-洞府·14_6": {
       "parts": {
         "object_67": {
           "render_mode": "scenery_frame",
@@ -743,7 +743,7 @@
         }
       }
     },
-    "mainline.presentation.5633.3.15": {
+    "表现物件·左慈洞府-内府·3_15": {
       "parts": {
         "object_67": {
           "render_mode": "scenery_frame",
@@ -758,7 +758,7 @@
         }
       }
     },
-    "mainline.presentation.5633.7.22": {
+    "表现物件·左慈洞府-内府·7_22": {
       "parts": {
         "object_68": {
           "render_mode": "scenery_frame",
@@ -773,7 +773,7 @@
         }
       }
     },
-    "mainline.presentation.5633.12.9": {
+    "表现物件·左慈洞府-内府·12_9": {
       "parts": {
         "object_71": {
           "render_mode": "scenery_frame",
@@ -788,7 +788,7 @@
         }
       }
     },
-    "mainline.presentation.5633.15.12": {
+    "表现物件·左慈洞府-内府·15_12": {
       "parts": {
         "object_71": {
           "render_mode": "scenery_frame",
@@ -803,7 +803,7 @@
         }
       }
     },
-    "mainline.presentation.5633.19.2": {
+    "表现物件·左慈洞府-内府·19_2": {
       "parts": {
         "object_72": {
           "render_mode": "scenery_frame",
@@ -818,7 +818,7 @@
         }
       }
     },
-    "mainline.presentation.5633.24.9": {
+    "表现物件·左慈洞府-内府·24_9": {
       "parts": {
         "object_71": {
           "render_mode": "scenery_frame",
@@ -833,7 +833,7 @@
         }
       }
     },
-    "mainline.presentation.5633.27.12": {
+    "表现物件·左慈洞府-内府·27_12": {
       "parts": {
         "object_71": {
           "render_mode": "scenery_frame",
@@ -848,7 +848,7 @@
         }
       }
     },
-    "mainline.presentation.5633.28.2": {
+    "表现物件·左慈洞府-内府·28_2": {
       "parts": {
         "object_72": {
           "render_mode": "scenery_frame",
@@ -863,7 +863,7 @@
         }
       }
     },
-    "mainline.presentation.5635.27.16": {
+    "表现物件·左慈洞府-石门·27_16": {
       "parts": {
         "object_68": {
           "render_mode": "scenery_frame",
@@ -878,7 +878,7 @@
         }
       }
     },
-    "mainline.presentation.5891.5.5": {
+    "表现物件·夷陵洞窟-洞窟四·5_5": {
       "parts": {
         "object_57": {
           "render_mode": "scenery_frame",
@@ -893,7 +893,7 @@
         }
       }
     },
-    "mainline.presentation.6146.3.5": {
+    "表现物件·汉中关-关道三·3_5": {
       "parts": {
         "object_75": {
           "render_mode": "scenery_frame",
@@ -908,7 +908,7 @@
         }
       }
     },
-    "mainline.presentation.6400.6.5": {
+    "表现物件·绵竹关-关下村·6_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -917,7 +917,7 @@
         }
       }
     },
-    "mainline.presentation.6400.13.3": {
+    "表现物件·绵竹关-关下村·13_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -926,7 +926,7 @@
         }
       }
     },
-    "mainline.presentation.6400.19.4": {
+    "表现物件·绵竹关-关下村·19_4": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -935,7 +935,7 @@
         }
       }
     },
-    "mainline.presentation.6400.26.5": {
+    "表现物件·绵竹关-关下村·26_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -944,7 +944,7 @@
         }
       }
     },
-    "mainline.presentation.6656.3.18": {
+    "表现物件·涪水-主街·3_18": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -953,7 +953,7 @@
         }
       }
     },
-    "mainline.presentation.6656.4.13": {
+    "表现物件·涪水-主街·4_13": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -962,7 +962,7 @@
         }
       }
     },
-    "mainline.presentation.6656.8.7": {
+    "表现物件·涪水-主街·8_7": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -971,7 +971,7 @@
         }
       }
     },
-    "mainline.presentation.6656.10.19": {
+    "表现物件·涪水-主街·10_19": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -980,7 +980,7 @@
         }
       }
     },
-    "mainline.presentation.6656.12.14": {
+    "表现物件·涪水-主街·12_14": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -989,7 +989,7 @@
         }
       }
     },
-    "mainline.presentation.6912.3.4": {
+    "表现物件·汉中-主街·3_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -998,7 +998,7 @@
         }
       }
     },
-    "mainline.presentation.6912.4.11": {
+    "表现物件·汉中-主街·4_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1007,7 +1007,7 @@
         }
       }
     },
-    "mainline.presentation.6912.10.15": {
+    "表现物件·汉中-主街·10_15": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1016,7 +1016,7 @@
         }
       }
     },
-    "mainline.presentation.6912.11.8": {
+    "表现物件·汉中-主街·11_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1025,7 +1025,7 @@
         }
       }
     },
-    "mainline.presentation.6912.18.14": {
+    "表现物件·汉中-主街·18_14": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1034,7 +1034,7 @@
         }
       }
     },
-    "mainline.presentation.6912.19.4": {
+    "表现物件·汉中-主街·19_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1043,7 +1043,7 @@
         }
       }
     },
-    "mainline.presentation.6913.7.2": {
+    "表现物件·汉中-华佗医馆·7_2": {
       "parts": {
         "object_85": {
           "render_mode": "scenery_frame",
@@ -1058,7 +1058,7 @@
         }
       }
     },
-    "mainline.presentation.7168.3.9": {
+    "表现物件·继安村-村落·3_9": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1067,7 +1067,7 @@
         }
       }
     },
-    "mainline.presentation.7168.5.3": {
+    "表现物件·继安村-村落·5_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1076,7 +1076,7 @@
         }
       }
     },
-    "mainline.presentation.7168.10.10": {
+    "表现物件·继安村-村落·10_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1085,7 +1085,7 @@
         }
       }
     },
-    "mainline.presentation.7168.12.5": {
+    "表现物件·继安村-村落·12_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1094,7 +1094,7 @@
         }
       }
     },
-    "mainline.presentation.7425.4.4": {
+    "表现物件·马腾墓-墓道二·4_4": {
       "parts": {
         "object_86": {
           "render_mode": "scenery_frame",
@@ -1109,7 +1109,7 @@
         }
       }
     },
-    "mainline.presentation.7939.4.3": {
+    "表现物件·梦幻花谷-谷道四·4_3": {
       "parts": {
         "object_87": {
           "render_mode": "scenery_frame",
@@ -1124,7 +1124,7 @@
         }
       }
     },
-    "mainline.presentation.8194.4.2": {
+    "表现物件·意识世界-境界3·4_2": {
       "parts": {
         "object_88": {
           "render_mode": "scenery_frame",
@@ -1139,7 +1139,7 @@
         }
       }
     },
-    "mainline.presentation.8456.5.2": {
+    "表现物件·天水山道-山道9·5_2": {
       "parts": {
         "object_88": {
           "render_mode": "scenery_frame",
@@ -1154,7 +1154,7 @@
         }
       }
     },
-    "mainline.presentation.8960.3.14": {
+    "表现物件·天水-主街·3_14": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1163,7 +1163,7 @@
         }
       }
     },
-    "mainline.presentation.8960.4.20": {
+    "表现物件·天水-主街·4_20": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1172,7 +1172,7 @@
         }
       }
     },
-    "mainline.presentation.8960.8.8": {
+    "表现物件·天水-主街·8_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1181,7 +1181,7 @@
         }
       }
     },
-    "mainline.presentation.8960.12.13": {
+    "表现物件·天水-主街·12_13": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1190,7 +1190,7 @@
         }
       }
     },
-    "mainline.presentation.8960.12.20": {
+    "表现物件·天水-主街·12_20": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1199,7 +1199,7 @@
         }
       }
     },
-    "mainline.presentation.9216.3.11": {
+    "表现物件·安定-主街·3_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1208,7 +1208,7 @@
         }
       }
     },
-    "mainline.presentation.9216.7.4": {
+    "表现物件·安定-主街·7_4": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1217,7 +1217,7 @@
         }
       }
     },
-    "mainline.presentation.9216.10.10": {
+    "表现物件·安定-主街·10_10": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1226,7 +1226,7 @@
         }
       }
     },
-    "mainline.presentation.9216.18.5": {
+    "表现物件·安定-主街·18_5": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1235,7 +1235,7 @@
         }
       }
     },
-    "mainline.presentation.9216.20.11": {
+    "表现物件·安定-主街·20_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1244,7 +1244,7 @@
         }
       }
     },
-    "mainline.presentation.9472.3.10": {
+    "表现物件·街亭-村落·3_10": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1253,7 +1253,7 @@
         }
       }
     },
-    "mainline.presentation.9472.6.5": {
+    "表现物件·街亭-村落·6_5": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1262,7 +1262,7 @@
         }
       }
     },
-    "mainline.presentation.9472.11.9": {
+    "表现物件·街亭-村落·11_9": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1271,7 +1271,7 @@
         }
       }
     },
-    "mainline.presentation.9472.12.3": {
+    "表现物件·街亭-村落·12_3": {
       "parts": {
         "overlay_exit": {
           "render_mode": "overlay",
@@ -1280,7 +1280,7 @@
         }
       }
     },
-    "mainline.presentation.9728.3.5": {
+    "表现物件·长安-主街·3_5": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1289,7 +1289,7 @@
         }
       }
     },
-    "mainline.presentation.9728.3.11": {
+    "表现物件·长安-主街·3_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1298,7 +1298,7 @@
         }
       }
     },
-    "mainline.presentation.9728.11.8": {
+    "表现物件·长安-主街·11_8": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1307,7 +1307,7 @@
         }
       }
     },
-    "mainline.presentation.9728.20.5": {
+    "表现物件·长安-主街·20_5": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1316,7 +1316,7 @@
         }
       }
     },
-    "mainline.presentation.9728.20.11": {
+    "表现物件·长安-主街·20_11": {
       "parts": {
         "overlay_door": {
           "render_mode": "overlay",
@@ -1325,7 +1325,7 @@
         }
       }
     },
-    "mainline.presentation.10241.6.8": {
+    "表现物件·四机关迷宫-机关室一·6_8": {
       "parts": {
         "object_89": {
           "render_mode": "scenery_frame",
@@ -1340,7 +1340,7 @@
         }
       }
     },
-    "mainline.presentation.10242.6.3": {
+    "表现物件·四机关迷宫-机关室二·6_3": {
       "parts": {
         "object_89": {
           "render_mode": "scenery_frame",
@@ -1355,7 +1355,7 @@
         }
       }
     },
-    "mainline.presentation.10243.4.3": {
+    "表现物件·四机关迷宫-机关室三·4_3": {
       "parts": {
         "object_91": {
           "render_mode": "scenery_frame",
@@ -1370,7 +1370,7 @@
         }
       }
     },
-    "mainline.presentation.10243.4.4": {
+    "表现物件·四机关迷宫-机关室三·4_4": {
       "parts": {
         "object_92": {
           "render_mode": "scenery_frame",
@@ -1385,7 +1385,7 @@
         }
       }
     },
-    "mainline.presentation.10244.4.4": {
+    "表现物件·四机关迷宫-中枢·4_4": {
       "parts": {
         "object_90": {
           "render_mode": "scenery_frame",
@@ -1400,7 +1400,7 @@
         }
       }
     },
-    "mainline.presentation.10244.4.5": {
+    "表现物件·四机关迷宫-中枢·4_5": {
       "parts": {
         "object_90": {
           "render_mode": "scenery_frame",
@@ -1415,7 +1415,7 @@
         }
       }
     },
-    "mainline.presentation.10244.4.6": {
+    "表现物件·四机关迷宫-中枢·4_6": {
       "parts": {
         "object_90": {
           "render_mode": "scenery_frame",
@@ -1430,7 +1430,7 @@
         }
       }
     },
-    "mainline.presentation.10244.4.7": {
+    "表现物件·四机关迷宫-中枢·4_7": {
       "parts": {
         "object_90": {
           "render_mode": "scenery_frame",
@@ -1445,7 +1445,7 @@
         }
       }
     },
-    "mainline.presentation.10245.6.7": {
+    "表现物件·四机关迷宫-机关室四·6_7": {
       "parts": {
         "object_89": {
           "render_mode": "scenery_frame",
@@ -1460,7 +1460,7 @@
         }
       }
     },
-    "mainline.presentation.10248.6.7": {
+    "表现物件·四机关迷宫-机关室五·6_7": {
       "parts": {
         "object_89": {
           "render_mode": "scenery_frame",

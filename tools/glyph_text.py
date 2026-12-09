@@ -6,7 +6,8 @@ NARRATION_SCHEMA = 1
 NARRATION_COLUMNS = 16
 NARRATION_CELLS = 144
 INTERFACE_TEXT = (('menu', 'labels'), ('shop', 'labels'), ('battle', 'party_names'), ('battle', 'enemy_names'))
-INTERFACE_TEXT_LISTS = (('key_names',), ('skill_names',), ('prompts',), ('treasure', 'party_names'))
+INTERFACE_TEXT_LISTS = (('key_names',), ('cash_names',), ('skill_names',), ('prompts',),
+                        ('treasure', 'party_names'))
 
 
 def glyph_cells(text, glyphs, location):
@@ -34,6 +35,10 @@ def compile_interface_text(document, glyphs):
         location = 'interface.json/' + '/'.join(path)
         node = resolve(document, path)
         node[path[-1]] = [glyph_cells(row, glyphs, f'{location}/{index}') for index, row in enumerate(node[path[-1]])]
+    # The runtime keeps one cash-then-skill table; the authored source keeps the
+    # currency labels separate from the skill names.
+    cash = document.pop('cash_names')
+    document['skill_names'] = cash + document['skill_names']
     return document
 
 
