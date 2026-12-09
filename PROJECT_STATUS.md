@@ -1,15 +1,7 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON。
-- **本轮目标**：在内容加载期把 `original_interface.json` 的战斗、菜单、商店模板解码为强类型布局；渲染层只消费预解码数据；商店模型移除 `Json labels` 与固定 8 人上限。
-- **锁定白名单**：`include/tt/content/interface_assets.hpp`、`src/content/interface_assets.cpp`、`include/tt/ui/shop_model.hpp`、`src/ui/shop_model.cpp`、`src/render/interface_*.hpp`、`src/render/interface_*.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **本轮预期改动**：
-  - 定义 `BattleInterfaceLayout`、`MenuInterfaceLayout`、`ShopInterfaceLayout` 等 POD/紧凑结构并在加载期完成校验解码。
-  - 移除 `src/render/` 渲染热路径中的 `Json` 读取、数组拷贝与逐帧修改。
-  - 商店标签改为 `ShopLabels` 强类型，商店角色容器改为 `std::vector` 支持 9 人以上。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|battle_session_domain|economy_integration|win32_presentation|windows_smoke" --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-- **当前进度**：已占坑，待执行。
+- **状态**：`[DONE]` `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON。
+- **完成内容**：`original_interface.json` 的战斗、菜单、商店、战术、宝物与角色模板已在加载期解码为强类型布局；界面渲染器不再逐帧读取或修改 `Json`；商店标签改为 `ShopLabels`，角色列表改为 `std::vector` 并验证 9 名武将。
+- **验证范围**：CMake 全量构建通过；全量 CTest `26/26` 通过；`tools/check_md_remnants.py` 全部指标通过；`python tools/check_format.py --base HEAD` 通过。
+- **候选包**：`build/release-check/candidate/` 已刷新至 `f2c34f1cccc7ebe5cbc34c3a354202dec63b4087`，保留目录内既有附加文件。
 - **阻断项**：无。

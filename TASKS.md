@@ -193,7 +193,7 @@
 
 ## Batch 3：热路径去 JSON、RNG/数值现代化与拆上帝对象
 
-### - [ ] `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON
+### - [x] `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON
 - **目标**：消除 `src/render/interface_battle_view.cpp` 每帧拷贝并修改 4 个 JSON 数组的严重性能/架构违规，以及 `src/render/` 渲染热路径中的所有 `Json` 访问。
 - **具体执行步骤**：
   1. 在 `include/tt/content/interface_assets.hpp` / `src/content/interface_assets.cpp` 中，将 `original_interface.json` 的 `battle` / `menu` / `shop` 模板在加载期一次性解码为定长/紧凑 `std::vector<uint16_t>` 与 POD 结构体（如 `BattleInterfaceLayout`、`ShopInterfaceLayout`）。
