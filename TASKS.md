@@ -33,7 +33,9 @@
 
 ## 热修
 
-### - [ ] `FIX-06` 修复剧本同伴导致的 `walk_leader` 重复目标
+### - [x] `FIX-06` 修复剧本同伴导致的 `walk_leader` 重复目标
+- **完成摘要**：`WorldSession::walkingParty()` 恢复单一语义——只有场景中存在剧本领队角色时，剧本领队及其 `followsParty` 同伴才代替队伍行走；否则只返回真实队伍实例，剧本同伴保持原位，不再被混入真实队伍列表。新增 `stagedFollowerDoesNotJoinPartyWalk` 事件域回归测试，覆盖“仅有剧本同伴、没有剧本领队”的走路路径，并验证剧本同伴不随队伍移动。真实 `区域21事件006` 探针已从步骤007走到步骤013对话节点，原 `Movement has more targets than scene instances` 不再出现。
+- **验证**：MinGW 全量构建通过；定向 `event_domain`、`mainline_opening_route`、`scene_motion` 通过；全量 CTest 26/26 通过（171.41 秒）；`check_rule_dependencies.py` 通过；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD~1` 通过。
 - **问题**：`区域21事件006` 在场景中仅有剧本同伴 `同伴6`、没有剧本领队时执行 `walk_leader`，`WorldSession::walkingParty()` 先收集剧本同伴，再回退真实队伍并以 `cast.front()` 去重，导致领队实例被加入两次，`SceneMotion::begin` 抛出 `Movement has more targets than scene instances`。
 - **方案**：恢复重构前的单一语义：只有场景中存在剧本领队角色时，才用剧本领队及其 `followsParty` 同伴代替队伍；否则只返回真实队伍实例，忽略剧本同伴。新增事件域回归测试，验证剧本同伴不会随队伍走动。
 - **改动白名单**：`src/world/actors.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
