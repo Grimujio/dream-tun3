@@ -126,8 +126,7 @@ def document_declarations(source):
         doc=read_json(safe(source,'json/'+name))
         if name=='interface.json':
             from palette import pack_fields
-            from window_coordinates import normalize_interface
-            pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);normalize_interface(doc)
+            pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs)
             # Tactics scroll/name-slot tables were not consumed by the runtime and
             # are kept only in the editable source; the published interface owns
             # the icons and action cells that are actually rendered.
@@ -151,8 +150,7 @@ def document_declarations(source):
             for effect in doc['skill_effects'].values():
                 for row in effect.get('panel_fonts',[]):row[0]=character(row[0],name+'/panel_fonts')
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
-            from window_coordinates import normalize_battle_art
-            normalize_battle_art(doc);doc['schema']=6
+            doc['schema']=6
         elif name=='field.json':
             validate_field(doc, catalog)
         elif name=='decorations.json':

@@ -85,7 +85,10 @@ def validate_scene_objects(definitions, map_regions=None, catalog=None):
     if not isinstance(commands,list):raise ValueError('Invalid screen overlay commands')
     for row in commands:
         if not isinstance(row,list) or len(row)!=3:raise ValueError('Invalid screen overlay command')
-        for value in row:number(value,65535)
+        # Screen overlay commands use viewport pixels; sprites may start off-screen.
+        for value in row[:2]:
+            if type(value) is not int or not -512<=value<=512:raise ValueError('Invalid screen overlay coordinate')
+        number(row[2],65535)
     return names
 
 
