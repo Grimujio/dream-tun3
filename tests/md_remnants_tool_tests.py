@@ -145,6 +145,19 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertNotIn('render_battle_json', outside)
         self.assertEqual(check_md_remnants.BASELINES['render_battle_json'], 0)
 
+    def test_world_ui_scene_json_is_zero_outside_the_codecs(self):
+        for relative in ('src/world/actors.cpp', 'src/world/input.cpp', 'src/ui/shop_model.cpp',
+                         'src/scene/motion.cpp', 'include/tt/world/terrain.hpp'):
+            metrics = set(check_md_remnants._source_line_metrics(relative, 'const Json& value;'))
+            self.assertIn('runtime_world_ui_json', metrics, relative)
+        for relative in ('src/world/save.cpp', 'src/world/observe.cpp', 'src/scene/actor_codec.cpp',
+                         'include/tt/world/session.hpp'):
+            metrics = set(check_md_remnants._source_line_metrics(relative, 'const Json& value;'))
+            self.assertNotIn('runtime_world_ui_json', metrics, relative)
+        outside = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp', 'const Json& value;'))
+        self.assertNotIn('runtime_world_ui_json', outside)
+        self.assertEqual(check_md_remnants.BASELINES['runtime_world_ui_json'], 0)
+
     def test_terrain_byte_comparisons_are_scoped_to_the_map_runtime(self):
         for expression in ('attributes[cell] = 0x50;', 'if(value <= 79) return;', 'if(value == 80) return;',
                            'if(target.number != 0) erase();'):

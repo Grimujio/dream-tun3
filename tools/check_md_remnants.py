@@ -88,6 +88,9 @@ BASELINES = {
     'items_skills_mixed_width_text': 0,
     # REF-05: battle rendering consumes the decoded catalog, never Json.
     'render_battle_json': 0,
+    # CLN-04: world/UI/scene runtime reads decoded state; Json only survives
+    # inside the save and observation codecs listed by RUNTIME_JSON_CODEC_FILES.
+    'runtime_world_ui_json': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
@@ -204,6 +207,42 @@ ASSET_SERIAL_PATTERNS = {
 MIXED_WIDTH_PATTERN = re.compile(r'[Ａ-Ｚａ-ｚ０-９]')
 RENDER_BATTLE_PREFIXES = ('src/render/battle_', 'include/tt/render/battle_')
 RENDER_BATTLE_PATTERN = re.compile(r'\bJson\b')
+# CLN-04 runtime boundary. Every file below is a serialization or observation
+# codec (encode/decode/snapshot/restore or campaign save); any other world, UI
+# or scene line mentioning Json reintroduces a runtime JSON dependency.
+RUNTIME_JSON_ROOTS = ('src/world/', 'src/ui/', 'src/scene/',
+                      'include/tt/world/', 'include/tt/ui/', 'include/tt/scene/')
+RUNTIME_JSON_CODEC_FILES = frozenset((
+    'include/tt/scene/actors.hpp',
+    'include/tt/scene/camera.hpp',
+    'include/tt/scene/flash.hpp',
+    'include/tt/scene/overlay.hpp',
+    'include/tt/scene/reaction.hpp',
+    'include/tt/ui/field_interaction.hpp',
+    'include/tt/world/building_system.hpp',
+    'include/tt/world/credits.hpp',
+    'include/tt/world/decorations.hpp',
+    'include/tt/world/field.hpp',
+    'include/tt/world/narration.hpp',
+    'include/tt/world/session.hpp',
+    'include/tt/world/wave.hpp',
+    'src/scene/actor_codec.cpp',
+    'src/scene/camera.cpp',
+    'src/scene/overlay.cpp',
+    'src/scene/reaction.cpp',
+    'src/ui/field_interaction.cpp',
+    'src/world/building_system.cpp',
+    'src/world/credits.cpp',
+    'src/world/decorations.cpp',
+    'src/world/field.cpp',
+    'src/world/narration.cpp',
+    'src/world/npcs.cpp',
+    'src/world/observe.cpp',
+    'src/world/save.cpp',
+    'src/world/save_slots.cpp',
+    'src/world/wave.cpp',
+))
+RUNTIME_JSON_PATTERN = re.compile(r'\bJson\b')
 
 # Tooling that still depends on the original ROM image.
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
@@ -409,6 +448,9 @@ def _source_line_metrics(relative, line):
             yield metric
     if any(relative.startswith(prefix) for prefix in RENDER_BATTLE_PREFIXES) and RENDER_BATTLE_PATTERN.search(line):
         yield 'render_battle_json'
+    if any(relative.startswith(prefix) for prefix in RUNTIME_JSON_ROOTS) and \
+            relative not in RUNTIME_JSON_CODEC_FILES and RUNTIME_JSON_PATTERN.search(line):
+        yield 'runtime_world_ui_json'
 
 
 def _collect_sources(findings):
