@@ -42,15 +42,15 @@ BASELINES = {
     'op_select': 0,
     'op_read_facing': 0,
     'op_count_progress': 0,
-    'op_fade_settings_banks': 92,
+    'op_fade_settings_banks': 0,
     'op_scene_overlay': 96,
     'op_toggle_scene_object': 50,
     'op_audio_magic_int': 0,
     # other editable assets
     'npc_facing_255': 0,
     'npc_int_graphic': 207,
-    'raw_attribute_rules': 137,
-    'building_raw_attribute': 16,
+    'raw_attribute_rules': 0,
+    'building_raw_attribute': 0,
     'items_sentinel_999': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 83,
@@ -220,7 +220,7 @@ def _collect_story(findings):
 
     progress = json.loads((STORY/'map_progress.json').read_text(encoding='utf-8'))
     for path, node in _walk(progress):
-        if 'attribute' in node:
+        if 'attribute' in node and _is_int(node['attribute']):
             findings.record('raw_attribute_rules', f'map_progress.json:{_format(path)} attribute')
 
     items = json.loads(ITEMS.read_text(encoding='utf-8'))
@@ -233,7 +233,7 @@ def _collect_story(findings):
         document = json.loads(path.read_text(encoding='utf-8'))
         for node_path, node in _walk(document):
             for key in ('closed_attribute', 'open_attribute'):
-                if key in node:
+                if key in node and _is_int(node[key]):
                     findings.record('building_raw_attribute',
                                     f'{relative}:{_format(node_path)} {key}')
 
