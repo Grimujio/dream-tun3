@@ -37,6 +37,10 @@ public:
     void renderBackgroundInto(std::vector<uint32_t>& out, const Scene& scene, const WorldViewOptions& options) const;
     void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                     std::vector<int>* actorDepth=nullptr) const;
+    // Draw only the actors flagged in the presentation mask.
+    void drawActors(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActors& actors,
+                    const std::vector<uint8_t>& mask, const WorldViewOptions& options,
+                    std::vector<int>* actorDepth = nullptr) const;
     static Palette palette(const Scene& scene);
 
 private:
@@ -47,5 +51,14 @@ private:
     std::unordered_map<unsigned,std::string> characterWorldFiles;
     // Loaded on demand while drawing; the view itself stays read-only.
     mutable std::map<std::string,SpriteBank> characterImages;
+    mutable std::unordered_map<unsigned, const SpriteBank*> characterBanks, npcBanks;
+    mutable std::unordered_map<const SpriteBank*, std::array<const SpriteFrame*, 17>> actorFrames;
+    mutable std::vector<uint32_t> paletteScratch;
+
+    void drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
+                       const std::vector<uint8_t>* mask, const WorldViewOptions& options,
+                       std::vector<int>* actorDepth) const;
+    const SpriteBank& actorBank(const SceneActor& actor) const;
+    const SpriteFrame& actorFrame(const SpriteBank& bank, uint8_t pose) const;
 };
 }

@@ -61,6 +61,41 @@ void WorldView::renderBackgroundInto(std::vector<uint32_t>& out, const Scene& so
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                            std::vector<int>* actorDepth) const{
+    drawActorList(pixels, scene, actors.snapshot(), nullptr, options, actorDepth);
+}
+void WorldView::drawActors(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActors& actors,
+                           const std::vector<uint8_t>& mask, const WorldViewOptions& options,
+                           std::vector<int>* actorDepth) const {
+    if(mask.size() != actors.snapshot().actors.size()) throw std::runtime_error("Invalid actor presentation mask");
+    drawActorList(pixels, scene, actors.snapshot(), &mask, options, actorDepth);
+}
+const SpriteBank& WorldView::actorBank(const SceneActor& actor) const {
+    const bool character = actor.reference.kind == SceneActorKind::Character;
+    auto& banks = character ? characterBanks : npcBanks;
+    const auto cached = banks.find(actor.reference.id);
+    if(cached != banks.end()) return *cached->second;
+    std::string file;
+    if(character) {
+        const auto found = characterWorldFiles.find(actor.reference.id);
+        if(found == characterWorldFiles.end())
+            throw std::runtime_error("Missing world character presentation: " + actor.name);
+        file = found->second;
+    } else {
+        file = "npcs/" + hex(actor.reference.id) + "/world.json";
+    }
+    auto images = characterImages.find(file);
+    if(images == characterImages.end()) images = characterImages.emplace(file, SpriteBank(*resources, file)).first;
+    banks.emplace(actor.reference.id, &images->second);
+    return images->second;
+}
+const SpriteFrame& WorldView::actorFrame(const SpriteBank& bank, uint8_t pose) const {
+    auto& frames = actorFrames[&bank];
+    if(!frames[pose]) frames[pose] = &bank.frame(std::to_string(unsigned(pose)));
+    return *frames[pose];
+}
+void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
+                              const std::vector<uint8_t>* mask, const WorldViewOptions& options,
+                              std::vector<int>* actorDepth) const {
     if(pixels.size() != 320 * 224) throw std::runtime_error("Invalid world composition surface");
     if(actorDepth && actorDepth->size()!=320*224)throw std::runtime_error("Invalid actor depth buffer");
     auto priority=[&](int x,int y){
@@ -69,25 +104,16 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         return scene.hasForegroundPixel(wx,wy);
     };
     // Earlier declarations win sprite overlap.
-    const auto& declared=actors.snapshot().actors;
-    std::vector<uint32_t> colors;colors.reserve(64);
-    for(auto it=declared.rbegin();it!=declared.rend();++it){
-        const auto& actor=*it;
+    const auto& declared = snapshot.actors;
+    auto& colors = paletteScratch;
+    for(size_t index = declared.size(); index-- > 0;) {
+        if(mask && !(*mask)[index]) continue;
+        const auto& actor = declared[index];
         if(actor.visibility==SceneActorVisibility::Hidden
            || (actor.visibility==SceneActorVisibility::Blink && !(options.frame&1)))continue;
         const bool character=actor.reference.kind==SceneActorKind::Character;
-        std::string file;
-        if(character){
-            const auto found=characterWorldFiles.find(actor.reference.id);
-            if(found==characterWorldFiles.end())throw std::runtime_error("Missing world character presentation: "+actor.name);
-            file=found->second;
-        }else{
-            file="npcs/"+hex(actor.reference.id)+"/world.json";
-        }
         const auto pose = actor.position.pose();
-        auto found=characterImages.find(file);
-        if(found==characterImages.end())found=characterImages.emplace(file,SpriteBank(*resources,file)).first;
-        const auto& images=found->second;
+        const auto& images = actorBank(actor);
         const NpcLayoutPose* layout=nullptr;
         if(!character){
             const auto profile=actor.layout.empty()?defaultNpcProfile:actor.layout;
@@ -101,7 +127,7 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         const unsigned paletteCount=layout?16:64;
         for(unsigned index = 0; index < paletteCount; ++index)
             colors.push_back(options.palette.at(paletteStart + index));
-        for(const auto& part:images.frame(std::to_string(pose)).parts){
+        for(const auto& part : actorFrame(images, pose).parts) {
             const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->x:0);
             const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->y:0);
             const auto width=unsigned(part.width),height=unsigned(part.height);

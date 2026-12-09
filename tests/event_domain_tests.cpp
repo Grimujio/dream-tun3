@@ -24,6 +24,19 @@ namespace {
 using namespace tt;
 void check(bool ok, const char* text);
 template <class Action> void rejects(Action action);
+// The presentation mask is the production field filter; the tests copy the
+// surviving actors into a scene view so identity lookups read like rendering.
+SceneActors presentedActors(const WorldSession& world) {
+    SceneActors scene = world.sceneActors();
+    const auto& mask = world.presentationMask();
+    const auto snapshot = scene.snapshot();
+    if(mask.size() != snapshot.actors.size()) throw std::runtime_error("Presentation mask size mismatch");
+    SceneActorSnapshot filtered;
+    for(size_t index = 0; index < snapshot.actors.size(); ++index)
+        if(mask[index]) filtered.actors.push_back(snapshot.actors[index]);
+    scene.restore(std::move(filtered));
+    return scene;
+}
 struct EventFixture {
     static const SceneActor& leader(const WorldSession& world) {
         return world.sceneActors().actor("party/" + std::to_string(world.party().activeMembers().front()));
@@ -231,7 +244,7 @@ struct EventFixture {
         action(world, { { "op", "recruit_character" }, { "value", 2 }, { "inherit_leader", true } });
         action(world, { { "op", "recruit_character" }, { "value", 8 }, { "inherit_leader", true } });
         const auto checkLeaderOnly = [&] {
-            const auto presented = world.actorsForPresentation();
+            const auto presented = presentedActors(world);
             for(const auto& actor : presented.snapshot().actors)
                 if(actor.source == SceneActorSource::Party && actor.reference.id != 1)
                     throw std::runtime_error("Field view draws companions through the leader");
@@ -313,7 +326,7 @@ struct EventFixture {
             w.step(frame % 17 ? InputActions{} : InputAction::Confirm);
             if(w.talking() && (w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤018" ||
                                w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤020")) {
-                const auto scene = w.actorsForPresentation();
+                const auto scene = presentedActors(w);
                 const auto visibleRole = [&](const std::string& role) {
                     for(const auto source : { SceneActorSource::Story, SceneActorSource::Map, SceneActorSource::Party })
                         if(const auto name = scene.forRole(source, role)) return name;
@@ -362,7 +375,7 @@ struct EventFixture {
         unsigned departures = 0;
         for(unsigned frame = 0; frame < 16000 && !w.freeToMove(); ++frame) {
             w.step(frame % 17 ? InputActions{} : InputAction::Confirm);
-            const auto scene = w.actorsForPresentation();
+            const auto scene = presentedActors(w);
             const auto staged = scene.forRole(SceneActorSource::Story, leaderRole);
             if(!staged) continue;
             const auto& actor = scene.actor(*staged);
@@ -399,7 +412,7 @@ struct EventFixture {
         const auto unstagedMember = w.sceneActors().actor("party/3").position;
         const auto offStage = [&] {
             unsigned staged = 0;
-            const auto presented = w.actorsForPresentation();
+            const auto presented = presentedActors(w);
             for(const auto& actor : presented.snapshot().actors) {
                 if(actor.source == SceneActorSource::Party)
                     throw std::runtime_error("Party instance stayed on stage under a cast");
@@ -433,7 +446,7 @@ struct EventFixture {
         if(offStage() != 0) throw std::runtime_error("Party returned to the stage before restore_party");
         action(w, { { "op", "restore_party" } });
         bool leaderBack = false;
-        const auto presented = w.actorsForPresentation();
+        const auto presented = presentedActors(w);
         for(const auto& actor : presented.snapshot().actors)
             if(actor.source == SceneActorSource::Party && actor.reference.id == 1) leaderBack = true;
         if(!leaderBack || !w.canSave()) throw std::runtime_error("Party did not return to the stage at restore_party");

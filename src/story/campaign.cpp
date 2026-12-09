@@ -58,7 +58,15 @@ struct MatchVisitor {
 };
 } // namespace
 
-Campaign::Campaign(const StoryCatalog& story) : story(story) { reset(); }
+Campaign::Campaign(const StoryCatalog& story) : story(story) {
+    auto index = std::make_shared<TriggerIndex>();
+    for(size_t position = 0; position < story.campaignTriggers().size(); ++position) {
+        const auto& row = story.campaignTriggers()[position];
+        (*index)[{ row.on, row.map }].push_back(position);
+    }
+    triggerIndex = std::move(index);
+    reset();
+}
 
 void Campaign::reset() {
     variables = story.initialCampaignState();
@@ -94,10 +102,11 @@ void Campaign::incrementVariable(const std::string& key, unsigned amount) {
 
 std::string Campaign::trigger(const std::string& on, unsigned map, int x, int y, const PartyRoster& party,
                               const Inventory& inventory, const BuildingSystem* buildings) {
-    for(const auto& row : story.campaignTriggers()) {
-        if(row.on != on || row.map != map || (row.once && triggerConsumed(row.name)) ||
-           !matches(row.when, party, inventory, buildings))
-            continue;
+    const auto bucket = triggerIndex->find({ on, map });
+    if(bucket == triggerIndex->end()) return {};
+    for(const size_t position : bucket->second) {
+        const auto& row = story.campaignTriggers()[position];
+        if((row.once && triggerConsumed(row.name)) || !matches(row.when, party, inventory, buildings)) continue;
         if(row.at && ((*row.at)[0] != x || (*row.at)[1] != y)) continue;
         if(row.once) consumedTriggers.insert(row.name);
         return row.entry;

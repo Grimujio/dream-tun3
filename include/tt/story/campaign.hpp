@@ -33,7 +33,7 @@ public:
     Campaign(const Campaign& other)
         : story(other.story), variables(other.variables), consumedTriggers(other.consumedTriggers),
           mapFlagWords(other.mapFlagWords), conversationStages(other.conversationStages),
-          mapNpcVisibility(other.mapNpcVisibility) {}
+          mapNpcVisibility(other.mapNpcVisibility), triggerIndex(other.triggerIndex) {}
     void reset();
     bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                  const BuildingSystem* buildings = nullptr) const;
@@ -62,6 +62,7 @@ public:
             mapFlagWords = other.mapFlagWords;
             conversationStages = other.conversationStages;
             mapNpcVisibility = other.mapNpcVisibility;
+            triggerIndex = other.triggerIndex;
         }
         return *this;
     }
@@ -80,5 +81,9 @@ private:
     std::vector<uint64_t> mapFlagWords;
     std::map<std::string, std::string> conversationStages;
     std::map<unsigned, std::set<std::string>> mapNpcVisibility;
+    // Declared trigger order inside each (event, map) bucket; shared because it
+    // derives only from the immutable story catalog.
+    using TriggerIndex = std::map<std::pair<std::string, unsigned>, std::vector<size_t>>;
+    std::shared_ptr<const TriggerIndex> triggerIndex;
 };
 } // namespace tt

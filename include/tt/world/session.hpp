@@ -86,8 +86,9 @@ public:
     void applySceneParticipants(const std::vector<StoryParticipant>& participants);
     void rememberFormation();
     void restoreFormation();
-    // Read-only view of the actors the world presents right now.
-    SceneActors actorsForPresentation() const;
+    // Draw flags for the current scene actors, in declaration order. The
+    // returned buffer is reused between frames and indexed like sceneActors().
+    const std::vector<uint8_t>& presentationMask() const;
     const TerrainCell* terrainCell(int x, int y) const { return terrain.at(x, y); }
     const MapEventTarget* mapTrigger(int x, int y, MapTriggerKind on) const { return terrain.trigger(x, y, on); }
     bool npcOccupiesCell(int x, int y) const;
@@ -160,6 +161,7 @@ private:
     std::vector<uint32_t> worldMapPixels;
     // The actor depth surface of one world frame, reused instead of reallocated.
     std::vector<int> actorDepthBuffer;
+    mutable std::vector<uint8_t> presentationMaskBuffer;
     const Content& content;
     const Economy& economy;
     const StoryCatalog& story;

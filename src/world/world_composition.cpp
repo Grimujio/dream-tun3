@@ -86,7 +86,7 @@ std::vector<uint32_t> WorldSession::render(){
     if(hasTreasures)drawTreasures(nullptr);
     std::vector<int>& actorDepth=actorDepthBuffer;
     if(hasTreasures)actorDepth.assign(320*224,std::numeric_limits<int>::min());
-    view.drawActors(pixels,scene,actorsForPresentation(),options,hasTreasures?&actorDepth:nullptr);
+    view.drawActors(pixels, scene, instances, presentationMask(), options, hasTreasures ? &actorDepth : nullptr);
     const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it)
         drawImage(field.images(), field.parts(unsigned((*it)[3]), unsigned((*it)[2])), (*it)[0], (*it)[1]);

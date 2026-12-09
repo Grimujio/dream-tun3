@@ -52,36 +52,51 @@ std::vector<std::string> WorldSession::walkingParty() const {
         if(name != party.front()) party.push_back(name);
     return party;
 }
-SceneActors WorldSession::actorsForPresentation() const {
-    auto scene=instances;
-    auto presentation=instances.snapshot();
+const std::vector<uint8_t>& WorldSession::presentationMask() const {
+    const auto& source = instances.snapshot().actors;
     const auto& partyRoles = story.partyRoles();
-    std::set<std::string> stagedRoles,stagedNpcRoles;
-    std::set<CharacterId> stagedCharacters;
-    std::set<std::pair<int,int>> stagedPositions;
-    for(const auto& actor:presentation.actors){
-        if(actor.source==SceneActorSource::Story){
-            stagedPositions.emplace(actor.position.x,actor.position.y);
-            if(actor.reference.kind==SceneActorKind::Npc&&!actor.role.empty())
-                stagedNpcRoles.insert(actor.role);
-        }
-        if(actor.source != SceneActorSource::Story ||
-           std::find(partyRoles.begin(), partyRoles.end(), actor.role) == partyRoles.end())
-            continue;
-        stagedRoles.insert(actor.role);
-        if(actor.reference.kind==SceneActorKind::Character)stagedCharacters.insert(actor.reference.id);
-    }
-    presentation.actors.erase(std::remove_if(presentation.actors.begin(),presentation.actors.end(),[&](const SceneActor& actor){
+    const auto partyRole = [&](const std::string& role) {
+        return std::find(partyRoles.begin(), partyRoles.end(), role) != partyRoles.end();
+    };
+    const auto stagedRole = [&](const std::string& role) {
+        if(role.empty() || !partyRole(role)) return false;
+        return std::any_of(source.begin(), source.end(), [&](const SceneActor& actor) {
+            return actor.source == SceneActorSource::Story && actor.role == role;
+        });
+    };
+    const auto stagedCharacter = [&](CharacterId id) {
+        return std::any_of(source.begin(), source.end(), [&](const SceneActor& actor) {
+            return actor.source == SceneActorSource::Story && actor.reference.kind == SceneActorKind::Character &&
+                   actor.reference.id == id && partyRole(actor.role);
+        });
+    };
+    const auto stagedNpcRole = [&](const std::string& role) {
+        if(role.empty()) return false;
+        return std::any_of(source.begin(), source.end(), [&](const SceneActor& actor) {
+            return actor.source == SceneActorSource::Story && actor.reference.kind == SceneActorKind::Npc &&
+                   actor.role == role;
+        });
+    };
+    const auto stagedPosition = [&](int x, int y) {
+        return std::any_of(source.begin(), source.end(), [&](const SceneActor& actor) {
+            return actor.source == SceneActorSource::Story && actor.position.x == x && actor.position.y == y;
+        });
+    };
+    presentationMaskBuffer.resize(source.size());
+    for(size_t index = 0; index < source.size(); ++index) {
+        const auto& actor = source[index];
+        bool hidden = false;
         if(actor.source==SceneActorSource::Party)
-            return storyStage.castStandsForParty || stagedRoles.count(actor.role) ||
-                   stagedCharacters.count(actor.reference.id) || !presentedPartyRoles.count(actor.role);
-        if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc&&
-           (stagedNpcRoles.count(actor.role)||stagedPositions.count({actor.position.x,actor.position.y})))return true;
-        return std::find(partyRoles.begin(), partyRoles.end(), actor.role) != partyRoles.end() &&
-               !presentedPartyRoles.count(actor.role);
-    }),presentation.actors.end());
-    scene.restore(std::move(presentation));
-    return scene;
+            hidden = storyStage.castStandsForParty || stagedRole(actor.role) || stagedCharacter(actor.reference.id) ||
+                     !presentedPartyRoles.count(actor.role);
+        else if(actor.source == SceneActorSource::Map && actor.reference.kind == SceneActorKind::Npc &&
+                (stagedNpcRole(actor.role) || stagedPosition(actor.position.x, actor.position.y)))
+            hidden = true;
+        else
+            hidden = partyRole(actor.role) && !presentedPartyRoles.count(actor.role);
+        presentationMaskBuffer[index] = hidden ? 0 : 1;
+    }
+    return presentationMaskBuffer;
 }
 std::vector<std::string> WorldSession::partyInstances() const {
     std::vector<std::string> result;
