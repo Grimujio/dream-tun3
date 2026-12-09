@@ -8,27 +8,25 @@ namespace {
 constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
-void WorldSession::beginScriptedWalk(const Json& instruction){
+void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
     if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptedWalk||camera.busy()||fadeMode||battling())
         throw std::runtime_error("Cannot begin leader walking during a scene operation");
-    const auto x=int(json_checks::bounded(instruction.at("x"),255));
-    const auto y=int(json_checks::bounded(instruction.at("y"),255));
+    const auto x = int(instruction.x);
+    const auto y = int(instruction.y);
     if(x>=scene.width||y>=scene.height)throw std::runtime_error("Leader walk target outside scene");
-    const auto speed=instruction.contains("speed")?json_checks::bounded(instruction.at("speed"),4):walkSpeed;
-    const bool awaitArrival=instruction.at("await_arrival").get<bool>();
+    const auto speed = instruction.speed ? instruction.speed : walkSpeed;
+    const bool awaitArrival = instruction.await;
     if(speed!=1&&speed!=2&&speed!=4)throw std::runtime_error("Unsupported leader walk speed");
     const auto party=walkingParty();
     const auto& leaderActor=instances.actor(party.front());
     LeaderWalk walk;walk.targetX=x;walk.targetY=y;walk.awaitArrival=awaitArrival;
-    const auto& followers=instruction.at("followers");
-    const auto kind=followers.at("kind").get<std::string>();
-    if(kind=="party")walk.partyFollowers=true;
-    else if(kind=="selected"){
+    if(instruction.partyFollowers)
+        walk.partyFollowers = true;
+    else {
         const int offsetX=(x-cell(leaderActor.position.x))*32;
         const int offsetY=(y-cell(leaderActor.position.y))*32;
         const auto formation=roster.snapshot().formation;
-        for(const auto& follower:followers.at("ids")){
-            const auto id=follower.get<CharacterId>();
+        for(const auto id : instruction.followerIds) {
             if(id==formation.front()||std::find(formation.begin(),formation.end(),id)==formation.end())
                 throw std::runtime_error("Walk follower is not in the formal party");
             const auto found=std::find_if(party.begin(),party.end(),[&](const std::string& name){
@@ -43,7 +41,7 @@ void WorldSession::beginScriptedWalk(const Json& instruction){
                 throw std::runtime_error("Walk follower path leaves the scene");
             walk.selectedFollowers.push_back(id);
         }
-    }else throw std::runtime_error("Unknown leader walk follower policy");
+    }
     scriptedWalk=std::move(walk);
     walkSpeed=uint8_t(speed);
     eventReady=false;camera.setSpeed(walkSpeed);

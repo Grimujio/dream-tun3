@@ -1,7 +1,16 @@
 #include "tt/world/narration.hpp"
+#include "tt/world/session.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
+void WorldSession::beginNarration(unsigned id) {
+    const auto definitions = resources.json("original_narration.json");
+    if(definitions.at("schema") != 1) throw std::runtime_error("Unsupported narration schema");
+    narration.begin(definitions.at("messages").at(std::to_string(id)));
+    lastMessage = "narration/" + std::to_string(id);
+    flow = Flow::Narration;
+    eventReady = false;
+}
 void OriginalNarration::reset(){*this=OriginalNarration{};glyphs.fill(-1);}
 void OriginalNarration::begin(const Json& profile){
     reset();program=profile.at("program");if(!program.is_array()||program.size()>512)throw std::runtime_error("Invalid narration program");

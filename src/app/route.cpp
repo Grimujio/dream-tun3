@@ -51,7 +51,7 @@ struct Route {
     const tt::Content& content;
     const tt::fs::path& output;
     tt::WorldSession world;
-    tt::Json events,steps=tt::Json::array(),trace=tt::Json::array(),battles=tt::Json::array();
+    tt::Json steps = tt::Json::array(), trace = tt::Json::array(), battles = tt::Json::array();
     struct TacticPolicy {
         unsigned character,skill;
         std::vector<unsigned> encounters;
@@ -73,8 +73,8 @@ struct Route {
     std::string leaderRole,lastNode;
     Route(const tt::Content& content, unsigned maximum, bool endingRequired, const tt::fs::path& output)
         : content(content), output(output), world(content), limit(maximum), requireEnding(endingRequired) {
-        tt::ResourceBundle resources(content);events=resources.json("original_events.json");
-        leaderRole=events.at("party_roles").at(0);world.newGame();
+        leaderRole = content.storyCatalog()->partyRoles().at(0);
+        world.newGame();
     }
     const tt::ScenePosition& position() const {
         const auto name=world.sceneActors().forRole(tt::SceneActorSource::Party,leaderRole);
@@ -106,7 +106,8 @@ struct Route {
         world.step(held);++frames;
         if(!wasBattling&&world.battling()){
             const auto& state=world.battle().state;
-            const auto& fieldContinuation=events.at("nodes").at(events.at("system_battle").get<std::string>()).at("next");
+            const auto& fieldContinuation =
+                content.storyCatalog()->nextNode(content.storyCatalog()->systemBattleNode());
             battles.push_back({{"start_frame",frames},{"kind",state.kind},{"choice",state.choice},{"participants",state.characterOrder()},
                 {"source",world.eventNode()==fieldContinuation?"field_encounter":"story"},{"continuation",world.eventNode()}});
         }
@@ -568,7 +569,7 @@ struct Route {
             } else if(op == "stage_node") {
                 if(!world.freeToMove()) throw std::runtime_error("Staged node requires a stable field");
                 const auto entry = instruction.at("node").get<std::string>();
-                if(!events.at("nodes").contains(entry))
+                if(!content.storyCatalog()->findNode(entry))
                     throw std::runtime_error("Unknown declared story node: " + entry);
                 stagedEntries.push_back(entry);
                 world.startEvent({ entry, 0 });
@@ -585,20 +586,27 @@ struct Route {
                 nextPlaythrough();
             } else if(op == "restore_party_health") {
                 std::string next;
-                if(!world.freeToMove() || !world.executeEventAction({ { "op", "restore_health" } }, 0, next))
+                tt::StoryOperation action;
+                action.op = tt::StoryOp::RestoreHealth;
+                if(!world.freeToMove() || !world.executeEventAction(tt::EventInstruction{ std::move(action) }, next))
                     throw std::runtime_error("Route could not restore party health");
             } else if(op == "set_progress") {
                 bool immediate = false;
-                if(!world.executeSceneAction({ { "op", "set_progress" }, { "flag", instruction.at("flag") } },
-                                             immediate))
+                tt::StoryOperation action;
+                action.op = tt::StoryOp::SetProgress;
+                action.key = instruction.at("flag").get<std::string>();
+                if(!world.executeSceneAction(tt::SceneInstruction{ std::move(action) }, immediate))
                     throw std::runtime_error("Route could not publish progress");
             } else if(op == "grant_item") {
                 const unsigned item = instruction.at("item"), amount = instruction.at("quantity");
                 for(unsigned i = 0; i < amount; ++i) {
                     std::string next;
-                    if(!world.executeEventAction(
-                           { { "op", "grant_item" }, { "success", "granted" }, { "failure", "full" } }, item, next) ||
-                       next != "granted")
+                    tt::StoryOperation action;
+                    action.op = tt::StoryOp::GrantItem;
+                    action.value = item;
+                    action.success = "granted";
+                    action.failure = "full";
+                    if(!world.executeEventAction(tt::EventInstruction{ std::move(action) }, next) || next != "granted")
                         throw std::runtime_error("Route could not grant the requested item");
                 }
             } else if(op == "set_party_hp") {

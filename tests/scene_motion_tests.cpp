@@ -1,6 +1,7 @@
 #include "tt/world/session.hpp"
 #include "source_fixture_bundle.hpp"
 #include "story_checkpoint_fixture.hpp"
+#include "story_test_fixture.hpp"
 #include "tt/content/audio_requests.hpp"
 #include <algorithm>
 #include <iostream>
@@ -37,26 +38,38 @@ struct MotionFixture {
         return state.at("status")==unsigned(SceneMotionStatus::Running)||!state.at("pending").empty();
     }
     static void action(WorldSession& world,const Json& instruction){
-        bool immediate=false;check(world.executeSceneAction(instruction,immediate),"Action has no scene executor");
+        bool immediate = false;
+        check(world.executeSceneAction(tt::test::scene(instruction), immediate), "Action has no scene executor");
     }
     static void event(WorldSession& world,const Json& instruction){
-        std::string next;check(world.executeEventAction(instruction,instruction.value("value",0u),next),"Action has no shared executor");
+        std::string next;
+        check(world.executeEventAction(tt::test::event(instruction), next), "Action has no shared executor");
     }
     static auto objects(const WorldSession& world){return world.observe().at("visible_scene_objects").get<std::set<std::string>>();}
     static void participants(WorldSession& world){
         const Json placement={{"op","place_actor"},{"actor","inline.probe"},
             {"reference",{{"kind","npc"},{"id",1}}},{"position",{32,64,0}}};
         const auto declaration=[&](bool when){return Json{{"when",when},{"operation",placement}};};
-        world.applySceneParticipants({{"participants",Json::array({declaration(false)})}});
+        world.applySceneParticipants(
+            tt::test::participants({ { "participants", Json::array({ declaration(false) }) } }));
         check(!world.sceneActors().contains("inline.probe"),"False inline condition placed an actor");
-        world.applySceneParticipants({{"participants",Json::array({declaration(true)})}});
+        world.applySceneParticipants(
+            tt::test::participants({ { "participants", Json::array({ declaration(true) }) } }));
         check(world.sceneActors().contains("inline.probe"),"Inline participants were not placed");
         move(world,"grid","hero",5,4,12);
-        world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",{{"op","move_actor"},{"actor","inline.probe"},{"position",{3,2,4}}}}}})}});
+        world.applySceneParticipants(
+            tt::test::participants({ { "participants", Json::array({ { { "when", true },
+                                                                       { "operation",
+                                                                         { { "op", "move_actor" },
+                                                                           { "actor", "inline.probe" },
+                                                                           { "position", { 3, 2, 4 } } } } } }) } }));
         check(world.observe().at("motion").at("pending").size()==2,"Inline movement did not extend the current batch");
         const auto before=world.sceneActors().encode();const auto count=world.observe().at("motion").at("pending").size();
         auto bad=placement;bad["reference"]["kind"]="missing";
-        rejects([&]{world.applySceneParticipants({{"participants",Json::array({{{"when",true},{"operation",bad}}})}});});
+        rejects([&] {
+            world.applySceneParticipants(tt::test::participants(
+                { { "participants", Json::array({ { { "when", true }, { "operation", bad } } }) } }));
+        });
         check(world.sceneActors().encode()==before&&world.observe().at("motion").at("pending").size()==count,"Rejected inline placement changed cast or pending movement");
         finish(world);world.startEvent({"fixture.motion.end",0});world.step();
         check(!world.sceneActors().contains("inline.probe"),"Inline participants outlived scene cleanup");
@@ -64,18 +77,20 @@ struct MotionFixture {
     static void counter(WorldSession& world,const Content& content){
         const std::string key=u8"主线/循环通道相遇次数";
         event(world,{{"op","set_variable"},{"key",key},{"value",0}});
-        const Json condition={{"state",{{"name",key},{"at_least",3}}}};
+        const auto condition = tt::test::condition({ { "state", { { "name", key }, { "at_least", 3 } } } });
         OriginalInventory inventory(content);
         for(unsigned visits=1;visits<=3;++visits){
             event(world,{{"op","increment_variable"},{"key",key},{"value",1}});
             check(world.storyProgress().matches(condition,world.party(),inventory)==(visits>=3),"Named visit counter threshold changed");
         }
-        auto campaign=world.storyProgress();const auto saved=campaign.encode();campaign.restore(saved);
-        check(campaign.encode()==saved,"Named counter did not round trip with campaign state");
+        auto campaign = world.storyProgress();
+        const auto saved = campaign.checkpoint();
+        campaign.restore(saved);
+        check(campaign.checkpoint() == saved, "Named counter did not round trip with campaign state");
         event(world,{{"op","set_variable"},{"key",key},{"value",65535}});
-        const auto before=world.storyProgress().encode();
+        const auto before = world.storyProgress().checkpoint();
         rejects([&]{event(world,{{"op","increment_variable"},{"key",key},{"value",1}});});
-        check(world.storyProgress().encode()==before,"Rejected counter overflow changed state");
+        check(world.storyProgress().checkpoint() == before, "Rejected counter overflow changed state");
     }
     static void drawingOrder(const Content& content){
         const std::set<std::string> shown={"map-1792-object-160-192-frame-98","map-1792-object-160-192-frame-99"};

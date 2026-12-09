@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "story_test_fixture.hpp"
 #include "inventory_fixture.hpp"
 #include "source_fixture_bundle.hpp"
 #include "story_checkpoint_fixture.hpp"
@@ -34,7 +35,7 @@ struct InventoryFixture {
     }
     static void merchant(WorldSession& world){
         std::string next;
-        world.executeEventAction({{"op","shop"},{"shop","shop_000"}},0,next);
+        world.executeEventAction(tt::test::event({ { "op", "shop" }, { "shop", "shop_000" } }), next);
     }
     static void originalEarlyShops(WorldSession& world){
         const auto tap=[&](tt::InputAction button){world.step(button);world.step(tt::InputActions{});};

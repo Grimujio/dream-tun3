@@ -2,6 +2,7 @@
 #include "tt/content/audio_requests.hpp"
 #include "story_checkpoint_fixture.hpp"
 #include "source_fixture_bundle.hpp"
+#include "story_test_fixture.hpp"
 #include <algorithm>
 #include <iostream>
 #include <fstream>
@@ -14,8 +15,7 @@ struct EventScenarioObservation {
     static bool narration(const WorldSession& world){return world.narration.active;}
     static bool credits(const WorldSession& world){return world.credits.active;}
     static bool sharesStory(const WorldSession& a,const WorldSession& b){
-        return &a.events==&b.events && &a.npcScenes==&b.npcScenes &&
-               &a.npcDialogues==&b.npcDialogues && &a.mapProgress==&b.mapProgress;
+        return &a.story == &b.story && &a.npcScenes == &b.npcScenes && &a.mapProgress == &b.mapProgress;
     }
 };
 }
@@ -28,9 +28,19 @@ struct EventFixture {
     static const SceneActor& leader(const WorldSession& world){return world.sceneActors().actor("party/"+std::to_string(world.party().activeMembers().front()));}
     static void message(WorldSession& world){action(world,{{"op","message"},{"dialogue","fixture.message"}});}
     static std::string action(WorldSession& w,Json input){
-        std::string next=input.value("next",std::string());bool immediate=false;
-        if(!w.executeEventAction(input,input.value("value",0u),next)&&!w.executeSceneAction(input,immediate))
-            throw std::runtime_error("Unknown component action");
+        std::string next = input.value("next", std::string());
+        bool immediate = false, handled = false;
+        auto typed = tt::test::instruction(input);
+        std::visit(
+            [&](const auto& operation) {
+                using Type = std::decay_t<decltype(operation)>;
+                if constexpr(std::is_same_v<Type, tt::EventInstruction>)
+                    handled = w.executeEventAction(operation, next);
+                else if constexpr(std::is_same_v<Type, tt::SceneInstruction>)
+                    handled = w.executeSceneAction(operation, immediate);
+            },
+            typed);
+        if(!handled) throw std::runtime_error("Unknown component action: " + input.dump());
         return next;
     }
     static void scene(WorldSession& world,unsigned map,unsigned visual){
@@ -221,7 +231,7 @@ struct EventFixture {
         auto party=w.party();
         for(CharacterId id:{2u,3u})party.recruit(id);
         w.commitParty(party.snapshot());
-        const auto role=content.storyEvents().at("party_roles").at(0).get<std::string>();
+        const auto role = content.storyCatalog()->partyRoles().at(0);
         const auto before=leader(w).position;
         action(w,{{"op","stage_roles"},{"actors",Json::array({
             {{"actor",role},{"reference",{{"kind","character"},{"id",1}}},
@@ -279,7 +289,7 @@ struct EventFixture {
             }
             if(first&&second&&w.freeToMove())break;
         }
-        const auto roles=content.storyEvents().at("party_roles").at(0);
+        const auto roles = Json(content.storyCatalog()->partyRoles().at(0));
         if(!first||!second||!w.canSave()||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
             throw std::runtime_error("Zhang Liao scene failed to restore field presentation");
     }
@@ -293,7 +303,7 @@ struct EventFixture {
         auto world=WorldSession::fromCheckpoint(content,test::faceLeader(session->checkpoint(),origin.x,origin.y));
         auto& w=*world;
         w.startEvent(w.eventEntrance(0,39));
-        const auto leaderRole=content.storyEvents().at("party_roles").at(0).get<std::string>();
+        const auto leaderRole = content.storyCatalog()->partyRoles().at(0);
         int northernmost=224;unsigned departures=0;
         for(unsigned frame=0;frame<16000&&!w.freeToMove();++frame){
             w.step(frame%17?InputActions{}:InputAction::Confirm);
@@ -314,7 +324,7 @@ struct EventFixture {
             ++departures;
             northernmost=std::min(northernmost,actor.position.y);
         }
-        const auto roles=content.storyEvents().at("party_roles").at(0);
+        const auto roles = Json(content.storyCatalog()->partyRoles().at(0));
         if(!departures||northernmost>=224||!w.freeToMove()||!w.canSave()
            ||w.checkpoint().at("field").at("presented_party_roles")!=Json::array({roles}))
             throw std::runtime_error("Lingyun Pass leader did not walk on after its companion left");
@@ -325,8 +335,8 @@ struct EventFixture {
     static void castStandsForTheParty(const Content& content){
         auto session=test::stableNewGameSession(content);auto& w=*session;
         auto party=w.party();party.recruit(2);party.recruit(3);w.commitParty(party.snapshot());
-        const auto roles=content.storyEvents().at("party_roles");
-        const auto leaderRole=roles.at(0).get<std::string>(),companion=roles.at(1).get<std::string>(),absent=roles.at(2).get<std::string>();
+        const auto& roles = content.storyCatalog()->partyRoles();
+        const auto leaderRole = roles.at(0), companion = roles.at(1), absent = roles.at(2);
         const auto unstagedMember=w.sceneActors().actor("party/3").position;
         const auto offStage=[&]{
             unsigned staged=0;
@@ -373,7 +383,11 @@ struct EventFixture {
         return motion.at("status")==unsigned(SceneMotionStatus::Running)||!motion.at("pending").empty()
             ||state.at("reaction").at("kind")!="none";
     }
-    static Json variables(const WorldSession& w){return w.storyProgress().encode().at("state");}
+    static Json variables(const WorldSession& w) {
+        Json result = Json::object();
+        for(const auto& entry : w.storyProgress().variablesForObservation()) result[entry.first] = entry.second;
+        return result;
+    }
     static unsigned quantity(const WorldSession& w,unsigned item){return test::inventoryQuantity(w,item);}
     static void fixtureMembers(WorldSession& w){auto party=w.party();party.recruit(2);w.commitParty(party.snapshot());}
     static void nextPlaythrough(const Content& content) {
@@ -441,7 +455,8 @@ struct EventFixture {
         }
         auto fresh = test::stableNewGameSession(content);
         check(world.observe().at("map") == fresh->observe().at("map"), "Map was not reset");
-        check(world.storyProgress().encode() == fresh->storyProgress().encode(), "Campaign state was not reset");
+        check(world.storyProgress().checkpoint().variables == fresh->storyProgress().checkpoint().variables,
+              "Campaign state was not reset");
         auto checkpoint = world.checkpoint();
         checkpoint["playthrough"] = 5;
         auto capped = WorldSession::fromCheckpoint(content, checkpoint);
@@ -461,7 +476,13 @@ struct EventFixture {
     static bool running(const WorldSession& w){return w.observe().at("event").at(0).get<bool>();}
 };
 void check(bool ok,const char* text){if(!ok)throw std::runtime_error(text);}
-template<class Action>void rejects(Action action){bool rejected=false;try{action();}catch(const std::exception&){rejected=true;}check(rejected,"Invalid event domain action accepted");}
+template <class Action> void rejects(Action action) {
+    bool rejected = false;
+    try {
+        action();
+    } catch(...) { rejected = true; }
+    check(rejected, "Invalid event domain action accepted");
+}
 
 tt::Json storyFixture(const tt::ResourceBundle& resources){
     auto events=resources.json("original_events.json");
@@ -475,7 +496,8 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
     for(unsigned i=0;i<64;++i)tokens.push_back({{"type","authored_glyph"},{"value",0x14e00}});
     const Json profile={{"segments",Json::array({{{"tokens",tokens},{"end_event",0}}})}};
     events["dialogues"]["fixture.pacing"]=profile;
-    npcDialogues["groups"]["fixture.pacing"]={{"initial","default"},{"order",{"default"}},{"profiles",{{"default",profile}}}};
+    npcDialogues["groups"]["fixture.pacing"] = { { "order", { "default" } },
+                                                 { "profiles", { { "default", profile } } } };
     events["nodes"].update(tt::Json{
         { "component.condition",
           { { "op", "condition" },
@@ -600,9 +622,16 @@ int main(int argc,char** argv){try{
     rejects([&] { world->step(); });
     check(Access::variables(*world) == duplicateState, "Duplicate progress count changed state");
     for(const auto& row:resources.json("npc_dialogues.json").at("groups").items())if(row.value().at("order").size()>1){
-        const auto& order=row.value().at("order");Access::action(*world,{{"op","increment_conversation"},{"group",row.key()}});check(world->storyProgress().conversationStage(row.key(),row.value())==order.at(1),"Conversation increment did not use declared order");
-        Access::action(*world,{{"op","set_conversation"},{"group",row.key()},{"stage",order.back()}});before=world->observe();
-        rejects([&]{Access::action(*world,{{"op","increment_conversation"},{"group",row.key()}});});check(world->observe()==before,"Conversation overflow changed state");break;
+            const auto& order = row.value().at("order");
+            Access::action(*world, { { "op", "increment_conversation" }, { "group", row.key() } });
+            check(world->storyProgress().conversationStage(
+                      row.key(), content.storyCatalog()->npcDialogueGroup(row.key())) == order.at(1),
+                  "Conversation increment did not use declared order");
+            Access::action(*world, { { "op", "set_conversation" }, { "group", row.key() }, { "stage", order.back() } });
+            before = world->observe();
+            rejects([&] { Access::action(*world, { { "op", "increment_conversation" }, { "group", row.key() } }); });
+            check(world->observe() == before, "Conversation overflow changed state");
+            break;
     }
     const auto npcMap=world->observe().at("map");
     const auto npcs=Access::visibleNpcs(*world);check(!npcs.empty(),"NPC visibility fixture has no declared NPCs");

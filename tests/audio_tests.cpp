@@ -2,6 +2,7 @@
 #include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/world/session.hpp"
+#include "story_test_fixture.hpp"
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -68,7 +69,10 @@ int main(int argc,char** argv){try{
     const unsigned openingMusic=events.at("map_music").at(std::to_string(world.observe().at("map").get<unsigned>()));
     // Audio is published through the authored event vocabulary and read back
     // through the session's public audio port.
-    const auto request=[&](const tt::Json& instruction){std::string next;world.executeEventAction(instruction,0,next);};
+    const auto request = [&](const tt::Json& instruction) {
+        std::string next;
+        world.executeEventAction(tt::test::event(instruction), next);
+    };
     auto queue=world.drainAudio();
     check(world.observe().at("music")==int(openingMusic)&&queue==std::vector<tt::PlaybackRequest>{tt::MusicId(openingMusic)},"New game omitted or duplicated its opening map music");
     audio.stop();audio.play(std::get<tt::MusicId>(queue.front()));audio.render(pcm.data(),unsigned(pcm.size()/2));

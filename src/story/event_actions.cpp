@@ -1,145 +1,158 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/scene/ensemble.hpp"
-#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
-// Executes one shared action. The scheduler owns branches, node advancement,
-// story patches, command counts and the per-frame instruction budget.
-bool WorldSession::executeEventAction(const Json& ins, unsigned value, std::string& next) {
-    const auto op = ins.at("op").get<std::string>();
-    if(op == "wait") {
-        delay = uint16_t(value);
+namespace {
+Reward rewardOf(const StoryReward& reward) {
+    Reward result;
+    switch(reward.kind) {
+    case StoryReward::Kind::Item: result.kind = RewardKind::Item; break;
+    case StoryReward::Kind::Tactic: result.kind = RewardKind::Tactic; break;
+    case StoryReward::Kind::Cash: result.kind = RewardKind::Cash; break;
+    case StoryReward::Kind::Key: result.kind = RewardKind::Key; break;
+    }
+    result.id = reward.id;
+    result.amount = reward.amount;
+    return result;
+}
+} // namespace
+
+bool WorldSession::executeEventAction(const EventInstruction& instruction, std::string& next) {
+    const auto& ins = instruction.operation;
+    switch(ins.op) {
+    case StoryOp::Wait:
+        delay = uint16_t(ins.value);
         eventReady = false;
-    } else if(op == "battle") {
-        const auto source = ins.value("party_source", std::string("party"));
-        if(source != "party" && source != "backup") throw std::runtime_error("Invalid battle party source");
-        beginBattle(uint16_t(value), source == "backup" ? BattlePartySource::Backup : BattlePartySource::Party);
-        battleOutcomes = ins.value("outcomes", Json::object());
-    } else if(op == "message")
-        beginMessage(ins.at("dialogue"), ins.value("choice", false));
-    else if(op == "set_variable")
-        campaign.setVariable(ins.at("key"), value);
-    else if(op == "increment_variable")
-        campaign.incrementVariable(ins.at("key"), value);
-    else if(op == "grant_item")
-        next = ins.at(inventory.add(value) ? "success" : "failure");
-    else if(op == "reward")
-        presentReward(decodeReward(ins.at("reward")), ins.at("from_backup").get<bool>(), false);
-    else if(op == "cast_actors")
-        stageNativeCast(ins.at("operations"));
-    else if(op == "move_actors")
-        beginNamedMovement(ins);
-    else if(op == "actor_reaction")
-        beginNamedReaction(ins);
-    else if(op == "actor_state")
-        applyNamedActorState(ins);
-    else if(op == "release_cast")
-        restoreNativeCast();
-    else if(op == "release_actors")
-        releaseNamedActors(ins);
-    else if(op == "recruit_character")
-        recruitForEvent(value, ins.value("inherit_leader", false));
-    else if(op == "set_formation")
-        setEventFormation(ins.at("members"));
-    else if(op == "assemble_formation")
-        assembleEventFormation(ins.at("members"), ins.at("retain"));
-    else if(op == "remember_formation")
-        rememberFormation();
-    else if(op == "restore_formation")
-        restoreFormation();
-    else if(op == "full_screen_message") {
-        auto definitions = resources.json("original_narration.json");
-        if(definitions.at("schema") != 1) throw std::runtime_error("Unsupported narration schema");
-        narration.begin(definitions.at("messages").at(std::to_string(value)));
-        lastMessage = "narration/" + std::to_string(value);
-        flow = Flow::Narration;
-        eventReady = false;
-    } else if(op == "credits") {
+        break;
+    case StoryOp::Battle:
+        beginBattle(uint16_t(ins.value), ins.battleBackup ? BattlePartySource::Backup : BattlePartySource::Party);
+        battleVictoryNext = ins.battleVictory;
+        battleDefeatNext = ins.battleDefeat;
+        break;
+    case StoryOp::Message: beginMessage(ins.dialogue, ins.choice); break;
+    case StoryOp::SetVariable: campaign.setVariable(ins.key, ins.value); break;
+    case StoryOp::IncrementVariable: campaign.incrementVariable(ins.key, ins.value); break;
+    case StoryOp::GrantItem: next = inventory.add(ins.value) ? ins.success : ins.failure; break;
+    case StoryOp::Reward: presentReward(rewardOf(ins.reward), ins.fromBackup, false); break;
+    case StoryOp::CastActors: stageNativeCast(ins.placements); break;
+    case StoryOp::MoveActors: beginNamedMovement(ins); break;
+    case StoryOp::ActorReaction: beginNamedReaction(ins); break;
+    case StoryOp::ActorState: applyNamedActorState(ins); break;
+    case StoryOp::ReleaseCast: restoreNativeCast(); break;
+    case StoryOp::ReleaseActors: releaseNamedActors(ins); break;
+    case StoryOp::RecruitCharacter: recruitForEvent(ins.value, ins.inheritLeader); break;
+    case StoryOp::SetFormation: setEventFormation(ins.members); break;
+    case StoryOp::AssembleFormation: assembleEventFormation(ins.members, ins.retain); break;
+    case StoryOp::RememberFormation: rememberFormation(); break;
+    case StoryOp::RestoreFormation: restoreFormation(); break;
+    case StoryOp::FullScreenMessage: beginNarration(ins.value); break;
+    case StoryOp::Credits:
         credits.begin();
         flow = Flow::Credits;
         eventReady = false;
-    } else if(op == "ending_card") {
+        break;
+    case StoryOp::EndingCard:
         clearStoryActors();
         restoreRetainedParty();
         credits.beginEnding();
         flow = Flow::Ending;
         eventReady = false;
-    } else if(op == "treasure" || op == "select_party_tactic") {
-        presentReward(decodeReward(ins.at("reward")), op == "select_party_tactic");
-    } else if(op == "shop")
-        openMerchant(ins.at("shop").get_ref<const std::string&>());
-    else if(op == "restore_health" || op == "inn_restore") {
-        if(!restorePartyHealth(op == "inn_restore" ? value : 0)) requestAudio(SoundId::Rejected);
-    } else if(op == "set_walk_speed")
-        walkSpeed = uint8_t(value);
-    else if(op == "walk_leader")
-        beginScriptedWalk(ins);
-    else if(op == "pan_camera") {
-        const auto policy = ins.at("policy").get<std::string>();
-        if(policy != "start" && policy != "retarget") throw std::runtime_error("Unknown camera pan policy");
-        if(scriptedWalk || (policy == "start" && camera.busy()))
+        break;
+    case StoryOp::Treasure: presentReward(rewardOf(ins.reward), false, true); break;
+    case StoryOp::SelectPartyTactic: presentReward(rewardOf(ins.reward), true, false); break;
+    case StoryOp::Shop: openMerchant(ins.shop); break;
+    case StoryOp::RestoreHealth:
+    case StoryOp::InnRestore:
+        if(!restorePartyHealth(ins.op == StoryOp::InnRestore ? ins.value : 0)) requestAudio(SoundId::Rejected);
+        break;
+    case StoryOp::SetWalkSpeed: walkSpeed = uint8_t(ins.value); break;
+    case StoryOp::WalkLeader: beginScriptedWalk(ins); break;
+    case StoryOp::PanCamera: {
+        if(ins.policy != "start" && ins.policy != "retarget") throw std::runtime_error("Unknown camera pan policy");
+        if(scriptedWalk || (ins.policy == "start" && camera.busy()))
             throw std::runtime_error("Cannot replace an active camera operation");
-        const bool asynchronous = ins.at("asynchronous").get<bool>();
-        camera.panTo(ins.at("x"), ins.at("y"), ins.at("speed"), asynchronous);
-        if(!asynchronous) eventReady = false;
-    } else if(op == "await_camera") {
+        camera.panTo(ins.x, ins.y, ins.speed, ins.asynchronous);
+        if(!ins.asynchronous) eventReady = false;
+        break;
+    }
+    case StoryOp::AwaitCamera:
         if(camera.awaitPan()) eventReady = false;
-    } else if(op == "fade_out" || op == "fade_in" || op == "fade_white" || op == "fade_from_white") {
-        if(op == "fade_out") palettePulse.suspend();
-        fadeMode = op == "fade_out" ? 1 : op == "fade_in" ? 2 : op == "fade_white" ? 3 : 4;
+        break;
+    case StoryOp::FadeOut:
+        palettePulse.suspend();
+        fadeMode = 1;
         fadeStep = 0;
         eventReady = false;
-    } else if(op == "flash")
-        flash.begin();
-    else if(op == "field_wave")
-        fieldWave.setMode(ins.at("mode").get<std::string>());
-    else if(op == "palette_pulse")
-        palettePulse.setEnabled(ins.at("enabled").get<bool>());
-    else if(op == "toggle_palette_pulse")
-        palettePulse.toggle();
-    else if(op == "screen_overlay" || op == "toggle_screen_overlay") {
-        const bool enabled = op == "toggle_screen_overlay" ? !screenOverlay : ins.at("enabled").get<bool>();
-        if(enabled) decorations.requireFrames(mapId, 0x3f, 0x42);
-        screenOverlay = enabled;
-    } else if(op == "scene_object") {
-        const auto name = ins.at("object").get<std::string>();
-        if(buildings.catalog().replacesSceneObject(name))
-            throw std::runtime_error("Scene object is managed by a building: " + name);
-        decorations.object(name);
-        const bool visible = ins.at("visible").get<bool>();
-        if(visible)
-            visibleSceneObjects.insert(name);
+        break;
+    case StoryOp::FadeIn:
+        fadeMode = 2;
+        fadeStep = 0;
+        eventReady = false;
+        break;
+    case StoryOp::FadeWhite:
+        fadeMode = 3;
+        fadeStep = 0;
+        eventReady = false;
+        break;
+    case StoryOp::FadeFromWhite:
+        fadeMode = 4;
+        fadeStep = 0;
+        eventReady = false;
+        break;
+    case StoryOp::Flash: flash.begin(); break;
+    case StoryOp::FieldWave: fieldWave.setMode(ins.mode); break;
+    case StoryOp::PalettePulse: palettePulse.setEnabled(ins.enabled); break;
+    case StoryOp::TogglePalettePulse: palettePulse.toggle(); break;
+    case StoryOp::ScreenOverlay:
+        if(ins.enabled) decorations.requireFrames(mapId, 0x3f, 0x42);
+        screenOverlay = ins.enabled;
+        break;
+    case StoryOp::ToggleScreenOverlay:
+        screenOverlay = !screenOverlay;
+        if(screenOverlay) decorations.requireFrames(mapId, 0x3f, 0x42);
+        break;
+    case StoryOp::SceneObject: {
+        if(buildings.catalog().replacesSceneObject(ins.object))
+            throw std::runtime_error("Scene object is managed by a building: " + ins.object);
+        decorations.object(ins.object);
+        if(ins.visible)
+            visibleSceneObjects.insert(ins.object);
         else
-            visibleSceneObjects.erase(name);
-    } else if(op == "scene_sequence") {
+            visibleSceneObjects.erase(ins.object);
+        break;
+    }
+    case StoryOp::SceneSequence: {
         auto candidate = sceneSequence;
-        candidate.configure(ins.at("enabled").get<bool>(), ins.at("phase").get<unsigned>());
+        candidate.configure(ins.enabled, ins.phase);
         if(candidate.enabled) decorations.requireFrames(mapId, 0x4c, 0x54);
         sceneSequence = std::move(candidate);
-    } else if(op == "falling_effect") {
+        break;
+    }
+    case StoryOp::FallingEffect:
         decorations.requireFrames(mapId, 0x5d, 0x61);
-        falling.begin(events.at("falling_effect_delays"));
-    } else if(op == "fade_settings") {
-        fadeMask = ins.at("mask");
-        fadeRate = ins.at("rate");
-    } else if(op == "music")
-        requestAudio(readMusicId(ins.at("value")));
-    else if(op == "sound")
-        requestAudio(readSoundId(ins.at("value")));
-    else if(op == "request_map_music")
-        requestAudio(readMusicId(events.at("map_music").at(std::to_string(mapId))));
-    else if(op == "prepare_scene") {
+        falling.begin(story.fallingEffectDelays());
+        break;
+    case StoryOp::FadeSettings:
+        fadeMask = uint8_t(ins.mask);
+        fadeRate = uint8_t(ins.rate);
+        break;
+    case StoryOp::Music: requestAudio(MusicId(uint16_t(ins.value))); break;
+    case StoryOp::Sound: requestAudio(SoundId(uint16_t(ins.value))); break;
+    case StoryOp::RequestMapMusic: requestAudio(MusicId(uint16_t(story.mapMusic(mapId)))); break;
+    case StoryOp::PrepareScene: {
         if(preparedScene) throw std::runtime_error("Uncommitted original scene");
-        const auto destination = ins.at("map").get<unsigned>();
-        const auto visual = ins.at("visual").get<unsigned>();
+        const auto destination = ins.map;
+        const auto visual = ins.visual;
         if(screenOverlay) decorations.requireFrames(destination, 0x3f, 0x42);
         if(sceneSequence.enabled) decorations.requireFrames(destination, 0x4c, 0x54);
         if(falling.active) decorations.requireFrames(destination, 0x5d, 0x61);
         auto candidate = loadScene(destination, visual);
         preparedScene = PreparedScene{ destination, visual, std::move(candidate) };
-    } else if(op == "commit_scene") {
+        break;
+    }
+    case StoryOp::CommitScene: {
         const auto destination = preparedScene ? preparedScene->map : mapId;
         const auto visual = preparedScene ? preparedScene->visual : visualId;
         auto candidate = preparedScene ? preparedScene->scene : loadScene(destination, visual);
@@ -152,13 +165,10 @@ bool WorldSession::executeEventAction(const Json& ins, unsigned value, std::stri
             applyMetadata(candidate, actors, nextCamera);
         }
         auto npcs = planNpcLayout(destination, actors);
-        // Keep the unused workspace tail, as the original transition did.
         auto nextTerrain = planTerrain(candidate, destination, visual, campaign, true);
         auto nextField = field;
         nextField.load(destination);
         const auto palette = WorldView::palette(candidate);
-        // All fallible resource/planning work precedes publication. A rejected
-        // commit retains the prepared scene so a corrected resource can retry.
         if(preparedScene) finishStoryCast();
         scene = std::move(candidate);
         preparedScene.reset();
@@ -172,8 +182,10 @@ bool WorldSession::executeEventAction(const Json& ins, unsigned value, std::stri
         std::fill(livePalette.begin(), livePalette.begin() + 32, 0);
         overlay.reset();
         ++transitions;
-    } else
-        return false;
+        break;
+    }
+    default: return false;
+    }
     return true;
 }
-}
+} // namespace tt

@@ -2,7 +2,7 @@
 #include <algorithm>
 
 namespace tt {
-std::string WorldSession::formationRole(size_t seat) const {return events.at("party_roles").at(seat).get<std::string>();}
+std::string WorldSession::formationRole(size_t seat) const { return story.partyRoles().at(seat); }
 SceneActorVisibility WorldSession::visibilityForRole(const std::string& role) const {
     const auto state=roleVisibility.find(role);
     return state==roleVisibility.end()?SceneActorVisibility::Visible:state->second;
@@ -20,10 +20,7 @@ std::optional<std::string> WorldSession::actorForScriptRole(const std::string& r
     if(const auto mapActor=instances.forRole(SceneActorSource::Map,role))return mapActor;
     return instances.forRole(SceneActorSource::Party,role);
 }
-bool WorldSession::isPartyRole(const std::string& role) const {
-    const auto& roles=events.at("party_roles");
-    return std::find(roles.begin(),roles.end(),Json(role))!=roles.end();
-}
+bool WorldSession::isPartyRole(const std::string& role) const { return story.isPartyRole(role); }
 const SceneActor& WorldSession::leader() const {return actorForRole(formationRole(0));}
 // While a cast stands for the party, the staged leader walks and the staged
 // characters follow it; NPCs staged into a party slot stay where the script put them.
@@ -46,7 +43,7 @@ std::vector<std::string> WorldSession::walkingParty() const {
 SceneActors WorldSession::actorsForPresentation() const {
     auto scene=instances;
     auto presentation=instances.snapshot();
-    const auto& partyRoles=events.at("party_roles");
+    const auto& partyRoles = story.partyRoles();
     std::set<std::string> stagedRoles,stagedNpcRoles;
     std::set<CharacterId> stagedCharacters;
     std::set<std::pair<int,int>> stagedPositions;
@@ -56,8 +53,9 @@ SceneActors WorldSession::actorsForPresentation() const {
             if(actor.reference.kind==SceneActorKind::Npc&&!actor.role.empty())
                 stagedNpcRoles.insert(actor.role);
         }
-        if(actor.source!=SceneActorSource::Story ||
-           std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))==partyRoles.end())continue;
+        if(actor.source != SceneActorSource::Story ||
+           std::find(partyRoles.begin(), partyRoles.end(), actor.role) == partyRoles.end())
+            continue;
         stagedRoles.insert(actor.role);
         if(actor.reference.kind==SceneActorKind::Character)stagedCharacters.insert(actor.reference.id);
     }
@@ -67,8 +65,8 @@ SceneActors WorldSession::actorsForPresentation() const {
                 ||!presentedPartyRoles.count(actor.role);
         if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc&&
            (stagedNpcRoles.count(actor.role)||stagedPositions.count({actor.position.x,actor.position.y})))return true;
-        return std::find(partyRoles.begin(),partyRoles.end(),Json(actor.role))!=partyRoles.end()
-            &&!presentedPartyRoles.count(actor.role);
+        return std::find(partyRoles.begin(), partyRoles.end(), actor.role) != partyRoles.end() &&
+               !presentedPartyRoles.count(actor.role);
     }),presentation.actors.end());
     scene.restore(std::move(presentation));
     return scene;
@@ -85,13 +83,14 @@ void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& 
     ScenePosition origin;
     if(useInsertedOrigin)origin=insertedOrigin;
     else if(const auto name=scene.forRole(SceneActorSource::Party,formationRole(0)))origin=scene.actor(*name).position;
-    const auto& following=events.at("following_roles");
+    const auto& following = story.followingRoles();
     const auto make=[&](size_t seat,ScenePosition position){
         const auto id=party.formation[seat];const auto role=formationRole(seat);
         SceneActor actor{"party/"+std::to_string(id),SceneActorReference::character(id),std::move(position),SceneActorLifetime::Layout,SceneActorSource::Party};
-        actor.role=role;actor.followsParty=std::find(following.begin(),following.end(),Json(role))!=following.end();
+        actor.role = role;
+        actor.followsParty = std::find(following.begin(), following.end(), role) != following.end();
         actor.visibility=visibilityForRole(role);
-        if(events.at("role_layouts").contains(role))actor.layout=events.at("role_layouts").at(role).get<std::string>();
+        actor.layout = story.roleLayout(role);
         return actor;
     };
     SceneActorSnapshot candidate;
@@ -151,8 +150,9 @@ void WorldSession::clearStoryActors(){
 }
 void WorldSession::restoreRetainedParty(){
     auto candidate=instances;
-    for(const auto& value:events.at("retained_party_members")){
-        const auto id=value.get<CharacterId>();const auto& formation=roster.snapshot().formation;
+    for(const auto value : story.retainedPartyMembers()) {
+        const auto id = CharacterId(value);
+        const auto& formation = roster.snapshot().formation;
         const auto seat=std::find(formation.begin(),formation.end(),id);if(seat==formation.end())continue;
         const bool represented=std::any_of(candidate.snapshot().actors.begin(),candidate.snapshot().actors.end(),
             [&](const auto& actor){return actor.source==SceneActorSource::Party&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id;});

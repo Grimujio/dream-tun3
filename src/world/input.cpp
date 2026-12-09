@@ -75,12 +75,9 @@ void WorldSession::interact(){
     for(const auto& npc:instances.snapshot().actors){
         if(npc.reference.kind!=SceneActorKind::Npc||npc.position.conversation.empty()
            ||npc.visibility==SceneActorVisibility::Hidden||!occupiesTerrainCell(npc.position,x,y))continue;
-        const auto& dialogues=npcDialogues.at("groups");
-        if(!dialogues.contains(npc.position.conversation))
-            throw std::runtime_error("NPC conversation is not declared: "+npc.position.conversation);
-        const auto& group=dialogues.at(npc.position.conversation);
+        const auto& group = story.npcDialogueGroup(npc.position.conversation);
         const auto stage=campaign.conversationStage(npc.position.conversation,group);
-        startDialogue(group.at("profiles").at(stage),false,npc.name);
+        startDialogue(group.profiles.at(stage), false, npc.name);
         return;
     }
 }

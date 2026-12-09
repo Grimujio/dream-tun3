@@ -68,19 +68,21 @@ EquipmentStats WorldSession::equipmentPreview(CharacterId actor,unsigned field,
 InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
 }
-void WorldSession::assembleEventFormation(const Json& members,const Json& retained){
-    if(!members.is_array() || members.size() != roster.formationCapacity() || !retained.is_array())
-        throw std::runtime_error(
-            "Invalid assembled formation: members=" + std::to_string(members.is_array() ? members.size() : 0u) +
-            ", expected=" + std::to_string(roster.formationCapacity()));
+void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained) {
+    if(members.size() != roster.formationCapacity())
+        throw std::runtime_error("Invalid assembled formation: members=" + std::to_string(members.size()) +
+                                 ", expected=" + std::to_string(roster.formationCapacity()));
     PartyFormation order(roster.formationCapacity(), 0);
     std::vector<CharacterId> retainedMembers;
     for(size_t seat=0;seat<order.size();++seat){
-        const auto id=unsigned(json_checks::bounded(members.at(seat),255));if(!id)continue;
+        const auto id = members.at(seat);
+        if(!id) continue;
+        if(id > 255) throw std::runtime_error("Invalid assembled formation member");
         order[seat]=id;
     }
     for(const auto& member:retained){
-        retainedMembers.push_back(unsigned(json_checks::bounded(member,255)));
+        if(member > 255) throw std::runtime_error("Invalid retained formation member");
+        retainedMembers.push_back(member);
     }
     auto candidate=roster;candidate.assemble(order,retainedMembers);
     publishPartyRoster(std::move(candidate));
@@ -89,7 +91,9 @@ void WorldSession::rememberFormation(){
     const auto members=roster.snapshot().formation;if(!members[0])throw std::runtime_error("Cannot remember a formation without a leader");
     rememberedFormation=members;
 }
-void WorldSession::restoreFormation(){setEventFormation(Json(rememberedFormation));}
+void WorldSession::restoreFormation() {
+    setEventFormation(std::vector<unsigned>(rememberedFormation.begin(), rememberedFormation.end()));
+}
 void WorldSession::commitParty(PartySnapshot candidate){
     auto party=roster;party.restore(std::move(candidate));
     publishPartyRoster(std::move(party));
@@ -109,14 +113,16 @@ void WorldSession::togglePartyRank(size_t seat){
     auto candidate=roster;candidate.setRear(id,!roster.isRear(id));
     publishPartyRoster(std::move(candidate));
 }
-void WorldSession::setEventFormation(const Json& members){
+void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
     if(nativeCastBase||preparedScene||pendingMotion||motion.busy()||scriptedWalk||camera.busy()||reaction.active()||battling())throw std::runtime_error("Cannot change formal formation during a scene operation");
-    if(!members.is_array() || members.size() != roster.formationCapacity())
-        throw std::runtime_error(
-            "Invalid event formation: members=" + std::to_string(members.is_array() ? members.size() : 0u) +
-            ", expected=" + std::to_string(roster.formationCapacity()) + ".");
+    if(members.size() != roster.formationCapacity())
+        throw std::runtime_error("Invalid event formation: members=" + std::to_string(members.size()) +
+                                 ", expected=" + std::to_string(roster.formationCapacity()) + ".");
     PartyFormation formation(roster.formationCapacity(), 0);
-    for(size_t seat=0;seat<formation.size();++seat)formation[seat]=unsigned(json_checks::bounded(members.at(seat),255));
+    for(size_t seat = 0; seat < formation.size(); ++seat) {
+        if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
+        formation[seat] = members.at(seat);
+    }
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");
     auto candidate=roster;candidate.setFormation(formation);
     publishPartyRoster(std::move(candidate));

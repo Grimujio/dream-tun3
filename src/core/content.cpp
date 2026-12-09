@@ -2,9 +2,9 @@
 #include "tt/content/building_catalog.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/content/story_catalog.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/rules/combat_catalog.hpp"
-#include "tt/story/event_schema.hpp"
 #include <fstream>
 #include <set>
 #include <stdexcept>
@@ -73,39 +73,11 @@ Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
     readFontGlyphs(resources);
 }
 
-const Json& Content::storyEvents() const {
-    std::lock_guard<std::mutex> lock(*catalogMutex);
-    if(!storyEventsCache) {
-        auto events = ResourceBundle(*this).jsonDocument("original_events.json");
-        if(events->at("schema") != compiledStorySchema || events->contains("source_rom_sha256") ||
-           events->contains("source_bank_sha256"))
-            throw std::runtime_error("Unsupported world event schema");
-        const auto& progress = events->at("campaign");
-        json_checks::fields(progress, { "state", "triggers" });
-        if(!progress.at("state").is_object() || !progress.at("triggers").is_array())
-            throw std::runtime_error("Invalid chapter progress declaration");
-        if(!events->contains("map_regions") || !events->at("map_regions").is_object() ||
-           events->at("map_regions").empty())
-            throw std::runtime_error("Invalid map region declaration");
-        for(const auto& entry : events->at("map_regions").items()) {
-            const auto& key = entry.key();
-            if(key.empty() || key.size() > 5) throw std::runtime_error("Invalid map region identity");
-            for(char digit : key)
-                if(digit < '0' || digit > '9') throw std::runtime_error("Invalid map region identity");
-            const auto map = std::stoul(key);
-            if(map > 65535 || std::to_string(map) != key) throw std::runtime_error("Noncanonical map region identity");
-            json_checks::bounded(entry.value(), 255);
-        }
-        storyEventsCache = std::move(events);
-    }
-    return *storyEventsCache;
+std::shared_ptr<const StoryCatalog> Content::storyCatalog() const {
+    std::call_once(*storyOnce, [&] { storyCache = std::make_shared<const StoryCatalog>(*this); });
+    return storyCache;
 }
-uint16_t Content::mapRegion(uint16_t map) const {
-    const auto key = std::to_string(map);
-    const auto& regions = storyEvents().at("map_regions");
-    if(!regions.contains(key)) throw std::runtime_error("Unknown map region: " + key);
-    return uint16_t(json_checks::bounded(regions.at(key), 255));
-}
+uint16_t Content::mapRegion(uint16_t map) const { return storyCatalog()->mapRegion(map); }
 std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
     std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const OriginalCombatCatalog>(*this); });
     return combatCache;

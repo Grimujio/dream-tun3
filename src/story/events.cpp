@@ -1,29 +1,33 @@
 #include "tt/world/session.hpp"
-#include "tt/story/event_schema.hpp"
 #include "tt/content/audio_requests.hpp"
-#include <algorithm>
 #include <set>
 #include <stdexcept>
+
 namespace tt {
+namespace {
+const StoryOperation& operationOf(const StoryInstruction& instruction) {
+    return std::visit([](const auto& typed) -> const StoryOperation& { return typed.operation; }, instruction);
+}
+
+const std::vector<StoryParticipant>& participantsOf(const StoryInstruction& instruction) {
+    return operationOf(instruction).participants;
+}
+} // namespace
+
 MapEventTarget WorldSession::eventEntrance(uint16_t map, unsigned event) const {
-    const auto region = std::to_string(content.mapRegion(map)), trigger = std::to_string(event);
-    const auto& entries = events.at("entries");
-    if(!entries.contains(region) || !entries.at(region).contains(trigger))
-        throw std::runtime_error("Undefined world event entrance: " + region + "/" + trigger);
-    return { entries.at(region).at(trigger).get<std::string>(), uint16_t(event) };
+    const auto entry = story.entrance(content.mapRegion(map), event);
+    if(!entry)
+        throw std::runtime_error("Undefined world event entrance: " + std::to_string(content.mapRegion(map)) + "/" +
+                                 std::to_string(event));
+    return { *entry, uint16_t(event) };
 }
-std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::string& node) const {
-    const auto& entries = events.at("entries");
-    for(const auto& region : entries) {
-        for(const auto& entry : region.items()) {
-            if(entry.value().get<std::string>() != node) continue;
-            const auto number = std::stoul(entry.key());
-            if(number > 65535) continue;
-            return MapEventTarget{ node, uint16_t(number) };
-        }
-    }
-    return std::nullopt;
+
+std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::string& name) const {
+    const auto entry = story.entranceByNode(name);
+    if(!entry) return std::nullopt;
+    return MapEventTarget{ name, uint16_t(entry->second) };
 }
+
 void WorldSession::startEvent(const MapEventTarget& target) {
     if(nativeCastBase || !storyActorNames.empty()) clearStoryActors();
     node = target.node;
@@ -32,80 +36,79 @@ void WorldSession::startEvent(const MapEventTarget& target) {
     eventRunning = eventReady = true;
     savedCameraSpeed = uint8_t(camera.speed());
 }
+
 void WorldSession::pollEvent() {
     if(flow != Flow::Field || !eventRunning || !eventReady || awaitingBuildingTransition ||
        (scriptedWalk && scriptedWalk->awaitArrival) || motion.busy() || pendingMotion)
         return;
     for(int budget = 0; budget < 256; ++budget) {
-        const auto& ins = events.at("nodes").at(node);
-        lastOperation = ins.at("op");
-        const auto& op = lastOperation;
-        unsigned value = ins.value("value", 0u);
-        bool immediate = false;
-        if(op == "end") {
-            clearStoryActors();
-            eventRunning = false;
-            pendingEvent.reset();
-            camera.setSpeed(savedCameraSpeed);
-            walkSpeed = 2;
-            restoreRetainedParty();
-            return;
-        }
-        if(op == "unsupported" || op == "invalid")
-            throw std::runtime_error("Undefined event " + node + ": " + ins.value("reason", std::string()));
-        std::string next = ins.value("next", std::string());
-        if(op == "label" || op == "jump") {
-            node = next;
-            continue;
-        }
-        if(op == "branch_facing") {
-            static const char* const facings[4] = { "north", "south", "west", "east" };
-            const auto index = unsigned(leader().position.facing);
-            if(index > 3) throw std::runtime_error("Facing branch without a cardinal leader");
-            node = ins.at("targets").at(facings[index]);
-            ++commands;
-            continue;
-        }
-        if(op == "branch_flag_count") {
-            const auto& flags = ins.at("flags");
-            if(!flags.is_array() || flags.empty() || flags.size() > 255)
-                throw std::runtime_error("Invalid counted progress flags");
-            std::set<std::string> unique;
-            unsigned count = 0;
-            for(const auto& value : flags) {
-                const auto flag = value.get<std::string>();
-                const auto& declared = mapProgress.at("flags");
-                if(std::find(declared.begin(), declared.end(), Json(flag)) == declared.end() ||
-                   !unique.insert(flag).second)
-                    throw std::runtime_error("Unknown or duplicate counted progress flag");
-                count += unsigned(campaign.mapFlag(flag));
-            }
-            requestAudio(readSoundId(ins.at("sound")));
-            const auto key = std::to_string(count);
-            if(!ins.at("targets").contains(key))
-                throw std::runtime_error("Counted progress branch outside the authored table");
-            node = ins.at("targets").at(key);
-            ++commands;
-            continue;
-        }
-        if(op == "branch_choice") {
-            node = ins.at(choice == StoryChoice::No ? "no" : "yes");
-            ++commands;
-            continue;
-        }
-        if(op == "condition") {
-            node = ins.at(campaign.matches(ins.at("when"), roster, inventory, &buildings) ? "yes" : "no");
-            ++commands;
-            continue;
-        }
-        const auto executor = eventExecutor(op);
-        const bool handled = executor == EventExecutor::Event
-                                 ? executeEventAction(ins, value, next)
-                                 : executor == EventExecutor::Scene && executeSceneAction(ins, immediate);
-        if(!handled) throw std::runtime_error("Undispatched event action " + op + " in " + node);
-        applySceneParticipants(ins);
+        const auto& ins = story.node(node);
+        const auto& op = operationOf(ins);
+        lastOperation = storyOperationName(op.op);
+        bool immediate = false, handled = false, finished = false, countCommand = true;
+        std::string next = op.next;
+        std::visit(
+            [&](const auto& typed) {
+                using Type = std::decay_t<decltype(typed)>;
+                if constexpr(std::is_same_v<Type, ControlInstruction>) {
+                    switch(op.op) {
+                    case StoryOp::End:
+                        clearStoryActors();
+                        eventRunning = false;
+                        pendingEvent.reset();
+                        camera.setSpeed(savedCameraSpeed);
+                        walkSpeed = 2;
+                        restoreRetainedParty();
+                        finished = true;
+                        return;
+                    case StoryOp::Invalid:
+                    case StoryOp::Unsupported: throw std::runtime_error("Undefined event " + node + ": " + op.reason);
+                    case StoryOp::Jump:
+                    case StoryOp::Label: countCommand = false; break;
+                    case StoryOp::BranchFacing: {
+                        const auto index = unsigned(leader().position.facing);
+                        if(index > 3) throw std::runtime_error("Facing branch without a cardinal leader");
+                        next = op.facingTargets[index];
+                        break;
+                    }
+                    case StoryOp::BranchFlagCount: {
+                        std::set<std::string> unique;
+                        unsigned count = 0;
+                        for(const auto& flag : op.flags) {
+                            if(!unique.insert(flag).second) throw std::runtime_error("Duplicate counted progress flag");
+                            count += unsigned(campaign.mapFlag(flag));
+                        }
+                        requestAudio(SoundId(uint16_t(op.sound)));
+                        const auto found = op.countedTargets.find(count);
+                        if(found == op.countedTargets.end())
+                            throw std::runtime_error("Counted progress branch outside the authored table");
+                        next = found->second;
+                        break;
+                    }
+                    case StoryOp::BranchChoice: next = choice == StoryChoice::No ? op.no : op.yes; break;
+                    case StoryOp::Condition:
+                        next = campaign.matches(op.when, roster, inventory, &buildings) ? op.yes : op.no;
+                        break;
+                    default:
+                        throw std::runtime_error("Undispatched control action " +
+                                                 std::string(storyOperationName(op.op)));
+                    }
+                    immediate = true;
+                    handled = true;
+                } else if constexpr(std::is_same_v<Type, EventInstruction>) {
+                    handled = executeEventAction(typed, next);
+                } else {
+                    handled = executeSceneAction(typed, immediate);
+                }
+            },
+            ins);
+        if(finished) return;
+        if(!handled)
+            throw std::runtime_error("Undispatched event action " + std::string(storyOperationName(op.op)) + " in " +
+                                     node);
+        applySceneParticipants(participantsOf(ins));
         node = next;
-        ++commands;
+        if(countCommand) ++commands;
         if(immediate) continue;
         return;
     }
@@ -129,4 +132,4 @@ bool WorldSession::tryCampaignTrigger(const std::string& on) {
     savedCameraSpeed = uint8_t(camera.speed());
     return true;
 }
-}
+} // namespace tt

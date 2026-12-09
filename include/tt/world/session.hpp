@@ -25,6 +25,7 @@
 #include "tt/render/interface_view.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include "tt/story/campaign.hpp"
+#include "tt/content/story_catalog.hpp"
 
 namespace tt {
 // The roster owns persistent characters. Named scene instances own all active
@@ -72,9 +73,9 @@ public:
     MapEventTarget eventEntrance(uint16_t map, unsigned event) const;
     std::optional<MapEventTarget> eventEntranceByNode(const std::string& node) const;
     void startEvent(const MapEventTarget& target);
-    bool executeEventAction(const Json& instruction, unsigned value, std::string& next);
-    bool executeSceneAction(const Json& instruction, bool& immediate);
-    void applySceneParticipants(const Json& instruction);
+    bool executeEventAction(const EventInstruction& instruction, std::string& next);
+    bool executeSceneAction(const SceneInstruction& instruction, bool& immediate);
+    void applySceneParticipants(const std::vector<StoryParticipant>& participants);
     void rememberFormation();
     void restoreFormation();
     // Read-only view of the actors the world presents right now.
@@ -152,6 +153,7 @@ private:
     std::vector<int> actorDepthBuffer;
     const Content& content;
     const Economy& economy;
+    const StoryCatalog& story;
     ResourceBundle resources;
     OriginalCombatRules rules;
     PartyRoster roster;
@@ -188,13 +190,11 @@ private:
     FieldInteraction interactions;
     BattleInteraction battleInput;
     InterfaceView interfaceView;
-    const Json& events;
     const Json& npcScenes;
-    const Json& npcDialogues;
     const Json& mapProgress;
     const std::shared_ptr<const Json> mapTriggerDefinitions;
     Campaign campaign;
-    Json battleOutcomes = Json::object();
+    std::optional<std::string> battleVictoryNext, battleDefeatNext;
     Scene scene;
     PartyFormation rememberedFormation;
     struct PreparedScene {
@@ -262,14 +262,15 @@ private:
     void pollEvent();
     bool tryCampaignTrigger(const std::string& on);
     void beginDialogueSegment();
-    void startDialogue(const Json& profile, bool fromEvent, const std::string& npcActor = {});
+    void beginNarration(unsigned id);
+    void startDialogue(const StoryDialogue& profile, bool fromEvent, const std::string& npcActor = {});
     void beginMessage(const std::string& dialogue, bool choice = false);
     void dialogueStep(InputActions pressed);
     void continueNpcDialogue();
     void beginScroll(unsigned direction);
     void updateCamera();
     void updateMotion();
-    void beginScriptedWalk(const Json& instruction);
+    void beginScriptedWalk(const StoryOperation& instruction);
     void updateCameraPan();
     void updateReactions();
     void playerInput(InputActions held, TravelMode travel);
@@ -284,22 +285,22 @@ private:
     std::vector<std::string> walkingParty() const;
     void synchronizeFormation(const PartySnapshot& party, SceneActors& scene, ScenePosition insertedOrigin = {},
                               bool useInsertedOrigin = false) const;
-    void queueRoleMovement(const Json& instruction);
-    void queueRoleStep(const Json& instruction);
+    void queueRoleMovement(const StoryOperation& instruction);
+    void queueRoleStep(const StoryOperation& instruction);
     void regroupSceneParty();
     void clearStoryActors();
     void removeStoryCast(SceneActors& candidate) const;
     void finishStoryCast();
-    void stageNativeCast(const Json& operations);
+    void stageNativeCast(const std::vector<StoryPlacement>& operations);
     void restoreNativeCast();
-    void beginNamedMovement(const Json& instruction);
-    void beginNamedReaction(const Json& instruction);
-    void applyNamedActorState(const Json& instruction);
-    void releaseNamedActors(const Json& instruction);
+    void beginNamedMovement(const StoryOperation& instruction);
+    void beginNamedReaction(const StoryOperation& instruction);
+    void applyNamedActorState(const StoryOperation& instruction);
+    void releaseNamedActors(const StoryOperation& instruction);
     void beginReaction(ReactionKind kind, const std::vector<std::array<int, 2>>& positions);
     void restoreRetainedParty();
     void recruitForEvent(CharacterId id, bool inheritLeader = false);
-    void assembleEventFormation(const Json& members, const Json& retained);
+    void assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained);
     enum class BattlePartySource { Party, Backup };
     void beginBattle(uint16_t argument, BattlePartySource source);
     void settleBattle(BattleExit exit = BattleExit::Field);
@@ -317,7 +318,7 @@ private:
     void stepFieldPresentation(InputActions held);
     bool sceneIsStable() const;
     bool changeEquipment(CharacterId actor, unsigned field, std::optional<InventoryEntryReference> replacement);
-    void setEventFormation(const Json& members);
+    void setEventFormation(const std::vector<unsigned>& members);
     Json saveContentIdentity() const;
     Json fieldState() const;
     void restoreCheckpoint(const Json& checkpoint);

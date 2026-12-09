@@ -40,8 +40,8 @@ std::array<RecordPreview, 3> WorldSaveSlots::previews() const {
                                           : 0);
             const auto& formation = state.at("party").at("formation");
             if(!formation.is_array() || formation.empty()) continue;
-            const auto partyRoles = content.storyEvents().at("party_roles");
-            if(!partyRoles.is_array() || formation.size() > partyRoles.size()) continue;
+            const auto& partyRoles = content.storyCatalog()->partyRoles();
+            if(formation.size() > partyRoles.size()) continue;
             preview.valid = true;
             for(size_t i = 0; i < formation.size() && preview.valid; ++i) {
                 const auto id = unsigned(json_checks::bounded(formation.at(i), 255));

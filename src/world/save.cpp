@@ -16,6 +16,56 @@ template <class Container> void numbers(const Json& values, Container& target, u
     for(size_t i = 0; i < values.size(); ++i)
         target[i] = static_cast<typename Container::value_type>(bounded(values.at(i), high));
 }
+Json progressValue(const Campaign::WorldProgress& progress) {
+    Json visibility = Json::object();
+    for(const auto& entry : progress.npcVisibility) {
+        Json names = Json::array();
+        for(const auto& name : entry.second) names.push_back(name);
+        visibility[std::to_string(entry.first)] = std::move(names);
+    }
+    return { { "progress_flags", progress.flags },
+             { "conversation_stages", progress.conversationStages },
+             { "npc_visibility", std::move(visibility) } };
+}
+
+Campaign::Checkpoint campaignCheckpoint(const Json& value) {
+    json_checks::requiredFields(value, { "version", "state" });
+    if(value.at("version") != 1) throw std::runtime_error("Unknown campaign checkpoint version");
+    if(!value.at("state").is_object()) throw std::runtime_error("Campaign state table mismatch");
+    Campaign::Checkpoint result;
+    for(const auto& entry : value.at("state").items())
+        result.variables.emplace(entry.key(), unsigned(bounded(entry.value(), 65535)));
+    if(value.contains("consumed")) {
+        if(!value.at("consumed").is_array()) throw std::runtime_error("Invalid campaign trigger checkpoint");
+        for(const auto& row : value.at("consumed")) result.consumedTriggers.insert(row.get<std::string>());
+    }
+    return result;
+}
+
+Campaign::WorldProgress worldProgressValue(const Json& value) {
+    Campaign::WorldProgress result;
+    if(value.contains("progress_flags")) {
+        if(!value.at("progress_flags").is_array()) throw std::runtime_error("Invalid world progress flags");
+        for(const auto& row : value.at("progress_flags")) result.flags.insert(row.get<std::string>());
+    }
+    if(value.contains("conversation_stages")) {
+        if(!value.at("conversation_stages").is_object()) throw std::runtime_error("Invalid NPC dialogue state");
+        for(const auto& row : value.at("conversation_stages").items())
+            result.conversationStages.emplace(row.key(), row.value().get<std::string>());
+    }
+    if(value.contains("npc_visibility")) {
+        if(!value.at("npc_visibility").is_object()) throw std::runtime_error("Invalid NPC visibility table");
+        for(const auto& row : value.at("npc_visibility").items()) {
+            const auto map = std::stoul(row.key());
+            if(std::to_string(map) != row.key() || map > 65535) throw std::runtime_error("Unknown NPC visibility map");
+            std::set<std::string> names;
+            if(!row.value().is_array()) throw std::runtime_error("Invalid NPC visibility list");
+            for(const auto& name : row.value()) names.insert(name.get<std::string>());
+            result.npcVisibility.emplace(unsigned(map), std::move(names));
+        }
+    }
+    return result;
+}
 }
 
 bool WorldSession::canSave() const {
@@ -51,17 +101,24 @@ Json WorldSession::fieldState() const {
                     { "buildings", buildings.encode() },
                     { "presented_party_roles", presentedPartyRoles },
                     { "remembered_formation", rememberedFormation } };
-    result.update(campaign.encodeWorldProgress());
+    result.update(progressValue(campaign.worldProgress()));
     return result;
 }
 
 Json WorldSession::checkpoint() const {
     if(!canSave()) throw std::runtime_error("只能在自由行走或世界菜单中保存");
-    return { { "format", "tunshi.world" },          { "version", worldSaveVersion },
-             { "playthrough", playthroughValue },   { "content", saveContentIdentity() },
-             { "party", roster.encode() },          { "scene", instances.encode() },
-             { "inventory", inventory.snapshot() }, { "field", fieldState() },
-             { "campaign", campaign.encode() },     { "loot", lootProgress.encode() } };
+    return { { "format", "tunshi.world" },
+             { "version", worldSaveVersion },
+             { "playthrough", playthroughValue },
+             { "content", saveContentIdentity() },
+             { "party", roster.encode() },
+             { "scene", instances.encode() },
+             { "inventory", inventory.snapshot() },
+             { "field", fieldState() },
+             { "campaign", Json{ { "version", 1 },
+                                 { "state", campaign.checkpoint().variables },
+                                 { "consumed", campaign.checkpoint().consumedTriggers } } },
+             { "loot", lootProgress.encode() } };
 }
 
 void WorldSession::saveFile(const fs::path& file) const {
@@ -90,7 +147,7 @@ void WorldSession::restoreCheckpoint(const Json& checkpoint) {
     for(const auto& actor : instances.snapshot().actors)
         if(actor.reference.kind == SceneActorKind::Character) roster.character(actor.reference.id);
     restoreField(checkpoint.at("field"));
-    campaign.restore(checkpoint.at("campaign"));
+    campaign.restore(campaignCheckpoint(checkpoint.at("campaign")));
     if(!canSave()) throw std::runtime_error("World checkpoint is not a stable field");
 }
 
@@ -154,12 +211,12 @@ void WorldSession::restoreField(const Json& value) {
     presentedPartyRoles.clear();
     if(value.contains("presented_party_roles")) {
         const auto& presented = value.at("presented_party_roles");
-        const auto& partyRoles = events.at("party_roles");
+        const auto& partyRoles = story.partyRoles();
         if(!presented.is_array() || presented.size() > partyRoles.size())
             throw std::runtime_error("Invalid party presentation");
         for(const auto& entry : presented) {
             const auto role = entry.get<std::string>();
-            if(std::find(partyRoles.begin(), partyRoles.end(), entry) == partyRoles.end() ||
+            if(std::find(partyRoles.begin(), partyRoles.end(), role) == partyRoles.end() ||
                !presentedPartyRoles.insert(role).second)
                 throw std::runtime_error("Unknown or duplicate presented party role");
         }
@@ -179,14 +236,14 @@ void WorldSession::restoreField(const Json& value) {
     else
         buildings.reset();
     awaitingBuildingTransition = false;
-    campaign.restoreWorldProgress(value, mapProgress.at("flags"), npcDialogues.at("groups"), npcScenes.at("maps"));
+    campaign.restoreWorldProgress(worldProgressValue(value));
     terrain = planTerrain(scene, mapId, visualId, campaign);
     // Presentation is rebuilt from the restored map and story state, never read from the save.
     node.clear();
     lastOperation.clear();
     lastMessage.clear();
     commands = transitions = lastEvent = 0;
-    currentMusic = readMusicId(events.at("map_music").at(std::to_string(mapId)));
+    currentMusic = MusicId(uint16_t(story.mapMusic(mapId)));
     const auto& tracks = resources.json("assets/audio/manifest.json").at("tracks");
     if(std::none_of(tracks.begin(), tracks.end(),
                     [&](const auto& track) { return track.at("command") == unsigned(*currentMusic); }))

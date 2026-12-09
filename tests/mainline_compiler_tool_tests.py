@@ -219,7 +219,10 @@ class MainlineCompilerTests(unittest.TestCase):
         import re
         consumers=set()
         for path in ('src/story/event_actions.cpp','src/story/scene_actions.cpp','src/story/events.cpp'):
-            consumers.update(re.findall(r'op\s*==\s*"([^" ]+)"',(builder.ROOT/path).read_text(encoding='utf-8')))
+            source=(builder.ROOT/path).read_text(encoding='utf-8')
+            consumers.update(re.findall(r'op\s*==\s*"([^" ]+)"',source))
+            consumers.update(re.sub(r'(?<!^)(?=[A-Z])','_',name).lower()
+                             for name in re.findall(r'case\s+StoryOp::([A-Za-z0-9_]+)\s*:',source))
         missing={node['op'] for node in self.baseline['nodes'].values()}-consumers
         self.assertFalse(missing)
         self.assertFalse(self.rows('set_animation_flags'))

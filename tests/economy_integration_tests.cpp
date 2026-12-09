@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "story_test_fixture.hpp"
 #include "tt/world/save_slots.hpp"
 #include "source_fixture_bundle.hpp"
 #include "world_view_fixture.hpp"
@@ -34,7 +35,8 @@ struct EconomyFixture {
     static void step(WorldSession& w,InputAction action){w.step();w.step(action);}
     static void openShop(WorldSession& w){
         std::string next;
-        check(w.executeEventAction({{"op","shop"},{"shop","shop_000"}},0,next),"Missing merchant action");
+        check(w.executeEventAction(tt::test::event({ { "op", "shop" }, { "shop", "shop_000" } }), next),
+              "Missing merchant action");
     }
     static std::unique_ptr<WorldSession> session(const Content& content,uint32_t cash=100,
         const std::vector<std::array<unsigned,3>>& stacks={},bool full=false){

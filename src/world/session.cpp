@@ -7,12 +7,11 @@
 
 namespace tt {
 WorldSession::WorldSession(const Content& c)
-    : content(c), economy(c.economy()), resources(c), rules(c.combatCatalog()),
-      roster(rules, c.storyEvents().at("party_roles").size()), instances(rules.characterCatalog()), combat(c),
-      inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), credits(c), view(c), interactions(*this),
-      battleInput(combat), interfaceView(c), events(c.storyEvents()), npcScenes(resources.json("npc_scenes.json")),
-      npcDialogues(resources.json("npc_dialogues.json")), mapProgress(resources.json("map_progress.json")),
-      mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(events.at("campaign")) {
+    : content(c), economy(c.economy()), story(*c.storyCatalog()), resources(c), rules(c.combatCatalog()),
+      roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()), combat(c), inventory(c), field(c),
+      decorations(c), buildings(c.buildingCatalog()), credits(c), view(c), interactions(*this), battleInput(combat),
+      interfaceView(c), npcScenes(resources.json("npc_scenes.json")), mapProgress(resources.json("map_progress.json")),
+      mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(story) {
     frameArt = readAsset("assets/dialogue_frame.bin");
     choiceArt = readAsset("assets/dialogue_choice.bin");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
@@ -74,7 +73,8 @@ void WorldSession::newGame() {
     campaign.reset();
     buildings.reset();
     awaitingBuildingTransition = false;
-    battleOutcomes = Json::object();
+    battleVictoryNext.reset();
+    battleDefeatNext.reset();
     dialogue = WorldDialogue{};
     interactions.reset();
     battleInput.reset();
@@ -117,13 +117,12 @@ void WorldSession::newGame() {
     narration.reset();
     credits.reset();
     flow = Flow::Field;
-    const auto& start = events.at("start");
-    mapId = start.at("map");
-    visualId = start.at("visual");
-    gold = start.at("gold");
+    const auto& start = story.start();
+    mapId = start.map;
+    visualId = start.visual;
+    gold = start.gold;
     visibleSceneObjects.clear();
-    for(const auto& value : start.at("visible_objects")) {
-        const auto name = value.get<std::string>();
+    for(const auto& name : start.visibleObjects) {
         decorations.object(name);
         if(buildings.catalog().replacesSceneObject(name)) continue;
         if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate initial scene object");
@@ -133,11 +132,11 @@ void WorldSession::newGame() {
     initial.formation.assign(roster.formationCapacity(), 0);
     for(const auto& entry : rules.characterCatalog().entries())
         initial.records.emplace(entry.first, rules.createCharacter(entry.first));
-    const auto& members = start.at("members");
-    if(!members.is_array() || members.empty() || members.size() > roster.formationCapacity())
+    const auto& members = start.members;
+    if(members.empty() || members.size() > roster.formationCapacity())
         throw std::runtime_error("Invalid initial formation");
     for(size_t seat = 0; seat < members.size(); ++seat) {
-        const auto id = members.at(seat).get<CharacterId>();
+        const auto id = CharacterId(members.at(seat));
         rules.characterCatalog().at(id);
         initial.formation[seat] = id;
     }
@@ -149,12 +148,12 @@ void WorldSession::newGame() {
     applyProgress();
     targetPalette = WorldView::palette(scene);
     livePalette.fill(0);
-    requestAudio(readMusicId(events.at("map_music").at(std::to_string(mapId))));
-    startEvent(eventEntrance(mapId, start.at("event")));
+    requestAudio(MusicId(uint16_t(story.mapMusic(mapId))));
+    startEvent(eventEntrance(mapId, start.event));
     eventReady = false;
 }
 void WorldSession::startNextCycle() {
-    if(!canStartNextCycle()) throw std::runtime_error("The next playthrough is unavailable");
+    if(!canStartNextCycle()) { throw std::runtime_error("The next playthrough is unavailable"); }
     const auto carriedParty = roster.encode();
     const auto carriedBag = inventory.snapshot();
     const auto carriedLoot = lootProgress.encode();
@@ -259,7 +258,7 @@ void WorldSession::battleStep(const InputFrame& input) {
     combat.prepareLoot(lootProgress);
     if(combat.runtime().phase != BattlePhase::Finished) return;
     const auto outcome = combat.runtime().outcome;
-    if(outcome == BattlePhase::Defeat && battleOutcomes.empty() && combat.runtime().state.kind != 3 &&
+    if(outcome == BattlePhase::Defeat && !battleVictoryNext && !battleDefeatNext && combat.runtime().state.kind != 3 &&
        combat.runtime().state.kind != 0x43) {
         settleBattle(BattleExit::GameOver);
         flow = Flow::Defeat;
@@ -269,15 +268,15 @@ void WorldSession::battleStep(const InputFrame& input) {
     auto nextScene = loadScene(mapId, visualId);
     auto nextTerrain = planTerrain(nextScene, mapId, visualId, campaign);
     const auto palette = WorldView::palette(nextScene);
-    const auto music = readMusicId(events.at("map_music").at(std::to_string(mapId)));
-    const bool branches = !battleOutcomes.empty();
-    auto nextNode = branches
-                        ? battleOutcomes.at(outcome == BattlePhase::Victory ? "victory" : "defeat").get<std::string>()
-                        : std::string{};
+    const auto music = MusicId(uint16_t(story.mapMusic(mapId)));
+    const bool branches = battleVictoryNext.has_value() || battleDefeatNext.has_value();
+    auto nextNode = outcome == BattlePhase::Victory ? battleVictoryNext.value_or(std::string{})
+                                                    : battleDefeatNext.value_or(std::string{});
     settleBattle(BattleExit::Field);
     if(branches) {
         node = std::move(nextNode);
-        battleOutcomes = Json::object();
+        battleVictoryNext.reset();
+        battleDefeatNext.reset();
     }
     scene = std::move(nextScene);
     terrain = std::move(nextTerrain);
@@ -355,7 +354,7 @@ void WorldSession::stepScene(const InputFrame& input) {
     stepFieldPresentation(input.held);
     if(!eventRunning && field.contact && !motion.busy() && !pendingMotion) {
         palettePulse.enabled = false;
-        node = events.at("system_battle");
+        node = story.systemBattleNode();
         commands = 0;
         eventRunning = eventReady = true;
         pollEvent();

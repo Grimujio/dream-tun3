@@ -1,167 +1,173 @@
 #include "tt/world/session.hpp"
-#include "tt/content/audio_requests.hpp"
-#include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <stdexcept>
 
 namespace tt {
-bool WorldSession::executeSceneAction(const Json& instruction,bool& immediate){
-    const auto op=instruction.at("op").get<std::string>();
-    if(op=="stage_roles"){
-        auto candidate=instances;
-        auto presented=presentedPartyRoles;
+namespace {
+ReactionKind reactionKindOf(const std::string& value) {
+    if(value == "pulse") return ReactionKind::Pulse;
+    if(value == "cycle") return ReactionKind::Cycle;
+    if(value == "drift") return ReactionKind::Drift;
+    throw std::runtime_error("Unknown reaction effect: " + value);
+}
+} // namespace
+
+bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool& immediate) {
+    const auto& ins = instruction.operation;
+    switch(ins.op) {
+    case StoryOp::StageRoles: {
+        auto candidate = instances;
+        auto presented = presentedPartyRoles;
         std::set<std::string> declared;
-        for(const auto& row:instruction.at("actors")){
-            const auto role=row.at("actor").get<std::string>();
-            const auto& partyRoles=events.at("party_roles");
-            if(std::find(partyRoles.begin(),partyRoles.end(),Json(role))!=partyRoles.end())presented.insert(role);
-            if(!declared.insert(role).second)throw std::runtime_error("Duplicate staged role: "+role);
-            if(role==formationRole(0))castStandsForParty=true;
-            const auto& typed=row.at("reference");
-            const auto id=unsigned(json_checks::bounded(typed.at("id"),0xffffffff));
-            const auto kind=typed.at("kind").get<std::string>();
-            SceneActorReference reference;
-            if(kind=="character")reference=SceneActorReference::character(id);
-            else if(kind=="npc")reference=SceneActorReference::npc(id);
-            else throw std::runtime_error("Unknown staged actor reference");
-            const auto& at=row.at("position");
-            if(!at.is_array()||at.size()!=3)throw std::runtime_error("Invalid staged actor position");
+        for(const auto& row : ins.placements) {
+            const auto role = row.role.empty() ? row.actor : row.role;
+            if(story.isPartyRole(role)) presented.insert(role);
+            if(!declared.insert(role).second) throw std::runtime_error("Duplicate staged role: " + role);
+            if(role == formationRole(0)) castStandsForParty = true;
+            const auto reference = row.reference.kind == StoryActorReference::Kind::Character
+                                       ? SceneActorReference::character(row.reference.id)
+                                       : SceneActorReference::npc(row.reference.id);
             ScenePosition position;
-            position.x=at[0].get<int>();position.y=at[1].get<int>();
-            position.setPose(uint8_t(json_checks::bounded(at[2], 16)));
+            position.x = row.x;
+            position.y = row.y;
+            position.setPose(row.pose);
             position.heading = ActorFacing::Keep;
-            position.conversation=row.at("conversation").get<std::string>();
-            SceneActor actor{"role/"+role,reference,std::move(position),SceneActorLifetime::Layout,SceneActorSource::Story};
-            actor.role=role;
-            actor.visibility=visibilityForRole(role);
-            const auto& following=events.at("following_roles");
-            actor.followsParty=std::find(following.begin(),following.end(),Json(role))!=following.end();
-            const auto& layouts=events.at("role_layouts");
-            if(layouts.contains(role))actor.layout=layouts.at(role).get<std::string>();
-            if(const auto prior=candidate.forRole(SceneActorSource::Story,role))candidate.erase(*prior);
+            position.conversation = row.conversation;
+            SceneActor actor{ "role/" + role, reference, std::move(position), SceneActorLifetime::Layout,
+                              SceneActorSource::Story };
+            actor.role = role;
+            actor.visibility = visibilityForRole(role);
+            actor.followsParty = row.followsParty || story.followsParty(role);
+            actor.layout = row.layout.empty() ? story.roleLayout(role) : row.layout;
+            if(const auto prior = candidate.forRole(SceneActorSource::Story, role)) candidate.erase(*prior);
             candidate.place(std::move(actor));
         }
-        instances=std::move(candidate);
-        for(const auto& name:declared)storyActorNames.insert("role/"+name);
-        presentedPartyRoles=std::move(presented);
+        instances = std::move(candidate);
+        for(const auto& name : declared) storyActorNames.insert("role/" + name);
+        presentedPartyRoles = std::move(presented);
+        break;
     }
-    else if(op=="move_roles")queueRoleMovement(instruction);
-    else if(op=="step_actor")queueRoleStep(instruction);
-    else if(op=="set_pose"||op=="position_actor"){
-        const auto role=instruction.at("actor").get<std::string>();
-        if(const auto name=actorForScriptRole(role)){
-            auto position=instances.actor(*name).position;
-            if(op=="set_pose"){
-                position.setPose(uint8_t(json_checks::bounded(instruction.at("pose"), 16)));
+    case StoryOp::MoveRoles: queueRoleMovement(ins); break;
+    case StoryOp::StepActor: queueRoleStep(ins); break;
+    case StoryOp::SetPose:
+    case StoryOp::PositionActor: {
+        const auto role = ins.actor;
+        if(const auto name = actorForScriptRole(role)) {
+            auto position = instances.actor(*name).position;
+            if(ins.op == StoryOp::SetPose) {
+                position.setPose(ins.pose);
                 position.heading = ActorFacing::Keep;
-            }else{
-                position.x=instruction.at("x").get<int>();
-                position.y=instruction.at("y").get<int>();
+            } else {
+                position.x = int(ins.x);
+                position.y = int(ins.y);
             }
-            instances.setPosition(*name,std::move(position));
+            instances.setPosition(*name, std::move(position));
         }
+        break;
     }
-    else if(op=="remove_actor"){
-        const auto role=instruction.at("actor").get<std::string>();
-        if(const auto name=actorForScriptRole(role)){
-            const auto source=instances.actor(*name).source;
-            instances.remove(source,*name);
-            if(source==SceneActorSource::Story){
+    case StoryOp::RemoveActor: {
+        const auto role = ins.actor;
+        if(const auto name = actorForScriptRole(role)) {
+            const auto source = instances.actor(*name).source;
+            instances.remove(source, *name);
+            if(source == SceneActorSource::Story) {
                 storyActorNames.erase(*name);
-                // The role leaves with its staged actor; its party instance must not take the place.
-                if(isPartyRole(role))presentedPartyRoles.erase(role);
+                if(isPartyRole(role)) presentedPartyRoles.erase(role);
             }
         }
-        immediate=true;
+        immediate = true;
+        break;
     }
-    else if(op=="reaction"){
-        std::vector<std::array<int,2>> positions;
-        for(const auto& role:instruction.at("actors"))
-            if(const auto name=actorForScriptRole(role.get<std::string>())){
-                const auto& position=instances.actor(*name).position;
-                positions.push_back({position.x,position.y});
+    case StoryOp::Reaction: {
+        std::vector<std::array<int, 2>> positions;
+        for(const auto& role : ins.actors)
+            if(const auto name = actorForScriptRole(role)) {
+                const auto& position = instances.actor(*name).position;
+                positions.push_back({ position.x, position.y });
             }
-        if(!positions.empty())beginReaction(reactionKind(instruction.at("effect")),positions);
-    } else if(op == "restore_party")
-        regroupSceneParty();
-    else if(op=="grid_walk_animation"){
-        if(!instruction.at("frozen").is_boolean())throw std::runtime_error("Invalid grid walk animation policy");
-        freezeWalkAnimation=instruction.at("frozen").get<bool>();
+        if(!positions.empty()) beginReaction(reactionKindOf(ins.effect), positions);
+        break;
     }
-    else if(op=="pixel_walk_animation"){
-        const auto& roles=instruction.at("disabled_roles");
-        const auto& declared=events.at("roles");
-        if(!roles.is_array())throw std::runtime_error("Invalid disabled animation role list");
+    case StoryOp::RestoreParty: regroupSceneParty(); break;
+    case StoryOp::GridWalkAnimation: freezeWalkAnimation = ins.frozen; break;
+    case StoryOp::PixelWalkAnimation: {
         std::set<std::string> disabled;
-        for(const auto& value:roles){
-            const auto role=value.get<std::string>();
-            if(std::find(declared.begin(),declared.end(),Json(role))==declared.end()||!disabled.insert(role).second)
-                throw std::runtime_error("Unknown or duplicate disabled animation role: "+role);
+        for(const auto& role : ins.roles) {
+            if(!story.isRole(role) || !disabled.insert(role).second)
+                throw std::runtime_error("Unknown or duplicate disabled animation role: " + role);
         }
-        disabledAnimationRoles=std::move(disabled);
+        disabledAnimationRoles = std::move(disabled);
+        break;
     }
-    else if(op=="set_hidden_party"){
-        const auto& declared=events.at("party_roles");
-        std::set<std::string> allowed,hidden;
-        for(const auto& role:declared)allowed.insert(role.get<std::string>());
-        for(const auto& role:instruction.at("hidden_roles")){
-            const auto name=role.get<std::string>();
-            if(!allowed.count(name)||!hidden.insert(name).second)
-                throw std::runtime_error("Invalid hidden party role: "+name);
-        }
-        auto policy=roleVisibility;
-        auto scene=instances.snapshot();
-        for(const auto& role:allowed)
-            policy[role]=hidden.count(role)?SceneActorVisibility::Hidden:SceneActorVisibility::Visible;
-        for(auto& actor:scene.actors){
-            if(actor.source!=SceneActorSource::Party)continue;
-            const auto found=policy.find(actor.role);
-            if(found!=policy.end())actor.visibility=found->second;
+    case StoryOp::SetHiddenParty: {
+        std::set<std::string> allowed, hidden;
+        for(const auto& role : story.partyRoles()) allowed.insert(role);
+        for(const auto& name : ins.roles)
+            if(!allowed.count(name) || !hidden.insert(name).second)
+                throw std::runtime_error("Invalid hidden party role: " + name);
+        auto policy = roleVisibility;
+        auto scene = instances.snapshot();
+        for(const auto& role : allowed)
+            policy[role] = hidden.count(role) ? SceneActorVisibility::Hidden : SceneActorVisibility::Visible;
+        for(auto& actor : scene.actors) {
+            if(actor.source != SceneActorSource::Party) continue;
+            const auto found = policy.find(actor.role);
+            if(found != policy.end()) actor.visibility = found->second;
         }
         instances.restore(std::move(scene));
-        roleVisibility=std::move(policy);
+        roleVisibility = std::move(policy);
         immediate = true;
+        break;
     }
-    else if(op=="set_progress"||op=="clear_progress"||op=="toggle_progress"){
-        const auto flag=instruction.at("flag").get<std::string>();
-        const bool enabled=op=="set_progress"||(op=="toggle_progress"&&!campaign.mapFlag(flag));
-        auto progress=campaign;
-        if(progress.setMapFlag(flag,enabled,mapProgress.at("flags"))){
-            auto candidate=planTerrain(scene,mapId,visualId,progress,true);
-            terrain=std::move(candidate);
-            campaign=std::move(progress);
+    case StoryOp::SetProgress:
+    case StoryOp::ClearProgress:
+    case StoryOp::ToggleProgress: {
+        const bool enabled =
+            ins.op == StoryOp::SetProgress || (ins.op == StoryOp::ToggleProgress && !campaign.mapFlag(ins.key));
+        auto progress = campaign;
+        if(progress.setMapFlag(ins.key, enabled)) {
+            auto candidate = planTerrain(scene, mapId, visualId, progress, true);
+            terrain = std::move(candidate);
+            campaign = std::move(progress);
         }
+        break;
     }
-    else if(op=="increment_conversation"||op=="set_conversation"){
-        const auto group=instruction.at("group").get<std::string>();
-        const auto& declaration=npcDialogues.at("groups").at(group);
-        if(op=="set_conversation")campaign.setConversationStage(group,instruction.at("stage").get<std::string>(),declaration);
-        else campaign.advanceConversation(group,declaration);
-    } else if(op == "building_command") {
-        const auto building = instruction.at("building").get<std::string>();
-        const auto part = instruction.at("part").get<std::string>();
-        const auto action = parseBuildingAction(instruction.at("action").get<std::string>());
-        const bool awaitTransition = instruction.at("await").get<bool>();
-        const auto emitted = buildings.applyCommand({ building, part, action });
+    case StoryOp::IncrementConversation:
+    case StoryOp::SetConversation: {
+        const auto& group = story.npcDialogueGroup(ins.group);
+        if(ins.op == StoryOp::SetConversation)
+            campaign.setConversationStage(ins.group, ins.stage, group);
+        else
+            campaign.advanceConversation(ins.group, group);
+        break;
+    }
+    case StoryOp::BuildingCommand: {
+        const auto action = parseBuildingAction(ins.action);
+        const auto emitted = buildings.applyCommand({ ins.building, ins.part, action });
         dispatchBuildingEvents(emitted);
-        if(awaitTransition && buildings.inTransition()) {
+        if(ins.await && buildings.inTransition()) {
             awaitingBuildingTransition = true;
             eventReady = false;
         }
-    } else if(op == "set_npc_visibility") {
-        const auto map=unsigned(json_checks::bounded(instruction.at("map"),65535));
-        const auto& declaration=npcScenes.at("maps").at(std::to_string(map));
-        auto progress=campaign;
-        progress.setMapNpcVisibility(map,instruction.at("visible"),declaration);
-        if(map==mapId){
-            auto candidate=instances.snapshot();
-            for(auto& actor:candidate.actors)if(actor.source==SceneActorSource::Map)
-                actor.visibility=progress.mapNpcVisible(map,actor.name,false)?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
+        break;
+    }
+    case StoryOp::SetNpcVisibility: {
+        const auto map = unsigned(ins.map);
+        auto progress = campaign;
+        progress.setMapNpcVisibility(map, ins.visibleActors, story.npcActors(uint16_t(map)));
+        if(map == mapId) {
+            auto candidate = instances.snapshot();
+            for(auto& actor : candidate.actors)
+                if(actor.source == SceneActorSource::Map)
+                    actor.visibility = progress.mapNpcVisible(map, actor.name, false) ? SceneActorVisibility::Visible
+                                                                                      : SceneActorVisibility::Hidden;
             instances.restore(std::move(candidate));
         }
-        campaign=std::move(progress);
-    } else
-        return false;
+        campaign = std::move(progress);
+        break;
+    }
+    default: return false;
+    }
     return true;
 }
-}
+} // namespace tt

@@ -93,7 +93,16 @@ Json WorldSession::observe() const {
                         { "glyphs", dialogue.glyphs },
                         { "ink", dialogue.ink },
                         { "text_ink", textInk } } } };
-    result.update(campaign.encodeWorldProgress());
+    const auto progress = campaign.worldProgress();
+    Json visibility = Json::object();
+    for(const auto& entry : progress.npcVisibility) {
+        Json names = Json::array();
+        for(const auto& name : entry.second) names.push_back(name);
+        visibility[std::to_string(entry.first)] = std::move(names);
+    }
+    result.update({ { "progress_flags", progress.flags },
+                    { "conversation_stages", progress.conversationStages },
+                    { "npc_visibility", std::move(visibility) } });
     return result;
 }
 }

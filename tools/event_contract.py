@@ -64,7 +64,11 @@ def generate(output):
     for executor, path in IMPLEMENTATIONS.items():
         expected = {op for op, spec in OPERATIONS.items() if spec['executor'] == executor}
         implementation = (ROOT / path).read_text(encoding='utf-8')
-        actual = set(re.findall(r'\bop\s*==\s*"([a-z_]+)"', implementation))
+        actual = {
+            op for op in OPERATIONS
+            if re.search(r'case\s+StoryOp::' + ''.join(part.capitalize() for part in op.split('_')) + r'\s*:',
+                         implementation)
+        }
         if expected != actual:
             raise ValueError(f'{path}: missing handlers {sorted(expected - actual)}, undeclared handlers {sorted(actual - expected)}')
     rows = ['// Generated from schemas/event_operations.json.']

@@ -2,6 +2,7 @@
 #include "tt/core/content.hpp"
 #include "tt/world/building_system.hpp"
 #include "tt/world/session.hpp"
+#include "story_test_fixture.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -153,10 +154,10 @@ int main(int argc, char** argv) {
     expectThrows(
         [&] {
             std::string next;
-            world.executeEventAction(tt::Json{ { "op", "scene_object" },
-                                               { "object", "map-5633-object-384-288-frame-71" },
-                                               { "visible", true } },
-                                     0, next);
+            world.executeEventAction(tt::test::event(tt::Json{ { "op", "scene_object" },
+                                                               { "object", "map-5633-object-384-288-frame-71" },
+                                                               { "visible", true } }),
+                                     next);
         },
         "scene_object must reject a building-managed decoration");
     // Advance until opening fade finishes or test executeSceneAction directly on stable state.
@@ -165,11 +166,11 @@ int main(int argc, char** argv) {
         world.step();
     }
     bool immediate = false;
-    world.executeSceneAction(tt::Json{ { "op", "building_command" },
-                                       { "building", "gate.hulao" },
-                                       { "part", "main_gate" },
-                                       { "action", "open" },
-                                       { "await", false } },
+    world.executeSceneAction(tt::test::scene(tt::Json{ { "op", "building_command" },
+                                                       { "building", "gate.hulao" },
+                                                       { "part", "main_gate" },
+                                                       { "action", "open" },
+                                                       { "await", false } }),
                              immediate);
     check(world.buildingSystem().inTransition(), "WorldSession building_command must start transition");
     check(!world.canSave(), "WorldSession must reject saving during building transition");
