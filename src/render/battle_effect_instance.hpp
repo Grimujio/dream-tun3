@@ -38,7 +38,7 @@ private:
     const Json* definition=nullptr;
     Family family=Family::CureSparkles;
     Update update=nullptr;
-    std::array<uint16_t,64> initialPalette;
+    Palette initialPalette;
     std::string initialBackgroundOverride;
     std::array<int,8> initialX,initialY;
     struct ForegroundLayer {
@@ -122,13 +122,13 @@ private:
     OriginalPaletteBurst paletteBurst;
     OriginalPaletteCycle paletteCycle;
     OriginalPaletteAlternation palettePulse;
-    std::array<uint16_t,64> effectBasePalette{},effectScenePalette{};
-    std::array<uint16_t,16> effectRestoreColors{};
+    Palette effectBasePalette{}, effectScenePalette{};
+    std::array<uint32_t, 16> effectRestoreColors{};
     enum class SummonStage {Inactive,Loading,Loaded,Descending,LandAnimation,Motes,Brighten,Rise,Exit,PrepareSkill,LoadSkill,PrepareForm,LoadForm,FinishPrepare,Ready};
     SummonStage summonStage=SummonStage::Inactive;
     unsigned summonSkillId=0;
     std::vector<unsigned> summonTargets;
-    std::array<uint16_t,16> preparedEffectPalette{};
+    std::array<uint32_t, 16> preparedEffectPalette{};
     bool effectSummonPrepared=false;
     std::array<bool,8> partyHidden{};
     std::array<bool,8> effectTint{};

@@ -1,4 +1,5 @@
 #include "tt/world/field_effects.hpp"
+#include "tt/render/palette.hpp"
 #include <algorithm>
 
 namespace tt {
@@ -20,7 +21,7 @@ void FieldEffects::beginFade(uint8_t mode) {
     fadeStepValue = 0;
 }
 
-bool FieldEffects::update(uint32_t frame, FieldPalette& live, const FieldPalette& target) {
+bool FieldEffects::update(uint32_t frame, Palette& live, const Palette& target) {
     if(fadeModeValue) {
         if(fadeStepValue == 7) {
             if(fadeModeValue == 2) palettePulse.resume();
@@ -43,18 +44,20 @@ bool FieldEffects::update(uint32_t frame, FieldPalette& live, const FieldPalette
                 if(fadeMaskValue & (1u << bank))
                     for(size_t index = ((task == 0 || task == 2) && bank == 0) ? 1 : 0; index < 16; ++index) {
                         size_t at = bank * 16 + index;
-                        uint16_t color = 0;
-                        for(int shift = 1; shift <= 9; shift += 4) {
-                            unsigned current = (live[at] >> shift) & 7, goal = (target[at] >> shift) & 7;
-                            if(task == 0) {
-                                if(current) --current;
-                            } else if(task == 1) {
-                                if(current < goal) ++current;
-                            } else if(task == 2) {
-                                if(current < 7) ++current;
-                            } else if(current > goal)
-                                --current;
-                            color |= uint16_t(current << shift);
+                        uint32_t color = 0;
+                        for(unsigned shift : { 0u, 8u, 16u }) {
+                            int current = int((live[at] >> shift) & 255), goal = int((target[at] >> shift) & 255);
+                            if(task == 0)
+                                current = std::max(0, current - int(paletteStep));
+                            else if(task == 1)
+                                current = std::min(goal, current + int(paletteStep));
+                            else if(task == 2)
+                                current = std::min(255, current + int(paletteStep));
+                            else if(current > goal)
+                                current = std::max(goal, current - int(paletteStep));
+                            else if(current < goal)
+                                current = std::min(goal, current + int(paletteStep));
+                            color |= uint32_t(current) << shift;
                         }
                         live[at] = color;
                     }

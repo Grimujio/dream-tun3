@@ -2,13 +2,12 @@
 #include "tt/scene/flash.hpp"
 #include "tt/world/decorations.hpp"
 #include "tt/world/wave.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 #include <cstdint>
 #include <string>
 
 namespace tt {
-// The four 16-colour banks the field palette transitions operate on.
-using FieldPalette = std::array<uint16_t, 4 * 16>;
 // Presentation-only field effect state. Gameplay state stays on the session;
 // this object owns the transient fade, flash, wave, falling and pulse clocks.
 class FieldEffects {
@@ -17,13 +16,11 @@ public:
     void beginFade(uint8_t mode);
     void setFadeMask(uint8_t mask) { fadeMaskValue = mask; }
     void setFadeRate(uint8_t rate) { fadeRateValue = rate; }
-    bool update(uint32_t frame, FieldPalette& live, const FieldPalette& target);
+    bool update(uint32_t frame, Palette& live, const Palette& target);
     void stepWave(int verticalScroll) { fieldWave.step(verticalScroll); }
     bool stepFalling() { return falling.step(); }
     void stepSequence() { sceneSequence.step(); }
-    void stepPalette(uint16_t frame, const FieldPalette& target, FieldPalette& live) {
-        palettePulse.step(frame, target, live);
-    }
+    void stepPalette(uint16_t frame, const Palette& target, Palette& live) { palettePulse.step(frame, target, live); }
     void beginFlash() { flash.begin(); }
     void setWaveMode(const std::string& mode) { fieldWave.setMode(mode); }
     void startFalling(const Json& delays) { falling.begin(delays); }

@@ -2,6 +2,7 @@
 #include "tt/battle/command.hpp"
 #include "tt/battle/battle_menu.hpp"
 #include "tt/ui/battle_interaction.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -40,7 +41,7 @@ struct BattleHudPresentation {
     std::array<int,8> unitX{},unitY{};
     // The battle view's drawing resources, shared with the presentation instead of copied.
     const std::vector<uint8_t>* atlas=nullptr;
-    const std::array<uint16_t,64>* palette=nullptr;
+    const Palette* palette = nullptr;
 };
 // Assemble the HUD from the running battle and its menu state.
 BattleHudPresentation buildBattleHud(const OriginalBattle& runtime,const BattleMenuState& menu);

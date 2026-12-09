@@ -6,7 +6,6 @@
 
 namespace tt {
 namespace {
-unsigned word(const std::vector<uint8_t>& data,size_t at){return unsigned(data.at(at))*256+data.at(at+1);}
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
 }
 WorldView::WorldView(const Content& content):resources(content.characterResources()){
@@ -39,12 +38,7 @@ WorldView::WorldView(const Content& content):resources(content.characterResource
         characterWorldFiles.emplace(id,presentations.at(character.at("presentation").get<std::string>()).at("world").at("file").get<std::string>());
     }
 }
-std::array<uint16_t,64> WorldView::palette(const Scene& scene){
-    if(scene.palette.size()!=128)throw std::runtime_error("Invalid world palette");
-    std::array<uint16_t,64> result{};
-    for(size_t i=0;i<64;++i)result[i]=uint16_t(word(scene.palette,i*2));
-    return result;
-}
+Palette WorldView::palette(const Scene& scene) { return scene.palette; }
 std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& actors,const WorldViewOptions& options) const{
     auto pixels=renderBackground(source,options);drawActors(pixels,source,actors,options);return pixels;
 }
@@ -92,7 +86,8 @@ void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,cons
         colors.clear();
         const unsigned paletteStart=layout?layout->palette*16:0;
         const unsigned paletteCount=layout?16:64;
-        for(unsigned index=0;index<paletteCount;++index)colors.push_back(mdColorToRgb(options.palette.at(paletteStart+index)));
+        for(unsigned index = 0; index < paletteCount; ++index)
+            colors.push_back(options.palette.at(paletteStart + index));
         for(const auto& part:images.frame(std::to_string(pose)).parts){
             const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->x:0);
             const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->y:0);

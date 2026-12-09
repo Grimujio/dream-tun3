@@ -13,17 +13,29 @@ void Scene::load(const ResourceBundle& resources,const std::string& directory) {
     const auto asset=[&](const char* name){return bytes(resources,directory+"/"+name);};
     Scene next;auto meta=asset("metadata.bin");if(meta.size()!=12)throw invalid("Bad metadata");
     next.width=meta[0];next.height=meta[1];next.entryX=be16(meta,6);next.entryY=be16(meta,8);
-    next.layout=asset("layout.bin");next.attributes=asset("attributes.bin");next.tiles=asset("tiles.bin");next.blocks=asset("blocks.bin");next.palette=asset("palette.bin");
+    next.layout = asset("layout.bin");
+    next.attributes = asset("attributes.bin");
+    next.tiles = asset("tiles.bin");
+    next.blocks = asset("blocks.bin");
+    const auto paletteBytes = asset("palette.bin");
     size_t count=size_t(next.width)*next.height;
-    if(next.width<1||next.height<1||count>16384||next.layout.size()!=count||next.attributes.size()!=count||next.tiles.empty()||next.tiles.size()%32||next.blocks.empty()||next.blocks.size()%32||next.palette.size()!=128)throw invalid("Invalid resource lengths");
+    if(next.width < 1 || next.height < 1 || count > 16384 || next.layout.size() != count ||
+       next.attributes.size() != count || next.tiles.empty() || next.tiles.size() % 32 || next.blocks.empty() ||
+       next.blocks.size() % 32 || paletteBytes.size() != 256)
+        throw invalid("Invalid resource lengths");
+    for(size_t i = 0; i < 64; ++i)
+        next.palette[i] =
+            (uint32_t(paletteBytes[i * 4]) << 16) | (uint32_t(paletteBytes[i * 4 + 1]) << 8) | paletteBytes[i * 4 + 2];
     for(auto block:next.layout) {if((size_t(block)+1)*32>next.blocks.size())throw invalid("Block reference out of bounds");
         for(int j=0;j<16;++j){int tile=be16(next.blocks,size_t(block)*32+j*2)&2047;if(tile<512||size_t(tile-511)*32>next.tiles.size())throw invalid("Tile reference out of bounds");}}
     next.metadata=std::move(meta);*this=std::move(next);
 }
-std::vector<uint32_t> Scene::render(int cx,int cy,int w,int h,const std::array<uint16_t,64>* paletteOverride,const std::vector<int>* rowOffsets) const {
+std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette* paletteOverride,
+                                    const std::vector<int>* rowOffsets) const {
     if(w<1||h<1||w>4096||h>4096)throw std::runtime_error("Invalid render dimensions");
     if(rowOffsets&&rowOffsets->size()!=size_t(h))throw std::runtime_error("Invalid render row offsets");
-    uint32_t colors[64];for(size_t i=0;i<64;++i)colors[i]=mdColorToRgb(paletteOverride?unsigned((*paletteOverride)[i]):unsigned(be16(palette,i*2)));
+    uint32_t colors[64];
+    for(size_t i = 0; i < 64; ++i) colors[i] = paletteOverride ? (*paletteOverride)[i] : palette[i];
     std::vector<uint32_t> out(size_t(w)*h,colors[0]);
     for(int y=0;y<h;++y)for(int x=0;x<w;++x) {
         int wx=cx+x,wy=cy+y;if(rowOffsets)wx-=(*rowOffsets)[size_t(y)];

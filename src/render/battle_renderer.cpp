@@ -2,6 +2,7 @@
 #include "battle_render_common.hpp"
 #include "tt/render/battle_view.hpp"
 #include "tt/render/pixel_ops.hpp"
+#include "tt/render/palette.hpp"
 #include <algorithm>
 #include <numeric>
 #include <set>
@@ -16,10 +17,10 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     priorityBuffer.assign(256*224,false);occupiedBuffer.assign(256*224,false);
     auto& priority=priorityBuffer;auto& occupied=occupiedBuffer;
     std::vector<uint32_t> dynamicColors(320,0);
-    for(unsigned i=0;i<16;++i)dynamicColors[i]=mdColorToRgb(palette[i]);
-    for(unsigned i=0;i<64;++i)dynamicColors[256+i]=mdColorToRgb(palette[i]);
-    const uint32_t backdropRgb=mdColorToRgb(palette[0]);
-    const uint32_t openingRgb=mdColorToRgb(palette[1]);
+    for(unsigned i = 0; i < 16; ++i) dynamicColors[i] = palette[i];
+    for(unsigned i = 0; i < 64; ++i) dynamicColors[256 + i] = palette[i];
+    const uint32_t backdropRgb = palette[0];
+    const uint32_t openingRgb = palette[1];
     auto sample=[&](unsigned tile,unsigned x,unsigned y){if(tile>=2048)throw std::runtime_error("Battle tile outside atlas");unsigned byte=atlas.at(tile*32+y*4+x/2);return x&1?byte&15:byte>>4;};
     const bool bgOverride=!backgroundOverrideKey.empty();
     const SpriteBank& bgBank=bgOverride?*foregroundBank:*backgroundBank;
@@ -89,7 +90,10 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         if(front&0x800)px=7-px;
                         if(front&0x1000)py=7-py;
                         unsigned value=sample(front&2047,px,py);
-                        if(value){outRgb=mdColorToRgb(palette[((front>>13)&3)*16+value]);priority[y*256+x]=true;}
+                        if(value) {
+                            outRgb = palette[((front >> 13) & 3) * 16 + value];
+                            priority[y * 256 + x] = true;
+                        }
                     }
                     if(ay>=8&&ay<24){
                         for(const auto& g:fg.inspectGlyphs){
@@ -113,7 +117,12 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         for(unsigned y=0;y<h*8;++y)for(unsigned x=0;x<w*8;++x){unsigned dx=bx+x,dy=by+y;if(dx>=256||dy>=224)continue;
             unsigned attr=banner.map.at((y/8)*w+x/8),sx=x&7,sy=y&7;if(attr&0x800)sx=7-sx;
             if(attr&0x1000)sy=7-sy;
-            unsigned color=sample(attr&2047,sx,sy),at=dy*256+dx;if(color&&(!priority[at]||(attr&0x8000))){pixels[dy*320+dx+32]=mdColorToRgb(palette[((attr>>13)&3)*16+color]);priority[at]=bool(attr&0x8000);}}
+            unsigned color = sample(attr & 2047, sx, sy), at = dy * 256 + dx;
+            if(color && (!priority[at] || (attr & 0x8000))) {
+                pixels[dy * 320 + dx + 32] = palette[((attr >> 13) & 3) * 16 + color];
+                priority[at] = bool(attr & 0x8000);
+            }
+            }
     }
     struct Sprite{
         unsigned frame=0,delta=0;int x=0,y=0,depth=0;
@@ -252,25 +261,19 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                             const auto& epal=weaponRecolor->elementPalettes[weaponElement];
                             const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
                             const size_t idx=std::min<size_t>(epal.size()-1,lum*epal.size()/256);
-                            uint16_t word=epal.at(idx);
-                            if((weaponBreathTicks>>4)&1){
-                                unsigned brightened=0;
-                                for(unsigned c=0;c<3;++c){
-                                    const unsigned shift=1+c*4;
-                                    const unsigned ch=std::min<unsigned>(7u,((word>>shift)&7u)+1u);
-                                    brightened|=ch<<shift;
-                                }
-                                word=uint16_t(brightened);
-                            }
-                            value=mdColorToRgb(word);
+                            uint32_t word = epal.at(idx);
+                            if((weaponBreathTicks >> 4) & 1) { word = approachColor(word, opaqueWhite); }
+                            value = word;
                         }
                     }
                     if(sprite.recolor){
                         // Baked frames carry their palette place as the role; a pure colour picture
                         // takes one shared tint instead of a nearest-colour search.
                         const unsigned binding=images.binding(part,x,y);
-                        if(!images.isPureRgba()&&(binding&1023)<colors.size())value=mdColorToRgb(palette[48+(binding&15)]);
-                        else value=tintRgb(value,mdColorToRgb(palette[48+14]),140);
+                        if(!images.isPureRgba() && (binding & 1023) < colors.size())
+                            value = palette[48 + (binding & 15)];
+                        else
+                            value = tintRgb(value, palette[48 + 14], 140);
                     }
                     if(sprite.silhouette)value=sprite.dying?(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
                     if(sprite.isAfterimage){
@@ -415,10 +418,10 @@ void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned
             if(dx>=256||dy>=144)continue;
             const unsigned sx=(attr&0x800)?7-px:px,sy=(attr&0x1000)?7-py:py;
             const unsigned c=sampleTile(tile,sx,sy);
-            if(c)pixels[dy*320+dx+32]=mdColorToRgb(palette[((attr>>13)&3)*16+c]);
+            if(c) pixels[dy * 320 + dx + 32] = palette[((attr >> 13) & 3) * 16 + c];
         }
     }
-    const uint32_t ink=mdColorToRgb(palette[2]),paper=mdColorToRgb(palette[11]);
+    const uint32_t ink = palette[2], paper = palette[11];
     for(unsigned g=0;g<clamped;++g){
         const auto& rows=content.dialogueGlyph(glyphs[g]);
         const unsigned gx=bx+8+g*16,gy=by+8;

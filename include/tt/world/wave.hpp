@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 namespace tt {
 struct OriginalPalettePulse {
@@ -9,7 +10,7 @@ struct OriginalPalettePulse {
     void setEnabled(bool value){if(value&&!enabled){phase=0;rate=7;}enabled=value;saved=false;}
     void suspend(){saved=enabled;enabled=false;}
     void resume(){enabled=saved;phase=0;saved=false;}
-    void step(uint16_t frame,const std::array<uint16_t,64>& target,std::array<uint16_t,64>& live);
+    void step(uint16_t frame, const Palette& target, Palette& live);
     Json snapshot() const;
     void restore(const Json& state);
 };

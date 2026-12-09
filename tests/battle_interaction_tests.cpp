@@ -397,7 +397,7 @@ int main(int argc, char** argv) {
                       "Skill effect fixture command rejected");
                 unsigned activeFrames = 0, summonFrames = 0, total = 0;
                 tt::Json trace = tt::Json::array();
-                std::array<uint16_t, 64> palette{};
+                tt::Palette palette{};
                 std::array<int, 8> offsetX{}, offsetY{};
                 std::vector<uint8_t> atlas;
                 bool cancelled = false;

@@ -24,7 +24,8 @@ std::vector<uint32_t> WorldSession::render(){
     }
     // The sprite colour table: rows 0..63 of the live palette, repeated in the 256..319 window that
     // baked images address by palette bank.
-    std::vector<uint32_t> colors(320,0);for(size_t i=0;i<64;++i)colors[i]=colors[256+i]=mdColorToRgb(livePalette[i]);
+    std::vector<uint32_t> colors(320, 0);
+    for(size_t i = 0; i < 64; ++i) colors[i] = colors[256 + i] = livePalette[i];
     auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
     auto priority = [&](int x, int y) {
         int wx = x + camera.x(), wy = y + camera.y();

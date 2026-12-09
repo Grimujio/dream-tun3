@@ -202,8 +202,8 @@ int main(int argc, char** argv) {
             tt::TreasurePresentation tp;
             tp.state.stage = tt::TreasureStage::Notice;
             tp.state.reward = tt::Reward{ tt::RewardKind::Cash, 0, amount };
-            tp.palette[32 + 9] = 0x0222;
-            tp.palette[32 + 15] = 0x0eee;
+            tp.palette[32 + 9] = 0x2266aa;
+            tp.palette[32 + 15] = 0xeeeeee;
             std::vector<uint32_t> pixels(320 * 224, 0);
             const std::vector<uint8_t> empty;
             interfaceView.treasure(tp, pixels, empty, empty);

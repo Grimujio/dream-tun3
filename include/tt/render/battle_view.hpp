@@ -4,6 +4,7 @@
 #include "tt/rules/combat.hpp"
 #include "tt/inventory/inventory.hpp"
 #include "tt/render/palette.hpp"
+#include "tt/core/palette.hpp"
 #include "tt/render/effect_motion.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
@@ -29,7 +30,7 @@ struct BattleBannerSpec {
 struct WeaponRecolorSpec {
     std::array<int,4> cropRect{};
     std::unordered_map<std::string,std::array<int,4>> frameRects;
-    std::array<std::vector<uint16_t>,6> elementPalettes;
+    std::array<std::vector<uint32_t>, 6> elementPalettes;
     std::array<bool,6> elementPresent{};
 };
 struct TransientVfxSpec {
@@ -128,9 +129,16 @@ public:
     SoundId attackSound(const CombatSetup& setup,unsigned slot)const;
     const std::string& frameLibrary(unsigned slot) const {return frameLibraries.at(slot);}
     const std::vector<uint8_t>& tileAtlas() const {return atlas;}
-    const std::array<uint16_t,64>& colors() const {return palette;}
-    std::array<uint16_t,16> partyColors() const {std::array<uint16_t,16> result{};std::copy_n(palette.begin(),16,result.begin());return result;}
-    void setPartyColor(unsigned index,uint16_t color){if(index>=16||(color&~0xeeeu))throw std::runtime_error("Invalid party color");palette[index]=color;}
+    const Palette& colors() const { return palette; }
+    std::array<uint32_t, 16> partyColors() const {
+        std::array<uint32_t, 16> result{};
+        std::copy_n(palette.begin(), 16, result.begin());
+        return result;
+    }
+    void setPartyColor(unsigned index, uint32_t color) {
+        if(index >= 16 || (color & ~0xffffffu)) throw std::runtime_error("Invalid party color");
+        palette[index] = color;
+    }
     std::array<int,2> targetCursorPosition(const CombatSetup& setup,unsigned slot)const;
     std::array<int,4> unitBounds(const CombatSetup& setup,unsigned slot)const{return bounds(setup,slot);}
     unsigned windowPosition()const;
@@ -155,15 +163,24 @@ private:
     std::map<std::string,SpriteBank> characterBanks;
     std::string effectSpritesLibrary;
     std::optional<SpriteBank> backgroundBank,foregroundBank,traitStatusBank;
-    struct EnemyVisual { unsigned width=0,height=0; std::string sprite; bool authored=false; unsigned paletteOffset=0; std::vector<uint16_t> palette; };
-    struct BattleBackground { bool valid=false; std::array<uint16_t,16> palette{}; };
+    struct EnemyVisual {
+        unsigned width = 0, height = 0;
+        std::string sprite;
+        bool authored = false;
+        unsigned paletteOffset = 0;
+        std::vector<uint32_t> palette;
+    };
+    struct BattleBackground {
+        bool valid = false;
+        std::array<uint32_t, 16> palette{};
+    };
     std::map<unsigned,EnemyVisual> enemyVisuals;
     std::vector<BattleBackground> battleBackgrounds;
-    std::array<uint16_t,16> partyBasePalette{};
-    std::array<uint16_t,10> enemyBasePalette{};
+    std::array<uint32_t, 16> partyBasePalette{};
+    std::array<uint32_t, 10> enemyBasePalette{};
     std::vector<std::array<int,2>> defaultTargetShake;
     std::array<uint32_t,4> enemyKoColors{};
-    std::map<unsigned,std::array<uint16_t,13>> summonFormPalettes;
+    std::map<unsigned, std::array<uint32_t, 13>> summonFormPalettes;
     std::string uiTilesKey,digitTilesKey;
     unsigned activeBackgroundKind=0;
     std::string backgroundOverrideKey;
@@ -180,8 +197,8 @@ private:
     mutable std::vector<bool> priorityBuffer,occupiedBuffer;
     mutable std::vector<uint32_t> shakeBuffer;
     std::map<std::string,std::shared_ptr<const std::string>> bankCache;
-    std::array<uint16_t,64> palette{};
-    std::array<uint16_t,64> openingPalette{};
+    Palette palette{};
+    Palette openingPalette{};
     // Banners and weapon recolours are resolved once, so a frame never reads JSON.
     std::vector<BattleBannerSpec> banners;
     std::unordered_map<unsigned,std::vector<WeaponRecolorSpec>> weaponRecolors;

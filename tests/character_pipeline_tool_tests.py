@@ -237,13 +237,14 @@ class CharacterPipelineTests(unittest.TestCase):
             definition = json.loads(files[entry['definition_file']])
             effects = registry['presentations'][entry['presentation']]['battle'].get('trait_effects', {})
             self.assertTrue(set(effects) <= {str(binding['id']) for binding in definition['traits']})
-        # The shipped Jiang Wei performances pack to the palette words the game has always used.
+        # The shipped Jiang Wei performances pack colors as 0xRRGGBB values.
         shipped = registry['presentations']['jiangwei']['battle']['trait_effects']
         self.assertEqual(shipped['15']['weapon_recolor']['element_palettes'], {
-            'ice': [654, 1742, 2798], 'earth': [3684, 3752, 3820], 'thunder': [1262, 2286, 3310],
-            'wind': [1220, 1766, 3310], 'fire': [684, 1228, 2254]})
-        self.assertEqual(shipped['15']['overlay_burst']['palette'], [2286, 3822])
-        self.assertEqual(shipped['16']['target_flash']['color'], 3822)
+            'ice': [0xff9224, 0xffdb6d, 0xffffb6], 'earth': [0x496dff, 0x92b6ff, 0xdbffff],
+            'thunder': [0xffff49, 0xffff92, 0xffffdb], 'wind': [0x49db49, 0x6dff6d, 0xffffdb],
+            'fire': [0xdbb624, 0xdbdb49, 0xffdb92]})
+        self.assertEqual(shipped['15']['overlay_burst']['palette'], [0xffff92, 0xffffff])
+        self.assertEqual(shipped['16']['target_flash']['color'], 0xffffff)
 
         documents = base_documents()
         base_files = {k: v for k, v in files.items()
@@ -273,9 +274,9 @@ class CharacterPipelineTests(unittest.TestCase):
         })
         compiled = json.loads(additions['character_packages.json'])
         zhangfei = compiled['presentations']['zhangfei']['battle']['trait_effects']['6']
-        self.assertEqual(zhangfei['charge_ring']['color'], 0xce)
+        self.assertEqual(zhangfei['charge_ring']['color'], 0xffdb00)
         self.assertEqual(zhangfei['spark_burst']['source_frames'], [22, 23])
-        self.assertEqual(zhangfei['spark_burst']['normal_palette'], [0xeee, 0xce])
+        self.assertEqual(zhangfei['spark_burst']['normal_palette'], [0xffffff, 0xffdb00])
 
         # Jiang Wei (trait 15): frames are named and element palettes are keyed by element name.
         additions_jw, _ = run_with_performance('jiangwei', 15, {
@@ -283,7 +284,7 @@ class CharacterPipelineTests(unittest.TestCase):
             'overlay_burst': {'kind': 'impact_tint', 'duration_frames': 8, 'colors': [[255, 219, 0]], 'frames': ['impact-01', 'impact-02']},
         })
         jiangwei = json.loads(additions_jw['character_packages.json'])['presentations']['jiangwei']['battle']['trait_effects']['15']
-        self.assertEqual(jiangwei['weapon_recolor']['element_palettes'], {'fire': [0x664, 0xce]})
+        self.assertEqual(jiangwei['weapon_recolor']['element_palettes'], {'fire': [0x496d6d, 0xffdb00]})
         self.assertTrue(all(isinstance(fid, int) for fid in jiangwei['overlay_burst']['frames']))
 
         # A definition may bind any defined non-boss trait; unknown and boss-only traits are rejected.
@@ -293,8 +294,8 @@ class CharacterPipelineTests(unittest.TestCase):
             ('zhangfei', 6, {'combo_clip': {'frames': [[22, 0]], 'signals': []}}, 'expected integer in 1..255'),
             ('zhangfei', 6, {'spark_burst': {'delay_frames': 9, 'duration_frames': 8, 'frames': [22], 'crop_rect': [0, 0, 0, 10],
                                              'colors': [white], 'kill_colors': [white]}}, 'crop size'),
-            ('zhangfei', 6, {'charge_ring': {'pause_frames': 6, 'color': [1, 2, 3], 'radius_start': 14, 'radius_end': 4}},
-             'not one of'),
+            ('zhangfei', 6, {'charge_ring': {'pause_frames': 6, 'color': [256, 2, 3], 'radius_start': 14, 'radius_end': 4}},
+             'outside 0..255'),
             ('kongming', 8, {'status_icon': {'icon': 'unknown'}}, 'unknown status icon'),
             ('zhaoyun', 10, {'guard_leap': {'windup_frame': 20, 'approach_frames': [34], 'guard_frame': 41,
                                             'counter_frames': [[20, 3]], 'retreat_frames': [30], 'durations_by_distance': [14, 18, 22],

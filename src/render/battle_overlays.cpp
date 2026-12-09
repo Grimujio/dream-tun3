@@ -4,8 +4,8 @@
 
 namespace tt {
 BattleOverlays::BattleOverlays(const Json& presentation)
-    :path(presentation.at("popup_y").get<std::vector<int>>()),
-     colors(presentation.at("popup_colors").get<std::array<uint16_t,5>>()){
+    : path(presentation.at("popup_y").get<std::vector<int>>()),
+      colors(presentation.at("popup_colors").get<std::array<uint32_t, 5>>()) {
     for(const auto& source:presentation.at("status_animations")){
         IconClip clip{source.at("frames").get<std::vector<std::array<unsigned,2>>>(),
                       source.at("loop").get<bool>()};
@@ -49,8 +49,7 @@ bool BattleOverlays::FloatingNumber::advance(const std::vector<int>& path){
     return true;
 }
 
-void BattleOverlays::reveal(FloatingNumber& number,const std::array<int,4>& bounds,
-                            std::array<uint16_t,64>& palette) const {
+void BattleOverlays::reveal(FloatingNumber& number, const std::array<int, 4>& bounds, Palette& palette) const {
     number.reveal(bounds);
     if(number.sprite.kind<5){
         palette[49]=0;
@@ -58,8 +57,8 @@ void BattleOverlays::reveal(FloatingNumber& number,const std::array<int,4>& boun
     }
 }
 
-void BattleOverlays::showPopup(unsigned slot,uint64_t amount,unsigned kind,bool waitingForImpact,
-                               const std::array<int,4>& bounds,std::array<uint16_t,64>& palette){
+void BattleOverlays::showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
+                               const std::array<int, 4>& bounds, Palette& palette) {
     if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
     auto& track=popups.at(slot);
     FloatingNumber number{{kind,amount}};
@@ -71,9 +70,9 @@ void BattleOverlays::showPopup(unsigned slot,uint64_t amount,unsigned kind,bool 
     if(!waitingForImpact)reveal(*track.current,bounds,palette);
 }
 
-void BattleOverlays::showStaggeredPopup(unsigned slot,uint64_t amount,unsigned kind,unsigned delayAfterPrimary,
-                                        int offsetX,int offsetY,const std::array<int,4>& bounds,
-                                        std::array<uint16_t,64>& palette,bool nonBlocking){
+void BattleOverlays::showStaggeredPopup(unsigned slot, uint64_t amount, unsigned kind, unsigned delayAfterPrimary,
+                                        int offsetX, int offsetY, const std::array<int, 4>& bounds, Palette& palette,
+                                        bool nonBlocking) {
     if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
     auto& track=popups.at(slot);
     FloatingNumber number{{kind,amount}};
@@ -86,8 +85,7 @@ void BattleOverlays::showStaggeredPopup(unsigned slot,uint64_t amount,unsigned k
     track.concurrent.push_back(std::move(number));
 }
 
-void BattleOverlays::stepPopup(unsigned slot,bool impactActive,const std::array<int,4>& bounds,
-                               std::array<uint16_t,64>& palette){
+void BattleOverlays::stepPopup(unsigned slot, bool impactActive, const std::array<int, 4>& bounds, Palette& palette) {
     auto& track=popups.at(slot);
     if(!track.current){
         if(!track.waiting.empty()){

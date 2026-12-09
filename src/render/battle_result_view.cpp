@@ -44,6 +44,6 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
 }
 void OriginalBattleView::fadeOut(){
     partyBrightness=std::max(-7,partyBrightness-1);
-    for(auto& word:palette){unsigned red=word&14,green=word&0xe0,blue=word&0xe00;if(red)red-=2;if(green)green-=0x20;if(blue)blue-=0x200;word=uint16_t(red|green|blue);}
+    for(auto& word : palette) word = approachColor(word, 0);
 }
 }

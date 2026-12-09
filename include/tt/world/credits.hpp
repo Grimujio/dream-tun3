@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/core/content.hpp"
 #include "tt/render/sprite_bank.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 #include <optional>
 namespace tt {
@@ -12,15 +13,16 @@ public:
     bool active=false,terminal=false;
     unsigned phase=0;
     int card=-1;
-    std::array<uint16_t,64> palette{},target{};
+    Palette palette{}, target{};
     void reset();
     void begin();
     void beginEnding();
     void step(uint16_t frame);
     std::vector<uint32_t> render() const;
     Json snapshot() const;
-    static uint16_t highlight(uint16_t color);
-    static uint16_t approach(uint16_t color,uint16_t target);
+    static uint32_t highlight(uint32_t color);
+    static uint32_t approach(uint32_t color, uint32_t target);
+
 private:
     Json definitions;
     std::optional<SpriteBank> sprites;

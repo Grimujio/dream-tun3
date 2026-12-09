@@ -203,7 +203,7 @@ private:
     };
     std::optional<PreparedScene> preparedScene;
     MapTerrain terrain;
-    std::array<uint16_t, 64> targetPalette{}, livePalette{};
+    Palette targetPalette{}, livePalette{};
     WorldDialogue dialogue;
     unsigned battleDisplay = 0;
     uint16_t mapId = 0, visualId = 0, interactionCell = 0;

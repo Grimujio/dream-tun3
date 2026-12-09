@@ -10,7 +10,8 @@ void OriginalBattleView::beginOpening(){
 bool OriginalBattleView::stepOpening(){
     if(!openingActive)return false;
     if(openingTicks<16){
-        if(!(openingTicks&1))for(unsigned i=0;i<64;++i){unsigned result=0;for(unsigned shift=0;shift<=8;shift+=4){unsigned mask=14u<<shift,value=palette[i]&mask;if(value<(openingPalette[i]&mask))value+=2u<<shift;result|=value;}palette[i]=uint16_t(result);}
+        if(!(openingTicks & 1))
+            for(unsigned i = 0; i < 64; ++i) palette[i] = approachColor(palette[i], openingPalette[i]);
         if(!(openingTicks&1))partyBrightness=std::min(0,partyBrightness+1);
         ++openingTicks;return true;
     }

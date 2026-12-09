@@ -1,15 +1,15 @@
 #include "tt/world/wave.hpp"
+#include "tt/render/palette.hpp"
 #include <stdexcept>
 #include "tt/core/validated_json.hpp"
 
 namespace tt {
-void OriginalPalettePulse::step(uint16_t frame,const std::array<uint16_t,64>& target,std::array<uint16_t,64>& live){
+void OriginalPalettePulse::step(uint16_t frame, const Palette& target, Palette& live) {
     if(!enabled||(frame&rate))return;
     for(unsigned bank=0;bank<2;++bank)for(unsigned color=1;color<16;++color){
-        unsigned at=bank*16+color;uint16_t before=live[at],value=before;
-        if(phase<=2){value&=15;if(value!=14)value=uint16_t(value+2);}
-        else if(value!=target[at])value=uint16_t(value-2);
-        live[at]=uint16_t((before&0xff0)|value);
+            const unsigned at = bank * 16 + color;
+            const uint32_t goal = phase <= 2 ? 0xff0000u : (target[at] & 0xff0000u);
+            live[at] = (live[at] & 0x00ffffu) | approachColor(live[at] & 0xff0000u, goal);
     }
     if(++phase>5)phase=0;
 }

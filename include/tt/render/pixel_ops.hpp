@@ -5,11 +5,6 @@
 namespace tt {
 // The battle area is 256 pixels wide, centred inside the 320-pixel playfield.
 inline constexpr int battleAreaWidth = 256;
-// A Mega Drive palette word holds three 3-bit levels; each expands to an 8-bit channel.
-inline uint32_t mdColorToRgb(unsigned word){
-    const auto expand=[](unsigned level){return (level<<5)|(level<<2)|(level>>1);};
-    return (expand((word>>1)&7)<<16)|(expand((word>>5)&7)<<8)|expand((word>>9)&7);
-}
 // Source-over blend of two RGB colours.
 inline uint32_t blendRgb(uint32_t background,uint32_t foreground,unsigned alpha){
     if(alpha==255)return foreground&0xffffff;

@@ -1,44 +1,38 @@
 """Display palette helpers.
 
-Editable tables write colors as RGB triples. The runtime renders 9-bit color
-(three bits per channel), so a compiled table stores each triple as one word.
-Every channel must already be one of the eight displayable levels.
+Editable tables write colors as RGB triples. Compiled tables store each triple
+as one 0xRRGGBB value so the runtime works entirely in 8-bit channels.
 """
 
-CHANNELS = (0, 36, 73, 109, 146, 182, 219, 255)
-_LEVELS = {channel: level for level, channel in enumerate(CHANNELS)}
+
+def rgb(value):
+    """Split a compiled 0xRRGGBB value into its three channels."""
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
 
 
-def rgb(word):
-    def channel(level):
-        return (level << 5) | (level << 2) | (level >> 1)
-    return [channel((word >> 1) & 7), channel((word >> 5) & 7), channel((word >> 9) & 7)]
-
-
-def word(color, location):
+def color(color, location):
     if not isinstance(color, list) or len(color) != 3 or any(type(channel) is not int for channel in color):
         raise ValueError(f'{location}: expected an [r, g, b] color')
     result = 0
-    for shift, channel in zip((1, 5, 9), color):
-        level = _LEVELS.get(channel)
-        if level is None:
-            raise ValueError(f'{location}: channel value {channel} is not one of {CHANNELS}')
-        result |= level << shift
+    for shift, channel in zip((16, 8, 0), color):
+        if not 0 <= channel <= 255:
+            raise ValueError(f'{location}: channel value {channel} is outside 0..255')
+        result |= channel << shift
     return result
 
 
 def pack(value, location):
     """Pack a color, a list of colors or a mapping of element name to colors."""
     if isinstance(value, dict):
-        return {key: [word(color, f'{location}/{key}/{index}') for index, color in enumerate(colors)]
+        return {key: [color(item, f'{location}/{key}/{index}') for index, item in enumerate(colors)]
                 for key, colors in value.items()}
     if value and isinstance(value, list) and isinstance(value[0], list):
-        return [word(color, f'{location}/{index}') for index, color in enumerate(value)]
-    return word(value, location)
+        return [color(item, f'{location}/{index}') for index, item in enumerate(value)]
+    return color(value, location)
 
 
 def pack_words(colors, location):
-    return [word(color, f'{location}/{index}') for index, color in enumerate(colors)]
+    return [color(item, f'{location}/{index}') for index, item in enumerate(colors)]
 
 
 def pack_fields(value, keys, location=''):

@@ -1,6 +1,7 @@
 #include "tt/world/credits.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/pixel_ops.hpp"
+#include "tt/render/palette.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
@@ -21,16 +22,13 @@ void OriginalCredits::beginEnding(){
     // Display its actual final-card art visibly in the native application.
     for(unsigned i=0;i<16;++i)palette[i]=target[i]=definitions.at("ending").at("palette").at(i);
 }
-uint16_t OriginalCredits::highlight(uint16_t color){
-    unsigned blue=color&0xe00,green=color&0xe0,red=color&0xe;
-    if(blue)blue-=0x200;
-    if(green<0xe0)green+=0x20;
-    if(red<0xe)red+=2;
-    return uint16_t(blue|green|red);
+uint32_t OriginalCredits::highlight(uint32_t color) {
+    unsigned red = std::max(0, int((color >> 16) & 255) - int(paletteStep));
+    unsigned green = std::min(255, int((color >> 8) & 255) + int(paletteStep));
+    unsigned blue = std::min(255, int(color & 255) + int(paletteStep));
+    return (red << 16) | (green << 8) | blue;
 }
-uint16_t OriginalCredits::approach(uint16_t color,uint16_t goal){
-    unsigned result=0;for(unsigned shift:{0u,4u,8u}){int current=(color>>shift)&14,wanted=(goal>>shift)&14;if(current<wanted)current+=2;else if(current>wanted)current-=2;result|=unsigned(current)<<shift;}return uint16_t(result);
-}
+uint32_t OriginalCredits::approach(uint32_t color, uint32_t goal) { return approachColor(color, goal); }
 void OriginalCredits::step(uint16_t frame){
     if(!active||terminal)return;
     if(phase==1||phase==5){
@@ -46,7 +44,7 @@ void OriginalCredits::step(uint16_t frame){
 }
 std::vector<uint32_t> OriginalCredits::render() const {
     std::vector<uint32_t> pixels(320*224,0);
-    auto color=[&](unsigned index){return mdColorToRgb(palette.at(index));};
+    auto color = [&](unsigned index) { return palette.at(index); };
     std::fill(pixels.begin(),pixels.end(),color(0));
     // The sprite colour table: the 64 live palette rows, repeated in the 256..319 window that baked
     // images address by palette bank, so palette highlights and fades reach the art.

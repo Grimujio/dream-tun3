@@ -53,7 +53,7 @@ BASELINES = {
     'building_raw_attribute': 0,
     'items_sentinel_999': 0,
     # include/tt and src
-    'mdColorToRgb_or_9bit_color': 83,
+    'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
     'vdp_bitflags': 40,
     'vdp_4bpp_nibble': 10,
@@ -65,7 +65,8 @@ BASELINES = {
     'Original_class_or_type': 49,
     'rom_lcg_or_sw': 0,
     'rom_sound_hex': 10,
-    'bin_asset_load': 5,
+    # Scene loading names each versionless asset on its own line until MD-14 replaces them.
+    'bin_asset_load': 9,
     # tools
     'rom_tool_scripts': 0,
 }

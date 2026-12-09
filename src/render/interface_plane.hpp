@@ -100,7 +100,7 @@ struct Plane {
     Plane(const Content& c, const InterfaceAssets& a, bool shopMode, const std::array<uint8_t, 65536>& base)
         : content(c), assets(a), menu(a.menu), shop(a.shop), banks(a.banks) {
         const auto& colors = shopMode ? shop.palette : menu.palette;
-        for(unsigned i = 0; i < 64; ++i) palette[i] = mdColorToRgb(colors[i]);
+        for(unsigned i = 0; i < 64; ++i) palette[i] = colors[i];
         tiles=base;
     }
     void glyph(unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){

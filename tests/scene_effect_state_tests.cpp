@@ -13,7 +13,7 @@ void battleOverlays(){
     // A small authored presentation fixture isolates queue and icon timing.
     tt::BattleOverlays overlays({{"popup_y",{2,-1}},{"popup_colors",{0,2,4,6,8}},
         {"status_animations",tt::Json::array({{{"frames",{{71,2},{72,2}}},{"loop",true}}})}});
-    std::array<uint16_t,64> palette{};
+    tt::Palette palette{};
     const std::array<int,4> bounds{256,160,32,40};
     overlays.begin();
     overlays.showPopup(0,25,1,true,bounds,palette);

@@ -209,7 +209,7 @@ def compile_scene(source, data=None):
     palette = data['palette']
     if not isinstance(palette, list) or len(palette) != 64:
         raise ValueError('Scene needs four 16-color palette banks')
-    # The source states each color as RGB; the runtime palette word is the 9-bit display form.
+    # The source states each color as RGB; the compiled palette stores 0xRRGGBB entries.
     words = [pack(color, f'palette/{index}') for index, color in enumerate(palette)]
     layout = byte_grid(data['layout'], width, height)
     if any(block * 16 >= len(cells) for block in layout):
@@ -217,7 +217,7 @@ def compile_scene(source, data=None):
     for block in set(layout):
         if any(part['tile'] is not None and not 0 <= part['tile'] < count for part in cells[block * 16:block * 16 + 16]):
             raise ValueError('A used block refers outside the scene tile bank')
-    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64H', *words),
+    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64I', *words),
             'layout.bin': layout, 'attributes.bin': attributes,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
 

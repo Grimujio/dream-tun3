@@ -473,7 +473,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
     const auto& treasure = presentation.state;
     Plane v(content, *this->assets, false, menuTiles);
     std::copy(frame.begin(), frame.end(), v.tiles.begin() + 0x500 * 32);
-    for(unsigned i = 0; i < 64; ++i) v.palette[i] = mdColorToRgb(presentation.palette[i]);
+    for(unsigned i = 0; i < 64; ++i) v.palette[i] = presentation.palette[i];
     const auto& a = assets->treasure;
     auto panel = [&](TileMapView words, unsigned width, unsigned height, unsigned left, unsigned top) {
         for(unsigned y = 0; y < height * 8; ++y)

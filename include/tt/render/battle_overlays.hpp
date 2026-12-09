@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 #include <deque>
 #include <optional>
@@ -17,13 +18,11 @@ public:
     explicit BattleOverlays(const Json& presentation);
     void begin();
     void end() noexcept;
-    void showPopup(unsigned slot,uint64_t amount,unsigned kind,bool waitingForImpact,
-                   const std::array<int,4>& bounds,std::array<uint16_t,64>& palette);
-    void showStaggeredPopup(unsigned slot,uint64_t amount,unsigned kind,unsigned delayAfterPrimary,
-                            int offsetX,int offsetY,const std::array<int,4>& bounds,
-                            std::array<uint16_t,64>& palette,bool nonBlocking=true);
-    void stepPopup(unsigned slot,bool impactActive,const std::array<int,4>& bounds,
-                   std::array<uint16_t,64>& palette);
+    void showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
+                   const std::array<int, 4>& bounds, Palette& palette);
+    void showStaggeredPopup(unsigned slot, uint64_t amount, unsigned kind, unsigned delayAfterPrimary, int offsetX,
+                            int offsetY, const std::array<int, 4>& bounds, Palette& palette, bool nonBlocking = true);
+    void stepPopup(unsigned slot, bool impactActive, const std::array<int, 4>& bounds, Palette& palette);
     const BattlePopup* popup(unsigned slot) const;
     std::vector<BattlePopup> slotPopups(unsigned slot) const;
     bool hasPopup(unsigned slot) const;
@@ -59,11 +58,10 @@ private:
         bool stopped=false;
         void step(unsigned frame,const IconClip& clip);
     };
-    void reveal(FloatingNumber& number,const std::array<int,4>& bounds,
-                std::array<uint16_t,64>& palette) const;
+    void reveal(FloatingNumber& number, const std::array<int, 4>& bounds, Palette& palette) const;
 
     std::vector<int> path;
-    std::array<uint16_t,5> colors;
+    std::array<uint32_t, 5> colors;
     std::map<unsigned,IconClip> clips;
     std::array<PopupTrack,8> popups;
     std::array<Icon,8> icons{};

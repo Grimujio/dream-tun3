@@ -3,6 +3,7 @@
 #include "tt/scene/actors.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
+#include "tt/core/palette.hpp"
 #include <array>
 #include <map>
 #include <memory>
@@ -14,7 +15,7 @@ struct WorldViewOptions {
     int cameraX=0,cameraY=0;
     unsigned frame=0;
     int characterPaletteShift=0;
-    std::array<uint16_t,64> palette{};
+    Palette palette{};
     // Empty means no distortion. Otherwise one horizontal offset per screen row.
     std::vector<int> wave;
 };
@@ -32,7 +33,8 @@ public:
     std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options) const;
     void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                     std::vector<int>* actorDepth=nullptr) const;
-    static std::array<uint16_t,64> palette(const Scene& scene);
+    static Palette palette(const Scene& scene);
+
 private:
     std::shared_ptr<const OriginalCharacterResources> resources;
     // Layouts and character art are resolved once, so a frame never reads JSON.

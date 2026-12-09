@@ -9,7 +9,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     Plane v(content, *this->assets, false, menuTiles);
     const auto& a = assets->battle;
     std::copy_n(hud.atlas->begin(),v.tiles.size(),v.tiles.begin());
-    for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb((*hud.palette)[i]);
+    for(unsigned i = 0; i < 64; ++i) v.palette[i] = (*hud.palette)[i];
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
     const auto& ui=hud.menu;
     const auto includesPanel=[&](OriginalBattlePanel panel){
