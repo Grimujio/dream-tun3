@@ -337,6 +337,20 @@ int main(int argc,char** argv){try{
         try{inventory.restore(invalid);}catch(const std::exception&){rejected=true;}
         check(rejected&&inventory.snapshot()==before,"Inventory restore accepted a stack over 99");
     }
+    {
+        constexpr unsigned map=260; // 楼桑村/村外 in the compiled map catalog.
+        tt::Inventory legacy(content);
+        check(!legacy.worldTreasures(map).empty(),"Legacy chest fixture needs an opening-map treasure");
+        auto state=legacy.snapshot();
+        auto collected=tt::Json::array();
+        for(unsigned i=0;i<43;++i)collected.push_back(0u);
+        collected[1]=1u; // Legacy flag 32 occupies word 1, bit 0.
+        state["collected"]=collected;
+        legacy.restore(state);
+        const auto restored=legacy.worldTreasures(map);
+        check(!restored.empty()&&restored.front().collected&&legacy.snapshot().at("collected").size()!=43,
+              "Legacy 43-word chest image did not map to the compact collection state");
+    }
     check(inventory.transact({{1,1},{1,2}},{{2,100}},-25,gold)==R::Success,"Batch transaction failed");
     check(inventory.quantity(1)==0&&inventory.quantity(2)==100&&gold==75,"Batch totals or price incorrect");
     unchanged([&]{return inventory.transact({{2,101}},{{3,1}},0,gold);},R::MissingItems);

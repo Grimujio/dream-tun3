@@ -55,6 +55,57 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertEqual({failure['metric'] for failure in failures},
                          {'cast_3tuple_int_pose', 'cast_facing_255'})
 
+    def test_cln03_story_stubs_and_dead_fields_break_the_ratchet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            chapters = Path(folder)/'chapters'
+            chapters.mkdir()
+            for path in (ROOT/'editable_assets/story/chapters').glob('*.json'):
+                shutil.copyfile(path, chapters/path.name)
+            target = chapters/'regions-00.json'
+            document = json.loads(target.read_text(encoding='utf-8'))
+            event = next(iter(document['events'].values()))
+            event['steps'].append({'name': '残桩', 'op': 'invalid'})
+            document['symbols'] = {}
+            document['role_layouts'] = {}
+            target.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding='utf-8')
+            original = check_md_remnants.CHAPTERS
+            check_md_remnants.CHAPTERS = chapters
+            try:
+                findings = check_md_remnants.collect()
+            finally:
+                check_md_remnants.CHAPTERS = original
+        for metric in ('chapter_invalid_operation', 'chapter_legacy_symbols',
+                       'chapter_legacy_role_layouts'):
+            self.assertEqual(findings.count(metric),
+                             check_md_remnants.BASELINES[metric] + 1, metric)
+
+    def test_cln03_tooling_migrations_are_zero_baseline(self):
+        for line in ('region = map_id // 256', 'REGION = MAP_ID // 256'):
+            metrics = set(check_md_remnants._tool_line_metrics(line))
+            self.assertIn('tools_rom_map_division', metrics, line)
+        for line in ('if key == "map-2868": pass', 'if name.endswith("-gate-door"): pass'):
+            metrics = set(check_md_remnants._tool_line_metrics(line))
+            self.assertIn('tool_one_off_gate_migration', metrics, line)
+        untouched = set(check_md_remnants._tool_line_metrics('region = explicit_region[map_id]'))
+        self.assertFalse(untouched & {'tools_rom_map_division', 'tool_one_off_gate_migration'})
+
+    def test_cln03_runtime_id_and_sentinel_checks_are_scoped(self):
+        metrics = set(check_md_remnants._source_line_metrics(
+            'src/rules/combat_effects.cpp', 'if(item == 347 || item == 349) return;'))
+        self.assertIn('combat_effect_literal_item_id', metrics)
+        outside = set(check_md_remnants._source_line_metrics(
+            'src/inventory/economy.cpp', 'const unsigned mounted = 347;'))
+        self.assertNotIn('combat_effect_literal_item_id', outside)
+        metrics = set(check_md_remnants._source_line_metrics(
+            'src/inventory/economy.cpp', 'forgeFailure = ItemAmount{12, 2};'))
+        self.assertIn('forge_failure_literal_item', metrics)
+        metrics = set(check_md_remnants._source_line_metrics(
+            'src/inventory/inventory.cpp', 'std::array<uint32_t, 43 * 32> legacy{};'))
+        self.assertIn('inventory_chest_43x32_bitmap', metrics)
+        metrics = set(check_md_remnants._source_line_metrics(
+            'src/ui/menu.cpp', 'unsigned armed = 0xff00u;'))
+        self.assertIn('menu_numeric_selection_sentinel', metrics)
+
     def test_a_tightened_baseline_reports_the_offenders(self):
         findings = check_md_remnants.collect()
         metric = 'op_select'

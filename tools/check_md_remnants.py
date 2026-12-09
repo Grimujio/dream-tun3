@@ -57,6 +57,9 @@ BASELINES = {
     'op_scene_overlay': 0,
     'op_toggle_scene_object': 0,
     'op_audio_magic_int': 0,
+    'chapter_invalid_operation': 0,
+    'chapter_legacy_symbols': 0,
+    'chapter_legacy_role_layouts': 0,
     # other editable assets
     'npc_facing_255': 0,
     'npc_int_graphic': 0,
@@ -102,8 +105,14 @@ BASELINES = {
     'rom_sound_hex': 0,
     'bin_asset_load': 0,
     'terrain_byte_comparison': 0,
+    'combat_effect_literal_item_id': 0,
+    'forge_failure_literal_item': 0,
+    'inventory_chest_43x32_bitmap': 0,
+    'menu_numeric_selection_sentinel': 0,
     # tools
     'rom_tool_scripts': 0,
+    'tools_rom_map_division': 0,
+    'tool_one_off_gate_migration': 0,
 }
 
 # Line based detectors for include/tt and src.
@@ -151,6 +160,24 @@ SCOPED_SOURCE_METRICS = {
         ('src/world/session.cpp', 'src/world/building_system.cpp', 'src/world/terrain.cpp',
          'src/world/map_progress.cpp'),
     ),
+    # CLN-03: rule paths consume decoded fields instead of ROM identities or
+    # sentinels. Keep these checks scoped so unrelated numeric data stays valid.
+    'combat_effect_literal_item_id': (
+        r'\b(?:347|349|351|352)\b',
+        ('src/rules/combat_effects.cpp',),
+    ),
+    'forge_failure_literal_item': (
+        r'forgeFailure\s*=\s*(?:ItemAmount\s*)?\{\s*12\b',
+        ('src/inventory/economy.cpp',),
+    ),
+    'inventory_chest_43x32_bitmap': (
+        r'\b43\s*\*\s*32\b',
+        ('src/inventory/inventory.cpp',),
+    ),
+    'menu_numeric_selection_sentinel': (
+        r'\b0xff00u?\b',
+        ('src/ui/menu.cpp', 'src/render/interface_menu_view.cpp', 'src/inventory/inventory.cpp'),
+    ),
 }
 
 SOURCE_PATTERNS = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
@@ -182,6 +209,10 @@ RENDER_BATTLE_PATTERN = re.compile(r'\bJson\b')
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
 ROM_TOOL_METRIC = 'rom_tool_scripts'
 DIALOGUE_TOOL_MARKERS = ('end_event', 'speaker_id', 'header_byte')
+TOOL_SOURCE_PATTERNS = {
+    'tools_rom_map_division': re.compile(r'\bmap_?id\s*//\s*256\b', re.IGNORECASE),
+    'tool_one_off_gate_migration': re.compile(r'map-2868|-gate-door'),
+}
 
 
 def _is_int(value):
@@ -281,6 +312,8 @@ def _collect_story(findings):
                     findings.record(f'op_{operation}', f'{where} {operation}')
                 elif operation in ('scene_overlay', 'toggle_scene_object'):
                     findings.record(f'op_{operation}', f'{where} {operation}')
+                elif operation == 'invalid':
+                    findings.record('chapter_invalid_operation', f'{where} invalid')
                 if operation in ('music', 'sound'):
                     reference = step.get('track', step.get('sound'))
                     if _is_int(reference):
@@ -307,6 +340,11 @@ def _collect_story(findings):
                 findings.record('chapter_raw_end_event', f'{_relative(chapter)}:{_format(path)} end_event')
             if 'speaker_id' in node:
                 findings.record('chapter_numeric_speaker', f'{_relative(chapter)}:{_format(path)} speaker_id')
+            if 'symbols' in node:
+                findings.record('chapter_legacy_symbols', f'{_relative(chapter)}:{_format(path)} symbols')
+            if 'role_layouts' in node:
+                findings.record('chapter_legacy_role_layouts',
+                                f'{_relative(chapter)}:{_format(path)} role_layouts')
 
     npc_dialogues = json.loads((STORY/'npc_dialogues.json').read_text(encoding='utf-8'))
     for path, node in _walk(npc_dialogues):
@@ -385,15 +423,26 @@ def _collect_sources(findings):
             findings.record(SOUND_METRIC, f'{relative}:{number}')
 
 
+def _tool_line_metrics(line):
+    """Yield tooling remnants found on one source line."""
+    for metric, pattern in TOOL_SOURCE_PATTERNS.items():
+        if pattern.search(line):
+            yield metric
+
+
 def _collect_tools(findings):
     for path in sorted((ROOT/'tools').glob('*.py')):
         if path.resolve() == SELF:
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
+        relative = _relative(path)
         if any(marker in text for marker in ROM_TOOL_MARKERS):
-            findings.record(ROM_TOOL_METRIC, _relative(path))
+            findings.record(ROM_TOOL_METRIC, relative)
         if any(marker in text for marker in DIALOGUE_TOOL_MARKERS):
-            findings.record('tool_rom_dialogue_codes', _relative(path))
+            findings.record('tool_rom_dialogue_codes', relative)
+        for number, line in enumerate(text.splitlines(), 1):
+            for metric in _tool_line_metrics(line):
+                findings.record(metric, f'{relative}:{number}')
 
 
 def _collect_map_remnant_document(findings, relative, document):
