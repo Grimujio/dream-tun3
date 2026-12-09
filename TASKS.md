@@ -108,8 +108,9 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-04` 消除汇编寄存器 `selector` 与 `read_facing` / `count_progress` / `select`
+### - [x] `MD-04` 消除汇编寄存器 `selector` 与 `read_facing` / `count_progress` / `select`
 - **目标**：彻底删除 `WorldSession::selector` 单字节寄存器和 91 处汇编跳转指令（32 处 `read_facing` + 4 处 `count_progress` + 55 处 `select`）。
+- **完成摘要**：剧情里的三段汇编式跳转合并成三条语义指令——`read_facing` + `select` → `branch_facing`（目标键为 `north/south/west/east`）、`count_progress` + `select` → `branch_flag_count`（自带 `flags` 与 `sound`）、独立的两路 `select` → `branch_choice`（`yes` / `no`）；NPC 对话的选择分支同样编译成 `branch_choice`。运行时删除 `WorldSession::selector` 单字节寄存器与 `read_facing` / `count_progress` / `select` 分支，玩家对白选项改由强类型 `StoryChoice { None, Yes, No }` 承载，`branch_facing` 直接读取队长朝向、`branch_flag_count` 自行统计进度标记。门禁指标 `op_select`、`op_read_facing`、`op_count_progress` 已全部锁为 `0`。
 - **新 Schema 契约**：
   - 原 `read_facing` + `select`（`"0"/"1"/"2"/"3"`）替换为单条指令：
     ```json
