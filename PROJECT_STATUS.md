@@ -1,8 +1,15 @@
 # 当前状态
 
-- **状态**：`[DONE]` `MD-07` 收敛剩余 `scene_overlay` 与 `toggle_scene_object` 至 `BuildingSystem`。
-- **完成内容**：96 处 `scene_overlay`、50 处 `toggle_scene_object` 已归零；剧情切换统一走 `building_command`；建筑表现部件以 `replaces_object` 单一承接旧场景物件，新游戏与旧存档均过滤重复装饰；旧运行时分支与操作契约已删除。
-- **最新验证**：`check_md_remnants.py` 全指标 `ok`（两项旧操作均为 `0`）；资源校验 4694 项通过；Python 工具测试 205 项通过（1 项跳过）；全量构建通过；CTest 26/26 通过；clang-format 通过。
-- **候选包**：已更新 `build/release-check/candidate/`，`revision_label = 1d95e862efe58d16b2cb68ba6d95403bddbce243`，保留 `1.5.5.zip`、游戏介绍与赞赏码。
-- **下一项**：`MD-08` 战斗 HUD 与界面渲染热路径去 JSON。
+- **状态**：`[IN_PROGRESS]` `MD-08` 战斗 HUD 与界面渲染热路径彻底去 JSON。
+- **本轮目标**：在内容加载期把 `original_interface.json` 的战斗、菜单、商店模板解码为强类型布局；渲染层只消费预解码数据；商店模型移除 `Json labels` 与固定 8 人上限。
+- **锁定白名单**：`include/tt/content/interface_assets.hpp`、`src/content/interface_assets.cpp`、`include/tt/ui/shop_model.hpp`、`src/ui/shop_model.cpp`、`src/render/interface_*.hpp`、`src/render/interface_*.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **本轮预期改动**：
+  - 定义 `BattleInterfaceLayout`、`MenuInterfaceLayout`、`ShopInterfaceLayout` 等 POD/紧凑结构并在加载期完成校验解码。
+  - 移除 `src/render/` 渲染热路径中的 `Json` 读取、数组拷贝与逐帧修改。
+  - 商店标签改为 `ShopLabels` 强类型，商店角色容器改为 `std::vector` 支持 9 人以上。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|battle_session_domain|economy_integration|win32_presentation|windows_smoke" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+- **当前进度**：已占坑，待执行。
 - **阻断项**：无。
