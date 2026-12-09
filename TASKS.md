@@ -159,7 +159,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-06` 消除剧情/NPC/敌人跨表裸数字引用与 `map / 256` 区域切分
+### - [x] `MD-06` 消除剧情/NPC/敌人跨表裸数字引用与 `map / 256` 区域切分
 - **目标**：在 `editable_assets/` 中用语义键替代裸整数跨表引用，并消除运行时 `map / 256` 拆 Region 的 ROM 编码。
 - **具体执行步骤**：
   1. 在场景注册表中为每张地图声明显式 `region` 字段，更新 `src/story/events.cpp`（L6）、`src/story/npc_conversations.cpp`（L7）、`src/world/decorations.cpp`（L126）读取地图元数据 `region`，不再做 `map / 256`。
