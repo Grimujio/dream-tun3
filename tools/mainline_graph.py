@@ -1,6 +1,6 @@
 """Compile the declared mainline; no imported graph or node identities are read."""
 import copy
-from story_schema import fields,name,number,pixel_coordinate,grid_coordinate,placement,facing_pose
+from story_schema import FACINGS,fields,name,number,pixel_coordinate,grid_coordinate,placement,facing_pose
 from event_symbols import EventSymbols
 from mainline_text import compile_dialogue
 from scene_actions import actor_placement, actor_pose
@@ -24,11 +24,14 @@ def validate_operands(node,location):
                 if op=='position_actor' and field in ('x','y'):pixel_coordinate(node[field])
                 else:number(node[field],65535)
         if op=='set_walk_speed' and node['value'] not in (0,1,2,4):raise ValueError('Unsupported scene movement speed')
-        if op=='select':
+        if op=='branch_facing':
             targets=node['targets']
-            if not isinstance(targets,dict) or not 1<=len(targets)<=256:raise ValueError('Invalid scene selection table')
+            if not isinstance(targets,dict) or set(targets)!=set(FACINGS):raise ValueError('Invalid facing branch table')
+        if op=='branch_flag_count':
+            targets=node['targets']
+            if not isinstance(targets,dict) or not 1<=len(targets)<=256:raise ValueError('Invalid counted branch table')
             for case in targets:
-                if not isinstance(case,str) or str(number(int(case),255))!=case:raise ValueError('Invalid scene selection case: '+str(case))
+                if not isinstance(case,str) or str(number(int(case),255))!=case:raise ValueError('Invalid counted branch case: '+str(case))
         if 'actor' in node:name(node['actor'])
         if node['op']=='set_pose':number(node['pose'],16)
         if node['op']=='stage_roles':
@@ -142,7 +145,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     actor=role(body.pop('actor'));direction=body.pop('direction')
                     if direction not in ('north','south','west','east'):raise ValueError('Unknown step direction')
                     node.update(actor=actor,direction=direction)
-                elif op=='count_progress':
+                elif op=='branch_flag_count':
                     flags=body.pop('flags')
                     if not isinstance(flags,list) or not flags or len(flags)>255 or any(not isinstance(flag,str) or flag not in progress_flags for flag in flags) or len(set(flags))!=len(flags):
                         raise ValueError('Unknown or duplicate counted progress flag')
@@ -281,11 +284,14 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 if 'participants' in body or 'scene_actions' in body:raise ValueError('Unexpected compiled participant operand')
                 if unexpected:raise ValueError('Unknown mainline operation fields: '+key+' / '+str(unexpected))
                 node.update(body)
-                if op not in ('end','invalid','unsupported','select'):
+                if op not in ('end','invalid','unsupported','branch_facing','branch_flag_count','branch_choice'):
                     next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
                     node['next']=resolve(event,next_value)
                 elif 'next' in row:node['next']=resolve(event,row['next'])
                 if 'targets' in row:node['targets']={case:resolve(event,target) for case,target in row['targets'].items()}
+                if op=='branch_choice':
+                    node['yes']=resolve(event,body.pop('yes'))
+                    node['no']=resolve(event,body.pop('no'))
                 validate_operands(node,key)
                 graph['nodes'][key]=node
             except (KeyError,TypeError,ValueError) as error:

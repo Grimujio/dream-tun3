@@ -27,7 +27,8 @@ def shared_operation(row):
 def event_edges(node):
     result=[node[key] for key in ('next','yes','no','success','failure') if key in node]
     result+=list(node.get('outcomes',{}).values())
-    if node['op']=='select':result+=list(node['targets'].values())
+    if node['op'] in ('branch_facing','branch_flag_count'):result+=list(node['targets'].values())
+    if node['op']=='branch_choice':result+=[node['yes'],node['no']]
     return result
 
 def compile_condition(source,package,query,depth=0,progress_flags=None):
@@ -277,7 +278,7 @@ class EventOperations:
             if op=='choice':
                 required|={'yes','no'}
                 branch=key+'/$choice';node['next']=branch
-                nodes[branch]={'op':'select','targets':{'0':target(event,row['yes']),'1':target(event,row['no'])}}
+                nodes[branch]={'op':'branch_choice','yes':target(event,row['yes']),'no':target(event,row['no'])}
         elif op=='battle':
             required.add('battle')
             if 'battle' not in row:raise ValueError('Battle action requires a named declaration')
