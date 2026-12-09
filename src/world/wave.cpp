@@ -35,7 +35,7 @@ void WaveEffect::step(uint16_t verticalScroll){
     if(amplitude>30||(amplitude&1))throw std::runtime_error("Invalid wave amplitude");
     phase=uint16_t((phase+2)%480);sampledVerticalScroll=verticalScroll;
 }
-std::array<int16_t,240> WaveEffect::displacements(const Json& quarter) const {
+std::array<int16_t, 240> WaveEffect::displacements(const std::array<uint8_t, 91>& quarter) const {
     std::array<int16_t,240> result{};
     if(!active())return result;
     int vertical=sampledVerticalScroll<32768?int(sampledVerticalScroll):int(sampledVerticalScroll)-65536;
@@ -45,7 +45,7 @@ std::array<int16_t,240> WaveEffect::displacements(const Json& quarter) const {
         unsigned angle=((index/2)*6)%360;const bool negative=angle>179;
         if(negative)angle-=180;
         if(angle>90)angle=180-angle;
-        const auto value=((quarter.at(angle).get<unsigned>()>>7)*amplitude)>>5;
+        const auto value = (unsigned(quarter[angle]) * amplitude) >> 5;
         displacement=int16_t(negative?-int(value):int(value));
         index+=2;if(index==480)index=0;
     }

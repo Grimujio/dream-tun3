@@ -64,9 +64,8 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     *this = std::move(next);
 }
 void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h, const Palette* paletteOverride,
-                       const std::vector<int>* rowOffsets) const {
+                       const int16_t* rowOffsets) const {
     if(w < 1 || h < 1 || w > 4096 || h > 4096) throw std::runtime_error("Invalid render dimensions");
-    if(rowOffsets && rowOffsets->size() != size_t(h)) throw std::runtime_error("Invalid render row offsets");
     uint32_t colors[64];
     for(size_t i = 0; i < 64; ++i) colors[i] = paletteOverride ? (*paletteOverride)[i] : palette[i];
     out.assign(size_t(w) * h, colors[0]);
@@ -77,7 +76,7 @@ void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h,
     for(int y = 0; y < h; ++y)
         for(int x = 0; x < w; ++x) {
             int wx = cx + x, wy = cy + y;
-            if(rowOffsets) wx -= (*rowOffsets)[size_t(y)];
+            if(rowOffsets) wx -= rowOffsets[y];
             if(wx < 0 || wy < 0 || wx >= mapWidth || wy >= mapHeight) continue;
             const auto& cell = cellsData[size_t(wy / 8) * cellsWide + size_t(wx / 8)];
             if(cell.tile == emptyTile) continue;
@@ -88,7 +87,7 @@ void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h,
         }
 }
 std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette* paletteOverride,
-                                    const std::vector<int>* rowOffsets) const {
+                                    const int16_t* rowOffsets) const {
     std::vector<uint32_t> out;
     renderInto(out, cx, cy, w, h, paletteOverride, rowOffsets);
     return out;

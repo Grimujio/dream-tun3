@@ -16,8 +16,9 @@ struct WorldViewOptions {
     unsigned frame=0;
     int characterPaletteShift=0;
     Palette palette{};
-    // Empty means no distortion. Otherwise one horizontal offset per screen row.
-    std::vector<int> wave;
+    // A fixed 224-row buffer avoids per-frame allocation for the field wave.
+    std::array<int16_t, 224> wave{};
+    bool hasWave = false;
 };
 // One NPC layout pose, pre-parsed from the layout table.
 struct NpcLayoutPose {

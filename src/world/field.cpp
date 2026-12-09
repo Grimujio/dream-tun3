@@ -35,51 +35,121 @@ void readBehavior(FieldActor& actor,const Json& value){
     actor.walking=value.at("walking").get<bool>();
     if(actor.behavior==FieldBehavior::Stationary&&actor.walking)throw std::runtime_error("Stationary field object cannot walk");
 }
-// A pose cycle is one list, or one list per facing in walking order.
-void checkPoses(const Json& poses){
-    if(poses.is_array()){
-        if(poses.empty())throw std::runtime_error("Empty field pose cycle");
-        for(const auto& pose:poses)json_checks::bounded(pose,11);
-    }else if(poses.is_object()&&poses.size()==4){
-        for(const char* name:FACINGS)checkPoses(poses.at(name));
-    }else throw std::runtime_error("Invalid field pose cycle");
 }
-}
-FieldEncounters::FieldEncounters(const Content& c) : definitions(ResourceBundle(c).json("field.json")) {
-    if(definitions.at("schema")!=4)throw std::runtime_error("Unsupported field schema");
-    for(const auto& row:definitions.at("definitions")){
+FieldEncounters::FieldEncounters(const Content& c) {
+    const ResourceBundle resources(c);
+    const auto& definitions = resources.json("field.json");
+    if(definitions.at("schema") != 4) throw std::runtime_error("Unsupported field schema");
+    const auto parseCycle = [](const Json& values) {
+        if(!values.is_array() || values.empty()) throw std::runtime_error("Empty field pose cycle");
+        std::vector<uint8_t> result;
+        result.reserve(values.size());
+        for(const auto& pose : values) result.push_back(uint8_t(json_checks::bounded(pose, 11)));
+        return result;
+    };
+    const auto parseAnimation = [&](const Json& animation) {
+        if(!animation.is_object()) throw std::runtime_error("Invalid field animation");
+        if(animation.contains("frame_ticks")) json_checks::positive(animation.at("frame_ticks"), 65535);
+        json_checks::fields(animation, animation.contains("frame_ticks")
+                                           ? std::set<std::string>{ "frames", "frame_ticks" }
+                                           : std::set<std::string>{ "frames" });
+        Animation result;
+        result.frameTicks = uint16_t(json_checks::positive(animation.value("frame_ticks", 1u), 65535));
+        const auto& frames = animation.at("frames");
+        if(frames.is_array()) {
+            const auto cycle = parseCycle(frames);
+            for(auto& facingCycle : result.cycles) facingCycle = cycle;
+        } else if(frames.is_object() && frames.size() == 4) {
+            for(unsigned index = 0; index < 4; ++index) result.cycles[index] = parseCycle(frames.at(FACINGS[index]));
+        } else {
+            throw std::runtime_error("Invalid field pose cycle");
+        }
+        return result;
+    };
+    const auto& kinds = definitions.at("definitions");
+    if(!kinds.is_array() || kinds.empty()) throw std::runtime_error("Invalid field definitions");
+    movement.reserve(kinds.size());
+    for(const auto& row : kinds) {
         json_checks::fields(row,{"id","animation","step","chase_distance","terrain_limit"});
-        movement.push_back({ row.at("step"), row.at("chase_distance") });
-        const auto& animation=row.at("animation");
-        if(animation.contains("frame_ticks"))json_checks::positive(animation.at("frame_ticks"),65535);
-        json_checks::fields(animation,animation.contains("frame_ticks")?std::set<std::string>{"frames","frame_ticks"}:std::set<std::string>{"frames"});
-        checkPoses(animation.at("frames"));
+        MovementRules rules;
+        rules.step = row.at("step");
+        rules.chaseDistance = row.at("chase_distance");
+        rules.animation = parseAnimation(row.at("animation"));
+        movement.push_back(std::move(rules));
     }
-    sprites.emplace(*c.characterResources(),definitions.at("sprites").get<std::string>());
+    const auto& quarterValues = definitions.at("field_sine_quarter");
+    if(!quarterValues.is_array() || quarterValues.size() != quarter.size())
+        throw std::runtime_error("Invalid field wave quarter");
+    for(size_t index = 0; index < quarter.size(); ++index)
+        quarter[index] = uint8_t(json_checks::bounded(quarterValues.at(index), 10000) >> 7);
+    const auto& mapRows = definitions.at("maps");
+    if(!mapRows.is_object()) throw std::runtime_error("Invalid field map table");
+    for(const auto& entry : mapRows.items()) {
+        unsigned map = 0;
+        try {
+            size_t consumed = 0;
+            const auto value = std::stoul(entry.key(), &consumed);
+            if(consumed != entry.key().size() || value > 65535) throw std::out_of_range("field map");
+            map = unsigned(value);
+        } catch(const std::exception&) { throw std::runtime_error("Invalid field map identity: " + entry.key()); }
+        if(maps.count(map)) throw std::runtime_error("Duplicate field map identity");
+        const auto& row = entry.value();
+        if(!row.is_object() || !row.at("objects").is_array() || !row.at("graphics").is_array())
+            throw std::runtime_error("Invalid field map definition");
+        MapDefinition parsed;
+        std::set<std::string> names;
+        for(const auto& object : row.at("objects")) {
+            json_checks::fields(object, { "name", "id", "facing", "walking", "x", "y", "behavior", "bank" });
+            ObjectDefinition actor;
+            actor.name = object.at("name").get<std::string>();
+            if(actor.name.empty() || actor.name.size() > 100 || !names.insert(actor.name).second)
+                throw std::runtime_error("Invalid or duplicate field object name");
+            actor.id = uint8_t(json_checks::bounded(object.at("id"), kinds.size()));
+            if(!actor.id) throw std::runtime_error("Field object needs a resource kind");
+            actor.facing = facing(object.at("facing"));
+            actor.behavior = behavior(object.at("behavior"));
+            if(!object.at("walking").is_boolean()) throw std::runtime_error("Invalid field walking state");
+            actor.walking = object.at("walking").get<bool>();
+            if(actor.behavior == FieldBehavior::Stationary && actor.walking)
+                throw std::runtime_error("Stationary field object cannot walk");
+            actor.x = int(json_checks::bounded(object.at("x"), 1000000));
+            actor.y = int(json_checks::bounded(object.at("y"), 1000000));
+            actor.bank = uint8_t(json_checks::bounded(object.at("bank"), 2));
+            parsed.objects.push_back(std::move(actor));
+        }
+        for(const auto& graphics : row.at("graphics")) {
+            const auto bank = json_checks::bounded(graphics.at("bank"), 2);
+            parsed.graphics[bank] = graphics.at("art").get<std::string>();
+        }
+        maps.emplace(map, std::move(parsed));
+    }
+    sprites.emplace(*c.characterResources(), definitions.at("sprites").get<std::string>());
 }
 void FieldEncounters::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();arts={};}
 void FieldEncounters::load(unsigned map){
-    const auto& row=definitions.at("maps").at(std::to_string(map));
-    std::vector<FieldActor> planned;std::set<std::string> names;
-    for(const auto& r:row.at("objects")){
-        json_checks::fields(r,{"name","id","facing","walking","x","y","behavior","bank"});
-        FieldActor a;a.name=r.at("name").get<std::string>();
-        if(a.name.empty()||a.name.size()>100||!names.insert(a.name).second)throw std::runtime_error("Invalid or duplicate field object name");
-        a.id=uint8_t(json_checks::bounded(r.at("id"),definitions.at("definitions").size()));
-        if(!a.id)throw std::runtime_error("Field object needs a resource kind");
-        readBehavior(a,r);
-        a.x = int(json_checks::bounded(r.at("x"), 1000000));
-        a.y = int(json_checks::bounded(r.at("y"), 1000000));
-        a.bank=uint8_t(json_checks::bounded(r.at("bank"),arts.size()-1));
-        planned.push_back(std::move(a));
+    const auto found = maps.find(map);
+    if(found == maps.end()) throw std::runtime_error("Field map is not declared");
+    std::vector<FieldActor> planned;
+    planned.reserve(found->second.objects.size());
+    for(const auto& source : found->second.objects) {
+        FieldActor actor;
+        actor.name = source.name;
+        actor.id = source.id;
+        actor.bank = source.bank;
+        actor.x = source.x;
+        actor.y = source.y;
+        actor.facing = source.facing;
+        actor.behavior = source.behavior;
+        actor.walking = source.walking;
+        planned.push_back(std::move(actor));
     }
-    std::array<std::string,3> loaded;
-    for(const auto& graphics:row.at("graphics")){
-        const auto bank=json_checks::bounded(graphics.at("bank"),arts.size()-1);
-        loaded[bank]=graphics.at("art").get<std::string>();
-        if(!sprites->document().at("frames").contains(loaded[bank]+"/0"))throw std::runtime_error("Field sprite art has no poses");
-    }
-    actors=std::move(planned);arts=std::move(loaded);contact=false;contactedActor.reset();
+    for(const auto& art : found->second.graphics)
+        if(!art.empty() && !sprites->document().at("frames").contains(art + "/0"))
+            throw std::runtime_error("Field sprite art has no poses");
+    actors = std::move(planned);
+    arts = found->second.graphics;
+    contact = false;
+    contactedActor.reset();
 }
 unsigned FieldEncounters::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
 bool FieldEncounters::pathBlocked(const FieldContext& c, const FieldActor& a) const {
@@ -156,11 +226,9 @@ void FieldEncounters::move(const FieldContext& c,FieldActor& a,unsigned step){
 }
 
 unsigned FieldEncounters::pose(uint32_t animationFrame,const FieldActor& a) const {
-    const auto& animation=definitions.at("definitions").at(a.id-1).at("animation");
-    const auto& poses=animation.at("frames");
-    const Json& cycle=poses.is_array()?poses:poses.at(FACINGS[unsigned(a.facing)&3]);
-    const uint64_t ticks=animation.value("frame_ticks",uint64_t(1));
-    return cycle.at((animationFrame/ticks)%cycle.size());
+    const auto& animation = movement.at(a.id - 1).animation;
+    const auto& cycle = animation.cycles[unsigned(a.facing) & 3];
+    return cycle.at(size_t((animationFrame / animation.frameTicks) % cycle.size()));
 }
 const std::vector<SpritePart>& FieldEncounters::parts(unsigned bank,unsigned pose) const {
     if(bank>=arts.size()||arts[bank].empty())throw std::runtime_error("Field sprite bank has no art on this map");
@@ -172,7 +240,8 @@ void FieldEncounters::step(const FieldContext& c){
     for(size_t index=0;index<actors.size();++index){
         auto& a=actors[index];
         if(!a.active||contactedActor==index)continue;
-        if(!a.id||a.id>definitions.at("definitions").size()||a.bank>=arts.size())throw std::runtime_error("Invalid field actor identity/bank");
+        if(!a.id || a.id > movement.size() || a.bank >= arts.size())
+            throw std::runtime_error("Invalid field actor identity/bank");
         const auto& rules=movement.at(a.id-1);
         direction(c,a,rules);move(c,a,rules.step);
         if(c.player&&!contact&&!c.held.has(InputAction::Cancel)){

@@ -70,10 +70,6 @@ int main(int argc, char** argv) {
         check(!motion.busy() && actors.actor("hero").position.x == 80 && actors.actor("guest").position.x == 176,
               "Named movement did not reach both rendered characters");
         check(view.render(scene, actors, options) != together, "Movement did not change the rendered scene");
-        auto invalid = options;
-        invalid.wave = { 1 };
-        rejects([&] { view.render(scene, actors, invalid); });
-
         const tt::ResourceBundle resources(content.root);
         tt::Scene loaded;
         loaded.load(resources, "assets/scenes/0106_010D");

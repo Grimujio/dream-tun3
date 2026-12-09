@@ -4,10 +4,14 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <array>
+#include <map>
 #include <optional>
+#include <string>
+#include <vector>
 namespace tt {
 enum class FieldFacing {North,South,West,East};
 enum class FieldBehavior {Wander,Chase,Stationary};
+using FieldWaveQuarter = std::array<uint8_t, 91>;
 struct FieldActor {
     std::string name;
     uint8_t id=0,bank=0;
@@ -27,7 +31,6 @@ struct FieldContext {
 };
 class FieldEncounters {
 public:
-    Json definitions;
     std::vector<FieldActor> actors;
     uint32_t rng = 0;
     uint32_t animationFrame=0;
@@ -42,16 +45,36 @@ public:
     Json snapshot() const;
     void restore(const Json& state,unsigned map);
     const SpriteBank& images() const {return *sprites;}
+    const FieldWaveQuarter& waveQuarter() const { return quarter; }
     // Image parts of a pose drawn from one of the three banks of the loaded map.
     const std::vector<SpritePart>& parts(unsigned bank,unsigned pose) const;
 private:
+    struct Animation {
+        std::array<std::vector<uint8_t>, 4> cycles;
+        uint16_t frameTicks = 1;
+    };
+    struct MovementRules {
+        unsigned step = 0, chaseDistance = 0;
+        Animation animation;
+    };
+    struct ObjectDefinition {
+        std::string name;
+        uint8_t id = 0, bank = 0;
+        int x = 0, y = 0;
+        FieldFacing facing = FieldFacing::East;
+        FieldBehavior behavior = FieldBehavior::Wander;
+        bool walking = false;
+    };
+    struct MapDefinition {
+        std::vector<ObjectDefinition> objects;
+        std::array<std::string, 3> graphics;
+    };
     std::optional<size_t> contactedActor;
     std::optional<SpriteBank> sprites;
     std::array<std::string,3> arts;
-    struct MovementRules {
-        unsigned step, chaseDistance;
-    };
     std::vector<MovementRules> movement;
+    std::map<unsigned, MapDefinition> maps;
+    FieldWaveQuarter quarter{};
     static unsigned tickMask(const FieldContext& c,unsigned step);
     bool pathBlocked(const FieldContext& c, const FieldActor& actor) const;
     void direction(const FieldContext& c,FieldActor& actor,const MovementRules& rules);

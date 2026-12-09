@@ -14,9 +14,10 @@ std::vector<uint32_t> WorldSession::render(){
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift = effects.paletteShift();
     options.palette = livePalette;
-    const auto waveLines = effects.wave().displacements(field.definitions.at("field_sine_quarter"));
-    if(effects.wave().active())
-        for(unsigned y = 0; y < 224; ++y) options.wave.push_back(waveLines[y]);
+    const auto waveLines = effects.wave().displacements(field.waveQuarter());
+    options.hasWave = effects.wave().active();
+    if(options.hasWave)
+        for(unsigned y = 0; y < 224; ++y) options.wave[y] = waveLines[y];
     auto pixels=view.renderBackground(scene,options);
     if(effects.flashEffect().visible()) {
         std::fill(pixels.begin(), pixels.end(), 0xffffff);
@@ -29,7 +30,7 @@ std::vector<uint32_t> WorldSession::render(){
     auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
     auto priority = [&](int x, int y) {
         int wx = x + camera.x(), wy = y + camera.y();
-        if(effects.wave().active() && y >= 0 && y < 224) wx -= waveLines[size_t(y)];
+        if(options.hasWave && y >= 0 && y < 224) wx -= waveLines[size_t(y)];
         return scene.hasForegroundPixel(wx, wy);
     };
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the

@@ -22,7 +22,7 @@ struct WaveEffect {
     std::string modeName() const;
     void setMode(const std::string& value);
     void step(uint16_t verticalScroll);
-    std::array<int16_t,240> displacements(const Json& quarter) const;
+    std::array<int16_t, 240> displacements(const std::array<uint8_t, 91>& quarter) const;
     Json snapshot() const;
     void restore(const Json& json);
 };

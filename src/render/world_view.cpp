@@ -56,17 +56,16 @@ std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const Worl
 }
 void WorldView::renderBackgroundInto(std::vector<uint32_t>& out, const Scene& source,
                                      const WorldViewOptions& options) const {
-    if(!options.wave.empty() && options.wave.size()!=224)throw std::runtime_error("World wave requires 224 rows");
     source.renderInto(out, options.cameraX, options.cameraY, 320, 224, &options.palette,
-                      options.wave.empty() ? nullptr : &options.wave);
+                      options.hasWave ? options.wave.data() : nullptr);
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                            std::vector<int>* actorDepth) const{
-    if(pixels.size()!=320*224 || (!options.wave.empty() && options.wave.size()!=224))throw std::runtime_error("Invalid world composition surface");
+    if(pixels.size() != 320 * 224) throw std::runtime_error("Invalid world composition surface");
     if(actorDepth && actorDepth->size()!=320*224)throw std::runtime_error("Invalid actor depth buffer");
     auto priority=[&](int x,int y){
         int wx=x+options.cameraX,wy=y+options.cameraY;
-        if(!options.wave.empty())wx-=options.wave[size_t(y)];
+        if(options.hasWave) wx -= options.wave[y];
         return scene.hasForegroundPixel(wx,wy);
     };
     // Earlier declarations win sprite overlap.

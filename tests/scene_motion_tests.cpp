@@ -9,10 +9,11 @@
 
 namespace {
 void check(bool ok,const std::string& message){if(!ok)throw std::runtime_error(message);}
-template<class F> void rejects(F operation){
+template <class F> void rejectsAt(F operation, int line) {
     bool rejected=false;try{operation();}catch(const std::exception&){rejected=true;}
-    check(rejected,"Invalid named motion policy accepted");
+    check(rejected, "Invalid named motion policy accepted at line " + std::to_string(line));
 }
+#define rejects(operation) rejectsAt(operation, __LINE__)
 tt::SceneActor actor(std::string name,int x,int y,uint8_t pose=16){
     tt::ScenePosition position;
     position.x = x;
@@ -185,7 +186,8 @@ int main(int argc,char** argv){try{
     tt::WaveEffect wave;
     wave.setMode("grow");for(unsigned i=0;i<15;++i)wave.step(65535);
     check(wave.amplitude==30&&wave.phase==30,"Wave growth changed amplitude or phase timing");
-    const tt::FieldEncounters waveResources(content);const auto& quarter=waveResources.definitions.at("field_sine_quarter");
+    const tt::FieldEncounters waveResources(content);
+    const auto& quarter = waveResources.waveQuarter();
     const auto crest=wave.displacements(quarter);bool nonzero=false;
     for(size_t i=0;i<crest.size();++i){nonzero|=crest[i]!=0;check(crest[(i+30)%crest.size()]==-crest[i],"Wave lost half-cycle symmetry");}
     check(nonzero,"Wave growth produced no displacement");
@@ -209,33 +211,42 @@ int main(int argc,char** argv){try{
     rejects([&]{restoredSequence.configure(true,31);});check(restoredSequence.snapshot()==sequenceState,"Rejected scene sequence configuration mutated state");
     auto invalidSequence=sequenceState;invalidSequence["flags"]=1;
     rejects([&]{restoredSequence.restore(invalidSequence);});check(restoredSequence.snapshot()==sequenceState,"Legacy scene sequence flags were imported");
-    // Isolated field fixture uses no graphics and never modifies resource files.
-    tt::FieldEncounters field(content);tt::Json objects=tt::Json::array();
-    for(unsigned i=0;i<40;++i)objects.push_back({{"name","probe-"+std::to_string(i)},{"id",1},{"facing","east"},{"walking",false},{"x",i*32},{"y",32},{"behavior","stationary"},{"bank",0}});
-    field.definitions["maps"]["60000"]={{"objects",objects},{"graphics",tt::Json::array()}};
-    field.load(60000);check(field.actors.size()==40,"Field load retained a fixed population cap");
-    field.actors.back().active=false;field.actors.front().x=96;
+    // The largest populated authored field map exercises a population well above the old fixed cap.
+    tt::FieldEncounters field(content);
+    field.load(6144);
+    check(field.actors.size() == 32, "Field load retained its full authored population");
+    field.actors.back().active = false;
+    field.actors.front().x = 96;
+    field.actors.front().y = 32;
     const auto fieldState=field.snapshot();
     auto reordered=fieldState;std::reverse(reordered["actors"].begin(),reordered["actors"].end());
-    field.restore(reordered,60000);
+    field.restore(reordered, 6144);
     check(field.snapshot()==fieldState,"Field restore used record position instead of name");
     check(!field.snapshot().at("actors")[0].contains("id")&&!field.snapshot().at("actors")[0].contains("bank"),"Field save copied immutable resource references");
     auto invalidBehavior=fieldState;invalidBehavior["actors"][0]["behavior"]=255;
-    rejects([&]{field.restore(invalidBehavior,60000);});check(field.snapshot()==fieldState,"Numeric field behavior changed saved state");
-    invalidBehavior=fieldState;invalidBehavior["actors"][0]["walking"]=true;
-    rejects([&]{field.restore(invalidBehavior,60000);});check(field.snapshot()==fieldState,"Stationary walking state partially restored");
+    rejects([&] { field.restore(invalidBehavior, 6144); });
+    check(field.snapshot() == fieldState, "Numeric field behavior changed saved state");
+    invalidBehavior = fieldState;
+    invalidBehavior["actors"][0]["behavior"] = "stationary";
+    invalidBehavior["actors"][0]["walking"] = true;
+    rejects([&] { field.restore(invalidBehavior, 6144); });
+    check(field.snapshot() == fieldState, "Stationary walking state partially restored");
     invalidBehavior=fieldState;invalidBehavior["actors"][0]["facing"]="elsewhere";
-    rejects([&]{field.restore(invalidBehavior,60000);});check(field.snapshot()==fieldState,"Unknown field facing changed state");
+    rejects([&] { field.restore(invalidBehavior, 6144); });
+    check(field.snapshot() == fieldState, "Unknown field facing changed state");
     auto invalid=fieldState;invalid["actors"][0]["name"]="missing";
-    rejects([&]{field.restore(invalid,60000);});check(field.snapshot()==fieldState,"Rejected field restore changed state");
+    rejects([&] { field.restore(invalid, 6144); });
+    check(field.snapshot() == fieldState, "Rejected field restore changed state");
     invalid=fieldState;invalid["actors"][0]=invalid["actors"][1];
-    rejects([&]{field.restore(invalid,60000);});check(field.snapshot()==fieldState,"Duplicate field restore changed state");
+    rejects([&] { field.restore(invalid, 6144); });
+    check(field.snapshot() == fieldState, "Duplicate field restore changed state");
     check(!fieldState.contains("commands"),"Field save retained derived display commands");
     auto stale=fieldState;stale["commands"]=tt::Json::array({{128,128,0x75}});
-    rejects([&]{field.restore(stale,60000);});check(field.snapshot()==fieldState,"Old field display state was imported");
+    rejects([&] { field.restore(stale, 6144); });
+    check(field.snapshot() == fieldState, "Old field display state was imported");
     const auto rendered=field.drawCommands(0,0);const auto beforeDraw=field.snapshot();
     check(!rendered.empty()&&field.drawCommands(0,0)==rendered&&field.snapshot()==beforeDraw,"Drawing changed field simulation or randomness");
-    field.restore(beforeDraw,60000);
+    field.restore(beforeDraw, 6144);
     check(field.drawCommands(0,0)==rendered,"Field draw commands were not reconstructed after restore");
     const auto shifted=field.drawCommands(32,0);
     check(!shifted.empty()&&shifted.front()[0]==rendered.front()[0]-32,"Field display did not use the current camera");
@@ -244,23 +255,31 @@ int main(int argc,char** argv){try{
     tt::FieldContext context;
     context.width=context.height=64;context.terrain=&terrain;context.eventRunning=true;
     auto deadProtection=field.snapshot();deadProtection["protected_through"]=1;
-    rejects([&]{field.restore(deadProtection,60000);});check(field.snapshot()==beforeDraw,"Dead protection state was imported");
+    rejects([&] { field.restore(deadProtection, 6144); });
+    check(field.snapshot() == beforeDraw, "Dead protection state was imported");
     context.frame=7;field.step(context);
     check(field.animationFrame==7&&!field.drawCommands(0,0).empty(),"Field update did not sample the current animation frame");
     const auto stable=field.snapshot();const auto stableDraw=field.drawCommands(0,0);
     check(field.drawCommands(0,0)==stableDraw&&field.snapshot()==stable,"Paused drawing advanced field time");
-    field.definitions["maps"]["60001"]={{"objects",tt::Json::array()},{"graphics",tt::Json::array()}};
-    field.load(60001);check(field.actors.empty(),"Empty field map created placeholder objects");
-    // Explicit behavior/rule fixture: decision timing and random draws are observable.
-    const auto initial=tt::Json{{"name","pursuer"},{"id",27},{"bank",0},{"x",96},{"y",96},{"facing","west"},{"walking",false},{"behavior","wander"}};
-    field.definitions["maps"]["60002"]={{"objects",tt::Json::array({initial})},{"graphics",tt::Json::array()}};
+    field.load(256);
+    check(field.actors.empty(), "Empty field map created placeholder objects");
+    // Explicit behavior fixture: decision timing and random draws are observable.
+    const auto preparePursuer = [&] {
+        field.load(8705);
+        auto& actor = field.actors[0];
+        actor.x = 96;
+        actor.y = 96;
+        actor.facing = tt::FieldFacing::West;
+        actor.walking = false;
+        actor.behavior = tt::FieldBehavior::Wander;
+    };
     context.frame = 0;
     context.player = std::array<int, 2>{ 128, 96 };
-    field.load(60002);
+    preparePursuer();
     field.rng = 0;
     field.step(context);
     check(field.actors[0].behavior==tt::FieldBehavior::Chase&&field.actors[0].facing==tt::FieldFacing::East&&field.actors[0].walking&&field.actors[0].x==97&&field.rng==0,"Clear pursuit changed movement or consumed randomness");
-    field.load(60002);
+    preparePursuer();
     field.rng = 3;
     passage[3 * 64 + 4] = tt::Passage::Conditional;
     terrain = tt::MapTerrain(64, 64, passage);
@@ -271,7 +290,7 @@ int main(int argc,char** argv){try{
     passage[3 * 64 + 4] = tt::Passage::Open;
     terrain = tt::MapTerrain(64, 64, passage);
     context.player.reset();
-    field.load(60002);
+    preparePursuer();
     field.rng = 3;
     field.actors[0].behavior = tt::FieldBehavior::Chase;
     field.step(context);
@@ -279,14 +298,18 @@ int main(int argc,char** argv){try{
           "Missing player did not return pursuit to ordinary wandering");
     context.player = std::array<int, 2>{ 100, 96 };
     context.eventRunning = false;
-    field.load(60002);
+    preparePursuer();
     field.rng = 0;
     field.contact = false;
     field.step(context);
     check(field.contact&&field.actors[0].active&&!field.actors[0].walking&&field.actors[0].behavior==tt::FieldBehavior::Chase,"Contact removed the enemy before the battle transition");
     field.consumeContact();
     check(!field.contact&&!field.actors[0].active,"Battle transition did not consume the contacted enemy");
-    field.definitions["maps"]["60002"]["objects"][0]["behavior"]="stationary";field.load(60002);field.rng=0;context.eventRunning=true;field.step(context);
+    preparePursuer();
+    field.actors[0].behavior = tt::FieldBehavior::Stationary;
+    field.rng = 0;
+    context.eventRunning = true;
+    field.step(context);
     check(field.actors[0].x==96&&!field.actors[0].walking&&field.rng==0,"Stationary object moved or consumed randomness");
     auto session=tt::test::stableNewGameSession(content);auto& world=*session;
     using Access=MotionFixture;

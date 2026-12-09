@@ -1,8 +1,27 @@
 # 当前状态
 
-- **状态**：`[DONE]` `CLN-03` 清除 ROM 跳转表/反汇编残桩与规则/剧情/UI 硬编码 ID 与哨兵。
-- **完成内容**：`world.json` 跳转表压缩为 43 个区域、1,166 个事件组和 6,369 个有效触发槽，42 个 `op:"invalid"` 残桩、1,174 个悬空引用及死字段全部清除；战斗、败北、角色成长、锻造失败、宝箱、菜单、旁白与过场帧均改为显式配置或强类型字段消费。
-- **存档契约**：宝箱写出使用紧凑收集位图；读档保留单一宽容路径，可将旧 43 字位图按 `legacy_flag` 映射到当前紧凑索引，不保留双轨运行逻辑。
-- **最新验证**：`python tools/resource_build.py validate` 通过（1,084 resources）；`python tools/check_md_remnants.py` 与 `python tools/check_rule_dependencies.py` 通过；全量 MinGW 构建通过；全量 CTest 27/27 通过；`check_format.py --base 05ad7bf` 通过（30 files）；候选 `build/release-check/slot1.json` 载入并触发黄忠战通过；候选包隔离启动通过且未使用真实用户存档。
-- **产物状态**：`build/windows-mingw/tunshi_game.exe`、`游戏设置.exe` 与 1,084 项 `content/` 已同步至 `build/release-check/candidate/`，可执行文件 SHA-256 与构建产物一致，候选附加文件保留。
-- **下一步**：进入 `CLN-04` 大世界/UI 热路径去 JSON、缓存误拷贝与每帧重分配治理。
+- **状态**：`[IN_PROGRESS]` `CLN-04` 补齐大世界/UI 热路径去 JSON、消除缓存误拷贝与每帧重分配。
+- **锁定文件白名单**：
+  - `CMakeLists.txt`
+  - `include/tt/content/*`、`src/content/*`
+  - `include/tt/world/*`、`src/world/*`
+  - `include/tt/ui/*`、`src/ui/*`
+  - `include/tt/scene/*`、`src/scene/*`
+  - `include/tt/inventory/*`、`src/inventory/*`
+  - `include/tt/render/*`、`src/render/*`
+  - `src/story/campaign.cpp`
+  - `tools/check_md_remnants.py`
+  - `tests/*`
+  - `TASKS.md`、`PROJECT_STATUS.md`
+- **本轮预期改动**：
+  1. 将 `wave`、`decorations`、`field`、`shop_model`、`narration`、`credits` 的运行期 JSON 访问替换为预解码只读配置；移除 `economy.cpp` JSON 序列化脏检查和 `input.cpp` 临时 JSON 查询；删除 `ensemble` 死代码。
+  2. 修正 `ResourceBundle::json()/bytes()` 按值绑定的误拷贝，合并 `items/skills/enemies` 重复遍历，`CombatCatalog::trait()` 改为 O(1)。
+  3. 去除 `actorsForPresentation()` 每帧深拷贝与集合重建、`Campaign::trigger()` 全表扫描和 `world_view` 每帧字符串查表；新增 `runtime_world_ui_json` 零基线门禁及对应测试。
+- **验收命令**：
+  - `python tools/check_md_remnants.py`
+  - `python tools/check_rule_dependencies.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `tunshi_windows_checks.exe launch` 隔离启动
+  - `python tools/check_format.py --base HEAD`
+- **最新验证**：`CLN-03` 已完成并提交 `ac4cb47`；全量构建、27/27 CTest、格式、规则边界、候选黄忠战与隔离启动均通过。
