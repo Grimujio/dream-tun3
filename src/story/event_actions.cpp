@@ -71,7 +71,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::WalkLeader: beginScriptedWalk(ins); break;
     case StoryOp::PanCamera: {
         if(ins.policy != "start" && ins.policy != "retarget") throw std::runtime_error("Unknown camera pan policy");
-        if(scriptedWalk || (ins.policy == "start" && camera.busy()))
+        if(storyStage.scriptedWalk || (ins.policy == "start" && camera.busy()))
             throw std::runtime_error("Cannot replace an active camera operation");
         camera.panTo(ins.x, ins.y, ins.speed, ins.asynchronous);
         if(!ins.asynchronous) storyRuntime.ready = false;
@@ -155,7 +155,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         auto actors = instances;
         auto nextCamera = camera;
         if(preparedScene) {
-            if(motion.busy() || pendingMotion || scriptedWalk)
+            if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
                 throw std::runtime_error("Cannot commit a scene during movement");
             removeStoryCast(actors);
             applyMetadata(candidate, actors, nextCamera);

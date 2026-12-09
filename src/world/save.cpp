@@ -75,7 +75,7 @@ bool WorldSession::canSave() const {
         return actor.lifetime == SceneActorLifetime::Transient;
     });
     const bool menu = flow == Flow::Interaction && kind == WorldInteractionKind::Menu;
-    if((flow != Flow::Field && !menu) || !sceneIsStable() || nativeCastBase || temporary) return false;
+    if((flow != Flow::Field && !menu) || !sceneIsStable() || storyStage.nativeCastBase || temporary) return false;
     const auto name = instances.forRole(SceneActorSource::Party, formationRole(0));
     if(!name) return false;
     const auto& actor = instances.actor(*name);
@@ -88,7 +88,7 @@ Json WorldSession::saveContentIdentity() const { return { { "bundle", resources.
 
 Json WorldSession::fieldState() const {
     Json roles = Json::object();
-    for(const auto& entry : roleVisibility)
+    for(const auto& entry : storyStage.roleVisibility)
         roles[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
                              : entry.second == SceneActorVisibility::Hidden ? "hidden"
                                                                             : "blink";
@@ -180,18 +180,18 @@ void WorldSession::restoreField(const Json& value) {
     visualId = uint16_t(number("visual", 65535));
     scene = loadScene(mapId, visualId, SceneLookup::SavedReference);
     frame = uint32_t(optionalNumber("frame", 0xffffffff, 0));
-    roleVisibility.clear();
+    storyStage.roleVisibility.clear();
     if(value.contains("role_visibility")) {
         const auto& roles = value.at("role_visibility");
         if(!roles.is_object() || roles.size() > 65536) throw std::runtime_error("Invalid role visibility table");
         for(const auto& row : roles.items()) {
             const auto state = row.value().get<std::string>();
             if(state == "visible")
-                roleVisibility[row.key()] = SceneActorVisibility::Visible;
+                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Visible;
             else if(state == "hidden")
-                roleVisibility[row.key()] = SceneActorVisibility::Hidden;
+                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Hidden;
             else if(state == "blink")
-                roleVisibility[row.key()] = SceneActorVisibility::Blink;
+                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Blink;
             else
                 throw std::runtime_error("Invalid scene role visibility");
         }
@@ -250,7 +250,7 @@ void WorldSession::restoreField(const Json& value) {
         throw std::runtime_error("Unknown checkpoint music");
     walkSpeed = savedCameraSpeed = 2;
     freezeWalkAnimation = false;
-    disabledAnimationRoles.clear();
+    storyStage.disabledAnimationRoles.clear();
     textInk = 15;
     battleDisplay = 0;
     targetPalette = WorldView::palette(scene);

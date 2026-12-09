@@ -14,12 +14,12 @@ Json WorldSession::observe() const {
     Json participants = Json::array();
     for(const auto& name : motion.snapshot().gridParticipants) participants.push_back(name);
     Json pending = Json::array();
-    if(pendingMotion)
-        for(const auto& target : pendingMotion->targets)
+    if(storyStage.pendingMotion)
+        for(const auto& target : storyStage.pendingMotion->targets)
             pending.push_back(
                 { { "actor", target.actor }, { "x", target.x }, { "y", target.y }, { "pose", target.pose } });
     Json roleVisibilityState = Json::object();
-    for(const auto& entry : roleVisibility)
+    for(const auto& entry : storyStage.roleVisibility)
         roleVisibilityState[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
                                            : entry.second == SceneActorVisibility::Hidden ? "hidden"
                                                                                           : "blink";
@@ -46,12 +46,13 @@ Json WorldSession::observe() const {
                         { "pending", pending },
                         { "remaining", motion.snapshot().remaining },
                         { "pixel_ticks", motion.snapshot().pixelTicks },
-                        { "script_walking", bool(scriptedWalk) } } },
+                        { "script_walking", bool(storyStage.scriptedWalk) } } },
                     { "speed", Json::array({ walkSpeed, camera.speed(), savedCameraSpeed }) },
                     { "actors", instances.encode().at("actors") },
                     { "remembered_formation", rememberedFormation },
                     { "characters", characters },
-                    { "animation", { { "frozen", freezeWalkAnimation }, { "disabled", disabledAnimationRoles } } },
+                    { "animation",
+                      { { "frozen", freezeWalkAnimation }, { "disabled", storyStage.disabledAnimationRoles } } },
                     { "role_visibility", roleVisibilityState },
                     { "choice", storyRuntime.choice == StoryChoice::Yes  ? "yes"
                                 : storyRuntime.choice == StoryChoice::No ? "no"

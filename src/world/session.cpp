@@ -11,7 +11,7 @@ WorldSession::WorldSession(const Content& c)
     : content(c), economy(c.economy()), story(*c.storyCatalog()), worldMaps(*c.worldMapCatalog()), resources(c),
       rules(c.combatCatalog()), roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()),
       combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), credits(c), view(c),
-      interactions(*this), battleInput(combat), interfaceView(c), campaign(story) {
+      interactions(*this, *this, *this, *this), battleInput(combat), interfaceView(c), campaign(story) {
     frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
     choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
@@ -62,11 +62,7 @@ void WorldSession::newGame() {
     presentedPartyRoles = { formationRole(0) };
     instances.clear();
     motion.cancel();
-    pendingMotion.reset();
-    nativeCastBase.reset();
-    nativeCastNames.clear();
-    storyActorNames.clear();
-    castStandsForParty = false;
+    storyStage.reset();
     rememberedFormation.assign(roster.formationCapacity(), 0);
     preparedScene.reset();
     combat.reset();
@@ -91,10 +87,7 @@ void WorldSession::newGame() {
     camera = SceneCamera{};
     textInk = 15;
     freezeWalkAnimation = false;
-    roleVisibility.clear();
-    disabledAnimationRoles.clear();
     effects.beginFade(2);
-    scriptedWalk.reset();
     inputTracker.reset();
     screenOverlay = false;
     overlay.reset();
@@ -208,7 +201,7 @@ MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, uns
 }
 bool WorldSession::sceneIsStable() const {
     return !preparedScene && !reaction.active() && !storyRuntime.running && !camera.busy() && !effects.fading() &&
-           !scriptedWalk && !pendingMotion && !motion.busy() && !buildings.inTransition() &&
+           !storyStage.scriptedWalk && !storyStage.pendingMotion && !motion.busy() && !buildings.inTransition() &&
            !awaitingBuildingTransition;
 }
 
@@ -339,7 +332,7 @@ void WorldSession::stepScene(const InputFrame& input) {
     }
     if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     stepFieldPresentation(input.held);
-    if(!storyRuntime.running && field.contact && !motion.busy() && !pendingMotion) {
+    if(!storyRuntime.running && field.contact && !motion.busy() && !storyStage.pendingMotion) {
         effects.setPaletteEnabled(false);
         storyRuntime.node = story.systemBattleNode();
         storyRuntime.commands = 0;

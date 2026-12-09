@@ -29,14 +29,14 @@ std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::strin
 }
 
 void WorldSession::startEvent(const MapEventTarget& target) {
-    if(nativeCastBase || !storyActorNames.empty()) clearStoryActors();
+    if(storyStage.nativeCastBase || !storyStage.storyActorNames.empty()) clearStoryActors();
     storyRuntime.start(target);
     savedCameraSpeed = uint8_t(camera.speed());
 }
 
 void WorldSession::pollEvent() {
     if(flow != Flow::Field || !storyRuntime.running || !storyRuntime.ready || awaitingBuildingTransition ||
-       (scriptedWalk && scriptedWalk->awaitArrival) || motion.busy() || pendingMotion)
+       (storyStage.scriptedWalk && storyStage.scriptedWalk->awaitArrival) || motion.busy() || storyStage.pendingMotion)
         return;
     for(int budget = 0; budget < 256; ++budget) {
         const auto& ins = story.node(storyRuntime.node);

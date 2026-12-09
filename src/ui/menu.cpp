@@ -95,7 +95,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 return;
             }
             if(pressed.has(InputAction::Confirm)) {
-                if(!world.formalCharacter(menu.actor)) {
+                if(!menuWorld.formalCharacter(menu.actor)) {
                     sound(SoundSignal::Rejected);
                     return;
                 }
@@ -136,7 +136,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 } else {
                     menu.page = menu.nextPage;
                     menu.actor = 0;
-                    menu.row = menu.page == MenuPage::Display ? world.battleDisplayMode() : 0;
+                    menu.row = menu.page == MenuPage::Display ? menuWorld.battleDisplayMode() : 0;
                     if(menu.page == MenuPage::Records) menu.recordPreviewsLoaded = false;
                 }
                 sound();
@@ -154,7 +154,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 return;
             }
             if(menu.page == MenuPage::Reserve)
-                moveParty(menu.row, unsigned(world.party().formationCapacity()));
+                moveParty(menu.row, unsigned(menuWorld.party().formationCapacity()));
             else {
                 if(pressed.has(InputAction::North) && menu.row) {
                     --menu.row;
@@ -166,7 +166,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             if(pressed.has(InputAction::Confirm)) {
                 const unsigned slot = menu.row;
-                if(!world.formalCharacter(slot)) {
+                if(!menuWorld.formalCharacter(slot)) {
                     sound(SoundSignal::Rejected);
                     return;
                 }
@@ -174,9 +174,9 @@ void FieldInteraction::menuStep(InputActions pressed){
                     menu.partyFrom = menu.row;
                 } else {
                     if(menu.page == MenuPage::Formation && menu.partyFrom == menu.row)
-                        world.togglePartyRank(slot);
+                        menuWorld.togglePartyRank(slot);
                     else
-                        world.exchangePartySlots(menu.partyFrom, slot);
+                        menuWorld.exchangePartySlots(menu.partyFrom, slot);
                     menu.row = menu.partyFrom;
                     menu.partyFrom = 255;
                 }
@@ -194,7 +194,7 @@ void FieldInteraction::menuStep(InputActions pressed){
         if(menu.page == MenuPage::Display) {
             move(menu.row, 2);
             if(pressed.any(confirmCancelActions)) {
-                if(pressed.has(InputAction::Confirm)) world.chooseBattleDisplayMode(menu.row);
+                if(pressed.has(InputAction::Confirm)) menuWorld.chooseBattleDisplayMode(menu.row);
                 root();
                 sound();
             }
@@ -232,7 +232,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             return;
         }
-        const auto* selectedCharacter = world.formalCharacter(menu.actor);
+        const auto* selectedCharacter = menuWorld.formalCharacter(menu.actor);
         if(!selectedCharacter) {
             root();
             return;
@@ -248,7 +248,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             menu.armed = 255;
         };
         if(menu.page == MenuPage::Status) {
-            const unsigned traitCount = unsigned(world.characterTraitCount(actor));
+            const unsigned traitCount = unsigned(menuWorld.characterTraitCount(actor));
             if(traitCount)
                 menu.row %= traitCount;
             else
@@ -290,7 +290,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             return;
         }
         if(menu.page == MenuPage::Items) {
-            const auto entries = world.bagEntries();
+            const auto entries = menuWorld.bagEntries();
             if(menu.stage == MenuStage::Overview) {
                 if(pressed.has(InputAction::Cancel)) {
                     root();
@@ -303,7 +303,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 }
                 if(pressed.has(InputAction::Confirm)) {
                     if(menu.action == 1) {
-                        if(!world.sortBag()) {
+                        if(!menuWorld.sortBag()) {
                             sound(SoundSignal::Rejected);
                             return;
                         }
@@ -329,7 +329,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 }
                 grid(menu.row, unsigned(entries.size()), 16);
                 if(pressed.has(InputAction::Confirm)) {
-                    const auto entry = world.bagEntry(menu.row);
+                    const auto entry = menuWorld.bagEntry(menu.row);
                     if(menu.action == 2) {
                         if(entry.item)
                             menu.stage = MenuStage::Confirm;
@@ -338,12 +338,12 @@ void FieldInteraction::menuStep(InputActions pressed){
                     } else if(menu.armed == 255)
                         menu.armed = menu.row;
                     else if(menu.armed != menu.row) {
-                        const bool changed = world.exchangeBagEntries(menu.armed, menu.row);
+                        const bool changed = menuWorld.exchangeBagEntries(menu.armed, menu.row);
                         menu.armed = 255;
                         sound(changed ? SoundSignal::Confirm : SoundSignal::Rejected);
                     } else {
                         menu.armed = 255;
-                        if(world.canUseBagItem(menu.row)) {
+                        if(menuWorld.canUseBagItem(menu.row)) {
                             menu.stage = MenuStage::Recipient;
                             menu.recipient = 0;
                             sound();
@@ -358,7 +358,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                     menu.stage = MenuStage::List;
                     sound();
                 } else if(pressed.has(InputAction::Confirm)) {
-                    world.discardBagEntry(menu.row);
+                    menuWorld.discardBagEntry(menu.row);
                     menu.stage = MenuStage::List;
                     sound();
                 }
@@ -371,7 +371,8 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             move(menu.recipient, 4);
             if(pressed.has(InputAction::Confirm))
-                sound(world.useBagItem(menu.row, menu.recipient) ? SoundSignal::FieldRecovery : SoundSignal::Rejected);
+                sound(menuWorld.useBagItem(menu.row, menu.recipient) ? SoundSignal::FieldRecovery
+                                                                     : SoundSignal::Rejected);
             return;
         }
         if(menu.page == MenuPage::Equipment) {
@@ -399,7 +400,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 }
                 return;
             }
-            const auto rows = world.equipmentOptions(actor, equipmentSlotFromIndex(menu.field));
+            const auto rows = menuWorld.equipmentOptions(actor, equipmentSlotFromIndex(menu.field));
             if(rows.empty()) {
                 menu.stage = MenuStage::Overview;
                 sound(SoundSignal::Rejected);
@@ -415,7 +416,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 menu.stage = MenuStage::Overview;
                 sound();
             } else if(pressed.has(InputAction::Confirm)) {
-                const auto changed = world.equipFromBag(actor, equipmentSlotFromIndex(menu.field), rows[menu.row]);
+                const auto changed = menuWorld.equipFromBag(actor, equipmentSlotFromIndex(menu.field), rows[menu.row]);
                 menu.stage = MenuStage::Overview;
                 sound(changed ? SoundSignal::Confirm : SoundSignal::Rejected);
             }
@@ -459,8 +460,8 @@ void FieldInteraction::menuStep(InputActions pressed){
                         unsigned from = menu.armed;
                         menu.armed = 255;
                         if(from != menu.row)
-                            world.moveTactic(actor, from, menu.row);
-                        else if(world.canPrepareFieldTactic(actor, id))
+                            menuWorld.moveTactic(actor, from, menu.row);
+                        else if(menuWorld.canPrepareFieldTactic(actor, id))
                             menu.stage = MenuStage::Recipient;
                     }
                     sound();
@@ -475,7 +476,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             if(menu.stage == MenuStage::Confirm) {
                 if(pressed.has(InputAction::Confirm)) {
-                    world.forgetTactic(actor, menu.row);
+                    menuWorld.forgetTactic(actor, menu.row);
                     menu.stage = MenuStage::List;
                     sound();
                 }
@@ -485,14 +486,14 @@ void FieldInteraction::menuStep(InputActions pressed){
                 std::array<CharacterId, 3> recipients{};
                 size_t next = 0;
                 for(size_t seat = 0; seat < 4; ++seat) {
-                    const auto* member = world.formalCharacter(seat);
+                    const auto* member = menuWorld.formalCharacter(seat);
                     if(!member) break;
                     if(member->id != actor) recipients.at(next++) = member->id;
                 }
                 move(menu.recipient, unsigned(recipients.size()));
                 if(pressed.has(InputAction::Confirm)) {
                     sound();
-                    switch(world.transferTactic(actor, menu.row, recipients[menu.recipient])) {
+                    switch(menuWorld.transferTactic(actor, menu.row, recipients[menu.recipient])) {
                     case TacticTransferResult::Moved:
                         menu.stage = MenuStage::List;
                         menu.prompt = 0;
@@ -507,13 +508,13 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             move(menu.recipient, 4);
             if(pressed.has(InputAction::Confirm))
-                sound(world.useFieldTactic(actor, menu.row, menu.recipient) ? SoundSignal::FieldRecovery
-                                                                            : SoundSignal::Rejected);
+                sound(menuWorld.useFieldTactic(actor, menu.row, menu.recipient) ? SoundSignal::FieldRecovery
+                                                                                : SoundSignal::Rejected);
             return;
         }
     };
     try{execute();}
     catch(...){menu=oldMenu;request=oldRequest;throw;}
-    for(const auto id:sounds)world.playFieldSound(id);
+    for(const auto id : sounds) audio.playFieldSound(id);
 }
 }

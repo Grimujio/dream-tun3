@@ -27,13 +27,13 @@ void WorldSession::queueRoleStep(const StoryOperation& instruction) {
 }
 
 void WorldSession::queueRoleMovement(const StoryOperation& instruction) {
-    if(pendingMotion || motion.busy() || scriptedWalk)
+    if(storyStage.pendingMotion || motion.busy() || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot replace an active scene movement");
     if(instruction.space != "grid" && instruction.space != "pixel")
         throw std::runtime_error("Unknown scene movement space");
     if(!instruction.followFormation)
         throw std::runtime_error("Scene movement needs an explicit party following policy");
-    MovementRequest request;
+    StoryStageState::MovementRequest request;
     std::set<SceneActorSource> participantSources;
     request.kind = instruction.space == "grid" ? SceneMotionKind::Grid : SceneMotionKind::Pixel;
     request.options.speed = uint8_t(instruction.speed ? instruction.speed : walkSpeed);
@@ -54,9 +54,9 @@ void WorldSession::queueRoleMovement(const StoryOperation& instruction) {
                request.participants.end())
                 request.participants.push_back(target.actor);
     }
-    for(const auto& role : disabledAnimationRoles)
+    for(const auto& role : storyStage.disabledAnimationRoles)
         if(const auto actor = actorForScriptRole(role)) request.options.disabledAnimation.insert(*actor);
-    pendingMotion = std::move(request);
+    storyStage.pendingMotion = std::move(request);
     storyRuntime.ready = false;
 }
 } // namespace tt

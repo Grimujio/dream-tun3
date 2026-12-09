@@ -34,7 +34,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
 }
 
 void WorldSession::updateNpcRoaming(){
-    if(storyRuntime.running || talking() || scriptedWalk) return;
+    if(storyRuntime.running || talking() || storyStage.scriptedWalk) return;
     const auto& rows = worldMaps.npcScene(mapId).actors;
     const auto& actors=instances.snapshot().actors;
     std::vector<std::pair<std::string,ScenePosition>> updates;

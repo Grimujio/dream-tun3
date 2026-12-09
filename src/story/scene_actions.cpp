@@ -23,7 +23,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             const auto role = row.role.empty() ? row.actor : row.role;
             if(story.isPartyRole(role)) presented.insert(role);
             if(!declared.insert(role).second) throw std::runtime_error("Duplicate staged role: " + role);
-            if(role == formationRole(0)) castStandsForParty = true;
+            if(role == formationRole(0)) storyStage.castStandsForParty = true;
             const auto reference = row.reference.kind == StoryActorReference::Kind::Character
                                        ? SceneActorReference::character(row.reference.id)
                                        : SceneActorReference::npc(row.reference.id);
@@ -43,7 +43,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             candidate.place(std::move(actor));
         }
         instances = std::move(candidate);
-        for(const auto& name : declared) storyActorNames.insert("role/" + name);
+        for(const auto& name : declared) storyStage.storyActorNames.insert("role/" + name);
         presentedPartyRoles = std::move(presented);
         break;
     }
@@ -71,7 +71,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             const auto source = instances.actor(*name).source;
             instances.remove(source, *name);
             if(source == SceneActorSource::Story) {
-                storyActorNames.erase(*name);
+                storyStage.storyActorNames.erase(*name);
                 if(isPartyRole(role)) presentedPartyRoles.erase(role);
             }
         }
@@ -96,7 +96,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             if(!story.isRole(role) || !disabled.insert(role).second)
                 throw std::runtime_error("Unknown or duplicate disabled animation role: " + role);
         }
-        disabledAnimationRoles = std::move(disabled);
+        storyStage.disabledAnimationRoles = std::move(disabled);
         break;
     }
     case StoryOp::SetHiddenParty: {
@@ -105,7 +105,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
         for(const auto& name : ins.roles)
             if(!allowed.count(name) || !hidden.insert(name).second)
                 throw std::runtime_error("Invalid hidden party role: " + name);
-        auto policy = roleVisibility;
+        auto policy = storyStage.roleVisibility;
         auto scene = instances.snapshot();
         for(const auto& role : allowed)
             policy[role] = hidden.count(role) ? SceneActorVisibility::Hidden : SceneActorVisibility::Visible;
@@ -115,7 +115,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             if(found != policy.end()) actor.visibility = found->second;
         }
         instances.restore(std::move(scene));
-        roleVisibility = std::move(policy);
+        storyStage.roleVisibility = std::move(policy);
         immediate = true;
         break;
     }

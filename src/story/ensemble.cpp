@@ -96,31 +96,31 @@ ReactionKind reactionKindOf(const std::string& value) {
 } // namespace
 
 void WorldSession::stageNativeCast(const std::vector<StoryPlacement>& operations) {
-    if(motion.busy() || pendingMotion || scriptedWalk)
+    if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot replace a cast during movement");
     auto candidate = instances;
-    if(nativeCastBase) restoreSceneCast(candidate, *nativeCastBase, nativeCastNames);
-    auto owned = storyActorNames;
-    for(const auto& name : nativeCastNames) owned.erase(name);
+    if(storyStage.nativeCastBase) restoreSceneCast(candidate, *storyStage.nativeCastBase, storyStage.nativeCastNames);
+    auto owned = storyStage.storyActorNames;
+    for(const auto& name : storyStage.nativeCastNames) owned.erase(name);
     auto displaced = placeTypedCast(candidate, operations);
     std::set<std::string> names;
     for(const auto& operation : operations) names.insert(operation.actor);
     owned.insert(names.begin(), names.end());
     instances = std::move(candidate);
-    nativeCastBase = std::move(displaced);
-    nativeCastNames = std::move(names);
-    storyActorNames = std::move(owned);
+    storyStage.nativeCastBase = std::move(displaced);
+    storyStage.nativeCastNames = std::move(names);
+    storyStage.storyActorNames = std::move(owned);
 }
 
 void WorldSession::restoreNativeCast() {
-    if(!nativeCastBase) return;
-    if(motion.busy() || pendingMotion) throw std::runtime_error("Cannot restore a cast during movement");
+    if(!storyStage.nativeCastBase) return;
+    if(motion.busy() || storyStage.pendingMotion) throw std::runtime_error("Cannot restore a cast during movement");
     auto candidate = instances;
-    restoreSceneCast(candidate, *nativeCastBase, nativeCastNames);
+    restoreSceneCast(candidate, *storyStage.nativeCastBase, storyStage.nativeCastNames);
     instances = std::move(candidate);
-    nativeCastBase.reset();
-    for(const auto& name : nativeCastNames) storyActorNames.erase(name);
-    nativeCastNames.clear();
+    storyStage.nativeCastBase.reset();
+    for(const auto& name : storyStage.nativeCastNames) storyStage.storyActorNames.erase(name);
+    storyStage.nativeCastNames.clear();
 }
 
 void WorldSession::beginReaction(ReactionKind kind, const std::vector<std::array<int, 2>>& positions) {
@@ -131,23 +131,23 @@ void WorldSession::beginReaction(ReactionKind kind, const std::vector<std::array
 }
 
 void WorldSession::releaseNamedActors(const StoryOperation& instruction) {
-    if(motion.busy() || pendingMotion || scriptedWalk)
+    if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot release actors during movement");
     auto candidate = instances;
-    auto owned = storyActorNames;
+    auto owned = storyStage.storyActorNames;
     for(const auto& target : instruction.actorTargets) {
         const auto& actor = namedActor(candidate, target);
-        if(actor.lifetime != SceneActorLifetime::Transient || !nativeCastNames.count(actor.name))
+        if(actor.lifetime != SceneActorLifetime::Transient || !storyStage.nativeCastNames.count(actor.name))
             throw std::runtime_error("Actor does not belong to the current cast");
         candidate.remove(SceneActorSource::Story, actor.name);
         owned.erase(actor.name);
     }
     instances = std::move(candidate);
-    storyActorNames = std::move(owned);
+    storyStage.storyActorNames = std::move(owned);
 }
 
 void WorldSession::applyNamedActorState(const StoryOperation& instruction) {
-    if(motion.busy() || pendingMotion || scriptedWalk)
+    if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot edit actor state during movement");
     std::vector<std::pair<std::string, ScenePosition>> changes;
     for(const auto& target : instruction.actorTargets) {
@@ -167,7 +167,7 @@ void WorldSession::beginNamedReaction(const StoryOperation& instruction) {
 }
 
 void WorldSession::beginNamedMovement(const StoryOperation& instruction) {
-    if(motion.busy() || pendingMotion || scriptedWalk)
+    if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot replace an active movement batch");
     auto candidateActors = instances;
     auto candidateMotion = motion;

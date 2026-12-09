@@ -10,7 +10,7 @@ void FieldInteraction::openMenu(){
 void FieldInteraction::openLoadRecords(){openMenu();menu.page=MenuPage::LoadRecords;menu.rootRow=8;}
 void FieldInteraction::openRecords(RecordAction action){openMenu();menu.page=MenuPage::Records;menu.rootRow=8;menu.stage=MenuStage::List;menu.action=action==RecordAction::Load;}
 void FieldInteraction::openShop(const std::string& shelfId){
-    shelf=&world.merchantStock(shelfId);
+    shelf = &shopWorld.merchantStock(shelfId);
     shop={};shop.shelfId=shelfId;request={};request.kind=WorldInteractionKind::Shop;
 }
 const std::vector<unsigned>& FieldInteraction::merchantShelf() const {
@@ -18,28 +18,28 @@ const std::vector<unsigned>& FieldInteraction::merchantShelf() const {
     return *shelf;
 }
 unsigned FieldInteraction::equipmentCandidateCount(unsigned field) const {
-    const auto* character=world.formalCharacter(menu.actor);
+    const auto* character = menuWorld.formalCharacter(menu.actor);
     if(request.kind!=WorldInteractionKind::Menu||menu.page!=MenuPage::Equipment||menu.stage!=MenuStage::List
         ||menu.field!=field||!character)throw std::runtime_error("Equipment candidates are not active");
-    return unsigned(world.equipmentOptions(character->id, equipmentSlotFromIndex(field)).size());
+    return unsigned(menuWorld.equipmentOptions(character->id, equipmentSlotFromIndex(field)).size());
 }
 unsigned FieldInteraction::equipmentCandidateItem(unsigned field,unsigned row) const {
     const auto count=equipmentCandidateCount(field);
     if(row>=count)throw std::runtime_error("Equipment candidate row outside list");
-    const auto* character=world.formalCharacter(menu.actor);
-    const auto rows = world.equipmentOptions(character->id, equipmentSlotFromIndex(field));
+    const auto* character = menuWorld.formalCharacter(menu.actor);
+    const auto rows = menuWorld.equipmentOptions(character->id, equipmentSlotFromIndex(field));
     const auto& entry=rows.at(row);return entry?entry->item:0;
 }
 void FieldInteraction::openTreasure(const Reward& reward,bool fromBackup,bool collectWorldTreasure){
     treasure={};treasure.reward=reward;treasure.fromBackup=fromBackup;
     treasure.collectWorldTreasure=collectWorldTreasure;
     request={fromBackup?WorldInteractionKind::TacticRecipient:WorldInteractionKind::Treasure,reward};
-    if(!fromBackup) world.playFieldSound(SoundSignal::TreasureOpen);
+    if(!fromBackup) audio.playFieldSound(SoundSignal::TreasureOpen);
     treasure.stage=reward.kind==RewardKind::Tactic?TreasureStage::Recipient:TreasureStage::Notice;
     if(fromBackup){treasure.stage=TreasureStage::Recipient;treasure.notice="请选择一名武将学习获得的计策。";}
     else if(treasure.stage==TreasureStage::Recipient)treasure.notice="发现计策，请选择学习的武将。";
     else{
-        const auto result=world.claimReward(reward,0,collectWorldTreasure&&!fromBackup);
+        const auto result = treasureWorld.claimReward(reward, 0, collectWorldTreasure && !fromBackup);
         switch(result){
         case RewardClaimResult::Granted:treasure.notice="获得了奖励。按确认继续。";break;
         case RewardClaimResult::BagFull:case RewardClaimResult::KeySlotsFull:
@@ -60,22 +60,25 @@ void FieldInteraction::step(const InputFrame& input){
 }
 std::optional<RecordRequest> FieldInteraction::takeRecordRequest(){auto result=menu.recordRequest;menu.recordRequest.reset();return result;}
 void FieldInteraction::setRecordPreviews(std::array<RecordPreview,3> previews){
-    for(const auto& preview:previews)if(preview.valid)for(auto id:preview.party)if(id)world.characterSprite(id);
+    for(const auto& preview : previews)
+        if(preview.valid)
+            for(auto id : preview.party)
+                if(id) menuWorld.characterSprite(id);
     menu.recordPreviews=std::move(previews);menu.recordPreviewsLoaded=true;
 }
 unsigned FieldInteraction::treasureSprite(unsigned slot) const {
     const auto id=treasureCharacter(slot);
-    return world.characterSprite(id);
+    return treasureWorld.characterSprite(id);
 }
 CharacterId FieldInteraction::treasureCharacter(size_t seat) const {
-    return world.rewardRecipient(seat,treasure.fromBackup);
+    return treasureWorld.rewardRecipient(seat, treasure.fromBackup);
 }
 std::array<uint8_t, PartyRoster::recordPreviewCapacity>
 FieldInteraction::previewSprites(const RecordPreview& record) const {
     std::array<uint8_t, PartyRoster::recordPreviewCapacity> result{};
     if(record.valid)
         for(size_t slot = 0; slot < result.size(); ++slot)
-            if(record.party[slot]) result[slot] = uint8_t(world.characterSprite(record.party[slot]));
+            if(record.party[slot]) result[slot] = uint8_t(menuWorld.characterSprite(record.party[slot]));
     return result;
 }
 Json FieldInteraction::observe() const {

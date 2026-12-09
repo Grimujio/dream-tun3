@@ -44,10 +44,10 @@ void WorldSession::applySceneParticipants(const std::vector<StoryParticipant>& p
         if(campaign.matches(participant.when, roster, inventory)) selected.push_back(&participant);
     if(selected.empty()) return;
     auto previousInstances = instances;
-    auto base = nativeCastBase;
-    auto names = nativeCastNames;
-    auto storyNames = storyActorNames;
-    auto pending = pendingMotion;
+    auto base = storyStage.nativeCastBase;
+    auto names = storyStage.nativeCastNames;
+    auto storyNames = storyStage.storyActorNames;
+    auto pending = storyStage.pendingMotion;
     try {
         std::vector<StoryPlacement> placements;
         for(const auto* participant : selected)
@@ -57,18 +57,18 @@ void WorldSession::applySceneParticipants(const std::vector<StoryParticipant>& p
             if(!participant->movement) continue;
             const auto& movement = *participant->movement;
             if(!instances.contains(movement.actor)) continue;
-            if(!pendingMotion) throw std::runtime_error("Story movement has no scene movement batch");
-            pendingMotion->targets.push_back({ movement.actor, movement.x, movement.y, movement.pose });
-            if(std::find(pendingMotion->participants.begin(), pendingMotion->participants.end(), movement.actor) ==
-               pendingMotion->participants.end())
-                pendingMotion->participants.push_back(movement.actor);
+            if(!storyStage.pendingMotion) throw std::runtime_error("Story movement has no scene movement batch");
+            storyStage.pendingMotion->targets.push_back({ movement.actor, movement.x, movement.y, movement.pose });
+            if(std::find(storyStage.pendingMotion->participants.begin(), storyStage.pendingMotion->participants.end(),
+                         movement.actor) == storyStage.pendingMotion->participants.end())
+                storyStage.pendingMotion->participants.push_back(movement.actor);
         }
     } catch(...) {
         instances = std::move(previousInstances);
-        nativeCastBase = std::move(base);
-        nativeCastNames = std::move(names);
-        storyActorNames = std::move(storyNames);
-        pendingMotion = std::move(pending);
+        storyStage.nativeCastBase = std::move(base);
+        storyStage.nativeCastNames = std::move(names);
+        storyStage.storyActorNames = std::move(storyNames);
+        storyStage.pendingMotion = std::move(pending);
         throw;
     }
 }

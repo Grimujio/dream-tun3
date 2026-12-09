@@ -7,9 +7,15 @@
 #include <vector>
 
 namespace tt {
-class FieldInteractionContext {
+class FieldAudioContext {
 public:
-    virtual ~FieldInteractionContext() = default;
+    virtual ~FieldAudioContext() = default;
+    virtual void playFieldSound(SoundSignal sound) = 0;
+};
+
+class MenuInteractionContext {
+public:
+    virtual ~MenuInteractionContext() = default;
     virtual const Character* formalCharacter(size_t seat) const = 0;
     virtual const PartyRoster& party() const = 0;
     virtual std::vector<InventoryEntryView> bagEntries() const = 0;
@@ -33,7 +39,12 @@ public:
     virtual void moveTactic(CharacterId actor, unsigned first, unsigned second) = 0;
     virtual void forgetTactic(CharacterId actor, unsigned row) = 0;
     virtual TacticTransferResult transferTactic(CharacterId actor, unsigned row, CharacterId target) = 0;
-    virtual void playFieldSound(SoundSignal sound) = 0;
+    virtual unsigned characterSprite(CharacterId id) const = 0;
+};
+
+class ShopInteractionContext {
+public:
+    virtual ~ShopInteractionContext() = default;
     virtual const std::vector<unsigned>& merchantStock(const std::string& shelfId) const = 0;
     virtual std::optional<unsigned> merchantPrice(unsigned item, bool selling) const = 0;
     virtual unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const = 0;
@@ -44,13 +55,21 @@ public:
     virtual std::vector<unsigned> craftingMaterials(unsigned first = 0) const = 0;
     virtual unsigned craftingMaterialQuantity(unsigned item, unsigned other = 0) const = 0;
     virtual InventoryResult craftAtMerchant(unsigned first, unsigned second) = 0;
+};
+
+class TreasureInteractionContext {
+public:
+    virtual ~TreasureInteractionContext() = default;
     virtual CharacterId rewardRecipient(size_t seat, bool fromBackup) const = 0;
     virtual unsigned characterSprite(CharacterId id) const = 0;
     virtual RewardClaimResult claimReward(const Reward& reward, CharacterId recipient, bool collectTreasure) = 0;
 };
+
 class FieldInteraction {
 public:
-    explicit FieldInteraction(FieldInteractionContext& context) : world(context) {}
+    FieldInteraction(FieldAudioContext& audio, MenuInteractionContext& menu, ShopInteractionContext& shop,
+                     TreasureInteractionContext& treasure)
+        : audio(audio), menuWorld(menu), shopWorld(shop), treasureWorld(treasure) {}
     void reset();
     void openMenu();
     void openLoadRecords();
@@ -76,7 +95,10 @@ public:
     void recordFeedback(std::string notice){menu.notice=std::move(notice);}
     Json observe() const;
 private:
-    FieldInteractionContext& world;
+    FieldAudioContext& audio;
+    MenuInteractionContext& menuWorld;
+    ShopInteractionContext& shopWorld;
+    TreasureInteractionContext& treasureWorld;
     WorldInteraction request;
     MenuState menu;
     ShopState shop;

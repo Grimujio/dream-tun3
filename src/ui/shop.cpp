@@ -4,19 +4,25 @@
 namespace tt {
 std::vector<unsigned> FieldInteraction::shopRows() const {
     if(!shop.sell)return merchantShelf();
-    std::vector<unsigned> result;for(const auto& entry:world.bagEntries())result.push_back(entry.slot);return result;
+    std::vector<unsigned> result;
+    for(const auto& entry : menuWorld.bagEntries()) result.push_back(entry.slot);
+    return result;
 }
-unsigned FieldInteraction::shopItem() const {auto rows=shopRows();if(rows.empty())return 0;unsigned row=rows[shop.row%rows.size()];return shop.sell?world.bagEntry(row).item:row;}
-unsigned FieldInteraction::shopPrice() const {
-    return world.merchantPrice(shopItem(),shop.sell).value_or(0);
+unsigned FieldInteraction::shopItem() const {
+    auto rows = shopRows();
+    if(rows.empty()) return 0;
+    unsigned row = rows[shop.row % rows.size()];
+    return shop.sell ? menuWorld.bagEntry(row).item : row;
 }
+unsigned FieldInteraction::shopPrice() const { return shopWorld.merchantPrice(shopItem(), shop.sell).value_or(0); }
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
     if(shop.sell){
-        if(shop.stage==ShopStage::Quantity)return shop.saleEntry?world.merchantSaleCapacity(*shop.saleEntry):0;
-        return world.merchantSaleCapacity(world.merchantSaleEntry(rows[shop.row%rows.size()]));
+        if(shop.stage == ShopStage::Quantity)
+            return shop.saleEntry ? shopWorld.merchantSaleCapacity(*shop.saleEntry) : 0;
+        return shopWorld.merchantSaleCapacity(shopWorld.merchantSaleEntry(rows[shop.row % rows.size()]));
     }
-    return world.merchantPurchaseCapacity(shopItem(),true);
+    return shopWorld.merchantPurchaseCapacity(shopItem(), true);
 }
 void FieldInteraction::shopStep(const InputFrame& input){
     const auto held=input.held,pressed=input.pressed;
@@ -25,59 +31,106 @@ void FieldInteraction::shopStep(const InputFrame& input){
     auto confirm = [&]() { sound = SoundSignal::Confirm; };
     auto moved = [&]() { sound = SoundSignal::Cursor; };
     auto repeat=[&](InputAction button){if(pressed.has(button)){shop.repeat=8;return true;}if(shop.repeat){--shop.repeat;return false;}return true;};
-    auto step=[&](){
-    if(shop.stage==ShopStage::Action){
-        if(pressed.has(InputAction::Cancel)){close();confirm();return;}
-        if(pressed.has(InputAction::Confirm)){
-            shop.stage=ShopStage::Items;shop.row=shop.first=shop.secondRow=shop.secondFirst=shop.operation=0;
-            shop.firstMaterial=shop.secondMaterial=0;
-            confirm();return;
-        }
-        if(pressed.any(horizontalActions)){
-            unsigned action=shop.forge?2:shop.sell?1:0;
-            action=(action+(pressed.has(InputAction::West)?2:1))%3;
-            shop.sell=action==1;shop.forge=action==2;moved();
-        }
-        return;
-    }
-    auto rows=shopRows();if(!rows.empty())shop.row=std::min(shop.row,unsigned(rows.size()-1));else shop.row=0;
-    if(shop.stage==ShopStage::Items){
-        bool changed=false;
-        if(held.has(InputAction::North)){if(repeat(InputAction::North)&&shop.row){--shop.row;changed=true;}}
-        else if(held.has(InputAction::South)){if(repeat(InputAction::South)&&shop.row+1<rows.size()){++shop.row;changed=true;}}
-        if(changed){if(shop.row<shop.first)--shop.first;if(shop.row>=shop.first+5)++shop.first;moved();}
-        if(pressed.has(InputAction::Confirm)){
-            const auto capacity=shop.sell?shopCapacity():world.merchantPurchaseCapacity(shopItem(),false);
-            if(!capacity) {
-                sound = SoundSignal::Rejected;
+    auto step = [&]() {
+        if(shop.stage == ShopStage::Action) {
+            if(pressed.has(InputAction::Cancel)) {
+                close();
+                confirm();
                 return;
             }
-            if(shop.sell)shop.saleEntry=world.merchantSaleEntry(rows.at(shop.row));
-            shop.stage=ShopStage::Quantity;shop.quantity=0;shop.notice.clear();confirm();return;
+            if(pressed.has(InputAction::Confirm)) {
+                shop.stage = ShopStage::Items;
+                shop.row = shop.first = shop.secondRow = shop.secondFirst = shop.operation = 0;
+                shop.firstMaterial = shop.secondMaterial = 0;
+                confirm();
+                return;
+            }
+            if(pressed.any(horizontalActions)) {
+                unsigned action = shop.forge ? 2 : shop.sell ? 1 : 0;
+                action = (action + (pressed.has(InputAction::West) ? 2 : 1)) % 3;
+                shop.sell = action == 1;
+                shop.forge = action == 2;
+                moved();
+            }
+            return;
         }
-        if(pressed.has(InputAction::Cancel)){shop.stage=ShopStage::Action;confirm();}
-        return;
-    }
-    if(held.any(horizontalActions)){const auto button=held.has(InputAction::West)?InputAction::West:InputAction::East;if(repeat(button)){
-        if(button==InputAction::West){if(shop.quantity){--shop.quantity;moved();}}
-        else if(shop.quantity<shopCapacity()){++shop.quantity;moved();}
-    }return;}
-    if(pressed.any(confirmCancelActions)){
-        confirm();
-        if(pressed.has(InputAction::Confirm)){
-            const auto result=shop.sell
-                ?(shop.saleEntry?world.sellToMerchant(*shop.saleEntry,shop.quantity):InventoryResult::MissingItems)
-                :world.buyFromMerchant(shop.shelfId,shopItem(),shop.quantity);
-            if(result != InventoryResult::Success) sound = SoundSignal::Rejected;
+        auto rows = shopRows();
+        if(!rows.empty())
+            shop.row = std::min(shop.row, unsigned(rows.size() - 1));
+        else
+            shop.row = 0;
+        if(shop.stage == ShopStage::Items) {
+            bool changed = false;
+            if(held.has(InputAction::North)) {
+                if(repeat(InputAction::North) && shop.row) {
+                    --shop.row;
+                    changed = true;
+                }
+            } else if(held.has(InputAction::South)) {
+                if(repeat(InputAction::South) && shop.row + 1 < rows.size()) {
+                    ++shop.row;
+                    changed = true;
+                }
+            }
+            if(changed) {
+                if(shop.row < shop.first) --shop.first;
+                if(shop.row >= shop.first + 5) ++shop.first;
+                moved();
+            }
+            if(pressed.has(InputAction::Confirm)) {
+                const auto capacity =
+                    shop.sell ? shopCapacity() : shopWorld.merchantPurchaseCapacity(shopItem(), false);
+                if(!capacity) {
+                    sound = SoundSignal::Rejected;
+                    return;
+                }
+                if(shop.sell) shop.saleEntry = shopWorld.merchantSaleEntry(rows.at(shop.row));
+                shop.stage = ShopStage::Quantity;
+                shop.quantity = 0;
+                shop.notice.clear();
+                confirm();
+                return;
+            }
+            if(pressed.has(InputAction::Cancel)) {
+                shop.stage = ShopStage::Action;
+                confirm();
+            }
+            return;
         }
-        shop.saleEntry.reset();
-        shop.stage=ShopStage::Items;
-    }
-    };step();if(sound)world.playFieldSound(*sound);
+        if(held.any(horizontalActions)) {
+            const auto button = held.has(InputAction::West) ? InputAction::West : InputAction::East;
+            if(repeat(button)) {
+                if(button == InputAction::West) {
+                    if(shop.quantity) {
+                        --shop.quantity;
+                        moved();
+                    }
+                } else if(shop.quantity < shopCapacity()) {
+                    ++shop.quantity;
+                    moved();
+                }
+            }
+            return;
+        }
+        if(pressed.any(confirmCancelActions)) {
+            confirm();
+            if(pressed.has(InputAction::Confirm)) {
+                const auto result = shop.sell
+                                        ? (shop.saleEntry ? shopWorld.sellToMerchant(*shop.saleEntry, shop.quantity)
+                                                          : InventoryResult::MissingItems)
+                                        : shopWorld.buyFromMerchant(shop.shelfId, shopItem(), shop.quantity);
+                if(result != InventoryResult::Success) sound = SoundSignal::Rejected;
+            }
+            shop.saleEntry.reset();
+            shop.stage = ShopStage::Items;
+        }
+    };
+    step();
+    if(sound) audio.playFieldSound(*sound);
 }
 void FieldInteraction::craftStep(InputActions pressed){
-    const auto first=world.craftingMaterials();
-    auto sound = [&](SoundSignal id = SoundSignal::Confirm) { world.playFieldSound(id); };
+    const auto first = shopWorld.craftingMaterials();
+    auto sound = [&](SoundSignal id = SoundSignal::Confirm) { audio.playFieldSound(id); };
     if(pressed.has(InputAction::Cancel)){
         if(shop.stage==ShopStage::Items)shop.stage=ShopStage::Action;
         else if(shop.stage==ShopStage::CraftSecond){shop.stage=ShopStage::Items;shop.firstMaterial=0;}
@@ -97,7 +150,7 @@ void FieldInteraction::craftStep(InputActions pressed){
         if(shop.row>=shop.first+5)shop.first=shop.row-4;
         if(pressed.has(InputAction::Confirm)){shop.firstMaterial=first[shop.row];shop.secondRow=shop.secondFirst=0;shop.stage=ShopStage::CraftSecond;sound();}
     }else if(shop.stage==ShopStage::CraftSecond){
-        const auto second=world.craftingMaterials(shop.firstMaterial);
+        const auto second = shopWorld.craftingMaterials(shop.firstMaterial);
         if(second.empty())return;
         shop.secondRow=std::min(shop.secondRow,unsigned(second.size()-1));
         unsigned old=shop.secondRow;
@@ -114,7 +167,7 @@ void FieldInteraction::craftStep(InputActions pressed){
         }
         if(!pressed.has(InputAction::Confirm))return;
         if(shop.operation){shop.stage=ShopStage::CraftSecond;shop.secondMaterial=0;sound();return;}
-        const auto result=world.craftAtMerchant(shop.firstMaterial,shop.secondMaterial);
+        const auto result = shopWorld.craftAtMerchant(shop.firstMaterial, shop.secondMaterial);
         shop.notice=result==InventoryResult::Success?"success":result==InventoryResult::MissingItems?"missing":
             result==InventoryResult::InsufficientGold?"poor":result==InventoryResult::Full?"full":"invalid";
         shop.stage = ShopStage::CraftNotice;

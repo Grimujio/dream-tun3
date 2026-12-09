@@ -25,6 +25,7 @@
 #include "tt/render/interface_view.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include "tt/story/campaign.hpp"
+#include "tt/story/story_stage.hpp"
 #include "tt/story/story_runtime.hpp"
 #include "tt/content/story_catalog.hpp"
 #include "tt/world/field_effects.hpp"
@@ -33,7 +34,10 @@ namespace tt {
 class WorldMapCatalog;
 // The roster owns persistent characters. Named scene instances own all active
 // geometry; movement and presentation refer to those instances by name.
-class WorldSession : public FieldInteractionContext {
+class WorldSession : public FieldAudioContext,
+                     public MenuInteractionContext,
+                     public ShopInteractionContext,
+                     public TreasureInteractionContext {
     enum class Flow { Field, Dialogue, Interaction, Battle, Narration, Credits, Ending, WorldMap, Defeat };
     // The player's answer to a dialogue choice; every branch reads it explicitly.
     using StoryChoice = StoryRuntime::Choice;
@@ -164,20 +168,7 @@ private:
     PartyRoster roster;
     SceneActors instances;
     SceneMotion motion;
-    struct MovementRequest {
-        SceneMotionKind kind = SceneMotionKind::Grid;
-        std::vector<SceneMotionTarget> targets;
-        SceneMotionOptions options;
-        std::vector<std::string> participants;
-    };
-    std::optional<MovementRequest> pendingMotion;
-    std::optional<SceneCastBackup> nativeCastBase;
-    std::set<std::string> nativeCastNames;
-    std::set<std::string> storyActorNames;
-    // A cast that staged the leader role stands for the party until it is released
-    // by restore_party, a scene change or the end of the event. Meanwhile the party
-    // instances leave the stage and party roles name staged actors only.
-    bool castStandsForParty = false;
+    StoryStageState storyStage;
     BattleSession combat;
     Inventory inventory;
     LootProgress lootProgress;
@@ -219,15 +210,6 @@ private:
     uint8_t walkSpeed = 2, savedCameraSpeed = 2;
     uint8_t textInk = 15;
     bool freezeWalkAnimation = false;
-    std::map<std::string, SceneActorVisibility> roleVisibility;
-    std::set<std::string> disabledAnimationRoles;
-    struct LeaderWalk {
-        int targetX = 0, targetY = 0;
-        bool partyFollowers = false;
-        std::vector<CharacterId> selectedFollowers;
-        bool awaitArrival = false;
-    };
-    std::optional<LeaderWalk> scriptedWalk;
     Flow flow = Flow::Field;
     unsigned playthroughValue = 1;
     InputTracker inputTracker;

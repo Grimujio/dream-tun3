@@ -4,8 +4,8 @@
 namespace tt {
 std::string WorldSession::formationRole(size_t seat) const { return story.partyRoles().at(seat); }
 SceneActorVisibility WorldSession::visibilityForRole(const std::string& role) const {
-    const auto state=roleVisibility.find(role);
-    return state==roleVisibility.end()?SceneActorVisibility::Visible:state->second;
+    const auto state = storyStage.roleVisibility.find(role);
+    return state == storyStage.roleVisibility.end() ? SceneActorVisibility::Visible : state->second;
 }
 const SceneActor& WorldSession::actorForRole(const std::string& role) const {
     const auto name=instances.forRole(SceneActorSource::Party,role);
@@ -16,9 +16,10 @@ const SceneActor& WorldSession::actorForRole(const std::string& role) const {
 }
 std::optional<std::string> WorldSession::actorForScriptRole(const std::string& role) const {
     for(const auto& actor:instances.snapshot().actors)
-        if(actor.source==SceneActorSource::Story&&actor.role==role&&storyActorNames.count(actor.name))
+        if(actor.source == SceneActorSource::Story && actor.role == role &&
+           storyStage.storyActorNames.count(actor.name))
             return actor.name;
-    if(castStandsForParty&&isPartyRole(role))return std::nullopt;
+    if(storyStage.castStandsForParty && isPartyRole(role)) return std::nullopt;
     if(const auto mapActor=instances.forRole(SceneActorSource::Map,role))return mapActor;
     return instances.forRole(SceneActorSource::Party,role);
 }
@@ -30,8 +31,9 @@ const SceneActor& WorldSession::leader() const {return actorForRole(formationRol
 // must not be mixed into the real party list.
 std::vector<std::string> WorldSession::walkingParty() const {
     const auto& actors=instances.snapshot().actors;
-    const auto staged=[&](const SceneActor& actor){
-        return actor.source==SceneActorSource::Story&&storyActorNames.count(actor.name);};
+    const auto staged = [&](const SceneActor& actor) {
+        return actor.source == SceneActorSource::Story && storyStage.storyActorNames.count(actor.name);
+    };
     const auto leaderRole = formationRole(0);
     const auto stagedLeader = std::find_if(actors.begin(), actors.end(), [&](const SceneActor& actor) {
         return staged(actor) && actor.role == leaderRole;
@@ -71,8 +73,8 @@ SceneActors WorldSession::actorsForPresentation() const {
     }
     presentation.actors.erase(std::remove_if(presentation.actors.begin(),presentation.actors.end(),[&](const SceneActor& actor){
         if(actor.source==SceneActorSource::Party)
-            return castStandsForParty||stagedRoles.count(actor.role)||stagedCharacters.count(actor.reference.id)
-                ||!presentedPartyRoles.count(actor.role);
+            return storyStage.castStandsForParty || stagedRoles.count(actor.role) ||
+                   stagedCharacters.count(actor.reference.id) || !presentedPartyRoles.count(actor.role);
         if(actor.source==SceneActorSource::Map&&actor.reference.kind==SceneActorKind::Npc&&
            (stagedNpcRoles.count(actor.role)||stagedPositions.count({actor.position.x,actor.position.y})))return true;
         return std::find(partyRoles.begin(), partyRoles.end(), actor.role) != partyRoles.end() &&
@@ -116,20 +118,16 @@ void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& 
 }
 
 void WorldSession::removeStoryCast(SceneActors& candidate) const {
-    if(nativeCastBase){
-        if(motion.busy()||pendingMotion)throw std::runtime_error("Cannot restore a cast during movement");
-        restoreSceneCast(candidate,*nativeCastBase,nativeCastNames);
+    if(storyStage.nativeCastBase) {
+        if(motion.busy() || storyStage.pendingMotion) throw std::runtime_error("Cannot restore a cast during movement");
+        restoreSceneCast(candidate, *storyStage.nativeCastBase, storyStage.nativeCastNames);
     }
-    for(const auto& name:storyActorNames)
-        if(!nativeCastNames.count(name)&&candidate.contains(name))candidate.remove(SceneActorSource::Story,name);
+    for(const auto& name : storyStage.storyActorNames)
+        if(!storyStage.nativeCastNames.count(name) && candidate.contains(name))
+            candidate.remove(SceneActorSource::Story, name);
 }
 
-void WorldSession::finishStoryCast(){
-    nativeCastBase.reset();
-    nativeCastNames.clear();
-    storyActorNames.clear();
-    castStandsForParty=false;
-}
+void WorldSession::finishStoryCast() { storyStage.clearCast(); }
 
 void WorldSession::regroupSceneParty(){
     const auto leaderRole=formationRole(0);
@@ -152,7 +150,7 @@ void WorldSession::regroupSceneParty(){
 }
 
 void WorldSession::clearStoryActors(){
-    if(!nativeCastBase&&storyActorNames.empty()&&!castStandsForParty)return;
+    if(!storyStage.nativeCastBase && storyStage.storyActorNames.empty() && !storyStage.castStandsForParty) return;
     auto candidate=instances;
     removeStoryCast(candidate);
     instances=std::move(candidate);

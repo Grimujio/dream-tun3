@@ -9,8 +9,8 @@ constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
 void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
-    if(nativeCastBase || preparedScene || pendingMotion || motion.busy() || scriptedWalk || camera.busy() ||
-       effects.fading() || battling())
+    if(storyStage.nativeCastBase || preparedScene || storyStage.pendingMotion || motion.busy() ||
+       storyStage.scriptedWalk || camera.busy() || effects.fading() || battling())
         throw std::runtime_error("Cannot begin leader walking during a scene operation");
     const auto x = int(instruction.x);
     const auto y = int(instruction.y);
@@ -20,7 +20,10 @@ void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
     if(speed!=1&&speed!=2&&speed!=4)throw std::runtime_error("Unsupported leader walk speed");
     const auto party=walkingParty();
     const auto& leaderActor=instances.actor(party.front());
-    LeaderWalk walk;walk.targetX=x;walk.targetY=y;walk.awaitArrival=awaitArrival;
+    StoryStageState::LeaderWalk walk;
+    walk.targetX = x;
+    walk.targetY = y;
+    walk.awaitArrival = awaitArrival;
     if(instruction.partyFollowers)
         walk.partyFollowers = true;
     else {
@@ -43,7 +46,7 @@ void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
             walk.selectedFollowers.push_back(id);
         }
     }
-    scriptedWalk=std::move(walk);
+    storyStage.scriptedWalk = std::move(walk);
     walkSpeed=uint8_t(speed);
     storyRuntime.ready = false;
     camera.setSpeed(walkSpeed);
@@ -54,23 +57,29 @@ void WorldSession::updateCameraPan() {
 }
 
 void WorldSession::updateMotion(){
-    if(pendingMotion){
-        auto request=std::move(*pendingMotion);
+    if(storyStage.pendingMotion) {
+        auto request = std::move(*storyStage.pendingMotion);
         auto actors=instances;auto candidate=motion;
         candidate.begin(actors,request.kind,request.targets,std::move(request.options),std::move(request.participants));
-        instances=std::move(actors);motion=std::move(candidate);pendingMotion.reset();
+        instances = std::move(actors);
+        motion = std::move(candidate);
+        storyStage.pendingMotion.reset();
     }
-    if(scriptedWalk&&!motion.busy()){
+    if(storyStage.scriptedWalk && !motion.busy()) {
         const auto party=walkingParty();
         const auto& actor=instances.actor(party.front());
         const int x=cell(actor.position.x),y=cell(actor.position.y);
         int direction=-1;
-        if(y<scriptedWalk->targetY)direction=1;
-        else if(y>scriptedWalk->targetY)direction=0;
-        else if(x<scriptedWalk->targetX)direction=3;
-        else if(x>scriptedWalk->targetX)direction=2;
+        if(y < storyStage.scriptedWalk->targetY)
+            direction = 1;
+        else if(y > storyStage.scriptedWalk->targetY)
+            direction = 0;
+        else if(x < storyStage.scriptedWalk->targetX)
+            direction = 3;
+        else if(x > storyStage.scriptedWalk->targetX)
+            direction = 2;
         if(direction < 0) {
-            scriptedWalk.reset();
+            storyStage.scriptedWalk.reset();
             storyRuntime.ready = true;
         } else {
             const int screenX=actor.position.x-camera.x(),screenY=actor.position.y-camera.y();
@@ -82,11 +91,13 @@ void WorldSession::updateMotion(){
             std::vector<SceneMotionTarget> targets;
             for(const auto& name:party){
                 const auto& position=instances.actor(name).position;
-                if(!scriptedWalk->partyFollowers&&name!=party.front()){
+                if(!storyStage.scriptedWalk->partyFollowers && name != party.front()) {
                     const auto& member=instances.actor(name);
-                    if(member.reference.kind!=SceneActorKind::Character
-                       ||std::find(scriptedWalk->selectedFollowers.begin(),scriptedWalk->selectedFollowers.end(),
-                                   member.reference.id)==scriptedWalk->selectedFollowers.end())continue;
+                    if(member.reference.kind != SceneActorKind::Character ||
+                       std::find(storyStage.scriptedWalk->selectedFollowers.begin(),
+                                 storyStage.scriptedWalk->selectedFollowers.end(),
+                                 member.reference.id) == storyStage.scriptedWalk->selectedFollowers.end())
+                        continue;
                 }
                 targets.push_back(
                     { name, cell(position.x) + dx[direction], cell(position.y) + dy[direction], position.pose() });
@@ -102,6 +113,6 @@ void WorldSession::updateMotion(){
     updateCameraPan();
     if(!motion.busy())return;
     motion.step(instances,frame);
-    if(!motion.busy() && !scriptedWalk) storyRuntime.ready = true;
+    if(!motion.busy() && !storyStage.scriptedWalk) storyRuntime.ready = true;
 }
 }
