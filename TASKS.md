@@ -101,7 +101,8 @@
 
 ## Batch 3：业务/数据层 ROM 残留彻底清零与大世界热路径治理（第一档 1–5 封口）
 
-### - [ ] `CLN-01` 重构 `map_progress` / `map_triggers` / `flags` 契约并彻底清除地形 `0/80/81` 字节码
+### - [x] `CLN-01` 重构 `map_progress` / `map_triggers` / `flags` 契约并彻底清除地形 `0/80/81` 字节码
+- **完成摘要**：新增 `story/flags.json` 作为全局标记唯一来源，`map_progress` schema 3 支持语义地图名与 `cells`/`rect`，`map_triggers` schema 2 只保留显式 `{on,at,target}` 声明；642 份场景与大地图位置迁移为 `open`/`conditional`/`blocked` 通行矩阵。运行时以强类型 `Passage`、`MapTriggerSource` 与 flag 位图消费，删除 `0x50`/`<=79`/`==80`/`number != 0` 地形分支；新增只读 NPC 布局查询、逐地图契约测试与零基线门禁。全量构建与 27/27 CTest 通过，候选存档触发黄忠战与隔离启动通过。
 - **覆盖审计项**：第一档 #1（全链路地形字节 `0/80/81` 与 `scene.json` `attributes`）、`map_progress` 读写分离与平行 JSON 合并、`GATE-01` NPC 实例化补强。
 - **目标**：彻底消除 `map_progress.json` 对人不可读、对机器低效的双份平行结构，并从源场景到运行时彻底拔除 `0 / 80 / 81`、`0x50`、`<= 79`、`number != 0` 地形属性魔数。
 - **方案**：

@@ -1,35 +1,26 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `CLN-01` 重构地图进度/触发器/标记契约并清除地形字节码。
-- **本轮目标**：
-  - 将 `map_progress`、`flags`、`map_triggers` 的编辑源读写分离；进度规则支持语义地图名、`cells` 与 `rect`。
-  - 将 642 份场景及大地图位置覆盖从原始 `attributes` 数值矩阵迁移为 `open` / `conditional` / `blocked` 通行矩阵和显式事件触发器。
-  - 运行时统一使用强类型 `Passage`、触发器来源标签和紧凑 flag 位图；删除 `0x50`、`<= 79`、`== 80`、`target.number != 0` 短路与 `map_triggers.json["progress"]`。
-  - 提供只读 NPC 布局查询，并在资源契约测试中逐地图检查 facing→heading、pose 与剧情可见性。
-  - 增加零基线回退门禁并保持候选存档 `slot1.json` 可载入、可触发黄忠战。
-- **锁定文件白名单**：
-  - `editable_assets/story/*`、`editable_assets/scenes/*`、`editable_assets/buildings/*`
-  - `tools/*`
-  - `include/tt/content/*`、`src/content/*`
-  - `include/tt/story/*`、`src/story/*`
-  - `include/tt/world/*`、`src/world/*`
-  - `include/tt/render/scene.hpp`、`src/render/scene.cpp`
-  - `tests/*`
-  - `build/release-check/candidate/*`
-  - `TASKS.md`、`PROJECT_STATUS.md`
-- **本轮预期改动**：
-  1. 新增 `editable_assets/story/flags.json`；升级 `map_progress.json` 源 schema，移除空数组并支持区域批量声明。
-  2. 场景源 schema 以通行标签替代数值属性；将全部事件格与现有显式声明迁入 `map_triggers.json`。
-  3. 编译资源输出单轨进度规则与语义触发器，目录解码只解析一次；`Campaign` 以编译期 flag 顺序使用位图，存档仍写 flag 名。
-  4. `Scene`、`MapTerrain`、`BuildingSystem`、`applyMapProgress` 与宝箱收集统一消费 `Passage` 与来源标签。
-  5. 新增 NPC 布局只读查询和逐地图契约测试；补充原始属性、平行 progress 段、字节判断与 `0x50` 零基线门禁。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - 回读 `build/release-check/candidate/slot1.json` 并触发黄忠战
-  - `tunshi_windows_checks.exe launch` 隔离启动
-  - `python tools/check_format.py --base HEAD`
-- **最新验证**：尚未开始本轮构建；基线为 `REF-07` 全量构建与 27/27 CTest 通过。
+- **状态**：`[DONE]` `CLN-01` 地图语义通行与进度契约完成。
+- **完成内容**：
+  - `editable_assets/story/flags.json`（schema 1）为全局进度标记唯一来源；`campaign.json` schema 4 声明该文件。
+  - `map_progress.json` schema 3 仅使用语义地图名，规则支持 `location`、`x`/`y`、`cells`、`rect`，每条规则携带 `when`、`cell`、显式 `passage` 与可选 `trigger`。
+  - `map_triggers.json` schema 2 仅含 `scenes`/`maps` 的显式 `{on, at, target}` 声明，不再有平行 `progress` 段。
+  - 642 份 `scene.json`（schema 4）与 `overworld_locations.json` 以 `open`/`conditional`/`blocked` 表达通行；建筑原型改用 `closed_passage`/`open_passage`。
+  - 运行时 `Scene`、`MapTerrain`、`BuildingSystem`、进度应用与宝箱收集统一消费强类型 `Passage`；`MapTriggerSource` 显式标记场景/进度/建筑来源；删除 `0x50`、`<= 79`、`== 80`、`target.number != 0` 地形分支。
+  - `Campaign` 以编译期 flag 顺序使用 `vector<uint64_t>` 位图，存档与观察仍写语义 flag 名；`WorldMapCatalog` 不再重复解析 NPC 场景。
+  - 新增只读 `WorldSession::npcLayoutSnapshot(map, progress)` 与逐地图契约测试；`attributes_crc32` 观察改名 `passage_crc32`。
+  - 零基线门禁覆盖原始场景通行字节、`map_triggers.json["progress"]` 平行段与 `src/world/` 地形字节比较。
+- **最新验证**（2026-12-10）：
+  - `python tools/resource_build.py validate`：1084 resources 通过。
+  - `python tools/check_md_remnants.py`：全部指标为 0。
+  - `python tools/check_rule_dependencies.py`：Rule 23 / Layer 50 通过。
+  - `python tools/check_format.py --base d323b9d`：31 个文件通过。
+  - MinGW 全量构建通过；CTest 27/27 通过（含 `resource_tools`、`content_runtime_contract`、`event_domain`、`building_system`）。
+  - `tunshi_windows_checks.exe checkpoint-battle`：`checkpoint_battle_triggered=true`、`passed=true`、`real_user_saves_used=false`。
+  - `tunshi_windows_checks.exe launch build/release-check/candidate/tunshi_game.exe`：`message_loop_verified=true`。
+  - `build/release-check/candidate/` 已同步 `tunshi_game.exe`、`游戏设置.exe` 与 `content/`；`build/release-check/slot1.json` 保持原文件。
+- **遗留与说明**：
+  - `editable_assets/documents/json/field.json` 的 `terrain_limit` 仍在资源契约内校验，但运行时已不消费；该文件不在 CLN-01 白名单，留待后续任务清理或语义化。
+  - `editable_assets/scenes/overworld_locations.json` 顶层 `triggers` 现仅承载瓦片覆盖（`x`/`y`/`block`/`passage`），名称沿用旧契约，重命名留待后续任务。
+  - 候选目录 `package-manifest.json` 与旧 `1.5.5.1.zip` 未按本轮重新生成；本轮只按要求同步客户端与内容。
+- **下一任务**：`CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷。
