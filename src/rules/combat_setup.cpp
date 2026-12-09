@@ -88,9 +88,9 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         result.party[slot]=character;
         unit.hp=character.hp;unit.maxHp=character.maxHp;unit.mp=character.mp;
         const auto& place = catalog->partyFormation;
-        result.x[slot] = uint16_t(place.frontX + participant.formationPosition * place.columnStep +
-                                  (participant.rear ? place.rearOffset : 0));
-        result.y[slot] = uint16_t(place.firstY + participant.formationPosition * place.rowStep);
+        result.x[slot] = int(place.frontX + participant.formationPosition * place.columnStep +
+                             (participant.rear ? place.rearOffset : 0));
+        result.y[slot] = int(place.firstY + participant.formationPosition * place.rowStep);
         result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");
@@ -104,7 +104,8 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         unit.maxHp=unit.hp;
         unit.mp=definition.maxMp;
         if(definition.category==EnemyCategory::Boss)result.traitsFor(i+4).useBossEffects();
-        result.y[i+4]=uint16_t(member.y);result.x[i+4]=uint16_t(member.x);
+        result.y[i + 4] = member.y;
+        result.x[i + 4] = member.x;
         result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
     }
     for(unsigned slot=0;slot<result.clock.allyCount;++slot){

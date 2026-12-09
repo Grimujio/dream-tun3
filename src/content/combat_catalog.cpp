@@ -185,7 +185,13 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         for(const auto& row:enc.at("formations")){
             EnemyFormation formation{kind,row.at("choice"),{}};
             for(const auto& member:row.at("members")){
-                formation.members.push_back({member.at("enemy"),member.at("y"),member.at("x")});
+                const unsigned enemy = member.at("enemy").get<unsigned>();
+                const int x = member.at("x").get<int>();
+                const int y = member.at("y").get<int>();
+                if(!enemy || enemy > enemies.size()) throw std::runtime_error("Encounter enemy ID out of range");
+                if(x < -512 || x > 512 || y < -512 || y > 512)
+                    throw std::runtime_error("Encounter member coordinate out of range");
+                formation.members.push_back({ enemy, x, y });
             }
             formationIndex.emplace(std::make_pair(formation.kind,formation.choice),formations.size());
             formations.push_back(std::move(formation));

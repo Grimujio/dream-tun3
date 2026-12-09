@@ -110,7 +110,7 @@ struct CombatSetup {
     std::array<uint8_t,4> characterOrder() const {
         return {party[0].id,party[1].id,party[2].id,party[3].id};
     }
-    std::array<uint16_t,8> x{},y{};
+    std::array<int, 8> x{}, y{};
     std::array<EnemyRewardShare, 4> enemyRewards{};
     bool useFormationRewards = false;
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}

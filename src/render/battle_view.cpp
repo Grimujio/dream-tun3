@@ -244,8 +244,9 @@ std::array<int,4> BattleView::bounds(const CombatSetup& setup,unsigned slot)cons
 }
 std::array<int,2> BattleView::targetCursorPosition(const CombatSetup& setup,unsigned slot)const{
     const auto box=bounds(setup,slot);
-    if(setup.units.at(slot).ally)return {uint16_t(box[0]+offsetX[slot]+recoil[slot]-12),uint16_t(box[1]+offsetY[slot]+uint8_t(box[3]-16))};
-    return {uint16_t(box[0]+(uint8_t(box[2])>>1)+4),uint16_t(box[1]+(uint8_t(box[3])>>1)-8)};
+    if(setup.units.at(slot).ally)
+        return { box[0] + offsetX[slot] + recoil[slot] - 12, box[1] + offsetY[slot] + box[3] - 16 };
+    return { box[0] + (box[2] >> 1) + 4, box[1] + (box[3] >> 1) - 8 };
 }
 void BattleView::hurt(const CombatSetup&,unsigned slot,bool landed){hurtPending.at(slot)=true;hurtLanded.at(slot)=landed;}
 void BattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){

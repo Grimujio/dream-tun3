@@ -64,7 +64,10 @@ struct BattleItemDefinition {
     bool fullHp = false, fullMp = false;
     TargetPolicy targets;
 };
-struct FormationMember {unsigned enemy=0,x=0,y=0;};
+struct FormationMember {
+    unsigned enemy = 0;
+    int x = 0, y = 0;
+};
 struct EnemyFormation {unsigned kind=0,choice=0;std::vector<FormationMember> members;};
 // Screen-space anchors of the four party columns, authored in the combat rules table.
 struct PartyFormationPlacement {

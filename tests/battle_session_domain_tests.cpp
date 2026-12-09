@@ -325,6 +325,7 @@ void playthroughRewards(const tt::Content& content) {
     check(solo.clock.enemyCount == 1 && solo.useFormationRewards && solo.enemyRewards[0].xp == 27460 &&
               solo.enemyRewards[0].gold == 16476,
           "Solo Taodong boss did not award the stage formation pool");
+    check(solo.x[4] == -4 && solo.y[4] == 8, "Taodong boss negative anchor was not preserved");
 
     tt::CombatSetup chosen;
     tt::CombatRandom chosenRandom;
