@@ -253,7 +253,9 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         }
     }
     if(!withCursors)return out;
-    auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,*hud.atlas,tile*32,x,y,16,16,0,true,flip);};
+    auto cursor = [&](unsigned tile, int x, int y, bool flip = false) {
+        v.sprite(out, *hud.atlas, tile * tilePixelCount, x, y, 16, 16, 0, true, flip);
+    };
     // Target selection retains a static copy of the command/list cursor
     // (10402A/1042BC/1046B8), while the active cursor has its own clock.
     const bool commandCursor=(!ui.busy()&&ui.panel==BattlePanel::Command&&hud.stage!=BattleMenuStage::Ready)||
@@ -279,9 +281,17 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             cursor(0x7c4, hud.targetPosition[0] - (alternate ? 2 : 0), hud.targetPosition[1], !hud.targetAlly);
         }
     }
-    if(ui.arrows.down)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
-    if(ui.arrows.up)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
-    if(ui.readyMarker.visible&&ui.readyMarker.actor<hud.allies.size()){unsigned slot=ui.readyMarker.actor;v.sprite(out,*hud.atlas,(0x7cc+(ui.readyMarker.alternate?2:0))*32,hud.unitX[slot]-120,hud.unitY[slot]-135,16,8,0,true);}
+    if(ui.arrows.down)
+        v.sprite(out, *hud.atlas, (0x7c0 + (ui.arrows.downAlternate ? 2 : 0)) * tilePixelCount, 232, 213, 16, 8, 0,
+                 true);
+    if(ui.arrows.up)
+        v.sprite(out, *hud.atlas, (0x7c0 + (ui.arrows.upAlternate ? 2 : 0)) * tilePixelCount, 232, 145, 16, 8, 0, true,
+                 false, true);
+    if(ui.readyMarker.visible && ui.readyMarker.actor < hud.allies.size()) {
+        unsigned slot = ui.readyMarker.actor;
+        v.sprite(out, *hud.atlas, (0x7cc + (ui.readyMarker.alternate ? 2 : 0)) * tilePixelCount, hud.unitX[slot] - 120,
+                 hud.unitY[slot] - 135, 16, 8, 0, true);
+    }
     return out;
 }
 }
