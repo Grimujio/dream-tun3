@@ -1,22 +1,17 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `NAM-02` 主线事件节点、进度标记、实体名称与文案全量语义化。
-- **任务目标**：消除 1,200 个 `区域XX事件YYY`、76 个 `进度·...·步骤NNN`、26 个 `NPCxx`、40+4 个 `battles_*`、163 个 `rewards_*`、130 个 `mainline.presentation.*`，并修正道具/技能半角全角混用、`interface.json` 的 MD A/B 按键提示、`field.json` 19 处名称坐标不一致。
-- **锁定白名单**：`editable_assets/story/*`、`editable_assets/buildings/*`、`editable_assets/items/*`、`editable_assets/skills/*`、`editable_assets/documents/json/*`、`tools/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **本轮预期改动**：
-  - 剧情事件/进度 flag/NPC/战斗/奖励/表现物件全部改为语义名，源资产内不再保留数值流水号。
-  - `interface.json` 拆分 `cash_names` 与 `skill_names`，编译期仍合并为运行时 20 项表；按键提示改为 J/K。
-  - `items.json`/`skills.json` 描述统一半角 ASCII；`field.json` 19 个野外对象名称对齐实际坐标。
-  - `tools/check_md_remnants.py` 新增 7 项零基线门禁及失败分支测试。
-- **已完成并验证**：
-  - 1,641 条重命名映射；1,200 个事件、76 个进度 flag、28 个 NPC 别名、44 个战斗、163 个奖励、130 个表现原型。
-  - 源资产逆映射比对：除四类预期文案/格式修正外全部与 `HEAD` 完全一致。
-  - 编译产物 1084 个文件，1072 个逐字节一致；其余 12 个均为名称、文案或字形编号变化。
+- **状态**：`[DONE]` `NAM-02` 主线事件节点、进度标记、实体名称与文案全量语义化（Batch 1 全部完成）。
+- **完成内容**：
+  - 1,641 条语义重命名：1,200 个剧情事件、76 个进度 flag、28 个 NPC 别名、44 个战斗别名、163 个奖励别名、130 个表现物件原型，源资产内不再保留 `区域XX事件YYY`、`进度·…·步骤NNN`、`NPCxx`、`battles_*`、`rewards_*`、`mainline.presentation.*` 流水号。
+  - `interface.json` 拆分 `cash_names` 与 `skill_names`（编译期仍合并为运行时 20 项表），MD A/B 按键提示改为 J/K；`items.json` / `skills.json` 26 处半角全角混用修正；`field.json` 19 处野外对象名称与实际坐标对齐。
+  - `tools/check_md_remnants.py` 新增 7 项零基线门禁（剧情事件名、进度 flag、NPC 别名、战斗别名、奖励别名、表现原型、道具技能混宽），并补齐失败分支测试。
+- **验证结果**：
+  - 源资产逆映射比对与迁移前 `HEAD` 一致（仅四类预期文案/格式修正）；编译产物 1084 个文件中 1072 个逐字节一致，其余 12 个仅名称、文案或字形编号变化。
   - `python tools/resource_build.py validate`：1083 resources 通过。
-  - `python tools/check_md_remnants.py`：全部指标 0。
-  - `python tools/check_rule_dependencies.py`：规则依赖 23 文件、层级依赖 40 文件通过。
-  - 定向 Python 工具测试：`md_remnants` + `mainline_compiler` 31 项通过。
-- **待完成验收**：
-  - 全量 Python 工具测试、Windows MinGW 全量构建、CTest 27/27。
-  - 同步候选包资源并验证隔离启动、`slot1.json` 载入触发黄忠战。
-  - `python tools/check_format.py --base HEAD`、最终提交与 `[DONE]` 状态翻转。
+  - `python tools/check_md_remnants.py`：全部指标 0；`python tools/check_rule_dependencies.py`：规则依赖 23 文件、层级依赖 40 文件通过。
+  - Python 工具测试：221 项通过、1 项跳过。
+  - Windows MinGW 全量构建通过；CTest 27/27 通过。
+  - 候选包已同步 1084 个资源与游戏/设置程序；`tunshi_windows_checks.exe launch` 隔离启动通过；`slot1.json` 载入江夏水寨/水寨三并触发黄忠战（事件 6，敌方 80 黄忠）。
+  - `python tools/check_format.py --base HEAD` 通过。
+- **未执行范围**：本轮未跑完整五周目长路线，正式交付时按 `README.md` 执行。
+- **下一任务**：`REF-05` 战斗渲染热路径彻底去 JSON（`BattleArtCatalog` 预解码）。

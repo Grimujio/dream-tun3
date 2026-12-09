@@ -2,7 +2,7 @@
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-前序所有历史批次（`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-05`、讨董之乱 `TD-00`–`TD-07`、多周目 `NG-01`–`NG-09`、`EQ-01`、`FIX-01`–`FIX-10`、`GATE-01`、`BT-01`、`TEST-01`、MD/ROM 残留清零 `MD-00`–`MD-16`、`REF-01`–`REF-04`）已全部验收并提交，完整记录由 Git 保留。
+前序所有历史批次（`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-05`、讨董之乱 `TD-00`–`TD-07`、多周目 `NG-01`–`NG-09`、`EQ-01`、`FIX-01`–`FIX-10`、`GATE-01`、`BT-01`、`TEST-01`、MD/ROM 残留清零 `MD-00`–`MD-16`、`REF-01`–`REF-04`、全仓资产与主线标识语义化 `NAM-01`–`NAM-02`）已全部验收并提交，完整记录由 Git 保留。
 
 ---
 
@@ -28,60 +28,6 @@
    - 将 `TASKS.md` 中对应任务勾选为 `[x]` 并补充一行完成摘要（**严禁删除单条已完成任务**，待整批完成后统一清理）；
    - 覆写 `PROJECT_STATUS.md` 为 `[DONE]`，记录最新实际验证范围与结果；
    - 执行一次最终提交（如 `refactor(模块): 完成xxx [TASK-ID]`）。
-
----
-
-## Batch 1：全仓资产与主线标识语义化（优先落地，给后续重构和二开铺路）
-
-### - [x] `NAM-01` 全仓地图标识语义化（消除十进制 `(area<<8)|submap` 与 `地图000..730`）
-- **完成摘要**：已建立 275 张逻辑地图 / 733 条场景目录记录（719 个编译场景、13 个不可达入口、1 个作者别名），源资产全量改用语义名；1083 个编译资源除清单指纹外逐字节一致，220 项 Python 工具测试、27/27 CTest 与候选隔离启动通过。
-- **目标**：让所有可编辑源资产（地图进度、NPC、建筑、遭遇、野外对象、宝箱、大地图地点、剧情场景切换）全部使用人类与 Agent 可直接读懂的语义地图名，彻底摆脱 `"256"`、`"5633"`、`"10244"`、`"28672"` 与 `地图000..730` 天书编号，避免后续 `CLN-*` 重构重复返工。
-- **前置核对**：
-  - 梳理全仓使用十进制地图 ID 或 `地图xxx` 的文件清单：`editable_assets/story/chapters/world.json`、`editable_assets/scenes/overworld_locations.json`、`editable_assets/story/map_progress.json`、`editable_assets/story/map_triggers.json`、`editable_assets/story/npc_scenes.json`、`editable_assets/buildings/instances.json`、`editable_assets/encounters/encounters.json`、`editable_assets/documents/json/field.json`、`editable_assets/documents/json/inventory.json` 及 `tools/` 中所有地图编译脚本。
-- **方案**：
-  1. 新建唯一权威地图目录 `editable_assets/scenes/maps.json`：为全部 275 张逻辑地图及 719 个场景视觉变体赋予唯一语义名（结合剧情对话/地点名与建筑类型，如 `大地图`、`楼桑村/主街`、`天水城/内城`、`四机关迷宫/中枢`、`北平城/城门` 等），记录其到编译期紧凑内部 ID 的单一映射。
-  2. 用一次性确定性迁移脚本（放入 `build/tmp/`，用完即删）原子替换上述全部源资产中的十进制地图号与 `地图000..730`、`overworld_locations.json` 中 63 处 `地图xxx`；编译期由 `tools/` 统一从 `maps.json` 解析为紧凑 ID，保证编译产物行为零漂移。
-  3. **防回退门禁**：在 `tools/check_md_remnants.py` 中新增零基线指标，禁止源资产继续出现裸十进制地图键名或 `地图\d{3}` 占位名。
-- **禁止事项**：
-  - 严禁保留“语义名 + 十进制 ID 并存”的双轨解析；
-  - 严禁改变任何地图连接、传送落点、遭遇表或触发器行为。
-- **改动白名单**：`editable_assets/scenes/*`、`editable_assets/story/*`、`editable_assets/buildings/*`、`editable_assets/encounters/*`、`editable_assets/documents/json/*`、`tools/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `tunshi_windows_checks.exe launch` 隔离启动通过
-  - `python tools/check_format.py --base HEAD`
-
----
-
-### - [ ] `NAM-02` 主线事件节点、进度标记、实体名称与文案全量语义化
-- **目标**：全量消除 1,200 个 `区域XX事件YYY` 事件节点、76 个 `进度·区域XX事件YYY·步骤ZZZ`、`NPC42`、`battles_000..`、`rewards_000..`、`mainline.presentation.*` 等逆向流水号，以及道具/技能/UI/野外对象里的历史文案与名称毛病。
-- **前置核对**：
-  - 盘点 `editable_assets/story/chapters/*.json`（1,200 个 `区域XX事件YYY`：657 传送、255 宝箱/商店/客栈/锻造、68 对话、~50 机关/过场、124 空 `end` 桩、42 `invalid` 桩）、`editable_assets/story/map_progress.json`（76 个旧进度 flag）、`editable_assets/story/npc_scenes.json`、`editable_assets/buildings/prototypes.json`（130 个 `mainline.presentation.*`）、`editable_assets/items/items.json`（19 处半角全角混用）、`editable_assets/skills/skills.json`（9 处半角全角混用）、`editable_assets/documents/json/interface.json`（MD A/B 按键提示与 `skill_names` 混入银两文案）、`editable_assets/documents/json/field.json`（19 处名称与坐标不符）。
-- **方案**：
-  1. **全部 1,200 个 `区域XX事件YYY` 语义命名**：
-     - 657 个传送事件：复用 `NAM-01` 语义地图名脚本自动命名为 `<起点>·前往<终点>`；
-     - 255 个宝箱/商店/客栈/锻造事件：脚本自动命名为 `<地点>·客栈/店铺/宝箱_<道具>`；
-     - 68 个对话事件 + ~50 个机关/过场分支：根据事件内实际对话内容、所在地点及触发的战斗/机关起准确的中文语义名；
-     - 124 个纯空 `end` 桩按归属地点归类或清理（42 个 `invalid` 桩在 `CLN-03` 彻底清除）。
-  2. 按实际剧情地点/事件语义为 76 个主线进度 flag、主线 `battles_*`/`rewards_*`、`NPCxx` 及 `mainline.presentation.*` 原型建立唯一可读命名表，通过脚本原子替换全仓所有源资产与测试引用（包括同步更新 `build/release-check/candidate/slot1.json` 与测试夹具中的旧 flag/事件名，不在 C++ 读档侧写双轨别名表）。
-  3. 统一修正 19 个道具与 9 个技能的半角/全角混用（如 `"HＰ恢复５0"` → `"HP恢复50"`）、修正 `interface.json` 中的 MD A/B 按键文案、修正 `field.json` 19 处名称与坐标不一致的对象名。
-  4. **防回退门禁**：在 `tools/check_md_remnants.py` 中新增零基线指标，禁止 `editable_assets/` 继续出现 `区域\d+事件\d+`（除暂待 `CLN-03` 清理的 42 个 `invalid` 桩外，或在 `CLN-03` 后归 0）、`进度·区域\d+事件\d+`、`battles_\d{3}`、`rewards_\d{3}`、`mainline\.presentation\.` 与半角全角混用 `HＰ`。
-- **禁止事项**：
-  - 严禁在 C++ 运行时或存档读侧增加新旧 flag 名双轨兼容映射；
-  - 严禁改变任何剧情分支、战斗遭遇、掉落奖励或触发条件。
-- **改动白名单**：`editable_assets/story/*`、`editable_assets/buildings/*`、`editable_assets/items/*`、`editable_assets/skills/*`、`editable_assets/documents/json/*`、`tools/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - 验证同步后的 `build/release-check/candidate/slot1.json` 正常载入并触发黄忠战 + `tunshi_windows_checks.exe launch` 隔离启动通过
-  - `python tools/check_format.py --base HEAD`
 
 ---
 
