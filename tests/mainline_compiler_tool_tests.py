@@ -136,7 +136,8 @@ class MainlineCompilerTests(unittest.TestCase):
             self.assertEqual(node['disabled_roles'],row['disabled_roles'])
             self.assertTrue(set(node['disabled_roles'])<=set(self.source['actors']))
             self.assertNotIn('value',node)
-        self.assertNotIn('actor_masks',self.source['symbols'])
+        self.assertNotIn('symbols',self.source)
+        self.assertNotIn('actor_masks',self.source)
         self.assertFalse(self.rows('set_animation_disabled'))
 
     def test_animation_policy_rejects_bad_types_duplicates_and_unknown_roles(self):
@@ -165,7 +166,7 @@ class MainlineCompilerTests(unittest.TestCase):
                     self.assertEqual(node['enabled'],row['enabled']);self.assertEqual(node['phase'],row['phase'])
         for op in ('set_screen_effect','set_fade_parameters','set_palette_effect'):
             self.assertFalse(self.rows(op))
-        for table in ('screen_effects','fades'):self.assertNotIn(table,self.source['symbols'])
+        for table in ('symbols','screen_effects','fades'):self.assertNotIn(table,self.source)
 
     def test_removed_numeric_actions_are_not_accepted(self):
         for op,operand in (('set_animation_disabled',{'actors_mask':'old_mask'}),
