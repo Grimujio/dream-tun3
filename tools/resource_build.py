@@ -308,6 +308,7 @@ def validate_static_content(files):
 
     scenes={name.rsplit('/',1)[0] for name in files if name.startswith('assets/scenes/')}
     if not scenes:raise ValueError('No compiled scenes')
+    scene_sizes={}
     for prefix in sorted(scenes):
         if not re.fullmatch(r'assets/scenes/[0-9A-F]{4}_[0-9A-F]{4}',prefix):
             raise ValueError(f'Invalid scene resource directory: {prefix}')
@@ -325,6 +326,8 @@ def validate_static_content(files):
         expected = 36 + 256 + attribute_count + cell_count * 4 + tile_count * 64
         if len(data) != expected:
             raise ValueError(f'Invalid scene container length: {name}')
+        scene_sizes[prefix.rsplit('/',1)[1]]=(width,height)
+    validate_content_contracts(documents, files, scene_sizes)
     if 'assets/scenes/0000_0000/scene.ttsc' in files:
         ow_meta = files['assets/scenes/0000_0000/scene.ttsc']
         ow_w, ow_h = int.from_bytes(ow_meta[8:10], 'little') * 32, int.from_bytes(ow_meta[10:12], 'little') * 32
@@ -398,6 +401,124 @@ def validate_audio_catalogues(documents, files):
                     raise ValueError('pcm_parameters: invalid ordered attenuation write')
                 previous=row[0]
         if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
+
+
+def validate_content_contracts(documents, files, scene_sizes):
+    """Cross-check identities that only meet in the runtime scene and battle layers."""
+    by_map = {}
+    for key, (width, height) in scene_sizes.items():
+        by_map.setdefault(int(key[:4], 16), []).append(width * height)
+
+    def scene_limit(map_id):
+        sizes = by_map.get(map_id)
+        if not sizes:
+            raise ValueError(f'No compiled scene for map {map_id}')
+        return min(sizes)
+
+    progress = documents.get('map_progress.json')
+    if progress is not None:
+        for map_key, rules in progress.get('maps', {}).items():
+            limit = scene_limit(int(map_key))
+            for index, rule in enumerate(rules):
+                cell = rule.get('cell') if isinstance(rule, dict) else None
+                if type(cell) is not int or not 0 <= cell < limit:
+                    raise ValueError(f'map_progress/maps/{map_key}/{index}: cell outside {limit} cells')
+
+    triggers = documents.get('map_triggers.json')
+    if triggers is not None:
+        for scene_key, rows in triggers.get('scenes', {}).items():
+            if scene_key not in scene_sizes:
+                raise ValueError(f'map_triggers/scenes/{scene_key}: missing compiled scene')
+            width, height = scene_sizes[scene_key]
+            for cell_key in rows:
+                if not cell_key.isdigit() or int(cell_key) >= width * height:
+                    raise ValueError(f'map_triggers/scenes/{scene_key}/{cell_key}: cell outside {width * height} cells')
+
+    buildings = documents.get('buildings.json')
+    if buildings is not None:
+        signals = set(documents['psg.json'].get('signals', {}))
+        for instance in buildings.get('instances', []):
+            for visual in instance.get('visuals', []):
+                scene_key = f'{instance["map"]:04X}_{visual:04X}'
+                if scene_key not in scene_sizes:
+                    raise ValueError(f'buildings.json/instances/{instance.get("id")}: missing scene {scene_key}')
+                width, height = scene_sizes[scene_key]
+                for part in instance.get('parts', []):
+                    for cell in part.get('cells', []):
+                        x, y = cell
+                        if not (0 <= x < width and 0 <= y < height):
+                            raise ValueError(f'buildings.json/instances/{instance.get("id")}/parts/{part.get("name")}: '
+                                             f'cell ({x},{y}) outside {width}x{height}')
+        for prototype in buildings.get('prototypes', []):
+            for part in prototype.get('parts', []):
+                for key in ('sound_open', 'sound_close'):
+                    value = part.get(key)
+                    if value is not None and (not isinstance(value, str) or value not in signals):
+                        raise ValueError(f'buildings.json/prototypes/{prototype.get("id")}/parts/{part.get("name")}/{key}: '
+                                         f'unknown sound signal {value!r}')
+
+    inventory = documents.get('inventory.json')
+    if inventory is not None:
+        items = {row['id'] for row in documents.get('items.json', {}).get('items', [])}
+        skills = {row['id'] for row in documents.get('skills.json', {}).get('skills', [])}
+        for index, obj in enumerate(inventory.get('treasures', {}).get('objects', [])):
+            limit = scene_limit(obj['map'])
+            if not 0 <= obj['cell'] < limit:
+                raise ValueError(f'inventory.json/treasures/objects/{index}: cell {obj["cell"]} outside {limit} cells')
+            reward = obj.get('reward', {})
+            if reward.get('kind') == 'item' and reward.get('id') not in items:
+                raise ValueError(f'inventory.json/treasures/objects/{index}: unknown item {reward.get("id")}')
+            if reward.get('kind') == 'tactic' and reward.get('id') not in skills:
+                raise ValueError(f'inventory.json/treasures/objects/{index}: unknown tactic {reward.get("id")}')
+
+    npcs = documents.get('npc_scenes.json')
+    if npcs is not None:
+        for map_key, scene in npcs.get('maps', {}).items():
+            for index, actor in enumerate(scene.get('actors', [])):
+                facing = actor.get('facing')
+                pose = actor.get('position', [0, 0, None])[2]
+                if facing not in (0, 1, 2, 3, 255):
+                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid facing {facing}')
+                if type(pose) is not int or not 0 <= pose <= 16:
+                    raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: invalid pose {pose}')
+
+    psg = documents.get('psg.json')
+    manifest = documents.get('assets/audio/manifest.json')
+    music_ids = {track['command'] for track in manifest.get('tracks', [])} if manifest is not None else set()
+    if psg is not None and manifest is not None:
+        sound_count = len(psg.get('commands', []))
+        events = documents.get('events.json')
+        if events is not None:
+            for node_key, node in events.get('nodes', {}).items():
+                if not isinstance(node, dict):
+                    continue
+                if node.get('op') == 'sound':
+                    value = node.get('value')
+                    if type(value) is not int or not 0 <= value < sound_count:
+                        raise ValueError(f'events.json/nodes/{node_key}/value: unknown sound ID {value}')
+                if node.get('op') == 'music' and node.get('value') not in music_ids:
+                    raise ValueError(f'events.json/nodes/{node_key}/value: unknown music ID {node.get("value")}')
+            for map_key, music in events.get('map_music', {}).items():
+                if music not in music_ids:
+                    raise ValueError(f'events.json/map_music/{map_key}: unknown music ID {music}')
+
+    encounters = documents.get('encounters.json')
+    if encounters is not None and psg is not None:
+        enemy_ids = {row['id'] for row in documents.get('enemies.json', {}).get('enemies', [])}
+        for index, enc in enumerate(encounters.get('encounters', [])):
+            if enc.get('music') not in music_ids:
+                raise ValueError(f'encounters.json/encounters/{index}/music: unknown music ID {enc.get("music")}')
+            for formation in enc.get('formations', []):
+                for member in formation.get('members', []):
+                    enemy = member.get('enemy')
+                    x, y = member.get('x'), member.get('y')
+                    if enemy not in enemy_ids:
+                        raise ValueError(f'encounters.json/encounters/{index}: unknown enemy ID {enemy}')
+                    if type(x) is not int or type(y) is not int or not -512 <= x <= 512 or not -512 <= y <= 512:
+                        raise ValueError(f'encounters.json/encounters/{index}: invalid member coordinate ({x},{y})')
+        for map_key, kind in encounters.get('map_encounters', {}).items():
+            if type(kind) is not int or not 0 <= kind < len(encounters.get('encounters', [])):
+                raise ValueError(f'encounters.json/map_encounters/{map_key}: invalid encounter kind {kind}')
 
 
 def validate_story_graphs(documents, files):
