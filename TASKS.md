@@ -191,6 +191,7 @@
 - **方案**：
   - 源资产侧：独立 `flags.json` 注册表；地图进度规则支持 `cells`/`rect` 批量区域与可读地图标识，不再强制填充 229 个空地图占位数组；
   - 编译与运行时侧：合并 `map_progress.json` 与 `map_triggers.json["progress"]`（删除死字段 `trigger` 与按数组下标回填），编译期将 flag 名映射为紧凑整数 `flagId`，地形通行直接用强类型 `Passage` 枚举替代运行时 `0/80/81` 字节码；修复 `WorldMapCatalog` 与 `StoryCatalog` 重复解析 `map_progress.json` / `npc_scenes.json`。
+  - **GATE-01 复核补强**：`content_runtime_contract_tests` 目前只对 `npc_scenes.json` 做目录层 `facing`/`pose` 范围断言，未走真实 NPC 实例化。本任务内提供只读 NPC 布局查询（复用 `planNpcLayout`），让契约测试逐地图走完 `facing→heading`、`setPose` 与剧情可见性，不在测试里复制布局逻辑。
 
 ### - [ ] `CLN-02` 清除编译层回编 ROM 魔数与门禁盲区
 - **目标**：拔除 `tools/` 与源资产中绕过当前门禁的 ROM 魔数与隐患。
@@ -198,6 +199,7 @@
   - 清理 `editable_assets/buildings/instances.json` 中的 41 处裸整数 `graphic` 与 37 处 `facing: 255`，停止在 `npc_conversations.py` 编译期重新写入 `facing: 255`；
   - 清理对话 `end_event: 255 / 78` 与 224 处死字段 `header_byte`；修复 `ActorFacing::Keep` 编码风险、遭遇 #76 负坐标、`overworld_locations.py shift` 校验错误；
   - 消除场景构建的 6-`.bin` VDP 往返与运行期 `content/` 中的构建元数据（`character_packages.json` 的 `source_dependencies`、`build-manifest.json`），并同步收紧 `tools/check_md_remnants.py` 门禁。
+  - **GATE-01 复核补强**：`validate_content_contracts` 当前检查编译产物中不存在的 `buildings.prototypes[].parts[].sound_open/close`，且符号表取了 `psg.json.signals`（`progress`→119），而编译器实际用 `world.json resources.sounds`（`progress`→4）。改为校验 `instances[].parts[].visual.sound_open_id/close_id` 落在 `psg.json.commands` 范围内；运行期契约同时把 `BuildingSystem` 开/关门产生的 `PlaySound` 事件送入 `AudioEngine`。
 
 ### - [ ] `CLN-03` 补齐大世界/UI 热路径去 JSON 与消除缓存误拷贝
 - **目标**：清零 `REF-05` 之外剩余的运行期热路径 `Json` 解释与 `const auto` 深拷贝。

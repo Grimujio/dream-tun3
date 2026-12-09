@@ -19,3 +19,4 @@
     - 保留 `slot1.json`（SHA-256 `897AF80D4E21CCBAF8599D436ED38A74E707822D616152BE3322662A72FC31FD`）、`游戏介绍.txt`、`赞赏码.jpg`、`licenses/`。
   - `tunshi_windows_checks.exe launch` 验证候选客户端：`passed=true`、`message_loop_verified=true`、隔离工作目录无残留。
 - **未执行范围**：完整长路线与发布渠道推送；发布前仍需按 `README.md` 跑总检查。
+- **后续**：GATE-01 复核另发现两处校验细节（建筑开关音字段与符号表、NPC `planNpcLayout` 实例化路径），已记入 `CLN-01`/`CLN-02`；当前数据与候选包不受影响。
