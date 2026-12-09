@@ -36,7 +36,8 @@ enum class CombatPresence {Present,Down,Escaped};
 enum class BattleDifficulty : uint8_t {Easy=0,Hard=1};
 struct CombatUnit {
     bool ally=false,active=false,rear=false;
-    uint8_t enemyId=0,attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0;
+    uint16_t enemyId=0;
+    uint8_t attackBoost=0,attackWeaken=0,defenseBoost=0,defenseWeaken=0,haste=0,slow=0,type=0;
     uint64_t hp=0,maxHp=0,mp=0;
     CombatAilment ailment;
     bool guarding=false;
@@ -96,7 +97,7 @@ struct CombatClock {
 private:
     std::bitset<8> disabledMask,readyMask,selectedMask;
 };
-enum class CombatChange:uint8_t {HealHp=0x81,DamageHp=0x82,HealMp=0x83,DamageMp=0x84};
+enum class CombatChange:uint8_t {HealHp,DamageHp,HealMp,DamageMp};
 struct CombatSetup {
     CombatClock clock;
     std::array<CombatUnit,8> units{};
@@ -114,7 +115,8 @@ struct CombatSetup {
     bool useFormationRewards = false;
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
     const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
-    uint8_t kind=0,choice=0;
+    uint16_t kind=0;
+    uint8_t choice=0;
     MusicId music{};
 private:
     std::array<CombatantTraits,8> combatantTraits{};
@@ -173,7 +175,7 @@ public:
     TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state,unsigned caster,unsigned skill,const std::vector<unsigned>& targets,
         const CombatRandom& random,bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
-    CombatSetup prepareBattle(uint16_t map,uint16_t argument,const std::vector<BattleParticipant>& participants,
+    CombatSetup prepareBattle(uint16_t map,BattleSelection selection,const std::vector<BattleParticipant>& participants,
         const CombatRandom& random,BattleDifficulty difficulty=BattleDifficulty::Easy) const;
     std::optional<unsigned> chooseEnemyAction(CombatSetup& state, BattleActions& actions, const CombatRandom& random,
                                               std::optional<unsigned> blockedSlot = std::nullopt) const;

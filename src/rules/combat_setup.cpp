@@ -59,7 +59,7 @@ void prepareFormationRewards(CombatSetup& setup, const OriginalCombatCatalog& ca
 }
 }
 
-CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
+CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,BattleSelection selection,
     const std::vector<BattleParticipant>& participants,
     const CombatRandom& random,BattleDifficulty difficulty) const {
     CombatSetup result;
@@ -70,14 +70,14 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
            ||!identities.insert(participant.character.id).second)throw std::runtime_error("Invalid combat participant identity or order");
         characterDefinition(participant.character.id);previousPosition=participant.formationPosition;first=false;
     }
-    unsigned kind=argument&255;
-    if(argument==65535){
+    unsigned kind=0;
+    if(std::holds_alternative<MapEncounter>(selection)){
         const auto found=catalog->mapKinds.find(map);
         if(found==catalog->mapKinds.end())throw std::runtime_error("Encounter kind is unknown for map "+std::to_string(map));
         kind=found->second;
-    }
+    }else kind=std::get<FormationBattle>(selection).kind;
     if(kind>=catalog->battleMusic.size())throw std::runtime_error("Battle kind out of range");
-    result.kind=uint8_t(kind);result.music=catalog->battleMusic.at(kind);
+    result.kind=uint16_t(kind);result.music=catalog->battleMusic.at(kind);
     const unsigned choices=catalog->formationChoices.at(kind);
     if(choices)result.choice=uint8_t(random.formationChoice(choices));
     const auto& members=catalog->formation(kind,result.choice).members;
@@ -95,7 +95,7 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map,uint16_t argument,
     for(unsigned i=0;i<members.size();++i){
         const auto& member=members[i];
         auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
-        unit.active=true;unit.enemyId=uint8_t(member.enemy);unit.type=uint8_t(definition.element);
+        unit.active=true;unit.enemyId=uint16_t(member.enemy);unit.type=uint8_t(definition.element);
         const bool hardBoss = difficulty == BattleDifficulty::Hard && definition.category == EnemyCategory::Boss;
         unit.hp = hardBoss ? combat_arithmetic::percent(definition.hp, definition.hardHpPercent) : definition.hp;
         unit.maxHp=unit.hp;

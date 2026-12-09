@@ -66,7 +66,8 @@ std::unique_ptr<tt::WorldSession> prepare(
     for(unsigned slot = 0; slot < seats.size(); ++slot)
         if(seats[slot]) participants.push_back({ party.character(seats[slot]), slot, party.isRear(seats[slot]) });
     tt::BattlePrepared prepared;
-    prepared.setup = world->battle().rules.prepareBattle(512, uint16_t(battleKind), participants, prepared.random);
+    prepared.setup =
+        world->battle().rules.prepareBattle(512, tt::FormationBattle{uint16_t(battleKind)}, participants, prepared.random);
     prepared.menuMemory[0].command = input.at("memory_command");
     if(controlled) {
         for(unsigned slot = 0; slot < 8; ++slot) prepared.setup.clock.pause(slot);

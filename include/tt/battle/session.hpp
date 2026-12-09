@@ -5,7 +5,8 @@
 
 namespace tt {
 struct BattleRequest {
-    uint16_t map, argument;
+    uint16_t map;
+    BattleSelection selection;
     // Explicit seats snapshot an alternate order; character state and rows come from the live roster.
     std::optional<std::array<CharacterId, PartyRoster::activeCapacity>> seats;
     unsigned playthrough = 1;

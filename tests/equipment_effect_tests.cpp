@@ -63,7 +63,7 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     rules.settle(veteranUnit,&veteran,70000,tt::CombatChange::DamageMp);
     check(veteranUnit.mp==veteran.maxMp-70000,"Extended mana loss narrowed during settlement");
     check(rules.specialSkills(veteran)==rules.specialSkills(rules.createCharacter(8,99)),"Extended level lost existing special moves");
-    auto battle=rules.prepareBattle(512,0,{{character,0,false}},{});
+    auto battle=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
     // Verify high enemy ID band resolves cleanly through the percentage formula without crashing.
     battle.units[4].enemyId=100;
     battle.units[4].hp=20;
@@ -198,7 +198,7 @@ int main(int argc,char** argv){try{
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second)==90,"Element-specific passive not applied");
         check(rules.equipmentDamage(character,character.hp,100,true,entry.second%5+1)==100,"Element passive leaked to another element");}
     // Real spell amount kernel: armor and original mount grant a single 50% resistance.
-    auto setup=rules.prepareBattle(512,0,{{character,0,false}},{});
+    auto setup=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
     auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
@@ -219,13 +219,13 @@ int main(int argc,char** argv){try{
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
-            auto unprotected=rules.prepareBattle(512,0,{{character,0,false}},{});unprotected.units[4].enemyId=138;
+            auto unprotected=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});unprotected.units[4].enemyId=138;
             const tt::CombatRandom random(uint16_t(seed*257));
             const auto result=rules.resolveSkill(unprotected,4,skill,{0},random);
             const bool applied=operation==tt::SkillOperation::Assassinate?!result.changes.empty():unprotected.units[0].ailment.present();
             if(!applied)continue;
             character.equipment[item.first==400?1:2]=uint16_t(item.first);
-            auto protectedState=rules.prepareBattle(512,0,{{character,0,false}},{});protectedState.units[4].enemyId=138;
+            auto protectedState=rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});protectedState.units[4].enemyId=138;
             const auto blocked=rules.resolveSkill(protectedState,4,skill,{0},random);
             check(blocked.changes.empty()&&blocked.misses.empty()&&!protectedState.units[0].ailment.present(),"Inherited immunity failed or produced an extra notice");
             verified=true;
@@ -241,7 +241,7 @@ int main(int argc,char** argv){try{
     auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
     fixture->enemies[0].attack=200;
     battle.rules=tt::OriginalCombatRules(std::move(fixture));
-    auto reflection=battle.rules.prepareBattle(512,0,{{character,0,false}},{});
+    auto reflection=battle.rules.prepareBattle(512,tt::FormationBattle{0},{{character,0,false}},{});
     reflection.units[4].hp=500;
     for(unsigned slot=0;slot<8;++slot)if(slot!=4)reflection.clock.pause(slot);
     reflection.clock.meters[4]=32;

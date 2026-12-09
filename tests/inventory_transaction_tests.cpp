@@ -138,7 +138,7 @@ struct InventoryFixture {
                 if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
             }
             BattlePrepared prepared;
-            prepared.setup=rules.prepareBattle(512,0,participants,prepared.random);
+            prepared.setup=rules.prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
             for(unsigned slot=0;slot<8;++slot)prepared.setup.clock.pause(slot);
             if(enemyFirst){
                 prepared.setup.clock.markReady(4);

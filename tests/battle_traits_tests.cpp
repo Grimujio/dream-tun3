@@ -135,7 +135,7 @@ struct Harness {
         auto participants=source;
         if(fixture.allyHp)participants.front().character.hp=*fixture.allyHp;
         const auto random=tt::CombatRandom(uint16_t(seed));
-        auto setup=battle.rules.prepareBattle(512,0,participants,random);
+        auto setup=battle.rules.prepareBattle(512,tt::FormationBattle{0},participants,random);
         if(fixture.allyPeriod){
             setup.clock.periods[0]=uint8_t(fixture.allyPeriod);
             setup.clock.delays[0]=uint8_t(fixture.allyDelay);
@@ -928,7 +928,8 @@ void characterTraitUnlock(const tt::Content& content){
     party.replaceRecord(1,party.characterAtLevel(1,17));
 
     const auto prepare=[&]{
-        return fixture.rules.prepareBattle(512,0,{{party.character(7),0,false},{party.character(1),1,false}},{});
+        return fixture.rules.prepareBattle(
+            512, tt::FormationBattle{0}, {{party.character(7),0,false},{party.character(1),1,false}}, {});
     };
     const auto before=prepare();
     check(before.party[0].level==55&&before.traitsFor(0).bindings()==std::vector<uint16_t>{9302},
@@ -1614,8 +1615,8 @@ void productionTraits(const tt::Content& content){
     const tt::OriginalCombatRules withoutEnemyTraits(plain);
     const auto random=tt::CombatRandom(uint16_t(0x5eed));
     const auto verifyAgility=[&](unsigned kind,unsigned identity,unsigned bonus,const tt::CombatRandom& seed){
-        const auto setup=rules.prepareBattle(512,uint16_t(kind),participants(),seed);
-        const auto baseline=withoutEnemyTraits.prepareBattle(512,uint16_t(kind),participants(),seed);
+        const auto setup=rules.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),seed);
+        const auto baseline=withoutEnemyTraits.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),seed);
         bool observed=false;
         for(unsigned combatant=4;combatant<4u+setup.clock.enemyCount;++combatant){
             if(setup.units[combatant].enemyId!=identity||baseline.clock.meters[combatant]>33-bonus)continue;
@@ -1634,10 +1635,10 @@ void productionTraits(const tt::Content& content){
     check(ordinaryAgility&&bossAgility,"Production formations did not exercise both Agility variants");
 
     party.replaceRecord(7,party.characterAtLevel(7,39));
-    check(rules.prepareBattle(512,74,participants(),random).traitsFor(0).bindings().empty(),
+    check(rules.prepareBattle(512,tt::FormationBattle{74},participants(),random).traitsFor(0).bindings().empty(),
           "Ma Chao activated his traits before level 40");
     party.replaceRecord(7,party.characterAtLevel(7,40));
-    auto boss=rules.prepareBattle(512,74,participants(),random);
+    auto boss=rules.prepareBattle(512,tt::FormationBattle{74},participants(),random);
     check(boss.traitsFor(0).bindings()==std::vector<uint16_t>({13,14}),
           "Ma Chao did not unlock both traits at level 40");
     check(boss.units[4].enemyId==138&&boss.traitsFor(4).bindings()==std::vector<uint16_t>({122,124,132}),
@@ -1651,7 +1652,7 @@ void productionTraits(const tt::Content& content){
           tt::combat_traits::settleDamage(boss,*catalog,samples,tactic,0,1000)==650,
           "Sima Yi did not reduce both damage kinds or Ma Chao lost his ATB attack bonus");
     for(const unsigned kind:{3,67}){
-        auto story=rules.prepareBattle(512,uint16_t(kind),participants(),random);
+        auto story=rules.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),random);
         for(unsigned target=4;target<4u+story.clock.enemyCount;++target){
             const auto& enemy=catalog->enemy(story.units[target].enemyId);
             check(enemy.category==tt::EnemyCategory::StorySpecial&&story.traitsFor(target).bindings().empty(),
@@ -1666,7 +1667,7 @@ void productionTraits(const tt::Content& content){
     bool sealedOnOpening=false;
     for(unsigned trial=1;trial<=32&&!sealedOnOpening;++trial){
         const auto seed=tt::CombatRandom(uint16_t(trial*257));
-        const auto setup=rules.prepareBattle(512,74,participants(),seed);
+        const auto setup=rules.prepareBattle(512,tt::FormationBattle{74},participants(),seed);
         battle.beginPrepared(setup,seed);
         for(unsigned frame=0;frame<400&&battle.actionsCompleted==0;++frame){
             battle.step();

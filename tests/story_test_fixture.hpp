@@ -281,6 +281,10 @@ inline StoryInstruction instruction(const Json& value) {
             result.battleDefeat = value.at("outcomes").at("defeat").get<std::string>();
         }
         if(value.contains("party_source")) result.battleBackup = value.at("party_source") == "backup";
+    if(result.op == StoryOp::Battle && value.contains("value")) {
+        result.battleKind = StoryBattleKind::Formation;
+        result.battleId = uint16_t(value.at("value").get<unsigned>());
+    }
         const auto executor = storyOperationExecutor(result.op);
         if(executor == StoryExecutor::Event) return EventInstruction{ std::move(result) };
         if(executor == StoryExecutor::Scene) return SceneInstruction{ std::move(result) };

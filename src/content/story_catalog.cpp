@@ -459,7 +459,10 @@ StoryOperation operation(const Json& value, const std::string& location) {
         break;
     }
     case StoryOp::Battle:
-        result.value = unsignedField("value", 65535);
+        if(value.contains("value")) {
+            result.battleKind = StoryBattleKind::Formation;
+            result.battleId = uint16_t(unsignedField("value", 65535));
+        }
         result.battleBackup = value.contains("party_source") && text(value.at("party_source"), location) == "backup";
         if(value.contains("outcomes")) {
             fields(value.at("outcomes"), { "victory", "defeat" }, {}, location + ".outcomes");

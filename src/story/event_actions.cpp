@@ -27,7 +27,9 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         eventReady = false;
         break;
     case StoryOp::Battle:
-        beginBattle(uint16_t(ins.value), ins.battleBackup ? BattlePartySource::Backup : BattlePartySource::Party);
+        beginBattle(ins.battleKind == StoryBattleKind::MapEncounter ? BattleSelection{MapEncounter{}}
+                                                                    : BattleSelection{FormationBattle{ins.battleId}},
+                    ins.battleBackup ? BattlePartySource::Backup : BattlePartySource::Party);
         battleVictoryNext = ins.battleVictory;
         battleDefeatNext = ins.battleDefeat;
         break;

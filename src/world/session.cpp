@@ -231,10 +231,10 @@ std::vector<PlaybackRequest> WorldSession::drainAudio() {
     result.swap(audioRequests);
     return result;
 }
-void WorldSession::beginBattle(uint16_t argument, BattlePartySource source) {
+void WorldSession::beginBattle(BattleSelection selection, BattlePartySource source) {
     restoreNativeCast();
     const CombatRandom seed(uint16_t(frame % 65536));
-    BattleRequest request{ mapId, argument, {} };
+    BattleRequest request{ mapId, selection, {} };
     request.playthrough = playthroughValue;
     if(source == BattlePartySource::Backup) {
         auto& seats = request.seats.emplace();

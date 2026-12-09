@@ -31,7 +31,7 @@ void characterBindings(const tt::Content& content, const tt::OriginalCombatRules
     party.setFormation({ 7, 6, 4, 8, 0, 0, 0, 0 });
     party.setRear(6, true);
     tt::BattleSession battle(content);
-    battle.begin({ 4355, 27, {} }, party, {});
+    battle.begin({ 4355, tt::FormationBattle{27}, {} }, party, {});
     const auto& runtime = battle.runtime();
     check(runtime.state.characterOrder() == std::array<uint8_t, 4>{ 7, 6, 4, 8 },
           "Battle replaced character IDs with actor numbers");
@@ -75,7 +75,7 @@ void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rul
     hero.tactics[0] = 1;
     party.replaceRecord(1, hero);
     tt::BattleSession battle(content);
-    battle.begin({ 512, 0, {} }, party, {});
+    battle.begin({ 512, tt::FormationBattle{0}, {} }, party, {});
     const auto& runtime = battle.runtime();
     check(runtime.state.units[0].hp == hero.hp && runtime.state.units[0].mp == hero.mp,
           "Entry lost character HP or MP");
@@ -141,7 +141,7 @@ void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rul
 void enemyCommands(const tt::Content& content) {
     tt::OriginalCombatRules rules(content.combatCatalog());
     const auto hero = rules.createCharacter(1, 60);
-    const auto prepared = rules.prepareBattle(512, 0, { { hero, 0, false } }, {});
+    const auto prepared = rules.prepareBattle(512, tt::FormationBattle{0}, { { hero, 0, false } }, {});
     const unsigned enemy = prepared.units[4].enemyId;
     for(unsigned decision : { 0u, 1u, 2u, 3u }) {
         auto fixture = std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
@@ -170,14 +170,16 @@ void enemyCommands(const tt::Content& content) {
 void hardModeUsesEnemyData(const tt::OriginalCombatRules& rules) {
     const auto hero = rules.createCharacter(1, 1);
     const std::vector<tt::BattleParticipant> participants{ { hero, 0, false } };
-    const auto easy = rules.prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Easy);
-    const auto hard = rules.prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Hard);
+    const auto easy = rules.prepareBattle(512, tt::FormationBattle{74}, participants, {}, tt::BattleDifficulty::Easy);
+    const auto hard = rules.prepareBattle(512, tt::FormationBattle{74}, participants, {}, tt::BattleDifficulty::Hard);
     check(easy.units[4].enemyId == 138 && hard.units[4].enemyId == 138, "Final boss identity changed");
     check(easy.units[4].hp == rules.enemy(138).hp && hard.units[4].hp == rules.enemy(138).hp * 2,
           "Hard mode did not use the authored boss HP percentage");
     for(unsigned kind = 76; kind < 80; ++kind) {
-        const auto normal = rules.prepareBattle(512, uint16_t(kind), participants, {}, tt::BattleDifficulty::Easy);
-        const auto difficult = rules.prepareBattle(512, uint16_t(kind), participants, {}, tt::BattleDifficulty::Hard);
+        const auto normal =
+            rules.prepareBattle(512, tt::FormationBattle{uint16_t(kind)}, participants, {}, tt::BattleDifficulty::Easy);
+        const auto difficult =
+            rules.prepareBattle(512, tt::FormationBattle{uint16_t(kind)}, participants, {}, tt::BattleDifficulty::Hard);
         const unsigned enemy = kind + 63;
         check(normal.units[4].enemyId == enemy && difficult.units[4].enemyId == enemy,
               "Taodong encounter identity changed");
@@ -225,7 +227,7 @@ void playthroughCatalogs(const tt::Content& content) {
     tt::PartyRoster party(baseRules);
     party.recruit(1);
     party.replaceRecord(1, baseRules.createCharacter(1, 1));
-    tt::BattleRequest request{ 512, 0, {} };
+    tt::BattleRequest request{ 512, tt::FormationBattle{0}, {} };
     request.playthrough = 2;
     tt::BattleSession battle(content);
     battle.begin(request, party, {});
@@ -240,11 +242,11 @@ void playthroughCatalogs(const tt::Content& content) {
           "BattleSession ATB period did not use the selected playthrough speed");
 
     const std::vector<tt::BattleParticipant> participants{ { baseRules.createCharacter(1, 1), 0, false } };
-    const auto trio = tt::OriginalCombatRules(second).prepareBattle(0, 3, participants, {});
+    const auto trio = tt::OriginalCombatRules(second).prepareBattle(0, tt::FormationBattle{3}, participants, {});
     check(trio.clock.enemyCount == 3 && trio.units[4].hp == second->enemy(28).hp && trio.units[5].enemyId == 29 &&
               trio.units[6].enemyId == 30 && !trio.useFormationRewards,
           "Story special trio did not use its playthrough stats");
-    const auto pair = tt::OriginalCombatRules(second).prepareBattle(0, 67, participants, {});
+    const auto pair = tt::OriginalCombatRules(second).prepareBattle(0, tt::FormationBattle{67}, participants, {});
     check(pair.clock.enemyCount == 2 && pair.units[4].enemyId == 129 && pair.units[5].enemyId == 130 &&
               pair.units[4].hp == second->enemy(129).hp && !pair.useFormationRewards,
           "Story special pair did not use its playthrough stats");
@@ -263,13 +265,13 @@ void playthroughCatalogs(const tt::Content& content) {
               specialBattle.runtime().state.clock.enemyCount == 2,
           "Story special pair could not start a playthrough battle");
     const auto hard =
-        tt::OriginalCombatRules(second).prepareBattle(512, 74, participants, {}, tt::BattleDifficulty::Hard);
+        tt::OriginalCombatRules(second).prepareBattle(512, tt::FormationBattle{74}, participants, {}, tt::BattleDifficulty::Hard);
     check(hard.units[4].enemyId == 138 && hard.units[4].hp == second->enemy(138).hp * 2,
           "Hard-mode boss HP did not stack on the playthrough HP");
 
     tt::BattlePrepared prepared;
     prepared.playthrough = 2;
-    prepared.setup = tt::OriginalCombatRules(second).prepareBattle(512, 0, participants, prepared.random);
+    prepared.setup = tt::OriginalCombatRules(second).prepareBattle(512, tt::FormationBattle{0}, participants, prepared.random);
     tt::BattleSession preparedBattle(content);
     preparedBattle.beginPrepared(party, prepared);
     check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 350,
@@ -300,7 +302,7 @@ void playthroughRewards(const tt::Content& content) {
         { party.character(4), 3, false },
     };
 
-    const auto solo = rules.prepareBattle(0, 76, participants, {});
+    const auto solo = rules.prepareBattle(0, tt::FormationBattle{76}, participants, {});
     check(solo.clock.enemyCount == 1 && solo.useFormationRewards && solo.enemyRewards[0].xp == 27460 &&
               solo.enemyRewards[0].gold == 16476,
           "Solo Taodong boss did not award the stage formation pool");
@@ -309,7 +311,7 @@ void playthroughRewards(const tt::Content& content) {
     tt::CombatRandom chosenRandom;
     for(unsigned seed = 0; seed < 256; ++seed) {
         const tt::CombatRandom random{ uint16_t(seed) };
-        auto candidate = rules.prepareBattle(0, 8, participants, random);
+        auto candidate = rules.prepareBattle(0, tt::FormationBattle{8}, participants, random);
         if(candidate.clock.enemyCount == 4) {
             chosen = std::move(candidate);
             chosenRandom = random;
@@ -378,7 +380,7 @@ void presentationFeedback(const tt::Content& content, const tt::OriginalCombatRu
     ControlledPlayback playback;
     tt::BattleSession battle(content, &playback);
     tt::BattlePrepared prepared;
-    prepared.setup = rules.prepareBattle(512, 0, { { party.character(1), 0, false } }, prepared.random);
+    prepared.setup = rules.prepareBattle(512, tt::FormationBattle{0}, { { party.character(1), 0, false } }, prepared.random);
     for(unsigned enemy = 4; enemy < 8; ++enemy) prepared.setup.clock.pause(enemy);
     if(targetFalls) {
         prepared.setup.units[4].knockOut();
@@ -431,7 +433,7 @@ void jiangWeiAttackTiming(const tt::Content& content, const tt::OriginalCombatRu
     // Pause enemies to isolate the attack. When confused, Jiang Wei is the
     // sole eligible ally and the normal timer selects his self-attack.
     tt::BattlePrepared prepared;
-    prepared.setup = rules.prepareBattle(512, 0, { { fighter, 0, false } }, prepared.random);
+    prepared.setup = rules.prepareBattle(512, tt::FormationBattle{0}, { { fighter, 0, false } }, prepared.random);
     if(confused)
         prepared.setup.units[0].ailment.apply(confusion, 3, rules.definitions().statusFrames.at(unsigned(confusion)));
     for(unsigned slot = 4; slot < 8; ++slot) prepared.setup.clock.pause(slot);
@@ -477,7 +479,7 @@ void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::
     weapon.hitRate = weapon.criticalRate = 100;
     std::fill(catalog->accuracy.partyLevelHitRates.begin(), catalog->accuracy.partyLevelHitRates.end(), 100u);
     std::fill(catalog->accuracy.enemyLevelHitRates.begin(), catalog->accuracy.enemyLevelHitRates.end(), 100u);
-    auto setup = battle.rules.prepareBattle(512, 0, { { hero, 0, false } }, {});
+    auto setup = battle.rules.prepareBattle(512, tt::FormationBattle{0}, { { hero, 0, false } }, {});
     auto& opponent = catalog->enemies.at(setup.units[4].enemyId - 1);
     opponent.hitRate = opponent.criticalRate = 100;
     opponent.ai = { 100, 0, 0, 0 };
@@ -543,7 +545,7 @@ int main(int argc, char** argv) {
         const tt::CombatRandom random;
         const std::vector<tt::BattleParticipant> participants{ { party.character(8), 0, true },
                                                                { party.character(1), 3, false } };
-        const auto setup = rules.prepareBattle(512, 0, participants, random);
+        const auto setup = rules.prepareBattle(512, tt::FormationBattle{0}, participants, random);
         check(setup.clock.allyCount == 2 && setup.party[0].id == 8 && setup.party[1].id == 1,
               "Preparation lost persistent identities across formation gaps");
         check(setup.x[0] == 312 && setup.y[0] == 160 && setup.x[1] == 340 && setup.y[1] == 232,
@@ -553,7 +555,7 @@ int main(int argc, char** argv) {
         std::set<std::array<uint8_t, 8>> openings;
         for(unsigned seed = 0; seed < 64; ++seed) {
             const tt::CombatRandom input(uint16_t(seed * 256 + uint8_t(seed * 7)));
-            const auto opening = rules.prepareBattle(512, 0, participants, input);
+            const auto opening = rules.prepareBattle(512, tt::FormationBattle{0}, participants, input);
             unsigned fast = 0;
             for(unsigned slot = 0; slot < 8; ++slot) {
                 const auto& unit = opening.units[slot];
@@ -565,39 +567,43 @@ int main(int argc, char** argv) {
                     check(meter == 0, "Inactive combatant received a gauge");
             }
             check(fast >= 2, "Opening lacks two living allies above half");
-            check(opening.clock.meters == rules.prepareBattle(512, 0, participants, input).clock.meters,
+            check(opening.clock.meters == rules.prepareBattle(512, tt::FormationBattle{0}, participants, input).clock.meters,
                   "Opening seed is not reproducible");
             openings.insert(opening.clock.meters);
         }
         check(openings.size() > 32, "Opening gauges do not vary between encounters");
         auto wounded = participants;
         wounded[0].character.hp = 0;
-        const auto single = rules.prepareBattle(512, 0, wounded, random);
+        const auto single = rules.prepareBattle(512, tt::FormationBattle{0}, wounded, random);
         check(single.clock.meters[0] == 0 && single.clock.meters[1] >= 17,
               "Dead ally counted toward opening guarantee");
         auto invalid = participants;
         invalid[1].character = invalid[0].character;
-        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        rejects([&] { rules.prepareBattle(512, tt::FormationBattle{0}, invalid, random); });
         invalid = participants;
         invalid[1].formationPosition = 0;
-        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        rejects([&] { rules.prepareBattle(512, tt::FormationBattle{0}, invalid, random); });
         invalid = participants;
         invalid[1].formationPosition = 4;
-        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
+        rejects([&] { rules.prepareBattle(512, tt::FormationBattle{0}, invalid, random); });
         invalid = participants;
         std::swap(invalid[0], invalid[1]);
-        rejects([&] { rules.prepareBattle(512, 0, invalid, random); });
-        rejects([&] { rules.prepareBattle(512, 0, {}, random); });
+        rejects([&] { rules.prepareBattle(512, tt::FormationBattle{0}, invalid, random); });
+        rejects([&] { rules.prepareBattle(512, tt::FormationBattle{0}, {}, random); });
         tt::BattleSession battle(content);
         rejects([&] { battle.settle(party); });
-        rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 } }, party, random); });
-        rejects([&] { battle.begin({ 512, 0, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 } }, party, random); });
+        rejects([&] {
+            battle.begin({ 512, tt::FormationBattle{0}, std::array<tt::CharacterId, 4>{ 8, 8, 0, 0 } }, party, random);
+        });
+        rejects([&] {
+            battle.begin({ 512, tt::FormationBattle{0}, std::array<tt::CharacterId, 4>{ 255, 0, 0, 0 } }, party, random);
+        });
         check(party.encode() == original && battle.runtime().phase == tt::BattlePhase::Inactive,
               "Rejected battle changed formal state");
-        battle.begin({ 512, 0, {} }, party, random);
+        battle.begin({ 512, tt::FormationBattle{0}, {} }, party, random);
         check(battle.runtime().state.characterOrder() == setup.characterOrder(),
               "Session preparation changed identity order");
-        rejects([&] { battle.begin({ 512, 0, {} }, party, random); });
+        rejects([&] { battle.begin({ 512, tt::FormationBattle{0}, {} }, party, random); });
         rejects([&] { battle.settle(party); });
         unsigned frames = 0;
         // A constructed encounter exercises the real runtime; no route or progress injection.

@@ -6,6 +6,7 @@
 #include "tt/rules/random.hpp"
 #include <array>
 #include <set>
+#include <variant>
 
 namespace tt {
 enum class SkillOperation {
@@ -65,6 +66,9 @@ struct BattleItemDefinition {
 };
 struct FormationMember {unsigned enemy=0,x=0,y=0;};
 struct EnemyFormation {unsigned kind=0,choice=0;std::vector<FormationMember> members;};
+struct MapEncounter {};
+struct FormationBattle {uint16_t kind=0;};
+using BattleSelection = std::variant<MapEncounter, FormationBattle>;
 struct OriginalCombatCatalog {
     explicit OriginalCombatCatalog(const Content& content);
     const EnemyDefinition& enemy(unsigned id) const;

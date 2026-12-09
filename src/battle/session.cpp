@@ -56,7 +56,7 @@ void BattleSession::begin(const BattleRequest& request, const PartyRoster& party
         if(!used.insert(id).second) throw std::runtime_error("Duplicate battle participant");
         selectedCharacters.push_back({ party.character(id), unsigned(slot), party.isRear(id) });
     }
-    auto setup = engine.rules.prepareBattle(request.map, request.argument, selectedCharacters, seed, battleDifficulty);
+    auto setup = engine.rules.prepareBattle(request.map, request.selection, selectedCharacters, seed, battleDifficulty);
     std::array<CharacterId, 4> bindings{};
     for(unsigned slot = 0; slot < setup.clock.allyCount; ++slot) bindings[slot] = setup.party[slot].id;
     const unsigned count = setup.clock.allyCount;

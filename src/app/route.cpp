@@ -195,7 +195,7 @@ struct Route {
         if(participants.empty()) throw std::runtime_error("Prepared battle has no active party");
         const tt::OriginalCombatRules rules(content.combatCatalog(world.playthrough()));
         const tt::CombatRandom random(uint16_t((frames + kind * 257u) & 0xffffu));
-        auto setup = rules.prepareBattle(map, uint16_t(kind), participants, random, difficulty);
+        auto setup = rules.prepareBattle(map, tt::FormationBattle{uint16_t(kind)}, participants, random, difficulty);
         if(input.contains("expect")) {
             const auto& expected = input.at("expect");
             if(expected.contains("count") && setup.clock.enemyCount != expected.at("count").get<unsigned>())

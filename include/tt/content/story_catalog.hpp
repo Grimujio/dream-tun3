@@ -183,6 +183,8 @@ struct StoryReward {
     unsigned amount = 0;
 };
 
+enum class StoryBattleKind : uint8_t { MapEncounter, Formation };
+
 struct StoryOperation {
     StoryOp op = StoryOp::End;
     std::string next;
@@ -205,6 +207,8 @@ struct StoryOperation {
     std::vector<StoryMotionTarget> motions;
     std::vector<StoryParticipant> participants;
     std::optional<std::string> battleVictory, battleDefeat;
+    StoryBattleKind battleKind = StoryBattleKind::MapEncounter;
+    uint16_t battleId = 0;
 };
 
 struct ControlInstruction {

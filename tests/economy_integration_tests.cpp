@@ -81,7 +81,7 @@ struct EconomyFixture {
         }
         BattlePrepared prepared;
         prepared.random=CombatRandom(uint16_t(choice));
-        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,uint16_t(kind),participants,prepared.random);
+        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants,prepared.random);
         const unsigned count=prepared.setup.clock.enemyCount;
         if(normalCatalog)for(unsigned slot=4;slot<4u+count;++slot)prepared.setup.units[slot].hp=1;
         if(enemyEscaped){
@@ -142,7 +142,7 @@ struct EconomyFixture {
             if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
         }
         BattlePrepared prepared;
-        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,0,participants,prepared.random);
+        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
         for(unsigned slot=4;slot<4u+prepared.setup.clock.enemyCount;++slot)prepared.setup.clock.pause(slot);
         for(unsigned slot=0;slot<prepared.setup.clock.allyCount;++slot)prepared.setup.clock.markReady(slot);
         BattleSession battle(content);
