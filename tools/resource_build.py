@@ -41,7 +41,7 @@ def source_data(source, cache=None):
             (name if name.startswith('source/') else 'assets/'+name, data)
             for name, data in compiled_files(source))),
         ('npc-layouts', ('world_layouts.json',), lambda: [('npcs/layouts.json', compile_npc_layouts(source))]),
-        ('npc-art', ('npc_art', 'actors', 'world_layouts.json'), lambda: compile_npc_art(source).items()),
+        ('npc-art', ('actors', 'world_layouts.json'), lambda: compile_npc_art(source).items()),
         ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
         ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
         ('documents', ('documents',), lambda: compiled_documents(source/'documents')),

@@ -6,7 +6,7 @@ import json
 import struct
 from asset_attributes import decode_cell
 from resource_pipeline import safe, read_json
-from editable_assets import pack_tiles, decode_tiles, open_indices, compile_scene
+from editable_assets import decode_tiles, open_indices, pack_atlas, pack_tiles, compile_scene
 
 
 def remaining_entries(source):
@@ -16,10 +16,7 @@ def remaining_entries(source):
 def compiled_remaining(source):
     for e in remaining_entries(source):
         p=safe(source,e['source']);codec=e['codec']
-        if codec=='packed4bpp':
-            count,columns=e['tiles'],e['columns'];data=pack_tiles(open_indices(p,(columns*8,((count+columns-1)//columns)*8)),count,columns)
-        elif codec=='indexed8':
-            from editable_assets import pack_atlas
+        if codec=='indexed8':
             count,columns=e['tiles'],e['columns']
             data=pack_atlas(open_indices(p,(columns*8,((count+columns-1)//columns)*8)),count,columns)
         else:raise ValueError(f'{p}: unsupported codec {codec}')

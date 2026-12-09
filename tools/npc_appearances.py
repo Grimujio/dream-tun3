@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 APPEARANCE = re.compile(r'npc/([0-9A-F]{2})')
-JUMP_SHEET = re.compile(r'source/world/jumps/actor_([0-9A-F]{2})\.bin')
+JUMP_SHEET = re.compile(r'source/world/jumps/actor_([0-9A-F]{2})\.atlas')
 
 
 def available(source_root):
@@ -15,7 +15,7 @@ def available(source_root):
         for path in actors.glob('*.png'):
             if re.fullmatch(r'[0-9A-Fa-f]{2}', path.stem):
                 identities.add(int(path.stem, 16))
-    manifest = root / 'npc_art/manifest.json'
+    manifest = root / 'actors/manifest.json'
     if manifest.is_file():
         document = json.loads(manifest.read_text(encoding='utf-8'))
         for row in document.get('npcs', []):

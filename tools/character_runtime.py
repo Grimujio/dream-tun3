@@ -7,15 +7,18 @@ import struct
 UNBOUND = 1023
 
 
-def rgb(word):
-    def channel(v):
-        return (v << 5) | (v << 2) | (v >> 1)
-    return (channel((word >> 1) & 7), channel((word >> 5) & 7), channel((word >> 9) & 7))
-
-
 def tile_pixel(data, tile, x, y):
-    byte = data[tile * 32 + y * 4 + x // 2]
-    return byte & 15 if x & 1 else byte >> 4
+    return data[tile * 64 + y * 8 + x]
+
+
+def atlas_indices(data, count):
+    """Return the byte-per-pixel tile bank from one versioned TTAT container."""
+    if len(data) != 16 + count * 64:
+        raise ValueError('Indexed tile container length does not match its tile count')
+    magic, version, format, stored_count, _columns, _reserved = struct.unpack_from('<4sHHIHH', data)
+    if (magic, version, format, stored_count) != (b'TTAT', 1, 16, count):
+        raise ValueError('Invalid indexed tile container')
+    return data[16:]
 
 
 class Sprites:
@@ -232,6 +235,8 @@ def authored(selected, root):
 
 
 def npc_world(data, prefix, jump=None):
+    data = atlas_indices(data, 256)
+    jump = atlas_indices(jump, 16) if jump is not None else None
     sprites = Sprites(prefix)
     for pose in range(17 if jump is not None else 16):
         def sample(x, y):
@@ -268,12 +273,12 @@ def compile_npc_layouts(source):
 def normalize_npcs(files):
     result = {}
     for name, data in files.items():
-        if name.startswith('source/world/sheets/'):
-            identity = name.rsplit('/', 1)[1].removesuffix('.bin')
+        if name.startswith('source/world/sheets/') and name.endswith('.atlas'):
+            identity = name.rsplit('/', 1)[1].removesuffix('.atlas')
             prefix = f'npcs/{identity}/world'
             if prefix + '.json' in files:
                 raise ValueError(f'NPC {identity} has both a legacy actor sheet and authored art')
-            result.update(npc_world(data, prefix, files.get(f'source/world/jumps/actor_{identity}.bin')))
+            result.update(npc_world(data, prefix, files.get(f'source/world/jumps/actor_{identity}.atlas')))
     return result
 
 

@@ -30,10 +30,9 @@ class NpcArtTests(unittest.TestCase):
         cls.products = compile_npc_art(SOURCE)
 
     def prepare(self, root):
-        shutil.copytree(SOURCE / 'npc_art', root / 'npc_art')
         shutil.copytree(SOURCE / 'actors', root / 'actors')
         shutil.copy2(SOURCE / 'world_layouts.json', root / 'world_layouts.json')
-        return root / 'npc_art/manifest.json'
+        return root / 'actors/manifest.json'
 
     def test_authored_sheets_publish_sixteen_pure_rgba_frames(self):
         self.assertEqual([row['id'] for row in self.manifest['npcs']], [50, 51, 52])
@@ -59,7 +58,7 @@ class NpcArtTests(unittest.TestCase):
         self.assertNotEqual(first[1::4], second[1::4])
         self.assertNotEqual(first[2::4], second[2::4])
 
-    def test_source_actor_fingerprints_are_read_only(self):
+    def test_source_actor_sheets_are_read_only(self):
         protected = [SOURCE / 'actors/17.png', SOURCE / 'actors/1B.png', SOURCE / 'actors/1A.png']
         before = [digest(path) for path in protected]
         compile_npc_art(SOURCE)
@@ -70,9 +69,9 @@ class NpcArtTests(unittest.TestCase):
             root = Path(directory)
             manifest_path = self.prepare(root)
             manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-            manifest['npcs'][0]['source_actor_untouched'] = False
+            manifest['npcs'][0]['source_actor'] = 'actors/zz.png'
             manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
-            with self.assertRaisesRegex(ValueError, 'source_actor_untouched'):
+            with self.assertRaisesRegex(ValueError, 'source_actor'):
                 read_manifest(root)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -92,7 +91,7 @@ class NpcArtTests(unittest.TestCase):
             root = Path(directory)
             manifest_path = self.prepare(root)
             manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-            output = root / 'npc_art/32/world.png'
+            output = root / 'actors/32/world.png'
             from PIL import Image
             with Image.open(output) as image:
                 indexed = image.convert('P')
@@ -104,7 +103,7 @@ class NpcArtTests(unittest.TestCase):
 
     def test_legacy_publication_rejects_an_authored_identity(self):
         files = dict(self.products)
-        files['source/world/sheets/32.bin'] = bytes(16 * 16 * 32)
+        files['source/world/sheets/32.atlas'] = bytes(16 + 16 * 16 * 64)
         with self.assertRaisesRegex(ValueError, 'both a legacy actor sheet and authored art'):
             normalize_npcs(files)
 

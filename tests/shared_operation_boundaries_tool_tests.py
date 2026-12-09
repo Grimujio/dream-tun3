@@ -112,7 +112,7 @@ class SharedOperationBoundaries(unittest.TestCase):
                 (root / 'remaining').mkdir()
                 (root / 'remaining/manifest.json').write_text(json.dumps({
                     'schema': 1,
-                    'entries': [{'name': 'source/world/jumps/actor_07.bin'}],
+                    'entries': [{'name': 'source/world/jumps/actor_07.atlas'}],
                 }), encoding='utf-8')
                 for identity in (1, 7, 8, 49):
                     source = self.source(table)

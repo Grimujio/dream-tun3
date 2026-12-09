@@ -82,8 +82,14 @@ def decode_tiles(data, count):
 
 def pack_atlas(image, count, columns=16):
     """Compile one indexed tile sheet into the versioned TTAT container."""
-    return struct.pack('<4sHHIHH', b'TTAT', 1, 16, count, columns, 0) + decode_tiles(
-        pack_tiles(image, count, columns), count)
+    return atlas_from_indices(decode_tiles(pack_tiles(image, count, columns), count), count, columns)
+
+
+def atlas_from_indices(indices, count, columns=16):
+    """Wrap one byte-per-pixel tile bank in the versioned TTAT container."""
+    if len(indices) != count * 64:
+        raise ValueError('Indexed tile bank length does not match its tile count')
+    return struct.pack('<4sHHIHH', b'TTAT', 1, 16, count, columns, 0) + bytes(indices)
 
 
 
@@ -339,7 +345,7 @@ def compiled_files(source):
         for frame in range(16):
             for tile in range(16):
                 for y in range(8):
-                    for x in range(0, 8, 2):
+                    for x in range(8):
                         sx, sy = frame % 4 * 32 + tile // 4 * 8 + x, frame // 4 * 32 + tile % 4 * 8 + y
-                        data.append(pixels[sx, sy] << 4 | pixels[sx + 1, sy])
-        yield f'source/world/sheets/{path.stem}.bin', bytes(data)
+                        data.append(pixels[sx, sy])
+        yield f'source/world/sheets/{path.stem}.atlas', atlas_from_indices(data, 256, 16)

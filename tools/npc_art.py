@@ -5,13 +5,13 @@ import re
 from pathlib import Path
 
 
-MANIFEST = 'npc_art/manifest.json'
+MANIFEST = 'actors/manifest.json'
 FRAME_SIZE = 32
 SHEET_SIZE = 128
 FRAME_COUNT = 16
 ROW_FIELDS = {
     'id', 'hex_id', 'name', 'file', 'layout', 'source_actor', 'source_graphic_id',
-    'source_actor_sha256', 'output_sha256', 'source_actor_untouched', 'palette',
+    'output_sha256', 'palette',
 }
 
 
@@ -73,11 +73,8 @@ def read_manifest(source):
         graphic_id = row['source_graphic_id']
         if type(graphic_id) is not int or not 1 <= graphic_id <= 255 or int(Path(source_actor).stem, 16) != graphic_id:
             raise ValueError(f'{location}/source_graphic_id: does not match the source actor')
-        for field in ('source_actor_sha256', 'output_sha256'):
-            if not isinstance(row[field], str) or not re.fullmatch(r'[0-9a-f]{64}', row[field]):
-                raise ValueError(f'{location}/{field}: expected a SHA256 digest')
-        if row['source_actor_untouched'] is not True:
-            raise ValueError(f'{location}/source_actor_untouched: must be true')
+        if not isinstance(row['output_sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', row['output_sha256']):
+            raise ValueError(f'{location}/output_sha256: expected a SHA256 digest')
         palette = row['palette']
         if not isinstance(palette, dict) or not palette:
             raise ValueError(f'{location}/palette: expected named source indices')
@@ -86,7 +83,7 @@ def read_manifest(source):
                 raise ValueError(f'{location}/palette/{key}: expected a source index in 1..15')
             _colour(value, f'{location}/palette/{key}')
         _inside(source, source_actor, f'{location}/source_actor')
-        _inside(source / 'npc_art', row['file'], f'{location}/file')
+        _inside(source / 'actors', row['file'], f'{location}/file')
     return manifest
 
 
@@ -94,11 +91,9 @@ def _validated_sheet(source, row, location):
     from PIL import Image
 
     source_path = _inside(source, row['source_actor'], f'{location}/source_actor')
-    output_path = _inside(source / 'npc_art', row['file'], f'{location}/file')
+    output_path = _inside(source / 'actors', row['file'], f'{location}/file')
     if not source_path.is_file() or not output_path.is_file():
         raise ValueError(f'{location}: missing source actor or authored output')
-    if _digest(source_path) != row['source_actor_sha256']:
-        raise ValueError(f'{location}/source_actor_sha256: source actor changed')
     if _digest(output_path) != row['output_sha256']:
         raise ValueError(f'{location}/output_sha256: authored output changed')
     with Image.open(source_path) as loaded:

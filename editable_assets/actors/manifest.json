@@ -9,9 +9,7 @@
       "layout": "standard",
       "source_actor": "actors/1B.png",
       "source_graphic_id": 27,
-      "source_actor_sha256": "658a1757e1c3973d8a8c3cff52caf26d7a9a00ce0f640df90794665684a80eea",
       "output_sha256": "bcc859e031a91ce34808205e9dfedd59be52dff919dd0690c9d02af68b45080a",
-      "source_actor_untouched": true,
       "palette": {
         "1": "#000000",
         "2": "#FFDBB6",
@@ -37,9 +35,7 @@
       "layout": "standard",
       "source_actor": "actors/1B.png",
       "source_graphic_id": 27,
-      "source_actor_sha256": "658a1757e1c3973d8a8c3cff52caf26d7a9a00ce0f640df90794665684a80eea",
       "output_sha256": "8ac031b58c986250b18c978e79f6717756a230172832b94f9f4f0d295430a74a",
-      "source_actor_untouched": true,
       "palette": {
         "1": "#000000",
         "2": "#FFDBB6",
@@ -65,9 +61,7 @@
       "layout": "standard",
       "source_actor": "actors/17.png",
       "source_graphic_id": 23,
-      "source_actor_sha256": "532ba9c471b41f9cb394cbaf0c17192527a2a2e9fb06fdca146219e588d06bc8",
       "output_sha256": "467e3cfe80098ebe5aeee646021676273d5b27beadba5de121d69e1ae95d7d14",
-      "source_actor_untouched": true,
       "palette": {
         "1": "#000000",
         "2": "#FFDBB6",

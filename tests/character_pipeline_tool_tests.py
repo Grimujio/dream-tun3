@@ -219,7 +219,7 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(set(descriptor['frames']), {str(frame) for frame in range(16)})
             self.assertEqual(len(products[descriptor['pixels']]), 16 * 32 * 32 * 4)
         collision = dict(products)
-        collision['source/world/sheets/33.bin'] = bytes(16 * 16 * 32)
+        collision['source/world/sheets/33.atlas'] = bytes(16 + 16 * 16 * 64)
         with self.assertRaisesRegex(ValueError, 'both a legacy actor sheet and authored art'):
             normalize_npcs(collision)
 
