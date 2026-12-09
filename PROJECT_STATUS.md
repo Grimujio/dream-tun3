@@ -1,7 +1,7 @@
 # 当前状态
 
-- **状态**：`[DONE]` `MD-14` 消除 VDP 16-bit 属性字、4bpp Nibble 解包、显存魔数 Tile ID 与无版本头 `.bin` 产物。
-- **验收结果**：场景统一为 `TTSC` 版本化容器，UI/战斗图集为 `.atlas` `indexed8`；`vdp_bitflags`、`vdp_4bpp_nibble`、`vram_magic_tiles`、`bin_asset_load` 基线均为 `0`。
-- **验证范围**：`python tools/check_md_remnants.py`、`python tools/resource_build.py validate`、MinGW 全量构建、全量 CTest 26/26、`python tools/check_format.py --base HEAD` 均通过。
-- **后续**：进入 `MD-15`。
+- **状态**：`[DONE]` `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲。
+- **验收结果**：字库与全部文本 token 使用标准 Unicode 码点；`WorldDialogue` 动态码点/ink 缓冲按最后三行滚动；`unicode_0x10000_offset` 基线为 `0`。
+- **验证范围**：`check_md_remnants.py`、`resource_build.py validate`、MinGW 全量构建、全量 CTest 26/26、`check_format.py` 均通过。
+- **后续**：进入 `MD-16`。
 - **阻断项**：无。

@@ -296,7 +296,7 @@
   - `python tools/check_format.py --base HEAD`
   - **验收结果**：场景统一为 `TTSC` 版本化容器（8×8 `TileCell` + 连续 8-bit 像素 + 32-bit 调色板），UI/战斗图集为 `.atlas` `indexed8`；运行时不再解包 4bpp、不再解析 VDP 属性位；`vdp_bitflags`、`vdp_4bpp_nibble`、`vram_magic_tiles`、`bin_asset_load` 基线均为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `274853d`。
 
-### - [ ] `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲
+### - [x] `MD-15` 文本与字库去 `0x10000` 伪 Unicode 偏移与定长 48 格对话缓冲
 - **目标**：全链路统一使用标准 Unicode 码点 / UTF-8 字符串，移除 `0x10000` 码点偏移与 `WorldDialogue` 的定长 `std::array<int, 48>` 与 `Json profile`。
 - **具体执行步骤**：
   1. 更新 `tools/unicode_font.py` 与 `src/content/text.cpp`：字库键直接使用标准 Unicode 码点（`uint32_t`），移除 `0x10000` 偏移（涉及 7 个 C++ 文件共 10 处）。
@@ -308,6 +308,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：字库键、文本 token、UI/战斗图块统一为标准 Unicode 码点；`WorldDialogue` 改为动态 `std::vector<uint32_t>` 码点与动态 ink，按最后三行滚动显示，移除 48 格定长数组与 origin 逻辑；`unicode_0x10000_offset` 基线锁为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `d720176`。
 
 ### - [ ] `MD-16` 音频语义接口抽象与全仓 `Original*` 历史命名清零
 - **目标**：消除十六进制音效命令码（`0x5e..0x9f`），在音频层增加通用 WAV/PCM 音轨支持（不再强绑定 YM2612 寄存器流），并统一清理全仓 49 处 `Original*` 类型名与 13 个 `original_*` 资产文件名。
