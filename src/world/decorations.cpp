@@ -96,8 +96,9 @@ void SceneSequence::restore(const Json& state) {
         throw std::runtime_error("Invalid pending sequence update");
     *this = candidate;
 }
-Decorations::Decorations(const Content& content)
-    : definitions(ResourceBundle(content).json("decorations.json")), content(content) {
+Decorations::Decorations(const Content& content) : content(content) {
+    const ResourceBundle resources(content);
+    const auto& definitions = resources.json("decorations.json");
     if(definitions.at("schema") != 4) throw std::runtime_error("Unsupported scenery schema");
     sprites.emplace(*content.characterResources(), definitions.at("sprites").get<std::string>());
     const auto& effectFrames = definitions.at("effect_frames");
@@ -125,45 +126,52 @@ Decorations::Decorations(const Content& content)
         if(grouped) {
             bank.group = unsigned(json_checks::bounded(row.at("map_group"), 255));
             if(!groups.insert(*bank.group).second) throw std::runtime_error("Scenery map group belongs to two banks");
+            groupBanks.emplace(*bank.group, banks.size());
         } else {
             if(!row.at("maps").is_array() || row.at("maps").empty()) throw std::runtime_error("Invalid scenery bank");
             for(const auto& map : row.at("maps")) {
                 bank.maps.push_back(unsigned(json_checks::bounded(map, 65535)));
                 if(!maps.insert(bank.maps.back()).second) throw std::runtime_error("Scenery map belongs to two banks");
+                mapBanks.emplace(bank.maps.back(), banks.size());
             }
         }
         banks.push_back(std::move(bank));
     }
     const auto& objects = definitions.at("objects");
     if(!objects.is_array()) throw std::runtime_error("Invalid scene objects");
-    std::set<std::string> names;
     for(const auto& row : objects) {
         json_checks::fields(row, { "name", "map", "x", "y", "frame" });
-        const auto name = row.at("name").get<std::string>();
-        if(name.empty() || name.size() > 100 || !names.insert(name).second)
+        DecorationObject object;
+        object.name = row.at("name").get<std::string>();
+        if(object.name.empty() || object.name.size() > 100 || !objectNames.insert(object.name).second)
             throw std::runtime_error("Invalid or duplicate scene object name");
-        for(const auto* field : { "map", "x", "y", "frame" }) json_checks::bounded(row.at(field), 65535);
-        parts(row.at("map"), row.at("frame"));
+        object.map = unsigned(json_checks::bounded(row.at("map"), 65535));
+        object.x = unsigned(json_checks::bounded(row.at("x"), 65535));
+        object.y = unsigned(json_checks::bounded(row.at("y"), 65535));
+        object.frame = unsigned(json_checks::bounded(row.at("frame"), 65535));
+        parts(object.map, object.frame);
+        this->objects.push_back(std::move(object));
+    }
+    const auto& commands = definitions.at("screen_commands");
+    if(!commands.is_array()) throw std::runtime_error("Invalid scenery screen commands");
+    for(const auto& row : commands) {
+        if(!row.is_array() || row.size() != 3) throw std::runtime_error("Invalid scenery screen command");
+        screenCommandRows.push_back({ row.at(0).get<int>(), row.at(1).get<int>(), row.at(2).get<int>() });
     }
 }
 std::vector<std::array<int, 3>> Decorations::commands(unsigned map, uint16_t cameraX, uint16_t cameraY,
                                                               const std::set<std::string>& visible) const {
     std::vector<std::array<int, 3>> result;
-    for(const auto& row : definitions.at("objects")) {
-        if(!visible.count(row.at("name").get<std::string>()) || row.at("map") != map) continue;
-        const int x = int(row.at("x").get<unsigned>()) - int(cameraX),
-                  y = int(row.at("y").get<unsigned>()) - int(cameraY);
+    for(const auto& row : objects) {
+        if(!visible.count(row.name) || row.map != map) continue;
+        const int x = int(row.x) - int(cameraX), y = int(row.y) - int(cameraY);
         if(x < -64 || y < -64 || x > 320 || y > 240) continue;
-        result.push_back({ x, y, int(row.at("frame").get<unsigned>()) });
+        result.push_back({ x, y, int(row.frame) });
     }
     return result;
 }
-const Json& Decorations::object(const std::string& name) const {
-    const auto& objects = definitions.at("objects");
-    const auto found =
-        std::find_if(objects.begin(), objects.end(), [&](const Json& row) { return row.at("name") == name; });
-    if(found == objects.end()) throw std::runtime_error("Unknown scene object: " + name);
-    return *found;
+void Decorations::requireObject(const std::string& name) const {
+    if(!objectNames.count(name)) throw std::runtime_error("Unknown scene object: " + name);
 }
 void Decorations::requireFrames(unsigned map, unsigned first, unsigned last) const {
     for(unsigned frame = first; frame <= last; ++frame) parts(map, frame);
@@ -172,25 +180,28 @@ void Decorations::requireFrames(unsigned map, const EffectFrames& frames) const 
     requireFrames(map, frames.first, frames.first + frames.count - 1);
 }
 const std::vector<SpritePart>& Decorations::parts(unsigned map, unsigned frame) const {
-    for(const auto& bank : banks) {
-        const bool here = bank.group ? *bank.group == content.mapRegion(uint16_t(map))
-                                     : std::find(bank.maps.begin(), bank.maps.end(), map) != bank.maps.end();
-        if(!here) continue;
-        if(std::find(bank.frames.begin(), bank.frames.end(), frame) == bank.frames.end()) break;
-        return sprites->frame(bank.name + "/" + std::to_string(frame)).parts;
-    }
+    size_t bankIndex = banks.size();
+    if(const auto direct = mapBanks.find(map); direct != mapBanks.end())
+        bankIndex = direct->second;
+    else if(const auto grouped = groupBanks.find(content.mapRegion(uint16_t(map))); grouped != groupBanks.end())
+        bankIndex = grouped->second;
+    if(bankIndex == banks.size()) throw std::runtime_error("Scenery sprite has no image on this map");
+    const auto& bank = banks[bankIndex];
+    if(std::find(bank.frames.begin(), bank.frames.end(), frame) == bank.frames.end())
+        throw std::runtime_error("Scenery sprite image is absent from its map bank");
+    return sprites->frame(bank.name + "/" + std::to_string(frame)).parts;
     throw std::runtime_error("Scenery sprite has no image on this map");
 }
 std::vector<std::array<int, 3>> Decorations::screenCommands(uint16_t frame, bool enabled) const {
     std::vector<std::array<int, 3>> result;
     if(!enabled) return result;
     unsigned phase = (frame & 31) >> 3;
-    for(const auto& row : definitions.at("screen_commands")) {
-        const unsigned base = row.at(2).get<unsigned>();
+    for(const auto& row : screenCommandRows) {
+        const unsigned base = unsigned(row[2]);
         if(base < screenOverlay.first || base >= screenOverlay.first + screenOverlay.count)
             throw std::runtime_error("Scenery screen command frame is outside the overlay range");
         const unsigned identity = screenOverlay.first + (base - screenOverlay.first + phase) % screenOverlay.count;
-        result.push_back({ row.at(0).get<int>(), row.at(1).get<int>(), int(identity) });
+        result.push_back({ row[0], row[1], int(identity) });
     }
     return result;
 }

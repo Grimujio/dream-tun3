@@ -2,8 +2,12 @@
 #include "tt/core/content.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <array>
+#include <map>
 #include <optional>
 #include <set>
+#include <string>
+#include <unordered_set>
+#include <vector>
 namespace tt {
 struct SceneSequence {
     bool enabled=false;
@@ -33,10 +37,9 @@ public:
     struct EffectFrames {
         unsigned first = 0, count = 0;
     };
-    Json definitions;
     explicit Decorations(const Content& content);
     std::vector<std::array<int,3>> commands(unsigned map,uint16_t cameraX,uint16_t cameraY,const std::set<std::string>& visible) const;
-    const Json& object(const std::string& name) const;
+    void requireObject(const std::string& name) const;
     std::vector<std::array<int,3>> screenCommands(uint16_t frame,bool enabled) const;
     void requireFrames(unsigned map,unsigned first,unsigned last) const;
     void requireFrames(unsigned map, const EffectFrames& frames) const;
@@ -47,10 +50,19 @@ public:
     // Image parts of a scenery frame on a map, in publication order: the last part draws first.
     const std::vector<SpritePart>& parts(unsigned map,unsigned frame) const;
 private:
+    struct DecorationObject {
+        std::string name;
+        unsigned map = 0, x = 0, y = 0, frame = 0;
+    };
     const Content& content;
     std::optional<SpriteBank> sprites;
     struct Bank { std::string name; std::vector<unsigned> maps; std::optional<unsigned> group; std::vector<unsigned> frames; };
     std::vector<Bank> banks;
+    std::map<unsigned, size_t> mapBanks;
+    std::map<unsigned, size_t> groupBanks;
+    std::vector<DecorationObject> objects;
+    std::unordered_set<std::string> objectNames;
+    std::vector<std::array<int, 3>> screenCommandRows;
     EffectFrames screenOverlay{}, sequence{}, falling{};
 };
 }

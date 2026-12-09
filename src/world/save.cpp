@@ -203,7 +203,7 @@ void WorldSession::restoreField(const Json& value) {
         if(!visible.is_array()) throw std::runtime_error("Invalid saved scene objects");
         for(const auto& row : visible) {
             const auto name = row.get<std::string>();
-            decorations.object(name);
+            decorations.requireObject(name);
             if(buildings.catalog().replacesSceneObject(name)) continue;
             if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate saved scene object");
         }

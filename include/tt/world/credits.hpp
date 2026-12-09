@@ -24,7 +24,10 @@ public:
     static uint32_t approach(uint32_t color, uint32_t target);
 
 private:
-    Json definitions;
+    std::array<std::string, 7> cards;
+    std::string background, endingImage;
+    std::array<uint32_t, 32> definedPalette{};
+    std::array<uint32_t, 16> definedEndingPalette{};
     std::optional<SpriteBank> sprites;
     unsigned age=0,steps=0;
 };

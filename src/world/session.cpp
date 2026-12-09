@@ -10,8 +10,8 @@ namespace tt {
 WorldSession::WorldSession(const Content& c)
     : content(c), economy(c.economy()), story(*c.storyCatalog()), worldMaps(*c.worldMapCatalog()), resources(c),
       rules(c.combatCatalog()), roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()),
-      combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), credits(c), view(c),
-      interactions(*this, *this, *this, *this), battleInput(combat), interfaceView(c), campaign(story) {
+      combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), narration(c), credits(c),
+      view(c), interactions(*this, *this, *this, *this), battleInput(combat), interfaceView(c), campaign(story) {
     frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
     choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
@@ -104,7 +104,7 @@ void WorldSession::newGame() {
     gold = start.gold;
     visibleSceneObjects.clear();
     for(const auto& name : start.visibleObjects) {
-        decorations.object(name);
+        decorations.requireObject(name);
         if(buildings.catalog().replacesSceneObject(name)) continue;
         if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate initial scene object");
     }

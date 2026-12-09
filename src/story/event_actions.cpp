@@ -112,7 +112,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::SceneObject: {
         if(buildings.catalog().replacesSceneObject(ins.object))
             throw std::runtime_error("Scene object is managed by a building: " + ins.object);
-        decorations.object(ins.object);
+        decorations.requireObject(ins.object);
         if(ins.visible)
             visibleSceneObjects.insert(ins.object);
         else
