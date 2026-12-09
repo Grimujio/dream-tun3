@@ -73,10 +73,11 @@
   - **验收**：完整 CTest 57/57、`tunshi_route --require-ending` 五周目路线、资源校验与增量格式检查全部通过；该路线从阶段化 `ending_card` 节点进入，不声称自然走完整主线。
   - **改动白名单**：`tests/*`、`src/app/route.cpp`（如需）、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`。
 
-- [ ] `NG-10` 多周目继承覆盖全部武将
+- [x] `NG-10` 多周目继承覆盖全部武将（2026-12-09 验收通过）
   - **问题**：进入下一周目时编队被硬重置为开局成员（编译产物 `events.start.members` = `[1]` 刘备），上一周目排好的队伍与前/后排标记全部丢失，孔明、赵云、黄忠、马超、姜维、魏延必须重走剧情招募才能重新上场；角色档案（等级/经验/永久属性/装备/战法）虽然整份继承，"带着上一周目的队伍进入下一周目"的体验仍然缺失。
   - **方案**：`WorldSession::startNextCycle()` 不再把编队重置为开局成员，改为沿用继承来的编队顺序与前/后排标记，空位按角色表顺序补齐其余武将（编制容量 9 = 可出战武将 9 名）；档案仍按一周目通关时的状态继承，只重置 HP/MP 与恢复队列，不按角色定义重建。剧情自身的 `recruit_character` / `assemble_formation` 节拍照常生效。
   - **依赖**：NG-06 的继承与重置语义；`events.party_roles.size()` = 9 与可出战武将数量一致。
+  - **实施**：删除 `startNextCycle()` 里 `events.start.members` 的编队重置与 `rear` 清空分支，改为"继承来的编队顺序 + 空位按角色表顺序补齐其余武将"，并保留仍在队中的前/后排标记；`src/app/route.cpp` 与 `tests/event_domain_tests.cpp` 的断言由"编队等于开局成员"改为"编队等于全部可出战武将且档案逐字段等于一周目通关值"。
   - **验收**：进入第 2 周目后编队包含全部 9 名武将，排位与前/后排标记与上一周目结束一致；上一周目练到的等级/经验/装备原样继承；`event_domain` 与五周目路线通过。
   - **改动白名单**：`src/world/session.cpp`、`src/app/route.cpp`、`tests/event_domain_tests.cpp`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`。
 
