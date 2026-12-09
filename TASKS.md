@@ -136,7 +136,8 @@
 
 ## Batch 2：运行期彻底去 JSON 与热点模块拆解
 
-### - [ ] `REF-04` `WorldSession` 剩余地图/NPC/触发器 JSON 迁入 `Content` 预解码目录
+### - [x] `REF-04` `WorldSession` 剩余地图/NPC/触发器 JSON 迁入 `Content` 预解码目录
+- **完成摘要**：新增 `WorldMapCatalog`，在 `Content::worldMapCatalog()` 惰性初始化中一次性解码校验 `npc_scenes.json`、`map_progress.json` 与 `map_triggers.json`；条件解析复用 `StoryCatalog` 暴露的 `decodeCondition`；`sceneTriggers`/`applyMapProgress` 改为消费强类型目录，`loadNpcs`/`planNpcLayout`/`updateNpcRoaming` 与 `WorldSession` 构造函数删除 `npcScenes`、`mapProgress`、`mapTriggerDefinitions` 三份原始 JSON。
 - **目标**：彻底移除 `WorldSession` 直接持有的三份原始 JSON（`npcScenes`、`mapProgress`、`mapTriggerDefinitions`），统一在 `Content` 载入期预解码为只读强类型结构，让野外地图加载、NPC 生成、地形进度刷新与触发器构建全部零 `Json` 访问。
 - **前置核对**：
   - 用 `codegraph_explore` 检查 `npcScenes`、`mapProgress`、`mapTriggerDefinitions`、`applyMapProgress`、`sceneTriggers`、`loadNpcs`、`planNpcLayout` 的全部定义与调用点。
