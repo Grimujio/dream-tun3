@@ -114,6 +114,16 @@ def encode_tile_words(value, key=None):
     return value
 
 
+def encode_battle_clip_ends(value):
+    """Publish a clip's end code as a semantic flag instead of the ROM number."""
+    if isinstance(value,dict):
+        if 'frames' in value and isinstance(value['frames'],list) and value['frames'] and 'terminal' in value:
+            value['clear_on_stop']=value.pop('terminal')==251
+        for child in value.values():encode_battle_clip_ends(child)
+    elif isinstance(value,list):
+        for child in value:encode_battle_clip_ends(child)
+
+
 def document_declarations(source):
     from unicode_font import register
     from glyph_text import compile_interface_text, compile_narration
@@ -135,7 +145,7 @@ def document_declarations(source):
             doc['schema']=2;doc=encode_tile_words(doc)
         elif name=='narration.json':compile_narration(doc,glyphs)
         if name=='battle_art.json':
-            from battle_art import COLOR_FIELDS
+            from battle_art import CODE_FRAMES, COLOR_FIELDS
             from palette import pack_fields
             pack_fields(doc,COLOR_FIELDS,name)
             doc=encode_tile_words(doc)
@@ -150,6 +160,10 @@ def document_declarations(source):
             for effect in doc['skill_effects'].values():
                 for row in effect.get('panel_fonts',[]):row[0]=character(row[0],name+'/panel_fonts')
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
+            encode_battle_clip_ends(doc)
+            for effect in doc['skill_effects'].values():
+                frames=CODE_FRAMES.get(effect['family'])
+                if frames:effect['code_frames']=list(frames)
             doc['schema']=6
         elif name=='field.json':
             validate_field(doc, catalog)

@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startSummonEffect(const CombatSetup& setup, con
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -367,7 +367,7 @@ void BattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup) {
             advanceBattleAnimation(clip, p.index, p.ticks, p.frame, p.stopped);
             if(p.stopped) {
                 p.active = false;
-                if(clip.terminal == 251) p.frame = 0;
+                if(clip.clearOnStop) p.frame = 0;
             }
         }
         effectSpritesRunning = any;
@@ -415,7 +415,7 @@ void BattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup) {
         auto& p = particles[0];
         p.x = int(setup.x[effectCaster]) + view.offsetX[effectCaster] + view.recoil[effectCaster] + b[2] / 2;
         p.y = 0;
-        p.depth = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + ((b[3] + 2) & 255);
+        p.depth = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + (b[3] + 2);
         const auto& first = prelude.dropAnimation.frames.at(0);
         p.frame = first.frame;
         p.ticks = first.ticks;
@@ -437,7 +437,7 @@ void BattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup) {
         auto b = view.bounds(setup, effectCaster);
         int x = int(setup.x[effectCaster]) + view.offsetX[effectCaster] + view.recoil[effectCaster] + b[2] / 2,
             y = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + b[3] / 2,
-            z = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + ((b[3] + 2) & 255);
+            z = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + (b[3] + 2);
         const auto& first = prelude.moteAnimation.frames.at(0);
         for(unsigned i = 0; i < 7; ++i) {
             const auto& place = prelude.placements.at(i);

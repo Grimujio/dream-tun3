@@ -325,7 +325,7 @@ void BattleView::EffectInstance::advanceParticles() {
         if(blinkFrom >= 0 && particle.index >= unsigned(blinkFrom)) particle.blink = true;
         if(particle.stopped) {
             particle.active = false;
-            if(clip.terminal == 251) particle.frame = 0;
+            if(clip.clearOnStop) particle.frame = 0;
         }
     }
     if(!active) effectSpritesRunning = false;

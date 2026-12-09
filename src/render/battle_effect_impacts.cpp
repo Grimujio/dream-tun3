@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -32,7 +32,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
                 auto& p = particles[used++];
                 p.x = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2;
                 p.y = int(setup.y[slot]) + view.offsetY[slot] + b[3] / 2;
-                p.depth = int(setup.y[slot]) + view.offsetY[slot] + ((b[3] + 2) & 255);
+                p.depth = int(setup.y[slot]) + view.offsetY[slot] + (b[3] + 2);
                 if(effect.delayedSoundLimit >= 0) {
                     const auto& place = effect.placements.at(copy);
                     p.x += place.at(0);
@@ -86,7 +86,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
         for(auto slot : selected) {
             auto b = view.bounds(setup, slot);
             int px = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2,
-                depth = int(setup.y[slot]) + view.offsetY[slot] + ((b[3] + 2) & 255);
+                depth = int(setup.y[slot]) + view.offsetY[slot] + (b[3] + 2);
             for(const auto& place : effect.placements) {
                 auto& p = particles.at(used++);
                 if(falling) {
@@ -114,7 +114,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
         for(auto slot : selected) {
             auto b = view.bounds(setup, slot);
             int px = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2;
-            int py = int(setup.y[slot]) + view.offsetY[slot], depth = py + ((b[3] + 2) & 255);
+            int py = int(setup.y[slot]) + view.offsetY[slot], depth = py + (b[3] + 2);
             if(burst)
                 for(const auto& place : effect.placements) {
                     auto& p = particles.at(used++);
@@ -140,7 +140,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
             auto b = view.bounds(setup, slot);
             auto& p = particles[i];
             p.x = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2;
-            p.y = p.depth = int(setup.y[slot]) + view.offsetY[slot] + ((b[3] + 2) & 255);
+            p.y = p.depth = int(setup.y[slot]) + view.offsetY[slot] + (b[3] + 2);
         }
         skillStage = SkillStage::ImpactDarken;
         paletteFade.begin(17, effect.blackBackground, 5, 2);

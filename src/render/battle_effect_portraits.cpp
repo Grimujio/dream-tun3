@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startPortraitsEffect(const CombatSetup& setup, 
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;

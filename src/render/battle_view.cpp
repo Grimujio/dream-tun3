@@ -167,7 +167,7 @@ void BattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){
     effect.library=hitLibraries.count(kind)?hitLibraries.at(kind):effectSpritesLibrary;
     effect.x = box[0] + offsetX[slot] + byteSigned(unsigned(box[2] / 2 - entry.x));
     effect.y = box[1] + offsetY[slot] + byteSigned(unsigned(box[3] / 2 - entry.y));
-    effect.depth=box[1]+offsetY[slot]+((box[3]+1)&255);
+    effect.depth = box[1] + offsetY[slot] + (box[3] + 1);
     const auto& frames = entry.animation.frames;
     effect.frame = frames.at(0).frame;
     effect.ticks = frames.at(0).ticks;
@@ -561,7 +561,7 @@ void BattleView::beginTraitAttack(const CombatSetup& setup,unsigned actor,bool b
         vfx.kind=TransientVfxSpec::Kind::ChargeRing;
         vfx.x=box[0]+offsetX[actor]+box[2]/2;
         vfx.y=box[1]+offsetY[actor]+box[3]/2;
-        vfx.depth=box[1]+((box[3]+1)&255);
+        vfx.depth = box[1] + (box[3] + 1);
         vfx.delay=0;
         vfx.duration=pause;
         vfx.colorPrimary = cr.color;
@@ -583,7 +583,7 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,un
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::PierceBeam;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
-                vfx.depth=box[1]+((box[3]+1)&255);
+                vfx.depth = box[1] + (box[3] + 1);
                 vfx.delay = ob.delayFrames;
                 vfx.duration = ob.durationFrames;
                 vfx.colorPrimary = pal.at(0);
@@ -616,7 +616,7 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,un
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::ImpactTint;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
-                vfx.depth=box[1]+((box[3]+1)&255);
+                vfx.depth = box[1] + (box[3] + 1);
                 vfx.delay = ob.delayFrames;
                 vfx.duration = ob.durationFrames;
                 vfx.colorPrimary=elemColor;
@@ -655,7 +655,7 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,un
         vfx.kind=TransientVfxSpec::Kind::SparkBurst;
         vfx.x=box[0]+box[2]/2;
         vfx.y=box[1]+box[3]/2;
-        vfx.depth=box[1]+((box[3]+1)&255);
+        vfx.depth = box[1] + (box[3] + 1);
         vfx.delay = sb.delayFrames;
         vfx.duration = sb.durationFrames;
         vfx.colorPrimary = pal.at(0);
@@ -682,7 +682,7 @@ void BattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
                 TransientVfxSpec vfx;
                 vfx.kind=TransientVfxSpec::Kind::StarSpark;
                 vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
-                vfx.depth=box[1]+((box[3]+1)&255);
+                vfx.depth = box[1] + (box[3] + 1);
                 vfx.delay = ob.delayFrames;
                 vfx.duration = ob.durationFrames;
                 vfx.colorPrimary = pal.at(0);
@@ -703,7 +703,7 @@ void BattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
             TransientVfxSpec vfx;
             vfx.kind=TransientVfxSpec::Kind::SwordQi;
             vfx.x=box[0]+box[2]/2;vfx.y=box[1]+box[3]/2;
-            vfx.depth=box[1]+((box[3]+1)&255);
+            vfx.depth = box[1] + (box[3] + 1);
             vfx.delay=9;
             vfx.duration=7;
             vfx.colorPrimary = 0xffff92;

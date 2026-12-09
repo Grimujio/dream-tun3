@@ -22,7 +22,8 @@ struct BattleClip {
     std::vector<BattleClipFrame> frames;
     std::vector<unsigned> signals;
     bool loop = false;
-    unsigned terminal = 255;
+    // Clear the particle image once the clip stops instead of holding its last frame.
+    bool clearOnStop = false;
     int blinkFrom = -1;
 };
 struct BattleGlyph {
@@ -162,6 +163,8 @@ struct BattleEffectDef {
     std::vector<uint32_t> blackBackground, brightColors, flashColors, pinkColors, pulseColors, revealColors,
         whiteColors;
     std::vector<int> columnWave, hiddenEnemies, lineScroll, motionY, orbitFrames, rowDeltas, rowPattern;
+    // Sprite frames the playback selects by family rather than from a table.
+    std::vector<unsigned> codeFrames;
     std::vector<std::vector<int>> placements, impacts, motion, motionXY, panelFonts, debris, resetOffsets, slashes,
         snowflakes, targets;
     std::vector<BattleTrajectory> trajectories;

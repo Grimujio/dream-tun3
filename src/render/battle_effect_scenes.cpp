@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startScenesEffect(const CombatSetup& setup, con
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -58,7 +58,7 @@ bool BattleView::EffectInstance::stepScenesEffect(const CombatSetup& setup, uint
             p.x = place.at(0);
             p.y = 0;
             p.depth = p.originY = place.at(1);
-            p.frame = 478;
+            p.frame = effect.codeFrames.at(0);
             p.delay = 1 + i * 6;
             p.hidden = true;
         }

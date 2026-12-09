@@ -91,6 +91,10 @@ BASELINES = {
     # CLN-04: world/UI/scene runtime reads decoded state; Json only survives
     # inside the save and observation codecs listed by RUNTIME_JSON_CODEC_FILES.
     'runtime_world_ui_json': 0,
+    # CLN-05: authored coordinates already live in the viewport, and battle
+    # rendering no longer truncates coordinates or timers to eight bits.
+    'tools_window_origin': 0,
+    'battle_render_8bit_mask': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
@@ -181,6 +185,10 @@ SCOPED_SOURCE_METRICS = {
         r'\b0xff00u?\b',
         ('src/ui/menu.cpp', 'src/render/interface_menu_view.cpp', 'src/inventory/inventory.cpp'),
     ),
+    'battle_render_8bit_mask': (
+        r'&\s*255\b',
+        ('src/render/battle_', 'include/tt/render/battle_', 'src/render/interface_battle'),
+    ),
 }
 
 SOURCE_PATTERNS = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
@@ -251,6 +259,7 @@ DIALOGUE_TOOL_MARKERS = ('end_event', 'speaker_id', 'header_byte')
 TOOL_SOURCE_PATTERNS = {
     'tools_rom_map_division': re.compile(r'\bmap_?id\s*//\s*256\b', re.IGNORECASE),
     'tool_one_off_gate_migration': re.compile(r'map-2868|-gate-door'),
+    'tools_window_origin': re.compile(r'WINDOW_ORIGIN\s*=\s*128'),
 }
 
 

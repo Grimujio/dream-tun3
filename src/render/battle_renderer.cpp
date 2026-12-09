@@ -58,7 +58,14 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
         uint32_t outRgb=backdropRgb;
         if(y<144&&windowOpen){
             int horizontal=layer&&layer->backgroundScroll.active()&&!(y==0&&layer->targetShake.active())?int(layer->backgroundScroll.values()[y]):shake[0];
-            unsigned bx=unsigned(int(x)-horizontal)&511,by=unsigned(int(y)+shake[1]+(layer&&layer->columnScrollActive?layer->backgroundColumns[x/16]:0))&255;if(layer&&layer->backgroundRepeat)bx&=255;
+            // The compiled backgrounds are one 256-pixel plane; the unwrapped viewport
+            // spans its mirrored 512-pixel window and vertical scroll stays inside the plane.
+            constexpr unsigned backgroundSpan = 256;
+            unsigned bx = unsigned(int(x) - horizontal) % (backgroundSpan * 2),
+                     by = unsigned(int(y) + shake[1] +
+                                   (layer && layer->columnScrollActive ? layer->backgroundColumns[x / 16] : 0)) %
+                          backgroundSpan;
+            if(layer && layer->backgroundRepeat) bx %= backgroundSpan;
             bool over=false;
             if(bx<256&&by<144&&layerPixel(bgBank,*bgParts,bx,by,over)){
                 outRgb=layerColor;
@@ -67,7 +74,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
             if(layer&&layer->fg.active()){
                 const auto& fg=layer->fg;
                 unsigned ax=unsigned(int(x)-layer->foregroundScroll.values()[y]-layer->foregroundWipe[y])&511;
-                unsigned ay=unsigned(int(y)+layer->foregroundVertical)&255;
+                unsigned ay = unsigned(int(y) + layer->foregroundVertical) % backgroundSpan;
                 if(fg.mode==EffectInstance::ForegroundLayer::Mode::Image){
                     bool shown=false;
                     if(fgRightParts&&ax>=256&&ay<144)shown=layerPixel(*foregroundBank,*fgRightParts,ax&7,ay&7,over);
@@ -197,7 +204,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
         const int center=int(setup.x[slot])+box[2]/2;
         const int startX=center-int(slotIcons.size()-1)*9;
         const int iconY=int(setup.y[slot])-16;
-        const int iconDepth=int(setup.y[slot])+((box[3]+1)&255);
+        const int iconDepth = int(setup.y[slot]) + (box[3] + 1);
         for(size_t idx=0;idx<slotIcons.size();++idx){
             const auto& entry=slotIcons[idx];
             if(entry.key.empty())
@@ -260,7 +267,10 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                         const int rx=rect[0],ry=rect[1],rw=rect[2],rh=rect[3];
                         if(int(x)>=rx&&int(x)<rx+rw&&int(y)>=ry&&int(y)<ry+rh){
                             const auto& epal=weaponRecolor->elementPalettes[weaponElement];
-                            const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
+                            const unsigned lum =
+                                (unsigned(uint8_t(value >> 16)) * 77 + unsigned(uint8_t(value >> 8)) * 150 +
+                                 unsigned(uint8_t(value)) * 29) >>
+                                8;
                             const size_t idx=std::min<size_t>(epal.size()-1,lum*epal.size()/256);
                             uint32_t word = epal.at(idx);
                             if((weaponBreathTicks >> 4) & 1) { word = approachColor(word, opaqueWhite); }
@@ -278,7 +288,9 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                     }
                     if(sprite.silhouette)value=sprite.dying?(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
                     if(sprite.isAfterimage){
-                        const unsigned lum=(((value>>16)&255)*77+((value>>8)&255)*150+(value&255)*29)>>8;
+                        const unsigned lum = (unsigned(uint8_t(value >> 16)) * 77 +
+                                              unsigned(uint8_t(value >> 8)) * 150 + unsigned(uint8_t(value)) * 29) >>
+                                             8;
                         const uint32_t nr=std::min<uint32_t>(255,lum*sprite.afterimageTint[0]/200+40);
                         const uint32_t ng=std::min<uint32_t>(255,lum*sprite.afterimageTint[1]/200+65);
                         const uint32_t nb=std::min<uint32_t>(255,lum*sprite.afterimageTint[2]/200+95);

@@ -19,12 +19,14 @@ BattleClip decodeClip(const Json& source) {
         throw std::runtime_error("Battle clip has no frames: " + source.dump(120));
     for(const auto& row : source.at("frames")) {
         if(!row.is_array() || row.size() != 2) throw std::runtime_error("Invalid battle clip frame");
-        clip.frames.push_back({row.at(0).get<unsigned>(), row.at(1).get<unsigned>()});
+        const auto ticks = row.at(1).get<unsigned>();
+        if(ticks < 1 || ticks > 255) throw std::runtime_error("Invalid battle clip frame duration");
+        clip.frames.push_back({ row.at(0).get<unsigned>(), ticks });
     }
     if(source.contains("signals"))
         for(const auto& value : source.at("signals")) clip.signals.push_back(value.get<unsigned>());
     if(source.contains("loop")) clip.loop = source.at("loop").get<bool>();
-    if(source.contains("terminal")) clip.terminal = source.at("terminal").get<unsigned>();
+    if(source.contains("clear_on_stop")) clip.clearOnStop = source.at("clear_on_stop").get<bool>();
     if(source.contains("blink_from")) clip.blinkFrom = source.at("blink_from").get<int>();
     return clip;
 }
@@ -163,6 +165,8 @@ BattleEffectDef decodeEffect(const Json& source) {
     ints("orbit_frames", effect.orbitFrames);
     ints("row_deltas", effect.rowDeltas);
     ints("row_pattern", effect.rowPattern);
+    if(source.contains("code_frames"))
+        for(const auto& value : source.at("code_frames")) effect.codeFrames.push_back(value.get<unsigned>());
     rows("placements", effect.placements);
     rows("impacts", effect.impacts);
     rows("motion", effect.motion);

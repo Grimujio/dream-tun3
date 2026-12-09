@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startElementEffect(const CombatSetup& setup, co
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -67,7 +67,7 @@ void BattleView::EffectInstance::startElementEffect(const CombatSetup& setup, co
                 p.x = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2 -
                       effectAnchorX * effect.slashes.at(i).at(0);
                 p.y = int(setup.y[slot]) + view.offsetY[slot] + b[3] / 2 + effect.slashes.at(i).at(1);
-                p.depth = int(setup.y[slot]) + view.offsetY[slot] + ((b[3] + 2) & 255);
+                p.depth = int(setup.y[slot]) + view.offsetY[slot] + (b[3] + 2);
                 p.period = 80 + i * 10;
                 p.countdown = 16;
                 p.hidden = true;
@@ -299,7 +299,6 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
             if(!targetShake.active()) targetShake.begin(view.defaultTargetShake);
             sounded = true;
             effectSpritesRunning = true;
-            lastActive = ((19 - i) * 48) & 255;
         }
         if(sounded) view.soundRequests.push_back(effectSound(effect.sound));
         if(!lastActive) skillStage = SkillStage::IceFinish;

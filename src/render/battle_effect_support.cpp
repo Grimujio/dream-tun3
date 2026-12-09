@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startSupportEffect(const CombatSetup& setup, co
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -49,7 +49,7 @@ void BattleView::EffectInstance::startSupportEffect(const CombatSetup& setup, co
         effectAnchorX = x;
         effectAnchorY = middle;
         particles[0].depth = particles[1].depth = particles[2].depth = particles[3].depth =
-            int(setup.y[target]) + view.offsetY[target] + ((box[3] + 2) & 255);
+            int(setup.y[target]) + view.offsetY[target] + (box[3] + 2);
         skillStage = SkillStage::UtilityDarken;
         paletteFade.begin(17, effect.blackBackground, 2, 2);
         return;
@@ -68,7 +68,7 @@ void BattleView::EffectInstance::startSupportEffect(const CombatSetup& setup, co
                 p.recolor = true;
                 p.x = int(setup.x[slot]) + view.offsetX[slot] + view.recoil[slot] + b[2] / 2;
                 p.y = int(setup.y[slot]) + view.offsetY[slot] + b[3];
-                p.depth = int(setup.y[slot]) + view.offsetY[slot] + ((b[3] - 1) & 255);
+                p.depth = int(setup.y[slot]) + view.offsetY[slot] + (b[3] - 1);
             }
         skillStage = SkillStage::GroupFade;
         paletteFade.begin(48, std::vector<uint32_t>(view.partyBasePalette.begin(), view.partyBasePalette.end()), 12, 8);
@@ -77,7 +77,7 @@ void BattleView::EffectInstance::startSupportEffect(const CombatSetup& setup, co
     if(family == Family::Revival) {
         skillStage = SkillStage::ReviveDarken;
         effectAnchorX = x;
-        effectAnchorY = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 2) & 255);
+        effectAnchorY = int(setup.y[target]) + view.offsetY[target] + (box[3] + 2);
         paletteFade.begin(17, effect.blackBackground, 5, 4);
         return;
     }
@@ -174,7 +174,7 @@ bool BattleView::EffectInstance::stepSupportEffect(const CombatSetup& setup, uin
     } else if(skillStage == SkillStage::UtilityOrbit) {
         auto& carrier = particles[1];
         bool up = effect.mode != 0;
-        carrier.countdown = (carrier.countdown - 1) & 255;
+        if(carrier.countdown) --carrier.countdown;
         if(!carrier.countdown) {
             carrier.countdown = 2;
             carrier.y += up ? -1 : 1;

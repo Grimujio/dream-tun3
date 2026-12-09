@@ -17,8 +17,7 @@ void BattleView::resultLoot(const LootLine& reward){
         const unsigned tile=0x41b+(unsigned(glyphs.size())+i/2)*4;
         for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){
             const auto row=(t/2)*8+y;
-            const unsigned bits=((unsigned(left[row])>>4)&255)<<8|
-                ((unsigned(right[row])>>4)&255);
+            const unsigned bits = (unsigned(left[row]) >> 4) << 8 | (unsigned(right[row]) >> 4);
             for(unsigned x = 0; x < 8; ++x) {
                 const unsigned shift = 15 - ((t % 2) * 8 + x);
                 atlas.at((tile + t) * tilePixelCount + y * 8 + x) = uint8_t((bits & (1u << shift)) ? 2 : 11);

@@ -158,6 +158,22 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertNotIn('runtime_world_ui_json', outside)
         self.assertEqual(check_md_remnants.BASELINES['runtime_world_ui_json'], 0)
 
+    def test_cln05_window_origin_and_battle_masks_are_zero(self):
+        for line in ('WINDOW_ORIGIN = 128', 'WINDOW_ORIGIN=128'):
+            metrics = set(check_md_remnants._tool_line_metrics(line))
+            self.assertIn('tools_window_origin', metrics, line)
+        untouched = set(check_md_remnants._tool_line_metrics('origin = 128'))
+        self.assertNotIn('tools_window_origin', untouched)
+        for relative in ('src/render/battle_effect_impacts.cpp', 'src/render/battle_view.cpp',
+                         'include/tt/render/battle_overlays.hpp'):
+            metrics = set(check_md_remnants._source_line_metrics(relative, 'depth = (box[3] & 255);'))
+            self.assertIn('battle_render_8bit_mask', metrics, relative)
+        outside = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp',
+                                                             'depth = (box[3] & 255);'))
+        self.assertNotIn('battle_render_8bit_mask', outside)
+        self.assertEqual(check_md_remnants.BASELINES['tools_window_origin'], 0)
+        self.assertEqual(check_md_remnants.BASELINES['battle_render_8bit_mask'], 0)
+
     def test_terrain_byte_comparisons_are_scoped_to_the_map_runtime(self):
         for expression in ('attributes[cell] = 0x50;', 'if(value <= 79) return;', 'if(value == 80) return;',
                            'if(target.number != 0) erase();'):

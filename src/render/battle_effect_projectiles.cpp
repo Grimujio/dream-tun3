@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startProjectileEffect(const CombatSetup& setup,
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -78,10 +78,10 @@ void BattleView::EffectInstance::startProjectileEffect(const CombatSetup& setup,
         auto& flight = particles[1];
         bool fixed = effect.fixedDepth;
         flight.x = hero.x + b[2] / 2;
-        flight.y = hero.y + (fixed ? b[3] / 2 : ((b[3] + 2) & 255));
-        flight.depth = fixed ? int(setup.y[target]) + view.offsetY[target] + ((box[3] + 2) & 255) : flight.y;
+        flight.y = hero.y + (fixed ? b[3] / 2 : (b[3] + 2));
+        flight.depth = fixed ? int(setup.y[target]) + view.offsetY[target] + (box[3] + 2) : flight.y;
         flight.originX = x;
-        flight.originY = fixed ? middle : int(setup.y[target]) + view.offsetY[target] + ((box[3] + 2) & 255);
+        flight.originY = fixed ? middle : int(setup.y[target]) + view.offsetY[target] + (box[3] + 2);
         skillStage = SkillStage::ChargedDarken;
         paletteFade.begin(17, effect.blackBackground, 5, family == Family::ChargedGroup ? 3 : 2);
         return;
@@ -92,7 +92,7 @@ void BattleView::EffectInstance::startProjectileEffect(const CombatSetup& setup,
             auto& p = particles[used];
             p.x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + ((used & 1) ? box[2] + 16 : -16);
             p.y = int(setup.y[target]) + view.offsetY[target] - 16;
-            p.depth = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 2) & 255);
+            p.depth = int(setup.y[target]) + view.offsetY[target] + (box[3] + 2);
             p.originX = x + place.at(1);
             p.originY = middle + place.at(2);
             p.delay = place.at(0);
@@ -248,7 +248,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
             skillStage = SkillStage::ChargedGroupTravel;
             auto b = view.bounds(setup, effectCaster);
             auto& hero = particles[0];
-            int cx = hero.x + b[2] / 2, cy = hero.y + b[3] / 2, depth = hero.y + ((b[3] + 2) & 255);
+            int cx = hero.x + b[2] / 2, cy = hero.y + b[3] / 2, depth = hero.y + (b[3] + 2);
             for(unsigned i = 0; i < effectTargets.size(); ++i) {
                 unsigned target = effectTargets[i];
                 auto targetBox = view.bounds(setup, target);
@@ -257,7 +257,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
                 p.x = cx;
                 p.y = p.depth = depth;
                 p.originX = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + targetBox[2] / 2;
-                p.originY = int(setup.y[target]) + view.offsetY[target] + ((targetBox[3] + 2) & 255);
+                p.originY = int(setup.y[target]) + view.offsetY[target] + (targetBox[3] + 2);
                 const auto& first = effect.animation.frames.at(0);
                 p.active = true;
                 p.frame = first.frame;

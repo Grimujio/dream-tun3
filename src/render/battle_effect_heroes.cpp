@@ -18,7 +18,7 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
     auto box = view.bounds(setup, target);
     const int x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target] + box[2] / 2;
     const int middle = int(setup.y[target]) + view.offsetY[target] + box[3] / 2;
-    const int bottom = int(setup.y[target]) + view.offsetY[target] + ((box[3] + 1) & 255);
+    const int bottom = int(setup.y[target]) + view.offsetY[target] + (box[3] + 1);
     (void)target;
     (void)box;
     (void)x;
@@ -45,7 +45,7 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         effectAnchorY = middle;
         effectTicks = bottom + 1;
         int cx = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster] + b[2] / 2,
-            cy = int(setup.y[caster]) + view.offsetY[caster] + ((b[3] + 2) & 255);
+            cy = int(setup.y[caster]) + view.offsetY[caster] + (b[3] + 2);
         for(unsigned i = 0; i < 7; ++i) {
             const auto& place = effect.placements.at(i);
             auto& p = particles[i];
@@ -77,7 +77,7 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         if(caster >= setup.clock.allyCount) throw std::runtime_error("Shower requires an explicit party caster");
         auto b = view.bounds(setup, caster);
         effectAnchorX = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster] + b[2] / 2;
-        effectAnchorY = int(setup.y[caster]) + view.offsetY[caster] + ((b[3] + 2) & 255);
+        effectAnchorY = int(setup.y[caster]) + view.offsetY[caster] + (b[3] + 2);
         skillStage = SkillStage::ShowerDarken;
         paletteFade.begin(17, effect.blackBackground, 10, 2);
         return;
