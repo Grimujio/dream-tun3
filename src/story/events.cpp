@@ -109,7 +109,7 @@ void WorldSession::pollEvent() {
         if(immediate) continue;
         return;
     }
-    throw std::runtime_error("Original event instruction budget exceeded");
+    throw std::runtime_error("Event instruction budget exceeded");
 }
 
 bool WorldSession::tryCampaignTrigger(const std::string& on) {

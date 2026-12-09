@@ -73,7 +73,7 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
     }
     if(operation==SkillOperation::Revive){
         for(auto slot:targets){auto& unit=state.units[slot];if(!unit.down())continue;
-            if(!unit.ally)throw std::runtime_error("Original revival only resolves party records");
+            if(!unit.ally) throw std::runtime_error("Revival only resolves party records");
             unit.revive();state.clock.resume(slot);
             const auto maximum=character(slot).maxHp;
             const auto amount=std::max<uint64_t>(1,definition.fullRevival?maximum:maximum/2);

@@ -82,8 +82,8 @@ flowchart TD
   - 彻底移除 MD 硬件时代限制（无 80 精灵发布上限 `cost`、无 512 卷轴 `wrap` 窗口、无 32×32 `pieces` 碎图切块）；
   - 现有 9 名武将及后续二开美术统一为**单帧整图真彩 RGBA PNG**（所见即所得，不依赖 `.roles` 绑定或 `shared_party_palette`）；
   - 仍需跟随实时调色板变化的原版场景/敌人/特效明确走索引整图模式，与纯真彩模式清晰分离。
-- **统一 RGB 后处理与坐标原语**：
-  - 像素展开（`mdColorToRgb`）、Alpha 混合（`blendRgb`）、染色闪白（`tintRgb`）、亮度淡入淡出（`gradeRgbBrightness`）以及 OAM 坐标转换（`oamToScreen`/`screenToOam`）统一收口在 `include/tt/render/pixel_ops.hpp`。
+- **统一 32-bit RGB 后处理与战斗区几何**：
+  - 颜色后处理统一收口在 `include/tt/render/pixel_ops.hpp`：战斗区宽度（`battleAreaWidth`）、Alpha 混合（`blendRgb`）、染色闪白（`tintRgb`）与亮度淡入淡出（`gradeRgbBrightness`）；渲染层全程使用 32-bit RGB，不再保留 MD 调色板展开或 OAM 坐标转换原语。
 - **只读渲染与呈现模型**：
   - 渲染视图（`WorldView`、`BattleRenderer`、`InterfaceView`）对外保持只读；菜单、商店/锻造、宝器与战斗 HUD 均消费独立的只读呈现模型（`MenuPresentation`、`ShopPresentation`、`TreasurePresentation`、`BattleHudPresentation`）。
 

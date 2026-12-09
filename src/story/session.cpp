@@ -24,8 +24,10 @@ void WorldSession::beginMessage(const std::string& id, bool choice) {
     if(choice) {
         if(segments.empty()) throw std::runtime_error("Choice message has no segments");
         for(size_t i = 0; i + 1 < segments.size(); ++i)
-            if(segments[i].endEvent != 255) throw std::runtime_error("Choice message ends before its final segment");
-        segments.back().endEvent = 78;
+            if(segments[i].endAction != DialogueEndAction::NextSegment)
+                throw std::runtime_error("Choice message ends before its final segment");
+        segments.back().endAction = DialogueEndAction::Choice;
+        segments.back().endEvent = 0;
     }
     auto composed = std::make_shared<StoryDialogue>();
     composed->segments = std::move(segments);

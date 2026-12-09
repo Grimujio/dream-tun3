@@ -23,7 +23,7 @@ public:
     void stepPalette(uint16_t frame, const Palette& target, Palette& live) { palettePulse.step(frame, target, live); }
     void beginFlash() { flash.begin(); }
     void setWaveMode(const std::string& mode) { fieldWave.setMode(mode); }
-    void startFalling(const Json& delays) { falling.begin(delays); }
+    void startFalling(const std::vector<uint8_t>& delays) { falling.begin(delays); }
     void configureSequence(bool enabled, unsigned phase) { sceneSequence.configure(enabled, phase); }
     void suspendPalette() { palettePulse.suspend(); }
     void resumePalette() { palettePulse.resume(); }

@@ -20,7 +20,7 @@ struct FallingEffect {
     bool active=false;
     std::array<uint8_t,25> counts{};
     uint32_t displayMask=0;
-    void begin(const Json& delays);
+    void begin(const std::vector<uint8_t>& delays);
     bool step();
     std::vector<std::array<int,3>> commands() const;
     Json snapshot() const;

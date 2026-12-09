@@ -63,6 +63,8 @@ BASELINES = {
     'rom_8bit_limits': 0,
     'unicode_0x10000_offset': 0,
     'Original_class_or_type': 0,
+    'original_error_strings': 0,
+    'dialogue_magic_end_event': 0,
     'rom_lcg_or_sw': 0,
     'rom_sound_hex': 0,
     'bin_asset_load': 0,
@@ -102,6 +104,20 @@ SOURCE_METRICS = {
     'rom_lcg_or_sw': r'\bsw\s*\(|0x7fcf\b|0x7fed\b',
     # Versionless binary assets loaded straight from the resource bundle.
     'bin_asset_load': r'\.bin\b',
+}
+
+# Scoped line detectors: only lines below one of the listed source roots count.
+SCOPED_SOURCE_METRICS = {
+    # Dialogue end actions stay strongly typed instead of ROM sentinel codes.
+    'dialogue_magic_end_event': (r'endEvent\s*(?:==|!=|=)\s*(?:255|78)\b', ('src/story/',)),
+    # Error text still naming the reverse engineering phase.
+    'original_error_strings': (r'"Original\s+', ('src/', 'include/tt/')),
+}
+
+SOURCE_PATTERNS = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
+SCOPED_SOURCE_PATTERNS = {
+    metric: (re.compile(pattern), scopes)
+    for metric, (pattern, scopes) in SCOPED_SOURCE_METRICS.items()
 }
 
 # The sound request table still spells every effect as a hex ROM command.
@@ -243,12 +259,20 @@ def _collect_story(findings):
                                     f'{relative}:{_format(node_path)} {key}')
 
 
+def _source_line_metrics(relative, line):
+    """Yield every source metric one line violates."""
+    for metric, regex in SOURCE_PATTERNS.items():
+        if regex.search(line):
+            yield metric
+    for metric, (regex, scopes) in SCOPED_SOURCE_PATTERNS.items():
+        if relative.startswith(scopes) and regex.search(line):
+            yield metric
+
+
 def _collect_sources(findings):
-    patterns = {metric: re.compile(pattern) for metric, pattern in SOURCE_METRICS.items()}
     for relative, number, line in _source_lines():
-        for metric, regex in patterns.items():
-            if regex.search(line):
-                findings.record(metric, f'{relative}:{number}')
+        for metric in _source_line_metrics(relative, line):
+            findings.record(metric, f'{relative}:{number}')
 
     sound = re.compile(SOUND_PATTERN)
     relative = _relative(SOUND_TABLE)

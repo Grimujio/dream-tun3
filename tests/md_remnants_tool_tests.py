@@ -68,6 +68,24 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertEqual(failures[0]['metric'], metric)
         self.assertEqual(len(failures[0]['locations']), original)
 
+    def test_dialogue_magic_end_event_is_scoped_to_story_sources(self):
+        for expression in ('endEvent == 255', 'endEvent != 78', 'endEvent = 255'):
+            metrics = set(check_md_remnants._source_line_metrics('src/story/session.cpp', expression))
+            self.assertIn('dialogue_magic_end_event', metrics, expression)
+        outside = set(check_md_remnants._source_line_metrics('src/render/battle_view.cpp', 'endEvent == 78'))
+        self.assertNotIn('dialogue_magic_end_event', outside)
+
+    def test_original_error_strings_detects_literal_in_source_roots(self):
+        literal = 'throw std::runtime_error("Original dialogue instruction budget exceeded");'
+        for relative in ('src/story/dialogue.cpp', 'include/tt/world/field_effects.hpp'):
+            metrics = set(check_md_remnants._source_line_metrics(relative, literal))
+            self.assertIn('original_error_strings', metrics, relative)
+        outside = set(check_md_remnants._source_line_metrics('tests/story_tests.cpp', literal))
+        self.assertNotIn('original_error_strings', outside)
+        lowercase = set(check_md_remnants._source_line_metrics(
+            'src/story/dialogue.cpp', '// The original layout is documented above.'))
+        self.assertNotIn('original_error_strings', lowercase)
+
     @staticmethod
     def _injected_cast():
         actor = {'actor': '注入角色', 'position': [1, 2, 3], 'facing': 255}

@@ -228,9 +228,12 @@ struct StoryDialogueToken {
     int value = 0;
 };
 
+enum class DialogueEndAction : uint8_t { Close, NextSegment, Choice, TriggerEvent };
+
 struct StoryDialogueSegment {
     int speakerId = -1;
-    int endEvent = 0;
+    DialogueEndAction endAction = DialogueEndAction::Close;
+    unsigned endEvent = 0;
     std::vector<StoryDialogueToken> tokens;
 };
 
@@ -309,7 +312,7 @@ public:
     unsigned mapMusic(uint16_t map) const;
     const StoryStart& start() const { return startValue; }
     const std::string& systemBattleNode() const { return systemBattle; }
-    const std::vector<unsigned>& fallingEffectDelays() const { return fallingDelays; }
+    const std::vector<uint8_t>& fallingEffectDelays() const { return fallingDelays; }
 
     const StoryDialogue& dialogue(const std::string& id) const;
     const NpcDialogueGroup& npcDialogueGroup(const std::string& id) const;
@@ -343,7 +346,7 @@ private:
     std::map<std::string, unsigned> campaignState;
     std::vector<CampaignTrigger> triggers;
     std::vector<std::string> mapFlags;
-    std::vector<unsigned> fallingDelays;
+    std::vector<uint8_t> fallingDelays;
     StoryStart startValue;
     std::string systemBattle;
 };

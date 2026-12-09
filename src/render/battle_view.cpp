@@ -223,7 +223,8 @@ void BattleView::begin(const CombatSetup& setup){
     partyBrightness=0;
     bannerKind=-1;currentLoot.reset();offsetX={};offsetY={};flash={};flashWhite={};hurtTicks={};koTicks={};hurtPending={};hurtLanded={};koPending={};recoil={};effects={};modes.fill("idle");
     animPauseTicks={};activeAttackFollowThrough={};activeDash={};guardLeaps={};guardCounterHit={};attackWeaponElement={};
-    if(setup.kind>=battleBackgrounds.size()||!battleBackgrounds[setup.kind].valid)throw std::runtime_error("Original battle background unresolved");
+    if(setup.kind >= battleBackgrounds.size() || !battleBackgrounds[setup.kind].valid)
+        throw std::runtime_error("Battle background unresolved");
     activeBackgroundKind=setup.kind;
     backgroundOverrideKey.clear();
     loadBank(uiTilesKey,0x100);loadBank(digitTilesKey,0x7c0);

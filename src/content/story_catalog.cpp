@@ -224,7 +224,16 @@ StoryDialogueSegment segment(const Json& value, const std::string& location) {
     StoryDialogueSegment result;
     if(value.contains("speaker_id"))
         result.speakerId = int(number(value.at("speaker_id"), location + ".speaker_id", 65535));
-    result.endEvent = int(number(value.at("end_event"), location + ".end_event", 65535));
+    const auto end = number(value.at("end_event"), location + ".end_event", 65535);
+    switch(end) {
+    case 255: result.endAction = DialogueEndAction::NextSegment; break;
+    case 78: result.endAction = DialogueEndAction::Choice; break;
+    case 0: result.endAction = DialogueEndAction::Close; break;
+    default:
+        result.endAction = DialogueEndAction::TriggerEvent;
+        result.endEvent = end;
+        break;
+    }
     const auto& tokens = value.at("tokens");
     if(!tokens.is_array()) invalid(location + ".tokens", "expected an array");
     for(size_t i = 0; i < tokens.size(); ++i)
@@ -759,8 +768,10 @@ StoryCatalog::StoryCatalog(const Content& content) {
         retainedMembers.push_back(number(row, "retained_party_members"));
     for(const auto& row : events->at("role_layouts").items())
         layouts.emplace(row.key(), text(row.value(), "role_layouts"));
-    for(const auto& row : events->at("falling_effect_delays"))
-        fallingDelays.push_back(number(row, "falling_effect_delays"));
+    const auto& fallingRows = events->at("falling_effect_delays");
+    if(!fallingRows.is_array() || fallingRows.size() != 25)
+        invalid("events.json/falling_effect_delays", "expected 25 delays");
+    for(const auto& row : fallingRows) fallingDelays.push_back(uint8_t(number(row, "falling_effect_delays", 60)));
 
     for(const auto& row : events->at("map_regions").items()) {
         if(row.key().empty() || row.key().size() > 5) invalid("map_regions", "invalid map identity");

@@ -5,13 +5,9 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-void FallingEffect::begin(const Json& delays) {
-    if(delays.size() != 25) throw std::runtime_error("Invalid falling delays");
-    for(unsigned i = 0; i < 25; ++i) {
-        unsigned value = delays.at(i);
-        if(value > 60) throw std::runtime_error("Invalid falling delay");
-        counts[i] = uint8_t(value);
-    }
+void FallingEffect::begin(const std::vector<uint8_t>& delays) {
+    if(delays.size() != counts.size()) throw std::runtime_error("Invalid falling delays");
+    std::copy(delays.begin(), delays.end(), counts.begin());
     active = true;
     displayMask = 0;
 }

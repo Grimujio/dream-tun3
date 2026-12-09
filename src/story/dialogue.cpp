@@ -84,14 +84,18 @@ void WorldSession::dialogueStep(InputActions pressed) {
     if(dialogue.closing) {
         if(++dialogue.closeFrame < 7) return;
         const auto& segment = dialogue.profile->segments.at(dialogue.segment);
-        const int event = segment.endEvent;
-        if(event == 255) {
+        bool triggerEvent = false;
+        switch(segment.endAction) {
+        case DialogueEndAction::NextSegment:
             ++dialogue.segment;
             beginDialogueSegment();
             return;
+        case DialogueEndAction::TriggerEvent: triggerEvent = true; break;
+        case DialogueEndAction::Close:
+        case DialogueEndAction::Choice: break;
         }
         flow = Flow::Field;
-        dialogue.resultEvent = event;
+        dialogue.resultEvent = int(segment.endEvent);
         storyRuntime.ready = true;
         if(!dialogue.npcActor.empty()) {
             auto position = instances.actor(dialogue.npcActor).position;
@@ -100,8 +104,8 @@ void WorldSession::dialogueStep(InputActions pressed) {
             instances.setPosition(dialogue.npcActor, std::move(position));
             if(dialogue.profile->continuation)
                 continueNpcDialogue();
-            else if(event)
-                storyRuntime.pendingEvent = eventEntrance(mapId, unsigned(event));
+            else if(triggerEvent)
+                storyRuntime.pendingEvent = eventEntrance(mapId, segment.endEvent);
         }
         return;
     }
@@ -116,10 +120,14 @@ void WorldSession::dialogueStep(InputActions pressed) {
         bool emitted = false;
         for(unsigned budget = 0; budget < 256; ++budget) {
             if(dialogue.token >= int(tokens.size())) {
-                if(segment.endEvent == 78) {
+                switch(segment.endAction) {
+                case DialogueEndAction::Choice:
                     dialogue.choice = true;
                     storyRuntime.choice = StoryChoice::None;
                     return;
+                case DialogueEndAction::Close:
+                case DialogueEndAction::NextSegment:
+                case DialogueEndAction::TriggerEvent: break;
                 }
                 dialogue.closing = true;
                 dialogue.closeFrame = 0;
@@ -150,7 +158,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
             }
             if(emitted) break;
         }
-        if(!emitted) throw std::runtime_error("Original dialogue instruction budget exceeded");
+        if(!emitted) throw std::runtime_error("Dialogue instruction budget exceeded");
     }
 }
 } // namespace tt
