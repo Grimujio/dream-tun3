@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from character_packages import read_source
 from editable_assets import WORLD_ATTRIBUTE_CELLS
-from story_schema import fields, name, number
+from story_schema import fields, name, number, progress_attribute, progress_trigger
 
 
 def _load_scene_dimensions(source_root):
@@ -67,7 +67,7 @@ def compile_map_progress(source_root, path, npc_scenes):
         compiled_rules = []
         for rule in rules:
             if 'location' in rule:
-                fields(rule, ('when', 'location', 'attribute'))
+                fields(rule, ('when', 'location', 'trigger'))
                 if map_id != overworld_map:
                     raise ValueError(f'Map {map_key} cannot reference overworld location')
                 loc_name = rule['location']
@@ -79,7 +79,7 @@ def compile_map_progress(source_root, path, npc_scenes):
                     raise ValueError(f'Location {loc_name!r} outside map {map_key} dimensions')
                 cell = y * width + x
             elif 'x' in rule or 'y' in rule:
-                fields(rule, ('when', 'x', 'y', 'attribute'))
+                fields(rule, ('when', 'x', 'y', 'trigger'))
                 if map_id not in dims:
                     raise ValueError(f'Missing scene dimensions for map {map_key}')
                 width, height = dims[map_id]
@@ -87,14 +87,15 @@ def compile_map_progress(source_root, path, npc_scenes):
                 y = number(rule['y'], height - 1)
                 cell = y * width + x
             else:
-                fields(rule, ('when', 'cell', 'attribute'))
+                fields(rule, ('when', 'cell', 'trigger'))
                 cell = number(rule['cell'], WORLD_ATTRIBUTE_CELLS - 1)
             condition = rule['when']
             if type(condition) is not bool:
                 fields(condition, ('flag',))
                 if name(condition['flag']) not in known:
                     raise ValueError('Unknown map progress flag')
-            attr = number(rule['attribute'], 255)
-            compiled_rules.append({'when': condition, 'cell': cell, 'attribute': attr})
+            trigger = progress_trigger(rule['trigger'])
+            compiled_rules.append({'when': condition, 'cell': cell,
+                                   'attribute': progress_attribute(trigger), 'trigger': trigger})
         compiled_maps[map_key] = compiled_rules
     return {'schema': source['schema'], 'flags': flags, 'maps': compiled_maps}

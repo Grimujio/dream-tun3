@@ -20,6 +20,15 @@ def compile_map_triggers(files, events, progress, declarations=None,
         target = events['entries'].get(str(map_id // 256), {}).get(str(value))
         return {'on': kind, 'target': linked(target, location), 'number': value}
 
+    def progress_event(trigger, map_id, location):
+        if trigger is None:
+            return None
+        entries = events['entries'].get(str(map_id // 256), {})
+        number_for = next((key for key, value in entries.items() if value == trigger['event']), None)
+        if number_for is None:
+            raise ValueError(f'{location}: region {map_id // 256} has no event entry {trigger["event"]!r}')
+        return {'on': trigger['on'], 'target': linked(trigger['event'], location), 'number': int(number_for)}
+
     for name, raw in sorted(files.items()):
         if not name.startswith('assets/scenes/') or not name.endswith('/attributes.bin'):
             continue
@@ -86,6 +95,7 @@ def compile_map_triggers(files, events, progress, declarations=None,
 
     changes = {}
     for map_key, rules in progress['maps'].items():
-        changes[map_key] = [attribute_event(row['attribute'], int(map_key), f'map_progress.json/maps/{map_key}/{index}')
+        changes[map_key] = [progress_event(row.get('trigger'), int(map_key),
+                                           f'map_progress.json/maps/{map_key}/{index}')
                             for index, row in enumerate(rules)]
     return {'schema': 1, 'scenes': scenes, 'progress': changes}
