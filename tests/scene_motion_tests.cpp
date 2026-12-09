@@ -97,6 +97,10 @@ struct MotionFixture {
         const std::set<std::string> shown={"map-1792-object-160-192-frame-98","map-1792-object-160-192-frame-99"};
         const auto commands=Decorations(content).commands(1792,0,0,shown);
         check(commands.size()==2&&commands[0][2]==98&&commands[1][2]==99,"Named objects changed overlap precedence");
+        const auto overlayCommands = Decorations(content).screenCommands(0, true);
+        check(!overlayCommands.empty() && overlayCommands[0][0] == 32 && overlayCommands[0][1] == 32 &&
+                  overlayCommands[0][2] == 63,
+              "Screen overlay commands must stay in viewport coordinates");
         SceneActors actors(content.combatCatalog()->characters);
         actors.place(actor("before",0,0));
         tt::ScenePosition formal;
