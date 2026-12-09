@@ -6,6 +6,8 @@
 #include "ymfm_opn.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstring>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -17,15 +19,26 @@ struct AudioEngine::Impl {
     struct ParameterWrite {unsigned frame,value;};
     struct Score {unsigned frames=0,loopTick=0,parameterStart=0,selectionPcm=0;std::vector<Write> coldFm,writes;std::vector<PcmRequest> pcm;std::vector<ParameterWrite> parameters;std::vector<unsigned> ticks;};
     struct Track {std::string resource;unsigned frames,loop;std::vector<ParameterWrite> parameters;};
+    struct WaveTrack {
+        struct Frame {
+            int16_t left, right;
+        };
+        std::vector<Frame> frames;
+        unsigned sampleRate = 44100;
+        bool loop = true;
+    };
     ResourceBundle resources;
     PcmPlayer pcm;
     PsgDriver effects;
     PsgSynth psg;
     std::map<MusicId,Track> tracks;
+    std::map<MusicId, WaveTrack> waveTracks;
     std::map<MusicId,Score> cache;
     ymfm::ymfm_interface interface;std::unique_ptr<ymfm::ym2612> chip=std::make_unique<ymfm::ym2612>(interface);
     const Score* score=nullptr;
+    const WaveTrack* wave = nullptr;
     std::optional<MusicId> current;
+    double wavePosition = 0;
     unsigned frame=0,row=0,pcmRow=0,parameterRow=0,frameSamples=0;
     uint64_t phase=0,pcmClock=0,pcmTime=0;std::array<int32_t,2> sample{};
     unsigned timerValue=0,timerControl=0,scoreTick=0;uint64_t timerElapsed=0;bool timerFlag=false,skipTimerAdvance=true;
@@ -33,12 +46,79 @@ struct AudioEngine::Impl {
         readTracks();
         chip->reset();initializePsg();
     }
-    std::string audioResource(const Json& field) const {
+    std::string audioFile(const Json& field, const std::string& extension) const {
         const auto name=field.get<std::string>();
         const auto path=fs::u8path(name);
-        if(name.empty()||path.filename()!=path||path.extension()!=".json"||!resources.contains("assets/audio/"+name))
+        if(name.empty() || path.filename() != path || path.extension() != extension ||
+           !resources.contains("assets/audio/" + name))
             throw ResourceError("Invalid audio resource reference: "+name);
         return "assets/audio/"+name;
+    }
+    std::string audioResource(const Json& field) const { return audioFile(field, ".json"); }
+    static unsigned little16(const char* data) {
+        return unsigned(uint8_t(data[0])) | (unsigned(uint8_t(data[1])) << 8);
+    }
+    static unsigned little32(const char* data) { return little16(data) | (little16(data + 2) << 16); }
+    static WaveTrack readWave(const std::string& data, const std::string& source) {
+        auto invalid = [&](const char* message) -> WaveTrack { throw ResourceError(source + ": " + message); };
+        if(data.size() < 12 || std::memcmp(data.data(), "RIFF", 4) || std::memcmp(data.data() + 8, "WAVE", 4))
+            return invalid("invalid WAV header");
+        size_t position = 12;
+        unsigned format = 0, channels = 0, bits = 0, rate = 0;
+        const char* samples = nullptr;
+        size_t sampleBytes = 0;
+        while(position + 8 <= data.size()) {
+            const char* chunk = data.data() + position;
+            const auto size = little32(chunk + 4);
+            position += 8;
+            if(size > data.size() - position) return invalid("truncated WAV chunk");
+            if(!std::memcmp(chunk, "fmt ", 4)) {
+                if(size < 16) return invalid("short WAV fmt chunk");
+                format = little16(data.data() + position);
+                channels = little16(data.data() + position + 2);
+                rate = little32(data.data() + position + 4);
+                bits = little16(data.data() + position + 14);
+            } else if(!std::memcmp(chunk, "data", 4)) {
+                samples = data.data() + position;
+                sampleBytes = size;
+            }
+            position += size + (size & 1);
+        }
+        if(format != 1 || (bits != 8 && bits != 16) || (channels != 1 && channels != 2) || !rate || !samples)
+            return invalid("unsupported WAV encoding");
+        const size_t frameBytes = size_t(channels) * (bits / 8);
+        if(!frameBytes || sampleBytes < frameBytes) return invalid("empty WAV data");
+        WaveTrack track;
+        track.sampleRate = rate;
+        track.frames.reserve(sampleBytes / frameBytes);
+        for(size_t offset = 0; offset + frameBytes <= sampleBytes; offset += frameBytes) {
+            const auto sample = [&](unsigned channel) {
+                const char* at = samples + offset + channel * (bits / 8);
+                if(bits == 8) return int16_t((int(uint8_t(*at)) - 128) << 8);
+                return static_cast<int16_t>(uint16_t(uint8_t(at[0])) | (uint16_t(uint8_t(at[1])) << 8));
+            };
+            const auto left = sample(0);
+            track.frames.push_back({ left, channels == 2 ? sample(1) : left });
+        }
+        return track;
+    }
+    std::pair<int, int> waveSample() {
+        if(!wave || wave->frames.empty()) return { 0, 0 };
+        const auto& frames = wave->frames;
+        if(wavePosition >= double(frames.size())) {
+            if(!wave->loop) return { 0, 0 };
+            wavePosition = std::fmod(wavePosition, double(frames.size()));
+        }
+        const auto index = size_t(wavePosition);
+        const auto next = index + 1 < frames.size() ? index + 1 : (wave->loop ? 0 : index);
+        const auto fraction = wavePosition - double(index);
+        const auto mix = [&](int16_t first, int16_t second) {
+            return int(double(first) * (1 - fraction) + double(second) * fraction);
+        };
+        const auto result = std::pair<int, int>{ mix(frames[index].left, frames[next].left),
+                                                 mix(frames[index].right, frames[next].right) };
+        wavePosition += double(wave->sampleRate) / 44100.0;
+        return result;
     }
     void readTracks(){
         using json_checks::bounded;
@@ -49,12 +129,25 @@ struct AudioEngine::Impl {
             if(manifest.at("schema") != 2 || manifest.at("frame_rate") != 60 || manifest.at("fm_clock") != 7670454 ||
                !rows.is_array() || rows.empty())
                 throw std::runtime_error("Invalid music catalog");
+            unsigned fmTracks = 0;
             for(const auto& row:rows){
                 const auto id=readMusicId(row.at("command"));
+                const auto format = row.value("format", std::string("fm"));
+                if(format == "wav") {
+                    const auto path = audioFile(row.at("file"), ".wav");
+                    auto waveTrack = readWave(resources.bytes(path), path);
+                    waveTrack.loop = row.value("loop", true);
+                    if(tracks.count(id) || !waveTracks.emplace(id, std::move(waveTrack)).second)
+                        throw std::runtime_error("Duplicate music ID " + std::to_string(unsigned(id)));
+                    continue;
+                }
+                if(format != "fm") throw std::runtime_error("Unknown music track format " + format);
+                ++fmTracks;
                 const auto frames=unsigned(bounded(row.at("frames"),18001));
                 if(frames<2)throw std::runtime_error("Music must have at least two frames");
                 const auto loop=unsigned(bounded(row.at("loop_frame"),frames-2));
-                if(!tracks.emplace(id,Track{audioResource(row.at("file")),frames,loop,{}}).second)
+                if(waveTracks.count(id) ||
+                   !tracks.emplace(id, Track{ audioResource(row.at("file")), frames, loop, {} }).second)
                     throw std::runtime_error("Duplicate music ID "+std::to_string(unsigned(id)));
             }
             if(!manifest.contains("pcm_parameters"))return;
@@ -79,7 +172,7 @@ struct AudioEngine::Impl {
                     previous=frame;
                 }
             }
-            if(seen.size()!=tracks.size())throw std::runtime_error("Missing PCM parameter track");
+            if(seen.size() != fmTracks) throw std::runtime_error("Missing PCM parameter track");
         }catch(const Json::exception& error){throw ResourceError(source+": "+error.what());}
         catch(const std::runtime_error& error){throw ResourceError(source+": "+error.what());}
     }
@@ -95,6 +188,14 @@ struct AudioEngine::Impl {
         else if(port==0&&reg==0x27){if(value&32)timerFlag=false;if(!(value&2)||!(timerControl&2))timerElapsed=0;timerControl=value;}
     }
     void select(MusicId id){
+        if(const auto waveTrack = waveTracks.find(id); waveTrack != waveTracks.end()) {
+            effects.onMusicRequest();
+            score = nullptr;
+            wave = &waveTrack->second;
+            wavePosition = 0;
+            current = id;
+            return;
+        }
         const auto found=tracks.find(id);
         if(found==tracks.end())throw std::runtime_error("Unknown music ID "+std::to_string(unsigned(id)));
         if(!cache.count(id)){
@@ -144,7 +245,12 @@ struct AudioEngine::Impl {
             cache.emplace(id,std::move(parsed));
         }
         const bool warm=score!=nullptr;
-        effects.onMusicRequest();score=&cache.at(id);current=id;frame=row=pcmRow=parameterRow=scoreTick=0;
+        effects.onMusicRequest();
+        wave = nullptr;
+        wavePosition = 0;
+        score = &cache.at(id);
+        current = id;
+        frame = row = pcmRow = parameterRow = scoreTick = 0;
         if(!warm){
             frameSamples=0;phase=0;sample={};chip=std::make_unique<ymfm::ym2612>(interface);chip->reset();
             write(0,0x2a,128);skipTimerAdvance=true;
@@ -183,8 +289,31 @@ struct AudioEngine::Impl {
 AudioEngine::AudioEngine(const ResourceBundle& resources):impl(std::make_unique<Impl>(resources)){}
 AudioEngine::~AudioEngine()=default;
 void AudioEngine::play(MusicId music){impl->select(music);}
-void AudioEngine::play(SoundId sound){impl->effects.request(unsigned(sound));impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}
-void AudioEngine::stop(){impl->pcm.reset();impl->pcmTime=impl->pcmClock=impl->phase=0;impl->frameSamples=0;impl->sample={};impl->effects.reset();impl->initializePsg();impl->score=nullptr;impl->current.reset();impl->chip->reset();impl->timerValue=impl->timerControl=impl->scoreTick=0;impl->timerElapsed=0;impl->timerFlag=false;impl->skipTimerAdvance=true;}
+void AudioEngine::play(SoundId sound) {
+    impl->effects.request(sound);
+    impl->flushEffects();
+    if(!impl->score) {
+        impl->write(0, 0x2b, 128);
+        impl->write(1, 0xb6, 192);
+    }
+}
+void AudioEngine::stop() {
+    impl->pcm.reset();
+    impl->pcmTime = impl->pcmClock = impl->phase = 0;
+    impl->frameSamples = 0;
+    impl->sample = {};
+    impl->effects.reset();
+    impl->initializePsg();
+    impl->score = nullptr;
+    impl->wave = nullptr;
+    impl->wavePosition = 0;
+    impl->current.reset();
+    impl->chip->reset();
+    impl->timerValue = impl->timerControl = impl->scoreTick = 0;
+    impl->timerElapsed = 0;
+    impl->timerFlag = false;
+    impl->skipTimerAdvance = true;
+}
 uint64_t AudioEngine::pcmWrites()const{return impl->pcm.writeCount();}
 std::optional<MusicId> AudioEngine::currentMusic()const{return impl->current;}
 void AudioEngine::render(int16_t* stereo,unsigned frames){
@@ -194,6 +323,13 @@ void AudioEngine::render(int16_t* stereo,unsigned frames){
         p.frameSamples=(p.frameSamples+1)%735;
         int effect=p.psg.sample();
         p.pcmClock+=3579545;p.pcmTime+=p.pcmClock/44100;p.pcmClock%=44100;p.pcm.advanceTo(p.pcmTime);
+        if(p.wave) {
+            const auto [left, right] = p.waveSample();
+            const int pcmEffect = p.pcm.playing() ? (int(p.pcm.value()) - 128) * 128 : 0;
+            stereo[i * 2] = int16_t(std::clamp(left + effect + pcmEffect, -32768, 32767));
+            stereo[i * 2 + 1] = int16_t(std::clamp(right + effect + pcmEffect, -32768, 32767));
+            continue;
+        }
         if(!p.score&&!p.pcm.playing()){stereo[i*2]=stereo[i*2+1]=int16_t(effect);continue;}
         p.write(0,0x2a,p.pcm.value());
         p.phase+=p.chip->sample_rate(7670454);

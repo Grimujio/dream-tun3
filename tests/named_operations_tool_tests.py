@@ -27,7 +27,7 @@ class NamedAnimationCompilerTests(unittest.TestCase):
                 'participants': [{'when': True, 'operation': {
                     'op': 'move_actor', 'actor': 'fixture/guest', 'position': [1, 0, 4]}}]}
         nodes = {'move': move, 'end': {'op': 'end'}}
-        documents = {'original_events.json': {
+        documents = {'events.json': {
             'schema': COMPILED_STORY_SCHEMA, 'nodes': nodes, 'campaign': {'triggers': []}, 'entries': {}}}
         with self.assertRaisesRegex(ValueError, 'conditional movement has no conditional cast for fixture/guest'):
             validate_story_graphs(documents, {})

@@ -66,9 +66,9 @@ def check_field_graphics(field, arts):
         seen = set()
         for graphic in scene['graphics']:
             if set(graphic) != {'art', 'bank'} or graphic['art'] not in arts:
-                raise ValueError(f'original_field.json/maps/{map_id}/graphics: expected an art of the field manifest and its bank')
+                raise ValueError(f'field.json/maps/{map_id}/graphics: expected an art of the field manifest and its bank')
             if type(graphic['bank']) is not int or not 0 <= graphic['bank'] < 3 or graphic['bank'] in seen:
-                raise ValueError(f'original_field.json/maps/{map_id}/graphics: three banks 0..2, one art each')
+                raise ValueError(f'field.json/maps/{map_id}/graphics: three banks 0..2, one art each')
             seen.add(graphic['bank'])
 
 
@@ -120,9 +120,9 @@ def compile_single_images(source, folder_name, key, prefix):
 
 def compile_world_art(source, documents):
     files = {}
-    files.update(compile_scenery(source, documents['original_decorations.json']))
-    files.update(compile_field(source, documents['original_field.json']))
-    files.update(compile_credits(source, documents['original_credits.json']))
+    files.update(compile_scenery(source, documents['decorations.json']))
+    files.update(compile_field(source, documents['field.json']))
+    files.update(compile_credits(source, documents['credits.json']))
     files.update(compile_single_images(source, 'overlays', 'overlays', 'assets/overlays/sprites'))
     files.update(compile_single_images(source, 'reactions', 'shapes', 'assets/reactions/sprites'))
     files.update(compile_single_images(source, 'treasure', 'containers', 'assets/treasure/sprites'))
@@ -154,7 +154,7 @@ def validate_world_art(source, documents):
             if (index >= FIELD_POSES - FIELD_MIRRORED) != bool(pose.get('flip_x', False)):
                 raise ValueError(f'field art {art}: only the last {FIELD_MIRRORED} poses are mirrored')
             images.frame(Probe(), folder / art, pose, f'field {art}/pose {index}', pose.get('flip_x', False))
-    check_field_graphics(documents['original_field.json'], arts)
+    check_field_graphics(documents['field.json'], arts)
     folder = source / 'graphics' / 'credits'
     entries = manifest(folder, 'credits', 'images', 1)['images']
     for name, entry in entries.items():
@@ -173,7 +173,7 @@ if __name__ == '__main__':
     try:
         root = Path(sys.argv[1]).resolve()
         documents = {name: read_json(root / 'documents/json' / name) for name in (
-            'original_decorations.json', 'original_field.json', 'original_credits.json')}
+            'decorations.json', 'field.json', 'credits.json')}
         validate_world_art(root, documents)
     except (OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f'{error}\n')

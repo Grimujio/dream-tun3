@@ -44,7 +44,7 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
             compiled[name]=copy.deepcopy(value)
         compiled['font_glyphs.json']=json.loads(files.get('font_glyphs.json',encode({'schema':1,'glyphs':{}})))
         compile_story_project(source, dict(files), compiled)
-        exported=('original_events.json','npc_scenes.json','npc_dialogues.json','map_progress.json','map_triggers.json','font_glyphs.json')
+        exported=('events.json','npc_scenes.json','npc_dialogues.json','map_progress.json','map_triggers.json','font_glyphs.json')
         resources.update({name:compiled[name] for name in exported})
         if 'buildings.json' in compiled:
             resources['buildings.json'] = compiled['buildings.json']

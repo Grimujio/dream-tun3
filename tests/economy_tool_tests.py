@@ -29,7 +29,7 @@ class EconomyCompilerTests(unittest.TestCase):
         compile_combat_tables(ROOT / 'editable_assets', documents)
         cls.documents = documents
         cls.files = {name: encode_json(documents[name]) for name in
-                     ('original_inventory.json', 'enemies.json', 'original_interface.json', 'font_glyphs.json', 'skills.json')}
+                     ('inventory.json', 'enemies.json', 'interface.json', 'font_glyphs.json', 'skills.json')}
         cls.valid = {
             'schema': 1,
             'recipes': [
@@ -58,7 +58,7 @@ class EconomyCompilerTests(unittest.TestCase):
     def test_recipe_and_complete_font(self):
         result = self.compile(self.valid)
         data = json.loads(result['economy.json'])
-        inventory = json.loads(result['original_inventory.json'])
+        inventory = json.loads(result['inventory.json'])
         items_doc = json.loads(result['items.json'])
         shops_doc = json.loads(result['shops.json'])
         by_id = {row['id']: row for row in items_doc['items']}

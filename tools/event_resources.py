@@ -118,7 +118,7 @@ def validate_resources(source,documents):
         map_id=number(declaration['map'],65535);region=number(declaration['region'],255)
         if map_regions.setdefault(map_id,region)!=region:
             raise ValueError(f'Map {map_id} is declared in two regions')
-    objects=validate_scene_objects(documents['original_decorations.json'],map_regions) if 'original_decorations.json' in documents else set()
+    objects=validate_scene_objects(documents['decorations.json'],map_regions) if 'decorations.json' in documents else set()
     if 'world' in source:
         visible=source['world']['start']['visible_objects']
         if not isinstance(visible,list) or any(not isinstance(value,str) or value not in objects for value in visible) or len(set(visible))!=len(visible):
@@ -133,15 +133,15 @@ def validate_resources(source,documents):
             if table=='music':
                 manifest=documents['assets/audio/manifest.json']
                 if not any(track['command']==value for track in manifest['tracks']):raise ValueError('Missing music resource: '+alias)
-            elif table=='sounds':number(value,len(documents['original_psg.json']['commands'])-1)
+            elif table=='sounds':number(value,len(documents['psg.json']['signals'])-1)
             elif table=='shops':
                 if value not in shelves:
                     raise ValueError('Unknown shop shelf: '+alias+' -> '+value)
             elif table=='scene_objects':
-                objects=documents['original_decorations.json']['objects']
+                objects=documents['decorations.json']['objects']
                 matches=[row for row in objects if row['name']==value]
                 if len(matches)!=1:raise ValueError('Missing scene object: '+alias)
-            elif str(value) not in documents['original_narration.json']['messages']:raise ValueError('Missing narration resource: '+alias)
+            elif str(value) not in documents['narration.json']['messages']:raise ValueError('Missing narration resource: '+alias)
     battles=source.get('battles',{})
     if not isinstance(battles,dict):raise ValueError('Expected battle declarations')
     for alias,definition in battles.items():
@@ -155,5 +155,5 @@ def validate_resources(source,documents):
 def resource_documents(files):
     """Decode only the catalogs needed by resource validation, never runtime paths."""
     import json
-    names=('assets/audio/manifest.json','original_psg.json','original_inventory.json','items.json','shops.json','original_narration.json','encounters.json','original_decorations.json')
+    names=('assets/audio/manifest.json','psg.json','inventory.json','items.json','shops.json','narration.json','encounters.json','decorations.json')
     return {key:json.loads(files[key]) for key in names if key in files}

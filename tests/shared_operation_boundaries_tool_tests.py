@@ -121,7 +121,7 @@ class SharedOperationBoundaries(unittest.TestCase):
         from event_resources import validate_resources,validate_scene_objects
         definitions={'schema':3,'banks':[{'name':'营地','frames':[1],'maps':[1]}],'screen_commands':[],
                      'objects':[{'name':'object-'+str(i),'map':1,'x':i,'y':32,'frame':1} for i in range(80)]}
-        documents={'original_decorations.json':definitions}
+        documents={'decorations.json':definitions}
         source={'resources':{'scene_objects':{'last':'object-79'}},
                 'world':{'start':{'visible_objects':['object-79']}}}
         validate_resources(source,documents)

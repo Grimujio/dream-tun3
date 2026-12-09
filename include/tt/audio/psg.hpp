@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/audio/requests.hpp"
 #include <array>
 #include <cstdint>
 #include <variant>
@@ -16,7 +17,8 @@ public:
     PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm);
     void reset();
     void onMusicRequest();
-    void request(unsigned command);
+    void request(SoundId sound);
+    void requestCommand(unsigned command);
     void step();
 private:
     struct ToneCommand {unsigned voice,priority,program;};
@@ -25,6 +27,7 @@ private:
     struct Instruction {Opcode opcode;unsigned first=0,second=0;};
     std::vector<Command> commands;
     std::vector<std::vector<Instruction>> programs;
+    std::array<unsigned, soundIdCount> signals{};
 };
 // Sega VDP PSG: 3 ten-bit tone counters, 16-bit noise LFSR and 2dB attenuators.
 class PsgSynth {

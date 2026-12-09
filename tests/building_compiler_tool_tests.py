@@ -78,10 +78,10 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     }
     npc_scenes = {'schema': 2, 'maps': {'28680': {'actors': []}}}
     documents = {
-        'original_events.json': {'nodes': {'ev/pass': {'op': 'end'}}},
+        'events.json': {'nodes': {'ev/pass': {'op': 'end'}}},
         'map_triggers.json': {'scenes': {'7008_0700': {}}},
         'map_progress.json': {'maps': {'28680': []}},
-        'original_decorations.json': {'objects': []},
+        'decorations.json': {'objects': []},
     }
     return src, files, npc_scenes, documents
 
@@ -215,19 +215,19 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             src, files, npc_scenes, docs = _make_minimal_env(
                 tmp, instances_override=instances, prototypes_override=prototypes,
                 visuals_override=visuals)
-            docs['original_decorations.json']['objects'] = [
+            docs['decorations.json']['objects'] = [
                 {'name': 'object-58', 'map': 28680, 'x': 0, 'y': 0, 'frame': 58}]
             finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
             self.assertEqual(
                 docs['buildings.json']['instances'][0]['parts'][0]['visual']['replaces_object'], 'object-58')
 
-            docs['original_events.json']['nodes']['ev/legacy'] = {
+            docs['events.json']['nodes']['ev/legacy'] = {
                 'op': 'scene_object', 'object': 'object-58', 'visible': True}
             with self.assertRaisesRegex(ValueError, 'building-managed scene_object'):
                 finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
 
-            del docs['original_events.json']['nodes']['ev/legacy']
-            docs['original_decorations.json']['objects'][0]['name'] = 'other-object'
+            del docs['events.json']['nodes']['ev/legacy']
+            docs['decorations.json']['objects'][0]['name'] = 'other-object'
             with self.assertRaisesRegex(ValueError, 'unknown scene object'):
                 finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
 

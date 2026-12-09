@@ -45,7 +45,7 @@ void checkPoses(const Json& poses){
     }else throw std::runtime_error("Invalid field pose cycle");
 }
 }
-FieldEncounters::FieldEncounters(const Content& c):definitions(ResourceBundle(c).json("original_field.json")) {
+FieldEncounters::FieldEncounters(const Content& c) : definitions(ResourceBundle(c).json("field.json")) {
     if(definitions.at("schema")!=4)throw std::runtime_error("Unsupported field schema");
     for(const auto& row:definitions.at("definitions")){
         json_checks::fields(row,{"id","animation","step","chase_distance","terrain_limit"});

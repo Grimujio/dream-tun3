@@ -74,7 +74,7 @@ def prepare(source, route):
     data['maps'][map_key] = []
     data['flags'].extend(NEW_FLAGS)
     write(path, data)
-    path = source / 'documents/json/original_field.json'
+    path = source / 'documents/json/field.json'
     data = read(path)
     data['maps'][map_key] = {'objects': [], 'graphics': []}
     write(path, data)

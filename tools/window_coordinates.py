@@ -27,8 +27,8 @@ def _shift_xy(values, location):
 
 def normalize_interface(doc):
     """Shift the authored cursor and command-menu anchors of the compiled interface table."""
-    _shift_xy(doc["menu"]["cursor_xy"], "original_interface.json/menu/cursor_xy")
-    _shift_xy(doc["battle"]["command_xy"], "original_interface.json/battle/command_xy")
+    _shift_xy(doc["menu"]["cursor_xy"], "interface.json/menu/cursor_xy")
+    _shift_xy(doc["battle"]["command_xy"], "interface.json/battle/command_xy")
 
 
 def normalize_encounters(doc):
@@ -65,7 +65,7 @@ def normalize_battle_art(doc):
     }
     for skill, effect in doc["skill_effects"].items():
         family = effect["family"]
-        location = f"original_battle_art.json/skill_effects/{skill}/placements"
+        location = f"battle_art.json/skill_effects/{skill}/placements"
         if family == "falling_sparks" and effect.get("group"):
             _shift_rows(effect["placements"], (0, 1), location)
         elif family == "staggered_tempest" and not effect.get("relative", True):
@@ -81,4 +81,4 @@ def normalize_battle_art(doc):
         if family == "snow_field":
             for index, row in enumerate(effect["snowflakes"]):
                 for column in (0, 1):
-                    row[column] = _shift(row[column], f"original_battle_art.json/skill_effects/{skill}/snowflakes/{index}/{column}")
+                    row[column] = _shift(row[column], f"battle_art.json/skill_effects/{skill}/snowflakes/{index}/{column}")

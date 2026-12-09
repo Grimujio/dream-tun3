@@ -4,7 +4,7 @@
 #include <stdexcept>
 namespace tt {
 void WorldSession::beginNarration(unsigned id) {
-    const auto definitions = resources.json("original_narration.json");
+    const auto definitions = resources.json("narration.json");
     if(definitions.at("schema") != 1) throw std::runtime_error("Unsupported narration schema");
     narration.begin(definitions.at("messages").at(std::to_string(id)));
     lastMessage = "narration/" + std::to_string(id);

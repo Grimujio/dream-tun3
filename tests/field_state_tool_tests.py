@@ -11,7 +11,7 @@ from story_chapters import load_chapters
 
 class FieldDeclarations(unittest.TestCase):
     def setUp(self):
-        self.source=json.loads((ROOT/'editable_assets/documents/json/original_field.json').read_text(encoding='utf-8'))
+        self.source=json.loads((ROOT/'editable_assets/documents/json/field.json').read_text(encoding='utf-8'))
     def test_current_declarations_preserve_order_and_have_unique_names(self):
         validate_field(self.source)
         self.assertEqual(sum(len(scene['objects']) for scene in self.source['maps'].values()),701)

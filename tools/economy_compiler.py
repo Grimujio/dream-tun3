@@ -192,9 +192,9 @@ def compile_economy(source, files):
     data = json.loads(path.read_text(encoding='utf-8'))
     if set(data) != {'schema', 'recipes'} or type(data['schema']) is not int or data['schema'] != 1:
         raise ValueError('economy/economy.json: invalid schema')
-    inventory = json.loads(files['original_inventory.json'])
+    inventory = json.loads(files['inventory.json'])
     if set(inventory) != {'schema', 'treasures'} or inventory['schema'] != 2 or set(inventory['treasures']) != {'objects'}:
-        raise ValueError('original_inventory.json: expected schema 2 with treasure objects')
+        raise ValueError('inventory.json: expected schema 2 with treasure objects')
     skills_doc = json.loads(files['skills.json'])
     font = json.loads(files['font_glyphs.json'])
 
@@ -206,7 +206,7 @@ def compile_economy(source, files):
     learnable = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
     flags = set()
     for index, treasure in enumerate(inventory['treasures']['objects']):
-        at = f'original_inventory.json/treasures/objects/{index}'
+        at = f'inventory.json/treasures/objects/{index}'
         if not isinstance(treasure, dict) or not {'map', 'cell', 'flag', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'flag', 'reward'}:
             raise ValueError(f'{at}: expected map, cell, optional x/y, flag and reward')
         integer(treasure['map'], 0, 65535, f'{at}/map')
@@ -295,5 +295,5 @@ def compile_economy(source, files):
         'shops.json': encode(shops_doc),
         'economy.json': encode(data),
         'font_glyphs.json': encode(font),
-        'original_inventory.json': encode(inventory),
+        'inventory.json': encode(inventory),
     }

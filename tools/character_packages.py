@@ -443,7 +443,7 @@ def compile_packages(source, documents, resource_files):
     libraries = set()
     defined_traits = validate_traits(documents)
     dependencies = {}
-    document_inputs = ['original_field.json', 'original_battle_art.json', 'battle_traits.json']
+    document_inputs = ['field.json', 'battle_art.json', 'battle_traits.json']
     document_digests = {name: hashlib.sha256(encode(documents[name])).hexdigest() for name in document_inputs}
     occupied = {name.casefold() for name in resource_files}
 
@@ -534,14 +534,14 @@ def compile_packages(source, documents, resource_files):
     registry = {'schema': 3, 'characters': characters, 'presentations': presentations, 'experience': experience,
                 'status_icons': 'assets/battle/trait_status_icons.json'}
     registry['source_dependencies'] = dependencies
-    interface = copy.deepcopy(documents['original_interface.json'])
+    interface = copy.deepcopy(documents['interface.json'])
     for field in ('portraits', 'portrait_map', 'names', 'record_portraits'):
         interface['menu'].pop(field, None)
     for field in list(interface['menu']):
         if field.startswith('record_actor_'):
             del interface['menu'][field]
     interface['shop'].pop('portraits', None)
-    replacements['original_interface.json'] = encode(interface)
+    replacements['interface.json'] = encode(interface)
     put('character_packages.json', encode(registry))
     return additions, replacements
 

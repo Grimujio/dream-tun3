@@ -18,13 +18,13 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(set(definition['images'].values()),set(opening)-{'opening.json'})
         files = dict(opening)
         files.update({
-            'original_battle_art.json': json.dumps({'banks': {}}).encode(),
+            'battle_art.json': json.dumps({'banks': {}}).encode(),
             'assets/interface/unused.bin': b'unused source bank',
             'source/world/sheet.bin': b'compiler intermediate',
         })
         with patch('character_runtime.normalize_npcs', return_value={}):
             publish_runtime(files)
-        self.assertEqual(set(files), set(opening) | {'original_battle_art.json'})
+        self.assertEqual(set(files), set(opening) | {'battle_art.json'})
         for name, data in opening.items():
             self.assertEqual(files[name], data)
 

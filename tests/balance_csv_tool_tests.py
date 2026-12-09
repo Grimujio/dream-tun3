@@ -22,7 +22,7 @@ class BalanceCsvToolTests(unittest.TestCase):
         self.root = Path(self.folder.name)
         self.source = self.root/'editable_assets'
         for name in ('items/items.json', 'enemies/enemies.json',
-                     'documents/json/original_interface.json'):
+                     'documents/json/interface.json'):
             target = self.source/name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT/'editable_assets'/name, target)

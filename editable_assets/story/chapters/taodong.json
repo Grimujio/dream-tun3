@@ -4536,7 +4536,7 @@
         {
           "name": "步骤018a",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤019",
@@ -5133,7 +5133,7 @@
         {
           "name": "步骤027b",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤027c",

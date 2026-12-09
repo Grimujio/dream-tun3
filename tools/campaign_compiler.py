@@ -7,7 +7,7 @@ from mainline_text import compile_dialogue
 
 
 def compile_campaign(source, project, documents, files, linker, known):
-    graph = documents['original_events.json']
+    graph = documents['events.json']
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
     progress = {'state': {}, 'triggers': []}

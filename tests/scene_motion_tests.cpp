@@ -136,12 +136,12 @@ struct MotionFixture {
 int main(int argc,char** argv){try{
     check(argc==3,"Expected current compiled resources and isolated output");
     const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
-    auto events=tt::ResourceBundle(source).json("original_events.json");
+    auto events = tt::ResourceBundle(source).json("events.json");
     for(const char* role:{"hero","guide","later"})events["roles"].push_back(role);
     events["nodes"]["fixture.motion.end"]={{"op","end"}};
     events["following_roles"]={"hero"};
-    const auto root=tt::test::sourceFixtureBundle(source,output/"content",
-        {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}});
+    const auto root = tt::test::sourceFixtureBundle(
+        source, output / "content", { { "schema", 2 }, { "resources", { { "events.json", std::move(events) } } } });
     tt::Content content(root);tt::CombatRules rules(content.combatCatalog());
     tt::SceneActors scene(rules.characterCatalog());
     // Dynamic declaration order and population must not act as identity.

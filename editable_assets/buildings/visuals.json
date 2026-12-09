@@ -58,8 +58,8 @@
             160
           ],
           "visible_when": "closed",
-          "sound_open": "sounds_000",
-          "sound_close": "sounds_000"
+          "sound_open": "progress",
+          "sound_close": "progress"
         },
         "exit": {
           "render_mode": "none"

@@ -7,7 +7,7 @@
 namespace tt {
 PsgDriver::PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm){
     using json_checks::bounded;
-    constexpr auto name="original_psg.json";
+    constexpr auto name = "psg.json";
     const auto& definitions=resources.json(name);
     std::string location=name;
     try{
@@ -16,6 +16,13 @@ PsgDriver::PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm){
         if(definitions.at("schema") != 2 || !commandRows.is_array() || commandRows.empty() ||
            commandRows.size() > 32768 || !programRows.is_array() || programRows.empty())
             throw std::runtime_error("Invalid PSG declaration");
+        static constexpr const char* signalNames[] = { "enemy_attack",  "field_recovery", "confirm",        "cursor",
+                                                       "progress",      "treasure_open",  "enemy_defeated", "rejected",
+                                                       "battle_cursor", "falling" };
+        const auto& signalRows = definitions.at("signals");
+        if(!signalRows.is_object()) throw std::runtime_error("Invalid PSG signal table");
+        for(std::size_t i = 0; i < signals.size(); ++i)
+            signals[i] = unsigned(bounded(signalRows.at(signalNames[i]), commandRows.size() - 1));
         commands.reserve(commandRows.size());
         programs.reserve(programRows.size());
         for(const auto& row:commandRows){
@@ -67,7 +74,12 @@ void PsgDriver::onMusicRequest(){
     // continuations, including the other two priorities, remain untouched.
     voices[0].priority=0;
 }
-void PsgDriver::request(unsigned command){
+void PsgDriver::request(SoundId sound) {
+    const auto index = unsigned(sound);
+    if(index >= signals.size()) throw std::runtime_error("Unknown sound ID " + std::to_string(index));
+    requestCommand(signals[index]);
+}
+void PsgDriver::requestCommand(unsigned command) {
     if(command>=commands.size())throw std::runtime_error("Unknown sound ID "+std::to_string(command));
     const auto& definition=commands[command];
     if(const auto pcm=std::get_if<PcmCommand>(&definition)){pcmRequests.push_back(*pcm);return;}
@@ -88,7 +100,7 @@ void PsgDriver::step(){
                 const auto& op=ops.at(cursor++);
                 switch(op.opcode){
                 case Opcode::Volume:voice.volume=op.first;break;
-                case Opcode::Sound:request(op.first);break;
+                case Opcode::Sound: requestCommand(op.first); break;
                 case Opcode::End:voice.active=false;silence();yielded=true;break;
                 case Opcode::Rest:silence();voice.cursor=cursor;yielded=true;break;
                 case Opcode::Write:

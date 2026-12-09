@@ -122,7 +122,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             if(!effect.hp||!fieldTactics.emplace(id,effect).second)throw std::runtime_error("Invalid field tactic effect");
         }
     }
-    const auto& definitions=resources.json("original_inventory.json");
+    const auto& definitions = resources.json("inventory.json");
     if(definitions.at("schema")!=5)throw std::runtime_error("Invalid inventory resource schema");
     for(const auto& object:definitions.at("treasures").at("objects")){
         // A chest without a world position is collected through a story event.

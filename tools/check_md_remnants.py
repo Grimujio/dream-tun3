@@ -62,9 +62,9 @@ BASELINES = {
     'rom_map_div_256': 0,
     'rom_8bit_limits': 0,
     'unicode_0x10000_offset': 0,
-    'Original_class_or_type': 49,
+    'Original_class_or_type': 0,
     'rom_lcg_or_sw': 0,
-    'rom_sound_hex': 10,
+    'rom_sound_hex': 0,
     'bin_asset_load': 0,
     # tools
     'rom_tool_scripts': 0,

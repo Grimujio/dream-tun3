@@ -624,8 +624,8 @@ def validate_encounters(documents, enemy_count):
 
 
 def validate_combat(documents):
-    if "original_combat.json" in documents:
-        raise ValueError("original_combat.json: legacy monolithic combat table must be removed")
+    if "combat.json" in documents:
+        raise ValueError("combat.json: legacy monolithic combat table must be removed")
     skills_doc = documents["skills.json"]
     if skills_doc.get("schema") != 1 or not skills_doc.get("skills"):
         raise ValueError("skills.json: expected schema 1 with non-empty skills")

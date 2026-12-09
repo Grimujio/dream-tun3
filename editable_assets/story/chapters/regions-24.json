@@ -910,7 +910,7 @@
         {
           "name": "步骤061",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤062",

@@ -4,7 +4,7 @@
 #include <stdexcept>
 namespace tt {
 PcmPlayer::PcmPlayer(const ResourceBundle& resources){
-    constexpr auto name="original_pcm.json";
+    constexpr auto name = "pcm.json";
     using json_checks::bounded;
     try{
         const auto& metadata=resources.json(name);

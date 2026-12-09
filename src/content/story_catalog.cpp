@@ -741,18 +741,17 @@ std::string StoryContinuationTarget::resolve(unsigned region) const {
 
 StoryCatalog::StoryCatalog(const Content& content) {
     const ResourceBundle resources(content);
-    const auto events = resources.jsonDocument("original_events.json");
+    const auto events = resources.jsonDocument("events.json");
     const auto npcDialogues = resources.jsonDocument("npc_dialogues.json");
     const auto npcScenes = resources.jsonDocument("npc_scenes.json");
     const auto mapProgress = resources.jsonDocument("map_progress.json");
 
-    if(events->at("schema") != 6) invalid("original_events.json", "unsupported event schema");
+    if(events->at("schema") != 6) invalid("events.json", "unsupported event schema");
     if(npcDialogues->at("schema") != 2 || npcScenes->at("schema") != 2 || mapProgress->at("schema") != 2)
         invalid("story resources", "unsupported NPC/map progress schema");
 
     const auto& roleRows = events->at("party_roles");
-    if(!roleRows.is_array() || roleRows.empty())
-        invalid("original_events.json/party_roles", "expected a nonempty array");
+    if(!roleRows.is_array() || roleRows.empty()) invalid("events.json/party_roles", "expected a nonempty array");
     for(const auto& row : roleRows) partyRoleNames.push_back(text(row, "party_roles"));
     for(const auto& row : events->at("roles")) roleNames.push_back(text(row, "roles"));
     for(const auto& row : events->at("following_roles")) followingRoleNames.push_back(text(row, "following_roles"));
@@ -776,7 +775,7 @@ StoryCatalog::StoryCatalog(const Content& content) {
     }
 
     const auto& entriesValue = events->at("entries");
-    if(!entriesValue.is_object() || entriesValue.empty()) invalid("original_events.json/entries", "expected an object");
+    if(!entriesValue.is_object() || entriesValue.empty()) invalid("events.json/entries", "expected an object");
     for(const auto& region : entriesValue.items()) {
         const auto regionId = std::stoul(region.key());
         if(std::to_string(regionId) != region.key() || regionId > 65535) invalid("entries", "invalid region identity");
@@ -793,7 +792,7 @@ StoryCatalog::StoryCatalog(const Content& content) {
     }
 
     const auto& nodeValue = events->at("nodes");
-    if(!nodeValue.is_object() || nodeValue.empty()) invalid("original_events.json/nodes", "expected an object");
+    if(!nodeValue.is_object() || nodeValue.empty()) invalid("events.json/nodes", "expected an object");
     for(const auto& row : nodeValue.items()) nodes.emplace(row.key(), instruction(row.value(), "nodes/" + row.key()));
 
     for(const auto& entry : events->at("dialogues").items()) {

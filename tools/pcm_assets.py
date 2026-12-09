@@ -15,13 +15,13 @@ def pcm_descriptors(metadata, compiled=False):
     samples = metadata.get("samples")
     if (metadata.get("schema") != 2 or set(metadata) != {"schema", "z80_clock", "samples"}
             or not isinstance(samples, list) or not 1 <= len(samples) <= 127):
-        raise ValueError('original_pcm.json: expected schema 2 with z80_clock and samples only')
+        raise ValueError('pcm.json: expected schema 2 with z80_clock and samples only')
     fields = {"id", "file", "delay"} | ({"length", "sha256"} if compiled else set())
     for index, entry in enumerate(samples, 1):
         if (not isinstance(entry, dict) or set(entry) != fields or type(entry["id"]) is not int or entry["id"] != index
                 or not isinstance(entry["file"], str) or Path(entry["file"]).parent.as_posix() != "assets/pcm"
                 or type(entry["delay"]) is not int or not 1 <= entry["delay"] <= 255):
-            raise ValueError(f"original_pcm.json/samples/{index - 1}: invalid id, file or delay")
+            raise ValueError(f"pcm.json/samples/{index - 1}: invalid id, file or delay")
     return samples
 
 
@@ -30,7 +30,7 @@ def compile_pcm(source):
     if (manifest['schema'] != 1 or set(manifest) != {'schema', 'encoding', 'files', 'timing'}
             or manifest['encoding'] != 'unsigned8-mono'):
         raise ValueError('Unsupported PCM source schema/encoding')
-    metadata = copy.deepcopy(read_json(source / 'original_pcm.json'))
+    metadata = copy.deepcopy(read_json(source / 'pcm.json'))
     samples = pcm_descriptors(metadata)
     compiled = {}
     for name, entry in manifest['files'].items():

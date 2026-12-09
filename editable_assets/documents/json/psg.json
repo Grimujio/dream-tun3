@@ -1,5 +1,17 @@
 {
   "schema": 2,
+  "signals": {
+    "enemy_attack": 94,
+    "field_recovery": 97,
+    "confirm": 107,
+    "cursor": 108,
+    "progress": 119,
+    "treasure_open": 123,
+    "enemy_defeated": 124,
+    "rejected": 126,
+    "battle_cursor": 154,
+    "falling": 159
+  },
   "commands": [
     {
       "operation": "psg",

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-Credits::Credits(const Content& content):definitions(ResourceBundle(content).json("original_credits.json")){
+Credits::Credits(const Content& content) : definitions(ResourceBundle(content).json("credits.json")) {
     if(definitions.at("schema")!=2||definitions.at("cards").size()!=7||!definitions.at("ending").at("palette").is_array()
        ||!definitions.at("palette").is_array()||definitions.at("palette").size()!=32||definitions.at("ending").at("palette").size()!=16)
         throw std::runtime_error("Invalid credits resource");

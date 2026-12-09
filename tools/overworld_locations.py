@@ -126,7 +126,7 @@ def cmd_shift(args):
             save_table(mp, mp_path)
 
     field_shifted = 0
-    field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'original_field.json'
+    field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'field.json'
     if not args.table_only and field_path.is_file():
         fld = load_table(field_path)
         for obj in fld.get('maps', {}).get(str(map_id), {}).get('objects', []):
@@ -137,7 +137,7 @@ def cmd_shift(args):
             save_table(fld, field_path)
 
     dec_shifted = 0
-    dec_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'original_decorations.json'
+    dec_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'decorations.json'
     if not args.table_only and dec_path.is_file():
         dec = load_table(dec_path)
         for obj in dec.get('objects', []):

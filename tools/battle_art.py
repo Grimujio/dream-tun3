@@ -259,7 +259,7 @@ def validate_battle_art(source, art):
 if __name__ == '__main__':
     try:
         root = Path(sys.argv[1]).resolve()
-        validate_battle_art(root, read_json(root / 'documents/json/original_battle_art.json'))
+        validate_battle_art(root, read_json(root / 'documents/json/battle_art.json'))
     except (OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f'{error}\n')
     print('battle art manifests match the battle art table')

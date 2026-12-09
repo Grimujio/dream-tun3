@@ -24,7 +24,7 @@ MANIFEST = 'characters/packages.json'
 
 
 def base_documents():
-    names = ('battle_traits.json', 'original_interface.json', 'original_field.json', 'original_battle_art.json')
+    names = ('battle_traits.json', 'interface.json', 'field.json', 'battle_art.json')
     documents = {name: json.loads((SOURCE / 'documents/json' / name).read_text(encoding='utf-8')) for name in names}
     documents['items.json'] = json.loads((SOURCE / 'items/items.json').read_text(encoding='utf-8'))
     documents['skills.json'] = json.loads((SOURCE / 'skills/skills.json').read_text(encoding='utf-8'))

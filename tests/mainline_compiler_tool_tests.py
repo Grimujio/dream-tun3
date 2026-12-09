@@ -53,7 +53,7 @@ class MainlineCompilerTests(unittest.TestCase):
         cls.root=builder.ROOT/'editable_assets'
         files,cls.documents=prepare_fixture_declarations(cls.root)
         cls.source=authored_story(cls.root)
-        validate_rewards(cls.source,cls.documents['original_inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])
+        validate_rewards(cls.source,cls.documents['inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])
         cls.npcs=read_source(cls.root,'story/npc_scenes.json')
         cls.buildings=compile_buildings_static(cls.root,dict(files),cls.npcs)
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
@@ -173,7 +173,7 @@ class MainlineCompilerTests(unittest.TestCase):
     def test_named_objects_steps_and_progress_counter_compile(self):
         from event_resources import validate_resources
         validate_resources(self.source,self.documents)
-        known={row['name'] for row in self.documents['original_decorations.json']['objects']}
+        known={row['name'] for row in self.documents['decorations.json']['objects']}
         self.assertFalse(self.rows('toggle_scene_object'))
         self.assertFalse(self.rows('scene_overlay'))
         rows=self.rows('building_command');self.assertTrue(rows)
@@ -189,7 +189,7 @@ class MainlineCompilerTests(unittest.TestCase):
             self.assertEqual(node['actor'],row['actor']);self.assertEqual(node['direction'],row['direction'])
         for event,row in self.rows('count_progress'):
             node=self.baseline['nodes'][self.key(event,row)]
-            self.assertEqual(node['flags'],row['flags']);self.assertEqual(node['sound'],0x77)
+            self.assertEqual(node['flags'],row['flags']);self.assertEqual(node['sound'],4)
         increments=self.rows('increment_variable');self.assertTrue(increments)
         for event,row in increments:
             node=self.baseline['nodes'][self.key(event,row)]

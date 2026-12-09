@@ -486,7 +486,7 @@ template <class Action> void rejects(Action action) {
 }
 
 tt::Json storyFixture(const tt::ResourceBundle& resources){
-    auto events=resources.json("original_events.json");
+    auto events = resources.json("events.json");
     const auto counter=events.at("campaign").at("state").begin().key();
     const auto& progressFlags = resources.json("map_progress.json").at("flags");
     const auto first = progressFlags.at(0), second = progressFlags.at(1);
@@ -512,12 +512,12 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
         { "component.count",
           { { "op", "branch_flag_count" },
             { "flags", { first, second } },
-            { "sound", 0x9a },
+            { "sound", unsigned(SoundId::BattleCursor) },
             { "targets", { { "0", "component.yes" }, { "1", "component.no" }, { "2", "component.many" } } } } },
         { "component.dupcount",
           { { "op", "branch_flag_count" },
             { "flags", { first, first } },
-            { "sound", 0x9a },
+            { "sound", unsigned(SoundId::BattleCursor) },
             { "targets", { { "0", "component.yes" } } } } },
         { "component.loop", { { "op", "jump" }, { "next", "component.loop" } } },
         { "component.yes",
@@ -527,7 +527,9 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
         { "component.many",
           { { "op", "set_variable" }, { "key", counter }, { "value", 3 }, { "next", "component.done" } } },
         { "component.done", { { "op", "end" } } } });
-    return {{"schema",2},{"resources",{{"original_events.json",std::move(events)},{"npc_dialogues.json",std::move(npcDialogues)}}}};
+    return { { "schema", 2 },
+             { "resources",
+               { { "events.json", std::move(events) }, { "npc_dialogues.json", std::move(npcDialogues) } } } };
 }
 }
 int main(int argc,char** argv){try{
@@ -571,7 +573,7 @@ int main(int argc,char** argv){try{
     Access::action(*world, { { "op", "toggle_screen_overlay" } });
     check(!Access::overlay(*world), "Screen overlay did not toggle off");
     std::string scenery;
-    for(const auto& row : resources.json("original_decorations.json").at("objects")) {
+    for(const auto& row : resources.json("decorations.json").at("objects")) {
         const auto name = row.at("name").get<std::string>();
         if(!content.buildingCatalog()->replacesSceneObject(name)) {
             scenery = name;
@@ -640,7 +642,7 @@ int main(int argc,char** argv){try{
     for(const auto& name:npcs)check(world->sceneActors().actor(name).visibility==tt::SceneActorVisibility::Hidden,"NPC action left a layout actor visible");
     Access::action(*world,{{"op","set_npc_visibility"},{"map",npcMap},{"visible",npcs}});
     before=world->observe();rejects([&]{Access::action(*world,{{"op","set_npc_visibility"},{"map",npcMap},{"visible",{"undeclared"}}});});check(world->observe()==before,"Bad NPC visibility changed state");
-    const auto roles=resources.json("original_events.json").at("party_roles");
+    const auto roles = resources.json("events.json").at("party_roles");
     Access::action(*world,{{"op","grid_walk_animation"},{"frozen",true}});check(world->observe().at("animation").at("frozen")==true,"Grid animation policy did not freeze");
     Access::action(*world,{{"op","pixel_walk_animation"},{"disabled_roles",{roles.at(0)}}});check(world->observe().at("animation").at("disabled")==tt::Json::array({roles.at(0)}),"Pixel animation did not use named roles");
     Access::action(*world,{{"op","grid_walk_animation"},{"frozen",false}});Access::action(*world,{{"op","pixel_walk_animation"},{"disabled_roles",tt::Json::array()}});
@@ -766,7 +768,8 @@ int main(int argc,char** argv){try{
     check(world->freeToMove()&&followerEnd.x==followerStart.x+32&&followerEnd.y==followerStart.y,
           "Selected walking follower did not preserve its offset");
     world->drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
-    Access::action(*world,{{"op","music"},{"value",music}});Access::action(*world,{{"op","sound"},{"value",0x9a}});
+    Access::action(*world, { { "op", "music" }, { "value", music } });
+    Access::action(*world, { { "op", "sound" }, { "value", unsigned(SoundId::BattleCursor) } });
     check(world->drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
     world=tt::test::stableNewGameSession(content);
     Access::action(*world, { { "op", "assemble_formation" },
@@ -776,7 +779,8 @@ int main(int argc,char** argv){try{
     Access::action(*world,{{"op","battle"},{"value",0}});
     check(world->battling()&&!world->canSave()&&world->battle().state.clock.allyCount==1&&world->battle().state.party[0].id==1&&world->party().encode()==partyBeforeBattle,
           "Battle did not consume the assembled team order without changing the roster");
-    world=tt::test::stableNewGameSession(content);const auto narration=resources.json("original_narration.json").at("messages").begin().key();
+    world = tt::test::stableNewGameSession(content);
+    const auto narration = resources.json("narration.json").at("messages").begin().key();
     Access::action(*world,{{"op","full_screen_message"},{"value",std::stoul(narration)}});check(Observation::narration(*world)&&!Access::ready(*world),"Narration did not hold its event");
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","credits"}});check(Observation::credits(*world)&&!Access::ready(*world),"Credits did not hold its event");
     world=tt::test::stableNewGameSession(content);Access::action(*world,{{"op","ending_card"}});check(world->finished()&&Observation::credits(*world)&&!world->canSave(),"Ending action did not enter its terminal state");

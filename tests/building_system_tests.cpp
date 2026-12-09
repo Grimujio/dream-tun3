@@ -1,5 +1,6 @@
 #include "tt/content/building_catalog.hpp"
 #include "tt/core/content.hpp"
+#include "tt/audio/requests.hpp"
 #include "tt/world/building_system.hpp"
 #include "tt/world/session.hpp"
 #include "story_test_fixture.hpp"
@@ -73,9 +74,10 @@ int main(int argc, char** argv) {
     check(system.inTransition(), "open command must start transition");
     bool sawSound = false;
     for(const auto& ev : openEvents) {
-        if(ev.kind == tt::BuildingEventKind::PlaySound && ev.soundId == 119) sawSound = true;
+        if(ev.kind == tt::BuildingEventKind::PlaySound && ev.soundId == unsigned(tt::SoundId::Progress))
+            sawSound = true;
     }
-    check(sawSound, "opening gate must emit sound 119");
+    check(sawSound, "opening gate must emit its declared progress sound");
 
     // Reject duplicate command during active transition without mutating remaining ticks.
     expectThrows([&] { system.applyCommand({ "gate.hulao", "main_gate", tt::BuildingAction::Close }); },

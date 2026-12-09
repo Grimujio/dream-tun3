@@ -526,12 +526,11 @@ def finalize_buildings(source, files, documents, compiled):
     """Resolve event targets/sounds, reject legacy conflicts, and emit buildings.json."""
     if compiled is None:
         return
-    events = documents['original_events.json']
+    events = documents['events.json']
     nodes = events['nodes']
     map_triggers = documents['map_triggers.json']['scenes']
     map_progress = documents['map_progress.json']['maps']
-    decorations = documents['original_decorations.json']
-    audio_sounds = documents.get('original_audio_symbols', {})
+    decorations = documents['decorations.json']
     decoration_names = {row['name'] for row in decorations.get('objects', [])}
     replaced_scene_objects = set()
     for inst in compiled['instances']:
@@ -604,7 +603,7 @@ def finalize_buildings(source, files, documents, compiled):
     }
     if legacy_gate_objects:
         raise ValueError(
-            f'buildings: legacy gate scene_objects still present in original_decorations.json: {sorted(legacy_gate_objects)}')
+            f'buildings: legacy gate scene_objects still present in decorations.json: {sorted(legacy_gate_objects)}')
 
     # 3. Validate targets and resolve sounds.
     catalog_instances = []

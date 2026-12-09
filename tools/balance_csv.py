@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS_FILE = Path('items/items.json')
 ENEMIES_FILE = Path('enemies/enemies.json')
-INTERFACE_FILE = Path('documents/json/original_interface.json')
+INTERFACE_FILE = Path('documents/json/interface.json')
 
 ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',

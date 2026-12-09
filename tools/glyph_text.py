@@ -25,13 +25,13 @@ def resolve(document, path):
 
 def compile_interface_text(document, glyphs):
     if document.get('schema') != INTERFACE_SCHEMA:
-        raise ValueError(f'original_interface.json: expected interface schema {INTERFACE_SCHEMA}')
+        raise ValueError(f'interface.json: expected interface schema {INTERFACE_SCHEMA}')
     for path in INTERFACE_TEXT:
-        location = 'original_interface.json/' + '/'.join(path)
+        location = 'interface.json/' + '/'.join(path)
         node = resolve(document, path)
         node[path[-1]] = glyph_cells(node[path[-1]], glyphs, location)
     for path in INTERFACE_TEXT_LISTS:
-        location = 'original_interface.json/' + '/'.join(path)
+        location = 'interface.json/' + '/'.join(path)
         node = resolve(document, path)
         node[path[-1]] = [glyph_cells(row, glyphs, f'{location}/{index}') for index, row in enumerate(node[path[-1]])]
     return document
@@ -40,11 +40,11 @@ def compile_interface_text(document, glyphs):
 def compile_narration(document, glyphs):
     """Each line of a message fills one row of cells; a whitespace character leaves its cell blank."""
     if document.get('schema') != NARRATION_SCHEMA or set(document) != {'schema', 'messages'}:
-        raise ValueError(f'original_narration.json: expected narration schema {NARRATION_SCHEMA} with messages')
+        raise ValueError(f'narration.json: expected narration schema {NARRATION_SCHEMA} with messages')
     if not isinstance(document['messages'], dict) or not document['messages']:
-        raise ValueError('original_narration.json: messages must be a nonempty table')
+        raise ValueError('narration.json: messages must be a nonempty table')
     for key, message in document['messages'].items():
-        location = f'original_narration.json/{key}'
+        location = f'narration.json/{key}'
         if set(message) != {'rate', 'lines'}:
             raise ValueError(f'{location}: expected rate and lines')
         rate, lines = message['rate'], message['lines']

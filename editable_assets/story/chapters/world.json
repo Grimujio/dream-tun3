@@ -64806,7 +64806,16 @@
       "music_003": 11
     },
     "sounds": {
-      "sounds_000": 119
+      "enemy_attack": 0,
+      "field_recovery": 1,
+      "confirm": 2,
+      "cursor": 3,
+      "progress": 4,
+      "treasure_open": 5,
+      "enemy_defeated": 6,
+      "rejected": 7,
+      "battle_cursor": 8,
+      "falling": 9
     },
     "narrations": {
       "narrations_000": 311,

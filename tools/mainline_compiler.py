@@ -23,7 +23,7 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
         event = location.partition('/')[0]
         path = project.location(authored['package'], 'events', event) if prefix == authored['package'] else project.locations[authored['package']]
         raise ValueError(f'{path}: {error}') from error
-    documents['original_events.json'] = graph
+    documents['events.json'] = graph
     if selection is not None:
         return buildings
     from npc_conversations import compile_project_conversations

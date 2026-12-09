@@ -8,7 +8,7 @@
       "tiles": 307,
       "columns": 16,
       "bank": "battle_ui",
-      "descriptor": "original_battle_art.json"
+      "descriptor": "battle_art.json"
     },
     {
       "name": "assets/battle/battle_digits.atlas",
@@ -17,7 +17,7 @@
       "tiles": 60,
       "columns": 16,
       "bank": "battle_digits",
-      "descriptor": "original_battle_art.json"
+      "descriptor": "battle_art.json"
     },
     {
       "name": "source/interface/menu-portraits.bin",
@@ -25,7 +25,7 @@
       "source": "interface/menu-portraits.png",
       "tiles": 175,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_1.bin",
@@ -33,7 +33,7 @@
       "source": "interface/menu-record_actor_1.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_2.bin",
@@ -41,7 +41,7 @@
       "source": "interface/menu-record_actor_2.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_3.bin",
@@ -49,7 +49,7 @@
       "source": "interface/menu-record_actor_3.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_4.bin",
@@ -57,7 +57,7 @@
       "source": "interface/menu-record_actor_4.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_5.bin",
@@ -65,7 +65,7 @@
       "source": "interface/menu-record_actor_5.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_6.bin",
@@ -73,7 +73,7 @@
       "source": "interface/menu-record_actor_6.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/menu-record_actor_7.bin",
@@ -81,7 +81,7 @@
       "source": "interface/menu-record_actor_7.png",
       "tiles": 16,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "assets/interface/shop-back_tiles.atlas",
@@ -89,7 +89,7 @@
       "source": "interface/shop-back_tiles.png",
       "tiles": 50,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "source/interface/shop-portraits.bin",
@@ -97,7 +97,7 @@
       "source": "interface/shop-portraits.png",
       "tiles": 224,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     },
     {
       "name": "assets/interface/shop-ui_tiles.atlas",
@@ -105,7 +105,7 @@
       "source": "interface/shop-ui_tiles.png",
       "tiles": 121,
       "columns": 16,
-      "descriptor": "original_interface.json"
+      "descriptor": "interface.json"
     }
   ],
   "descriptor_note": "Descriptors preserve runtime metadata; embedded hex graphics are not yet editable images."

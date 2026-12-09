@@ -1692,7 +1692,7 @@
         {
           "name": "步骤000",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤001",
@@ -1726,7 +1726,7 @@
         {
           "name": "步骤000",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤001",
@@ -2102,7 +2102,7 @@
         {
           "name": "步骤000",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤001",
@@ -2144,7 +2144,7 @@
         {
           "name": "步骤000",
           "op": "sound",
-          "sound": "sounds_000"
+          "sound": "progress"
         },
         {
           "name": "步骤001",

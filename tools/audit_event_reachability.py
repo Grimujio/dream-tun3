@@ -22,7 +22,7 @@ def audit(content):
         inputs[str(path.resolve())] = hashlib.sha256(data).hexdigest()
         return data
 
-    graph = json.loads(read(content / 'original_events.json'))
+    graph = json.loads(read(content / 'events.json'))
     progress = json.loads(read(content / 'map_progress.json'))
     npc_dialogues = json.loads(read(content / 'npc_dialogues.json'))
     if npc_dialogues.get('schema') != 2 or not isinstance(npc_dialogues.get('groups'), dict):

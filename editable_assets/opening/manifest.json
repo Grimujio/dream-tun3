@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "images": {
-    "background": "original_title.png",
-    "start": "original_title_start.png",
-    "continue": "original_title_continue.png",
-    "attract": "original_opening.gif"
+    "background": "title.png",
+    "start": "title_start.png",
+    "continue": "title_continue.png",
+    "attract": "opening.gif"
   },
   "channel_levels": [
     0,

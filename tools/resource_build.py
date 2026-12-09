@@ -33,7 +33,7 @@ def source_data(source, cache=None):
     def audio_pcm():
         streams, pcm = compile_pcm(source/'pcm')
         yield from streams.items()
-        yield 'original_pcm.json', pcm
+        yield 'pcm.json', pcm
 
     groups = (
         ('scenes-and-actors', ('scenes', 'actors'), lambda: (
@@ -120,10 +120,10 @@ def compile_story_project(source, files, documents, chapter=None):
         namespace = project.namespaces[package]
         selected = tuple({key for key in namespace[table] if project.location(package, table, key) == path}
                          for table in ('events', 'dialogues'))
-        validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
+        validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
         if namespace is project.entry:
             compile_mainline(source, project, documents, glyphs, linker, selected, files=files)
-            graph = documents['original_events.json']
+            graph = documents['events.json']
         else:
             graph = {'nodes': {}, 'dialogues': {}}
             compile_namespace(source, project, namespace, graph, files, glyphs,
@@ -136,12 +136,12 @@ def compile_story_project(source, files, documents, chapter=None):
             validate_event_scene(node, files, f'{path}/{key}')
         return len(graph['nodes']), path
     for namespace in project.namespaces.values():
-        validate_rewards(namespace, documents['original_inventory.json'], documents['items.json'], documents['skills.json'])
+        validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
     buildings = compile_mainline(source, project, documents, glyphs, linker, files=files)
     compile_campaign(source, project, documents, files, linker, known)
     declaration = project.manifest.get('map_triggers')
     documents['map_triggers.json'] = compile_map_triggers(
-        files, documents['original_events.json'], documents['map_progress.json'],
+        files, documents['events.json'], documents['map_progress.json'],
         read_source(source, declaration) if declaration else None,
         declaration or 'story/map_triggers.json')
     from building_compiler import finalize_buildings
@@ -154,8 +154,8 @@ def build(source, cache=None):
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
     from battle_art import compile_battle_effect_art,compile_enemy_art
-    files.update(compile_enemy_art(source,documents['original_battle_art.json']))
-    files.update(compile_battle_effect_art(source,documents['original_battle_art.json']))
+    files.update(compile_enemy_art(source,documents['battle_art.json']))
+    files.update(compile_battle_effect_art(source,documents['battle_art.json']))
     from world_art import compile_world_art
     files.update(compile_world_art(source,documents))
     from editable_assets import finalize_scene_assets
@@ -190,14 +190,14 @@ def check_content(source, chapter=None):
 
     documents = dict(document_declarations(source/'documents'))
     documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
-    samples = pcm_descriptors(read_source(source, 'pcm/original_pcm.json'))
-    validate_psg(documents['original_psg.json'], len(samples))
+    samples = pcm_descriptors(read_source(source, 'pcm/pcm.json'))
+    validate_psg(documents['psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
     register_trait_glyphs(documents, source)
     validate_combat(documents)
     from battle_art import validate_battle_art
-    validate_battle_art(source, documents['original_battle_art.json'])
+    validate_battle_art(source, documents['battle_art.json'])
     from world_art import validate_world_art
     validate_world_art(source, documents)
     manifest = read_character_manifest(source)
@@ -231,7 +231,7 @@ def publish_runtime(files):
     """Publish render-ready resources; intermediate source banks never ship."""
     from character_runtime import normalize_npcs
     files.update(normalize_npcs(files))
-    art=json.loads(files['original_battle_art.json'])
+    art=json.loads(files['battle_art.json'])
     def strings(value):
         if isinstance(value,dict):
             for child in value.values():yield from strings(child)
@@ -241,7 +241,7 @@ def publish_runtime(files):
     banks=art.pop('banks')
     used=set(strings(art))
     art['banks']={key:value for key,value in banks.items() if key in used}
-    files['original_battle_art.json']=encode_json(art)
+    files['battle_art.json']=encode_json(art)
     from resource_pipeline import references
     required={target for name,data in files.items() if name.endswith('.json')
               for _,target in references(json.loads(data))}
@@ -267,10 +267,10 @@ def validate_static_content(files):
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
     validate_audio_catalogues(documents, files)
-    sound_count = len(documents['original_psg.json']['commands'])
-    art = documents['original_battle_art.json']
+    sound_count = len(documents['psg.json']['commands'])
+    art = documents['battle_art.json']
     if art['schema'] != 6:
-        raise ValueError('original_battle_art.json: expected battle art schema 6')
+        raise ValueError('battle_art.json: expected battle art schema 6')
     def check_sounds(node, location):
         if isinstance(node, dict):
             for key, value in node.items():
@@ -283,7 +283,7 @@ def validate_static_content(files):
         elif isinstance(node, list):
             for index, value in enumerate(node):
                 check_sounds(value, f'{location}/{index}')
-    check_sounds(art, 'original_battle_art.json')
+    check_sounds(art, 'battle_art.json')
     for name, document in documents.items():
         if name.startswith('characters/') and name.endswith('/battle.json'):
             check_sounds(document, name)
@@ -323,29 +323,29 @@ def validate_static_content(files):
     if 'assets/scenes/0000_0000/scene.ttsc' in files:
         ow_meta = files['assets/scenes/0000_0000/scene.ttsc']
         ow_w, ow_h = int.from_bytes(ow_meta[8:10], 'little') * 32, int.from_bytes(ow_meta[10:12], 'little') * 32
-        for index, obj in enumerate(documents['original_field.json'].get('maps', {}).get('0', {}).get('objects', [])):
+        for index, obj in enumerate(documents['field.json'].get('maps', {}).get('0', {}).get('objects', [])):
             if not (0 <= obj['x'] < ow_w and 0 <= obj['y'] < ow_h):
-                raise ValueError(f'original_field.json/maps/0/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
-        for index, obj in enumerate(documents['original_decorations.json'].get('objects', [])):
+                raise ValueError(f'field.json/maps/0/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
+        for index, obj in enumerate(documents['decorations.json'].get('objects', [])):
             if obj.get('map') == 0 and not (0 <= obj['x'] < ow_w and 0 <= obj['y'] < ow_h):
-                raise ValueError(f'original_decorations.json/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
+                raise ValueError(f'decorations.json/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
     from event_resources import validate_shop_shelves
     validate_shop_shelves(documents['shops.json'], documents['items.json'])
 
 
 def validate_audio_catalogues(documents, files):
     for name in documents:
-        if name in ('original_pcm.json','original_psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
+        if name in ('pcm.json','psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
             doc=documents[name]
             is_score = name.startswith('assets/audio/') and 'register_writes' in doc
             if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2):
                 raise ValueError(f'{name}: invalid audio resource schema')
-    samples=pcm_descriptors(documents['original_pcm.json'],compiled=True)
-    validate_psg(documents['original_psg.json'],len(samples))
+    samples=pcm_descriptors(documents['pcm.json'],compiled=True)
+    validate_psg(documents['psg.json'],len(samples))
     for index,sample in enumerate(samples):
         path=sample['file']
         if path not in files or sample['length']!=len(files[path]) or sample['sha256']!=digest(files[path]):
-            raise ValueError(f'original_pcm.json/samples/{index}: invalid compiled sample {path}')
+            raise ValueError(f'pcm.json/samples/{index}: invalid compiled sample {path}')
     manifest=documents['assets/audio/manifest.json']
     if not isinstance(manifest['tracks'],list) or not manifest['tracks']:
         raise ValueError('assets/audio/manifest.json: expected music tracks')
@@ -355,6 +355,14 @@ def validate_audio_catalogues(documents, files):
             raise ValueError(f'assets/audio/manifest.json/tracks/{index}: invalid music ID')
         if track['command'] in commands:raise ValueError('Duplicate audio command')
         commands.add(track['command'])
+        if track.get('format','fm')=='wav':
+            if set(track)-{'command','file','format','loop'} or not isinstance(track.get('file'),str) or not track['file'].endswith('.wav') or ('loop' in track and type(track['loop']) is not bool):
+                raise ValueError(f'assets/audio/manifest.json/tracks/{index}: invalid WAV track fields')
+            target='assets/audio/'+track['file']
+            if target not in files or files[target][:4]!=b'RIFF' or files[target][8:12]!=b'WAVE':
+                raise ValueError(f'{target}: missing or invalid WAV track')
+            continue
+        if track.get('format','fm')!='fm':raise ValueError('audio/tracks: unknown track format')
         target='assets/audio/'+track['file']
         if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
         score=documents[target]
@@ -374,7 +382,7 @@ def validate_audio_catalogues(documents, files):
         parameters=documents[target]
         if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
             raise ValueError('pcm_parameters: invalid schema or frame rate')
-        scores={track['command']:track for track in manifest['tracks']};seen=set()
+        scores={track['command']:track for track in manifest['tracks'] if track.get('format','fm')=='fm'};seen=set()
         for track in parameters['tracks']:
             command=track['command']
             if type(command) is not int or command not in scores or command in seen or track['frames']!=scores[command]['frames']:
@@ -390,14 +398,14 @@ def validate_audio_catalogues(documents, files):
 def validate_story_graphs(documents, files):
     from event_contract import COMPILED_STORY_SCHEMA, validate_event_node
     from event_operations import event_edges
-    events=documents['original_events.json']
+    events=documents['events.json']
     if events['schema'] != COMPILED_STORY_SCHEMA:
-        raise ValueError(f'original_events.json: expected chapter event schema {COMPILED_STORY_SCHEMA}')
+        raise ValueError(f'events.json: expected chapter event schema {COMPILED_STORY_SCHEMA}')
     targets = events['nodes']
     participant_cast = {}
     participant_movements = {}
     for key, node in targets.items():
-        location = f'original_events.json/nodes/{key}'
+        location = f'events.json/nodes/{key}'
         validate_event_node(node, location)
         for target in event_edges(node):
             if target not in targets:

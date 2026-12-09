@@ -2,14 +2,14 @@
   "schema": 1,
   "documents": [
     "battle_traits.json",
-    "original_battle_art.json",
-    "original_credits.json",
-    "original_decorations.json",
-    "original_field.json",
-    "original_interface.json",
-    "original_inventory.json",
-    "original_narration.json",
-    "original_psg.json",
+    "battle_art.json",
+    "credits.json",
+    "decorations.json",
+    "field.json",
+    "interface.json",
+    "inventory.json",
+    "narration.json",
+    "psg.json",
     "assets/audio/pcm-parameters.json"
   ]
 }

@@ -21,7 +21,7 @@ class CompleteResourceTests(unittest.TestCase):
 
  def test_source_resources_are_complete_and_text_uses_unicode(self):
   self.assertIn('font_glyphs.json',self.files)
-  self.assertIn('original_events.json',self.files)
+  self.assertIn('events.json',self.files)
   self.assertIn('assets/scenes/0000_0000/scene.ttsc',self.files)
   font=json.loads(self.files['font_glyphs.json'])
   self.assertEqual(font['schema'],1)
@@ -30,7 +30,7 @@ class CompleteResourceTests(unittest.TestCase):
 
  def test_playable_build_includes_jiangwei_without_runtime_reads(self):
   files=self.files
-  for name in ('original_title.png','original_title_start.png','original_title_continue.png','original_opening.gif'):
+  for name in ('title.png','title_start.png','title_continue.png','opening.gif'):
    self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
   for name in ('characters/jiangwei/definition.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json'):self.assertIn(name,files)
   for identity in ('32','33','34'):
@@ -41,19 +41,19 @@ class CompleteResourceTests(unittest.TestCase):
    self.assertEqual(len(files[descriptor['pixels']]),16*32*32*4)
    self.assertNotIn(f'npcs/{identity}/world.roles',files)
   self.assertNotIn('assets/shared_party_palette.json',files)
-  events=json.loads(files['original_events.json'])
+  events=json.loads(files['events.json'])
   self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
   self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),23)
   self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),5)
   self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
   from unicode_font import validate_text_glyphs
   glyphs=json.loads(files['font_glyphs.json'])['glyphs']
-  validate_text_glyphs(events,glyphs,'original_events.json')
-  with self.assertRaisesRegex(ValueError,'original_events.json/dialogues/.*font_glyphs.json'):
-   validate_text_glyphs(events['dialogues'],{},'original_events.json/dialogues')
+  validate_text_glyphs(events,glyphs,'events.json')
+  with self.assertRaisesRegex(ValueError,'events.json/dialogues/.*font_glyphs.json'):
+   validate_text_glyphs(events['dialogues'],{},'events.json/dialogues')
 
  def test_combat_and_items_use_unified_schemas(self):
-  self.assertNotIn('original_combat.json',self.files)
+  self.assertNotIn('combat.json',self.files)
   self.assertNotIn('campaign.json',self.files)
   rules=json.loads(self.files['combat_rules.json'])
   self.assertEqual(rules['schema'],3)
@@ -167,7 +167,7 @@ class CompleteResourceTests(unittest.TestCase):
     if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
 
  def test_audio_requires_current_schema(self):
-  for name in ('original_pcm.json','original_psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
+  for name in ('pcm.json','psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
    for changes in ({'schema':1},):
     files=dict(self.files);doc=json.loads(files[name]);doc.update(changes);files[name]=builder.encode_json(doc)
     with self.subTest(name=name,changes=changes),self.assertRaisesRegex(ValueError,'audio resource schema'):
@@ -193,23 +193,23 @@ class CompleteResourceTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'unsupported Unicode'):compile_tokens('\U0010ffff',{})
 
  def test_psg_bad_reference_rejected(self):
-  doc=json.loads(self.files['original_psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}
-  with self.assertRaisesRegex(ValueError,'reference'):codecs.validate_psg(doc,len(json.loads(self.files['original_pcm.json'])['samples']))
+  doc=json.loads(self.files['psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}
+  with self.assertRaisesRegex(ValueError,'reference'):codecs.validate_psg(doc,len(json.loads(self.files['pcm.json'])['samples']))
 
  def test_audio_catalogs_grow_and_shrink_with_declared_references(self):
   assets=dict(self.files)
-  psg=json.loads(assets['original_psg.json'])
-  pcm=json.loads(assets['original_pcm.json'])
+  psg=json.loads(assets['psg.json'])
+  pcm=json.loads(assets['pcm.json'])
   last=pcm['samples'].pop()
   program=len(psg['programs'])
   psg['programs'].append({'instructions':[{'op':'write','first':5,'second':3},{'op':'end'}]})
   psg['commands'].append({'operation':'psg','voice':0,'priority':1,'program':program})
-  assets['original_psg.json']=builder.encode_json(psg)
-  assets['original_pcm.json']=builder.encode_json(pcm)
+  assets['psg.json']=builder.encode_json(psg)
+  assets['pcm.json']=builder.encode_json(pcm)
   builder.validate_static_content(assets)
   psg['commands'][-1]={'operation':'pcm','code':last['id'],'parameter':0}
-  assets['original_psg.json']=builder.encode_json(psg)
-  with self.assertRaisesRegex(ValueError,r'original_psg.json/commands/\d+/code: unknown PCM sample reference'):
+  assets['psg.json']=builder.encode_json(psg)
+  with self.assertRaisesRegex(ValueError,r'psg.json/commands/\d+/code: unknown PCM sample reference'):
    builder.validate_static_content(assets)
 
  def test_transactional_install_and_rollback(self):

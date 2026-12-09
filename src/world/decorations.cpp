@@ -100,7 +100,7 @@ void SceneSequence::restore(const Json& state) {
     *this = candidate;
 }
 Decorations::Decorations(const Content& content)
-    : definitions(ResourceBundle(content).json("original_decorations.json")), content(content) {
+    : definitions(ResourceBundle(content).json("decorations.json")), content(content) {
     if(definitions.at("schema") != 3) throw std::runtime_error("Unsupported scenery schema");
     sprites.emplace(*content.characterResources(), definitions.at("sprites").get<std::string>());
     std::set<unsigned> maps, groups;

@@ -107,7 +107,7 @@ CharacterInterface decodeCharacterInterface(const Json& ui) {
 
 InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(content.characterResources()) {
     const ResourceBundle resources(content);
-    const auto definitions = resources.jsonDocument("original_interface.json");
+    const auto definitions = resources.jsonDocument("interface.json");
     json_checks::fields(*definitions, { "schema", "menu", "shop", "tactics", "key_names", "skill_names", "prompts",
                                         "battle", "treasure" });
     if(json_checks::bounded(definitions->at("schema"), 2) != 2)

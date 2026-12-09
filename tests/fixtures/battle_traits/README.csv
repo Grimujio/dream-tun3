@@ -7,7 +7,7 @@ enemy_trait_coverage_by_category.csv,35种特性在普通怪物/BOSS/剧情特�
 enemy_trait_count_distribution.csv,按普通怪物/BOSS/剧情特殊统计0/1/2/3特性数量,检查特性数量梯度
 enemy_adjustment_log.csv,候选配置表中敌人特性调整清单,保留历史调整依据
 formation_mapping_327.csv,327条编队的敌人组成、候选ID、经验和ID状态,16条同名多ID保持歧义标记，不伪造准确ID
-formation_ambiguous_16.csv,16条需要从original_combat.json确认EnemyID的编队,开发时按原始rows掩码解析
+formation_ambiguous_16.csv,16条需要从combat.json确认EnemyID的编队,开发时按原始rows掩码解析
 player_stats_reference.csv,V13成长表中本轮测试等级锚点的八武将属性,模拟复现参考
 balance_parameters.csv,关键玩家/敌方特性数值与模拟参数,快速读取数值常量
 simulation_scenarios.csv,20个代表性普通/BOSS战场景及玩家等级、阵容、敌人ID,复现实验场景

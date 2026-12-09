@@ -100,7 +100,7 @@ def document_declarations(source):
         return register(char,glyphs,location)
     for name in read_json(source/'manifest.json')['documents']:
         doc=read_json(safe(source,'json/'+name))
-        if name=='original_interface.json':
+        if name=='interface.json':
             from palette import pack_fields
             from window_coordinates import normalize_interface
             pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);normalize_interface(doc)
@@ -110,8 +110,8 @@ def document_declarations(source):
             doc['tactics'] = {key: value for key, value in doc['tactics'].items()
                               if key in ('icons', 'actions')}
             doc['schema']=2;doc=encode_tile_words(doc)
-        elif name=='original_narration.json':compile_narration(doc,glyphs)
-        if name=='original_battle_art.json':
+        elif name=='narration.json':compile_narration(doc,glyphs)
+        if name=='battle_art.json':
             from battle_art import COLOR_FIELDS
             from palette import pack_fields
             pack_fields(doc,COLOR_FIELDS,name)
@@ -129,15 +129,15 @@ def document_declarations(source):
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
             from window_coordinates import normalize_battle_art
             normalize_battle_art(doc);doc['schema']=6
-        elif name=='original_field.json':
+        elif name=='field.json':
             validate_field(doc)
-        elif name=='original_decorations.json':
+        elif name=='decorations.json':
             from event_resources import map_regions_from_source, validate_scene_objects
             validate_scene_objects(doc, map_regions_from_source(source))
-        elif name=='original_credits.json':
+        elif name=='credits.json':
             from palette import pack_fields
             pack_fields(doc,{'palette'},name)
-        elif name=='original_interface.json':
+        elif name=='interface.json':
             commands=doc['battle']['command_fonts']
             for i in range(0,len(commands),5):
                 for j in (0,2):commands[i+j]=character(commands[i+j],name+'/command_fonts')
@@ -148,17 +148,17 @@ def document_declarations(source):
 
 def compiled_documents(source):
     for name, doc in document_declarations(source):
-        if name == 'original_interface.json':
+        if name == 'interface.json':
             digits = doc['battle']['list_digits']
             count, columns = digits['tiles'], digits['columns']
             size = (columns * 8, ((count + columns - 1) // columns) * 8)
             image = open_indices(safe(source, digits['tile_source']), size)
             doc['battle']['list_digits'] = decode_tiles(pack_tiles(image, count, columns), count).hex()
-        elif name == 'original_battle_art.json':
+        elif name == 'battle_art.json':
             digits = doc['presentation']['reward_digits']
             if (not isinstance(digits, list) or len(digits) != 640
                     or any(type(value) is not int or not 0 <= value <= 255 for value in digits)):
-                raise ValueError('original_battle_art.json/presentation/reward_digits: expected 20 packed tiles')
+                raise ValueError('battle_art.json/presentation/reward_digits: expected 20 packed tiles')
             doc['presentation']['reward_digits'] = list(decode_tiles(bytes(digits), 20))
         yield name, doc
 
@@ -171,12 +171,12 @@ def validate_psg(doc, sample_count):
             raise ValueError(f'{location}: invalid PSG reference or operand {value!r}')
 
     if doc.get('schema') != 2:
-        raise ValueError('original_psg.json: invalid audio resource schema')
+        raise ValueError('psg.json: invalid audio resource schema')
     commands, programs = doc['commands'], doc['programs']
     if not isinstance(commands, list) or not 1 <= len(commands) <= 32768 or not isinstance(programs, list) or not programs:
-        raise ValueError('original_psg.json: expected nonempty command and program tables')
+        raise ValueError('psg.json: expected nonempty command and program tables')
     for index, command in enumerate(commands):
-        location = f'original_psg.json/commands/{index}'
+        location = f'psg.json/commands/{index}'
         if command['operation'] == 'psg':
             bounded(command['voice'], 0, 2, location+'/voice')
             bounded(command['priority'], 0, 15, location+'/priority')
@@ -188,7 +188,7 @@ def validate_psg(doc, sample_count):
             raise ValueError(f'{location}: unknown operation')
     for index, program in enumerate(programs):
         instructions = program['instructions']
-        location = f'original_psg.json/programs/{index}/instructions'
+        location = f'psg.json/programs/{index}/instructions'
         if not isinstance(instructions, list) or not instructions or instructions[-1]['op'] != 'end':
             raise ValueError(f'{location}: unterminated program')
         budget = 0
@@ -215,11 +215,24 @@ def validate_psg(doc, sample_count):
 
 def compiled_scores(source):
     manifest=read_json(source/'manifest.json')
-    if manifest.get('schema')!=2 or set(manifest)!={'schema','frame_rate','fm_clock','pcm_parameters','tracks'}:raise ValueError('Invalid audio manifest schema')
-    parameters = read_json(source.parent / 'documents/json/assets/audio' / manifest['pcm_parameters'])
-    parameter_writes = {track['command']: track['writes'] for track in parameters['tracks']}
+    if (manifest.get('schema')!=2 or set(manifest)-{'schema','frame_rate','fm_clock','pcm_parameters','tracks'}
+            or not isinstance(manifest.get('tracks'),list)):raise ValueError('Invalid audio manifest schema')
+    fm_tracks=[track for track in manifest['tracks'] if track.get('format','fm')=='fm']
+    if fm_tracks and 'pcm_parameters' not in manifest:raise ValueError('audio/manifest.json: missing PCM parameters')
+    parameter_writes={}
+    if 'pcm_parameters' in manifest:
+        parameters = read_json(source.parent / 'documents/json/assets/audio' / manifest['pcm_parameters'])
+        parameter_writes = {track['command']: track['writes'] for track in parameters['tracks']}
     for t in manifest['tracks']:
-        if set(t)!={'command','file','frames','loop_frame'}:raise ValueError('audio/manifest.json/tracks: invalid track fields')
+        if t.get('format','fm')=='wav':
+            if set(t)-{'command','file','format','loop'} or not isinstance(t['file'],str) or not t['file'].endswith('.wav') or 'loop' in t and type(t['loop']) is not bool:
+                raise ValueError('audio/manifest.json/tracks: invalid WAV track fields')
+            data=safe(source,t['file']).read_bytes()
+            if data[:4]!=b'RIFF' or data[8:12]!=b'WAVE':raise ValueError(f"{t['file']}: invalid WAV file")
+            yield 'assets/audio/'+t['file'],data
+            continue
+        if t.get('format','fm')!='fm':raise ValueError('audio/manifest.json/tracks: unknown track format')
+        if set(t)-{'command','file','frames','loop_frame','format'}:raise ValueError('audio/manifest.json/tracks: invalid track fields')
         d=read_json(safe(source,t['file']))
         if (d.get('schema')!=2 or set(d)!={'schema','register_writes','pcm_requests'}
                 or any(not isinstance(d[key],str) for key in ('register_writes','pcm_requests'))):raise ValueError(f"{t['file']}: invalid score")
