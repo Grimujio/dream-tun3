@@ -18,7 +18,7 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     prototypes = prototypes_override or {
         'test.gate': {
             'size': [3, 3],
-            'collision': [[1, 1, 80]],
+            'collision': [[1, 1, 'conditional']],
             'anchors': {'front': [32, 64, 0]},
             'npc_slots': {
                 'normal_guard': {'offset': [0, 2], 'pose': 4, 'embedded': False},
@@ -29,8 +29,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
                 'kind': 'gate',
                 'default_state': 'closed',
                 'cells': [[1, 1]],
-                'closed_attribute': 80,
-                'open_attribute': 0,
+                'closed_attribute': 'conditional',
+                'open_attribute': 'open',
                 'transition_ticks': 12,
                 'trigger': {'on': 'step', 'when_state': 'open'},
             }],
@@ -165,7 +165,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 finalize_buildings(src, files, docs, compiled)
 
             docs['map_triggers.json']['scenes']['7008_0700'].clear()
-            docs['map_progress.json']['maps']['28680'].append({'x': 1, 'y': 1, 'attribute': 0})
+            docs['map_progress.json']['maps']['28680'].append({'x': 1, 'y': 1, 'attribute': 'open'})
             with self.assertRaisesRegex(ValueError, 'legacy map_progress'):
                 finalize_buildings(src, files, docs, compiled)
 

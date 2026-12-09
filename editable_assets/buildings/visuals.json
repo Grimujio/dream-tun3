@@ -53,7 +53,10 @@
         "main_gate": {
           "render_mode": "scenery_frame",
           "frame": 58,
-          "offset": [152, 160],
+          "offset": [
+            152,
+            160
+          ],
           "visible_when": "closed",
           "sound_open": "sounds_000",
           "sound_close": "sounds_000"

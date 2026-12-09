@@ -16,6 +16,12 @@ enum class BuildingRenderMode : uint8_t { None, SceneryFrame, Overlay };
 enum class BuildingTriggerMode : uint8_t { None, Step, Bump, Interact };
 enum class BuildingTriggerState : uint8_t { Any, Open, Closed };
 
+// Scene terrain bytes: a passable cell, a cell that opens on demand and a
+// blocked cell. The values mirror the terrain classes the scene decoder reads.
+inline constexpr uint8_t openTerrainAttribute = 0;
+inline constexpr uint8_t conditionalTerrainAttribute = 80;
+inline constexpr uint8_t blockedTerrainAttribute = 81;
+
 struct BuildingAnchor {
     int x = 0;
     int y = 0;
@@ -28,8 +34,8 @@ struct BuildingPartDef {
     BuildingPartKind kind = BuildingPartKind::Door;
     BuildingPartState defaultState = BuildingPartState::Closed;
     std::vector<std::array<int, 2>> cells;
-    uint8_t closedAttribute = 80;
-    uint8_t openAttribute = 0;
+    uint8_t closedAttribute = conditionalTerrainAttribute;
+    uint8_t openAttribute = openTerrainAttribute;
     uint16_t transitionTicks = 0;
     BuildingTriggerMode triggerMode = BuildingTriggerMode::None;
     BuildingTriggerState triggerWhen = BuildingTriggerState::Any;

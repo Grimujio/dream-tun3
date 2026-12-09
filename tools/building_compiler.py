@@ -3,7 +3,7 @@ import json
 import struct
 from pathlib import Path
 
-from story_schema import fields, name, number
+from story_schema import fields, name, number, terrain_attribute
 
 
 PART_KINDS = ('gate', 'door', 'exit')
@@ -201,7 +201,7 @@ def compile_buildings_static(source, files, npc_scenes):
         for row in proto['collision']:
             if not isinstance(row, list) or len(row) != 3:
                 raise ValueError(f'{loc}/collision: expected [dx, dy, attr]')
-            dx, dy, attr = number(row[0], pw - 1), number(row[1], ph - 1), number(row[2], 255)
+            dx, dy, attr = number(row[0], pw - 1), number(row[1], ph - 1), terrain_attribute(row[2])
             if (dx, dy) in seen_coll:
                 raise ValueError(f'{loc}/collision: duplicate cell ({dx},{dy})')
             seen_coll.add((dx, dy))
@@ -294,8 +294,8 @@ def compile_buildings_static(source, files, npc_scenes):
                 'kind': part['kind'],
                 'default_state': part['default_state'],
                 'cells': cells,
-                'closed_attribute': number(part['closed_attribute'], 255),
-                'open_attribute': number(part['open_attribute'], 255),
+                'closed_attribute': terrain_attribute(part['closed_attribute']),
+                'open_attribute': terrain_attribute(part['open_attribute']),
                 'transition_ticks': number(part['transition_ticks'], 600),
                 'trigger': trigger,
                 'visual': dict(pv),

@@ -2,10 +2,23 @@
   "schema": 1,
   "prototypes": {
     "taodong.city_building_door": {
-      "size": [1, 1],
-      "collision": [[0, 0, 80]],
+      "size": [
+        1,
+        1
+      ],
+      "collision": [
+        [
+          0,
+          0,
+          "conditional"
+        ]
+      ],
       "anchors": {
-        "door_front": [0, 32, 0]
+        "door_front": [
+          0,
+          32,
+          0
+        ]
       },
       "npc_slots": {},
       "parts": [
@@ -13,193 +26,626 @@
           "name": "door",
           "kind": "door",
           "default_state": "closed",
-          "cells": [[0, 0]],
-          "closed_attribute": 80,
-          "open_attribute": 80,
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "conditional",
           "transition_ticks": 0,
-          "trigger": {"on": "bump", "when_state": "any"}
+          "trigger": {
+            "on": "bump",
+            "when_state": "any"
+          }
         }
       ]
     },
     "taodong.city_mansion_gate": {
-      "size": [3, 3],
-      "collision": [[1, 0, 80]],
+      "size": [
+        3,
+        3
+      ],
+      "collision": [
+        [
+          1,
+          0,
+          "conditional"
+        ]
+      ],
       "anchors": {
-        "door_front": [32, 32, 0]
+        "door_front": [
+          32,
+          32,
+          0
+        ]
       },
       "npc_slots": {
-        "guard_left": {"offset": [0, 2], "pose": 4, "embedded": false},
-        "guard_right": {"offset": [2, 2], "pose": 4, "embedded": false}
+        "guard_left": {
+          "offset": [
+            0,
+            2
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "guard_right": {
+          "offset": [
+            2,
+            2
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "door",
           "kind": "door",
           "default_state": "closed",
-          "cells": [[1, 0]],
-          "closed_attribute": 80,
-          "open_attribute": 80,
+          "cells": [
+            [
+              1,
+              0
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "conditional",
           "transition_ticks": 0,
-          "trigger": {"on": "bump", "when_state": "any"}
+          "trigger": {
+            "on": "bump",
+            "when_state": "any"
+          }
         }
       ]
     },
     "taodong.city_south_exit": {
-      "size": [4, 3],
+      "size": [
+        4,
+        3
+      ],
       "collision": [],
       "anchors": {
-        "gate_inside": [32, 32, 0]
+        "gate_inside": [
+          32,
+          32,
+          0
+        ]
       },
       "npc_slots": {
-        "guard_left": {"offset": [0, 0], "pose": 4, "embedded": false},
-        "guard_right": {"offset": [3, 0], "pose": 4, "embedded": false}
+        "guard_left": {
+          "offset": [
+            0,
+            0
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "guard_right": {
+          "offset": [
+            3,
+            0
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "exit",
           "kind": "exit",
           "default_state": "open",
-          "cells": [[1, 2], [2, 2]],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "cells": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 0,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         }
       ]
     },
     "taodong.city_plaza": {
-      "size": [16, 25],
+      "size": [
+        16,
+        25
+      ],
       "collision": [],
       "anchors": {},
       "npc_slots": {
-        "elder": {"offset": [5, 16], "pose": 12, "embedded": false},
-        "woman": {"offset": [11, 15], "pose": 8, "embedded": false},
-        "scholar": {"offset": [6, 9], "pose": 4, "embedded": false},
-        "merchant": {"offset": [10, 8], "pose": 8, "embedded": false},
-        "child": {"offset": [4, 21], "pose": 12, "embedded": false},
-        "drinker": {"offset": [4, 14], "pose": 12, "embedded": false}
+        "elder": {
+          "offset": [
+            5,
+            16
+          ],
+          "pose": 12,
+          "embedded": false
+        },
+        "woman": {
+          "offset": [
+            11,
+            15
+          ],
+          "pose": 8,
+          "embedded": false
+        },
+        "scholar": {
+          "offset": [
+            6,
+            9
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "merchant": {
+          "offset": [
+            10,
+            8
+          ],
+          "pose": 8,
+          "embedded": false
+        },
+        "child": {
+          "offset": [
+            4,
+            21
+          ],
+          "pose": 12,
+          "embedded": false
+        },
+        "drinker": {
+          "offset": [
+            4,
+            14
+          ],
+          "pose": 12,
+          "embedded": false
+        }
       },
       "parts": []
     },
     "taodong.indoor_hall_16x15": {
-      "size": [16, 15],
+      "size": [
+        16,
+        15
+      ],
       "collision": [],
       "anchors": {
-        "hall_center": [224, 192, 0]
+        "hall_center": [
+          224,
+          192,
+          0
+        ]
       },
       "npc_slots": {
-        "lord": {"offset": [7, 3], "pose": 4, "embedded": false},
-        "guard": {"offset": [5, 11], "pose": 4, "embedded": false},
-        "aide": {"offset": [5, 5], "pose": 4, "embedded": false},
-        "messenger": {"offset": [9, 5], "pose": 4, "embedded": false},
-        "deputy": {"offset": [7, 3], "pose": 4, "embedded": false}
+        "lord": {
+          "offset": [
+            7,
+            3
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "guard": {
+          "offset": [
+            5,
+            11
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "aide": {
+          "offset": [
+            5,
+            5
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "messenger": {
+          "offset": [
+            9,
+            5
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "deputy": {
+          "offset": [
+            7,
+            3
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "exit",
           "kind": "exit",
           "default_state": "open",
-          "cells": [[6, 14], [7, 14], [8, 14]],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "cells": [
+            [
+              6,
+              14
+            ],
+            [
+              7,
+              14
+            ],
+            [
+              8,
+              14
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 0,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         }
       ]
     },
     "taodong.camp_tent_16x15": {
-      "size": [16, 15],
+      "size": [
+        16,
+        15
+      ],
       "collision": [],
       "anchors": {
-        "tent_entry": [288, 416, 0],
-        "tent_center": [288, 192, 0]
+        "tent_entry": [
+          288,
+          416,
+          0
+        ],
+        "tent_center": [
+          288,
+          192,
+          0
+        ]
       },
       "npc_slots": {
-        "yuanshao": {"offset": [8, 4], "pose": 4, "embedded": false},
-        "caocao": {"offset": [10, 4], "pose": 4, "embedded": false},
-        "gongsun": {"offset": [11, 5], "pose": 8, "embedded": false},
-        "drill_gongsun": {"offset": [9, 5], "pose": 4, "embedded": false},
-        "guard_left": {"offset": [7, 12], "pose": 4, "embedded": false},
-        "guard_right": {"offset": [11, 12], "pose": 4, "embedded": false},
-        "weapon_merchant": {"offset": [4, 11], "pose": 4, "embedded": false}
+        "yuanshao": {
+          "offset": [
+            8,
+            4
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "caocao": {
+          "offset": [
+            10,
+            4
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "gongsun": {
+          "offset": [
+            11,
+            5
+          ],
+          "pose": 8,
+          "embedded": false
+        },
+        "drill_gongsun": {
+          "offset": [
+            9,
+            5
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "guard_left": {
+          "offset": [
+            7,
+            12
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "guard_right": {
+          "offset": [
+            11,
+            12
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "weapon_merchant": {
+          "offset": [
+            4,
+            11
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "exit",
           "kind": "exit",
           "default_state": "open",
-          "cells": [[8, 14], [9, 14], [10, 14]],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "cells": [
+            [
+              8,
+              14
+            ],
+            [
+              9,
+              14
+            ],
+            [
+              10,
+              14
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 0,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         }
       ]
     },
     "taodong.indoor_shop_10x10": {
-      "size": [10, 10],
+      "size": [
+        10,
+        10
+      ],
       "collision": [],
       "anchors": {
-        "room_entry": [128, 256, 0]
+        "room_entry": [
+          128,
+          256,
+          0
+        ]
       },
       "npc_slots": {
-        "counter_left": {"offset": [2, 4], "pose": 4, "embedded": true},
-        "counter_mid": {"offset": [5, 4], "pose": 4, "embedded": true},
-        "floor_east_upper": {"offset": [6, 4], "pose": 4, "embedded": false},
-        "floor_east_mid": {"offset": [6, 5], "pose": 4, "embedded": false},
-        "floor_east_lower": {"offset": [6, 6], "pose": 12, "embedded": false},
-        "floor_west_lower": {"offset": [3, 6], "pose": 4, "embedded": false},
-        "floor_far_east": {"offset": [7, 5], "pose": 4, "embedded": false}
+        "counter_left": {
+          "offset": [
+            2,
+            4
+          ],
+          "pose": 4,
+          "embedded": true
+        },
+        "counter_mid": {
+          "offset": [
+            5,
+            4
+          ],
+          "pose": 4,
+          "embedded": true
+        },
+        "floor_east_upper": {
+          "offset": [
+            6,
+            4
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "floor_east_mid": {
+          "offset": [
+            6,
+            5
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "floor_east_lower": {
+          "offset": [
+            6,
+            6
+          ],
+          "pose": 12,
+          "embedded": false
+        },
+        "floor_west_lower": {
+          "offset": [
+            3,
+            6
+          ],
+          "pose": 4,
+          "embedded": false
+        },
+        "floor_far_east": {
+          "offset": [
+            7,
+            5
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "exit",
           "kind": "exit",
           "default_state": "open",
-          "cells": [[4, 9], [5, 9]],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "cells": [
+            [
+              4,
+              9
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 0,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         }
       ]
     },
     "taodong.gatehouse": {
-      "size": [11, 10],
+      "size": [
+        11,
+        10
+      ],
       "collision": [],
       "anchors": {
-        "gate_inside": [160, 160, 4],
-        "gate_under": [160, 192, 4],
-        "gate_front": [160, 224, 0],
-        "gate_entry": [160, 256, 0]
+        "gate_inside": [
+          160,
+          160,
+          4
+        ],
+        "gate_under": [
+          160,
+          192,
+          4
+        ],
+        "gate_front": [
+          160,
+          224,
+          0
+        ],
+        "gate_entry": [
+          160,
+          256,
+          0
+        ]
       },
       "npc_slots": {
-        "guard_left": {"offset": [4, 6], "pose": 4, "embedded": false}
+        "guard_left": {
+          "offset": [
+            4,
+            6
+          ],
+          "pose": 4,
+          "embedded": false
+        }
       },
       "parts": [
         {
           "name": "main_gate",
           "kind": "gate",
           "default_state": "closed",
-          "cells": [[5, 5]],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "cells": [
+            [
+              5,
+              5
+            ]
+          ],
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 12,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         },
         {
           "name": "exit",
           "kind": "exit",
           "default_state": "open",
           "cells": [
-            [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9],
-            [0, 5], [0, 6], [0, 7], [0, 8],
-            [10, 5], [10, 6], [10, 7], [10, 8]
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              4,
+              9
+            ],
+            [
+              5,
+              9
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              9
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              10,
+              6
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              10,
+              8
+            ]
           ],
-          "closed_attribute": 80,
-          "open_attribute": 0,
+          "closed_attribute": "conditional",
+          "open_attribute": "open",
           "transition_ticks": 0,
-          "trigger": {"on": "step", "when_state": "open"}
+          "trigger": {
+            "on": "step",
+            "when_state": "open"
+          }
         }
       ]
     }
