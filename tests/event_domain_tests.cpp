@@ -374,22 +374,30 @@ struct EventFixture {
     }
     // A staged follower without a staged leader stays at its authored position;
     // walking the real party must not mix it in or duplicate the leader target.
-    static void stagedFollowerDoesNotJoinPartyWalk(const Content& content){
-        auto session=test::stableNewGameSession(content);auto& w=*session;
-        const auto origin=leader(w).position;
-        action(w,{{"op","stage_roles"},{"actors",Json::array({
-            {{"actor","同伴2"},{"reference",{{"kind","character"},{"id",2}}},
-             {"position",{origin.x+32,origin.y,0}},{"facing",0},{"conversation",""}}})}});
-        const auto stagedStart=w.sceneActors().actor("role/同伴2").position;
-        const int destinationX=origin.x/32+1,destinationY=origin.y/32;
-        action(w,{{"op","walk_leader"},{"x",destinationX},{"y",destinationY},{"speed",2},
-                  {"await_arrival",true},{"followers",{{"kind","party"}}}});
-        for(unsigned i=0;i<200&&!w.freeToMove();++i)w.step(InputActions{});
-        const auto& walked=w.sceneActors().actor("party/1").position;
-        const auto& follower=w.sceneActors().actor("role/同伴2").position;
-        if(!w.freeToMove()||walked.x!=destinationX*32||walked.y!=destinationY*32)
+    static void stagedFollowerDoesNotJoinPartyWalk(const Content& content) {
+        auto session = test::stableNewGameSession(content);
+        auto& w = *session;
+        const auto origin = leader(w).position;
+        action(w, { { "op", "stage_roles" },
+                    { "actors", Json::array({ { { "actor", "同伴2" },
+                                                { "reference", { { "kind", "character" }, { "id", 2 } } },
+                                                { "position", { origin.x + 32, origin.y, 0 } },
+                                                { "facing", 0 },
+                                                { "conversation", "" } } }) } });
+        const auto stagedStart = w.sceneActors().actor("role/同伴2").position;
+        const int destinationX = origin.x / 32 + 1, destinationY = origin.y / 32;
+        action(w, { { "op", "walk_leader" },
+                    { "x", destinationX },
+                    { "y", destinationY },
+                    { "speed", 2 },
+                    { "await_arrival", true },
+                    { "followers", { { "kind", "party" } } } });
+        for(unsigned i = 0; i < 200 && !w.freeToMove(); ++i) w.step(InputActions{});
+        const auto& walked = w.sceneActors().actor("party/1").position;
+        const auto& follower = w.sceneActors().actor("role/同伴2").position;
+        if(!w.freeToMove() || walked.x != destinationX * 32 || walked.y != destinationY * 32)
             throw std::runtime_error("Staged follower blocked the real party leader walk");
-        if(follower.x!=stagedStart.x||follower.y!=stagedStart.y)
+        if(follower.x != stagedStart.x || follower.y != stagedStart.y)
             throw std::runtime_error("Staged follower moved with the real party walk");
     }
     static bool overlay(const WorldSession& w){return w.observe().at("screen_overlay").get<bool>();}
