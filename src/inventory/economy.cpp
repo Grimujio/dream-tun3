@@ -54,11 +54,12 @@ const Economy& Content::economy() const {
     return *economyCache;
 }
 Economy::Economy(const Content& content){
-    const auto data=ResourceBundle(content).json("economy.json");
+    const ResourceBundle resources(content);
+    const auto& data = resources.json("economy.json");
     if(data.at("schema") != 2) throw std::runtime_error("Invalid economy schema");
     decodeLabels(data.at("labels"), text);
     forgeFailure = amount(data.at("forge_failure"));
-    const auto shops=ResourceBundle(content).json("shops.json");
+    const auto& shops = resources.json("shops.json");
     if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");
     shopShelves=shops.at("shops").get<decltype(shopShelves)>();
     for(const auto& row:data.at("recipes")){
@@ -69,7 +70,7 @@ Economy::Economy(const Content& content){
         crafting.push_back(std::move(recipe));
     }
     // Drops and first-win rewards belong to the enemy that yields them.
-    const auto enemies=ResourceBundle(content).json("enemies.json");
+    const auto& enemies = resources.json("enemies.json");
     for(const auto& enemy:enemies.at("enemies")){
         const unsigned identity=enemy.at("id");
         for(const auto& entry:enemy.value("drops",Json::array()))

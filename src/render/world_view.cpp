@@ -9,7 +9,7 @@ namespace {
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
 }
 WorldView::WorldView(const Content& content):resources(content.characterResources()){
-    const auto layouts=resources->json("npcs/layouts.json");
+    const auto& layouts = resources->json("npcs/layouts.json");
     if(layouts->at("schema")!=2 || !layouts->at("profiles").is_object() || layouts->at("profiles").empty()
        || !layouts->at("profiles").contains(layouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
     defaultNpcProfile=layouts->at("default").get<std::string>();

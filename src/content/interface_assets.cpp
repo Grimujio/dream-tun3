@@ -169,7 +169,7 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
         json_checks::fields(bank, { "file", "bytes" });
         file = bank.at("file").get<std::string>();
         const auto expected = json_checks::bounded(bank.at("bytes"), 0xffffffff);
-        const auto raw = resources.bytes(file);
+        const auto& raw = resources.bytes(file);
         if(raw.size() != expected) throw std::runtime_error("Invalid interface asset " + file);
         const auto atlas = TileAtlas::load(std::vector<uint8_t>(raw.begin(), raw.end()), file);
         banks.emplace(file, atlas.pixels);
@@ -270,7 +270,7 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
                                                         { "spear", 4 }, { "shield", 5 },    { "helmet", 7 },
                                                         { "armor", 8 }, { "accessory", 9 }, { "medicine", 10 },
                                                         { "tool", 12 } };
-    const auto itemsDoc = resources.json("items.json");
+    const auto& itemsDoc = resources.json("items.json");
     if(itemsDoc.at("schema") != 1) throw std::runtime_error("Invalid items resource schema");
     for(const auto& row : itemsDoc.at("items")) {
         const unsigned id = row.at("id").get<unsigned>();
@@ -282,7 +282,7 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     static const std::map<std::string, unsigned> skillCategoryIcons{
         { "field_heal", 0 }, { "support", 1 }, { "attack", 2 }, { "special", 2 }
     };
-    const auto skillsDoc = resources.json("skills.json");
+    const auto& skillsDoc = resources.json("skills.json");
     if(skillsDoc.at("schema") != 1) throw std::runtime_error("Invalid skills resource schema");
     for(const auto& row : skillsDoc.at("skills")) {
         const unsigned id = row.at("id").get<unsigned>();

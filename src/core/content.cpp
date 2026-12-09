@@ -111,7 +111,8 @@ std::shared_ptr<const CombatCatalog> Content::combatCatalog(unsigned playthrough
     if(playthrough == 1) return combatCatalog();
     std::call_once(*playthroughOnce, [&] {
         const auto base = combatCatalog();
-        const auto document = ResourceBundle(*this).json("ngplus.json");
+        const ResourceBundle resources(*this);
+        const auto& document = resources.json("ngplus.json");
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
             auto catalog = std::make_shared<CombatCatalog>(*base);
             catalog->playthrough = cycle;

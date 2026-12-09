@@ -5,6 +5,7 @@
 #include "tt/rules/combat_traits.hpp"
 #include "tt/rules/random.hpp"
 #include <array>
+#include <unordered_map>
 #include <set>
 #include <variant>
 
@@ -110,5 +111,12 @@ struct CombatCatalog {
     std::map<unsigned,std::vector<CharacterTraitBinding>> characterTraits;
     std::map<unsigned,std::vector<uint16_t>> enemyTraits;
     std::set<unsigned> storySpecialEnemies;
+
+private:
+    // Derived lookup for the hot trait-binding path; rebuilt when fixtures
+    // replace the public table in place or change its size.
+    mutable std::unordered_map<unsigned, size_t> traitIndex;
+    mutable size_t traitIndexSize = static_cast<size_t>(-1);
+    void rebuildTraitIndex() const;
 };
 }

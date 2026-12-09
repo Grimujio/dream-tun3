@@ -151,20 +151,23 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
 CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog::fromContent(content)){
     const ResourceBundle resources(content);
     resourceIdentity=resources.identity();
-    const auto skillsDoc=resources.json("skills.json");
+    const auto& skillsDoc = resources.json("skills.json");
     if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled skills schema");
     unsigned maxSkillId=0;
-    for(const auto& row:skillsDoc.at("skills"))maxSkillId=std::max(maxSkillId,row.at("id").get<unsigned>());
-    skills.resize(maxSkillId+1);
-    for(unsigned i=0;i<=maxSkillId;++i)skills[i].id=i;
+    std::vector<SkillDefinition> parsedSkills;
+    parsedSkills.reserve(skillsDoc.at("skills").size());
     for(const auto& row:skillsDoc.at("skills")){
         auto parsed=readSkill(row);
-        skills.at(parsed.id)=std::move(parsed);
+        maxSkillId = std::max(maxSkillId, unsigned(parsed.id));
+        parsedSkills.push_back(std::move(parsed));
     }
-    const auto enemiesDoc=resources.json("enemies.json");
+    skills.resize(maxSkillId + 1);
+    for(unsigned i = 0; i <= maxSkillId; ++i) skills[i].id = i;
+    for(auto& parsed : parsedSkills) skills.at(parsed.id) = std::move(parsed);
+    const auto& enemiesDoc = resources.json("enemies.json");
     if(enemiesDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled enemies schema");
     for(const auto& row:enemiesDoc.at("enemies"))enemies.push_back(readEnemy(row));
-    const auto itemsDoc=resources.json("items.json");
+    const auto& itemsDoc = resources.json("items.json");
     if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled items schema");
     for(const auto& row:itemsDoc.at("items")){
         const unsigned id=row.at("id").get<unsigned>();
@@ -175,7 +178,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             equipment.emplace(id,readEquipment(row));
         }
     }
-    const auto encountersDoc=resources.json("encounters.json");
+    const auto& encountersDoc = resources.json("encounters.json");
     if(encountersDoc.at("schema") != 2) throw std::runtime_error("Invalid compiled encounters schema");
     // An encounter is identified by its position; maps and story battles reference that index.
     unsigned kind=0;
@@ -202,7 +205,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     }
     for(const auto& entry:encountersDoc.at("map_encounters").items())
         mapKinds.emplace(unsigned(std::stoul(entry.key())),entry.value().get<unsigned>());
-    const auto rulesDoc=resources.json("combat_rules.json");
+    const auto& rulesDoc = resources.json("combat_rules.json");
     if(rulesDoc.at("schema") != 3) throw std::runtime_error("Invalid compiled combat rules schema");
     const auto& party = rulesDoc.at("party_formation");
     partyFormation = { unsigned(json_checks::bounded(party.at("front_x"), 256)),
@@ -257,7 +260,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     const auto& sf=rulesDoc.at("status_frames");
     statusFrames.clear();
     for(const char* name:statusOrder)statusFrames.push_back(sf.at(name).get<unsigned>());
-    const auto traitData=resources.json("battle_traits.json");
+    const auto& traitData = resources.json("battle_traits.json");
     if(traitData.at("schema")!=2)throw std::runtime_error("Invalid battle trait schema");
     static const std::map<std::string,TraitEvent> traitEvents{
         {"battle_start",TraitEvent::BattleStart},
@@ -516,13 +519,14 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         }
         return effects;
     };
+    std::set<unsigned> traitIds;
     for(const auto& row:traitData.at("traits")){
         const auto& id=row.at("id");
         if(!id.is_number_unsigned()||id.get<uint64_t>()>UINT16_MAX||id==0)
             throw std::runtime_error("Battle trait id out of range");
         TraitDefinition definition;
         definition.id=id.get<uint16_t>();
-        if(trait(definition.id))throw std::runtime_error("Duplicate battle trait ID");
+        if(!traitIds.insert(definition.id).second) throw std::runtime_error("Duplicate battle trait ID");
         definition.name=row.value("name",std::string());
         definition.description=row.value("description",std::string());
         const auto effects=row.find("effects");
@@ -538,6 +542,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             throw std::runtime_error("Battle trait needs at least one effect");
         traits.push_back(std::move(definition));
     }
+    rebuildTraitIndex();
     // Bindings come from their owners: the character definitions and the enemy rows.
     const auto boundTrait=[&](uint16_t id){
         const auto* definition=trait(id);
@@ -573,7 +578,19 @@ const EnemyFormation& CombatCatalog::formation(unsigned kind,unsigned choice) co
     return formations.at(formationIndex.at({kind,choice}));
 }
 const TraitDefinition* CombatCatalog::trait(unsigned id) const {
-    const auto found=std::find_if(traits.begin(),traits.end(),[&](const TraitDefinition& row){return row.id==id;});
-    return found==traits.end()?nullptr:&*found;
+    if(traitIndexSize != traits.size()) rebuildTraitIndex();
+    const auto found = traitIndex.find(id);
+    if(found != traitIndex.end() && found->second < traits.size() && traits[found->second].id == id)
+        return &traits[found->second];
+    // A fixture replaced entries without changing the table size; rebuild once.
+    rebuildTraitIndex();
+    const auto retry = traitIndex.find(id);
+    return retry == traitIndex.end() ? nullptr : &traits[retry->second];
+}
+void CombatCatalog::rebuildTraitIndex() const {
+    traitIndex.clear();
+    traitIndex.reserve(traits.size());
+    for(size_t i = 0; i < traits.size(); ++i) traitIndex.emplace(traits[i].id, i);
+    traitIndexSize = traits.size();
 }
 }

@@ -8,7 +8,7 @@ namespace {
 std::string hex(unsigned n,int digits){std::ostringstream s;s<<std::uppercase<<std::hex<<std::setw(digits)<<std::setfill('0')<<n;return s.str();}
 }
 std::vector<uint8_t> WorldSession::readAsset(const std::string& name) const {
-    const auto data=resources.bytes(name);
+    const auto& data = resources.bytes(name);
     if(data.size()>16777216)throw ResourceError("World asset "+name+": exceeds size limit");
     return std::vector<uint8_t>(data.begin(),data.end());
 }

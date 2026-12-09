@@ -79,7 +79,7 @@ CharacterCatalog CharacterCatalog::fromContent(const Content& content){
     std::vector<CharacterDefinition> definitions;
     std::map<std::string, unsigned> byDefinition;
     for(const auto& entry:resources->characters()){
-        const auto raw=bundle.json(entry.at("definition_file").get<std::string>());
+        const auto& raw = bundle.json(entry.at("definition_file").get<std::string>());
         auto definition = decode(raw, entry);
         byDefinition.emplace(entry.at("definition_file").get<std::string>(), definition.id);
         definitions.push_back(std::move(definition));

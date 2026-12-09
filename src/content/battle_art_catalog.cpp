@@ -302,10 +302,10 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
     for(const auto& item : art.at("item_effects").items())
         itemEffects.emplace(unsigned(std::stoul(item.key())), decodeEffect(item.value()));
 
-    const auto skills = bundle.json("skills.json");
+    const auto& skills = bundle.json("skills.json");
     for(const auto& row : skills.at("skills"))
         skillGlyphs.emplace(row.at("id").get<unsigned>(), decodeWords(row.at("name_glyphs")));
-    const auto items = bundle.json("items.json");
+    const auto& items = bundle.json("items.json");
     for(const auto& row : items.at("items"))
         itemGlyphs.emplace(row.at("id").get<unsigned>(), decodeWords(row.at("name_glyphs")));
     const auto& economy = bundle.json("economy.json").at("labels");

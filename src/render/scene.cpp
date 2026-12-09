@@ -15,7 +15,7 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     const auto invalid = [&](const char* message) {
         return ResourceError("Scene " + directory + " in " + resources.identity() + ": " + message);
     };
-    const auto raw = resources.bytes(directory + "/scene.ttsc");
+    const auto& raw = resources.bytes(directory + "/scene.ttsc");
     if(raw.size() < 36 || raw[0] != 'T' || raw[1] != 'T' || raw[2] != 'S' || raw[3] != 'C')
         throw invalid("Bad scene header");
     const auto* bytes = reinterpret_cast<const uint8_t*>(raw.data());
