@@ -30,8 +30,7 @@ inline std::vector<uint8_t> decodeHexTiles(const std::string& hex, size_t minimu
         if(high < 0 || low < 0) throw std::runtime_error(std::string("Invalid ") + location);
         bytes.push_back(uint8_t(high * 16 + low));
     }
-    if(bytes.size() < minimum || bytes.size() % 64)
-        throw std::runtime_error(std::string("Invalid ") + location);
+    if(bytes.size() < minimum || bytes.size() % 64) throw std::runtime_error(std::string("Invalid ") + location);
     return bytes;
 }
 

@@ -92,6 +92,7 @@ python tools/check_format.py --base HEAD
 | [editable_assets/combat/](editable_assets/combat/) | 命中率、ATB、五行克制、回复与状态时长等战斗规则表 |
 | [特性数据表](editable_assets/documents/json/battle_traits.json) | 战斗特性定义；人物和敌人的绑定分别写在各自定义里 |
 | [editable_assets/economy/](editable_assets/economy/) | 锻造配方 |
+| [editable_assets/actors/](editable_assets/actors/) | 统一 NPC 贴图目录：角色索引 PNG 与已登记的真彩世界贴图 |
 | [editable_assets/scenes/](editable_assets/scenes/)、[editable_assets/graphics/](editable_assets/graphics/)、[editable_assets/scores/](editable_assets/scores/) | 场景、图像和音乐资源 |
 | [src/](src/)、[include/tt/](include/tt/) | Windows 入口、游戏规则、界面、渲染和音频 |
 | [tools/](tools/)、[tests/](tests/) | 资源编译、打包、检查工具和测试源码 |

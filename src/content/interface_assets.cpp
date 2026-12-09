@@ -71,16 +71,15 @@ std::vector<std::vector<uint32_t>> glyphLists(const Json& value, const char* loc
     return result;
 }
 CharacterInterface decodeCharacterInterface(const Json& ui, unsigned index) {
-    json_checks::fields(ui, { "format", "file", "name_glyphs", "battle_name_background",
-                              "shop_spacing", "record_spacing" });
+    json_checks::fields(
+        ui, { "format", "file", "name_glyphs", "battle_name_background", "shop_spacing", "record_spacing" });
     if(ui.at("format") != "rgba8") throw std::runtime_error("Unsupported character interface format");
     CharacterInterface result;
     result.file = ui.at("file").get<std::string>();
     result.nameGlyphs = glyphArray<2>(ui.at("name_glyphs"), "character name glyphs");
     result.nameTile = uint16_t(characterNameTileBase + index * characterNameTileStride);
     static constexpr std::array<uint16_t, 8> nameMap{ 0, 1, 4, 5, 2, 3, 6, 7 };
-    for(unsigned i = 0; i < nameMap.size(); ++i)
-        result.nameMap[i] = TileCell{ uint16_t(result.nameTile + nameMap[i]) };
+    for(unsigned i = 0; i < nameMap.size(); ++i) result.nameMap[i] = TileCell{ uint16_t(result.nameTile + nameMap[i]) };
     result.battleNameBackground = uint16_t(json_checks::bounded(ui.at("battle_name_background"), 63));
     result.shopSpacing = uint16_t(json_checks::bounded(ui.at("shop_spacing"), 255));
     result.recordSpacing = uint16_t(json_checks::bounded(ui.at("record_spacing"), 255));
