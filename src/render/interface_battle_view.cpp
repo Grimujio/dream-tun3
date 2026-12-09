@@ -289,8 +289,11 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
                  false, true);
     if(ui.readyMarker.visible && ui.readyMarker.actor < hud.allies.size()) {
         unsigned slot = ui.readyMarker.actor;
-        v.sprite(out, *hud.atlas, (0x7cc + (ui.readyMarker.alternate ? 2 : 0)) * tilePixelCount, hud.unitX[slot] - 120,
-                 hud.unitY[slot] - 135, 16, 8, 0, true);
+        // CombatSetup coordinates are already normalized to the battle viewport.
+        // Centre the 16px marker over the 32px ally sprite and sit it just above
+        // the 40px sprite's head, instead of reapplying the old 128-pixel origin.
+        v.sprite(out, *hud.atlas, (0x7cc + (ui.readyMarker.alternate ? 2 : 0)) * tilePixelCount, hud.unitX[slot] + 8,
+                 hud.unitY[slot] - 7, 16, 8, 0, true);
     }
     return out;
 }

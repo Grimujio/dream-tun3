@@ -17,10 +17,11 @@ public:
     PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm);
     void reset();
     void onMusicRequest();
-    void request(PsgCommand command);
+    // Returns true when the command starts a native PCM sample.
+    bool request(PsgCommand command);
     void step();
 private:
-    void execute(unsigned command);
+    bool execute(unsigned command);
     struct ToneCommand {unsigned voice,priority,program;};
     using Command = std::variant<ToneCommand,PcmCommand>;
     enum class Opcode {End,Rest,Volume,Sound,Write};

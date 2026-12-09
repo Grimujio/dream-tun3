@@ -321,9 +321,14 @@ AudioEngine::AudioEngine(const ResourceBundle& resources):impl(std::make_unique<
 AudioEngine::~AudioEngine()=default;
 void AudioEngine::play(MusicId music){impl->select(music);}
 void AudioEngine::play(PsgCommand command) {
-    impl->effects.request(command);
+    const bool pcm = impl->effects.request(command);
     impl->flushEffects();
-    if(!impl->score && !impl->wave) {
+    if(pcm) {
+        // Native samples reach the YM2612 DAC directly. Keep the DAC enabled
+        // and routed to both speakers even while an FM score owns channel 6.
+        impl->write(0, 0x2b, 128);
+        impl->write(1, 0xb6, 192);
+    } else if(!impl->score && !impl->wave) {
         impl->write(0, 0x2b, 128);
         impl->write(1, 0xb6, 192);
     }

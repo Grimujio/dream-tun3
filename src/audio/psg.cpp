@@ -67,15 +67,19 @@ void PsgDriver::onMusicRequest(){
     // continuations, including the other two priorities, remain untouched.
     voices[0].priority=0;
 }
-void PsgDriver::request(PsgCommand command) { execute(command.id); }
-void PsgDriver::execute(unsigned command) {
+bool PsgDriver::request(PsgCommand command) { return execute(command.id); }
+bool PsgDriver::execute(unsigned command) {
     if(command >= commands.size()) throw std::runtime_error("Unknown PSG command " + std::to_string(command));
     const auto& definition=commands[command];
-    if(const auto pcm=std::get_if<PcmCommand>(&definition)){pcmRequests.push_back(*pcm);return;}
+    if(const auto pcm = std::get_if<PcmCommand>(&definition)) {
+        pcmRequests.push_back(*pcm);
+        return true;
+    }
     const auto& tone=std::get<ToneCommand>(definition);
     auto& voice=voices[tone.voice];
-    if((voice.priority&8)?tone.priority<=voice.priority:tone.priority<voice.priority)return;
+    if((voice.priority & 8) ? tone.priority <= voice.priority : tone.priority < voice.priority) return false;
     voice.priority=tone.priority;voice.pending=tone.program;
+    return false;
 }
 void PsgDriver::step(){
     writes.clear();

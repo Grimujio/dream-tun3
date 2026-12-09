@@ -1,6 +1,8 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/render/pixel_ops.hpp"
+#include "tt/render/interface_view.hpp"
+#include "tt/ui/battle_hud_model.hpp"
 #include "battle_menu_observation.hpp"
 #include "world_view_fixture.hpp"
 #include "inventory_fixture.hpp"
@@ -66,8 +68,8 @@ std::unique_ptr<tt::WorldSession> prepare(
     for(unsigned slot = 0; slot < seats.size(); ++slot)
         if(seats[slot]) participants.push_back({ party.character(seats[slot]), slot, party.isRear(seats[slot]) });
     tt::BattlePrepared prepared;
-    prepared.setup =
-        world->battle().rules.prepareBattle(512, tt::FormationBattle{uint16_t(battleKind)}, participants, prepared.random);
+    prepared.setup = world->battle().rules.prepareBattle(512, tt::FormationBattle{ uint16_t(battleKind) }, participants,
+                                                         prepared.random);
     prepared.menuMemory[0].command = input.at("memory_command");
     if(controlled) {
         for(unsigned slot = 0; slot < 8; ++slot) prepared.setup.clock.pause(slot);
@@ -149,6 +151,29 @@ int main(int argc, char** argv) {
                 check(world->battleMenu().stage == tt::BattleMenuStage::Command, "Confirm did not open command menu");
                 check(world->render() != firstMenu, "Opening the command panel left the first menu frame unchanged");
                 ++renders;
+                settle();
+                const auto& marker = world->battle().menuPresentation.readyMarker;
+                check(marker.visible && marker.actor == 0, "Ready marker state was not published");
+                tt::InterfaceView interface(content);
+                const auto hud = tt::buildBattleHud(world->battle(), world->battleMenu());
+                const auto background = world->battle().render();
+                auto markerBuffer = background;
+                const auto withMarker = interface.battle(hud, markerBuffer, true);
+                auto hiddenHud = hud;
+                hiddenHud.menu.readyMarker.visible = false;
+                auto hiddenBuffer = background;
+                const auto withoutMarker = interface.battle(hiddenHud, hiddenBuffer, true);
+                const int markerX = hud.unitX[marker.actor] + 8;
+                const int markerY = hud.unitY[marker.actor] - 7;
+                check(markerX >= 0 && markerY >= 0 && markerX + 16 <= 256 && markerY + 8 <= 224,
+                      "Ready marker anchor left the battle viewport");
+                unsigned markerPixels = 0;
+                for(int y = markerY; y < markerY + 8; ++y)
+                    for(int x = markerX; x < markerX + 16; ++x) {
+                        const auto at = size_t(y) * 320 + size_t(x + 32);
+                        markerPixels += withMarker.at(at) != withoutMarker.at(at);
+                    }
+                check(markerPixels > 20, "Ready marker did not draw above the acting ally");
                 const auto command = tt::battleCommandGrid[memory];
                 check(world->battleMenu().command == command, "Command memory selected wrong action");
                 tap(tt::InputAction::Confirm);

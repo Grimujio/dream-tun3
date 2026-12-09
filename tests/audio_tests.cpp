@@ -216,6 +216,31 @@ int main(int argc,char** argv){try{
               "Raw PSG command 167 did not queue its PCM sample");
     }
     {
+        // Party sword users resolve to command 167 (PCM 227); spear/bow users
+        // resolve to 79 (PCM 246). Rendering must produce a real waveform while
+        // a battle score owns the FM chip, not merely a queued DAC request.
+        tt::AudioEngine attackAudio(resources);
+        const auto audibleOverMusic = [&](unsigned command) {
+            constexpr unsigned frames = 735 * 12;
+            std::vector<int16_t> musicOnly(frames * 2);
+            attackAudio.stop();
+            attackAudio.play(tt::MusicId(13));
+            attackAudio.render(musicOnly.data(), frames);
+            attackAudio.stop();
+            std::vector<int16_t> withAttack(musicOnly.size());
+            attackAudio.play(tt::MusicId(13));
+            attackAudio.play(tt::PsgCommand{ uint16_t(command) });
+            attackAudio.render(withAttack.data(), frames);
+            unsigned peak = 0;
+            for(size_t i = 0; i < musicOnly.size(); ++i)
+                peak = std::max(peak, unsigned(std::abs(int(withAttack[i]) - int(musicOnly[i]))));
+            check(peak > 1000, "Attack PCM command produced no audible signal over battle music");
+            check(attackAudio.pcmWrites() > 0, "Attack PCM command produced no DAC writes");
+        };
+        audibleOverMusic(167);
+        audibleOverMusic(79);
+    }
+    {
         tt::PcmPlayer pcmPlayer(resources);
         tt::PsgDriver driver(resources, pcmPlayer);
         for(auto pair : std::vector<std::pair<unsigned, unsigned>>{ { 2, 67 }, { 3, 74 } }) {
