@@ -22,6 +22,10 @@ def save_table(doc, path=TABLE_PATH):
     path.write_bytes((json.dumps(doc, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
+def load_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
 def base_dimensions(doc, scenes_dir=SCENES_DIR):
     catalog = load_map_catalog(scenes_dir.parent)
     record = catalog.scene(doc['base_scene'])
@@ -51,16 +55,22 @@ def cmd_list(args):
 def cmd_add(args):
     doc = load_table(args.table)
     catalog = load_map_catalog(args.table.parent.parent)
+    catalog.map(doc['map'])
     width, height = base_dimensions(doc, args.table.parent)
     if not (0 <= args.gx < width and 0 <= args.gy < height):
         raise SystemExit(f'Coordinates ({args.gx},{args.gy}) outside {width}x{height}')
     used_visuals = {catalog.scene(loc['name']).visual for loc in doc['locations']}
     visual = args.visual if args.visual is not None else (max(used_visuals) + 1 if used_visuals else 0)
+    if not 0 <= visual <= 65535:
+        raise SystemExit(f'Visual {visual} outside 0..65535')
     if visual in used_visuals:
         raise SystemExit(f'Visual {visual} already exists')
     if any(loc['name'] == args.name for loc in doc['locations']):
         raise SystemExit(f'Location name {args.name!r} already exists')
-    pose = args.direction * 4
+    if args.name in catalog.scenes:
+        raise SystemExit(f"Scene name {args.name!r} already exists")
+    if args.direction not in range(len(DIRECTIONS)):
+        raise SystemExit('Direction must be 0 north, 1 south, 2 west or 3 east')
     loc = {
         'name': args.name,
         'entry': {'x': args.gx * 32, 'y': args.gy * 32, 'direction': DIRECTIONS[args.direction]},
@@ -131,7 +141,7 @@ def cmd_shift(args):
     mp_shifted = 0
     mp_path = ROOT / 'editable_assets' / 'story' / 'map_progress.json'
     if not args.table_only and mp_path.is_file():
-        mp = load_table(mp_path)
+        mp = load_json(mp_path)
         for rule in mp.get('maps', {}).get(map_name, []):
             if 'x' in rule and 'y' in rule:
                 rule['x'] += args.dx
@@ -143,7 +153,7 @@ def cmd_shift(args):
     field_shifted = 0
     field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'field.json'
     if not args.table_only and field_path.is_file():
-        fld = load_table(field_path)
+        fld = load_json(field_path)
         for obj in fld.get('maps', {}).get(map_name, {}).get('objects', []):
             obj['x'] += args.dx * 32
             obj['y'] += args.dy * 32
@@ -154,7 +164,7 @@ def cmd_shift(args):
     dec_shifted = 0
     dec_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'decorations.json'
     if not args.table_only and dec_path.is_file():
-        dec = load_table(dec_path)
+        dec = load_json(dec_path)
         for obj in dec.get('objects', []):
             if obj.get('map') == map_name:
                 obj['x'] += args.dx * 32

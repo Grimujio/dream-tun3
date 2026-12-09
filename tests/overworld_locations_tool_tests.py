@@ -1,0 +1,125 @@
+"""Overworld location edits keep the scene catalog and related tables aligned."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from types import SimpleNamespace
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'tools'))
+import overworld_locations  # noqa: E402
+
+
+class OverworldLocationsToolTests(unittest.TestCase):
+    def write(self, path, document):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+    def read(self, path):
+        return json.loads(path.read_text(encoding='utf-8'))
+
+    def test_add_registers_the_scene_in_the_single_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = Path(folder)/'editable_assets'
+            scenes = assets/'scenes'
+            table = scenes/'overworld_locations.json'
+            catalog_path = scenes/'maps.json'
+            self.write(catalog_path, {
+                'schema': 1,
+                'maps': {'测试/大地图': {'id': 256}},
+                'scenes': {'测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0}},
+            })
+            self.write(table, {
+                'schema': 2,
+                'map': '测试/大地图',
+                'base_scene': '测试/大地图/徐州',
+                'locations': [{
+                    'name': '测试/大地图/徐州',
+                    'entry': {'x': 0, 'y': 0, 'direction': 'south'},
+                    'camera_cells': {'x': 0, 'y': 0},
+                }],
+            })
+            self.write(scenes/'0100_0000'/'scene.json', {'width': 40, 'height': 30})
+
+            overworld_locations.cmd_add(SimpleNamespace(
+                table=table,
+                name='测试/大地图/新地点',
+                gx=2,
+                gy=3,
+                visual=None,
+                direction=3,
+                tile_x=None,
+                tile_y=None,
+                block=None,
+                attribute=None,
+            ))
+
+            catalog = self.read(catalog_path)
+            self.assertEqual(catalog['scenes']['测试/大地图/新地点'],
+                             {'map': '测试/大地图', 'visual': 1})
+            locations = self.read(table)['locations']
+            self.assertEqual([row['name'] for row in locations],
+                             ['测试/大地图/徐州', '测试/大地图/新地点'])
+            self.assertEqual(locations[1]['entry'], {'x': 64, 'y': 96, 'direction': 'east'})
+
+    def test_shift_updates_semantic_keys_in_the_related_tables(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = Path(folder)/'editable_assets'
+            scenes = assets/'scenes'
+            table = scenes/'overworld_locations.json'
+            self.write(table, {
+                'schema': 2,
+                'map': '测试/大地图',
+                'base_scene': '测试/大地图/徐州',
+                'locations': [{
+                    'name': '测试/大地图/徐州',
+                    'entry': {'x': 32, 'y': 64, 'direction': 'south'},
+                    'camera_cells': {'x': 1, 'y': 2},
+                    'tile': {'x': 1, 'y': 2},
+                }],
+                'triggers': [{'x': 1, 'y': 2}],
+            })
+            map_progress = assets/'story/map_progress.json'
+            field = assets/'documents/json/field.json'
+            decorations = assets/'documents/json/decorations.json'
+            self.write(map_progress, {
+                'schema': 2,
+                'maps': {'测试/大地图': [{'x': 3, 'y': 4}]},
+            })
+            self.write(field, {
+                'schema': 4,
+                'maps': {'测试/大地图': {'objects': [{'x': 96, 'y': 128}]}},
+            })
+            self.write(decorations, {
+                'objects': [
+                    {'name': '测试装饰', 'map': '测试/大地图', 'x': 96, 'y': 128},
+                    {'name': '其他装饰', 'map': '其他地图', 'x': 1, 'y': 2},
+                ],
+            })
+
+            original_root = overworld_locations.ROOT
+            overworld_locations.ROOT = assets.parent
+            try:
+                overworld_locations.cmd_shift(SimpleNamespace(
+                    table=table, dx=1, dy=2, table_only=False))
+            finally:
+                overworld_locations.ROOT = original_root
+
+            locations = self.read(table)
+            self.assertEqual(locations['locations'][0]['entry']['x'], 64)
+            self.assertEqual(locations['locations'][0]['entry']['y'], 128)
+            self.assertEqual(locations['locations'][0]['camera_cells'], {'x': 2, 'y': 4})
+            self.assertEqual(locations['locations'][0]['tile'], {'x': 2, 'y': 4})
+            self.assertEqual(locations['triggers'][0], {'x': 2, 'y': 4})
+            self.assertEqual(self.read(map_progress)['maps']['测试/大地图'], [{'x': 4, 'y': 6}])
+            self.assertEqual(self.read(field)['maps']['测试/大地图']['objects'], [{'x': 128, 'y': 192}])
+            self.assertEqual(self.read(decorations)['objects'][0], {
+                'name': '测试装饰', 'map': '测试/大地图', 'x': 128, 'y': 192})
+            self.assertEqual(self.read(decorations)['objects'][1], {
+                'name': '其他装饰', 'map': '其他地图', 'x': 1, 'y': 2})
+
+
+if __name__ == '__main__':
+    unittest.main()
