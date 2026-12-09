@@ -267,7 +267,7 @@
   - `python tools/check_format.py --base HEAD`
   - **验收结果**：编译产物统一输出左上原点坐标，`oam_offset_128` 基线锁为 `0`；我方站位改由 `editable_assets/combat/rules.json` 的 `party_formation` 驱动；全量 CTest 26/26 通过，格式检查通过，候选包已刷新。
 
-### - [ ] `MD-13` 消除 9-bit MD 调色板，渲染管线统一为 32-bit RGBA8
+### - [x] `MD-13` 消除 9-bit MD 调色板，渲染管线统一为 32-bit RGBA8
 - **目标**：彻底清除 `mdColorToRgb`、`color & ~0xeeeu`、`std::array<uint16_t, 64>` 等 9-bit MD 颜色表示（25 文件 / 83 处），内部全链路统一 `uint32_t` RGB/RGBA8。
 - **具体执行步骤**：
   1. 离线编译器输出场景/战斗/UI 调色板时直接转换为 32-bit `0xRRGGBB` 整数（或 RGBA8）。
@@ -280,6 +280,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：`tools/palette.py` 直接输出 `0xRRGGBB`，场景 `palette.bin` 为 64 × `uint32_t`（256 字节）；共享 `tt::Palette` 统一调色板容器，`mdColorToRgb` 与 9-bit 通道运算全部删除，淡入/闪白/脉冲改为 8-bit 通道插值；`mdColorToRgb_or_9bit_color` 基线锁为 `0`；全量 CTest 26/26 通过，格式检查通过，候选包已刷新为 `98447f1`。
 
 ### - [ ] `MD-14` 消除 VDP 16-bit 属性字、4bpp Nibble 解包、显存魔数 Tile ID 与无版本头 `.bin` 产物
 - **目标**：把场景与 UI 的编译产物从 MD 4bpp/metatile `.bin` 升级为带版本头的结构化图块/图集格式，运行时零位掩码（`0x8000`/`0x1000`/`0x800`/`0x2000`/`& 2047`/`- 512`）与零 4bpp 解包，并消除 `0x8144`/`0x700`/`0x200`/`0x21d` 显存魔数与 32px 黑边魔数。
