@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from character_packages import read_source
 from editable_assets import WORLD_ATTRIBUTE_CELLS
+from map_catalog import load as load_map_catalog
 from story_schema import fields, name, number, progress_attribute, progress_trigger
 
 
@@ -12,14 +13,17 @@ def _load_scene_dimensions(source_root):
         scenes_dir = Path(__file__).resolve().parents[1] / 'editable_assets' / 'scenes'
     if not scenes_dir.is_dir():
         return {}, None, {}
+    catalog = load_map_catalog(scenes_dir.parent)
     dims = {}
     overworld_map = None
     overworld_locations = {}
     table_path = scenes_dir / 'overworld_locations.json'
     if table_path.is_file():
         doc = json.loads(table_path.read_text(encoding='utf-8'))
-        overworld_map = doc['map']
-        base_scene = json.loads((scenes_dir / doc['base_scene'] / 'scene.json').read_text(encoding='utf-8'))
+        overworld_map = catalog.map_id(doc['map'])
+        base_record = catalog.scene(doc['base_scene'])
+        base_name = f'{catalog.map_id(base_record.map_name):04X}_{base_record.visual:04X}'
+        base_scene = json.loads((scenes_dir / base_name / 'scene.json').read_text(encoding='utf-8'))
         dims[overworld_map] = (base_scene['width'], base_scene['height'])
         for loc in doc['locations']:
             if 'tile' in loc:
@@ -52,17 +56,16 @@ def compile_map_progress(source_root, path, npc_scenes):
         name(flag)
     if len(set(flags)) != len(flags):
         raise ValueError('Duplicate progress flag declaration')
-    if not isinstance(source['maps'], dict) or set(source['maps']) != set(npc_scenes['maps']):
+    catalog = load_map_catalog(source_root)
+    npc_map_names = {catalog.map_name(int(key)) for key in npc_scenes['maps']}
+    if not isinstance(source['maps'], dict) or set(source['maps']) != npc_map_names:
         raise ValueError('Map progress declarations must cover the scene maps')
     dims, overworld_map, overworld_locations = _load_scene_dimensions(source_root)
     known = set(flags)
     compiled_maps = {}
     for map_key, rules in source['maps'].items():
-        try:
-            map_id = number(int(map_key), 65535)
-        except (TypeError, ValueError) as error:
-            raise ValueError('Invalid progress map identity') from error
-        if str(map_id) != map_key or not isinstance(rules, list) or len(rules) > WORLD_ATTRIBUTE_CELLS:
+        map_id = catalog.map_id(map_key)
+        if not isinstance(rules, list) or len(rules) > WORLD_ATTRIBUTE_CELLS:
             raise ValueError('Invalid progress map rules: ' + map_key)
         compiled_rules = []
         for rule in rules:
@@ -102,5 +105,5 @@ def compile_map_progress(source_root, path, npc_scenes):
                 raise ValueError('Map progress rule with trigger cannot declare passage')
             compiled_rules.append({'when': condition, 'cell': cell,
                                    'attribute': progress_attribute(trigger, passage), 'trigger': trigger})
-        compiled_maps[map_key] = compiled_rules
+        compiled_maps[str(map_id)] = compiled_rules
     return {'schema': source['schema'], 'flags': flags, 'maps': compiled_maps}

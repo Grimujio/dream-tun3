@@ -3,6 +3,7 @@ import json
 import struct
 from pathlib import Path
 from asset_attributes import encode_cell
+from map_catalog import load as load_map_catalog
 from palette import pack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,8 +168,13 @@ def _load_overworld_locations(scenes_dir):
     doc = read_json(table_path)
     if doc.get('schema') != 2:
         raise ValueError(f'{table_path}: unsupported overworld_locations schema')
-    map_id = doc['map']
-    base_name = doc['base_scene']
+    catalog = load_map_catalog(scenes_dir.parent)
+    map_name = doc['map']
+    map_id = catalog.map_id(map_name)
+    base_record = catalog.scene(doc['base_scene'])
+    if base_record.map_name != map_name:
+        raise ValueError(f'{table_path}: base scene {doc["base_scene"]!r} belongs to {base_record.map_name!r}')
+    base_name = f'{map_id:04X}_{base_record.visual:04X}'
     base_dir = scenes_dir / base_name
     if not base_dir.is_dir():
         raise ValueError(f'{table_path}: missing base_scene {base_name}')
@@ -178,9 +184,13 @@ def _load_overworld_locations(scenes_dir):
     seen = set()
     seen_names = set()
     for loc in locations:
-        vis = loc['visual']
-        if type(vis) is not int or not 0 <= vis <= 65535 or vis in seen:
-            raise ValueError(f'{table_path}: invalid or duplicate visual {vis!r}')
+        record = catalog.scene(loc.get('name'))
+        if record.map_name != map_name:
+            raise ValueError(f'{table_path}: location {loc.get("name")!r} belongs to {record.map_name!r}')
+        loc['visual'] = record.visual
+        vis = record.visual
+        if vis in seen:
+            raise ValueError(f'{table_path}: duplicate visual {vis!r}')
         seen.add(vis)
         loc_name = loc.get('name')
         if not isinstance(loc_name, str) or not loc_name or loc_name in seen_names:

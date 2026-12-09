@@ -6,7 +6,7 @@ from event_resources import validate_resources
 from mainline_text import compile_dialogue
 
 
-def compile_campaign(source, project, documents, files, linker, known):
+def compile_campaign(source, project, documents, files, linker, known, catalog):
     graph = documents['events.json']
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
@@ -15,7 +15,7 @@ def compile_campaign(source, project, documents, files, linker, known):
     for namespace in project.namespaces.values():
         package = namespace['package']
         try:
-            validate_resources(namespace, documents)
+            validate_resources(namespace, documents, catalog)
             for alias, identity in namespace['characters'].items():
                 name(alias)
                 if type(identity) is not int or identity not in known:
@@ -33,8 +33,8 @@ def compile_campaign(source, project, documents, files, linker, known):
             if namespace is not project.entry:
                 compile_namespace(source, project, namespace, graph, files, glyphs, target,
                                   party_capacity=declared_party_capacity(project.entry),
-                                  progress_flags=progress_flags)
-            compile_triggers(namespace, target, progress, progress_flags)
+                                  progress_flags=progress_flags, catalog=catalog)
+            compile_triggers(namespace, target, progress, progress_flags, catalog=catalog)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f'{project.locations[package]}: {error}') from error
     if len(graph['nodes']) > 65536 or len(progress['state']) > 4096 or len(progress['triggers']) > 4096:
@@ -48,16 +48,17 @@ def compile_campaign(source, project, documents, files, linker, known):
 
 
 def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None, party_capacity=None,
-                      progress_flags=None):
+                      progress_flags=None, catalog=None):
     from story_schema import fields
 
     package = namespace['package']
     for alias, mapping in namespace['maps'].items():
-        name(alias)
-        fields(mapping, ('map','visual'))
-        number(mapping['map'], 65535)
-        number(mapping['visual'], 65535)
-        if f"assets/scenes/{mapping['map']:04X}_{mapping['visual']:04X}/metadata.bin" not in files:
+        if catalog is None:
+            raise ValueError('A map catalog is required')
+        fields(mapping, ('region',))
+        scene = catalog.scene(alias)
+        map_id, visual = catalog.scene_id(alias)
+        if f"assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin" not in files:
             raise ValueError(f'Missing scene: {alias}')
     for identity in namespace.get('npcs', {}).values():
         number(identity, 255, 1)
@@ -76,7 +77,7 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
         graph['dialogues'][identity] = profiles[alias]
-    operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags)
+    operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags, catalog=catalog)
     if not events:
         return
     symbols = EventSymbols(package, events)

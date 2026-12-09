@@ -29,7 +29,7 @@ def resource_argument(source,table,alias):
     return value
 
 
-def validate_scene_objects(definitions, map_regions=None):
+def validate_scene_objects(definitions, map_regions=None, catalog=None):
     fields(definitions,('schema','objects','screen_commands','banks'))
     if type(definitions['schema']) is not int or definitions['schema']!=3:raise ValueError('Unsupported scene object schema')
     objects=definitions['objects']
@@ -50,10 +50,14 @@ def validate_scene_objects(definitions, map_regions=None):
             groups.add(group)
         else:
             if not isinstance(bank['maps'],list) or not bank['maps']:raise ValueError('Scenery bank without maps: '+identity)
-            for map_id in bank['maps']:
-                map_id=number(map_id,65535)
+            resolved=[]
+            for map_name in bank['maps']:
+                if catalog is None:raise ValueError('A map catalog is required for scenery banks')
+                map_id=catalog.map_id(map_name)
                 if map_id in maps:raise ValueError('Scenery map belongs to two banks')
                 maps.add(map_id)
+                resolved.append(map_id)
+            bank['maps']=resolved
     def holds(map_id,frame):
         for bank in banks:
             if frame not in frames[bank['name']]:continue
@@ -67,6 +71,8 @@ def validate_scene_objects(definitions, map_regions=None):
         fields(row,('name','map','x','y','frame'));identity=name(row['name'])
         if identity in names:raise ValueError('Duplicate scene object: '+identity)
         names.add(identity)
+        if catalog is None:raise ValueError('A map catalog is required for scene objects')
+        row['map']=catalog.map_id(row['map'])
         for field in ('map','x','y','frame'):number(row[field],65535)
         if not holds(row['map'],row['frame']):raise ValueError('Scene object frame has no image on its map: '+identity)
     commands=definitions['screen_commands']
@@ -83,12 +89,18 @@ def map_regions_from_source(root):
                  if (candidate / 'story/chapters/world.json').is_file()), None)
     if path is None:
         return None
+    from map_catalog import load as load_map_catalog
+    catalog_root = next((candidate for candidate in (root, root.parent)
+                         if (candidate / 'scenes/maps.json').is_file()), None)
+    if catalog_root is None:
+        raise ValueError(f'{root}: missing scenes/maps.json')
+    catalog = load_map_catalog(catalog_root)
     document = json.loads(path.read_text(encoding='utf-8'))
     regions = {}
     for alias, row in document.get('maps', {}).items():
-        if not isinstance(row, dict) or 'map' not in row or 'region' not in row:
+        if not isinstance(row, dict) or 'region' not in row:
             raise ValueError(f'{alias}: map declaration is missing its region')
-        map_id = number(row['map'], 65535)
+        map_id = catalog.map_id(catalog.scene(alias).map_name)
         region = number(row['region'], 255)
         if regions.setdefault(map_id, region) != region:
             raise ValueError(f'Map {map_id} is declared in two regions')
@@ -110,15 +122,18 @@ def validate_shop_shelves(shops_doc, items_doc):
     return shelves
 
 
-def validate_resources(source,documents):
+def validate_resources(source,documents,catalog=None):
     map_regions={}
-    for declaration in source.get('maps',{}).values():
-        if not isinstance(declaration,dict) or 'map' not in declaration or 'region' not in declaration:
+    for alias,declaration in source.get('maps',{}).items():
+        if not isinstance(declaration,dict) or 'region' not in declaration:
             raise ValueError('Map declaration is missing its region')
-        map_id=number(declaration['map'],65535);region=number(declaration['region'],255)
+        if catalog is None:raise ValueError('A map catalog is required')
+        map_id=catalog.map_id(catalog.scene(alias).map_name);region=number(declaration['region'],255)
         if map_regions.setdefault(map_id,region)!=region:
             raise ValueError(f'Map {map_id} is declared in two regions')
-    objects=validate_scene_objects(documents['decorations.json'],map_regions) if 'decorations.json' in documents else set()
+    # The decorations document was validated and converted when it was decoded.
+    objects={row['name'] for row in documents['decorations.json'].get('objects', [])} \
+        if 'decorations.json' in documents else set()
     if 'world' in source:
         visible=source['world']['start']['visible_objects']
         if not isinstance(visible,list) or any(not isinstance(value,str) or value not in objects for value in visible) or len(set(visible))!=len(visible):

@@ -2,7 +2,7 @@
 
 
 def compile_map_triggers(files, events, progress, declarations=None,
-                         declaration_path='story/map_triggers.json'):
+                         declaration_path='story/map_triggers.json', catalog=None):
     from story_schema import fields, number
     nodes = events['nodes']
     scenes = {}
@@ -46,6 +46,8 @@ def compile_map_triggers(files, events, progress, declarations=None,
                 entries[str(index)] = event
 
     if declarations is not None:
+        if catalog is None:
+            raise ValueError(f'{declaration_path}: a map catalog is required')
         fields(declarations, ('schema', 'scenes'), ('maps',))
         if declarations['schema'] != 1 or not isinstance(declarations['scenes'], dict):
             raise ValueError(f'{declaration_path}: invalid map trigger declarations')
@@ -75,18 +77,15 @@ def compile_map_triggers(files, events, progress, declarations=None,
                 scenes[key][cell] = {'on': row['on'], 'target': linked(row['target'], item), 'number': 0}
 
         for key, rows in declarations['scenes'].items():
-            apply(key, rows, f'{declaration_path}/scenes/{key}')
+            map_id, visual = catalog.scene_id(key)
+            scene_key = f'{map_id:04X}_{visual:04X}'
+            apply(scene_key, rows, f'{declaration_path}/scenes/{key}')
         broadcasts = declarations.get('maps', {})
         if not isinstance(broadcasts, dict):
             raise ValueError(f'{declaration_path}/maps: invalid map trigger broadcast table')
         for map_key, rows in broadcasts.items():
             location = f'{declaration_path}/maps/{map_key}'
-            try:
-                map_id = number(int(map_key), 65535)
-            except (TypeError, ValueError) as error:
-                raise ValueError(f'{location}: invalid map identity') from error
-            if str(map_id) != map_key:
-                raise ValueError(f'{location}: noncanonical map identity')
+            map_id = catalog.map_id(map_key)
             keys = sorted(key for key in dimensions if int(key.split('_')[0], 16) == map_id)
             if not keys:
                 raise ValueError(f'{location}: map has no compiled visual scenes')

@@ -76,18 +76,22 @@ def validate_operands(node,location):
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
 
-def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None,buildings=None):
+def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,map_progress=None,selection=None,buildings=None,catalog=None):
     fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
     if npc_scenes is None or npc_dialogues is None or map_progress is None:raise ValueError('Scene, dialogue and progress declarations are required')
+    if catalog is None:raise ValueError('A map catalog is required')
     npc_groups=npc_dialogues['groups']
     progress_flags=set(map_progress['flags'])
     map_regions={}
     for key,mapping in source['maps'].items():
-        name(key);fields(mapping,('map','visual','region'))
-        map_id=number(mapping['map'],65535);number(mapping['visual'],65535);region=number(mapping['region'],255)
+        fields(mapping,('region',))
+        record=catalog.map(catalog.scene(key).map_name);region=number(mapping['region'],255)
+        if record.region!=region:
+            raise ValueError(f'Scene {key} declares region {region} but map {record.name} is region {record.region}')
+        map_id=record.id
         if map_regions.setdefault(str(map_id),region)!=region:
             raise ValueError(f'Map {map_id} is declared in two regions')
     def actor_reference(reference):
@@ -110,7 +114,11 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
     if not isinstance(world['retained_party_members'],list) or any(id not in character_ids.values() for id in world['retained_party_members']):raise ValueError('Unknown retained party member')
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
-    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=copy.deepcopy(world['start']),
+    if 'map_music' in graph:
+        graph['map_music']={str(catalog.map_id(key)):value for key,value in graph['map_music'].items()}
+    start={'map':0,'visual':0,'event':0,'gold':0}
+    start.update({key:copy.deepcopy(value) for key,value in world['start'].items() if key not in start})
+    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=start,
                  dialogues={},roles=list(source['actors']),map_regions=map_regions)
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
@@ -127,7 +135,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         key = source['package']+'/dialogues/'+alias
         profiles[alias] = compile_dialogue(definition, source, glyph_bank, key, progress_flags=progress_flags)
         graph['dialogues'][key] = profiles[alias]
-    operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags)
+    operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags,catalog=catalog)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query,progress_flags=progress_flags)
     for event,definition in selected.items():
         rows=definition['steps']
@@ -165,10 +173,11 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
                     node.update(value=identity,inherit_leader=inherit)
                 elif op=='prepare_scene':
-                    scene=source['maps'][body.pop('map')]
-                    node.update(map=scene['map'],visual=scene['visual'])
+                    scene=catalog.scene(body.pop('map'))
+                    node.update(map=catalog.map_id(scene.map_name),visual=scene.visual)
                 elif op=='set_npc_visibility':
-                    node['map']=source['maps'][body.pop('map')]['map']
+                    map_name=body.pop('map')
+                    node['map']=catalog.map_id(map_name)
                     visible=body.pop('visible')
                     declared={actor['name'] for actor in npc_scenes['maps'][str(node['map'])]['actors']}
                     if not isinstance(visible,list) or any(actor not in declared for actor in visible):raise ValueError('Unknown NPC visibility target')
@@ -318,10 +327,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         entrances=graph['entries'].setdefault(str(region),{})
         if str(event) in entrances:raise ValueError('Duplicate region trigger: '+alias)
         entrances[str(event)]=resolve('',target['target'])
-    fields(source['start'],('map','entry','gold'));scene=source['maps'][source['start']['map']]
+    fields(source['start'],('map','entry','gold'));scene=catalog.scene(source['start']['map'])
     entry=source['entries'][source['start']['entry']];region,event=entry['region'],entry['trigger']
-    if scene['region']!=region:raise ValueError('Mainline opening map/entry region mismatch')
-    graph['start'].update(map=scene['map'],visual=scene['visual'],event=event,gold=number(source['start']['gold'],0xffffffff))
+    if catalog.map(scene.map_name).region!=region:raise ValueError('Mainline opening map/entry region mismatch')
+    graph['start'].update(map=catalog.map_id(scene.map_name),visual=scene.visual,event=event,gold=number(source['start']['gold'],0xffffffff))
     graph['system_battle']=resolve('',world['system_battle'])
     for node in graph['nodes'].values():
         for target in event_edges(node):

@@ -9,6 +9,8 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 NEW_MAP = 0x7AA0
 NEW_SCENE = '7AA0_7AA0'
+NEW_MAP_NAME = '夹具/地图'
+NEW_SCENE_NAME = '夹具/地图/主场景'
 NEW_FLAGS = ('夹具·踩格', '夹具·碰壁', '夹具·确认')
 
 
@@ -48,13 +50,13 @@ def prepare(source, route):
     entrance = read(entrance_scene)
     entrance['attributes'][5][7] = 80
     write(entrance_scene, entrance)
-    main['maps']['夹具地图'] = {'map': NEW_MAP, 'visual': NEW_MAP, 'region': NEW_MAP // 256}
-    main['world']['map_music'][map_key] = 7
+    main['maps'][NEW_SCENE_NAME] = {'region': NEW_MAP // 256}
+    main['world']['map_music'][NEW_MAP_NAME] = 7
     main['entries'][main['start']['entry']]['target'] = {'event': '夹具开场'}
     main['events']['夹具开场'] = {'steps': [{'name': '亮屏', 'op': 'fade_in'}, {'name': '结束', 'op': 'end'}]}
     main['events']['夹具入口'] = {'steps': [
         {'name': '淡出', 'op': 'fade_out'},
-        {'name': '准备', 'op': 'prepare_scene', 'map': '夹具地图'},
+        {'name': '准备', 'op': 'prepare_scene', 'map': NEW_SCENE_NAME},
         {'name': '切换', 'op': 'commit_scene'},
         {'name': '音乐', 'op': 'request_map_music'},
         {'name': '亮屏', 'op': 'fade_in'},
@@ -67,23 +69,29 @@ def prepare(source, route):
 
     path = source / manifest['npc_scenes']
     data = read(path)
-    data['maps'][map_key] = {'actors': []}
+    data['maps'][NEW_MAP_NAME] = {'actors': []}
     write(path, data)
     path = source / manifest['map_progress']
     data = read(path)
-    data['maps'][map_key] = []
+    data['maps'][NEW_MAP_NAME] = []
     data['flags'].extend(NEW_FLAGS)
     write(path, data)
     path = source / 'documents/json/field.json'
     data = read(path)
-    data['maps'][map_key] = {'objects': [], 'graphics': []}
+    data['maps'][NEW_MAP_NAME] = {'objects': [], 'graphics': []}
     write(path, data)
+
+    catalog_path = source / 'scenes/maps.json'
+    catalog = read(catalog_path)
+    catalog['maps'][NEW_MAP_NAME] = {'id': NEW_MAP}
+    catalog['scenes'][NEW_SCENE_NAME] = {'map': NEW_MAP_NAME, 'visual': NEW_MAP}
+    write(catalog_path, catalog)
 
     manifest['map_triggers'] = 'story/map_triggers.json'
     write(manifest_path, manifest)
     write(source / manifest['map_triggers'], {'schema': 1, 'scenes': {
-        '0106_010D': [{'on': 'interact', 'at': [7, 5], 'target': '主线/夹具入口/淡出'}],
-        NEW_SCENE: [{'on': kind, 'at': position, 'target': f'主线/{flag}/登记'}
+        '楼桑村/刘备宅/场景二': [{'on': 'interact', 'at': [7, 5], 'target': '主线/夹具入口/淡出'}],
+        NEW_SCENE_NAME: [{'on': kind, 'at': position, 'target': f'主线/{flag}/登记'}
                     for kind, position, flag in zip(('step', 'bump', 'interact'),
                                                     ([4, 2], [5, 2], [4, 3]), NEW_FLAGS)]
     }})

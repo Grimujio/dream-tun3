@@ -3,6 +3,7 @@ import json
 import struct
 from pathlib import Path
 
+from map_catalog import load as load_map_catalog
 from story_schema import fields, name, number, terrain_attribute
 
 
@@ -179,6 +180,7 @@ def compile_buildings_static(source, files, npc_scenes):
     loaded = load_building_sources(source)
     if loaded is None:
         return None
+    catalog = load_map_catalog(source)
     prototypes_src, visuals_src, instances_src = loaded
     if not isinstance(prototypes_src, dict) or not isinstance(visuals_src, dict) or not isinstance(instances_src, list):
         raise ValueError('buildings: invalid top-level containers')
@@ -342,7 +344,7 @@ def compile_buildings_static(source, files, npc_scenes):
         if proto_id not in compiled_prototypes:
             raise ValueError(f'{loc}: unknown prototype {proto_id!r}')
         proto = compiled_prototypes[proto_id]
-        map_id = number(inst['map'], 65535)
+        map_id = catalog.map_id(inst['map'])
         origin = inst['origin']
         if not isinstance(origin, list) or len(origin) != 2:
             raise ValueError(f'{loc}/origin: expected [x, y]')

@@ -69,8 +69,9 @@ def compile_condition(source,package,query,depth=0,progress_flags=None):
 
 
 class EventOperations:
-    def __init__(self,source,profiles,party_capacity=None,progress_flags=None):
+    def __init__(self,source,profiles,party_capacity=None,progress_flags=None,catalog=None):
         self.source=source;self.profiles=profiles;self.progress_flags=progress_flags
+        self.catalog=catalog
         self.party_capacity=party_capacity if party_capacity is not None else declared_party_capacity(source)
         self.placed=set();self.moved=set()
         actors=source.get('scene_actors',source.get('actors',{}))
@@ -295,7 +296,10 @@ class EventOperations:
         elif op=='scene':
             required|={'map'}
             if row['map'] not in maps:raise ValueError('Unknown scene: '+str(row['map']))
-            node.update(op='prepare_scene',**maps[row['map']]);commit=key+'/$commit'
+            if self.catalog is None:raise ValueError('A map catalog is required')
+            scene=self.catalog.scene(row['map'])
+            node.update(op='prepare_scene',map=self.catalog.map_id(scene.map_name),visual=scene.visual)
+            commit=key+'/$commit'
             nodes[commit]={'op':'commit_scene','next':node['next']};node['next']=commit
         else:raise ValueError('Unsupported campaign operation: '+str(op))
         try:fields(row,required,optional)
@@ -304,7 +308,7 @@ class EventOperations:
         return node
 
 
-def compile_triggers(source,target,result,progress_flags=None):
+def compile_triggers(source,target,result,progress_flags=None,catalog=None):
     package=source['package'];maps=source['maps'];entries=source['events']
     qualified=lambda key:package+'/'+name(key)
     condition=lambda query:compile_condition(source,package,query,progress_flags=progress_flags)
@@ -316,9 +320,11 @@ def compile_triggers(source,target,result,progress_flags=None):
         if key in trigger_names:raise ValueError('Duplicate campaign trigger: '+key)
         trigger_names.add(key)
         if trigger['on'] not in ('ready','step','interact') or trigger['map'] not in maps or trigger['event'] not in entries:raise ValueError('Unknown trigger reference: '+key)
+        if catalog is None:raise ValueError('A map catalog is required')
+        scene=catalog.scene(trigger['map'])
         once=trigger.get('once',True)
         if type(once) is not bool:raise ValueError('Invalid trigger repeat policy')
-        row={'name':key,'on':trigger['on'],'map':maps[trigger['map']]['map'],'entry':target('',{'event':trigger['event']}),
+        row={'name':key,'on':trigger['on'],'map':catalog.map_id(scene.map_name),'entry':target('',{'event':trigger['event']}),
              'when':condition(trigger.get('when',True)),'once':once,'order':number(trigger.get('order',0),65535)}
         if trigger['on']!='ready' or 'at' in trigger:
             at=trigger.get('at')

@@ -51,7 +51,7 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     instances = instances_override if instances_override is not None else [{
         'id': 'gate.one',
         'prototype': 'test.gate',
-        'map': 28680,
+        'map': '测试/汜水关',
         'origin': [0, 0],
         'part_overrides': {'main_gate': {'target': 'ev/pass'}},
         'npcs': [],
@@ -62,6 +62,12 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
         json.dumps({'schema': 1, 'visuals': visuals}), encoding='utf-8')
     (src / 'buildings/instances.json').write_text(
         json.dumps({'schema': 1, 'instances': instances}), encoding='utf-8')
+    (src / 'scenes').mkdir(parents=True, exist_ok=True)
+    (src / 'scenes/maps.json').write_text(json.dumps({
+        'schema': 1,
+        'maps': {'测试/汜水关': {'id': 28680}},
+        'scenes': {'测试/汜水关/主场景': {'map': '测试/汜水关', 'visual': 0x0700}},
+    }, ensure_ascii=False), encoding='utf-8')
 
     meta = bytearray(12)
     meta[0], meta[1] = 6, 6
@@ -92,7 +98,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             src, files, npc_scenes, docs = _make_minimal_env(tmp, instances_override=[{
                 'id': 'gate.one',
                 'prototype': 'test.gate',
-                'map': 28680,
+                'map': '测试/汜水关',
                 'origin': [0, 0],
                 'part_overrides': {'main_gate': {'target': 'ev/pass'}},
                 'npcs': [{
@@ -113,7 +119,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_rejects_out_of_bounds_instance(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.oob', 'prototype': 'test.gate', 'map': 28680, 'origin': [5, 5],
+                'id': 'gate.oob', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [5, 5],
             }])
             with self.assertRaisesRegex(ValueError, 'exceeds scene'):
                 compile_buildings_static(src, files, npc_scenes)
@@ -121,8 +127,8 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_rejects_overlapping_instances(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[
-                {'id': 'gate.a', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0]},
-                {'id': 'gate.b', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0]},
+                {'id': 'gate.a', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0]},
+                {'id': 'gate.b', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0]},
             ])
             with self.assertRaisesRegex(ValueError, 'overlaps'):
                 compile_buildings_static(src, files, npc_scenes)
@@ -130,7 +136,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_rejects_normal_npc_slot_on_blocked_cell(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'npcs': [{
                     'name': 'bad_guard', 'slot': 'normal_guard', 'graphic': 8, 'facing': 255,
                     'conversation': 'conv', 'visible': True, 'layout': 'standard',
@@ -146,7 +152,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_rejects_roaming_area_covering_blocked_cell(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'npcs': [{
                     'name': 'roamer', 'slot': 'normal_guard', 'graphic': 8, 'facing': 255,
                     'conversation': 'conv', 'visible': True, 'layout': 'standard',
@@ -185,7 +191,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 'overlay': {'render_mode': 'overlay', 'overlay': 'door', 'presentation_only': True},
             }}}
             instances = [{'id': 'presentation.overlay', 'prototype': 'presentation.overlay',
-                          'map': 28680, 'origin': [0, 0]}]
+                          'map': '测试/汜水关', 'origin': [0, 0]}]
             src, files, npc_scenes, docs = _make_minimal_env(
                 tmp, instances_override=instances, prototypes_override=prototypes,
                 visuals_override=visuals)
@@ -211,7 +217,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                               'replaces_object': 'object-58'},
             }}}
             instances = [{'id': 'presentation.object', 'prototype': 'presentation.object',
-                          'map': 28680, 'origin': [0, 0]}]
+                          'map': '测试/汜水关', 'origin': [0, 0]}]
             src, files, npc_scenes, docs = _make_minimal_env(
                 tmp, instances_override=instances, prototypes_override=prototypes,
                 visuals_override=visuals)
@@ -244,7 +250,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_foreground_rect_sets_only_covered_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [1, 2],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [1, 2],
                 'foreground': [[0, 0, 16, 8]],
             }])
             compiled = compile_buildings_static(src, files, npc_scenes)
@@ -263,7 +269,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_prototype_foreground_defaults_to_every_building_cell(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [1, 2],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [1, 2],
             }])
             prototype_path = Path(tmp) / 'buildings/prototypes.json'
             document = json.loads(prototype_path.read_text(encoding='utf-8'))
@@ -280,14 +286,14 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
     def test_foreground_rect_rejects_unaligned_and_out_of_bounds(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'foreground': [[1, 0, 16, 8]],
             }])
             with self.assertRaisesRegex(ValueError, 'align to 8-pixel'):
                 compile_buildings_static(src, files, npc_scenes)
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{
-                'id': 'gate.one', 'prototype': 'test.gate', 'map': 28680, 'origin': [0, 0],
+                'id': 'gate.one', 'prototype': 'test.gate', 'map': '测试/汜水关', 'origin': [0, 0],
                 'foreground': [[0, 0, 200, 8]],
             }])
             with self.assertRaisesRegex(ValueError, 'outside scene'):

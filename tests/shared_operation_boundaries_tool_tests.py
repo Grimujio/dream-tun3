@@ -119,23 +119,29 @@ class SharedOperationBoundaries(unittest.TestCase):
 
     def test_named_scene_objects_are_dynamic_and_reject_old_indices(self):
         from event_resources import validate_resources,validate_scene_objects
-        definitions={'schema':3,'banks':[{'name':'营地','frames':[1],'maps':[1]}],'screen_commands':[],
-                     'objects':[{'name':'object-'+str(i),'map':1,'x':i,'y':32,'frame':1} for i in range(80)]}
+        from map_catalog import MapCatalog,MapRecord,SceneRecord
+        catalog=MapCatalog(
+            {'测试/营地':MapRecord('测试/营地',1)},
+            {'测试/营地/主场景':SceneRecord('测试/营地/主场景','测试/营地',0,False)})
+        definitions={'schema':3,'banks':[{'name':'营地','frames':[1],'maps':['测试/营地']}],'screen_commands':[],
+                     'objects':[{'name':'object-'+str(i),'map':'测试/营地','x':i,'y':32,'frame':1} for i in range(80)]}
         documents={'decorations.json':definitions}
         source={'resources':{'scene_objects':{'last':'object-79'}},
                 'world':{'start':{'visible_objects':['object-79']}}}
-        validate_resources(source,documents)
+        validate_resources(source,documents,catalog=catalog)
         node=self.compile({**self.source('actors'),**source},
                           {'op':'scene_object','object':'last','visible':True})
         self.assertEqual(node['object'],'object-79');self.assertNotIn('value',node)
         duplicate=copy.deepcopy(definitions);duplicate['objects'].append(copy.deepcopy(duplicate['objects'][0]))
-        with self.assertRaisesRegex(ValueError,'Duplicate scene object'):validate_scene_objects(duplicate)
+        with self.assertRaisesRegex(ValueError,'Duplicate scene object'):validate_scene_objects(duplicate,catalog=catalog)
         for reference in (0,True,{'group':0,'index':0},'missing'):
             draft=copy.deepcopy(source);draft['resources']['scene_objects']['last']=reference
-            with self.subTest(reference=reference),self.assertRaises(ValueError):validate_resources(draft,documents)
+            with self.subTest(reference=reference),self.assertRaises(ValueError):
+                validate_resources(draft,documents,catalog=catalog)
         for visible in ([False],['missing'],['object-79','object-79']):
             draft=copy.deepcopy(source);draft['world']['start']['visible_objects']=visible
-            with self.subTest(visible=visible),self.assertRaises(ValueError):validate_resources(draft,documents)
+            with self.subTest(visible=visible),self.assertRaises(ValueError):
+                validate_resources(draft,documents,catalog=catalog)
 
     def test_named_counter_conditions_reject_ambiguous_or_unknown_state(self):
         from event_operations import compile_condition

@@ -234,7 +234,11 @@ def compile_combat_tables(source, documents):
     compile_skills(source, documents)
     documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
     from window_coordinates import normalize_encounters
+    from map_catalog import find as find_map_catalog
+    catalog = find_map_catalog(source)
     encounters = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
+    encounters["map_encounters"] = {str(catalog.map_id(name)): kind
+                                    for name, kind in encounters["map_encounters"].items()}
     normalize_encounters(encounters)
     encounters["schema"] = 2
     documents["encounters.json"] = encounters

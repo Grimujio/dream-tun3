@@ -13,6 +13,7 @@ from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
                                protect_project_inputs)
 from editable_assets import WORLD_ATTRIBUTE_CELLS, compiled_files
+from map_catalog import load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
@@ -107,6 +108,7 @@ def compile_story_project(source, files, documents, chapter=None):
     from map_triggers import compile_map_triggers
 
     project = load_chapters(source)
+    catalog = load_map_catalog(source)
     if chapter is not None and chapter not in project.chapters:
         raise ValueError(f'Unknown chapter {chapter!r}')
     active_namespaces = [space for space in project.namespaces.values() if space['events']]
@@ -122,14 +124,15 @@ def compile_story_project(source, files, documents, chapter=None):
                          for table in ('events', 'dialogues'))
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
         if namespace is project.entry:
-            compile_mainline(source, project, documents, glyphs, linker, selected, files=files)
+            compile_mainline(source, project, documents, glyphs, linker, selected, files=files, catalog=catalog)
             graph = documents['events.json']
         else:
             graph = {'nodes': {}, 'dialogues': {}}
             compile_namespace(source, project, namespace, graph, files, glyphs,
                               lambda event, value: linker.target(package, event, value), selected,
                               party_capacity=declared_party_capacity(project.entry),
-                              progress_flags=set(read_source(source, project.manifest['map_progress'])['flags']))
+                              progress_flags=set(read_source(source, project.manifest['map_progress'])['flags']),
+                              catalog=catalog)
         from event_contract import validate_event_node
         for key, node in graph['nodes'].items():
             validate_event_node(node, f'{path}/{key}')
@@ -137,13 +140,13 @@ def compile_story_project(source, files, documents, chapter=None):
         return len(graph['nodes']), path
     for namespace in project.namespaces.values():
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
-    buildings = compile_mainline(source, project, documents, glyphs, linker, files=files)
-    compile_campaign(source, project, documents, files, linker, known)
+    buildings = compile_mainline(source, project, documents, glyphs, linker, files=files, catalog=catalog)
+    compile_campaign(source, project, documents, files, linker, known, catalog)
     declaration = project.manifest.get('map_triggers')
     documents['map_triggers.json'] = compile_map_triggers(
         files, documents['events.json'], documents['map_progress.json'],
         read_source(source, declaration) if declaration else None,
-        declaration or 'story/map_triggers.json')
+        declaration or 'story/map_triggers.json', catalog=catalog)
     from building_compiler import finalize_buildings
     finalize_buildings(source, files, documents, buildings)
     return len(documents['map_triggers.json']['scenes']), None

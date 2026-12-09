@@ -117,11 +117,17 @@ class NpcArtTests(unittest.TestCase):
             root = Path(directory)
             (root / 'story').mkdir()
             (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 2, 'groups': {}}), encoding='utf-8')
+            (root / 'scenes').mkdir()
+            (root / 'scenes/maps.json').write_text(json.dumps({
+                'schema': 1,
+                'maps': {'测试场景': {'id': 1}},
+                'scenes': {'测试场景/主场景': {'map': '测试场景', 'visual': 0}},
+            }, ensure_ascii=False), encoding='utf-8')
             (root / 'actors').mkdir()
             (root / 'actors/FF.png').write_bytes(b'')
             actor = {'name': '高编号', 'appearance': 'npc/FF', 'at': [0, 0], 'facing': 'north',
                      'conversation': '', 'visible': True, 'layout': 'standard'}
-            scenes = {'schema': 2, 'maps': {'1': {'actors': [actor]}}}
+            scenes = {'schema': 2, 'maps': {'测试场景': {'actors': [actor]}}}
             (root / 'story/npc_scenes.json').write_text(json.dumps(scenes, ensure_ascii=False), encoding='utf-8')
             shutil.copy2(SOURCE / 'world_layouts.json', root / 'world_layouts.json')
             authored = {'package': '主线', 'actors': [], 'characters': {}, 'regions': {}}
@@ -131,7 +137,7 @@ class NpcArtTests(unittest.TestCase):
                 authored, [authored], documents, root, {}, None,
                 npc_scenes=compile_npc_scenes(root, scenes))
             self.assertEqual(documents['npc_scenes.json']['maps']['1']['actors'][0]['graphic'], 255)
-            scenes['maps']['1']['actors'][0]['appearance'] = 'npc/100'
+            scenes['maps']['测试场景']['actors'][0]['appearance'] = 'npc/100'
             with self.assertRaises(ValueError):
                 compile_npc_scenes(root, scenes)
 

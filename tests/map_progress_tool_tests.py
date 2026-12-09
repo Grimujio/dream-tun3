@@ -20,10 +20,15 @@ class MapProgressTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write(root, 'scenes/0000_0000/scene.json', {'width': 4, 'height': 3})
+            write(root, 'scenes/maps.json', {
+                'schema': 1,
+                'maps': {'大地图': {'id': 0}},
+                'scenes': {'大地图/夹具': {'map': '大地图', 'visual': 0}},
+            })
             write(root, 'story/map_progress.json', {
                 'schema': 2,
                 'flags': ['夹具·门'],
-                'maps': {'0': rules},
+                'maps': {'大地图': rules},
             })
             return compile_map_progress(root, 'story/map_progress.json', {'maps': {'0': {}}})
 

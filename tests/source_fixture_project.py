@@ -19,6 +19,7 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         source=Path(directory)
         inputs={manifest['npc_scenes']:native_scenes,
                 manifest['npc_dialogues']:native_dialogues,manifest['map_progress']:read_source(root,manifest['map_progress']),
+                'scenes/maps.json':read_source(root,'scenes/maps.json'),
                 'world_layouts.json':read_source(root,'world_layouts.json'),
                 'characters/packages.json':copy.deepcopy(character_manifest if character_manifest is not None else read_source(root,'characters/packages.json'))}
         if 'map_triggers' in manifest:

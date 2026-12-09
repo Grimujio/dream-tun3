@@ -26,7 +26,7 @@ def compiled_remaining(source):
         yield e['name'],data
 
 
-def validate_field(document):
+def validate_field(document, catalog=None):
     from story_schema import fields,name,number
     if type(document.get('schema')) is not int or document['schema']!=4:
         raise ValueError('Unsupported field sprite schema')
@@ -48,9 +48,10 @@ def validate_field(document):
         for label,cycle in cycles.items():
             if not isinstance(cycle,list) or not cycle:raise ValueError('Empty field pose cycle: '+label)
             for pose in cycle:number(pose,11)
-    for map_id,scene in document['maps'].items():
-        if not map_id.isdigit() or str(int(map_id))!=map_id:raise ValueError('Invalid field map identity')
-        number(int(map_id),65535);fields(scene,('objects','graphics'))
+    compiled_maps={}
+    for map_name,scene in document['maps'].items():
+        if catalog is None:raise ValueError('A map catalog is required for field maps')
+        map_id=catalog.map_id(map_name);fields(scene,('objects','graphics'))
         if not isinstance(scene['objects'],list) or not isinstance(scene['graphics'],list):raise ValueError('Invalid field scene lists')
         seen=set()
         for actor in scene['objects']:
@@ -63,6 +64,27 @@ def validate_field(document):
             if type(actor['walking']) is not bool:raise ValueError('Field walking state must be boolean')
             if actor['behavior']=='stationary' and actor['walking']:raise ValueError('Stationary field object cannot walk')
             for key in ('x','y'):number(actor[key],65535)
+        compiled_maps[str(map_id)]=scene
+    document['maps']=compiled_maps
+
+
+def validate_encounters_document(document, catalog=None):
+    if not isinstance(document.get('map_encounters'), dict):
+        raise ValueError('encounters.json/map_encounters: expected a map table')
+    if catalog is None:
+        raise ValueError('A map catalog is required for encounters')
+    document['map_encounters'] = {str(catalog.map_id(name)): kind
+                                  for name, kind in document['map_encounters'].items()}
+
+
+def validate_inventory_document(document, catalog=None):
+    treasures = document.get('treasures', {}).get('objects')
+    if not isinstance(treasures, list):
+        raise ValueError('inventory.json/treasures: expected objects')
+    if catalog is None:
+        raise ValueError('A map catalog is required for treasures')
+    for treasure in treasures:
+        treasure['map'] = catalog.map_id(treasure['map'])
 
 
 CELL_FIELDS = {
@@ -95,6 +117,8 @@ def encode_tile_words(value, key=None):
 def document_declarations(source):
     from unicode_font import register
     from glyph_text import compile_interface_text, compile_narration
+    from map_catalog import find as find_map_catalog
+    catalog = find_map_catalog(source)
     documents={};glyphs={}
     def character(char, location):
         return register(char,glyphs,location)
@@ -130,10 +154,14 @@ def document_declarations(source):
             from window_coordinates import normalize_battle_art
             normalize_battle_art(doc);doc['schema']=6
         elif name=='field.json':
-            validate_field(doc)
+            validate_field(doc, catalog)
         elif name=='decorations.json':
             from event_resources import map_regions_from_source, validate_scene_objects
-            validate_scene_objects(doc, map_regions_from_source(source))
+            validate_scene_objects(doc, map_regions_from_source(source), catalog)
+        elif name=='encounters.json':
+            validate_encounters_document(doc, catalog)
+        elif name=='inventory.json':
+            validate_inventory_document(doc, catalog)
         elif name=='credits.json':
             from palette import pack_fields
             pack_fields(doc,{'palette'},name)

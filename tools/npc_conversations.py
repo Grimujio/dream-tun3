@@ -3,6 +3,7 @@ import copy
 
 from character_packages import read_source
 from mainline_text import compile_segment
+from map_catalog import load as load_map_catalog
 from npc_appearances import resolve as resolve_appearance
 from story_schema import fields, name, number, facing_pose, facing_index
 
@@ -15,15 +16,11 @@ def compile_npc_scenes(source_root, scenes):
     if not isinstance(scenes['maps'], dict):
         raise ValueError('NPC declarations need named maps')
     known_layouts = read_source(source_root, 'world_layouts.json')['profiles']
+    catalog = load_map_catalog(source_root)
     seen = set()
     compiled = {'schema': 2, 'maps': {}}
     for map_key, scene in scenes['maps'].items():
-        try:
-            map_id = number(int(map_key), 65535)
-        except (TypeError, ValueError) as error:
-            raise ValueError('Invalid NPC map identity') from error
-        if str(map_id) != map_key:
-            raise ValueError('Noncanonical NPC map identity')
+        map_id = catalog.map_id(map_key)
         fields(scene, ('actors',))
         if not isinstance(scene['actors'], list):
             raise ValueError('Invalid NPC map actor list')
@@ -66,7 +63,7 @@ def compile_npc_scenes(source_root, scenes):
             if 'roaming' in actor:
                 row['roaming'] = {'area': list(actor['roaming']['area'])}
             rows.append(row)
-        compiled['maps'][map_key] = {'actors': rows}
+        compiled['maps'][str(map_id)] = {'actors': rows}
     return compiled
 
 
