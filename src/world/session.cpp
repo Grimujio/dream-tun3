@@ -186,14 +186,14 @@ void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualI
 
 MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual,
                                      const Campaign& progress) const {
-    auto target = destination.attributes;
-    auto triggers = sceneTriggers(worldMaps, map, visual, destination.attributes.size());
+    auto target = destination.passage;
+    auto triggers = sceneTriggers(worldMaps, map, visual, destination.passage.size());
     applyMapProgress(worldMaps, uint16_t(map), progress, target, triggers);
     buildings.applyTerrain(map, visual, destination.width, destination.height, target, triggers);
     for(const auto& treasure : inventory.worldTreasures(map)) {
         if(treasure.cell >= target.size()) throw std::runtime_error("Treasure cell out of range");
         if(treasure.collected) {
-            target[treasure.cell] = 0x50;
+            target[treasure.cell] = Passage::Conditional;
             triggers.erase(treasure.cell);
         }
     }

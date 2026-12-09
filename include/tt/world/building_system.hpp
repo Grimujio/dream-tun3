@@ -51,9 +51,8 @@ public:
     BuildingPartRuntime partRuntime(const std::string& building, const std::string& part) const;
     bool matchesState(const std::string& building, const std::string& part, const std::string& stateName) const;
 
-    // Derive terrain attributes and triggers from the single authoritative building state.
-    void applyTerrain(unsigned map, unsigned visual, unsigned width, unsigned height,
-                      std::vector<uint8_t>& attributes,
+    // Derive terrain passages and triggers from the single authoritative building state.
+    void applyTerrain(unsigned map, unsigned visual, unsigned width, unsigned height, std::vector<Passage>& passage,
                       MapTriggers& triggers) const;
 
     // Derive read-only scenery draw commands {oamX, oamY, frame} for the current map.

@@ -29,8 +29,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
                 'kind': 'gate',
                 'default_state': 'closed',
                 'cells': [[1, 1]],
-                'closed_attribute': 'conditional',
-                'open_attribute': 'open',
+                'closed_passage': 'conditional',
+                'open_passage': 'open',
                 'transition_ticks': 12,
                 'trigger': {'on': 'step', 'when_state': 'open'},
             }],
@@ -71,13 +71,13 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
 
     meta = bytearray(12)
     meta[0], meta[1] = 6, 6
-    attrs = bytearray([0] * 36)
+    attrs = bytearray([1] * 36)
     layout = bytearray([0] * 36)
     blocks = bytearray(32)
     tiles = bytearray(32)
     files = {
         'assets/scenes/7008_0700/metadata.bin': bytes(meta),
-        'assets/scenes/7008_0700/attributes.bin': bytes(attrs),
+        'assets/scenes/7008_0700/passage.bin': bytes(attrs),
         'assets/scenes/7008_0700/layout.bin': bytes(layout),
         'assets/scenes/7008_0700/blocks.bin': bytes(blocks),
         'assets/scenes/7008_0700/tiles.bin': bytes(tiles),
@@ -85,8 +85,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     npc_scenes = {'schema': 2, 'maps': {'28680': {'actors': []}}}
     documents = {
         'events.json': {'nodes': {'ev/pass': {'op': 'end'}}},
-        'map_triggers.json': {'scenes': {'7008_0700': {}}},
-        'map_progress.json': {'maps': {'28680': []}},
+        'map_triggers.json': {'schema': 2, 'scenes': {'7008_0700': {}}},
+        'map_progress.json': {'schema': 3, 'maps': {'28680': []}},
         'decorations.json': {'objects': []},
     }
     return src, files, npc_scenes, documents
@@ -143,10 +143,10 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 }],
             }])
             # Block cell (0,2) where normal_guard stands.
-            attrs = bytearray(files['assets/scenes/7008_0700/attributes.bin'])
-            attrs[2 * 6 + 0] = 80
-            files['assets/scenes/7008_0700/attributes.bin'] = bytes(attrs)
-            with self.assertRaisesRegex(ValueError, 'blocked cell'):
+            attrs = bytearray(files['assets/scenes/7008_0700/passage.bin'])
+            attrs[2 * 6 + 0] = 2
+            files['assets/scenes/7008_0700/passage.bin'] = bytes(attrs)
+            with self.assertRaisesRegex(ValueError, 'not open'):
                 compile_buildings_static(src, files, npc_scenes)
 
     def test_rejects_roaming_area_covering_blocked_cell(self):
@@ -171,7 +171,8 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 finalize_buildings(src, files, docs, compiled)
 
             docs['map_triggers.json']['scenes']['7008_0700'].clear()
-            docs['map_progress.json']['maps']['28680'].append({'x': 1, 'y': 1, 'attribute': 'open'})
+            docs['map_progress.json']['maps']['28680'].append(
+                {'when': True, 'cell': 7, 'passage': 'open'})
             with self.assertRaisesRegex(ValueError, 'legacy map_progress'):
                 finalize_buildings(src, files, docs, compiled)
 
@@ -182,7 +183,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                     'size': [1, 1], 'collision': [], 'anchors': {}, 'npc_slots': {},
                     'parts': [{
                         'name': 'overlay', 'kind': 'door', 'default_state': 'closed',
-                        'cells': [[0, 0]], 'closed_attribute': 'open', 'open_attribute': 'open',
+                        'cells': [[0, 0]], 'closed_passage': 'open', 'open_passage': 'open',
                         'transition_ticks': 0,
                     }],
                 },
@@ -196,7 +197,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 tmp, instances_override=instances, prototypes_override=prototypes,
                 visuals_override=visuals)
             docs['map_triggers.json']['scenes']['7008_0700']['0'] = {
-                'on': 'bump', 'target': 'ev/pass', 'number': 1}
+                'on': 'bump', 'target': 'ev/pass'}
             finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
 
     def test_replaced_scene_object_has_one_building_owner(self):
@@ -206,7 +207,7 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                     'size': [1, 1], 'collision': [], 'anchors': {}, 'npc_slots': {},
                     'parts': [{
                         'name': 'object_58', 'kind': 'gate', 'default_state': 'open',
-                        'cells': [[0, 0]], 'closed_attribute': 'open', 'open_attribute': 'open',
+                        'cells': [[0, 0]], 'closed_passage': 'open', 'open_passage': 'open',
                         'transition_ticks': 0,
                     }],
                 },

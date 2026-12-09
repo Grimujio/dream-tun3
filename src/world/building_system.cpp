@@ -144,7 +144,7 @@ BuildingPartState BuildingSystem::effectiveVisualState(const BuildingPartRuntime
 }
 
 void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width, unsigned height,
-                                  std::vector<uint8_t>& attributes, MapTriggers& triggers) const {
+                                  std::vector<Passage>& passage, MapTriggers& triggers) const {
     for(const auto* inst : catalog_->forMap(map, visual)) {
         for(const auto& part : inst->parts) {
             if(part.presentationOnly) continue;
@@ -152,12 +152,12 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
             // During transitions, keep closed collision & suppress open-only triggers so movement never clips doors.
             const bool isOpen =
                 runtime.transition == BuildingTransition::None && runtime.stable == BuildingPartState::Open;
-            const uint8_t attr = isOpen ? part.openAttribute : part.closedAttribute;
+            const Passage value = isOpen ? part.openPassage : part.closedPassage;
             for(const auto& cell : part.cells) {
                 const int gx = cell[0], gy = cell[1];
                 if(gx < 0 || gy < 0 || unsigned(gx) >= width || unsigned(gy) >= height) continue;
                 const unsigned index = unsigned(gy) * width + unsigned(gx);
-                if(index < attributes.size()) attributes[index] = attr;
+                if(index < passage.size()) passage[index] = value;
                 triggers.erase(index);
                 if(part.triggerMode != BuildingTriggerMode::None && !part.targetEvent.empty()) {
                     const bool enabled = part.triggerWhen == BuildingTriggerState::Any ||
@@ -165,7 +165,8 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
                                          (part.triggerWhen == BuildingTriggerState::Closed && !isOpen);
                     if(enabled) {
                         triggers.emplace(index, MapTrigger{ toTriggerKind(part.triggerMode),
-                                                            MapEventTarget{ part.targetEvent, 0 } });
+                                                            MapEventTarget{ part.targetEvent, 0 },
+                                                            MapTriggerSource::Building });
                     }
                 }
             }

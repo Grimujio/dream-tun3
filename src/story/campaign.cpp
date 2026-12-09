@@ -5,6 +5,18 @@
 
 namespace tt {
 namespace {
+bool flagBit(const std::vector<uint64_t>& words, uint16_t id) {
+    return (words[id >> 6] & (uint64_t(1) << (id & 63))) != 0;
+}
+
+void setFlagBit(std::vector<uint64_t>& words, uint16_t id, bool enabled) {
+    const auto mask = uint64_t(1) << (id & 63);
+    if(enabled)
+        words[id >> 6] |= mask;
+    else
+        words[id >> 6] &= ~mask;
+}
+
 struct MatchVisitor {
     const Campaign& campaign;
     const PartyRoster& party;
@@ -51,7 +63,7 @@ Campaign::Campaign(const StoryCatalog& story) : story(story) { reset(); }
 void Campaign::reset() {
     variables = story.initialCampaignState();
     consumedTriggers.clear();
-    mapFlags.clear();
+    mapFlagWords.assign((story.progressFlags().size() + 63) / 64, 0);
     conversationStages.clear();
     mapNpcVisibility.clear();
 }
@@ -93,11 +105,18 @@ std::string Campaign::trigger(const std::string& on, unsigned map, int x, int y,
     return {};
 }
 
+bool Campaign::mapFlag(const std::string& name) const {
+    const auto id = story.progressFlagId(name);
+    if(!id) throw std::runtime_error("Unknown world progress flag: " + name);
+    return flagBit(mapFlagWords, *id);
+}
+
 bool Campaign::setMapFlag(const std::string& name, bool enabled) {
-    const auto& declared = story.progressFlags();
-    if(std::find(declared.begin(), declared.end(), name) == declared.end())
-        throw std::runtime_error("Unknown world progress flag: " + name);
-    return enabled ? mapFlags.insert(name).second : mapFlags.erase(name) != 0;
+    const auto id = story.progressFlagId(name);
+    if(!id) throw std::runtime_error("Unknown world progress flag: " + name);
+    const bool previous = flagBit(mapFlagWords, *id);
+    setFlagBit(mapFlagWords, *id, enabled);
+    return previous != enabled;
 }
 
 std::string Campaign::conversationStage(const std::string& group, const NpcDialogueGroup& declaration) const {
@@ -157,11 +176,18 @@ void Campaign::restore(const Checkpoint& state) {
     consumedTriggers = std::move(restored);
 }
 
-Campaign::WorldProgress Campaign::worldProgress() const { return { mapFlags, conversationStages, mapNpcVisibility }; }
+Campaign::WorldProgress Campaign::worldProgress() const {
+    WorldProgress result;
+    for(size_t id = 0; id < story.progressFlags().size(); ++id)
+        if(flagBit(mapFlagWords, uint16_t(id))) result.flags.insert(story.progressFlags()[id]);
+    result.conversationStages = conversationStages;
+    result.npcVisibility = mapNpcVisibility;
+    return result;
+}
 
 void Campaign::restoreWorldProgress(const WorldProgress& state) {
     auto candidate = *this;
-    candidate.mapFlags.clear();
+    candidate.mapFlagWords.assign((story.progressFlags().size() + 63) / 64, 0);
     candidate.conversationStages.clear();
     candidate.mapNpcVisibility.clear();
     for(const auto& flag : state.flags)

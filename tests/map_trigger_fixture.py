@@ -39,16 +39,16 @@ def prepare(source, route):
     shutil.copytree(template, destination, copy_function=os.link)
     scene_path = destination / 'scene.json'
     scene = read(scene_path)
-    scene['attributes'] = [[0] * scene['width'] for _ in range(scene['height'])]
-    scene['attributes'][2][5] = 80
-    scene['attributes'][3][4] = 80
+    scene['passage'] = [['open'] * scene['width'] for _ in range(scene['height'])]
+    scene['passage'][2][5] = 'conditional'
+    scene['passage'][3][4] = 'conditional'
     scene['entry'].update(x=128, y=32, direction='south')
     write(scene_path, scene)
 
     # A normal interaction on the existing starting map enters the new scene.
     entrance_scene = scene_root / '0106_010D' / 'scene.json'
     entrance = read(entrance_scene)
-    entrance['attributes'][5][7] = 80
+    entrance['passage'][5][7] = 'conditional'
     write(entrance_scene, entrance)
     main['maps'][NEW_SCENE_NAME] = {'region': NEW_MAP // 256}
     main['world']['map_music'][NEW_MAP_NAME] = 7
@@ -73,9 +73,11 @@ def prepare(source, route):
     write(path, data)
     path = source / manifest['map_progress']
     data = read(path)
-    data['maps'][NEW_MAP_NAME] = []
-    data['flags'].extend(NEW_FLAGS)
     write(path, data)
+    flags_path = source / 'story/flags.json'
+    flags = read(flags_path)
+    flags['flags'].extend(NEW_FLAGS)
+    write(flags_path, flags)
     path = source / 'documents/json/field.json'
     data = read(path)
     data['maps'][NEW_MAP_NAME] = {'objects': [], 'graphics': []}
@@ -89,7 +91,7 @@ def prepare(source, route):
 
     manifest['map_triggers'] = 'story/map_triggers.json'
     write(manifest_path, manifest)
-    write(source / manifest['map_triggers'], {'schema': 1, 'scenes': {
+    write(source / manifest['map_triggers'], {'schema': 2, 'scenes': {
         '楼桑村/刘备宅/场景二': [{'on': 'interact', 'at': [7, 5], 'target': '主线/夹具入口/淡出'}],
         NEW_SCENE_NAME: [{'on': kind, 'at': position, 'target': f'主线/{flag}/登记'}
                     for kind, position, flag in zip(('step', 'bump', 'interact'),

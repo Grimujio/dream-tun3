@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/content/passage.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/palette.hpp"
 #include "tt/core/tile_data.hpp"
@@ -9,7 +10,7 @@ struct Scene {
     int width=0,height=0,entryX=0,entryY=0;
     int cameraX = 0, cameraY = 0;
     uint8_t facing = 0, pose = 0;
-    std::vector<uint8_t> attributes;
+    std::vector<Passage> passage;
     std::vector<TileCell> cells;
     std::vector<uint8_t> tilePixels;
     Palette palette{};

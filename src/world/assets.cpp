@@ -18,8 +18,8 @@ Scene WorldSession::loadScene(unsigned map,unsigned visual,SceneLookup lookup) c
     if(lookup == SceneLookup::SavedReference && !resources.contains(name + "/scene.ttsc"))
         throw std::runtime_error("Saved scene is unavailable: "+name);
     Scene s;s.load(resources,name);
-    if(s.attributes.size()<size_t(s.width)*size_t(s.height))
-        throw ResourceError("Scene "+name+": attributes do not cover every terrain cell");
+    if(s.passage.size() < size_t(s.width) * size_t(s.height))
+        throw ResourceError("Scene " + name + ": passage does not cover every terrain cell");
     return s;
 }
 }

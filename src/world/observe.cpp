@@ -23,8 +23,11 @@ Json WorldSession::observe() const {
         roleVisibilityState[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
                                            : entry.second == SceneActorVisibility::Hidden ? "hidden"
                                                                                           : "blink";
-    const auto& attributes = terrain.sourceAttributes();
-    const auto attributesCrc = checksum32(std::string(attributes.begin(), attributes.end()));
+    const auto passages = terrain.passages();
+    std::string passageBytes;
+    passageBytes.reserve(passages.size());
+    for(const auto passage : passages) passageBytes.push_back(char(passage));
+    const auto passageCrc = checksum32(passageBytes);
     Json result = { { "playthrough", playthroughValue },
                     { "frame", frame },
                     { "map", mapId },
@@ -59,7 +62,7 @@ Json WorldSession::observe() const {
                                                                          : "none" },
                     { "gold", gold },
                     { "loot", lootProgress.encode() },
-                    { "attributes_crc32", attributesCrc },
+                    { "passage_crc32", passageCrc },
                     { "overlay", overlay ? overlay->snapshot() : Json(nullptr) },
                     { "reaction", reaction.snapshot() },
                     { "visible_scene_objects", visibleSceneObjects },

@@ -6,5 +6,5 @@ namespace tt {
 class Campaign;
 MapTriggers sceneTriggers(const WorldMapCatalog& catalog, unsigned map, unsigned visual, size_t cells);
 void applyMapProgress(const WorldMapCatalog& catalog, uint16_t mapId, const Campaign& progress,
-                      std::vector<uint8_t>& attributes, MapTriggers& triggers);
+                      std::vector<Passage>& passage, MapTriggers& triggers);
 }

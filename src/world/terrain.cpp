@@ -4,20 +4,14 @@
 #include <utility>
 
 namespace tt {
-FieldTerrainPolicy::FieldTerrainPolicy(unsigned limit){
-    for(unsigned value=0;value<passable.size();++value)passable[value]=value<=limit;
-}
-
-MapTerrain::MapTerrain(int width,int height,std::vector<uint8_t> attributes,MapTriggers triggers)
-    :width(width),height(height),attributes(std::move(attributes)),triggers(std::move(triggers)){
-    if(width<1||height<1||size_t(width)*height>this->attributes.size())
+MapTerrain::MapTerrain(int width, int height, std::vector<Passage> passage, MapTriggers triggers)
+    : width(width), height(height), triggers(std::move(triggers)) {
+    if(width < 1 || height < 1 || size_t(width) * height > passage.size())
         throw std::runtime_error("Invalid map terrain dimensions");
     cells.reserve(size_t(width)*height);
     for(size_t index=0;index<size_t(width)*height;++index){
-        const auto value=this->attributes[index];
         TerrainCell cell;
-        if(value<=79)cell.passage=Passage::Open;
-        else if(value==80)cell.passage=Passage::Conditional;
+        cell.passage = passage[index];
         cells.push_back(cell);
     }
 }
@@ -34,9 +28,16 @@ const MapEventTarget* MapTerrain::trigger(int x,int y,MapTriggerKind on) const {
     return &found->second.target;
 }
 
-bool MapTerrain::allowsFieldActor(unsigned index,const FieldTerrainPolicy& policy) const {
-    if(index>=attributes.size())throw std::runtime_error("Field terrain reference outside imported attribute workspace");
-    return policy.allows(attributes[index]);
+bool MapTerrain::allowsFieldActor(unsigned index) const {
+    if(index >= cells.size()) throw std::runtime_error("Field terrain reference outside the map");
+    return cells[index].passage == Passage::Open;
+}
+
+std::vector<Passage> MapTerrain::passages() const {
+    std::vector<Passage> result;
+    result.reserve(cells.size());
+    for(const auto& cell : cells) result.push_back(cell.passage);
+    return result;
 }
 
 int terrainCoordinate(int pixel){return pixel/32-(pixel%32<0?1:0);}

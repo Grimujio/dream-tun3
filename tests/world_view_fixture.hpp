@@ -8,7 +8,7 @@ inline Scene worldScene(const Json& input,const fs::path& root){
     if(input.contains("scene")){scene.load(ResourceBundle(root),"assets/scenes/"+input.at("scene").get<std::string>());return scene;}
     scene.width = 10;
     scene.height = 7;
-    scene.attributes.assign(70, 0);
+    scene.passage.assign(70, tt::Passage::Open);
     scene.cells.assign(70 * 16, TileCell{});
     scene.tilePixels.resize(4 * tilePixelCount);
     for(unsigned tile = 0; tile < 4; ++tile)

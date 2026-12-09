@@ -19,7 +19,7 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     if(raw.size() < 36 || raw[0] != 'T' || raw[1] != 'T' || raw[2] != 'S' || raw[3] != 'C')
         throw invalid("Bad scene header");
     const auto* bytes = reinterpret_cast<const uint8_t*>(raw.data());
-    if(word(bytes, 4) != 1 || word(bytes, 6) != 36) throw invalid("Unsupported scene version");
+    if(word(bytes, 4) != 2 || word(bytes, 6) != 36) throw invalid("Unsupported scene version");
     Scene next;
     next.width = word(bytes, 8);
     next.height = word(bytes, 10);
@@ -41,7 +41,11 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     if(raw.size() != expected) throw invalid("Invalid scene lengths");
     size_t at = 36;
     for(unsigned i = 0; i < paletteCount; ++i, at += 4) next.palette[i] = dword(bytes, at) & 0xffffff;
-    next.attributes.assign(bytes + at, bytes + at + attributeCount);
+    next.passage.reserve(attributeCount);
+    for(size_t index = 0; index < attributeCount; ++index) {
+        if(bytes[at + index] > 2) throw invalid("Invalid semantic passage");
+        next.passage.push_back(Passage(bytes[at + index]));
+    }
     at += attributeCount;
     next.cells.reserve(cellCount);
     for(size_t i = 0; i < cellCount; ++i, at += 4) {

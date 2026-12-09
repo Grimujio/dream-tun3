@@ -13,8 +13,11 @@ class ContentContractTests(unittest.TestCase):
         return {
             'psg.json': {'commands': [{}] * 10, 'signals': {'progress': 1}},
             'assets/audio/manifest.json': {'tracks': [{'command': 2}]},
-            'map_progress.json': {'maps': {'0': [{'cell': 11}]}},
-            'map_triggers.json': {'scenes': {'0000_0000': {'11': {'on': 'step'}}}},
+            'progress_flags.json': {'schema': 1, 'flags': ['夹具·门']},
+            'map_progress.json': {'schema': 3, 'maps': {
+                '0': [{'when': True, 'cell': 11, 'passage': 'open'}]}},
+            'map_triggers.json': {'schema': 2, 'scenes': {
+                '0000_0000': {'11': {'on': 'step', 'target': '门'}}}},
             'buildings.json': {'instances': [], 'prototypes': []},
             'inventory.json': {'treasures': {'objects': [
                 {'map': 0, 'cell': 11, 'reward': {'kind': 'item', 'id': 1}}]}},
@@ -40,7 +43,7 @@ class ContentContractTests(unittest.TestCase):
             self.validate(documents)
 
         documents = self.documents()
-        documents['map_triggers.json']['scenes']['0000_0000']['12'] = {'on': 'step'}
+        documents['map_triggers.json']['scenes']['0000_0000']['12'] = {'on': 'step', 'target': '门'}
         with self.assertRaisesRegex(ValueError, 'map_triggers.*outside 12 cells'):
             self.validate(documents)
 

@@ -49,7 +49,7 @@ FieldEncounters::FieldEncounters(const Content& c) : definitions(ResourceBundle(
     if(definitions.at("schema")!=4)throw std::runtime_error("Unsupported field schema");
     for(const auto& row:definitions.at("definitions")){
         json_checks::fields(row,{"id","animation","step","chase_distance","terrain_limit"});
-        movement.push_back({row.at("step"),row.at("chase_distance"),FieldTerrainPolicy(row.at("terrain_limit"))});
+        movement.push_back({ row.at("step"), row.at("chase_distance") });
         const auto& animation=row.at("animation");
         if(animation.contains("frame_ticks"))json_checks::positive(animation.at("frame_ticks"),65535);
         json_checks::fields(animation,animation.contains("frame_ticks")?std::set<std::string>{"frames","frame_ticks"}:std::set<std::string>{"frames"});
@@ -82,7 +82,7 @@ void FieldEncounters::load(unsigned map){
     actors=std::move(planned);arts=std::move(loaded);contact=false;contactedActor.reset();
 }
 unsigned FieldEncounters::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
-bool FieldEncounters::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
+bool FieldEncounters::pathBlocked(const FieldContext& c, const FieldActor& a) const {
     int x = a.x / 32, y = a.y / 32, dir = int(a.facing);
     if(dir == 0) {
         if(y <= 0) return true;
@@ -98,7 +98,7 @@ bool FieldEncounters::pathBlocked(const FieldContext& c,const FieldActor& a,cons
         ++x;
     }
     const unsigned index = unsigned(x) + c.width * unsigned(y);
-    if(!c.terrain->allowsFieldActor(index,terrain))return true;
+    if(!c.terrain->allowsFieldActor(index)) return true;
     int tx = a.x, ty = a.y;
     if(dir == 0)
         ty -= 32;
@@ -127,14 +127,18 @@ void FieldEncounters::direction(const FieldContext& c,FieldActor& a,const Moveme
             a.behavior=FieldBehavior::Chase;
             a.facing = ax > ay ? (dx < 0 ? FieldFacing::East : FieldFacing::West)
                                : (dy < 0 ? FieldFacing::South : FieldFacing::North);
-            a.walking=true;if(!pathBlocked(c,a,rules.terrain))return;
+            a.walking = true;
+            if(!pathBlocked(c, a)) return;
             a.facing=idleFacing;a.walking=false;a.behavior=FieldBehavior::Wander;
         } else if(a.behavior == FieldBehavior::Chase)
             a.behavior = FieldBehavior::Wander;
     }else if(a.behavior==FieldBehavior::Chase)a.behavior=FieldBehavior::Wander;
     a.facing = FieldFacing(nextRandom(rng) & 3u);
     a.walking = true;
-    if(pathBlocked(c,a,rules.terrain)){a.facing=idleFacing;a.walking=false;}
+    if(pathBlocked(c, a)) {
+        a.facing = idleFacing;
+        a.walking = false;
+    }
 }
 void FieldEncounters::move(const FieldContext& c,FieldActor& a,unsigned step){
     if(!a.active||!a.walking||a.behavior==FieldBehavior::Stationary)return;

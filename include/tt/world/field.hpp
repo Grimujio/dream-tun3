@@ -48,10 +48,12 @@ private:
     std::optional<size_t> contactedActor;
     std::optional<SpriteBank> sprites;
     std::array<std::string,3> arts;
-    struct MovementRules {unsigned step,chaseDistance;FieldTerrainPolicy terrain;};
+    struct MovementRules {
+        unsigned step, chaseDistance;
+    };
     std::vector<MovementRules> movement;
     static unsigned tickMask(const FieldContext& c,unsigned step);
-    bool pathBlocked(const FieldContext& c,const FieldActor& actor,const FieldTerrainPolicy& terrain) const;
+    bool pathBlocked(const FieldContext& c, const FieldActor& actor) const;
     void direction(const FieldContext& c,FieldActor& actor,const MovementRules& rules);
     void move(const FieldContext& c,FieldActor& actor,unsigned step);
     unsigned pose(uint32_t animationFrame,const FieldActor& actor) const;

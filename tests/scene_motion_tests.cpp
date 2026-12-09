@@ -239,8 +239,9 @@ int main(int argc,char** argv){try{
     check(field.drawCommands(0,0)==rendered,"Field draw commands were not reconstructed after restore");
     const auto shifted=field.drawCommands(32,0);
     check(!shifted.empty()&&shifted.front()[0]==rendered.front()[0]-32,"Field display did not use the current camera");
-    std::vector<uint8_t> attributes(4096,0);
-    tt::MapTerrain terrain(64,64,attributes);tt::FieldContext context;
+    std::vector<tt::Passage> passage(4096, tt::Passage::Open);
+    tt::MapTerrain terrain(64, 64, passage);
+    tt::FieldContext context;
     context.width=context.height=64;context.terrain=&terrain;context.eventRunning=true;
     auto deadProtection=field.snapshot();deadProtection["protected_through"]=1;
     rejects([&]{field.restore(deadProtection,60000);});check(field.snapshot()==beforeDraw,"Dead protection state was imported");
@@ -261,14 +262,14 @@ int main(int argc,char** argv){try{
     check(field.actors[0].behavior==tt::FieldBehavior::Chase&&field.actors[0].facing==tt::FieldFacing::East&&field.actors[0].walking&&field.actors[0].x==97&&field.rng==0,"Clear pursuit changed movement or consumed randomness");
     field.load(60002);
     field.rng = 3;
-    attributes[3 * 64 + 4] = 2;
-    terrain = tt::MapTerrain(64, 64, attributes);
+    passage[3 * 64 + 4] = tt::Passage::Conditional;
+    terrain = tt::MapTerrain(64, 64, passage);
     field.step(context);
     check(field.actors[0].behavior == tt::FieldBehavior::Wander && !field.actors[0].walking &&
               field.actors[0].facing == tt::FieldFacing::West && field.actors[0].x == 96 && field.rng == 201886211u,
           "Blocked pursuit did not try one random alternative and retain idle facing");
-    attributes[3 * 64 + 4] = 0;
-    terrain = tt::MapTerrain(64, 64, attributes);
+    passage[3 * 64 + 4] = tt::Passage::Open;
+    terrain = tt::MapTerrain(64, 64, passage);
     context.player.reset();
     field.load(60002);
     field.rng = 3;

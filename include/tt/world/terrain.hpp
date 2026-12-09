@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/content/passage.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -7,11 +8,15 @@
 #include <string>
 
 namespace tt {
-enum class Passage {Blocked,Open,Conditional};
 enum class TravelMode {Normal,AllowConditional};
 enum class MapTriggerKind {Step,Bump,Interact};
+enum class MapTriggerSource { Scene, Progress, Building };
 struct MapEventTarget {std::string node;uint16_t number=0;};
-struct MapTrigger {MapTriggerKind on;MapEventTarget target;};
+struct MapTrigger {
+    MapTriggerKind on;
+    MapEventTarget target;
+    MapTriggerSource source = MapTriggerSource::Scene;
+};
 using MapTriggers=std::map<unsigned,MapTrigger>;
 
 struct TerrainCell {
@@ -21,27 +26,18 @@ struct TerrainCell {
     }
 };
 
-// Encounter actors use the terrain policy declared by their own resource.
-class FieldTerrainPolicy {
-public:
-    explicit FieldTerrainPolicy(unsigned limit);
-    bool allows(uint8_t terrainClass) const {return passable[terrainClass];}
-private:
-    std::array<bool,256> passable{};
-};
-
 class MapTerrain {
 public:
     MapTerrain()=default;
-    MapTerrain(int width,int height,std::vector<uint8_t> attributes,MapTriggers triggers={});
+    MapTerrain(int width, int height, std::vector<Passage> passage, MapTriggers triggers = {});
     bool valid() const {return !cells.empty();}
     const TerrainCell* at(int x,int y) const;
     const MapEventTarget* trigger(int x,int y,MapTriggerKind on) const;
-    bool allowsFieldActor(unsigned index,const FieldTerrainPolicy& policy) const;
-    const std::vector<uint8_t>& sourceAttributes() const {return attributes;}
+    bool allowsFieldActor(unsigned index) const;
+    std::vector<Passage> passages() const;
+
 private:
     int width=0,height=0;
-    std::vector<uint8_t> attributes;
     std::vector<TerrainCell> cells;
     MapTriggers triggers;
 };

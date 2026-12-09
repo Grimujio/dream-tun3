@@ -327,6 +327,7 @@ public:
     const std::map<std::string, unsigned>& initialCampaignState() const { return campaignState; }
     const std::vector<CampaignTrigger>& campaignTriggers() const { return triggers; }
     const std::vector<std::string>& progressFlags() const { return mapFlags; }
+    std::optional<uint16_t> progressFlagId(const std::string& flag) const;
 
     bool isPartyRole(const std::string& role) const;
     bool followsParty(const std::string& role) const;
@@ -348,6 +349,7 @@ private:
     std::map<std::string, unsigned> campaignState;
     std::vector<CampaignTrigger> triggers;
     std::vector<std::string> mapFlags;
+    std::map<std::string, uint16_t> mapFlagIds;
     std::vector<uint8_t> fallingDelays;
     StoryStart startValue;
     std::string systemBattle;

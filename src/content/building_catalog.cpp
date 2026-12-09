@@ -87,8 +87,8 @@ BuildingCatalog::BuildingCatalog(const Content& content) {
             part.kind = parseKind(p.at("kind").get<std::string>());
             part.defaultState = parseState(p.at("default_state").get<std::string>());
             for(const auto& c : p.at("cells")) part.cells.push_back({ c.at(0).get<int>(), c.at(1).get<int>() });
-            part.closedAttribute = uint8_t(bounded(p.at("closed_attribute"), 255));
-            part.openAttribute = uint8_t(bounded(p.at("open_attribute"), 255));
+            part.closedPassage = parsePassage(p.at("closed_passage").get<std::string>());
+            part.openPassage = parsePassage(p.at("open_passage").get<std::string>());
             part.transitionTicks = uint16_t(bounded(p.at("transition_ticks"), 600));
             if(p.contains("trigger") && !p.at("trigger").is_null()) {
                 const auto& trig = p.at("trigger");

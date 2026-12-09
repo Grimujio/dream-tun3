@@ -18,7 +18,9 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
     with tempfile.TemporaryDirectory() as directory:
         source=Path(directory)
         inputs={manifest['npc_scenes']:native_scenes,
-                manifest['npc_dialogues']:native_dialogues,manifest['map_progress']:read_source(root,manifest['map_progress']),
+                manifest['npc_dialogues']:native_dialogues,
+                manifest['flags']:read_source(root,manifest['flags']),
+                manifest['map_progress']:read_source(root,manifest['map_progress']),
                 'scenes/maps.json':read_source(root,'scenes/maps.json'),
                 'world_layouts.json':read_source(root,'world_layouts.json'),
                 'characters/packages.json':copy.deepcopy(character_manifest if character_manifest is not None else read_source(root,'characters/packages.json'))}
@@ -45,7 +47,8 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
             compiled[name]=copy.deepcopy(value)
         compiled['font_glyphs.json']=json.loads(files.get('font_glyphs.json',encode({'schema':1,'glyphs':{}})))
         compile_story_project(source, dict(files), compiled)
-        exported=('events.json','npc_scenes.json','npc_dialogues.json','map_progress.json','map_triggers.json','font_glyphs.json')
+        exported=('events.json','npc_scenes.json','npc_dialogues.json','progress_flags.json',
+                  'map_progress.json','map_triggers.json','font_glyphs.json')
         resources.update({name:compiled[name] for name in exported})
         if 'buildings.json' in compiled:
             resources['buildings.json'] = compiled['buildings.json']

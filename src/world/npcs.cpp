@@ -5,15 +5,15 @@
 #include <stdexcept>
 
 namespace tt {
-void WorldSession::loadNpcs(unsigned map){instances=planNpcLayout(map,instances);}
+void WorldSession::loadNpcs(unsigned map) { instances = planNpcLayout(map, instances, campaign); }
 
-SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) const {
-    const auto& scene = worldMaps.npcScene(uint16_t(map));
+SceneActors WorldSession::planNpcLayout(unsigned map, const SceneActors& actors, const Campaign& progress) const {
+    const auto& scene = story.npcActors(uint16_t(map));
     auto snapshot=actors.snapshot();
     snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[](const SceneActor& actor){
         return actor.source==SceneActorSource::Map;
     }),snapshot.actors.end());
-    for(const auto& row : scene.actors) {
+    for(const auto& row : scene) {
         ScenePosition position;
         position.x = row.x;
         position.y = row.y;
@@ -24,7 +24,7 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
                           SceneActorLifetime::Layout, SceneActorSource::Map };
         actor.role = row.role;
         actor.layout = row.layout;
-        const bool visible = campaign.mapNpcVisible(map, row.name, row.visible);
+        const bool visible = progress.mapNpcVisible(map, row.name, row.visible);
         actor.visibility=visible?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
         snapshot.actors.push_back(std::move(actor));
     }
@@ -33,9 +33,24 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
     return candidate;
 }
 
+Json WorldSession::npcLayoutSnapshot(unsigned map, const Campaign& progress) const {
+    const auto planned = planNpcLayout(map, instances, progress);
+    Json rows = Json::array();
+    for(const auto& actor : planned.snapshot().actors) {
+        if(actor.source != SceneActorSource::Map) continue;
+        rows.push_back({ { "name", actor.name },
+                         { "x", actor.position.x },
+                         { "y", actor.position.y },
+                         { "pose", actor.position.pose() },
+                         { "heading", facingIndex(actor.position.heading) },
+                         { "visible", actor.visibility == SceneActorVisibility::Visible } });
+    }
+    return rows;
+}
+
 void WorldSession::updateNpcRoaming(){
     if(storyRuntime.running || talking() || storyStage.scriptedWalk) return;
-    const auto& rows = worldMaps.npcScene(mapId).actors;
+    const auto& rows = story.npcActors(mapId);
     const auto& actors=instances.snapshot().actors;
     std::vector<std::pair<std::string,ScenePosition>> updates;
     for(const auto& row:rows){

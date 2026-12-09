@@ -12,7 +12,7 @@ MapTrigger trigger(const MapTriggerDefinition& definition) {
     case MapTriggerAction::Bump: kind = MapTriggerKind::Bump; break;
     case MapTriggerAction::Interact: kind = MapTriggerKind::Interact; break;
     }
-    return { kind, { definition.node, definition.number } };
+    return { kind, { definition.node, 0 }, MapTriggerSource::Scene };
 }
 }
 
@@ -27,8 +27,8 @@ MapTriggers sceneTriggers(const WorldMapCatalog& catalog, unsigned map, unsigned
 }
 
 void applyMapProgress(const WorldMapCatalog& catalog, uint16_t mapId, const Campaign& progress,
-                      std::vector<uint8_t>& attributes, MapTriggers& triggers) {
-    if(attributes.empty())throw std::runtime_error("Map attributes are empty");
+                      std::vector<Passage>& passage, MapTriggers& triggers) {
+    if(passage.empty()) throw std::runtime_error("Map passage is empty");
     for(const auto& rule : catalog.progressRules(mapId)) {
         bool enabled=false;
         if(const auto constant = std::get_if<ConstantCondition>(&rule.when->value))
@@ -38,13 +38,15 @@ void applyMapProgress(const WorldMapCatalog& catalog, uint16_t mapId, const Camp
         else
             throw std::runtime_error("Unsupported map progress condition");
         if(enabled){
-            if(rule.cell >= attributes.size()) throw std::runtime_error("Map progress cell out of range");
-            if(!rule.trigger) {
-                const auto existing = triggers.find(rule.cell);
-                if(existing != triggers.end() && existing->second.target.number != 0) triggers.erase(existing);
-            } else
-                triggers.insert_or_assign(rule.cell, trigger(*rule.trigger));
-            attributes[rule.cell] = rule.attribute;
+            if(rule.cell >= passage.size()) throw std::runtime_error("Map progress cell out of range");
+            if(!rule.trigger)
+                triggers.erase(rule.cell);
+            else {
+                auto value = trigger(*rule.trigger);
+                value.source = MapTriggerSource::Progress;
+                triggers.insert_or_assign(rule.cell, value);
+            }
+            passage[rule.cell] = rule.passage;
         }
     }
 }

@@ -69,6 +69,7 @@ public:
     bool freeToMove() const;
     const PartyRoster& party() const { return roster; }
     const SceneActors& sceneActors() const { return instances; }
+    Json npcLayoutSnapshot(unsigned map, const Campaign& progress) const;
     const Scene& map() const { return scene; }
     const Campaign& storyProgress() const { return campaign; }
     const BuildingSystem& buildingSystem() const { return buildings; }
@@ -224,7 +225,7 @@ private:
     Scene loadScene(unsigned map, unsigned visual, SceneLookup lookup = SceneLookup::Required) const;
     void applyMetadata(const Scene& scene, SceneActors& actors, SceneCamera& camera) const;
     void loadNpcs(unsigned map);
-    SceneActors planNpcLayout(unsigned map, const SceneActors& actors) const;
+    SceneActors planNpcLayout(unsigned map, const SceneActors& actors, const Campaign& progress) const;
     void updateNpcRoaming();
     void applyProgress();
     MapTerrain planTerrain(const Scene& destination, unsigned map, unsigned visual, const Campaign& progress) const;

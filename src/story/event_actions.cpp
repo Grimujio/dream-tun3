@@ -160,7 +160,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
             removeStoryCast(actors);
             applyMetadata(candidate, actors, nextCamera);
         }
-        auto npcs = planNpcLayout(destination, actors);
+        auto npcs = planNpcLayout(destination, actors, campaign);
         auto nextTerrain = planTerrain(candidate, destination, visual, campaign);
         auto nextField = field;
         nextField.load(destination);

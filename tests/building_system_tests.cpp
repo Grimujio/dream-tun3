@@ -53,11 +53,11 @@ int main(int argc, char** argv) {
     check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Closed, "gate.hulao starts closed");
     check(!system.inTransition(), "initial state must not be transitioning");
 
-    // Closed state derives blocked attribute (80), no pass-through trigger, and closed gate leaf frame 58.
-    std::vector<uint8_t> attrs(11 * 10, 0);
+    // Closed state derives conditional passage, no pass-through trigger, and closed gate leaf frame 58.
+    std::vector<tt::Passage> passage(11 * 10, tt::Passage::Open);
     tt::MapTriggers triggers;
-    system.applyTerrain(28681, 1792, 11, 10, attrs, triggers);
-    check(attrs[5 * 11 + 5] == 80, "closed gate cell (5,5) must be blocked");
+    system.applyTerrain(28681, 1792, 11, 10, passage, triggers);
+    check(passage[5 * 11 + 5] == tt::Passage::Conditional, "closed gate cell (5,5) must be conditional");
     check(triggers.count(5 * 11 + 5) == 0, "closed gate cell (5,5) must not have pass-through trigger");
     check(triggers.count(9 * 11 + 5) == 1, "gate exit cell (5,9) must have exit trigger");
     auto closedScenery = system.sceneryCommands(28681, 1792, 32, 96);
@@ -86,10 +86,10 @@ int main(int argc, char** argv) {
           "rejected command during transition must not change timer");
 
     // During transition, collision stays blocked and trigger stays inactive.
-    attrs.assign(11 * 10, 0);
+    passage.assign(11 * 10, tt::Passage::Open);
     triggers.clear();
-    system.applyTerrain(28681, 1792, 11, 10, attrs, triggers);
-    check(attrs[5 * 11 + 5] == 80, "transitioning gate must keep cell (5,5) blocked");
+    system.applyTerrain(28681, 1792, 11, 10, passage, triggers);
+    check(passage[5 * 11 + 5] == tt::Passage::Conditional, "transitioning gate must keep cell (5,5) conditional");
     check(triggers.count(5 * 11 + 5) == 0, "transitioning gate must suppress open-only trigger");
 
     // Advance 12 ticks to complete transition.
@@ -102,12 +102,14 @@ int main(int argc, char** argv) {
     check(sawFinished && !system.inTransition(), "transition must finish after 12 ticks");
     check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open, "gate.hulao must become open");
 
-    attrs.assign(11 * 10, 0);
+    passage.assign(11 * 10, tt::Passage::Open);
     triggers.clear();
-    system.applyTerrain(28681, 1792, 11, 10, attrs, triggers);
-    check(attrs[5 * 11 + 5] == 0, "open gate cell (5,5) must be walkable");
+    system.applyTerrain(28681, 1792, 11, 10, passage, triggers);
+    check(passage[5 * 11 + 5] == tt::Passage::Open, "open gate cell (5,5) must be walkable");
     check(triggers.count(5 * 11 + 5) == 1 && triggers.at(5 * 11 + 5).on == tt::MapTriggerKind::Step,
           "open gate cell (5,5) must activate step trigger");
+    check(triggers.at(5 * 11 + 5).source == tt::MapTriggerSource::Building,
+          "gate trigger must retain its building source");
     auto openScenery = system.sceneryCommands(28681, 1792, 32, 96);
     check(openScenery.empty(), "open gate must hide frame 58 leaf");
 

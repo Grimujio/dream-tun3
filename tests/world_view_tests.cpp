@@ -145,7 +145,7 @@ int main(int argc, char** argv) {
                 return tt::test::worldScene(tt::Json{ { "scene", name } }, content.root);
             };
             const auto walkable = [](const tt::Scene& scene, int x, int y) {
-                tt::MapTerrain terrain(scene.width, scene.height, scene.attributes);
+                tt::MapTerrain terrain(scene.width, scene.height, scene.passage);
                 const auto* cell = terrain.at(x, y);
                 return cell && cell->walkable(tt::TravelMode::Normal);
             };
@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
                 check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
             auto mechanismScene = loadScene("2804_2811");
             tt::MapTriggers mechanismTriggers;
-            tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.attributes, mechanismTriggers);
+            tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.passage, mechanismTriggers);
             for(int y = 4; y <= 7; ++y)
                 check(walkable(mechanismScene, 4, y), "Four-mechanism progress did not open its cell");
 
@@ -164,7 +164,7 @@ int main(int argc, char** argv) {
             check(switchOne.setMapFlag("进度·左慈洞府-内府·音效·其二", true), "Missing switch progress flag");
             auto switchScene = loadScene("1601_1604");
             tt::MapTriggers switchTriggers;
-            tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.attributes, switchTriggers);
+            tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.passage, switchTriggers);
             check(!walkable(switchScene, 12, 9), "Switch progress failed to close the first door");
             check(walkable(switchScene, 15, 12), "Switch progress failed to open the second door");
 
@@ -172,7 +172,7 @@ int main(int argc, char** argv) {
             check(switchTwo.setMapFlag("进度·左慈洞府-内府·音效·其三", true), "Missing switch progress flag");
             switchScene = loadScene("1601_1604");
             switchTriggers.clear();
-            tt::applyMapProgress(*catalog, 5633, switchTwo, switchScene.attributes, switchTriggers);
+            tt::applyMapProgress(*catalog, 5633, switchTwo, switchScene.passage, switchTriggers);
             check(!walkable(switchScene, 24, 9), "Switch progress failed to close the third door");
             check(walkable(switchScene, 27, 12), "Switch progress failed to open the fourth door");
 
@@ -185,7 +185,7 @@ int main(int argc, char** argv) {
                       "Indoor map still declares main-map progress cells");
                 auto scene = loadScene(name);
                 tt::MapTriggers triggers;
-                tt::applyMapProgress(*catalog, uint16_t(map), indoor, scene.attributes, triggers);
+                tt::applyMapProgress(*catalog, uint16_t(map), indoor, scene.passage, triggers);
             }
         }
 

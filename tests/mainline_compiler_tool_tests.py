@@ -16,7 +16,7 @@ from mainline_graph import compile_graph
 from event_operations import compile_condition,event_edges
 from story_schema import FADE_SCOPES
 from event_rewards import validate_rewards
-from map_progress import compile_map_progress
+from map_progress import compile_map_progress, compile_progress_flags
 
 
 class MainlineCompilerTests(unittest.TestCase):
@@ -60,14 +60,16 @@ class MainlineCompilerTests(unittest.TestCase):
         cls.npcs=compile_npc_scenes(cls.root,read_source(cls.root,'story/npc_scenes.json'))
         cls.buildings=compile_buildings_static(cls.root,dict(files),cls.npcs)
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
-        cls.progress=compile_map_progress(cls.root,'story/map_progress.json',cls.npcs)
+        cls.progress_flags=compile_progress_flags(cls.root,'story/flags.json')
+        compile_map_progress(cls.root,'story/map_progress.json',cls.progress_flags)
         cls.baseline=cls.compile_source(cls.source)
 
     @classmethod
     def compile_source(cls,source):
         return compile_graph(source,
-                             npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,map_progress=cls.progress,
-                             buildings=cls.buildings,catalog=cls.catalog)
+                             npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,
+                             buildings=cls.buildings,catalog=cls.catalog,
+                             progress_flags=set(cls.progress_flags['flags']))
 
     def setUp(self):self.source=copy.deepcopy(type(self).source)
     def compile(self):return self.compile_source(self.source)
@@ -85,7 +87,7 @@ class MainlineCompilerTests(unittest.TestCase):
         self.assertNotIn('source_opcode',json.dumps(self.source))
 
     def test_declared_progress_flags_compile_in_conditions_and_variants(self):
-        flag=self.progress['flags'][0]
+        flag=self.progress_flags['flags'][0]
         compound={'all':[{'flag':flag},{'any':[{'not':{'flag':flag}},True]}]}
         self.source['events']['flag fixture']={'steps':[
             {'name':'步骤000','op':'condition','when':compound,'yes':'$end','no':'$end'}]}
@@ -103,7 +105,8 @@ class MainlineCompilerTests(unittest.TestCase):
     def test_undeclared_progress_flags_are_rejected(self):
         for query in ({'flag':'未声明·讨董'},{'any':[True,{'not':{'flag':'未声明·讨董'}}]}):
             with self.subTest(query=query),self.assertRaisesRegex(ValueError,'Unknown progress flag'):
-                compile_condition(self.source,self.source['package'],query,progress_flags=set(self.progress['flags']))
+                compile_condition(self.source,self.source['package'],query,
+                                  progress_flags=set(self.progress_flags['flags']))
         self.source['events']['flag fixture']={'steps':[
             {'name':'步骤000','op':'condition','when':{'flag':'未声明·讨董'},'yes':'$end','no':'$end'}]}
         with self.assertRaisesRegex(ValueError,'Unknown progress flag'):

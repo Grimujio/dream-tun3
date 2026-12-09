@@ -23,18 +23,6 @@ unsigned number(const Json& value, const std::string& location, unsigned maximum
     return unsigned(json_checks::bounded(value, maximum));
 }
 
-int signedNumber(const Json& value, const std::string& location, int minimum, int maximum) {
-    if(!value.is_number_integer()) invalid(location, "expected an integer");
-    const auto result = value.get<int64_t>();
-    if(result < minimum || result > maximum) invalid(location, "number outside range");
-    return int(result);
-}
-
-bool boolean(const Json& value, const std::string& location) {
-    if(!value.is_boolean()) invalid(location, "expected a boolean");
-    return value.get<bool>();
-}
-
 void fields(const Json& value, const std::set<std::string>& required, const std::set<std::string>& optional = {},
             const std::string& location = {}) {
     if(!value.is_object()) invalid(location, "expected an object");
@@ -53,7 +41,7 @@ uint16_t mapIdentity(const std::string& key, const std::string& location) {
 }
 
 MapTriggerDefinition trigger(const Json& value, const std::string& location) {
-    fields(value, { "on", "target", "number" }, {}, location);
+    fields(value, { "on", "target" }, {}, location);
     const auto on = text(value.at("on"), location + ".on");
     MapTriggerDefinition result;
     if(on == "step") result.action = MapTriggerAction::Step;
@@ -62,59 +50,16 @@ MapTriggerDefinition trigger(const Json& value, const std::string& location) {
     else invalid(location + ".on", "unknown map trigger operation");
     result.node = text(value.at("target"), location + ".target");
     if(result.node.empty()) invalid(location + ".target", "empty map trigger target");
-    result.number = uint16_t(number(value.at("number"), location + ".number", 65535));
     return result;
 }
 } // namespace
 
 WorldMapCatalog::WorldMapCatalog(const Content& content) {
     const ResourceBundle resources(content);
-    const auto npcSceneDocument = resources.jsonDocument("npc_scenes.json");
     const auto progressDocument = resources.jsonDocument("map_progress.json");
     const auto triggerDocument = resources.jsonDocument("map_triggers.json");
-    if(npcSceneDocument->at("schema") != 2 || progressDocument->at("schema") != 2 ||
-       triggerDocument->at("schema") != 1)
+    if(progressDocument->at("schema") != 3 || triggerDocument->at("schema") != 2)
         invalid("world map resources", "unsupported schema");
-
-    for(const auto& entry : npcSceneDocument->at("maps").items()) {
-        const auto map = mapIdentity(entry.key(), "npc_scenes/maps");
-        fields(entry.value(), { "actors" }, {}, "npc_scenes/" + entry.key());
-        const auto& actors = entry.value().at("actors");
-        if(!actors.is_array()) invalid("npc_scenes/actors", "expected an array");
-        MapNpcScene scene;
-        std::set<std::string> names;
-        for(const auto& row : actors) {
-            fields(row, { "name", "graphic", "position", "facing", "conversation", "visible", "layout" },
-                   { "role", "roaming" }, "npc_scenes/actor");
-            MapNpcActor actor;
-            actor.name = text(row.at("name"), "npc_scenes/name");
-            if(actor.name.empty() || !names.insert(actor.name).second) invalid("npc_scenes/name", "duplicate NPC name");
-            actor.graphic = number(row.at("graphic"), "npc_scenes/graphic", 65535);
-            const auto& at = row.at("position");
-            if(!at.is_array() || at.size() != 3) invalid("npc_scenes/position", "expected x, y and pose");
-            actor.x = signedNumber(at.at(0), "npc_scenes/position.x", -1048576, 1048576);
-            actor.y = signedNumber(at.at(1), "npc_scenes/position.y", -1048576, 1048576);
-            actor.pose = uint8_t(number(at.at(2), "npc_scenes/pose", 16));
-            actor.facing = uint8_t(number(row.at("facing"), "npc_scenes/facing", 255));
-            actor.conversation = text(row.at("conversation"), "npc_scenes/conversation");
-            actor.visible = boolean(row.at("visible"), "npc_scenes/visible");
-            actor.layout = text(row.at("layout"), "npc_scenes/layout");
-            if(row.contains("role")) actor.role = text(row.at("role"), "npc_scenes/role");
-            if(row.contains("roaming")) {
-                fields(row.at("roaming"), { "area" }, {}, "npc_scenes/roaming");
-                const auto& area = row.at("roaming").at("area");
-                if(!area.is_array() || area.size() != 4) invalid("npc_scenes/roaming", "expected an area");
-                actor.roaming = std::array<int, 4>{
-                    signedNumber(area.at(0), "npc_scenes/roaming", -1048576, 1048576),
-                    signedNumber(area.at(1), "npc_scenes/roaming", -1048576, 1048576),
-                    signedNumber(area.at(2), "npc_scenes/roaming", -1048576, 1048576),
-                    signedNumber(area.at(3), "npc_scenes/roaming", -1048576, 1048576),
-                };
-            }
-            scene.actors.push_back(std::move(actor));
-        }
-        npcScenes.emplace(map, std::move(scene));
-    }
 
     for(const auto& entry : progressDocument->at("maps").items()) {
         const auto map = mapIdentity(entry.key(), "map_progress/maps");
@@ -122,7 +67,7 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
         std::vector<MapProgressRule> rules;
         rules.reserve(entry.value().size());
         for(const auto& row : entry.value()) {
-            fields(row, { "when", "cell", "attribute" }, { "trigger" }, "map_progress/" + entry.key());
+            fields(row, { "when", "cell", "passage" }, { "trigger" }, "map_progress/" + entry.key());
             MapProgressRule rule;
             rule.when = decodeCondition(row.at("when"), "map_progress/" + entry.key() + "/when");
             if(!rule.when ||
@@ -130,30 +75,12 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
                 !std::holds_alternative<FlagCondition>(rule.when->value)))
                 invalid("map_progress/when", "unsupported map progress condition");
             rule.cell = number(row.at("cell"), "map_progress/cell");
-            rule.attribute = uint8_t(number(row.at("attribute"), "map_progress/attribute", 255));
+            rule.passage = parsePassage(text(row.at("passage"), "map_progress/passage"));
+            if(row.contains("trigger")) rule.trigger = trigger(row.at("trigger"), "map_progress/trigger");
             rules.push_back(std::move(rule));
         }
-        progress.emplace(map, std::move(rules));
+        if(!rules.empty()) progress.emplace(map, std::move(rules));
     }
-
-    const auto& triggerProgress = triggerDocument->at("progress");
-    if(!triggerProgress.is_object()) invalid("map_triggers/progress", "expected an object");
-    for(const auto& entry : triggerProgress.items()) {
-        const auto map = mapIdentity(entry.key(), "map_triggers/progress");
-        const auto found = progress.find(map);
-        if(found == progress.end()) invalid("map_triggers/progress", "trigger changes without map progress rules");
-        if(!entry.value().is_array() || entry.value().size() != found->second.size())
-            invalid("map_triggers/progress", "map progress trigger table mismatch");
-        for(size_t index = 0; index < entry.value().size(); ++index) {
-            const auto& change = entry.value().at(index);
-            if(change.is_null()) continue;
-            found->second[index].trigger = trigger(change, "map_triggers/progress/" + entry.key() + "/" +
-                                                               std::to_string(index));
-        }
-    }
-    for(const auto& entry : progress)
-        if(!triggerProgress.contains(std::to_string(entry.first)))
-            invalid("map_triggers/progress", "missing map progress trigger table");
 
     const auto& triggerScenes = triggerDocument->at("scenes");
     if(!triggerScenes.is_object()) invalid("map_triggers/scenes", "expected an object");
@@ -183,21 +110,15 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
     }
 }
 
-const MapNpcScene& WorldMapCatalog::npcScene(uint16_t map) const {
-    const auto found = npcScenes.find(map);
-    if(found == npcScenes.end()) throw std::runtime_error("Missing NPC map: " + std::to_string(map));
-    return found->second;
-}
-
 const std::vector<MapProgressRule>& WorldMapCatalog::progressRules(uint16_t map) const {
+    static const std::vector<MapProgressRule> empty;
     const auto found = progress.find(map);
-    if(found == progress.end()) throw std::runtime_error("Missing map progress declaration: " + std::to_string(map));
-    return found->second;
+    return found == progress.end() ? empty : found->second;
 }
 
 const std::map<unsigned, MapTriggerDefinition>& WorldMapCatalog::sceneTriggers(uint16_t map, uint16_t visual) const {
+    static const std::map<unsigned, MapTriggerDefinition> empty;
     const auto found = sceneTriggerRows.find({ map, visual });
-    if(found == sceneTriggerRows.end()) throw std::runtime_error("Invalid compiled map trigger table");
-    return found->second;
+    return found == sceneTriggerRows.end() ? empty : found->second;
 }
 } // namespace tt

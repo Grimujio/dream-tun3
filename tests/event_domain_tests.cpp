@@ -517,7 +517,7 @@ template <class Action> void rejects(Action action) {
 tt::Json storyFixture(const tt::ResourceBundle& resources){
     auto events = resources.json("events.json");
     const auto counter=events.at("campaign").at("state").begin().key();
-    const auto& progressFlags = resources.json("map_progress.json").at("flags");
+    const auto& progressFlags = resources.json("progress_flags.json").at("flags");
     const auto first = progressFlags.at(0), second = progressFlags.at(1);
     auto npcDialogues=resources.json("npc_dialogues.json");
     const auto& conversations=npcDialogues.at("groups");
@@ -636,7 +636,9 @@ int main(int argc,char** argv){try{
     check(Observation::falling(*world), "Falling action did not start");
     for(unsigned i = 0; i < 100 && Observation::falling(*world); ++i) world->step();
     check(!Observation::falling(*world), "Falling action never completed");
-    world=tt::test::stableNewGameSession(content);const auto first=resources.json("map_progress.json").at("flags").at(0),second=resources.json("map_progress.json").at("flags").at(1);
+    world = tt::test::stableNewGameSession(content);
+    const auto first = resources.json("progress_flags.json").at("flags").at(0),
+               second = resources.json("progress_flags.json").at("flags").at(1);
     const auto progressCounter = Access::variables(*world).begin().key();
     Access::action(*world,{{"op","set_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
     Access::action(*world, { { "op", "set_variable" }, { "key", progressCounter }, { "value", 0 } });

@@ -94,6 +94,15 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertNotIn('render_battle_json', outside)
         self.assertEqual(check_md_remnants.BASELINES['render_battle_json'], 0)
 
+    def test_terrain_byte_comparisons_are_scoped_to_the_map_runtime(self):
+        for expression in ('attributes[cell] = 0x50;', 'if(value <= 79) return;', 'if(value == 80) return;',
+                           'if(target.number != 0) erase();'):
+            metrics = set(check_md_remnants._source_line_metrics('src/world/session.cpp', expression))
+            self.assertIn('terrain_byte_comparison', metrics, expression)
+        outside = set(check_md_remnants._source_line_metrics(
+            'src/world/decorations.cpp', 'return { { 224, 248, 0x50 } };'))
+        self.assertNotIn('terrain_byte_comparison', outside)
+
     def test_decimal_map_references_and_placeholders_break_the_ratchet(self):
         document = {
             'maps': {'256': {'region': 1}},

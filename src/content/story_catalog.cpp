@@ -755,11 +755,11 @@ StoryCatalog::StoryCatalog(const Content& content) {
     const auto events = resources.jsonDocument("events.json");
     const auto npcDialogues = resources.jsonDocument("npc_dialogues.json");
     const auto npcScenes = resources.jsonDocument("npc_scenes.json");
-    const auto mapProgress = resources.jsonDocument("map_progress.json");
+    const auto progressFlags = resources.jsonDocument("progress_flags.json");
 
     if(events->at("schema") != 6) invalid("events.json", "unsupported event schema");
-    if(npcDialogues->at("schema") != 2 || npcScenes->at("schema") != 2 || mapProgress->at("schema") != 2)
-        invalid("story resources", "unsupported NPC/map progress schema");
+    if(npcDialogues->at("schema") != 2 || npcScenes->at("schema") != 2 || progressFlags->at("schema") != 1)
+        invalid("story resources", "unsupported NPC/progress flag schema");
 
     const auto& roleRows = events->at("party_roles");
     if(!roleRows.is_array() || roleRows.empty()) invalid("events.json/party_roles", "expected a nonempty array");
@@ -878,9 +878,15 @@ StoryCatalog::StoryCatalog(const Content& content) {
         if(row.contains("order")) trigger.order = number(row.at("order"), "campaign/order", 65535);
         triggers.push_back(std::move(trigger));
     }
-    const auto& flags = mapProgress->at("flags");
-    if(!flags.is_array()) invalid("map_progress/flags", "expected an array");
-    for(const auto& flag : flags) mapFlags.push_back(text(flag, "map_progress/flags"));
+    const auto& flags = progressFlags->at("flags");
+    if(!flags.is_array() || flags.empty()) invalid("progress_flags/flags", "expected a nonempty array");
+    for(const auto& flag : flags) {
+        const auto value = text(flag, "progress_flags/flags");
+        if(mapFlags.size() >= 65536) invalid("progress_flags/flags", "too many progress flags");
+        if(!mapFlagIds.emplace(value, uint16_t(mapFlags.size())).second)
+            invalid("progress_flags/flags", "duplicate progress flag");
+        mapFlags.push_back(value);
+    }
 
     const auto& start = events->at("start");
     fields(start, { "map", "visual", "event", "gold", "members", "visible_objects" }, {}, "start");
@@ -990,6 +996,11 @@ const std::vector<NpcSceneActor>& StoryCatalog::npcActors(uint16_t map) const {
     static const std::vector<NpcSceneActor> empty;
     const auto found = npcMaps.find(map);
     return found == npcMaps.end() ? empty : found->second;
+}
+
+std::optional<uint16_t> StoryCatalog::progressFlagId(const std::string& flag) const {
+    const auto found = mapFlagIds.find(flag);
+    return found == mapFlagIds.end() ? std::nullopt : std::optional<uint16_t>(found->second);
 }
 
 bool StoryCatalog::isPartyRole(const std::string& role) const {

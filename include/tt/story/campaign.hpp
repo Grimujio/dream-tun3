@@ -4,6 +4,8 @@
 #include "tt/inventory/inventory.hpp"
 #include <map>
 #include <set>
+#include <cstdint>
+#include <vector>
 
 namespace tt {
 class BuildingSystem;
@@ -30,7 +32,7 @@ public:
     explicit Campaign(const StoryCatalog& story);
     Campaign(const Campaign& other)
         : story(other.story), variables(other.variables), consumedTriggers(other.consumedTriggers),
-          mapFlags(other.mapFlags), conversationStages(other.conversationStages),
+          mapFlagWords(other.mapFlagWords), conversationStages(other.conversationStages),
           mapNpcVisibility(other.mapNpcVisibility) {}
     void reset();
     bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
@@ -39,7 +41,7 @@ public:
     void setVariable(const std::string& key, unsigned value);
     void incrementVariable(const std::string& key, unsigned amount);
     bool triggerConsumed(const std::string& name) const { return consumedTriggers.count(name) != 0; }
-    bool mapFlag(const std::string& name) const { return mapFlags.count(name) != 0; }
+    bool mapFlag(const std::string& name) const;
     bool setMapFlag(const std::string& name, bool enabled);
     std::string conversationStage(const std::string& group, const NpcDialogueGroup& declaration) const;
     void setConversationStage(const std::string& group, const std::string& stage, const NpcDialogueGroup& declaration);
@@ -57,7 +59,7 @@ public:
         if(this != &other) {
             variables = other.variables;
             consumedTriggers = other.consumedTriggers;
-            mapFlags = other.mapFlags;
+            mapFlagWords = other.mapFlagWords;
             conversationStages = other.conversationStages;
             mapNpcVisibility = other.mapNpcVisibility;
         }
@@ -65,7 +67,6 @@ public:
     }
     const std::map<std::string, unsigned>& variablesForObservation() const { return variables; }
     const std::set<std::string>& consumedTriggersForObservation() const { return consumedTriggers; }
-    const std::set<std::string>& mapFlagsForObservation() const { return mapFlags; }
     const std::map<std::string, std::string>& conversationStagesForObservation() const { return conversationStages; }
     const std::map<unsigned, std::set<std::string>>& npcVisibilityForObservation() const { return mapNpcVisibility; }
     bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
@@ -76,7 +77,7 @@ private:
     const StoryCatalog& story;
     std::map<std::string, unsigned> variables;
     std::set<std::string> consumedTriggers;
-    std::set<std::string> mapFlags;
+    std::vector<uint64_t> mapFlagWords;
     std::map<std::string, std::string> conversationStages;
     std::map<unsigned, std::set<std::string>> mapNpcVisibility;
 };
