@@ -2,7 +2,7 @@
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-前序所有历史批次（`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-04`、讨董之乱 `TD-00`–`TD-07`、多周目 `NG-01`–`NG-09`、`EQ-01`、`FIX-01`–`FIX-05`、`BT-01`、`TEST-01`、MD/ROM 残留清零 `MD-00`–`MD-16`）已全部验收并提交，完整记录由 Git 保留。
+前序所有历史批次（`ENG-01`–`ENG-07`、`SAVE-01`–`SAVE-05`、讨董之乱 `TD-00`–`TD-07`、多周目 `NG-01`–`NG-09`、`EQ-01`、`FIX-01`–`FIX-07`、`FIX-09`、`BT-01`、`TEST-01`、MD/ROM 残留清零 `MD-00`–`MD-16`、`REF-01`–`REF-04`）已全部验收并提交，完整记录由 Git 保留。
 
 ---
 
@@ -33,21 +33,21 @@
 
 ## 热修
 
-### - [x] `FIX-07` 修复战斗音效原始 PSG 命令被误当语义 `SoundId` 导致的崩溃
-- **完成摘要**：单轨化完成：`SoundSignal` 只作为 UI/剧情入口语义，`Content::soundCommand()` 懒加载 `psg.json` 的 `signals` 表并解析为 `PsgCommand`；`PlaybackRequest` 只保留 `variant<MusicId, PsgCommand>`；`PsgDriver`/`AudioEngine` 只接受 `PsgCommand`，删除 `signals` 成员、`requestCommand` 公共入口与语义播放重载。角色普攻 167/79 与战斗特效 67–167 全部按原始 PSG 命令播放，黄忠战不再抛 `Unknown sound ID 167`。新增回归：`audio` 断言命令 167 队列 PCM 227，`battle_interaction` 断言队伍普攻解析为 `PsgCommand{167}`；全量 CTest 26/26 通过（186.26 秒），`windows_smoke` 真实音频泵送通过；`resource_bundle` 通过（Content 的 signals 改为按需加载，不破坏最小内容夹具）。
-- **验证**：MinGW 全量构建通过；`resource_build.py validate` 校验 1083 项资源；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD` 通过；候选包 `tunshi_game.exe` 已更新（SHA-256 `8e4014cc39a388cacf5cf9a37d03c9ffed2c09657da3f6e4f8cd4c7486661b6d`），`slot1.json` 保留。
-- **问题**：角色 `battle.json` 的 `clips.attack_sound`（167/79）与 `battle_art.json` 的 `sound`/`impact_sound`/`start_sound` 都是 `psg.json` 命令索引（0–176）；`BattleView::attackSound()` 与 `BattleEffectInstance` 直接 `get<SoundId>()`，而 `SoundId` 只有 0–9 十个语义项，`PsgDriver::request()` 对 167 抛出 `Unknown sound ID 167`。黄忠战中任意同伴普攻即触发。
-- **方案**：新增 `PsgCommand` 原始命令类型并加入 `PlaybackRequest`；`AudioEngine::play(PsgCommand)` 走 `PsgDriver::requestCommand`；战斗攻击音与特效音统一改用 `PsgCommand`，语义 UI 音保持 `SoundId`；补驱动层回归测试。
-- **改动白名单**：`include/tt/audio/requests.hpp`、`include/tt/audio/audio.hpp`、`src/audio/synthesis.cpp`、`include/tt/content/audio_requests.hpp`、`src/platform/win32_audio.hpp`、`include/tt/render/battle_view.hpp`、`src/render/battle_view.cpp`、`src/render/battle_effect_instance.cpp`、`tests/audio_tests.cpp`、`AGENTS.md`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收**：MinGW 全量构建通过；`audio`/`battle` 定向测试通过；黄忠存档探针进入战斗并完成一次普攻不再抛错；候选包 exe 同步更新。
+### - [x] `FIX-10` 修复战斗人物头顶待机标记坐标越界
+- **完成摘要**：待机标记改为 `unitX+8/unitY-7`，真实战斗像素回归从"画面外 0 像素"恢复为 70 像素并截图确认；167/79 攻击 PCM 在 13 号战斗音乐之上补齐可听性回归，PCM 命令现在显式启用 YM2612 DAC；真实 WinMM 设备探针完成一次普攻后 `pcm_writes 0→2437`。全量 CTest 26/26 通过（317.37 秒）。
+- **问题**：MD-12 `69cfe9d` 把 `CombatSetup::x/y` 归一化为画面坐标后，`interface_battle_view.cpp` 仍按旧 128 偏移窗口坐标减去 `120/135` 绘制 `BattleReadyMarker`；队伍`unitX=184, unitY=32` 时标记落到 `(64,-103)`，完全在 256×224 画面外。FIX-09 只修正了图块字节偏移，没有修正坐标。
+- **方案**：改为 `unitX+8, unitY-7`（32px 贴图水平居中、角色头顶上方 7px），与旧坐标 `oldX-120 = newX+8`、`oldY-135 = newY-7` 等价；补真实战斗待机标记像素回归（要求在标记矩形内出现实际像素差），并补 167/79 攻击 PCM 在战斗音乐之上的可听性回归。
+- **改动白名单**：`src/render/interface_battle_view.cpp`、`include/tt/audio/psg.hpp`、`src/audio/psg.cpp`、`src/audio/synthesis.cpp`、`tests/battle_interaction_tests.cpp`、`tests/audio_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`；`ctest --preset windows-mingw -R "audio|battle_interaction" --output-on-failure`；全量 CTest；`python tools/check_format.py --base HEAD`。
 
-### - [ ] `FIX-08` 修复 `map_progress` 开门规则误变堵路与区域 3 室内越界崩溃（发版阻断）
+### - [x] `FIX-08` 修复 `map_progress` 开门规则误变堵路与区域 3 室内越界崩溃（发版阻断）
+- **完成摘要**：34 条 `trigger:null` 规则全部补显式 `passage`，按 `e979c12^` 逐条核对为 23 条 `open`、11 条 `conditional`；删除 `769`–`775` 共 14 条越界裸 `cell` 规则。编译器现在要求无 trigger 规则显式声明 `passage`，有 trigger 规则禁止冗余 `passage`，并移除裸 `cell` 分支、强制 `x`/`y` 落在地图尺寸内。新增 Python 编译器失败分支测试与 `world_view` 运行期回归，覆盖 `10244` 四机关开门、`5633` 开关门切换及 `区域03事件099·步骤063` 进入 `769`–`775`。全量 CTest 26/26 通过（283.51 秒）；候选 `content/` 已同步，`package-manifest.json` revision 为 `main-fix08`。
 - **问题**：
-  1. `MD-05`（`e979c12`）将 `editable_assets/story/map_progress.json` 中原本的 `attribute: 0`（正常可通行）与 `attribute: 80`（`Conditional`，普通行走阻挡）全部合并成 `"trigger": null`，且 `tools/story_schema.py` 的 `progress_attribute(None)` 一律编译为 `80`，导致 22 条开门/撤路障规则全部变成堵路（涉及 `10244` 四机关迷宫、`5632`/`5633`/`5635` 开关门、`3584`、大地图 `0` `(28,49)`），`5633` 开关门切换失效。
+  1. `MD-05`（`e979c12`）将 `editable_assets/story/map_progress.json` 中原本的 `attribute: 0`（正常可通行）与 `attribute: 80`（`Conditional`，普通行走阻挡）全部合并成 `"trigger": null`，且 `tools/story_schema.py` 的 `progress_attribute(None)` 一律编译为 `80`，导致 23 条开门/撤路障规则全部变成堵路（涉及 `10244` 四机关迷宫、`5632`/`5633`/`5635` 开关门、`3584`、大地图 `0` `(28,49)`），`5633` 开关门切换失效。
   2. 区域 3 室内图 `769`–`775`（`attributes.size()` 仅 `100..240`）残留主图 `768` 的 14 条越界裸 `"cell": 391 / 392`，玩家设置 `进度·区域03事件099·步骤063` 后进入任意一间室内即触发 `Map progress cell out of range` 必现崩溃。
 - **方案**：
   1. `editable_assets/story/map_progress.json`：
-     - 所有 `"trigger": null` 规则补回显式 `"passage": "open"` 或 `"passage": "conditional"`（严格对照 `e979c12^` 还原 22 条 `"open"` 与 12 条 `"conditional"`）；
+     - 所有 `"trigger": null` 规则补回显式 `"passage": "open"` 或 `"passage": "conditional"`（严格对照 `e979c12^` 还原 23 条 `"open"` 与 11 条 `"conditional"`）；
      - 删除 `769`–`775` 的 14 条越界裸 `"cell"` 规则（保留 `768` 主图合法坐标 `(7,24)` / `(8,24)`）。
   2. `tools/story_schema.py` 与 `tools/map_progress.py`：
      - `trigger` 为 `null` 时强制要求 `"passage"`（仅允许 `"open"` / `"conditional"`），分别编译为 `0` / `80`；有 `trigger` 时禁止冗余 `"passage"`；
@@ -63,160 +63,33 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [x] `FIX-06` 修复剧本同伴导致的 `walk_leader` 重复目标
-- **完成摘要**：`WorldSession::walkingParty()` 恢复单一语义——只有场景中存在剧本领队角色时，剧本领队及其 `followsParty` 同伴才代替队伍行走；否则只返回真实队伍实例，剧本同伴保持原位，不再被混入真实队伍列表。新增 `stagedFollowerDoesNotJoinPartyWalk` 事件域回归测试，覆盖“仅有剧本同伴、没有剧本领队”的走路路径，并验证剧本同伴不随队伍移动。真实 `区域21事件006` 探针已从步骤007走到步骤013对话节点，原 `Movement has more targets than scene instances` 不再出现。
-- **验证**：MinGW 全量构建通过；定向 `event_domain`、`mainline_opening_route`、`scene_motion` 通过；全量 CTest 26/26 通过（171.41 秒）；`check_rule_dependencies.py` 通过；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD~1` 通过。
-- **问题**：`区域21事件006` 在场景中仅有剧本同伴 `同伴6`、没有剧本领队时执行 `walk_leader`，`WorldSession::walkingParty()` 先收集剧本同伴，再回退真实队伍并以 `cast.front()` 去重，导致领队实例被加入两次，`SceneMotion::begin` 抛出 `Movement has more targets than scene instances`。
-- **方案**：恢复重构前的单一语义：只有场景中存在剧本领队角色时，才用剧本领队及其 `followsParty` 同伴代替队伍；否则只返回真实队伍实例，忽略剧本同伴。新增事件域回归测试，验证剧本同伴不会随队伍走动。
-- **改动白名单**：`src/world/actors.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target event_domain_tests tunshi_client`；`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|mainline_opening_route" --output-on-failure`；`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`；`python tools/check_format.py --base HEAD`。
-
 ---
 
-## 存档交付
+## 验收门禁加固（热修之后、重构之前）
 
-### - [x] `SAVE-05` 生成黄忠战全人物全技能存档
-- **完成摘要**：`build/release-check/candidate/slot1.json`（SHA-256 `897af80d4e21ccbaf8599d436ed38a74e707822d616152be3322662a72fc31fd`）已生成并通过回读验证：队伍 1/2/3/4/5/7/8/9 共 8 人、排除 6（黄忠），全员 99 级、每人 30 个战术槽填满攻击战术；地图 5378/5380，领队位于 `(26,1)`/`(832,32)` 朝北，向上一步触发 `区域21事件006`；生成器同时驱动事件验证了 `battles_028 → kind 37 → encounter 37 → enemy 80`（boss 黄忠）战斗入口。一次性生成器已删除，候选目录既有附加文件未改动。
-- **目标**：生成一份可直接载入的存档，队伍包含除黄忠外的全部 8 名可操作角色，每人战术槽全满；载入后从 `地图340` 触发格旁向上一步进入 `区域21事件006`，与黄忠开战。
-- **方案**：用一次性 C++ 生成器加载候选内容，招募 1/2/3/4/5/7/8/9，等级 99，30 个战术槽填入战斗技能；执行 `prepare_scene`/`commit_scene` 到 5378/5380，把领队放到 `(26,1)`，写出 envelope v2 存档并回读驱动触发。
-- **改动白名单**：`build/tmp/make_huangzhong_save.cpp`（临时）、`build/release-check/candidate/slot1.json`（生成物）、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收**：回读存档后检查 8 名角色、排除黄忠、战术槽 30 格全非零、地图 5378/5380、领队 `(832,32)`；驱动向上触发并到达 `区域21事件006` 战斗。
-
----
-
-## Batch 1：文档同步、门禁盲区清零与音频/场景热路径优化
-
-### - [x] `REF-01` 文档契约同步、残余 `Original` 文案、对话结束码魔数与 `FieldEffects` 去 JSON
-- **完成摘要**：架构文档同步为 `pixel_ops.hpp` 的 32-bit RGB 原语；4 处 `"Original ..."` 异常文案清除；`StoryDialogueSegment` 以 `DialogueEndAction` 强类型分发 `Close`/`NextSegment`/`Choice`/`TriggerEvent`，解码期映射 ROM 结束码；`StoryCatalog` 加载期校验 25 项、每项 ≤60 的下落延迟并输出 `std::vector<uint8_t>`，`FallingEffect::begin`/`FieldEffects::startFalling` 去除 `Json`；新增 `dialogue_magic_end_event`、`original_error_strings` 零基线门禁及单测。
-- **目标**：
-  1. 修正 `TARGET_ARCHITECTURE.md` 第 86 行过期描述（仍提及已删除的 `mdColorToRgb`、`oamToScreen`、`screenToOam`）；
-  2. 清理 4 处残留的 `"Original ..."` 异常文案；
-  3. 消除 `StoryDialogueSegment::endEvent` 中的 ROM 哨兵魔数 `255`（续下一段）与 `78`（弹出选择框），改为强类型枚举；
-  4. 消除 `FieldEffects::startFalling` 与 `FallingEffect::begin` 对 `Json` 的参数依赖。
-- **前置核对**：
-  - 用 `codegraph_explore` 查 `StoryDialogueSegment`、`endEvent`、`fallingEffectDelays`、`startFalling`、`FallingEffect::begin` 的全部引用。
-- **新契约与数据结构**：
-  1. 在 `include/tt/content/story_catalog.hpp` 中为对话段引入强类型结束动作：
-     ```cpp
-     enum class DialogueEndAction : uint8_t { Close, NextSegment, Choice, TriggerEvent };
-     ```
-     在 `StoryDialogueSegment` 中用 `DialogueEndAction endAction = DialogueEndAction::Close;` 与 `unsigned endEvent = 0;`（仅 `TriggerEvent` 时非 0）替换原裸 `int endEvent = 0;`。
-     - `src/content/story_catalog.cpp` 解码 `end_event` 时：`255` → `DialogueEndAction::NextSegment`；`78` → `DialogueEndAction::Choice`；`0` → `DialogueEndAction::Close`；其余正数 → `DialogueEndAction::TriggerEvent` + `endEvent = value`。
-     - `src/story/session.cpp` 中（原第 27-28 行）检查 `endAction != DialogueEndAction::NextSegment`，并将末段设为 `DialogueEndAction::Choice`。
-     - `src/story/dialogue.cpp` 中（原第 87-127 行）彻底移除 `event == 255` 和 `segment.endEvent == 78`，改为 `switch (segment.endAction)` 分发。
-  2. `StoryCatalog::fallingEffectDelays()` 改为返回 `const std::vector<uint8_t>&`（在 `story_catalog.cpp` 加载期完成数组长度与数值范围校验），同步修改 `FieldEffects::startFalling(const std::vector<uint8_t>& delays)`（`include/tt/world/field_effects.hpp`）与 `FallingEffect::begin(const std::vector<uint8_t>& delays)`（`include/tt/world/decorations.hpp`、`src/world/decorations.cpp`）。
-- **具体执行步骤**：
-  1. 更新 `TARGET_ARCHITECTURE.md` 第 86 行：移除 `mdColorToRgb`、`oamToScreen`/`screenToOam`，如实描述当前 `include/tt/render/pixel_ops.hpp`（`battleAreaWidth`、`blendRgb`、`tintRgb`、`gradeRgbBrightness`）与 32-bit RGB 管线。
-  2. 将以下 4 处异常文案中的 `"Original "` 替换为现代领域描述（核对行号后修改）：
-     - `src/render/battle_view.cpp:226`：`"Battle background unresolved"`
-     - `src/rules/combat_effects.cpp:76`：`"Revival only resolves party records"`
-     - `src/story/dialogue.cpp:153`：`"Dialogue instruction budget exceeded"`
-     - `src/story/events.cpp:112`：`"Event instruction budget exceeded"`
-  3. 按上述契约重构 `StoryDialogueSegment` 与 `FallingEffect::begin` / `FieldEffects::startFalling` 及其所有调用方。
-  4. 在 `tools/check_md_remnants.py` 中补充两条防回退指标（基线直接设为 `0`）：
-     - `dialogue_magic_end_event`：检测 `src/story/` 中 `endEvent\s*(?:==|!=|=)\s*(?:255|78)\b`；
-     - `original_error_strings`：检测 `src/` 与 `include/tt/` 中字符串字面量里的 `"Original\s+`；
-     并在 `tests/md_remnants_tool_tests.py` 中补充对应单测。
-- **禁止事项**：
-  - 不得修改 `editable_assets/` 中任何剧情 JSON 文件的编译契约；
-  - 不得保留 `FallingEffect::begin(const Json&)` 旧重载。
-- **改动白名单**：`TARGET_ARCHITECTURE.md`、`include/tt/content/story_catalog.hpp`、`src/content/story_catalog.cpp`、`include/tt/world/field_effects.hpp`、`include/tt/world/decorations.hpp`、`src/world/decorations.cpp`、`src/story/dialogue.cpp`、`src/story/session.cpp`、`src/story/events.cpp`、`src/story/event_actions.cpp`、`src/render/battle_view.cpp`、`src/rules/combat_effects.cpp`、`tools/check_md_remnants.py`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+### - [ ] `GATE-01` 建立跨层资源-运行时契约校验与全链路集成冒烟
+- **目标**：彻底堵住“编译通过、门禁全 0、单测全绿，但实机一走就崩/卡关”的跨层盲区（直接覆盖 `FIX-07` 音效枚举越界、`FIX-08` 地图进度越界/语义丢失及同类资产-引擎脱节 Bug），在进入后续 `REF-*` / `CLN-*` 重构前先筑牢自动兜底网。
+- **方案**：
+  1. **静态构建期跨层契约校验**（`tools/resource_build.py` 的 `validate_static_content`）：
+     - **音频 ID 分域校验**：明确区分语义 `SoundId`（`0..9`）与原始 PSG 命令号（`0..len(psg.json["commands"])-1`），全量核对 `battle.json`（`clips.attack_sound`）、`battle_art.json`（`sound`/`impact_sound`/`start_sound`）、`buildings.json`（`sound_open_id`/`sound_close_id`）、`events.json` 音频指令，以及所有 `music` ID 均存在于 `audio/manifest.json`；
+     - **场景维度与格子边界闭环校验**：从每份 `scene.ttsc` 读取真实 `width × height`，校验 `map_progress.json`、`map_triggers.json`、`buildings.json`、`inventory.json` 中全部 `cell < width * height`，拦截任何越界格子；
+     - **角色/遭遇/技能/道具引用校验**：核对 `encounters.json` 敌人 ID 与坐标范围、NPC/角色 `facing`/`pose` 合法区间及 `items`/`skills`/`character_packages` 跨表引用。
+  2. **C++ 运行期全量资产契约测试**（新增 CTest 目标 `content_runtime_contract_tests`，注册到 `CMakeLists.txt`）：
+     - **全地图 × 全进度状态遍历**：加载真实编译 `Content`，遍历全部已发布场景（`map × visual`），分别在“全 flag 置 `false`”与“全 flag 置 `true`”下调用真实 `applyMapProgress`、`sceneTriggers`、`buildings.applyTerrain` 与 `loadNpcs`，零异常通过，直接兜底 `FIX-08` 类越界与坏配置；
+     - **全角色/全战斗特效 + 真实 `AudioEngine` 音频派发校验**：实例化真实 `AudioEngine` / `PsgDriver`，遍历全部角色普攻与 `battle_art.json` 技能/特效音效，将解析出的 `PlaybackRequest`（`SoundId` / `PsgCommand`）逐一送入 `AudioEngine::play(...)`，直接兜底 `FIX-07` 类跨层枚举越界；
+     - **关键开门/开关门通行回归**：校验 `10244` 四机关开门与 `5633` 开关门在 `TravelMode::Normal` 下的通行状态变化。
+  3. **测试与文档接入**：新增对应 Python 失败分支测试（故意构造越界 `cell`、非法音效 ID 时 `validate_static_content` 必报错），并将 `content_runtime_contract_tests` 纳入全量 CTest 默认清单。
+- **改动白名单**：`tools/resource_build.py`、`CMakeLists.txt`、`tests/content_runtime_contract_tests.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target content_runtime_contract_tests`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "content_runtime_contract|resource_build" --output-on-failure`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-
----
-
-### - [x] `REF-02` 音频层 WAV 懒加载缓存、边界校验加固与音轨切换清理
-- **完成摘要**：WAV 曲目在 `readTracks()` 仅保存资源路径与循环标记并做零分配 RIFF/WAVE 头校验，首次 `select()` 才解码并写入 `waveCache`；`readWave()` 增加 8k–192k 采样率、帧对齐、缺失/重复/截断 chunk 与奇数填充边界校验；WAV 播放期间 `play(SoundId)` 不再写 YM2612 DAC 寄存器；新增合法 WAV/FM 往返、WAV+SFX 混音、6 类畸形 WAV 与无填充奇数字节用例。
-- **目标**：消除 `AudioEngine` 启动期全量预解码所有 WAV 曲目导致的内存与启动开销；加固 RIFF/WAVE 解码器边界检查；修复播放 WAV BGM 时 `play(SoundId)` 误写 YM2612 寄存器的语义瑕疵。
-- **前置核对**：
-  - 通读 `src/audio/synthesis.cpp`（重点第 20–160 行、190–261 行、291–339 行）和 `tests/audio_tests.cpp`。
-- **具体执行步骤**：
-  1. **WAV 按需懒加载缓存**：
-     - 在 `AudioEngine::Impl` 中新增轻量元数据 `struct WaveTrackEntry { std::string resource; bool loop = true; };` 与 `std::map<MusicId, WaveTrackEntry> waveEntries;`、`std::map<MusicId, WaveTrack> waveCache;`（替换原 `waveTracks`）。
-     - 在 `readTracks()` 中对 `format == "wav"` 仅校验路径存在性（`audioFile(row.at("file"), ".wav")`）及头部合法性（可选：只校验 RIFF/WAVE 头与 `fmt ` 基本字段，或首次 `select()` 时完整解码并校验），**不再在构造期把全部 PCM 帧解码进内存**。
-     - 保持 `readTracks()` 对坏资源早失败的语义：提取 `validateWaveHeader(const std::string& data, const std::string& source)` 在 `readTracks()` 时做 O(chunk数) 零分配元数据校验（不分配 `frames` 向量），真正调用 `select(id)` 播放该 WAV 时再调用 `readWave(...)` 解码并存入 `waveCache`。
-  2. **加固 `readWave` 边界校验**：
-     - 校验采样率范围：`rate < 8000 || rate > 192000` 抛出 `ResourceError`；
-     - 校验 `sampleBytes % frameBytes != 0` 时抛出 `ResourceError("misaligned WAV data")`，不静默截断尾部字节；
-     - 使用 `size_t` 计算 `position += size_t(size) + size_t(size & 1);`，并在 `size & 1` 时确保不越过 `data.size()`（若 `size == data.size() - position` 且为奇数，直接结束循环而非让 `position == data.size() + 1`）；
-     - 拒绝缺少 `fmt ` 或 `data` chunk、或重复出现多个 `fmt ` / `data` chunk 的畸形文件。
-  3. **修复 WAV 播放态的 SFX 寄存器副作用**：
-     - `AudioEngine::play(SoundId sound)`（原第 292–299 行）中将 `if (!impl->score)` 改为 `if (!impl->score && !impl->wave)`，避免播放 WAV 时无意义地写 YM2612 DAC 寄存器。
-  4. **补充单元测试**（`tests/audio_tests.cpp`）：
-     - 验证合法 WAV 曲目可正常切换播放、与 FM 曲目来回切换无杂音/崩溃、WAV 播放期间触发 `play(SoundId)` 正常混音；
-     - 验证畸形 WAV（非法采样率、非对齐 `data` 字节数、截断 chunk、缺少 `fmt `）在构造/校验阶段抛出 `ResourceError`。
-- **禁止事项**：
-  - 不得改变 `AudioEngine` 的公开头文件签名（`include/tt/audio/audio.hpp`）；
-  - 不得影响现有 FM/PSG/Z80 PCM 音轨的逐采样确定性输出。
-- **改动白名单**：`src/audio/synthesis.cpp`、`tests/audio_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target audio_tests tunshi_client`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "audio|windows_smoke" --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-
----
-
-### - [x] `REF-03` 场景加载零多余拷贝与 `Scene::render` 热路径缓冲复用
-- **完成摘要**：`Scene::load` 直接在 `ResourceBundle::bytes` 的只读字节上按指针解码，删除整文件 `std::vector<uint8_t>` 拷贝；新增 `Scene::renderInto` 与 `WorldView::renderInto`/`renderBackgroundInto`，在已校验表上以指针/下标替代逐像素 `.at()`，调用方复用容量时不再分配帧缓冲；保留 `Scene::render`/`WorldView::render` 返回向量的便捷封装供一次性截图与既有调用点使用；`world_view` 测试覆盖渲染结果一致性与容量复用。
-- **目标**：消除 `Scene::load` 的整文件堆拷贝，并消除 `Scene::render` 每帧 286 KB（320×224×4B）的重复 `std::vector<uint32_t>` 堆分配与 71,680 次 `.at()` 边界检查。
-- **前置核对**：
-  - 用 `codegraph_explore` 查 `Scene::render` 与 `Scene::load` 的全部调用点（包括 `src/render/world_view.cpp`、`src/world/world_composition.cpp`、所有 `tests/`）。
-- **具体执行步骤**：
-  1. **`Scene::load` 零拷贝解码**（`src/render/scene.cpp`）：
-     - 删除第 21 行 `const auto bytes = std::vector<uint8_t>(raw.begin(), raw.end());`；
-     - 将匿名命名空间里的 `word` / `dword` 改为接受 `const uint8_t*`（通过 `reinterpret_cast<const uint8_t*>(raw.data())`），在已校验 `raw.size() == expected` 后直接按指针偏移读取，最后一步 `tilePixels.assign(ptr + at, ptr + raw.size())`。
-  2. **`Scene::renderInto` 缓冲复用接口**（`include/tt/render/scene.hpp`、`src/render/scene.cpp`）：
-     - 新增 `void renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h, const Palette* paletteOverride = nullptr, const std::vector<int>* rowOffsets = nullptr) const;`；
-     - 内部执行 `out.assign(size_t(w) * h, colors[0]);`（当容量已足够时零堆分配）；
-     - 由于 `Scene::load` 已校验 `cells.size() == width * height * 16`、`cell.tile < tileCount`、`tilePixels.size() == tileCount * 64`、`cell.paletteBank <= 3`，在像素主循环内先确保 `wx` / `wy` 落在 `[0, width*32)` × `[0, height*32)`，再用 `cells[...]` 和 `tilePixels[...]` 替代 `.at()`；
-     - 保留 `Scene::render(...)` 作为单行便捷封装调用 `renderInto`（仅限外部测试/一次性截图使用），或同步让 `WorldView` 持有可复用的 `std::vector<uint32_t> frameBuffer` 并在每帧渲染中调用 `scene.renderInto(frameBuffer, ...)`。
-  3. **核实调用方**：
-     - 更新 `src/render/world_view.cpp`（及 `include/tt/render/world_view.hpp`）使用 `scene.renderInto(...)` 复用帧缓冲。
-- **禁止事项**：
-  - 不得改变 `Scene::render` 逐像素渲染结果（含越界背景色、`rowOffsets` 波浪偏移、调色板覆盖、翻转与透明色 0 处理）。
-- **改动白名单**：`include/tt/render/scene.hpp`、`src/render/scene.cpp`、`include/tt/render/world_view.hpp`、`src/render/world_view.cpp`、`tests/world_view_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "world_view|win32_presentation|mainline_opening_route|windows_smoke" --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
 ---
 
 ## Batch 2：运行期彻底去 JSON 与热点模块拆解
-
-### - [x] `REF-04` `WorldSession` 剩余地图/NPC/触发器 JSON 迁入 `Content` 预解码目录
-- **完成摘要**：新增 `WorldMapCatalog`，在 `Content::worldMapCatalog()` 惰性初始化中一次性解码校验 `npc_scenes.json`、`map_progress.json` 与 `map_triggers.json`；条件解析复用 `StoryCatalog` 暴露的 `decodeCondition`；`sceneTriggers`/`applyMapProgress` 改为消费强类型目录，`loadNpcs`/`planNpcLayout`/`updateNpcRoaming` 与 `WorldSession` 构造函数删除 `npcScenes`、`mapProgress`、`mapTriggerDefinitions` 三份原始 JSON。
-- **目标**：彻底移除 `WorldSession` 直接持有的三份原始 JSON（`npcScenes`、`mapProgress`、`mapTriggerDefinitions`），统一在 `Content` 载入期预解码为只读强类型结构，让野外地图加载、NPC 生成、地形进度刷新与触发器构建全部零 `Json` 访问。
-- **前置核对**：
-  - 用 `codegraph_explore` 检查 `npcScenes`、`mapProgress`、`mapTriggerDefinitions`、`applyMapProgress`、`sceneTriggers`、`loadNpcs`、`planNpcLayout` 的全部定义与调用点。
-  - 通读 `src/world/npcs.cpp`、`src/world/map_progress.cpp`、`include/tt/world/map_progress.hpp`、`src/world/terrain.cpp`、`include/tt/world/terrain.hpp`、`src/world/session.cpp`（第 1–30 行与第 180–215 行）。
-- **新契约与数据结构**：
-  1. 新建 `include/tt/content/world_map_catalog.hpp` 与 `src/content/world_map_catalog.cpp`（加入 `CMakeLists.txt` 的 `tunshi_base`），并在 `Content` 中提供 `std::shared_ptr<const WorldMapCatalog> worldMapCatalog() const;`（`std::call_once` 惰性初始化）。
-  2. `WorldMapCatalog` 一次性解码并校验以下三份静态资源：
-     - `npc_scenes.json` → `std::map<uint16_t, MapNpcScene>`（每张地图的 NPC 列表：`NpcActorDef`，含语义 ID、坐标、朝向、步态帧、外观 spriteId、漫游范围、对话组键、出现条件 `Condition` 等）；
-     - `map_progress.json` → `MapProgressCatalog`（按 `mapId` 索引的强类型地形/属性覆盖规则列表，条件直接复用于 `StoryCatalog` 的 `Condition` 或共用条件解码器，严禁重复写第二套条件解析器！）；
-     - `map_triggers.json` → `MapTriggerCatalog`（按 `(mapId, visualId)` 索引的基础触发器列表 + 按 `mapId` 索引的进度触发器变更规则）。
-  3. 同步改造：
-     - `include/tt/world/map_progress.hpp` / `src/world/map_progress.cpp`：`applyMapProgress` 改为消费 `const WorldMapCatalog&` 而非 `const Json& rules, const Json& triggerChanges`；
-     - `include/tt/world/terrain.hpp` / `src/world/terrain.cpp`：`sceneTriggers` 改为消费 `const WorldMapCatalog&`；
-     - `src/world/npcs.cpp`：`loadNpcs` / `planNpcLayout` 改为消费 `const WorldMapCatalog&`；
-     - `include/tt/world/session.hpp` / `src/world/session.cpp`：删除 `npcScenes`、`mapProgress`、`mapTriggerDefinitions` 三个成员，替换为 `const WorldMapCatalog& worldMaps;`。
-- **禁止事项**：
-  - 禁止保留接收 `const Json&` 的旧版 `applyMapProgress` / `sceneTriggers` 重载；
-  - 禁止在 `src/world/` 中复制条件解析逻辑（应抽出公共条件解码函数放在 `src/content/` 供 `story_catalog.cpp` 与 `world_map_catalog.cpp` 共用）。
-- **改动白名单**：`CMakeLists.txt`、`include/tt/core/content.hpp`、`src/core/content.cpp`、`include/tt/content/world_map_catalog.hpp`、`src/content/world_map_catalog.cpp`、`include/tt/content/story_catalog.hpp`、`src/content/story_catalog.cpp`、`include/tt/world/map_progress.hpp`、`src/world/map_progress.cpp`、`include/tt/world/terrain.hpp`、`src/world/terrain.cpp`、`include/tt/world/session.hpp`、`src/world/session.cpp`、`src/world/npcs.cpp`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-
----
 
 ### - [ ] `REF-05` 战斗渲染热路径彻底去 JSON（`BattleArtCatalog` 预解码）
 - **目标**：彻底清零 `src/render/` 中战斗视觉与特效层的运行时 `Json` 访问（解决 `MD-08` 遗留的 `battle_view.cpp`、`battle_effect_instance.cpp`、`battle_animation.hpp`、`battle_overlays.cpp`、`battle_result_view.cpp` 热路径读 JSON 问题）。
