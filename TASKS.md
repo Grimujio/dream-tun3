@@ -83,8 +83,9 @@
 
 ## Batch 2：剧情与关卡 JSON 彻底去魔数化
 
-### - [ ] `MD-03` 消除剧情与 NPC 中的 `facing: 255` 与裸整数 `pose`
+### - [x] `MD-03` 消除剧情与 NPC 中的 `facing: 255` 与裸整数 `pose`
 - **目标**：彻底清零 `editable_assets/story/chapters/*.json` 与 `npc_scenes.json` 中 1,716 处 3 元组 `[x, y, pose]`、737 处 `facing: 255`、191 处整数 `set_pose` 以及 C++ 中 `direction = 255` / `pose >> 2`。
+- **完成摘要**：剧情章节与 NPC 表的落位改为 `"at": [x, y]` + `"facing": "north|south|west|east"`（可选 `"frame": 0..3`、`"pose": "special"`），`set_pose` 改为 `"facing"` / `"pose": "special"`；离线编译期只接受新格式并继续编译成紧凑整型（编译产物与存档格式均未变化）。C++ `ScenePosition` 引入 `enum class ActorFacing { North, South, West, East, Keep }`，姿态改为“朝向 + 步态帧 + 跳跃位”显式建模（`pose()` 派生），`uint8_t direction = 255` 与 `pose >> 2` 全部消失；朝向上下左右按 `src/scene/motion.cpp` 的移动向量表核实为 `0=north, 1=south, 2=west, 3=east`，并与 `FieldFacing` 一致。门禁指标 `cast_3tuple_int_pose`、`move_3tuple_int_pose`、`cast_facing_255`、`npc_facing_255`、`set_pose_int`、`rom_facing_255_or_pose_shift` 已全部锁为 `0`。
 - **新 Schema 契约（必须严格遵守）**：
   - 朝向字符串枚举：`facing` 仅允许 `"north" | "south" | "west" | "east" | "keep"`（原 `0=north, 1=south, 2=west, 3=east, 255=keep`，具体映射必须先核对 `src/scene/motion.cpp` 与 `src/world/field.cpp` 确认一致，不得猜测！）。
   - 姿态结构：原 `pose`（`0..16`）由“方向 0..3 × 步态帧 0..3”及特殊姿态 16 组成。拆分为语义字段：
