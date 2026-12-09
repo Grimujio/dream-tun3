@@ -84,8 +84,12 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     if npc_scenes is None or npc_dialogues is None or map_progress is None:raise ValueError('Scene, dialogue and progress declarations are required')
     npc_groups=npc_dialogues['groups']
     progress_flags=set(map_progress['flags'])
+    map_regions={}
     for key,mapping in source['maps'].items():
-        name(key);fields(mapping,('map','visual'));number(mapping['map'],65535);number(mapping['visual'],65535)
+        name(key);fields(mapping,('map','visual','region'))
+        map_id=number(mapping['map'],65535);number(mapping['visual'],65535);region=number(mapping['region'],255)
+        if map_regions.setdefault(str(map_id),region)!=region:
+            raise ValueError(f'Map {map_id} is declared in two regions')
     def actor_reference(reference):
         if not isinstance(reference,dict) or len(reference)!=1:raise ValueError('Invalid typed mainline actor reference')
         kind,alias=next(iter(reference.items()))
@@ -106,7 +110,8 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
     if not isinstance(world['retained_party_members'],list) or any(id not in character_ids.values() for id in world['retained_party_members']):raise ValueError('Unknown retained party member')
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
-    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=copy.deepcopy(world['start']),dialogues={},roles=list(source['actors']))
+    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=copy.deepcopy(world['start']),
+                 dialogues={},roles=list(source['actors']),map_regions=map_regions)
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
     selected = source['events']
@@ -159,7 +164,9 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     identity=character_ids[body.pop('character')];inherit=body.pop('inherit_leader')
                     if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
                     node.update(value=identity,inherit_leader=inherit)
-                elif op=='prepare_scene':node.update(source['maps'][body.pop('map')])
+                elif op=='prepare_scene':
+                    scene=source['maps'][body.pop('map')]
+                    node.update(map=scene['map'],visual=scene['visual'])
                 elif op=='set_npc_visibility':
                     node['map']=source['maps'][body.pop('map')]['map']
                     visible=body.pop('visible')
@@ -313,7 +320,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         entrances[str(event)]=resolve('',target['target'])
     fields(source['start'],('map','entry','gold'));scene=source['maps'][source['start']['map']]
     entry=source['entries'][source['start']['entry']];region,event=entry['region'],entry['trigger']
-    if scene['map']//256!=region:raise ValueError('Mainline opening map/entry region mismatch')
+    if scene['region']!=region:raise ValueError('Mainline opening map/entry region mismatch')
     graph['start'].update(map=scene['map'],visual=scene['visual'],event=event,gold=number(source['start']['gold'],0xffffffff))
     graph['system_battle']=resolve('',world['system_battle'])
     for node in graph['nodes'].values():

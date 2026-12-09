@@ -100,8 +100,8 @@ def document_declarations(source):
         elif name=='original_field.json':
             validate_field(doc)
         elif name=='original_decorations.json':
-            from event_resources import validate_scene_objects
-            validate_scene_objects(doc)
+            from event_resources import map_regions_from_source, validate_scene_objects
+            validate_scene_objects(doc, map_regions_from_source(source))
         elif name=='original_credits.json':
             from palette import pack_fields
             pack_fields(doc,{'palette'},name)

@@ -40,6 +40,7 @@ public:
     // Image parts of a scenery frame on a map, in publication order: the last part draws first.
     const std::vector<SpritePart>& parts(unsigned map,unsigned frame) const;
 private:
+    const Content& content;
     std::optional<SpriteBank> sprites;
     struct Bank { std::string name; std::vector<unsigned> maps; std::optional<unsigned> group; std::vector<unsigned> frames; };
     std::vector<Bank> banks;

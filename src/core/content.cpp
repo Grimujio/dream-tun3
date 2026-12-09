@@ -84,9 +84,27 @@ const Json& Content::storyEvents() const {
         json_checks::fields(progress, { "state", "triggers" });
         if(!progress.at("state").is_object() || !progress.at("triggers").is_array())
             throw std::runtime_error("Invalid chapter progress declaration");
+        if(!events->contains("map_regions") || !events->at("map_regions").is_object() ||
+           events->at("map_regions").empty())
+            throw std::runtime_error("Invalid map region declaration");
+        for(const auto& entry : events->at("map_regions").items()) {
+            const auto& key = entry.key();
+            if(key.empty() || key.size() > 5) throw std::runtime_error("Invalid map region identity");
+            for(char digit : key)
+                if(digit < '0' || digit > '9') throw std::runtime_error("Invalid map region identity");
+            const auto map = std::stoul(key);
+            if(map > 65535 || std::to_string(map) != key) throw std::runtime_error("Noncanonical map region identity");
+            json_checks::bounded(entry.value(), 255);
+        }
         storyEventsCache = std::move(events);
     }
     return *storyEventsCache;
+}
+uint16_t Content::mapRegion(uint16_t map) const {
+    const auto key = std::to_string(map);
+    const auto& regions = storyEvents().at("map_regions");
+    if(!regions.contains(key)) throw std::runtime_error("Unknown map region: " + key);
+    return uint16_t(json_checks::bounded(regions.at(key), 255));
 }
 std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
     std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const OriginalCombatCatalog>(*this); });

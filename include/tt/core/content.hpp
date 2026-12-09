@@ -37,6 +37,7 @@ struct Content {
     std::shared_ptr<const InterfaceAssets> interfaceAssets() const;
     const Economy& economy() const;
     const Json& storyEvents() const;
+    uint16_t mapRegion(uint16_t map) const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog() const;
     std::shared_ptr<const OriginalCombatCatalog> combatCatalog(unsigned playthrough) const;
     std::shared_ptr<const BuildingCatalog> buildingCatalog() const;

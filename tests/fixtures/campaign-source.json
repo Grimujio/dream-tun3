@@ -3,7 +3,7 @@
   "package": "补给任务",
   "state": {"领取": 0, "战果": 0, "失败": 0},
   "characters": {"刘备": 1, "孔明": 4, "姜维": 8},
-  "maps": {"营地": {"map": 262, "visual": 269}, "战场": {"map": 512, "visual": 512}},
+  "maps": {"营地": {"map": 262, "visual": 269, "region": 1}, "战场": {"map": 512, "visual": 512, "region": 2}},
   "items": {"补药": 9},
   "battles": {"演练": {"kind": 0}},
   "conditions": {"可以领取": {"all": [{"in_party": "刘备"}, {"state": {"name": "领取", "equals": 0}}]}},

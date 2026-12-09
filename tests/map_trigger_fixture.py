@@ -48,7 +48,7 @@ def prepare(source, route):
     entrance = read(entrance_scene)
     entrance['attributes'][5][7] = 80
     write(entrance_scene, entrance)
-    main['maps']['夹具地图'] = {'map': NEW_MAP, 'visual': NEW_MAP}
+    main['maps']['夹具地图'] = {'map': NEW_MAP, 'visual': NEW_MAP, 'region': NEW_MAP // 256}
     main['world']['map_music'][map_key] = 7
     main['entries'][main['start']['entry']]['target'] = {'event': '夹具开场'}
     main['events']['夹具开场'] = {'steps': [{'name': '亮屏', 'op': 'fade_in'}, {'name': '结束', 'op': 'end'}]}

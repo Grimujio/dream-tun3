@@ -1,4 +1,6 @@
 """Typed resource declarations shared by mainline and independent event packages."""
+import json
+from pathlib import Path
 from story_schema import fields,name,number
 
 RESOURCE_OPERATIONS={'music':('music','track'),'sound':('sounds','sound'),
@@ -27,7 +29,7 @@ def resource_argument(source,table,alias):
     return value
 
 
-def validate_scene_objects(definitions):
+def validate_scene_objects(definitions, map_regions=None):
     fields(definitions,('schema','objects','screen_commands','banks'))
     if type(definitions['schema']) is not int or definitions['schema']!=3:raise ValueError('Unsupported scene object schema')
     objects=definitions['objects']
@@ -53,7 +55,13 @@ def validate_scene_objects(definitions):
                 if map_id in maps:raise ValueError('Scenery map belongs to two banks')
                 maps.add(map_id)
     def holds(map_id,frame):
-        return any(frame in frames[bank['name']] and (bank.get('map_group')==map_id//256 if 'map_group' in bank else map_id in bank['maps']) for bank in banks)
+        for bank in banks:
+            if frame not in frames[bank['name']]:continue
+            if 'map_group' in bank:
+                if map_regions is None or map_regions.get(map_id)!=bank['map_group']:continue
+            elif map_id not in bank['maps']:continue
+            return True
+        return False
     names=set()
     for row in objects:
         fields(row,('name','map','x','y','frame'));identity=name(row['name'])
@@ -67,6 +75,24 @@ def validate_scene_objects(definitions):
         if not isinstance(row,list) or len(row)!=3:raise ValueError('Invalid screen overlay command')
         for value in row:number(value,65535)
     return names
+
+
+def map_regions_from_source(root):
+    root = Path(root)
+    path = next((candidate / 'story/chapters/world.json' for candidate in (root, root.parent)
+                 if (candidate / 'story/chapters/world.json').is_file()), None)
+    if path is None:
+        return None
+    document = json.loads(path.read_text(encoding='utf-8'))
+    regions = {}
+    for alias, row in document.get('maps', {}).items():
+        if not isinstance(row, dict) or 'map' not in row or 'region' not in row:
+            raise ValueError(f'{alias}: map declaration is missing its region')
+        map_id = number(row['map'], 65535)
+        region = number(row['region'], 255)
+        if regions.setdefault(map_id, region) != region:
+            raise ValueError(f'Map {map_id} is declared in two regions')
+    return regions
 
 
 def validate_shop_shelves(shops_doc, items_doc):
@@ -85,7 +111,14 @@ def validate_shop_shelves(shops_doc, items_doc):
 
 
 def validate_resources(source,documents):
-    objects=validate_scene_objects(documents['original_decorations.json']) if 'original_decorations.json' in documents else set()
+    map_regions={}
+    for declaration in source.get('maps',{}).values():
+        if not isinstance(declaration,dict) or 'map' not in declaration or 'region' not in declaration:
+            raise ValueError('Map declaration is missing its region')
+        map_id=number(declaration['map'],65535);region=number(declaration['region'],255)
+        if map_regions.setdefault(map_id,region)!=region:
+            raise ValueError(f'Map {map_id} is declared in two regions')
+    objects=validate_scene_objects(documents['original_decorations.json'],map_regions) if 'original_decorations.json' in documents else set()
     if 'world' in source:
         visible=source['world']['start']['visible_objects']
         if not isinstance(visible,list) or any(not isinstance(value,str) or value not in objects for value in visible) or len(set(visible))!=len(visible):
