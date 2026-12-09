@@ -19,8 +19,8 @@ struct EconomyFixture {
     static Json stock(const WorldSession& w){return w.observe().at("inventory");}
     static Json lootState(const WorldSession& w){return w.observe().at("loot");}
     static uint32_t gold(const WorldSession& w){return w.observe().at("gold");}
-    static OriginalInventory inventory(const Content& content,const WorldSession& w){
-        OriginalInventory result(content);result.restore(stock(w));return result;
+    static Inventory inventory(const Content& content,const WorldSession& w){
+        Inventory result(content);result.restore(stock(w));return result;
     }
     static LootProgress loot(const Content& content,const WorldSession& w){
         LootProgress result;result.restore(lootState(w),inventory(content,w));return result;
@@ -35,7 +35,7 @@ struct EconomyFixture {
             if(id) participants.push_back({ party.character(id), slot, party.isRear(id) });
         }
         auto random = CombatRandom(seed);
-        const auto setup = OriginalCombatRules(content.combatCatalog())
+        const auto setup = CombatRules(content.combatCatalog())
                                .prepareBattle(512, tt::FormationBattle{ uint16_t(kind) }, participants, random);
         std::vector<unsigned> result;
         for(unsigned slot = 4; slot < 4u + setup.clock.enemyCount; ++slot) result.push_back(setup.units[slot].enemyId);
@@ -65,7 +65,7 @@ struct EconomyFixture {
         checkpoint.at("field")["gold"]=cash;
         return WorldSession::fromCheckpoint(content,checkpoint);
     }
-    static std::unique_ptr<WorldSession> changeStock(const Content& content,const WorldSession& w,const OriginalInventory& inventory){
+    static std::unique_ptr<WorldSession> changeStock(const Content& content,const WorldSession& w,const Inventory& inventory){
         auto checkpoint=w.checkpoint();checkpoint.at("inventory")=inventory.snapshot();
         return WorldSession::fromCheckpoint(content,checkpoint);
     }
@@ -99,7 +99,7 @@ struct EconomyFixture {
         }
         BattlePrepared prepared;
         prepared.random=CombatRandom(uint16_t(choice));
-        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants,prepared.random);
+        prepared.setup=CombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants,prepared.random);
         const unsigned count=prepared.setup.clock.enemyCount;
         if(normalCatalog)for(unsigned slot=4;slot<4u+count;++slot)prepared.setup.units[slot].hp=1;
         if(enemyEscaped){
@@ -160,7 +160,7 @@ struct EconomyFixture {
             if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
         }
         BattlePrepared prepared;
-        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
+        prepared.setup=CombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
         for(unsigned slot=4;slot<4u+prepared.setup.clock.enemyCount;++slot)prepared.setup.clock.pause(slot);
         for(unsigned slot=0;slot<prepared.setup.clock.allyCount;++slot)prepared.setup.clock.markReady(slot);
         BattleSession battle(content);
@@ -240,7 +240,7 @@ struct EconomyFixture {
         check(w.fieldInteraction().shopState().stage==ShopStage::CraftConfirm,"Forge operation stage not reached");
     }
     static void prepareRecipe(const Content& content,std::unique_ptr<WorldSession>& world,const CraftRecipe& recipe,bool mounted=false){
-        OriginalInventory stock(content);
+        Inventory stock(content);
         if(mounted){
             check(stock.add(351),"Could not prepare mount for forging");
             world=changeStock(content,*world,stock);
@@ -266,7 +266,7 @@ int main(int argc,char** argv){try{
     // Production definitions and per-enemy probabilities, with controlled victory/outcome and RNG fixtures.
     // No replacement recipe or drop table is used in this linked flow.
     {
-        tt::Content production(base);tt::Economy catalog(production);tt::OriginalCombatRules rules(production.combatCatalog());
+        tt::Content production(base);tt::Economy catalog(production);tt::CombatRules rules(production.combatCatalog());
         using A=EconomyFixture;
         auto playable=A::session(production);
         const auto enemies=tt::ResourceBundle(base).json("enemies.json");
@@ -373,7 +373,7 @@ int main(int argc,char** argv){try{
         throw std::runtime_error(std::string("Isolated content bundle: ")+error.what());
     }
     tt::Content content(root);const auto& economy=content.economy();uint32_t random=0;
-    tt::OriginalInventory fallback(content);uint32_t fallbackGold=0;
+    tt::Inventory fallback(content);uint32_t fallbackGold=0;
     check(fallback.transact({},{{1,1},{2,1}},0,fallbackGold)==tt::InventoryResult::Success,"Fallback materials unavailable");
     check(economy.craftPair(1,2,fallback,fallbackGold)==tt::InventoryResult::Success&&
         fallback.quantity(1)==0&&fallback.quantity(2)==0&&fallback.quantity(12)==2,"Fallback recovery medicine transaction failed");
@@ -457,7 +457,7 @@ int main(int argc,char** argv){try{
     check(A::ui(*world).shopState().notice=="missing"&&A::stock(*world)==afterDiscard&&
           world->party().encode()==party&&A::gold(*world)==cash,"Forge did not reject removed material atomically");
     {
-        tt::OriginalInventory inventory(content);uint32_t cash=100;
+        tt::Inventory inventory(content);uint32_t cash=100;
         tt::test::installInventorySlots(inventory,{{0,{177,2}},{1,{179,1}}});
         const auto reservation=inventory.reserve(0);
         check(bool(reservation),"Could not reserve forge material");

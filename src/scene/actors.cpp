@@ -9,8 +9,8 @@ void label(const std::string& text,bool optional=false){
         throw std::runtime_error("Invalid scene instance label");
 }
 }
-SceneActors::SceneActors(const OriginalCharacterCatalog& source)
-    :catalog(std::make_shared<const OriginalCharacterCatalog>(source)){}
+SceneActors::SceneActors(const CharacterCatalog& source)
+    :catalog(std::make_shared<const CharacterCatalog>(source)){}
 bool SceneActors::contains(const std::string& name) const {
     return std::any_of(state.actors.begin(),state.actors.end(),[&](const auto& value){return value.name==name;});
 }

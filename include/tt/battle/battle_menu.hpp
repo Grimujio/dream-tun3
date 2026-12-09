@@ -7,18 +7,18 @@
 namespace tt {
 // Original 103EAE initializes separate clocks; 105C54 advances only visible
 // cursors, before menu input. Hiding or moving a cursor preserves its phase.
-struct OriginalBattleCursor {
+struct BattleCursor {
     uint8_t remaining=6;
     bool alternate=false;
     void step(bool visible){if(visible&&!--remaining){remaining=6;alternate=!alternate;}}
 };
-struct OriginalBattleReadyMarker {
+struct BattleReadyMarker {
     uint8_t remaining=9;
     bool visible=false,alternate=false,selecting=false;
     unsigned actor=0;
     void step(){if(visible&&!--remaining){remaining=9;alternate=!alternate;}}
 };
-struct OriginalBattleScrollArrows {
+struct BattleScrollArrows {
     uint8_t remaining=1;
     bool up=false,down=false,upAlternate=false,downAlternate=false;
     void step(bool enabled,uint8_t first,uint8_t count){
@@ -34,7 +34,7 @@ struct OriginalBattleScrollArrows {
 // 105296/1053DA move the TOP rows of each window down while shrinking,
 // then expand the replacement from its top row. This is a tile-plane change,
 // not a screen-space clip or an eight-frame delay before a static redraw.
-struct OriginalBattleWindow {
+struct BattleWindow {
     unsigned phase=8;
     bool paired=false;
     bool active()const{return phase<8;}
@@ -53,7 +53,7 @@ struct OriginalBattleWindow {
 };
 // Six visible positions and a two-entry scrolling window. Blank positions
 // remain selectable, as in the original; confirmation validates the index.
-struct OriginalBattleList {
+struct BattleList {
     uint8_t cursor=0,first=0,repeat=9;
     std::array<int,6> rows{{-1,-1,-1,-1,-1,-1}};
     unsigned index()const{return uint8_t(first+cursor);}
@@ -79,26 +79,26 @@ struct OriginalBattleList {
         repeat=9;return false;
     }
 };
-enum class OriginalBattlePanel {Enemy,Command,List};
+enum class BattlePanel {Enemy,Command,List};
 // Declarative UI transfer phases, not emulated RAM/VDP state. Initial list
 // preparation precedes the two video transfers; scrolling transfers once.
-struct OriginalBattleMenuPresentation {
+struct BattleMenuPresentation {
     enum class Stage {Stable,ListInitialize,ListBuild,ListRequest,ListFirstUpload,ListSecondUpload,Window,CommandInitialize};
     bool listTextReady=false,scrollPending=false;
     unsigned ring=0,pendingRing=0;
-    OriginalBattlePanel panel=OriginalBattlePanel::Enemy,from=OriginalBattlePanel::Enemy,to=OriginalBattlePanel::Enemy;
+    BattlePanel panel=BattlePanel::Enemy,from=BattlePanel::Enemy,to=BattlePanel::Enemy;
     Stage stage=Stage::Stable;
-    OriginalBattleWindow window;
-    OriginalBattleList displayedList,pendingList;
-    OriginalBattleReadyMarker readyMarker;
-    OriginalBattleScrollArrows arrows;
+    BattleWindow window;
+    BattleList displayedList,pendingList;
+    BattleReadyMarker readyMarker;
+    BattleScrollArrows arrows;
     bool busy()const{return stage!=Stage::Stable;}
     bool completing()const{return stage==Stage::Window&&window.phase==7;}
-    bool listClockOpen()const{return panel==OriginalBattlePanel::List||(stage==Stage::Window&&window.paired);}
-    void begin(OriginalBattlePanel destination){
+    bool listClockOpen()const{return panel==BattlePanel::List||(stage==Stage::Window&&window.paired);}
+    void begin(BattlePanel destination){
         from=panel;to=destination;scrollPending=false;
-        if(destination==OriginalBattlePanel::List){ring=pendingRing=0;listTextReady=false;stage=Stage::ListInitialize;}
-        else{window.begin(from==OriginalBattlePanel::List);stage=Stage::Window;}
+        if(destination==BattlePanel::List){ring=pendingRing=0;listTextReady=false;stage=Stage::ListInitialize;}
+        else{window.begin(from==BattlePanel::List);stage=Stage::Window;}
     }
     // Returns whether the frame may process menu input. Window completion
     // initializes commands; the list's map becomes visible on the next frame.
@@ -116,9 +116,9 @@ struct OriginalBattleMenuPresentation {
             window.advance();
             if(!window.active()){
                 panel=to;
-                if(to==OriginalBattlePanel::List){listTextReady=true;displayedList=pendingList;stage=Stage::Stable;return true;}
-                stage=from==OriginalBattlePanel::List?Stage::CommandInitialize:Stage::Stable;
-                return from!=OriginalBattlePanel::List;
+                if(to==BattlePanel::List){listTextReady=true;displayedList=pendingList;stage=Stage::Stable;return true;}
+                stage=from==BattlePanel::List?Stage::CommandInitialize:Stage::Stable;
+                return from!=BattlePanel::List;
             }
             break;
         }

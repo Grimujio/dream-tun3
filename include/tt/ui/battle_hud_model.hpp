@@ -8,7 +8,7 @@
 #include <vector>
 
 namespace tt {
-class OriginalBattle;
+class BattleRuntime;
 struct BattleMenuState;
 // One ally row of the battle HUD.
 struct BattleHudAlly {
@@ -27,7 +27,7 @@ struct BattleHudEnemy {
 struct BattleHudPresentation {
     std::vector<BattleHudAlly> allies;
     std::vector<BattleHudEnemy> enemies;
-    OriginalBattleMenuPresentation menu;
+    BattleMenuPresentation menu;
     std::vector<unsigned> listIds,listValues;
     BattleCommandKind command=BattleCommandKind::Attack;
     unsigned actor=0;
@@ -44,5 +44,5 @@ struct BattleHudPresentation {
     const Palette* palette = nullptr;
 };
 // Assemble the HUD from the running battle and its menu state.
-BattleHudPresentation buildBattleHud(const OriginalBattle& runtime,const BattleMenuState& menu);
+BattleHudPresentation buildBattleHud(const BattleRuntime& runtime,const BattleMenuState& menu);
 }

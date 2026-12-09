@@ -10,7 +10,7 @@ namespace tt {
 class FieldInteractionContext {
 public:
     virtual ~FieldInteractionContext() = default;
-    virtual const OriginalCharacter* formalCharacter(size_t seat) const = 0;
+    virtual const Character* formalCharacter(size_t seat) const = 0;
     virtual const PartyRoster& party() const = 0;
     virtual std::vector<InventoryEntryView> bagEntries() const = 0;
     virtual InventoryEntryView bagEntry(unsigned slot) const = 0;

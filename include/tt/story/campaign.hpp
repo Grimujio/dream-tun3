@@ -33,7 +33,7 @@ public:
           mapFlags(other.mapFlags), conversationStages(other.conversationStages),
           mapNpcVisibility(other.mapNpcVisibility) {}
     void reset();
-    bool matches(const Condition& condition, const PartyRoster& party, const OriginalInventory& inventory,
+    bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                  const BuildingSystem* buildings = nullptr) const;
     unsigned variable(const std::string& key) const { return variables.at(key); }
     void setVariable(const std::string& key, unsigned value);
@@ -48,7 +48,7 @@ public:
     void setMapNpcVisibility(unsigned map, const std::vector<std::string>& visible,
                              const std::vector<NpcSceneActor>& declaration);
     std::string trigger(const std::string& on, unsigned map, int x, int y, const PartyRoster& party,
-                        const OriginalInventory& inventory, const BuildingSystem* buildings = nullptr);
+                        const Inventory& inventory, const BuildingSystem* buildings = nullptr);
     Checkpoint checkpoint() const;
     void restore(const Checkpoint& state);
     WorldProgress worldProgress() const;
@@ -68,7 +68,7 @@ public:
     const std::set<std::string>& mapFlagsForObservation() const { return mapFlags; }
     const std::map<std::string, std::string>& conversationStagesForObservation() const { return conversationStages; }
     const std::map<unsigned, std::set<std::string>>& npcVisibilityForObservation() const { return mapNpcVisibility; }
-    bool matches(const Condition& condition, const PartyRoster& party, const OriginalInventory& inventory,
+    bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                  const BuildingSystem* buildings, unsigned depth) const;
     unsigned variableForMatch(const std::string& key) const { return variables.at(key); }
 

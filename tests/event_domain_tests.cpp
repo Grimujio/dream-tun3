@@ -89,7 +89,7 @@ struct EventFixture {
             if(id)participants.push_back({party.character(id),slot,party.isRear(id)});
         }
         BattlePrepared prepared;
-        prepared.setup=OriginalCombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
+        prepared.setup=CombatRules(content.combatCatalog()).prepareBattle(512,tt::FormationBattle{0},participants,prepared.random);
         for(unsigned slot=4;slot<4u+prepared.setup.clock.enemyCount;++slot){
             prepared.setup.units[slot].hp=1;
             prepared.setup.clock.pause(slot);

@@ -20,7 +20,7 @@ template <class Action> void rejects(Action action) {
     } catch(const std::exception&) { rejected = true; }
     check(rejected, "Invalid battle transaction accepted");
 }
-void characterBindings(const tt::Content& content, const tt::OriginalCombatRules& rules) {
+void characterBindings(const tt::Content& content, const tt::CombatRules& rules) {
     tt::PartyRoster party(rules);
     for(auto id : { 7u, 6u, 4u, 8u }) {
         party.recruit(id);
@@ -72,7 +72,7 @@ void characterBindings(const tt::Content& content, const tt::OriginalCombatRules
           "Character specials did not run");
     runtime.render();
 }
-void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rules, unsigned startingLevel) {
+void battleGrowth(const tt::Content& content, const tt::CombatRules& rules, unsigned startingLevel) {
     tt::PartyRoster party(rules);
     party.recruit(1);
     auto hero = rules.createCharacter(1, startingLevel);
@@ -88,7 +88,7 @@ void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rul
     check(runtime.state.units[0].hp == hero.hp && runtime.state.units[0].mp == hero.mp,
           "Entry lost character HP or MP");
     bool cast = false, healed = false, attacked = false;
-    std::optional<tt::OriginalCharacter> beforeGrowth;
+    std::optional<tt::Character> beforeGrowth;
     for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
         for(auto actor : runtime.readyAllies()) {
             if(!cast) {
@@ -133,7 +133,7 @@ void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rul
     else
         check(expected.level == startingLevel && !growth.restoreResources,
               "Victory without a level-up restored resources");
-    const tt::OriginalCharacter record{ expected, growth.restoreResources ? expected.maxHp : beforeGrowth->hp,
+    const tt::Character record{ expected, growth.restoreResources ? expected.maxHp : beforeGrowth->hp,
                                         growth.restoreResources ? expected.maxMp : beforeGrowth->mp };
     check(tt::Json(runtime.state.participantRecord(0)) == tt::Json(record),
           "Victory did not apply the prepared growth result");
@@ -147,18 +147,18 @@ void battleGrowth(const tt::Content& content, const tt::OriginalCombatRules& rul
     check(tt::Json(party.character(1)) == tt::Json(record), "Replaying the result advanced growth again");
 }
 void enemyCommands(const tt::Content& content) {
-    tt::OriginalCombatRules rules(content.combatCatalog());
+    tt::CombatRules rules(content.combatCatalog());
     const auto hero = rules.createCharacter(1, 60);
     tt::CombatRandom openingRandom;
     const auto prepared = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, openingRandom);
     const unsigned enemy = prepared.units[4].enemyId;
     for(unsigned decision : { 0u, 1u, 2u, 3u }) {
-        auto fixture = std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+        auto fixture = std::make_shared<tt::CombatCatalog>(rules.definitions());
         fixture->enemies[enemy - 1].level = 1;
         fixture->enemies[enemy - 1].skills = { 1 };
         fixture->enemies[enemy - 1].ai = { decision == 0 ? 100u : 0u, decision == 1 ? 100u : 0u,
                                            decision == 2 ? 100u : 0u, decision == 3 ? 100u : 0u };
-        const tt::OriginalCombatRules decisionRules(std::move(fixture));
+        const tt::CombatRules decisionRules(std::move(fixture));
         auto state = prepared;
         state.units[4].mp = 100;
         state.clock.markReady(4);
@@ -177,7 +177,7 @@ void enemyCommands(const tt::Content& content) {
         }
     }
 }
-void hardModeUsesEnemyData(const tt::OriginalCombatRules& rules) {
+void hardModeUsesEnemyData(const tt::CombatRules& rules) {
     const auto hero = rules.createCharacter(1, 1);
     const std::vector<tt::BattleParticipant> participants{ { hero, 0, false } };
     tt::CombatRandom easyRandom, hardRandom;
@@ -232,12 +232,12 @@ void playthroughCatalogs(const tt::Content& content) {
           "Story special enemy did not use its playthrough stats without changing its category or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
-    check(tt::OriginalCombatRules(second).atbPeriod(nullptr, enemy) == 16,
+    check(tt::CombatRules(second).atbPeriod(nullptr, enemy) == 16,
           "Playthrough 2 speed did not produce the expected ATB period");
-    check(tt::OriginalCombatRules(fifth).atbPeriod(nullptr, enemy) == 6,
+    check(tt::CombatRules(fifth).atbPeriod(nullptr, enemy) == 6,
           "Playthrough 5 speed did not produce the expected ATB period");
 
-    const auto baseRules = tt::OriginalCombatRules(base);
+    const auto baseRules = tt::CombatRules(base);
     tt::PartyRoster party(baseRules);
     party.recruit(1);
     party.replaceRecord(1, baseRules.createCharacter(1, 1));
@@ -252,18 +252,18 @@ void playthroughCatalogs(const tt::Content& content) {
         check(runtime.state.units[slot].hp == second->enemy(id).hp,
               "BattleSession did not prepare from the selected playthrough catalog");
     }
-    check(runtime.state.clock.periods[4] == tt::OriginalCombatRules(second).atbPeriod(nullptr, runtime.state.units[4]),
+    check(runtime.state.clock.periods[4] == tt::CombatRules(second).atbPeriod(nullptr, runtime.state.units[4]),
           "BattleSession ATB period did not use the selected playthrough speed");
 
     const std::vector<tt::BattleParticipant> participants{ { baseRules.createCharacter(1, 1), 0, false } };
     tt::CombatRandom trioRandom, pairRandom, hardRandom;
     const auto trio =
-        tt::OriginalCombatRules(second).prepareBattle(0, tt::FormationBattle{ 3 }, participants, trioRandom);
+        tt::CombatRules(second).prepareBattle(0, tt::FormationBattle{ 3 }, participants, trioRandom);
     check(trio.clock.enemyCount == 3 && trio.units[4].hp == second->enemy(28).hp && trio.units[5].enemyId == 29 &&
               trio.units[6].enemyId == 30 && !trio.useFormationRewards,
           "Story special trio did not use its playthrough stats");
     const auto pair =
-        tt::OriginalCombatRules(second).prepareBattle(0, tt::FormationBattle{ 67 }, participants, pairRandom);
+        tt::CombatRules(second).prepareBattle(0, tt::FormationBattle{ 67 }, participants, pairRandom);
     check(pair.clock.enemyCount == 2 && pair.units[4].enemyId == 129 && pair.units[5].enemyId == 130 &&
               pair.units[4].hp == second->enemy(129).hp && !pair.useFormationRewards,
           "Story special pair did not use its playthrough stats");
@@ -281,7 +281,7 @@ void playthroughCatalogs(const tt::Content& content) {
     check(specialBattle.runtime().phase == tt::BattlePhase::Opening &&
               specialBattle.runtime().state.clock.enemyCount == 2,
           "Story special pair could not start a playthrough battle");
-    const auto hard = tt::OriginalCombatRules(second).prepareBattle(512, tt::FormationBattle{ 74 }, participants,
+    const auto hard = tt::CombatRules(second).prepareBattle(512, tt::FormationBattle{ 74 }, participants,
                                                                     hardRandom, tt::BattleDifficulty::Hard);
     check(hard.units[4].enemyId == 138 && hard.units[4].hp == second->enemy(138).hp * 2,
           "Hard-mode boss HP did not stack on the playthrough HP");
@@ -289,7 +289,7 @@ void playthroughCatalogs(const tt::Content& content) {
     tt::BattlePrepared prepared;
     prepared.playthrough = 2;
     prepared.setup =
-        tt::OriginalCombatRules(second).prepareBattle(512, tt::FormationBattle{ 0 }, participants, prepared.random);
+        tt::CombatRules(second).prepareBattle(512, tt::FormationBattle{ 0 }, participants, prepared.random);
     tt::BattleSession preparedBattle(content);
     preparedBattle.beginPrepared(party, prepared);
     check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 350,
@@ -298,7 +298,7 @@ void playthroughCatalogs(const tt::Content& content) {
 void playthroughRewards(const tt::Content& content) {
     const auto base = content.combatCatalog(1);
     const auto second = content.combatCatalog(2);
-    tt::OriginalCombatRules rules(second);
+    tt::CombatRules rules(second);
     check(base->enemy(1).xpReward == 35 && base->enemy(1).goldReward == 100, "Playthrough 1 rewards changed");
     check(second->enemy(1).xpReward == 6865 && second->enemy(1).goldReward == 19614 &&
               second->enemy(1).targetLevel == 70 && second->enemy(1).xpPool == 27460,
@@ -392,7 +392,7 @@ public:
         return reached ? tt::BattleFeedback::Reached : tt::BattleFeedback::Pending;
     }
 };
-void presentationFeedback(const tt::Content& content, const tt::OriginalCombatRules& rules, bool targetFalls = false) {
+void presentationFeedback(const tt::Content& content, const tt::CombatRules& rules, bool targetFalls = false) {
     tt::PartyRoster party(rules);
     party.recruit(1);
     party.replaceRecord(1, rules.createCharacter(1, 60));
@@ -441,7 +441,7 @@ void presentationFeedback(const tt::Content& content, const tt::OriginalCombatRu
     check(runtime.actionsCompleted == 1 && party.encode() == formal,
           "Completion feedback did not finish exactly one attack");
 }
-void jiangWeiAttackTiming(const tt::Content& content, const tt::OriginalCombatRules& rules, bool confused) {
+void jiangWeiAttackTiming(const tt::Content& content, const tt::CombatRules& rules, bool confused) {
     constexpr tt::CharacterId jiangWei = 8;
     constexpr auto confusion = tt::CombatStatus::Confusion;
     tt::PartyRoster party(rules);
@@ -483,9 +483,9 @@ void jiangWeiAttackTiming(const tt::Content& content, const tt::OriginalCombatRu
     check(runtime.state.units[target].hp == hpAfterHit, "Jiang Wei's attack dealt damage twice");
 }
 void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::path& screenshots) {
-    auto catalog = std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog());
-    tt::OriginalBattle battle(content);
-    battle.rules = tt::OriginalCombatRules(catalog);
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    tt::BattleRuntime battle(content);
+    battle.rules = tt::CombatRules(catalog);
     tt::PartyRoster party(battle.rules);
     // A level-99 party and deterministic accuracy isolate the presentation path.
     party.recruit(1);
@@ -554,7 +554,7 @@ int main(int argc, char** argv) {
     try {
         check(argc == 2 || argc == 3, "Expected candidate content and optional screenshot directory");
         tt::Content content(tt::fs::u8path(argv[1]));
-        tt::OriginalCombatRules rules(content.combatCatalog());
+        tt::CombatRules rules(content.combatCatalog());
         tt::PartyRoster party(rules);
         party.recruit(1);
         party.recruit(8);

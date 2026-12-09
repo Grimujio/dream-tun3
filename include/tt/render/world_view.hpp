@@ -36,7 +36,7 @@ public:
     static Palette palette(const Scene& scene);
 
 private:
-    std::shared_ptr<const OriginalCharacterResources> resources;
+    std::shared_ptr<const CharacterResources> resources;
     // Layouts and character art are resolved once, so a frame never reads JSON.
     std::unordered_map<std::string,std::array<NpcLayoutPose,17>> npcProfiles;
     std::string defaultNpcProfile;

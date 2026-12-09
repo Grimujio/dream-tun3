@@ -5,10 +5,10 @@
 namespace tt {
 class ResourceBundle;
 // Native sample player. Typed timing phases, imported bytes; no Z80 execution.
-class OriginalPcm {
+class PcmPlayer {
 public:
     struct DacWrite {uint64_t cycle;uint8_t value;};
-    explicit OriginalPcm(const ResourceBundle& resources);
+    explicit PcmPlayer(const ResourceBundle& resources);
     bool supportsCode(unsigned code) const;
     void reset();
     void request(unsigned code,unsigned attenuation);

@@ -59,13 +59,13 @@ struct BattleFixtureSetup {
 };
 
 struct Harness {
-    std::shared_ptr<tt::OriginalCombatCatalog> catalog;
+    std::shared_ptr<tt::CombatCatalog> catalog;
     InstantPlayback playback;
-    tt::OriginalBattle battle;
-    tt::OriginalCombatRules rules;
+    tt::BattleRuntime battle;
+    tt::CombatRules rules;
 
     explicit Harness(const tt::Content& content,bool instant=true)
-        :catalog(std::make_shared<tt::OriginalCombatCatalog>(*content.combatCatalog())),
+        :catalog(std::make_shared<tt::CombatCatalog>(*content.combatCatalog())),
          battle(content,instant?&playback:nullptr),rules(catalog){
         catalog->traits.clear();
         catalog->characterTraits.clear();
@@ -74,7 +74,7 @@ struct Harness {
         battle.rules=rules;
     }
 
-    tt::OriginalCharacter character(unsigned id=1) const {
+    tt::Character character(unsigned id=1) const {
         auto result=battle.rules.createCharacter(id,(id==2||id==3)?5000:99);
         result.tactics={1,30};
         for(unsigned slot=1;slot<result.equipment.size();++slot)result.equipment[slot]=0;
@@ -183,7 +183,7 @@ struct Harness {
     uint64_t enemyHp(unsigned slot=4) const {return battle.state.units.at(slot).hp;}
 };
 
-tt::Json snapshot(const tt::OriginalBattle& battle){
+tt::Json snapshot(const tt::BattleRuntime& battle){
     tt::Json units=tt::Json::array(),meters=tt::Json::array();
     for(const auto& unit:battle.state.units)units.push_back({unit.hp,unit.mp,unit.active,unit.rear,
         unit.down(),unit.escaped(),unit.unavailable(),unsigned(unit.ailment.kind())});
@@ -196,7 +196,7 @@ void lockstepWithoutTraits(const tt::Content& content,unsigned level){
     Harness plain(content),augmented(content);
     augmented.catalog->traits.push_back(trait(9001,tt::TraitEvent::DamageDealt,tt::TraitEffectKind::DamagePercent,100));
     augmented.catalog->traits.push_back(trait(9002,tt::TraitEvent::AttackReceived,tt::TraitEffectKind::CounterStrike));
-    const tt::OriginalCharacter hero=plain.character();
+    const tt::Character hero=plain.character();
     const std::vector<tt::BattleParticipant> participants{{hero,0,false}};
     const uint64_t enemyHp=level>99?1000000000000000ull:1000000000ull;
     const BattleFixtureSetup fixture{enemyHp};
@@ -258,9 +258,9 @@ void attackModifiers(const tt::Content& content){
 
     // Stage checks for power and defense piercing use the rule kernel directly.
     tt::CombatUnit defender=modified.battle.state.units[4];
-    auto defenseCatalog=std::make_shared<tt::OriginalCombatCatalog>(modified.rules.definitions());
+    auto defenseCatalog=std::make_shared<tt::CombatCatalog>(modified.rules.definitions());
     defenseCatalog->enemies.at(defender.enemyId-1).defense=100;
-    const tt::OriginalCombatRules defenseRules(std::move(defenseCatalog));
+    const tt::CombatRules defenseRules(std::move(defenseCatalog));
     auto scratch=tt::AttackScratch{};
     scratch.hit=true;
     scratch.power=1000;
@@ -366,13 +366,13 @@ void recoveryModifiers(const tt::Content& content){
     itemBoosted.bind(1,{9201});
     auto itemHero=itemPlain.character();
     itemHero.hp=itemHero.maxHp-1000;
-    tt::OriginalInventory plainBag(content),boostedBag(content);
+    tt::Inventory plainBag(content),boostedBag(content);
     tt::test::installInventorySlots(plainBag,{{0,{1,3}}});
     tt::test::installInventorySlots(boostedBag,{{0,{1,3}}});
     itemPlain.prepare({{itemHero,0,false}});
     itemBoosted.prepare({{itemHero,0,false}});
     unsigned expected[2]{};
-    auto runItem=[&](Harness& harness,tt::OriginalInventory& bag){
+    auto runItem=[&](Harness& harness,tt::Inventory& bag){
         harness.runOpening();
         harness.pauseAll();
         harness.battle.bindInventory(bag);
@@ -399,7 +399,7 @@ void fullRestoreItem(const tt::Content& content) {
     const auto* definition = fixture.rules.battleItem(4);
     check(definition && definition->fullHp && definition->operation == tt::BattleItemOperation::HealHealth,
           "Full restore item lost its explicit full HP contract");
-    tt::OriginalInventory bag(content);
+    tt::Inventory bag(content);
     tt::test::installInventorySlots(bag, { { 0, { 4, 3 } } });
     fixture.prepare({ { hero, 0, false } });
     fixture.runOpening();
@@ -503,7 +503,7 @@ void woundConsumedByEffectiveTreatment(const tt::Content& content){
     check(mana==100&&trial.traitsFor(0).woundReduction()==35,
           "Mana restoration or a zero-healing event consumed the wound");
 
-    tt::OriginalInventory bag(content);
+    tt::Inventory bag(content);
     tt::test::installInventorySlots(bag,{{0,{1,2}}});
     fixture.battle.bindInventory(bag);
     const auto heal=[&](unsigned expected){
@@ -578,7 +578,7 @@ void intelligenceBoostsGroupAttackItem(const tt::Content& content){
     const auto intelligence=tt::combat_arithmetic::adjusted(scholar.intelligence,
         fixture.rules.equipmentStats(scholar).intelligence);
     const auto expected=(base+tt::combat_arithmetic::percent(base,30)+intelligence)/2;
-    tt::OriginalInventory bag(content);
+    tt::Inventory bag(content);
     tt::test::installInventorySlots(bag,{{0,{groupItem,1}}});
     fixture.battle.bindInventory(bag);
     bool submitted=false;
@@ -604,7 +604,7 @@ void tacticMarkExpiresOnMarkedAction(const tt::Content& content){
         BattleFixtureSetup initial;
         initial.enemyAction=tt::EnemyDecision::Wait;
         fixture.prepare({{scholar,0,false}},0x5eed,initial);
-        tt::OriginalInventory bag(content);
+        tt::Inventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,1}}});
         fixture.battle.bindInventory(bag);
         bool queued=false;
@@ -941,7 +941,7 @@ void characterTraitUnlock(const tt::Content& content){
 
     const auto& record=party.character(1);
     const auto growth=fixture.rules.gainExperience(record,record.remainingXp);
-    party.replaceRecord(1,tt::OriginalCharacter{growth.character,growth.character.maxHp,growth.character.maxMp});
+    party.replaceRecord(1,tt::Character{growth.character,growth.character.maxHp,growth.character.maxMp});
     const auto after=prepare();
     check(after.party[1].level==18&&after.traitsFor(1).bindings()==std::vector<uint16_t>{9302,9303},
           "A new encounter at level 18 failed to activate Liu Bei's trait");
@@ -1604,7 +1604,7 @@ void conditionalDamage(const tt::Content& content){
 
 void productionTraits(const tt::Content& content){
     const auto catalog=content.combatCatalog();
-    const tt::OriginalCombatRules rules(catalog);
+    const tt::CombatRules rules(catalog);
     tt::PartyRoster party(rules);
     for(const unsigned id:{2,3,7})party.recruit(id);
     // Extended progression acceptance uses the two level-5000 records.
@@ -1613,9 +1613,9 @@ void productionTraits(const tt::Content& content){
         return std::vector<tt::BattleParticipant>{
             {party.character(7),0,false},{party.character(2),1,false},{party.character(3),2,false}};
     };
-    auto plain=std::make_shared<tt::OriginalCombatCatalog>(*catalog);
+    auto plain=std::make_shared<tt::CombatCatalog>(*catalog);
     plain->enemyTraits.clear();
-    const tt::OriginalCombatRules withoutEnemyTraits(plain);
+    const tt::CombatRules withoutEnemyTraits(plain);
     auto random = tt::CombatRandom(uint16_t(0x5eed));
     const auto verifyAgility = [&](unsigned kind, unsigned identity, unsigned bonus, tt::CombatRandom& seed) {
         auto setupSeed = seed;
@@ -1669,7 +1669,7 @@ void productionTraits(const tt::Content& content){
         }
     }
     InstantPlayback playback;
-    tt::OriginalBattle battle(content,&playback);
+    tt::BattleRuntime battle(content,&playback);
     bool sealedOnOpening=false;
     for(unsigned trial=1;trial<=32&&!sealedOnOpening;++trial){
         auto seed = tt::CombatRandom(uint16_t(trial * 257));
@@ -1786,7 +1786,7 @@ void structuredSettlementEvents(const tt::Content& content){
         BattleFixtureSetup fx;fx.enemyHp=100;
         auto setup=h.prepare({{kongming,0,false}},0x303,fx);
         setup.traitsFor(4).bind(9509);
-        tt::OriginalInventory bag(content);
+        tt::Inventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,5}}});
         h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x303)));
         h.battle.bindInventory(bag);
@@ -2116,7 +2116,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         check(healItemId!=0,"Could not find a HealHealth battle item");
         const uint64_t baseHeal=h.battle.rules.battleItem(healItemId)->amount;
         setup.units[0].hp=setup.party[0].maxHp-(baseHeal+25);
-        tt::OriginalInventory bag(content);
+        tt::Inventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{uint16_t(healItemId),5}}});
         h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x801)));
         h.battle.bindInventory(bag);

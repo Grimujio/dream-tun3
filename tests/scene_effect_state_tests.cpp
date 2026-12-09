@@ -45,7 +45,7 @@ void battleOverlays(){
 }
 int main(){try{
     battleOverlays();
-    tt::OriginalSceneSequence sequence;sequence.configure(true,28);
+    tt::SceneSequence sequence;sequence.configure(true,28);
     check(sequence.commands().at(1)==std::array<int,3>{336,248,0x52},"Sequence initial image changed");
     sequence.step();check(sequence.commands().at(1)[2]==0x52,"First sample skipped its initial image");
     sequence.step();check(sequence.commands().at(1)[2]==0x53,"Sequence did not reach its final image");
@@ -60,7 +60,7 @@ int main(){try{
         for(unsigned tick=0;tick<34;++tick){
             const auto state=sequence.snapshot();const auto drawing=sequence.commands();
             check(sequence.snapshot()==state,"Drawing advanced sequence state");
-            tt::OriginalSceneSequence restored;restored.restore(state);
+            tt::SceneSequence restored;restored.restore(state);
             check(restored.commands()==drawing,"Restored sequence image changed");
             sequence.step();restored.step();check(sequence.snapshot()==restored.snapshot(),"Restore changed next sequence update");
             if(!enabled)check(drawing.empty(),"Disabled sequence drew an image");

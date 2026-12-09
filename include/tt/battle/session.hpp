@@ -26,10 +26,10 @@ public:
         : engine(content, driver), economy(content.economy()), content(content) {}
     void reset();
     void begin(const BattleRequest& request, const PartyRoster& party, CombatRandom seed,
-               OriginalInventory* inventory = nullptr);
+               Inventory* inventory = nullptr);
     void beginPrepared(const PartyRoster& party, const BattlePrepared& prepared,
-                       OriginalInventory* inventory = nullptr);
-    const OriginalBattle& runtime() const { return engine; }
+                       Inventory* inventory = nullptr);
+    const BattleRuntime& runtime() const { return engine; }
     bool command(const BattleCommand& command, bool defer = false) { return engine.command(command, defer); }
     bool commandItem(unsigned actor, unsigned target, InventoryEntryReference entry, bool defer = false) {
         return engine.commandItem(actor, target, entry, defer);
@@ -46,10 +46,10 @@ public:
 
 private:
     friend class BattleInteraction;
-    OriginalBattle engine;
+    BattleRuntime engine;
     const Economy& economy;
     const Content& content;
-    OriginalInventory* inventory = nullptr;
+    Inventory* inventory = nullptr;
     std::vector<unsigned> enemyIds;
     std::optional<VictoryLootPlan> plannedLoot;
     Json partyAtStart;

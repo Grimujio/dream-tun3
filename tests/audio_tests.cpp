@@ -13,7 +13,7 @@ namespace {void check(bool c,const char* m){if(!c)throw std::runtime_error(m);}v
 int main(int argc,char** argv){try{
     const auto testOutput=tt::fs::u8path(argv[argc-1]);tt::fs::create_directories(testOutput);
     tt::fs::path content=argc>1?argv[1]:"content";tt::Content data(content);const tt::ResourceBundle resources(data);
-    tt::OriginalAudio audio(resources);std::vector<int16_t> pcm(44100*2*3);tt::Json results=tt::Json::array();
+    tt::AudioEngine audio(resources);std::vector<int16_t> pcm(44100*2*3);tt::Json results=tt::Json::array();
     // The original music clear overlaps only the first PSG priority byte;
     // pending programs survive, while a subsequent lower-priority voice0 wins.
     std::vector<int16_t> transition(735*2*6),transitionReference(transition.size());

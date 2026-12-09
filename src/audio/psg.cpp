@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalPsgDriver::OriginalPsgDriver(const ResourceBundle& resources,const OriginalPcm& pcm){
+PsgDriver::PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm){
     using json_checks::bounded;
     constexpr auto name="original_psg.json";
     const auto& definitions=resources.json(name);
@@ -60,14 +60,14 @@ OriginalPsgDriver::OriginalPsgDriver(const ResourceBundle& resources,const Origi
     catch(const std::runtime_error& error){throw ResourceError(location+": "+error.what());}
     reset();
 }
-void OriginalPsgDriver::reset(){voices={};writes.clear();pcmRequests.clear();}
-void OriginalPsgDriver::onMusicRequest(){
+void PsgDriver::reset(){voices={};writes.clear();pcmRequests.clear();}
+void PsgDriver::onMusicRequest(){
     // Original 1E42AA clears FF6D04..FF6F54 inclusively (DBRA #$250).
     // Only voice0's priority overlaps; its pending program and all running
     // continuations, including the other two priorities, remain untouched.
     voices[0].priority=0;
 }
-void OriginalPsgDriver::request(unsigned command){
+void PsgDriver::request(unsigned command){
     if(command>=commands.size())throw std::runtime_error("Unknown sound ID "+std::to_string(command));
     const auto& definition=commands[command];
     if(const auto pcm=std::get_if<PcmCommand>(&definition)){pcmRequests.push_back(*pcm);return;}
@@ -76,7 +76,7 @@ void OriginalPsgDriver::request(unsigned command){
     if((voice.priority&8)?tone.priority<=voice.priority:tone.priority<voice.priority)return;
     voice.priority=tone.priority;voice.pending=tone.program;
 }
-void OriginalPsgDriver::step(){
+void PsgDriver::step(){
     writes.clear();
     for(unsigned i=0;i<3;++i){auto& voice=voices[i];unsigned pending=voice.pending;voice.pending=0;
         if(pending||voice.active){
@@ -102,8 +102,8 @@ void OriginalPsgDriver::step(){
         if(!voice.active)voice.priority=voice.pending=0;
     }
 }
-void OriginalPsgSynth::reset(){periods={};counters={};high={};volumes={15,15,15,15};latched=noise=0;noiseCount=16;noiseHigh=false;lfsr=0x8000;clock=0;}
-void OriginalPsgSynth::write(uint8_t value){
+void PsgSynth::reset(){periods={};counters={};high={};volumes={15,15,15,15};latched=noise=0;noiseCount=16;noiseHigh=false;lfsr=0x8000;clock=0;}
+void PsgSynth::write(uint8_t value){
     if(value&0x80)latched=(value>>4)&7;
     unsigned voice=latched>>1;
     if(latched&1)volumes[voice]=value&15;
@@ -111,13 +111,13 @@ void OriginalPsgSynth::write(uint8_t value){
     else if(value&0x80)periods[voice]=(periods[voice]&0x3f0)|(value&15);
     else periods[voice]=(periods[voice]&15)|((value&63)<<4);
 }
-void OriginalPsgSynth::tick(){
+void PsgSynth::tick(){
     for(unsigned i=0;i<3;++i){if(counters[i]<=1){counters[i]=std::max(1u,periods[i]);high[i]=!high[i];}else --counters[i];}
     if(noiseCount<=1){noiseCount=(noise&3)==3?std::max(1u,periods[2]):16u<<(noise&3);noiseHigh=!noiseHigh;
         if(noiseHigh){unsigned feedback=(noise&4)?((lfsr^(lfsr>>3))&1):(lfsr&1);lfsr=uint16_t((lfsr>>1)|(feedback<<15));}
     }else --noiseCount;
 }
-int OriginalPsgSynth::sample(){
+int PsgSynth::sample(){
     clock+=3579545;while(clock>=44100*16){tick();clock-=44100*16;}
     constexpr int levels[16]={2048,1627,1292,1026,815,647,514,408,324,258,205,163,129,103,82,0};
     int sum=0;for(unsigned i=0;i<3;++i)sum+=(periods[i]<=1||high[i]?1:-1)*levels[volumes[i]];

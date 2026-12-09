@@ -67,7 +67,7 @@ struct EquipmentStats {
     unsigned periodReduction=0;
 };
 // Only actual participants cross into combat preparation, in formation order.
-struct BattleParticipant {OriginalCharacter character;unsigned formationPosition=0;bool rear=false;};
+struct BattleParticipant {Character character;unsigned formationPosition=0;bool rear=false;};
 struct EnemyRewardShare {
     uint64_t xp = 0, gold = 0;
 };
@@ -103,7 +103,7 @@ struct CombatSetup {
     std::array<CombatUnit,8> units{};
     // Character data follows each ally slot. Current HP and MP live in units.
     std::array<CharacterCombatData,4> party{};
-    OriginalCharacter participantRecord(unsigned slot) const {
+    Character participantRecord(unsigned slot) const {
         const auto& unit=units.at(slot);
         return {party.at(slot),unit.hp,unit.mp};
     }
@@ -129,10 +129,10 @@ struct SpellResolution {
     uint64_t baseElementalDamage=0;
 };
 struct SpellAmounts {std::vector<uint64_t> perTarget;uint64_t unsplit=0;};
-class OriginalCombatRules {
+class CombatRules {
 public:
-    explicit OriginalCombatRules(std::shared_ptr<const OriginalCombatCatalog> definitions);
-    const OriginalCombatCatalog& definitions() const {return *catalog;}
+    explicit CombatRules(std::shared_ptr<const CombatCatalog> definitions);
+    const CombatCatalog& definitions() const {return *catalog;}
     const EnemyDefinition& enemy(unsigned id) const {return catalog->enemy(id);}
     const SkillDefinition& skill(unsigned id) const {return catalog->skill(id);}
     const EquipmentBattleDefinition& equipment(unsigned id) const {return catalog->equipmentItem(id);}
@@ -158,11 +158,11 @@ public:
                            const CharacterCombatData* defender) const;
     uint64_t elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,
                              const CharacterCombatData* defender,uint64_t amount) const;
-    OriginalCharacter createCharacter(unsigned id) const;
-    OriginalCharacter createCharacter(unsigned id,uint64_t level) const;
-    const OriginalCharacterCatalog& characterCatalog() const {return catalog->characters;}
+    Character createCharacter(unsigned id) const;
+    Character createCharacter(unsigned id,uint64_t level) const;
+    const CharacterCatalog& characterCatalog() const {return catalog->characters;}
     const std::string& bundleIdentity() const {return catalog->resourceIdentity;}
-    const OriginalCharacterDefinition& characterDefinition(unsigned id) const {return catalog->characters.at(id);}
+    const CharacterDefinition& characterDefinition(unsigned id) const {return catalog->characters.at(id);}
     std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
     CharacterGrowth gainExperience(const CharacterCombatData& character,uint64_t share) const;
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind) const;
@@ -183,6 +183,6 @@ public:
                                               std::optional<unsigned> blockedSlot = std::nullopt) const;
 
 private:
-    std::shared_ptr<const OriginalCombatCatalog> catalog;
+    std::shared_ptr<const CombatCatalog> catalog;
 };
 }

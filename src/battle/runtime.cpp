@@ -4,9 +4,9 @@
 #include <stdexcept>
 
 namespace tt {
-OriginalBattle::OriginalBattle(const Content& c,BattlePresentationDriver* driver)
+BattleRuntime::BattleRuntime(const Content& c,BattlePresentationDriver* driver)
     :rules(c.combatCatalog()),view(c),presentationOverride(driver){}
-void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
+void BattleRuntime::beginPrepared(CombatSetup candidate,CombatRandom clock){
     view.begin(candidate);view.beginOpening();state=std::move(candidate);random=clock;
     actions={};active.reset();pendingSkill.reset();pendingItem.reset();scratch={};goldReward=xpReward=0;elapsed=actionsCompleted=0;
     phase=BattlePhase::Opening;outcome=BattlePhase::Inactive;
@@ -20,13 +20,13 @@ void OriginalBattle::beginPrepared(CombatSetup candidate,CombatRandom clock){
     menuMemory={};targetMenuInitialized=false;menuConfirmRepeat=0;menuCursor={};enemyCursor={};menuPresentation={};menuCommand.reset();
     for(unsigned i=0;i<4;++i)initialEnemyHp[i]=state.units[i+4].hp;
 }
-bool OriginalBattle::canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const{
+bool BattleRuntime::canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const{
     return policy.accepts(state,actor,target);
 }
-std::optional<unsigned> OriginalBattle::preferredTarget(unsigned actor,const TargetPolicy& policy) const{
+std::optional<unsigned> BattleRuntime::preferredTarget(unsigned actor,const TargetPolicy& policy) const{
     return selectTarget(actor,policy,menuMemory.at(actor).targetSlot);
 }
-std::optional<unsigned> OriginalBattle::selectTarget(unsigned actor,const TargetPolicy& policy,
+std::optional<unsigned> BattleRuntime::selectTarget(unsigned actor,const TargetPolicy& policy,
                                                       std::optional<unsigned> remembered) const{
     if(remembered&&policy.accepts(state,actor,*remembered))return remembered;
     if(policy.side==TargetSide::Ally&&policy.accepts(state,actor,actor))return actor;
@@ -37,7 +37,7 @@ std::optional<unsigned> OriginalBattle::selectTarget(unsigned actor,const Target
         return initialEnemyHp[a-4]<initialEnemyHp[b-4];
     });
 }
-bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const{
+bool BattleRuntime::moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const{
     const bool partySide=state.units.at(actor).ally==(policy.side==TargetSide::Ally);
     const unsigned first=partySide?0:4;
     unsigned seat=target>=first&&target<first+4?target-first:0;
@@ -53,7 +53,7 @@ bool OriginalBattle::moveTarget(unsigned actor,unsigned& target,const TargetPoli
     }
     return false;
 }
-std::vector<unsigned> OriginalBattle::resolveTargets(unsigned actor, const TargetPolicy& policy,
+std::vector<unsigned> BattleRuntime::resolveTargets(unsigned actor, const TargetPolicy& policy,
                                                      std::optional<unsigned> selected) {
     if(policy.shape==TargetShape::Group)return policy.candidates(state,actor);
     if(!selected){
@@ -67,24 +67,24 @@ std::vector<unsigned> OriginalBattle::resolveTargets(unsigned actor, const Targe
     }
     return {};
 }
-std::vector<unsigned> OriginalBattle::living(bool allies) const {
+std::vector<unsigned> BattleRuntime::living(bool allies) const {
     std::vector<unsigned> result;unsigned start=allies?0:4,count=allies?state.clock.allyCount:state.clock.enemyCount;
     for(unsigned slot=start;slot<start+count;++slot)if(state.units[slot].active&&!state.units[slot].unavailable())result.push_back(slot);
     return result;
 }
-std::vector<unsigned> OriginalBattle::readyAllies() const {
+std::vector<unsigned> BattleRuntime::readyAllies() const {
     std::vector<unsigned> result;
     if(phase!=BattlePhase::Running)return result;
     for(unsigned i=0;i<state.clock.allyCount;++i)if(state.clock.ready(i)&&!state.clock.queued(i))result.push_back(i);
     std::stable_sort(result.begin(),result.end(),[&](unsigned a,unsigned b){return state.clock.readyRanks[a]<state.clock.readyRanks[b];});
     return result;
 }
-bool OriginalBattle::canChooseCommand(unsigned actor) const {
+bool BattleRuntime::canChooseCommand(unsigned actor) const {
     return phase==BattlePhase::Running&&actor<state.clock.allyCount&&
         state.units[actor].canChoose()&&state.clock.ready(actor)&&
         !state.clock.queued(actor);
 }
-std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const {
+std::optional<unsigned> BattleRuntime::skillCost(unsigned actor,BattleSkillKind kind,unsigned skill) const {
     const auto& skills=rules.definitions().skills;
     if(!skill||skill>=skills.size())return std::nullopt;
     const auto& definition=rules.skill(skill);
@@ -102,7 +102,7 @@ std::optional<unsigned> OriginalBattle::skillCost(unsigned actor,BattleSkillKind
         return std::nullopt;
     return cost;
 }
-std::optional<BattleItemChoice> OriginalBattle::itemChoice(unsigned actor,InventoryEntryReference entry) const {
+std::optional<BattleItemChoice> BattleRuntime::itemChoice(unsigned actor,InventoryEntryReference entry) const {
     if(!canChooseCommand(actor)||!inventory||hasReservedItem(actor))return std::nullopt;
     const auto selected=inventory->entry(entry);
     if(!selected||selected->empty()||!selected->quantity)return std::nullopt;
@@ -112,7 +112,7 @@ std::optional<BattleItemChoice> OriginalBattle::itemChoice(unsigned actor,Invent
     if(policy.candidates(state,actor).empty())return std::nullopt;
     return BattleItemChoice{entry,selected->item,selected->quantity,policy};
 }
-BattleCommandOptions OriginalBattle::availableCommands(unsigned actor) const {
+BattleCommandOptions BattleRuntime::availableCommands(unsigned actor) const {
     BattleCommandOptions options;
     if(!canChooseCommand(actor))return options;
     const auto& character=state.party[actor];
@@ -135,7 +135,7 @@ BattleCommandOptions OriginalBattle::availableCommands(unsigned actor) const {
                         rules.canEscape(state.kind) };
     return options;
 }
-bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
+bool BattleRuntime::command(const BattleCommand& cmd,bool deferUntilMenuCloses){
     if(!canChooseCommand(cmd.actor)||(menuCommand&&menuCommand->actor==cmd.actor)||
        std::holds_alternative<BattleWait>(cmd.action)||
        std::holds_alternative<BattleItem>(cmd.action))return false;
@@ -151,12 +151,12 @@ bool OriginalBattle::command(const BattleCommand& cmd,bool deferUntilMenuCloses)
     }
     return queueAlly(cmd);
 }
-bool OriginalBattle::queueAlly(const BattleCommand& cmd){
+bool BattleRuntime::queueAlly(const BattleCommand& cmd){
     if(!state.clock.queueAlly(cmd.actor,cmd.action,actions))return false;
     if(!std::holds_alternative<BattleGuard>(cmd.action))state.units[cmd.actor].guarding=false;
     return true;
 }
-bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
+bool BattleRuntime::commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses){
     const auto selected=itemChoice(actor,entry);
     if(!selected||!canTarget(actor,target,selected->targets))return false;
     if(deferUntilMenuCloses&&menuCommand)return false;
@@ -168,7 +168,7 @@ bool OriginalBattle::commandItem(unsigned actor,unsigned target,InventoryEntryRe
     releaseItem(cmd.action);
     return false;
 }
-void OriginalBattle::finishMenuCommand(){
+void BattleRuntime::finishMenuCommand(){
     if(!menuCommand)return;
     auto cmd=*menuCommand;menuCommand.reset();
     const auto* skill=std::get_if<BattleSkill>(&cmd.action);
@@ -176,27 +176,27 @@ void OriginalBattle::finishMenuCommand(){
        (skill&&!skillCost(cmd.actor,skill->kind,skill->id))||
        !queueAlly(cmd))releaseItem(cmd.action);
 }
-bool OriginalBattle::hasReservedItem(unsigned actor) const{
+bool BattleRuntime::hasReservedItem(unsigned actor) const{
     const auto* queued=std::get_if<BattleItem>(&actions.at(actor));
     if(queued&&queued->reservation.token)return true;
     const auto* closing=menuCommand&&menuCommand->actor==actor?std::get_if<BattleItem>(&menuCommand->action):nullptr;
     return closing&&closing->reservation.token;
 }
-void OriginalBattle::releaseItem(BattleAction& action){
+void BattleRuntime::releaseItem(BattleAction& action){
     auto* item=std::get_if<BattleItem>(&action);
     if(!item||!item->reservation.token)return;
     if(!inventory)throw std::runtime_error("Missing reserved inventory");
     inventory->release(item->reservation);
     item->reservation={};
 }
-void OriginalBattle::refundItem(unsigned actor){
+void BattleRuntime::refundItem(unsigned actor){
     releaseItem(actions.at(actor));
     if(menuCommand&&menuCommand->actor==actor)releaseItem(menuCommand->action);
 }
-void OriginalBattle::refundItems(){
+void BattleRuntime::refundItems(){
     for(unsigned i=0;i<4;++i)refundItem(i);
 }
-void OriginalBattle::executeItem(unsigned actor,BattleItem& action){
+void BattleRuntime::executeItem(unsigned actor,BattleItem& action){
     if(!inventory||!action.reservation.token)throw std::runtime_error("Unreserved battle item");
     const unsigned item=action.reservation.item;
     inventory->spend(action.reservation);action.reservation={};
@@ -220,7 +220,7 @@ void OriginalBattle::executeItem(unsigned actor,BattleItem& action){
         presentSkill(actor,definition.skill,selected,true);
     }
 }
-void OriginalBattle::resolvePendingItem(unsigned actor){
+void BattleRuntime::resolvePendingItem(unsigned actor){
     if(!pendingItem||!reached(BattleCue::SkillImpact))return;
     auto pending=std::move(*pendingItem);pendingItem.reset();
     const auto& definition=*rules.battleItem(pending.identity);
@@ -239,7 +239,7 @@ void OriginalBattle::resolvePendingItem(unsigned actor){
                    definition.fullMp ? RecoverySource::None : RecoverySource::Item, actor);
     }
 }
-void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive){
+void BattleRuntime::presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive){
     const unsigned visual=rules.skill(skill).visual;
     pendingSkill=PendingSkill{actor,skill,selected,fromItem,fullRevive};
     if((!fromItem&&view.summonedSkillEffect(state,visual,selected,actor))||view.skillEffect(state,visual,selected,actor)){
@@ -248,7 +248,7 @@ void OriginalBattle::presentSkill(unsigned actor,unsigned skill,const std::vecto
     }
     resolvePendingSkill();
 }
-void OriginalBattle::resolvePendingSkill(){
+void BattleRuntime::resolvePendingSkill(){
     if(!pendingSkill||!reached(BattleCue::SkillImpact))return;
     auto pending=std::move(*pendingSkill);pendingSkill.reset();
     const auto policy=rules.skillTargetPolicy(pending.skill);
@@ -376,7 +376,7 @@ void OriginalBattle::resolvePendingSkill(){
     for(auto target:result.misses)view.popup(state,target,0,5);
     if(result.escaped) beginOutcome(BattlePhase::Escaped);
 }
-void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsigned sourceUnit,bool showPopup){
+void BattleRuntime::change(const SpellEvent& event,RecoverySource source,unsigned sourceUnit,bool showPopup){
     SpellEvent applied=event;
     auto& unit=state.units.at(event.target);
     const auto beforeHp=unit.hp;
@@ -433,7 +433,7 @@ void OriginalBattle::change(const SpellEvent& event,RecoverySource source,unsign
         unit.active = false;
     }else refundItem(applied.target);
 }
-void OriginalBattle::execute(unsigned actor){
+void BattleRuntime::execute(unsigned actor){
     auto& unit=state.units[actor];auto& action=actions[actor];
     if(unit.unavailable())return;
     if(auto* item=std::get_if<BattleItem>(&action)){executeItem(actor,*item);return;}
@@ -457,7 +457,7 @@ void OriginalBattle::execute(unsigned actor){
         return;
     }
 }
-void OriginalBattle::prepareAttack(unsigned actor){
+void BattleRuntime::prepareAttack(unsigned actor){
     auto& unit=state.units[actor];
     const auto& attack=std::get<BattleAttack>(actions[actor]);
     scratch={};
@@ -514,7 +514,7 @@ void OriginalBattle::prepareAttack(unsigned actor){
         attackPreRolledBonus=combat_traits::preRollRemainingHpDamage(state,rules.definitions(),random,actor,elapsed);
     lastAttackTarget=substituted;
 }
-void OriginalBattle::applyAttackImpact(unsigned actor){
+void BattleRuntime::applyAttackImpact(unsigned actor){
     if(lastAttackTarget>=state.units.size())return;
     auto& unit=state.units[actor];
     TargetPolicy policy;
@@ -645,14 +645,14 @@ void OriginalBattle::applyAttackImpact(unsigned actor){
                                      target,hasEligible,elapsed,actingSerial,derivedActions);
     }
 }
-void OriginalBattle::resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack,DamageSettlementDetail* detail){
+void BattleRuntime::resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack,DamageSettlementDetail* detail){
     auto modifiers=actionModifiers;
     auto& defender=state.units[hit.defender];
     modifiers.physicalDefensePercent=combat_traits::physicalDefenseBonus(state,rules.definitions(),random,hit.defender,elapsed);
     rules.damage(defender,defender.ally?&state.party[hit.defender]:nullptr,random.attack(),attack,0,modifiers);
     attack.damage=combat_traits::settleDamage(state,rules.definitions(),random,hit,elapsed,attack.damage,detail);
 }
-void OriginalBattle::applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount,
+void BattleRuntime::applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount,
                                             bool* weaknessOut,uint64_t* lostOut){
     if(!amount||state.units[defender].outOfFight())return;
     const auto& caster=state.units[attacker];
@@ -667,7 +667,7 @@ void OriginalBattle::applyElementalFollowUp(unsigned attacker,unsigned defender,
     change({defender,amount,CombatChange::DamageHp},RecoverySource::None,attacker,!view.hasDualPopupTrait(state,attacker));
     if(lostOut)*lostOut=before-state.units[defender].hp;
 }
-void OriginalBattle::resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength,
+void BattleRuntime::resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength,
                                                   uint64_t* bonusLostOut,bool* executedOut){
     auto& target=state.units[hit.defender];
     const auto& catalog=rules.definitions();
@@ -694,11 +694,11 @@ void OriginalBattle::resolveNormalAttackAftermath(const DamageContext& hit,uint6
     }
     if(bonusLostOut)*bonusLostOut=totalBonusLost;
 }
-uint64_t OriginalBattle::combatantDefense(unsigned combatant) const{
+uint64_t BattleRuntime::combatantDefense(unsigned combatant) const{
     const auto& unit=state.units[combatant];
     return unit.ally?rules.totalDefense(state.party[combatant]):rules.enemy(unit.enemyId).defense;
 }
-void OriginalBattle::applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost){
+void BattleRuntime::applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost){
     const auto& target=state.units[defender];
     const auto& source=state.units[attacker];
     if(!lost||target.outOfFight()||source.outOfFight()||target.ally==source.ally||
@@ -707,7 +707,7 @@ void OriginalBattle::applyDefenseReflection(unsigned attacker,unsigned defender,
         combatantDefense(defender),elapsed,actingSerial);
     if(reflected)change({attacker,reflected,CombatChange::DamageHp},RecoverySource::None,defender);
 }
-void OriginalBattle::applyAtbRewards(){
+void BattleRuntime::applyAtbRewards(){
     for(unsigned combatant=0;combatant<state.units.size();++combatant){
         const auto points=pendingAtbRewards[combatant];
         if(state.units[combatant].unavailable())continue;
@@ -715,7 +715,7 @@ void OriginalBattle::applyAtbRewards(){
     }
     pendingAtbRewards={};
 }
-void OriginalBattle::settleActionChainRecovery(unsigned actor){
+void BattleRuntime::settleActionChainRecovery(unsigned actor){
     if(!actionChain.active||actionChain.actor!=actor||actionChain.serial!=actingSerial)return;
     const bool hasPendingInChain=std::any_of(derivedActions.begin(),derivedActions.end(),[&](const DerivedAction& s){
         return s.actor==actor&&s.sourceSerial==actionChain.serial;
@@ -728,7 +728,7 @@ void OriginalBattle::settleActionChainRecovery(unsigned actor){
     if(rec.healHp)change({actor,rec.healHp,CombatChange::HealHp});
     if(rec.healMp)change({actor,rec.healMp,CombatChange::HealMp});
 }
-void OriginalBattle::finishAction(unsigned actor){
+void BattleRuntime::finishAction(unsigned actor){
     auto& unit=state.units[actor];
     if(performing){
         settleActionChainRecovery(actor);
@@ -767,7 +767,7 @@ void OriginalBattle::finishAction(unsigned actor){
     combat_traits::advanceTraitSeals(state,actor,actingSerial);
     ++actionsCompleted;active.reset();pendingSkill.reset();pendingItem.reset();
 }
-void OriginalBattle::checkOutcome(){
+void BattleRuntime::checkOutcome(){
     if(phase!=BattlePhase::Running)return;
     if(living(true).empty()) {
         beginOutcome(BattlePhase::Defeat);
@@ -775,7 +775,7 @@ void OriginalBattle::checkOutcome(){
     }
     if(living(false).empty()) { beginOutcome(BattlePhase::Victory); }
 }
-void OriginalBattle::recordSettlementEvent(BattleSettlementEvent event){
+void BattleRuntime::recordSettlementEvent(BattleSettlementEvent event){
     if(const auto* enemyTrait=std::get_if<EnemyTraitTriggerEvent>(&event)){
         if(const auto* def=rules.definitions().trait(enemyTrait->traitId);def&&!def->name.empty())
             view.showEnemyTraitNotice(def->name,22);
@@ -783,15 +783,15 @@ void OriginalBattle::recordSettlementEvent(BattleSettlementEvent event){
     if(settlementEventLog.size()==256)settlementEventLog.erase(settlementEventLog.begin());
     settlementEventLog.push_back(std::move(event));
 }
-void OriginalBattle::requestAudio(PlaybackRequest request){
+void BattleRuntime::requestAudio(PlaybackRequest request){
     if(audioRequests.size()==256)audioRequests.erase(audioRequests.begin());
     audioRequests.push_back(request);
 }
-void OriginalBattle::enterActionStage(BattleActionStage stage){
+void BattleRuntime::enterActionStage(BattleActionStage stage){
     currentActionStage=stage;
     actionFrames=0;
 }
-void OriginalBattle::startPresentation(unsigned actor){
+void BattleRuntime::startPresentation(unsigned actor){
     lastAttackTarget=8;
     actingSerial=performing&&performing->action.sourceSerial?performing->action.sourceSerial:++actionSerial;
     if(!performing)actionChain={true,actor,actingSerial,0};
@@ -803,13 +803,13 @@ void OriginalBattle::startPresentation(unsigned actor){
         enterActionStage(BattleActionStage::CastWindup);
     else enterActionStage(BattleActionStage::Wait);
 }
-void OriginalBattle::completePresentation(unsigned actor){
+void BattleRuntime::completePresentation(unsigned actor){
     if(phase==BattlePhase::Running)view.clearNotice();
     finishAction(actor);
     checkOutcome();
     enterActionStage(BattleActionStage::Idle);
 }
-void OriginalBattle::stepPresentation(unsigned actor){
+void BattleRuntime::stepPresentation(unsigned actor){
     const auto& unit=state.units[actor];
     if(unit.actionInterrupted()){
         // Cancel the derived actions that the interrupted action caused.
@@ -844,7 +844,7 @@ void OriginalBattle::stepPresentation(unsigned actor){
     case BattleActionStage::Idle:throw std::logic_error("An active battle action has no presentation");
     }
 }
-void OriginalBattle::startAttackMotion(unsigned actor){
+void BattleRuntime::startAttackMotion(unsigned actor){
     if(state.units[actor].ally){
         const bool isOpening=performing&&performing->action.origin==StrikeOrigin::Opening;
         view.beginAttackLeap(state,actor,isOpening,lastAttackTarget);
@@ -854,7 +854,7 @@ void OriginalBattle::startAttackMotion(unsigned actor){
     enterActionStage(state.units[actor].ally?BattleActionStage::Leap:BattleActionStage::EnemyStrike);
     stepAttackMotion(actor);
 }
-void OriginalBattle::stepAttackMotion(unsigned actor){
+void BattleRuntime::stepAttackMotion(unsigned actor){
     const auto motion=currentActionStage==BattleActionStage::Leap?BattleMotion::Leap:BattleMotion::EnemyStrike;
     if(playback().advanceMotion(motion,state,actor)!=BattleMotionProgress::Complete)return;
     if(motion==BattleMotion::Leap){
@@ -865,7 +865,7 @@ void OriginalBattle::stepAttackMotion(unsigned actor){
     applyAttackImpact(actor);
     enterActionStage(BattleActionStage::Effects);
 }
-void OriginalBattle::stepAttack(unsigned actor){
+void BattleRuntime::stepAttack(unsigned actor){
     switch(currentActionStage){
     case BattleActionStage::AttackWindup:
         if(++actionFrames==10){
@@ -935,7 +935,7 @@ void OriginalBattle::stepAttack(unsigned actor){
     default:throw std::logic_error("Invalid attack presentation stage");
     }
 }
-void OriginalBattle::stepCast(unsigned actor){
+void BattleRuntime::stepCast(unsigned actor){
     const auto& unit=state.units[actor];
     switch(currentActionStage){
     case BattleActionStage::CastWindup:
@@ -984,7 +984,7 @@ void OriginalBattle::stepCast(unsigned actor){
     default:throw std::logic_error("Invalid cast presentation stage");
     }
 }
-void OriginalBattle::stepActionRecovery(unsigned actor){
+void BattleRuntime::stepActionRecovery(unsigned actor){
     if(currentActionStage==BattleActionStage::Recoil){
         if(lastAttackTarget<8&&!reached(BattleCue::RecoilComplete,lastAttackTarget))return;
         if(state.units[actor].outOfFight()){
@@ -1026,7 +1026,7 @@ void OriginalBattle::stepActionRecovery(unsigned actor){
     view.pose(state,actor,"retreat");
     enterActionStage(BattleActionStage::Retreat);
 }
-bool OriginalBattle::hasQueuedFollowUp(unsigned actor) const{
+bool BattleRuntime::hasQueuedFollowUp(unsigned actor) const{
     if(derivedActions.empty())return false;
     const auto& strike=derivedActions.front();
     if(strike.actor!=actor||strike.tactic||strike.origin!=StrikeOrigin::FollowUp)return false;
@@ -1036,7 +1036,7 @@ bool OriginalBattle::hasQueuedFollowUp(unsigned actor) const{
         return strike.target&&policy.accepts(state,actor,*strike.target);
     return selectTarget(actor,policy,strike.target).has_value();
 }
-bool OriginalBattle::hasQueuedFollowUpCast(unsigned actor) const{
+bool BattleRuntime::hasQueuedFollowUpCast(unsigned actor) const{
     if(derivedActions.empty())return false;
     const auto& strike=derivedActions.front();
     if(strike.actor!=actor||!strike.tactic||strike.origin!=StrikeOrigin::FollowUp)return false;
@@ -1047,7 +1047,7 @@ bool OriginalBattle::hasQueuedFollowUpCast(unsigned actor) const{
         return selectTarget(actor,policy,strike.target).has_value();
     return !policy.candidates(state,actor).empty();
 }
-bool OriginalBattle::startDerivedAction(){
+bool BattleRuntime::startDerivedAction(){
     while(!derivedActions.empty()){
         const DerivedAction strike=derivedActions.front();
         derivedActions.erase(derivedActions.begin());
@@ -1088,7 +1088,7 @@ bool OriginalBattle::startDerivedAction(){
     }
     return false;
 }
-void OriginalBattle::step(InputActions pressed){
+void BattleRuntime::step(InputActions pressed){
     if(phase==BattlePhase::Inactive||phase==BattlePhase::Finished)return;
     try{
         ++elapsed;random.clockStep();

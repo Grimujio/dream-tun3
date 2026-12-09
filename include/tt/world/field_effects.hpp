@@ -36,14 +36,14 @@ public:
     uint8_t fadeRate() const { return fadeRateValue; }
     int paletteShift() const { return characterPaletteShift; }
     void setPaletteShift(int value) { characterPaletteShift = value; }
-    OriginalWave& wave() { return fieldWave; }
-    const OriginalWave& wave() const { return fieldWave; }
-    OriginalPalettePulse& palette() { return palettePulse; }
-    const OriginalPalettePulse& palette() const { return palettePulse; }
-    OriginalFalling& fallingEffect() { return falling; }
-    const OriginalFalling& fallingEffect() const { return falling; }
-    OriginalSceneSequence& sequence() { return sceneSequence; }
-    const OriginalSceneSequence& sequence() const { return sceneSequence; }
+    WaveEffect& wave() { return fieldWave; }
+    const WaveEffect& wave() const { return fieldWave; }
+    PalettePulse& palette() { return palettePulse; }
+    const PalettePulse& palette() const { return palettePulse; }
+    FallingEffect& fallingEffect() { return falling; }
+    const FallingEffect& fallingEffect() const { return falling; }
+    SceneSequence& sequence() { return sceneSequence; }
+    const SceneSequence& sequence() const { return sceneSequence; }
     SceneFlash& flashEffect() { return flash; }
     const SceneFlash& flashEffect() const { return flash; }
 
@@ -53,10 +53,10 @@ private:
     uint8_t fadeMaskValue = 15;
     uint8_t fadeRateValue = 1;
     int characterPaletteShift = 0;
-    OriginalWave fieldWave;
-    OriginalPalettePulse palettePulse;
-    OriginalFalling falling;
-    OriginalSceneSequence sceneSequence;
+    WaveEffect fieldWave;
+    PalettePulse palettePulse;
+    FallingEffect falling;
+    SceneSequence sceneSequence;
     SceneFlash flash;
 };
 } // namespace tt

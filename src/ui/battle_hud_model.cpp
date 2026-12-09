@@ -4,7 +4,7 @@
 #include "tt/ui/battle_interaction.hpp"
 
 namespace tt {
-BattleHudPresentation buildBattleHud(const OriginalBattle& runtime,const BattleMenuState& menu){
+BattleHudPresentation buildBattleHud(const BattleRuntime& runtime,const BattleMenuState& menu){
     BattleHudPresentation hud;
     const auto& state=runtime.state;
     const auto ready=runtime.readyAllies();

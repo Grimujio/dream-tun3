@@ -2,9 +2,9 @@
 #include "tt/render/battle_view.hpp"
 
 namespace tt {
-class OriginalBattleView::EffectInstance {
+class BattleView::EffectInstance {
 public:
-    explicit EffectInstance(OriginalBattleView& owner);
+    explicit EffectInstance(BattleView& owner);
     void startEffect(const CombatSetup& setup,const Json& effect,unsigned skill,
                      const std::vector<unsigned>& selected,bool item,unsigned caster,bool summonPrepared=false);
     void startSummon(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& selected,unsigned caster);
@@ -23,7 +23,7 @@ public:
     void cancel() noexcept;
 
 private:
-    friend class OriginalBattleView;
+    friend class BattleView;
     enum class Family {
         AlternatingVolley, CenteredSigils, ChargedGroup, ChargedProjectile, DrainStreams, DriftingImpact, EscapeSmoke,
         FallingImpacts, FallingSparks, FrostPulse, GroupHealing, HealingMotes, HeroDive, HeroFlare,
@@ -34,7 +34,7 @@ private:
     };
     static Family effectFamily(const Json& effect);
     using Update=void (EffectInstance::*)(const CombatSetup&,uint8_t);
-    OriginalBattleView& view;
+    BattleView& view;
     const Json* definition=nullptr;
     Family family=Family::CureSparkles;
     Update update=nullptr;
@@ -67,8 +67,8 @@ private:
         bool stopped=false,active=false,recolor=false,blink=false,hidden=false;
         int x=0,y=0,depth=0,originX=0,originY=0;
         uint16_t angle=0;
-        OriginalEffectLine line;
-        OriginalEffectPath path;
+        EffectLine line;
+        EffectPath path;
     };
     std::array<Particle,43> particles{};
     unsigned effectSkill=0,effectTicks=0,effectCaster=8,effectCasterId=0;
@@ -106,10 +106,10 @@ private:
         SerpentEffectRestore, SerpentRise, SerpentBrighten, SerpentRestore
     };
     SkillStage skillStage=SkillStage::Particles;
-    OriginalTargetShake targetShake;
-    OriginalLineScroll foregroundScroll,backgroundScroll;
-    OriginalWindowFlash windowFlash;
-    OriginalLineReveal lineReveal;
+    TargetShake targetShake;
+    LineScroll foregroundScroll,backgroundScroll;
+    WindowFlash windowFlash;
+    LineReveal lineReveal;
     std::array<int,144> foregroundWipe{};
     ForegroundLayer fg;
     bool backgroundRepeat=false,fadeToSaved=false,rowShearActive=false;
@@ -117,11 +117,11 @@ private:
     std::array<int,16> backgroundColumns{};
     bool columnScrollActive=false;
     bool skyTrailsClosing=false;
-    OriginalPaletteFade paletteFade;
-    OriginalPaletteFlash paletteFlash;
-    OriginalPaletteBurst paletteBurst;
-    OriginalPaletteCycle paletteCycle;
-    OriginalPaletteAlternation palettePulse;
+    PaletteFade paletteFade;
+    PaletteFlash paletteFlash;
+    PaletteBurst paletteBurst;
+    PaletteCycle paletteCycle;
+    PaletteAlternation palettePulse;
     Palette effectBasePalette{}, effectScenePalette{};
     std::array<uint32_t, 16> effectRestoreColors{};
     enum class SummonStage {Inactive,Loading,Loaded,Descending,LandAnimation,Motes,Brighten,Rise,Exit,PrepareSkill,LoadSkill,PrepareForm,LoadForm,FinishPrepare,Ready};

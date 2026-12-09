@@ -5,12 +5,12 @@
 namespace tt {
 class ResourceBundle;
 // Editable, offline-extracted FM register score; no ROM/CPU at runtime.
-class OriginalAudio {
+class AudioEngine {
 public:
-    explicit OriginalAudio(const ResourceBundle& resources);
-    ~OriginalAudio();
-    OriginalAudio(const OriginalAudio&)=delete;
-    OriginalAudio& operator=(const OriginalAudio&)=delete;
+    explicit AudioEngine(const ResourceBundle& resources);
+    ~AudioEngine();
+    AudioEngine(const AudioEngine&)=delete;
+    AudioEngine& operator=(const AudioEngine&)=delete;
     void play(MusicId music);
     void stop();
     void play(SoundId sound);

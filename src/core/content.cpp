@@ -11,7 +11,7 @@
 
 namespace tt {
 namespace {
-void applyPlaythroughOverrides(OriginalCombatCatalog& catalog, const Json& document, unsigned playthrough) {
+void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, unsigned playthrough) {
     if(!document.is_object() || document.at("schema") != 2 || !document.contains("enemies") ||
        !document.at("enemies").is_array())
         throw std::runtime_error("Invalid compiled playthrough enemy table");
@@ -78,18 +78,18 @@ std::shared_ptr<const StoryCatalog> Content::storyCatalog() const {
     return storyCache;
 }
 uint16_t Content::mapRegion(uint16_t map) const { return storyCatalog()->mapRegion(map); }
-std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog() const {
-    std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const OriginalCombatCatalog>(*this); });
+std::shared_ptr<const CombatCatalog> Content::combatCatalog() const {
+    std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const CombatCatalog>(*this); });
     return combatCache;
 }
-std::shared_ptr<const OriginalCombatCatalog> Content::combatCatalog(unsigned playthrough) const {
+std::shared_ptr<const CombatCatalog> Content::combatCatalog(unsigned playthrough) const {
     if(playthrough < 1 || playthrough > 5) throw std::invalid_argument("Playthrough outside 1..5");
     if(playthrough == 1) return combatCatalog();
     std::call_once(*playthroughOnce, [&] {
         const auto base = combatCatalog();
         const auto document = ResourceBundle(*this).json("ngplus.json");
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
-            auto catalog = std::make_shared<OriginalCombatCatalog>(*base);
+            auto catalog = std::make_shared<CombatCatalog>(*base);
             catalog->playthrough = cycle;
             applyPlaythroughOverrides(*catalog, document, cycle);
             playthroughCaches[cycle - 2] = catalog;
@@ -102,9 +102,9 @@ std::shared_ptr<const BuildingCatalog> Content::buildingCatalog() const {
     return buildingCache;
 }
 
-std::shared_ptr<const OriginalCharacterResources> Content::characterResources() const {
+std::shared_ptr<const CharacterResources> Content::characterResources() const {
     std::lock_guard<std::mutex> lock(*catalogMutex);
-    if(!characterCache) characterCache = std::make_shared<OriginalCharacterResources>(*this);
+    if(!characterCache) characterCache = std::make_shared<CharacterResources>(*this);
     return characterCache;
 }
 }

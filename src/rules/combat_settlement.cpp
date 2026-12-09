@@ -7,7 +7,7 @@ namespace tt {
 namespace {
 using namespace combat_arithmetic;
 constexpr unsigned recoveryLimit=33;
-void chargeRecovery(CharacterCombatData& character,uint64_t damage,const OriginalCombatCatalog& rules){
+void chargeRecovery(CharacterCombatData& character,uint64_t damage,const CombatCatalog& rules){
     if(character.recoveryMeter>=recoveryLimit)return;
     const auto& thresholds=rules.recoveryLevels;
     const auto band=std::find_if(thresholds.begin(),thresholds.end(),[&](unsigned limit){
@@ -23,7 +23,7 @@ void chargeRecovery(CharacterCombatData& character,uint64_t damage,const Origina
     character.recoveryCarry=uint8_t(fractional%divisor);
 }
 }
-bool OriginalCombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind) const {
+bool CombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind) const {
     if(unit.ally&&!character)throw std::runtime_error("Missing character for battle settlement");
     if(!amount||unit.outOfFight())return false;
     switch(kind){

@@ -65,7 +65,7 @@ struct SceneActorSnapshot {
 // owns membership and statistics; it does not contain another copy of geometry.
 class SceneActors {
 public:
-    explicit SceneActors(const OriginalCharacterCatalog& catalog);
+    explicit SceneActors(const CharacterCatalog& catalog);
     const SceneActorSnapshot& snapshot() const {return state;}
     uint64_t generation() const {return revision;}
     bool contains(const std::string& name) const;
@@ -83,7 +83,7 @@ public:
     Json encode() const;
     void decode(const Json& document);
 private:
-    std::shared_ptr<const OriginalCharacterCatalog> catalog;
+    std::shared_ptr<const CharacterCatalog> catalog;
     SceneActorSnapshot state;
     uint64_t revision=0;
     void validateActor(const SceneActor& actor) const;

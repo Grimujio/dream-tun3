@@ -5,19 +5,19 @@
 #include <stdexcept>
 
 namespace tt {
-PartyRoster::PartyRoster(const OriginalCombatRules& source, size_t formationCapacity)
-    : rules(std::make_shared<const OriginalCombatRules>(source)),
+PartyRoster::PartyRoster(const CombatRules& source, size_t formationCapacity)
+    : rules(std::make_shared<const CombatRules>(source)),
       capacity(formationCapacity ? formationCapacity : source.characterCatalog().entries().size()) {
     if(!capacity || capacity > 255) throw std::runtime_error("Invalid party formation capacity");
     state.formation.assign(capacity, 0);
 }
 
-const OriginalCharacter& PartyRoster::character(CharacterId id) const {
+const Character& PartyRoster::character(CharacterId id) const {
     const auto found=state.records.find(id);
     if(found==state.records.end())throw std::runtime_error("Missing character record");
     return found->second;
 }
-OriginalCharacter PartyRoster::characterAtLevel(CharacterId id,uint64_t level) const {
+Character PartyRoster::characterAtLevel(CharacterId id,uint64_t level) const {
     rules->characterCatalog().at(id);
     return rules->createCharacter(id,level);
 }
@@ -57,12 +57,12 @@ RecruitmentResult PartyRoster::recruit(CharacterId id){
     return RecruitmentResult::Joined;
 }
 
-void PartyRoster::replaceRecord(CharacterId id,const OriginalCharacter& record){
+void PartyRoster::replaceRecord(CharacterId id,const Character& record){
     character(id);
     validateRecord(id,record);
     state.records.at(id)=record;
 }
-bool PartyRoster::changeEquipment(OriginalInventory& inventory, CharacterId id, EquipmentSlot slot,
+bool PartyRoster::changeEquipment(Inventory& inventory, CharacterId id, EquipmentSlot slot,
                                   std::optional<InventoryEntryReference> replacement) {
     if(!inParty(id))return false;
     auto character=this->character(id);
@@ -143,7 +143,7 @@ void PartyRoster::assemble(PartyFormation members, const std::vector<CharacterId
     restore(std::move(candidate));
 }
 
-void PartyRoster::validateRecord(CharacterId id,const OriginalCharacter& record) const {
+void PartyRoster::validateRecord(CharacterId id,const Character& record) const {
     rules->characterCatalog().at(id);
     if(record.id!=id || !record.level || !record.maxHp || record.hp>record.maxHp
        || record.mp>record.maxMp || record.bonusHp>record.maxHp || record.bonusMp>record.maxMp || record.recoveryMeter>33

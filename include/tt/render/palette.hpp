@@ -24,7 +24,7 @@ inline uint32_t approachColor(uint32_t current, uint32_t goal) {
 }
 
 // A bounded palette transition, independent of source addresses and game state.
-class OriginalPaletteFade {
+class PaletteFade {
 public:
     void begin(unsigned first, const std::vector<uint32_t>& colors, uint8_t interval, uint8_t cycles) {
         if(colors.empty() || first > 64 || colors.size() > 64 - first)
@@ -55,7 +55,7 @@ private:
     bool running = false;
 };
 
-class OriginalPaletteFlash {
+class PaletteFlash {
 public:
     void begin(const std::vector<uint32_t>& colors, bool repeat = false) {
         if(colors.size() != 14) throw std::runtime_error("Effect flash requires fourteen colors");
@@ -92,7 +92,7 @@ private:
 
 // Repeated fades share the same transition clock as their owning effect.
 // A stop request first forces a restore, then waits for it to finish.
-class OriginalPaletteAlternation {
+class PaletteAlternation {
 public:
     void begin(unsigned first, const std::vector<uint32_t>& colors, uint8_t interval, uint8_t cycles, uint8_t pause) {
         if(colors.empty() || first > 64 || colors.size() > 64 - first)
@@ -106,7 +106,7 @@ public:
         running = true;
         initialized = lit = stopping = forced = false;
     }
-    void step(Palette& palette, OriginalPaletteFade& fade) {
+    void step(Palette& palette, PaletteFade& fade) {
         if(!running) return;
         if(!initialized) {
             saved.assign(palette.begin() + offset, palette.begin() + offset + bright.size());
@@ -146,7 +146,7 @@ private:
 };
 
 // One flash followed by restoration; overlapping impact requests share the flash.
-class OriginalPaletteBurst {
+class PaletteBurst {
 public:
     void begin(unsigned first, const std::vector<uint32_t>& colors, uint8_t interval, uint8_t cycles) {
         if(stage) return;
@@ -158,7 +158,7 @@ public:
         rounds = cycles;
         stage = 1;
     }
-    void step(Palette& palette, OriginalPaletteFade& fade) {
+    void step(Palette& palette, PaletteFade& fade) {
         if(stage == 1) {
             saved.assign(palette.begin() + offset, palette.begin() + offset + bright.size());
             fade.begin(offset, bright, delay, rounds);
@@ -178,7 +178,7 @@ private:
     uint8_t delay = 0, rounds = 0;
 };
 
-class OriginalPaletteCycle {
+class PaletteCycle {
 public:
     void begin(unsigned first, unsigned colors, uint8_t interval, bool backwards = false) {
         if(!colors || first > 64 || colors > 64 - first) throw std::runtime_error("Palette cycle outside palette");

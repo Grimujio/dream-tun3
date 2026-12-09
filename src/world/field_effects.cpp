@@ -9,10 +9,10 @@ void FieldEffects::reset() {
     fadeMaskValue = 15;
     fadeRateValue = 1;
     characterPaletteShift = 0;
-    fieldWave = OriginalWave{};
-    palettePulse = OriginalPalettePulse{};
-    falling = OriginalFalling{};
-    sceneSequence = OriginalSceneSequence{};
+    fieldWave = WaveEffect{};
+    palettePulse = PalettePulse{};
+    falling = FallingEffect{};
+    sceneSequence = SceneSequence{};
     flash.reset();
 }
 

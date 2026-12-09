@@ -20,7 +20,7 @@ template<class Operation> void rejects(Operation operation){
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current compiled resources");
     tt::Content content(tt::fs::u8path(argv[1]));
-    tt::OriginalCombatRules rules(content.combatCatalog());
+    tt::CombatRules rules(content.combatCatalog());
     tt::WorldView view(content);
     tt::Scene scene=tt::test::worldScene(tt::Json::object(),content.root);
     tt::WorldViewOptions options;options.palette=tt::WorldView::palette(scene);
@@ -109,7 +109,7 @@ int main(int argc,char** argv){try{
 
     // The staff card keeps a palette place per pixel: the highlight cycle works on the live palette
     // rows 33..47 and must change the card on screen.
-    tt::OriginalCredits credits(content);credits.begin();
+    tt::Credits credits(content);credits.begin();
     for(unsigned frame=0;frame<400&&credits.card!=0;++frame)credits.step(uint16_t(frame));
     check(credits.card==0,"Credits did not reach the first staff card");
     const auto staff=credits.render();

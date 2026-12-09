@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 namespace tt {
-unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
+unsigned CombatRules::spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
                                            const CharacterCombatData*) const {
     // Only enemies carry an element; party members have none, whoever casts.
     (void)caster;
@@ -12,7 +12,7 @@ unsigned OriginalCombatRules::spellAffinity(unsigned element,const CombatUnit& c
     return catalog->elementalDefense.at(element-1).at(target.type-1);
 }
 
-uint64_t OriginalCombatRules::elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,
+uint64_t CombatRules::elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,
                                               const CharacterCombatData* defender,uint64_t amount) const {
     bool half=false;
     if(!caster.ally){
@@ -26,7 +26,7 @@ uint64_t OriginalCombatRules::elementalDamage(unsigned element,const CombatUnit&
     return caster.ally?amount:equipmentDamage(*defender,target.hp,amount,true,element,half);
 }
 
-SpellAmounts OriginalCombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
+SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
     const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,unsigned powerPercent,
     std::optional<uint64_t> itemPower) const {

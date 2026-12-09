@@ -13,8 +13,8 @@
 
 namespace tt {
 class WorldSession;
-class OriginalBattle;
-class OriginalInventory;
+class BattleRuntime;
+class Inventory;
 struct BattleMenuState;
 class InterfaceView {
 public:

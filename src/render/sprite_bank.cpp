@@ -4,7 +4,7 @@
 #include <algorithm>
 
 namespace tt {
-SpriteBank::SpriteBank(const OriginalCharacterResources& resources,const std::string& descriptor)
+SpriteBank::SpriteBank(const CharacterResources& resources,const std::string& descriptor)
     :definition(resources.json(descriptor)){
     if(definition->at("schema")!=1||definition->at("format")!="rgba8"||!definition->at("frames").is_object()||definition->at("frames").empty())
         throw std::runtime_error("Invalid RGBA sprite descriptor");

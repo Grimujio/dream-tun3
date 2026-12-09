@@ -12,11 +12,11 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = (*hud.palette)[i];
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
     const auto& ui=hud.menu;
-    const auto includesPanel=[&](OriginalBattlePanel panel){
+    const auto includesPanel=[&](BattlePanel panel){
         return ui.panel==panel||(ui.busy()&&(ui.from==panel||ui.to==panel));
     };
-    const bool commands=includesPanel(OriginalBattlePanel::Command);
-    const bool listing=includesPanel(OriginalBattlePanel::List);
+    const bool commands=includesPanel(BattlePanel::Command);
+    const bool listing=includesPanel(BattlePanel::List);
     auto enemy = a.enemyWindow;
     auto command = a.commandWindow;
     auto right = a.partyWindow;
@@ -148,16 +148,16 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
                 }
         }
     }
-    auto panel = [&](OriginalBattlePanel kind, bool plain) -> const std::array<TileCell, 1024>& {
-        return kind == OriginalBattlePanel::Enemy     ? enemyPlane
-               : kind == OriginalBattlePanel::Command ? commandPlane
+    auto panel = [&](BattlePanel kind, bool plain) -> const std::array<TileCell, 1024>& {
+        return kind == BattlePanel::Enemy     ? enemyPlane
+               : kind == BattlePanel::Command ? commandPlane
                : plain                                ? listPlain
                                                       : listPlane;
     };
-    if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
+    if(ui.stage==BattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
     else v.front=panel(ui.panel,false);
     for(unsigned y=144;y<216;++y)for(unsigned x=0;x<256;++x){unsigned p=v.pixel(v.front[(y/8)*32+x/8],x&7,y&7);out[y*320+x+32]=v.palette[p];}
-    if(!ui.busy()&&ui.panel==OriginalBattlePanel::Enemy&&!enemyBarRows.empty()){
+    if(!ui.busy()&&ui.panel==BattlePanel::Enemy&&!enemyBarRows.empty()){
         static constexpr uint8_t miniFont3[13][5]={
             {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},{5,5,7,1,1},
             {7,4,7,1,7},{7,4,7,5,7},{7,1,2,2,2},{7,5,7,5,7},{7,5,7,1,7},
@@ -256,16 +256,16 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     auto cursor=[&](unsigned tile,int x,int y,bool flip=false){v.sprite(out,*hud.atlas,tile*32,x,y,16,16,0,true,flip);};
     // Target selection retains a static copy of the command/list cursor
     // (10402A/1042BC/1046B8), while the active cursor has its own clock.
-    const bool commandCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&hud.stage!=BattleMenuStage::Ready)||
-        (ui.busy()&&ui.to==OriginalBattlePanel::List&&!ui.completing())||
-        (ui.completing()&&ui.to==OriginalBattlePanel::Command&&ui.from!=OriginalBattlePanel::List)||
-        ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
-    const bool listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&hud.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
+    const bool commandCursor=(!ui.busy()&&ui.panel==BattlePanel::Command&&hud.stage!=BattleMenuStage::Ready)||
+        (ui.busy()&&ui.to==BattlePanel::List&&!ui.completing())||
+        (ui.completing()&&ui.to==BattlePanel::Command&&ui.from!=BattlePanel::List)||
+        ui.stage==BattleMenuPresentation::Stage::CommandInitialize;
+    const bool listCursor=(!ui.busy()&&ui.panel==BattlePanel::List&&hud.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==BattlePanel::List);
     const bool pendingTarget=hud.stage==BattleMenuStage::Target&&!hud.targetMenuInitialized;
     if(commandCursor) {
         unsigned index = battleCommandGridIndex(hud.command);
         const bool animate =
-            hud.stage == BattleMenuStage::Command || pendingTarget || (ui.busy() && ui.to == OriginalBattlePanel::List);
+            hud.stage == BattleMenuStage::Command || pendingTarget || (ui.busy() && ui.to == BattlePanel::List);
         cursor(0x7c8, a.commandXy[index * 2],
                a.commandXy[index * 2 + 1] - (animate && hud.menuCursorAlternate ? 2 : 0));
     }

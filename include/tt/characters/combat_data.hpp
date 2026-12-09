@@ -25,7 +25,7 @@ struct CharacterCombatData {
     std::array<uint8_t,30> tactics{};
     uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;
 };
-struct OriginalCharacter : CharacterCombatData {uint64_t hp=0,mp=0;};
+struct Character : CharacterCombatData {uint64_t hp=0,mp=0;};
 struct CharacterLevelGrowth {
     CharacterCombatData character;
     std::optional<unsigned> learnedSkill;

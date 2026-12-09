@@ -130,7 +130,7 @@ struct CharacterInterface {
 
 struct InterfaceAssets {
     explicit InterfaceAssets(const Content& content);
-    std::shared_ptr<const OriginalCharacterResources> characterResources;
+    std::shared_ptr<const CharacterResources> characterResources;
     BattleInterfaceLayout battle;
     MenuInterfaceLayout menu;
     ShopInterfaceLayout shop;

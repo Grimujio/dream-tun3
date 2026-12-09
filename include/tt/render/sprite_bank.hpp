@@ -21,7 +21,7 @@ struct SpriteFrame {
 // The only runtime character image format. Source tiles/palettes never enter this decoder.
 class SpriteBank {
 public:
-    SpriteBank(const OriginalCharacterResources& resources,const std::string& descriptor);
+    SpriteBank(const CharacterResources& resources,const std::string& descriptor);
     // The descriptor document, for initialization-time metadata such as clips and hit animations.
     const Json& document()const{return *definition;}
     const SpriteFrame& frame(const std::string& key)const{return parsedFrames.at(key);}

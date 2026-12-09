@@ -2,12 +2,12 @@
 #include <algorithm>
 
 namespace tt {
-void OriginalBattleView::beginOpening(){
+void BattleView::beginOpening(){
     partyBrightness=-7;
     openingPalette=palette;palette={};openingLines={};openingTicks=0;openingActive=true;
     for(unsigned i=0;i<36;++i)openingDelays[i]=uint8_t(i+1);
 }
-bool OriginalBattleView::stepOpening(){
+bool BattleView::stepOpening(){
     if(!openingActive)return false;
     if(openingTicks<16){
         if(!(openingTicks & 1))

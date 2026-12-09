@@ -5,7 +5,7 @@
 #include <optional>
 #include <set>
 namespace tt {
-struct OriginalSceneSequence {
+struct SceneSequence {
     bool enabled=false;
     void configure(bool active,unsigned start);
     void step();
@@ -16,7 +16,7 @@ private:
     uint8_t phase=0;
     bool pendingFirstUpdate=false;
 };
-struct OriginalFalling {
+struct FallingEffect {
     bool active=false;
     std::array<uint8_t,25> counts{};
     uint32_t displayMask=0;
@@ -28,10 +28,10 @@ struct OriginalFalling {
 };
 // Fixed scenery sprites: doors, bridges, switches and authored scene markers. Each map tile bank
 // supplies the frames its maps can show; a frame a bank does not hold cannot be drawn there.
-class OriginalDecorations {
+class Decorations {
 public:
     Json definitions;
-    explicit OriginalDecorations(const Content& content);
+    explicit Decorations(const Content& content);
     std::vector<std::array<int,3>> commands(unsigned map,uint16_t cameraX,uint16_t cameraY,const std::set<std::string>& visible) const;
     const Json& object(const std::string& name) const;
     std::vector<std::array<int,3>> screenCommands(uint16_t frame,bool enabled) const;

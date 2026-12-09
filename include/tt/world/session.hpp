@@ -87,7 +87,7 @@ public:
     bool npcOccupiesCell(int x, int y) const;
     const WorldDialogue& message() const { return dialogue; }
     bool talking() const { return flow == Flow::Dialogue; }
-    const OriginalBattle& battle() const { return combat.runtime(); }
+    const BattleRuntime& battle() const { return combat.runtime(); }
     const WorldInteraction& interaction() const { return interactions.current(); }
     const FieldInteraction& fieldInteraction() const { return interactions; }
     const BattleMenuState& battleMenu() const { return battleInput.state(); }
@@ -106,7 +106,7 @@ public:
     // Battle domain: publish a prepared battle setup and hand the field flow
     // over to it.
     void beginPreparedBattle(const BattlePrepared& prepared);
-    const OriginalCharacter* formalCharacter(size_t seat) const;
+    const Character* formalCharacter(size_t seat) const;
     unsigned characterSprite(CharacterId id) const;
     CharacterId rewardRecipient(size_t seat, bool fromBackup) const;
     std::vector<InventoryEntryView> bagEntries() const { return inventory.entries(); }
@@ -157,7 +157,7 @@ private:
     const Economy& economy;
     const StoryCatalog& story;
     ResourceBundle resources;
-    OriginalCombatRules rules;
+    CombatRules rules;
     PartyRoster roster;
     SceneActors instances;
     SceneMotion motion;
@@ -176,16 +176,16 @@ private:
     // instances leave the stage and party roles name staged actors only.
     bool castStandsForParty = false;
     BattleSession combat;
-    OriginalInventory inventory;
+    Inventory inventory;
     LootProgress lootProgress;
-    OriginalField field;
-    OriginalDecorations decorations;
+    FieldEncounters field;
+    Decorations decorations;
     BuildingSystem buildings;
     bool awaitingBuildingTransition = false;
     FieldEffects effects;
     StoryRuntime storyRuntime;
-    OriginalNarration narration;
-    OriginalCredits credits;
+    Narration narration;
+    Credits credits;
     WorldView view;
     FieldInteraction interactions;
     BattleInteraction battleInput;

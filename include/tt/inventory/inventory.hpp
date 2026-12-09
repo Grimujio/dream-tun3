@@ -103,11 +103,11 @@ struct KeyItemView {
     unsigned position=0,id=0;
     bool empty() const {return id==0;}
 };
-class OriginalInventory {
+class Inventory {
 public:
     const std::map<unsigned,ItemDefinition>& items() const;
     const ItemDefinition* itemDefinition(unsigned item) const;
-    explicit OriginalInventory(const Content& content);
+    explicit Inventory(const Content& content);
     bool add(unsigned item);
     bool addKey(unsigned key);
     void reset();
@@ -135,13 +135,13 @@ public:
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;
     std::vector<KeyItemView> keyItems() const;
     bool collectWorldTreasure(unsigned map,unsigned cell);
-    std::vector<std::optional<InventoryEntryView>> equipmentChoices(const OriginalCharacter& character,
+    std::vector<std::optional<InventoryEntryView>> equipmentChoices(const Character& character,
                                                                     EquipmentSlot slot) const;
-    bool changeEquipment(OriginalCharacter& character, EquipmentSlot slot,
+    bool changeEquipment(Character& character, EquipmentSlot slot,
                          std::optional<InventoryEntryReference> replacement);
-    bool use(unsigned slot,const std::vector<OriginalCharacter*>& targets);
-    bool use(unsigned bagSlot,OriginalCharacter& character);
-    bool useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets);
+    bool use(unsigned slot,const std::vector<Character*>& targets);
+    bool use(unsigned bagSlot,Character& character);
+    bool useTactic(Character& caster,unsigned skill,const std::vector<Character*>& targets);
     Json snapshot() const;
     void restore(const Json& json);
 private:
@@ -149,8 +149,8 @@ private:
     friend class VictoryLootPlan;
     friend class WorldSession;
     friend class PartyRoster;
-    bool canUnequip(const OriginalCharacter& character, EquipmentSlot slot) const;
-    void commitCandidate(const OriginalInventory& candidate) noexcept;
+    bool canUnequip(const Character& character, EquipmentSlot slot) const;
+    void commitCandidate(const Inventory& candidate) noexcept;
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};

@@ -7,9 +7,9 @@
 namespace tt {
 // The staff credits and the ending card. Their images keep a palette place per pixel, so the
 // highlight and fade cycles of the 64-color credits palette reach every pixel.
-class OriginalCredits {
+class Credits {
 public:
-    explicit OriginalCredits(const Content& content);
+    explicit Credits(const Content& content);
     bool active=false,terminal=false;
     unsigned phase=0;
     int card=-1;

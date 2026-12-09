@@ -11,12 +11,12 @@ void WorldSession::beginNarration(unsigned id) {
     flow = Flow::Narration;
     storyRuntime.ready = false;
 }
-void OriginalNarration::reset(){*this=OriginalNarration{};glyphs.fill(-1);}
-void OriginalNarration::begin(const Json& profile){
+void Narration::reset(){*this=Narration{};glyphs.fill(-1);}
+void Narration::begin(const Json& profile){
     reset();program=profile.at("program");if(!program.is_array()||program.size()>512)throw std::runtime_error("Invalid narration program");
     fadeRate=1;active=true;phase=1;
 }
-void OriginalNarration::step(){
+void Narration::step(){
     if(!active)return;
     ++tick;
     if(phase==1||phase==4){
@@ -42,7 +42,7 @@ void OriginalNarration::step(){
     }
     throw std::runtime_error("Narration program has no terminator");
 }
-std::vector<uint32_t> OriginalNarration::render(const Content& content) const {
+std::vector<uint32_t> Narration::render(const Content& content) const {
     std::vector<uint32_t> pixels(320*224,0);unsigned level=(brightness<<5)|(brightness<<2)|(brightness>>1);uint32_t color=level*0x010101;
     for(unsigned i=0;i<glyphs.size();++i){if(glyphs[i]<0)continue;unsigned glyph=unsigned(glyphs[i]);
         const auto& rows=content.dialogueGlyph(glyph);
@@ -50,7 +50,7 @@ std::vector<uint32_t> OriginalNarration::render(const Content& content) const {
     }
     return pixels;
 }
-Json OriginalNarration::snapshot() const {
+Json Narration::snapshot() const {
     if(!active)return {{"active",false}};
     return {{"active",true},{"phase",phase},{"brightness",brightness},{"cells",cells},{"visible",visible},{"glyphs",glyphs}};
 }

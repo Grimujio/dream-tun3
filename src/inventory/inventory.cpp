@@ -32,13 +32,13 @@ Reward decodeReward(const Json& value){
 }
 
 struct InventoryCatalog {
-    static constexpr unsigned collectionFlags=OriginalInventory::collectionGroups*32;
+    static constexpr unsigned collectionFlags=Inventory::collectionGroups*32;
     struct Treasure {
         unsigned cell,x,y,flag;
         Reward reward;
     };
     explicit InventoryCatalog(const Content& content);
-    std::shared_ptr<const OriginalCombatCatalog> combat;
+    std::shared_ptr<const CombatCatalog> combat;
     std::map<unsigned,ItemDefinition> items;
     std::map<unsigned,FieldTacticEffect> fieldTactics;
     std::set<unsigned> learnableTactics;
@@ -49,9 +49,9 @@ std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
     std::call_once(*inventoryOnce,[&]{inventoryCache=std::make_shared<const InventoryCatalog>(*this);});
     return inventoryCache;
 }
-OriginalInventory::OriginalInventory(const Content& content):catalog(content.inventoryCatalog()){}
-const std::map<unsigned,ItemDefinition>& OriginalInventory::items() const {return catalog->items;}
-const ItemDefinition* OriginalInventory::itemDefinition(unsigned item) const {
+Inventory::Inventory(const Content& content):catalog(content.inventoryCatalog()){}
+const std::map<unsigned,ItemDefinition>& Inventory::items() const {return catalog->items;}
+const ItemDefinition* Inventory::itemDefinition(unsigned item) const {
     const auto found=items().find(item);
     return found==items().end()?nullptr:&found->second;
 }
@@ -132,27 +132,27 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             unsigned(json_checks::bounded(object.at("flag"),InventoryCatalog::collectionFlags-1)),decodeReward(object.at("reward"))});
     }
 }
-unsigned OriginalInventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
-std::vector<InventoryEntryView> OriginalInventory::entries() const {
+unsigned Inventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
+std::vector<InventoryEntryView> Inventory::entries() const {
     std::vector<InventoryEntryView> result;
     result.reserve(bag.size());
     for(unsigned slot=0;slot<bag.size();++slot)result.push_back({slot,bag[slot].id,bag[slot].quantity});
     return result;
 }
-InventoryEntryView OriginalInventory::entryAt(unsigned slot) const {
+InventoryEntryView Inventory::entryAt(unsigned slot) const {
     const auto& stack=bag.at(slot);
     return {slot,stack.id,stack.quantity};
 }
-std::optional<InventoryEntryView> OriginalInventory::entry(InventoryEntryReference reference) const {
+std::optional<InventoryEntryView> Inventory::entry(InventoryEntryReference reference) const {
     if(reference.generation!=bagGeneration||reference.slot>=bag.size())return std::nullopt;
     const auto& stack=bag.at(reference.slot);
     return InventoryEntryView{reference.slot,stack.id,stack.quantity};
 }
-InventoryEntryReference OriginalInventory::referenceAt(unsigned slot) const {
+InventoryEntryReference Inventory::referenceAt(unsigned slot) const {
     bag.at(slot);
     return {slot,bagGeneration};
 }
-bool OriginalInventory::exchange(InventoryEntryReference first,InventoryEntryReference second){
+bool Inventory::exchange(InventoryEntryReference first,InventoryEntryReference second){
     if(!reservations.empty())return false;
     const auto left=entry(first),right=entry(second);
     if(!left||!right)return false;
@@ -162,37 +162,37 @@ bool OriginalInventory::exchange(InventoryEntryReference first,InventoryEntryRef
     commitCandidate(candidate);
     return true;
 }
-void OriginalInventory::commitCandidate(const OriginalInventory& candidate) noexcept{
+void Inventory::commitCandidate(const Inventory& candidate) noexcept{
     bag=candidate.bag;
     bagGeneration=candidate.bagGeneration;
 }
-bool OriginalInventory::add(unsigned item){
+bool Inventory::add(unsigned item){
     if(!reservations.empty())return false;
     if(!items().count(item))throw std::runtime_error("Inventory item outside definition directory");
     for(auto& stack:bag)if(stack.id==item&&stack.quantity<99){++stack.quantity;++bagGeneration;return true;}
     for(auto& stack:bag)if(!stack.id){stack={uint16_t(item),1};++bagGeneration;return true;}
     return false;
 }
-bool OriginalInventory::consume(unsigned slot){if(!reservations.empty())return false;auto& stack=bag.at(slot);if(!stack.id||!stack.quantity)return false;if(!--stack.quantity)stack.id=0;++bagGeneration;return true;}
-void OriginalInventory::discard(unsigned slot){if(!reservations.empty())throw std::runtime_error("Inventory has reserved items");bag.at(slot)={};++bagGeneration;}
-bool OriginalInventory::sort(){
+bool Inventory::consume(unsigned slot){if(!reservations.empty())return false;auto& stack=bag.at(slot);if(!stack.id||!stack.quantity)return false;if(!--stack.quantity)stack.id=0;++bagGeneration;return true;}
+void Inventory::discard(unsigned slot){if(!reservations.empty())throw std::runtime_error("Inventory has reserved items");bag.at(slot)={};++bagGeneration;}
+bool Inventory::sort(){
     if(!reservations.empty())return false;
     std::vector<unsigned> totals(items().rbegin()->first+1,0);for(const auto& stack:bag)totals.at(stack.id)+=stack.quantity;
     std::array<ItemStack,254> sorted{};unsigned slot=0;
     for(unsigned item=1;item<totals.size();++item)while(totals[item]){if(slot==sorted.size())return false;unsigned count=std::min(99u,totals[item]);sorted[slot++]={uint16_t(item),uint8_t(count)};totals[item]-=count;}
     bag=sorted;++bagGeneration;return true;
 }
-unsigned OriginalInventory::buyCapacity(unsigned item) const {
+unsigned Inventory::buyCapacity(unsigned item) const {
     if(!items().count(item))return 0;
     for(const auto& stack:bag)if(stack.id==item)return uint8_t(99-stack.quantity);
     for(const auto& stack:bag)if(!stack.id)return 99;
     return 0;
 }
-unsigned OriginalInventory::sellCapacity(InventoryEntryReference reference) const {
+unsigned Inventory::sellCapacity(InventoryEntryReference reference) const {
     const auto selected=entry(reference);
     return selected&&selected->item&&items().at(selected->item).sellable()?selected->quantity:0;
 }
-InventoryResult OriginalInventory::removeForSale(InventoryEntryReference reference,unsigned count){
+InventoryResult Inventory::removeForSale(InventoryEntryReference reference,unsigned count){
     if(!reservations.empty())return InventoryResult::Reserved;
     if(!count)return InventoryResult::InvalidQuantity;
     if(count>sellCapacity(reference))return InventoryResult::MissingItems;
@@ -202,7 +202,7 @@ InventoryResult OriginalInventory::removeForSale(InventoryEntryReference referen
     ++bagGeneration;
     return InventoryResult::Success;
 }
-InventoryResult OriginalInventory::transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold){
+InventoryResult Inventory::transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold){
     if(!reservations.empty())return InventoryResult::Reserved;
     if(gold>9999999u)return InventoryResult::GoldLimit;
     if(goldChange < -int64_t(gold))return InventoryResult::InsufficientGold;
@@ -244,21 +244,21 @@ InventoryResult OriginalInventory::transact(const std::vector<ItemAmount>& costs
     }
     bag=candidate;gold=uint32_t(int64_t(gold)+goldChange);++bagGeneration;return InventoryResult::Success;
 }
-std::optional<ItemReservation> OriginalInventory::reserve(unsigned slot){
+std::optional<ItemReservation> Inventory::reserve(unsigned slot){
     if(slot>=bag.size()||!bag[slot].id||!bag[slot].quantity||!nextReservation)return std::nullopt;
     const auto token=nextReservation++;
     reservations.emplace(token,slot);
     auto& stack=bag[slot];--stack.quantity;++bagGeneration; // Identity pins the slot until every reservation settles.
     return ItemReservation{token,stack.id};
 }
-void OriginalInventory::release(ItemReservation reservation){
+void Inventory::release(ItemReservation reservation){
     const auto entry=reservations.find(reservation.token);
     if(entry==reservations.end())throw std::runtime_error("Unknown item reservation");
     auto& stack=bag.at(entry->second);
     if(stack.id!=reservation.item||stack.quantity==255)throw std::runtime_error("Reserved inventory was mutated during combat");
     ++stack.quantity;++bagGeneration;reservations.erase(entry);
 }
-void OriginalInventory::spend(ItemReservation reservation){
+void Inventory::spend(ItemReservation reservation){
     const auto entry=reservations.find(reservation.token);
     if(entry==reservations.end())throw std::runtime_error("Unknown item reservation");
     const auto slot=entry->second;auto& stack=bag.at(slot);
@@ -267,7 +267,7 @@ void OriginalInventory::spend(ItemReservation reservation){
     if(!stack.quantity&&std::none_of(reservations.begin(),reservations.end(),[slot](const auto& other){return other.second==slot;}))stack.id=0;
     ++bagGeneration;
 }
-bool OriginalInventory::eligible(unsigned actor, EquipmentSlot slot, unsigned item) const {
+bool Inventory::eligible(unsigned actor, EquipmentSlot slot, unsigned item) const {
     if(!catalog->combat->characters.contains(actor) || !item) return false;
     const auto found=items().find(item);
     if(found==items().end()||!found->second.isEquipment())return false;
@@ -282,33 +282,33 @@ bool OriginalInventory::eligible(unsigned actor, EquipmentSlot slot, unsigned it
     const auto& allowed=catalog->combat->characters.at(actor).weaponTypes;
     return weaponType&&std::find(allowed.begin(),allowed.end(),weaponType)!=allowed.end();
 }
-bool OriginalInventory::canLearn(unsigned actor,unsigned tactic) const {
+bool Inventory::canLearn(unsigned actor,unsigned tactic) const {
     if(!catalog->combat->characters.contains(actor)||!catalog->learnableTactics.count(tactic))return false;
     const auto& excluded=catalog->combat->characters.at(actor).excludedSkills;
     return std::find(excluded.begin(),excluded.end(),tactic)==excluded.end();
 }
-const ItemUseEffect* OriginalInventory::useEffect(unsigned item) const {
+const ItemUseEffect* Inventory::useEffect(unsigned item) const {
     const auto found=items().find(item);
     if(found==items().end())return nullptr;
     const auto& effect=found->second.use;
     if(!effect.hp && !effect.mp && !effect.maxHp && !effect.maxMp && !effect.fullHp && !effect.fullMp) return nullptr;
     return &effect;
 }
-const FieldTacticEffect* OriginalInventory::fieldTactic(unsigned skill) const {
+const FieldTacticEffect* Inventory::fieldTactic(unsigned skill) const {
     const auto found=catalog->fieldTactics.find(skill);
     return found==catalog->fieldTactics.end()?nullptr:&found->second;
 }
-void OriginalInventory::reset(){
+void Inventory::reset(){
     bag.fill({});keys.fill(0);collected.fill(0);reservations.clear();nextReservation=1;++bagGeneration;
 }
-bool OriginalInventory::addKey(unsigned key){
+bool Inventory::addKey(unsigned key){
     if(key<1||key>9)throw std::runtime_error("Key treasure outside source name table");
     const auto empty=std::find(keys.begin(),keys.end(),0);
     if(empty==keys.end())return false;
     *empty=uint8_t(key);
     return true;
 }
-std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const {
+std::vector<WorldTreasure> Inventory::worldTreasures(unsigned map) const {
     std::vector<WorldTreasure> result;
     const auto found=catalog->treasures.find(map);
     if(found==catalog->treasures.end())return result;
@@ -317,13 +317,13 @@ std::vector<WorldTreasure> OriginalInventory::worldTreasures(unsigned map) const
             bool(collected[entry.flag/32]&(1u<<(entry.flag%32))),entry.reward});
     return result;
 }
-std::vector<KeyItemView> OriginalInventory::keyItems() const {
+std::vector<KeyItemView> Inventory::keyItems() const {
     std::vector<KeyItemView> result;
     result.reserve(keys.size());
     for(unsigned position=0;position<keys.size();++position)result.push_back({position,keys[position]});
     return result;
 }
-bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
+bool Inventory::collectWorldTreasure(unsigned map,unsigned cell){
     const auto found=catalog->treasures.find(map);
     if(found==catalog->treasures.end())return false;
     for(const auto& entry:found->second){
@@ -333,12 +333,12 @@ bool OriginalInventory::collectWorldTreasure(unsigned map,unsigned cell){
     }
     return false;
 }
-bool OriginalInventory::canUnequip(const OriginalCharacter& character, EquipmentSlot slot) const {
+bool Inventory::canUnequip(const Character& character, EquipmentSlot slot) const {
     const auto index = equipmentSlotIndex(slot);
     return index < character.equipment.size() && character.equipment[index] &&
            (slot == EquipmentSlot::Accessory1 || slot == EquipmentSlot::Accessory2);
 }
-std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoices(const OriginalCharacter& character,
+std::vector<std::optional<InventoryEntryView>> Inventory::equipmentChoices(const Character& character,
                                                                                    EquipmentSlot slot) const {
     std::vector<std::optional<InventoryEntryView>> result;
     if(canUnequip(character, slot)) result.push_back(std::nullopt);
@@ -346,7 +346,7 @@ std::vector<std::optional<InventoryEntryView>> OriginalInventory::equipmentChoic
         if(!entry.empty() && eligible(character.id, slot, entry.item)) result.push_back(entry);
     return result;
 }
-bool OriginalInventory::changeEquipment(OriginalCharacter& character, EquipmentSlot slot,
+bool Inventory::changeEquipment(Character& character, EquipmentSlot slot,
                                         std::optional<InventoryEntryReference> replacement) {
     const auto index = equipmentSlotIndex(slot);
     if(!reservations.empty() || index >= character.equipment.size()) return false;
@@ -365,7 +365,7 @@ bool OriginalInventory::changeEquipment(OriginalCharacter& character, EquipmentS
     character.equipment[index] = uint16_t(equipped);
     return true;
 }
-bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>& targets){
+bool Inventory::use(unsigned slot,const std::vector<Character*>& targets){
     if(!reservations.empty())return false;
     const auto& stack=bag.at(slot);if(!stack.id||!stack.quantity)return false;
     const auto found=items().find(stack.id);
@@ -396,9 +396,9 @@ bool OriginalInventory::use(unsigned slot,const std::vector<OriginalCharacter*>&
     }
     consume(slot);return true;
 }
-bool OriginalInventory::use(unsigned slot,OriginalCharacter& character){return use(slot,{&character});}
-Json OriginalInventory::snapshot() const {Json stacks=Json::array();for(const auto& stack:bag)stacks.push_back({stack.id,stack.quantity});return {{"bag",stacks},{"keys",keys},{"collected",collected}};}
-bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const std::vector<OriginalCharacter*>& targets){
+bool Inventory::use(unsigned slot,Character& character){return use(slot,{&character});}
+Json Inventory::snapshot() const {Json stacks=Json::array();for(const auto& stack:bag)stacks.push_back({stack.id,stack.quantity});return {{"bag",stacks},{"keys",keys},{"collected",collected}};}
+bool Inventory::useTactic(Character& caster,unsigned skill,const std::vector<Character*>& targets){
     const auto effect=fieldTactic(skill);
     if(!effect||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
     const unsigned cost=effect->mpCost;
@@ -411,7 +411,7 @@ bool OriginalInventory::useTactic(OriginalCharacter& caster,unsigned skill,const
     for(auto* target:targets)target->hp=combat_arithmetic::restored(target->hp,amount,target->maxHp);
     caster.mp-=cost;return true;
 }
-void OriginalInventory::restore(const Json& j){
+void Inventory::restore(const Json& j){
     json_checks::requiredFields(j, { "bag", "keys", "collected" });
     if(!reservations.empty())throw std::runtime_error("Cannot restore inventory with reserved items");
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};

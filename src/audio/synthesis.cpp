@@ -11,16 +11,16 @@
 #include <stdexcept>
 
 namespace tt {
-struct OriginalAudio::Impl {
+struct AudioEngine::Impl {
     struct Write {unsigned frame,port,reg,value;};
     struct PcmRequest {unsigned frame,code,volume;};
     struct ParameterWrite {unsigned frame,value;};
     struct Score {unsigned frames=0,loopTick=0,parameterStart=0,selectionPcm=0;std::vector<Write> coldFm,writes;std::vector<PcmRequest> pcm;std::vector<ParameterWrite> parameters;std::vector<unsigned> ticks;};
     struct Track {std::string resource;unsigned frames,loop;std::vector<ParameterWrite> parameters;};
     ResourceBundle resources;
-    OriginalPcm pcm;
-    OriginalPsgDriver effects;
-    OriginalPsgSynth psg;
+    PcmPlayer pcm;
+    PsgDriver effects;
+    PsgSynth psg;
     std::map<MusicId,Track> tracks;
     std::map<MusicId,Score> cache;
     ymfm::ymfm_interface interface;std::unique_ptr<ymfm::ym2612> chip=std::make_unique<ymfm::ym2612>(interface);
@@ -180,14 +180,14 @@ struct OriginalAudio::Impl {
         effects.step();for(auto value:effects.writes)psg.write(value);flushEffects();
     }
 };
-OriginalAudio::OriginalAudio(const ResourceBundle& resources):impl(std::make_unique<Impl>(resources)){}
-OriginalAudio::~OriginalAudio()=default;
-void OriginalAudio::play(MusicId music){impl->select(music);}
-void OriginalAudio::play(SoundId sound){impl->effects.request(unsigned(sound));impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}
-void OriginalAudio::stop(){impl->pcm.reset();impl->pcmTime=impl->pcmClock=impl->phase=0;impl->frameSamples=0;impl->sample={};impl->effects.reset();impl->initializePsg();impl->score=nullptr;impl->current.reset();impl->chip->reset();impl->timerValue=impl->timerControl=impl->scoreTick=0;impl->timerElapsed=0;impl->timerFlag=false;impl->skipTimerAdvance=true;}
-uint64_t OriginalAudio::pcmWrites()const{return impl->pcm.writeCount();}
-std::optional<MusicId> OriginalAudio::currentMusic()const{return impl->current;}
-void OriginalAudio::render(int16_t* stereo,unsigned frames){
+AudioEngine::AudioEngine(const ResourceBundle& resources):impl(std::make_unique<Impl>(resources)){}
+AudioEngine::~AudioEngine()=default;
+void AudioEngine::play(MusicId music){impl->select(music);}
+void AudioEngine::play(SoundId sound){impl->effects.request(unsigned(sound));impl->flushEffects();if(!impl->score){impl->write(0,0x2b,128);impl->write(1,0xb6,192);}}
+void AudioEngine::stop(){impl->pcm.reset();impl->pcmTime=impl->pcmClock=impl->phase=0;impl->frameSamples=0;impl->sample={};impl->effects.reset();impl->initializePsg();impl->score=nullptr;impl->current.reset();impl->chip->reset();impl->timerValue=impl->timerControl=impl->scoreTick=0;impl->timerElapsed=0;impl->timerFlag=false;impl->skipTimerAdvance=true;}
+uint64_t AudioEngine::pcmWrites()const{return impl->pcm.writeCount();}
+std::optional<MusicId> AudioEngine::currentMusic()const{return impl->current;}
+void AudioEngine::render(int16_t* stereo,unsigned frames){
     auto& p=*impl;
     for(unsigned i=0;i<frames;++i){
         if(p.frameSamples==0)p.beginFrame();

@@ -25,14 +25,14 @@ struct FieldContext {
     bool eventRunning = false;
     const MapTerrain* terrain = nullptr;
 };
-class OriginalField {
+class FieldEncounters {
 public:
     Json definitions;
     std::vector<FieldActor> actors;
     uint32_t rng = 0;
     uint32_t animationFrame=0;
     bool contact=false;
-    explicit OriginalField(const Content& content);
+    explicit FieldEncounters(const Content& content);
     void reset();
     void load(unsigned map);
     void step(const FieldContext& context);

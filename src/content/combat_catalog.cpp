@@ -147,7 +147,7 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
     return std::nullopt;
 }
 }
-OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(OriginalCharacterCatalog::fromContent(content)){
+CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog::fromContent(content)){
     const ResourceBundle resources(content);
     resourceIdentity=resources.identity();
     const auto skillsDoc=resources.json("skills.json");
@@ -555,16 +555,16 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
 }
 // The catalog is static content, so its lookups live with the decoder and
 // the rule layer only consumes the decoded definitions.
-const EnemyDefinition& OriginalCombatCatalog::enemy(unsigned id) const{
+const EnemyDefinition& CombatCatalog::enemy(unsigned id) const{
     if(!id||id>enemies.size())throw std::out_of_range("Unknown enemy ID");
     return enemies[id-1];
 }
-const SkillDefinition& OriginalCombatCatalog::skill(unsigned id) const{return skills.at(id);}
-const EquipmentBattleDefinition& OriginalCombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
-const EnemyFormation& OriginalCombatCatalog::formation(unsigned kind,unsigned choice) const {
+const SkillDefinition& CombatCatalog::skill(unsigned id) const{return skills.at(id);}
+const EquipmentBattleDefinition& CombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
+const EnemyFormation& CombatCatalog::formation(unsigned kind,unsigned choice) const {
     return formations.at(formationIndex.at({kind,choice}));
 }
-const TraitDefinition* OriginalCombatCatalog::trait(unsigned id) const {
+const TraitDefinition* CombatCatalog::trait(unsigned id) const {
     const auto found=std::find_if(traits.begin(),traits.end(),[&](const TraitDefinition& row){return row.id==id;});
     return found==traits.end()?nullptr:&*found;
 }

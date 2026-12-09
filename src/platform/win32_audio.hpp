@@ -16,7 +16,7 @@ class NativeAudioDevice {
     struct Buffer {std::array<int16_t,1470> samples{};WAVEHDR header{};};
     std::array<Buffer,8> buffers;
     HWAVEOUT device=nullptr;
-    tt::OriginalAudio synth;
+    tt::AudioEngine synth;
     bool paused=true,lastMuted=false;
     unsigned volumePercent=100;
     unsigned submitted=0,effectsSubmitted=0,rendered=0,backpressureResets=0;

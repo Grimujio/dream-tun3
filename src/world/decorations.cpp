@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-void OriginalFalling::begin(const Json& delays) {
+void FallingEffect::begin(const Json& delays) {
     if(delays.size() != 25) throw std::runtime_error("Invalid falling delays");
     for(unsigned i = 0; i < 25; ++i) {
         unsigned value = delays.at(i);
@@ -15,7 +15,7 @@ void OriginalFalling::begin(const Json& delays) {
     active = true;
     displayMask = 0;
 }
-bool OriginalFalling::step() {
+bool FallingEffect::step() {
     displayMask = 0;
     if(!active) return false;
     bool sound = false;
@@ -29,24 +29,24 @@ bool OriginalFalling::step() {
     if(!displayMask) active = false;
     return sound;
 }
-std::vector<std::array<int, 3>> OriginalFalling::commands() const {
+std::vector<std::array<int, 3>> FallingEffect::commands() const {
     std::vector<std::array<int, 3>> result;
     for(unsigned i = 0; i < 25; ++i)
         if(displayMask & (uint32_t(1) << i))
             result.push_back({ 192 + int(i % 5) * 32, 224 + int(i / 5) * 16, 0x5d + int(counts[i]) / 4 });
     return result;
 }
-Json OriginalFalling::snapshot() const {
+Json FallingEffect::snapshot() const {
     return { { "active", active }, { "counts", counts }, { "display_mask", displayMask } };
 }
-void OriginalFalling::restore(const Json& state) {
+void FallingEffect::restore(const Json& state) {
     auto read = [](const Json& v, unsigned max) {
         if(!v.is_number_integer() || v.get<int64_t>() < 0 || v.get<uint64_t>() > max)
             throw std::runtime_error("Invalid falling save number");
         return v.get<unsigned>();
     };
     json_checks::fields(state, { "active", "counts", "display_mask" });
-    OriginalFalling candidate;
+    FallingEffect candidate;
     candidate.active = state.at("active").get<bool>();
     if(!state.at("counts").is_array() || state.at("counts").size() != 25)
         throw std::runtime_error("Invalid falling save shape");
@@ -59,7 +59,7 @@ void OriginalFalling::restore(const Json& state) {
             throw std::runtime_error("Falling particle display disagrees with its clock");
     *this = std::move(candidate);
 }
-std::vector<std::array<int, 3>> OriginalSceneSequence::commands() const {
+std::vector<std::array<int, 3>> SceneSequence::commands() const {
     if(!enabled) return {};
     unsigned p = phase;
     if(!p) return { { 224, 248, 0x4c }, { 320, 248, 0x54 } };
@@ -70,13 +70,13 @@ std::vector<std::array<int, 3>> OriginalSceneSequence::commands() const {
     if(p == 30) return { { 224, 248, 0x4f }, { 336, 248, 0x53 } };
     return {};
 }
-void OriginalSceneSequence::configure(bool active, unsigned start) {
+void SceneSequence::configure(bool active, unsigned start) {
     if(start > 30) throw std::runtime_error("Invalid scene sequence phase");
     enabled = active;
     phase = uint8_t(start);
     pendingFirstUpdate = active && start > 0 && start < 29;
 }
-void OriginalSceneSequence::step() {
+void SceneSequence::step() {
     if(!enabled) return;
     if(pendingFirstUpdate) {
         pendingFirstUpdate = false;
@@ -84,14 +84,14 @@ void OriginalSceneSequence::step() {
     }
     if(phase > 0 && phase < 29) ++phase;
 }
-Json OriginalSceneSequence::snapshot() const {
+Json SceneSequence::snapshot() const {
     return { { "enabled", enabled }, { "phase", phase }, { "pending_first_update", pendingFirstUpdate } };
 }
-void OriginalSceneSequence::restore(const Json& state) {
+void SceneSequence::restore(const Json& state) {
     json_checks::fields(state, { "enabled", "phase", "pending_first_update" });
     if(!state.at("enabled").is_boolean() || !state.at("pending_first_update").is_boolean())
         throw std::runtime_error("Invalid scene sequence switch");
-    OriginalSceneSequence candidate;
+    SceneSequence candidate;
     candidate.enabled = state.at("enabled").get<bool>();
     candidate.phase = uint8_t(json_checks::bounded(state.at("phase"), 30));
     candidate.pendingFirstUpdate = state.at("pending_first_update").get<bool>();
@@ -99,7 +99,7 @@ void OriginalSceneSequence::restore(const Json& state) {
         throw std::runtime_error("Invalid pending sequence update");
     *this = candidate;
 }
-OriginalDecorations::OriginalDecorations(const Content& content)
+Decorations::Decorations(const Content& content)
     : definitions(ResourceBundle(content).json("original_decorations.json")), content(content) {
     if(definitions.at("schema") != 3) throw std::runtime_error("Unsupported scenery schema");
     sprites.emplace(*content.characterResources(), definitions.at("sprites").get<std::string>());
@@ -137,7 +137,7 @@ OriginalDecorations::OriginalDecorations(const Content& content)
         parts(row.at("map"), row.at("frame"));
     }
 }
-std::vector<std::array<int, 3>> OriginalDecorations::commands(unsigned map, uint16_t cameraX, uint16_t cameraY,
+std::vector<std::array<int, 3>> Decorations::commands(unsigned map, uint16_t cameraX, uint16_t cameraY,
                                                               const std::set<std::string>& visible) const {
     std::vector<std::array<int, 3>> result;
     for(const auto& row : definitions.at("objects")) {
@@ -149,17 +149,17 @@ std::vector<std::array<int, 3>> OriginalDecorations::commands(unsigned map, uint
     }
     return result;
 }
-const Json& OriginalDecorations::object(const std::string& name) const {
+const Json& Decorations::object(const std::string& name) const {
     const auto& objects = definitions.at("objects");
     const auto found =
         std::find_if(objects.begin(), objects.end(), [&](const Json& row) { return row.at("name") == name; });
     if(found == objects.end()) throw std::runtime_error("Unknown scene object: " + name);
     return *found;
 }
-void OriginalDecorations::requireFrames(unsigned map, unsigned first, unsigned last) const {
+void Decorations::requireFrames(unsigned map, unsigned first, unsigned last) const {
     for(unsigned frame = first; frame <= last; ++frame) parts(map, frame);
 }
-const std::vector<SpritePart>& OriginalDecorations::parts(unsigned map, unsigned frame) const {
+const std::vector<SpritePart>& Decorations::parts(unsigned map, unsigned frame) const {
     for(const auto& bank : banks) {
         const bool here = bank.group ? *bank.group == content.mapRegion(uint16_t(map))
                                      : std::find(bank.maps.begin(), bank.maps.end(), map) != bank.maps.end();
@@ -169,7 +169,7 @@ const std::vector<SpritePart>& OriginalDecorations::parts(unsigned map, unsigned
     }
     throw std::runtime_error("Scenery sprite has no image on this map");
 }
-std::vector<std::array<int, 3>> OriginalDecorations::screenCommands(uint16_t frame, bool enabled) const {
+std::vector<std::array<int, 3>> Decorations::screenCommands(uint16_t frame, bool enabled) const {
     std::vector<std::array<int, 3>> result;
     if(!enabled) return result;
     unsigned phase = (frame & 31) >> 3;

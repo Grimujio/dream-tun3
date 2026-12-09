@@ -54,7 +54,7 @@ const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const 
          (recipe.materials[0].item==second&&recipe.materials[1].item==first)))return &recipe;
     return nullptr;
 }
-std::vector<unsigned> Economy::selectableMaterials(const OriginalInventory& inventory,const PartyRoster* party,unsigned first) const {
+std::vector<unsigned> Economy::selectableMaterials(const Inventory& inventory,const PartyRoster* party,unsigned first) const {
     std::vector<unsigned> items;
     const bool firstEquipped=first&&inventory.quantity(first)==0;
     auto include=[&](unsigned item){
@@ -70,13 +70,13 @@ std::vector<unsigned> Economy::selectableMaterials(const OriginalInventory& inve
         if(materialQuantity(item,inventory,party,first))include(item);
     return items;
 }
-InventoryResult Economy::craftPair(unsigned first,unsigned second,OriginalInventory& inventory,uint32_t& gold,PartyRoster* party) const {
+InventoryResult Economy::craftPair(unsigned first,unsigned second,Inventory& inventory,uint32_t& gold,PartyRoster* party) const {
     if(!first||!second)return InventoryResult::InvalidItem;
     if(const auto* recipe=recipeForPair(first,second))return craft(recipe->id,inventory,gold,party);
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
     return inventory.transact({{first,1},{second,1}},{{12,2}},0,gold);
 }
-unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& inventory,const PartyRoster* party,unsigned other) const {
+unsigned Economy::materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party,unsigned other) const {
     unsigned count=inventory.quantity(item);
     if(!party||!equippedMaterials.count(item))return count;
     if(other){
@@ -85,7 +85,7 @@ unsigned Economy::materialQuantity(unsigned item,const OriginalInventory& invent
     }
     return count+party->equippedMountCount(item);
 }
-InventoryResult Economy::craft(const std::string& identity,OriginalInventory& inventory,uint32_t& gold,PartyRoster* party) const {
+InventoryResult Economy::craft(const std::string& identity,Inventory& inventory,uint32_t& gold,PartyRoster* party) const {
     const auto recipe=std::find_if(crafting.begin(),crafting.end(),[&](const auto& candidate){return candidate.id==identity;});
     if(recipe==crafting.end())return InventoryResult::InvalidItem;
     if(!party)return inventory.transact(recipe->materials,{recipe->product},-int64_t(recipe->gold),gold);
@@ -135,19 +135,19 @@ Json LootProgress::encode() const {
     Json items=Json::array();for(const auto& item:pending)items.push_back({{"item",item.item},{"quantity",item.quantity}});
     return {{"random",random},{"pending",std::move(items)},{"first_wins",firstWins}};
 }
-VictoryLootPlan::VictoryLootPlan(const OriginalInventory& inventory,const LootProgress& loot)
+VictoryLootPlan::VictoryLootPlan(const Inventory& inventory,const LootProgress& loot)
     :source(&inventory),revision(inventory.bagGeneration),previousProgress(loot.encode()),stock(inventory),progress(loot){
     if(!inventory.reservations.empty())throw std::runtime_error("Cannot prepare victory loot with reserved items");
 }
-void VictoryLootPlan::verify(const OriginalInventory& inventory,const LootProgress& loot) const{
+void VictoryLootPlan::verify(const Inventory& inventory,const LootProgress& loot) const{
     if(&inventory!=source||inventory.bagGeneration!=revision||loot.encode()!=previousProgress)
         throw std::runtime_error("Loot state changed after the battle receipt was prepared");
 }
-void VictoryLootPlan::publish(OriginalInventory& inventory,LootProgress& loot) && noexcept{
+void VictoryLootPlan::publish(Inventory& inventory,LootProgress& loot) && noexcept{
     inventory.commitCandidate(stock);
     loot=std::move(progress);
 }
-VictoryLootPlan Economy::prepareVictoryLoot(const std::vector<unsigned>& defeated,const OriginalInventory& inventory,
+VictoryLootPlan Economy::prepareVictoryLoot(const std::vector<unsigned>& defeated,const Inventory& inventory,
                                             const LootProgress& loot) const{
     VictoryLootPlan plan(inventory,loot);
     for(const auto& item:roll(defeated,plan.progress.random))plan.progress.defer(item);
@@ -155,7 +155,7 @@ VictoryLootPlan Economy::prepareVictoryLoot(const std::vector<unsigned>& defeate
     plan.receipt=plan.progress.claim(plan.stock);
     return plan;
 }
-std::vector<LootLine> LootProgress::claim(OriginalInventory& inventory){
+std::vector<LootLine> LootProgress::claim(Inventory& inventory){
     uint32_t transactionGold=0;
     std::vector<LootLine> receipt;std::vector<ItemAmount> remaining;
     for(const auto& item:pending){
@@ -178,7 +178,7 @@ void LootProgress::defer(ItemAmount item){
     }
     pending.push_back(item);
 }
-void LootProgress::restore(const Json& value,const OriginalInventory& inventory){
+void LootProgress::restore(const Json& value,const Inventory& inventory){
     json_checks::requiredFields(value, {});
     LootProgress candidate;
     candidate.random = uint32_t(value.contains("random") ? json_checks::bounded(value.at("random"), 0xffffffff) : 0);

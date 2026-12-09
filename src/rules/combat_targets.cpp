@@ -20,5 +20,5 @@ std::vector<unsigned> TargetPolicy::candidates(const CombatSetup& state,unsigned
         if(accepts(state,caster,slot))result.push_back(slot);
     return result;
 }
-TargetPolicy OriginalCombatRules::skillTargetPolicy(unsigned identity) const{return skill(identity).targets;}
+TargetPolicy CombatRules::skillTargetPolicy(unsigned identity) const{return skill(identity).targets;}
 }

@@ -8,7 +8,7 @@
 #include <utility>
 namespace tt {
 // One source phase per invocation, independent of how often a frame calls it.
-class OriginalLineScroll {
+class LineScroll {
 public:
     void begin(const std::vector<int>& values){
         if(values.empty()||values.size()>256)throw std::runtime_error("Invalid line-scroll period");
@@ -31,7 +31,7 @@ private:
 };
 
 // Each invocation advances eligible lines once; the owning frame may call twice.
-class OriginalLineReveal {
+class LineReveal {
 public:
     void begin(unsigned count,uint8_t distance,bool reverse=false,unsigned firstLine=0){
         if(!count||count>144||firstLine+count>144)throw std::runtime_error("Invalid line reveal extent");
@@ -53,7 +53,7 @@ private:
 };
 
 // Stop at the next complete trajectory, preserving the source's final displacement.
-class OriginalTargetShake {
+class TargetShake {
 public:
     void begin(const std::vector<std::array<int,2>>& deltas,std::optional<uint8_t> cycles={}){
         if(deltas.empty())throw std::runtime_error("Empty shake trajectory");
@@ -82,7 +82,7 @@ private:
 };
 
 // The battle interrupt alternates the window between line zero and line 144.
-class OriginalWindowFlash {
+class WindowFlash {
 public:
     void begin(){running=true;stopping=false;phase=false;}
     void step(){
@@ -100,7 +100,7 @@ private:
 };
 
 // Declarative byte trajectories retain their own delay, tick and blink clocks.
-class OriginalEffectPath {
+class EffectPath {
 public:
     struct Clip {std::vector<std::array<int,2>> steps;bool repeats=false,removes=false;int blinkFrom=-1;};
     void begin(Clip value,uint8_t period,uint8_t firstTick,uint8_t delay=0,bool mirrorX=false,bool mirrorY=false){
@@ -130,7 +130,7 @@ private:
 };
 
 // Integer line motion preserves the original WORD positions and byte accumulators.
-class OriginalEffectLine {
+class EffectLine {
 public:
     enum class Mode {Once,Return,ContinuousReverse};
     void begin(int destinationX,int destinationY,uint8_t speed,bool fixedDepth,Mode travel=Mode::Once){

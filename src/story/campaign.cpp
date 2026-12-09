@@ -8,7 +8,7 @@ namespace {
 struct MatchVisitor {
     const Campaign& campaign;
     const PartyRoster& party;
-    const OriginalInventory& inventory;
+    const Inventory& inventory;
     const BuildingSystem* buildings;
     unsigned depth;
 
@@ -56,12 +56,12 @@ void Campaign::reset() {
     mapNpcVisibility.clear();
 }
 
-bool Campaign::matches(const Condition& condition, const PartyRoster& party, const OriginalInventory& inventory,
+bool Campaign::matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                        const BuildingSystem* buildings) const {
     return matches(condition, party, inventory, buildings, 0);
 }
 
-bool Campaign::matches(const Condition& condition, const PartyRoster& party, const OriginalInventory& inventory,
+bool Campaign::matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                        const BuildingSystem* buildings, unsigned depth) const {
     if(!condition) throw std::runtime_error("Missing story condition");
     if(depth > 32) throw std::runtime_error("Story condition nesting limit exceeded");
@@ -81,7 +81,7 @@ void Campaign::incrementVariable(const std::string& key, unsigned amount) {
 }
 
 std::string Campaign::trigger(const std::string& on, unsigned map, int x, int y, const PartyRoster& party,
-                              const OriginalInventory& inventory, const BuildingSystem* buildings) {
+                              const Inventory& inventory, const BuildingSystem* buildings) {
     for(const auto& row : story.campaignTriggers()) {
         if(row.on != on || row.map != map || (row.once && triggerConsumed(row.name)) ||
            !matches(row.when, party, inventory, buildings))

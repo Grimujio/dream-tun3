@@ -8,7 +8,7 @@
 #include <vector>
 namespace tt {
 struct CombatSetup;
-class OriginalCombatCatalog;
+class CombatCatalog;
 class CombatRandom;
 
 constexpr unsigned characterTraitCapacity=2;
@@ -216,7 +216,7 @@ struct RecoveryContext {
 };
 
 // Stage-correct damage modifiers produced by traits and consumed by
-// OriginalCombatRules::damage. Empty values keep the original arithmetic, and
+// CombatRules::damage. Empty values keep the original arithmetic, and
 // a battle without configured traits never produces them.
 struct DamageModifiers {
     uint8_t defensePiercePercent=0; // applied to the raw defense before other modifiers
@@ -275,86 +275,86 @@ struct RecoveryBoostDetail {
 
 namespace combat_traits {
 // Emits free strikes for every configured unit after the opening finishes.
-void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void battleStart(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
 // The holder's attack resolves: applies guard substitution on the defender
 // side and returns the defender to strike, merging the holder's per-strike
 // modifiers into the given settlement context.
-unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned resolveAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                        unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers,
                        std::optional<uint16_t>* guardTraitOut=nullptr);
-bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool retryAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed);
-void sealOnNormalHit(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void sealOnNormalHit(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                      unsigned attacker,unsigned defender,unsigned elapsed,unsigned action);
 void advanceTraitSeals(CombatSetup& state,unsigned actor,unsigned action);
-unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned physicalDefenseBonus(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned defender,unsigned elapsed);
-uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t settleDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                       const DamageContext& hit,unsigned elapsed,uint64_t amount,
                       DamageSettlementDetail* detail=nullptr,uint64_t shadowInitialAmount=0);
-uint64_t protectFromLethalDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t protectFromLethalDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                  unsigned defender,unsigned elapsed,uint64_t amount,
                                  uint16_t* triggeredTraitOut=nullptr);
-bool preRollRemainingHpDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool preRollRemainingHpDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned elapsed);
-uint64_t bonusAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t bonusAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                 unsigned attacker,unsigned defender,uint64_t totalStrength,uint64_t totalDefense,unsigned elapsed,
                                 std::optional<bool> preRolledRemainingHp=std::nullopt);
-bool executeAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed);
-uint64_t defenseReflection(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t defenseReflection(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                            unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction);
-void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void repeatOffensiveTactic(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                            unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
                            unsigned sourceAction,std::vector<DerivedAction>& actions,
                            uint16_t* triggeredTraitOut=nullptr);
 // The holder's attack applied actual HP loss; emits lifesteal and follow-up strikes.
-NormalAttackEffects attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+NormalAttackEffects attackLanded(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,
                                  unsigned elapsed,unsigned serial);
 // The defender was hit and the damage applied; emits counters and trait reflection.
-void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void attackReceived(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                     unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
                     uint64_t& reflected,std::vector<DerivedAction>& strikes,
                     std::vector<uint16_t>* triggeredTraitsOut=nullptr);
 // A heal cast by the holder is being applied; boosts spell and item healing.
-void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void recoveryBoost(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    const RecoveryContext& recovery,unsigned elapsed,uint64_t& amount,
                    RecoveryBoostDetail* detail=nullptr);
-void healthRecoveryCompleted(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void healthRecoveryCompleted(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                              const RecoveryContext& recovery,unsigned elapsed,uint64_t restored);
-unsigned tacticMpCost(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,unsigned cost);
-uint64_t itemAttackPower(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned tacticMpCost(const CombatSetup& state,const CombatCatalog& catalog,unsigned caster,unsigned cost);
+uint64_t itemAttackPower(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                          unsigned caster,unsigned elapsed,uint64_t base,uint64_t intelligence);
-bool markOffensiveTarget(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool markOffensiveTarget(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                          unsigned caster,unsigned target,unsigned elapsed);
 void expireTacticMarks(CombatSetup& state,unsigned actor);
-uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,
+uint64_t finishElementalTactic(CombatSetup& state,const CombatCatalog& catalog,unsigned caster,
                               unsigned element,uint64_t baseDamage);
-std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,
+std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const CombatCatalog& catalog,
                                                        unsigned attacker,uint64_t baseDamage);
 // The holder defeated an enemy; returns ATB points refunded to the killer.
-unsigned enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned enemyDown(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    unsigned killer,unsigned elapsed);
 // The holder's action fully completed; emits end-of-action strikes.
-uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t actionEnd(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes,
                    std::vector<uint16_t>* triggeredTraitsOut=nullptr);
 // Evaluates Qimou follow-up after an active normal attack or non-healing skill succeeds.
 // Returns HP cost deducted when triggered, or 0 when not triggered.
-uint64_t qimouFollowUp(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t qimouFollowUp(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                        unsigned actor,std::optional<unsigned> skill,bool isSpecial,
                        std::optional<unsigned> target,bool hasEligibleTarget,unsigned elapsed,
                        unsigned serial,std::vector<DerivedAction>& strikes);
 // Settles Kuanggu (ActionChainRecovery) once an active action chain fully ends.
-ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalCombatCatalog& catalog,
+ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const CombatCatalog& catalog,
                                               CombatRandom& random,unsigned actor,uint64_t totalDirectDamage,
                                               unsigned elapsed);
-void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog);
-unsigned shortenedAilmentDuration(const CombatSetup& state,const OriginalCombatCatalog& catalog,
+void adjustOpeningAtb(CombatSetup& state,const CombatCatalog& catalog);
+unsigned shortenedAilmentDuration(const CombatSetup& state,const CombatCatalog& catalog,
                                   unsigned defender,unsigned turns);
-std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                             unsigned attacker,unsigned elapsed,const std::vector<unsigned>& eligible);
 }
 }

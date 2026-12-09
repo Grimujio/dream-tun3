@@ -45,7 +45,7 @@ void checkPoses(const Json& poses){
     }else throw std::runtime_error("Invalid field pose cycle");
 }
 }
-OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).json("original_field.json")) {
+FieldEncounters::FieldEncounters(const Content& c):definitions(ResourceBundle(c).json("original_field.json")) {
     if(definitions.at("schema")!=4)throw std::runtime_error("Unsupported field schema");
     for(const auto& row:definitions.at("definitions")){
         json_checks::fields(row,{"id","animation","step","chase_distance","terrain_limit"});
@@ -57,8 +57,8 @@ OriginalField::OriginalField(const Content& c):definitions(ResourceBundle(c).jso
     }
     sprites.emplace(*c.characterResources(),definitions.at("sprites").get<std::string>());
 }
-void OriginalField::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();arts={};}
-void OriginalField::load(unsigned map){
+void FieldEncounters::reset(){actors.clear();rng=0;animationFrame=0;contact=false;contactedActor.reset();arts={};}
+void FieldEncounters::load(unsigned map){
     const auto& row=definitions.at("maps").at(std::to_string(map));
     std::vector<FieldActor> planned;std::set<std::string> names;
     for(const auto& r:row.at("objects")){
@@ -81,8 +81,8 @@ void OriginalField::load(unsigned map){
     }
     actors=std::move(planned);arts=std::move(loaded);contact=false;contactedActor.reset();
 }
-unsigned OriginalField::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
-bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
+unsigned FieldEncounters::tickMask(const FieldContext& c,unsigned step) {unsigned shift=step&63,mask=shift<8?3u>>shift:0;if(c.walkSpeed!=1)mask>>=1;return mask;}
+bool FieldEncounters::pathBlocked(const FieldContext& c,const FieldActor& a,const FieldTerrainPolicy& terrain) const {
     int x = a.x / 32, y = a.y / 32, dir = int(a.facing);
     if(dir == 0) {
         if(y <= 0) return true;
@@ -114,7 +114,7 @@ bool OriginalField::pathBlocked(const FieldContext& c,const FieldActor& a,const 
     }
     return false;
 }
-void OriginalField::direction(const FieldContext& c,FieldActor& a,const MovementRules& rules){
+void FieldEncounters::direction(const FieldContext& c,FieldActor& a,const MovementRules& rules){
     if(a.behavior==FieldBehavior::Stationary)return;
     const auto idleFacing=a.facing;
     if(c.frame&tickMask(c,rules.step))return;
@@ -136,7 +136,7 @@ void OriginalField::direction(const FieldContext& c,FieldActor& a,const Movement
     a.walking = true;
     if(pathBlocked(c,a,rules.terrain)){a.facing=idleFacing;a.walking=false;}
 }
-void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
+void FieldEncounters::move(const FieldContext& c,FieldActor& a,unsigned step){
     if(!a.active||!a.walking||a.behavior==FieldBehavior::Stationary)return;
     const unsigned mask=tickMask(c,step);if(c.walkSpeed==1)step>>=1;if(!step)step=1;if(c.frame&mask)return;
     const bool vertical=a.facing==FieldFacing::North||a.facing==FieldFacing::South;
@@ -151,18 +151,18 @@ void OriginalField::move(const FieldContext& c,FieldActor& a,unsigned step){
     }
 }
 
-unsigned OriginalField::pose(uint32_t animationFrame,const FieldActor& a) const {
+unsigned FieldEncounters::pose(uint32_t animationFrame,const FieldActor& a) const {
     const auto& animation=definitions.at("definitions").at(a.id-1).at("animation");
     const auto& poses=animation.at("frames");
     const Json& cycle=poses.is_array()?poses:poses.at(FACINGS[unsigned(a.facing)&3]);
     const uint64_t ticks=animation.value("frame_ticks",uint64_t(1));
     return cycle.at((animationFrame/ticks)%cycle.size());
 }
-const std::vector<SpritePart>& OriginalField::parts(unsigned bank,unsigned pose) const {
+const std::vector<SpritePart>& FieldEncounters::parts(unsigned bank,unsigned pose) const {
     if(bank>=arts.size()||arts[bank].empty())throw std::runtime_error("Field sprite bank has no art on this map");
     return sprites->frame(arts[bank]+"/"+std::to_string(pose)).parts;
 }
-void OriginalField::step(const FieldContext& c){
+void FieldEncounters::step(const FieldContext& c){
     if(!c.terrain||!c.terrain->valid()||c.width<1||c.height<1)throw std::runtime_error("Invalid field context");
     animationFrame=c.frame;
     for(size_t index=0;index<actors.size();++index){
@@ -178,12 +178,12 @@ void OriginalField::step(const FieldContext& c){
         }
     }
 }
-void OriginalField::consumeContact(){
+void FieldEncounters::consumeContact(){
     if(contactedActor)actors.at(*contactedActor).active=false;
     contactedActor.reset();
     contact=false;
 }
-std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
+std::vector<std::array<int,4>> FieldEncounters::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
     std::vector<std::array<int,4>> result;
     for(const auto& actor:actors){
         if(!actor.active)continue;
@@ -193,12 +193,12 @@ std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint
     }
     return result;
 }
-Json OriginalField::snapshot() const {
+Json FieldEncounters::snapshot() const {
     auto records=Json::array();
     for(const auto& a:actors)records.push_back({{"name",a.name},{"active",a.active},{"facing",facingName(a.facing)},{"walking",a.walking},{"x",a.x},{"y",a.y},{"behavior",behaviorName(a.behavior)}});
     return {{"actors",records},{"rng",rng},{"animation_frame",animationFrame},{"contact",contact}};
 }
-void OriginalField::restore(const Json& state,unsigned map){
+void FieldEncounters::restore(const Json& state,unsigned map){
     json_checks::fields(state,{"actors","rng","animation_frame","contact"});
     auto candidate=*this;candidate.load(map);
     const auto& rows=state.at("actors");

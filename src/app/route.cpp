@@ -193,7 +193,7 @@ struct Route {
             if(id) participants.push_back({ world.party().character(id), seat, world.party().isRear(id) });
         }
         if(participants.empty()) throw std::runtime_error("Prepared battle has no active party");
-        const tt::OriginalCombatRules rules(content.combatCatalog(world.playthrough()));
+        const tt::CombatRules rules(content.combatCatalog(world.playthrough()));
         tt::CombatRandom random(uint16_t((frames + kind * 257u) & 0xffffu));
         auto setup = rules.prepareBattle(map, tt::FormationBattle{uint16_t(kind)}, participants, random, difficulty);
         if(input.contains("expect")) {

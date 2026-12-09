@@ -2,7 +2,7 @@
 #include <stdexcept>
 
 namespace tt {
-std::optional<unsigned> OriginalCombatRules::chooseEnemyAction(CombatSetup& state, BattleActions& actions,
+std::optional<unsigned> CombatRules::chooseEnemyAction(CombatSetup& state, BattleActions& actions,
                                                                CombatRandom& random,
                                                                std::optional<unsigned> blockedSlot) const {
     auto& clock=state.clock;

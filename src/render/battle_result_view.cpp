@@ -3,7 +3,7 @@
 #include <algorithm>
 
 namespace tt {
-void OriginalBattleView::resultLoot(const LootLine& reward){
+void BattleView::resultLoot(const LootLine& reward){
     currentLoot=reward;
     const ResourceBundle resources(content);
     const auto labels=resources.json("economy.json").at("labels");
@@ -29,7 +29,7 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
     }
     bannerKind=3;
 }
-void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,unsigned skill,bool enemy){
+void BattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,unsigned skill,bool enemy){
     currentLoot.reset();
     static const char* names[]={"victory","experience","gold","level","learned","defeat","escape_attempt","escape_failed","escaped","enemy_departure"};
     const auto& fonts=definitions.at("presentation").at("result_fonts");
@@ -53,7 +53,7 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
     bannerKind=notice==BattleNotice::Defeat||notice==BattleNotice::Escaped?2:
         notice==BattleNotice::EscapeAttempt||notice==BattleNotice::EscapeFailed?(enemy?1:0):notice==BattleNotice::EnemyDeparture?1:3;
 }
-void OriginalBattleView::fadeOut(){
+void BattleView::fadeOut(){
     partyBrightness=std::max(-7,partyBrightness-1);
     for(auto& word : palette) word = approachColor(word, 0);
 }

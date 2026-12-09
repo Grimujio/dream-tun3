@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
                                          { "memory_command", memory },
                                          { "half_time", halfTime } };
                 world = prepare(content, input);
-                check(world->battle().menuPresentation.panel == tt::OriginalBattlePanel::Enemy &&
+                check(world->battle().menuPresentation.panel == tt::BattlePanel::Enemy &&
                           !world->battle().menuPresentation.busy(),
                       "Battle began without a stable enemy panel");
                 const auto firstMenu = world->render();
@@ -522,10 +522,10 @@ int main(int argc, char** argv) {
                     for(const unsigned id : { 4u, 5u, 6u, 7u }) roster.recruit(id);
                 });
                 const auto setup = world->battle().state;
-                tt::OriginalBattleView plainView(content);
+                tt::BattleView plainView(content);
                 plainView.begin(setup);
                 const auto plain = plainView.render(setup);
-                tt::OriginalBattleView hitView(content);
+                tt::BattleView hitView(content);
                 hitView.begin(setup);
                 hitView.attackImpact(setup, 0, 4);
                 const auto hit = hitView.render(setup);
@@ -549,7 +549,7 @@ int main(int argc, char** argv) {
                                         { "half_time", false } };
             world = prepare(content, vfxInput, true);
             auto setup = world->battle().state;
-            tt::OriginalBattleView vfxView(content);
+            tt::BattleView vfxView(content);
             vfxView.begin(setup);
             vfxView.popup(setup, 4, 100, 2);
             const int primaryBaseY = vfxView.activePopups(4).front().y;
@@ -577,7 +577,7 @@ int main(int argc, char** argv) {
                   "Non-blocking VFX state was not activated");
             // Verify shake only moves battle viewport 0..144 and leaves HUD 144..224 untouched.
             const auto shaken = vfxView.render(setup);
-            auto plainView = std::make_unique<tt::OriginalBattleView>(content);
+            auto plainView = std::make_unique<tt::BattleView>(content);
             plainView->begin(setup);
             const auto unshaken = plainView->render(setup);
             check(std::equal(unshaken.begin() + 144 * 320, unshaken.end(), shaken.begin() + 144 * 320),
@@ -606,7 +606,7 @@ int main(int argc, char** argv) {
                     prepare(content, bossInput, true, false, [](tt::PartyRoster&) {}, [](tt::BattlePrepared&) {}, kind);
                 const auto& battle = world->battle();
                 const auto setup = battle.state;
-                tt::OriginalBattleView bossView(content);
+                tt::BattleView bossView(content);
                 bossView.begin(setup);
                 bossView.popup(setup, 4, 4321, 2);
                 const auto popups = bossView.activePopups(4);

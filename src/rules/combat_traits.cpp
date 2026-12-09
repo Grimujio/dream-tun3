@@ -51,7 +51,7 @@ bool inScope(const TraitEffect& definition,EffectScope scope){
     return false;
 }
 
-std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const OriginalCombatCatalog& catalog,
+std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const CombatCatalog& catalog,
                                      TraitEvent event,EffectScope scope){
     std::vector<ReadyEffect> result;
     if(traits.sealed())return result;
@@ -73,7 +73,7 @@ std::vector<ReadyEffect> readyEffects(const CombatantTraits& traits,const Origin
 struct AllEffects {bool operator()(const TraitEffect&) const {return true;}};
 struct DeclaredChance {unsigned operator()(const TraitEffect& effect) const {return effect.probability;}};
 template<class Apply,class Qualifies=AllEffects,class Chance=DeclaredChance>
-void forEachTriggerWithId(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void forEachTriggerWithId(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                           unsigned slot,TraitEvent event,unsigned elapsed,EffectScope scope,
                           Apply apply,Qualifies qualifies={},Chance chance={},std::optional<unsigned> sourceAction={}){
     auto& traits=state.traitsFor(slot);
@@ -102,7 +102,7 @@ void forEachTriggerWithId(CombatSetup& state,const OriginalCombatCatalog& catalo
     }
 }
 template<class Apply,class Qualifies=AllEffects,class Chance=DeclaredChance>
-void forEachTrigger(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void forEachTrigger(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                     unsigned slot,TraitEvent event,unsigned elapsed,EffectScope scope,
                     Apply apply,Qualifies qualifies={},Chance chance={},std::optional<unsigned> sourceAction={}){
     forEachTriggerWithId(state,catalog,random,slot,event,elapsed,scope,
@@ -127,7 +127,7 @@ void addAttackModifier(DamageModifiers& modifiers,const TraitEffect& definition)
     }
 }
 
-uint64_t maxHp(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned combatant){
+uint64_t maxHp(const CombatSetup& state,const CombatCatalog& catalog,unsigned combatant){
     const auto& unit=state.units[combatant];
     return unit.ally?state.party[combatant].maxHp:(unit.maxHp?unit.maxHp:catalog.enemy(unit.enemyId).hp);
 }
@@ -147,7 +147,7 @@ bool matchesDamage(DamageFilter filter,const DamageContext& hit){
     return false;
 }
 
-bool damageCondition(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned holder,
+bool damageCondition(const CombatSetup& state,const CombatCatalog& catalog,unsigned holder,
                      const DamageContext& hit,const TraitEffect& effect){
     if(!matchesDamage(effect.damageFilter,hit))return false;
     const auto& owner=state.units[holder];
@@ -171,7 +171,7 @@ bool damageCondition(const CombatSetup& state,const OriginalCombatCatalog& catal
     }
 }
 
-uint64_t scaleHit(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned holder,
+uint64_t scaleHit(const CombatSetup& state,const CombatCatalog& catalog,unsigned holder,
                   const DamageContext& hit,const TraitEffect& effect,uint64_t amount){
     using namespace combat_arithmetic;
     switch(effect.effect){
@@ -197,7 +197,7 @@ uint64_t scaleHit(const CombatSetup& state,const OriginalCombatCatalog& catalog,
 }
 }
 
-void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void battleStart(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes){
     for(unsigned slot=0;slot<state.units.size();++slot){
         const auto& unit=state.units[slot];
@@ -209,7 +209,7 @@ void battleStart(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatR
     }
 }
 
-unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned resolveAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                        unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers,
                        std::optional<uint16_t>* guardTraitOut){
     forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackResolving,elapsed,EffectScope::Modifiers,[&](const TraitEffect& definition){
@@ -245,7 +245,7 @@ unsigned resolveAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,C
     return result;
 }
 
-bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool retryAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed){
     bool retry=false;
     forEachTrigger(state,catalog,random,attacker,TraitEvent::AttackMissed,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
@@ -254,7 +254,7 @@ bool retryAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatR
     return retry;
 }
 
-void sealOnNormalHit(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void sealOnNormalHit(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                      unsigned attacker,unsigned defender,unsigned elapsed,unsigned action){
     const auto& source=state.units[attacker];
     const auto& target=state.units[defender];
@@ -273,7 +273,7 @@ void advanceTraitSeals(CombatSetup& state,unsigned actor,unsigned action){
         state.traitsFor(combatant).advanceSeal(combatant==actor,actorIsAlly,action);
 }
 
-unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned physicalDefenseBonus(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned defender,unsigned elapsed){
     unsigned percent=0;
     forEachTrigger(state,catalog,random,defender,TraitEvent::PhysicalDefense,elapsed,EffectScope::Any,
@@ -281,7 +281,7 @@ unsigned physicalDefenseBonus(CombatSetup& state,const OriginalCombatCatalog& ca
     return percent;
 }
 
-uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t settleDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                       const DamageContext& hit,unsigned elapsed,uint64_t amount,
                       DamageSettlementDetail* detail,uint64_t shadowInitialAmount){
     uint64_t shadowBase=shadowInitialAmount?shadowInitialAmount:amount;
@@ -350,7 +350,7 @@ uint64_t settleDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,Co
     return amount;
 }
 
-uint64_t protectFromLethalDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t protectFromLethalDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                  unsigned defender,unsigned elapsed,uint64_t amount,uint16_t* triggeredTraitOut){
     const auto& unit=state.units[defender];
     if(unit.outOfFight()||!unit.hp||amount<unit.hp)return amount;
@@ -362,7 +362,7 @@ uint64_t protectFromLethalDamage(CombatSetup& state,const OriginalCombatCatalog&
     return amount;
 }
 
-bool preRollRemainingHpDamage(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool preRollRemainingHpDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned elapsed){
     bool triggered=false;
     forEachTrigger(state,catalog,random,attacker,TraitEvent::PrimaryAttackSettled,elapsed,EffectScope::Any,
@@ -371,7 +371,7 @@ bool preRollRemainingHpDamage(CombatSetup& state,const OriginalCombatCatalog& ca
     return triggered;
 }
 
-uint64_t bonusAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t bonusAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                 unsigned attacker,unsigned defender,uint64_t totalStrength,uint64_t totalDefense,unsigned elapsed,
                                 std::optional<bool> preRolledRemainingHp){
     uint64_t damage=0;
@@ -401,7 +401,7 @@ uint64_t bonusAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& 
     return damage;
 }
 
-bool executeAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed){
     const auto& target=state.units[defender];
     if(target.ally||target.outOfFight()||catalog.storySpecialEnemies.count(target.enemyId))return false;
@@ -417,7 +417,7 @@ bool executeAfterNormalAttack(CombatSetup& state,const OriginalCombatCatalog& ca
     return execute;
 }
 
-uint64_t defenseReflection(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t defenseReflection(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                            unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction){
     uint64_t reflected=0;
     forEachTrigger(state,catalog,random,defender,TraitEvent::DirectDamageReceived,elapsed,EffectScope::Any,
@@ -427,7 +427,7 @@ uint64_t defenseReflection(CombatSetup& state,const OriginalCombatCatalog& catal
     return reflected;
 }
 
-void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void repeatOffensiveTactic(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                            unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
                            unsigned sourceAction,std::vector<DerivedAction>& actions,uint16_t* triggeredTraitOut){
     forEachTriggerWithId(state,catalog,random,caster,TraitEvent::OffensiveTacticLanded,elapsed,EffectScope::Any,
@@ -439,7 +439,7 @@ void repeatOffensiveTactic(CombatSetup& state,const OriginalCombatCatalog& catal
         });
 }
 
-NormalAttackEffects attackLanded(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+NormalAttackEffects attackLanded(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                  unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,
                                  unsigned elapsed,unsigned serial){
     NormalAttackEffects result;
@@ -501,7 +501,7 @@ NormalAttackEffects attackLanded(CombatSetup& state,const OriginalCombatCatalog&
     return result;
 }
 
-void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void attackReceived(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                     unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
                     uint64_t& reflected,std::vector<DerivedAction>& strikes,std::vector<uint16_t>* triggeredTraitsOut){
     forEachTriggerWithId(state,catalog,random,defender,TraitEvent::AttackReceived,elapsed,EffectScope::Any,[&](uint16_t traitId,const TraitEffect& definition){
@@ -528,7 +528,7 @@ void attackReceived(CombatSetup& state,const OriginalCombatCatalog& catalog,Comb
     });
 }
 
-void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void recoveryBoost(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    const RecoveryContext& recovery,unsigned elapsed,uint64_t& amount,RecoveryBoostDetail* detail){
     if(!amount||recovery.source==RecoverySource::None){
         if(detail)*detail={amount,amount,0,false};
@@ -563,7 +563,7 @@ void recoveryBoost(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
     if(detail)*detail={amount,baseBeforeTraits,wound,boosted};
 }
 
-void healthRecoveryCompleted(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+void healthRecoveryCompleted(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                              const RecoveryContext& recovery,unsigned elapsed,uint64_t restored){
     if(!restored||recovery.source==RecoverySource::None||recovery.resource!=RecoveryResource::Health)return;
     auto& target=state.traitsFor(recovery.target);
@@ -575,13 +575,13 @@ void healthRecoveryCompleted(CombatSetup& state,const OriginalCombatCatalog& cat
         });
 }
 
-unsigned tacticMpCost(const CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,unsigned cost){
+unsigned tacticMpCost(const CombatSetup& state,const CombatCatalog& catalog,unsigned caster,unsigned cost){
     for(const auto& ready:readyEffects(state.traitsFor(caster),catalog,TraitEvent::TacticCost,EffectScope::Any))
         cost=unsigned(combat_arithmetic::reduced(cost,unsigned(ready.effect->primary)));
     return cost;
 }
 
-uint64_t itemAttackPower(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t itemAttackPower(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                          unsigned caster,unsigned elapsed,uint64_t base,uint64_t intelligence){
     auto power=base;
     forEachTrigger(state,catalog,random,caster,TraitEvent::AttackItemPower,elapsed,EffectScope::Any,
@@ -592,7 +592,7 @@ uint64_t itemAttackPower(CombatSetup& state,const OriginalCombatCatalog& catalog
     return power;
 }
 
-bool markOffensiveTarget(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+bool markOffensiveTarget(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                          unsigned caster,unsigned target,unsigned elapsed){
     if(state.units[caster].ally==state.units[target].ally||state.units[target].outOfFight())return false;
     bool marked=false;
@@ -609,7 +609,7 @@ void expireTacticMarks(CombatSetup& state,unsigned actor){
         state.traitsFor(combatant).clearTacticMarkFor(actor);
 }
 
-uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& catalog,unsigned caster,
+uint64_t finishElementalTactic(CombatSetup& state,const CombatCatalog& catalog,unsigned caster,
                               unsigned element,uint64_t baseDamage){
     if(!element||!baseDamage)return 0;
     auto& traits=state.traitsFor(caster);
@@ -620,7 +620,7 @@ uint64_t finishElementalTactic(CombatSetup& state,const OriginalCombatCatalog& c
     return bonus;
 }
 
-std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const OriginalCombatCatalog& catalog,
+std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const CombatCatalog& catalog,
                                                        unsigned attacker,uint64_t baseDamage){
     if(!baseDamage)return std::nullopt;
     auto& traits=state.traitsFor(attacker);
@@ -632,7 +632,7 @@ std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const
     return bonus;
 }
 
-unsigned enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+unsigned enemyDown(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    unsigned killer,unsigned elapsed){
     unsigned points=0;
     forEachTrigger(state,catalog,random,killer,TraitEvent::EnemyDown,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
@@ -641,7 +641,7 @@ unsigned enemyDown(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
     return points;
 }
 
-uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t actionEnd(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes,
                    std::vector<uint16_t>* triggeredTraitsOut){
     auto& unit=state.units[actor];
@@ -673,7 +673,7 @@ uint64_t actionEnd(CombatSetup& state,const OriginalCombatCatalog& catalog,Comba
     return std::min(restored,maximum-std::min(unit.hp,maximum));
 }
 
-uint64_t qimouFollowUp(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+uint64_t qimouFollowUp(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                        unsigned actor,std::optional<unsigned> skill,bool isSpecial,
                        std::optional<unsigned> target,bool hasEligibleTarget,unsigned elapsed,
                        unsigned serial,std::vector<DerivedAction>& strikes){
@@ -694,7 +694,7 @@ uint64_t qimouFollowUp(CombatSetup& state,const OriginalCombatCatalog& catalog,C
     return hpCost;
 }
 
-ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalCombatCatalog& catalog,
+ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const CombatCatalog& catalog,
                                               CombatRandom& random,unsigned actor,uint64_t totalDirectDamage,
                                               unsigned elapsed){
     ActionChainRecoveryResult result{};
@@ -728,7 +728,7 @@ ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const OriginalC
     return result;
 }
 
-void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog){
+void adjustOpeningAtb(CombatSetup& state,const CombatCatalog& catalog){
     for(unsigned combatant=0;combatant<state.units.size();++combatant){
         const auto& unit=state.units[combatant];
         if(!unit.active||!unit.hp)continue;
@@ -737,14 +737,14 @@ void adjustOpeningAtb(CombatSetup& state,const OriginalCombatCatalog& catalog){
     }
 }
 
-unsigned shortenedAilmentDuration(const CombatSetup& state,const OriginalCombatCatalog& catalog,
+unsigned shortenedAilmentDuration(const CombatSetup& state,const CombatCatalog& catalog,
                                   unsigned defender,unsigned turns){
     for(const auto& ready:readyEffects(state.traitsFor(defender),catalog,TraitEvent::AilmentDuration,EffectScope::Any))
         turns=unsigned(combat_arithmetic::percent(turns,100-unsigned(ready.effect->primary)));
     return std::max(1u,turns);
 }
 
-std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const OriginalCombatCatalog& catalog,CombatRandom& random,
+std::vector<unsigned> preferredEnemyTargets(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                             unsigned attacker,unsigned elapsed,const std::vector<unsigned>& eligible){
     std::vector<unsigned> preferred;
     std::vector<unsigned> matching;

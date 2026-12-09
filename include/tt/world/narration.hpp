@@ -2,7 +2,7 @@
 #include "tt/core/content.hpp"
 #include <array>
 namespace tt {
-class OriginalNarration {
+class Narration {
 public:
     bool active=false;
     unsigned phase=0,brightness=0,cells=0,visible=0;

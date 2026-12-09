@@ -3,10 +3,10 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalCombatRules::OriginalCombatRules(std::shared_ptr<const OriginalCombatCatalog> definitions):catalog(std::move(definitions)){
+CombatRules::CombatRules(std::shared_ptr<const CombatCatalog> definitions):catalog(std::move(definitions)){
     if(!catalog)throw std::invalid_argument("Missing combat catalog");
 }
-std::vector<unsigned> OriginalCombatRules::specialSkills(const CharacterCombatData& character) const {
+std::vector<unsigned> CombatRules::specialSkills(const CharacterCombatData& character) const {
     if(!character.level)throw std::runtime_error("Invalid special-move character level");
     std::vector<unsigned> result;
     for(const auto& tier:characterDefinition(character.id).specialProgression){
@@ -15,7 +15,7 @@ std::vector<unsigned> OriginalCombatRules::specialSkills(const CharacterCombatDa
     }
     return result;
 }
-EquipmentStats OriginalCombatRules::equipmentStats(const CharacterCombatData& character) const {
+EquipmentStats CombatRules::equipmentStats(const CharacterCombatData& character) const {
     EquipmentStats result;
     for(unsigned slot=0;slot<character.equipment.size();++slot){
         const unsigned item=character.equipment[slot];
@@ -30,7 +30,7 @@ EquipmentStats OriginalCombatRules::equipmentStats(const CharacterCombatData& ch
     }
     return result;
 }
-uint64_t OriginalCombatRules::totalDefense(const CharacterCombatData& character) const {
+uint64_t CombatRules::totalDefense(const CharacterCombatData& character) const {
     return combat_arithmetic::adjusted(character.defense,equipmentStats(character).defense);
 }
 namespace {
@@ -51,7 +51,7 @@ uint64_t finalAttackPower(uint64_t attack,bool critical,const CombatUnit& unit,u
     return adjusted(ailmentAdjusted,variation);
 }
 }
-void OriginalCombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,
+void CombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,
                                      AttackScratch& result,unsigned criticalChancePoints) const {
     const auto& probabilities=catalog->accuracy;
     const auto& weapon=equipment(character.equipment[0]);
@@ -68,7 +68,7 @@ void OriginalCombatRules::partyPower(const CharacterCombatData& character,Combat
     result.critical=samples.critical(weapon.criticalRate,criticalChancePoints);
     result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
 }
-void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,
+void CombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,
                                      AttackScratch& result,unsigned criticalChancePoints) const {
     const auto& definition=enemy(unit.enemyId);
     const auto& probabilities=catalog->accuracy;
@@ -84,7 +84,7 @@ void OriginalCombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,Comba
     result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
     result.type=unit.type;
 }
-void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,CombatRandom::Attack samples,
+void CombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,CombatRandom::Attack samples,
                                  AttackScratch& result,uint8_t typeSeed,const DamageModifiers& modifiers) const {
     if(!result.hit)return;
     uint64_t defense=0;
@@ -129,7 +129,7 @@ void OriginalCombatRules::damage(CombatUnit& unit,const CharacterCombatData* cha
     inflicted=scaled(inflicted,result.critical?modifiers.criticalDamagePercent:0);
     result.damage=inflicted;
 }
-unsigned OriginalCombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const {
+unsigned CombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const {
     uint64_t speed=0;
     unsigned reduction=0;
     if(unit.ally){

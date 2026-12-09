@@ -2,8 +2,8 @@
 #include "battle_behavior_probe.hpp"
 
 namespace tt::test {
-inline Json menuList(const OriginalBattleList& list){return Json::array({list.cursor,list.first,list.repeat,list.rows});}
-inline Json menuObservation(const OriginalBattle& battle,const Json& inventory,const Json& controls,const OriginalBattleList& list){
+inline Json menuList(const BattleList& list){return Json::array({list.cursor,list.first,list.repeat,list.rows});}
+inline Json menuObservation(const BattleRuntime& battle,const Json& inventory,const Json& controls,const BattleList& list){
     const auto& p=battle.menuPresentation;
     Json memory=Json::array();for(const auto& m:battle.menuMemory)memory.push_back(Json::array({m.command,m.targetSlot?Json(*m.targetSlot):Json(nullptr),m.skill,m.item,{{"slot",m.itemEntry.slot},{"generation",m.itemEntry.generation}}}));
     return {{"runtime",battleState(battle)},{"inventory",inventory},{"controls",controls},{"list",menuList(list)},

@@ -27,7 +27,7 @@ int main(int argc,char** argv){
         entry["id"]=42;entry["world_actor_id"]=11;entry["battle_actor_id"]=12;
         entry["presentation"]="fixture.ninth";
         const auto fixture=tt::test::withCharacterDefinition(source,tt::fs::u8path(argv[2]),ninth,entry);
-        tt::Content content(fixture);tt::OriginalCombatRules rules(content.combatCatalog());
+        tt::Content content(fixture);tt::CombatRules rules(content.combatCatalog());
         tt::PartyRoster party(rules, 8);
         check(party.activeMembers().empty()&&party.reserveMembers().empty(),"New roster contains actors");
         for(unsigned id=1;id<=8;++id)

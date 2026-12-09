@@ -76,7 +76,7 @@ bool WorldSession::useBagItem(unsigned slot,size_t seat){
     const auto effect=inventory.useEffect(inventory.entryAt(slot).item);
     if(!effect)return false;
     auto party=roster.snapshot();
-    std::vector<OriginalCharacter*> recipients;
+    std::vector<Character*> recipients;
     if(effect->allTargets){
         for(const auto id:roster.activeMembers())recipients.push_back(&party.records.at(id));
     }else if(const auto* member=formalCharacter(seat)){
@@ -102,7 +102,7 @@ bool WorldSession::useFieldTactic(CharacterId actor,unsigned row,size_t seat){
     const auto skill=caster.tactics.at(row);
     const auto effect=inventory.fieldTactic(skill);
     if(!effect)return false;
-    std::vector<OriginalCharacter*> recipients;
+    std::vector<Character*> recipients;
     if(effect->allTargets){
         for(size_t position=0;position<PartyRoster::activeCapacity;++position){
             const auto* member=formalCharacter(position);
@@ -188,7 +188,7 @@ unsigned WorldSession::craftingMaterialQuantity(unsigned item,unsigned other) co
 unsigned WorldSession::formalSprite(size_t slot) const {
     const auto id=roster.snapshot().formation.at(slot);return id?rules.characterCatalog().at(id).worldActorId:0;
 }
-const OriginalCharacter* WorldSession::formalCharacter(size_t seat) const {
+const Character* WorldSession::formalCharacter(size_t seat) const {
     const auto id=roster.snapshot().formation.at(seat);
     if(!id)return nullptr;
     const auto found=roster.snapshot().records.find(id);

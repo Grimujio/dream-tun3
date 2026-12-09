@@ -1,7 +1,7 @@
 #include "tt/battle/battle.hpp"
 
 namespace tt {
-bool OriginalBattle::tryEscape(unsigned actor) {
+bool BattleRuntime::tryEscape(unsigned actor) {
     const auto& unit=state.units[actor];auto opponents=living(!unit.ally);if(opponents.empty())return false;
     uint64_t average=0;
     if(unit.ally){
@@ -16,7 +16,7 @@ bool OriginalBattle::tryEscape(unsigned actor) {
     const auto level=unit.ally?state.party[actor].level:rules.enemy(unit.enemyId).level;
     return rules.escapeRoll(level,average,0,random);
 }
-void OriginalBattle::stepEscape(unsigned actor){
+void BattleRuntime::stepEscape(unsigned actor){
     auto& unit=state.units[actor];
     const bool enemy=!unit.ally;
     switch(currentActionStage){

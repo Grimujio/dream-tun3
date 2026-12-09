@@ -10,10 +10,10 @@ void check(bool value,const char* message){if(!value)throw std::runtime_error(me
 void openMenu(tt::WorldSession& world){world.step(tt::InputAction::Menu);}
 void menuKey(tt::WorldSession& world,tt::InputAction key){world.step(tt::InputActions{});world.step(key);}
 const tt::MenuState& menuState(const tt::WorldSession& world){return world.fieldInteraction().menuState();}
-void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
-    auto signedCatalog=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+void arithmeticBoundaries(const tt::CombatRules& rules){
+    auto signedCatalog=std::make_shared<tt::CombatCatalog>(rules.definitions());
     signedCatalog->equipment.at(49).intelligence=-1;
-    const tt::OriginalCombatRules signedRules(signedCatalog);
+    const tt::CombatRules signedRules(signedCatalog);
     auto character=rules.createCharacter(1);
     character.equipment={};character.equipment[0]=49;
     character.maxHp=65500;character.maxMp=65000;
@@ -74,8 +74,8 @@ void arithmeticBoundaries(const tt::OriginalCombatRules& rules){
     const auto assn = rules.resolveSkill(battle, 0, skill, { 4 }, random);
     check(!assn.changes.empty()||!assn.misses.empty(),"Assassination formula produced no outcome");
 }
-void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalCombatRules& rules){
-    tt::OriginalInventory inventory(content);
+void explicitEquipmentEligibility(const tt::Content& content,const tt::CombatRules& rules){
+    tt::Inventory inventory(content);
     std::vector<unsigned> actors;
     for(const auto& entry:rules.characterCatalog().entries())actors.push_back(entry.first);
     if(actors.size()<2)throw std::runtime_error("Equipment fixture needs two characters");
@@ -98,7 +98,7 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
         if(!allowed||!denied)throw std::runtime_error("Six-slot eligibility fixture is incomplete: field="+std::to_string(field)
             +" allowed="+std::to_string(allowed)+" denied="+std::to_string(denied));
         if(opposite)++oppositeSamples;
-        tt::OriginalInventory stock(content);
+        tt::Inventory stock(content);
         tt::test::installInventorySlots(stock,{{0,{uint16_t(allowed),1}},{1,{uint16_t(denied),1}}});
         auto first=rules.createCharacter(actors.front());
         const bool menuAllowed = stock.eligible(first.id, slot, allowed),
@@ -111,7 +111,7 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
             throw std::runtime_error("Denied equipment was accepted");
         if(!menuAllowed||menuDenied)throw std::runtime_error("Menu eligibility disagreed with the domain result");
         if(opposite){
-            tt::OriginalInventory otherStock(content);
+            tt::Inventory otherStock(content);
             tt::test::installInventorySlots(otherStock,{{0,{uint16_t(opposite),1}}});
             auto other=rules.createCharacter(oppositeActor);
             if(otherStock.changeEquipment(other, slot, otherStock.referenceAt(0)))
@@ -127,7 +127,7 @@ void explicitEquipmentEligibility(const tt::Content& content,const tt::OriginalC
               !inventory.eligible(6, tt::EquipmentSlot::Weapon, 113),
           "Huang Zhong weapon_types must allow bow and reject blade");
 }
-void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRules& rules){
+void sharedEquipmentStats(const tt::Content& content,const tt::CombatRules& rules){
     auto character=rules.createCharacter(1);character.equipment={};
     const auto before=rules.equipmentStats(character);
     character.equipment[1]=177;
@@ -164,7 +164,7 @@ void sharedEquipmentStats(const tt::Content& content,const tt::OriginalCombatRul
           "Equipment preview menu did not open");
     world->render();
 }
-void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
+void baseAccessoryDefinitions(const tt::CombatRules& rules){
     auto character=rules.createCharacter(1);character.equipment={};
     for(const auto& [item,element]:std::vector<std::pair<unsigned,unsigned>>{{338,5},{343,1},{344,3},{345,2},{350,4}}){
         character.equipment[4]=uint16_t(item);
@@ -189,7 +189,7 @@ void baseAccessoryDefinitions(const tt::OriginalCombatRules& rules){
 }
 }
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::OriginalCombatRules rules(content.combatCatalog());
+    check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::CombatRules rules(content.combatCatalog());
     arithmeticBoundaries(rules);
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);
@@ -213,7 +213,7 @@ int main(int argc,char** argv){try{
     tt::CombatRandom openingRandom;
     auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, openingRandom);
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
-    auto spell=[&](const tt::OriginalCharacter& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
+    auto spell=[&](const tt::Character& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
         character.equipment={};const auto baseline=spell(character,entry[2]);
         const unsigned field=entry[0]==401?1:3;character.equipment[field]=uint16_t(entry[0]);
@@ -255,12 +255,12 @@ int main(int argc,char** argv){try{
     character.equipment={};character.equipment[1]=400;
     check(!rules.equipmentImmune(character,tt::SkillOperation::Assassinate),"Common-five immunity incorrectly blocked assassination");
     // Production runtime attack -> actual HP loss -> one reflected settlement.
-    tt::OriginalBattle battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
+    tt::BattleRuntime battle(content);character=rules.createCharacter(1);character.hp=character.maxHp=999;character.defense=0;
     character.equipment={};character.equipment[3]=410;
     // Assemble the attacker and its initial turn before publishing the battle.
-    auto fixture=std::make_shared<tt::OriginalCombatCatalog>(rules.definitions());
+    auto fixture=std::make_shared<tt::CombatCatalog>(rules.definitions());
     fixture->enemies[0].attack=200;
-    battle.rules=tt::OriginalCombatRules(std::move(fixture));
+    battle.rules=tt::CombatRules(std::move(fixture));
     tt::CombatRandom reflectionOpening;
     auto reflection =
         battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, reflectionOpening);

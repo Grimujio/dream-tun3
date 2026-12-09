@@ -78,7 +78,7 @@ struct MotionFixture {
         const std::string key=u8"主线/循环通道相遇次数";
         event(world,{{"op","set_variable"},{"key",key},{"value",0}});
         const auto condition = tt::test::condition({ { "state", { { "name", key }, { "at_least", 3 } } } });
-        OriginalInventory inventory(content);
+        Inventory inventory(content);
         for(unsigned visits=1;visits<=3;++visits){
             event(world,{{"op","increment_variable"},{"key",key},{"value",1}});
             check(world.storyProgress().matches(condition,world.party(),inventory)==(visits>=3),"Named visit counter threshold changed");
@@ -94,7 +94,7 @@ struct MotionFixture {
     }
     static void drawingOrder(const Content& content){
         const std::set<std::string> shown={"map-1792-object-160-192-frame-98","map-1792-object-160-192-frame-99"};
-        const auto commands=OriginalDecorations(content).commands(1792,0,0,shown);
+        const auto commands=Decorations(content).commands(1792,0,0,shown);
         check(commands.size()==2&&commands[0][2]==98&&commands[1][2]==99,"Named objects changed overlap precedence");
         SceneActors actors(content.combatCatalog()->characters);
         actors.place(actor("before",0,0));
@@ -142,7 +142,7 @@ int main(int argc,char** argv){try{
     events["following_roles"]={"hero"};
     const auto root=tt::test::sourceFixtureBundle(source,output/"content",
         {{"schema",2},{"resources",{{"original_events.json",std::move(events)}}}});
-    tt::Content content(root);tt::OriginalCombatRules rules(content.combatCatalog());
+    tt::Content content(root);tt::CombatRules rules(content.combatCatalog());
     tt::SceneActors scene(rules.characterCatalog());
     // Dynamic declaration order and population must not act as identity.
     for(unsigned i=0;i<24;++i)scene.place(actor("background/"+std::to_string(i),0,0,4));
@@ -182,16 +182,16 @@ int main(int argc,char** argv){try{
     rejects([&]{motion.begin(scene,tt::SceneMotionKind::Pixel,{{"moving",64,32,0},{"moving",96,32,0}},options);});
     check(scene.encode()==before&&!motion.busy(),"Rejected duplicate path changed scene state");
 
-    tt::OriginalWave wave;
+    tt::WaveEffect wave;
     wave.setMode("grow");for(unsigned i=0;i<15;++i)wave.step(65535);
     check(wave.amplitude==30&&wave.phase==30,"Wave growth changed amplitude or phase timing");
-    const tt::OriginalField waveResources(content);const auto& quarter=waveResources.definitions.at("field_sine_quarter");
+    const tt::FieldEncounters waveResources(content);const auto& quarter=waveResources.definitions.at("field_sine_quarter");
     const auto crest=wave.displacements(quarter);bool nonzero=false;
     for(size_t i=0;i<crest.size();++i){nonzero|=crest[i]!=0;check(crest[(i+30)%crest.size()]==-crest[i],"Wave lost half-cycle symmetry");}
     check(nonzero,"Wave growth produced no displacement");
     const auto waveState=wave.snapshot();
     check(!waveState.contains("flags")&&!waveState.contains("shape")&&!waveState.contains("lines"),"Wave save retained old masks or derived arrays");
-    tt::OriginalWave restored;restored.restore(waveState);
+    tt::WaveEffect restored;restored.restore(waveState);
     check(restored.displacements(quarter)==crest&&restored.snapshot()==waveState,"Restored wave did not derive the same displacement");
     auto invalidWave=waveState;invalidWave["mode"]="unknown";
     rejects([&]{restored.restore(invalidWave);});check(restored.snapshot()==waveState,"Invalid wave restore mutated state");
@@ -202,15 +202,15 @@ int main(int argc,char** argv){try{
     const auto flat=wave.displacements(quarter);check(std::all_of(flat.begin(),flat.end(),[](auto value){return value==0;}),"Disabled wave still displaced the scene");
     wave.setMode("shrink");for(unsigned i=0;i<15;++i)wave.step(0);
     check(wave.amplitude==0&&wave.phase==60,"Wave shrink did not resume and reach zero");
-    tt::OriginalSceneSequence sequence;sequence.configure(true,28);sequence.step();
+    tt::SceneSequence sequence;sequence.configure(true,28);sequence.step();
     check(sequence.enabled&&sequence.snapshot().at("phase")==28&&!sequence.snapshot().at("pending_first_update").get<bool>(),"Scene sequence advanced before its first sampled frame");
-    const auto sequenceState=sequence.snapshot();tt::OriginalSceneSequence restoredSequence;restoredSequence.restore(sequenceState);
+    const auto sequenceState=sequence.snapshot();tt::SceneSequence restoredSequence;restoredSequence.restore(sequenceState);
     check(restoredSequence.commands()==sequence.commands(),"Scene sequence display did not round trip");
     rejects([&]{restoredSequence.configure(true,31);});check(restoredSequence.snapshot()==sequenceState,"Rejected scene sequence configuration mutated state");
     auto invalidSequence=sequenceState;invalidSequence["flags"]=1;
     rejects([&]{restoredSequence.restore(invalidSequence);});check(restoredSequence.snapshot()==sequenceState,"Legacy scene sequence flags were imported");
     // Isolated field fixture uses no graphics and never modifies resource files.
-    tt::OriginalField field(content);tt::Json objects=tt::Json::array();
+    tt::FieldEncounters field(content);tt::Json objects=tt::Json::array();
     for(unsigned i=0;i<40;++i)objects.push_back({{"name","probe-"+std::to_string(i)},{"id",1},{"facing","east"},{"walking",false},{"x",i*32},{"y",32},{"behavior","stationary"},{"bank",0}});
     field.definitions["maps"]["60000"]={{"objects",objects},{"graphics",tt::Json::array()}};
     field.load(60000);check(field.actors.size()==40,"Field load retained a fixed population cap");

@@ -16,7 +16,7 @@ struct BattleMenuState {
     BattleMenuStage stage=BattleMenuStage::Ready;
     unsigned actor=0,target=4,skillIndex=0,itemIndex=0;
     BattleCommandKind command=BattleCommandKind::Attack;
-    OriginalBattleList list;
+    BattleList list;
     std::vector<unsigned> listIds,listValues;
     std::vector<InventoryEntryReference> listEntries;
 };

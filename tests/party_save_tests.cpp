@@ -27,7 +27,7 @@ int main(int argc,char** argv){
         initialEntry["id"]=42;initialEntry["world_actor_id"]=11;initialEntry["battle_actor_id"]=12;
         initialEntry["presentation"]="fixture.ninth";
         const auto extendedRoot=tt::test::withCharacterDefinition(content.root,tt::fs::u8path(argv[2])/"character-definition",ninth,initialEntry);
-        tt::Content extendedContent(extendedRoot);const tt::OriginalCombatRules rules(extendedContent.combatCatalog());
+        tt::Content extendedContent(extendedRoot);const tt::CombatRules rules(extendedContent.combatCatalog());
         tt::PartyRoster party(rules);
         for(unsigned id=1;id<=8;++id)party.recruit(id);
         auto formation=party.snapshot().formation;formation[7]=0;party.setFormation(formation);
@@ -41,15 +41,15 @@ int main(int argc,char** argv){
         check(restored.encode()==expected,"Nine-character memory roundtrip changed state");
         check(restored.character(42).xp==injured.xp&&injured.xp>UINT32_MAX&&restored.character(42).maxMp>UINT16_MAX&&restored.isRear(42),"Record widths/rank did not persist");
         check(restored.snapshot().formation[1]==0 && restored.snapshot().records.size()==9,"Holes or extra records lost");
-        check(tt::Json(tt::Json(restored.character(42)).get<tt::OriginalCharacter>())==tt::Json(restored.character(42)),"Current JSON codec lost a ninth character");
+        check(tt::Json(tt::Json(restored.character(42)).get<tt::Character>())==tt::Json(restored.character(42)),"Current JSON codec lost a ninth character");
         auto record=tt::Json(rules.createCharacter(1));
         record["equipment"][0]=369;
-        check(record.get<tt::OriginalCharacter>().equipment[0]==369,"JSON codec rejected an item identity");
+        check(record.get<tt::Character>().equipment[0]==369,"JSON codec rejected an item identity");
         record=tt::Json(rules.createCharacter(1));record["tactics"][0]=87;
-        check(record.get<tt::OriginalCharacter>().tactics[0]==87,"JSON codec rejected a tactic identity");
+        check(record.get<tt::Character>().tactics[0]==87,"JSON codec rejected a tactic identity");
         record["extra"] = true;
-        check(record.get<tt::OriginalCharacter>().id == 1, "Unknown character record field was rejected");
-        record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::OriginalCharacter>();});
+        check(record.get<tt::Character>().id == 1, "Unknown character record field was rejected");
+        record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::Character>();});
 
         const auto directory=tt::fs::absolute(tt::fs::u8path(argv[2]));
         tt::fs::create_directories(directory);
@@ -124,7 +124,7 @@ int main(int argc,char** argv){
         entry["battle_actor_id"]=12;
         tt::test::withCharacterDefinition(content.root,fixtureRoot,raw,entry);
         tt::Content packageContent(fixtureRoot);
-        const tt::OriginalCombatRules packageRules(packageContent.combatCatalog());
+        const tt::CombatRules packageRules(packageContent.combatCatalog());
         tt::PartyRoster packaged(packageRules);
         packaged.restore(restored.snapshot());
         const auto packagedSave=packaged.encode();
@@ -136,7 +136,7 @@ int main(int argc,char** argv){
         write(fixtureRoot/"character_packages.json",registry.dump());
         tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
         const tt::Content visualContent(fixtureRoot);
-        const tt::OriginalCombatRules visualRules(visualContent.combatCatalog());
+        const tt::CombatRules visualRules(visualContent.combatCatalog());
         tt::PartyRoster changedArt(visualRules);
         changedArt.decode(packagedSave);
         check(changedArt.snapshot().formation==packaged.snapshot().formation,"Presentation edit blocked valid party state");
@@ -144,7 +144,7 @@ int main(int argc,char** argv){
         write(fixtureRoot/"character_packages.json",registry.dump());
         tt::test::refreshCharacterFixture(fixtureRoot,{"character_packages.json"});
         const tt::Content policyContent(fixtureRoot);
-        const tt::OriginalCombatRules policyRules(policyContent.combatCatalog());
+        const tt::CombatRules policyRules(policyContent.combatCatalog());
         tt::PartyRoster differentPolicy(policyRules);
         differentPolicy.decode(packagedSave);
         check(differentPolicy.snapshot().formation==packaged.snapshot().formation,"Unchanged valid references were rejected after a policy edit");

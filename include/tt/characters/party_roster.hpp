@@ -10,7 +10,7 @@ using CharacterId=unsigned;
 using PartyFormation = std::vector<CharacterId>;
 
 struct PartySnapshot {
-    std::map<CharacterId,OriginalCharacter> records;
+    std::map<CharacterId,Character> records;
     PartyFormation formation;
     std::set<CharacterId> rear;
 };
@@ -26,21 +26,21 @@ public:
     // A zero capacity uses every authored playable character. World sessions
     // pass the compiled party-role count so story and roster capacities share
     // one source of truth.
-    explicit PartyRoster(const OriginalCombatRules& rules, size_t formationCapacity = 0);
+    explicit PartyRoster(const CombatRules& rules, size_t formationCapacity = 0);
     size_t formationCapacity() const { return capacity; }
     const PartySnapshot& snapshot() const {return state;}
     bool inParty(CharacterId id) const;
-    const OriginalCharacter& character(CharacterId id) const;
+    const Character& character(CharacterId id) const;
     // The permanent record for a character rebuilt at an explicit level. The
     // definition owns the starting equipment; the roster owns the record.
-    OriginalCharacter characterAtLevel(CharacterId id,uint64_t level) const;
+    Character characterAtLevel(CharacterId id,uint64_t level) const;
     bool isRear(CharacterId id) const;
     std::vector<CharacterId> activeMembers() const;
     std::vector<CharacterId> reserveMembers() const;
 
     RecruitmentResult recruit(CharacterId id);
-    void replaceRecord(CharacterId id,const OriginalCharacter& record);
-    bool changeEquipment(OriginalInventory& inventory, CharacterId id, EquipmentSlot slot,
+    void replaceRecord(CharacterId id,const Character& record);
+    bool changeEquipment(Inventory& inventory, CharacterId id, EquipmentSlot slot,
                          std::optional<InventoryEntryReference> replacement);
     void setRear(CharacterId id,bool rear);
     void setFormation(PartyFormation formation);
@@ -55,10 +55,10 @@ public:
     unsigned equippedMountCount(unsigned item) const;
     bool consumeEquippedMounts(const std::vector<ItemAmount>& mounts);
 private:
-    std::shared_ptr<const OriginalCombatRules> rules;
+    std::shared_ptr<const CombatRules> rules;
     size_t capacity = 0;
     PartySnapshot state;
-    void validateRecord(CharacterId id,const OriginalCharacter& record) const;
+    void validateRecord(CharacterId id,const Character& record) const;
     void validate(const PartySnapshot& candidate) const;
 };
 }

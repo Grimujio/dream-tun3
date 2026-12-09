@@ -35,9 +35,9 @@ std::vector<PlaybackRequest> BattleSession::drainAudio() {
     return events;
 }
 void BattleSession::begin(const BattleRequest& request, const PartyRoster& party, CombatRandom seed,
-                          OriginalInventory* inventory) {
+                          Inventory* inventory) {
     if(pending) throw std::runtime_error("Previous battle has not been committed");
-    engine.rules = OriginalCombatRules(content.combatCatalog(request.playthrough));
+    engine.rules = CombatRules(content.combatCatalog(request.playthrough));
     const auto stamp = party.encode();
     // Validate rule/content identities against this session before preparing art
     // or allowing any mutable runtime state to change.
@@ -73,9 +73,9 @@ void BattleSession::begin(const BattleRequest& request, const PartyRoster& party
     pending = true;
 }
 void BattleSession::beginPrepared(const PartyRoster& party, const BattlePrepared& prepared,
-                                  OriginalInventory* inventory) {
+                                  Inventory* inventory) {
     if(pending) throw std::runtime_error("Previous battle has not been committed");
-    engine.rules = OriginalCombatRules(content.combatCatalog(prepared.playthrough));
+    engine.rules = CombatRules(content.combatCatalog(prepared.playthrough));
     const auto& setup = prepared.setup;
     if(!setup.clock.allyCount || setup.clock.allyCount > 4 || setup.clock.enemyCount > 4)
         throw std::runtime_error("Invalid prepared battle slot count");

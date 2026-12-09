@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <set>
 namespace tt {
-OriginalBattleView::OriginalBattleView(const Content& c)
+BattleView::BattleView(const Content& c)
     :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c.characterResources()),
      overlays(definitions.at("presentation")){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
@@ -168,16 +168,16 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     if(!iconsFile.empty())
         traitStatusBank.emplace(*characterResources,iconsFile);
 }
-unsigned OriginalBattleView::normalHitKind(const CombatSetup& setup,unsigned slot) const {
+unsigned BattleView::normalHitKind(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
     if(!unit.ally)return 8;
     return characterHitKinds.at(setup.party.at(slot).id);
 }
-bool OriginalBattleView::finishesAttackClip(const CombatSetup& setup,unsigned slot) const {
+bool BattleView::finishesAttackClip(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
     return unit.ally && attackClipCompletion.at(setup.party.at(slot).id);
 }
-void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
+void BattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
     if(!bankCache.count(key))bankCache[key]=characterResources->bytes(bank.at("file").get<std::string>());
     const auto& bytes=*bankCache.at(key);
@@ -187,12 +187,12 @@ void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
         throw std::runtime_error("Invalid battle image bank " + key);
     std::copy(decoded.pixels.begin(), decoded.pixels.end(), atlas.begin() + tile * tilePixelCount);
 }
-const Json& OriginalBattleView::animation(const CombatSetup& setup,unsigned slot) const {
+const Json& BattleView::animation(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
     if(!unit.ally)throw std::runtime_error("Enemy pose has no multi-frame animation");
     return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at(modes.at(slot));
 }
-void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
+void BattleView::pose(const CombatSetup& setup,unsigned slot,const std::string& name){
     const auto& unit=setup.units.at(slot);if(!unit.ally&&name!="idle")throw std::runtime_error("Enemy pose has no imported clip");
     if(name=="retreat"||name=="ko")attackWeaponElement.at(slot)=0;
     else if(name=="attack"||name=="combo"){
@@ -211,7 +211,7 @@ void OriginalBattleView::pose(const CombatSetup& setup,unsigned slot,const std::
     const auto& frames=animation(setup,slot).at("frames");if(frames.empty())throw std::runtime_error("Empty combat pose");
     frameIds[slot]=frames.at(0).at(0);ticks[slot]=frames.at(0).at(1);
 }
-void OriginalBattleView::begin(const CombatSetup& setup){
+void BattleView::begin(const CombatSetup& setup){
     end();
     overlays.begin();
     openingActive=false;
@@ -237,17 +237,17 @@ void OriginalBattleView::begin(const CombatSetup& setup){
     }
     for(unsigned slot=0;slot<8;++slot)if(setup.units[slot].active)pose(setup,slot,"idle");
 }
-std::array<int,4> OriginalBattleView::bounds(const CombatSetup& setup,unsigned slot)const{
+std::array<int,4> BattleView::bounds(const CombatSetup& setup,unsigned slot)const{
     const auto& unit=setup.units.at(slot);const auto* enemy=unit.ally?nullptr:&enemyVisuals.at(unit.enemyId);
     return {int(setup.x[slot]),int(setup.y[slot]),unit.ally?32:int(enemy->width),unit.ally?40:int(enemy->height)};
 }
-std::array<int,2> OriginalBattleView::targetCursorPosition(const CombatSetup& setup,unsigned slot)const{
+std::array<int,2> BattleView::targetCursorPosition(const CombatSetup& setup,unsigned slot)const{
     const auto box=bounds(setup,slot);
     if(setup.units.at(slot).ally)return {uint16_t(box[0]+offsetX[slot]+recoil[slot]-12),uint16_t(box[1]+offsetY[slot]+uint8_t(box[3]-16))};
     return {uint16_t(box[0]+(uint8_t(box[2])>>1)+4),uint16_t(box[1]+(uint8_t(box[3])>>1)-8)};
 }
-void OriginalBattleView::hurt(const CombatSetup&,unsigned slot,bool landed){hurtPending.at(slot)=true;hurtLanded.at(slot)=landed;}
-void OriginalBattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){
+void BattleView::hurt(const CombatSetup&,unsigned slot,bool landed){hurtPending.at(slot)=true;hurtLanded.at(slot)=landed;}
+void BattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kind){
     if(!kind||kind>=definitions.at("hits").size())throw std::runtime_error("Unknown hit effect");
     const auto& entry=definitions.at("hits").at(kind);
     if(entry.contains("palette"))for(unsigned i=0;i<entry.at("palette").size();++i)palette.at(51+i)=entry.at("palette").at(i);
@@ -258,9 +258,9 @@ void OriginalBattleView::hit(const CombatSetup& setup,unsigned slot,unsigned kin
     effect.depth=box[1]+offsetY[slot]+((box[3]+1)&255);
     const auto& frames=entry.at("animation").at("frames");effect.frame=frames.at(0).at(0);effect.ticks=frames.at(0).at(1);
 }
-OriginalBattleView::~OriginalBattleView()=default;
+BattleView::~BattleView()=default;
 
-void OriginalBattleView::end() noexcept{
+void BattleView::end() noexcept{
     overlays.end();
     clearNonBlockingVfx();
     if(skillPlayback){
@@ -270,24 +270,24 @@ void OriginalBattleView::end() noexcept{
     soundRequests.clear();
 }
 
-bool OriginalBattleView::summonPreludeActive() const{return skillPlayback&&skillPlayback->summonActive();}
-bool OriginalBattleView::skillEffectActive() const{return skillPlayback&&skillPlayback->skillActive();}
-unsigned OriginalBattleView::activeSkillEffect() const{return skillPlayback?skillPlayback->skillId(false):0;}
-unsigned OriginalBattleView::activeItemEffect() const{return skillPlayback?skillPlayback->skillId(true):0;}
-unsigned OriginalBattleView::windowPosition() const{return skillPlayback?skillPlayback->windowFlash.position():144;}
+bool BattleView::summonPreludeActive() const{return skillPlayback&&skillPlayback->summonActive();}
+bool BattleView::skillEffectActive() const{return skillPlayback&&skillPlayback->skillActive();}
+unsigned BattleView::activeSkillEffect() const{return skillPlayback?skillPlayback->skillId(false):0;}
+unsigned BattleView::activeItemEffect() const{return skillPlayback?skillPlayback->skillId(true):0;}
+unsigned BattleView::windowPosition() const{return skillPlayback?skillPlayback->windowFlash.position():144;}
 
-void OriginalBattleView::popup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind){
+void BattleView::popup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind){
     auto box=bounds(setup,slot);
     box[1]+=offsetY.at(slot);
     overlays.showPopup(slot,amount,kind,effects.at(slot).active,box,palette);
 }
-void OriginalBattleView::staggeredPopup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind,
+void BattleView::staggeredPopup(const CombatSetup& setup,unsigned slot,uint64_t amount,unsigned kind,
                                         unsigned delayFrames,int offsetX,int offsetY){
     auto box=bounds(setup,slot);
     box[1]+=this->offsetY.at(slot);
     overlays.showStaggeredPopup(slot,amount,kind,delayFrames,offsetX,offsetY,box,palette,true);
 }
-void OriginalBattleView::startAfterimage(unsigned slot,unsigned layers,unsigned lagFrames,std::vector<uint8_t> alphas,
+void BattleView::startAfterimage(unsigned slot,unsigned layers,unsigned lagFrames,std::vector<uint8_t> alphas,
                                          unsigned fadeFrames,std::array<uint8_t,3> tintRgb){
     auto& state=afterimages.at(slot);
     state={};
@@ -298,7 +298,7 @@ void OriginalBattleView::startAfterimage(unsigned slot,unsigned layers,unsigned 
     state.alphas=std::move(alphas);
     state.tintRgb=tintRgb;
 }
-void OriginalBattleView::stopAfterimage(unsigned slot,bool immediate){
+void BattleView::stopAfterimage(unsigned slot,bool immediate){
     auto& state=afterimages.at(slot);
     if(immediate){state={};return;}
     if(state.active){
@@ -307,20 +307,20 @@ void OriginalBattleView::stopAfterimage(unsigned slot,bool immediate){
         state.fadeRemaining=state.fadeFrames;
     }
 }
-void OriginalBattleView::triggerBattleShake(unsigned amplitude,unsigned frames){
+void BattleView::triggerBattleShake(unsigned amplitude,unsigned frames){
     if(!amplitude||!frames)return;
     battleShake.amplitude=amplitude;
     battleShake.ticks=frames;
     battleShake.offsetY=int(amplitude);
 }
-void OriginalBattleView::triggerTargetFlash(unsigned slot,unsigned frames,uint32_t rgbColor,uint8_t alpha){
+void BattleView::triggerTargetFlash(unsigned slot,unsigned frames,uint32_t rgbColor,uint8_t alpha){
     if(!frames)return;
     targetFlashes.at(slot)={frames,rgbColor,alpha};
 }
-void OriginalBattleView::spawnTransientVfx(TransientVfxSpec spec){
+void BattleView::spawnTransientVfx(TransientVfxSpec spec){
     if(spec.duration)transientVfx.push_back({std::move(spec),0});
 }
-void OriginalBattleView::showEnemyTraitNotice(const std::vector<unsigned>& glyphIds,unsigned durationFrames){
+void BattleView::showEnemyTraitNotice(const std::vector<unsigned>& glyphIds,unsigned durationFrames){
     if(!durationFrames)return;
     enemyTraitFlash.ticks=durationFrames;
     enemyTraitFlash.count=unsigned(std::min<size_t>(4,glyphIds.size()));
@@ -328,7 +328,7 @@ void OriginalBattleView::showEnemyTraitNotice(const std::vector<unsigned>& glyph
     enemyTraitFlash.glyphs.fill(0x3000);
     for(size_t i = 0; i < enemyTraitFlash.count; ++i) enemyTraitFlash.glyphs[i] = glyphIds[i] ? glyphIds[i] : 0x3000;
 }
-void OriginalBattleView::showEnemyTraitNotice(const std::string& utf8Name,unsigned durationFrames){
+void BattleView::showEnemyTraitNotice(const std::string& utf8Name,unsigned durationFrames){
     if(!durationFrames)return;
     std::vector<unsigned> glyphs;
     for(size_t i=0;i<utf8Name.size()&&glyphs.size()<4;){
@@ -344,7 +344,7 @@ void OriginalBattleView::showEnemyTraitNotice(const std::string& utf8Name,unsign
     showEnemyTraitNotice(glyphs,durationFrames);
     enemyTraitFlash.label=utf8Name;
 }
-void OriginalBattleView::clearNonBlockingVfx() noexcept{
+void BattleView::clearNonBlockingVfx() noexcept{
     afterimages={};
     battleShake={};
     targetFlashes={};
@@ -359,7 +359,7 @@ void OriginalBattleView::clearNonBlockingVfx() noexcept{
     guardCounterHit={};
     attackWeaponElement={};
 }
-void OriginalBattleView::stepNonBlockingVfx(const CombatSetup& setup){
+void BattleView::stepNonBlockingVfx(const CombatSetup& setup){
     ++weaponBreathTicks;
     if(battleShake.ticks){
         --battleShake.ticks;
@@ -394,18 +394,18 @@ void OriginalBattleView::stepNonBlockingVfx(const CombatSetup& setup){
     }
     if(enemyTraitFlash.ticks)--enemyTraitFlash.ticks;
 }
-void OriginalBattleView::castNotice(unsigned identity,bool item,bool enemy){
+void BattleView::castNotice(unsigned identity,bool item,bool enemy){
     actionNotice((item?itemNameGlyphs:skillNameGlyphs).at(identity),enemy);
 }
-void OriginalBattleView::criticalNotice(bool enemy){
+void BattleView::criticalNotice(bool enemy){
     const auto& labels=definitions.at("presentation").at("critical_notices");
     actionNotice(labels.at(enemy?"enemy":"party"),enemy);
 }
-void OriginalBattleView::actionNotice(const Json& glyphs,bool enemy){
+void BattleView::actionNotice(const Json& glyphs,bool enemy){
     bannerKind=enemy?1:0;
     for(unsigned i=0;i<4;++i)loadNameGlyph(glyphs.at(i),0x41b+i*4,2,11);
 }
-void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
+void BattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
     const auto& rows = content.dialogueGlyph(glyph ? glyph : 0x3000);
     for(unsigned t = 0; t < 4; ++t)
         for(unsigned y = 0; y < 8; ++y) {
@@ -416,11 +416,11 @@ void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink
             }
         }
 }
-SoundId OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
+SoundId BattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
     if(!setup.units.at(slot).ally)return SoundId::EnemyAttack;
     return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<SoundId>();
 }
-bool OriginalBattleView::busy()const{
+bool BattleView::busy()const{
     if((skillPlayback&&skillPlayback->active())||overlays.hasPopups())return true;
     for(unsigned i=0;i<8;++i){
         if(effects[i].active||hurtPending[i]||hurtTicks[i]||koPending[i]||koTicks[i])return true;
@@ -428,7 +428,7 @@ bool OriginalBattleView::busy()const{
     }
     return false;
 }
-BattleFeedback OriginalBattleView::feedback(BattleCue cue,const CombatSetup& setup,unsigned actor) const{
+BattleFeedback BattleView::feedback(BattleCue cue,const CombatSetup& setup,unsigned actor) const{
     bool reached=false;
     switch(cue){
     case BattleCue::AttackSound:reached=signalCounts.at(actor)>0;break;
@@ -447,7 +447,7 @@ BattleFeedback OriginalBattleView::feedback(BattleCue cue,const CombatSetup& set
     }
     return reached?BattleFeedback::Reached:BattleFeedback::Pending;
 }
-BattleMotionProgress OriginalBattleView::advanceMotion(BattleMotion motion,const CombatSetup& setup,unsigned actor){
+BattleMotionProgress BattleView::advanceMotion(BattleMotion motion,const CombatSetup& setup,unsigned actor){
     auto& state=motions.at(actor);
     if(state.kind!=motion)state={motion,0};
     auto complete=[&]{state={};return BattleMotionProgress::Complete;};
@@ -497,7 +497,7 @@ BattleMotionProgress OriginalBattleView::advanceMotion(BattleMotion motion,const
     }
     return BattleMotionProgress::Moving;
 }
-void OriginalBattleView::cancelMotion(unsigned actor,bool returnToStart){
+void BattleView::cancelMotion(unsigned actor,bool returnToStart){
     motions.at(actor)={};
     if(returnToStart)offsetX[actor]=offsetY[actor]=0;
     flash[actor]=flashWhite[actor]=false;
@@ -508,15 +508,15 @@ void OriginalBattleView::cancelMotion(unsigned actor,bool returnToStart){
     guardCounterHit.at(actor)=false;
     attackWeaponElement.at(actor)=0;
 }
-void OriginalBattleView::resetCastPosition(unsigned actor){
+void BattleView::resetCastPosition(unsigned actor){
     motions.at(actor)={};
     offsetX[actor]=0;
 }
-void OriginalBattleView::walkOff(const CombatSetup& setup){
+void BattleView::walkOff(const CombatSetup& setup){
     for(unsigned i=0;i<setup.clock.allyCount;++i)
         if(!setup.units[i].outOfFight())offsetX[i]+=3;
 }
-const Json* OriginalBattleView::findTraitSpec(const CombatSetup& setup,unsigned slot,const char* key,uint16_t* traitIdOut) const{
+const Json* BattleView::findTraitSpec(const CombatSetup& setup,unsigned slot,const char* key,uint16_t* traitIdOut) const{
     if(slot>=8||!setup.units[slot].ally)return nullptr;
     const unsigned charId=setup.party[slot].id;
     for(const uint16_t tid:setup.traitsFor(slot).bindings()){
@@ -530,10 +530,10 @@ const Json* OriginalBattleView::findTraitSpec(const CombatSetup& setup,unsigned 
     }
     return nullptr;
 }
-void OriginalBattleView::attackImpact(const CombatSetup& setup,unsigned actor,unsigned target){
+void BattleView::attackImpact(const CombatSetup& setup,unsigned actor,unsigned target){
     hit(setup,target,normalHitKind(setup,actor));
 }
-void OriginalBattleView::splashImpact(const CombatSetup& setup,unsigned actor,unsigned target){
+void BattleView::splashImpact(const CombatSetup& setup,unsigned actor,unsigned target){
     if(!setup.units.at(actor).ally){attackImpact(setup,actor,target);return;}
     const unsigned charId=setup.party[actor].id;
     for(const uint16_t tid:setup.traitsFor(actor).bindings()){
@@ -542,7 +542,7 @@ void OriginalBattleView::splashImpact(const CombatSetup& setup,unsigned actor,un
         }
     }
 }
-void OriginalBattleView::healPopup(const CombatSetup& setup,unsigned caster,unsigned target,uint64_t totalAmount,
+void BattleView::healPopup(const CombatSetup& setup,unsigned caster,unsigned target,uint64_t totalAmount,
                                      uint64_t baseRestored,uint64_t bonusRestored,bool boostedByTrait){
     if(boostedByTrait){
         if(const auto* spec=findTraitSpec(setup,caster,"dual_popup")){
@@ -558,24 +558,24 @@ void OriginalBattleView::healPopup(const CombatSetup& setup,unsigned caster,unsi
     }
     popup(setup,target,totalAmount,2);
 }
-bool OriginalBattleView::hasDualPopupTrait(const CombatSetup& setup,unsigned slot) const{
+bool BattleView::hasDualPopupTrait(const CombatSetup& setup,unsigned slot) const{
     return findTraitSpec(setup,slot,"dual_popup")!=nullptr;
 }
-bool OriginalBattleView::hasComboClip(const CombatSetup& setup,unsigned slot) const{
+bool BattleView::hasComboClip(const CombatSetup& setup,unsigned slot) const{
     if(slot>=8||!setup.units[slot].ally)return false;
     const auto found=comboClipTraits.find(setup.party[slot].id);
     if(found==comboClipTraits.end())return false;
     const auto& bindings=setup.traitsFor(slot).bindings();
     return std::find(bindings.begin(),bindings.end(),found->second)!=bindings.end();
 }
-bool OriginalBattleView::hasRetryClip(const CombatSetup& setup,unsigned slot) const{
+bool BattleView::hasRetryClip(const CombatSetup& setup,unsigned slot) const{
     if(slot>=8||!setup.units[slot].ally)return false;
     const auto found=retryClipTraits.find(setup.party[slot].id);
     if(found==retryClipTraits.end())return false;
     const auto& bindings=setup.traitsFor(slot).bindings();
     return std::find(bindings.begin(),bindings.end(),found->second)!=bindings.end();
 }
-bool OriginalBattleView::beginItemCast(const CombatSetup& setup,unsigned slot){
+bool BattleView::beginItemCast(const CombatSetup& setup,unsigned slot){
     if(slot>=8||!setup.units[slot].ally)return false;
     const auto found=itemCastTraits.find(setup.party[slot].id);
     if(found==itemCastTraits.end())return false;
@@ -589,7 +589,7 @@ bool OriginalBattleView::beginItemCast(const CombatSetup& setup,unsigned slot){
     if(tintFrames) triggerTargetFlash(slot, tintFrames, ic.at("tint_color").get<unsigned>(), 180);
     return true;
 }
-void OriginalBattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor,bool openingStrike,unsigned targetSlot){
+void BattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor,bool openingStrike,unsigned targetSlot){
     activeDash.at(actor)={};
     if(actor<8&&guardLeaps[actor].phase!=GuardLeapState::Phase::Inactive){guardLeaps[actor]={};offsetX[actor]=offsetY[actor]=0;}
     if(actor>=8||!setup.units[actor].ally)return;
@@ -608,7 +608,7 @@ void OriginalBattleView::beginAttackLeap(const CombatSetup& setup,unsigned actor
                     std::move(alphas),ai.at("fade_frames").get<unsigned>(),
                     {uint8_t(tr.at(0).get<unsigned>()),uint8_t(tr.at(1).get<unsigned>()),uint8_t(tr.at(2).get<unsigned>())});
 }
-void OriginalBattleView::beginGuardLeap(const CombatSetup& setup,unsigned guardSlot,unsigned guardedSlot){
+void BattleView::beginGuardLeap(const CombatSetup& setup,unsigned guardSlot,unsigned guardedSlot){
     if(guardSlot>=8||guardedSlot>=8||!setup.units[guardSlot].ally||guardSlot==guardedSlot)return;
     const auto* spec=findTraitSpec(setup,guardSlot,"guard_leap");
     if(!spec)return;
@@ -628,18 +628,18 @@ void OriginalBattleView::beginGuardLeap(const CombatSetup& setup,unsigned guardS
         st.counterFrames.push_back({row.at(0).get<unsigned>(),row.at(1).get<unsigned>()});
     frameIds[guardSlot]=st.windupFrame;
 }
-void OriginalBattleView::triggerGuardCounter(const CombatSetup&,unsigned guardSlot){
+void BattleView::triggerGuardCounter(const CombatSetup&,unsigned guardSlot){
     if(guardSlot>=8)return;
     auto& st=guardLeaps.at(guardSlot);
     if(st.phase==GuardLeapState::Phase::Inactive||st.counterFrames.empty())return;
     st.pendingCounter=true;
 }
-bool OriginalBattleView::consumeGuardCounterHit(unsigned guardSlot){
+bool BattleView::consumeGuardCounterHit(unsigned guardSlot){
     if(guardSlot>=8||!guardCounterHit[guardSlot])return false;
     guardCounterHit[guardSlot]=false;
     return true;
 }
-void OriginalBattleView::beginTraitAttack(const CombatSetup& setup,unsigned actor,bool bonusTriggered){
+void BattleView::beginTraitAttack(const CombatSetup& setup,unsigned actor,bool bonusTriggered){
     activeAttackFollowThrough.at(actor)=false;
     if(!bonusTriggered||actor>=8||!setup.units[actor].ally)return;
     const auto* ringSpec=findTraitSpec(setup,actor,"charge_ring");
@@ -664,7 +664,7 @@ void OriginalBattleView::beginTraitAttack(const CombatSetup& setup,unsigned acto
         spawnTransientVfx(std::move(vfx));
     }
 }
-void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,unsigned target,
+void BattleView::attackTraitAftermath(const CombatSetup& setup,unsigned actor,unsigned target,
                                                 unsigned traitBonusElement,uint64_t traitBonusDamage,
                                                 bool executed,bool weaknessHit,bool criticalPierceTriggered){
     if(criticalPierceTriggered){
@@ -766,7 +766,7 @@ void OriginalBattleView::attackTraitAftermath(const CombatSetup& setup,unsigned 
         }
     }
 }
-void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
+void BattleView::skillTraitAftermath(const CombatSetup& setup,unsigned actor,
                                                bool,unsigned element,
                                                std::optional<unsigned> markedTarget,
                                                unsigned target,uint64_t traitBonusDamage,bool weaknessHit){
@@ -815,7 +815,7 @@ void OriginalBattleView::skillTraitAftermath(const CombatSetup& setup,unsigned a
         }
     }
 }
-void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
+void BattleView::step(const CombatSetup& setup,uint8_t raster){
     signalCounts={};
     soundRequests.clear();
     if(skillPlayback) skillPlayback->windowFlash.step();
@@ -923,7 +923,7 @@ void OriginalBattleView::step(const CombatSetup& setup,uint8_t raster){
     }
     stepNonBlockingVfx(setup);
 }
-bool OriginalBattleView::summonedSkillEffect(const CombatSetup& setup,unsigned skill,
+bool BattleView::summonedSkillEffect(const CombatSetup& setup,unsigned skill,
                                             const std::vector<unsigned>& selected,unsigned caster){
     const auto key=std::to_string(skill);
     if(!summonFormPalettes.count(skill)||selected.empty()||caster>=8||!setup.units[caster].active)return false;
@@ -940,15 +940,15 @@ bool OriginalBattleView::summonedSkillEffect(const CombatSetup& setup,unsigned s
     return true;
 }
 
-bool OriginalBattleView::skillEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,unsigned caster){
+bool BattleView::skillEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,unsigned caster){
     return startEffect(setup,skill,targets,false,caster);
 }
 
-bool OriginalBattleView::itemEffect(const CombatSetup& setup,unsigned item,unsigned target){
+bool BattleView::itemEffect(const CombatSetup& setup,unsigned item,unsigned target){
     return startEffect(setup,item,{target},true);
 }
 
-bool OriginalBattleView::startEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,bool item,unsigned caster){
+bool BattleView::startEffect(const CombatSetup& setup,unsigned skill,const std::vector<unsigned>& targets,bool item,unsigned caster){
     const auto& table=definitions.at(item?"item_effects":"skill_effects");
     const auto effect=table.find(std::to_string(skill));
     if(targets.empty()||effect==table.end())return false;

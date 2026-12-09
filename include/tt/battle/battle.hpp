@@ -64,10 +64,10 @@ struct BattleMenuMemory {
     InventoryEntryReference itemEntry;
     std::optional<unsigned> targetSlot;
 };
-class OriginalBattle {
+class BattleRuntime {
 public:
-    OriginalCombatRules rules;
-    OriginalBattleView view;
+    CombatRules rules;
+    BattleView view;
     CombatSetup state;
     CombatRandom random;
     BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
@@ -82,15 +82,15 @@ public:
     std::array<uint64_t,4> initialEnemyHp{};
     bool targetMenuInitialized=false;
     uint8_t menuConfirmRepeat=0;
-    OriginalBattleCursor menuCursor,enemyCursor;
-    OriginalBattleMenuPresentation menuPresentation;
+    BattleCursor menuCursor,enemyCursor;
+    BattleMenuPresentation menuPresentation;
     std::optional<unsigned> preferredTarget(unsigned actor,const TargetPolicy& policy) const;
     bool moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const;
     bool canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const;
-    explicit OriginalBattle(const Content& content,BattlePresentationDriver* driver=nullptr);
+    explicit BattleRuntime(const Content& content,BattlePresentationDriver* driver=nullptr);
     void beginPrepared(CombatSetup candidate,CombatRandom clock);
     bool command(const BattleCommand& command,bool deferUntilMenuCloses=false);
-    void bindInventory(OriginalInventory& bag){inventory=&bag;}
+    void bindInventory(Inventory& bag){inventory=&bag;}
     bool commandItem(unsigned actor,unsigned target,InventoryEntryReference entry,bool deferUntilMenuCloses=false);
     BattleCommandOptions availableCommands(unsigned actor) const;
     std::optional<BattleItemChoice> itemChoice(unsigned actor,InventoryEntryReference entry) const;
@@ -117,7 +117,7 @@ private:
     std::optional<unsigned> active;
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
-    OriginalInventory* inventory=nullptr;
+    Inventory* inventory=nullptr;
     struct PendingSkill {unsigned actor=0,skill=0;std::vector<unsigned> targets;bool fromItem=false,fullRevive=false;};
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};

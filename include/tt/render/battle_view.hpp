@@ -47,10 +47,10 @@ struct TransientVfxSpec {
     std::array<int,4> cropRect{};
     int radiusStart=14,radiusEnd=4;
 };
-class OriginalBattleView : public BattlePresentationDriver {
+class BattleView : public BattlePresentationDriver {
 public:
-    explicit OriginalBattleView(const Content& content);
-    ~OriginalBattleView() override;
+    explicit BattleView(const Content& content);
+    ~BattleView() override;
     void begin(const CombatSetup& setup);
     void end() noexcept;
     void beginOpening();
@@ -160,7 +160,7 @@ private:
     unsigned normalHitKind(const CombatSetup& setup,unsigned slot) const;
     const Content& content;Json definitions;
     std::optional<LootLine> currentLoot;
-    std::shared_ptr<const OriginalCharacterResources> characterResources;
+    std::shared_ptr<const CharacterResources> characterResources;
     std::map<std::string,SpriteBank> characterBanks;
     std::string effectSpritesLibrary;
     std::optional<SpriteBank> backgroundBank,foregroundBank,traitStatusBank;

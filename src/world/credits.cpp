@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 namespace tt {
-OriginalCredits::OriginalCredits(const Content& content):definitions(ResourceBundle(content).json("original_credits.json")){
+Credits::Credits(const Content& content):definitions(ResourceBundle(content).json("original_credits.json")){
     if(definitions.at("schema")!=2||definitions.at("cards").size()!=7||!definitions.at("ending").at("palette").is_array()
        ||!definitions.at("palette").is_array()||definitions.at("palette").size()!=32||definitions.at("ending").at("palette").size()!=16)
         throw std::runtime_error("Invalid credits resource");
@@ -14,22 +14,22 @@ OriginalCredits::OriginalCredits(const Content& content):definitions(ResourceBun
     if(!sprites->document().at("frames").contains(definitions.at("background").get<std::string>())
        ||!sprites->document().at("frames").contains(definitions.at("ending").at("image").get<std::string>()))throw std::runtime_error("Missing credits image");
 }
-void OriginalCredits::reset(){active=terminal=false;phase=0;card=-1;age=steps=0;palette.fill(0);target.fill(0);}
-void OriginalCredits::begin(){reset();active=true;phase=1;for(unsigned i=0;i<32;++i)target[i+32]=definitions.at("palette").at(i);}
-void OriginalCredits::beginEnding(){
+void Credits::reset(){active=terminal=false;phase=0;card=-1;age=steps=0;palette.fill(0);target.fill(0);}
+void Credits::begin(){reset();active=true;phase=1;for(unsigned i=0;i<32;++i)target[i+32]=definitions.at("palette").at(i);}
+void Credits::beginEnding(){
     reset();active=terminal=true;phase=6;
     // The source initializes live colors to black before an infinite loop.
     // Display its actual final-card art visibly in the native application.
     for(unsigned i=0;i<16;++i)palette[i]=target[i]=definitions.at("ending").at("palette").at(i);
 }
-uint32_t OriginalCredits::highlight(uint32_t color) {
+uint32_t Credits::highlight(uint32_t color) {
     unsigned red = std::max(0, int((color >> 16) & 255) - int(paletteStep));
     unsigned green = std::min(255, int((color >> 8) & 255) + int(paletteStep));
     unsigned blue = std::min(255, int(color & 255) + int(paletteStep));
     return (red << 16) | (green << 8) | blue;
 }
-uint32_t OriginalCredits::approach(uint32_t color, uint32_t goal) { return approachColor(color, goal); }
-void OriginalCredits::step(uint16_t frame){
+uint32_t Credits::approach(uint32_t color, uint32_t goal) { return approachColor(color, goal); }
+void Credits::step(uint16_t frame){
     if(!active||terminal)return;
     if(phase==1||phase==5){
         if(++age&1)return;
@@ -42,7 +42,7 @@ void OriginalCredits::step(uint16_t frame){
     }else if(phase==3){if(++age==120){phase=4;age=0;}}
     else throw std::runtime_error("Invalid credit sequence phase");
 }
-std::vector<uint32_t> OriginalCredits::render() const {
+std::vector<uint32_t> Credits::render() const {
     std::vector<uint32_t> pixels(320*224,0);
     auto color = [&](unsigned index) { return palette.at(index); };
     std::fill(pixels.begin(),pixels.end(),color(0));
@@ -63,5 +63,5 @@ std::vector<uint32_t> OriginalCredits::render() const {
     else{draw(definitions.at("background").get<std::string>());if(card>=0)draw(definitions.at("cards").at(unsigned(card)).get<std::string>());}
     return pixels;
 }
-Json OriginalCredits::snapshot() const {if(!active)return {{"active",false}};return {{"active",active},{"terminal",terminal},{"phase",phase},{"card",card},{"palette",palette}};}
+Json Credits::snapshot() const {if(!active)return {{"active",false}};return {{"active",active},{"terminal",terminal},{"phase",phase},{"card",card},{"palette",palette}};}
 }

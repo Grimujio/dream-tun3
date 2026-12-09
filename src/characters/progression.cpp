@@ -115,11 +115,11 @@ uint64_t CharacterExperienceCurve::atLevel(uint64_t level) const {
     return total;
 }
 
-OriginalCharacter OriginalCombatRules::createCharacter(unsigned id) const {
+Character CombatRules::createCharacter(unsigned id) const {
     return createCharacter(id,characterDefinition(id).initial.level);
 }
 
-OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,uint64_t level) const {
+Character CombatRules::createCharacter(unsigned id,uint64_t level) const {
     const auto& definition=characterDefinition(id);
     const auto& experience=characterCatalog().experience();
     auto character=definition.initial;
@@ -132,7 +132,7 @@ OriginalCharacter OriginalCombatRules::createCharacter(unsigned id,uint64_t leve
     return character;
 }
 
-CharacterGrowth OriginalCombatRules::gainExperience(const CharacterCombatData& character,uint64_t share) const {
+CharacterGrowth CombatRules::gainExperience(const CharacterCombatData& character,uint64_t share) const {
     const auto& experience=characterCatalog().experience();
     if(!character.remainingXp||character.remainingXp>experience.toNextLevel(character.level))
         throw std::runtime_error("Invalid remaining character experience");

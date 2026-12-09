@@ -9,21 +9,21 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
 
     auto& ui=battle.menuPresentation;
     ui.readyMarker.step();
-    ui.arrows.step(ui.listClockOpen()&&!(ui.completing()&&ui.to!=OriginalBattlePanel::List),uint8_t(menu.list.first),uint8_t(menu.listIds.size()));
+    ui.arrows.step(ui.listClockOpen()&&!(ui.completing()&&ui.to!=BattlePanel::List),uint8_t(menu.list.first),uint8_t(menu.listIds.size()));
     const bool target=menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized;
     const bool pendingTarget=menu.stage==BattleMenuStage::Target&&!battle.targetMenuInitialized;
-    const bool openingList=ui.busy()&&ui.from==OriginalBattlePanel::Command&&ui.to==OriginalBattlePanel::List;
-    const bool openingCommand=(ui.completing()&&ui.to==OriginalBattlePanel::Command&&ui.from!=OriginalBattlePanel::List)||ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
+    const bool openingList=ui.busy()&&ui.from==BattlePanel::Command&&ui.to==BattlePanel::List;
+    const bool openingCommand=(ui.completing()&&ui.to==BattlePanel::Command&&ui.from!=BattlePanel::List)||ui.stage==BattleMenuPresentation::Stage::CommandInitialize;
     battle.menuCursor.step(openingList||((!ui.busy()||openingCommand)&&(menu.stage==BattleMenuStage::Command||menu.stage==BattleMenuStage::List||pendingTarget||(target&&menu.target<4))));
     battle.enemyCursor.step(!ui.busy()&&target&&menu.target>=4);
     bool menuInputAllowed=ui.advance();
-    if(ui.completing()&&ui.from==OriginalBattlePanel::List)battle.finishMenuCommand();
-    if(ui.completing()&&ui.to!=OriginalBattlePanel::List)ui.arrows.hide();
-    if(!ui.busy()&&ui.panel==OriginalBattlePanel::Command&&(menu.stage==BattleMenuStage::Ready)){ui.begin(OriginalBattlePanel::Enemy);menuInputAllowed=false;}
+    if(ui.completing()&&ui.from==BattlePanel::List)battle.finishMenuCommand();
+    if(ui.completing()&&ui.to!=BattlePanel::List)ui.arrows.hide();
+    if(!ui.busy()&&ui.panel==BattlePanel::Command&&(menu.stage==BattleMenuStage::Ready)){ui.begin(BattlePanel::Enemy);menuInputAllowed=false;}
     auto ready=battle.readyAllies();
     if(std::find(ready.begin(),ready.end(),menu.actor)==ready.end()){menu.stage=BattleMenuStage::Ready;if(!ready.empty()&&!ui.busy())menu.actor=ready.front();}
-    if(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&menu.stage<BattleMenuStage::List){ui.begin(OriginalBattlePanel::Command);menuInputAllowed=false;}
-    const bool selectingReady=!ui.busy()&&ui.panel==OriginalBattlePanel::Enemy&&(menu.stage==BattleMenuStage::Ready);
+    if(!ui.busy()&&ui.panel==BattlePanel::List&&menu.stage<BattleMenuStage::List){ui.begin(BattlePanel::Command);menuInputAllowed=false;}
+    const bool selectingReady=!ui.busy()&&ui.panel==BattlePanel::Enemy&&(menu.stage==BattleMenuStage::Ready);
     if(selectingReady){
         if(!ui.readyMarker.selecting||!ui.readyMarker.visible){ui.readyMarker.alternate=false;if(!ready.empty())menu.actor=ready.front();}
         ui.readyMarker.visible=!ready.empty();ui.readyMarker.actor=menu.actor;
@@ -178,14 +178,14 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&confirm&&!targetEntered&&!ready.empty()){
         queue(true);
     }
-    if(beforeStage==BattleMenuStage::Command&&menu.stage==BattleMenuStage::List){ui.pendingList=menu.list;ui.begin(OriginalBattlePanel::List);}
-    else if(beforeStage>=BattleMenuStage::List&&menu.stage<BattleMenuStage::List&&ui.panel==OriginalBattlePanel::List){ui.begin(OriginalBattlePanel::Command);}
-    else if((beforeStage==BattleMenuStage::Ready)&&menu.stage==BattleMenuStage::Command&&ui.panel==OriginalBattlePanel::Enemy){ui.begin(OriginalBattlePanel::Command);}
+    if(beforeStage==BattleMenuStage::Command&&menu.stage==BattleMenuStage::List){ui.pendingList=menu.list;ui.begin(BattlePanel::List);}
+    else if(beforeStage>=BattleMenuStage::List&&menu.stage<BattleMenuStage::List&&ui.panel==BattlePanel::List){ui.begin(BattlePanel::Command);}
+    else if((beforeStage==BattleMenuStage::Ready)&&menu.stage==BattleMenuStage::Command&&ui.panel==BattlePanel::Enemy){ui.begin(BattlePanel::Command);}
     if(menu.stage==BattleMenuStage::List&&menu.list.first!=beforeListFirst){ui.pendingList=menu.list;ui.pendingRing=(ui.ring+(uint8_t(menu.list.first-beforeListFirst)==2?1:2))%3;ui.scrollPending=true;}
     }
     if(selectingReady)ui.readyMarker.actor=menu.actor;
     battle.state.clock.halfTime=halfTime;
-    battle.state.clock.menuOpen=ui.listClockOpen()&&!(ui.completing()&&ui.to!=OriginalBattlePanel::List);
+    battle.state.clock.menuOpen=ui.listClockOpen()&&!(ui.completing()&&ui.to!=BattlePanel::List);
     session.step(pressed);
     auto runtimeSounds=session.drainAudio();sounds.insert(sounds.end(),runtimeSounds.begin(),runtimeSounds.end());
     return sounds;

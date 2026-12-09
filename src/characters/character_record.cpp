@@ -4,18 +4,18 @@
 #include <stdexcept>
 #include <limits>
 namespace tt {
-void to_json(Json& j,const OriginalCharacter& c){
+void to_json(Json& j,const Character& c){
     j={{"id",c.id},{"level",c.level},{"intelligence",c.intelligence},{"speed",c.speed},{"hp",c.hp},{"max_hp",c.maxHp},{"mp",c.mp},{"max_mp",c.maxMp},{"strength",c.strength},{"defense",c.defense},{"remaining_xp",c.remainingXp},{"xp",c.xp},{"bonus_hp",c.bonusHp},{"bonus_mp",c.bonusMp},{"equipment",c.equipment},{"tactics",c.tactics},{"recovery_queue",c.recoveryQueue},{"recovery_carry",c.recoveryCarry},{"recovery_meter",c.recoveryMeter}};
 }
-void from_json(const Json& json,OriginalCharacter& character){character=decodeCharacterRecord(json);}
-OriginalCharacter decodeCharacterRecord(const Json& j){
+void from_json(const Json& json,Character& character){character=decodeCharacterRecord(json);}
+Character decodeCharacterRecord(const Json& j){
     {
         static const std::set<std::string> fields={"id","level","intelligence","speed","hp","max_hp","mp","max_mp",
             "strength","defense","remaining_xp","xp","bonus_hp","bonus_mp","equipment","tactics","recovery_queue","recovery_carry","recovery_meter"};
         json_checks::requiredFields(j, fields);
     }
     auto number=[&](const char* key,uint64_t maximum){const auto& value=j.at(key);if(!value.is_number_integer()||(!value.is_number_unsigned()&&value.get<int64_t>()<0)||value.get<uint64_t>()>maximum)throw std::runtime_error(std::string("Invalid character save field: ")+key);return value.get<uint64_t>();};
-    OriginalCharacter result;
+    Character result;
     constexpr auto full=std::numeric_limits<uint64_t>::max();
     result.id=uint8_t(number("id",255));result.level=number("level",full);
     if(!result.id||!result.level)throw std::runtime_error("Zero character identity or level");

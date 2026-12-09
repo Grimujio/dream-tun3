@@ -73,8 +73,8 @@ struct PartyFormationPlacement {
 struct MapEncounter {};
 struct FormationBattle {uint16_t kind=0;};
 using BattleSelection = std::variant<MapEncounter, FormationBattle>;
-struct OriginalCombatCatalog {
-    explicit OriginalCombatCatalog(const Content& content);
+struct CombatCatalog {
+    explicit CombatCatalog(const Content& content);
     const EnemyDefinition& enemy(unsigned id) const;
     const SkillDefinition& skill(unsigned id) const;
     const EquipmentBattleDefinition& equipmentItem(unsigned id) const;
@@ -83,7 +83,7 @@ struct OriginalCombatCatalog {
 
     std::string resourceIdentity;
     unsigned playthrough = 1;
-    OriginalCharacterCatalog characters;
+    CharacterCatalog characters;
     std::vector<EnemyDefinition> enemies;
     std::vector<SkillDefinition> skills;
     std::map<unsigned,EquipmentBattleDefinition> equipment;

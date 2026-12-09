@@ -3,7 +3,7 @@
 #include "tt/core/validated_json.hpp"
 #include <stdexcept>
 namespace tt {
-OriginalPcm::OriginalPcm(const ResourceBundle& resources){
+PcmPlayer::PcmPlayer(const ResourceBundle& resources){
     constexpr auto name="original_pcm.json";
     using json_checks::bounded;
     try{
@@ -32,23 +32,23 @@ OriginalPcm::OriginalPcm(const ResourceBundle& resources){
     catch(const std::runtime_error& error){throw ResourceError(std::string(name)+": "+error.what());}
     reset();
 }
-bool OriginalPcm::supportsCode(unsigned code) const {
+bool PcmPlayer::supportsCode(unsigned code) const {
     return !code||(code<=255&&(code&127)!=0&&(code&127)<=clips.size());
 }
-void OriginalPcm::reset(){phase=Phase::Poll;now=emitted=0;nextTick=46;pending=parameter=latchedCode=clip=index=volume=0;active=priority=false;dac=nextDac=128;}
-void OriginalPcm::request(unsigned code,unsigned attenuation){
+void PcmPlayer::reset(){phase=Phase::Poll;now=emitted=0;nextTick=46;pending=parameter=latchedCode=clip=index=volume=0;active=priority=false;dac=nextDac=128;}
+void PcmPlayer::request(unsigned code,unsigned attenuation){
     if(!supportsCode(code)||attenuation>4)throw std::runtime_error("Invalid PCM request");
     pending=code;parameter=attenuation;
 }
-void OriginalPcm::request(unsigned code){
+void PcmPlayer::request(unsigned code){
     if(!supportsCode(code))throw std::runtime_error("Invalid PCM request");
     pending=code;
 }
-void OriginalPcm::setAttenuation(unsigned attenuation){
+void PcmPlayer::setAttenuation(unsigned attenuation){
     if(attenuation>4)throw std::runtime_error("Invalid PCM attenuation");
     parameter=attenuation;
 }
-void OriginalPcm::advanceTo(uint64_t cycle,std::vector<DacWrite>* writes){
+void PcmPlayer::advanceTo(uint64_t cycle,std::vector<DacWrite>* writes){
     if(cycle<now)throw std::runtime_error("PCM time moved backward");
     while(nextTick<=cycle){now=nextTick;
         switch(phase){

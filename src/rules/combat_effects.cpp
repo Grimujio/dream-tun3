@@ -12,14 +12,14 @@ unsigned effectChancePercent(const EffectChanceFormula& f,unsigned attackBand,un
     const int raw=int(f.basePercent)+(int(attackBand)-int(defenseBand))*int(f.bandStepPercent)-int(penalty)*int(f.penaltyStepPercent);
     return unsigned(std::clamp(raw,int(f.minPercent),int(f.maxPercent)));
 }
-bool effectHits(const OriginalCombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned rollPercent){
+bool effectHits(const CombatCatalog& catalog,unsigned attackBand,unsigned defenseBand,unsigned penalty,unsigned rollPercent){
     return rollPercent<effectChancePercent(catalog.effectChance,attackBand,defenseBand,penalty);
 }
 }
-bool OriginalCombatRules::escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const {
+bool CombatRules::escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const {
     return effectHits(*catalog,levelBand(level),levelBand(opponent),penalty,random.effectChancePercent());
 }
-SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state, unsigned casterSlot, unsigned skill,
+SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlot, unsigned skill,
                                                   const std::vector<unsigned>& targets, CombatRandom& random,
                                                   bool fromItem, unsigned powerPercent,
                                                   std::optional<uint64_t> itemPower) const {
@@ -112,7 +112,7 @@ SpellResolution OriginalCombatRules::resolveSkill(CombatSetup& state, unsigned c
     return result;
 }
 
-AilmentAttempt OriginalCombatRules::tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
+AilmentAttempt CombatRules::tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
                                               StatusSamples& rolls) const {
     auto& unit=state.units.at(target);
     if(!unit.active||unit.outOfFight()||unit.ailment.present())return AilmentAttempt::Blocked;

@@ -1,11 +1,11 @@
 #include "tt/battle/battle.hpp"
 
 namespace tt {
-void OriginalBattle::enterResultStage(ResultStage stage,unsigned delay){
+void BattleRuntime::enterResultStage(ResultStage stage,unsigned delay){
     resultStage=stage;
     resultTicks=delay;
 }
-void OriginalBattle::beginOutcome(BattlePhase result){
+void BattleRuntime::beginOutcome(BattlePhase result){
     phase=outcome=result;
     resultSlot=resultShare=resultFadeSteps=resultLootIndex=resultGrowthLevel=0;
     resultGrowth.reset();
@@ -25,12 +25,12 @@ void OriginalBattle::beginOutcome(BattlePhase result){
         view.resultNotice(BattleNotice::Escaped);
     }
 }
-void OriginalBattle::finishOutcome(){
+void BattleRuntime::finishOutcome(){
     refundItems();
     view.end();
     phase=BattlePhase::Finished;
 }
-void OriginalBattle::stepResultExit(InputActions pressed){
+void BattleRuntime::stepResultExit(InputActions pressed){
     switch(resultStage){
     case ResultStage::EscapeNotice:
         if(--resultTicks)return;
@@ -61,7 +61,7 @@ void OriginalBattle::stepResultExit(InputActions pressed){
     default:throw std::logic_error("Invalid battle exit stage");
     }
 }
-void OriginalBattle::stepGrowthResult(){
+void BattleRuntime::stepGrowthResult(){
     if(resultStage==ResultStage::LevelNotice){
         auto& character=state.party[resultSlot];
         character.level=resultGrowth->levels.at(resultGrowthLevel).character.level;
@@ -96,7 +96,7 @@ void OriginalBattle::stepGrowthResult(){
     }
     enterResultStage(ResultStage::ReturnPrompt,60);
 }
-void OriginalBattle::stepOutcome(InputActions pressed){
+void BattleRuntime::stepOutcome(InputActions pressed){
     switch(resultStage){
     case ResultStage::EscapeNotice:case ResultStage::WalkOff:
     case ResultStage::ReturnPrompt:case ResultStage::Fade:stepResultExit(pressed);return;

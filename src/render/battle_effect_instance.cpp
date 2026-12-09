@@ -6,7 +6,7 @@
 #include <stdexcept>
 
 namespace tt {
-OriginalBattleView::EffectInstance::Family OriginalBattleView::EffectInstance::effectFamily(const Json& effect){
+BattleView::EffectInstance::Family BattleView::EffectInstance::effectFamily(const Json& effect){
     static const std::map<std::string,Family> families={
         {"alternating_volley",Family::AlternatingVolley},
         {"centered_sigils",Family::CenteredSigils},
@@ -57,32 +57,32 @@ OriginalBattleView::EffectInstance::Family OriginalBattleView::EffectInstance::e
     return found->second;
 }
 
-OriginalBattleView::EffectInstance::EffectInstance(OriginalBattleView& owner)
+BattleView::EffectInstance::EffectInstance(BattleView& owner)
     :view(owner),initialPalette(owner.palette),initialBackgroundOverride(owner.backgroundOverrideKey),
      initialX(owner.offsetX),initialY(owner.offsetY){}
 
-bool OriginalBattleView::EffectInstance::summonActive() const{return summonStage!=SummonStage::Inactive;}
+bool BattleView::EffectInstance::summonActive() const{return summonStage!=SummonStage::Inactive;}
 
-bool OriginalBattleView::EffectInstance::skillActive() const{
+bool BattleView::EffectInstance::skillActive() const{
     return skillEffectRunning||(summonSkillId&&summonActive());
 }
 
-bool OriginalBattleView::EffectInstance::active() const{
+bool BattleView::EffectInstance::active() const{
     return summonActive()||skillEffectRunning||targetShake.active()||effectLinesRunning||effectPathsRunning;
 }
 
-unsigned OriginalBattleView::EffectInstance::skillId(bool item) const{
+unsigned BattleView::EffectInstance::skillId(bool item) const{
     return skillEffectRunning&&effectIsItem==item?effectSkill:0;
 }
 
-void OriginalBattleView::EffectInstance::cancel() noexcept{
+void BattleView::EffectInstance::cancel() noexcept{
     view.palette=initialPalette;
     view.backgroundOverrideKey=initialBackgroundOverride;
     view.offsetX=initialX;
     view.offsetY=initialY;
 }
 
-void OriginalBattleView::EffectInstance::beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker){
+void BattleView::EffectInstance::beforeActors(const CombatSetup& setup,uint8_t raster,bool flicker){
     flickerEnabled=flicker;
     paletteFlash.step(view.palette);
     paletteCycle.step(view.palette);
@@ -90,7 +90,7 @@ void OriginalBattleView::EffectInstance::beforeActors(const CombatSetup& setup,u
     else if(skillEffectRunning)(this->*update)(setup,raster);
 }
 
-void OriginalBattleView::EffectInstance::afterActors(){
+void BattleView::EffectInstance::afterActors(){
     if(lineReveal.active()){
         lineReveal.step();
         for(unsigned i=0;i<144;++i)foregroundWipe[i]=lineReveal.values()[i];
@@ -122,14 +122,14 @@ void OriginalBattleView::EffectInstance::afterActors(){
     }
 }
 
-void OriginalBattleView::EffectInstance::setForegroundImage(std::string key,unsigned clipL,unsigned clipR){
+void BattleView::EffectInstance::setForegroundImage(std::string key,unsigned clipL,unsigned clipR){
     // The image's anchor is part of its compiled parts; the manifest places it.
     fg.clear();
     fg.mode=ForegroundLayer::Mode::Image;
     fg.frameKey=std::move(key);
     fg.clipLeft=clipL;fg.clipRight=clipR;
 }
-void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,const Json& effect){
+void BattleView::EffectInstance::inspectPanel(const CombatSetup& setup,const Json& effect){
     const unsigned targetSlot=effectTargets.front();
     const auto& unit=setup.units.at(targetSlot);
     for(const auto& entry:effect.at("panel_fonts"))view.loadNameGlyph(entry.at(0),entry.at(1),2,0);
@@ -196,7 +196,7 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
         fg.inspectTextTiles[4 * 64 + col + 1] = TileCell{ uint16_t(tileBase + 3), 0, false, false, true };
     }
 }
-void OriginalBattleView::EffectInstance::startSummon(const CombatSetup& setup,unsigned skill,
+void BattleView::EffectInstance::startSummon(const CombatSetup& setup,unsigned skill,
                                                         const std::vector<unsigned>& targets,unsigned caster){
     effectCaster=caster;
     summonSkillId=skill;
@@ -210,7 +210,7 @@ void OriginalBattleView::EffectInstance::startSummon(const CombatSetup& setup,un
     summonStage=SummonStage::Loading;
 }
 
-void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup){
+void BattleView::EffectInstance::stepSummonPrelude(const CombatSetup& setup){
     const auto& prelude=view.definitions.at("summon_prelude");
     auto animate=[&]{
         bool any=false;for(unsigned i=0;i<8;++i){auto& p=particles[i];if(!p.active)continue;any=true;
@@ -288,7 +288,7 @@ void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& se
     }else if(summonStage==SummonStage::Exit&&!effectSpritesRunning){for(unsigned i=0;i<setup.clock.allyCount;++i)partyHidden[i]=true;summonStage=summonSkillId?SummonStage::PrepareSkill:SummonStage::Inactive;return;}
     animate();
 }
-void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,const Json& effect,unsigned skill,
+void BattleView::EffectInstance::startEffect(const CombatSetup& setup,const Json& effect,unsigned skill,
                                                         const std::vector<unsigned>& selected,bool item,
                                                         unsigned caster,bool summonPrepared){
     const unsigned target=selected.front();
@@ -634,7 +634,7 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
     }
     view.soundRequests.push_back(effect.at("sound").get<SoundId>());
 }
-void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setup,uint8_t raster){
+void BattleView::EffectInstance::stepSceneEffect(const CombatSetup& setup,uint8_t raster){
     const auto& effect=*definition;
     if(skillStage==SkillStage::SerpentReveal){
         effectAnchorX-=8;foregroundWipe.fill(effectAnchorX);if(--effectTicks)return;
@@ -793,7 +793,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         ++pulseCount;if(any)return;
         const auto& first=effect.at("animation").at("frames").at(0);const auto& path=effect.at("trajectory");
         for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=place.at(0);p.y=p.depth=place.at(1);p.delay=place.at(2);p.frame=first.at(0);p.ticks=first.at(1);p.active=p.hidden=true;
-            OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),3,3,uint8_t(p.delay));}
+            EffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),3,3,uint8_t(p.delay));}
         effectSpritesRunning=effectPathsRunning=true;skillStage=SkillStage::WindPortraitMotes;view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::WindPortraitMotes&&!effectSpritesRunning&&!effectPathsRunning){
@@ -860,7 +860,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         bool any=false,sounded=false;for(unsigned i=0;i<20;++i){auto& p=particles[i];if(!p.frame||p.motion)continue;any=true;
             if(p.delay){if(--p.delay)continue;p.hidden=false;}p.y+=6;if(p.y<p.originY)continue;p.y=p.originY;p.motion=1;sounded=true;
             if(!targetShake.active())targetShake.begin(view.defaultTargetShake);
-            const auto& path=effect.at("trajectory");OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),2,2,0,bool(p.countdown&2),bool(p.countdown&1));effectPathsRunning=true;
+            const auto& path=effect.at("trajectory");EffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),2,2,0,bool(p.countdown&2),bool(p.countdown&1));effectPathsRunning=true;
         }
         if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any)skillStage=SkillStage::MonkPaths;
@@ -974,7 +974,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             p.depth = 144;
             p.frame = 500;
             const auto& path = effect.at("trajectories").at(i ? 1 : 0);
-            OriginalEffectPath::Clip clip{ path.at("steps").get<std::vector<std::array<int, 2>>>(), path.at("repeats"),
+            EffectPath::Clip clip{ path.at("steps").get<std::vector<std::array<int, 2>>>(), path.at("repeats"),
                                            path.at("removes"), path.at("blink_from") };
             p.path.begin(std::move(clip), 2, 2, uint8_t(1 + i * 10), true, false);
         }
@@ -1043,7 +1043,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             p.motion=2;p.active=true;p.index=0;p.stopped=false;const auto& first=effect.at("animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);effectSpritesRunning=true;sounded=true;
             if(!targetShake.active())targetShake.begin(view.defaultTargetShake,uint8_t(5));
             for(unsigned copy=0;copy<4;++copy){const auto& place=effect.at("debris").at(copy);auto& debris=particles[8+(7-i)*4+copy];debris={};debris.x=p.originX+place.at(0).get<int>();debris.y=p.originY-1+place.at(1).get<int>();debris.depth=p.originY-1;debris.frame=256+place.at(2).get<unsigned>();debris.hidden=true;
-                const auto& path=effect.at("trajectories").at(place.at(3).get<unsigned>());OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};unsigned flags=place.at(4);
+                const auto& path=effect.at("trajectories").at(place.at(3).get<unsigned>());EffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};unsigned flags=place.at(4);
                 debris.path.begin(std::move(clip),2,2,place.at(5),bool(flags&2),bool(flags&1));effectPathsRunning=true;
             }
         }
@@ -1882,7 +1882,7 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     advanceParticles();
 }
 
-void OriginalBattleView::EffectInstance::stepRecoveryOrbit(const CombatSetup&,uint8_t){
+void BattleView::EffectInstance::stepRecoveryOrbit(const CombatSetup&,uint8_t){
     const auto& effect=*definition;
     bool newOrbit=false;
     if(skillStage==SkillStage::ItemDarken){
@@ -1911,7 +1911,7 @@ void OriginalBattleView::EffectInstance::stepRecoveryOrbit(const CombatSetup&,ui
     advanceParticles();
 }
 
-void OriginalBattleView::EffectInstance::stepGroupHealing(const CombatSetup&,uint8_t){
+void BattleView::EffectInstance::stepGroupHealing(const CombatSetup&,uint8_t){
     const auto& effect=*definition;
     if(skillStage==SkillStage::GroupFade){
         if(!paletteFade.active()){
@@ -1928,7 +1928,7 @@ void OriginalBattleView::EffectInstance::stepGroupHealing(const CombatSetup&,uin
     }
 }
 
-void OriginalBattleView::EffectInstance::stepRevival(const CombatSetup&,uint8_t){
+void BattleView::EffectInstance::stepRevival(const CombatSetup&,uint8_t){
     const auto& effect=*definition;
     if(skillStage==SkillStage::ReviveDarken){
         if(paletteFade.active())return;
@@ -1955,7 +1955,7 @@ void OriginalBattleView::EffectInstance::stepRevival(const CombatSetup&,uint8_t)
     advanceParticles();
 }
 
-void OriginalBattleView::EffectInstance::stepParticles(const CombatSetup&,uint8_t){
+void BattleView::EffectInstance::stepParticles(const CombatSetup&,uint8_t){
     const auto& effect=*definition;
     const bool healing=family==Family::HealingMotes;
     const bool motionFrame=healing?(effectTicks++%2)==0:false;
@@ -1972,7 +1972,7 @@ void OriginalBattleView::EffectInstance::stepParticles(const CombatSetup&,uint8_
     advanceParticles();
 }
 
-void OriginalBattleView::EffectInstance::advanceParticles(){
+void BattleView::EffectInstance::advanceParticles(){
     const auto& effect=*definition;
     bool active=false;
     for(unsigned particleIndex=0;particleIndex<particles.size();++particleIndex){auto& particle=particles[particleIndex];

@@ -6,9 +6,9 @@
 namespace tt {
 // Immutable resource references. Persistent/world/battle identities remain
 // separate; a presentation and its local frame bank may be reused by characters.
-class OriginalCharacterResources {
+class CharacterResources {
 public:
-    explicit OriginalCharacterResources(const Content& content);
+    explicit CharacterResources(const Content& content);
     const Json& characters() const {return (*document).at("characters");}
     const Json& experience() const {return document->at("experience");}
     const Json& presentations() const {return (*document).at("presentations");}

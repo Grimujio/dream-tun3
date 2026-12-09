@@ -33,7 +33,7 @@ int main(){
     input.reset();
     check(input.sample(key('K')).isPressed(InputAction::Cancel),"Reset kept the previous hold state");
 
-    tt::OriginalBattleList list;
+    tt::BattleList list;
     list.begin(0,12);
     input.sample({});
     check(!list.move(input.sample({}),12),"Empty frame moved the battle list");

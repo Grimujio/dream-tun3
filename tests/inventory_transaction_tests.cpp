@@ -127,8 +127,8 @@ struct InventoryFixture {
             party.recruit(id);
             party.replaceRecord(id,party.characterAtLevel(id,5000));
         }
-        OriginalCombatRules rules(content.combatCatalog());
-        OriginalInventory inventory(content);
+        CombatRules rules(content.combatCatalog());
+        Inventory inventory(content);
         BattleSession battle(content);
         auto start=[&](bool enemyFirst){
             battle.reset();
@@ -195,7 +195,7 @@ struct InventoryFixture {
         tap(world,InputAction::Confirm);tap(world,InputAction::East);tap(world,InputAction::Confirm);
         check(world.bagEntry(0).item==1&&world.bagEntry(1).item==2,"Formal item menu failed to reorder entries");
 
-        OriginalInventory inventory(content);
+        Inventory inventory(content);
         inventory.restore(stock(world));
         const auto reserved=inventory.reserve(0);
         check(reserved&&reserved->item==1,"Reserved reorder source was not current stock");
@@ -233,7 +233,7 @@ struct InventoryFixture {
         press(InputAction::Confirm);press(InputAction::Confirm);
         check(stock(*world)==before&&world->party().encode()==party,"Full bag accepted unequip");
         world->discardBagEntry(0);
-        OriginalInventory inventory(content);
+        Inventory inventory(content);
         inventory.restore(stock(*world));
         const auto reservation=inventory.reserve(1);
         check(bool(reservation),"Could not prepare reserved inventory");
@@ -321,8 +321,8 @@ struct InventoryFixture {
 int main(int argc,char** argv){try{
     check(argc==3,"Expected compiled content and isolated-output");const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
     tt::Content content(source);
-    tt::OriginalCombatRules rules(content.combatCatalog());tt::OriginalInventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
-    const tt::OriginalInventory secondInventory(content),candidate(inventory);
+    tt::CombatRules rules(content.combatCatalog());tt::Inventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
+    const tt::Inventory secondInventory(content),candidate(inventory);
     check(inventory.itemDefinition(1)&&inventory.itemDefinition(1)==secondInventory.itemDefinition(1)&&
           inventory.itemDefinition(1)==candidate.itemDefinition(1),"Inventory catalog was decoded again");
     check(content.interfaceAssets()==content.interfaceAssets()&&content.interfaceAssets(),
@@ -372,18 +372,18 @@ int main(int argc,char** argv){try{
     const auto current=inventory.referenceAt(0);inventory.discard(current.slot);
     check(!inventory.entry(current),"Deleted entry reference remained valid");
     for(const auto& caseData : std::vector<std::array<unsigned,3>>{{1,50,0},{5,0,40},{9,100,100}}){
-        tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=1;character.mp=1;
+        tt::Inventory field(content);auto character=rules.createCharacter(1);character.hp=1;character.mp=1;
         check(field.add(caseData[0])&&field.use(0,character),"Defined field item was rejected");
         const unsigned expectedHp=std::min(1+caseData[1],unsigned(character.maxHp));
         const unsigned expectedMp=std::min(1+caseData[2],unsigned(character.maxMp));
         check(character.hp==expectedHp&&character.mp==expectedMp,"Defined field restoration used the wrong amount or maximum");
     }
     {
-        tt::OriginalInventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
+        tt::Inventory field(content);auto character=rules.createCharacter(1);character.hp=character.maxHp;character.mp=character.maxMp;
         check(field.add(1)&&!field.use(0,character)&&field.quantity(1)==1,"Full-value field use consumed stock");
     }
     {
-        tt::OriginalInventory field(content);
+        tt::Inventory field(content);
         auto character = rules.createCharacter(3, 5000);
         check(character.maxHp > 999, "Full restore fixture needs an HP ceiling above the old 999 cap");
         const auto fullHp = std::find_if(field.items().begin(), field.items().end(),
@@ -402,7 +402,7 @@ int main(int argc,char** argv){try{
               "Full MP restore did not reach the MP ceiling");
     }
     {
-        tt::OriginalInventory field(content);auto character=rules.createCharacter(3,5000);
+        tt::Inventory field(content);auto character=rules.createCharacter(3,5000);
         const auto tonic=std::find_if(field.items().begin(),field.items().end(),[](const auto& item){return item.second.use.maxHp!=0;});
         check(tonic!=field.items().end(),"No permanent HP item in the field catalog");
         const auto previous=character;

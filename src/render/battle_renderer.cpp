@@ -9,7 +9,7 @@
 #include <stdexcept>
 
 namespace tt {
-std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const {
+std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
     const auto* layer=skillPlayback.get();
     const auto shake=layer?layer->targetShake.displacement():std::array<int,2>{};
     const bool windowOpen=windowPosition()!=0;
@@ -313,7 +313,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     }
     return pixels;
 }
-void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const std::vector<bool>&) const{
+void BattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const std::vector<bool>&) const{
     auto plot=[&](int dx,int dy,uint32_t color,unsigned alpha=255){
         if(dx<0||dx>=256||dy<0||dy>=144)return;
         auto& dst=pixels[unsigned(dy)*320+unsigned(dx)+32];
@@ -396,7 +396,7 @@ void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const 
         }
     }
 }
-void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerIndex,
+void BattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerIndex,
                                             const unsigned* glyphs,unsigned count) const{
     if(!count)return;
     const auto& banner=banners.at(bannerIndex);

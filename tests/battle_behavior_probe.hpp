@@ -9,7 +9,7 @@ inline uint32_t battlePixelCrc(const std::vector<uint32_t>& pixels){
     for(auto pixel:pixels)for(unsigned shift:{0u,8u,16u,24u})bytes.push_back(char(pixel>>shift));
     return checksum32(bytes);
 }
-inline Json battleState(const OriginalBattle& battle){
+inline Json battleState(const BattleRuntime& battle){
     const auto& state=battle.state;const auto& clock=state.clock;
     Json units=Json::array(),party=Json::array();
     for(unsigned slot=0;slot<state.party.size();++slot)party.push_back(state.participantRecord(slot));
@@ -31,14 +31,14 @@ inline Json battleState(const OriginalBattle& battle){
         {"party_palette",battle.view.partyColors()},{"view_sounds",battle.view.soundRequests},
         {"stage",unsigned(battle.actionStage())},{"ticks",battle.actionStageFrames()}};
 }
-inline std::vector<BattleCommand> physicalCommands(const OriginalBattle& battle){
+inline std::vector<BattleCommand> physicalCommands(const BattleRuntime& battle){
     std::vector<BattleCommand> commands;
     unsigned target=4;
     while(target<8 && (!battle.state.units[target].active || !battle.state.units[target].hp || (battle.state.units[target].outOfFight())))++target;
     if(target<8)for(auto actor:battle.readyAllies())commands.push_back({actor,tt::BattleAttack{target}});
     return commands;
 }
-inline std::vector<OriginalCharacter> battleRecords(const OriginalCombatRules& rules,const Json& input){
+inline std::vector<Character> battleRecords(const CombatRules& rules,const Json& input){
     auto records=characterRecords(rules);
     if(input.contains("level"))for(auto& record:records)record=rules.createCharacter(record.id,input.at("level"));
     return records;

@@ -34,9 +34,9 @@ CharacterGrowthCurve decodeGrowth(const Json& raw){
         throw std::runtime_error("Invalid character growth definition");
     return result;
 }
-OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
+CharacterDefinition decode(const Json& raw,const Json& entry){
     if(raw.at("schema")!=3)throw std::runtime_error("Unsupported character definition schema");
-    OriginalCharacterDefinition result;
+    CharacterDefinition result;
     result.id=entry.at("id");
     result.worldActorId=entry.at("world_actor_id");
     result.battleActorId=entry.at("battle_actor_id");
@@ -63,10 +63,10 @@ OriginalCharacterDefinition decode(const Json& raw,const Json& entry){
 }
 // The character definitions are static content, so the catalog is decoded in
 // the content layer while the character entities keep the catalog itself.
-OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& content){
+CharacterCatalog CharacterCatalog::fromContent(const Content& content){
     const auto resources=content.characterResources();
     const ResourceBundle bundle(content);
-    std::vector<OriginalCharacterDefinition> definitions;
+    std::vector<CharacterDefinition> definitions;
     for(const auto& entry:resources->characters()){
         const auto raw=bundle.json(entry.at("definition_file").get<std::string>());
         definitions.push_back(decode(raw,entry));
@@ -78,9 +78,9 @@ OriginalCharacterCatalog OriginalCharacterCatalog::fromContent(const Content& co
     rawExperience.at("requirements").get_to(experience.requirements);
     experience.extensionAnchorLevel=rawExperience.at("extension_anchor_level");
     experience.extensionExponent=rawExperience.at("extension_exponent");
-    return OriginalCharacterCatalog(std::move(definitions),std::move(experience));
+    return CharacterCatalog(std::move(definitions),std::move(experience));
 }
-OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacterDefinition> source,CharacterExperienceCurve experience)
+CharacterCatalog::CharacterCatalog(std::vector<CharacterDefinition> source,CharacterExperienceCurve experience)
     :experienceCurve(std::move(experience)){
     for(auto& definition:source){
         const auto id=definition.id;
@@ -99,22 +99,22 @@ OriginalCharacterCatalog::OriginalCharacterCatalog(std::vector<OriginalCharacter
     }
 }
 
-const OriginalCharacterDefinition& OriginalCharacterCatalog::at(unsigned id) const {
+const CharacterDefinition& CharacterCatalog::at(unsigned id) const {
     const auto found=definitions.find(id);
     if(found==definitions.end())throw std::runtime_error("Unknown character identity: "+std::to_string(id));
     return found->second;
 }
-const OriginalCharacterDefinition& OriginalCharacterCatalog::byWorldActor(unsigned id) const {
+const CharacterDefinition& CharacterCatalog::byWorldActor(unsigned id) const {
     const auto found=worldActors.find(id);
     if(found==worldActors.end())throw std::runtime_error("Unknown world character actor: "+std::to_string(id));
     return at(found->second);
 }
-const OriginalCharacterDefinition& OriginalCharacterCatalog::byBattleActor(unsigned id) const {
+const CharacterDefinition& CharacterCatalog::byBattleActor(unsigned id) const {
     const auto found=battleActors.find(id);
     if(found==battleActors.end())throw std::runtime_error("Unknown battle character actor: "+std::to_string(id));
     return at(found->second);
 }
-unsigned OriginalCharacterCatalog::battleActorForWorld(unsigned id) const {
+unsigned CharacterCatalog::battleActorForWorld(unsigned id) const {
     return id?byWorldActor(id).battleActorId:0;
 }
 }

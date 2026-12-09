@@ -22,7 +22,7 @@ void randomizeOpening(CombatSetup& setup,OpeningSamples samples){
         if(meter<17)meter=uint8_t(17+samples.index(16));
     }
 }
-void prepareFormationRewards(CombatSetup& setup, const OriginalCombatCatalog& catalog) {
+void prepareFormationRewards(CombatSetup& setup, const CombatCatalog& catalog) {
     if(catalog.playthrough <= 1) return;
     uint64_t pool = 0, xpWeight = 0, goldWeight = 0;
     unsigned regular = 0;
@@ -59,7 +59,7 @@ void prepareFormationRewards(CombatSetup& setup, const OriginalCombatCatalog& ca
 }
 }
 
-CombatSetup OriginalCombatRules::prepareBattle(uint16_t map, BattleSelection selection,
+CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
                                                const std::vector<BattleParticipant>& participants, CombatRandom& random,
                                                BattleDifficulty difficulty) const {
     CombatSetup result;
