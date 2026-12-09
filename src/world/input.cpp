@@ -31,8 +31,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     if(!tile)return;
     if(!tile->walkable(travel)){
         if(const auto target = mapTrigger(x, y, MapTriggerKind::Bump)) {
-            if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
-                beginSceneOverlay(overlayKind(Json(*kind)));
+            if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y)) beginSceneOverlay(*kind);
             storyRuntime.pendingEvent = *target;
         }
         return;
@@ -54,8 +53,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     }
     motion.begin(instances,SceneMotionKind::Grid,targets,std::move(options),std::move(participants));
     if(const auto target = mapTrigger(x, y, MapTriggerKind::Step)) {
-        if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
-            beginSceneOverlay(overlayKind(Json(*kind)));
+        if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y)) beginSceneOverlay(*kind);
         storyRuntime.pendingEvent = *target;
     }
     if(camera.moving())updateCamera();
@@ -66,8 +64,7 @@ void WorldSession::interact(){
     const int direction = player.heading ? unsigned(*player.heading) & 3 : 0;
     const int x=terrainCoordinate(player.x)+dx[direction],y=terrainCoordinate(player.y)+dy[direction];
     if(const auto target=mapTrigger(x,y,MapTriggerKind::Interact)){
-        if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y))
-            beginSceneOverlay(overlayKind(Json(*kind)));
+        if(const auto kind = buildings.overlayForTrigger(mapId, visualId, x, y)) beginSceneOverlay(*kind);
         interactionCell=uint16_t(size_t(y)*scene.width+x);
         storyRuntime.pendingEvent = *target;
         return;

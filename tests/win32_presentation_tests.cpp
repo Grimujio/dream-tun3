@@ -169,6 +169,7 @@ int main(int argc, char** argv) {
                 "Character interface layouts were not decoded");
         tt::ShopPresentation nineActors;
         nineActors.state.stage = tt::ShopStage::Action;
+        nineActors.labels = &content.economy().labels();
         nineActors.actors.resize(9);
         for(auto& actor : nineActors.actors) {
             actor.present = true;

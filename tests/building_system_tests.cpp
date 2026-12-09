@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
 
     // 3. Overlay presentation: city building entry uses door overlay; city exit, indoor exits and Meiwu exit have none.
     const auto innOverlay = system.overlayForTrigger(28672, 0x0300, 3, 8);
-    check(innOverlay.has_value() && *innOverlay == "door", "Beiping inn door must derive door overlay");
+    check(innOverlay.has_value() && *innOverlay == tt::OverlayKind::Door, "Beiping inn door must derive door overlay");
     check(!system.overlayForTrigger(28672, 0x0300, 7, 24).has_value(), "Beiping city exit must have no overlay");
     check(!system.overlayForTrigger(28674, 0x030C, 4, 9).has_value(), "Inn indoor exit must have no overlay");
     check(!system.overlayForTrigger(28682, 1792, 5, 9).has_value(), "Meiwu exit must have no overlay");

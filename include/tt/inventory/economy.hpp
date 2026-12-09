@@ -1,9 +1,29 @@
 #pragma once
 #include "tt/inventory/inventory.hpp"
+#include <cstdint>
 #include <set>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace tt {
 class PartyRoster;
+// Predecoded shop text: each label is a glyph sequence from the compiled font.
+struct ShopLabels {
+    std::vector<uint32_t> forge, cost, materialOne, materialTwo, result;
+    std::vector<uint32_t> attack, defense, intelligence, speed;
+    std::vector<uint32_t> execute, cancel, craftHint;
+    std::vector<uint32_t> confirm, success, missing, poor, full, invalid;
+    const std::vector<uint32_t>& notice(const std::string& name) const {
+        if(name == "confirm") return confirm;
+        if(name == "success") return success;
+        if(name == "missing") return missing;
+        if(name == "poor") return poor;
+        if(name == "full") return full;
+        if(name == "invalid") return invalid;
+        throw std::runtime_error("Unknown shop notice: " + name);
+    }
+};
 struct CraftRecipe {std::string id;ItemAmount product;std::vector<ItemAmount> materials;uint32_t gold=0;unsigned equippedMaterial=0;};
 struct DropEntry {ItemAmount item;unsigned chance=0;};
 struct LootProgress {
@@ -39,7 +59,7 @@ public:
     const CraftRecipe* recipeForPair(unsigned first,unsigned second) const;
     InventoryResult craftPair(unsigned first,unsigned second,Inventory& inventory,uint32_t& gold,PartyRoster* party=nullptr) const;
     const std::vector<unsigned>& shopShelf(const std::string& id) const;
-    const Json& labels() const {return text;}
+    const ShopLabels& labels() const { return text; }
     InventoryResult craft(const std::string& recipe,Inventory& inventory,uint32_t& gold,PartyRoster* party=nullptr) const;
     unsigned materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party=nullptr,unsigned other=0) const;
     std::vector<ItemAmount> roll(const std::vector<unsigned>& defeated,uint32_t& random) const;
@@ -52,7 +72,7 @@ private:
     std::set<unsigned> equippedMaterials;
     std::map<unsigned,std::vector<DropEntry>> drops;
     std::map<unsigned,ItemAmount> firstWinRewards;
-    Json text;
+    ShopLabels text;
     std::map<std::string,std::vector<unsigned>> shopShelves;
 };
 }

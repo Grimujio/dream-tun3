@@ -9,8 +9,9 @@ unsigned rowsFor(OverlayKind kind){
     throw std::runtime_error("Unknown scene overlay kind");
 }
 const char* name(OverlayKind kind){
-    switch(kind){case OverlayKind::Door:return "door";case OverlayKind::Exit:return "exit";}
-    throw std::runtime_error("Unknown scene overlay kind");
+    const char* text = overlayKindName(kind);
+    if(!text) throw std::runtime_error("Unknown scene overlay kind");
+    return text;
 }
 int coordinate(const Json& value){
     if(!value.is_number_integer()||value < -2097152||value>2097152)throw std::runtime_error("Overlay origin outside range");
@@ -19,8 +20,8 @@ int coordinate(const Json& value){
 int align(int value){return (value/8-(value%8<0?1:0))*8;}
 }
 OverlayKind overlayKind(const Json& value){
-    if(value=="door")return OverlayKind::Door;
-    if(value=="exit")return OverlayKind::Exit;
+    if(value.is_string())
+        if(const auto kind = parseOverlayKind(value.get<std::string>())) return *kind;
     throw std::runtime_error("Unknown scene overlay kind");
 }
 SceneOverlay::SceneOverlay(OverlayKind type,int x,int y):effect(type),originX(x),originY(y){

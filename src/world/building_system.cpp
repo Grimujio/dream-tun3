@@ -194,7 +194,7 @@ std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, un
     return result;
 }
 
-std::optional<std::string> BuildingSystem::overlayForTrigger(unsigned map, unsigned visual, int cellX,
+std::optional<OverlayKind> BuildingSystem::overlayForTrigger(unsigned map, unsigned visual, int cellX,
                                                              int cellY) const {
     for(const auto* inst : catalog_->forMap(map, visual)) {
         for(const auto& part : inst->parts) {

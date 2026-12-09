@@ -59,8 +59,8 @@ public:
     std::vector<std::array<int, 3>> sceneryCommands(unsigned map, unsigned visual,
                                                     uint16_t cameraX, uint16_t cameraY) const;
 
-    // Derive overlay kind ("door" / "exit") if a triggered cell belongs to an overlay building part.
-    std::optional<std::string> overlayForTrigger(unsigned map, unsigned visual, int cellX, int cellY) const;
+    // Derive the overlay kind if a triggered cell belongs to an overlay building part.
+    std::optional<OverlayKind> overlayForTrigger(unsigned map, unsigned visual, int cellX, int cellY) const;
 
     // Save only stable dynamic states; defaults, geometry, triggers and transition timers are never serialized.
     Json encode() const;

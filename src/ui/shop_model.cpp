@@ -4,42 +4,12 @@
 #include <stdexcept>
 
 namespace tt {
-namespace {
-std::vector<uint32_t> labelGlyphs(const Json& row) {
-    if(!row.is_array()) throw std::runtime_error("Invalid shop label");
-    std::vector<uint32_t> result;
-    result.reserve(row.size());
-    for(const auto& glyph : row) {
-        if(!glyph.is_number_integer()) throw std::runtime_error("Invalid shop label");
-        result.push_back(glyph.get<uint32_t>());
-    }
-    return result;
-}
-} // namespace
 ShopPresentation WorldSession::shopPresentation() const {
     ShopPresentation result;
     result.state=interactions.shopState();
     result.gold=gold;
     result.frame=frame;
-    const auto& text = economy.labels();
-    result.labels.forge = labelGlyphs(text.at("forge"));
-    result.labels.cost = labelGlyphs(text.at("cost"));
-    result.labels.materialOne = labelGlyphs(text.at("material_one"));
-    result.labels.materialTwo = labelGlyphs(text.at("material_two"));
-    result.labels.result = labelGlyphs(text.at("result"));
-    result.labels.attack = labelGlyphs(text.at("attack"));
-    result.labels.defense = labelGlyphs(text.at("defense"));
-    result.labels.intelligence = labelGlyphs(text.at("intelligence"));
-    result.labels.speed = labelGlyphs(text.at("speed"));
-    result.labels.execute = labelGlyphs(text.at("execute"));
-    result.labels.cancel = labelGlyphs(text.at("cancel"));
-    result.labels.craftHint = labelGlyphs(text.at("craft_hint"));
-    result.labels.confirm = labelGlyphs(text.at("confirm"));
-    result.labels.success = labelGlyphs(text.at("success"));
-    result.labels.missing = labelGlyphs(text.at("missing"));
-    result.labels.poor = labelGlyphs(text.at("poor"));
-    result.labels.full = labelGlyphs(text.at("full"));
-    result.labels.invalid = labelGlyphs(text.at("invalid"));
+    result.labels = &economy.labels();
 
     for(unsigned rowId:interactions.shopRows()){
         const unsigned item=result.state.sell?bagEntry(rowId).item:rowId;

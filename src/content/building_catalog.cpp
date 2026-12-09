@@ -105,7 +105,8 @@ BuildingCatalog::BuildingCatalog(const Content& content) {
                 part.offsetY = vis.at("offset").at(1).get<int>();
                 part.visibleWhen = parseState(vis.value("visible_when", std::string("closed")));
             } else if(part.renderMode == BuildingRenderMode::Overlay) {
-                part.overlayKind = vis.at("overlay").get<std::string>();
+                part.overlayKind = parseOverlayKind(vis.at("overlay").get<std::string>());
+                if(!part.overlayKind) throw std::runtime_error("Building part overlay kind is unknown");
             }
             part.presentationOnly = vis.value("presentation_only", false);
             part.replacesSceneObject = vis.value("replaces_object", std::string());

@@ -149,7 +149,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
             view.portrait(image,*sprite,alternate?"shop_second":"shop_first",
                           48+i*spacing,176-(alternate?4:0),foreground);
     }
-    const auto& labels=presentation.labels;
+    const auto& labels = *presentation.labels;
     view.text(image, labels.forge, 120, 16);
     view.text(image, labels.cost, 176, 16);
     view.cursor(image,state.forge?104:state.sell?72:40,16,presentation.frame,state.stage==ShopStage::Action);
@@ -158,7 +158,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
 }
 std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentation)const{
     const auto& state=presentation.state;
-    const auto& labels=presentation.labels;
+    const auto& labels = *presentation.labels;
     const auto& first=presentation.firstMaterials;
     const auto& second=presentation.secondMaterials;
     const auto* recipe=presentation.recipe?&*presentation.recipe:nullptr;

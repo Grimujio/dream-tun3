@@ -12,6 +12,39 @@ namespace {
 ItemAmount amount(const Json& value){
     return {unsigned(json_checks::bounded(value.at("item"),65535)),unsigned(json_checks::bounded(value.at("quantity"),254*99))};
 }
+std::vector<uint32_t> labelGlyphs(const Json& row) {
+    if(!row.is_array()) throw std::runtime_error("Invalid shop label");
+    std::vector<uint32_t> result;
+    result.reserve(row.size());
+    for(const auto& glyph : row) result.push_back(unsigned(json_checks::bounded(glyph, 0x10FFFF)));
+    return result;
+}
+void decodeLabels(const Json& source, ShopLabels& labels) {
+    if(!source.is_object()) throw std::runtime_error("Invalid shop labels");
+    const auto read = [&](const char* key) {
+        const auto entry = source.find(key);
+        if(entry == source.end()) throw std::runtime_error(std::string("Missing shop label: ") + key);
+        return labelGlyphs(*entry);
+    };
+    labels.forge = read("forge");
+    labels.cost = read("cost");
+    labels.materialOne = read("material_one");
+    labels.materialTwo = read("material_two");
+    labels.result = read("result");
+    labels.attack = read("attack");
+    labels.defense = read("defense");
+    labels.intelligence = read("intelligence");
+    labels.speed = read("speed");
+    labels.execute = read("execute");
+    labels.cancel = read("cancel");
+    labels.craftHint = read("craft_hint");
+    labels.confirm = read("confirm");
+    labels.success = read("success");
+    labels.missing = read("missing");
+    labels.poor = read("poor");
+    labels.full = read("full");
+    labels.invalid = read("invalid");
+}
 }
 // The economy belongs to the inventory layer, so the content layer only
 // declares the accessor and the decoded instance is owned here.
@@ -23,7 +56,7 @@ const Economy& Content::economy() const {
 Economy::Economy(const Content& content){
     const auto data=ResourceBundle(content).json("economy.json");
     if(data.at("schema") != 2) throw std::runtime_error("Invalid economy schema");
-    text=data.at("labels");
+    decodeLabels(data.at("labels"), text);
     forgeFailure = amount(data.at("forge_failure"));
     const auto shops=ResourceBundle(content).json("shops.json");
     if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");

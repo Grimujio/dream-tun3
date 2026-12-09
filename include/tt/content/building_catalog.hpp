@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/content/passage.hpp"
 #include "tt/core/content.hpp"
+#include "tt/core/overlay_kind.hpp"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -44,7 +45,7 @@ struct BuildingPartDef {
     BuildingPartState visibleWhen = BuildingPartState::Closed;
     bool presentationOnly = false;
     std::string replacesSceneObject;
-    std::string overlayKind;
+    std::optional<OverlayKind> overlayKind;
     std::optional<unsigned> soundOpenId;
     std::optional<unsigned> soundCloseId;
 };

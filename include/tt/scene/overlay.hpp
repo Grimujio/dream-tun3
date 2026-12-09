@@ -1,11 +1,10 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/core/overlay_kind.hpp"
 #include <vector>
 
 namespace tt {
-enum class OverlayKind {Door,Exit};
 OverlayKind overlayKind(const Json& value);
-// A door or exit frame drawn over the party while a scene change plays.
 class SceneOverlay {
 public:
     static SceneOverlay place(OverlayKind kind,int actorX,int actorY);
