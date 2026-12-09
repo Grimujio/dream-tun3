@@ -116,6 +116,7 @@ struct CombatSetup {
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
     const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
     uint16_t kind=0;
+    bool allowDefeat=false;
     uint8_t choice=0;
     MusicId music{};
 private:

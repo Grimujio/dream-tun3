@@ -52,27 +52,27 @@ void battleOverlays(){
 int main(){try{
     battleOverlays();
     tt::SceneSequence sequence;sequence.configure(true,28);
-    check(sequence.commands().at(1)==std::array<int,3>{336,248,0x52},"Sequence initial image changed");
-    sequence.step();check(sequence.commands().at(1)[2]==0x52,"First sample skipped its initial image");
-    sequence.step();check(sequence.commands().at(1)[2]==0x53,"Sequence did not reach its final image");
+    check(sequence.commands(0x4c).at(1)==std::array<int,3>{336,248,0x52},"Sequence initial image changed");
+    sequence.step();check(sequence.commands(0x4c).at(1)[2]==0x52,"First sample skipped its initial image");
+    sequence.step();check(sequence.commands(0x4c).at(1)[2]==0x53,"Sequence did not reach its final image");
     const auto final=sequence.snapshot();sequence.step();check(sequence.snapshot()==final,"Final sequence image did not stop");
     sequence.configure(true,17);sequence.step();
     for(int phase=17;phase<=23;++phase){
-        check(sequence.commands().at(1)==std::array<int,3>{256+(phase-17)*8,248,0x50},"Sequence moving image changed");sequence.step();
+        check(sequence.commands(0x4c).at(1)==std::array<int,3>{256+(phase-17)*8,248,0x50},"Sequence moving image changed");sequence.step();
     }
-    check(sequence.commands().at(1)==std::array<int,3>{320,248,0x52},"Sequence transition changed");
+    check(sequence.commands(0x4c).at(1)==std::array<int,3>{320,248,0x52},"Sequence transition changed");
     for(bool enabled:{false,true})for(unsigned start=0;start<=30;++start){
         sequence.configure(enabled,start);
         for(unsigned tick=0;tick<34;++tick){
-            const auto state=sequence.snapshot();const auto drawing=sequence.commands();
+            const auto state=sequence.snapshot();const auto drawing=sequence.commands(0x4c);
             check(sequence.snapshot()==state,"Drawing advanced sequence state");
             tt::SceneSequence restored;restored.restore(state);
-            check(restored.commands()==drawing,"Restored sequence image changed");
+            check(restored.commands(0x4c)==drawing,"Restored sequence image changed");
             sequence.step();restored.step();check(sequence.snapshot()==restored.snapshot(),"Restore changed next sequence update");
             if(!enabled)check(drawing.empty(),"Disabled sequence drew an image");
         }
     }
-    sequence.configure(true,30);check(sequence.commands().at(0)[2]==0x4f,"Special final image changed");
+    sequence.configure(true,30);check(sequence.commands(0x4c).at(0)[2]==0x4f,"Special final image changed");
     const auto stable=sequence.snapshot();
     for(const auto& bad:std::vector<tt::Json>{
         {{"enabled",true},{"phase",31},{"pending_first_update",false}},

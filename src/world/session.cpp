@@ -238,8 +238,8 @@ void WorldSession::battleStep(const InputFrame& input) {
     combat.prepareLoot(lootProgress);
     if(combat.runtime().phase != BattlePhase::Finished) return;
     const auto outcome = combat.runtime().outcome;
-    if(outcome == BattlePhase::Defeat && !battleVictoryNext && !battleDefeatNext && combat.runtime().state.kind != 3 &&
-       combat.runtime().state.kind != 0x43) {
+    if(outcome == BattlePhase::Defeat && !battleVictoryNext && !battleDefeatNext &&
+       !combat.runtime().state.allowDefeat) {
         settleBattle(BattleExit::GameOver);
         flow = Flow::Defeat;
         storyRuntime.ready = false;

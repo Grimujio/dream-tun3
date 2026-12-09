@@ -22,8 +22,9 @@ const Economy& Content::economy() const {
 }
 Economy::Economy(const Content& content){
     const auto data=ResourceBundle(content).json("economy.json");
-    if(data.at("schema")!=1)throw std::runtime_error("Invalid economy schema");
+    if(data.at("schema")!=2)throw std::runtime_error("Invalid economy schema");
     text=data.at("labels");
+    forgeFailure=amount(data.at("forge_failure"));
     const auto shops=ResourceBundle(content).json("shops.json");
     if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");
     shopShelves=shops.at("shops").get<decltype(shopShelves)>();
@@ -74,7 +75,7 @@ InventoryResult Economy::craftPair(unsigned first,unsigned second,Inventory& inv
     if(!first||!second)return InventoryResult::InvalidItem;
     if(const auto* recipe=recipeForPair(first,second))return craft(recipe->id,inventory,gold,party);
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
-    return inventory.transact({{first,1},{second,1}},{{12,2}},0,gold);
+    return inventory.transact({{first,1},{second,1}},{forgeFailure},0,gold);
 }
 unsigned Economy::materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party,unsigned other) const {
     unsigned count=inventory.quantity(item);

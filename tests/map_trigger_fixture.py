@@ -52,7 +52,17 @@ def prepare(source, route):
     write(entrance_scene, entrance)
     main['maps'][NEW_SCENE_NAME] = {'region': NEW_MAP // 256}
     main['world']['map_music'][NEW_MAP_NAME] = 7
-    main['entries'][main['start']['entry']]['target'] = {'event': '夹具开场'}
+    start_region = main['maps'][main['start']['map']]['region']
+    region_name = next(name for name, identity in main['regions'].items() if identity == start_region)
+    trigger = main['start']['trigger']
+    entrances = main['entries'][region_name]
+    for event, triggers in list(entrances.items()):
+        if trigger in triggers:
+            triggers.remove(trigger)
+            if not triggers:
+                del entrances[event]
+            break
+    entrances.setdefault('夹具开场', []).append(trigger)
     main['events']['夹具开场'] = {'steps': [{'name': '亮屏', 'op': 'fade_in'}, {'name': '结束', 'op': 'end'}]}
     main['events']['夹具入口'] = {'steps': [
         {'name': '淡出', 'op': 'fade_out'},

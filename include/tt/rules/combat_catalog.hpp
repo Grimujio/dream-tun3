@@ -40,6 +40,7 @@ struct EnemyReward {unsigned item=0,quantity=0;};
 struct EnemyDrop : EnemyReward {unsigned chance=0;};
 struct EnemyDefinition {
     unsigned id=0,hp=0,maxMp=0,attack=0,defense=0,intelligence=0,speed=0,level=0,element=0;
+    unsigned effectBand=0;
     unsigned hitRate=0,criticalRate=0,goldReward=0,xpReward=0;
     // Playthrough formation rewards allocate a stage pool by these base weights.
     unsigned xpWeight = 0, goldWeight = 0, targetLevel = 0, xpPool = 0;
@@ -97,10 +98,12 @@ struct CombatCatalog {
     std::map<unsigned,unsigned> mapKinds;
     CombatProbabilityTables accuracy;
     EffectChanceFormula effectChance;
+    uint64_t effectHpThreshold = 999;
     PoisonDamageRange poisonDamage;
     std::vector<std::vector<unsigned>> elementalDefense,recoveryRows;
     std::vector<unsigned> enemyRecoveryLevels,recoveryLevels,recoveryDivisors,statusFrames;
     std::vector<unsigned> formationChoices,escapeAllowed;
+    std::vector<uint8_t> defeatAllowed;
     std::vector<MusicId> battleMusic;
     // Battle preparation resolves bindings from these definitions; tests may replace them per fixture.
     std::vector<TraitDefinition> traits;

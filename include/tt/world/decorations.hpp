@@ -9,7 +9,7 @@ struct SceneSequence {
     bool enabled=false;
     void configure(bool active,unsigned start);
     void step();
-    std::vector<std::array<int,3>> commands() const;
+    std::vector<std::array<int,3>> commands(unsigned first) const;
     Json snapshot() const;
     void restore(const Json& state);
 private:
@@ -22,7 +22,7 @@ struct FallingEffect {
     uint32_t displayMask=0;
     void begin(const std::vector<uint8_t>& delays);
     bool step();
-    std::vector<std::array<int,3>> commands() const;
+    std::vector<std::array<int,3>> commands(unsigned first) const;
     Json snapshot() const;
     void restore(const Json& state);
 };
@@ -30,12 +30,17 @@ struct FallingEffect {
 // supplies the frames its maps can show; a frame a bank does not hold cannot be drawn there.
 class Decorations {
 public:
+    struct EffectFrames { unsigned first=0,count=0; };
     Json definitions;
     explicit Decorations(const Content& content);
     std::vector<std::array<int,3>> commands(unsigned map,uint16_t cameraX,uint16_t cameraY,const std::set<std::string>& visible) const;
     const Json& object(const std::string& name) const;
     std::vector<std::array<int,3>> screenCommands(uint16_t frame,bool enabled) const;
     void requireFrames(unsigned map,unsigned first,unsigned last) const;
+    void requireFrames(unsigned map,const EffectFrames& frames) const;
+    const EffectFrames& screenOverlayFrames() const {return screenOverlay;}
+    const EffectFrames& sequenceFrames() const {return sequence;}
+    const EffectFrames& fallingFrames() const {return falling;}
     const SpriteBank& images() const {return *sprites;}
     // Image parts of a scenery frame on a map, in publication order: the last part draws first.
     const std::vector<SpritePart>& parts(unsigned map,unsigned frame) const;
@@ -44,5 +49,6 @@ private:
     std::optional<SpriteBank> sprites;
     struct Bank { std::string name; std::vector<unsigned> maps; std::optional<unsigned> group; std::vector<unsigned> frames; };
     std::vector<Bank> banks;
+    EffectFrames screenOverlay{},sequence{},falling{};
 };
 }

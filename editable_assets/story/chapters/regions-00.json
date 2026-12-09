@@ -7716,15 +7716,6 @@
         }
       ]
     },
-    "大地图·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往钜鹿山-前山": {
       "steps": [
         {
@@ -9338,15 +9329,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "楼桑村-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -11463,15 +11445,6 @@
         }
       ]
     },
-    "钜鹿山-前山·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "刘备剧情·其二": {
       "steps": [
         {
@@ -13498,15 +13471,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "徐州-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },

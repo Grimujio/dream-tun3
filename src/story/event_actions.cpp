@@ -102,12 +102,12 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::PalettePulse: effects.setPaletteEnabled(ins.enabled); break;
     case StoryOp::TogglePalettePulse: effects.togglePalette(); break;
     case StoryOp::ScreenOverlay:
-        if(ins.enabled) decorations.requireFrames(mapId, 0x3f, 0x42);
+        if(ins.enabled) decorations.requireFrames(mapId, decorations.screenOverlayFrames());
         screenOverlay = ins.enabled;
         break;
     case StoryOp::ToggleScreenOverlay:
         screenOverlay = !screenOverlay;
-        if(screenOverlay) decorations.requireFrames(mapId, 0x3f, 0x42);
+        if(screenOverlay) decorations.requireFrames(mapId, decorations.screenOverlayFrames());
         break;
     case StoryOp::SceneObject: {
         if(buildings.catalog().replacesSceneObject(ins.object))
@@ -122,12 +122,12 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::SceneSequence: {
         auto candidate = effects.sequence();
         candidate.configure(ins.enabled, ins.phase);
-        if(candidate.enabled) decorations.requireFrames(mapId, 0x4c, 0x54);
+        if(candidate.enabled) decorations.requireFrames(mapId, decorations.sequenceFrames());
         effects.sequence() = std::move(candidate);
         break;
     }
     case StoryOp::FallingEffect:
-        decorations.requireFrames(mapId, 0x5d, 0x61);
+        decorations.requireFrames(mapId, decorations.fallingFrames());
         effects.startFalling(story.fallingEffectDelays());
         break;
     case StoryOp::FadeSettings:
@@ -141,9 +141,9 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         if(preparedScene) throw std::runtime_error("Uncommitted original scene");
         const auto destination = ins.map;
         const auto visual = ins.visual;
-        if(screenOverlay) decorations.requireFrames(destination, 0x3f, 0x42);
-        if(effects.sequence().enabled) decorations.requireFrames(destination, 0x4c, 0x54);
-        if(effects.fallingEffect().active) decorations.requireFrames(destination, 0x5d, 0x61);
+        if(screenOverlay) decorations.requireFrames(destination, decorations.screenOverlayFrames());
+        if(effects.sequence().enabled) decorations.requireFrames(destination, decorations.sequenceFrames());
+        if(effects.fallingEffect().active) decorations.requireFrames(destination, decorations.fallingFrames());
         auto candidate = loadScene(destination, visual);
         preparedScene = PreparedScene{ destination, visual, std::move(candidate) };
         break;

@@ -433,15 +433,6 @@
         }
       ]
     },
-    "安定-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其三十二": {
       "steps": [
         {
@@ -1051,15 +1042,6 @@
         }
       ]
     },
-    "街亭-村落·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其三十三": {
       "steps": [
         {
@@ -1498,15 +1480,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "长安-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -4460,15 +4433,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "王朗伏击-谷道1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

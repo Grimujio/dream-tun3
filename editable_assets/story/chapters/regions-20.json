@@ -406,15 +406,6 @@
         }
       ]
     },
-    "襄阳-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往襄阳-主街": {
       "steps": [
         {
@@ -1088,15 +1079,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "江夏水寨-水寨一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -2298,15 +2280,6 @@
         }
       ]
     },
-    "左慈洞府-洞府·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其二十": {
       "steps": [
         {
@@ -3169,15 +3142,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "夷陵洞窟-洞窟一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

@@ -1992,15 +1992,6 @@
         }
       ]
     },
-    "汉中关-关道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其二十二": {
       "steps": [
         {
@@ -2376,15 +2367,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "绵竹关-关下村·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -2852,15 +2834,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "涪水-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -3700,15 +3673,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "汉中-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

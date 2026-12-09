@@ -324,7 +324,6 @@ public:
     const std::vector<std::string>& partyRoles() const { return partyRoleNames; }
     const std::vector<std::string>& roles() const { return roleNames; }
     const std::vector<std::string>& followingRoles() const { return followingRoleNames; }
-    const std::map<std::string, std::string>& roleLayouts() const { return layouts; }
     const std::vector<unsigned>& retainedPartyMembers() const { return retainedMembers; }
     const std::map<std::string, unsigned>& initialCampaignState() const { return campaignState; }
     const std::vector<CampaignTrigger>& campaignTriggers() const { return triggers; }
@@ -334,7 +333,6 @@ public:
     bool isPartyRole(const std::string& role) const;
     bool followsParty(const std::string& role) const;
     bool isRole(const std::string& role) const;
-    std::string roleLayout(const std::string& role) const;
 
 private:
     std::map<std::string, StoryInstruction> nodes;
@@ -346,7 +344,6 @@ private:
     std::map<std::string, NpcDialogueGroup> npcGroups;
     std::map<uint16_t, std::vector<NpcSceneActor>> npcMaps;
     std::vector<std::string> partyRoleNames, roleNames, followingRoleNames;
-    std::map<std::string, std::string> layouts;
     std::vector<unsigned> retainedMembers;
     std::map<std::string, unsigned> campaignState;
     std::vector<CampaignTrigger> triggers;

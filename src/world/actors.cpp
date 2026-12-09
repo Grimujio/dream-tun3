@@ -102,7 +102,6 @@ void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& 
         actor.role = role;
         actor.followsParty = std::find(following.begin(), following.end(), role) != following.end();
         actor.visibility=visibilityForRole(role);
-        actor.layout = story.roleLayout(role);
         return actor;
     };
     SceneActorSnapshot candidate;

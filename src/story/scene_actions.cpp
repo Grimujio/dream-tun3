@@ -38,7 +38,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             actor.role = role;
             actor.visibility = visibilityForRole(role);
             actor.followsParty = row.followsParty || story.followsParty(role);
-            actor.layout = row.layout.empty() ? story.roleLayout(role) : row.layout;
+            actor.layout = row.layout;
             if(const auto prior = candidate.forRole(SceneActorSource::Story, role)) candidate.erase(*prior);
             candidate.place(std::move(actor));
         }

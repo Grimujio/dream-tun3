@@ -606,21 +606,7 @@ def finalize_buildings(source, files, documents, compiled):
                     f'buildings: legacy map_progress rule #{idx} on map {map_id} ({rx},{ry}) '
                     f'conflicts with building {inst_id}.{pname}')
 
-    # 2. Reject legacy scene_object decorations on maps with scenery_frame building parts.
-    scenery_maps = set()
-    for inst in compiled['instances']:
-        for part in inst['parts']:
-            if part['visual']['render_mode'] == 'scenery_frame':
-                scenery_maps.add(inst['map'])
-    legacy_gate_objects = {
-        obj['name'] for obj in decorations.get('objects', [])
-        if obj['map'] in scenery_maps and obj['name'].endswith('-gate-door')
-    }
-    if legacy_gate_objects:
-        raise ValueError(
-            f'buildings: legacy gate scene_objects still present in decorations.json: {sorted(legacy_gate_objects)}')
-
-    # 3. Validate targets and resolve sounds.
+    # 2. Validate targets and resolve sounds.
     catalog_instances = []
     for inst in compiled['instances']:
         inst_copy = dict(inst)
@@ -648,8 +634,6 @@ def finalize_buildings(source, files, documents, compiled):
             obj = node.get('object', '')
             if obj in replaced_scene_objects:
                 raise ValueError(f'buildings: event {node_id} still drives building-managed scene_object {obj!r}')
-            if obj.startswith('map-2868') and obj.endswith('-gate-door'):
-                raise ValueError(f'buildings: event {node_id} still uses legacy scene_object {obj!r}')
 
     documents['buildings.json'] = {
         'schema': 1,

@@ -95,8 +95,9 @@ struct InventoryEntryReference {
     bool operator==(const InventoryEntryReference& other) const {return slot==other.slot&&generation==other.generation;}
 };
 struct WorldTreasure {
-    unsigned cell=0,x=0,y=0;
-    bool hasPosition=false,collected=false;
+    unsigned cell=0;
+    std::optional<std::pair<int,int>> position;
+    bool collected=false;
     Reward reward;
 };
 struct KeyItemView {
@@ -154,8 +155,7 @@ private:
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};
-    static constexpr unsigned collectionGroups=43;
-    std::array<uint32_t,collectionGroups> collected{};
+    std::vector<uint32_t> collected;
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     friend struct InventoryCatalog;

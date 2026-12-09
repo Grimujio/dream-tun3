@@ -1,11 +1,12 @@
 {
-  "schema": 2,
+  "schema": 3,
   "treasures": {
     "objects": [
       {
         "map": "楼桑村/村外",
         "cell": 42,
-        "flag": 32,
+        "id": "楼桑村/村外·42",
+        "legacy_flag": 32,
         "reward": {
           "kind": "cash",
           "amount": 1000
@@ -14,7 +15,8 @@
       {
         "map": "楼桑村/民居",
         "cell": 68,
-        "flag": 33,
+        "id": "楼桑村/民居·68",
+        "legacy_flag": 33,
         "reward": {
           "kind": "item",
           "id": 15
@@ -23,7 +25,8 @@
       {
         "map": "楼桑村/刘备宅",
         "cell": 148,
-        "flag": 34,
+        "id": "楼桑村/刘备宅·148",
+        "legacy_flag": 34,
         "reward": {
           "kind": "item",
           "id": 9
@@ -32,7 +35,8 @@
       {
         "map": "楼桑村/刘备宅",
         "cell": 137,
-        "flag": 35,
+        "id": "楼桑村/刘备宅·137",
+        "legacy_flag": 35,
         "reward": {
           "kind": "tactic",
           "id": 1
@@ -41,7 +45,8 @@
       {
         "map": "楼桑村/刘备宅",
         "cell": 164,
-        "flag": 36,
+        "id": "楼桑村/刘备宅·164",
+        "legacy_flag": 36,
         "reward": {
           "kind": "item",
           "id": 2
@@ -50,9 +55,10 @@
       {
         "map": "钜鹿山/前山",
         "cell": 74,
+        "id": "钜鹿山/前山·74",
+        "legacy_flag": 64,
         "x": 320,
         "y": 64,
-        "flag": 64,
         "reward": {
           "kind": "tactic",
           "id": 48
@@ -61,9 +67,10 @@
       {
         "map": "钜鹿山/前山",
         "cell": 167,
+        "id": "钜鹿山/前山·167",
+        "legacy_flag": 65,
         "x": 224,
         "y": 160,
-        "flag": 65,
         "reward": {
           "kind": "cash",
           "amount": 500
@@ -72,9 +79,10 @@
       {
         "map": "钜鹿山/前山",
         "cell": 534,
+        "id": "钜鹿山/前山·534",
+        "legacy_flag": 66,
         "x": 704,
         "y": 512,
-        "flag": 66,
         "reward": {
           "kind": "tactic",
           "id": 30
@@ -83,9 +91,10 @@
       {
         "map": "钜鹿山/密道",
         "cell": 275,
+        "id": "钜鹿山/密道·275",
+        "legacy_flag": 67,
         "x": 96,
         "y": 544,
-        "flag": 67,
         "reward": {
           "kind": "item",
           "id": 1
@@ -94,7 +103,8 @@
       {
         "map": "徐州/街市",
         "cell": 27,
-        "flag": 96,
+        "id": "徐州/街市·27",
+        "legacy_flag": 96,
         "reward": {
           "kind": "tactic",
           "id": 1
@@ -103,7 +113,8 @@
       {
         "map": "徐州/朝堂",
         "cell": 25,
-        "flag": 97,
+        "id": "徐州/朝堂·25",
+        "legacy_flag": 97,
         "reward": {
           "kind": "cash",
           "amount": 1000
@@ -112,7 +123,8 @@
       {
         "map": "徐州/朝堂",
         "cell": 71,
-        "flag": 98,
+        "id": "徐州/朝堂·71",
+        "legacy_flag": 98,
         "reward": {
           "kind": "tactic",
           "id": 54
@@ -121,7 +133,8 @@
       {
         "map": "徐州/民居",
         "cell": 26,
-        "flag": 99,
+        "id": "徐州/民居·26",
+        "legacy_flag": 99,
         "reward": {
           "kind": "tactic",
           "id": 8
@@ -130,9 +143,10 @@
       {
         "map": "白马关/关道三",
         "cell": 228,
+        "id": "白马关/关道三·228",
+        "legacy_flag": 128,
         "x": 384,
         "y": 288,
-        "flag": 128,
         "reward": {
           "kind": "item",
           "id": 2
@@ -141,9 +155,10 @@
       {
         "map": "白马关/关道三",
         "cell": 266,
+        "id": "白马关/关道三·266",
+        "legacy_flag": 129,
         "x": 64,
         "y": 352,
-        "flag": 129,
         "reward": {
           "kind": "tactic",
           "id": 36
@@ -152,9 +167,10 @@
       {
         "map": "白马关/关道四",
         "cell": 92,
+        "id": "白马关/关道四·92",
+        "legacy_flag": 130,
         "x": 896,
         "y": 64,
-        "flag": 130,
         "reward": {
           "kind": "item",
           "id": 31
@@ -163,9 +179,10 @@
       {
         "map": "白马关/关道四",
         "cell": 387,
+        "id": "白马关/关道四·387",
+        "legacy_flag": 131,
         "x": 96,
         "y": 384,
-        "flag": 131,
         "reward": {
           "kind": "item",
           "id": 341
@@ -174,9 +191,10 @@
       {
         "map": "白马关/关道一",
         "cell": 74,
+        "id": "白马关/关道一·74",
+        "legacy_flag": 132,
         "x": 64,
         "y": 96,
-        "flag": 132,
         "reward": {
           "kind": "tactic",
           "id": 48
@@ -185,9 +203,10 @@
       {
         "map": "白马关/关道一",
         "cell": 68,
+        "id": "白马关/关道一·68",
+        "legacy_flag": 133,
         "x": 640,
         "y": 64,
-        "flag": 133,
         "reward": {
           "kind": "item",
           "id": 32
@@ -196,9 +215,10 @@
       {
         "map": "白马关/关道一",
         "cell": 166,
+        "id": "白马关/关道一·166",
+        "legacy_flag": 134,
         "x": 704,
         "y": 192,
-        "flag": 134,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -207,9 +227,10 @@
       {
         "map": "白马关/关道一",
         "cell": 209,
+        "id": "白马关/关道一·209",
+        "legacy_flag": 135,
         "x": 544,
         "y": 256,
-        "flag": 135,
         "reward": {
           "kind": "tactic",
           "id": 21
@@ -218,9 +239,10 @@
       {
         "map": "白马关/关道一",
         "cell": 555,
+        "id": "白马关/关道一·555",
+        "legacy_flag": 136,
         "x": 96,
         "y": 736,
-        "flag": 136,
         "reward": {
           "kind": "item",
           "id": 20
@@ -229,9 +251,10 @@
       {
         "map": "白马关/关道二",
         "cell": 32,
+        "id": "白马关/关道二·32",
+        "legacy_flag": 137,
         "x": 64,
         "y": 96,
-        "flag": 137,
         "reward": {
           "kind": "item",
           "id": 6
@@ -240,9 +263,10 @@
       {
         "map": "白马关/关道五",
         "cell": 718,
+        "id": "白马关/关道五·718",
+        "legacy_flag": 138,
         "x": 1472,
         "y": 448,
-        "flag": 138,
         "reward": {
           "kind": "item",
           "id": 294
@@ -251,9 +275,10 @@
       {
         "map": "白马关/关道五",
         "cell": 764,
+        "id": "白马关/关道五·764",
+        "legacy_flag": 139,
         "x": 1408,
         "y": 480,
-        "flag": 139,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -262,9 +287,10 @@
       {
         "map": "白马关/关道六",
         "cell": 235,
+        "id": "白马关/关道六·235",
+        "legacy_flag": 140,
         "x": 352,
         "y": 224,
-        "flag": 140,
         "reward": {
           "kind": "tactic",
           "id": 36
@@ -273,9 +299,10 @@
       {
         "map": "白马关/关道六",
         "cell": 236,
+        "id": "白马关/关道六·236",
+        "legacy_flag": 141,
         "x": 384,
         "y": 224,
-        "flag": 141,
         "reward": {
           "kind": "item",
           "id": 53
@@ -284,9 +311,10 @@
       {
         "map": "白马关/关道六",
         "cell": 299,
+        "id": "白马关/关道六·299",
+        "legacy_flag": 142,
         "x": 352,
         "y": 288,
-        "flag": 142,
         "reward": {
           "kind": "tactic",
           "id": 51
@@ -295,9 +323,10 @@
       {
         "map": "白马关/关道六",
         "cell": 300,
+        "id": "白马关/关道六·300",
+        "legacy_flag": 143,
         "x": 384,
         "y": 288,
-        "flag": 143,
         "reward": {
           "kind": "item",
           "id": 340
@@ -306,9 +335,10 @@
       {
         "map": "白马关/关道六",
         "cell": 483,
+        "id": "白马关/关道六·483",
+        "legacy_flag": 144,
         "x": 96,
         "y": 480,
-        "flag": 144,
         "reward": {
           "kind": "item",
           "id": 9
@@ -317,9 +347,10 @@
       {
         "map": "白马关/关道六",
         "cell": 502,
+        "id": "白马关/关道六·502",
+        "legacy_flag": 145,
         "x": 704,
         "y": 480,
-        "flag": 145,
         "reward": {
           "kind": "tactic",
           "id": 12
@@ -328,7 +359,8 @@
       {
         "map": "荆州/民居",
         "cell": 24,
-        "flag": 160,
+        "id": "荆州/民居·24",
+        "legacy_flag": 160,
         "reward": {
           "kind": "item",
           "id": 2
@@ -337,7 +369,8 @@
       {
         "map": "荆州/民居二",
         "cell": 26,
-        "flag": 161,
+        "id": "荆州/民居二·26",
+        "legacy_flag": 161,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -346,7 +379,8 @@
       {
         "map": "荆州/民居三",
         "cell": 41,
-        "flag": 162,
+        "id": "荆州/民居三·41",
+        "legacy_flag": 162,
         "reward": {
           "kind": "tactic",
           "id": 33
@@ -355,7 +389,8 @@
       {
         "map": "冀州/民居二",
         "cell": 41,
-        "flag": 192,
+        "id": "冀州/民居二·41",
+        "legacy_flag": 192,
         "reward": {
           "kind": "tactic",
           "id": 54
@@ -364,7 +399,8 @@
       {
         "map": "冀州/西关",
         "cell": 27,
-        "flag": 193,
+        "id": "冀州/西关·27",
+        "legacy_flag": 193,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -373,7 +409,8 @@
       {
         "map": "冀州/西关",
         "cell": 23,
-        "flag": 194,
+        "id": "冀州/西关·23",
+        "legacy_flag": 194,
         "reward": {
           "kind": "item",
           "id": 2
@@ -382,7 +419,8 @@
       {
         "map": "夷陵村/民居",
         "cell": 32,
-        "flag": 256,
+        "id": "夷陵村/民居·32",
+        "legacy_flag": 256,
         "reward": {
           "kind": "cash",
           "amount": 1000
@@ -391,7 +429,8 @@
       {
         "map": "夷陵村/民居二",
         "cell": 71,
-        "flag": 257,
+        "id": "夷陵村/民居二·71",
+        "legacy_flag": 257,
         "reward": {
           "kind": "tactic",
           "id": 7
@@ -400,9 +439,10 @@
       {
         "map": "困龙谷/谷道二",
         "cell": 370,
+        "id": "困龙谷/谷道二·370",
+        "legacy_flag": 288,
         "x": 320,
         "y": 288,
-        "flag": 288,
         "reward": {
           "kind": "item",
           "id": 27
@@ -411,9 +451,10 @@
       {
         "map": "困龙谷/谷道二",
         "cell": 470,
+        "id": "困龙谷/谷道二·470",
+        "legacy_flag": 289,
         "x": 960,
         "y": 352,
-        "flag": 289,
         "reward": {
           "kind": "item",
           "id": 208
@@ -422,9 +463,10 @@
       {
         "map": "困龙谷/谷道二",
         "cell": 472,
+        "id": "困龙谷/谷道二·472",
+        "legacy_flag": 290,
         "x": 1024,
         "y": 352,
-        "flag": 290,
         "reward": {
           "kind": "tactic",
           "id": 25
@@ -433,9 +475,10 @@
       {
         "map": "困龙谷/谷道二",
         "cell": 692,
+        "id": "困龙谷/谷道二·692",
+        "legacy_flag": 291,
         "x": 384,
         "y": 544,
-        "flag": 291,
         "reward": {
           "kind": "item",
           "id": 149
@@ -444,9 +487,10 @@
       {
         "map": "困龙谷/谷道二",
         "cell": 693,
+        "id": "困龙谷/谷道二·693",
+        "legacy_flag": 292,
         "x": 416,
         "y": 544,
-        "flag": 292,
         "reward": {
           "kind": "tactic",
           "id": 42
@@ -455,7 +499,8 @@
       {
         "map": "隆中村/草庐",
         "cell": 21,
-        "flag": 320,
+        "id": "隆中村/草庐·21",
+        "legacy_flag": 320,
         "reward": {
           "kind": "tactic",
           "id": 10
@@ -464,7 +509,8 @@
       {
         "map": "隆中村/草庐",
         "cell": 28,
-        "flag": 321,
+        "id": "隆中村/草庐·28",
+        "legacy_flag": 321,
         "reward": {
           "kind": "item",
           "id": 211
@@ -473,7 +519,8 @@
       {
         "map": "隆中村/迷幻穴",
         "cell": 31,
-        "flag": 322,
+        "id": "隆中村/迷幻穴·31",
+        "legacy_flag": 322,
         "reward": {
           "kind": "item",
           "id": 30
@@ -482,7 +529,8 @@
       {
         "map": "新野/民居二",
         "cell": 60,
-        "flag": 352,
+        "id": "新野/民居二·60",
+        "legacy_flag": 352,
         "reward": {
           "kind": "tactic",
           "id": 9
@@ -491,7 +539,8 @@
       {
         "map": "新野/民居二",
         "cell": 61,
-        "flag": 353,
+        "id": "新野/民居二·61",
+        "legacy_flag": 353,
         "reward": {
           "kind": "item",
           "id": 23
@@ -500,7 +549,8 @@
       {
         "map": "新野/民居三",
         "cell": 23,
-        "flag": 354,
+        "id": "新野/民居三·23",
+        "legacy_flag": 354,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -509,7 +559,8 @@
       {
         "map": "居阳村/民居",
         "cell": 28,
-        "flag": 384,
+        "id": "居阳村/民居·28",
+        "legacy_flag": 384,
         "reward": {
           "kind": "tactic",
           "id": 22
@@ -518,7 +569,8 @@
       {
         "map": "居阳村/司马徽宅",
         "cell": 61,
-        "flag": 385,
+        "id": "居阳村/司马徽宅·61",
+        "legacy_flag": 385,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -527,9 +579,10 @@
       {
         "map": "荆州围城/山道6",
         "cell": 71,
+        "id": "荆州围城/山道6·71",
+        "legacy_flag": 416,
         "x": 224,
         "y": 128,
-        "flag": 416,
         "reward": {
           "kind": "tactic",
           "id": 2
@@ -538,9 +591,10 @@
       {
         "map": "荆州围城/山道6",
         "cell": 56,
+        "id": "荆州围城/山道6·56",
+        "legacy_flag": 417,
         "x": 256,
         "y": 96,
-        "flag": 417,
         "reward": {
           "kind": "item",
           "id": 12
@@ -549,9 +603,10 @@
       {
         "map": "荆州围城/山道5",
         "cell": 56,
+        "id": "荆州围城/山道5·56",
+        "legacy_flag": 418,
         "x": 192,
         "y": 160,
-        "flag": 418,
         "reward": {
           "kind": "tactic",
           "id": 72
@@ -560,9 +615,10 @@
       {
         "map": "荆州围城/山道7",
         "cell": 71,
+        "id": "荆州围城/山道7·71",
+        "legacy_flag": 419,
         "x": 224,
         "y": 128,
-        "flag": 419,
         "reward": {
           "kind": "item",
           "id": 31
@@ -571,9 +627,10 @@
       {
         "map": "荆州围城/山道7",
         "cell": 88,
+        "id": "荆州围城/山道7·88",
+        "legacy_flag": 420,
         "x": 256,
         "y": 160,
-        "flag": 420,
         "reward": {
           "kind": "item",
           "id": 48
@@ -582,9 +639,10 @@
       {
         "map": "荆州围城/山道3",
         "cell": 183,
+        "id": "荆州围城/山道3·183",
+        "legacy_flag": 421,
         "x": 480,
         "y": 224,
-        "flag": 421,
         "reward": {
           "kind": "item",
           "id": 338
@@ -593,9 +651,10 @@
       {
         "map": "荆州围城/山道3",
         "cell": 184,
+        "id": "荆州围城/山道3·184",
+        "legacy_flag": 422,
         "x": 512,
         "y": 224,
-        "flag": 422,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -604,9 +663,10 @@
       {
         "map": "荆州围城/山道3",
         "cell": 231,
+        "id": "荆州围城/山道3·231",
+        "legacy_flag": 423,
         "x": 480,
         "y": 288,
-        "flag": 423,
         "reward": {
           "kind": "item",
           "id": 3
@@ -615,9 +675,10 @@
       {
         "map": "荆州围城/山道3",
         "cell": 209,
+        "id": "荆州围城/山道3·209",
+        "legacy_flag": 424,
         "x": 544,
         "y": 256,
-        "flag": 424,
         "reward": {
           "kind": "item",
           "id": 9
@@ -626,9 +687,10 @@
       {
         "map": "荆州围城/山道8",
         "cell": 156,
+        "id": "荆州围城/山道8·156",
+        "legacy_flag": 425,
         "x": 384,
         "y": 288,
-        "flag": 425,
         "reward": {
           "kind": "tactic",
           "id": 29
@@ -637,9 +699,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 123,
+        "id": "荆州大殿/大殿·123",
+        "legacy_flag": 448,
         "x": 352,
         "y": 64,
-        "flag": 448,
         "reward": {
           "kind": "item",
           "id": 213
@@ -648,9 +711,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 156,
+        "id": "荆州大殿/大殿·156",
+        "legacy_flag": 449,
         "x": 1408,
         "y": 64,
-        "flag": 449,
         "reward": {
           "kind": "item",
           "id": 297
@@ -659,9 +723,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 455,
+        "id": "荆州大殿/大殿·455",
+        "legacy_flag": 450,
         "x": 224,
         "y": 256,
-        "flag": 450,
         "reward": {
           "kind": "item",
           "id": 10
@@ -670,9 +735,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 457,
+        "id": "荆州大殿/大殿·457",
+        "legacy_flag": 451,
         "x": 288,
         "y": 256,
-        "flag": 451,
         "reward": {
           "kind": "tactic",
           "id": 39
@@ -681,9 +747,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 494,
+        "id": "荆州大殿/大殿·494",
+        "legacy_flag": 452,
         "x": 1472,
         "y": 256,
-        "flag": 452,
         "reward": {
           "kind": "item",
           "id": 3
@@ -692,9 +759,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 496,
+        "id": "荆州大殿/大殿·496",
+        "legacy_flag": 453,
         "x": 1536,
         "y": 256,
-        "flag": 453,
         "reward": {
           "kind": "item",
           "id": 12
@@ -703,9 +771,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 2148,
+        "id": "荆州大殿/大殿·2148",
+        "legacy_flag": 454,
         "x": 640,
         "y": 1216,
-        "flag": 454,
         "reward": {
           "kind": "item",
           "id": 35
@@ -714,9 +783,10 @@
       {
         "map": "荆州大殿/大殿",
         "cell": 2164,
+        "id": "荆州大殿/大殿·2164",
+        "legacy_flag": 455,
         "x": 1152,
         "y": 1216,
-        "flag": 455,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -725,9 +795,10 @@
       {
         "map": "迷幻穴/洞窟4",
         "cell": 84,
+        "id": "迷幻穴/洞窟4·84",
+        "legacy_flag": 480,
         "x": 128,
         "y": 160,
-        "flag": 480,
         "reward": {
           "kind": "item",
           "id": 20
@@ -736,9 +807,10 @@
       {
         "map": "迷幻穴/洞窟4",
         "cell": 85,
+        "id": "迷幻穴/洞窟4·85",
+        "legacy_flag": 481,
         "x": 160,
         "y": 160,
-        "flag": 481,
         "reward": {
           "kind": "item",
           "id": 7
@@ -747,9 +819,10 @@
       {
         "map": "迷幻穴/洞窟4",
         "cell": 86,
+        "id": "迷幻穴/洞窟4·86",
+        "legacy_flag": 482,
         "x": 192,
         "y": 160,
-        "flag": 482,
         "reward": {
           "kind": "item",
           "id": 152
@@ -758,9 +831,10 @@
       {
         "map": "迷幻穴/洞窟4",
         "cell": 87,
+        "id": "迷幻穴/洞窟4·87",
+        "legacy_flag": 483,
         "x": 224,
         "y": 160,
-        "flag": 483,
         "reward": {
           "kind": "item",
           "id": 249
@@ -769,9 +843,10 @@
       {
         "map": "迷幻穴/洞窟4",
         "cell": 88,
+        "id": "迷幻穴/洞窟4·88",
+        "legacy_flag": 484,
         "x": 256,
         "y": 160,
-        "flag": 484,
         "reward": {
           "kind": "tactic",
           "id": 45
@@ -780,9 +855,10 @@
       {
         "map": "吕布营地/营地一",
         "cell": 96,
+        "id": "吕布营地/营地一·96",
+        "legacy_flag": 512,
         "x": 512,
         "y": 64,
-        "flag": 512,
         "reward": {
           "kind": "item",
           "id": 9
@@ -791,9 +867,10 @@
       {
         "map": "吕布营地/营地一",
         "cell": 482,
+        "id": "吕布营地/营地一·482",
+        "legacy_flag": 513,
         "x": 64,
         "y": 384,
-        "flag": 513,
         "reward": {
           "kind": "item",
           "id": 184
@@ -802,9 +879,10 @@
       {
         "map": "吕布营地/营地一",
         "cell": 427,
+        "id": "吕布营地/营地一·427",
+        "legacy_flag": 514,
         "x": 864,
         "y": 320,
-        "flag": 514,
         "reward": {
           "kind": "item",
           "id": 351
@@ -813,9 +891,10 @@
       {
         "map": "吕布营地/营地一",
         "cell": 1003,
+        "id": "吕布营地/营地一·1003",
+        "legacy_flag": 515,
         "x": 96,
         "y": 800,
-        "flag": 515,
         "reward": {
           "kind": "item",
           "id": 4
@@ -824,9 +903,10 @@
       {
         "map": "吕布营地/营地二",
         "cell": 237,
+        "id": "吕布营地/营地二·237",
+        "legacy_flag": 516,
         "x": 672,
         "y": 288,
-        "flag": 516,
         "reward": {
           "kind": "tactic",
           "id": 51
@@ -835,9 +915,10 @@
       {
         "map": "吕布营地/营地二",
         "cell": 374,
+        "id": "吕布营地/营地二·374",
+        "legacy_flag": 517,
         "x": 448,
         "y": 480,
-        "flag": 517,
         "reward": {
           "kind": "item",
           "id": 12
@@ -846,9 +927,10 @@
       {
         "map": "吕布营地/营地二",
         "cell": 620,
+        "id": "吕布营地/营地二·620",
+        "legacy_flag": 518,
         "x": 640,
         "y": 800,
-        "flag": 518,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -857,9 +939,10 @@
       {
         "map": "博望坡/山道一",
         "cell": 131,
+        "id": "博望坡/山道一·131",
+        "legacy_flag": 544,
         "x": 96,
         "y": 128,
-        "flag": 544,
         "reward": {
           "kind": "tactic",
           "id": 57
@@ -868,9 +951,10 @@
       {
         "map": "博望坡/山道一",
         "cell": 547,
+        "id": "博望坡/山道一·547",
+        "legacy_flag": 545,
         "x": 96,
         "y": 544,
-        "flag": 545,
         "reward": {
           "kind": "item",
           "id": 20
@@ -879,9 +963,10 @@
       {
         "map": "博望坡/山道一",
         "cell": 221,
+        "id": "博望坡/山道一·221",
+        "legacy_flag": 546,
         "x": 928,
         "y": 192,
-        "flag": 546,
         "reward": {
           "kind": "item",
           "id": 9
@@ -890,9 +975,10 @@
       {
         "map": "博望坡/山道二",
         "cell": 62,
+        "id": "博望坡/山道二·62",
+        "legacy_flag": 547,
         "x": 960,
         "y": 32,
-        "flag": 547,
         "reward": {
           "kind": "item",
           "id": 33
@@ -901,9 +987,10 @@
       {
         "map": "博望坡/山道二",
         "cell": 355,
+        "id": "博望坡/山道二·355",
+        "legacy_flag": 548,
         "x": 96,
         "y": 352,
-        "flag": 548,
         "reward": {
           "kind": "item",
           "id": 119
@@ -912,9 +999,10 @@
       {
         "map": "博望坡/山道二",
         "cell": 599,
+        "id": "博望坡/山道二·599",
+        "legacy_flag": 549,
         "x": 736,
         "y": 576,
-        "flag": 549,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -923,9 +1011,10 @@
       {
         "map": "博望坡/山道三",
         "cell": 524,
+        "id": "博望坡/山道三·524",
+        "legacy_flag": 550,
         "x": 384,
         "y": 512,
-        "flag": 550,
         "reward": {
           "kind": "item",
           "id": 4
@@ -934,9 +1023,10 @@
       {
         "map": "博望坡/山道三",
         "cell": 526,
+        "id": "博望坡/山道三·526",
+        "legacy_flag": 551,
         "x": 448,
         "y": 512,
-        "flag": 551,
         "reward": {
           "kind": "item",
           "id": 23
@@ -945,7 +1035,8 @@
       {
         "map": "柴桑/议事厅",
         "cell": 61,
-        "flag": 576,
+        "id": "柴桑/议事厅·61",
+        "legacy_flag": 576,
         "reward": {
           "kind": "tactic",
           "id": 4
@@ -954,7 +1045,8 @@
       {
         "map": "柴桑/民居",
         "cell": 27,
-        "flag": 577,
+        "id": "柴桑/民居·27",
+        "legacy_flag": 577,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -963,7 +1055,8 @@
       {
         "map": "柴桑/民居",
         "cell": 61,
-        "flag": 578,
+        "id": "柴桑/民居·61",
+        "legacy_flag": 578,
         "reward": {
           "kind": "item",
           "id": 303
@@ -972,7 +1065,8 @@
       {
         "map": "长沙/王氏宅",
         "cell": 26,
-        "flag": 608,
+        "id": "长沙/王氏宅·26",
+        "legacy_flag": 608,
         "reward": {
           "kind": "tactic",
           "id": 11
@@ -981,7 +1075,8 @@
       {
         "map": "长沙/民居",
         "cell": 23,
-        "flag": 609,
+        "id": "长沙/民居·23",
+        "legacy_flag": 609,
         "reward": {
           "kind": "item",
           "id": 305
@@ -990,7 +1085,8 @@
       {
         "map": "长沙/民居二",
         "cell": 23,
-        "flag": 610,
+        "id": "长沙/民居二·23",
+        "legacy_flag": 610,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -999,7 +1095,8 @@
       {
         "map": "襄阳/民居",
         "cell": 61,
-        "flag": 640,
+        "id": "襄阳/民居·61",
+        "legacy_flag": 640,
         "reward": {
           "kind": "item",
           "id": 256
@@ -1008,7 +1105,8 @@
       {
         "map": "襄阳/民居二",
         "cell": 26,
-        "flag": 641,
+        "id": "襄阳/民居二·26",
+        "legacy_flag": 641,
         "reward": {
           "kind": "item",
           "id": 306
@@ -1017,9 +1115,10 @@
       {
         "map": "江夏水寨/水寨一",
         "cell": 820,
+        "id": "江夏水寨/水寨一·820",
+        "legacy_flag": 672,
         "x": 640,
         "y": 640,
-        "flag": 672,
         "reward": {
           "kind": "item",
           "id": 344
@@ -1028,9 +1127,10 @@
       {
         "map": "江夏水寨/水寨一",
         "cell": 821,
+        "id": "江夏水寨/水寨一·821",
+        "legacy_flag": 673,
         "x": 672,
         "y": 640,
-        "flag": 673,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1039,9 +1139,10 @@
       {
         "map": "江夏水寨/水寨一",
         "cell": 515,
+        "id": "江夏水寨/水寨一·515",
+        "legacy_flag": 674,
         "x": 1120,
         "y": 384,
-        "flag": 674,
         "reward": {
           "kind": "tactic",
           "id": 16
@@ -1050,9 +1151,10 @@
       {
         "map": "江夏水寨/水寨二",
         "cell": 924,
+        "id": "江夏水寨/水寨二·924",
+        "legacy_flag": 675,
         "x": 384,
         "y": 608,
-        "flag": 675,
         "reward": {
           "kind": "item",
           "id": 94
@@ -1061,9 +1163,10 @@
       {
         "map": "江夏水寨/水寨二",
         "cell": 140,
+        "id": "江夏水寨/水寨二·140",
+        "legacy_flag": 676,
         "x": 1408,
         "y": 64,
-        "flag": 676,
         "reward": {
           "kind": "tactic",
           "id": 68
@@ -1072,9 +1175,10 @@
       {
         "map": "江夏水寨/水寨三",
         "cell": 547,
+        "id": "江夏水寨/水寨三·547",
+        "legacy_flag": 677,
         "x": 608,
         "y": 352,
-        "flag": 677,
         "reward": {
           "kind": "tactic",
           "id": 39
@@ -1083,9 +1187,10 @@
       {
         "map": "江夏水寨/水寨三",
         "cell": 139,
+        "id": "江夏水寨/水寨三·139",
+        "legacy_flag": 678,
         "x": 1376,
         "y": 64,
-        "flag": 678,
         "reward": {
           "kind": "item",
           "id": 191
@@ -1094,9 +1199,10 @@
       {
         "map": "江夏水寨/水寨三",
         "cell": 571,
+        "id": "江夏水寨/水寨三·571",
+        "legacy_flag": 679,
         "x": 1376,
         "y": 352,
-        "flag": 679,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1105,9 +1211,10 @@
       {
         "map": "左慈洞府/洞府",
         "cell": 142,
+        "id": "左慈洞府/洞府·142",
+        "legacy_flag": 704,
         "x": 448,
         "y": 128,
-        "flag": 704,
         "reward": {
           "kind": "item",
           "id": 159
@@ -1116,9 +1223,10 @@
       {
         "map": "左慈洞府/洞府",
         "cell": 144,
+        "id": "左慈洞府/洞府·144",
+        "legacy_flag": 705,
         "x": 512,
         "y": 128,
-        "flag": 705,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1127,9 +1235,10 @@
       {
         "map": "左慈洞府/内府",
         "cell": 656,
+        "id": "左慈洞府/内府·656",
+        "legacy_flag": 706,
         "x": 512,
         "y": 640,
-        "flag": 706,
         "reward": {
           "kind": "tactic",
           "id": 66
@@ -1138,9 +1247,10 @@
       {
         "map": "左慈洞府/内府",
         "cell": 658,
+        "id": "左慈洞府/内府·658",
+        "legacy_flag": 707,
         "x": 576,
         "y": 640,
-        "flag": 707,
         "reward": {
           "kind": "item",
           "id": 4
@@ -1149,9 +1259,10 @@
       {
         "map": "左慈洞府/内府",
         "cell": 721,
+        "id": "左慈洞府/内府·721",
+        "legacy_flag": 708,
         "x": 544,
         "y": 704,
-        "flag": 708,
         "reward": {
           "kind": "tactic",
           "id": 56
@@ -1160,9 +1271,10 @@
       {
         "map": "左慈洞府/内府",
         "cell": 698,
+        "id": "左慈洞府/内府·698",
+        "legacy_flag": 709,
         "x": 832,
         "y": 672,
-        "flag": 709,
         "reward": {
           "kind": "item",
           "id": 217
@@ -1171,9 +1283,10 @@
       {
         "map": "左慈洞府/内府",
         "cell": 700,
+        "id": "左慈洞府/内府·700",
+        "legacy_flag": 710,
         "x": 896,
         "y": 672,
-        "flag": 710,
         "reward": {
           "kind": "item",
           "id": 258
@@ -1182,9 +1295,10 @@
       {
         "map": "左慈洞府/石门",
         "cell": 423,
+        "id": "左慈洞府/石门·423",
+        "legacy_flag": 711,
         "x": 224,
         "y": 416,
-        "flag": 711,
         "reward": {
           "kind": "item",
           "id": 34
@@ -1193,9 +1307,10 @@
       {
         "map": "左慈洞府/石门",
         "cell": 487,
+        "id": "左慈洞府/石门·487",
+        "legacy_flag": 712,
         "x": 224,
         "y": 480,
-        "flag": 712,
         "reward": {
           "kind": "item",
           "id": 339
@@ -1204,9 +1319,10 @@
       {
         "map": "夷陵洞窟/洞窟一",
         "cell": 449,
+        "id": "夷陵洞窟/洞窟一·449",
+        "legacy_flag": 736,
         "x": 544,
         "y": 288,
-        "flag": 736,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1215,9 +1331,10 @@
       {
         "map": "夷陵洞窟/洞窟一",
         "cell": 451,
+        "id": "夷陵洞窟/洞窟一·451",
+        "legacy_flag": 737,
         "x": 608,
         "y": 288,
-        "flag": 737,
         "reward": {
           "kind": "item",
           "id": 343
@@ -1226,9 +1343,10 @@
       {
         "map": "夷陵洞窟/洞窟一",
         "cell": 511,
+        "id": "夷陵洞窟/洞窟一·511",
+        "legacy_flag": 738,
         "x": 992,
         "y": 320,
-        "flag": 738,
         "reward": {
           "kind": "item",
           "id": 215
@@ -1237,9 +1355,10 @@
       {
         "map": "夷陵洞窟/洞窟一",
         "cell": 512,
+        "id": "夷陵洞窟/洞窟一·512",
+        "legacy_flag": 739,
         "x": 1024,
         "y": 320,
-        "flag": 739,
         "reward": {
           "kind": "tactic",
           "id": 45
@@ -1248,9 +1367,10 @@
       {
         "map": "夷陵洞窟/洞窟一",
         "cell": 616,
+        "id": "夷陵洞窟/洞窟一·616",
+        "legacy_flag": 740,
         "x": 1280,
         "y": 384,
-        "flag": 740,
         "reward": {
           "kind": "tactic",
           "id": 27
@@ -1259,9 +1379,10 @@
       {
         "map": "夷陵洞窟/洞窟二",
         "cell": 636,
+        "id": "夷陵洞窟/洞窟二·636",
+        "legacy_flag": 741,
         "x": 1152,
         "y": 480,
-        "flag": 741,
         "reward": {
           "kind": "tactic",
           "id": 24
@@ -1270,9 +1391,10 @@
       {
         "map": "夷陵洞窟/洞窟三",
         "cell": 498,
+        "id": "夷陵洞窟/洞窟三·498",
+        "legacy_flag": 742,
         "x": 576,
         "y": 320,
-        "flag": 742,
         "reward": {
           "kind": "item",
           "id": 158
@@ -1281,9 +1403,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 604,
+        "id": "汉中关/关道一·604",
+        "legacy_flag": 768,
         "x": 896,
         "y": 256,
-        "flag": 768,
         "reward": {
           "kind": "item",
           "id": 126
@@ -1292,9 +1415,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 1262,
+        "id": "汉中关/关道一·1262",
+        "legacy_flag": 769,
         "x": 1216,
         "y": 544,
-        "flag": 769,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1303,9 +1427,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 1285,
+        "id": "汉中关/关道一·1285",
+        "legacy_flag": 770,
         "x": 1952,
         "y": 544,
-        "flag": 770,
         "reward": {
           "kind": "tactic",
           "id": 28
@@ -1314,9 +1439,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 1681,
+        "id": "汉中关/关道一·1681",
+        "legacy_flag": 771,
         "x": 800,
         "y": 736,
-        "flag": 771,
         "reward": {
           "kind": "item",
           "id": 10
@@ -1325,9 +1451,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 2045,
+        "id": "汉中关/关道一·2045",
+        "legacy_flag": 772,
         "x": 928,
         "y": 896,
-        "flag": 772,
         "reward": {
           "kind": "tactic",
           "id": 50
@@ -1336,9 +1463,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 2130,
+        "id": "汉中关/关道一·2130",
+        "legacy_flag": 773,
         "x": 1344,
         "y": 928,
-        "flag": 773,
         "reward": {
           "kind": "item",
           "id": 28
@@ -1347,9 +1475,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 1857,
+        "id": "汉中关/关道一·1857",
+        "legacy_flag": 774,
         "x": 1824,
         "y": 800,
-        "flag": 774,
         "reward": {
           "kind": "item",
           "id": 337
@@ -1358,9 +1487,10 @@
       {
         "map": "汉中关/关道一",
         "cell": 2910,
+        "id": "汉中关/关道一·2910",
+        "legacy_flag": 775,
         "x": 960,
         "y": 1280,
-        "flag": 775,
         "reward": {
           "kind": "tactic",
           "id": 20
@@ -1369,7 +1499,8 @@
       {
         "map": "绵竹关/民居",
         "cell": 76,
-        "flag": 800,
+        "id": "绵竹关/民居·76",
+        "legacy_flag": 800,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1378,7 +1509,8 @@
       {
         "map": "绵竹关/民居",
         "cell": 113,
-        "flag": 801,
+        "id": "绵竹关/民居·113",
+        "legacy_flag": 801,
         "reward": {
           "kind": "item",
           "id": 31
@@ -1387,7 +1519,8 @@
       {
         "map": "涪水/民居二",
         "cell": 23,
-        "flag": 832,
+        "id": "涪水/民居二·23",
+        "legacy_flag": 832,
         "reward": {
           "kind": "tactic",
           "id": 11
@@ -1396,7 +1529,8 @@
       {
         "map": "涪水/民居二",
         "cell": 28,
-        "flag": 833,
+        "id": "涪水/民居二·28",
+        "legacy_flag": 833,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1405,7 +1539,8 @@
       {
         "map": "涪水/民居三",
         "cell": 40,
-        "flag": 834,
+        "id": "涪水/民居三·40",
+        "legacy_flag": 834,
         "reward": {
           "kind": "item",
           "id": 4
@@ -1414,7 +1549,8 @@
       {
         "map": "涪水/民居三",
         "cell": 94,
-        "flag": 835,
+        "id": "涪水/民居三·94",
+        "legacy_flag": 835,
         "reward": {
           "kind": "item",
           "id": 25
@@ -1423,7 +1559,8 @@
       {
         "map": "汉中/华佗医馆",
         "cell": 60,
-        "flag": 864,
+        "id": "汉中/华佗医馆·60",
+        "legacy_flag": 864,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -1432,7 +1569,8 @@
       {
         "map": "汉中/华佗医馆",
         "cell": 97,
-        "flag": 865,
+        "id": "汉中/华佗医馆·97",
+        "legacy_flag": 865,
         "reward": {
           "kind": "item",
           "id": 23
@@ -1441,7 +1579,8 @@
       {
         "map": "汉中/民居二",
         "cell": 27,
-        "flag": 866,
+        "id": "汉中/民居二·27",
+        "legacy_flag": 866,
         "reward": {
           "kind": "tactic",
           "id": 13
@@ -1450,7 +1589,8 @@
       {
         "map": "汉中/野外",
         "cell": 26,
-        "flag": 867,
+        "id": "汉中/野外·26",
+        "legacy_flag": 867,
         "reward": {
           "kind": "item",
           "id": 10
@@ -1459,7 +1599,8 @@
       {
         "map": "继安村/民居",
         "cell": 21,
-        "flag": 896,
+        "id": "继安村/民居·21",
+        "legacy_flag": 896,
         "reward": {
           "kind": "item",
           "id": 8
@@ -1468,7 +1609,8 @@
       {
         "map": "继安村/民居二",
         "cell": 78,
-        "flag": 897,
+        "id": "继安村/民居二·78",
+        "legacy_flag": 897,
         "reward": {
           "kind": "item",
           "id": 20
@@ -1477,7 +1619,8 @@
       {
         "map": "马腾墓/墓道一",
         "cell": 163,
-        "flag": 928,
+        "id": "马腾墓/墓道一·163",
+        "legacy_flag": 928,
         "reward": {
           "kind": "item",
           "id": 260
@@ -1486,7 +1629,8 @@
       {
         "map": "马腾墓/墓道一",
         "cell": 172,
-        "flag": 929,
+        "id": "马腾墓/墓道一·172",
+        "legacy_flag": 929,
         "reward": {
           "kind": "item",
           "id": 4
@@ -1495,7 +1639,8 @@
       {
         "map": "马腾墓/墓道四",
         "cell": 161,
-        "flag": 930,
+        "id": "马腾墓/墓道四·161",
+        "legacy_flag": 930,
         "reward": {
           "kind": "item",
           "id": 97
@@ -1504,7 +1649,8 @@
       {
         "map": "马腾墓/墓道四",
         "cell": 440,
-        "flag": 931,
+        "id": "马腾墓/墓道四·440",
+        "legacy_flag": 931,
         "reward": {
           "kind": "item",
           "id": 20
@@ -1513,7 +1659,8 @@
       {
         "map": "马腾墓/墓道四",
         "cell": 442,
-        "flag": 932,
+        "id": "马腾墓/墓道四·442",
+        "legacy_flag": 932,
         "reward": {
           "kind": "tactic",
           "id": 32
@@ -1522,7 +1669,8 @@
       {
         "map": "马腾墓/墓道四",
         "cell": 945,
-        "flag": 933,
+        "id": "马腾墓/墓道四·945",
+        "legacy_flag": 933,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1531,7 +1679,8 @@
       {
         "map": "马腾墓/墓道四",
         "cell": 1020,
-        "flag": 934,
+        "id": "马腾墓/墓道四·1020",
+        "legacy_flag": 934,
         "reward": {
           "kind": "tactic",
           "id": 14
@@ -1540,7 +1689,8 @@
       {
         "map": "马腾墓/墓道五",
         "cell": 171,
-        "flag": 935,
+        "id": "马腾墓/墓道五·171",
+        "legacy_flag": 935,
         "reward": {
           "kind": "item",
           "id": 309
@@ -1549,7 +1699,8 @@
       {
         "map": "马腾墓/墓道五",
         "cell": 429,
-        "flag": 936,
+        "id": "马腾墓/墓道五·429",
+        "legacy_flag": 936,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1558,7 +1709,8 @@
       {
         "map": "马腾墓/墓道五",
         "cell": 643,
-        "flag": 937,
+        "id": "马腾墓/墓道五·643",
+        "legacy_flag": 937,
         "reward": {
           "kind": "item",
           "id": 28
@@ -1567,7 +1719,8 @@
       {
         "map": "马腾墓/墓道五",
         "cell": 1018,
-        "flag": 938,
+        "id": "马腾墓/墓道五·1018",
+        "legacy_flag": 938,
         "reward": {
           "kind": "item",
           "id": 32
@@ -1576,9 +1729,10 @@
       {
         "map": "百灵山/山道一",
         "cell": 81,
+        "id": "百灵山/山道一·81",
+        "legacy_flag": 960,
         "x": 32,
         "y": 64,
-        "flag": 960,
         "reward": {
           "kind": "item",
           "id": 130
@@ -1587,9 +1741,10 @@
       {
         "map": "百灵山/山道一",
         "cell": 659,
+        "id": "百灵山/山道一·659",
+        "legacy_flag": 961,
         "x": 608,
         "y": 512,
-        "flag": 961,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -1598,9 +1753,10 @@
       {
         "map": "百灵山/山道二",
         "cell": 218,
+        "id": "百灵山/山道二·218",
+        "legacy_flag": 962,
         "x": 64,
         "y": 288,
-        "flag": 962,
         "reward": {
           "kind": "tactic",
           "id": 23
@@ -1609,9 +1765,10 @@
       {
         "map": "百灵山/山道二",
         "cell": 280,
+        "id": "百灵山/山道二·280",
+        "legacy_flag": 963,
         "x": 512,
         "y": 352,
-        "flag": 963,
         "reward": {
           "kind": "tactic",
           "id": 3
@@ -1620,9 +1777,10 @@
       {
         "map": "百灵山/山道六",
         "cell": 62,
+        "id": "百灵山/山道六·62",
+        "legacy_flag": 964,
         "x": 448,
         "y": 64,
-        "flag": 964,
         "reward": {
           "kind": "item",
           "id": 219
@@ -1631,9 +1789,10 @@
       {
         "map": "百灵山/山道六",
         "cell": 133,
+        "id": "百灵山/山道六·133",
+        "legacy_flag": 965,
         "x": 416,
         "y": 160,
-        "flag": 965,
         "reward": {
           "kind": "item",
           "id": 350
@@ -1642,9 +1801,10 @@
       {
         "map": "百灵山/山道八",
         "cell": 117,
+        "id": "百灵山/山道八·117",
+        "legacy_flag": 966,
         "x": 160,
         "y": 224,
-        "flag": 966,
         "reward": {
           "kind": "item",
           "id": 47
@@ -1653,9 +1813,10 @@
       {
         "map": "百灵山/山道八",
         "cell": 103,
+        "id": "百灵山/山道八·103",
+        "legacy_flag": 967,
         "x": 224,
         "y": 192,
-        "flag": 967,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1664,9 +1825,10 @@
       {
         "map": "梦幻花谷/谷道一",
         "cell": 122,
+        "id": "梦幻花谷/谷道一·122",
+        "legacy_flag": 992,
         "x": 832,
         "y": 64,
-        "flag": 992,
         "reward": {
           "kind": "item",
           "id": 28
@@ -1675,9 +1837,10 @@
       {
         "map": "梦幻花谷/谷道一",
         "cell": 754,
+        "id": "梦幻花谷/谷道一·754",
+        "legacy_flag": 993,
         "x": 1088,
         "y": 480,
-        "flag": 993,
         "reward": {
           "kind": "item",
           "id": 5
@@ -1686,9 +1849,10 @@
       {
         "map": "梦幻花谷/谷道一",
         "cell": 1116,
+        "id": "梦幻花谷/谷道一·1116",
+        "legacy_flag": 994,
         "x": 384,
         "y": 736,
-        "flag": 994,
         "reward": {
           "kind": "item",
           "id": 311
@@ -1697,9 +1861,10 @@
       {
         "map": "梦幻花谷/谷道二",
         "cell": 411,
+        "id": "梦幻花谷/谷道二·411",
+        "legacy_flag": 995,
         "x": 864,
         "y": 256,
-        "flag": 995,
         "reward": {
           "kind": "tactic",
           "id": 70
@@ -1708,9 +1873,10 @@
       {
         "map": "梦幻花谷/谷道二",
         "cell": 571,
+        "id": "梦幻花谷/谷道二·571",
+        "legacy_flag": 996,
         "x": 1376,
         "y": 352,
-        "flag": 996,
         "reward": {
           "kind": "item",
           "id": 215
@@ -1719,9 +1885,10 @@
       {
         "map": "梦幻花谷/谷道二",
         "cell": 1017,
+        "id": "梦幻花谷/谷道二·1017",
+        "legacy_flag": 997,
         "x": 288,
         "y": 672,
-        "flag": 997,
         "reward": {
           "kind": "item",
           "id": 11
@@ -1730,9 +1897,10 @@
       {
         "map": "梦幻花谷/谷道三",
         "cell": 290,
+        "id": "梦幻花谷/谷道三·290",
+        "legacy_flag": 998,
         "x": 64,
         "y": 192,
-        "flag": 998,
         "reward": {
           "kind": "item",
           "id": 220
@@ -1741,9 +1909,10 @@
       {
         "map": "梦幻花谷/谷道三",
         "cell": 121,
+        "id": "梦幻花谷/谷道三·121",
+        "legacy_flag": 999,
         "x": 800,
         "y": 64,
-        "flag": 999,
         "reward": {
           "kind": "item",
           "id": 3
@@ -1752,9 +1921,10 @@
       {
         "map": "梦幻花谷/谷道三",
         "cell": 140,
+        "id": "梦幻花谷/谷道三·140",
+        "legacy_flag": 1000,
         "x": 1408,
         "y": 64,
-        "flag": 1000,
         "reward": {
           "kind": "item",
           "id": 6
@@ -1763,9 +1933,10 @@
       {
         "map": "梦幻花谷/谷道三",
         "cell": 1303,
+        "id": "梦幻花谷/谷道三·1303",
+        "legacy_flag": 1001,
         "x": 224,
         "y": 864,
-        "flag": 1001,
         "reward": {
           "kind": "item",
           "id": 264
@@ -1774,9 +1945,10 @@
       {
         "map": "梦幻花谷/谷道三",
         "cell": 1236,
+        "id": "梦幻花谷/谷道三·1236",
+        "legacy_flag": 1002,
         "x": 1152,
         "y": 800,
-        "flag": 1002,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1785,9 +1957,10 @@
       {
         "map": "意识世界/境界2",
         "cell": 23,
+        "id": "意识世界/境界2·23",
+        "legacy_flag": 1024,
         "x": 96,
         "y": 64,
-        "flag": 1024,
         "reward": {
           "kind": "item",
           "id": 23
@@ -1796,9 +1969,10 @@
       {
         "map": "意识世界/境界2",
         "cell": 25,
+        "id": "意识世界/境界2·25",
+        "legacy_flag": 1025,
         "x": 160,
         "y": 64,
-        "flag": 1025,
         "reward": {
           "kind": "tactic",
           "id": 59
@@ -1807,9 +1981,10 @@
       {
         "map": "意识世界/境界4",
         "cell": 163,
+        "id": "意识世界/境界4·163",
+        "legacy_flag": 1026,
         "x": 96,
         "y": 128,
-        "flag": 1026,
         "reward": {
           "kind": "item",
           "id": 132
@@ -1818,9 +1993,10 @@
       {
         "map": "意识世界/境界4",
         "cell": 222,
+        "id": "意识世界/境界4·222",
+        "legacy_flag": 1027,
         "x": 704,
         "y": 160,
-        "flag": 1027,
         "reward": {
           "kind": "cash",
           "amount": 2000
@@ -1829,9 +2005,10 @@
       {
         "map": "意识世界/境界5",
         "cell": 339,
+        "id": "意识世界/境界5·339",
+        "legacy_flag": 1028,
         "x": 608,
         "y": 320,
-        "flag": 1028,
         "reward": {
           "kind": "item",
           "id": 221
@@ -1840,9 +2017,10 @@
       {
         "map": "意识世界/境界8",
         "cell": 62,
+        "id": "意识世界/境界8·62",
+        "legacy_flag": 1029,
         "x": 448,
         "y": 96,
-        "flag": 1029,
         "reward": {
           "kind": "item",
           "id": 4
@@ -1851,9 +2029,10 @@
       {
         "map": "意识世界/境界8",
         "cell": 118,
+        "id": "意识世界/境界8·118",
+        "legacy_flag": 1030,
         "x": 192,
         "y": 224,
-        "flag": 1030,
         "reward": {
           "kind": "item",
           "id": 349
@@ -1862,9 +2041,10 @@
       {
         "map": "意识世界/境界9",
         "cell": 29,
+        "id": "意识世界/境界9·29",
+        "legacy_flag": 1031,
         "x": 160,
         "y": 32,
-        "flag": 1031,
         "reward": {
           "kind": "item",
           "id": 48
@@ -1873,9 +2053,10 @@
       {
         "map": "意识世界/境界9",
         "cell": 55,
+        "id": "意识世界/境界9·55",
+        "legacy_flag": 1032,
         "x": 224,
         "y": 64,
-        "flag": 1032,
         "reward": {
           "kind": "item",
           "id": 263
@@ -1884,9 +2065,10 @@
       {
         "map": "意识世界/境界9",
         "cell": 109,
+        "id": "意识世界/境界9·109",
+        "legacy_flag": 1033,
         "x": 416,
         "y": 128,
-        "flag": 1033,
         "reward": {
           "kind": "item",
           "id": 197
@@ -1895,9 +2077,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 34,
+        "id": "天水山道/山道8·34",
+        "legacy_flag": 1056,
         "x": 128,
         "y": 96,
-        "flag": 1056,
         "reward": {
           "kind": "item",
           "id": 13
@@ -1906,9 +2089,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 36,
+        "id": "天水山道/山道8·36",
+        "legacy_flag": 1057,
         "x": 192,
         "y": 96,
-        "flag": 1057,
         "reward": {
           "kind": "cash",
           "amount": 1000
@@ -1917,9 +2101,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 32,
+        "id": "天水山道/山道8·32",
+        "legacy_flag": 1058,
         "x": 64,
         "y": 96,
-        "flag": 1058,
         "reward": {
           "kind": "item",
           "id": 65
@@ -1928,9 +2113,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 52,
+        "id": "天水山道/山道8·52",
+        "legacy_flag": 1059,
         "x": 64,
         "y": 160,
-        "flag": 1059,
         "reward": {
           "kind": "item",
           "id": 10
@@ -1939,9 +2125,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 53,
+        "id": "天水山道/山道8·53",
+        "legacy_flag": 1060,
         "x": 96,
         "y": 160,
-        "flag": 1060,
         "reward": {
           "kind": "item",
           "id": 310
@@ -1950,9 +2137,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 55,
+        "id": "天水山道/山道8·55",
+        "legacy_flag": 1061,
         "x": 160,
         "y": 160,
-        "flag": 1061,
         "reward": {
           "kind": "tactic",
           "id": 19
@@ -1961,9 +2149,10 @@
       {
         "map": "天水山道/山道8",
         "cell": 66,
+        "id": "天水山道/山道8·66",
+        "legacy_flag": 1062,
         "x": 192,
         "y": 192,
-        "flag": 1062,
         "reward": {
           "kind": "item",
           "id": 4
@@ -1972,9 +2161,10 @@
       {
         "map": "汉中决战/战场1",
         "cell": 420,
+        "id": "汉中决战/战场1·420",
+        "legacy_flag": 1088,
         "x": 384,
         "y": 544,
-        "flag": 1088,
         "reward": {
           "kind": "item",
           "id": 101
@@ -1983,9 +2173,10 @@
       {
         "map": "汉中决战/战场4",
         "cell": 704,
+        "id": "汉中决战/战场4·704",
+        "legacy_flag": 1089,
         "x": 768,
         "y": 544,
-        "flag": 1089,
         "reward": {
           "kind": "item",
           "id": 164
@@ -1994,9 +2185,10 @@
       {
         "map": "汉中决战/战场4",
         "cell": 817,
+        "id": "汉中决战/战场4·817",
+        "legacy_flag": 1090,
         "x": 544,
         "y": 640,
-        "flag": 1090,
         "reward": {
           "kind": "item",
           "id": 69
@@ -2005,9 +2197,10 @@
       {
         "map": "汉中决战/战场3",
         "cell": 460,
+        "id": "汉中决战/战场3·460",
+        "legacy_flag": 1091,
         "x": 640,
         "y": 352,
-        "flag": 1091,
         "reward": {
           "kind": "tactic",
           "id": 44
@@ -2016,9 +2209,10 @@
       {
         "map": "汉中决战/战场3",
         "cell": 573,
+        "id": "汉中决战/战场3·573",
+        "legacy_flag": 1092,
         "x": 416,
         "y": 448,
-        "flag": 1092,
         "reward": {
           "kind": "item",
           "id": 313
@@ -2027,9 +2221,10 @@
       {
         "map": "汉中决战/战场5",
         "cell": 450,
+        "id": "汉中决战/战场5·450",
+        "legacy_flag": 1093,
         "x": 64,
         "y": 448,
-        "flag": 1093,
         "reward": {
           "kind": "item",
           "id": 14
@@ -2038,7 +2233,8 @@
       {
         "map": "天水/民居",
         "cell": 27,
-        "flag": 1120,
+        "id": "天水/民居·27",
+        "legacy_flag": 1120,
         "reward": {
           "kind": "tactic",
           "id": 5
@@ -2047,7 +2243,8 @@
       {
         "map": "天水/民居三",
         "cell": 60,
-        "flag": 1121,
+        "id": "天水/民居三·60",
+        "legacy_flag": 1121,
         "reward": {
           "kind": "item",
           "id": 215
@@ -2056,7 +2253,8 @@
       {
         "map": "天水/民居三",
         "cell": 61,
-        "flag": 1122,
+        "id": "天水/民居三·61",
+        "legacy_flag": 1122,
         "reward": {
           "kind": "cash",
           "amount": 10000
@@ -2065,7 +2263,8 @@
       {
         "map": "安定/民居",
         "cell": 25,
-        "flag": 1152,
+        "id": "安定/民居·25",
+        "legacy_flag": 1152,
         "reward": {
           "kind": "item",
           "id": 4
@@ -2074,7 +2273,8 @@
       {
         "map": "安定/民居",
         "cell": 62,
-        "flag": 1153,
+        "id": "安定/民居·62",
+        "legacy_flag": 1153,
         "reward": {
           "kind": "item",
           "id": 10
@@ -2083,7 +2283,8 @@
       {
         "map": "安定/民居二",
         "cell": 41,
-        "flag": 1154,
+        "id": "安定/民居二·41",
+        "legacy_flag": 1154,
         "reward": {
           "kind": "cash",
           "amount": 5000
@@ -2092,7 +2293,8 @@
       {
         "map": "街亭/马钧宅",
         "cell": 32,
-        "flag": 1184,
+        "id": "街亭/马钧宅·32",
+        "legacy_flag": 1184,
         "reward": {
           "kind": "tactic",
           "id": 41
@@ -2101,7 +2303,8 @@
       {
         "map": "街亭/马钧宅",
         "cell": 78,
-        "flag": 1185,
+        "id": "街亭/马钧宅·78",
+        "legacy_flag": 1185,
         "reward": {
           "kind": "item",
           "id": 8
@@ -2110,7 +2313,8 @@
       {
         "map": "长安/民居",
         "cell": 23,
-        "flag": 1216,
+        "id": "长安/民居·23",
+        "legacy_flag": 1216,
         "reward": {
           "kind": "item",
           "id": 270
@@ -2119,7 +2323,8 @@
       {
         "map": "长安/民居二",
         "cell": 41,
-        "flag": 1217,
+        "id": "长安/民居二·41",
+        "legacy_flag": 1217,
         "reward": {
           "kind": "item",
           "id": 47
@@ -2128,7 +2333,8 @@
       {
         "map": "长安/铁门峡",
         "cell": 41,
-        "flag": 1218,
+        "id": "长安/铁门峡·41",
+        "legacy_flag": 1218,
         "reward": {
           "kind": "cash",
           "amount": 10000
@@ -2137,9 +2343,10 @@
       {
         "map": "王朗伏击/谷道7",
         "cell": 215,
+        "id": "王朗伏击/谷道7·215",
+        "legacy_flag": 1248,
         "x": 224,
         "y": 416,
-        "flag": 1248,
         "reward": {
           "kind": "item",
           "id": 316
@@ -2148,9 +2355,10 @@
       {
         "map": "王朗伏击/谷道4",
         "cell": 117,
+        "id": "王朗伏击/谷道4·117",
+        "legacy_flag": 1249,
         "x": 160,
         "y": 224,
-        "flag": 1249,
         "reward": {
           "kind": "tactic",
           "id": 18
@@ -2159,9 +2367,10 @@
       {
         "map": "王朗伏击/谷道5",
         "cell": 120,
+        "id": "王朗伏击/谷道5·120",
+        "legacy_flag": 1250,
         "x": 256,
         "y": 224,
-        "flag": 1250,
         "reward": {
           "kind": "item",
           "id": 8
@@ -2170,9 +2379,10 @@
       {
         "map": "王朗伏击/谷道6",
         "cell": 107,
+        "id": "王朗伏击/谷道6·107",
+        "legacy_flag": 1251,
         "x": 352,
         "y": 192,
-        "flag": 1251,
         "reward": {
           "kind": "tactic",
           "id": 38
@@ -2181,9 +2391,10 @@
       {
         "map": "王朗伏击/谷道1",
         "cell": 33,
+        "id": "王朗伏击/谷道1·33",
+        "legacy_flag": 1252,
         "x": 32,
         "y": 32,
-        "flag": 1252,
         "reward": {
           "kind": "item",
           "id": 348
@@ -2192,9 +2403,10 @@
       {
         "map": "王朗伏击/谷道1",
         "cell": 176,
+        "id": "王朗伏击/谷道1·176",
+        "legacy_flag": 1253,
         "x": 512,
         "y": 160,
-        "flag": 1253,
         "reward": {
           "kind": "item",
           "id": 215
@@ -2203,9 +2415,10 @@
       {
         "map": "王朗伏击/谷道2",
         "cell": 202,
+        "id": "王朗伏击/谷道2·202",
+        "legacy_flag": 1254,
         "x": 320,
         "y": 256,
-        "flag": 1254,
         "reward": {
           "kind": "item",
           "id": 224
@@ -2214,9 +2427,10 @@
       {
         "map": "四机关迷宫/入口",
         "cell": 60,
+        "id": "四机关迷宫/入口·60",
+        "legacy_flag": 1280,
         "x": 384,
         "y": 96,
-        "flag": 1280,
         "reward": {
           "kind": "item",
           "id": 34
@@ -2225,9 +2439,10 @@
       {
         "map": "四机关迷宫/通道五",
         "cell": 83,
+        "id": "四机关迷宫/通道五·83",
+        "legacy_flag": 1281,
         "x": 352,
         "y": 96,
-        "flag": 1281,
         "reward": {
           "kind": "item",
           "id": 267
@@ -2236,9 +2451,10 @@
       {
         "map": "四机关迷宫/通道三",
         "cell": 74,
+        "id": "四机关迷宫/通道三·74",
+        "legacy_flag": 1282,
         "x": 64,
         "y": 96,
-        "flag": 1282,
         "reward": {
           "kind": "tactic",
           "id": 53
@@ -2247,9 +2463,10 @@
       {
         "map": "四机关迷宫/通道三",
         "cell": 76,
+        "id": "四机关迷宫/通道三·76",
+        "legacy_flag": 1283,
         "x": 128,
         "y": 96,
-        "flag": 1283,
         "reward": {
           "kind": "item",
           "id": 48
@@ -2258,9 +2475,10 @@
       {
         "map": "四机关迷宫/通道六",
         "cell": 50,
+        "id": "四机关迷宫/通道六·50",
+        "legacy_flag": 1284,
         "x": 64,
         "y": 96,
-        "flag": 1284,
         "reward": {
           "kind": "tactic",
           "id": 15
@@ -2269,9 +2487,10 @@
       {
         "map": "四机关迷宫/通道三",
         "cell": 187,
+        "id": "四机关迷宫/通道三·187",
+        "legacy_flag": 1285,
         "x": 608,
         "y": 224,
-        "flag": 1285,
         "reward": {
           "kind": "item",
           "id": 200
@@ -2280,9 +2499,10 @@
       {
         "map": "最后城关/城关七",
         "cell": 22,
+        "id": "最后城关/城关七·22",
+        "legacy_flag": 1312,
         "x": 64,
         "y": 64,
-        "flag": 1312,
         "reward": {
           "kind": "item",
           "id": 169
@@ -2291,9 +2511,10 @@
       {
         "map": "最后城关/城关七",
         "cell": 35,
+        "id": "最后城关/城关七·35",
+        "legacy_flag": 1313,
         "x": 160,
         "y": 96,
-        "flag": 1313,
         "reward": {
           "kind": "item",
           "id": 73
@@ -2302,9 +2523,10 @@
       {
         "map": "最后城关/城关一",
         "cell": 108,
+        "id": "最后城关/城关一·108",
+        "legacy_flag": 1314,
         "x": 384,
         "y": 96,
-        "flag": 1314,
         "reward": {
           "kind": "item",
           "id": 105
@@ -2313,9 +2535,10 @@
       {
         "map": "最后城关/城关五",
         "cell": 151,
+        "id": "最后城关/城关五·151",
+        "legacy_flag": 1315,
         "x": 224,
         "y": 288,
-        "flag": 1315,
         "reward": {
           "kind": "tactic",
           "id": 47
@@ -2324,9 +2547,10 @@
       {
         "map": "最后城关/城关三",
         "cell": 69,
+        "id": "最后城关/城关三·69",
+        "legacy_flag": 1316,
         "x": 672,
         "y": 64,
-        "flag": 1316,
         "reward": {
           "kind": "item",
           "id": 318
@@ -2335,9 +2559,10 @@
       {
         "map": "最后城关/城关六",
         "cell": 51,
+        "id": "最后城关/城关六·51",
+        "legacy_flag": 1317,
         "x": 96,
         "y": 96,
-        "flag": 1317,
         "reward": {
           "kind": "item",
           "id": 14
@@ -2346,9 +2571,10 @@
       {
         "map": "洛阳/决战",
         "cell": 228,
+        "id": "洛阳/决战·228",
+        "legacy_flag": 1344,
         "x": 1152,
         "y": 96,
-        "flag": 1344,
         "reward": {
           "kind": "item",
           "id": 13
@@ -2357,9 +2583,10 @@
       {
         "map": "洛阳/决战",
         "cell": 698,
+        "id": "洛阳/决战·698",
+        "legacy_flag": 1345,
         "x": 1856,
         "y": 320,
-        "flag": 1345,
         "reward": {
           "kind": "item",
           "id": 137
@@ -2368,9 +2595,10 @@
       {
         "map": "洛阳/决战",
         "cell": 1126,
+        "id": "洛阳/决战·1126",
+        "legacy_flag": 1346,
         "x": 1216,
         "y": 544,
-        "flag": 1346,
         "reward": {
           "kind": "item",
           "id": 226
@@ -2379,9 +2607,10 @@
       {
         "map": "洛阳/决战",
         "cell": 1484,
+        "id": "洛阳/决战·1484",
+        "legacy_flag": 1347,
         "x": 384,
         "y": 736,
-        "flag": 1347,
         "reward": {
           "kind": "tactic",
           "id": 35
@@ -2390,9 +2619,10 @@
       {
         "map": "洛阳/决战",
         "cell": 2250,
+        "id": "洛阳/决战·2250",
+        "legacy_flag": 1348,
         "x": 320,
         "y": 1120,
-        "flag": 1348,
         "reward": {
           "kind": "item",
           "id": 11
@@ -2401,9 +2631,10 @@
       {
         "map": "洛阳/决战",
         "cell": 2401,
+        "id": "洛阳/决战·2401",
+        "legacy_flag": 1349,
         "x": 1056,
         "y": 1184,
-        "flag": 1349,
         "reward": {
           "kind": "item",
           "id": 167
@@ -2412,9 +2643,10 @@
       {
         "map": "洛阳/决战",
         "cell": 1846,
+        "id": "洛阳/决战·1846",
+        "legacy_flag": 1350,
         "x": 1728,
         "y": 896,
-        "flag": 1350,
         "reward": {
           "kind": "item",
           "id": 342

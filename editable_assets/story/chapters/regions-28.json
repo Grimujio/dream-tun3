@@ -381,15 +381,6 @@
         }
       ]
     },
-    "继安村-村落·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其二十六": {
       "steps": [
         {
@@ -1567,15 +1558,6 @@
         }
       ]
     },
-    "马腾墓-墓道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往百灵山-山道一": {
       "steps": [
         {
@@ -2704,15 +2686,6 @@
         }
       ]
     },
-    "百灵山-山道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其二十七": {
       "steps": [
         {
@@ -3186,15 +3159,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "梦幻花谷-谷道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

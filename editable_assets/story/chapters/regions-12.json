@@ -425,15 +425,6 @@
         }
       ]
     },
-    "居阳村-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其十一": {
       "steps": [
         {
@@ -1594,15 +1585,6 @@
         }
       ]
     },
-    "荆州围城-山道1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其十二": {
       "steps": [
         {
@@ -2658,15 +2640,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "荆州大殿-大殿·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -3778,15 +3751,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "迷幻穴-洞窟1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

@@ -782,8 +782,6 @@ StoryCatalog::StoryCatalog(const Content& content) {
     for(const auto& row : events->at("following_roles")) followingRoleNames.push_back(text(row, "following_roles"));
     for(const auto& row : events->at("retained_party_members"))
         retainedMembers.push_back(number(row, "retained_party_members"));
-    for(const auto& row : events->at("role_layouts").items())
-        layouts.emplace(row.key(), text(row.value(), "role_layouts"));
     const auto& fallingRows = events->at("falling_effect_delays");
     if(!fallingRows.is_array() || fallingRows.size() != 25)
         invalid("events.json/falling_effect_delays", "expected 25 delays");
@@ -1038,8 +1036,4 @@ bool StoryCatalog::isRole(const std::string& role) const {
     return std::find(roleNames.begin(), roleNames.end(), role) != roleNames.end();
 }
 
-std::string StoryCatalog::roleLayout(const std::string& role) const {
-    const auto found = layouts.find(role);
-    return found == layouts.end() ? std::string{} : found->second;
-}
 } // namespace tt

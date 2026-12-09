@@ -34,7 +34,6 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
     auto character=[&](unsigned slot)->CharacterCombatData&{if(slot>=state.clock.allyCount)throw std::runtime_error("Spell character outside party");return state.party[slot];};
     auto casterLevel=[&](){return caster.ally?character(casterSlot).level:enemy(caster.enemyId).level;};
     auto targetLevel=[&](unsigned slot){const auto& unit=state.units[slot];return unit.ally?character(slot).level:enemy(unit.enemyId).level;};
-    auto wears=[&](unsigned slot,unsigned id){if(!state.units[slot].ally)return false;const auto& c=character(slot);return c.equipment[4]==id||c.equipment[5]==id;};
     if(operation==SkillOperation::Heal||operation==SkillOperation::ElementalDamage){
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
@@ -85,7 +84,7 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
         uint64_t amount=operation==SkillOperation::DrainHealth?target.hp:target.mp;
-        if((!target.ally&&amount>999)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
+        if((!target.ally&&amount>catalog->effectHpThreshold)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
         amount=combat_arithmetic::percent(amount,30);
         if(operation==SkillOperation::DrainHealth&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
         result.changes.push_back({casterSlot,amount,operation==SkillOperation::DrainHealth?CombatChange::HealHp:CombatChange::HealMp});
@@ -95,10 +94,10 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
     if(operation==SkillOperation::Assassinate){
         for(auto slot:targets){const auto& target=state.units[slot];
             if(target.ally&&equipmentImmune(character(slot),operation))continue;
-            if((target.ally&&wears(slot,347))||(!target.ally&&target.hp>999)){result.misses.push_back(slot);continue;}
+            if(!target.ally&&target.hp>catalog->effectHpThreshold){result.misses.push_back(slot);continue;}
             // Against enemies, the authored source behavior selects the
             // chance column by enemy ID band. Target level selects the row.
-            const unsigned attackBand=target.ally?levelBand(casterLevel()):target.enemyId/10;
+            const unsigned attackBand=target.ally?levelBand(casterLevel()):enemy(target.enemyId).effectBand;
             const unsigned roll=random.effectChancePercent();
             if(!effectHits(*catalog,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
@@ -126,16 +125,11 @@ AilmentAttempt CombatRules::tryAilment(CombatSetup& state,unsigned caster,unsign
     else if(operation==SkillOperation::Confusion){status=CombatStatus::Confusion;penalty=5;}
     else if(operation==SkillOperation::Silence){status=CombatStatus::Silence;}
     else throw std::runtime_error("Skill operation does not apply a combat ailment");
-    const auto wears=[&](unsigned id){
-        return defender&&(defender->equipment[4]==id||defender->equipment[5]==id);
-    };
     const auto level=[&](unsigned combatant){
         const auto& actor=state.units.at(combatant);
         return actor.ally?state.party.at(combatant).level:enemy(actor.enemyId).level;
     };
-    if(wears(349)||(status==CombatStatus::Sleep&&wears(352))||
-       (status==CombatStatus::Confusion&&wears(351))||
-       !effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(100)))
+    if(!effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(100)))
         return AilmentAttempt::Missed;
     unsigned baseTurns=3+rolls.index(18);
     if(status==CombatStatus::Sleep||status==CombatStatus::Silence)

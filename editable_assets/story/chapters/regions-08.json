@@ -472,15 +472,6 @@
         }
       ]
     },
-    "夷陵村-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其七": {
       "steps": [
         {
@@ -1653,15 +1644,6 @@
         }
       ]
     },
-    "困龙谷-谷道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其八": {
       "steps": [
         {
@@ -2509,15 +2491,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "隆中村-村口·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -3687,15 +3660,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "新野-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

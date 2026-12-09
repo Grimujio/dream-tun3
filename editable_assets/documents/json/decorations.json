@@ -81,7 +81,21 @@
       66
     ]
   ],
-  "schema": 3,
+  "schema": 4,
+  "effect_frames": {
+    "screen_overlay": {
+      "first": 63,
+      "count": 4
+    },
+    "scene_sequence": {
+      "first": 76,
+      "count": 9
+    },
+    "falling": {
+      "first": 93,
+      "count": 5
+    }
+  },
   "objects": [
     {
       "name": "map-2308-object-224-136-frame-57",

@@ -25,11 +25,11 @@ bool FallingEffect::step() {
     if(!displayMask) active = false;
     return sound;
 }
-std::vector<std::array<int, 3>> FallingEffect::commands() const {
+std::vector<std::array<int, 3>> FallingEffect::commands(unsigned first) const {
     std::vector<std::array<int, 3>> result;
     for(unsigned i = 0; i < 25; ++i)
         if(displayMask & (uint32_t(1) << i))
-            result.push_back({ 192 + int(i % 5) * 32, 224 + int(i / 5) * 16, 0x5d + int(counts[i]) / 4 });
+            result.push_back({ 192 + int(i % 5) * 32, 224 + int(i / 5) * 16, int(first) + int(counts[i]) / 4 });
     return result;
 }
 Json FallingEffect::snapshot() const {
@@ -55,15 +55,16 @@ void FallingEffect::restore(const Json& state) {
             throw std::runtime_error("Falling particle display disagrees with its clock");
     *this = std::move(candidate);
 }
-std::vector<std::array<int, 3>> SceneSequence::commands() const {
+std::vector<std::array<int, 3>> SceneSequence::commands(unsigned first) const {
     if(!enabled) return {};
     unsigned p = phase;
-    if(!p) return { { 224, 248, 0x4c }, { 320, 248, 0x54 } };
-    if(p <= 16) return { { 224, 248, 0x4d }, { 320, 248, 0x54 } };
-    if(p <= 23) return { { 224, 248, 0x4e }, { 256 + int(p - 17) * 8, 248, 0x50 }, { 320, 248, 0x54 } };
-    if(p <= 28) return { { 224, 248, 0x51 }, { 320 + int(p - 24) * 4, 248, 0x52 } };
-    if(p == 29) return { { 224, 248, 0x51 }, { 336, 248, 0x53 } };
-    if(p == 30) return { { 224, 248, 0x4f }, { 336, 248, 0x53 } };
+    const int base = int(first);
+    if(!p) return { { 224, 248, base }, { 320, 248, base + 8 } };
+    if(p <= 16) return { { 224, 248, base + 1 }, { 320, 248, base + 8 } };
+    if(p <= 23) return { { 224, 248, base + 2 }, { 256 + int(p - 17) * 8, 248, base + 4 }, { 320, 248, base + 8 } };
+    if(p <= 28) return { { 224, 248, base + 5 }, { 320 + int(p - 24) * 4, 248, base + 6 } };
+    if(p == 29) return { { 224, 248, base + 5 }, { 336, 248, base + 7 } };
+    if(p == 30) return { { 224, 248, base + 3 }, { 336, 248, base + 7 } };
     return {};
 }
 void SceneSequence::configure(bool active, unsigned start) {
@@ -97,8 +98,20 @@ void SceneSequence::restore(const Json& state) {
 }
 Decorations::Decorations(const Content& content)
     : definitions(ResourceBundle(content).json("decorations.json")), content(content) {
-    if(definitions.at("schema") != 3) throw std::runtime_error("Unsupported scenery schema");
+    if(definitions.at("schema") != 4) throw std::runtime_error("Unsupported scenery schema");
     sprites.emplace(*content.characterResources(), definitions.at("sprites").get<std::string>());
+    const auto& effectFrames = definitions.at("effect_frames");
+    json_checks::fields(effectFrames, { "screen_overlay", "scene_sequence", "falling" });
+    const auto range = [&](const char* name, EffectFrames& target) {
+        const auto& row = effectFrames.at(name);
+        json_checks::fields(row, { "first", "count" });
+        target.first = unsigned(json_checks::bounded(row.at("first"), 65535));
+        target.count = unsigned(json_checks::bounded(row.at("count"), 65535));
+        if(!target.count) throw std::runtime_error("Invalid scenery effect frame count");
+    };
+    range("screen_overlay", screenOverlay);
+    range("scene_sequence", sequence);
+    range("falling", falling);
     std::set<unsigned> maps, groups;
     for(const auto& row : definitions.at("banks")) {
         const bool grouped = row.contains("map_group");
@@ -155,6 +168,9 @@ const Json& Decorations::object(const std::string& name) const {
 void Decorations::requireFrames(unsigned map, unsigned first, unsigned last) const {
     for(unsigned frame = first; frame <= last; ++frame) parts(map, frame);
 }
+void Decorations::requireFrames(unsigned map, const EffectFrames& frames) const {
+    requireFrames(map, frames.first, frames.first + frames.count - 1);
+}
 const std::vector<SpritePart>& Decorations::parts(unsigned map, unsigned frame) const {
     for(const auto& bank : banks) {
         const bool here = bank.group ? *bank.group == content.mapRegion(uint16_t(map))
@@ -170,8 +186,11 @@ std::vector<std::array<int, 3>> Decorations::screenCommands(uint16_t frame, bool
     if(!enabled) return result;
     unsigned phase = (frame & 31) >> 3;
     for(const auto& row : definitions.at("screen_commands")) {
-        unsigned identity = row.at(2).get<unsigned>() + phase;
-        if(identity > 0x42) identity -= 4;
+        const unsigned base = row.at(2).get<unsigned>();
+        if(base < screenOverlay.first || base >= screenOverlay.first + screenOverlay.count)
+            throw std::runtime_error("Scenery screen command frame is outside the overlay range");
+        const unsigned identity =
+            screenOverlay.first + (base - screenOverlay.first + phase) % screenOverlay.count;
         result.push_back({ row.at(0).get<int>(), row.at(1).get<int>(), int(identity) });
     }
     return result;

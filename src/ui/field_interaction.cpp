@@ -86,7 +86,9 @@ Json FieldInteraction::observe() const {
     return {{"kind",unsigned(request.kind)},
         {"menu",{{"page",unsigned(menu.page)},{"stage",unsigned(menu.stage)},{"row",menu.row},{"actor",menu.actor},{"field",menu.field},
             {"recipient",menu.recipient},{"action",menu.action},{"first",menu.first},{"root_row",menu.rootRow},{"prompt",menu.prompt},
-            {"armed",menu.armed},{"party_from",menu.partyFrom},{"choosing_actor",menu.choosingActor},{"next_page",unsigned(menu.nextPage)},
+            {"armed",menu.armed?Json(*menu.armed):Json(nullptr)},
+            {"party_from",menu.partyFrom?Json(*menu.partyFrom):Json(nullptr)},
+            {"choosing_actor",menu.choosingActor},{"next_page",unsigned(menu.nextPage)},
             {"record_request",record?unsigned(record->action)+1:0}}},
         {"shop",{{"stage",unsigned(shop.stage)},{"sell",shop.sell},{"forge",shop.forge},{"first_material",shop.firstMaterial},{"second_material",shop.secondMaterial},{"second_row",shop.secondRow},{"operation",shop.operation},{"notice",shop.notice},{"shelf",shop.shelfId},{"row",shop.row},{"quantity",shop.quantity},{"first",shop.first},{"repeat",shop.repeat}}},
         {"treasure",{{"recipient",treasure.recipient},{"reward_kind",unsigned(treasure.reward.kind)},{"reward_id",treasure.reward.id},{"reward_amount",treasure.reward.amount},{"needs_recipient",treasure.stage==TreasureStage::Recipient},{"from_backup",treasure.fromBackup}}}};

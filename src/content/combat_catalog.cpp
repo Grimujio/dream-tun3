@@ -61,6 +61,7 @@ EnemyDefinition readEnemy(const Json& row){
     EnemyAiWeights weights{ai.at("attack"),ai.at("wait"),ai.at("escape"),ai.at("cast")};
     EnemyDefinition definition;
     definition.id=row.at("id");
+    definition.effectBand=definition.id/10;
     definition.hp=row.at("hp");definition.maxMp=row.at("mp");definition.attack=row.at("attack");definition.defense=row.at("defense");
     definition.intelligence=row.at("intelligence");definition.speed=row.at("speed");definition.level=row.at("level");
     definition.element=namedValue(row.at("element"),elements);
@@ -181,6 +182,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     for(const auto& enc:encountersDoc.at("encounters")){
         battleMusic.push_back(readMusicId(enc.at("music")));
         escapeAllowed.push_back(enc.at("can_escape").get<bool>()?1u:0u);
+        defeatAllowed.push_back(enc.value("allow_defeat",false)?1u:0u);
         formationChoices.push_back(enc.at("choice_count").get<unsigned>());
         for(const auto& row:enc.at("formations")){
             EnemyFormation formation{kind,row.at("choice"),{}};

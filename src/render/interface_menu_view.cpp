@@ -445,14 +445,14 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.cursor(out, 8 + (menu.row & 1) * 112, 112 + ((menu.row - menu.first) / 2) * 16, presentation.frame,
                      false);
     }
-    if(menu.page == MenuPage::Reserve && menu.partyFrom != 255 && (presentation.frame & 3) > 1) {
+    if(menu.page == MenuPage::Reserve && menu.partyFrom && (presentation.frame & 3) > 1) {
         unsigned column = 0, row = 0;
-        if(menu.partyFrom >= PartyRoster::activeCapacity) {
-            const unsigned reserve = menu.partyFrom - PartyRoster::activeCapacity;
+        if(*menu.partyFrom >= PartyRoster::activeCapacity) {
+            const unsigned reserve = *menu.partyFrom - PartyRoster::activeCapacity;
             column = 1 + reserve / PartyRoster::activeCapacity;
             row = reserve % PartyRoster::activeCapacity;
         } else
-            row = menu.partyFrom;
+            row = *menu.partyFrom;
         const auto layout = partyLayout(unsigned(presentation.actors.size()));
         v.cursor(out, int(layout.at(column).first) * 8 + 4, (2 + int(row * 6)) * 8 + 16, presentation.frame, true);
     }
@@ -460,14 +460,14 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
     if(menu.page == MenuPage::Records && (menu.stage != MenuStage::Overview))
         v.cursor(out, menu.action * 48, 8, presentation.frame, false);
     if(showArrow) v.cursor(out, arrowX, arrowY, presentation.frame);
-    if(menu.page == MenuPage::Formation && menu.partyFrom != 255 && (presentation.frame & 3) > 1)
-        v.cursor(out, 140, 18 + menu.partyFrom * 48, presentation.frame, true);
-    if(menu.page == MenuPage::Items && menu.stage == MenuStage::List && menu.armed != 255 && menu.armed >= menu.first &&
-       menu.armed < menu.first + 16 && (presentation.frame & 3) > 1)
-        v.cursor(out, 12 + (menu.armed & 1) * 112, 82 + ((menu.armed - menu.first) / 2) * 16, presentation.frame, true);
-    if(menu.page == MenuPage::Tactics && menu.stage == MenuStage::List && menu.armed != 255 &&
-       menu.armed >= menu.first && menu.armed < menu.first + 12 && (presentation.frame & 3) > 1)
-        v.cursor(out, 12 + (menu.armed & 1) * 112, 114 + ((menu.armed - menu.first) / 2) * 16, presentation.frame,
+    if(menu.page == MenuPage::Formation && menu.partyFrom && (presentation.frame & 3) > 1)
+        v.cursor(out, 140, 18 + *menu.partyFrom * 48, presentation.frame, true);
+    if(menu.page == MenuPage::Items && menu.stage == MenuStage::List && menu.armed && *menu.armed >= menu.first &&
+       *menu.armed < menu.first + 16 && (presentation.frame & 3) > 1)
+        v.cursor(out, 12 + (*menu.armed & 1) * 112, 82 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame, true);
+    if(menu.page == MenuPage::Tactics && menu.stage == MenuStage::List && menu.armed &&
+       *menu.armed >= menu.first && *menu.armed < menu.first + 12 && (presentation.frame & 3) > 1)
+        v.cursor(out, 12 + (*menu.armed & 1) * 112, 114 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame,
                  true);
     return out;
 }

@@ -78,7 +78,7 @@ def validate_operands(node,location):
 
 def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
                   buildings=None,catalog=None,progress_flags=None,source_root=None):
-    fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world','symbols'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources'))
+    fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
@@ -105,15 +105,15 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     def role(alias):
         if alias not in roles:raise ValueError('Unknown mainline scene role: '+str(alias))
         return name(alias)
+    symbol_tables=source.get('symbols',{})
     def symbol(table,alias):
-        if alias not in source['symbols'].get(table,{}):raise ValueError('Unknown mainline resource alias: '+str(alias))
-        return source['symbols'][table][alias]
-    world=source['world'];fields(world,('schema','party_roles','following_roles','role_layouts','retained_party_members','falling_effect_delays','map_music','start','system_battle'))
-    if type(world['schema']) is not int or world['schema']!=2:raise ValueError('Unsupported world declaration schema')
+        if alias not in symbol_tables.get(table,{}):raise ValueError('Unknown mainline resource alias: '+str(alias))
+        return symbol_tables[table][alias]
+    world=source['world'];fields(world,('schema','party_roles','following_roles','retained_party_members','falling_effect_delays','map_music','start','system_battle'))
+    if type(world['schema']) is not int or world['schema']!=3:raise ValueError('Unsupported world declaration schema')
     if not isinstance(world['party_roles'],list) or not 1<=len(world['party_roles'])<=12 or len(set(world['party_roles']))!=len(world['party_roles']):raise ValueError('Invalid party roles')
     for actor in world['party_roles']:name(actor)
     if not isinstance(world['following_roles'],list) or len(set(world['following_roles']))!=len(world['following_roles']) or any(actor not in world['party_roles'] for actor in world['following_roles']):raise ValueError('Invalid following roles')
-    if not isinstance(world['role_layouts'],dict) or any(actor not in set(source['actors'])|set(world['party_roles']) for actor in world['role_layouts']):raise ValueError('Unknown role layout')
     if not isinstance(world['retained_party_members'],list) or any(id not in character_ids.values() for id in world['retained_party_members']):raise ValueError('Unknown retained party member')
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
     if 'map_music' in graph:
@@ -326,15 +326,31 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         key=symbols.key(event,'$end')
         if key in referenced:
             graph['nodes'][key]={'op':'end'}
-    for alias,target in source['entries'].items():
-        fields(target,('region','trigger','target'))
-        region=number(target['region'],255);event=number(target['trigger'],65535)
+    regions=source['regions']
+    if not isinstance(regions,dict) or not regions:raise ValueError('Expected named region identities')
+    region_ids={}
+    for region_name,region_id in regions.items():
+        name(region_name)
+        if region_name in region_ids:raise ValueError('Duplicate region identity: '+region_name)
+        region_ids[region_name]=number(region_id,255)
+    entries=source['entries']
+    if not isinstance(entries,dict) or not entries:raise ValueError('Expected named region entrances')
+    for region_name,mapping in entries.items():
+        if region_name not in region_ids:raise ValueError('Unknown entrance region: '+str(region_name))
+        if not isinstance(mapping,dict):raise ValueError('Region entrances must map events to trigger lists')
+        region=region_ids[region_name]
         entrances=graph['entries'].setdefault(str(region),{})
-        if str(event) in entrances:raise ValueError('Duplicate region trigger: '+alias)
-        entrances[str(event)]=resolve('',target['target'])
-    fields(source['start'],('map','entry','gold'));scene=catalog.scene(source['start']['map'])
-    entry=source['entries'][source['start']['entry']];region,event=entry['region'],entry['trigger']
-    if catalog.map(scene.map_name).region!=region:raise ValueError('Mainline opening map/entry region mismatch')
+        for event_name,triggers in mapping.items():
+            if not isinstance(triggers,list) or not 1<=len(triggers)<=176:raise ValueError('Invalid entrance trigger list: '+str(event_name))
+            node=resolve('',{'event':event_name})
+            for trigger in triggers:
+                event=number(trigger,65535)
+                if str(event) in entrances:raise ValueError('Duplicate region trigger: '+str(event))
+                entrances[str(event)]=node
+    fields(source['start'],('map','trigger','gold'));scene=catalog.scene(source['start']['map'])
+    region=catalog.map(scene.map_name).region
+    event=number(source['start']['trigger'],65535)
+    if str(event) not in graph['entries'].get(str(region),{}):raise ValueError('Mainline opening trigger is not declared')
     graph['start'].update(map=catalog.map_id(scene.map_name),visual=scene.visual,event=event,gold=number(source['start']['gold'],0xffffffff))
     graph['system_battle']=resolve('',world['system_battle'])
     for node in graph['nodes'].values():

@@ -870,15 +870,6 @@
         }
       ]
     },
-    "四机关迷宫-入口·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往最后城关-城关主道": {
       "steps": [
         {
@@ -1736,15 +1727,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "最后城关-城关主道·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },

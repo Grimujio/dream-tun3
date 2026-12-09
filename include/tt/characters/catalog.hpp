@@ -1,12 +1,16 @@
 #pragma once
 #include "tt/characters/combat_data.hpp"
 #include <map>
+#include <optional>
 #include <string>
 
 namespace tt {
 struct Content;
 // A battle trait the character owns once it reaches minLevel.
 struct CharacterTrait {uint16_t id=0;uint64_t minLevel=1;};
+struct CharacterGrowthReferences {
+    std::string jiangWei,huangZhong,liuBei,zhaoYun;
+};
 struct CharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
     std::string presentation;
@@ -15,6 +19,7 @@ struct CharacterDefinition {
     std::vector<CharacterTrait> traits;
     Character initial;
     CharacterGrowthCurve growth;
+    std::optional<CharacterGrowthReferences> growthReferences;
     std::vector<CharacterSpecialTier> specialProgression;
     std::vector<CharacterSkillNotice> skillNotices;
 };

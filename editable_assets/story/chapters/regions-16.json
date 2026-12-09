@@ -1390,15 +1390,6 @@
         }
       ]
     },
-    "吕布营地-营地一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其十五": {
       "steps": [
         {
@@ -3658,15 +3649,6 @@
         }
       ]
     },
-    "博望坡-山道一·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其十六": {
       "steps": [
         {
@@ -5189,15 +5171,6 @@
         }
       ]
     },
-    "柴桑-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其十七": {
       "steps": [
         {
@@ -5672,15 +5645,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "长沙-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

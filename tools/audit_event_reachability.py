@@ -26,7 +26,7 @@ def audit(content):
     progress = json.loads(read(content / 'map_progress.json'))
     map_triggers = json.loads(read(content / 'map_triggers.json'))
     npc_dialogues = json.loads(read(content / 'npc_dialogues.json'))
-    if npc_dialogues.get('schema') != 2 or not isinstance(npc_dialogues.get('groups'), dict):
+    if npc_dialogues.get('schema') != 3 or not isinstance(npc_dialogues.get('groups'), dict):
         raise ValueError('Invalid named NPC dialogue resource')
     nodes = dict(graph['nodes'])
     campaign = graph['campaign']
@@ -41,7 +41,7 @@ def audit(content):
         else:seeds[target].add(origin)
 
     start = graph['start']
-    root(start['map'] // 256, start['event'], 'new-game')
+    root(graph['map_regions'][str(start['map'])], start['event'], 'new-game')
     seeds[graph['system_battle']].add('random-battle')
     scenes = sorted((content / 'assets/scenes').glob('*/scene.ttsc'))
     for path in scenes:

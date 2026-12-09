@@ -31,10 +31,11 @@ class EconomyCompilerTests(unittest.TestCase):
         cls.files = {name: encode_json(documents[name]) for name in
                      ('inventory.json', 'enemies.json', 'interface.json', 'font_glyphs.json', 'skills.json')}
         cls.valid = {
-            'schema': 1,
+            'schema': 2,
             'recipes': [
                 {'id': 'isolated-test-shield', 'product': {'item': 178, 'quantity': 1},
                  'materials': [{'item': 177, 'quantity': 1}, {'item': 179, 'quantity': 1}], 'gold': 40}],
+            'forge_failure': {'item': 12, 'quantity': 2},
         }
 
     def compile(self, data, items_override=None, shops_override=None):
@@ -62,7 +63,7 @@ class EconomyCompilerTests(unittest.TestCase):
         items_doc = json.loads(result['items.json'])
         shops_doc = json.loads(result['shops.json'])
         by_id = {row['id']: row for row in items_doc['items']}
-        self.assertEqual(inventory['schema'], 5)
+        self.assertEqual(inventory['schema'], 6)
         self.assertEqual(items_doc['schema'], 1)
         self.assertEqual(shops_doc['schema'], 1)
         self.assertNotIn('resource_item_ids', inventory)

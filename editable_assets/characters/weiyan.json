@@ -16,6 +16,12 @@
     ],
     "tactics": []
   },
+  "derived_growth": {
+    "jiangwei": "characters/jiangwei/definition.json",
+    "huangzhong": "characters/huangzhong/definition.json",
+    "liubei": "characters/liubei/definition.json",
+    "zhaoyun": "characters/zhaoyun/definition.json"
+  },
   "growth": {
     "shape": "square",
     "middle_level": 40,

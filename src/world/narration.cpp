@@ -14,24 +14,28 @@ void WorldSession::beginNarration(unsigned id) {
 void Narration::reset(){*this=Narration{};glyphs.fill(-1);}
 void Narration::begin(const Json& profile){
     reset();program=profile.at("program");if(!program.is_array()||program.size()>512)throw std::runtime_error("Invalid narration program");
-    fadeRate=1;active=true;phase=1;
+    interval=1;fadeInterval=2;active=true;phase=1;
 }
 void Narration::step(){
     if(!active)return;
     ++tick;
     if(phase==1||phase==4){
-        if(tick&fadeRate)return;
+        if(tick%fadeInterval)return;
         ++fadeStep;
         brightness=phase==1?std::min(unsigned(fadeStep),7u):7u-std::min(unsigned(fadeStep),7u);
         if(fadeStep==8){tick=0;fadeStep=0;if(phase==1)phase=2;else{active=false;phase=0;}}
         return;
     }
     if(phase==3){if(tick>=65){phase=4;tick=0;}return;}
-    if(tick&rate)return;
+    if(tick%interval)return;
     while(cursor<program.size()){
         const auto& ins=program.at(cursor++);const auto op=ins.at("op").get<std::string>();
         if(op=="end"){phase=3;tick=0;return;}
-        if(op=="rate"){unsigned value=ins.at("mask");if(value>255)throw std::runtime_error("Invalid narration rate");rate=uint8_t(value);tick=0;return;}
+        if(op=="interval"){
+            const unsigned value=ins.at("frames");
+            if(!value||value>256)throw std::runtime_error("Invalid narration interval");
+            interval=uint16_t(value);tick=0;return;
+        }
         if(cells>=glyphs.size())throw std::runtime_error("Narration exceeds authored layout");
         if(op=="blank"){++cells;continue;}
         if(op!="glyph")throw std::runtime_error("Unknown narration operation");

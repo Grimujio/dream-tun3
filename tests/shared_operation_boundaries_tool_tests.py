@@ -137,7 +137,10 @@ class SharedOperationBoundaries(unittest.TestCase):
         catalog=MapCatalog(
             {'测试/营地':MapRecord('测试/营地',1)},
             {'测试/营地/主场景':SceneRecord('测试/营地/主场景','测试/营地',0,False)})
-        definitions={'schema':3,'banks':[{'name':'营地','frames':[1],'maps':['测试/营地']}],'screen_commands':[],
+        definitions={'schema':4,'effect_frames':{'screen_overlay':{'first':63,'count':4},
+                                                  'scene_sequence':{'first':76,'count':9},
+                                                  'falling':{'first':93,'count':5}},
+                     'banks':[{'name':'营地','frames':[1],'maps':['测试/营地']}],'screen_commands':[],
                      'objects':[{'name':'object-'+str(i),'map':'测试/营地','x':i,'y':32,'frame':1} for i in range(80)]}
         documents={'decorations.json':definitions}
         source={'resources':{'scene_objects':{'last':'object-79'}},

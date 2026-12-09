@@ -50,16 +50,16 @@ def compile_narration(document, glyphs):
         raise ValueError('narration.json: messages must be a nonempty table')
     for key, message in document['messages'].items():
         location = f'narration.json/{key}'
-        if set(message) != {'rate', 'lines'}:
-            raise ValueError(f'{location}: expected rate and lines')
-        rate, lines = message['rate'], message['lines']
-        if type(rate) is not int or not 0 <= rate <= 255:
-            raise ValueError(f'{location}/rate: outside 0..255')
+        if set(message) != {'interval', 'lines'}:
+            raise ValueError(f'{location}: expected interval and lines')
+        interval, lines = message['interval'], message['lines']
+        if type(interval) is not int or not 1 <= interval <= 256:
+            raise ValueError(f'{location}/interval: outside 1..256')
         if not isinstance(lines, list) or not lines:
             raise ValueError(f'{location}/lines: expected at least one row')
         if len(lines) * NARRATION_COLUMNS > NARRATION_CELLS:
             raise ValueError(f'{location}/lines: narration exceeds the authored layout')
-        program = [{'op': 'rate', 'mask': rate}]
+        program = [{'op': 'interval', 'frames': interval}]
         for index, line in enumerate(lines):
             width = NARRATION_COLUMNS if index + 1 < len(lines) else None
             if not isinstance(line, str) or not 1 <= len(line) <= NARRATION_COLUMNS or (width and len(line) != width):

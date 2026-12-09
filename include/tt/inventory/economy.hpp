@@ -48,6 +48,7 @@ public:
                                        const LootProgress& loot) const;
 private:
     std::vector<CraftRecipe> crafting;
+    ItemAmount forgeFailure{};
     std::set<unsigned> equippedMaterials;
     std::map<unsigned,std::vector<DropEntry>> drops;
     std::map<unsigned,ItemAmount> firstWinRewards;

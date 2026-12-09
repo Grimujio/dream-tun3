@@ -30,8 +30,14 @@ def resource_argument(source,table,alias):
 
 
 def validate_scene_objects(definitions, map_regions=None, catalog=None):
-    fields(definitions,('schema','objects','screen_commands','banks'))
-    if type(definitions['schema']) is not int or definitions['schema']!=3:raise ValueError('Unsupported scene object schema')
+    fields(definitions,('schema','objects','screen_commands','banks','effect_frames'))
+    if type(definitions['schema']) is not int or definitions['schema']!=4:raise ValueError('Unsupported scene object schema')
+    effects=definitions['effect_frames']
+    if not isinstance(effects,dict) or set(effects)!={'screen_overlay','scene_sequence','falling'}:
+        raise ValueError('Invalid scenery effect frame table')
+    for key,row in effects.items():
+        fields(row,('first','count'))
+        number(row['first'],65535);number(row['count'],65535,1)
     objects=definitions['objects']
     if not isinstance(objects,list):raise ValueError('Scene objects must be named declarations')
     banks=definitions['banks']

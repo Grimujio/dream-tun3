@@ -190,11 +190,11 @@ def compile_shops(source, items_by_id):
 def compile_economy(source, files):
     path = source / 'economy' / 'economy.json'
     data = json.loads(path.read_text(encoding='utf-8'))
-    if set(data) != {'schema', 'recipes'} or type(data['schema']) is not int or data['schema'] != 1:
+    if set(data) != {'schema', 'recipes', 'forge_failure'} or type(data['schema']) is not int or data['schema'] != 2:
         raise ValueError('economy/economy.json: invalid schema')
     inventory = json.loads(files['inventory.json'])
-    if set(inventory) != {'schema', 'treasures'} or inventory['schema'] != 2 or set(inventory['treasures']) != {'objects'}:
-        raise ValueError('inventory.json: expected schema 2 with treasure objects')
+    if set(inventory) != {'schema', 'treasures'} or inventory['schema'] != 3 or set(inventory['treasures']) != {'objects'}:
+        raise ValueError('inventory.json: expected schema 3 with treasure objects')
     skills_doc = json.loads(files['skills.json'])
     font = json.loads(files['font_glyphs.json'])
 
@@ -205,15 +205,20 @@ def compile_economy(source, files):
     from event_rewards import encode_reward
     learnable = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
     flags = set()
+    legacy = set()
     for index, treasure in enumerate(inventory['treasures']['objects']):
         at = f'inventory.json/treasures/objects/{index}'
-        if not isinstance(treasure, dict) or not {'map', 'cell', 'flag', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'flag', 'reward'}:
-            raise ValueError(f'{at}: expected map, cell, optional x/y, flag and reward')
+        if not isinstance(treasure, dict) or not {'map', 'cell', 'id', 'legacy_flag', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'id', 'legacy_flag', 'reward'}:
+            raise ValueError(f'{at}: expected map, cell, optional x/y, id, legacy_flag and reward')
         integer(treasure['map'], 0, 65535, f'{at}/map')
         integer(treasure['cell'], 0, 65535, f'{at}/cell')
-        if integer(treasure['flag'], 0, 43 * 32 - 1, f'{at}/flag') in flags:
-            raise ValueError(f'{at}/flag: collection flag is used twice')
-        flags.add(treasure['flag'])
+        identity = treasure['id']
+        if not isinstance(identity, str) or not identity or len(identity) > 100 or identity in flags:
+            raise ValueError(f'{at}/id: invalid or duplicate treasure identity')
+        flags.add(identity)
+        if integer(treasure['legacy_flag'], 0, 65535, f'{at}/legacy_flag') in legacy:
+            raise ValueError(f'{at}/legacy_flag: legacy save flag is used twice')
+        legacy.add(treasure['legacy_flag'])
         if ('x' in treasure) != ('y' in treasure):
             raise ValueError(f'{at}: a treasure position needs both x and y')
         for axis in ('x', 'y'):
@@ -225,7 +230,7 @@ def compile_economy(source, files):
             raise ValueError(f'{at}/reward: unknown item')
         if encoded['kind'] == 'tactic' and encoded['id'] not in learnable:
             raise ValueError(f'{at}/reward: unknown or non-learnable tactic')
-    inventory['schema'] = 5
+    inventory['schema'] = 6
 
     def amount(row, location):
         if set(row) != {'item', 'quantity'}:
@@ -234,6 +239,8 @@ def compile_economy(source, files):
         if item not in items_by_id:
             raise ValueError('economy/economy.json:' + location + ': unknown item')
         integer(row['quantity'], 1, 99, location)
+
+    amount(data['forge_failure'], 'forge_failure')
 
     if not isinstance(data['recipes'], list) or len(data['recipes']) > 4096:
         raise ValueError('Invalid recipe list')

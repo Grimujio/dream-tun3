@@ -1,22 +1,25 @@
 # 当前状态
 
-- **状态**：`[DONE]` `CLN-02` 清除 NPC/建筑 `facing:255`、对话 `end_event`/`header_byte` 与工具契约缺陷。
-- **完成内容**：
-  - 建筑实例 41 处裸 `graphic` 迁移为语义 `appearance`，37 处 `facing:255` 删除；建筑槽位姿态拆为 `facing`/`frame`。
-  - NPC 场景 schema 3 使用 `at`、`appearance`、显式 `facing`/`frame`/`special pose` 与可选 `heading`，漫游朝向不再依赖哨兵。
-  - 章节 schema 2 完成 801 处 `end_event`→`end_action`、801 处 `speaker_id`→语义 `speaker`；NPC 对白 schema 3 删除 224 处 `header_byte`。
-  - 运行时删除 `ActorFacing::Keep`，`ScenePosition.heading` 改为 `std::optional<ActorFacing>`；对白编译产物直接消费语义 `speaker` 与 `end_action`，不再解码 `255/78/0`。
-  - 跳跃帧能力按 `editable_assets/remaining/manifest.json` 的实际 `actor_XX.bin` 判断，删除 `id <= 7` 规则。
-  - `overworld_locations.py shift` 校验并同步 `map_progress` schema 3、`map_triggers` schema 2（含 `scenes` 行）与 `field` schema 4；大地图源继续保持 schema 2。
-  - 建筑开关门音效校验覆盖实际生效的 `sound_open_id`/`sound_close_id`，`content_runtime_contract_tests` 将开门音效送入 `AudioEngine`。
-  - `check_md_remnants.py` 新增建筑裸 `graphic`/`facing:255`、章节裸 `end_event`、数字 `speaker_id`、NPC 对白 `header_byte` 与工具回编旧对白字段的零基线门禁。
-- **最新验证（2026-12-10）**：
-  - `python tools/resource_build.py validate`：1084 resources 通过。
-  - `python tools/check_md_remnants.py`：全部指标 0。
-  - `python tools/check_rule_dependencies.py`：规则 23 文件、分层 50 文件通过。
-  - MinGW 全量构建通过；全量 CTest 27/27 通过。
-  - `python tools/check_format.py --base HEAD`：17 文件通过。
-  - 候选包同步：`tunshi_game.exe` SHA-256 `CF6187AC2270E249DBB62FBD93CAAF9C4A2F9080CB0F7593F2232BDA66B9659D`，`游戏设置.exe` SHA-256 `4751CF0A94EF078256FBE3CD24B9F428F3B080543D98351435A693AEFC5B3FF9`，`content/` 1085 文件哈希一致。
-  - `build/release-check/slot1.json` 载入并触发黄忠战：`checkpoint_battle_triggered=true`、`passed=true`、`real_user_saves_used=false`。
-  - 候选客户端隔离启动：`message_loop_verified=true`、`passed=true`、`real_user_saves_used=false`。
-- **下一步**：`CLN-03` 清除 ROM 跳转表/反汇编残桩与规则/剧情/UI 硬编码 ID 与哨兵。
+- **状态**：`[IN_PROGRESS]` `CLN-03` 清除 ROM 跳转表/反汇编残桩与规则/剧情/UI 硬编码 ID 与哨兵。
+- **锁定文件白名单**：
+  - `editable_assets/story/*`、`editable_assets/encounters/*`、`editable_assets/economy/*`、`editable_assets/characters/*`、`editable_assets/documents/*`
+  - `tools/*`
+  - `include/tt/*`
+  - `src/content/*`、`src/rules/*`、`src/inventory/*`、`src/story/*`、`src/world/*`、`src/ui/*`、`src/render/interface_menu_view.cpp`
+  - `tests/*`
+  - `build/release-check/candidate/*`
+  - `TASKS.md`、`PROJECT_STATUS.md`
+- **本轮预期改动**：
+  1. 清除章节与 `events.json` 的 `op: "invalid"` 残桩、悬空跳转槽与 `world.json["entries"]` 稀疏重复映射，删除 `role_layouts`/`symbols` 死字段与 `building_compiler.py` 一次性迁移特判；工具中 `map_id // 256` 改为显式区域映射。
+  2. 规则/剧情/UI 去硬编码：`combat_effects` 饰品 ID 与敌群/血量/槽位判断、剧情败北 `allow_defeat`、角色成长关联、锻造失败产物、宝箱与菜单哨兵、旁白帧间隔、过场帧号配置化。
+  3. `check_md_remnants.py` 新增对应零基线门禁。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `python tools/check_md_remnants.py`
+  - `python tools/check_rule_dependencies.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - 候选 `build/release-check/slot1.json` 载入并触发黄忠战
+  - `tunshi_windows_checks.exe launch` 隔离启动
+  - `python tools/check_format.py --base HEAD`
+- **最新验证**：`CLN-02` 已提交 `05ad7bf`，27/27 CTest、候选黄忠战与隔离启动通过；`CLN-03` 尚未开始构建。

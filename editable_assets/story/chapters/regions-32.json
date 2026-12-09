@@ -1251,15 +1251,6 @@
         }
       ]
     },
-    "意识世界-境界1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其二十八": {
       "steps": [
         {
@@ -2256,15 +2247,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "天水山道-山道1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     },
@@ -3527,15 +3509,6 @@
         }
       ]
     },
-    "汉中决战-战场1·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
-        }
-      ]
-    },
     "前往大地图·其三十": {
       "steps": [
         {
@@ -4543,15 +4516,6 @@
         {
           "name": "步骤001",
           "op": "end"
-        }
-      ]
-    },
-    "天水-主街·不可达残桩": {
-      "steps": [
-        {
-          "name": "步骤000",
-          "op": "invalid",
-          "reason": "Not an original dispatcher opcode; unproven root or branch boundary"
         }
       ]
     }

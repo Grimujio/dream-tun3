@@ -632,9 +632,17 @@ def validate_registry(registry, files):
             raise ValueError('Missing character definition reference')
         definition = json.loads(files[character['definition_file']])
         fields(definition, ('schema', 'actor_id', 'name', 'weapon_types', 'initial', 'growth', 'special_progression',
-                            'special_notifications', 'excluded_skills', 'traits'))
+                            'special_notifications', 'excluded_skills', 'traits'), ('derived_growth',))
         if definition.get('schema') != 3 or definition.get('actor_id') != character['id']:
             raise ValueError('Invalid native character definition')
+        if 'derived_growth' in definition:
+            references = definition['derived_growth']
+            if not isinstance(references, dict) or set(references) != {'jiangwei', 'huangzhong', 'liubei', 'zhaoyun'}:
+                raise ValueError(f'Invalid derived growth references: {identity}')
+            available = {other['definition_file'] for other in registry['characters']}
+            for target in references.values():
+                if target not in available:
+                    raise ValueError(f'Unknown derived growth character: {identity}/{target}')
         weapon_types = definition['weapon_types']
         if not isinstance(weapon_types, list) or not weapon_types or len(weapon_types) != len(set(weapon_types)) or any(w not in {'sword', 'bow', 'blade', 'spear'} for w in weapon_types):
             raise ValueError(f'Invalid character weapon_types: {identity}')

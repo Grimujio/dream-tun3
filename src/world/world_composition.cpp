@@ -56,15 +56,15 @@ std::vector<uint32_t> WorldSession::render(){
     for(auto command = buildingScenery.rbegin(); command != buildingScenery.rend(); ++command) drawScenery(*command);
     const auto screen=decorations.screenCommands(uint16_t(frame),screenOverlay);
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
-    const auto sequence = effects.sequence().commands();
+    const auto sequence = effects.sequence().commands(decorations.sequenceFrames().first);
     for(auto command=sequence.rbegin();command!=sequence.rend();++command)drawScenery(*command);
     const auto treasures=inventory.worldTreasures(mapId);
-    const bool hasTreasures=std::any_of(treasures.begin(),treasures.end(),[](const auto& t){return t.hasPosition;});
+    const bool hasTreasures=std::any_of(treasures.begin(),treasures.end(),[](const auto& t){return t.position.has_value();});
     auto drawTreasures=[&](const std::vector<int>* actorDepth){
         // The container's top edge sits four pixels above the cell it occupies.
         for(const auto& treasure:treasures){
-            if(!treasure.hasPosition)continue;
-            const int left=int(treasure.x)-camera.x(),top=int(treasure.y)-camera.y();
+            if(!treasure.position)continue;
+            const int left=treasure.position->first-camera.x(),top=treasure.position->second-camera.y();
             // The image's top edge sits four pixels above the cell it occupies.
             if(left>=320||top-4>=224||left+32<=0||top-4+32<=0)continue;
             const auto& container=*treasureImages;
@@ -74,7 +74,7 @@ std::vector<uint32_t> WorldSession::render(){
                     if(px<0||py<0||px>=320||py>=224)continue;
                     if(actorDepth){
                         const int depth=(*actorDepth)[size_t(py)*320+px];
-                        if(depth==std::numeric_limits<int>::min()||int(treasure.y)<=depth)continue;
+                        if(depth==std::numeric_limits<int>::min()||treasure.position->second<=depth)continue;
                     }
                     if((container.rgba(part,x,y)>>24)&&!priority(px,py))put(px,py,container.color(part,x,y,colors));
                 }
@@ -92,7 +92,7 @@ std::vector<uint32_t> WorldSession::render(){
     const auto reactionCommands=reaction.commands();
     for(auto it=reactionCommands.rbegin();it!=reactionCommands.rend();++it)
         drawImage(*reactionImages,reactionImages->frame(std::to_string(unsigned((*it)[2]))).parts,(*it)[0],(*it)[1]);
-    const auto fallingCommands = effects.fallingEffect().commands();
+    const auto fallingCommands = effects.fallingEffect().commands(decorations.fallingFrames().first);
     for(auto command=fallingCommands.rbegin();command!=fallingCommands.rend();++command)drawScenery(*command);
     if(talking()){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}
         for(int y = 0; y <= height; ++y)

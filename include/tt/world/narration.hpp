@@ -16,6 +16,7 @@ private:
     Json program;
     size_t cursor=0;
     uint16_t tick=0;
-    uint8_t rate=0,fadeRate=0,fadeStep=0;
+    uint16_t interval=1,fadeInterval=2;
+    uint8_t fadeStep=0;
 };
 }

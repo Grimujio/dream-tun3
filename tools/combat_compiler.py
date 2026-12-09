@@ -604,10 +604,12 @@ def validate_encounters(documents, enemy_count):
         raise ValueError("encounters.json/map_encounters: expected encounter references")
     for kind, enc in enumerate(encounters_doc["encounters"]):
         path = f"encounters.json/encounters/{kind}"
-        section(enc, ("music", "can_escape", "choice_count", "formations"), path)
+        section(enc, ("music", "can_escape", "allow_defeat", "choice_count", "formations"), path)
         number(enc["music"], 255, f"{path}/music")
         if type(enc["can_escape"]) is not bool:
             raise ValueError(f"{path}/can_escape: expected boolean")
+        if type(enc["allow_defeat"]) is not bool:
+            raise ValueError(f"{path}/allow_defeat: expected boolean")
         number(enc["choice_count"], 255, f"{path}/choice_count")
         if not isinstance(enc["formations"], list):
             raise ValueError(f"{path}/formations: expected a formation list")

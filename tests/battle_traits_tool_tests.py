@@ -420,9 +420,9 @@ class EncounterTests(unittest.TestCase):
     def test_members_carry_only_identity_and_position(self):
         docs = documents(1)
         docs['encounters.json'] = {'schema': 2, 'map_encounters': {'256': 0, '0': 1}, 'encounters': [
-            {'music': 6, 'can_escape': True, 'choice_count': 1, 'formations': [
+            {'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 1, 'formations': [
                 {'choice': 0, 'members': [{'enemy': 1, 'x': 16, 'y': 32}]}]},
-            {'music': 6, 'can_escape': True, 'choice_count': 0, 'formations': []},
+            {'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 0, 'formations': []},
         ]}
         validate_encounters(docs, 1)
         for field, value in (('kind', 0), ('load_art', True), ('rom_offset', 1)):
