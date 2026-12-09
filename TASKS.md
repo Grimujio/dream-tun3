@@ -33,7 +33,8 @@
 
 ## Batch 1：文档同步、门禁盲区清零与音频/场景热路径优化
 
-### - [ ] `REF-01` 文档契约同步、残余 `Original` 文案、对话结束码魔数与 `FieldEffects` 去 JSON
+### - [x] `REF-01` 文档契约同步、残余 `Original` 文案、对话结束码魔数与 `FieldEffects` 去 JSON
+- **完成摘要**：架构文档同步为 `pixel_ops.hpp` 的 32-bit RGB 原语；4 处 `"Original ..."` 异常文案清除；`StoryDialogueSegment` 以 `DialogueEndAction` 强类型分发 `Close`/`NextSegment`/`Choice`/`TriggerEvent`，解码期映射 ROM 结束码；`StoryCatalog` 加载期校验 25 项、每项 ≤60 的下落延迟并输出 `std::vector<uint8_t>`，`FallingEffect::begin`/`FieldEffects::startFalling` 去除 `Json`；新增 `dialogue_magic_end_event`、`original_error_strings` 零基线门禁及单测。
 - **目标**：
   1. 修正 `TARGET_ARCHITECTURE.md` 第 86 行过期描述（仍提及已删除的 `mdColorToRgb`、`oamToScreen`、`screenToOam`）；
   2. 清理 4 处残留的 `"Original ..."` 异常文案；
