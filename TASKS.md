@@ -178,7 +178,8 @@
 
 ---
 
-### - [ ] `CLN-04` 补齐大世界/UI 热路径去 JSON、消除缓存误拷贝与每帧重分配
+### - [x] `CLN-04` 补齐大世界/UI 热路径去 JSON、消除缓存误拷贝与每帧重分配
+- **完成摘要**：`wave`/`field`/`decorations`/`narration`/`credits`/`economy` 商店标签/建筑门叠加类型全部在构造期预解码，`FieldEncounters` 的地图、动画与移动规则及固定波浪缓冲直接消费强类型数据。删除 `src/scene/ensemble.cpp` 与 `include/tt/scene/ensemble.hpp` 的 JSON 编队死代码，`SceneCastBackup`/`restoreSceneCast` 归入 `scene/actors`。19 处 `ResourceBundle::json()/bytes()` 按值绑定改为引用，`CombatCatalog::trait()` 改为哈希索引、`skills.json` 单次遍历，`LootProgress` 脏检查改值比较。大世界每帧不再深拷贝 `SceneActors` 或重建 4 个集合，`presentationMask()` 复用缓冲提供绘制过滤；`WorldView` 缓存角色/NPC 精灵句柄与帧指针，`Campaign::trigger()` 按 `(on,map)` 分桶。新增 `runtime_world_ui_json` 零基线门禁。全量构建、门禁与 27/27 CTest 通过，候选包已同步并隔离启动通过。
 - **目标**：在 `REF-05` 基础上彻底清零大世界/UI/背包全部剩余运行期 `Json` 访问，修复 15+ 处缓存深拷贝与热路径每帧堆分配。
 - **方案**：
   1. **剩余热路径去 JSON**：预解码 `wave`（`field_sine_quarter`）、`decorations`、`field`、`shop_model`（`economy` 标签）、`narration`、`credits`；消除 `economy.cpp` 用 `Json` 序列化比对做脏检查；消除 `input.cpp` 临时构造 `Json` 调 `overlayKind`；彻底删除 `src/scene/ensemble.cpp` / `include/tt/scene/ensemble.hpp` 100% 死代码。
