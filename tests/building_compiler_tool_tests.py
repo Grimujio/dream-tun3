@@ -4,12 +4,14 @@ import json
 import sys
 import tempfile
 import unittest
+from array import array
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
 from building_compiler import compile_buildings_static, finalize_buildings
+from editable_assets import SceneAsset
 
 
 def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None, visuals_override=None):
@@ -71,19 +73,10 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
         'scenes': {'测试/汜水关/主场景': {'map': '测试/汜水关', 'visual': 0x0700}},
     }, ensure_ascii=False), encoding='utf-8')
 
-    meta = bytearray(12)
-    meta[0], meta[1] = 6, 6
     attrs = bytearray([1] * 36)
-    layout = bytearray([0] * 36)
-    blocks = bytearray(32)
-    tiles = bytearray(32)
-    files = {
-        'assets/scenes/7008_0700/metadata.bin': bytes(meta),
-        'assets/scenes/7008_0700/passage.bin': bytes(attrs),
-        'assets/scenes/7008_0700/layout.bin': bytes(layout),
-        'assets/scenes/7008_0700/blocks.bin': bytes(blocks),
-        'assets/scenes/7008_0700/tiles.bin': bytes(tiles),
-    }
+    scene = SceneAsset(6, 6, (0, 0), (0, 0), 0, 0, [0] * 64, array('H', [0] * 36), bytes(attrs),
+                       1, bytes(64), [(None, 0, False, False, False) for _ in range(16)])
+    files = {'assets/scenes/7008_0700/scene': scene}
     npc_scenes = {'schema': 3, 'maps': {'28680': {'actors': []}}}
     documents = {
         'events.json': {'nodes': {'ev/pass': {'op': 'end'}}},
@@ -144,9 +137,10 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 }],
             }])
             # Block cell (0,2) where normal_guard stands.
-            attrs = bytearray(files['assets/scenes/7008_0700/passage.bin'])
+            scene = files['assets/scenes/7008_0700/scene']
+            attrs = bytearray(scene.passage)
             attrs[2 * 6 + 0] = 2
-            files['assets/scenes/7008_0700/passage.bin'] = bytes(attrs)
+            scene.passage = bytes(attrs)
             with self.assertRaisesRegex(ValueError, 'not open'):
                 compile_buildings_static(src, files, npc_scenes)
 
@@ -256,16 +250,17 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
                 'foreground': [[0, 0, 16, 8]],
             }])
             compiled = compile_buildings_static(src, files, npc_scenes)
-            layout = files['assets/scenes/7008_0700/layout.bin']
-            blocks = files['assets/scenes/7008_0700/blocks.bin']
+            scene = files['assets/scenes/7008_0700/scene']
+            layout = scene.layout
+            blocks = scene.blocks
             block = layout[2 * 6 + 1]
             self.assertNotEqual(block, 0, 'foreground must clone the block shared with other cells')
             self.assertEqual(layout[0], 0, 'unrelated cells keep their own block')
-            chunk = blocks[block * 32:(block + 1) * 32]
-            self.assertEqual(int.from_bytes(chunk[0:2], 'big') & 0x8000, 0x8000)
-            self.assertEqual(int.from_bytes(chunk[2:4], 'big') & 0x8000, 0x8000)
-            self.assertEqual(int.from_bytes(chunk[4:6], 'big') & 0x8000, 0)
-            self.assertEqual(int.from_bytes(blocks[0:2], 'big'), 0, 'the original block stays untouched')
+            chunk = blocks[block * 16:(block + 1) * 16]
+            self.assertTrue(chunk[0][4])
+            self.assertTrue(chunk[1][4])
+            self.assertFalse(chunk[2][4])
+            self.assertFalse(blocks[0][4], 'the original block stays untouched')
             self.assertEqual(compiled['instances'][0]['foreground'], [[0, 0, 16, 8]])
 
     def test_prototype_foreground_defaults_to_every_building_cell(self):
@@ -278,12 +273,13 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             document['prototypes']['test.gate']['foreground'] = [[0, 0, 8, 8]]
             prototype_path.write_text(json.dumps(document), encoding='utf-8')
             compile_buildings_static(src, files, npc_scenes)
-            layout = files['assets/scenes/7008_0700/layout.bin']
-            blocks = files['assets/scenes/7008_0700/blocks.bin']
+            scene = files['assets/scenes/7008_0700/scene']
+            layout = scene.layout
+            blocks = scene.blocks
             block = layout[2 * 6 + 1]
             self.assertEqual(block, 1)
-            self.assertEqual(blocks[block * 32] & 0x80, 0x80)
-            self.assertEqual(blocks[block * 32 + 2] & 0x80, 0)
+            self.assertTrue(blocks[block * 16][4])
+            self.assertFalse(blocks[block * 16 + 2][4])
 
     def test_foreground_rect_rejects_unaligned_and_out_of_bounds(self):
         with tempfile.TemporaryDirectory() as tmp:

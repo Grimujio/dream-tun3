@@ -1,6 +1,7 @@
 """Compile editable scene and indexed-image sources into resource bytes."""
 import json
 import struct
+from array import array
 from pathlib import Path
 from asset_attributes import encode_cell
 from map_catalog import load as load_map_catalog
@@ -123,17 +124,6 @@ def scene_direction(entry, source):
     return DIRECTIONS.index(direction)
 
 
-def _pack_scene_metadata(data, dimensions, entry, camera_cells):
-    """Width, height, camera cell, entry cell in pixels, facing and its standing pose."""
-    metadata = bytearray(12)
-    metadata[0:2] = dimensions
-    metadata[4:6] = bytes((camera_cells['x'], camera_cells['y']))
-    metadata[6:10] = struct.pack('>HH', entry['x'], entry['y'])
-    direction = scene_direction(entry, 'scene entry')
-    metadata[10:12] = bytes((direction, direction * 4))
-    return bytes(metadata)
-
-
 def _apply_location_tiles(data, locations, triggers, source_name):
     width, height = data['width'], data['height']
     layout = [list(row) for row in data['layout']]
@@ -205,15 +195,49 @@ def _load_overworld_locations(scenes_dir):
     return map_id, base_name, base_dir, locations, triggers, table_path
 
 
+class SceneAsset:
+    """A scene compiled into structured grids and cell records.
+
+    The versioned TTSC container is written directly from this record; no
+    intermediate VDP word, block byte table or packed 4bpp bank exists between
+    the editable source and the runtime.
+    """
+
+    __slots__ = ('width', 'height', 'camera', 'entry', 'facing', 'pose',
+                 'palette', 'layout', 'passage', 'tile_count', 'tiles', 'blocks')
+
+    def __init__(self, width, height, camera, entry, facing, pose, palette, layout, passage,
+                 tile_count, tiles, blocks):
+        self.width = width
+        self.height = height
+        self.camera = camera
+        self.entry = entry
+        self.facing = facing
+        self.pose = pose
+        self.palette = palette
+        self.layout = layout
+        self.passage = passage
+        self.tile_count = tile_count
+        self.tiles = tiles
+        self.blocks = blocks
+
+    def derived(self, entry, camera_cells):
+        """The same structure at another entrance of the same map."""
+        facing = scene_direction(entry, 'derived scene entry')
+        return SceneAsset(self.width, self.height, (camera_cells['x'], camera_cells['y']),
+                          (entry['x'], entry['y']), facing, facing * 4, self.palette,
+                          array('H', self.layout), self.passage, self.tile_count, self.tiles,
+                          list(self.blocks))
+
+
 def compile_scene(source, data=None):
     if data is None:
         data = read_json(source / 'scene.json')
     dimensions, passage = scene_trigger_inputs(data, source)
     width, height = dimensions
-    metadata = _pack_scene_metadata(data, dimensions, data['entry'], data['camera_cells'])
     count, columns = data['tile_count'], data['tile_sheet_columns']
     image = open_indices(source / data['tile_sheet'], (columns * 8, ((count + columns - 1) // columns) * 8))
-    blocks = bytearray()
+    blocks = []
     cells = data['blocks']
     if not isinstance(cells, list) or not cells or len(cells) % 16:
         raise ValueError('Blocks are groups of sixteen cells')
@@ -223,103 +247,75 @@ def compile_scene(source, data=None):
         tile, palette = part['tile'], part['palette_bank']
         if any(type(part[flag]) is not bool for flag in ('flip_x', 'flip_y', 'foreground')):
             raise ValueError(f'blocks/{index}: cell flags are booleans')
-        # Unused block definitions may refer outside this scene's tile
-        # bank. Preserve them, but validate every block used by the map.
-        if tile is None:
-            tile = -512
-        if type(tile) is not int or not 0 <= tile + 512 <= 2047 or type(palette) is not int or not 0 <= palette < 4:
+        # Unused block definitions may refer outside this scene's tile bank.
+        # Preserve them, but validate every block used by the map.
+        if tile is not None and (type(tile) is not int or not 0 <= tile <= 2047):
             raise ValueError('Block tile/palette reference out of range')
-        value = tile + 512 | palette << 13
-        value |= 0x800 if part['flip_x'] else 0
-        value |= 0x1000 if part['flip_y'] else 0
-        value |= 0x8000 if part['foreground'] else 0
-        blocks.extend(struct.pack('>H', value))
+        if type(palette) is not int or not 0 <= palette < 4:
+            raise ValueError('Block tile/palette reference out of range')
+        blocks.append((tile, palette, part['flip_x'], part['flip_y'], part['foreground']))
     palette = data['palette']
     if not isinstance(palette, list) or len(palette) != 64:
         raise ValueError('Scene needs four 16-color palette banks')
     # The source states each color as RGB; the compiled palette stores 0xRRGGBB entries.
     words = [pack(color, f'palette/{index}') for index, color in enumerate(palette)]
-    layout = byte_grid(data['layout'], width, height)
+    byte_grid(data['layout'], width, height)
+    layout = array('H', (value for row in data['layout'] for value in row))
     if any(block * 16 >= len(cells) for block in layout):
         raise ValueError('Layout block reference out of range')
     for block in set(layout):
         if any(part['tile'] is not None and not 0 <= part['tile'] < count for part in cells[block * 16:block * 16 + 16]):
             raise ValueError('A used block refers outside the scene tile bank')
-    return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64I', *words),
-            'layout.bin': layout, 'passage.bin': passage,
-            'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
+    direction = scene_direction(data['entry'], 'scene entry')
+    return SceneAsset(width, height, (data['camera_cells']['x'], data['camera_cells']['y']),
+                      (data['entry']['x'], data['entry']['y']), direction, direction * 4, words,
+                      layout, passage, count, decode_tiles(pack_tiles(image, count, columns), count),
+                      blocks)
 
 
-def scene_bundle(files, prefix):
-    """Merge one compiled scene into the versioned TTSC container."""
-    metadata = files[prefix + 'metadata.bin']
-    if len(metadata) != 12:
-        raise ValueError(f'{prefix}metadata.bin: invalid scene metadata')
-    width, height = metadata[0], metadata[1]
-    layout = files[prefix + 'layout.bin']
-    passage = files[prefix + 'passage.bin']
-    blocks = files[prefix + 'blocks.bin']
-    tiles = files[prefix + 'tiles.bin']
-    palette = files[prefix + 'palette.bin']
+def scene_bundle(scene):
+    """Write one structured scene as the versioned TTSC container."""
+    width, height = scene.width, scene.height
+    layout = scene.layout
+    passage = scene.passage
+    tiles = scene.tiles
+    palette = scene.palette
     cell_count = width * height * 16
-    if len(layout) != width * height or len(passage) != width * height or len(blocks) % 32:
-        raise ValueError(f'{prefix}: scene grids disagree with their dimensions')
+    if len(layout) != width * height or len(passage) != width * height:
+        raise ValueError('Scene grids disagree with their dimensions')
     if any(value > 2 for value in passage):
-        raise ValueError(f'{prefix}: invalid semantic passage value')
-    if len(palette) != 64 * 4 or len(tiles) % 32:
-        raise ValueError(f'{prefix}: scene palette or tile bank has an invalid length')
-    tile_count = len(tiles) // 32
+        raise ValueError('Invalid semantic passage value')
+    if len(palette) != 64 or len(tiles) != scene.tile_count * 64:
+        raise ValueError('Scene palette or tile bank has an invalid length')
+    tile_count = scene.tile_count
     cells = bytearray()
     for cy in range(height * 4):
         for cx in range(width * 4):
             block = layout[(cy // 4) * width + cx // 4]
-            if (block + 1) * 32 > len(blocks):
-                raise ValueError(f'{prefix}: block reference out of range')
-            part = (cy % 4) * 4 + (cx % 4)
-            at = block * 32 + part * 2
-            attr = (blocks[at] << 8) | blocks[at + 1]
-            encoded_tile = attr & 2047
-            tile = 0xFFFF if encoded_tile < 512 else encoded_tile - 512
-            if tile != 0xFFFF and tile >= tile_count:
-                raise ValueError(f'{prefix}: tile reference out of range')
-            flags = (1 if attr & 0x800 else 0) | (2 if attr & 0x1000 else 0) | (
-                4 if attr & 0x8000 else 0)
-            cells.extend(struct.pack('<HBB', tile, (attr >> 13) & 3, flags))
-    colors = b''.join(struct.pack('<I', int.from_bytes(palette[i * 4:i * 4 + 4], 'big')) for i in range(64))
-    camera_x = metadata[4] - 256 if metadata[4] >= 128 else metadata[4]
-    camera_y = metadata[5] - 256 if metadata[5] >= 128 else metadata[5]
-    header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 2, 36, width, height, camera_x, camera_y,
-                         int.from_bytes(metadata[6:8], 'big'), int.from_bytes(metadata[8:10], 'big'),
-                         metadata[10], metadata[11], tile_count, 64, 0, cell_count, len(passage))
-    return header + colors + passage + bytes(cells) + decode_tiles(tiles, tile_count)
+            part = block * 16 + (cy % 4) * 4 + (cx % 4)
+            if block * 16 >= len(scene.blocks):
+                raise ValueError('Block reference out of range')
+            tile, bank, flip_x, flip_y, foreground = scene.blocks[part]
+            encoded_tile = 0xFFFF if tile is None else tile
+            if tile is not None and tile >= tile_count:
+                raise ValueError('Tile reference out of range')
+            flags = (1 if flip_x else 0) | (2 if flip_y else 0) | (4 if foreground else 0)
+            cells.extend(struct.pack('<HBB', encoded_tile, bank, flags))
+    colors = b''.join(struct.pack('<I', word) for word in palette)
+    header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 2, 36, width, height,
+                         scene.camera[0], scene.camera[1],
+                         scene.entry[0], scene.entry[1], scene.facing, scene.pose, tile_count, 64, 0,
+                         cell_count, len(passage))
+    return header + colors + bytes(passage) + bytes(cells) + bytes(tiles)
 
 
 def finalize_scene_assets(files):
-    """Publish versioned scene containers and drop the legacy six-file layout."""
+    """Publish versioned scene containers and drop the structured records."""
     prefixes = sorted({name.rsplit('/', 1)[0] + '/' for name in files
-                       if name.startswith('assets/scenes/') and name.endswith('/metadata.bin')})
+                       if name.startswith('assets/scenes/') and name.endswith('/scene')})
     for prefix in prefixes:
-        files[prefix + 'scene.ttsc'] = scene_bundle(files, prefix)
-        for name in ('metadata.bin', 'layout.bin', 'passage.bin', 'tiles.bin', 'blocks.bin', 'palette.bin'):
-            del files[prefix + name]
-
-
-def scene_trigger_entries(source):
-    scenes_dir = source / 'scenes'
-    overworld = _load_overworld_locations(scenes_dir)
-    overworld_base = overworld[1] if overworld else None
-    for scene in sorted(scenes_dir.iterdir()):
-        if not scene.is_dir() or scene.name == overworld_base:
-            continue
-        data = read_json(scene / 'scene.json')
-        dimensions, attributes = scene_trigger_inputs(data, scene)
-        yield f'assets/scenes/{scene.name}', dimensions, attributes
-    if overworld:
-        map_id, _, base_dir, locations, triggers, table_path = overworld
-        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
-        dimensions, attributes = scene_trigger_inputs(base_data, base_dir)
-        for loc in locations:
-            yield f'assets/scenes/{map_id:04X}_{loc["visual"]:04X}', dimensions, attributes
+        files[prefix + 'scene.ttsc'] = scene_bundle(files[prefix + 'scene'])
+        del files[prefix + 'scene']
 
 
 def compiled_files(source):
@@ -329,18 +325,14 @@ def compiled_files(source):
     for scene in sorted(scenes_dir.iterdir()):
         if not scene.is_dir() or scene.name == overworld_base:
             continue
-        for name, data in compile_scene(scene).items():
-            yield f'scenes/{scene.name}/{name}', data
+        yield f'scenes/{scene.name}/scene', compile_scene(scene)
     if overworld:
         map_id, _, base_dir, locations, triggers, table_path = overworld
         base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
-        dimensions, _ = scene_trigger_inputs(base_data, base_dir)
         compiled_base = compile_scene(base_dir, base_data)
         for loc in locations:
             scene_name = f'{map_id:04X}_{loc["visual"]:04X}'
-            metadata = _pack_scene_metadata(base_data, dimensions, loc['entry'], loc['camera_cells'])
-            for name, payload in compiled_base.items():
-                yield f'scenes/{scene_name}/{name}', metadata if name == 'metadata.bin' else payload
+            yield f'scenes/{scene_name}/scene', compiled_base.derived(loc['entry'], loc['camera_cells'])
     for path in sorted((source / 'actors').glob('*.png')):
         image = open_indices(path, (128, 128))
         pixels, data = image.load(), bytearray()

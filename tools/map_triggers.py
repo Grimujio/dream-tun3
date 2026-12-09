@@ -9,11 +9,12 @@ def compile_map_triggers(files, events, progress, declarations,
     dimensions = {}
     for name in files:
         prefix = "assets/scenes/"
-        suffix = "/metadata.bin"
+        suffix = "/scene"
         if not name.startswith(prefix) or not name.endswith(suffix):
             continue
         key = name[len(prefix):-len(suffix)]
-        width, height = files[name][:2]
+        scene = files[name]
+        width, height = scene.width, scene.height
         if not width or not height:
             raise ValueError(f"{name}: trigger dimensions disagree with the scene")
         dimensions[key] = width, height

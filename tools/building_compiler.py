@@ -24,16 +24,20 @@ def _scene_keys_for_map(files, map_id):
     prefix = f'{map_id:04X}_'
     keys = []
     for key in sorted(files):
-        if key.startswith('assets/scenes/') and key.endswith('/metadata.bin'):
+        if key.startswith('assets/scenes/') and key.endswith('/scene'):
             scene_key = key.split('/')[2]
             if scene_key.startswith(prefix):
                 keys.append(scene_key)
     return keys
 
 
+def _scene(files, scene_key):
+    return files[f'assets/scenes/{scene_key}/scene']
+
+
 def _scene_dimensions(files, scene_key):
-    meta = files[f'assets/scenes/{scene_key}/metadata.bin']
-    return meta[0], meta[1]
+    scene = _scene(files, scene_key)
+    return scene.width, scene.height
 
 
 def _foreground_rects(value, location):
@@ -52,7 +56,7 @@ def _foreground_rects(value, location):
 
 
 def _apply_foreground(files, scene_key, rects, origin, location):
-    """Set the scene block foreground bit for every 8-pixel tile covered by a rectangle."""
+    """Raise the shared block's foreground flag for every 8-pixel tile in a rectangle."""
     prefix = f'assets/scenes/{scene_key}/'
     width, height = _scene_dimensions(files, scene_key)
     ox, oy = origin
@@ -73,44 +77,39 @@ def _apply_foreground(files, scene_key, rects, origin, location):
 
     if not masks:
         return
-    for name in ('layout.bin', 'blocks.bin'):
-        if prefix + name not in files:
-            raise ValueError(f'{location}: scene {scene_key} lacks {name} for a foreground mask')
-    layout = bytearray(files[prefix + 'layout.bin'])
-    blocks = bytearray(files[prefix + 'blocks.bin'])
-    if len(blocks) % 32:
-        raise ValueError(f'{location}: invalid block table length in {scene_key}')
+    if prefix + 'scene' not in files:
+        raise ValueError(f'{location}: scene {scene_key} lacks a block table for a foreground mask')
+    scene = _scene(files, scene_key)
+    layout = scene.layout
+    blocks = scene.blocks
     # Clone the touched blocks instead of mutating shared ones, so distant cells that reuse
     # the same tile block keep their own foreground state.
     block_map = {}
-    for index in range(len(blocks) // 32):
-        block_map.setdefault(bytes(blocks[index * 32:(index + 1) * 32]), index)
+    for index in range(len(blocks) // 16):
+        block_map.setdefault(tuple(blocks[index * 16:(index + 1) * 16]), index)
     for (gx, gy), mask in masks.items():
         cell = gy * width + gx
         source = layout[cell]
-        if (source + 1) * 32 > len(blocks):
+        if (source + 1) * 16 > len(blocks):
             raise ValueError(f'{location}: block reference out of range at ({gx},{gy})')
-        chunk = bytearray(blocks[source * 32:(source + 1) * 32])
+        chunk = list(blocks[source * 16:(source + 1) * 16])
         for part in range(16):
             if mask >> part & 1:
-                chunk[part * 2] |= 0x80
-        key = bytes(chunk)
+                tile, bank, flip_x, flip_y, _foreground = chunk[part]
+                chunk[part] = (tile, bank, flip_x, flip_y, True)
+        key = tuple(chunk)
         if key in block_map:
             target = block_map[key]
         else:
-            target = len(blocks) // 32
-            if target > 255:
-                raise ValueError(f'{location}: target block table exceeds 256 blocks')
+            target = len(blocks) // 16
             blocks.extend(chunk)
             block_map[key] = target
         layout[cell] = target
-    files[prefix + 'layout.bin'] = bytes(layout)
-    files[prefix + 'blocks.bin'] = bytes(blocks)
 
 
 def _apply_tile_patch(files, target_key, patch, origin, location):
     template_key = patch.get('template_scene')
-    if not isinstance(template_key, str) or f'assets/scenes/{template_key}/metadata.bin' not in files:
+    if not isinstance(template_key, str) or f'assets/scenes/{template_key}/scene' not in files:
         raise ValueError(f'{location}: unknown template_scene {template_key!r}')
     tw, th = _scene_dimensions(files, target_key)
     sw, sh = _scene_dimensions(files, template_key)
@@ -123,42 +122,39 @@ def _apply_tile_patch(files, target_key, patch, origin, location):
         gx, gy = ox + row[0], oy + row[1]
         if not (0 <= gx < tw and 0 <= gy < th):
             raise ValueError(f'{location}: tile patch cell ({gx},{gy}) outside {tw}x{th}')
-    if f'assets/scenes/{target_key}/layout.bin' not in files or f'assets/scenes/{template_key}/layout.bin' not in files:
+    if f'assets/scenes/{target_key}/scene' not in files:
         return
 
-    t_layout = bytearray(files[f'assets/scenes/{target_key}/layout.bin'])
-    s_layout = files[f'assets/scenes/{template_key}/layout.bin']
-    t_blocks = bytearray(files[f'assets/scenes/{target_key}/blocks.bin'])
-    s_blocks = files[f'assets/scenes/{template_key}/blocks.bin']
-    if len(t_blocks) % 32 != 0 or len(s_blocks) % 32 != 0:
+    target = _scene(files, target_key)
+    template = _scene(files, template_key)
+    t_layout = target.layout
+    s_layout = template.layout
+    t_blocks = target.blocks
+    s_blocks = template.blocks
+    if len(t_blocks) % 16 != 0 or len(s_blocks) % 16 != 0:
         raise ValueError(f'{location}: invalid block table length')
 
-    # Reuse identical 32-byte blocks or append missing blocks from template_scene.
+    # Reuse identical sixteen-cell blocks or append missing blocks from template_scene.
     block_map = {}
-    t_count = len(t_blocks) // 32
+    t_count = len(t_blocks) // 16
     for idx in range(t_count):
-        chunk = bytes(t_blocks[idx * 32:(idx + 1) * 32])
+        chunk = tuple(t_blocks[idx * 16:(idx + 1) * 16])
         block_map.setdefault(chunk, idx)
 
     for row in patch['cells']:
         gx, gy = ox + row[0], oy + row[1]
         cell = gy * tw + gx
         src_block_idx = s_layout[cell]
-        if src_block_idx * 32 >= len(s_blocks):
+        if src_block_idx * 16 >= len(s_blocks):
             raise ValueError(f'{location}: source block index {src_block_idx} out of range')
-        chunk = bytes(s_blocks[src_block_idx * 32:(src_block_idx + 1) * 32])
+        chunk = tuple(s_blocks[src_block_idx * 16:(src_block_idx + 1) * 16])
         if chunk in block_map:
             dst_idx = block_map[chunk]
         else:
-            dst_idx = len(t_blocks) // 32
-            if dst_idx > 255:
-                raise ValueError(f'{location}: target block table exceeds 256 blocks')
+            dst_idx = len(t_blocks) // 16
             t_blocks.extend(chunk)
             block_map[chunk] = dst_idx
         t_layout[cell] = dst_idx
-
-    files[f'assets/scenes/{target_key}/layout.bin'] = bytes(t_layout)
-    files[f'assets/scenes/{target_key}/blocks.bin'] = bytes(t_blocks)
 
 
 def load_building_sources(source):
@@ -380,7 +376,8 @@ def compile_buildings_static(source, files, npc_scenes):
             if foreground:
                 _apply_foreground(files, sk, foreground, (ox, oy), f'{loc}/foreground')
 
-            attrs = bytearray(files[f'assets/scenes/{sk}/passage.bin'])
+            scene = _scene(files, sk)
+            attrs = bytearray(scene.passage)
             occ = occupied_cells.setdefault(sk, {})
             for dx, dy, passage in proto['collision']:
                 gx, gy = ox + dx, oy + dy
@@ -396,7 +393,7 @@ def compile_buildings_static(source, files, npc_scenes):
                         raise ValueError(f'{loc}: part cell ({gx},{gy}) overlaps building {occ[(gx, gy)]!r} in {sk}')
                     occ[(gx, gy)] = inst_id
                     building_part_cells.setdefault(sk, {})[(gx, gy)] = (inst_id, part['name'])
-            files[f'assets/scenes/{sk}/passage.bin'] = bytes(attrs)
+            scene.passage = bytes(attrs)
 
         # Resolve semantic anchors in world pixel coordinates.
         inst_anchors = {}
@@ -439,7 +436,7 @@ def compile_buildings_static(source, files, npc_scenes):
         # Validate NPCs bound to prototype slots against synthesized scene walkability.
         first_sk = scene_keys[0]
         sw, sh = _scene_dimensions(files, first_sk)
-        first_passage = files[f'assets/scenes/{first_sk}/passage.bin']
+        first_passage = _scene(files, first_sk).passage
         inst_npcs = []
         for n_idx, npc in enumerate(inst.get('npcs', [])):
             nloc = f'{loc}/npcs[{n_idx}]'

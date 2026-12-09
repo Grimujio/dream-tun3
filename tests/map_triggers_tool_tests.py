@@ -8,12 +8,15 @@ from map_catalog import MapCatalog, MapRecord, SceneRecord
 from map_triggers import compile_map_triggers
 
 
+class _Scene:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+
 def scene(map_id, visual, width, height):
     prefix = f"assets/scenes/{map_id:04X}_{visual:04X}"
-    return {
-        prefix + "/metadata.bin": bytes((width, height)),
-        prefix + "/passage.bin": bytes([1]) * (width * height),
-    }
+    return {prefix + "/scene": _Scene(width, height)}
 
 
 class MapTriggerTests(unittest.TestCase):

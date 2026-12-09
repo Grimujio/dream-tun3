@@ -58,7 +58,7 @@ def compile_namespace(source, project, namespace, graph, files, glyphs, target, 
         fields(mapping, ('region',))
         scene = catalog.scene(alias)
         map_id, visual = catalog.scene_id(alias)
-        if f"assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin" not in files:
+        if f"assets/scenes/{map_id:04X}_{visual:04X}/scene" not in files:
             raise ValueError(f'Missing scene: {alias}')
     for identity in namespace.get('npcs', {}).values():
         number(identity, 255, 1)
