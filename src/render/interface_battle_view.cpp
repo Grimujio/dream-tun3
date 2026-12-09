@@ -6,8 +6,8 @@
 
 namespace tt {
 std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
-    const auto& definitions=*this->assets->definitions;
-    Plane v(content,*this->assets,false,menuTiles);const auto& a=definitions.at("battle");
+    Plane v(content, *this->assets, false, menuTiles);
+    const auto& a = assets->battle;
     std::copy_n(hud.atlas->begin(),v.tiles.size(),v.tiles.begin());
     for(unsigned i=0;i<64;++i)v.palette[i]=mdColorToRgb((*hud.palette)[i]);
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
@@ -17,63 +17,114 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     };
     const bool commands=includesPanel(OriginalBattlePanel::Command);
     const bool listing=includesPanel(OriginalBattlePanel::List);
-    Json enemy=a.at("enemy_window"),command=a.at("command_window"),right=a.at("party_window"),compact=a.at("compact_window");
-    for(unsigned i=0;i<hud.allies.size();++i){const auto& c=hud.allies[i];
-        for(unsigned j=0;j<2;++j){unsigned tile=a.at("party_tiles").at(i*2+j),ink=c.ready?2:9;const auto* presentation=assets->characterResources->forCharacter(c.characterId);
-            if(!presentation)throw std::runtime_error("Missing battle character resource");
-            v.glyph(presentation->at("ui").at("name_glyphs").at(j),tile,ink,presentation->at("ui").at("battle_name_background"));}
+    static constexpr std::array<uint16_t, 5> partyWindowTiles{ 541, 542, 538, 540, 539 };
+    static constexpr std::array<uint16_t, 3> numberTiles{ 517, 528, 518 };
+    static constexpr std::array<uint16_t, 4> meterTiles{ 561, 551, 553, 543 };
+    auto enemy = a.enemyWindow;
+    auto command = a.commandWindow;
+    auto right = a.partyWindow;
+    auto compact = a.compactWindow;
+    for(unsigned i = 0; i < hud.allies.size(); ++i) {
+        const auto& c = hud.allies[i];
+        for(unsigned j = 0; j < 2; ++j) {
+            unsigned tile = a.partyTiles[i * 2 + j], ink = c.ready ? 2 : 9;
+            const auto& ui = assets->characterInterface(c.characterId);
+            v.glyph(ui.nameGlyphs[j], tile, ink, ui.battleNameBackground);
+        }
 
-        unsigned d=28+i*44;right[d]=0x21d;right[d+1]=0x21e;right[d+5]=0x21a;right[d+6]=0x21c;right[d+10]=0x21b;right[d+11]=0x21c;compact[14+i*18]=0x21a;compact[23+i*18]=0x21b;
-        auto number=[&](uint64_t value,uint64_t threshold,const Json& offsets,unsigned at,bool level){
-            const unsigned base=!value?0x205:value<=threshold?0x210:0x206;
-            const int dest=int16_t(offsets.at(at).get<unsigned>())/2,simple=int16_t(offsets.at(at+1).get<unsigned>())/2;
+        unsigned d = 28 + i * 44;
+        right[d] = partyWindowTiles[0];
+        right[d + 1] = partyWindowTiles[1];
+        right[d + 5] = partyWindowTiles[2];
+        right[d + 6] = partyWindowTiles[3];
+        right[d + 10] = partyWindowTiles[4];
+        right[d + 11] = partyWindowTiles[3];
+        compact[14 + i * 18] = partyWindowTiles[2];
+        compact[23 + i * 18] = partyWindowTiles[4];
+        auto number = [&](uint64_t value, uint64_t threshold, const auto& offsets, unsigned at, bool level) {
+            const unsigned base = !value ? numberTiles[0] : value <= threshold ? numberTiles[1] : numberTiles[2];
+            const int dest = int16_t(offsets[at]) / 2, simple = int16_t(offsets[at + 1]) / 2;
             const unsigned width=level?2:3;
             const auto decimal=std::to_string(value);
             if(decimal.size()>width){
                 const auto start=v.packedNumber(decimal,width,1,[&](unsigned digit,unsigned){return base+digit;});
-                for(unsigned j=0;j<width;++j){right.at(dest+j)=start+j;if(!level)compact.at(simple+j)=start+j;}
+                for(unsigned j = 0; j < width; ++j) {
+                    right[dest + j] = uint16_t(start + j);
+                    if(!level) compact[simple + j] = uint16_t(start + j);
+                }
                 return;
             }
-            for(unsigned j=0;j<width;++j){
-                const auto digit=unsigned(value%10);value/=10;
-                right.at(dest+width-1-j)=base+digit;
-                if(!level)compact.at(simple+width-1-j)=base+digit;
+            for(unsigned j = 0; j < width; ++j) {
+                const auto digit = unsigned(value % 10);
+                value /= 10;
+                right[dest + width - 1 - j] = uint16_t(base + digit);
+                if(!level) compact[simple + width - 1 - j] = uint16_t(base + digit);
             }
         };
-        number(c.hp,combat_arithmetic::percent(c.maxHp,30),a.at("number_offsets"),i*2,false);
-        number(c.mp,combat_arithmetic::percent(c.maxMp,30),a.at("number_offsets"),8+i*2,false);
-        number(c.level,0,a.at("level_offsets"),i*2,true);
-        for(unsigned style=0;style<2;++style){unsigned value=style?c.recoveryMeter:c.meter;Json bar=a.at(value>=33?(style?"charge_full":"meter_full"):"meter_empty");if(value&&value<33){for(unsigned j=0;j<value/8;++j)bar[1+j]=style?0x231:0x227;if(value&7)bar[1+value/8]=(style?0x229:0x21f)+(value&7);}int dest=int16_t(a.at("meter_offsets").at(i*2+style).get<unsigned>())/2;for(unsigned j=0;j<6;++j)right.at(dest+j)=bar[j];}
+        number(c.hp, combat_arithmetic::percent(c.maxHp, 30), a.numberOffsets, i * 2, false);
+        number(c.mp, combat_arithmetic::percent(c.maxMp, 30), a.numberOffsets, 8 + i * 2, false);
+        number(c.level, 0, a.levelOffsets, i * 2, true);
+        for(unsigned style = 0; style < 2; ++style) {
+            unsigned value = style ? c.recoveryMeter : c.meter;
+            auto bar = value >= 33 ? (style ? a.chargeFull : a.meterFull) : a.meterEmpty;
+            if(value && value < 33) {
+                for(unsigned j = 0; j < value / 8; ++j) bar[1 + j] = uint16_t(style ? meterTiles[0] : meterTiles[1]);
+                if(value & 7) bar[1 + value / 8] = uint16_t((style ? meterTiles[2] : meterTiles[3]) + (value & 7));
+            }
+            int dest = int16_t(a.meterOffsets[i * 2 + style]) / 2;
+            for(unsigned j = 0; j < 6; ++j) right[dest + j] = bar[j];
+        }
     }
     if(commands){
         for(unsigned i=0;i<battleCommandGrid.size();++i){
             const bool enabled=hud.commandEnabled[i];
-            for(unsigned j=0;j<2;++j)font(a.at("command_fonts").at(i*5+j*2),a.at("command_fonts").at(i*5+j*2+1),enabled?2:7);
+            for(unsigned j = 0; j < 2; ++j)
+                font(a.commandFonts[i * 5 + j * 2], a.commandFonts[i * 5 + j * 2 + 1], enabled ? 2 : 7);
         }
     }
     struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; uint64_t hp=0,maxHp=0,meter=0; };
     std::vector<EnemyBarRow> enemyBarRows;
-    for(unsigned r=1;r<9;++r)for(unsigned c=0;c<9;++c)enemy.at(r*9+c)=0x103;
-    {unsigned packed=0;for(const auto& enemy:hud.enemies){
+    for(unsigned r = 1; r < 9; ++r)
+        for(unsigned c = 0; c < 9; ++c) enemy[r * 9 + c] = 0x103;
+    {
+        unsigned packed = 0;
+        for(const auto& enemy : hud.enemies) {
             std::vector<unsigned> glyphs;
-            for(unsigned j=0;j<3;++j){unsigned glyph=a.at("enemy_names").at(enemy.enemyId*3+j);if(!glyph||glyph==0x13000u||glyph==0x10020u)continue;glyphs.push_back(glyph);}
-            enemyBarRows.push_back({packed,enemy.slot,std::move(glyphs),enemy.hp,enemy.maxHp,enemy.meter});
-            ++packed;}}
-    v.map(enemy,9,9,0,18);v.map(a.at("divider"),1,9,9,18);v.map(right,22,9,10,18);
+            for(unsigned j = 0; j < 3; ++j) {
+                unsigned glyph = a.enemyNames[enemy.enemyId * 3 + j];
+                if(!glyph || glyph == 0x13000u || glyph == 0x10020u) continue;
+                glyphs.push_back(glyph);
+            }
+            enemyBarRows.push_back({ packed, enemy.slot, std::move(glyphs), enemy.hp, enemy.maxHp, enemy.meter });
+            ++packed;
+        }
+    }
+    v.map(enemy, 9, 9, 0, 18);
+    v.map(a.divider, 1, 9, 9, 18);
+    v.map(right, 22, 9, 10, 18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
     if(listing){
         const auto& ids=hud.listIds;
         const auto& costs=hud.listValues;
         const auto& display=ui.displayedList;
-        v.map(compact,9,9,0,18);v.map(a.at("list_window"),22,9,10,18);listPlain=v.front;
-        if(ui.listTextReady){
-            Json textMap=a.at("list_map");
-            if(ui.ring)for(auto& entry:textMap){unsigned attr=entry.get<unsigned>(),tile=attr&2047;
-                if(tile>=0x184&&tile<0x1e4){unsigned relative=tile-0x184;tile=0x184+((relative/16+ui.ring*2)%6)*16+relative%16;}
-                else if(tile>=0x1e4&&tile<0x1fc){unsigned relative=tile-0x1e4;tile=0x1e4+((relative/4+ui.ring*2)%6)*4+relative%4;}
-                entry=(attr&~2047u)|tile;
-            }
+        v.map(compact, 9, 9, 0, 18);
+        v.map(a.listWindow, 22, 9, 10, 18);
+        listPlain = v.front;
+        if(ui.listTextReady) {
+            auto textMap = a.listMap;
+            if(ui.ring)
+                for(auto& entry : textMap) {
+                    unsigned attr = entry, tile = attr & interfaceTileMask;
+                    if(tile >= 0x184 && tile < 0x1e4) {
+                        unsigned relative = tile - 0x184;
+                        tile = 0x184 + ((relative / 16 + ui.ring * 2) % 6) * 16 + relative % 16;
+                    } else if(tile >= 0x1e4 && tile < 0x1fc) {
+                        unsigned relative = tile - 0x1e4;
+                        tile = 0x1e4 + ((relative / 4 + ui.ring * 2) % 6) * 4 + relative % 4;
+                    }
+                    entry = (attr & ~interfaceTileMask) | tile;
+                }
             v.map(textMap,21,8,11,19);
         }
         listPlane=v.front;
@@ -189,7 +240,13 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         ui.stage==OriginalBattleMenuPresentation::Stage::CommandInitialize;
     const bool listCursor=(!ui.busy()&&ui.panel==OriginalBattlePanel::List&&hud.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==OriginalBattlePanel::List);
     const bool pendingTarget=hud.stage==BattleMenuStage::Target&&!hud.targetMenuInitialized;
-    if(commandCursor){unsigned index=battleCommandGridIndex(hud.command);const bool animate=hud.stage==BattleMenuStage::Command||pendingTarget||(ui.busy()&&ui.to==OriginalBattlePanel::List);cursor(0x7c8,oamToScreen(a.at("command_xy").at(index*2).get<int>()),oamToScreen(a.at("command_xy").at(index*2+1).get<int>())-(animate&&hud.menuCursorAlternate?2:0));}
+    if(commandCursor) {
+        unsigned index = battleCommandGridIndex(hud.command);
+        const bool animate =
+            hud.stage == BattleMenuStage::Command || pendingTarget || (ui.busy() && ui.to == OriginalBattlePanel::List);
+        cursor(0x7c8, oamToScreen(a.commandXy[index * 2]),
+               oamToScreen(a.commandXy[index * 2 + 1]) - (animate && hud.menuCursorAlternate ? 2 : 0));
+    }
     if(listCursor){
         const int selected=int(hud.listCursor);
         cursor(0x7c4,76+(selected&1)*88-((hud.stage==BattleMenuStage::List||pendingTarget)&&hud.menuCursorAlternate?2:0),152+(selected/2)*24);

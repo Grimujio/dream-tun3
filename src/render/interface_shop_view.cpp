@@ -11,8 +11,9 @@ public:
     enum class Caption {Actions,Stock,BuyQuantity,SellQuantity,Total};
     enum class Comparison {Increase,Same,Decrease};
 
-    ShopCanvas(const Content& content,const InterfaceAssets& assets,const std::array<uint8_t,65536>& base,bool forge=false)
-        :plane(content,assets,true,base),shop(assets.definitions->at("shop")),numberBank(forge?1u:0u){}
+    ShopCanvas(const Content& content, const InterfaceAssets& assets, const std::array<uint8_t, 65536>& base,
+               bool forge = false)
+        : plane(content, assets, true, base), shop(assets.shop), numberBank(forge ? 1u : 0u) {}
 
     void frame(int x,int y,unsigned width,unsigned height){
         plane.frame(column(x),row(y),width/8,height/8);
@@ -21,7 +22,7 @@ public:
         plane.clear(column(x),row(y),width/8,height/8);
     }
     void caption(Caption caption,int x,int y){
-        const auto& words=shop.at("maps");
+        const auto& words = shop.maps;
         switch(caption){
         case Caption::Actions:plane.map(words,6,2,column(x),row(y));break;
         case Caption::Stock:plane.map(words,6,2,column(x),row(y),12);break;
@@ -30,25 +31,25 @@ public:
         case Caption::Total:plane.map(words,4,2,column(x),row(y),56);break;
         }
     }
-    void currency(int x,int y){plane.map(shop.at("currency"),1,2,column(x),row(y));}
-    void minus(int x,int y){plane.map(plane.data.at("menu").at("minus"),1,2,column(x),row(y));}
+    void currency(int x, int y) { plane.map(shop.currency, 1, 2, column(x), row(y)); }
+    void minus(int x, int y) { plane.map(plane.menu.minus, 1, 2, column(x), row(y)); }
     void number(unsigned value,unsigned digits,int right,int y){
         plane.number(value,digits,column(right),row(y),numberBank);
     }
     void itemIcon(unsigned encodedType,int x,int y){
         const unsigned type=encodedType&15;
-        if(type&&type<=12)plane.map(shop.at("icons"),2,2,column(x),row(y),(type-1)*4);
+        if(type && type <= 12) plane.map(shop.icons, 2, 2, column(x), row(y), (type - 1) * 4);
     }
-    void comparison(Comparison result,int x,int y){
-        plane.map(shop.at("compare"),2,2,column(x),row(y),static_cast<unsigned>(result)*4);
+    void comparison(Comparison result, int x, int y) {
+        plane.map(shop.compare, 2, 2, column(x), row(y), static_cast<unsigned>(result) * 4);
     }
     void listName(unsigned item,unsigned visibleRow,int x,int y){
         plane.name(item,0x200+visibleRow*16);
-        plane.map(shop.at("list_map"),8,2,column(x),row(y),visibleRow*16);
+        plane.map(shop.listMap, 8, 2, column(x), row(y), visibleRow * 16);
     }
     void quantityName(unsigned item,int x,int y){
         plane.name(item,0x260);
-        plane.map(shop.at("quantity_map"),8,2,column(x),row(y));
+        plane.map(shop.quantityMap, 8, 2, column(x), row(y));
     }
     std::vector<uint32_t> render() const{return plane.render();}
     std::vector<bool> foreground() const{
@@ -63,11 +64,12 @@ public:
                   const std::vector<bool>& foreground)const{
         characterSprite(image,sprite,name,x-32,y,&foreground);
     }
-    void text(std::vector<uint32_t>& image,const Json& glyphs,int x,int y,bool selectedMaterial=false)const{
+    void text(std::vector<uint32_t>& image, GlyphListView glyphs, int x, int y, bool selectedMaterial = false) const {
         panelText(plane.content,image,glyphs,x,y,selectedMaterial?0xffdf70:plane.palette[2]);
     }
     void multiplier(std::vector<uint32_t>& image,int x,int y)const{
-        text(image,Json::array({0x10000u+'x'}),x,y);
+        static const std::array<uint32_t, 1> multiplierGlyph{ 0x10000u + 'x' };
+        text(image, multiplierGlyph, x, y);
     }
     void cursor(std::vector<uint32_t>& image,int x,int y,unsigned frame,bool blink=true)const{
         plane.cursor(image,x-32,y,frame,blink);
@@ -76,7 +78,7 @@ private:
     static int column(int x){return (x-32)/8;}
     static int row(int y){return y/8;}
     Plane plane;
-    const Json& shop;
+    const ShopInterfaceLayout& shop;
     unsigned numberBank;
 };
 }
@@ -127,9 +129,10 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
         view.currency(192,128);
     }
 
-    std::array<uint8_t,8> actors{};
-    for(unsigned i=0;i<actors.size();++i)actors[i]=presentation.actors[i].sprite;
-    const unsigned spacing=imageSpacing(actors);
+    std::vector<unsigned> actors;
+    actors.reserve(presentation.actors.size());
+    for(const auto& actor : presentation.actors) actors.push_back(actor.sprite);
+    const unsigned spacing = imageSpacing(actors, false);
     for(unsigned i=0;i<actors.size();++i){
         const auto& actor=presentation.actors[i];
         if(actor.comparison){
@@ -147,8 +150,8 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
                           48+i*spacing,176-(alternate?4:0),foreground);
     }
     const auto& labels=presentation.labels;
-    view.text(image,labels.at("forge"),120,16);
-    view.text(image,labels.at("cost"),176,16);
+    view.text(image, labels.forge, 120, 16);
+    view.text(image, labels.cost, 176, 16);
     view.cursor(image,state.forge?104:state.sell?72:40,16,presentation.frame,state.stage==ShopStage::Action);
     if(state.stage==ShopStage::Items)view.cursor(image,40,80+16*int(state.row-first),presentation.frame);
     return image;
@@ -183,9 +186,9 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     }
 
     auto image=view.render();
-    const auto text=[&](const Json& glyphs,int x,int y){view.text(image,glyphs,x,y);};
-    text(labels.at("material_one"),48,16);
-    text(labels.at("material_two"),168,16);
+    const auto text = [&](GlyphListView glyphs, int x, int y) { view.text(image, glyphs, x, y); };
+    text(labels.materialOne, 48, 16);
+    text(labels.materialTwo, 168, 16);
     const auto& names=this->assets->itemNames;
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
         view.text(image,names.at(first[i]),48,40+int(i-state.first)*16,state.firstMaterial==first[i]);
@@ -195,23 +198,25 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     if(state.stage==ShopStage::CraftSecond)view.cursor(image,152,40+int(state.secondRow-state.secondFirst)*16,presentation.frame);
     if(state.firstMaterial&&state.secondMaterial){
         const unsigned product=recipe?recipe->product.item:12;
-        text(labels.at("result"),48,136);
+        text(labels.result, 48, 136);
         text(names.at(product),104,136);
         view.multiplier(image,176,136);
         text(this->assets->itemDescriptions.at(product),48,152);
         if(recipe){
-            text(labels.at("attack"),48,168);
-            text(labels.at("defense"),96,168);
-            text(labels.at("intelligence"),160,168);
-            text(labels.at("speed"),216,168);
+            text(labels.attack, 48, 168);
+            text(labels.defense, 96, 168);
+            text(labels.intelligence, 160, 168);
+            text(labels.speed, 216, 168);
         }
     }
-    if(state.stage==ShopStage::CraftNotice)text(labels.at(state.notice),48,200);
-    else if(state.stage==ShopStage::CraftConfirm){
-        text(labels.at("execute"),64,200);
-        text(labels.at("cancel"),184,200);
-        view.cursor(image,state.operation?168:48,200,presentation.frame);
-    }else text(labels.at("craft_hint"),48,200);
+    if(state.stage == ShopStage::CraftNotice)
+        text(labels.notice(state.notice), 48, 200);
+    else if(state.stage == ShopStage::CraftConfirm) {
+        text(labels.execute, 64, 200);
+        text(labels.cancel, 184, 200);
+        view.cursor(image, state.operation ? 168 : 48, 200, presentation.frame);
+    } else
+        text(labels.craftHint, 48, 200);
     return image;
 }
 }

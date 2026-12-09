@@ -11,6 +11,8 @@
 #include <vector>
 
 namespace tt {
+inline constexpr unsigned interfaceTileMask = 2047;
+inline constexpr unsigned interfacePaletteBankBit = 0x2000;
 // A glyph occupies four 8x8 tiles; the atlas stores two pixels per byte.
 inline void rasterGlyph(std::array<uint8_t,65536>& tiles,const Content& content,unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){
     if(tile>2044||id==0)return;
@@ -18,9 +20,12 @@ inline void rasterGlyph(std::array<uint8_t,65536>& tiles,const Content& content,
     for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];
         for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);tiles[(tile+t)*32+y*4+x/2]=uint8_t(((bits&(1u<<shift))?ink<<4:background<<4)|((bits&(1u<<(shift-1)))?ink:background));}}
 }
-inline void panelText(const Content& content,std::vector<uint32_t>& pixels,const Json& glyphs,int x,int y,uint32_t ink){
-    for(const auto& glyph:glyphs){
-        const auto id=glyph.get<unsigned>();const bool ascii=id<0x10080;const int width=ascii?8:16;
+inline void panelText(const Content& content, std::vector<uint32_t>& pixels, GlyphListView glyphs, int x, int y,
+                      uint32_t ink) {
+    for(size_t i = 0; i < glyphs.size; ++i) {
+        const auto id = glyphs[i];
+        const bool ascii = id < 0x10080;
+        const int width = ascii ? 8 : 16;
         if(x+width>280)break;
         const auto& rows=content.dialogueGlyph(id);
         for(int row=0;row<16;++row){const auto bits=rows[size_t(row)];
@@ -85,23 +90,32 @@ inline void characterSprite(std::vector<uint32_t>& out,const SpriteBank& images,
 struct Plane {
     const Content& content;
     const InterfaceAssets& assets;
-    const Json& data;
+    const MenuInterfaceLayout& menu;
+    const ShopInterfaceLayout& shop;
     const std::map<std::string,std::vector<uint8_t>>& banks;
     std::array<uint8_t,65536> tiles;
     std::array<uint16_t,1024> front{};
     std::array<uint32_t,64> palette{};
     unsigned nextNumberTile=0x700;
-    Plane(const Content& c,const InterfaceAssets& a,bool shop,const std::array<uint8_t,65536>& base):content(c),assets(a),data(*a.definitions),banks(a.banks){
-        const auto& colors=data.at(shop?"shop":"menu").at("palette");for(unsigned i=0;i<64;++i)palette[i]=mdColorToRgb(colors.at(i));
+    Plane(const Content& c, const InterfaceAssets& a, bool shopMode, const std::array<uint8_t, 65536>& base)
+        : content(c), assets(a), menu(a.menu), shop(a.shop), banks(a.banks) {
+        const auto& colors = shopMode ? shop.palette : menu.palette;
+        for(unsigned i = 0; i < 64; ++i) palette[i] = mdColorToRgb(colors[i]);
         tiles=base;
     }
     void glyph(unsigned id,unsigned tile,unsigned ink=2,unsigned background=0){
         rasterGlyph(tiles,content,id,tile,ink,background);
     }
-    void text(const Json& glyphs,unsigned tile,unsigned limit=4,unsigned ink=2){for(unsigned i=0;i<std::min(limit,unsigned(glyphs.size()));++i)glyph(glyphs.at(i),tile+i*4,ink);}
-    void map(const Json& words,unsigned width,unsigned height,int x,int y,unsigned offset=0,unsigned attribute=0){
-        if(offset+width*height>words.size())throw std::runtime_error("Interface tile map outside resource");
-        for(unsigned row=0;row<height;++row)for(unsigned col=0;col<width;++col)if(x+int(col)>=0&&x+int(col)<32&&y+int(row)>=0&&y+int(row)<32)front[(y+row)*32+x+col]=uint16_t(words.at(offset+row*width+col).get<unsigned>()|attribute);
+    void text(GlyphListView glyphs, unsigned tile, unsigned limit = 4, unsigned ink = 2) {
+        for(unsigned i = 0; i < std::min(limit, unsigned(glyphs.size)); ++i) glyph(glyphs[i], tile + i * 4, ink);
+    }
+    void map(TileMapView words, unsigned width, unsigned height, int x, int y, unsigned offset = 0,
+             unsigned attribute = 0) {
+        if(offset + width * height > words.size) throw std::runtime_error("Interface tile map outside resource");
+        for(unsigned row = 0; row < height; ++row)
+            for(unsigned col = 0; col < width; ++col)
+                if(x + int(col) >= 0 && x + int(col) < 32 && y + int(row) >= 0 && y + int(row) < 32)
+                    front[(y + row) * 32 + x + col] = uint16_t(words[offset + row * width + col] | attribute);
     }
     void frame(int x,int y,unsigned w,unsigned h){for(unsigned row=0;row<=h;++row)for(unsigned col=0;col<=w;++col){unsigned v=0;if(!row)v=col==0?0x8144:col==w?0x8944:0x8145;else if(row==h)v=col==0?0x9144:col==w?0x9944:0x9145;else if(!col)v=0x8146;else if(col==w)v=0x8946;if(v&&x+int(col)<32&&y+int(row)<32)front[(y+row)*32+x+col]=uint16_t(v);}}
     void clear(int x,int y,unsigned w,unsigned h){for(unsigned row=0;row<h;++row)for(unsigned col=0;col<w;++col)front[(y+row)*32+x+col]=0;}
@@ -154,18 +168,28 @@ struct Plane {
         return start;
     }
     void number(uint64_t value,unsigned width,int right,int y,unsigned bank=0,bool zeroes=false){
-        const auto& digits=data.at("shop").at("digit_map");
-        const auto decimal=std::to_string(value);
-        if(decimal.size()>width){
-            const auto start=packedNumber(decimal,width,2,[&](unsigned digit,unsigned row){return digits.at(digit*2+row).get<unsigned>();});
-            for(unsigned row=0;row<2;++row)for(unsigned i=0;i<width;++i)
-                front[(y+row)*32+right-int(width)+1+i]=uint16_t((start+row*width+i)|bank*0x2000);
+        const auto& digits = shop.digitMap;
+        const auto decimal = std::to_string(value);
+        if(decimal.size() > width) {
+            const auto start = packedNumber(
+                decimal, width, 2, [&](unsigned digit, unsigned row) { return unsigned(digits[digit * 2 + row]); });
+            for(unsigned row = 0; row < 2; ++row)
+                for(unsigned i = 0; i < width; ++i)
+                    front[(y + row) * 32 + right - int(width) + 1 + i] =
+                        uint16_t((start + row * width + i) | bank * interfacePaletteBankBit);
             return;
         }
-        for(unsigned i=0;i<width;++i){unsigned digit=value%10;front[y*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2).get<unsigned>()|bank*0x2000:0);front[(y+1)*32+right-i]=uint16_t((value||!i||zeroes)?digits.at(digit*2+1).get<unsigned>()|bank*0x2000:0);value/=10;}
+        for(unsigned i = 0; i < width; ++i) {
+            unsigned digit = value % 10;
+            front[y * 32 + right - i] =
+                uint16_t((value || !i || zeroes) ? digits[digit * 2] | bank * interfacePaletteBankBit : 0);
+            front[(y + 1) * 32 + right - i] =
+                uint16_t((value || !i || zeroes) ? digits[digit * 2 + 1] | bank * interfacePaletteBankBit : 0);
+            value /= 10;
+        }
     }
-    void small(uint64_t value,unsigned width,int right,int y,unsigned bank=0){
-        const auto& digits=data.at("menu").at("small_digits");
+    void small(uint64_t value, unsigned width, int right, int y, unsigned bank = 0) {
+        const auto& digits = menu.smallDigits;
         auto decimal=std::to_string(value);
         if(decimal.size()>width){
             // Sample the original digit strokes and keep a blank pixel between digits.
@@ -179,7 +203,7 @@ struct Plane {
             auto x=8*width+1-advance*unsigned(decimal.size());
             for(char character:decimal){
                 const bool digit=character>='0'&&character<='9';
-                const auto tile=digit?digits.at(unsigned(character-'0')).get<unsigned>():0;
+                const auto tile = digit ? unsigned(digits[unsigned(character - '0')]) : 0;
                 const auto& sourceColumns=character=='1'?oneColumns:columns;
                 for(unsigned row=0;row<8;++row){
                     const auto bits=digit?0:content.dialogueGlyph(0x10000u+unsigned(character))[2*row];
@@ -192,18 +216,45 @@ struct Plane {
                 }
                 x+=advance;
             }
-            for(unsigned i=0;i<width;++i)front[y*32+right-int(width)+1+i]=uint16_t((start+i)|bank*0x2000);
+            for(unsigned i = 0; i < width; ++i)
+                front[y * 32 + right - int(width) + 1 + i] = uint16_t((start + i) | bank * interfacePaletteBankBit);
             return;
         }
-        for(unsigned i=0;i<width;++i){front[y*32+right-i]=uint16_t((value||!i)?digits.at(value%10).get<unsigned>()|bank*0x2000:0);value/=10;}
+        for(unsigned i = 0; i < width; ++i) {
+            front[y * 32 + right - i] =
+                uint16_t((value || !i) ? digits[value % 10] | bank * interfacePaletteBankBit : 0);
+            value /= 10;
+        }
     }
-    unsigned rawPixel(unsigned tile,unsigned x,unsigned y)const{const auto byte=tiles[(tile&2047)*32+y*4+x/2];return x&1?byte&15:byte>>4;}
-    unsigned pixel(unsigned attr,unsigned x,unsigned y)const{if(attr&0x800)x=7-x;if(attr&0x1000)y=7-y;unsigned v=tiles[(attr&2047)*32+y*4+x/2];v=x&1?v&15:v>>4;return v?((attr>>13)&3)*16+v:0;}
-    std::vector<uint32_t> render()const{std::vector<uint32_t> out(320*224,0);const auto& back=data.at("shop").at("back_map");for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){unsigned v=pixel(front[(y/8)*32+x/8],x&7,y&7);if(!v)v=pixel(back.at((y/8)*32+x/8),x&7,y&7);out[y*320+x+32]=palette[v];}return out;}
+    unsigned rawPixel(unsigned tile, unsigned x, unsigned y) const {
+        const auto byte = tiles[(tile & interfaceTileMask) * 32 + y * 4 + x / 2];
+        return x & 1 ? byte & 15 : byte >> 4;
+    }
+    unsigned pixel(unsigned attr, unsigned x, unsigned y) const {
+        if(attr & 0x800) x = 7 - x;
+        if(attr & 0x1000) y = 7 - y;
+        unsigned v = tiles[(attr & interfaceTileMask) * 32 + y * 4 + x / 2];
+        v = x & 1 ? v & 15 : v >> 4;
+        return v ? ((attr >> 13) & 3) * 16 + v : 0;
+    }
+    std::vector<uint32_t> render() const {
+        std::vector<uint32_t> out(320 * 224, 0);
+        const auto& back = shop.backMap;
+        for(unsigned y = 0; y < 224; ++y)
+            for(unsigned x = 0; x < 256; ++x) {
+                unsigned v = pixel(front[(y / 8) * 32 + x / 8], x & 7, y & 7);
+                if(!v) v = pixel(back[(y / 8) * 32 + x / 8], x & 7, y & 7);
+                out[y * 320 + x + 32] = palette[v];
+            }
+        return out;
+    }
     void sprite(std::vector<uint32_t>& out,const std::vector<uint8_t>& bytes,unsigned at,int left,int top,unsigned width,unsigned height,unsigned bank,bool high=false,bool flip=false,bool flipY=false)const{
         for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;unsigned sx=flip?width-1-x:x,sy=flipY?height-1-y:y,t=(sx/8)*(height/8)+sy/8,v=bytes.at(at+t*32+(sy%8)*4+(sx%8)/2);v=sx&1?v&15:v>>4;if(!v)continue;unsigned attr=front[(dy/8)*32+dx/8];if(!high&&(attr&0x8000)&&pixel(attr,unsigned(dx)&7,unsigned(dy)&7))continue;out[dy*320+dx+32]=palette[bank*16+v];}
     }
-    void cursor(std::vector<uint32_t>& out,int x,int y,unsigned frame,bool blink=true)const{const auto& bytes=banks.at(data.at("shop").at("ui_tiles").at("file"));sprite(out,bytes,0,x+(blink&&(frame&15)>7?2:0),y,16,16,0,true);}
+    void cursor(std::vector<uint32_t>& out, int x, int y, unsigned frame, bool blink = true) const {
+        const auto& bytes = banks.at(shop.uiTilesFile);
+        sprite(out, bytes, 0, x + (blink && (frame & 15) > 7 ? 2 : 0), y, 16, 16, 0, true);
+    }
     void name(unsigned id,unsigned tile){
         const auto found=assets.itemNames.find(id);
         if(found!=assets.itemNames.end())text(found->second,tile);
@@ -212,7 +263,9 @@ struct Plane {
         name(id,tile);
         const auto iconIt=assets.itemIcons.find(id);
         const unsigned type=iconIt!=assets.itemIcons.end()?iconIt->second:0;
-        if(id&&type&&type<=12)map(data.at("shop").at("icons"),2,2,x,y,(type-1)*4,muted&&!(type>=10&&type<=11)?0x2000:0);
+        if(id && type && type <= 12)
+            map(shop.icons, 2, 2, x, y, (type - 1) * 4,
+                muted && !(type >= 10 && type <= 11) ? interfacePaletteBankBit : 0);
         if(quantity)number(quantity,2,x+11,y,muted&&!(type>=10&&type<=11)?1:0,true);
     }
 };

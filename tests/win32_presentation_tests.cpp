@@ -161,6 +161,21 @@ int main(int argc, char** argv) {
         for(unsigned slot = 0; slot < 3; ++slot)
             records.state.recordPreviews[slot] = tt::recordPreview(123, 1, recordParty);
         tt::InterfaceView interfaceView(content);
+        const auto interfaceAssets = content.interfaceAssets();
+        require(interfaceAssets->battle.commandXy[0] == 136 && interfaceAssets->battle.enemyWindow[0] == 256,
+                "Battle interface layout was not decoded from the authored template");
+        require(!interfaceAssets->characterPresentations.empty() &&
+                    interfaceAssets->worldActorInterface(1).nameGlyphs[0] != 0,
+                "Character interface layouts were not decoded");
+        tt::ShopPresentation nineActors;
+        nineActors.state.stage = tt::ShopStage::Action;
+        nineActors.actors.resize(9);
+        for(auto& actor : nineActors.actors) {
+            actor.present = true;
+            actor.sprite = 1;
+        }
+        const auto nineActorShop = interfaceView.shop(nineActors);
+        require(nineActorShop.size() == 320 * 224, "Shop rendering must support more than eight actors");
         const auto cycleOne = interfaceView.menu(records);
         for(unsigned slot = 0; slot < 3; ++slot)
             records.state.recordPreviews[slot] = tt::recordPreview(123, slot + 2, recordParty);
