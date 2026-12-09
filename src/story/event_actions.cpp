@@ -64,7 +64,8 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::Shop: openMerchant(ins.shop); break;
     case StoryOp::RestoreHealth:
     case StoryOp::InnRestore:
-        if(!restorePartyHealth(ins.op == StoryOp::InnRestore ? ins.value : 0)) requestAudio(SoundId::Rejected);
+        if(!restorePartyHealth(ins.op == StoryOp::InnRestore ? ins.value : 0))
+            requestAudio(content.soundCommand(SoundSignal::Rejected));
         break;
     case StoryOp::SetWalkSpeed: walkSpeed = uint8_t(ins.value); break;
     case StoryOp::WalkLeader: beginScriptedWalk(ins); break;
@@ -134,7 +135,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         effects.setFadeRate(uint8_t(ins.rate));
         break;
     case StoryOp::Music: requestAudio(MusicId(uint16_t(ins.value))); break;
-    case StoryOp::Sound: requestAudio(SoundId(uint16_t(ins.value))); break;
+    case StoryOp::Sound: requestAudio(content.soundCommand(SoundSignal(uint16_t(ins.value)))); break;
     case StoryOp::RequestMapMusic: requestAudio(MusicId(uint16_t(story.mapMusic(mapId)))); break;
     case StoryOp::PrepareScene: {
         if(preparedScene) throw std::runtime_error("Uncommitted original scene");

@@ -33,7 +33,7 @@ public:
     virtual void moveTactic(CharacterId actor, unsigned first, unsigned second) = 0;
     virtual void forgetTactic(CharacterId actor, unsigned row) = 0;
     virtual TacticTransferResult transferTactic(CharacterId actor, unsigned row, CharacterId target) = 0;
-    virtual void playFieldSound(SoundId sound) = 0;
+    virtual void playFieldSound(SoundSignal sound) = 0;
     virtual const std::vector<unsigned>& merchantStock(const std::string& shelfId) const = 0;
     virtual std::optional<unsigned> merchantPrice(unsigned item, bool selling) const = 0;
     virtual unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const = 0;

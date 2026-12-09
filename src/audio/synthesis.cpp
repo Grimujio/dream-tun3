@@ -320,8 +320,8 @@ struct AudioEngine::Impl {
 AudioEngine::AudioEngine(const ResourceBundle& resources):impl(std::make_unique<Impl>(resources)){}
 AudioEngine::~AudioEngine()=default;
 void AudioEngine::play(MusicId music){impl->select(music);}
-void AudioEngine::play(SoundId sound) {
-    impl->effects.request(sound);
+void AudioEngine::play(PsgCommand command) {
+    impl->effects.request(command);
     impl->flushEffects();
     if(!impl->score && !impl->wave) {
         impl->write(0, 0x2b, 128);

@@ -417,9 +417,10 @@ void BattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigne
             }
         }
 }
-SoundId BattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
-    if(!setup.units.at(slot).ally)return SoundId::EnemyAttack;
-    return definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<SoundId>();
+PsgCommand BattleView::attackSound(const CombatSetup& setup, unsigned slot) const {
+    if(!setup.units.at(slot).ally) return content.soundCommand(SoundSignal::EnemyAttack);
+    return PsgCommand{ uint16_t(
+        definitions.at("party").at(std::to_string(setup.party.at(slot).id)).at("attack_sound").get<unsigned>()) };
 }
 bool BattleView::busy()const{
     if((skillPlayback&&skillPlayback->active())||overlays.hasPopups())return true;
@@ -911,8 +912,19 @@ void BattleView::step(const CombatSetup& setup,uint8_t raster){
             box[1]+=offsetY[slot];
             overlays.stepPopup(slot,effect.active,box,palette);
         }
-        if(koPending[slot]&&!overlays.hasPopup(slot)){koPending[slot]=false;hurtTicks[slot]=0;hurtPending[slot]=false;recoil[slot]=0;if(unit.ally)pose(setup,slot,"ko");else {koTicks[slot]=49;soundRequests.push_back(SoundId::EnemyDefeated);}}
-        else if(koTicks[slot])--koTicks[slot];
+        if(koPending[slot] && !overlays.hasPopup(slot)) {
+            koPending[slot] = false;
+            hurtTicks[slot] = 0;
+            hurtPending[slot] = false;
+            recoil[slot] = 0;
+            if(unit.ally)
+                pose(setup, slot, "ko");
+            else {
+                koTicks[slot] = 49;
+                soundRequests.push_back(content.soundCommand(SoundSignal::EnemyDefeated));
+            }
+        } else if(koTicks[slot])
+            --koTicks[slot];
     }
     if(skillPlayback){
         skillPlayback->afterActors();

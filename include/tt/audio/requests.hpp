@@ -1,10 +1,12 @@
 #pragma once
 #include "tt/audio/music_id.hpp"
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <variant>
 
 namespace tt {
-enum class SoundId : uint16_t {
+enum class SoundSignal : uint16_t {
     EnemyAttack,
     FieldRecovery,
     Confirm,
@@ -16,7 +18,18 @@ enum class SoundId : uint16_t {
     BattleCursor,
     Falling
 };
-inline constexpr std::size_t soundIdCount = std::size_t(SoundId::Falling) + 1;
+inline constexpr std::size_t soundSignalCount = std::size_t(SoundSignal::Falling) + 1;
+inline constexpr std::array<const char*, soundSignalCount> soundSignalNames{
+    "enemy_attack",  "field_recovery", "confirm",  "cursor",        "progress",
+    "treasure_open", "enemy_defeated", "rejected", "battle_cursor", "falling"
+};
 
-using PlaybackRequest = std::variant<MusicId,SoundId>;
+// The only runtime sound payload: an index into the compiled PSG command table.
+struct PsgCommand {
+    uint16_t id = 0;
+    friend constexpr bool operator==(PsgCommand left, PsgCommand right) { return left.id == right.id; }
+    friend constexpr bool operator!=(PsgCommand left, PsgCommand right) { return left.id != right.id; }
+};
+
+using PlaybackRequest = std::variant<MusicId, PsgCommand>;
 }

@@ -13,7 +13,7 @@ void WorldSession::dispatchBuildingEvents(const std::vector<BuildingEvent>& buil
     bool refreshTerrain = false;
     for(const auto& ev : buildingEvents) {
         if(ev.kind == BuildingEventKind::PlaySound) {
-            requestAudio(readSoundId(Json(ev.soundId)));
+            requestAudio(content.soundCommand(SoundSignal(uint16_t(ev.soundId))));
         } else if(ev.kind == BuildingEventKind::TerrainChanged) {
             refreshTerrain = true;
         } else if(ev.kind == BuildingEventKind::TransitionFinished) {

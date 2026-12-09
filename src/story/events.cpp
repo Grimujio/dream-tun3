@@ -75,7 +75,7 @@ void WorldSession::pollEvent() {
                             if(!unique.insert(flag).second) throw std::runtime_error("Duplicate counted progress flag");
                             count += unsigned(campaign.mapFlag(flag));
                         }
-                        requestAudio(SoundId(uint16_t(op.sound)));
+                        requestAudio(content.soundCommand(SoundSignal(uint16_t(op.sound))));
                         const auto found = op.countedTargets.find(count);
                         if(found == op.countedTargets.end())
                             throw std::runtime_error("Counted progress branch outside the authored table");

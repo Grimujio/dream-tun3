@@ -73,6 +73,24 @@ Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
     resourceData = resources.data;
     readFontGlyphs(resources);
 }
+PsgCommand Content::soundCommand(SoundSignal signal) const {
+    std::call_once(*soundOnce, [&] {
+        const ResourceBundle resources(*this);
+        const auto& psg = resources.json("psg.json");
+        if(psg.at("schema") != 2 || !psg.at("commands").is_array() || psg.at("commands").empty() ||
+           !psg.at("signals").is_object())
+            throw std::runtime_error("psg.json: invalid signal table");
+        auto commands = std::make_shared<std::array<PsgCommand, soundSignalCount>>();
+        const auto commandLimit = unsigned(psg.at("commands").size() - 1);
+        for(std::size_t i = 0; i < soundSignalCount; ++i)
+            commands->at(i).id =
+                uint16_t(json_checks::bounded(psg.at("signals").at(soundSignalNames[i]), commandLimit));
+        soundCache = commands;
+    });
+    const auto index = std::size_t(signal);
+    if(index >= soundSignalCount) throw std::invalid_argument("Sound signal outside range");
+    return soundCache->at(index);
+}
 
 std::shared_ptr<const StoryCatalog> Content::storyCatalog() const {
     std::call_once(*storyOnce, [&] { storyCache = std::make_shared<const StoryCatalog>(*this); });

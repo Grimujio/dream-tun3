@@ -135,7 +135,7 @@ void testWaveLayer(const tt::fs::path& testOutput) {
     auto plain = rendered(735 * 2);
     audio.stop();
     audio.play(tt::MusicId(200));
-    audio.play(tt::SoundId::Confirm);
+    audio.play(validData.soundCommand(tt::SoundSignal::Confirm));
     auto mixed = rendered(735 * 2);
     check(plain.first != mixed.first, "WAV playback ignored a sound effect");
     audio.play(tt::MusicId(201));
@@ -189,33 +189,40 @@ int main(int argc,char** argv){try{
     std::vector<int16_t> transition(735*2*6),transitionReference(transition.size());
     audio.stop();
     audio.play(tt::MusicId(4));
-    audio.play(tt::SoundId::FieldRecovery);
+    audio.play(data.soundCommand(tt::SoundSignal::FieldRecovery));
     audio.play(tt::MusicId(5));
     audio.render(transition.data(), 735 * 6);
     audio.stop();
     audio.play(tt::MusicId(5));
-    audio.play(tt::SoundId::FieldRecovery);
+    audio.play(data.soundCommand(tt::SoundSignal::FieldRecovery));
     audio.render(transitionReference.data(), 735 * 6);
     check(transition==transitionReference,"Music selection discarded a pending PSG program");
     audio.stop();
     audio.play(tt::MusicId(4));
-    audio.play(tt::SoundId::FieldRecovery);
+    audio.play(data.soundCommand(tt::SoundSignal::FieldRecovery));
     audio.play(tt::MusicId(5));
-    audio.play(tt::SoundId::Confirm);
+    audio.play(data.soundCommand(tt::SoundSignal::Confirm));
     audio.render(transition.data(), 735 * 6);
     audio.stop();
     audio.play(tt::MusicId(5));
-    audio.play(tt::SoundId::Confirm);
+    audio.play(data.soundCommand(tt::SoundSignal::Confirm));
     audio.render(transitionReference.data(), 735 * 6);
     check(transition==transitionReference,"Old PSG priority blocked an effect after music selection");
     {
         tt::PcmPlayer pcmPlayer(resources);
         tt::PsgDriver driver(resources, pcmPlayer);
+        driver.request(tt::PsgCommand{ 167 });
+        check(driver.pcmRequests.size() == 1 && driver.pcmRequests.front().code == 227,
+              "Raw PSG command 167 did not queue its PCM sample");
+    }
+    {
+        tt::PcmPlayer pcmPlayer(resources);
+        tt::PsgDriver driver(resources, pcmPlayer);
         for(auto pair : std::vector<std::pair<unsigned, unsigned>>{ { 2, 67 }, { 3, 74 } }) {
             driver.reset();
-            driver.requestCommand(pair.first);
+            driver.request(tt::PsgCommand{ uint16_t(pair.first) });
             driver.onMusicRequest();
-            driver.requestCommand(pair.second);
+            driver.request(tt::PsgCommand{ uint16_t(pair.second) });
             const unsigned voice = pair.first == 2 ? 1 : 2;
             check(driver.voices[voice].priority == 15 && driver.voices[voice].pending == 1,
                   "Music selection cleared another PSG voice's priority");
@@ -224,7 +231,8 @@ int main(int argc,char** argv){try{
     std::vector<int16_t> ordered(735*2),orderedReference(ordered.size());
     for(unsigned index=0;index<17;++index){unsigned music=index<16?index:19;
         audio.stop();audio.play(tt::MusicId(music));audio.render(orderedReference.data(),735);
-        for(auto effect : { tt::SoundId::EnemyAttack, tt::SoundId::Falling }) {
+        for(auto effect :
+            { data.soundCommand(tt::SoundSignal::EnemyAttack), data.soundCommand(tt::SoundSignal::Falling) }) {
             audio.stop();
             audio.play(effect);
             audio.play(tt::MusicId(music));
@@ -280,10 +288,12 @@ int main(int argc,char** argv){try{
     check(std::count_if(pcm.begin(),pcm.end(),[](int16_t sample){return sample!=0;})>1000,"Opening map music is silent");
     world.drainAudio();request({{"op","music"},{"value",4}});request({{"op","music"},{"value",4}});
     queue=world.drainAudio();check(queue.size()==2,"Repeated music request was lost");
-    request({{"op","sound"},{"value",unsigned(tt::SoundId::Progress)}});
+    request({ { "op", "sound" }, { "value", unsigned(tt::SoundSignal::Progress) } });
     const auto mixed=world.drainAudio();
-    check(world.observe().at("music")==4&&mixed.size()==1&&std::get<tt::SoundId>(mixed.front())==tt::SoundId::Progress,"Sound effect replaced current music");
-    for(unsigned i=0;i<1000;++i)request({{"op","sound"},{"value",unsigned(tt::SoundId::Progress)}});
+    check(world.observe().at("music") == 4 && mixed.size() == 1 &&
+              std::get<tt::PsgCommand>(mixed.front()) == data.soundCommand(tt::SoundSignal::Progress),
+          "Sound effect replaced current music");
+    for(unsigned i = 0; i < 1000; ++i) request({ { "op", "sound" }, { "value", unsigned(tt::SoundSignal::Progress) } });
     check(world.drainAudio().size()==256,"Undrained audio queue not bounded");
     std::set<unsigned> requiredMusic{0x13};
     for(const auto& item:events.at("map_music").items())requiredMusic.insert(item.value().get<unsigned>());

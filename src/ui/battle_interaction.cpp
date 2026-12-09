@@ -5,7 +5,7 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     const auto held=input.held,pressed=input.pressed;
     auto& battle=session.engine;
     std::vector<PlaybackRequest> sounds;
-    auto requestAudio=[&](SoundId sound){sounds.push_back(sound);};
+    auto requestAudio = [&](SoundSignal sound) { sounds.push_back(session.soundCommand(sound)); };
 
     auto& ui=battle.menuPresentation;
     ui.readyMarker.step();
@@ -87,7 +87,7 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
             std::sort(ordered.begin(),ordered.end());
             auto at=std::find(ordered.begin(),ordered.end(),menu.actor)-ordered.begin();
             menu.actor=ordered[(at+(pressed.any(InputAction::North|InputAction::West)?ordered.size()-1:1))%ordered.size()];
-            requestAudio(SoundId::BattleCursor);
+            requestAudio(SoundSignal::BattleCursor);
         }
         else if(confirm||(held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8)){menu.command=battleCommandGrid[battle.menuMemory[menu.actor].command%6];menu.stage=BattleMenuStage::Command;battle.menuConfirmRepeat=0;confirm=false;}
     }
@@ -123,10 +123,43 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
                 }
             }
             confirm=false;
-        }else if(pressed.has(InputAction::Cancel)){menu.stage=BattleMenuStage::Ready;confirm=false;}
-        else if(pressed.any(directionActions)){unsigned index=battleCommandGridIndex(menu.command),old=index;for(unsigned i=0;i<6;++i){if(pressed.has(InputAction::East))index=(index+1)%6;else if(pressed.has(InputAction::West))index=(index+5)%6;else if(pressed.has(InputAction::North))index=index>=2?index-2:4+(old&1);else index=index<4?index+2:old&1;if(enabled(battleCommandGrid[index]))break;}menu.command=battleCommandGrid[index];if(index!=old)requestAudio(SoundId::BattleCursor);}
+        } else if(pressed.has(InputAction::Cancel)) {
+            menu.stage = BattleMenuStage::Ready;
+            confirm = false;
+        } else if(pressed.any(directionActions)) {
+            unsigned index = battleCommandGridIndex(menu.command), old = index;
+            for(unsigned i = 0; i < 6; ++i) {
+                if(pressed.has(InputAction::East))
+                    index = (index + 1) % 6;
+                else if(pressed.has(InputAction::West))
+                    index = (index + 5) % 6;
+                else if(pressed.has(InputAction::North))
+                    index = index >= 2 ? index - 2 : 4 + (old & 1);
+                else
+                    index = index < 4 ? index + 2 : old & 1;
+                if(enabled(battleCommandGrid[index])) break;
+            }
+            menu.command = battleCommandGrid[index];
+            if(index != old) requestAudio(SoundSignal::BattleCursor);
+        }
     }
-    if(menu.stage==BattleMenuStage::List&&initialStage==BattleMenuStage::List){unsigned count=unsigned(menu.listIds.size());unsigned& index=menu.command==BattleCommandKind::Item?menu.itemIndex:menu.skillIndex;if(confirm){if(index<count){menu.stage=BattleMenuStage::Target;battle.targetMenuInitialized=false;}confirm=false;}else if(pressed.has(InputAction::Cancel)){menu.stage=BattleMenuStage::Command;confirm=false;}else {if(menu.list.move(input,count))requestAudio(SoundId::Cursor);index=menu.list.index();}}
+    if(menu.stage == BattleMenuStage::List && initialStage == BattleMenuStage::List) {
+        unsigned count = unsigned(menu.listIds.size());
+        unsigned& index = menu.command == BattleCommandKind::Item ? menu.itemIndex : menu.skillIndex;
+        if(confirm) {
+            if(index < count) {
+                menu.stage = BattleMenuStage::Target;
+                battle.targetMenuInitialized = false;
+            }
+            confirm = false;
+        } else if(pressed.has(InputAction::Cancel)) {
+            menu.stage = BattleMenuStage::Command;
+            confirm = false;
+        } else {
+            if(menu.list.move(input, count)) requestAudio(SoundSignal::Cursor);
+            index = menu.list.index();
+        }
+    }
     const bool choosingSkill=menu.command==BattleCommandKind::Tactic||menu.command==BattleCommandKind::Special;
     const unsigned skill=choosingSkill&&menu.skillIndex<menu.listIds.size()?menu.listIds[menu.skillIndex]:0;
     std::optional<BattleItemChoice> item;
@@ -144,7 +177,19 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
             const auto kind=menu.command==BattleCommandKind::Special?BattleSkillKind::Special:BattleSkillKind::Tactic;
             accepted=battle.command({menu.actor,BattleSkill{kind,skill,menu.target}},deferred);
         }else accepted=battle.command({menu.actor,BattleAttack{menu.target}},deferred);
-        if(accepted){auto& memory=battle.menuMemory[menu.actor];if(rememberTarget)memory.targetSlot=menu.target;if(item){memory.item=uint8_t(item->id);memory.itemEntry=item->entry;}else if(choosingSkill)memory.skill=uint8_t(skill);menu.stage=BattleMenuStage::Ready;battle.menuConfirmRepeat=0;battle.targetMenuInitialized=false;}else requestAudio(SoundId::Rejected);
+        if(accepted) {
+            auto& memory = battle.menuMemory[menu.actor];
+            if(rememberTarget) memory.targetSlot = menu.target;
+            if(item) {
+                memory.item = uint8_t(item->id);
+                memory.itemEntry = item->entry;
+            } else if(choosingSkill)
+                memory.skill = uint8_t(skill);
+            menu.stage = BattleMenuStage::Ready;
+            battle.menuConfirmRepeat = 0;
+            battle.targetMenuInitialized = false;
+        } else
+            requestAudio(SoundSignal::Rejected);
     };
     bool targetEntered=false;
     const auto cancelTarget=[&]{
@@ -165,14 +210,15 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     }
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&!targetEntered&&!ready.empty()){
         if(!battle.canTarget(menu.actor,menu.target,*policy)){
-            if(battle.moveTarget(menu.actor,menu.target,*policy,pressed))requestAudio(SoundId::BattleCursor);
+            if(battle.moveTarget(menu.actor, menu.target, *policy, pressed))
+                requestAudio(SoundSignal::BattleCursor);
             else cancelTarget();
             confirm=false;
         }
         else if(confirm||(menu.command==BattleCommandKind::Attack&&held.any(battleConfirmActions)&&++battle.menuConfirmRepeat>8))confirm=true;
         else if(pressed.has(InputAction::Cancel))cancelTarget();
         else if(pressed.any(policy->side==TargetSide::Ally||menu.command==BattleCommandKind::Attack?directionActions:horizontalActions)){
-            if(battle.moveTarget(menu.actor,menu.target,*policy,pressed))requestAudio(SoundId::BattleCursor);
+            if(battle.moveTarget(menu.actor, menu.target, *policy, pressed)) requestAudio(SoundSignal::BattleCursor);
         }
     }
     if(menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized&&confirm&&!targetEntered&&!ready.empty()){

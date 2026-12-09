@@ -50,7 +50,7 @@ public:
                 if(device){waveOutReset(device);if(!paused)waveOutRestart(device);}
                 synth.play(*music);
             }else{
-                synth.play(std::get<tt::SoundId>(request));
+                synth.play(std::get<tt::PsgCommand>(request));
                 ++effectsSubmitted;
             }
         }

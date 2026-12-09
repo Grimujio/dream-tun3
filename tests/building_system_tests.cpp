@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
     check(system.inTransition(), "open command must start transition");
     bool sawSound = false;
     for(const auto& ev : openEvents) {
-        if(ev.kind == tt::BuildingEventKind::PlaySound && ev.soundId == unsigned(tt::SoundId::Progress))
+        if(ev.kind == tt::BuildingEventKind::PlaySound && ev.soundId == unsigned(tt::SoundSignal::Progress))
             sawSound = true;
     }
     check(sawSound, "opening gate must emit its declared progress sound");

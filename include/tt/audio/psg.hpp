@@ -17,17 +17,16 @@ public:
     PsgDriver(const ResourceBundle& resources,const PcmPlayer& pcm);
     void reset();
     void onMusicRequest();
-    void request(SoundId sound);
-    void requestCommand(unsigned command);
+    void request(PsgCommand command);
     void step();
 private:
+    void execute(unsigned command);
     struct ToneCommand {unsigned voice,priority,program;};
     using Command = std::variant<ToneCommand,PcmCommand>;
     enum class Opcode {End,Rest,Volume,Sound,Write};
     struct Instruction {Opcode opcode;unsigned first=0,second=0;};
     std::vector<Command> commands;
     std::vector<std::vector<Instruction>> programs;
-    std::array<unsigned, soundIdCount> signals{};
 };
 // Sega VDP PSG: 3 ten-bit tone counters, 16-bit noise LFSR and 2dB attenuators.
 class PsgSynth {

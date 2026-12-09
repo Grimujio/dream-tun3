@@ -540,12 +540,12 @@ tt::Json storyFixture(const tt::ResourceBundle& resources){
         { "component.count",
           { { "op", "branch_flag_count" },
             { "flags", { first, second } },
-            { "sound", unsigned(SoundId::BattleCursor) },
+            { "sound", unsigned(SoundSignal::BattleCursor) },
             { "targets", { { "0", "component.yes" }, { "1", "component.no" }, { "2", "component.many" } } } } },
         { "component.dupcount",
           { { "op", "branch_flag_count" },
             { "flags", { first, first } },
-            { "sound", unsigned(SoundId::BattleCursor) },
+            { "sound", unsigned(SoundSignal::BattleCursor) },
             { "targets", { { "0", "component.yes" } } } } },
         { "component.loop", { { "op", "jump" }, { "next", "component.loop" } } },
         { "component.yes",
@@ -642,7 +642,7 @@ int main(int argc,char** argv){try{
     Access::program(*world, "component.count");
     for(unsigned i = 0; i < 4 && Access::running(*world); ++i) world->step();
     check(Access::variables(*world).at(progressCounter) == 3, "Named progress count did not include both flags");
-    check(world->observe().at("last_audio") == Json(PlaybackRequest(SoundId::BattleCursor)),
+    check(world->observe().at("last_audio") == Json(PlaybackRequest(world->soundCommand(SoundSignal::BattleCursor))),
           "Named progress count did not play the declared sound");
     Access::action(*world,{{"op","clear_progress"},{"flag",first}});Access::action(*world,{{"op","toggle_progress"},{"flag",second}});
     Access::action(*world, { { "op", "set_variable" }, { "key", progressCounter }, { "value", 0 } });
@@ -798,8 +798,10 @@ int main(int argc,char** argv){try{
           "Selected walking follower did not preserve its offset");
     world->drainAudio();const auto music=resources.json("assets/audio/manifest.json").at("tracks").at(0).at("command");
     Access::action(*world, { { "op", "music" }, { "value", music } });
-    Access::action(*world, { { "op", "sound" }, { "value", unsigned(SoundId::BattleCursor) } });
-    check(world->drainAudio()==std::vector<tt::PlaybackRequest>{tt::MusicId(music.get<uint16_t>()),tt::SoundId::BattleCursor},"Music/sound actions did not publish ordered domain requests");
+    Access::action(*world, { { "op", "sound" }, { "value", unsigned(SoundSignal::BattleCursor) } });
+    check(world->drainAudio() == std::vector<tt::PlaybackRequest>{ tt::MusicId(music.get<uint16_t>()),
+                                                                   world->soundCommand(SoundSignal::BattleCursor) },
+          "Music/sound actions did not publish ordered domain requests");
     world=tt::test::stableNewGameSession(content);
     Access::action(*world, { { "op", "assemble_formation" },
                              { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } },

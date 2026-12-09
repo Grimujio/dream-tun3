@@ -33,6 +33,36 @@
 
 ## 热修
 
+### - [x] `FIX-07` 修复战斗音效原始 PSG 命令被误当语义 `SoundId` 导致的崩溃
+- **完成摘要**：单轨化完成：`SoundSignal` 只作为 UI/剧情入口语义，`Content::soundCommand()` 懒加载 `psg.json` 的 `signals` 表并解析为 `PsgCommand`；`PlaybackRequest` 只保留 `variant<MusicId, PsgCommand>`；`PsgDriver`/`AudioEngine` 只接受 `PsgCommand`，删除 `signals` 成员、`requestCommand` 公共入口与语义播放重载。角色普攻 167/79 与战斗特效 67–167 全部按原始 PSG 命令播放，黄忠战不再抛 `Unknown sound ID 167`。新增回归：`audio` 断言命令 167 队列 PCM 227，`battle_interaction` 断言队伍普攻解析为 `PsgCommand{167}`；全量 CTest 26/26 通过（186.26 秒），`windows_smoke` 真实音频泵送通过；`resource_bundle` 通过（Content 的 signals 改为按需加载，不破坏最小内容夹具）。
+- **验证**：MinGW 全量构建通过；`resource_build.py validate` 校验 1083 项资源；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD` 通过；候选包 `tunshi_game.exe` 已更新（SHA-256 `8e4014cc39a388cacf5cf9a37d03c9ffed2c09657da3f6e4f8cd4c7486661b6d`），`slot1.json` 保留。
+- **问题**：角色 `battle.json` 的 `clips.attack_sound`（167/79）与 `battle_art.json` 的 `sound`/`impact_sound`/`start_sound` 都是 `psg.json` 命令索引（0–176）；`BattleView::attackSound()` 与 `BattleEffectInstance` 直接 `get<SoundId>()`，而 `SoundId` 只有 0–9 十个语义项，`PsgDriver::request()` 对 167 抛出 `Unknown sound ID 167`。黄忠战中任意同伴普攻即触发。
+- **方案**：新增 `PsgCommand` 原始命令类型并加入 `PlaybackRequest`；`AudioEngine::play(PsgCommand)` 走 `PsgDriver::requestCommand`；战斗攻击音与特效音统一改用 `PsgCommand`，语义 UI 音保持 `SoundId`；补驱动层回归测试。
+- **改动白名单**：`include/tt/audio/requests.hpp`、`include/tt/audio/audio.hpp`、`src/audio/synthesis.cpp`、`include/tt/content/audio_requests.hpp`、`src/platform/win32_audio.hpp`、`include/tt/render/battle_view.hpp`、`src/render/battle_view.cpp`、`src/render/battle_effect_instance.cpp`、`tests/audio_tests.cpp`、`AGENTS.md`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收**：MinGW 全量构建通过；`audio`/`battle` 定向测试通过；黄忠存档探针进入战斗并完成一次普攻不再抛错；候选包 exe 同步更新。
+
+### - [ ] `FIX-08` 修复 `map_progress` 开门规则误变堵路与区域 3 室内越界崩溃（发版阻断）
+- **问题**：
+  1. `MD-05`（`e979c12`）将 `editable_assets/story/map_progress.json` 中原本的 `attribute: 0`（正常可通行）与 `attribute: 80`（`Conditional`，普通行走阻挡）全部合并成 `"trigger": null`，且 `tools/story_schema.py` 的 `progress_attribute(None)` 一律编译为 `80`，导致 22 条开门/撤路障规则全部变成堵路（涉及 `10244` 四机关迷宫、`5632`/`5633`/`5635` 开关门、`3584`、大地图 `0` `(28,49)`），`5633` 开关门切换失效。
+  2. 区域 3 室内图 `769`–`775`（`attributes.size()` 仅 `100..240`）残留主图 `768` 的 14 条越界裸 `"cell": 391 / 392`，玩家设置 `进度·区域03事件099·步骤063` 后进入任意一间室内即触发 `Map progress cell out of range` 必现崩溃。
+- **方案**：
+  1. `editable_assets/story/map_progress.json`：
+     - 所有 `"trigger": null` 规则补回显式 `"passage": "open"` 或 `"passage": "conditional"`（严格对照 `e979c12^` 还原 22 条 `"open"` 与 12 条 `"conditional"`）；
+     - 删除 `769`–`775` 的 14 条越界裸 `"cell"` 规则（保留 `768` 主图合法坐标 `(7,24)` / `(8,24)`）。
+  2. `tools/story_schema.py` 与 `tools/map_progress.py`：
+     - `trigger` 为 `null` 时强制要求 `"passage"`（仅允许 `"open"` / `"conditional"`），分别编译为 `0` / `80`；有 `trigger` 时禁止冗余 `"passage"`；
+     - 彻底移除裸 `"cell"` 兼容分支，强制所有规则使用 `location` 或 `x`/`y` 并校验落在地图宽高内。
+  3. 补充回归测试：覆盖编译器校验（`open`/`conditional`/缺字段/裸 `cell`/越界），以及运行期 `10244` 四机关开门、`5633` 开关门切换、触发 `区域03事件099·步骤063` 后进入 `769`–`775` 不崩溃。
+  4. 重编资源并同步更新 `build/release-check/candidate/content/`。
+- **改动白名单**：`editable_assets/story/map_progress.json`、`tools/story_schema.py`、`tools/map_progress.py`、`tests/*`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `python tools/check_md_remnants.py`
+  - `python tools/check_rule_dependencies.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
 ### - [x] `FIX-06` 修复剧本同伴导致的 `walk_leader` 重复目标
 - **完成摘要**：`WorldSession::walkingParty()` 恢复单一语义——只有场景中存在剧本领队角色时，剧本领队及其 `followsParty` 同伴才代替队伍行走；否则只返回真实队伍实例，剧本同伴保持原位，不再被混入真实队伍列表。新增 `stagedFollowerDoesNotJoinPartyWalk` 事件域回归测试，覆盖“仅有剧本同伴、没有剧本领队”的走路路径，并验证剧本同伴不随队伍移动。真实 `区域21事件006` 探针已从步骤007走到步骤013对话节点，原 `Movement has more targets than scene instances` 不再出现。
 - **验证**：MinGW 全量构建通过；定向 `event_domain`、`mainline_opening_route`、`scene_motion` 通过；全量 CTest 26/26 通过（171.41 秒）；`check_rule_dependencies.py` 通过；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD~1` 通过。
@@ -277,6 +307,29 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+
+---
+
+## Batch 3：隐藏 ROM 残留清零与资源/运行时结构治理（发版后）
+
+### - [ ] `CLN-01` 重构 `map_progress` / `map_triggers` / `flags` 读写分离契约
+- **目标**：彻底消除 `map_progress.json` 对人不可读、对机器低效的平行双份结构。
+- **方案**：
+  - 源资产侧：独立 `flags.json` 注册表；地图进度规则支持 `cells`/`rect` 批量区域与可读地图标识，不再强制填充 229 个空地图占位数组；
+  - 编译与运行时侧：合并 `map_progress.json` 与 `map_triggers.json["progress"]`（删除死字段 `trigger` 与按数组下标回填），编译期将 flag 名映射为紧凑整数 `flagId`，地形通行直接用强类型 `Passage` 枚举替代运行时 `0/80/81` 字节码；修复 `WorldMapCatalog` 与 `StoryCatalog` 重复解析 `map_progress.json` / `npc_scenes.json`。
+
+### - [ ] `CLN-02` 清除编译层回编 ROM 魔数与门禁盲区
+- **目标**：拔除 `tools/` 与源资产中绕过当前门禁的 ROM 魔数与隐患。
+- **方案**：
+  - 清理 `editable_assets/buildings/instances.json` 中的 41 处裸整数 `graphic` 与 37 处 `facing: 255`，停止在 `npc_conversations.py` 编译期重新写入 `facing: 255`；
+  - 清理对话 `end_event: 255 / 78` 与 224 处死字段 `header_byte`；修复 `ActorFacing::Keep` 编码风险、遭遇 #76 负坐标、`overworld_locations.py shift` 校验错误；
+  - 消除场景构建的 6-`.bin` VDP 往返与运行期 `content/` 中的构建元数据（`character_packages.json` 的 `source_dependencies`、`build-manifest.json`），并同步收紧 `tools/check_md_remnants.py` 门禁。
+
+### - [ ] `CLN-03` 补齐大世界/UI 热路径去 JSON 与消除缓存误拷贝
+- **目标**：清零 `REF-05` 之外剩余的运行期热路径 `Json` 解释与 `const auto` 深拷贝。
+- **方案**：
+  - 预解码 `wave`（`field_sine_quarter`）、`decorations`、`field`、`shop_model`（`economy` 标签）、`narration`、`credits`、`character_resources` 摆脱运行期 `Json`；
+  - 修复 15+ 处对 `ResourceBundle::json()` / `bytes()` 的按值 `const auto` 深拷贝，删除 `src/scene/ensemble.cpp` 死代码，消除 `items.json`/`skills.json`/`enemies.json` 多重重复遍历。
 
 ---
 

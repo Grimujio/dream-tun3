@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../third_party/json.hpp"
+#include "tt/audio/requests.hpp"
 #include <array>
 #include <cstdint>
 #include <deque>
@@ -45,6 +46,7 @@ struct Content {
     std::shared_ptr<const CombatCatalog> combatCatalog() const;
     std::shared_ptr<const CombatCatalog> combatCatalog(unsigned playthrough) const;
     std::shared_ptr<const BuildingCatalog> buildingCatalog() const;
+    PsgCommand soundCommand(SoundSignal signal) const;
 
 private:
     friend class ResourceBundle;
@@ -68,5 +70,7 @@ private:
     mutable std::array<std::shared_ptr<const CombatCatalog>, 4> playthroughCaches{};
     mutable std::unique_ptr<std::once_flag> buildingOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const BuildingCatalog> buildingCache;
+    mutable std::unique_ptr<std::once_flag> soundOnce = std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const std::array<PsgCommand, soundSignalCount>> soundCache;
 };
 }

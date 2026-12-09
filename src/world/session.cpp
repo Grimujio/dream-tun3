@@ -311,7 +311,7 @@ void WorldSession::stepFieldPresentation(InputActions held) {
     context.terrain = &terrain;
     field.step(context);
     effects.stepWave(camera.verticalScroll());
-    if(effects.stepFalling()) requestAudio(SoundId::Falling);
+    if(effects.stepFalling()) requestAudio(content.soundCommand(SoundSignal::Falling));
     effects.stepSequence();
 }
 
@@ -358,7 +358,7 @@ void WorldSession::step(InputActions held) {
             if(pressed.any(InputAction::WorldMap | confirmCancelActions)) {
                 worldMapPixels.clear();
                 flow = Flow::Field;
-                requestAudio(SoundId::Confirm);
+                requestAudio(content.soundCommand(SoundSignal::Confirm));
             }
             return;
         }

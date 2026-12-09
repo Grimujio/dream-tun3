@@ -54,7 +54,7 @@ void WorldSession::chooseBattleDisplayMode(unsigned mode){
     battleDisplay=mode;
 }
 
-void WorldSession::playFieldSound(SoundId sound){requestAudio(sound);}
+void WorldSession::playFieldSound(SoundSignal sound) { requestAudio(content.soundCommand(sound)); }
 
 unsigned WorldSession::characterSprite(CharacterId id) const {
     return id?rules.characterCatalog().at(id).worldActorId:0;

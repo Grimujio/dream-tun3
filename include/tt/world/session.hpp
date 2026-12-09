@@ -95,7 +95,7 @@ public:
     std::optional<RecordRequest> takeRecordRequest() { return interactions.takeRecordRequest(); }
     void recordFeedback(bool success, std::string notice) {
         interactions.recordFeedback(std::move(notice));
-        requestAudio(success ? SoundId::Confirm : SoundId::Rejected);
+        requestAudio(content.soundCommand(success ? SoundSignal::Confirm : SoundSignal::Rejected));
     }
     bool battling() const { return flow == Flow::Battle; }
     bool viewingWorldMap() const { return flow == Flow::WorldMap; }
@@ -136,7 +136,8 @@ public:
     void chooseBattleDisplayMode(unsigned mode);
     void setBattleDifficulty(BattleDifficulty mode) { combat.setDifficulty(mode); }
     BattleDifficulty battleDifficulty() const { return combat.difficulty(); }
-    void playFieldSound(SoundId sound);
+    void playFieldSound(SoundSignal sound);
+    PsgCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
     const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
     std::optional<unsigned> merchantPrice(unsigned item, bool selling) const;
     unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const;

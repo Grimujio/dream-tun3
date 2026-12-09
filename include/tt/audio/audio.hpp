@@ -13,7 +13,7 @@ public:
     AudioEngine& operator=(const AudioEngine&)=delete;
     void play(MusicId music);
     void stop();
-    void play(SoundId sound);
+    void play(PsgCommand command);
     void render(int16_t* stereo,unsigned frames);
     std::optional<MusicId> currentMusic() const;
     uint64_t pcmWrites() const;

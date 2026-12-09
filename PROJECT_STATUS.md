@@ -1,7 +1,7 @@
 # 当前状态
 
-- **状态**：`[DONE]` `SAVE-05` “打黄忠”存档已交付：`build/release-check/candidate/slot1.json`（SHA-256 `897af80d4e21ccbaf8599d436ed38a74e707822d616152be3322662a72fc31fd`，27145 字节）。
-- **存档内容**：envelope v2 / `tunshi-world-v8`，队伍 1/2/3/4/5/7/8/9 共 8 人（排除黄忠 6），全员 99 级，每人 30 个战术槽填满攻击战术；地图 5378/5380，领队 `(26,1)`/`(832,32)` 朝北，向上一步触发 `区域21事件006`；事件战斗为 `battles_028 → kind 37 → encounter 37 → enemy 80`（boss 黄忠）。
-- **实际验收**：生成器回读存档并驱动向上触发，事件推进至步骤 016 并进入黄忠战斗流程；独立回读核对队伍、战术槽、地图与坐标全部通过。未执行范围：未做整包 CTest 与人工实机走查。
-- **本轮改动**：一次性生成器 `build/tmp/make_huangzhong_save.cpp/.exe` 已删除，仅保留存档成品；候选目录既有附加文件未改动。
+- **状态**：`[DONE]` `FIX-07` 已完成单轨音频重构，修复 `Unknown sound ID 167`：`SoundSignal` 只做入口语义，`Content::soundCommand()` 懒加载 `psg.json` 的 `signals` 表并解析为 `PsgCommand`；`PlaybackRequest` 只保留 `variant<MusicId, PsgCommand>`；`PsgDriver`/`AudioEngine` 只接受 `PsgCommand`，删除 `signals` 成员、`requestCommand` 公共入口与语义播放重载。
+- **实际验收**：MinGW 全量构建通过；全量 CTest 26/26 通过（186.26 秒），含 `audio`、`battle_interaction`、`windows_smoke`、`resource_bundle`、`event_domain`；`audio` 断言命令 167 队列 PCM 227，`battle_interaction` 断言队伍普攻解析为 `PsgCommand{167}`；`resource_build.py validate` 校验 1083 项资源；`check_md_remnants.py` 全部指标为 0；`check_format.py --base HEAD` 通过。
+- **候选包**：`build/release-check/candidate/tunshi_game.exe` 已更新（SHA-256 `8e4014cc39a388cacf5cf9a37d03c9ffed2c09657da3f6e4f8cd4c7486661b6d`），`游戏设置.exe` 同步更新；`slot1.json` 保留未改动（27145 字节）。
+- **说明**：`SoundSignal` 是 UI/剧情入口的语义名字，不是并行播放类型；运行时只有 `PsgCommand` 一条通路。
 - **阻断项**：无。

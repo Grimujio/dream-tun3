@@ -252,8 +252,8 @@ int main(int argc,char** argv){try{
     // effect can use a new PSG program with this shorter sample catalog.
     auto psg = compiled.json("psg.json");
     auto descriptors = compiled.json("pcm.json");
-    const auto sound = tt::SoundId::Progress;
     const auto command = unsigned(psg.at("signals").at("progress").get<unsigned>());
+    const auto sound = tt::PsgCommand{ uint16_t(command) };
     const auto program=psg.at("programs").size();
     const unsigned removedSample=descriptors.at("samples").back().at("id");
     descriptors["samples"].erase(descriptors.at("samples").size()-1);
@@ -291,7 +291,7 @@ int main(int argc,char** argv){try{
     replaceAudio("pcm.json", compiled.bytes("pcm.json"));
     manifest(audioRoot,audioFiles);
     tt::AudioEngine restored{tt::ResourceBundle(audioRoot)};
-    rejects([&] { restored.play(tt::SoundId(99)); });
+    rejects([&] { restored.play(tt::PsgCommand{ 65535 }); });
     auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
     rejects([&]{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
     const auto clip = compiled.json("pcm.json").at("samples").at(0).at("file").get<std::string>();
