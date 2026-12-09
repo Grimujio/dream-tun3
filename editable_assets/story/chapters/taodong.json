@@ -1184,13 +1184,8 @@
         {
           "name": "步骤002",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤003",
@@ -1213,13 +1208,8 @@
         {
           "name": "步骤007",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤008",
@@ -1464,13 +1454,8 @@
         {
           "name": "步骤008",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤009",

@@ -165,10 +165,10 @@ class SharedOperationBoundaries(unittest.TestCase):
                 bad.append(row)
         for phase in (None, True, -1, 31):
             bad.append({'op': 'scene_sequence', 'enabled': True, 'phase': phase})
-        for banks in ([], [0, 0], [4], [True]):
-            bad.append({'op': 'fade_settings', 'banks': banks, 'interval': 1})
+        for scope in ('', 'unknown', 0, None):
+            bad.append({'op': 'fade_settings', 'scope': scope, 'interval': 1})
         for interval in (0, 3, 257, True):
-            bad.append({'op': 'fade_settings', 'banks': [0], 'interval': interval})
+            bad.append({'op': 'fade_settings', 'scope': 'all', 'interval': interval})
         for kind in (None, True, 0, 'invalid'):
             bad.append({'op': 'scene_overlay', 'kind': kind})
         for visible in (None, 0, 1, 'yes'):

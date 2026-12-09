@@ -14,6 +14,7 @@ from character_packages import read_source
 from source_fixture_project import prepare_fixture_declarations
 from mainline_graph import compile_graph
 from event_operations import compile_condition,event_edges
+from story_schema import FADE_SCOPES
 from event_rewards import validate_rewards
 from map_progress import compile_map_progress
 
@@ -151,7 +152,7 @@ class MainlineCompilerTests(unittest.TestCase):
                 self.assertEqual(node['op'],op)
                 if op=='field_wave':self.assertEqual(node['mode'],row['mode']);self.assertNotIn('value',node)
                 elif op=='fade_settings':
-                    self.assertEqual(node['mask'],sum(1<<bank for bank in row['banks']))
+                    self.assertEqual(node['mask'],sum(1<<bank for bank in FADE_SCOPES[row['scope']]))
                     self.assertEqual(node['rate'],row['interval']-1)
                 else:
                     self.assertEqual(node['enabled'],row['enabled']);self.assertEqual(node['phase'],row['phase'])

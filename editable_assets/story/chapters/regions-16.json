@@ -811,13 +811,8 @@
         {
           "name": "步骤032",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤033",
@@ -1098,13 +1093,8 @@
         {
           "name": "步骤049",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤050",
@@ -2387,13 +2377,8 @@
         {
           "name": "步骤061",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤062",
@@ -2487,13 +2472,8 @@
         {
           "name": "步骤071",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤072",
@@ -2567,13 +2547,8 @@
         {
           "name": "步骤080",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤081",
@@ -3546,13 +3521,8 @@
         {
           "name": "步骤142",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤143",
@@ -3930,13 +3900,8 @@
         {
           "name": "步骤002",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤003",
@@ -3959,13 +3924,8 @@
         {
           "name": "步骤007",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤008",
@@ -4505,13 +4465,8 @@
         {
           "name": "步骤016",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤017",
@@ -4635,13 +4590,8 @@
         {
           "name": "步骤023",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤024",
@@ -5523,13 +5473,8 @@
         {
           "name": "步骤002",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤003",
@@ -5552,13 +5497,8 @@
         {
           "name": "步骤007",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤008",

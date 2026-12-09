@@ -1,6 +1,6 @@
 """Shared finite operations for mainline and independently declared events."""
 import copy
-from story_schema import fields,name,number,placement,facing_pose
+from story_schema import fields,name,number,placement,facing_pose,fade_scope
 from scene_actions import actor_references,actor_placement,target_reference,actor_pose
 from event_rewards import reward_argument
 from event_party import compile_members
@@ -140,10 +140,9 @@ class EventOperations:
             if type(row['enabled']) is not bool:raise ValueError('Invalid effect switch: '+key)
             node['enabled']=row['enabled']
         elif op=='fade_settings':
-            required|={'banks','interval'};banks=row['banks'];interval=row['interval']
-            if not isinstance(banks,list) or not 1<=len(banks)<=4:raise ValueError('Fade banks must select one to four palette banks: '+key)
-            selected=[number(bank,3) for bank in banks]
-            if len(set(selected))!=len(selected):raise ValueError('Duplicate fade palette bank: '+key)
+            required|={'scope','interval'};interval=row['interval']
+            try:selected=fade_scope(row['scope'])
+            except ValueError as error:raise ValueError(f'{key}: {error}') from error
             if type(interval) is not int or interval not in (1,2,4,8,16,32,64,128,256):raise ValueError('Fade interval must be a power of two through 256: '+key)
             node.update(mask=sum(1<<bank for bank in selected),rate=interval-1)
         elif op=='walk_leader':

@@ -494,13 +494,8 @@
         {
           "name": "步骤023",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤024",
@@ -839,13 +834,8 @@
         {
           "name": "步骤044",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤045",
@@ -1719,10 +1709,8 @@
         {
           "name": "步骤029",
           "op": "fade_settings",
-          "banks": [
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "shifted_sprite_palette"
         },
         {
           "name": "步骤030",
@@ -1750,13 +1738,8 @@
         {
           "name": "步骤035",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤036",
@@ -1836,13 +1819,8 @@
         {
           "name": "步骤048",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤049",
@@ -3591,13 +3569,8 @@
         {
           "name": "步骤017",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 8
+          "interval": 8,
+          "scope": "all"
         },
         {
           "name": "步骤018",
@@ -3834,13 +3807,8 @@
         {
           "name": "步骤028",
           "op": "fade_settings",
-          "banks": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "interval": 2
+          "interval": 2,
+          "scope": "all"
         },
         {
           "name": "步骤029",
