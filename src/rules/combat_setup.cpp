@@ -78,7 +78,7 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
     }else kind=std::get<FormationBattle>(selection).kind;
     if(kind>=catalog->battleMusic.size())throw std::runtime_error("Battle kind out of range");
     result.kind=uint16_t(kind);result.music=catalog->battleMusic.at(kind);
-    result.allowDefeat=catalog->defeatAllowed.at(kind)!=0;
+    result.allowDefeat = catalog->defeatAllowed.at(kind) != 0;
     const unsigned choices=catalog->formationChoices.at(kind);
     if(choices)result.choice=uint8_t(random.formationChoice(choices));
     const auto& members=catalog->formation(kind,result.choice).members;

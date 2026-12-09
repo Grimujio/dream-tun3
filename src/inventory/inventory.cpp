@@ -33,8 +33,8 @@ Reward decodeReward(const Json& value){
 
 struct InventoryCatalog {
     struct Treasure {
-        unsigned cell,index;
-        std::optional<std::pair<int,int>> position;
+        unsigned cell, index;
+        std::optional<std::pair<int, int>> position;
         std::optional<unsigned> legacyFlag;
         Reward reward;
     };
@@ -44,16 +44,16 @@ struct InventoryCatalog {
     std::map<unsigned,FieldTacticEffect> fieldTactics;
     std::set<unsigned> learnableTactics;
     std::map<unsigned,std::vector<Treasure>> treasures;
-    std::map<unsigned,unsigned> legacyTreasureIndices;
-    unsigned collectionGroups=0;
+    std::map<unsigned, unsigned> legacyTreasureIndices;
+    unsigned collectionGroups = 0;
 };
 
 std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
     std::call_once(*inventoryOnce,[&]{inventoryCache=std::make_shared<const InventoryCatalog>(*this);});
     return inventoryCache;
 }
-Inventory::Inventory(const Content& content):catalog(content.inventoryCatalog()){
-    collected.assign(catalog->collectionGroups,0);
+Inventory::Inventory(const Content& content) : catalog(content.inventoryCatalog()) {
+    collected.assign(catalog->collectionGroups, 0);
 }
 const std::map<unsigned,ItemDefinition>& Inventory::items() const {return catalog->items;}
 const ItemDefinition* Inventory::itemDefinition(unsigned item) const {
@@ -128,27 +128,27 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
         }
     }
     const auto& definitions = resources.json("inventory.json");
-    if(definitions.at("schema")!=6)throw std::runtime_error("Invalid inventory resource schema");
-    unsigned treasureIndex=0;
+    if(definitions.at("schema") != 6) throw std::runtime_error("Invalid inventory resource schema");
+    unsigned treasureIndex = 0;
     for(const auto& object:definitions.at("treasures").at("objects")){
         // A chest without a world position is collected through a story event.
         InventoryCatalog::Treasure treasure;
-        treasure.cell=unsigned(json_checks::bounded(object.at("cell"),65535));
-        treasure.index=treasureIndex++;
-        if(object.contains("x")||object.contains("y")){
-            if(!object.contains("x")||!object.contains("y"))
+        treasure.cell = unsigned(json_checks::bounded(object.at("cell"), 65535));
+        treasure.index = treasureIndex++;
+        if(object.contains("x") || object.contains("y")) {
+            if(!object.contains("x") || !object.contains("y"))
                 throw std::runtime_error("Treasure position needs both coordinates");
-            treasure.position=std::pair<int,int>{object.at("x").get<int>(),object.at("y").get<int>()};
+            treasure.position = std::pair<int, int>{ object.at("x").get<int>(), object.at("y").get<int>() };
         }
-        if(object.contains("legacy_flag")){
-            treasure.legacyFlag=unsigned(json_checks::bounded(object.at("legacy_flag"),65535));
-            if(!legacyTreasureIndices.emplace(*treasure.legacyFlag,treasure.index).second)
+        if(object.contains("legacy_flag")) {
+            treasure.legacyFlag = unsigned(json_checks::bounded(object.at("legacy_flag"), 65535));
+            if(!legacyTreasureIndices.emplace(*treasure.legacyFlag, treasure.index).second)
                 throw std::runtime_error("Duplicate treasure legacy flag");
         }
-        treasure.reward=decodeReward(object.at("reward"));
+        treasure.reward = decodeReward(object.at("reward"));
         treasures[object.at("map").get<unsigned>()].push_back(std::move(treasure));
     }
-    collectionGroups=(treasureIndex+31)/32;
+    collectionGroups = (treasureIndex + 31) / 32;
 }
 unsigned Inventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
 std::vector<InventoryEntryView> Inventory::entries() const {
@@ -317,8 +317,12 @@ const FieldTacticEffect* Inventory::fieldTactic(unsigned skill) const {
     return found==catalog->fieldTactics.end()?nullptr:&found->second;
 }
 void Inventory::reset(){
-    bag.fill({});keys.fill(0);collected.assign(catalog->collectionGroups,0);
-    reservations.clear();nextReservation=1;++bagGeneration;
+    bag.fill({});
+    keys.fill(0);
+    collected.assign(catalog->collectionGroups, 0);
+    reservations.clear();
+    nextReservation = 1;
+    ++bagGeneration;
 }
 bool Inventory::addKey(unsigned key){
     if(key<1||key>9)throw std::runtime_error("Key treasure outside source name table");
@@ -332,8 +336,8 @@ std::vector<WorldTreasure> Inventory::worldTreasures(unsigned map) const {
     const auto found=catalog->treasures.find(map);
     if(found==catalog->treasures.end())return result;
     for(const auto& entry:found->second)
-        result.push_back({entry.cell,entry.position,
-            bool(collected[entry.index/32]&(1u<<(entry.index%32))),entry.reward});
+        result.push_back({ entry.cell, entry.position, bool(collected[entry.index / 32] & (1u << (entry.index % 32))),
+                           entry.reward });
     return result;
 }
 std::vector<KeyItemView> Inventory::keyItems() const {
@@ -347,7 +351,7 @@ bool Inventory::collectWorldTreasure(unsigned map,unsigned cell){
     if(found==catalog->treasures.end())return false;
     for(const auto& entry:found->second){
         if(entry.cell!=cell)continue;
-        collected[entry.index/32]|=1u<<(entry.index%32);
+        collected[entry.index / 32] |= 1u << (entry.index % 32);
         return true;
     }
     return false;
@@ -434,22 +438,25 @@ void Inventory::restore(const Json& j){
     json_checks::requiredFields(j, { "bag", "keys", "collected" });
     if(!reservations.empty())throw std::runtime_error("Cannot restore inventory with reserved items");
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
-    constexpr unsigned legacyCollectedWords=43;
-    if(j.at("bag").size()!=254||j.at("keys").size()!=36)throw std::runtime_error("Inventory save shape mismatch");
-    std::array<ItemStack,254> loaded{};std::array<uint8_t,36> loadedKeys{};
-    std::vector<uint32_t> loadedFlags(catalog->collectionGroups,0);
+    constexpr unsigned legacyCollectedWords = 43;
+    if(j.at("bag").size() != 254 || j.at("keys").size() != 36)
+        throw std::runtime_error("Inventory save shape mismatch");
+    std::array<ItemStack, 254> loaded{};
+    std::array<uint8_t, 36> loadedKeys{};
+    std::vector<uint32_t> loadedFlags(catalog->collectionGroups, 0);
     for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),99))};if(loaded[i].id&&!items().count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
     for(unsigned i=0;i<36;++i)loadedKeys[i]=uint8_t(read(j.at("keys").at(i),255));
-    const auto& savedCollected=j.at("collected");
-    if(savedCollected.size()==catalog->collectionGroups){
-        for(unsigned i=0;i<catalog->collectionGroups;++i)
-            loadedFlags[i]=uint32_t(read(savedCollected.at(i),0xffffffff));
-    }else if(savedCollected.size()==legacyCollectedWords){
-        std::array<uint32_t,legacyCollectedWords> legacy{};
-        for(unsigned i=0;i<legacyCollectedWords;++i)legacy[i]=uint32_t(read(savedCollected.at(i),0xffffffff));
-        for(const auto& [flag,index]:catalog->legacyTreasureIndices)
-            if(legacy[flag/32]&(1u<<(flag%32)))loadedFlags[index/32]|=1u<<(index%32);
-    }else throw std::runtime_error("Inventory save shape mismatch");
+    const auto& savedCollected = j.at("collected");
+    if(savedCollected.size() == catalog->collectionGroups) {
+        for(unsigned i = 0; i < catalog->collectionGroups; ++i)
+            loadedFlags[i] = uint32_t(read(savedCollected.at(i), 0xffffffff));
+    } else if(savedCollected.size() == legacyCollectedWords) {
+        std::array<uint32_t, legacyCollectedWords> legacy{};
+        for(unsigned i = 0; i < legacyCollectedWords; ++i) legacy[i] = uint32_t(read(savedCollected.at(i), 0xffffffff));
+        for(const auto& [flag, index] : catalog->legacyTreasureIndices)
+            if(legacy[flag / 32] & (1u << (flag % 32))) loadedFlags[index / 32] |= 1u << (index % 32);
+    } else
+        throw std::runtime_error("Inventory save shape mismatch");
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;
 }
 }

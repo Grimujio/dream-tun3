@@ -84,7 +84,11 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
         if(targets.size()!=1)throw std::runtime_error("Drain spell requires one target");
         unsigned slot=targets[0];const auto& target=state.units[slot];
         uint64_t amount=operation==SkillOperation::DrainHealth?target.hp:target.mp;
-        if((!target.ally&&amount>catalog->effectHpThreshold)||!escapeRoll(casterLevel(),targetLevel(slot),0,random)){result.misses.push_back(slot);return result;}
+        if((!target.ally && amount > catalog->effectHpThreshold) ||
+           !escapeRoll(casterLevel(), targetLevel(slot), 0, random)) {
+            result.misses.push_back(slot);
+            return result;
+        }
         amount=combat_arithmetic::percent(amount,30);
         if(operation==SkillOperation::DrainHealth&&target.ally&&!caster.ally)amount=equipmentDamage(character(slot),target.hp,amount,true);
         result.changes.push_back({casterSlot,amount,operation==SkillOperation::DrainHealth?CombatChange::HealHp:CombatChange::HealMp});
@@ -94,10 +98,13 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
     if(operation==SkillOperation::Assassinate){
         for(auto slot:targets){const auto& target=state.units[slot];
             if(target.ally&&equipmentImmune(character(slot),operation))continue;
-            if(!target.ally&&target.hp>catalog->effectHpThreshold){result.misses.push_back(slot);continue;}
+            if(!target.ally && target.hp > catalog->effectHpThreshold) {
+                result.misses.push_back(slot);
+                continue;
+            }
             // Against enemies, the authored source behavior selects the
             // chance column by enemy ID band. Target level selects the row.
-            const unsigned attackBand=target.ally?levelBand(casterLevel()):enemy(target.enemyId).effectBand;
+            const unsigned attackBand = target.ally ? levelBand(casterLevel()) : enemy(target.enemyId).effectBand;
             const unsigned roll=random.effectChancePercent();
             if(!effectHits(*catalog,attackBand,levelBand(targetLevel(slot)),7,roll)){result.misses.push_back(slot);continue;}
             result.changes.push_back({slot,target.hp,CombatChange::DamageHp});
@@ -129,7 +136,7 @@ AilmentAttempt CombatRules::tryAilment(CombatSetup& state,unsigned caster,unsign
         const auto& actor=state.units.at(combatant);
         return actor.ally?state.party.at(combatant).level:enemy(actor.enemyId).level;
     };
-    if(!effectHits(*catalog,levelBand(level(caster)),levelBand(level(target)),penalty,rolls.index(100)))
+    if(!effectHits(*catalog, levelBand(level(caster)), levelBand(level(target)), penalty, rolls.index(100)))
         return AilmentAttempt::Missed;
     unsigned baseTurns=3+rolls.index(18);
     if(status==CombatStatus::Sleep||status==CombatStatus::Silence)

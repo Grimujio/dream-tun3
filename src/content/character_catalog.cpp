@@ -49,14 +49,14 @@ CharacterDefinition decode(const Json& raw,const Json& entry){
     character.equipment=initial.at("equipment_ids").get<decltype(character.equipment)>();
     character.tactics=initial.at("tactic_slots").get<decltype(character.tactics)>();
     result.growth=decodeGrowth(raw.at("growth"));
-    if(raw.contains("derived_growth")){
-        const auto& refs=raw.at("derived_growth");
+    if(raw.contains("derived_growth")) {
+        const auto& refs = raw.at("derived_growth");
         CharacterGrowthReferences parsed;
-        parsed.jiangWei=refs.at("jiangwei").get<std::string>();
-        parsed.huangZhong=refs.at("huangzhong").get<std::string>();
-        parsed.liuBei=refs.at("liubei").get<std::string>();
-        parsed.zhaoYun=refs.at("zhaoyun").get<std::string>();
-        result.growthReferences=std::move(parsed);
+        parsed.jiangWei = refs.at("jiangwei").get<std::string>();
+        parsed.huangZhong = refs.at("huangzhong").get<std::string>();
+        parsed.liuBei = refs.at("liubei").get<std::string>();
+        parsed.zhaoYun = refs.at("zhaoyun").get<std::string>();
+        result.growthReferences = std::move(parsed);
     }
     for(const auto& row:raw.at("special_progression"))
         result.specialProgression.push_back({row.at("level_upper_bound"),row.at("skill")});
@@ -77,26 +77,27 @@ CharacterCatalog CharacterCatalog::fromContent(const Content& content){
     const auto resources=content.characterResources();
     const ResourceBundle bundle(content);
     std::vector<CharacterDefinition> definitions;
-    std::map<std::string,unsigned> byDefinition;
+    std::map<std::string, unsigned> byDefinition;
     for(const auto& entry:resources->characters()){
         const auto raw=bundle.json(entry.at("definition_file").get<std::string>());
-        auto definition=decode(raw,entry);
-        byDefinition.emplace(entry.at("definition_file").get<std::string>(),definition.id);
+        auto definition = decode(raw, entry);
+        byDefinition.emplace(entry.at("definition_file").get<std::string>(), definition.id);
         definitions.push_back(std::move(definition));
     }
-    for(auto& definition:definitions){
-        if(!definition.growthReferences)continue;
-        const auto resolve=[&](const std::string& key){
-            const auto found=byDefinition.find(key);
-            if(found==byDefinition.end())throw std::runtime_error("Unknown derived growth character: "+key);
-            const auto target=std::find_if(definitions.begin(),definitions.end(),
-                [&](const CharacterDefinition& value){return value.id==found->second;});
-            if(target==definitions.end())throw std::runtime_error("Invalid derived growth character: "+key);
+    for(auto& definition : definitions) {
+        if(!definition.growthReferences) continue;
+        const auto resolve = [&](const std::string& key) {
+            const auto found = byDefinition.find(key);
+            if(found == byDefinition.end()) throw std::runtime_error("Unknown derived growth character: " + key);
+            const auto target =
+                std::find_if(definitions.begin(), definitions.end(),
+                             [&](const CharacterDefinition& value) { return value.id == found->second; });
+            if(target == definitions.end()) throw std::runtime_error("Invalid derived growth character: " + key);
             return target->growth;
         };
-        const auto& refs=*definition.growthReferences;
-        definition.growth.weiYanV3=std::make_shared<const WeiYanV3GrowthRefs>(
-            WeiYanV3GrowthRefs{resolve(refs.jiangWei),resolve(refs.huangZhong),resolve(refs.liuBei),resolve(refs.zhaoYun)});
+        const auto& refs = *definition.growthReferences;
+        definition.growth.weiYanV3 = std::make_shared<const WeiYanV3GrowthRefs>(WeiYanV3GrowthRefs{
+            resolve(refs.jiangWei), resolve(refs.huangZhong), resolve(refs.liuBei), resolve(refs.zhaoYun) });
     }
     const auto& rawExperience=resources->experience();
     CharacterExperienceCurve experience;

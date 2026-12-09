@@ -464,9 +464,10 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.cursor(out, 140, 18 + *menu.partyFrom * 48, presentation.frame, true);
     if(menu.page == MenuPage::Items && menu.stage == MenuStage::List && menu.armed && *menu.armed >= menu.first &&
        *menu.armed < menu.first + 16 && (presentation.frame & 3) > 1)
-        v.cursor(out, 12 + (*menu.armed & 1) * 112, 82 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame, true);
-    if(menu.page == MenuPage::Tactics && menu.stage == MenuStage::List && menu.armed &&
-       *menu.armed >= menu.first && *menu.armed < menu.first + 12 && (presentation.frame & 3) > 1)
+        v.cursor(out, 12 + (*menu.armed & 1) * 112, 82 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame,
+                 true);
+    if(menu.page == MenuPage::Tactics && menu.stage == MenuStage::List && menu.armed && *menu.armed >= menu.first &&
+       *menu.armed < menu.first + 12 && (presentation.frame & 3) > 1)
         v.cursor(out, 12 + (*menu.armed & 1) * 112, 114 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame,
                  true);
     return out;

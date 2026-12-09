@@ -189,8 +189,7 @@ std::vector<std::array<int, 3>> Decorations::screenCommands(uint16_t frame, bool
         const unsigned base = row.at(2).get<unsigned>();
         if(base < screenOverlay.first || base >= screenOverlay.first + screenOverlay.count)
             throw std::runtime_error("Scenery screen command frame is outside the overlay range");
-        const unsigned identity =
-            screenOverlay.first + (base - screenOverlay.first + phase) % screenOverlay.count;
+        const unsigned identity = screenOverlay.first + (base - screenOverlay.first + phase) % screenOverlay.count;
         result.push_back({ row.at(0).get<int>(), row.at(1).get<int>(), int(identity) });
     }
     return result;

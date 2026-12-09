@@ -95,9 +95,9 @@ struct InventoryEntryReference {
     bool operator==(const InventoryEntryReference& other) const {return slot==other.slot&&generation==other.generation;}
 };
 struct WorldTreasure {
-    unsigned cell=0;
-    std::optional<std::pair<int,int>> position;
-    bool collected=false;
+    unsigned cell = 0;
+    std::optional<std::pair<int, int>> position;
+    bool collected = false;
     Reward reward;
 };
 struct KeyItemView {

@@ -205,7 +205,7 @@ int main(int argc,char** argv){try{
     tt::SceneSequence sequence;sequence.configure(true,28);sequence.step();
     check(sequence.enabled&&sequence.snapshot().at("phase")==28&&!sequence.snapshot().at("pending_first_update").get<bool>(),"Scene sequence advanced before its first sampled frame");
     const auto sequenceState=sequence.snapshot();tt::SceneSequence restoredSequence;restoredSequence.restore(sequenceState);
-    check(restoredSequence.commands(0x4c)==sequence.commands(0x4c),"Scene sequence display did not round trip");
+    check(restoredSequence.commands(0x4c) == sequence.commands(0x4c), "Scene sequence display did not round trip");
     rejects([&]{restoredSequence.configure(true,31);});check(restoredSequence.snapshot()==sequenceState,"Rejected scene sequence configuration mutated state");
     auto invalidSequence=sequenceState;invalidSequence["flags"]=1;
     rejects([&]{restoredSequence.restore(invalidSequence);});check(restoredSequence.snapshot()==sequenceState,"Legacy scene sequence flags were imported");

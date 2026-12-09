@@ -34,7 +34,7 @@ struct MenuState {
     MenuPage page=MenuPage::Root,nextPage=MenuPage::Root;
     MenuStage stage=MenuStage::Overview;
     unsigned row=0,actor=0,field=0,recipient=0,action=0,first=0,rootRow=0,prompt=0;
-    std::optional<unsigned> armed,partyFrom;
+    std::optional<unsigned> armed, partyFrom;
     bool choosingActor=false,recordPreviewsLoaded=false;
     std::array<RecordPreview,3> recordPreviews{};
     std::optional<RecordRequest> recordRequest;

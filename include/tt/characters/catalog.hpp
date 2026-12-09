@@ -9,7 +9,7 @@ struct Content;
 // A battle trait the character owns once it reaches minLevel.
 struct CharacterTrait {uint16_t id=0;uint64_t minLevel=1;};
 struct CharacterGrowthReferences {
-    std::string jiangWei,huangZhong,liuBei,zhaoYun;
+    std::string jiangWei, huangZhong, liuBei, zhaoYun;
 };
 struct CharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
