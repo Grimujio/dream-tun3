@@ -217,7 +217,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-10` 清理 ROM 数值上限、双轨 RNG 与裸槽位索引
+### - [x] `MD-10` 清理 ROM 数值上限、双轨 RNG 与裸槽位索引
 - **目标**：清零规则层与实体层剩余的 ROM 8-bit/16-bit 限制与退化随机算法。
 - **具体执行步骤**：
   1. `include/tt/rules/combat.hpp`：将 `CombatUnit::enemyId` 由 `uint8_t` 扩为 `uint16_t`；将 `CombatSetup::kind` 由 `uint8_t` 扩为 `uint16_t`；将 `CombatChange` 枚举值去掉 ROM 字节码 `0x81..0x84`（改为常规 `0..3`）。
@@ -233,6 +233,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：残留门禁通过，全量 CTest 26/26 通过，格式检查通过，候选包已刷新。
 
 ### - [ ] `MD-11` 拆分 `WorldSession` 上帝对象并解除 `FieldInteraction` 双向耦合
 - **目标**：将 `WorldSession` 瘦身回纯协调者与事务提交入口。
