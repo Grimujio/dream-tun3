@@ -205,7 +205,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|battle_session_domain|economy_integration|win32_presentation|windows_smoke" --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `MD-09` 剧情 VM 与条件系统编译期强类型 IR 化
+### - [x] `MD-09` 剧情 VM 与条件系统编译期强类型 IR 化
 - **目标**：将剧情节点与条件查询在 `Content` 载入期一次性反序列化为强类型 C++ 指令（`std::variant`）与条件树（`ConditionExpr`），运行时 `src/story/` 零 `Json` 访问。
 - **具体执行步骤**：
   1. 新建 `include/tt/content/story_catalog.hpp` 与 `src/content/story_catalog.cpp`，定义 `StoryCatalog`、`StoryInstruction`（`std::variant<WaitOp, BattleOp, MessageOp, ...>`）与 `ConditionExpr`（`std::variant<...>`），在 `Content::storyCatalog()` 中用 `std::call_once` 一次性解码并做完整引用校验。
