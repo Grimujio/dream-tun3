@@ -28,6 +28,17 @@ CHAPTERS = ROOT/'editable_assets/story/chapters'
 STORY = ROOT/'editable_assets/story'
 BUILDINGS = ROOT/'editable_assets/buildings'
 ITEMS = ROOT/'editable_assets/items/items.json'
+MAP_ASSETS = (
+    ROOT/'editable_assets/scenes/overworld_locations.json',
+    ROOT/'editable_assets/story/map_progress.json',
+    ROOT/'editable_assets/story/map_triggers.json',
+    ROOT/'editable_assets/story/npc_scenes.json',
+    ROOT/'editable_assets/buildings/instances.json',
+    ROOT/'editable_assets/encounters/encounters.json',
+    ROOT/'editable_assets/documents/json/field.json',
+    ROOT/'editable_assets/documents/json/inventory.json',
+    ROOT/'editable_assets/documents/json/decorations.json',
+)
 SOURCE_ROOTS = ('include/tt', 'src')
 SOURCE_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx', '.inl', '.ipp'}
 
@@ -52,6 +63,10 @@ BASELINES = {
     'raw_attribute_rules': 0,
     'building_raw_attribute': 0,
     'items_sentinel_999': 0,
+    # editable map references use scenes/maps.json; compiled resources stay numeric.
+    'decimal_map_key': 0,
+    'decimal_map_field': 0,
+    'map_placeholder_name': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
@@ -124,6 +139,8 @@ SCOPED_SOURCE_PATTERNS = {
 SOUND_TABLE = ROOT/'include/tt/audio/requests.hpp'
 SOUND_METRIC = 'rom_sound_hex'
 SOUND_PATTERN = r'=\s*0x[0-9a-f]{2}\b'
+DECIMAL_KEY_PATTERN = re.compile(r'^[0-9]+$')
+MAP_PLACEHOLDER_PATTERN = re.compile(r'地图[0-9]{3}')
 
 # Tooling that still depends on the original ROM image.
 ROM_TOOL_MARKERS = ('\u541e\u98df\u5929\u57303.bin', 'source_rom_sha256', 'original-bin')
@@ -290,9 +307,38 @@ def _collect_tools(findings):
             findings.record(ROM_TOOL_METRIC, _relative(path))
 
 
+def _collect_map_remnant_document(findings, relative, document):
+    """Count authored map identities outside the catalog in one asset document."""
+    for path, node in _walk(document):
+        if not isinstance(node, dict):
+            continue
+        for key, value in node.items():
+            key_path = _format(path + (key,))
+            if path and path[-1] in ('maps', 'map_music') and DECIMAL_KEY_PATTERN.fullmatch(key):
+                findings.record('decimal_map_key', f'{relative}:{key_path} key {key}')
+            if key == 'map' and _is_int(value):
+                findings.record('decimal_map_field', f'{relative}:{key_path} {value}')
+            if key == 'maps' and isinstance(value, list):
+                for index, item in enumerate(value):
+                    if _is_int(item):
+                        findings.record('decimal_map_field', f'{relative}:{key_path}[{index}] {item}')
+            if MAP_PLACEHOLDER_PATTERN.search(key):
+                findings.record('map_placeholder_name', f'{relative}:{key_path} key {key}')
+            if isinstance(value, str) and MAP_PLACEHOLDER_PATTERN.search(value):
+                findings.record('map_placeholder_name', f'{relative}:{key_path} {value}')
+
+
+def _collect_map_remnants(findings):
+    paths = [*sorted(CHAPTERS.glob('*.json')), *MAP_ASSETS]
+    for path in paths:
+        document = json.loads(path.read_text(encoding='utf-8'))
+        _collect_map_remnant_document(findings, _relative(path), document)
+
+
 def collect():
     findings = Findings()
     _collect_story(findings)
+    _collect_map_remnants(findings)
     _collect_sources(findings)
     _collect_tools(findings)
     return findings

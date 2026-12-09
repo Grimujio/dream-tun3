@@ -86,6 +86,24 @@ class MdRemnantsToolTests(unittest.TestCase):
             'src/story/dialogue.cpp', '// The original layout is documented above.'))
         self.assertNotIn('original_error_strings', lowercase)
 
+    def test_decimal_map_references_and_placeholders_break_the_ratchet(self):
+        document = {
+            'maps': {'256': {'region': 1}},
+            'world': {'map_music': {'地图256': 1, '5633': 1}},
+            'events': {'事件': {'steps': [
+                {'op': 'move', 'map': 256},
+                {'op': 'move', 'maps': ['楼桑村/主街', 7]},
+            ]}},
+        }
+        findings = check_md_remnants.Findings()
+        check_md_remnants._collect_map_remnant_document(findings, '注入.json', document)
+        self.assertEqual(findings.count('decimal_map_key'), 2)
+        self.assertEqual(findings.count('decimal_map_field'), 2)
+        self.assertEqual(findings.count('map_placeholder_name'), 1)
+        _, failures, _ = check_md_remnants.evaluate(findings)
+        self.assertEqual({failure['metric'] for failure in failures},
+                         {'decimal_map_key', 'decimal_map_field', 'map_placeholder_name'})
+
     @staticmethod
     def _injected_cast():
         actor = {'actor': '注入角色', 'position': [1, 2, 3], 'facing': 255}
