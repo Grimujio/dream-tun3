@@ -2,6 +2,9 @@
 #include "tt/scene/motion.hpp"
 #include "tt/rules/combat.hpp"
 #include "tt/world/credits.hpp"
+#include "tt/world/map_progress.hpp"
+#include "tt/world/terrain.hpp"
+#include "tt/story/campaign.hpp"
 #include "world_view_fixture.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -125,6 +128,57 @@ int main(int argc,char** argv){try{
         if(guardPixels[index] != gateBackground[index]) ++guardChanges;
     check(guardChanges > 0, "Mansion guard was falsely occluded by the gate foreground");
     check(!beiping.hasForegroundPixel(232, 48), "Mansion guard cell must not carry a foreground mask");
+
+    // FIX-08: compiled progress rules must preserve door passage semantics and
+    // stay inside every scene variant.
+    {
+        const auto catalog = content.worldMapCatalog();
+        const auto loadScene = [&](const std::string& name) {
+            return tt::test::worldScene(tt::Json{ { "scene", name } }, content.root);
+        };
+        const auto walkable = [](const tt::Scene& scene, int x, int y) {
+            tt::MapTerrain terrain(scene.width, scene.height, scene.attributes);
+            const auto* cell = terrain.at(x, y);
+            return cell && cell->walkable(tt::TravelMode::Normal);
+        };
+
+        tt::Campaign mechanisms(*content.storyCatalog());
+        for(const char* flag : { "进度·区域40事件113·步骤003", "进度·区域40事件130·步骤003",
+                                 "进度·区域40事件131·步骤003", "进度·区域40事件132·步骤003" })
+            check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
+        auto mechanismScene = loadScene("2804_2811");
+        tt::MapTriggers mechanismTriggers;
+        tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.attributes, mechanismTriggers);
+        for(int y = 4; y <= 7; ++y)
+            check(walkable(mechanismScene, 4, y), "Four-mechanism progress did not open its cell");
+
+        tt::Campaign switchOne(*content.storyCatalog());
+        check(switchOne.setMapFlag("进度·区域22事件113·步骤001", true), "Missing switch progress flag");
+        auto switchScene = loadScene("1601_1604");
+        tt::MapTriggers switchTriggers;
+        tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.attributes, switchTriggers);
+        check(!walkable(switchScene, 12, 9), "Switch progress failed to close the first door");
+        check(walkable(switchScene, 15, 12), "Switch progress failed to open the second door");
+
+        tt::Campaign switchTwo(*content.storyCatalog());
+        check(switchTwo.setMapFlag("进度·区域22事件132·步骤001", true), "Missing switch progress flag");
+        switchScene = loadScene("1601_1604");
+        switchTriggers.clear();
+        tt::applyMapProgress(*catalog, 5633, switchTwo, switchScene.attributes, switchTriggers);
+        check(!walkable(switchScene, 24, 9), "Switch progress failed to close the third door");
+        check(walkable(switchScene, 27, 12), "Switch progress failed to open the fourth door");
+
+        tt::Campaign indoor(*content.storyCatalog());
+        check(indoor.setMapFlag("进度·区域03事件099·步骤063", true), "Missing indoor progress flag");
+        for(const auto& name :
+            { "0301_0307", "0302_0308", "0303_0309", "0304_030A", "0305_030B", "0306_030C", "0307_030D" }) {
+            const unsigned map = unsigned(std::stoul(std::string(name).substr(0, 4), nullptr, 16));
+            check(catalog->progressRules(uint16_t(map)).empty(), "Indoor map still declares main-map progress cells");
+            auto scene = loadScene(name);
+            tt::MapTriggers triggers;
+            tt::applyMapProgress(*catalog, uint16_t(map), indoor, scene.attributes, triggers);
+        }
+    }
 
     // The staff card keeps a palette place per pixel: the highlight cycle works on the live palette
     // rows 33..47 and must change the card on screen.

@@ -207,7 +207,8 @@
         },
         "x": 28,
         "y": 49,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -550,160 +551,13 @@
         }
       }
     ],
-    "769": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "770": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "771": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "772": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "773": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "774": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
-    "775": [
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 391,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      },
-      {
-        "when": {
-          "flag": "进度·区域03事件099·步骤063"
-        },
-        "cell": 392,
-        "trigger": {
-          "on": "step",
-          "event": "主线/区域03事件018/步骤000"
-        }
-      }
-    ],
+    "769": [],
+    "770": [],
+    "771": [],
+    "772": [],
+    "773": [],
+    "774": [],
+    "775": [],
     "1024": [
       {
         "when": {
@@ -907,7 +761,8 @@
         },
         "x": 42,
         "y": 11,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -915,7 +770,8 @@
         },
         "x": 49,
         "y": 25,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -923,7 +779,8 @@
         },
         "x": 6,
         "y": 25,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -931,7 +788,8 @@
         },
         "x": 12,
         "y": 11,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1120,7 +978,8 @@
         },
         "x": 14,
         "y": 6,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1128,7 +987,8 @@
         },
         "x": 15,
         "y": 6,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1136,7 +996,8 @@
         },
         "x": 14,
         "y": 7,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1144,7 +1005,8 @@
         },
         "x": 15,
         "y": 7,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       }
     ],
     "5633": [
@@ -1154,7 +1016,8 @@
         },
         "x": 3,
         "y": 15,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1162,7 +1025,8 @@
         },
         "x": 4,
         "y": 15,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1170,7 +1034,8 @@
         },
         "x": 3,
         "y": 16,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1178,7 +1043,8 @@
         },
         "x": 4,
         "y": 16,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1186,31 +1052,36 @@
         },
         "x": 7,
         "y": 22,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": true,
         "x": 12,
         "y": 9,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": true,
         "x": 15,
         "y": 12,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       },
       {
         "when": true,
         "x": 24,
         "y": 9,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": true,
         "x": 27,
         "y": 12,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       },
       {
         "when": {
@@ -1218,7 +1089,8 @@
         },
         "x": 12,
         "y": 9,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       },
       {
         "when": {
@@ -1226,7 +1098,8 @@
         },
         "x": 15,
         "y": 12,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1234,7 +1107,8 @@
         },
         "x": 24,
         "y": 9,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       },
       {
         "when": {
@@ -1242,7 +1116,8 @@
         },
         "x": 27,
         "y": 12,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1264,7 +1139,8 @@
         },
         "x": 27,
         "y": 16,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       }
     ],
     "5888": [],
@@ -1326,7 +1202,8 @@
         "when": true,
         "x": 7,
         "y": 3,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "6914": [],
@@ -1395,7 +1272,8 @@
         },
         "x": 35,
         "y": 4,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "7428": [
@@ -1405,7 +1283,8 @@
         },
         "x": 6,
         "y": 26,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "7680": [],
@@ -1622,7 +1501,8 @@
         },
         "x": 6,
         "y": 8,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "10242": [
@@ -1632,7 +1512,8 @@
         },
         "x": 6,
         "y": 3,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "10243": [],
@@ -1643,7 +1524,8 @@
         },
         "x": 4,
         "y": 4,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1651,7 +1533,8 @@
         },
         "x": 4,
         "y": 5,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1659,7 +1542,8 @@
         },
         "x": 4,
         "y": 6,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1667,7 +1551,8 @@
         },
         "x": 4,
         "y": 7,
-        "trigger": null
+        "trigger": null,
+        "passage": "open"
       },
       {
         "when": {
@@ -1699,7 +1584,8 @@
         },
         "x": 6,
         "y": 7,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "10246": [],
@@ -1711,7 +1597,8 @@
         },
         "x": 6,
         "y": 7,
-        "trigger": null
+        "trigger": null,
+        "passage": "conditional"
       }
     ],
     "10249": [],

@@ -40,12 +40,15 @@ def progress_trigger(value):
     return {'on':value['on'],'event':value['event']}
 
 
-def progress_attribute(trigger):
+def progress_attribute(trigger, passage=None):
     """The terrain byte a progress rule writes: a step trigger opens the cell,
-    a bump or interact trigger blocks it and a rule without a trigger keeps it
-    conditionally passable."""
-    if trigger is None:return TERRAIN_PASSAGES['conditional']
-    return TERRAIN_PASSAGES['open'] if trigger['on']=='step' else TERRAIN_PASSAGES['blocked']
+    a bump or interact trigger blocks it, and a rule without a trigger states
+    whether the cell stays open or conditionally passable."""
+    if trigger is not None:
+        return TERRAIN_PASSAGES['open'] if trigger['on']=='step' else TERRAIN_PASSAGES['blocked']
+    if passage not in ('open','conditional'):
+        raise ValueError('Map progress rule without trigger needs passage open or conditional')
+    return TERRAIN_PASSAGES[passage]
 
 def fields(value,required,optional=()):
     if not isinstance(value,dict) or set(value)-set(required)-set(optional) or set(required)-set(value):
