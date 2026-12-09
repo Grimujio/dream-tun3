@@ -167,7 +167,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
             applyMetadata(candidate, actors, nextCamera);
         }
         auto npcs = planNpcLayout(destination, actors);
-        auto nextTerrain = planTerrain(candidate, destination, visual, campaign, true);
+        auto nextTerrain = planTerrain(candidate, destination, visual, campaign);
         auto nextField = field;
         nextField.load(destination);
         const auto palette = WorldView::palette(candidate);

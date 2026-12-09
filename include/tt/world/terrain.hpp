@@ -32,14 +32,12 @@ private:
 
 class MapTerrain {
 public:
-    static constexpr size_t workspaceSize=8192;
     MapTerrain()=default;
     MapTerrain(int width,int height,std::vector<uint8_t> attributes,MapTriggers triggers={});
     bool valid() const {return !cells.empty();}
     const TerrainCell* at(int x,int y) const;
     const MapEventTarget* trigger(int x,int y,MapTriggerKind on) const;
     bool allowsFieldActor(unsigned index,const FieldTerrainPolicy& policy) const;
-    // Preserves the original attribute workspace for progress composition and evidence.
     const std::vector<uint8_t>& sourceAttributes() const {return attributes;}
 private:
     int width=0,height=0;

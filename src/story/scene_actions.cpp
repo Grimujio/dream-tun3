@@ -126,7 +126,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             ins.op == StoryOp::SetProgress || (ins.op == StoryOp::ToggleProgress && !campaign.mapFlag(ins.key));
         auto progress = campaign;
         if(progress.setMapFlag(ins.key, enabled)) {
-            auto candidate = planTerrain(scene, mapId, visualId, progress, true);
+            auto candidate = planTerrain(scene, mapId, visualId, progress);
             terrain = std::move(candidate);
             campaign = std::move(progress);
         }

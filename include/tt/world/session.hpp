@@ -253,8 +253,7 @@ private:
     SceneActors planNpcLayout(unsigned map, const SceneActors& actors) const;
     void updateNpcRoaming();
     void applyProgress();
-    MapTerrain planTerrain(const Scene& destination, unsigned map, unsigned visual, const Campaign& progress,
-                           bool keepWorkspaceTail = false) const;
+    MapTerrain planTerrain(const Scene& destination, unsigned map, unsigned visual, const Campaign& progress) const;
     void requestAudio(PlaybackRequest request);
     void dispatchBuildingEvents(const std::vector<BuildingEvent>& buildingEvents);
     void updateEffects();

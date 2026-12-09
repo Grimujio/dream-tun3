@@ -201,13 +201,11 @@ void WorldSession::startNextCycle() {
     playthroughValue = nextPlaythrough;
     applyProgress();
 }
-void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualId, campaign, terrain.valid()); }
+void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualId, campaign); }
 
-MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual, const Campaign& progress,
-                                     bool keepWorkspaceTail) const {
-    auto target = keepWorkspaceTail && terrain.valid() ? terrain.sourceAttributes()
-                                                       : std::vector<uint8_t>(MapTerrain::workspaceSize, 0);
-    std::copy(destination.attributes.begin(), destination.attributes.end(), target.begin());
+MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual,
+                                     const Campaign& progress) const {
+    auto target = destination.attributes;
     auto triggers = sceneTriggers(*mapTriggerDefinitions, map, visual, destination.attributes.size());
     applyMapProgress(mapProgress, mapTriggerDefinitions->at("progress"), map, progress, target, triggers);
     buildings.applyTerrain(map, visual, destination.width, destination.height, target, triggers);
