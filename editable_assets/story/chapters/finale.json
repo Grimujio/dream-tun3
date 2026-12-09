@@ -32,12 +32,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -45,12 +44,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -58,12 +56,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 96,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -71,12 +68,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -84,12 +80,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 160,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -97,12 +92,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 192,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -110,12 +104,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 224,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -123,12 +116,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -136,24 +128,23 @@
               "reference": {
                 "npc": "NPC49"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                4
+                192
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -174,78 +165,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
+                9
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -262,19 +253,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 5,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 6,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -295,78 +286,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 8,
-                10,
-                0
+                10
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -384,7 +375,7 @@
           "name": "步骤015",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤016",
@@ -400,7 +391,7 @@
           "name": "步骤018",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤019",
@@ -420,78 +411,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                11,
-                0
-              ]
+                11
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                11,
-                0
-              ]
+                11
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                12,
-                0
-              ]
+                12
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 8,
-                12,
-                0
+                12
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -534,12 +525,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                96,
-                4
+                96
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -547,12 +537,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -560,12 +549,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 288,
-                128,
-                8
+                128
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -573,12 +561,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 160,
-                160,
-                12
+                160
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -586,12 +573,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 288,
-                160,
-                8
+                160
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -599,12 +585,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                12
+                192
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -612,12 +597,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 288,
-                192,
-                8
+                192
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -625,12 +609,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 320,
-                192,
-                8
+                192
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -638,24 +621,23 @@
               "reference": {
                 "npc": "NPC09"
               },
-              "position": [
+              "at": [
                 224,
-                320,
-                0
+                320
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 224,
-                192,
-                0
+                192
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -676,7 +658,7 @@
           "name": "步骤031",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤032",
@@ -696,19 +678,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 7,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -725,19 +707,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 7,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -745,7 +727,7 @@
           "name": "步骤037",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤038",
@@ -765,78 +747,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
+                5
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "south"
             }
           ]
         },
@@ -900,12 +882,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -913,12 +894,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -926,12 +906,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 96,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -939,12 +918,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -952,12 +930,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 160,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -965,12 +942,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 192,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -978,12 +954,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 224,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -991,12 +966,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1004,24 +978,23 @@
               "reference": {
                 "npc": "NPC27"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                4
+                192
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -1047,78 +1020,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
+                9
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -1191,78 +1164,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
+                8
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -1342,12 +1315,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1355,12 +1327,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1368,12 +1339,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 96,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1381,12 +1351,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1394,12 +1363,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 160,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1407,12 +1375,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 192,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1420,12 +1387,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 224,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1433,12 +1399,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1446,12 +1411,11 @@
               "reference": {
                 "npc": "NPC43"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                4
+                192
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -1459,24 +1423,23 @@
               "reference": {
                 "npc": "NPC43"
               },
-              "position": [
+              "at": [
                 192,
-                192,
-                4
+                192
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -1497,78 +1460,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
+                9
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -1591,12 +1554,11 @@
               "reference": {
                 "npc": "NPC49"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                4
+                128
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ]
@@ -1636,19 +1598,19 @@
           "paths": [
             {
               "actor": "场景人物1",
-              "position": [
+              "at": [
                 160,
-                160,
-                4
-              ]
+                160
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 192,
-                160,
-                4
-              ]
+                160
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -1669,7 +1631,7 @@
           "name": "步骤019",
           "op": "set_pose",
           "actor": "客人",
-          "pose": 0
+          "facing": "north"
         },
         {
           "name": "步骤020",
@@ -1699,19 +1661,19 @@
           "paths": [
             {
               "actor": "场景人物1",
-              "position": [
+              "at": [
                 160,
-                176,
-                4
-              ]
+                176
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 192,
-                176,
-                4
-              ]
+                176
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -1728,19 +1690,19 @@
           "paths": [
             {
               "actor": "场景人物1",
-              "position": [
+              "at": [
                 160,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 192,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -1810,12 +1772,11 @@
               "reference": {
                 "npc": "NPC49"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                4
+                192
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ]
@@ -1911,12 +1872,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                96,
-                4
+                96
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -1924,12 +1884,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -1937,12 +1896,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 256,
-                128,
-                8
+                128
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -1950,12 +1908,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 256,
-                160,
-                8
+                160
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -1963,12 +1920,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 192,
-                160,
-                12
+                160
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -1976,12 +1932,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 208,
-                192,
-                0
+                192
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1989,12 +1944,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 240,
-                192,
-                0
+                192
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2002,24 +1956,23 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 272,
-                192,
-                0
+                192
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 160,
-                160,
-                12
+                160
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "east"
             }
           ]
         },
@@ -2071,12 +2024,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 352,
-                64,
-                8
+                64
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -2084,12 +2036,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 320,
-                64,
-                12
+                64
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             }
           ]
@@ -2146,11 +2097,11 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 12,
-                2,
-                12
-              ]
+                2
+              ],
+              "facing": "east"
             }
           ]
         },
@@ -2163,7 +2114,7 @@
           "name": "步骤073",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤074",
@@ -2207,12 +2158,11 @@
               "reference": {
                 "npc": "NPC25"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -2239,11 +2189,11 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -2300,12 +2250,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2313,12 +2262,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 192,
-                352,
-                0
+                352
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2326,12 +2274,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 96,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2339,12 +2286,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2352,12 +2298,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 160,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2365,12 +2310,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 192,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2378,12 +2322,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 224,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2391,12 +2334,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2404,24 +2346,23 @@
               "reference": {
                 "npc": "NPC27"
               },
-              "position": [
+              "at": [
                 160,
-                40,
-                4
+                40
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 256,
-                384,
-                0
+                384
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -2442,78 +2383,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 3,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 7,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                9,
-                0
-              ]
+                9
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 5,
-                7,
-                0
+                7
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -2581,19 +2522,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 160,
-                -64,
-                0
-              ]
+                -64
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 192,
-                -64,
-                0
-              ]
+                -64
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2628,19 +2569,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 160,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 192,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -2698,78 +2639,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 6,
-                8,
-                0
-              ]
+                8
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 5,
-                8,
-                0
+                8
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -2874,12 +2815,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2887,12 +2827,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2900,12 +2839,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2913,12 +2851,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2926,12 +2863,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2939,12 +2875,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2952,12 +2887,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2965,24 +2899,23 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 160,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 128,
-                224,
-                0
+                224
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -2994,78 +2927,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 5,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 2,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 3,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 4,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 5,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 6,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 7,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 7,
-                7,
-                0
+                7
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -3122,19 +3055,19 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 5,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3146,78 +3079,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 5,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 2,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 3,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 4,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 5,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 6,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 7,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 7,
-                6,
-                0
+                6
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -3244,78 +3177,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 5,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 4,
-                5,
-                4
+                5
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "south"
             }
           ]
         },
@@ -3405,12 +3338,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3418,12 +3350,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3431,12 +3362,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3444,12 +3374,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3457,12 +3386,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3470,12 +3398,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3483,12 +3410,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3496,12 +3422,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 192,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3509,24 +3434,23 @@
               "reference": {
                 "npc": "NPC30"
               },
-              "position": [
+              "at": [
                 -32,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "east"
             }
           ]
         },
@@ -3538,78 +3462,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 4,
-                3,
-                4
-              ]
+                3
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 5,
-                2,
-                8
-              ]
+                2
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 5,
-                3,
-                8
-              ]
+                3
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 5,
-                4,
-                8
-              ]
+                4
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 5,
-                5,
-                8
-              ]
+                5
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 5,
-                6,
-                8
-              ]
+                6
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 6,
-                6,
-                8
-              ]
+                6
+              ],
+              "facing": "west"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 4,
-                5,
-                0
+                5
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "north"
             }
           ]
         },
@@ -3626,19 +3550,19 @@
           "paths": [
             {
               "actor": "客人",
-              "position": [
+              "at": [
                 2,
-                4,
-                12
-              ]
+                4
+              ],
+              "facing": "east"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 3,
-                4,
-                12
-              ]
+                4
+              ],
+              "facing": "east"
             }
           ]
         },
@@ -3646,13 +3570,13 @@
           "name": "步骤013",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤014",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤015",
@@ -3698,12 +3622,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 192,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -3711,12 +3634,11 @@
               "reference": {
                 "character": "孔明"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                12
+                192
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3724,12 +3646,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 128,
-                192,
-                12
+                192
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3737,12 +3658,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                12
+                224
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3750,12 +3670,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 96,
-                160,
-                12
+                160
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3763,12 +3682,11 @@
               "reference": {
                 "character": "黄忠"
               },
-              "position": [
+              "at": [
                 96,
-                192,
-                12
+                192
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3776,12 +3694,11 @@
               "reference": {
                 "character": "马超"
               },
-              "position": [
+              "at": [
                 96,
-                224,
-                12
+                224
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3789,24 +3706,23 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 128,
-                224,
-                12
+                224
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 128,
-                256,
-                12
+                256
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "east"
             }
           ]
         },
@@ -3836,78 +3752,78 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 5,
-                7,
-                4
-              ]
+                7
+              ],
+              "facing": "south"
             }
           ],
           "participants": [
             {
               "actor": "姜维",
-              "position": [
+              "at": [
                 4,
-                7,
-                4
+                7
               ],
-              "when": "姜维已入队"
+              "when": "姜维已入队",
+              "facing": "south"
             }
           ]
         },

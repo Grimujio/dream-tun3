@@ -190,12 +190,11 @@
               "reference": {
                 "npc": "NPC28"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                4
+                128
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -203,12 +202,11 @@
               "reference": {
                 "npc": "NPC08"
               },
-              "position": [
+              "at": [
                 128,
-                96,
-                4
+                96
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -216,12 +214,11 @@
               "reference": {
                 "npc": "NPC08"
               },
-              "position": [
+              "at": [
                 192,
-                96,
-                4
+                96
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -229,12 +226,11 @@
               "reference": {
                 "npc": "NPC29"
               },
-              "position": [
+              "at": [
                 352,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -242,12 +238,11 @@
               "reference": {
                 "npc": "NPC29"
               },
-              "position": [
+              "at": [
                 320,
-                224,
-                0
+                224
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -269,11 +264,11 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -287,12 +282,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                0
+                192
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -300,12 +294,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 160,
-                192,
-                0
+                192
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -318,11 +311,11 @@
           "paths": [
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -347,19 +340,19 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 6,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 5,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -367,13 +360,13 @@
           "name": "步骤013",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤014",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤015",
@@ -388,19 +381,19 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 4,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 4,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -408,13 +401,13 @@
           "name": "步骤017",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 0
+          "facing": "north"
         },
         {
           "name": "步骤018",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 0
+          "facing": "north"
         },
         {
           "name": "步骤019",
@@ -424,19 +417,19 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 4,
-                5,
-                8
-              ]
+                5
+              ],
+              "facing": "west"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 3,
-                5,
-                8
-              ]
+                5
+              ],
+              "facing": "west"
             }
           ]
         },
@@ -448,19 +441,19 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 -1,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴7",
-              "position": [
+              "at": [
                 -1,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -530,13 +523,13 @@
           "name": "步骤033",
           "op": "set_pose",
           "actor": "领队",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤034",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤035",
@@ -551,19 +544,19 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 5,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 5,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -640,12 +633,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 144,
-                256,
-                0
+                256
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -653,12 +645,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 128,
-                288,
-                0
+                288
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -666,12 +657,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 160,
-                288,
-                0
+                288
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -679,12 +669,11 @@
               "reference": {
                 "npc": "NPC32"
               },
-              "position": [
+              "at": [
                 144,
-                128,
-                0
+                128
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -717,27 +706,27 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 144,
-                192,
-                0
-              ]
+                192
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 128,
-                224,
-                0
-              ]
+                224
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 160,
-                224,
-                0
-              ]
+                224
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -745,7 +734,7 @@
           "name": "步骤009",
           "op": "set_pose",
           "actor": "客人",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤010",
@@ -811,27 +800,27 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 128,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 128,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 128,
-                192,
-                4
-              ]
+                192
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -1825,7 +1814,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -1844,12 +1836,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1857,12 +1848,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1870,12 +1860,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -1883,12 +1872,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -1901,35 +1889,35 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 8,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 6,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 7,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -1942,7 +1930,7 @@
           "name": "步骤009",
           "op": "set_pose",
           "actor": "场景人物2",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤010",
@@ -1962,11 +1950,11 @@
           "paths": [
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 6,
-                4,
-                8
-              ]
+                4
+              ],
+              "facing": "west"
             }
           ]
         },
@@ -1979,7 +1967,7 @@
           "name": "步骤014",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 8
+          "facing": "west"
         },
         {
           "name": "步骤015",
@@ -2012,35 +2000,35 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 7,
-                5,
-                4
-              ]
+                5
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -2111,7 +2099,10 @@
         {
           "name": "步骤004",
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -2130,12 +2121,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2143,12 +2133,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2156,12 +2145,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2169,12 +2157,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2182,12 +2169,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -2200,43 +2186,43 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 8,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 6,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 7,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 8,
-                6,
-                0
-              ]
+                6
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2257,7 +2243,7 @@
           "name": "步骤010",
           "op": "set_pose",
           "actor": "场景人物2",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤011",
@@ -2303,12 +2289,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                96,
-                4
+                96
               ],
-              "facing": 255,
+              "facing": "south",
               "conversation": ""
             },
             {
@@ -2316,12 +2301,11 @@
               "reference": {
                 "character": "关羽"
               },
-              "position": [
+              "at": [
                 192,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -2329,12 +2313,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 256,
-                128,
-                8
+                128
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -2342,12 +2325,11 @@
               "reference": {
                 "character": "赵云"
               },
-              "position": [
+              "at": [
                 256,
-                160,
-                8
+                160
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -2355,12 +2337,11 @@
               "reference": {
                 "character": "魏延"
               },
-              "position": [
+              "at": [
                 288,
-                160,
-                8
+                160
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             },
             {
@@ -2368,12 +2349,11 @@
               "reference": {
                 "npc": "NPC09"
               },
-              "position": [
+              "at": [
                 224,
-                320,
-                0
+                320
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -2381,12 +2361,11 @@
               "reference": {
                 "npc": "NPC26"
               },
-              "position": [
+              "at": [
                 192,
-                320,
-                0
+                320
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": "交谈_吕布曹军正在朝天_fd783fc9a8"
             }
           ]
@@ -2419,11 +2398,11 @@
           "paths": [
             {
               "actor": "场景人物1",
-              "position": [
+              "at": [
                 192,
-                192,
-                0
-              ]
+                192
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2436,7 +2415,7 @@
           "name": "步骤023",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 4
+          "facing": "south"
         },
         {
           "name": "步骤024",
@@ -2456,11 +2435,11 @@
           "paths": [
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 7,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2468,7 +2447,7 @@
           "name": "步骤027",
           "op": "set_pose",
           "actor": "场景人物1",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤028",
@@ -2483,11 +2462,11 @@
           "paths": [
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 7,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2500,7 +2479,7 @@
           "name": "步骤031",
           "op": "set_pose",
           "actor": "同伴2",
-          "pose": 12
+          "facing": "east"
         },
         {
           "name": "步骤032",
@@ -2510,11 +2489,11 @@
           "paths": [
             {
               "actor": "场景人物1",
-              "position": [
+              "at": [
                 224,
-                192,
-                0
-              ]
+                192
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -2531,43 +2510,43 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴3",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴9",
-              "position": [
+              "at": [
                 7,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -3012,12 +2991,11 @@
               "reference": {
                 "npc": "NPC29"
               },
-              "position": [
+              "at": [
                 160,
-                128,
-                12
+                128
               ],
-              "facing": 255,
+              "facing": "east",
               "conversation": ""
             },
             {
@@ -3025,12 +3003,11 @@
               "reference": {
                 "npc": "NPC29"
               },
-              "position": [
+              "at": [
                 288,
-                128,
-                8
+                128
               ],
-              "facing": 255,
+              "facing": "west",
               "conversation": ""
             }
           ]
@@ -3038,7 +3015,10 @@
         {
           "name": "步骤006",
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
@@ -3053,12 +3033,11 @@
               "reference": {
                 "character": "刘备"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             },
             {
@@ -3066,12 +3045,11 @@
               "reference": {
                 "character": "张飞"
               },
-              "position": [
+              "at": [
                 224,
-                160,
-                0
+                160
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -3084,11 +3062,11 @@
           "paths": [
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 6,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3121,12 +3099,11 @@
               "reference": {
                 "npc": "NPC09"
               },
-              "position": [
+              "at": [
                 224,
-                320,
-                0
+                320
               ],
-              "facing": 255,
+              "facing": "north",
               "conversation": ""
             }
           ]
@@ -3139,11 +3116,11 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 7,
-                7,
-                0
-              ]
+                7
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3173,11 +3150,11 @@
           "paths": [
             {
               "actor": "同伴6",
-              "position": [
+              "at": [
                 7,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3199,19 +3176,19 @@
           "paths": [
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 6,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 8,
-                4,
-                0
-              ]
+                4
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3228,19 +3205,19 @@
           "paths": [
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 8,
-                4,
                 4
-              ]
+              ],
+              "facing": "south"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 8,
-                6,
-                4
-              ]
+                6
+              ],
+              "facing": "south"
             }
           ]
         },
@@ -3252,19 +3229,19 @@
           "paths": [
             {
               "actor": "同伴4",
-              "position": [
+              "at": [
                 8,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴5",
-              "position": [
+              "at": [
                 8,
-                10,
-                0
-              ]
+                10
+              ],
+              "facing": "north"
             }
           ]
         },
@@ -3286,19 +3263,19 @@
           "paths": [
             {
               "actor": "领队",
-              "position": [
+              "at": [
                 7,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             },
             {
               "actor": "同伴2",
-              "position": [
+              "at": [
                 7,
-                5,
-                0
-              ]
+                5
+              ],
+              "facing": "north"
             }
           ]
         },
