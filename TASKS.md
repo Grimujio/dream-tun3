@@ -235,7 +235,7 @@
   - `python tools/check_format.py --base HEAD`
   - **验收结果**：残留门禁通过，全量 CTest 26/26 通过，格式检查通过，候选包已刷新。
 
-### - [ ] `MD-11` 拆分 `WorldSession` 上帝对象并解除 `FieldInteraction` 双向耦合
+### - [x] `MD-11` 拆分 `WorldSession` 上帝对象并解除 `FieldInteraction` 双向耦合
 - **目标**：将 `WorldSession` 瘦身回纯协调者与事务提交入口。
 - **具体执行步骤**：
   1. 抽出 `include/tt/story/story_runtime.hpp` + `src/story/story_runtime.cpp` 托管剧情执行指针、延迟计时、等待条件与指令调度。
@@ -246,6 +246,7 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
+  - **验收结果**：`WorldSession` 不再暴露剧情节点、计时与效果状态成员；`FieldInteraction` 仅依赖 `FieldInteractionContext` 窄接口；全量 CTest 26/26 通过，残留门禁与格式检查通过，候选包已刷新。
 
 ---
 
