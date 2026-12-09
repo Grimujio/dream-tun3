@@ -33,7 +33,8 @@
 
 ## Batch 1：全仓资产与主线标识语义化（优先落地，给后续重构和二开铺路）
 
-### - [ ] `NAM-01` 全仓地图标识语义化（消除十进制 `(area<<8)|submap` 与 `地图000..730`）
+### - [x] `NAM-01` 全仓地图标识语义化（消除十进制 `(area<<8)|submap` 与 `地图000..730`）
+- **完成摘要**：已建立 275 张逻辑地图 / 733 条场景目录记录（719 个编译场景、13 个不可达入口、1 个作者别名），源资产全量改用语义名；1083 个编译资源除清单指纹外逐字节一致，220 项 Python 工具测试、27/27 CTest 与候选隔离启动通过。
 - **目标**：让所有可编辑源资产（地图进度、NPC、建筑、遭遇、野外对象、宝箱、大地图地点、剧情场景切换）全部使用人类与 Agent 可直接读懂的语义地图名，彻底摆脱 `"256"`、`"5633"`、`"10244"`、`"28672"` 与 `地图000..730` 天书编号，避免后续 `CLN-*` 重构重复返工。
 - **前置核对**：
   - 梳理全仓使用十进制地图 ID 或 `地图xxx` 的文件清单：`editable_assets/story/chapters/world.json`、`editable_assets/scenes/overworld_locations.json`、`editable_assets/story/map_progress.json`、`editable_assets/story/map_triggers.json`、`editable_assets/story/npc_scenes.json`、`editable_assets/buildings/instances.json`、`editable_assets/encounters/encounters.json`、`editable_assets/documents/json/field.json`、`editable_assets/documents/json/inventory.json` 及 `tools/` 中所有地图编译脚本。

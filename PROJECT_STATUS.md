@@ -1,22 +1,18 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `NAM-01` 全仓地图标识语义化（消除十进制 `(area<<8)|submap` 与 `地图000..730`）。
-- **本轮目标**：
-  1. 新建唯一权威地图目录 `editable_assets/scenes/maps.json`，为 275 张逻辑地图与 719 个已编译场景视觉变体、13 个待 CLN-03 清理的不可达入口建立语义名到紧凑内部 ID 的单一映射。
-  2. 将 `editable_assets/story/chapters/*.json`（`maps`/`world.map_music`/`prepare_scene`/`start`）、`scenes/overworld_locations.json`、`story/map_progress.json`、`story/map_triggers.json`、`story/npc_scenes.json`、`buildings/instances.json`、`encounters/encounters.json`、`documents/json/field.json`、`documents/json/inventory.json`、`documents/json/decorations.json` 中的十进制地图号与 `地图\d{3}` 全部替换为语义名。
-  3. `tools/` 统一经 `map_catalog.py` 解析语义名到内部 ID，编译产物保持数值格式与行为零漂移；`check_md_remnants.py` 增加零基线回退门禁与工具测试。
-- **锁定白名单**：`editable_assets/scenes/*`、`editable_assets/story/*`、`editable_assets/buildings/*`、`editable_assets/encounters/*`、`editable_assets/documents/json/*`、`tools/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **本轮预期改动**：
-  - 新增 `tools/map_catalog.py` 与迁移后的 `editable_assets/scenes/maps.json`。
-  - 改造 `editable_assets.py`、`map_progress.py`、`map_triggers.py`、`npc_conversations.py`、`mainline_graph.py`、`campaign_compiler.py`、`event_resources.py`、`resource_codecs.py`、`building_compiler.py`、`overworld_locations.py` 的地图名解析。
-  - 更新 `tests/*tool_tests.py` 夹具与 `tools/check_md_remnants.py` 门禁。
-- **验收命令**：
-  - 迁移前后 `python tools/resource_build.py compile --source editable_assets --output build/tmp/nam01/before|after` 产物逐字节比对（除 `build-manifest.json` 的输入指纹）。
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `tunshi_windows_checks.exe launch` 隔离启动通过
-  - `python tools/check_format.py --base HEAD`
-- **当前进度**：只读盘点完成（275 地图 / 719 场景 / 731 世界入口 / 13 个不可达入口）；开始编写地图目录与迁移脚本。
+- **状态**：`[DONE]` `NAM-01` 全仓地图标识语义化已完成；下一任务 `NAM-02` 尚未启动。
+- **完成内容**：
+  - `editable_assets/scenes/maps.json` 成为唯一权威目录：275 张逻辑地图、719 个编译场景、13 个待 `CLN-03` 清理的不可达入口及 1 个作者别名，共 733 条场景记录。
+  - 目标源资产已全量改用语义地图名；`tools/map_catalog.py` 统一解析目录，编译产物继续输出原数值格式，不存在语义名与数值名的双轨解析。
+  - `tools/check_md_remnants.py` 新增 `decimal_map_key`、`decimal_map_field`、`map_placeholder_name` 三项零基线门禁及失败分支测试。
+  - `tools/overworld_locations.py` 的新增地点会同步目录，联动 `shift` 可正确更新 `map_progress`、`field` 与装饰表。
+- **最新验证（源码 b0d3892）**：
+  - 迁移前后各 1083 个资源；文件集合一致，除 `build-manifest.json` 的输入指纹外逐字节一致。
+  - `python tools/resource_build.py validate`：1083 resources 通过。
+  - `python tools/check_md_remnants.py`：全部指标 0，新增三项门禁为 0。
+  - `python tools/check_rule_dependencies.py`：规则依赖 23 文件、层级依赖 40 文件通过。
+  - Python 工具测试：220 项通过，1 项既有跳过。
+  - Windows MinGW 全量构建通过；CTest 27/27 通过。
+  - `check_format.py --base HEAD`：本次无 C++ 改动需检查。
+  - 候选包已同步并校验 1092 个清单文件；隔离启动 `passed=true`、`message_loop_verified=true`、未使用真实存档；保留既有 4 个附加文件。
+- **未执行范围**：`tools/check_project.py` 包含的长路线与正式发布总检查留待交付阶段执行。
