@@ -108,7 +108,8 @@
 
 ---
 
-### - [ ] `REF-03` 场景加载零多余拷贝与 `Scene::render` 热路径缓冲复用
+### - [x] `REF-03` 场景加载零多余拷贝与 `Scene::render` 热路径缓冲复用
+- **完成摘要**：`Scene::load` 直接在 `ResourceBundle::bytes` 的只读字节上按指针解码，删除整文件 `std::vector<uint8_t>` 拷贝；新增 `Scene::renderInto` 与 `WorldView::renderInto`/`renderBackgroundInto`，在已校验表上以指针/下标替代逐像素 `.at()`，调用方复用容量时不再分配帧缓冲；保留 `Scene::render`/`WorldView::render` 返回向量的便捷封装供一次性截图与既有调用点使用；`world_view` 测试覆盖渲染结果一致性与容量复用。
 - **目标**：消除 `Scene::load` 的整文件堆拷贝，并消除 `Scene::render` 每帧 286 KB（320×224×4B）的重复 `std::vector<uint32_t>` 堆分配与 71,680 次 `.at()` 边界检查。
 - **前置核对**：
   - 用 `codegraph_explore` 查 `Scene::render` 与 `Scene::load` 的全部调用点（包括 `src/render/world_view.cpp`、`src/world/world_composition.cpp`、所有 `tests/`）。
