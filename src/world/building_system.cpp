@@ -176,7 +176,6 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
 std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, unsigned visual, uint16_t cameraX,
                                                                 uint16_t cameraY) const {
     std::vector<std::array<int, 3>> result;
-    auto signedWord = [](uint16_t value) { return value < 32768 ? int(value) : int(value) - 65536; };
     for(const auto* inst : catalog_->forMap(map, visual)) {
         for(const auto& part : inst->parts) {
             if(part.renderMode != BuildingRenderMode::SceneryFrame) continue;
@@ -184,12 +183,10 @@ std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, un
             if(effectiveVisualState(runtime) != part.visibleWhen) continue;
             const unsigned worldX = unsigned(inst->originX * 32 + part.offsetX);
             const unsigned worldY = unsigned(inst->originY * 32 + part.offsetY);
-            const auto toScreen = [&](unsigned world, uint16_t camera) {
-                return signedWord(uint16_t(world - camera + oamOrigin));
-            };
+            const auto toScreen = [&](unsigned world, uint16_t camera) { return int(world) - int(camera); };
             const int x = toScreen(worldX, cameraX);
             const int y = toScreen(worldY, cameraY);
-            if(x < 64 || y < 64 || x > 448 || y > 368) continue;
+            if(x < -64 || y < -64 || x > 320 || y > 240) continue;
             result.push_back({ x, y, int(part.frame) });
         }
     }

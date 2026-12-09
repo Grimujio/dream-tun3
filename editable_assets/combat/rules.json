@@ -1,5 +1,12 @@
 {
-  "schema": 2,
+  "schema": 3,
+  "party_formation": {
+    "front_x": 176,
+    "rear_offset": 8,
+    "column_step": 12,
+    "first_y": 32,
+    "row_step": 24
+  },
   "accuracy": {
     "level_bands": [
       {

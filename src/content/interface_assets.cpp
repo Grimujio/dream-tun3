@@ -92,7 +92,7 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     const auto definitions = resources.jsonDocument("original_interface.json");
     json_checks::fields(*definitions, { "schema", "menu", "shop", "tactics", "key_names", "skill_names", "prompts",
                                         "battle", "treasure" });
-    if(json_checks::bounded(definitions->at("schema"), 1) != 1)
+    if(json_checks::bounded(definitions->at("schema"), 2) != 2)
         throw std::runtime_error("Unsupported interface schema");
 
     const auto& menu = definitions->at("menu");

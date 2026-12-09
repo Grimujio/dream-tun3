@@ -66,6 +66,10 @@ struct BattleItemDefinition {
 };
 struct FormationMember {unsigned enemy=0,x=0,y=0;};
 struct EnemyFormation {unsigned kind=0,choice=0;std::vector<FormationMember> members;};
+// Screen-space anchors of the four party columns, authored in the combat rules table.
+struct PartyFormationPlacement {
+    unsigned frontX = 0, rearOffset = 0, columnStep = 0, firstY = 0, rowStep = 0;
+};
 struct MapEncounter {};
 struct FormationBattle {uint16_t kind=0;};
 using BattleSelection = std::variant<MapEncounter, FormationBattle>;
@@ -85,6 +89,7 @@ struct OriginalCombatCatalog {
     std::map<unsigned,EquipmentBattleDefinition> equipment;
     std::map<unsigned,BattleItemDefinition> items;
     std::vector<EnemyFormation> formations;
+    PartyFormationPlacement partyFormation;
     std::map<std::pair<unsigned,unsigned>,size_t> formationIndex;
     std::map<unsigned,unsigned> mapKinds;
     CombatProbabilityTables accuracy;

@@ -229,8 +229,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.number(unsigned(std::abs(contributions[i])), 3, 25, 14 + i * 3, contributions[i] < 0 ? 1 : 0);
             if(contributions[i] < 0) v.map(a.minus, 1, 2, 23, 23);
         }
-        arrowX = oamToScreen(a.cursorXy[menu.field * 2]);
-        arrowY = oamToScreen(a.cursorXy[menu.field * 2 + 1]);
+        arrowX = a.cursorXy[menu.field * 2];
+        arrowY = a.cursorXy[menu.field * 2 + 1];
         unsigned id = c->equipmentItems[menu.field];
         if((menu.stage != MenuStage::Overview)) {
             const auto& rows = c->equipmentOptions;
@@ -435,8 +435,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
     if(menu.page == MenuPage::Items && (menu.stage != MenuStage::Overview))
         v.cursor(out, 64 + menu.action * 56, 16, presentation.frame, false);
     if(menu.page == MenuPage::Equipment && (menu.stage != MenuStage::Overview))
-        v.cursor(out, oamToScreen(a.cursorXy[menu.field * 2]), oamToScreen(a.cursorXy[menu.field * 2 + 1]),
-                 presentation.frame, false);
+        v.cursor(out, a.cursorXy[menu.field * 2], a.cursorXy[menu.field * 2 + 1], presentation.frame, false);
     if(menu.page == MenuPage::Tactics && (menu.stage != MenuStage::Overview) && menu.stage != MenuStage::Recipient) {
         v.cursor(out, 0, 16 + menu.action * 16, presentation.frame, false);
         if(menu.stage == MenuStage::Transfer)

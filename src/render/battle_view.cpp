@@ -12,7 +12,7 @@ OriginalBattleView::OriginalBattleView(const Content& c)
     :content(c),definitions(ResourceBundle(c).json("original_battle_art.json")),characterResources(c.characterResources()),
      overlays(definitions.at("presentation")){
     orbitSine=definitions.at("presentation").at("orbit_sine").get<std::array<uint16_t,91>>();
-    if(definitions.at("schema")!=5)throw std::runtime_error("Invalid battle art schema");
+    if(definitions.at("schema") != 6) throw std::runtime_error("Invalid battle art schema");
     // Menu lists and cast/result notices share the same current text source.
     // The presentation document retains its original layout and animation data.
     const ResourceBundle bundle(c);

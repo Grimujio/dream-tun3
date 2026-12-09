@@ -267,8 +267,8 @@ def validate_static_content(files):
     validate_audio_catalogues(documents, files)
     sound_count = len(documents['original_psg.json']['commands'])
     art = documents['original_battle_art.json']
-    if art['schema'] != 5:
-        raise ValueError('original_battle_art.json: expected battle art schema 5')
+    if art['schema'] != 6:
+        raise ValueError('original_battle_art.json: expected battle art schema 6')
     def check_sounds(node, location):
         if isinstance(node, dict):
             for key, value in node.items():

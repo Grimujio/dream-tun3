@@ -3,16 +3,8 @@
 #include <cstdint>
 
 namespace tt {
-// The MD placed its sprites in a window centred on 128: a published coordinate of 128 is the
-// screen origin, and every sprite offset in a manifest is measured from that origin.
-inline constexpr int oamOrigin = 128;
-// The battle area is 256 pixels wide: in the OAM window it runs from the origin to the origin
-// plus its width, so its two halves sit at the origin and half a width along.
+// The battle area is 256 pixels wide, centred inside the 320-pixel playfield.
 inline constexpr int battleAreaWidth = 256;
-// A coordinate read in the OAM window, used as a screen position.
-inline constexpr int oamToScreen(int oam){return oam - oamOrigin;}
-// A screen position written into the OAM window.
-inline constexpr int screenToOam(int screen){return screen + oamOrigin;}
 // A Mega Drive palette word holds three 3-bit levels; each expands to an 8-bit channel.
 inline uint32_t mdColorToRgb(unsigned word){
     const auto expand=[](unsigned level){return (level<<5)|(level<<2)|(level>>1);};

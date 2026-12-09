@@ -175,7 +175,7 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
         }
     }
     const auto encountersDoc=resources.json("encounters.json");
-    if(encountersDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled encounters schema");
+    if(encountersDoc.at("schema") != 2) throw std::runtime_error("Invalid compiled encounters schema");
     // An encounter is identified by its position; maps and story battles reference that index.
     unsigned kind=0;
     for(const auto& enc:encountersDoc.at("encounters")){
@@ -195,7 +195,13 @@ OriginalCombatCatalog::OriginalCombatCatalog(const Content& content):characters(
     for(const auto& entry:encountersDoc.at("map_encounters").items())
         mapKinds.emplace(unsigned(std::stoul(entry.key())),entry.value().get<unsigned>());
     const auto rulesDoc=resources.json("combat_rules.json");
-    if(rulesDoc.at("schema")!=2)throw std::runtime_error("Invalid compiled combat rules schema");
+    if(rulesDoc.at("schema") != 3) throw std::runtime_error("Invalid compiled combat rules schema");
+    const auto& party = rulesDoc.at("party_formation");
+    partyFormation = { unsigned(json_checks::bounded(party.at("front_x"), 256)),
+                       unsigned(json_checks::bounded(party.at("rear_offset"), 32)),
+                       unsigned(json_checks::bounded(party.at("column_step"), 32)),
+                       unsigned(json_checks::bounded(party.at("first_y"), 224)),
+                       unsigned(json_checks::bounded(party.at("row_step"), 64)) };
     using Row=std::vector<unsigned>;
     const auto& acc=rulesDoc.at("accuracy");
     const auto& atb=rulesDoc.at("atb");

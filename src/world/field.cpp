@@ -189,7 +189,7 @@ std::vector<std::array<int,4>> OriginalField::drawCommands(uint16_t cameraX,uint
         if(!actor.active)continue;
         const int x = actor.x - int(cameraX), y = actor.y - int(cameraY);
         if(x>320||x<-32||y>240||y<-32)continue;
-        result.push_back({screenToOam(x),screenToOam(y),int(pose(animationFrame,actor)),int(actor.bank)});
+        result.push_back({ x, y, int(pose(animationFrame, actor)), int(actor.bank) });
     }
     return result;
 }

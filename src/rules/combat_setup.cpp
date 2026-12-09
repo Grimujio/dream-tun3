@@ -87,7 +87,10 @@ CombatSetup OriginalCombatRules::prepareBattle(uint16_t map, BattleSelection sel
         auto& unit=result.units[slot];unit.active=unit.ally=true;unit.rear=participant.rear;
         result.party[slot]=character;
         unit.hp=character.hp;unit.maxHp=character.maxHp;unit.mp=character.mp;
-        result.x[slot]=uint16_t(0x130+participant.formationPosition*12+(participant.rear?8:0));result.y[slot]=uint16_t(160+participant.formationPosition*24);
+        const auto& place = catalog->partyFormation;
+        result.x[slot] = uint16_t(place.frontX + participant.formationPosition * place.columnStep +
+                                  (participant.rear ? place.rearOffset : 0));
+        result.y[slot] = uint16_t(place.firstY + participant.formationPosition * place.rowStep);
         result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");

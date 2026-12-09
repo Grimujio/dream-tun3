@@ -140,12 +140,11 @@ OriginalDecorations::OriginalDecorations(const Content& content)
 std::vector<std::array<int, 3>> OriginalDecorations::commands(unsigned map, uint16_t cameraX, uint16_t cameraY,
                                                               const std::set<std::string>& visible) const {
     std::vector<std::array<int, 3>> result;
-    auto signedWord = [](uint16_t value) { return value < 32768 ? int(value) : int(value) - 65536; };
     for(const auto& row : definitions.at("objects")) {
         if(!visible.count(row.at("name").get<std::string>()) || row.at("map") != map) continue;
-        int x = signedWord(uint16_t(row.at("x").get<unsigned>() - cameraX + oamOrigin)),
-            y = signedWord(uint16_t(row.at("y").get<unsigned>() - cameraY + oamOrigin));
-        if(x < 64 || y < 64 || x > 448 || y > 368) continue;
+        const int x = int(row.at("x").get<unsigned>()) - int(cameraX),
+                  y = int(row.at("y").get<unsigned>()) - int(cameraY);
+        if(x < -64 || y < -64 || x > 320 || y > 240) continue;
         result.push_back({ x, y, int(row.at("frame").get<unsigned>()) });
     }
     return result;

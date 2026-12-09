@@ -244,14 +244,19 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         unsigned index = battleCommandGridIndex(hud.command);
         const bool animate =
             hud.stage == BattleMenuStage::Command || pendingTarget || (ui.busy() && ui.to == OriginalBattlePanel::List);
-        cursor(0x7c8, oamToScreen(a.commandXy[index * 2]),
-               oamToScreen(a.commandXy[index * 2 + 1]) - (animate && hud.menuCursorAlternate ? 2 : 0));
+        cursor(0x7c8, a.commandXy[index * 2],
+               a.commandXy[index * 2 + 1] - (animate && hud.menuCursorAlternate ? 2 : 0));
     }
     if(listCursor){
         const int selected=int(hud.listCursor);
         cursor(0x7c4,76+(selected&1)*88-((hud.stage==BattleMenuStage::List||pendingTarget)&&hud.menuCursorAlternate?2:0),152+(selected/2)*24);
     }
-    if(hud.anyReady&&!ui.busy()&&hud.stage==BattleMenuStage::Target&&hud.targetMenuInitialized){if(hud.target<8){const bool alternate=hud.targetAlly?hud.menuCursorAlternate:hud.enemyCursorAlternate;cursor(0x7c4,oamToScreen(hud.targetPosition[0])-(alternate?2:0),oamToScreen(hud.targetPosition[1]),!hud.targetAlly);}}
+    if(hud.anyReady && !ui.busy() && hud.stage == BattleMenuStage::Target && hud.targetMenuInitialized) {
+        if(hud.target < 8) {
+            const bool alternate = hud.targetAlly ? hud.menuCursorAlternate : hud.enemyCursorAlternate;
+            cursor(0x7c4, hud.targetPosition[0] - (alternate ? 2 : 0), hud.targetPosition[1], !hud.targetAlly);
+        }
+    }
     if(ui.arrows.down)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.downAlternate?2:0))*32,232,213,16,8,0,true);
     if(ui.arrows.up)v.sprite(out,*hud.atlas,(0x7c0+(ui.arrows.upAlternate?2:0))*32,232,145,16,8,0,true,false,true);
     if(ui.readyMarker.visible&&ui.readyMarker.actor<hud.allies.size()){unsigned slot=ui.readyMarker.actor;v.sprite(out,*hud.atlas,(0x7cc+(ui.readyMarker.alternate?2:0))*32,hud.unitX[slot]-120,hud.unitY[slot]-135,16,8,0,true);}

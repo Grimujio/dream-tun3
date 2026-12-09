@@ -54,7 +54,7 @@ BASELINES = {
     'items_sentinel_999': 0,
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 83,
-    'oam_offset_128': 32,
+    'oam_offset_128': 0,
     'vdp_bitflags': 40,
     'vdp_4bpp_nibble': 10,
     'vram_magic_tiles': 14,

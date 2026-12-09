@@ -238,7 +238,11 @@ void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& se
     }
     if(summonStage==SummonStage::Loading){summonStage=SummonStage::Loaded;return;}
     if(summonStage==SummonStage::Loaded){
-        auto b=view.bounds(setup,effectCaster);auto& p=particles[0];p.x=int(setup.x[effectCaster])+view.offsetX[effectCaster]+view.recoil[effectCaster]+b[2]/2;p.y=oamOrigin;p.depth=int(setup.y[effectCaster])+view.offsetY[effectCaster]+((b[3]+2)&255);
+        auto b = view.bounds(setup, effectCaster);
+        auto& p = particles[0];
+        p.x = int(setup.x[effectCaster]) + view.offsetX[effectCaster] + view.recoil[effectCaster] + b[2] / 2;
+        p.y = 0;
+        p.depth = int(setup.y[effectCaster]) + view.offsetY[effectCaster] + ((b[3] + 2) & 255);
         const auto& first=prelude.at("drop_animation").at("frames").at(0);p.frame=first.at(0);p.ticks=first.at(1);summonStage=SummonStage::Descending;return;
     }
     if(flickerEnabled)particles[0].hidden=!particles[0].hidden;
@@ -249,11 +253,35 @@ void OriginalBattleView::EffectInstance::stepSummonPrelude(const CombatSetup& se
         for(unsigned i=0;i<7;++i){const auto& place=prelude.at("placements").at(i);auto& p=particles[i+1];p.x=x+place.at(0).get<int>();p.y=y+place.at(1).get<int>();p.depth=z+place.at(2).get<int>();p.hidden=true;p.active=true;p.delay=1+i*7;p.frame=first.at(0);p.ticks=first.at(1);}
         effectSpritesRunning=true;summonStage=SummonStage::Motes;
     }else if(summonStage==SummonStage::Motes){
-        bool any=false;for(unsigned i=1;i<8;++i){auto& p=particles[i];if(!p.frame)continue;any=true;if(p.hidden)continue;p.y-=8;if(p.y<=120){p.frame=0;p.active=false;}}
+        bool any = false;
+        for(unsigned i = 1; i < 8; ++i) {
+            auto& p = particles[i];
+            if(!p.frame) continue;
+            any = true;
+            if(p.hidden) continue;
+            p.y -= 8;
+            if(p.y <= -8) {
+                p.frame = 0;
+                p.active = false;
+            }
+        }
         if(!any){paletteFade.begin(49,std::vector<uint16_t>(15,0xeee),2,10);summonStage=SummonStage::Brighten;}
     }else if(summonStage==SummonStage::Brighten){if(!paletteFade.active())summonStage=SummonStage::Rise;else {animate();return;}}
     if(summonStage==SummonStage::Rise){
-        view.offsetY[effectCaster]-=16;if(int(setup.y[effectCaster])+view.offsetY[effectCaster]<=88){partyHidden[effectCaster]=true;view.offsetY[effectCaster]=0;auto& p=particles[0];const auto& first=prelude.at("exit_animation").at("frames").at(0);p.index=0;p.stopped=false;p.frame=first.at(0);p.ticks=first.at(1);p.active=true;effectSpritesRunning=true;summonStage=SummonStage::Exit;}
+        view.offsetY[effectCaster] -= 16;
+        if(int(setup.y[effectCaster]) + view.offsetY[effectCaster] <= -40) {
+            partyHidden[effectCaster] = true;
+            view.offsetY[effectCaster] = 0;
+            auto& p = particles[0];
+            const auto& first = prelude.at("exit_animation").at("frames").at(0);
+            p.index = 0;
+            p.stopped = false;
+            p.frame = first.at(0);
+            p.ticks = first.at(1);
+            p.active = true;
+            effectSpritesRunning = true;
+            summonStage = SummonStage::Exit;
+        }
     }else if(summonStage==SummonStage::Exit&&!effectSpritesRunning){for(unsigned i=0;i<setup.clock.allyCount;++i)partyHidden[i]=true;summonStage=summonSkillId?SummonStage::PrepareSkill:SummonStage::Inactive;return;}
     animate();
 }
@@ -306,9 +334,20 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
         effectScenePalette=view.palette;if(summonPrepared)for(unsigned i=0;i<16;++i)effectScenePalette[48+i]=preparedEffectPalette[i];skillStage=SkillStage::StormDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,3);return;
     }
     if(family==Family::RockVolley){
-        const int allyColumn=oamOrigin,enemyColumn=oamOrigin+battleAreaWidth/2;
+        const int allyColumn = 0, enemyColumn = battleAreaWidth / 2;
         int launch=setup.units[target].ally?allyColumn:enemyColumn,destination=setup.units[target].ally?enemyColumn:allyColumn;
-        for(unsigned i=0;i<8;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=launch+place.at(0).get<int>();p.y=oamOrigin;p.originX=destination+place.at(1).get<int>();p.depth=p.originY=place.at(2);p.frame=place.at(3);p.period=place.at(4);p.countdown=place.at(5);p.hidden=true;}
+        for(unsigned i = 0; i < 8; ++i) {
+            const auto& place = effect.at("placements").at(i);
+            auto& p = particles[i];
+            p.x = launch + place.at(0).get<int>();
+            p.y = 0;
+            p.originX = destination + place.at(1).get<int>();
+            p.depth = p.originY = place.at(2);
+            p.frame = place.at(3);
+            p.period = place.at(4);
+            p.countdown = place.at(5);
+            p.hidden = true;
+        }
         skillStage=SkillStage::RockDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,2);return;
     }
     if(family==Family::IceVeil){
@@ -329,7 +368,7 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
         skillStage=SkillStage::DiveDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,2);return;
     }
     if(family==Family::SnowField){
-        effectAnchorX=setup.units[target].ally?oamOrigin+battleAreaWidth/2:oamOrigin;
+        effectAnchorX = setup.units[target].ally ? battleAreaWidth / 2 : 0;
         for(unsigned i=0;i<15;++i)view.palette[33+i]=view.palette[49+i];
         for(auto slot:selected)effectTint[slot]=true;
         paletteFlash.begin(effect.at("flash_colors").get<std::vector<uint16_t>>(),true);view.soundRequests.push_back(effect.at("sound").get<SoundId>());
@@ -337,7 +376,15 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
     }
     if(family==Family::WindField){
         effectAnchorX=setup.units[target].ally?1:-1;
-        for(unsigned i=0;i<20;++i){auto& p=particles[i];p.x=effectAnchorX>0?120:392;p.y=effect.at("placements").at(i).at(0);p.depth=352;p.delay=1+i*6;p.period=effect.at("placements").at(i).at(1);p.hidden=true;}
+        for(unsigned i = 0; i < 20; ++i) {
+            auto& p = particles[i];
+            p.x = effectAnchorX > 0 ? -8 : 264;
+            p.y = effect.at("placements").at(i).at(0);
+            p.depth = 224;
+            p.delay = 1 + i * 6;
+            p.period = effect.at("placements").at(i).at(1);
+            p.hidden = true;
+        }
         unsigned used=20;for(auto slot:selected){auto b=view.bounds(setup,slot);for(unsigned i=0;i<3;++i){auto& p=particles.at(used++);p.x=int(setup.x[slot])+view.offsetX[slot]+view.recoil[slot]+b[2]/2-effectAnchorX*effect.at("slashes").at(i).at(0).get<int>();p.y=int(setup.y[slot])+view.offsetY[slot]+b[3]/2+effect.at("slashes").at(i).at(1).get<int>();p.depth=int(setup.y[slot])+view.offsetY[slot]+((b[3]+2)&255);p.period=80+i*10;p.countdown=16;p.hidden=true;}}
         effectTicks=used;skillStage=SkillStage::WindDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,2);return;
     }
@@ -408,7 +455,8 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
     if(family==Family::FallingSparks){
         const bool group=effect.at("group");unsigned used=0;
         for(const auto& place:effect.at("placements")){auto& p=particles[used++];
-            p.x=group?place.at(0).get<int>():x+place.at(0).get<int>();p.y=oamOrigin;
+            p.x = group ? place.at(0).get<int>() : x + place.at(0).get<int>();
+            p.y = 0;
             p.originY=group?place.at(1).get<int>():bottom+1+place.at(1).get<int>();
             p.delay=place.at(group?3:2);p.period=group?place.at(2).get<unsigned>():8;
             p.depth=group?p.originY:bottom+1+place.at(3).get<int>();p.frame=effect.at("frame");p.hidden=true;
@@ -447,14 +495,24 @@ void OriginalBattleView::EffectInstance::startEffect(const CombatSetup& setup,co
         bool falling=family==Family::FallingImpacts;unsigned used=0;
         for(auto slot:selected){auto b=view.bounds(setup,slot);int px=int(setup.x[slot])+view.offsetX[slot]+view.recoil[slot]+b[2]/2,depth=int(setup.y[slot])+view.offsetY[slot]+((b[3]+2)&255);
             for(const auto& place:effect.at("placements")){auto& p=particles.at(used++);
-                if(falling){p.x=px+place.at(0).get<int>();p.y=oamOrigin;p.originY=depth+place.at(1).get<int>();p.delay=place.at(2);p.depth=depth+place.at(3).get<int>();}
-                else {p.delay=place.at(0);p.x=px+place.at(1).get<int>();p.y=depth+place.at(2).get<int>();p.depth=depth+place.at(3).get<int>();}
+                if(falling) {
+                    p.x = px + place.at(0).get<int>();
+                    p.y = 0;
+                    p.originY = depth + place.at(1).get<int>();
+                    p.delay = place.at(2);
+                    p.depth = depth + place.at(3).get<int>();
+                } else {
+                    p.delay = place.at(0);
+                    p.x = px + place.at(1).get<int>();
+                    p.y = depth + place.at(2).get<int>();
+                    p.depth = depth + place.at(3).get<int>();
+                }
             }}
         effectTicks=used;skillStage=falling?SkillStage::FallDarken:SkillStage::MeteorDarken;
         paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,falling?2:1);return;
     }
     if(family==Family::HorizontalGusts){
-        effectAnchorX=setup.units[target].ally?112:400;
+        effectAnchorX = setup.units[target].ally ? -16 : 272;
         skillStage=SkillStage::GustDarken;paletteFade.begin(17,effect.at("black_background").get<std::vector<uint16_t>>(),5,2);return;
     }
     if(family==Family::TargetBurst||family==Family::RisingFlare){
@@ -508,7 +566,16 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         paletteFade.begin(16,effect.at("white_colors").get<std::vector<uint16_t>>(),10,3);skillStage=SkillStage::SerpentRise;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::SerpentRise||skillStage==SkillStage::SerpentBrighten){
-        for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.delay){--p.delay;continue;}if(flickerEnabled)p.hidden=!p.hidden;p.y-=int(p.period);if(p.y<=oamOrigin)p.y=p.originY;}
+        for(unsigned i = 0; i < 20; ++i) {
+            auto& p = particles[i];
+            if(p.delay) {
+                --p.delay;
+                continue;
+            }
+            if(flickerEnabled) p.hidden = !p.hidden;
+            p.y -= int(p.period);
+            if(p.y <= 0) p.y = p.originY;
+        }
         if(!--pulseCount){pulseCount=3;const auto& wave=effect.at("column_wave");for(unsigned i=0;i<16;++i)backgroundColumns[i]=wave.at((effectAnchorY+int(i))%int(wave.size()));effectAnchorY=(effectAnchorY+1)%int(wave.size());}
         if(skillStage==SkillStage::SerpentRise&&!--effectTicks){paletteFade.begin(16,effect.at("bright_colors").get<std::vector<uint16_t>>(),10,8);skillStage=SkillStage::SerpentBrighten;return;}
         if(skillStage==SkillStage::SerpentBrighten&&!paletteFade.active()){
@@ -524,7 +591,16 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::SwordReveal){
         if(effectTicks<112){foregroundWipe[8+effectTicks++]=256;return;}
-        for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=place.at(0);p.y=oamOrigin;p.depth=p.originY=place.at(1);p.frame=478;p.delay=1+i*6;p.hidden=true;}
+        for(unsigned i = 0; i < 20; ++i) {
+            const auto& place = effect.at("placements").at(i);
+            auto& p = particles[i];
+            p.x = place.at(0);
+            p.y = 0;
+            p.depth = p.originY = place.at(1);
+            p.frame = 478;
+            p.delay = 1 + i * 6;
+            p.hidden = true;
+        }
         skillStage=SkillStage::SwordFall;return;
     }
     if(skillStage==SkillStage::SwordFall){
@@ -544,11 +620,27 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::QueenDarken){
         if(paletteFade.active())return;
-        for(unsigned i=0;i<3;++i){auto& p=particles[i];p.x=384;p.y=144;p.depth=272;p.frame=525;p.delay=1+i*7;p.hidden=true;}skillStage=SkillStage::QueenApproach;return;
+        for(unsigned i = 0; i < 3; ++i) {
+            auto& p = particles[i];
+            p.x = 256;
+            p.y = 16;
+            p.depth = 144;
+            p.frame = 525;
+            p.delay = 1 + i * 7;
+            p.hidden = true;
+        }
+        skillStage = SkillStage::QueenApproach;
+        return;
     }
     if(skillStage==SkillStage::QueenApproach){
         bool any=false;for(unsigned i=0;i<3;++i){auto& p=particles[i];if(p.motion)continue;any=true;if(p.delay){if(--p.delay)continue;p.hidden=false;}
-            p.x-=4;if(p.x<=304){p.motion=1;if(i)p.frame=0;}else if(i)p.hidden=!p.hidden;}
+            p.x -= 4;
+            if(p.x <= 176) {
+                p.motion = 1;
+                if(i) p.frame = 0;
+            } else if(i)
+                p.hidden = !p.hidden;
+        }
         if(any)return;
         effectScenePalette=view.palette;
         paletteFade.begin(16,effect.at("white_colors").get<std::vector<uint16_t>>(),10,8);skillStage=SkillStage::QueenWhite;return;
@@ -597,7 +689,15 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(family==Family::MonkScene&&lineReveal.active()){lineReveal.step();for(unsigned i=0;i<144;++i)foregroundWipe[i]=lineReveal.values()[i];}
     if(skillStage==SkillStage::MonkBrighten){
         if(paletteFade.active())return;
-        setForegroundImage("skill_70/portrait");auto& p=particles[0];p.x=272;p.y=232;p.depth=272;p.frame=518;lineReveal.begin(96,16);skillStage=SkillStage::MonkReveal;return;
+        setForegroundImage("skill_70/portrait");
+        auto& p = particles[0];
+        p.x = 144;
+        p.y = 104;
+        p.depth = 144;
+        p.frame = 518;
+        lineReveal.begin(96, 16);
+        skillStage = SkillStage::MonkReveal;
+        return;
     }
     if(skillStage==SkillStage::MonkReveal){
         if(lineReveal.active())return;
@@ -605,12 +705,29 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::MonkRise){
         foregroundVertical-=8;if(--effectTicks)return;
-        auto& p=particles[0];p.x=272;p.y=184;p.depth=272;p.frame=516;p.period=24;p.countdown=24;
+        auto& p = particles[0];
+        p.x = 144;
+        p.y = 56;
+        p.depth = 144;
+        p.frame = 516;
+        p.period = 24;
+        p.countdown = 24;
         targetShake.begin(view.defaultTargetShake,uint8_t(6));skillStage=SkillStage::MonkHold;view.soundRequests.push_back(effect.at("sound").get<SoundId>());
     }
     if(skillStage==SkillStage::MonkHold){
         auto& p=particles[0];if(p.period){--p.period;return;}p.hidden=!p.hidden;if(--p.countdown)return;
-        particles={};for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& particle=particles[i];particle.x=place.at(0);particle.y=oamOrigin;particle.depth=particle.originY=place.at(1);particle.frame=517;particle.delay=place.at(2);particle.countdown=place.at(3);particle.hidden=true;}
+        particles = {};
+        for(unsigned i = 0; i < 20; ++i) {
+            const auto& place = effect.at("placements").at(i);
+            auto& particle = particles[i];
+            particle.x = place.at(0);
+            particle.y = 0;
+            particle.depth = particle.originY = place.at(1);
+            particle.frame = 517;
+            particle.delay = place.at(2);
+            particle.countdown = place.at(3);
+            particle.hidden = true;
+        }
         skillStage=SkillStage::MonkFall;return;
     }
     if(skillStage==SkillStage::MonkFall){
@@ -638,18 +755,36 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(family==Family::SkyFigure&&skillStage!=SkillStage::SkyDarken){
         bool any=false;for(unsigned i=1;i<=30;++i){auto& p=particles[i];if(!p.frame)continue;any=true;
             if(p.delay){if(--p.delay)continue;p.hidden=false;}p.y-=8;
-            if(p.y<=oamOrigin){if(skyTrailsClosing)p.frame=0;else p.y=p.originY;}
+            if(p.y <= 0) {
+                if(skyTrailsClosing)
+                    p.frame = 0;
+                else
+                    p.y = p.originY;
+            }
         }
         if(skyTrailsClosing&&!any)pulseOn=true;
     }
     if(skillStage==SkillStage::SkyDarken){
         if(paletteFade.active())return;
-        auto& main=particles[0];main.x=328;main.y=76;main.depth=240;main.frame=509;main.period=1;
+        auto& main = particles[0];
+        main.x = 200;
+        main.y = -52;
+        main.depth = 112;
+        main.frame = 509;
+        main.period = 1;
         for(unsigned group=0;group<10;++group)for(unsigned copy=0;copy<3;++copy){const auto& place=effect.at("placements").at(group);auto& p=particles[1+group*3+copy];p.x=place.at(0);p.y=p.depth=p.originY=place.at(1);p.frame=place.at(2).get<unsigned>()+copy;p.delay=1+group*6+copy*6;p.hidden=true;}
         skillStage=SkillStage::SkyDescend;return;
     }
     if(skillStage==SkillStage::SkyDescend){
-        auto& main=particles[0];if(--main.period)return;main.period=2;if(++main.y<192)return;main.y=192;main.period=1;main.countdown=35;main.motion=0;main.originX=31;
+        auto& main = particles[0];
+        if(--main.period) return;
+        main.period = 2;
+        if(++main.y < 64) return;
+        main.y = 64;
+        main.period = 1;
+        main.countdown = 35;
+        main.motion = 0;
+        main.originX = 31;
         effectScenePalette=view.palette;windowFlash.begin();paletteFade.begin(16,effect.at("bright_colors").get<std::vector<uint16_t>>(),14,8);skillStage=SkillStage::SkyRows;view.soundRequests.push_back(effect.at("sound").get<SoundId>());return;
     }
     if(skillStage==SkillStage::SkyRows){
@@ -684,7 +819,17 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::StormDarken){
         if(paletteFade.active())return;
-        for(unsigned i=0;i<3;++i){auto& p=particles[i];p.x=352;p.y=76;p.depth=272;p.frame=500;const auto& path=effect.at("trajectories").at(i?1:0);OriginalEffectPath::Clip clip{path.at("steps").get<std::vector<std::array<int,2>>>(),path.at("repeats"),path.at("removes"),path.at("blink_from")};p.path.begin(std::move(clip),2,2,uint8_t(1+i*10),true,false);}
+        for(unsigned i = 0; i < 3; ++i) {
+            auto& p = particles[i];
+            p.x = 224;
+            p.y = -52;
+            p.depth = 144;
+            p.frame = 500;
+            const auto& path = effect.at("trajectories").at(i ? 1 : 0);
+            OriginalEffectPath::Clip clip{ path.at("steps").get<std::vector<std::array<int, 2>>>(), path.at("repeats"),
+                                           path.at("removes"), path.at("blink_from") };
+            p.path.begin(std::move(clip), 2, 2, uint8_t(1 + i * 10), true, false);
+        }
         effectPathsRunning=true;skillStage=SkillStage::StormPaths;return;
     }
     if(skillStage==SkillStage::StormPaths){
@@ -775,7 +920,16 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
             fg.clear();
             const auto& formPal=view.summonFormPalettes.at(effectSkill);
             for(unsigned i=0;i<13;++i)view.palette[51+i]=effectSummonPrepared?formPal[i]:effect.at("palette").at(i).get<uint16_t>();
-            for(unsigned i=0;i<20;++i){const auto& place=effect.at("placements").at(i);auto& p=particles[i];p.x=place.at(0);p.depth=p.originY=place.at(1);p.y=144;p.frame=493;p.delay=place.at(2);p.hidden=true;}
+            for(unsigned i = 0; i < 20; ++i) {
+                const auto& place = effect.at("placements").at(i);
+                auto& p = particles[i];
+                p.x = place.at(0);
+                p.depth = p.originY = place.at(1);
+                p.y = 16;
+                p.frame = 493;
+                p.delay = place.at(2);
+                p.hidden = true;
+            }
             skillStage=SkillStage::IceFall;
         }return;
     }
@@ -865,8 +1019,14 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::DiveTint){if(paletteFade.active())return;skillStage=SkillStage::DiveRise;}
     if(skillStage==SkillStage::DiveRise){
-        view.offsetY[effectCaster]-=16;if(int(setup.y[effectCaster])+view.offsetY[effectCaster]>88)return;
-        auto& p=particles[0];p.x=p.originX;p.y=oamOrigin;p.depth=p.originY;p.library=view.characterLibraries.at(effectCasterId);p.frame=view.characterBanks.at(p.library).document().at("effect_frames").at("dive").at(0);
+        view.offsetY[effectCaster] -= 16;
+        if(int(setup.y[effectCaster]) + view.offsetY[effectCaster] > -40) return;
+        auto& p = particles[0];
+        p.x = p.originX;
+        p.y = 0;
+        p.depth = p.originY;
+        p.library = view.characterLibraries.at(effectCasterId);
+        p.frame = view.characterBanks.at(p.library).document().at("effect_frames").at("dive").at(0);
         // The source shares its retained restore colors with earlier effects.
         for(unsigned i=0;i<14;++i)view.palette[50+i]=effectRestoreColors[i];
         skillStage=SkillStage::DiveFall;return;
@@ -891,10 +1051,25 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     if(skillStage==SkillStage::DiveRestore){if(!paletteFade.active())skillEffectRunning=false;return;}
     if(skillStage==SkillStage::SnowDarken||skillStage==SkillStage::SnowImpacts){
         if(!effectTicks){
-            for(unsigned i=0;i<30;++i){const auto& place=effect.at("snowflakes").at(i);auto& p=particles[i];p.x=p.originX=place.at(0);p.y=p.originY=place.at(1);p.period=place.at(2);p.countdown=place.at(3);p.frame=256+place.at(4).get<unsigned>();p.delay=place.at(5);p.depth=352;p.hidden=true;}effectTicks=1;
+            for(unsigned i = 0; i < 30; ++i) {
+                const auto& place = effect.at("snowflakes").at(i);
+                auto& p = particles[i];
+                p.x = p.originX = place.at(0);
+                p.y = p.originY = place.at(1);
+                p.period = place.at(2);
+                p.countdown = place.at(3);
+                p.frame = 256 + place.at(4).get<unsigned>();
+                p.delay = place.at(5);
+                p.depth = 224;
+                p.hidden = true;
+            }
+            effectTicks = 1;
         }else for(unsigned i=0;i<30;++i){auto& p=particles[i];if(p.delay){if(--p.delay)continue;p.hidden=false;}
             unsigned delta=p.period+p.motion;p.motion=delta&15;p.x=uint16_t(p.x+(delta>>4));
-            if(p.x<384){p.y=uint16_t(p.y+p.countdown);if(p.y<272)continue;}
+            if(p.x < 256) {
+                p.y = uint16_t(p.y + p.countdown);
+                if(p.y < 144) continue;
+            }
             p.delay=(raster&15)+1;p.hidden=true;const auto& offset=effect.at("reset_offsets").at(p.delay);p.x=uint16_t(p.originX+offset.at(0).get<int>());p.y=uint16_t(p.originY+offset.at(1).get<int>());
         }
     }
@@ -916,7 +1091,12 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         for(unsigned i=20;i<effectTicks;++i)particles[i].frame=0x109;
         skillStage=SkillStage::WindTravel;
     }else if(skillStage==SkillStage::WindTravel||skillStage==SkillStage::WindHold){
-        for(unsigned i=0;i<20;++i){auto& p=particles[i];if(p.delay)continue;p.x+=effectAnchorX*int(p.period);if(effectAnchorX>0?p.x>=392:p.x<=120)p.x=effectAnchorX>0?120:392;}
+        for(unsigned i = 0; i < 20; ++i) {
+            auto& p = particles[i];
+            if(p.delay) continue;
+            p.x += effectAnchorX * int(p.period);
+            if(effectAnchorX > 0 ? p.x >= 264 : p.x <= -8) p.x = effectAnchorX > 0 ? -8 : 264;
+        }
         if(skillStage==SkillStage::WindTravel){
             bool any=false,sounded=false;for(unsigned i=20;i<effectTicks;++i){auto& p=particles[i];if(!p.frame)continue;any=true;
                 if(p.period){if(--p.period)continue;p.hidden=false;sounded=true;}
@@ -983,11 +1163,28 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         bool any=false,sounded=false;for(unsigned i=0;i<20;++i){auto& p=particles[i];if(!p.frame)continue;any=true;if(p.hidden)continue;
             if(!p.originY){p.originY=1;sounded=true;}
             const auto& move=effect.at("motion").at(p.motion++);int dx=move.at(0).get<int>(),dy=int(int8_t(uint8_t(move.at(1).get<int>()*2)));
-            if(!--p.countdown){p.countdown=p.period;p.x+=p.originX?-dx:dx;}p.y+=dy;if(p.y<=80){p.frame=0;p.active=false;}
+            if(!--p.countdown) {
+                p.countdown = p.period;
+                p.x += p.originX ? -dx : dx;
+            }
+            p.y += dy;
+            if(p.y <= -48) {
+                p.frame = 0;
+                p.active = false;
+            }
         }
         if(sounded)view.soundRequests.push_back(effect.at("sound").get<SoundId>());
         if(!any){
-            particles={};for(unsigned i=0;i<20;++i){auto& p=particles[i];p.x=effect.at("impacts").at(i).at(0);p.depth=p.originY=effect.at("impacts").at(i).at(1);p.y=oamOrigin;p.frame=0x18a;p.delay=1+i*6;p.hidden=true;}
+            particles = {};
+            for(unsigned i = 0; i < 20; ++i) {
+                auto& p = particles[i];
+                p.x = effect.at("impacts").at(i).at(0);
+                p.depth = p.originY = effect.at("impacts").at(i).at(1);
+                p.y = 0;
+                p.frame = 0x18a;
+                p.delay = 1 + i * 6;
+                p.hidden = true;
+            }
             skillStage=SkillStage::ShowerFall;targetShake.begin(view.defaultTargetShake);return;
         }
     }else if(skillStage==SkillStage::ShowerFall){
@@ -1013,13 +1210,16 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
     }
     if(skillStage==SkillStage::RiderSweep){
         auto& rider=particles[0];rider.x+=16;
-        if(rider.x+144>=effectAnchorX){
+        if(rider.x + 16 >= effectAnchorX) {
             if(!rider.motion){
                 rider.motion=1;const auto& first=effect.at("animation").at("frames").at(0);
                 for(unsigned i=0;i<6;++i){auto& p=particles[i+1];p.x=effectAnchorX+effect.at("placements").at(i).at(0).get<int>();p.y=effectAnchorY+effect.at("placements").at(i).at(1).get<int>();p.depth=int(effectTicks);p.delay=1+i*6;p.hidden=true;p.active=true;p.frame=first.at(0);p.ticks=first.at(1);}
                 effectSpritesRunning=true;
             }
-            if(rider.x>=368){rider.frame=0;skillStage=SkillStage::RiderImpacts;}
+            if(rider.x >= 240) {
+                rider.frame = 0;
+                skillStage = SkillStage::RiderImpacts;
+            }
         }
     }else if(skillStage==SkillStage::RiderImpacts){
         bool sounded=false;for(unsigned i=1;i<=6;++i){auto& p=particles[i];if(p.frame&&!p.delay&&!p.period){p.period=1;sounded=true;}}
@@ -1215,7 +1415,11 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         skillStage=SkillStage::UtilityOrbit;bool down=effect.at("mode").get<unsigned>()==0;
         auto& center=particles[0];center.active=true;center.x=effectAnchorX;center.y=effectAnchorY;
         const auto& first=effect.at("animation").at("frames").at(0);center.frame=first.at(0);center.ticks=first.at(1);
-        auto& carrier=particles[1];carrier.active=true;carrier.x=effectAnchorX;carrier.y=down?116:effectAnchorY;carrier.originY=down?effectAnchorY:116;
+        auto& carrier = particles[1];
+        carrier.active = true;
+        carrier.x = effectAnchorX;
+        carrier.y = down ? -12 : effectAnchorY;
+        carrier.originY = down ? effectAnchorY : -12;
         carrier.frame=effect.at("carrier_animation").at("frames").at(0).at(0);carrier.ticks=effect.at("carrier_animation").at("frames").at(0).at(1);carrier.countdown=10;
         for(unsigned i=0;i<2;++i){auto& p=particles[i+2];p.frame=effect.at("orbit_frames").at(i);p.x=effectAnchorX+(i?-20:20);p.y=carrier.y;p.angle=uint16_t(i?180:0);}
     }else if(skillStage==SkillStage::UtilityOrbit){
@@ -1265,8 +1469,13 @@ void OriginalBattleView::EffectInstance::stepSceneEffect(const CombatSetup& setu
         bool any=false;
         for(auto& p:particles){if(!p.frame)continue;any=true;
             if(p.delay){if(--p.delay)continue;view.soundRequests.push_back(effect.at("sound").get<SoundId>());}
-            if(p.motion){--p.motion;p.x+=effectAnchorX==112?8:-8;}
-            else if(!--p.countdown)p.frame=0;else p.x+=effectAnchorX==112?32:-32;
+            if(p.motion) {
+                --p.motion;
+                p.x += effectAnchorX == -16 ? 8 : -8;
+            } else if(!--p.countdown)
+                p.frame = 0;
+            else
+                p.x += effectAnchorX == -16 ? 32 : -32;
         }
         if(!any){paletteFlash.clear();skillStage=SkillStage::GustRestore;paletteFade.begin(17,std::vector<uint16_t>(effectBasePalette.begin()+17,effectBasePalette.begin()+32),3,2);}return;
     }

@@ -132,7 +132,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
         if(!unit.ally&&enemyVisuals.at(unit.enemyId).authored){
             const auto& sprite=characterBanks.at(frameLibraries[slot]).frame(std::to_string(frameIds[slot]));
             const int top=sprite.parts.at(0).y;
-            y=std::max(y,oamOrigin-top);
+            y = std::max(y, -top);
         }
         int depth=layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(y+height));
         if(guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive)depth=std::max(depth,280);
@@ -160,7 +160,8 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
             sprites.push_back({101u,0,baseX,popup.y,popDepth,false,false,0,popup,false,false,-1,false,255,{},effectSpritesLibrary,"presentation/101"});
         }else{
             const auto digits=std::to_string(popup.amount);
-            const int startX=digits.size()>3?std::clamp(baseX,oamOrigin,oamOrigin+battleAreaWidth-int(digits.size()*8)):baseX;
+            const int startX =
+                digits.size() > 3 ? std::clamp(baseX, 0, battleAreaWidth - int(digits.size() * 8)) : baseX;
             for(unsigned i=0;i<digits.size();++i)
                 sprites.push_back({0u,0,startX+int(i*8),popup.y,popDepth,false,false,0,popup,false,false,-1,false,255,{},effectSpritesLibrary,"presentation/digit_"+std::string(1,digits[i])});
         }
@@ -234,7 +235,7 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                 }
             }
             for(const auto& part:images.frame(fkey).parts){
-                const int left=oamToScreen(sprite.x+part.x),top=oamToScreen(sprite.y+part.y);
+                const int left = sprite.x + part.x, top = sprite.y + part.y;
                 for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
                     const int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;
                     const uint32_t rawRgba=images.rgba(part,x,y);
@@ -326,7 +327,7 @@ void OriginalBattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const 
     for(const auto& item:transientVfx){
         if(item.spec.delay)continue;
         const auto& s=item.spec;
-        const int cx=oamToScreen(s.x),cy=oamToScreen(s.y);
+        const int cx = s.x, cy = s.y;
         const uint32_t c1=s.colorPrimary,c2=s.colorSecondary;
         const unsigned dur=std::max(1u,s.duration);
         switch(s.kind){

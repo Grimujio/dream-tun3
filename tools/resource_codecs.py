@@ -80,7 +80,9 @@ def document_declarations(source):
         doc=read_json(safe(source,'json/'+name))
         if name=='original_interface.json':
             from palette import pack_fields
-            pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);doc=encode_tile_words(doc)
+            from window_coordinates import normalize_interface
+            pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);normalize_interface(doc)
+            doc['schema']=2;doc=encode_tile_words(doc)
         elif name=='original_narration.json':compile_narration(doc,glyphs)
         if name=='original_battle_art.json':
             from battle_art import COLOR_FIELDS
@@ -97,6 +99,8 @@ def document_declarations(source):
             for effect in doc['skill_effects'].values():
                 for row in effect.get('panel_fonts',[]):row[0]=character(row[0],name+'/panel_fonts')
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
+            from window_coordinates import normalize_battle_art
+            normalize_battle_art(doc);doc['schema']=6
         elif name=='original_field.json':
             validate_field(doc)
         elif name=='original_decorations.json':

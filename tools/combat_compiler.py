@@ -233,7 +233,11 @@ def compile_combat_tables(source, documents):
     import json
     compile_skills(source, documents)
     documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
-    documents["encounters.json"] = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
+    from window_coordinates import normalize_encounters
+    encounters = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
+    normalize_encounters(encounters)
+    encounters["schema"] = 2
+    documents["encounters.json"] = encounters
     documents["combat_rules.json"] = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
     documents["ngplus.json"] = compile_ngplus(source, documents)
 
@@ -435,10 +439,19 @@ def section(document, keys, location):
 
 def validate_rules(rules):
     location = "combat_rules.json"
-    section(rules, ("schema", "accuracy", "atb", "element_matchup", "recovery", "effect_chance",
+    section(rules, ("schema", "party_formation", "accuracy", "atb", "element_matchup", "recovery", "effect_chance",
                     "poison_damage", "status_frames"), location)
-    if rules["schema"] != 2:
-        raise ValueError(f"{location}: expected schema 2")
+    if rules["schema"] != 3:
+        raise ValueError(f"{location}: expected schema 3")
+    party = section(rules["party_formation"], ("front_x", "rear_offset", "column_step", "first_y", "row_step"),
+                    f"{location}/party_formation")
+    for key, maximum in (("front_x", 256), ("rear_offset", 32), ("column_step", 32),
+                         ("first_y", 224), ("row_step", 64)):
+        number(party[key], maximum, f"{location}/party_formation/{key}")
+    if party["front_x"] + 3 * party["column_step"] + party["rear_offset"] > 256:
+        raise ValueError(f"{location}/party_formation: rear column leaves the battle viewport")
+    if party["first_y"] + 3 * party["row_step"] > 224:
+        raise ValueError(f"{location}/party_formation: rear rank leaves the battle viewport")
     accuracy = section(rules["accuracy"], ("level_bands",), f"{location}/accuracy")
     for index, row in enumerate(accuracy["level_bands"]):
         at = f"{location}/accuracy/level_bands/{index}"
@@ -578,9 +591,9 @@ def validate_enemies(documents, defined, items=None):
 
 def validate_encounters(documents, enemy_count):
     encounters_doc = documents["encounters.json"]
-    if encounters_doc.get("schema") != 1 or not isinstance(encounters_doc.get("encounters"), list) \
+    if encounters_doc.get("schema") != 2 or not isinstance(encounters_doc.get("encounters"), list) \
             or not encounters_doc["encounters"]:
-        raise ValueError("encounters.json: expected schema 1 with a non-empty encounters list")
+        raise ValueError("encounters.json: expected schema 2 with a non-empty encounters list")
     if not isinstance(encounters_doc.get("map_encounters"), dict) \
             or any(type(kind) is not int or not 0 <= kind < len(encounters_doc["encounters"])
                    for kind in encounters_doc["map_encounters"].values()):
@@ -606,8 +619,8 @@ def validate_encounters(documents, enemy_count):
                 if not isinstance(m, dict) or set(m) != {"enemy", "x", "y"}:
                     raise ValueError(f"{fpath}/{idx}: invalid formation member")
                 number(m["enemy"], enemy_count, f"{fpath}/{idx}/enemy", 1)
-                number(m["x"], 65535, f"{fpath}/{idx}/x")
-                number(m["y"], 65535, f"{fpath}/{idx}/y")
+                number(m["x"], 65535, f"{fpath}/{idx}/x", -65535)
+                number(m["y"], 65535, f"{fpath}/{idx}/y", -65535)
 
 
 def validate_combat(documents):

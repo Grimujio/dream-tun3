@@ -162,7 +162,7 @@ int main(int argc, char** argv) {
             records.state.recordPreviews[slot] = tt::recordPreview(123, 1, recordParty);
         tt::InterfaceView interfaceView(content);
         const auto interfaceAssets = content.interfaceAssets();
-        require(interfaceAssets->battle.commandXy[0] == 136 && interfaceAssets->battle.enemyWindow[0] == 256,
+        require(interfaceAssets->battle.commandXy[0] == 8 && interfaceAssets->battle.enemyWindow[0] == 256,
                 "Battle interface layout was not decoded from the authored template");
         require(!interfaceAssets->characterPresentations.empty() &&
                     interfaceAssets->worldActorInterface(1).nameGlyphs[0] != 0,

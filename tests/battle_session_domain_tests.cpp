@@ -568,7 +568,7 @@ int main(int argc, char** argv) {
         const auto setup = rules.prepareBattle(512, tt::FormationBattle{0}, participants, random);
         check(setup.clock.allyCount == 2 && setup.party[0].id == 8 && setup.party[1].id == 1,
               "Preparation lost persistent identities across formation gaps");
-        check(setup.x[0] == 312 && setup.y[0] == 160 && setup.x[1] == 340 && setup.y[1] == 232,
+        check(setup.x[0] == 184 && setup.y[0] == 32 && setup.x[1] == 212 && setup.y[1] == 104,
               "Formation placement or rear displacement changed");
         check(setup.units[0].rear && !setup.units[1].rear && setup.units[0].enemyId == 0,
               "Ally identity and rear rank were conflated");
