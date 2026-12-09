@@ -65,6 +65,1376 @@
           "render_mode": "none"
         }
       }
+    },
+    "mainline.presentation.0.28.49": {
+      "parts": {
+        "object_73": {
+          "render_mode": "scenery_frame",
+          "frame": 73,
+          "offset": [
+            0,
+            8
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.0.51.47": {
+      "parts": {
+        "object_74": {
+          "render_mode": "scenery_frame",
+          "frame": 74,
+          "offset": [
+            0,
+            24
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.3.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.4.15": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.6.9": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.14.8": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.16.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.256.19.14": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.768.3.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.768.3.19": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.768.5.13": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.768.12.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.768.12.18": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1280.4.13": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1280.5.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1280.12.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1280.18.14": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1280.19.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.3.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.3.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.11.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.19.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.27.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1536.28.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1792.5.6": {
+      "parts": {
+        "object_98": {
+          "render_mode": "scenery_frame",
+          "frame": 98,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        },
+        "object_99": {
+          "render_mode": "scenery_frame",
+          "frame": 99,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.1799.4.5": {
+      "parts": {
+        "object_58": {
+          "render_mode": "scenery_frame",
+          "frame": 58,
+          "offset": [
+            24,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2048.5.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2048.7.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2048.13.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2048.19.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2048.19.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2308.7.4": {
+      "parts": {
+        "object_57": {
+          "render_mode": "scenery_frame",
+          "frame": 57,
+          "offset": [
+            0,
+            8
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2560.4.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2560.6.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2816.3.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2816.5.16": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2816.7.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2816.16.9": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.2816.16.15": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3072.3.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3072.5.4": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3072.6.15": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3072.12.6": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3072.12.13": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3584.6.25": {
+      "parts": {
+        "object_59": {
+          "render_mode": "scenery_frame",
+          "frame": 59,
+          "offset": [
+            8,
+            16
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3584.12.11": {
+      "parts": {
+        "object_60": {
+          "render_mode": "scenery_frame",
+          "frame": 60,
+          "offset": [
+            8,
+            16
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3584.26.22": {
+      "parts": {
+        "object_61": {
+          "render_mode": "scenery_frame",
+          "frame": 61,
+          "offset": [
+            24,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3584.42.11": {
+      "parts": {
+        "object_60": {
+          "render_mode": "scenery_frame",
+          "frame": 60,
+          "offset": [
+            8,
+            16
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3584.49.25": {
+      "parts": {
+        "object_59": {
+          "render_mode": "scenery_frame",
+          "frame": 59,
+          "offset": [
+            8,
+            16
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.3844.4.4": {
+      "parts": {
+        "object_62": {
+          "render_mode": "scenery_frame",
+          "frame": 62,
+          "offset": [
+            16,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.3.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.4.14": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.12.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.12.15": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.19.13": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4608.20.6": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4864.4.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4864.6.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4864.13.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4864.18.5": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.4864.19.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5120.4.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5120.5.5": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5120.10.9": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5120.11.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5632.14.6": {
+      "parts": {
+        "object_67": {
+          "render_mode": "scenery_frame",
+          "frame": 67,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.3.15": {
+      "parts": {
+        "object_67": {
+          "render_mode": "scenery_frame",
+          "frame": 67,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.7.22": {
+      "parts": {
+        "object_68": {
+          "render_mode": "scenery_frame",
+          "frame": 68,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.12.9": {
+      "parts": {
+        "object_71": {
+          "render_mode": "scenery_frame",
+          "frame": 71,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.15.12": {
+      "parts": {
+        "object_71": {
+          "render_mode": "scenery_frame",
+          "frame": 71,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.19.2": {
+      "parts": {
+        "object_72": {
+          "render_mode": "scenery_frame",
+          "frame": 72,
+          "offset": [
+            0,
+            8
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.24.9": {
+      "parts": {
+        "object_71": {
+          "render_mode": "scenery_frame",
+          "frame": 71,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.27.12": {
+      "parts": {
+        "object_71": {
+          "render_mode": "scenery_frame",
+          "frame": 71,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5633.28.2": {
+      "parts": {
+        "object_72": {
+          "render_mode": "scenery_frame",
+          "frame": 72,
+          "offset": [
+            0,
+            8
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5635.27.16": {
+      "parts": {
+        "object_68": {
+          "render_mode": "scenery_frame",
+          "frame": 68,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.5891.5.5": {
+      "parts": {
+        "object_57": {
+          "render_mode": "scenery_frame",
+          "frame": 57,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6146.3.5": {
+      "parts": {
+        "object_75": {
+          "render_mode": "scenery_frame",
+          "frame": 75,
+          "offset": [
+            24,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6400.6.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6400.13.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6400.19.4": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6400.26.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6656.3.18": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6656.4.13": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6656.8.7": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6656.10.19": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6656.12.14": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.3.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.4.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.10.15": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.11.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.18.14": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6912.19.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.6913.7.2": {
+      "parts": {
+        "object_85": {
+          "render_mode": "scenery_frame",
+          "frame": 85,
+          "offset": [
+            0,
+            24
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7168.3.9": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7168.5.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7168.10.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7168.12.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7425.4.4": {
+      "parts": {
+        "object_86": {
+          "render_mode": "scenery_frame",
+          "frame": 86,
+          "offset": [
+            16,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.7939.4.3": {
+      "parts": {
+        "object_87": {
+          "render_mode": "scenery_frame",
+          "frame": 87,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8194.4.2": {
+      "parts": {
+        "object_88": {
+          "render_mode": "scenery_frame",
+          "frame": 88,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8456.5.2": {
+      "parts": {
+        "object_88": {
+          "render_mode": "scenery_frame",
+          "frame": 88,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8960.3.14": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8960.4.20": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8960.8.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8960.12.13": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.8960.12.20": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9216.3.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9216.7.4": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9216.10.10": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9216.18.5": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9216.20.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9472.3.10": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9472.6.5": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9472.11.9": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9472.12.3": {
+      "parts": {
+        "overlay_exit": {
+          "render_mode": "overlay",
+          "overlay": "exit",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9728.3.5": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9728.3.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9728.11.8": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9728.20.5": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.9728.20.11": {
+      "parts": {
+        "overlay_door": {
+          "render_mode": "overlay",
+          "overlay": "door",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10241.6.8": {
+      "parts": {
+        "object_89": {
+          "render_mode": "scenery_frame",
+          "frame": 89,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10242.6.3": {
+      "parts": {
+        "object_89": {
+          "render_mode": "scenery_frame",
+          "frame": 89,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10243.4.3": {
+      "parts": {
+        "object_91": {
+          "render_mode": "scenery_frame",
+          "frame": 91,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10243.4.4": {
+      "parts": {
+        "object_92": {
+          "render_mode": "scenery_frame",
+          "frame": 92,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10244.4.4": {
+      "parts": {
+        "object_90": {
+          "render_mode": "scenery_frame",
+          "frame": 90,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10244.4.5": {
+      "parts": {
+        "object_90": {
+          "render_mode": "scenery_frame",
+          "frame": 90,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10244.4.6": {
+      "parts": {
+        "object_90": {
+          "render_mode": "scenery_frame",
+          "frame": 90,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10244.4.7": {
+      "parts": {
+        "object_90": {
+          "render_mode": "scenery_frame",
+          "frame": 90,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10245.6.7": {
+      "parts": {
+        "object_89": {
+          "render_mode": "scenery_frame",
+          "frame": 89,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
+    },
+    "mainline.presentation.10248.6.7": {
+      "parts": {
+        "object_89": {
+          "render_mode": "scenery_frame",
+          "frame": 89,
+          "offset": [
+            0,
+            0
+          ],
+          "visible_when": "open",
+          "presentation_only": true
+        }
+      }
     }
   }
 }

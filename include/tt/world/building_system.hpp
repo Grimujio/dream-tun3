@@ -11,7 +11,7 @@
 
 namespace tt {
 
-enum class BuildingAction : uint8_t { Open, Close, SetOpen, SetClosed };
+enum class BuildingAction : uint8_t { Open, Close, SetOpen, SetClosed, Toggle };
 enum class BuildingTransition : uint8_t { None, Opening, Closing };
 
 struct BuildingCommand {

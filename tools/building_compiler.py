@@ -276,9 +276,12 @@ def compile_buildings_static(source, files, npc_scenes):
             if pname not in vis['parts']:
                 raise ValueError(f'{vloc}/parts: missing visual for part {pname!r}')
             pv = vis['parts'][pname]
-            fields(pv, ('render_mode',), ('frame', 'offset', 'visible_when', 'overlay', 'sound_open', 'sound_close'))
+            fields(pv, ('render_mode',), ('frame', 'offset', 'visible_when', 'overlay', 'sound_open',
+                                          'sound_close', 'presentation_only'))
             if pv['render_mode'] not in RENDER_MODES:
                 raise ValueError(f'{vloc}/parts/{pname}/render_mode: invalid {pv["render_mode"]!r}')
+            if 'presentation_only' in pv and type(pv['presentation_only']) is not bool:
+                raise ValueError(f'{vloc}/parts/{pname}/presentation_only: expected boolean')
             if pv['render_mode'] == 'scenery_frame':
                 number(pv['frame'], 65535)
                 if not isinstance(pv.get('offset'), list) or len(pv['offset']) != 2:
@@ -537,20 +540,34 @@ def finalize_buildings(source, files, documents, compiled):
         }
 
     # 1. Reject native map_triggers or map_progress rules colliding with building part cells.
+    presentation = {
+        (inst['id'], part['name'])
+        for inst in compiled['instances'] for part in inst['parts']
+        if part['visual'].get('presentation_only', False)
+    }
     for sk, cells in compiled['part_cells'].items():
         sw, _ = _scene_dimensions(files, sk)
         map_id = int(sk.split('_')[0], 16)
         scene_trigs = map_triggers.get(sk, {})
         for (gx, gy), (inst_id, pname) in cells.items():
+            if (inst_id, pname) in presentation:
+                continue
             cell_key = str(gy * sw + gx)
             if cell_key in scene_trigs:
                 raise ValueError(
                     f'buildings: native map_trigger at {sk} ({gx},{gy}) conflicts with building {inst_id}.{pname}')
         for idx, rule in enumerate(map_progress.get(str(map_id), [])):
-            if (rule['x'], rule['y']) in cells:
-                inst_id, pname = cells[(rule['x'], rule['y'])]
+            if 'cell' in rule:
+                index = int(rule['cell'])
+                rx, ry = index % sw, index // sw
+            else:
+                rx, ry = rule['x'], rule['y']
+            if (rx, ry) in cells:
+                inst_id, pname = cells[(rx, ry)]
+                if (inst_id, pname) in presentation:
+                    continue
                 raise ValueError(
-                    f'buildings: legacy map_progress rule #{idx} on map {map_id} ({rule["x"]},{rule["y"]}) '
+                    f'buildings: legacy map_progress rule #{idx} on map {map_id} ({rx},{ry}) '
                     f'conflicts with building {inst_id}.{pname}')
 
     # 2. Reject legacy scene_object decorations on maps with scenery_frame building parts.

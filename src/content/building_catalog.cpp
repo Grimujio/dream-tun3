@@ -108,6 +108,7 @@ BuildingCatalog::BuildingCatalog(const Content& content) {
             } else if(part.renderMode == BuildingRenderMode::Overlay) {
                 part.overlayKind = vis.at("overlay").get<std::string>();
             }
+            part.presentationOnly = vis.value("presentation_only", false);
             if(vis.contains("sound_open_id")) part.soundOpenId = unsigned(bounded(vis.at("sound_open_id"), 65535));
             if(vis.contains("sound_close_id")) part.soundCloseId = unsigned(bounded(vis.at("sound_close_id"), 65535));
             inst.parts.push_back(std::move(part));

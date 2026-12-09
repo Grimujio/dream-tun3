@@ -169,6 +169,30 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'legacy map_progress'):
                 finalize_buildings(src, files, docs, compiled)
 
+    def test_presentation_only_part_coexists_with_native_trigger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prototypes = {
+                'presentation.overlay': {
+                    'size': [1, 1], 'collision': [], 'anchors': {}, 'npc_slots': {},
+                    'parts': [{
+                        'name': 'overlay', 'kind': 'door', 'default_state': 'closed',
+                        'cells': [[0, 0]], 'closed_attribute': 'open', 'open_attribute': 'open',
+                        'transition_ticks': 0,
+                    }],
+                },
+            }
+            visuals = {'presentation.overlay': {'parts': {
+                'overlay': {'render_mode': 'overlay', 'overlay': 'door', 'presentation_only': True},
+            }}}
+            instances = [{'id': 'presentation.overlay', 'prototype': 'presentation.overlay',
+                          'map': 28680, 'origin': [0, 0]}]
+            src, files, npc_scenes, docs = _make_minimal_env(
+                tmp, instances_override=instances, prototypes_override=prototypes,
+                visuals_override=visuals)
+            docs['map_triggers.json']['scenes']['7008_0700']['0'] = {
+                'on': 'bump', 'target': 'ev/pass', 'number': 1}
+            finalize_buildings(src, files, docs, compile_buildings_static(src, files, npc_scenes))
+
     def test_foreground_rect_sets_only_covered_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{

@@ -71,7 +71,7 @@ def validate_operands(node,location):
             for actor in node['hidden_roles']:name(actor)
         if node['op']=='building_command':
             name(node['building']);name(node['part'])
-            if node['action'] not in ('open','close','set_open','set_closed'):raise ValueError('Unknown building action: '+str(node['action']))
+            if node['action'] not in ('open','close','set_open','set_closed','toggle'):raise ValueError('Unknown building action: '+str(node['action']))
             if type(node['await']) is not bool:raise ValueError('Invalid building_command await flag')
     except (KeyError,TypeError,ValueError) as error:raise ValueError(location+': '+str(error)) from error
 
@@ -202,7 +202,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     node['hidden_roles']=hidden
                 elif op=='building_command':
                     b_id=name(body.pop('building'));p_name=name(body.pop('part'));act=body.pop('action');aw=body.pop('await')
-                    if act not in ('open','close','set_open','set_closed'):raise ValueError('Unknown building action: '+str(act))
+                    if act not in ('open','close','set_open','set_closed','toggle'):raise ValueError('Unknown building action: '+str(act))
                     if type(aw) is not bool:raise ValueError('Invalid building_command await')
                     if buildings is not None:
                         inst_map={inst['id']:{p['name'] for p in inst['parts']} for inst in buildings['instances']}

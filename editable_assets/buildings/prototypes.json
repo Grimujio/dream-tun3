@@ -648,6 +648,3270 @@
           }
         }
       ]
+    },
+    "mainline.presentation.0.28.49": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_73",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.0.51.47": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_74",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.3.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.4.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.6.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.14.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.16.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.256.19.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.768.3.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.768.3.19": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.768.5.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.768.12.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.768.12.18": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1280.4.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1280.5.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1280.12.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1280.18.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1280.19.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.3.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.3.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.11.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.19.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.27.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1536.28.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1792.5.6": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_98",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        },
+        {
+          "name": "object_99",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.1799.4.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_58",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2048.5.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2048.7.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2048.13.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2048.19.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2048.19.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2308.7.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_57",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2560.4.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2560.6.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2816.3.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2816.5.16": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2816.7.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2816.16.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.2816.16.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3072.3.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3072.5.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3072.6.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3072.12.6": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3072.12.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3584.6.25": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_59",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3584.12.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_60",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3584.26.22": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_61",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3584.42.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_60",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3584.49.25": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_59",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.3844.4.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_62",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.3.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.4.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.12.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.12.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.19.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4608.20.6": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4864.4.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4864.6.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4864.13.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4864.18.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.4864.19.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5120.4.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5120.5.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5120.10.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5120.11.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5632.14.6": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_67",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.3.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_67",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.7.22": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_68",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.12.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.15.12": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.19.2": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_72",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.24.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.27.12": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5633.28.2": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_72",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5635.27.16": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_68",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.5891.5.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_57",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6146.3.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_75",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6400.6.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6400.13.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6400.19.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6400.26.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6656.3.18": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6656.4.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6656.8.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6656.10.19": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6656.12.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.3.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.4.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.10.15": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.11.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.18.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6912.19.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.6913.7.2": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_85",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7168.3.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7168.5.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7168.10.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7168.12.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7425.4.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_86",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.7939.4.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_87",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8194.4.2": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_88",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8456.5.2": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_88",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8960.3.14": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8960.4.20": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8960.8.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8960.12.13": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.8960.12.20": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9216.3.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9216.7.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9216.10.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9216.18.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9216.20.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9472.3.10": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9472.6.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9472.11.9": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9472.12.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9728.3.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9728.3.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9728.11.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9728.20.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.9728.20.11": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10241.6.8": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10242.6.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10243.4.3": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_91",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10243.4.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_92",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10244.4.4": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10244.4.5": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10244.4.6": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10244.4.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10245.6.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
+    },
+    "mainline.presentation.10248.6.7": {
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_attribute": "open",
+          "open_attribute": "open",
+          "transition_ticks": 0
+        }
+      ]
     }
   }
 }

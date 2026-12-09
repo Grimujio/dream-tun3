@@ -14,9 +14,7 @@ MapTriggerKind toTriggerKind(BuildingTriggerMode mode) {
     throw std::runtime_error("Building part has no trigger mode");
 }
 
-const char* stateToString(BuildingPartState state) {
-    return state == BuildingPartState::Open ? "open" : "closed";
-}
+const char* stateToString(BuildingPartState state) { return state == BuildingPartState::Open ? "open" : "closed"; }
 
 BuildingPartState stringToState(const std::string& value) {
     if(value == "open") return BuildingPartState::Open;
@@ -30,6 +28,7 @@ BuildingAction parseBuildingAction(const std::string& action) {
     if(action == "close") return BuildingAction::Close;
     if(action == "set_open") return BuildingAction::SetOpen;
     if(action == "set_closed") return BuildingAction::SetClosed;
+    if(action == "toggle") return BuildingAction::Toggle;
     throw std::runtime_error("Unknown building action: " + action);
 }
 
@@ -57,7 +56,8 @@ std::vector<BuildingEvent> BuildingSystem::applyCommand(const BuildingCommand& c
     std::vector<BuildingEvent> events;
 
     if(command.action == BuildingAction::SetOpen || command.action == BuildingAction::SetClosed) {
-        const auto target = command.action == BuildingAction::SetOpen ? BuildingPartState::Open : BuildingPartState::Closed;
+        const auto target =
+            command.action == BuildingAction::SetOpen ? BuildingPartState::Open : BuildingPartState::Closed;
         const bool changed = runtime.stable != target || runtime.transition != BuildingTransition::None;
         runtime.stable = target;
         runtime.transition = BuildingTransition::None;
@@ -67,14 +67,16 @@ std::vector<BuildingEvent> BuildingSystem::applyCommand(const BuildingCommand& c
         return events;
     }
 
-    const bool opening = command.action == BuildingAction::Open;
-    const auto target = opening ? BuildingPartState::Open : BuildingPartState::Closed;
+    const bool toggling = command.action == BuildingAction::Toggle;
+    const bool opening =
+        command.action == BuildingAction::Open || (toggling && runtime.stable == BuildingPartState::Closed);
+    const auto target =
+        toggling ? (runtime.stable == BuildingPartState::Open ? BuildingPartState::Closed : BuildingPartState::Open)
+                 : (opening ? BuildingPartState::Open : BuildingPartState::Closed);
     if(runtime.transition != BuildingTransition::None) {
         throw std::runtime_error("Building part is already transitioning: " + command.building + "." + command.part);
     }
-    if(runtime.stable == target) {
-        return events;
-    }
+    if(runtime.stable == target) { return events; }
     const auto soundId = opening ? partDef->soundOpenId : partDef->soundCloseId;
     if(soundId) events.push_back({ BuildingEventKind::PlaySound, command.building, command.part, *soundId });
 
@@ -101,9 +103,8 @@ std::vector<BuildingEvent> BuildingSystem::step() {
         if(runtime.transition == BuildingTransition::None) continue;
         if(runtime.remainingTicks > 0) --runtime.remainingTicks;
         if(runtime.remainingTicks == 0) {
-            runtime.stable = runtime.transition == BuildingTransition::Opening
-                                 ? BuildingPartState::Open
-                                 : BuildingPartState::Closed;
+            runtime.stable =
+                runtime.transition == BuildingTransition::Opening ? BuildingPartState::Open : BuildingPartState::Closed;
             runtime.transition = BuildingTransition::None;
             events.push_back({ BuildingEventKind::TerrainChanged, entry.first.first, entry.first.second, 0 });
             events.push_back({ BuildingEventKind::TransitionFinished, entry.first.first, entry.first.second, 0 });
@@ -143,14 +144,14 @@ BuildingPartState BuildingSystem::effectiveVisualState(const BuildingPartRuntime
 }
 
 void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width, unsigned height,
-                                  std::vector<uint8_t>& attributes,
-                                  MapTriggers& triggers) const {
+                                  std::vector<uint8_t>& attributes, MapTriggers& triggers) const {
     for(const auto* inst : catalog_->forMap(map, visual)) {
         for(const auto& part : inst->parts) {
+            if(part.presentationOnly) continue;
             const auto& runtime = states_.at(PartKey{ inst->id, part.name });
             // During transitions, keep closed collision & suppress open-only triggers so movement never clips doors.
-            const bool isOpen = runtime.transition == BuildingTransition::None &&
-                                runtime.stable == BuildingPartState::Open;
+            const bool isOpen =
+                runtime.transition == BuildingTransition::None && runtime.stable == BuildingPartState::Open;
             const uint8_t attr = isOpen ? part.openAttribute : part.closedAttribute;
             for(const auto& cell : part.cells) {
                 const int gx = cell[0], gy = cell[1];
@@ -159,10 +160,9 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
                 if(index < attributes.size()) attributes[index] = attr;
                 triggers.erase(index);
                 if(part.triggerMode != BuildingTriggerMode::None && !part.targetEvent.empty()) {
-                    const bool enabled =
-                        part.triggerWhen == BuildingTriggerState::Any ||
-                        (part.triggerWhen == BuildingTriggerState::Open && isOpen) ||
-                        (part.triggerWhen == BuildingTriggerState::Closed && !isOpen);
+                    const bool enabled = part.triggerWhen == BuildingTriggerState::Any ||
+                                         (part.triggerWhen == BuildingTriggerState::Open && isOpen) ||
+                                         (part.triggerWhen == BuildingTriggerState::Closed && !isOpen);
                     if(enabled) {
                         triggers.emplace(index, MapTrigger{ toTriggerKind(part.triggerMode),
                                                             MapEventTarget{ part.targetEvent, 0 } });
@@ -173,8 +173,8 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
     }
 }
 
-std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, unsigned visual,
-                                                                uint16_t cameraX, uint16_t cameraY) const {
+std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, unsigned visual, uint16_t cameraX,
+                                                                uint16_t cameraY) const {
     std::vector<std::array<int, 3>> result;
     auto signedWord = [](uint16_t value) { return value < 32768 ? int(value) : int(value) - 65536; };
     for(const auto* inst : catalog_->forMap(map, visual)) {
@@ -184,8 +184,11 @@ std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, un
             if(effectiveVisualState(runtime) != part.visibleWhen) continue;
             const unsigned worldX = unsigned(inst->originX * 32 + part.offsetX);
             const unsigned worldY = unsigned(inst->originY * 32 + part.offsetY);
-            const int x = signedWord(uint16_t(worldX - cameraX + oamOrigin));
-            const int y = signedWord(uint16_t(worldY - cameraY + oamOrigin));
+            const auto toScreen = [&](unsigned world, uint16_t camera) {
+                return signedWord(uint16_t(world - camera + oamOrigin));
+            };
+            const int x = toScreen(worldX, cameraX);
+            const int y = toScreen(worldY, cameraY);
             if(x < 64 || y < 64 || x > 448 || y > 368) continue;
             result.push_back({ x, y, int(part.frame) });
         }
@@ -193,7 +196,8 @@ std::vector<std::array<int, 3>> BuildingSystem::sceneryCommands(unsigned map, un
     return result;
 }
 
-std::optional<std::string> BuildingSystem::overlayForTrigger(unsigned map, unsigned visual, int cellX, int cellY) const {
+std::optional<std::string> BuildingSystem::overlayForTrigger(unsigned map, unsigned visual, int cellX,
+                                                             int cellY) const {
     for(const auto* inst : catalog_->forMap(map, visual)) {
         for(const auto& part : inst->parts) {
             if(part.renderMode != BuildingRenderMode::Overlay) continue;

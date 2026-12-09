@@ -46,6 +46,7 @@ struct BuildingPartDef {
     int offsetX = 0;
     int offsetY = 0;
     BuildingPartState visibleWhen = BuildingPartState::Closed;
+    bool presentationOnly = false;
     std::string overlayKind;
     std::optional<unsigned> soundOpenId;
     std::optional<unsigned> soundCloseId;

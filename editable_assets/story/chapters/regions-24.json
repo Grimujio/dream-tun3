@@ -914,8 +914,11 @@
         },
         {
           "name": "步骤062",
-          "op": "toggle_scene_object",
-          "object": "map-6146-object-120-160-frame-75"
+          "op": "building_command",
+          "building": "mainline.presentation.6146.3.5",
+          "part": "object_75",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤063",
@@ -2238,11 +2241,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "exit"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2268,11 +2266,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "exit"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2298,11 +2291,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "exit"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2328,11 +2316,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "exit"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2683,11 +2666,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2713,11 +2691,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2743,11 +2716,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2773,11 +2741,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -2803,11 +2766,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3196,11 +3154,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3226,11 +3179,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3256,11 +3204,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3286,11 +3229,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3316,11 +3254,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3346,11 +3279,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {
@@ -3376,11 +3304,6 @@
       "steps": [
         {
           "name": "步骤000",
-          "op": "scene_overlay",
-          "kind": "door"
-        },
-        {
-          "name": "步骤001",
           "op": "fade_out"
         },
         {

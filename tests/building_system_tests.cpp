@@ -105,6 +105,18 @@ int main(int argc, char** argv) {
     auto openScenery = system.sceneryCommands(28681, 1792, 32, 96);
     check(openScenery.empty(), "open gate must hide frame 58 leaf");
 
+    // Toggle flips the stable state through the same transition path.
+    system.applyCommand({ "gate.hulao", "main_gate", tt::BuildingAction::Toggle });
+    check(system.inTransition(), "toggle from open must start closing transition");
+    for(int i = 0; i < 12; ++i) system.step();
+    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Closed,
+          "toggle from open must finish closed");
+    system.applyCommand({ "gate.hulao", "main_gate", tt::BuildingAction::Toggle });
+    check(system.inTransition(), "toggle from closed must start opening transition");
+    for(int i = 0; i < 12; ++i) system.step();
+    check(system.partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open,
+          "toggle from closed must finish open");
+
     // 3. Overlay presentation: city building entry uses door overlay; city exit, indoor exits and Meiwu exit have none.
     const auto innOverlay = system.overlayForTrigger(28672, 0x0300, 3, 8);
     check(innOverlay.has_value() && *innOverlay == "door", "Beiping inn door must derive door overlay");

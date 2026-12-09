@@ -43,8 +43,8 @@ BASELINES = {
     'op_read_facing': 0,
     'op_count_progress': 0,
     'op_fade_settings_banks': 0,
-    'op_scene_overlay': 96,
-    'op_toggle_scene_object': 50,
+    'op_scene_overlay': 0,
+    'op_toggle_scene_object': 0,
     'op_audio_magic_int': 0,
     # other editable assets
     'npc_facing_255': 0,

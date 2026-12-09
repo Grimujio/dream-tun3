@@ -665,13 +665,19 @@
         },
         {
           "name": "步骤001",
-          "op": "toggle_scene_object",
-          "object": "map-10241-object-192-256-frame-89"
+          "op": "building_command",
+          "building": "mainline.presentation.10241.6.8",
+          "part": "object_89",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤002",
-          "op": "toggle_scene_object",
-          "object": "map-10244-object-128-128-frame-90"
+          "op": "building_command",
+          "building": "mainline.presentation.10244.4.4",
+          "part": "object_90",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤003",
@@ -693,13 +699,19 @@
         },
         {
           "name": "步骤001",
-          "op": "toggle_scene_object",
-          "object": "map-10242-object-192-96-frame-89"
+          "op": "building_command",
+          "building": "mainline.presentation.10242.6.3",
+          "part": "object_89",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤002",
-          "op": "toggle_scene_object",
-          "object": "map-10244-object-128-160-frame-90"
+          "op": "building_command",
+          "building": "mainline.presentation.10244.4.5",
+          "part": "object_90",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤003",
@@ -721,13 +733,19 @@
         },
         {
           "name": "步骤001",
-          "op": "toggle_scene_object",
-          "object": "map-10248-object-192-224-frame-89"
+          "op": "building_command",
+          "building": "mainline.presentation.10248.6.7",
+          "part": "object_89",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤002",
-          "op": "toggle_scene_object",
-          "object": "map-10244-object-128-192-frame-90"
+          "op": "building_command",
+          "building": "mainline.presentation.10244.4.6",
+          "part": "object_90",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤003",
@@ -749,13 +767,19 @@
         },
         {
           "name": "步骤001",
-          "op": "toggle_scene_object",
-          "object": "map-10245-object-192-224-frame-89"
+          "op": "building_command",
+          "building": "mainline.presentation.10245.6.7",
+          "part": "object_89",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤002",
-          "op": "toggle_scene_object",
-          "object": "map-10244-object-128-224-frame-90"
+          "op": "building_command",
+          "building": "mainline.presentation.10244.4.7",
+          "part": "object_90",
+          "action": "toggle",
+          "await": false
         },
         {
           "name": "步骤003",
