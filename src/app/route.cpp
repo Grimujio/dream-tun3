@@ -246,6 +246,7 @@ struct Route {
         if(!world.ending() || !world.canStartNextCycle()) throw std::runtime_error("Next playthrough is unavailable");
         const auto previous = world.playthrough();
         const auto beforeParty = world.party().encode();
+        const auto beforeFormation = world.party().snapshot().formation;
         const auto beforeGold = world.observe().at("gold");
         const auto beforeInventory = world.observe().at("inventory");
         world.startNextCycle();
@@ -269,12 +270,24 @@ struct Route {
                                              std::string(field));
             }
         }
+        const auto& catalog = content.combatCatalog()->characters;
         tt::PartyFormation expectedFormation(world.party().formationCapacity(), 0);
-        const auto& startMembers = events.at("start").at("members");
-        for(size_t seat = 0; seat < startMembers.size(); ++seat)
-            expectedFormation[seat] = startMembers.at(seat).get<tt::CharacterId>();
+        std::set<tt::CharacterId> seated;
+        for(size_t seat = 0; seat < expectedFormation.size() && seat < beforeFormation.size(); ++seat) {
+            expectedFormation[seat] = beforeFormation[seat];
+            if(beforeFormation[seat]) seated.insert(beforeFormation[seat]);
+        }
+        for(const auto& entry : catalog.entries()) {
+            if(seated.count(entry.first)) continue;
+            const auto empty = std::find(expectedFormation.begin(), expectedFormation.end(), tt::CharacterId(0));
+            if(empty == expectedFormation.end()) break;
+            *empty = entry.first;
+            seated.insert(entry.first);
+        }
         if(world.party().snapshot().formation != expectedFormation)
-            throw std::runtime_error("Next playthrough did not restore the opening formation");
+            throw std::runtime_error("Next playthrough did not inherit every general");
+        if(seated.size() != catalog.entries().size())
+            throw std::runtime_error("Next playthrough left a general out of the party");
         for(const auto id : expectedFormation) {
             if(!id) continue;
             const auto& character = world.party().character(id);

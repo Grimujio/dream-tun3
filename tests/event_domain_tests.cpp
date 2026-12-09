@@ -1,6 +1,7 @@
 #include "tt/world/session.hpp"
 #include "story_checkpoint_fixture.hpp"
 #include "source_fixture_bundle.hpp"
+#include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
@@ -395,6 +396,8 @@ struct EventFixture {
               "Could not place a carried inventory item");
         const auto gold = world.observe().at("gold").get<uint64_t>();
         const auto itemCount = test::inventoryQuantity(world, item);
+        const auto carriedFormation = world.party().snapshot().formation;
+        const auto carriedRecords = world.party().snapshot().records;
         action(world, { { "op", "ending_card" } });
         check(world.ending() && world.canStartNextCycle(), "Ending did not allow the next playthrough");
         world.startNextCycle();
@@ -404,17 +407,34 @@ struct EventFixture {
         check(world.canSave(), "Next playthrough did not reach a stable field");
         check(world.observe().at("gold").get<uint64_t>() == gold, "Gold was not inherited");
         check(test::inventoryQuantity(world, item) == itemCount, "Inventory was not inherited");
-        const auto& start = content.storyEvents().at("start");
+        const auto& catalog = content.combatCatalog()->characters;
         PartyFormation expected(world.party().formationCapacity(), 0);
-        for(size_t seat = 0; seat < start.at("members").size(); ++seat)
-            expected[seat] = start.at("members").at(seat).get<CharacterId>();
-        check(world.party().snapshot().formation == expected, "Initial formation was not restored");
-        for(const auto id : expected) {
-            if(!id) continue;
+        std::set<CharacterId> seated;
+        for(size_t seat = 0; seat < expected.size() && seat < carriedFormation.size(); ++seat) {
+            expected[seat] = carriedFormation[seat];
+            if(carriedFormation[seat]) seated.insert(carriedFormation[seat]);
+        }
+        for(const auto& entry : catalog.entries()) {
+            if(seated.count(entry.first)) continue;
+            const auto empty = std::find(expected.begin(), expected.end(), CharacterId(0));
+            if(empty == expected.end()) break;
+            *empty = entry.first;
+            seated.insert(entry.first);
+        }
+        check(world.party().snapshot().formation == expected, "Next playthrough did not inherit every general");
+        check(seated.size() == catalog.entries().size(), "Next playthrough left a general out of the party");
+        for(const auto& entry : carriedRecords) {
+            const auto id = entry.first;
             const auto& record = world.party().character(id);
-            check(record.level == 77 && record.bonusHp == 111 && record.bonusMp == 22 && record.equipment == equipment,
+            check(record.level == entry.second.level && record.bonusHp == entry.second.bonusHp &&
+                      record.bonusMp == entry.second.bonusMp && record.equipment == entry.second.equipment,
                   "Character growth or equipment was not inherited");
             check(record.hp == record.maxHp && record.mp == record.maxMp, "Next playthrough did not restore HP/MP");
+        }
+        for(const auto id : { 1u, 2u, 3u }) {
+            const auto& record = world.party().character(id);
+            check(record.level == 77 && record.bonusHp == 111 && record.bonusMp == 22 && record.equipment == equipment,
+                  "The playthrough-one growth was not inherited");
         }
         auto fresh = test::stableNewGameSession(content);
         check(world.observe().at("map") == fresh->observe().at("map"), "Map was not reset");
