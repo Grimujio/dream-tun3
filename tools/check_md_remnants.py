@@ -35,10 +35,10 @@ SOURCE_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx', '.i
 # ceiling; a task that removes remnants lowers the ceiling by the same amount.
 BASELINES = {
     # editable_assets/story/chapters/*.json
-    'cast_3tuple_int_pose': 598,
-    'move_3tuple_int_pose': 1118,
-    'cast_facing_255': 585,
-    'set_pose_int': 191,
+    'cast_3tuple_int_pose': 0,
+    'move_3tuple_int_pose': 0,
+    'cast_facing_255': 0,
+    'set_pose_int': 0,
     'op_select': 55,
     'op_read_facing': 32,
     'op_count_progress': 4,
@@ -47,7 +47,7 @@ BASELINES = {
     'op_toggle_scene_object': 50,
     'op_audio_magic_int': 0,
     # other editable assets
-    'npc_facing_255': 152,
+    'npc_facing_255': 0,
     'npc_int_graphic': 207,
     'raw_attribute_rules': 137,
     'building_raw_attribute': 16,
@@ -58,7 +58,7 @@ BASELINES = {
     'vdp_bitflags': 40,
     'vdp_4bpp_nibble': 10,
     'vram_magic_tiles': 14,
-    'rom_facing_255_or_pose_shift': 7,
+    'rom_facing_255_or_pose_shift': 0,
     'rom_map_div_256': 3,
     'rom_8bit_limits': 5,
     'unicode_0x10000_offset': 10,

@@ -1,12 +1,13 @@
 """Compile directly declared events, NPCs and map progress."""
 from character_packages import read_source
 from mainline_graph import compile_graph
+from npc_conversations import compile_npc_scenes
 
 
 def compile_mainline(source, project, documents, glyph_bank, linker, selection=None, files=None):
     manifest = project.manifest
     authored = project.entry
-    npc_scenes = read_source(source, manifest['npc_scenes'])
+    npc_scenes = compile_npc_scenes(source, read_source(source, manifest['npc_scenes']))
     npc_dialogues = read_source(source, manifest['npc_dialogues'])
     buildings = None
     if files is not None:

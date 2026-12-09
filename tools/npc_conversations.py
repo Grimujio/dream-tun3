@@ -3,7 +3,69 @@ import copy
 
 from character_packages import read_source
 from mainline_text import compile_segment
-from story_schema import fields, name, number
+from story_schema import fields, name, number, facing_pose, facing_index
+
+
+def compile_npc_scenes(source_root, scenes):
+    """Validate the authored NPC map tables and emit their compiled form."""
+    fields(scenes, ('schema', 'maps'))
+    if scenes['schema'] != 2:
+        raise ValueError('Unsupported NPC declaration schema')
+    if not isinstance(scenes['maps'], dict):
+        raise ValueError('NPC declarations need named maps')
+    known_layouts = read_source(source_root, 'world_layouts.json')['profiles']
+    seen = set()
+    compiled = {'schema': 2, 'maps': {}}
+    for map_key, scene in scenes['maps'].items():
+        try:
+            map_id = number(int(map_key), 65535)
+        except (TypeError, ValueError) as error:
+            raise ValueError('Invalid NPC map identity') from error
+        if str(map_id) != map_key:
+            raise ValueError('Noncanonical NPC map identity')
+        fields(scene, ('actors',))
+        if not isinstance(scene['actors'], list):
+            raise ValueError('Invalid NPC map actor list')
+        rows = []
+        for actor in scene['actors']:
+            fields(actor, ('name', 'graphic', 'at', 'facing', 'conversation', 'visible', 'layout'),
+                   ('roaming', 'role', 'frame', 'pose'))
+            actor_name = name(actor['name'])
+            if actor_name in seen:
+                raise ValueError('Duplicate NPC actor identity: ' + actor_name)
+            seen.add(actor_name)
+            graphic = number(actor['graphic'], 255, 1)
+            at = actor['at']
+            if not isinstance(at, list) or len(at) != 2:
+                raise ValueError('Invalid NPC position')
+            for coordinate in at:
+                number(coordinate, 65535)
+            pose = facing_pose(actor)
+            if graphic > 7 and pose == 16:
+                raise ValueError('NPC jump pose lacks an image')
+            if 'roaming' in actor:
+                fields(actor['roaming'], ('area',))
+                area = actor['roaming']['area']
+                if not isinstance(area, list) or len(area) != 4:
+                    raise ValueError('Invalid NPC roaming area: ' + actor_name)
+                left, top, right, bottom = (number(value, 65535) for value in area)
+                if left > right or top > bottom:
+                    raise ValueError('Reversed NPC roaming area: ' + actor_name)
+            if type(actor['visible']) is not bool:
+                raise ValueError('Invalid NPC visibility')
+            if actor['layout'] not in known_layouts:
+                raise ValueError('Unknown NPC layout: ' + actor['layout'])
+            row = {'name': actor_name, 'graphic': graphic, 'position': [at[0], at[1], pose],
+                   'facing': facing_index(actor['facing']) if 'roaming' in actor else 255,
+                   'conversation': actor['conversation'], 'visible': actor['visible'],
+                   'layout': actor['layout']}
+            if 'role' in actor:
+                row['role'] = actor['role']
+            if 'roaming' in actor:
+                row['roaming'] = {'area': list(actor['roaming']['area'])}
+            rows.append(row)
+        compiled['maps'][map_key] = {'actors': rows}
+    return compiled
 
 
 def compile_project_conversations(manifest, authored, namespaces, documents, source_root, bank, linker, npc_scenes=None):
@@ -86,21 +148,11 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             order.append(stage_name)
         groups[group_name] = {'order': order, 'profiles': profiles}
 
-    known_layouts = read_source(source_root, 'world_layouts.json')['profiles']
     seen = set()
     for map_key, scene in scenes['maps'].items():
-        try:
-            map_id = number(int(map_key), 65535)
-        except (TypeError, ValueError) as error:
-            raise ValueError('Invalid NPC map identity') from error
-        if str(map_id) != map_key:
-            raise ValueError('Noncanonical NPC map identity')
         fields(scene, ('actors',))
-        if not isinstance(scene['actors'], list):
-            raise ValueError('Invalid NPC map actor list')
         roles = set()
         for actor in scene['actors']:
-            fields(actor, ('name', 'graphic', 'position', 'facing', 'conversation', 'visible', 'layout'), ('roaming', 'role'))
             if 'role' in actor:
                 role = name(actor['role'])
                 if role not in authored['actors'] or role in roles:
@@ -110,31 +162,7 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)
             seen.add(actor_name)
-            graphic = number(actor['graphic'], 255, 1)
-            position = actor['position']
-            if not isinstance(position, list) or len(position) != 3:
-                raise ValueError('Invalid NPC position')
-            for coordinate in position[:2]:
-                number(coordinate, 65535)
-            pose = number(position[2], 16)
-            if graphic > 7 and pose == 16:
-                raise ValueError('NPC jump pose lacks an image')
-            facing = number(actor['facing'], 255)
-            if 'roaming' in actor:
-                if facing > 3:
-                    raise ValueError('Roaming NPC needs a cardinal initial facing: ' + actor_name)
-                fields(actor['roaming'], ('area',))
-                area = actor['roaming']['area']
-                if not isinstance(area, list) or len(area) != 4:
-                    raise ValueError('Invalid NPC roaming area: ' + actor_name)
-                left, top, right, bottom = (number(value, 65535) for value in area)
-                if left > right or top > bottom:
-                    raise ValueError('Reversed NPC roaming area: ' + actor_name)
-            if type(actor['visible']) is not bool:
-                raise ValueError('Invalid NPC visibility')
             if actor['conversation'] and actor['conversation'] not in groups:
                 raise ValueError('Unknown NPC conversation: ' + actor['conversation'])
-            if actor['layout'] not in known_layouts:
-                raise ValueError('Unknown NPC layout: ' + actor['layout'])
     documents['npc_dialogues.json'] = {'schema': 2, 'groups': groups}
     documents['npc_scenes.json'] = scenes

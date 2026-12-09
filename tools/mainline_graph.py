@@ -1,9 +1,9 @@
 """Compile the declared mainline; no imported graph or node identities are read."""
 import copy
-from story_schema import fields,name,number,pixel_coordinate,grid_coordinate
+from story_schema import fields,name,number,pixel_coordinate,grid_coordinate,placement,facing_pose
 from event_symbols import EventSymbols
 from mainline_text import compile_dialogue
-from scene_actions import placement, actor_pose
+from scene_actions import actor_placement, actor_pose
 from event_operations import EventOperations,shared_operation,event_edges,compile_condition,declared_party_capacity,REACTION_EFFECTS
 
 from event_contract import COMPILED_STORY_SCHEMA,OPERATIONS,operand_fields,validate_event_node
@@ -40,7 +40,7 @@ def validate_operands(node,location):
                 name(row['actor']);fields(row['reference'],('kind','id'));number(row['reference']['id'],255,1)
                 if not isinstance(row['position'],list) or len(row['position'])!=3:raise ValueError('Invalid actor position')
                 for coordinate in row['position'][:2]:pixel_coordinate(coordinate)
-                number(row['position'][2],16);number(row['facing'],255)
+                number(row['position'][2],16)
                 if row['conversation']:name(row['conversation'])
         if node['op']=='move_roles':
             if not isinstance(node['paths'],list):raise ValueError('Movement paths must be a list')
@@ -148,7 +148,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                         raise ValueError('Unknown or duplicate counted progress flag')
                     from event_resources import resource_argument
                     node.update(flags=flags,sound=resource_argument(source,'sounds',body.pop('sound')))
-                elif op=='set_pose':node.update(actor=role(body.pop('actor')),pose=number(body.pop('pose'),16))
+                elif op=='set_pose':
+                    pose=facing_pose(body)
+                    for field in ('facing','frame','pose'):body.pop(field,None)
+                    node.update(actor=role(body.pop('actor')),pose=pose)
                 elif op=='recruit_character':
                     identity=character_ids[body.pop('character')];inherit=body.pop('inherit_leader')
                     if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
@@ -203,37 +206,43 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if space not in ('grid','pixel'):raise ValueError('Unknown imported movement space')
                     node['op']='move_roles';node['space']=space;node['follow_formation']=True;node['paths']=[]
                     for path in body.pop('paths'):
-                        fields(path,('actor',),('position','anchor'))
-                        if ('position' in path)==('anchor' in path):raise ValueError('Movement path needs position or anchor')
+                        fields(path,('actor',),('at','facing','frame','pose','anchor'))
+                        if ('at' in path)==('anchor' in path):raise ValueError('Movement path needs position or anchor')
                         if 'anchor' in path:
                             if space!='pixel' or buildings is None:raise ValueError('Anchor target requires pixel space and buildings catalog')
                             anc=path['anchor'];fields(anc,('building','name'))
                             key_anc=(anc['building'],anc['name'])
                             if key_anc not in buildings['anchors']:raise ValueError(f'Unknown building anchor {key_anc}')
                             at=buildings['anchors'][key_anc]
+                            if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported movement needs x/y/pose')
+                            xy=[pixel_coordinate(value) for value in at[:2]]
+                            pose=number(at[2],16)
                         else:
-                            at=path['position']
-                        if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported movement needs x/y/pose')
-                        xy=[grid_coordinate(value) if space=='grid' else pixel_coordinate(value) for value in at[:2]]
-                        node['paths'].append({'actor':role(path['actor']),'position':xy+[number(at[2],16)]})
+                            at=placement(path,32768,-32768) if space=='grid' else placement(path,1048576,-1048576)
+                            xy=[at[0],at[1]]
+                            pose=at[2]
+                        node['paths'].append({'actor':role(path['actor']),'position':xy+[pose]})
                 elif op=='cast':
                     if body.pop('lifetime')!='scene':raise ValueError('Imported cast must declare scene lifetime')
                     node['op']='stage_roles';node['actors']=[]
                     for actor in body.pop('actors'):
-                        fields(actor,('actor','reference','facing','conversation'),('position','anchor'))
-                        if ('position' in actor)==('anchor' in actor):raise ValueError('Cast actor needs position or anchor')
+                        fields(actor,('actor','reference','conversation'),('at','facing','frame','pose','anchor'))
+                        if ('at' in actor)==('anchor' in actor):raise ValueError('Cast actor needs position or anchor')
                         if 'anchor' in actor:
                             if buildings is None:raise ValueError('Anchor target requires buildings catalog')
                             anc=actor['anchor'];fields(anc,('building','name'))
                             key_anc=(anc['building'],anc['name'])
                             if key_anc not in buildings['anchors']:raise ValueError(f'Unknown building anchor {key_anc}')
                             at=buildings['anchors'][key_anc]
+                            if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported cast needs x/y/pose')
+                            xy=[pixel_coordinate(at[0]),pixel_coordinate(at[1])]
+                            pose=number(at[2],16)
                         else:
-                            at=actor['position']
-                        if not isinstance(at,list) or len(at)!=3:raise ValueError('Imported cast needs x/y/pose')
+                            at=placement(actor,1048576,-1048576)
+                            xy=[at[0],at[1]]
+                            pose=at[2]
                         node['actors'].append({'actor':role(actor['actor']),'reference':actor_reference(actor['reference']),
-                                               'position':[pixel_coordinate(at[0]),pixel_coordinate(at[1]),number(at[2],16)],
-                                               'facing':number(actor['facing'],255),'conversation':actor['conversation']})
+                                               'position':xy+[pose],'conversation':actor['conversation']})
                         if actor['conversation'] and actor['conversation'] not in npc_groups:raise ValueError('Unknown staged NPC dialogue')
                 elif op=='remove_actor':node['actor']=role(body.pop('actor'))
                 elif op=='position_actor':node['actor']=role(body.pop('actor'))
@@ -247,24 +256,23 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     seen = set()
                     node['participants'] = []
                     for participant in rows_participating:
-                        fields(participant, ('actor', 'position', 'when'))
+                        fields(participant, ('actor', 'at', 'when'), ('facing', 'frame', 'pose'))
                         actor = participant['actor']
                         reference = operations.actor_refs[actor]
                         runtime_actor = reference['actor']
                         if runtime_actor in seen:
                             raise ValueError('Duplicate conditional participant: '+actor)
                         seen.add(runtime_actor)
-                        actor_row = {'actor': actor, 'position': participant['position']}
+                        actor_row = {key: participant[key]
+                                     for key in ('actor', 'at', 'facing', 'frame', 'pose') if key in participant}
                         if node['op'] == 'stage_roles':
-                            action = placement(operations.actor_refs, actor_row)
+                            action = actor_placement(operations.actor_refs, actor_row)
                             operations.placed.add(runtime_actor)
                         else:
-                            at = participant['position']
-                            if not isinstance(at, list) or len(at) != 3:
-                                raise ValueError('Participant movement needs x/y/pose')
-                            coordinate = grid_coordinate if node['space'] == 'grid' else pixel_coordinate
+                            at = placement(participant, 32768, -32768) if node['space'] == 'grid' \
+                                else placement(participant, 1048576, -1048576)
                             action = {'op': 'move_actor', 'actor': runtime_actor,
-                                      'position': [coordinate(at[0]), coordinate(at[1]), actor_pose(reference['reference'], at[2], actor)]}
+                                      'position': [at[0], at[1], actor_pose(reference['reference'], at[2], actor)]}
                             operations.moved.add(runtime_actor)
                         node['participants'].append({'when': compile_condition(source, source['package'], participant['when'], progress_flags=progress_flags),
                                                      'operation': action})

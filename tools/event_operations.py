@@ -1,7 +1,7 @@
 """Shared finite operations for mainline and independently declared events."""
 import copy
-from story_schema import fields,name,number,position
-from scene_actions import actor_references,placement,target_reference,actor_pose
+from story_schema import fields,name,number,placement,facing_pose
+from scene_actions import actor_references,actor_placement,target_reference,actor_pose
 from event_rewards import reward_argument
 from event_party import compile_members
 from event_resources import RESOURCE_OPERATIONS,resource_argument
@@ -196,7 +196,7 @@ class EventOperations:
             if not isinstance(updates,list) or not 1<=len(updates)<=65536:raise ValueError('Invalid actor state batch: '+key)
             targets=[];names=set()
             for update in updates:
-                fields(update,('actor',),('position','pose'));alias=update['actor']
+                fields(update,('actor',),('position','facing','frame','pose'));alias=update['actor']
                 if not isinstance(alias,str) or alias not in actor_refs:raise ValueError('Unknown actor state target: '+key)
                 reference=actor_refs[alias];actor=reference['actor']
                 if actor in names:raise ValueError('Duplicate actor state target: '+key)
@@ -205,10 +205,10 @@ class EventOperations:
                     at=update['position']
                     if not isinstance(at,list) or len(at)!=2:raise ValueError('Actor state position needs two pixel coordinates: '+key)
                     target_row['position']=[number(value,1048576,-1048576) for value in at]
-                if 'pose' in update:
-                    pose=actor_pose(reference['reference'],update['pose'],key+'/'+alias)
+                if 'facing' in update or 'pose' in update:
+                    pose=actor_pose(reference['reference'],facing_pose(update),key+'/'+alias)
                     target_row['pose']=pose
-                if 'position' not in update and 'pose' not in update:raise ValueError('Actor state needs a position or pose: '+key)
+                if 'position' not in update and 'facing' not in update and 'pose' not in update:raise ValueError('Actor state needs a position or pose: '+key)
                 targets.append(target_row)
             moved.update(names);node['targets']=targets
         elif op=='actor_reaction':
@@ -226,7 +226,7 @@ class EventOperations:
         elif op=='cast':
             required|={'actors'};placements=row['actors']
             if not isinstance(placements,list) or not 1<=len(placements)<=65536:raise ValueError('Cast outside transient capacity: '+key)
-            operations=[placement(actor_refs,actor) for actor in placements]
+            operations=[actor_placement(actor_refs,actor) for actor in placements]
             names=[operation['actor'] for operation in operations]
             people=[operation['reference']['id'] for operation in operations if operation['reference']['kind']=='character']
             if len(set(names))!=len(names) or len(set(people))!=len(people):raise ValueError('Duplicate actor/character in cast: '+key)
@@ -238,11 +238,11 @@ class EventOperations:
             if not isinstance(paths,list) or not 1<=len(paths)<=65536:raise ValueError('Invalid named movement batch: '+key)
             targets=[];names=set()
             for path in paths:
-                fields(path,('actor','position'))
+                fields(path,('actor','at'),('facing','frame','pose'))
                 if path['actor'] not in actor_refs:raise ValueError('Unknown movement actor: '+key+'/'+str(path['actor']))
                 actor=actor_refs[path['actor']]['actor']
                 if actor in names:raise ValueError('Duplicate movement actor: '+key)
-                at=position(path['position'],32768,-32768) if space=='grid' else position(path['position'],1048576,-1048576)
+                at=placement(path,32768,-32768) if space=='grid' else placement(path,1048576,-1048576)
                 reference=actor_refs[path['actor']]['reference']
                 actor_pose(reference,at[2],key+'/'+path['actor'])
                 names.add(actor);target_row=target_reference(actor_refs[path['actor']]);target_row['position']=at

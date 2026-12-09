@@ -1,5 +1,5 @@
 """Named actor references and placement rows shared by both source import paths."""
-from story_schema import fields,name,number,position
+from story_schema import fields,name,number,placement as story_placement
 
 
 def actor_references(actors,characters,npcs,prefix,placements=None,placement_prefix=None):
@@ -46,10 +46,10 @@ def actor_pose(reference,pose,context=''):
     return pose
 
 
-def placement(references,row):
-    fields(row,('actor','position'))
+def actor_placement(references,row):
+    fields(row,('actor','at'),('facing','frame','pose'))
     if row['actor'] not in references:raise ValueError('Unknown scene actor: '+str(row['actor']))
-    reference=references[row['actor']];at=position(row['position'],1048576,-1048576)
+    reference=references[row['actor']];at=story_placement(row,1048576,-1048576)
     if reference.get('lifetime')=='layout':raise ValueError('Existing NPC placement cannot be cast; move it directly')
     actor_pose(reference['reference'],at[2],row['actor'])
     return {'op':'place_actor',**reference,'position':at}
