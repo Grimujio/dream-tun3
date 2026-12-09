@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/world_map_catalog.hpp"
 #include <algorithm>
 #include <cstdlib>
 #include <stdexcept>
@@ -7,26 +8,23 @@ namespace tt {
 void WorldSession::loadNpcs(unsigned map){instances=planNpcLayout(map,instances);}
 
 SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) const {
-    const auto key=std::to_string(map);
-    const auto& maps=npcScenes.at("maps");
-    if(!maps.contains(key))throw std::runtime_error("Missing NPC map: "+key);
+    const auto& scene = worldMaps.npcScene(uint16_t(map));
     auto snapshot=actors.snapshot();
     snapshot.actors.erase(std::remove_if(snapshot.actors.begin(),snapshot.actors.end(),[](const SceneActor& actor){
         return actor.source==SceneActorSource::Map;
     }),snapshot.actors.end());
-    for(const auto& row:maps.at(key).at("actors")){
-        const auto& at=row.at("position");
-        const std::string name=row.at("name");
+    for(const auto& row : scene.actors) {
         ScenePosition position;
-        position.x = at.at(0).get<int>();
-        position.y = at.at(1).get<int>();
-        position.setPose(at.at(2).get<uint8_t>());
-        position.heading = facingFromIndex(row.at("facing").get<unsigned>());
-        position.conversation = row.at("conversation").get<std::string>();
-        SceneActor actor{name,SceneActorReference::npc(row.at("graphic").get<unsigned>()),std::move(position),SceneActorLifetime::Layout,SceneActorSource::Map};
-        actor.role=row.value("role",std::string());
-        actor.layout=row.at("layout").get<std::string>();
-        const bool visible=campaign.mapNpcVisible(map,name,row.at("visible").get<bool>());
+        position.x = row.x;
+        position.y = row.y;
+        position.setPose(row.pose);
+        position.heading = facingFromIndex(row.facing);
+        position.conversation = row.conversation;
+        SceneActor actor{ row.name, SceneActorReference::npc(row.graphic), std::move(position),
+                          SceneActorLifetime::Layout, SceneActorSource::Map };
+        actor.role = row.role;
+        actor.layout = row.layout;
+        const bool visible = campaign.mapNpcVisible(map, row.name, row.visible);
         actor.visibility=visible?SceneActorVisibility::Visible:SceneActorVisibility::Hidden;
         snapshot.actors.push_back(std::move(actor));
     }
@@ -37,17 +35,17 @@ SceneActors WorldSession::planNpcLayout(unsigned map,const SceneActors& actors) 
 
 void WorldSession::updateNpcRoaming(){
     if(storyRuntime.running || talking() || scriptedWalk) return;
-    const auto& rows=npcScenes.at("maps").at(std::to_string(mapId)).at("actors");
+    const auto& rows = worldMaps.npcScene(mapId).actors;
     const auto& actors=instances.snapshot().actors;
     std::vector<std::pair<std::string,ScenePosition>> updates;
     for(const auto& row:rows){
-        if(!row.contains("roaming"))continue;
-        const auto name=row.at("name").get<std::string>();
+        if(!row.roaming) continue;
+        const auto& name = row.name;
         const auto found=std::find_if(actors.begin(),actors.end(),[&](const SceneActor& actor){return actor.name==name;});
         if(found==actors.end()||found->visibility==SceneActorVisibility::Hidden)continue;
-        const auto& area=row.at("roaming").at("area");
-        const int left=area.at(0).get<int>(),top=area.at(1).get<int>();
-        const int right=area.at(2).get<int>(),bottom=area.at(3).get<int>();
+        const auto& area = *row.roaming;
+        const int left = area[0], top = area[1];
+        const int right = area[2], bottom = area[3];
         auto position=found->position;
         if(position.heading == ActorFacing::Keep) continue;
         const auto choose=[&]{

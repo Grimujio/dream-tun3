@@ -624,6 +624,8 @@ void checkNode(const std::map<std::string, StoryInstruction>& nodes, const std::
 }
 } // namespace
 
+Condition decodeCondition(const Json& value, const std::string& location) { return condition(value, location); }
+
 const char* storyOperationName(StoryOp op) {
     switch(op) {
     case StoryOp::ActorReaction: return "actor_reaction";

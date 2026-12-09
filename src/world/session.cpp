@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
+#include "tt/content/world_map_catalog.hpp"
 #include "tt/render/world_map.hpp"
 #include "tt/world/map_progress.hpp"
 #include <algorithm>
@@ -7,11 +8,10 @@
 
 namespace tt {
 WorldSession::WorldSession(const Content& c)
-    : content(c), economy(c.economy()), story(*c.storyCatalog()), resources(c), rules(c.combatCatalog()),
-      roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()), combat(c), inventory(c), field(c),
-      decorations(c), buildings(c.buildingCatalog()), credits(c), view(c), interactions(*this), battleInput(combat),
-      interfaceView(c), npcScenes(resources.json("npc_scenes.json")), mapProgress(resources.json("map_progress.json")),
-      mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(story) {
+    : content(c), economy(c.economy()), story(*c.storyCatalog()), worldMaps(*c.worldMapCatalog()), resources(c),
+      rules(c.combatCatalog()), roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()),
+      combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), credits(c), view(c),
+      interactions(*this), battleInput(combat), interfaceView(c), campaign(story) {
     frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
     choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
@@ -194,8 +194,8 @@ void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualI
 MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual,
                                      const Campaign& progress) const {
     auto target = destination.attributes;
-    auto triggers = sceneTriggers(*mapTriggerDefinitions, map, visual, destination.attributes.size());
-    applyMapProgress(mapProgress, mapTriggerDefinitions->at("progress"), map, progress, target, triggers);
+    auto triggers = sceneTriggers(worldMaps, map, visual, destination.attributes.size());
+    applyMapProgress(worldMaps, uint16_t(map), progress, target, triggers);
     buildings.applyTerrain(map, visual, destination.width, destination.height, target, triggers);
     for(const auto& treasure : inventory.worldTreasures(map)) {
         if(treasure.cell >= target.size()) throw std::runtime_error("Treasure cell out of range");

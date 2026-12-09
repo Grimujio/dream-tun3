@@ -22,6 +22,7 @@ class Economy;
 struct InventoryCatalog;
 struct InterfaceAssets;
 struct StoryCatalog;
+class WorldMapCatalog;
 class CharacterResources;
 struct CombatCatalog;
 class BuildingCatalog;
@@ -39,6 +40,7 @@ struct Content {
     std::shared_ptr<const InterfaceAssets> interfaceAssets() const;
     const Economy& economy() const;
     std::shared_ptr<const StoryCatalog> storyCatalog() const;
+    std::shared_ptr<const WorldMapCatalog> worldMapCatalog() const;
     uint16_t mapRegion(uint16_t map) const;
     std::shared_ptr<const CombatCatalog> combatCatalog() const;
     std::shared_ptr<const CombatCatalog> combatCatalog(unsigned playthrough) const;
@@ -58,6 +60,8 @@ private:
     mutable std::shared_ptr<const Economy> economyCache;
     mutable std::unique_ptr<std::once_flag> storyOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const StoryCatalog> storyCache;
+    mutable std::unique_ptr<std::once_flag> worldMapOnce = std::make_unique<std::once_flag>();
+    mutable std::shared_ptr<const WorldMapCatalog> worldMapCache;
     mutable std::unique_ptr<std::once_flag> combatOnce = std::make_unique<std::once_flag>();
     mutable std::shared_ptr<const CombatCatalog> combatCache;
     mutable std::unique_ptr<std::once_flag> playthroughOnce = std::make_unique<std::once_flag>();

@@ -15,7 +15,7 @@ struct EventScenarioObservation {
     static bool narration(const WorldSession& world){return world.narration.active;}
     static bool credits(const WorldSession& world){return world.credits.active;}
     static bool sharesStory(const WorldSession& a,const WorldSession& b){
-        return &a.story == &b.story && &a.npcScenes == &b.npcScenes && &a.mapProgress == &b.mapProgress;
+        return &a.story == &b.story && &a.worldMaps == &b.worldMaps;
     }
 };
 }

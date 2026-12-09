@@ -3,6 +3,7 @@
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/content/story_catalog.hpp"
+#include "tt/content/world_map_catalog.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/rules/combat_catalog.hpp"
 #include <fstream>
@@ -76,6 +77,10 @@ Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
 std::shared_ptr<const StoryCatalog> Content::storyCatalog() const {
     std::call_once(*storyOnce, [&] { storyCache = std::make_shared<const StoryCatalog>(*this); });
     return storyCache;
+}
+std::shared_ptr<const WorldMapCatalog> Content::worldMapCatalog() const {
+    std::call_once(*worldMapOnce, [&] { worldMapCache = std::make_shared<const WorldMapCatalog>(*this); });
+    return worldMapCache;
 }
 uint16_t Content::mapRegion(uint16_t map) const { return storyCatalog()->mapRegion(map); }
 std::shared_ptr<const CombatCatalog> Content::combatCatalog() const {

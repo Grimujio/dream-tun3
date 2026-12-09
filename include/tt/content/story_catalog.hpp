@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/core/content.hpp"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -98,6 +99,7 @@ StoryExecutor storyOperationExecutor(StoryOp op);
 
 struct ConditionExpr;
 using Condition = std::shared_ptr<const ConditionExpr>;
+Condition decodeCondition(const Json& value, const std::string& location);
 
 struct ConstantCondition {
     bool value = false;

@@ -30,6 +30,7 @@
 #include "tt/world/field_effects.hpp"
 
 namespace tt {
+class WorldMapCatalog;
 // The roster owns persistent characters. Named scene instances own all active
 // geometry; movement and presentation refer to those instances by name.
 class WorldSession : public FieldInteractionContext {
@@ -156,6 +157,7 @@ private:
     const Content& content;
     const Economy& economy;
     const StoryCatalog& story;
+    const WorldMapCatalog& worldMaps;
     ResourceBundle resources;
     CombatRules rules;
     PartyRoster roster;
@@ -190,9 +192,6 @@ private:
     FieldInteraction interactions;
     BattleInteraction battleInput;
     InterfaceView interfaceView;
-    const Json& npcScenes;
-    const Json& mapProgress;
-    const std::shared_ptr<const Json> mapTriggerDefinitions;
     Campaign campaign;
     std::optional<std::string> battleVictoryNext, battleDefeatNext;
     Scene scene;

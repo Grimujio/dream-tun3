@@ -145,6 +145,7 @@ add_library(tunshi_base STATIC
   src/content/interface_assets.cpp
   src/content/building_catalog.cpp
   src/content/story_catalog.cpp
+  src/content/world_map_catalog.cpp
 )
 target_include_directories(tunshi_base PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_dependencies(tunshi_base tunshi_rule_dependencies)
