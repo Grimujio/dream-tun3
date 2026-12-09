@@ -131,7 +131,8 @@ def compile_ui_names(manifest, source):
                 if (base, glyph) != (owner_base, owner_glyph):
                     raise ValueError(f'{location}/glyph_tiles: tile {tile} overlaps the name tiles of {owner}')
         left, right = tiles
-        name_map = [left, left + 1, right, right + 1, left + 2, left + 3, right + 2, right + 3]
+        name_map = [[tile, 0, False, False, False] for tile in
+                    (left, left + 1, right, right + 1, left + 2, left + 3, right + 2, right + 3)]
         names[key] = {'name_glyphs': name_glyphs, 'name_map': name_map}
     return glyphs, names
 

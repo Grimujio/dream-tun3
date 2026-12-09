@@ -7,13 +7,14 @@
 namespace tt {
 InterfaceView::InterfaceView(const Content& content)
     : content(content), assets(content.interfaceAssets()), menuTiles(buildTiles(false)), shopTiles(buildTiles(true)) {}
-std::array<std::uint8_t, 65536> InterfaceView::buildTiles(bool shopMode) const {
-    std::array<std::uint8_t, 65536> tiles{};
+std::array<std::uint8_t, interfaceAtlasBytes> InterfaceView::buildTiles(bool shopMode) const {
+    std::array<std::uint8_t, interfaceAtlasBytes> tiles{};
     const auto& banks = this->assets->banks;
     auto load = [&](const std::string& file, unsigned tile) {
         const auto& bytes = banks.at(file);
-        if(tile * 32 + bytes.size() > tiles.size()) throw std::runtime_error("Interface bank exceeds tile atlas");
-        std::copy(bytes.begin(), bytes.end(), tiles.begin() + tile * 32);
+        if(tile * tilePixelCount + bytes.size() > tiles.size())
+            throw std::runtime_error("Interface bank exceeds tile atlas");
+        std::copy(bytes.begin(), bytes.end(), tiles.begin() + tile * tilePixelCount);
     };
     load(assets->shop.uiTilesFile, 0x140);
     load(assets->shop.backTilesFile, 0x500);
@@ -162,10 +163,10 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             if(contributions[i] < 0) v.map(a.minus, 1, 2, 27, 17);
         }
         v.number(c->remainingXp, 5, 29, 23);
-        v.text(assets->cashSkillNames.at(11), 0x200);
-        unsigned skillTile = 0x210;
+        v.text(assets->cashSkillNames.at(11), a.textTileBase);
+        unsigned skillTile = a.skillTileBase;
         for(auto skill : c->specialSkills) {
-            if(skillTile >= 0x260) break;
+            if(skillTile >= a.skillTileEnd) break;
             v.text(this->assets->skillNames.at(skill), skillTile);
             skillTile += 16;
         }
@@ -194,7 +195,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         unsigned first = menu.first;
         for(unsigned i = 0; i < 16 && first + i < entries.size(); ++i) {
             const auto& entry = entries[first + i];
-            v.item(entry.item, entry.quantity, 0x200 + i * 16, 3 + (i & 1) * 14, 10 + (i / 2) * 2, true);
+            v.item(entry.item, entry.quantity, a.textTileBase + i * 16, 3 + (i & 1) * 14, 10 + (i / 2) * 2, true);
         }
         if(menu.stage == MenuStage::Overview) {
             arrowX = 64 + int(menu.action) * 56;
@@ -237,7 +238,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.map(a.candidateMap, 8, 12, 5, 14);
             for(unsigned i = 0; i < 6 && menu.first + i < rows.size(); ++i)
                 if(rows[menu.first + i])
-                    v.item(rows[menu.first + i]->item, rows[menu.first + i]->quantity, 0x200 + i * 16, 3, 14 + i * 2);
+                    v.item(rows[menu.first + i]->item, rows[menu.first + i]->quantity, a.textTileBase + i * 16, 3,
+                           14 + i * 2);
             if(menu.row < rows.size()) {
                 const auto entry = rows[menu.row];
                 id = entry ? entry->item : 0;
@@ -276,7 +278,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             if(nameIt != this->assets->skillNames.end()) {
                 kind = this->assets->skillIcons.at(id);
                 cost = this->assets->skillCosts.at(id);
-                v.text(nameIt->second, 0x200 + i * 16, 4, !kind && cost <= c->mp ? 2 : 3);
+                v.text(nameIt->second, a.textTileBase + i * 16, 4, !kind && cost <= c->mp ? 2 : 3);
                 v.map(assets->tactics.icons, 2, 2, 3 + (i & 1) * 14, 14 + (i / 2) * 2, kind * 4);
                 v.number(cost, 2, 14 + (i & 1) * 14, 14 + (i / 2) * 2, kind || cost > c->mp ? 1 : 0, true);
             }
@@ -314,7 +316,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 1, 29, 25);
         v.map(a.keyMap, 28, 24, 2, 2);
         for(const auto& item : presentation.keyItems)
-            if(!item.empty() && item.id < 10) v.text(assets->keyNameGlyphs.at(item.id), 0x200 + item.position * 16);
+            if(!item.empty() && item.id < 10)
+                v.text(assets->keyNameGlyphs.at(item.id), a.textTileBase + item.position * 16);
         showArrow = false;
     } else if(menu.page == MenuPage::Reserve) {
         const unsigned capacity = unsigned(presentation.actors.size());
@@ -360,7 +363,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 0, loadOnly ? 5 : 11, 3);
 
         if(loadOnly) {
-            std::vector<uint16_t> label;
+            std::vector<TileCell> label;
             for(unsigned row = 0; row < 2; ++row)
                 for(unsigned col = 6; col < 10; ++col) label.push_back(a.recordActions[row * 10 + col]);
             v.map(label, 4, 2, 2, 1);
@@ -469,18 +472,19 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
     return out;
 }
 void InterfaceView::treasure(const TreasurePresentation& presentation, std::vector<uint32_t>& out,
-                             const std::vector<uint8_t>& frame, const std::vector<uint8_t>& cursor) const {
+                             const TileAtlas& frame, const TileAtlas& cursor) const {
     const auto& treasure = presentation.state;
     Plane v(content, *this->assets, false, menuTiles);
-    std::copy(frame.begin(), frame.end(), v.tiles.begin() + 0x500 * 32);
+    std::copy(frame.pixels.begin(), frame.pixels.end(), v.tiles.begin() + 0x500 * tilePixelCount);
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = presentation.palette[i];
     const auto& a = assets->treasure;
     auto panel = [&](TileMapView words, unsigned width, unsigned height, unsigned left, unsigned top) {
         for(unsigned y = 0; y < height * 8; ++y)
             for(unsigned x = 0; x < width * 8; ++x) {
-                const unsigned attr = words[(y / 8) * width + x / 8], tile = attr & interfaceTileMask;
-                const bool textArea = (tile >= 0x540 && tile < 0x558) || (tile >= 0x5a0 && tile < 0x5c0);
-                const unsigned p = textArea ? ((attr >> 13) & 3) * 16 + 9 : v.pixel(attr, x & 7, y & 7);
+                const auto& cell = words[(y / 8) * width + x / 8];
+                const bool textArea =
+                    (cell.tile >= 0x540 && cell.tile < 0x558) || (cell.tile >= 0x5a0 && cell.tile < 0x5c0);
+                const unsigned p = textArea ? cell.paletteBank * 16 + 9 : v.pixel(cell, x & 7, y & 7);
                 if(p) out[(top + y) * 320 + left + x] = v.palette[p];
             }
     };
@@ -489,7 +493,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
             v.glyph(glyphs[i], 0x100, 15);
             for(unsigned y = 0; y < 16; ++y)
                 for(unsigned x = 0; x < 16; ++x) {
-                    unsigned p = v.pixel(0x100 + (y / 8) * 2 + x / 8, x & 7, y & 7);
+                    unsigned p = v.pixel(TileCell{ uint16_t(0x100 + (y / 8) * 2 + x / 8) }, x & 7, y & 7);
                     out[(top + y) * 320 + left + i * 16 + x] = v.palette[32 + (p ? p : 9)];
                 }
         }
@@ -522,8 +526,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
         }
         for(unsigned y = 0; y < 16; ++y)
             for(unsigned x = 0; x < 16; ++x) {
-                unsigned tile = (x / 8) * 2 + y / 8, p = cursor.at(tile * 32 + (y % 8) * 4 + (x % 8) / 2);
-                p = x & 1 ? p & 15 : p >> 4;
+                unsigned tile = (x / 8) * 2 + y / 8, p = cursor.pixel(tile, x % 8, y % 8);
                 if(p)
                     out[(72 + treasure.recipient * 16 + y) * 320 + 128 + ((presentation.frame & 15) > 7 ? 4 : 0) + x] =
                         v.palette[32 + p];

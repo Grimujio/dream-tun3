@@ -2,60 +2,91 @@
 #include "tt/render/pixel_ops.hpp"
 #include <stdexcept>
 namespace tt {
-static std::vector<uint8_t> bytes(const ResourceBundle& resources,const std::string& name) {
-    const auto data=resources.bytes(name);
-    if(data.size()>16*1024*1024)throw ResourceError("Scene asset "+name+": exceeds size limit");
-    return std::vector<uint8_t>(data.begin(),data.end());
+namespace {
+uint16_t word(const std::vector<uint8_t>& bytes, size_t at) {
+    return uint16_t(unsigned(bytes.at(at)) | (unsigned(bytes.at(at + 1)) << 8));
 }
-static int be16(const std::vector<uint8_t>& b,size_t i){return b.at(i)*256+b.at(i+1);}
-void Scene::load(const ResourceBundle& resources,const std::string& directory) {
-    const auto invalid=[&](const char* message){return ResourceError("Scene "+directory+" in "+resources.identity()+": "+message);};
-    const auto asset=[&](const char* name){return bytes(resources,directory+"/"+name);};
-    Scene next;auto meta=asset("metadata.bin");if(meta.size()!=12)throw invalid("Bad metadata");
-    next.width=meta[0];next.height=meta[1];next.entryX=be16(meta,6);next.entryY=be16(meta,8);
-    next.layout = asset("layout.bin");
-    next.attributes = asset("attributes.bin");
-    next.tiles = asset("tiles.bin");
-    next.blocks = asset("blocks.bin");
-    const auto paletteBytes = asset("palette.bin");
-    size_t count=size_t(next.width)*next.height;
-    if(next.width < 1 || next.height < 1 || count > 16384 || next.layout.size() != count ||
-       next.attributes.size() != count || next.tiles.empty() || next.tiles.size() % 32 || next.blocks.empty() ||
-       next.blocks.size() % 32 || paletteBytes.size() != 256)
-        throw invalid("Invalid resource lengths");
-    for(size_t i = 0; i < 64; ++i)
-        next.palette[i] =
-            (uint32_t(paletteBytes[i * 4]) << 16) | (uint32_t(paletteBytes[i * 4 + 1]) << 8) | paletteBytes[i * 4 + 2];
-    for(auto block:next.layout) {if((size_t(block)+1)*32>next.blocks.size())throw invalid("Block reference out of bounds");
-        for(int j=0;j<16;++j){int tile=be16(next.blocks,size_t(block)*32+j*2)&2047;if(tile<512||size_t(tile-511)*32>next.tiles.size())throw invalid("Tile reference out of bounds");}}
-    next.metadata=std::move(meta);*this=std::move(next);
+uint32_t dword(const std::vector<uint8_t>& bytes, size_t at) {
+    return uint32_t(bytes.at(at)) | (uint32_t(bytes.at(at + 1)) << 8) | (uint32_t(bytes.at(at + 2)) << 16) |
+           (uint32_t(bytes.at(at + 3)) << 24);
+}
+} // namespace
+void Scene::load(const ResourceBundle& resources, const std::string& directory) {
+    const auto invalid = [&](const char* message) {
+        return ResourceError("Scene " + directory + " in " + resources.identity() + ": " + message);
+    };
+    const auto raw = resources.bytes(directory + "/scene.ttsc");
+    if(raw.size() < 36 || raw[0] != 'T' || raw[1] != 'T' || raw[2] != 'S' || raw[3] != 'C')
+        throw invalid("Bad scene header");
+    const auto bytes = std::vector<uint8_t>(raw.begin(), raw.end());
+    if(word(bytes, 4) != 1 || word(bytes, 6) != 36) throw invalid("Unsupported scene version");
+    Scene next;
+    next.width = word(bytes, 8);
+    next.height = word(bytes, 10);
+    next.cameraX = int16_t(word(bytes, 12));
+    next.cameraY = int16_t(word(bytes, 14));
+    next.entryX = word(bytes, 16);
+    next.entryY = word(bytes, 18);
+    next.facing = bytes.at(20);
+    next.pose = bytes.at(21);
+    const auto tileCount = word(bytes, 22);
+    const auto paletteCount = word(bytes, 24);
+    const auto cellCount = dword(bytes, 28);
+    const auto attributeCount = dword(bytes, 32);
+    if(next.width < 1 || next.height < 1 || size_t(next.width) * next.height > 16384 || paletteCount != 64 ||
+       !tileCount || cellCount != size_t(next.width) * next.height * 16 ||
+       attributeCount != size_t(next.width) * next.height)
+        throw invalid("Invalid scene dimensions");
+    const size_t expected = 36 + size_t(paletteCount) * 4 + attributeCount + cellCount * 4 + size_t(tileCount) * 64;
+    if(bytes.size() != expected) throw invalid("Invalid scene lengths");
+    size_t at = 36;
+    for(unsigned i = 0; i < paletteCount; ++i, at += 4) next.palette[i] = dword(bytes, at) & 0xffffff;
+    next.attributes.assign(bytes.begin() + at, bytes.begin() + at + attributeCount);
+    at += attributeCount;
+    next.cells.reserve(cellCount);
+    for(size_t i = 0; i < cellCount; ++i, at += 4) {
+        TileCell cell;
+        cell.tile = word(bytes, at);
+        cell.paletteBank = bytes.at(at + 2);
+        const auto flags = bytes.at(at + 3);
+        cell.flipX = (flags & 1) != 0;
+        cell.flipY = (flags & 2) != 0;
+        cell.foreground = (flags & 4) != 0;
+        if(cell.paletteBank > 3) throw invalid("Invalid scene palette bank");
+        if(cell.tile != emptyTile && cell.tile >= tileCount) throw invalid("Tile reference out of bounds");
+        next.cells.push_back(cell);
+    }
+    next.tilePixels.assign(bytes.begin() + at, bytes.end());
+    *this = std::move(next);
 }
 std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette* paletteOverride,
                                     const std::vector<int>* rowOffsets) const {
-    if(w<1||h<1||w>4096||h>4096)throw std::runtime_error("Invalid render dimensions");
-    if(rowOffsets&&rowOffsets->size()!=size_t(h))throw std::runtime_error("Invalid render row offsets");
+    if(w < 1 || h < 1 || w > 4096 || h > 4096) throw std::runtime_error("Invalid render dimensions");
+    if(rowOffsets && rowOffsets->size() != size_t(h)) throw std::runtime_error("Invalid render row offsets");
     uint32_t colors[64];
     for(size_t i = 0; i < 64; ++i) colors[i] = paletteOverride ? (*paletteOverride)[i] : palette[i];
-    std::vector<uint32_t> out(size_t(w)*h,colors[0]);
-    for(int y=0;y<h;++y)for(int x=0;x<w;++x) {
-        int wx=cx+x,wy=cy+y;if(rowOffsets)wx-=(*rowOffsets)[size_t(y)];
-        if(wx<0||wy<0||wx>=width*32||wy>=height*32)continue;
-        int block=layout[size_t(wy/32)*width+wx/32];int pos=(wy%32/8)*4+wx%32/8;int word=be16(blocks,size_t(block)*32+pos*2);int tile=(word&2047)-512;
-        int px=wx&7,py=wy&7;if(word&0x800)px=7-px;if(word&0x1000)py=7-py;
-        int nibble=tiles[size_t(tile)*32+py*4+px/2];nibble=px&1?nibble&15:nibble>>4;
-        out[size_t(y)*w+x]=colors[nibble?((word>>13)&3)*16+nibble:0];
-    }
+    std::vector<uint32_t> out(size_t(w) * h, colors[0]);
+    const int cellsWide = width * 4;
+    for(int y = 0; y < h; ++y)
+        for(int x = 0; x < w; ++x) {
+            int wx = cx + x, wy = cy + y;
+            if(rowOffsets) wx -= (*rowOffsets)[size_t(y)];
+            if(wx < 0 || wy < 0 || wx >= width * 32 || wy >= height * 32) continue;
+            const auto& cell = cells.at(size_t(wy / 8) * cellsWide + size_t(wx / 8));
+            if(cell.tile == emptyTile) continue;
+            const unsigned px = cell.flipX ? 7 - unsigned(wx & 7) : unsigned(wx & 7);
+            const unsigned py = cell.flipY ? 7 - unsigned(wy & 7) : unsigned(wy & 7);
+            const auto value = tilePixels.at(size_t(cell.tile) * 64 + py * 8 + px);
+            out[size_t(y) * w + x] = colors[value ? cell.paletteBank * 16 + value : 0];
+        }
     return out;
 }
-bool Scene::hasForegroundPixel(int worldX,int worldY) const {
-    if(worldX<0||worldY<0||worldX>=width*32||worldY>=height*32)return false;
-    const unsigned block=layout.at(size_t(worldY/32)*width+worldX/32),part=(worldY%32/8)*4+worldX%32/8;
-    const unsigned attr=unsigned(be16(blocks,block*32+part*2));
-    if(!(attr&0x8000))return false;
-    unsigned px=worldX&7,py=worldY&7;
-    if(attr&0x800)px=7-px;
-    if(attr&0x1000)py=7-py;
-    const unsigned value=tiles.at(((attr&2047)-512)*32+py*4+px/2);
-    return ((px&1)?value&15:value>>4)!=0;
+bool Scene::hasForegroundPixel(int worldX, int worldY) const {
+    if(worldX < 0 || worldY < 0 || worldX >= width * 32 || worldY >= height * 32) return false;
+    const auto& cell = cells.at(size_t(worldY / 8) * width * 4 + size_t(worldX / 8));
+    if(!cell.foreground || cell.tile == emptyTile) return false;
+    const unsigned px = cell.flipX ? 7 - unsigned(worldX & 7) : unsigned(worldX & 7);
+    const unsigned py = cell.flipY ? 7 - unsigned(worldY & 7) : unsigned(worldY & 7);
+    return tilePixels.at(size_t(cell.tile) * 64 + py * 8 + px) != 0;
 }
-}
+} // namespace tt

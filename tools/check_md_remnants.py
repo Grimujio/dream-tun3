@@ -55,9 +55,9 @@ BASELINES = {
     # include/tt and src
     'mdColorToRgb_or_9bit_color': 0,
     'oam_offset_128': 0,
-    'vdp_bitflags': 40,
-    'vdp_4bpp_nibble': 10,
-    'vram_magic_tiles': 14,
+    'vdp_bitflags': 0,
+    'vdp_4bpp_nibble': 0,
+    'vram_magic_tiles': 0,
     'rom_facing_255_or_pose_shift': 0,
     'rom_map_div_256': 0,
     'rom_8bit_limits': 0,
@@ -65,8 +65,7 @@ BASELINES = {
     'Original_class_or_type': 49,
     'rom_lcg_or_sw': 0,
     'rom_sound_hex': 10,
-    # Scene loading names each versionless asset on its own line until MD-14 replaces them.
-    'bin_asset_load': 9,
+    'bin_asset_load': 0,
     # tools
     'rom_tool_scripts': 0,
 }
@@ -77,8 +76,13 @@ SOURCE_METRICS = {
     'mdColorToRgb_or_9bit_color': r'mdColorToRgb|0xeee\b|array<uint16_t,\s*(?:64|16)>',
     # OAM coordinates keep the ROM +128 origin.
     'oam_offset_128': r'oamOrigin|oamToScreen|screenToOam|0x130\b',
-    # VDP attribute words: palette bit, flip bits, bank bit and tile index.
-    'vdp_bitflags': r'0x8000u?\b|0x1000u?\b|0x800u?\b|0x2000u?\b|&\s*2047\b|-\s*512\b',
+    # VDP attribute words in tile/attribute/cell context. Other 16-bit masks
+    # (keyboard state, PSG LFSR and button flags) are unrelated hardware data.
+    'vdp_bitflags': (
+        r'(?i)\b(?:tile|attr|attribute|cell|map|palette|flip|foreground)\b'
+        r'.*(?:0x8000|0x1000|0x800|0x2000|&\s*2047|-\s*512)'
+        r'|(?:0x8000|0x1000|0x800|0x2000|&\s*2047|-\s*512)'
+        r'.*\b(?:tile|attr|attribute|cell|map|palette|flip|foreground)\b'),
     # 4bpp nibble unpacking: pick the high or low nibble of a packed byte.
     'vdp_4bpp_nibble': r'(?=.*&\s*1\b)(?=.*&\s*15\b)(?=.*>>\s*4\b)',
     # Hard coded VRAM tile indices (frame, battle HUD and number tiles).

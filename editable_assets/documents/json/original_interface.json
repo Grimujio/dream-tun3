@@ -17259,7 +17259,10 @@
     "record_actor_7": {
       "file": "source/interface/menu-record_actor_7.bin",
       "bytes": 512
-    }
+    },
+    "text_tile_base": 512,
+    "skill_tile_base": 528,
+    "skill_tile_end": 608
   },
   "shop": {
     "palette": [
@@ -17585,11 +17588,11 @@
       ]
     ],
     "ui_tiles": {
-      "file": "assets/interface/shop-ui_tiles.bin",
+      "file": "assets/interface/shop-ui_tiles.atlas",
       "bytes": 3872
     },
     "back_tiles": {
-      "file": "assets/interface/shop-back_tiles.bin",
+      "file": "assets/interface/shop-back_tiles.atlas",
       "bytes": 1600
     },
     "back_map": {
@@ -25595,6 +25598,8 @@
       37291,
       37292
     ],
+    "list_name_tile_base": 512,
+    "quantity_name_tile_base": 608,
     "portraits": {
       "file": "source/interface/shop-portraits.bin",
       "bytes": 7168
@@ -31842,7 +31847,13 @@
       "tile_source": "interface/list_digits.png",
       "tiles": 52,
       "columns": 16
-    }
+    },
+    "window_tiles": [541, 542, 538, 540, 539],
+    "number_tiles": [517, 528, 518],
+    "meter_tiles": [561, 551, 553, 543],
+    "packed_number_tile_base": 1792,
+    "list_text_tile_base": 388,
+    "list_digit_tile_base": 484
   },
   "treasure": {
     "popup": {

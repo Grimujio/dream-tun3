@@ -15,7 +15,7 @@ std::vector<uint8_t> WorldSession::readAsset(const std::string& name) const {
 
 Scene WorldSession::loadScene(unsigned map,unsigned visual,SceneLookup lookup) const {
     const auto name="assets/scenes/"+hex(map,4)+"_"+hex(visual,4);
-    if(lookup==SceneLookup::SavedReference&&!resources.contains(name+"/metadata.bin"))
+    if(lookup == SceneLookup::SavedReference && !resources.contains(name + "/scene.ttsc"))
         throw std::runtime_error("Saved scene is unavailable: "+name);
     Scene s;s.load(resources,name);
     if(s.attributes.size()<size_t(s.width)*size_t(s.height))

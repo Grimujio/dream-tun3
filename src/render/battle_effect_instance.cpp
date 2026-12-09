@@ -136,13 +136,13 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
     view.loadNameGlyph(effect.at("elements").at(unit.type),0x518,2,0);
     fg.clear();
     fg.mode=ForegroundLayer::Mode::Inspection;
-    fg.inspectTextTiles.assign(64*32,0);
+    fg.inspectTextTiles.assign(64 * 32, TileCell{});
     // Static panel text tiles: 体力 (0x500..0x507 at x=6..9), 法力 (0x508..0x50f at x=15..18), 属性+元素 (0x510..0x51b at x=24..27,29..30)
-    const auto putChar=[&](unsigned col,unsigned tileBase){
-        fg.inspectTextTiles[1*64+col+0]=uint16_t(0x8000|(tileBase+0));
-        fg.inspectTextTiles[1*64+col+1]=uint16_t(0x8000|(tileBase+1));
-        fg.inspectTextTiles[2*64+col+0]=uint16_t(0x8000|(tileBase+2));
-        fg.inspectTextTiles[2*64+col+1]=uint16_t(0x8000|(tileBase+3));
+    const auto putChar = [&](unsigned col, unsigned tileBase) {
+        fg.inspectTextTiles[1 * 64 + col + 0] = TileCell{ uint16_t(tileBase + 0), 0, false, false, true };
+        fg.inspectTextTiles[1 * 64 + col + 1] = TileCell{ uint16_t(tileBase + 1), 0, false, false, true };
+        fg.inspectTextTiles[2 * 64 + col + 0] = TileCell{ uint16_t(tileBase + 2), 0, false, false, true };
+        fg.inspectTextTiles[2 * 64 + col + 1] = TileCell{ uint16_t(tileBase + 3), 0, false, false, true };
     };
     putChar(6,0x500);putChar(8,0x504);
     putChar(15,0x508);putChar(17,0x50c);
@@ -190,10 +190,10 @@ void OriginalBattleView::EffectInstance::inspectPanel(const CombatSetup& setup,c
         const unsigned tileBase=0x520+unsigned(i)*4;
         view.loadNameGlyph(glyphs[i],tileBase,2,0);
         const unsigned col=6+unsigned(i)*2;
-        fg.inspectTextTiles[3*64+col+0]=uint16_t(0x8000|(tileBase+0));
-        fg.inspectTextTiles[3*64+col+1]=uint16_t(0x8000|(tileBase+1));
-        fg.inspectTextTiles[4*64+col+0]=uint16_t(0x8000|(tileBase+2));
-        fg.inspectTextTiles[4*64+col+1]=uint16_t(0x8000|(tileBase+3));
+        fg.inspectTextTiles[3 * 64 + col + 0] = TileCell{ uint16_t(tileBase + 0), 0, false, false, true };
+        fg.inspectTextTiles[3 * 64 + col + 1] = TileCell{ uint16_t(tileBase + 1), 0, false, false, true };
+        fg.inspectTextTiles[4 * 64 + col + 0] = TileCell{ uint16_t(tileBase + 2), 0, false, false, true };
+        fg.inspectTextTiles[4 * 64 + col + 1] = TileCell{ uint16_t(tileBase + 3), 0, false, false, true };
     }
 }
 void OriginalBattleView::EffectInstance::startSummon(const CombatSetup& setup,unsigned skill,

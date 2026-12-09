@@ -2,8 +2,8 @@
   "schema": 1,
   "entries": [
     {
-      "name": "assets/battle/battle_ui.bin",
-      "codec": "packed4bpp",
+      "name": "assets/battle/battle_ui.atlas",
+      "codec": "indexed8",
       "source": "battle/battle_ui.png",
       "tiles": 307,
       "columns": 16,
@@ -11,8 +11,8 @@
       "descriptor": "original_battle_art.json"
     },
     {
-      "name": "assets/battle/battle_digits.bin",
-      "codec": "packed4bpp",
+      "name": "assets/battle/battle_digits.atlas",
+      "codec": "indexed8",
       "source": "battle/battle_digits.png",
       "tiles": 60,
       "columns": 16,
@@ -84,8 +84,8 @@
       "descriptor": "original_interface.json"
     },
     {
-      "name": "assets/interface/shop-back_tiles.bin",
-      "codec": "packed4bpp",
+      "name": "assets/interface/shop-back_tiles.atlas",
+      "codec": "indexed8",
       "source": "interface/shop-back_tiles.png",
       "tiles": 50,
       "columns": 16,
@@ -100,8 +100,8 @@
       "descriptor": "original_interface.json"
     },
     {
-      "name": "assets/interface/shop-ui_tiles.bin",
-      "codec": "packed4bpp",
+      "name": "assets/interface/shop-ui_tiles.atlas",
+      "codec": "indexed8",
       "source": "interface/shop-ui_tiles.png",
       "tiles": 121,
       "columns": 16,

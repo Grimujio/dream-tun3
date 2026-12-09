@@ -158,6 +158,8 @@ def build(source, cache=None):
     files.update(compile_battle_effect_art(source,documents['original_battle_art.json']))
     from world_art import compile_world_art
     files.update(compile_world_art(source,documents))
+    from editable_assets import finalize_scene_assets
+    finalize_scene_assets(files)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
     def opening():
@@ -304,18 +306,23 @@ def validate_static_content(files):
     for prefix in sorted(scenes):
         if not re.fullmatch(r'assets/scenes/[0-9A-F]{4}_[0-9A-F]{4}',prefix):
             raise ValueError(f'Invalid scene resource directory: {prefix}')
-        prefix+='/'
-        for filename in ('metadata.bin','tiles.bin','palette.bin','blocks.bin','layout.bin','attributes.bin'):
-            if prefix+filename not in files:raise ValueError(f'Missing scene resource: {prefix+filename}')
-        metadata=files[prefix+'metadata.bin']
-        if len(metadata)<11 or not metadata[0] or not metadata[1] or metadata[0]*metadata[1]>WORLD_ATTRIBUTE_CELLS:
-            raise ValueError(f'Invalid scene dimensions: {prefix}metadata.bin')
-        for filename in ('layout.bin','attributes.bin'):
-            if len(files[prefix+filename])!=metadata[0]*metadata[1]:
-                raise ValueError(f'Scene dimensions differ from {prefix+filename}')
-    if 'assets/scenes/0000_0000/metadata.bin' in files:
-        ow_meta = files['assets/scenes/0000_0000/metadata.bin']
-        ow_w, ow_h = ow_meta[0] * 32, ow_meta[1] * 32
+        name = prefix + '/scene.ttsc'
+        data = files.get(name)
+        if data is None or len(data) < 36 or data[:4] != b'TTSC' or int.from_bytes(data[4:6], 'little') != 1:
+            raise ValueError(f'Missing or invalid scene container: {name}')
+        width = int.from_bytes(data[8:10], 'little')
+        height = int.from_bytes(data[10:12], 'little')
+        tile_count = int.from_bytes(data[22:24], 'little')
+        cell_count = int.from_bytes(data[28:32], 'little')
+        attribute_count = int.from_bytes(data[32:36], 'little')
+        if not width or not height or width * height > WORLD_ATTRIBUTE_CELLS or cell_count != width * height * 16:
+            raise ValueError(f'Invalid scene dimensions: {name}')
+        expected = 36 + 256 + attribute_count + cell_count * 4 + tile_count * 64
+        if len(data) != expected:
+            raise ValueError(f'Invalid scene container length: {name}')
+    if 'assets/scenes/0000_0000/scene.ttsc' in files:
+        ow_meta = files['assets/scenes/0000_0000/scene.ttsc']
+        ow_w, ow_h = int.from_bytes(ow_meta[8:10], 'little') * 32, int.from_bytes(ow_meta[10:12], 'little') * 32
         for index, obj in enumerate(documents['original_field.json'].get('maps', {}).get('0', {}).get('objects', [])):
             if not (0 <= obj['x'] < ow_w and 0 <= obj['y'] < ow_h):
                 raise ValueError(f'original_field.json/maps/0/objects/{index}: ({obj["x"]},{obj["y"]}) outside {ow_w}x{ow_h}')
@@ -420,7 +427,8 @@ def validate_story_graphs(documents, files):
 def validate_event_scene(node, files, location):
     if node['op'] == 'prepare_scene':
         map_id, visual = node['map'], node['visual']
-        if f'assets/scenes/{map_id:04X}_{visual:04X}/metadata.bin' not in files:
+        prefix = f'assets/scenes/{map_id:04X}_{visual:04X}'
+        if prefix + '/scene.ttsc' not in files:
             raise ValueError(f'{location}/map: missing scene {map_id}/{visual}')
 
 

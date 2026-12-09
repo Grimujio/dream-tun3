@@ -2,11 +2,11 @@
   "schema": 5,
   "banks": {
     "battle_ui": {
-      "file": "assets/battle/battle_ui.bin",
+      "file": "assets/battle/battle_ui.atlas",
       "bytes": 9824
     },
     "battle_digits": {
-      "file": "assets/battle/battle_digits.bin",
+      "file": "assets/battle/battle_digits.atlas",
       "bytes": 1920
     }
   },

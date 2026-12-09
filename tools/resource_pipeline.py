@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 
-from editable_assets import ROOT, pack_tiles, open_indices, write_json, read_json
+from editable_assets import ROOT, pack_tiles, pack_atlas, open_indices, write_json, read_json
 
 
 def digest(data):
@@ -89,6 +89,12 @@ def compiled_graphics(source):
                     raise ValueError('Positive tile count and columns required')
                 image = open_indices(path, (columns * 8, ((count + columns - 1) // columns) * 8))
                 data = pack_tiles(image, count, columns)
+            elif entry['codec'] == 'indexed8':
+                count, columns = entry['tiles'], entry['columns']
+                if type(count) is not int or count < 1 or type(columns) is not int or columns < 1:
+                    raise ValueError('Positive tile count and columns required')
+                image = open_indices(path, (columns * 8, ((count + columns - 1) // columns) * 8))
+                data = pack_atlas(image, count, columns)
             else:
                 raise ValueError(f"Unknown codec: {entry['codec']}")
         except (ValueError, KeyError, TypeError) as error:

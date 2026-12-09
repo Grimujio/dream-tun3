@@ -6,17 +6,19 @@ namespace tt::test {
 inline Scene worldScene(const Json& input,const fs::path& root){
     Scene scene;
     if(input.contains("scene")){scene.load(ResourceBundle(root),"assets/scenes/"+input.at("scene").get<std::string>());return scene;}
-    scene.width=10;scene.height=7;scene.layout.assign(70,0);scene.attributes.assign(70,0);
-    scene.blocks.resize(32);
-    scene.tiles.resize(128);
+    scene.width = 10;
+    scene.height = 7;
+    scene.attributes.assign(70, 0);
+    scene.cells.assign(70 * 16, TileCell{});
+    scene.tilePixels.resize(4 * tilePixelCount);
+    for(unsigned tile = 0; tile < 4; ++tile)
+        for(unsigned i = 0; i < tilePixelCount; ++i)
+            scene.tilePixels[tile * tilePixelCount + i] = uint8_t((tile * 17 + i) % 16);
     for(unsigned i=0;i<16;++i){
-        unsigned attr=512+(i%4);
-        if(input.value("priority",false) && i%3)attr|=0x8000;
-        if(i&1)attr|=0x800;
-        if(i&2)attr|=0x1000;
-        attr|=(i%4)<<13;scene.blocks[i*2]=uint8_t(attr>>8);scene.blocks[i*2+1]=uint8_t(attr);
+        TileCell cell{ uint16_t(i % 4), uint8_t(i % 4), bool(i & 1), bool(i & 2),
+                       bool(input.value("priority", false) && i % 3) };
+        for(unsigned block = 0; block < 70; ++block) scene.cells[block * 16 + i] = cell;
     }
-    for(unsigned i=0;i<128;++i)scene.tiles[i]=uint8_t((i%7)<<4|(i%11));
     static constexpr unsigned channels[8] = { 0, 36, 73, 109, 146, 182, 219, 255 };
     for(unsigned i = 0; i < 64; ++i)
         scene.palette[i] = (channels[i % 8] << 16) | (channels[(i / 2) % 8] << 8) | channels[(i / 3) % 8];

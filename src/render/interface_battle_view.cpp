@@ -6,7 +6,7 @@
 
 namespace tt {
 std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
-    Plane v(content, *this->assets, false, menuTiles);
+    Plane v(content, *this->assets, false, menuTiles, assets->battle.packedNumberTileBase);
     const auto& a = assets->battle;
     std::copy_n(hud.atlas->begin(),v.tiles.size(),v.tiles.begin());
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = (*hud.palette)[i];
@@ -17,9 +17,6 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     };
     const bool commands=includesPanel(OriginalBattlePanel::Command);
     const bool listing=includesPanel(OriginalBattlePanel::List);
-    static constexpr std::array<uint16_t, 5> partyWindowTiles{ 541, 542, 538, 540, 539 };
-    static constexpr std::array<uint16_t, 3> numberTiles{ 517, 528, 518 };
-    static constexpr std::array<uint16_t, 4> meterTiles{ 561, 551, 553, 543 };
     auto enemy = a.enemyWindow;
     auto command = a.commandWindow;
     auto right = a.partyWindow;
@@ -33,32 +30,32 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         }
 
         unsigned d = 28 + i * 44;
-        right[d] = partyWindowTiles[0];
-        right[d + 1] = partyWindowTiles[1];
-        right[d + 5] = partyWindowTiles[2];
-        right[d + 6] = partyWindowTiles[3];
-        right[d + 10] = partyWindowTiles[4];
-        right[d + 11] = partyWindowTiles[3];
-        compact[14 + i * 18] = partyWindowTiles[2];
-        compact[23 + i * 18] = partyWindowTiles[4];
+        right[d] = TileCell{ a.windowTiles[0] };
+        right[d + 1] = TileCell{ a.windowTiles[1] };
+        right[d + 5] = TileCell{ a.windowTiles[2] };
+        right[d + 6] = TileCell{ a.windowTiles[3] };
+        right[d + 10] = TileCell{ a.windowTiles[4] };
+        right[d + 11] = TileCell{ a.windowTiles[3] };
+        compact[14 + i * 18] = TileCell{ a.windowTiles[2] };
+        compact[23 + i * 18] = TileCell{ a.windowTiles[4] };
         auto number = [&](uint64_t value, uint64_t threshold, const auto& offsets, unsigned at, bool level) {
-            const unsigned base = !value ? numberTiles[0] : value <= threshold ? numberTiles[1] : numberTiles[2];
+            const unsigned base = !value ? a.numberTiles[0] : value <= threshold ? a.numberTiles[1] : a.numberTiles[2];
             const int dest = int16_t(offsets[at]) / 2, simple = int16_t(offsets[at + 1]) / 2;
             const unsigned width=level?2:3;
             const auto decimal=std::to_string(value);
             if(decimal.size()>width){
                 const auto start=v.packedNumber(decimal,width,1,[&](unsigned digit,unsigned){return base+digit;});
                 for(unsigned j = 0; j < width; ++j) {
-                    right[dest + j] = uint16_t(start + j);
-                    if(!level) compact[simple + j] = uint16_t(start + j);
+                    right[dest + j] = TileCell{ uint16_t(start + j) };
+                    if(!level) compact[simple + j] = TileCell{ uint16_t(start + j) };
                 }
                 return;
             }
             for(unsigned j = 0; j < width; ++j) {
                 const auto digit = unsigned(value % 10);
                 value /= 10;
-                right[dest + width - 1 - j] = uint16_t(base + digit);
-                if(!level) compact[simple + width - 1 - j] = uint16_t(base + digit);
+                right[dest + width - 1 - j] = TileCell{ uint16_t(base + digit) };
+                if(!level) compact[simple + width - 1 - j] = TileCell{ uint16_t(base + digit) };
             }
         };
         number(c.hp, combat_arithmetic::percent(c.maxHp, 30), a.numberOffsets, i * 2, false);
@@ -68,8 +65,11 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             unsigned value = style ? c.recoveryMeter : c.meter;
             auto bar = value >= 33 ? (style ? a.chargeFull : a.meterFull) : a.meterEmpty;
             if(value && value < 33) {
-                for(unsigned j = 0; j < value / 8; ++j) bar[1 + j] = uint16_t(style ? meterTiles[0] : meterTiles[1]);
-                if(value & 7) bar[1 + value / 8] = uint16_t((style ? meterTiles[2] : meterTiles[3]) + (value & 7));
+                for(unsigned j = 0; j < value / 8; ++j)
+                    bar[1 + j] = TileCell{ uint16_t(style ? a.meterTiles[0] : a.meterTiles[1]) };
+                if(value & 7)
+                    bar[1 + value / 8] =
+                        TileCell{ uint16_t((style ? a.meterTiles[2] : a.meterTiles[3]) + (value & 7)) };
             }
             int dest = int16_t(a.meterOffsets[i * 2 + style]) / 2;
             for(unsigned j = 0; j < 6; ++j) right[dest + j] = bar[j];
@@ -85,7 +85,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; uint64_t hp=0,maxHp=0,meter=0; };
     std::vector<EnemyBarRow> enemyBarRows;
     for(unsigned r = 1; r < 9; ++r)
-        for(unsigned c = 0; c < 9; ++c) enemy[r * 9 + c] = 0x103;
+        for(unsigned c = 0; c < 9; ++c) enemy[r * 9 + c] = TileCell{ 0x103 };
     {
         unsigned packed = 0;
         for(const auto& enemy : hud.enemies) {
@@ -115,7 +115,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             auto textMap = a.listMap;
             if(ui.ring)
                 for(auto& entry : textMap) {
-                    unsigned attr = entry, tile = attr & interfaceTileMask;
+                    unsigned tile = entry.tile;
                     if(tile >= 0x184 && tile < 0x1e4) {
                         unsigned relative = tile - 0x184;
                         tile = 0x184 + ((relative / 16 + ui.ring * 2) % 6) * 16 + relative % 16;
@@ -123,15 +123,37 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
                         unsigned relative = tile - 0x1e4;
                         tile = 0x1e4 + ((relative / 4 + ui.ring * 2) % 6) * 4 + relative % 4;
                     }
-                    entry = (attr & ~interfaceTileMask) | tile;
+                    entry.tile = uint16_t(tile);
                 }
             v.map(textMap,21,8,11,19);
         }
         listPlane=v.front;
-        std::fill(v.tiles.begin()+0x184*32,v.tiles.begin()+0x1fc*32,0xbb);const auto& digits=this->assets->battleListDigits;
-        for(unsigned logical=0;logical<6;++logical){unsigned row=(logical+ui.ring*2)%6;int entry=display.rows[logical];if(entry<0||unsigned(entry)>=ids.size())continue;unsigned id=ids[unsigned(entry)];const auto& glyphs=(hud.command==BattleCommandKind::Item?this->assets->itemNames:this->assets->skillNames).at(id);for(unsigned j=0;j<4;++j)font(glyphs.at(j),0x184+row*16+j*4,2);unsigned value=costs[unsigned(entry)];if(value)for(unsigned j=0;j<2;++j){unsigned digit=j?value%10:value/10;for(unsigned k=0;k<64;++k)v.tiles[(0x1e4+row*4+j*2)*32+k]=digits[digit*64+k];}}
+        std::fill(v.tiles.begin() + 0x184 * tilePixelCount, v.tiles.begin() + 0x1fc * tilePixelCount, 11);
+        const auto& digits = this->assets->battleListDigits;
+        for(unsigned logical = 0; logical < 6; ++logical) {
+            unsigned row = (logical + ui.ring * 2) % 6;
+            int entry = display.rows[logical];
+            if(entry < 0 || unsigned(entry) >= ids.size()) continue;
+            unsigned id = ids[unsigned(entry)];
+            const auto& glyphs =
+                (hud.command == BattleCommandKind::Item ? this->assets->itemNames : this->assets->skillNames).at(id);
+            for(unsigned j = 0; j < 4; ++j) font(glyphs.at(j), assets->battle.listTextTileBase + row * 16 + j * 4, 2);
+            unsigned value = costs[unsigned(entry)];
+            if(value)
+                for(unsigned j = 0; j < 2; ++j) {
+                    unsigned digit = j ? value % 10 : value / 10;
+                    for(unsigned k = 0; k < tilePixelCount * 2; ++k)
+                        v.tiles[(assets->battle.listDigitTileBase + row * 4 + j * 2) * tilePixelCount + k] =
+                            digits[digit * tilePixelCount * 2 + k];
+                }
+        }
     }
-    auto panel=[&](OriginalBattlePanel kind,bool plain)->const std::array<uint16_t,1024>&{return kind==OriginalBattlePanel::Enemy?enemyPlane:kind==OriginalBattlePanel::Command?commandPlane:plain?listPlain:listPlane;};
+    auto panel = [&](OriginalBattlePanel kind, bool plain) -> const std::array<TileCell, 1024>& {
+        return kind == OriginalBattlePanel::Enemy     ? enemyPlane
+               : kind == OriginalBattlePanel::Command ? commandPlane
+               : plain                                ? listPlain
+                                                      : listPlane;
+    };
     if(ui.stage==OriginalBattleMenuPresentation::Stage::Window){v.front=panel(ui.from,true);ui.window.compose(v.front,panel(ui.from,true),panel(ui.to,true));}
     else v.front=panel(ui.panel,false);
     for(unsigned y=144;y<216;++y)for(unsigned x=0;x<256;++x){unsigned p=v.pixel(v.front[(y/8)*32+x/8],x&7,y&7);out[y*320+x+32]=v.palette[p];}

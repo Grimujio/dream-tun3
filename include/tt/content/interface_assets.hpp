@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/core/content.hpp"
+#include "tt/core/tile_data.hpp"
 #include "tt/content/character_resources.hpp"
 #include <array>
 #include <cstdint>
@@ -12,11 +13,11 @@ namespace tt {
 // Non-owning views over decoded tile maps and glyph lists. The owning layouts
 // below live as long as InterfaceAssets, which outlives every render frame.
 struct TileMapView {
-    const uint16_t* data = nullptr;
+    const TileCell* data = nullptr;
     size_t size = 0;
-    template <size_t N> TileMapView(const std::array<uint16_t, N>& value) : data(value.data()), size(N) {}
-    TileMapView(const std::vector<uint16_t>& value) : data(value.data()), size(value.size()) {}
-    uint16_t operator[](size_t index) const { return data[index]; }
+    template <size_t N> TileMapView(const std::array<TileCell, N>& value) : data(value.data()), size(N) {}
+    TileMapView(const std::vector<TileCell>& value) : data(value.data()), size(value.size()) {}
+    const TileCell& operator[](size_t index) const { return data[index]; }
 };
 
 struct GlyphListView {
@@ -27,15 +28,15 @@ struct GlyphListView {
     uint32_t operator[](size_t index) const { return data[index]; }
 };
 
-template <size_t N> using TileWords = std::array<uint16_t, N>;
+template <size_t N> using TileCells = std::array<TileCell, N>;
 
 struct BattleInterfaceLayout {
-    std::array<uint16_t, 81> enemyWindow{};
-    std::array<uint16_t, 81> commandWindow{};
-    std::array<uint16_t, 81> compactWindow{};
-    std::array<uint16_t, 198> partyWindow{};
-    std::array<uint16_t, 198> listWindow{};
-    std::array<uint16_t, 9> divider{};
+    TileCells<81> enemyWindow{};
+    TileCells<81> commandWindow{};
+    TileCells<81> compactWindow{};
+    TileCells<198> partyWindow{};
+    TileCells<198> listWindow{};
+    TileCells<9> divider{};
     std::array<uint32_t, 16> partyNames{};
     std::array<uint16_t, 8> partyTiles{};
     std::array<uint32_t, 429> enemyNames{};
@@ -44,67 +45,76 @@ struct BattleInterfaceLayout {
     std::array<int, 12> commandXy{};
     std::array<int, 16> numberOffsets{};
     std::array<int, 8> levelOffsets{};
-    std::array<uint16_t, 6> meterFull{};
-    std::array<uint16_t, 6> chargeFull{};
-    std::array<uint16_t, 6> meterEmpty{};
+    TileCells<6> meterFull{};
+    TileCells<6> chargeFull{};
+    TileCells<6> meterEmpty{};
+    std::array<uint16_t, 5> windowTiles{};
+    std::array<uint16_t, 3> numberTiles{};
+    std::array<uint16_t, 4> meterTiles{};
+    uint16_t packedNumberTileBase = 0;
+    uint16_t listTextTileBase = 0;
+    uint16_t listDigitTileBase = 0;
     std::array<int, 8> meterOffsets{};
-    std::array<uint16_t, 168> listMap{};
+    TileCells<168> listMap{};
     std::vector<uint8_t> listDigits;
 };
 
 struct MenuInterfaceLayout {
     std::array<uint32_t, 64> palette{};
     std::array<uint32_t, 72> labels{};
-    std::array<uint16_t, 72> rootMap{};
-    std::array<uint16_t, 21> status{};
+    TileCells<72> rootMap{};
+    TileCells<21> status{};
     std::array<uint16_t, 10> smallDigits{};
-    std::array<uint16_t, 36> actions{};
-    std::array<uint16_t, 56> description{};
-    std::array<uint16_t, 120> equipment{};
-    std::array<uint16_t, 110> attributes{};
+    TileCells<36> actions{};
+    TileCells<56> description{};
+    TileCells<120> equipment{};
+    TileCells<110> attributes{};
     std::array<int, 12> iconXy{};
     std::array<int, 12> cursorXy{};
-    TileWords<16> useName{};
-    std::array<uint16_t, 2> minus{};
-    std::array<uint16_t, 100> prompts{};
-    std::array<uint16_t, 396> bagMap{};
-    std::array<uint16_t, 112> candidateMap{};
-    std::array<uint16_t, 204> statusMap{};
-    std::array<uint16_t, 136> statusLeft{};
-    std::array<uint16_t, 460> skillBank{};
-    std::array<uint16_t, 74> skillLevels{};
-    std::array<uint16_t, 8> statusIcons{};
-    std::array<uint16_t, 672> keyMap{};
-    std::array<uint16_t, 32> displayMap{};
-    std::array<uint16_t, 20> recordActions{};
-    std::array<uint16_t, 24> recordTime{};
+    TileCells<16> useName{};
+    TileCells<2> minus{};
+    TileCells<100> prompts{};
+    TileCells<396> bagMap{};
+    TileCells<112> candidateMap{};
+    TileCells<204> statusMap{};
+    TileCells<136> statusLeft{};
+    TileCells<460> skillBank{};
+    TileCells<74> skillLevels{};
+    TileCells<8> statusIcons{};
+    TileCells<672> keyMap{};
+    TileCells<32> displayMap{};
+    TileCells<20> recordActions{};
+    TileCells<24> recordTime{};
+    uint16_t textTileBase = 0;
+    uint16_t skillTileBase = 0;
+    uint16_t skillTileEnd = 0;
 };
 
 struct ShopInterfaceLayout {
     std::array<uint32_t, 64> palette{};
     std::string uiTilesFile;
     std::string backTilesFile;
-    std::array<uint16_t, 960> backMap{};
+    TileCells<960> backMap{};
     std::array<uint32_t, 12> labels{};
-    std::array<uint16_t, 80> maps{};
-    std::array<uint16_t, 96> listMap{};
-    TileWords<16> quantityMap{};
-    std::array<uint16_t, 20> digitMap{};
-    std::array<uint16_t, 2> currency{};
-    std::array<uint16_t, 48> icons{};
-    std::array<uint16_t, 12> compare{};
+    TileCells<80> maps{};
+    TileCells<96> listMap{};
+    TileCells<16> quantityMap{};
+    TileCells<20> digitMap{};
+    TileCells<2> currency{};
+    TileCells<48> icons{};
+    TileCells<12> compare{};
+    uint16_t listNameTileBase = 0;
+    uint16_t quantityNameTileBase = 0;
 };
 
 struct TacticsInterfaceLayout {
-    TileWords<16> icons{};
-    std::array<uint16_t, 24> actions{};
-    std::array<uint16_t, 21> scroll{};
-    std::array<uint16_t, 7> nameSlots{};
+    TileCells<16> icons{};
+    TileCells<24> actions{};
 };
 
 struct TreasureInterfaceLayout {
-    std::array<uint16_t, 56> popup{};
-    std::array<uint16_t, 60> selection{};
+    TileCells<56> popup{};
+    TileCells<60> selection{};
     std::vector<std::array<uint32_t, 2>> partyNames;
 };
 
@@ -112,7 +122,7 @@ struct CharacterInterface {
     std::string file;
     std::array<uint32_t, 2> nameGlyphs{};
     std::array<uint16_t, 2> glyphTiles{};
-    std::array<uint16_t, 8> nameMap{};
+    TileCells<8> nameMap{};
     uint16_t battleNameBackground = 0;
     uint16_t shopSpacing = 32;
     uint16_t recordSpacing = 32;

@@ -235,7 +235,7 @@ private:
     SceneReaction reaction;
     SceneCamera camera;
     std::optional<SceneOverlay> overlay;
-    std::vector<uint8_t> frameArt, choiceArt;
+    TileAtlas frameArt, choiceArt;
     std::optional<SpriteBank> overlayImages, reactionImages, treasureImages;
     std::vector<uint8_t> readAsset(const std::string& name) const;
     enum class SceneLookup { Required, SavedReference };

@@ -21,7 +21,10 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     for(unsigned i = 0; i < 64; ++i) dynamicColors[256 + i] = palette[i];
     const uint32_t backdropRgb = palette[0];
     const uint32_t openingRgb = palette[1];
-    auto sample=[&](unsigned tile,unsigned x,unsigned y){if(tile>=2048)throw std::runtime_error("Battle tile outside atlas");unsigned byte=atlas.at(tile*32+y*4+x/2);return x&1?byte&15:byte>>4;};
+    auto sample = [&](unsigned tile, unsigned x, unsigned y) {
+        if(tile >= interfaceTileCapacity) throw std::runtime_error("Battle tile outside atlas");
+        return atlas.at(size_t(tile) * tilePixelCount + y * 8 + x);
+    };
     const bool bgOverride=!backgroundOverrideKey.empty();
     const SpriteBank& bgBank=bgOverride?*foregroundBank:*backgroundBank;
     const std::vector<SpritePart>* bgParts=&bgBank.frame(bgOverride?backgroundOverrideKey:std::to_string(activeBackgroundKind)).parts;
@@ -84,14 +87,12 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
                         priority[y*256+x]=true;
                     }
                 }else if(fg.mode==EffectInstance::ForegroundLayer::Mode::Inspection){
-                    const unsigned front=fg.inspectTextTiles.at((ay/8)*64+ax/8);
-                    if(front){
-                        unsigned px=ax&7,py=ay&7;
-                        if(front&0x800)px=7-px;
-                        if(front&0x1000)py=7-py;
-                        unsigned value=sample(front&2047,px,py);
+                    const auto& front = fg.inspectTextTiles.at((ay / 8) * 64 + ax / 8);
+                    if(front.tile != emptyTile) {
+                        unsigned px = front.flipX ? 7 - (ax & 7) : (ax & 7), py = front.flipY ? 7 - (ay & 7) : (ay & 7);
+                        unsigned value = sample(front.tile, px, py);
                         if(value) {
-                            outRgb = palette[((front >> 13) & 3) * 16 + value];
+                            outRgb = palette[front.paletteBank * 16 + value];
                             priority[y * 256 + x] = true;
                         }
                     }
@@ -115,13 +116,13 @@ std::vector<uint32_t> OriginalBattleView::render(const CombatSetup& setup) const
     if(bannerKind>=0){const auto& banner=banners.at(unsigned(bannerKind));
         unsigned bx=banner.x*8,by=banner.y*8,w=banner.width,h=banner.height;
         for(unsigned y=0;y<h*8;++y)for(unsigned x=0;x<w*8;++x){unsigned dx=bx+x,dy=by+y;if(dx>=256||dy>=224)continue;
-            unsigned attr=banner.map.at((y/8)*w+x/8),sx=x&7,sy=y&7;if(attr&0x800)sx=7-sx;
-            if(attr&0x1000)sy=7-sy;
-            unsigned color = sample(attr & 2047, sx, sy), at = dy * 256 + dx;
-            if(color && (!priority[at] || (attr & 0x8000))) {
-                pixels[dy * 320 + dx + 32] = palette[((attr >> 13) & 3) * 16 + color];
-                priority[at] = bool(attr & 0x8000);
-            }
+                const auto& cell = banner.map.at((y / 8) * w + x / 8);
+                const unsigned sx = cell.flipX ? 7 - (x & 7) : (x & 7), sy = cell.flipY ? 7 - (y & 7) : (y & 7);
+                unsigned color = cell.tile == emptyTile ? 0 : sample(cell.tile, sx, sy), at = dy * 256 + dx;
+                if(color && (!priority[at] || cell.foreground)) {
+                    pixels[dy * 320 + dx + 32] = palette[cell.paletteBank * 16 + color];
+                    priority[at] = cell.foreground;
+                }
             }
     }
     struct Sprite{
@@ -403,22 +404,20 @@ void OriginalBattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned
     const unsigned srcW=banner.width,h=banner.height;
     const unsigned clamped=std::clamp(count,1u,std::max(1u,(srcW-2)/2));
     const unsigned w=2+clamped*2;
-    auto sampleTile=[&](unsigned tile,unsigned sx,unsigned sy){
-        if(tile>=2048)return 0u;
-        const unsigned byte=atlas.at(tile*32+sy*4+sx/2);
-        return sx&1?byte&15:byte>>4;
+    auto sampleTile = [&](unsigned tile, unsigned sx, unsigned sy) {
+        if(tile >= interfaceTileCapacity) return 0u;
+        return unsigned(atlas.at(size_t(tile) * tilePixelCount + sy * 8 + sx));
     };
     for(unsigned ty=0;ty<h;++ty)for(unsigned tx=0;tx<w;++tx){
         const unsigned srcTx=(tx==0)?0:(tx==w-1)?(srcW-1):1;
-        const unsigned attr=banner.map.at(ty*srcW+srcTx);
-        const unsigned tile=attr&2047;
-        if(tile>=0x41b&&tile<=0x42a)continue;
+        const auto& attr = banner.map.at(ty * srcW + srcTx);
+        if(attr.tile >= 0x41b && attr.tile <= 0x42a) continue;
         for(unsigned py=0;py<8;++py)for(unsigned px=0;px<8;++px){
             const unsigned dx=bx+tx*8+px,dy=by+ty*8+py;
             if(dx>=256||dy>=144)continue;
-            const unsigned sx=(attr&0x800)?7-px:px,sy=(attr&0x1000)?7-py:py;
-            const unsigned c=sampleTile(tile,sx,sy);
-            if(c) pixels[dy * 320 + dx + 32] = palette[((attr >> 13) & 3) * 16 + c];
+            const unsigned sx = attr.flipX ? 7 - px : px, sy = attr.flipY ? 7 - py : py;
+            const unsigned c = attr.tile == emptyTile ? 0 : sampleTile(attr.tile, sx, sy);
+            if(c) pixels[dy * 320 + dx + 32] = palette[attr.paletteBank * 16 + c];
         }
     }
     const uint32_t ink = palette[2], paper = palette[11];

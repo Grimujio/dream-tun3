@@ -1,12 +1,17 @@
 #pragma once
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/palette.hpp"
+#include "tt/core/tile_data.hpp"
 #include <array>
 
 namespace tt {
 struct Scene {
     int width=0,height=0,entryX=0,entryY=0;
-    std::vector<uint8_t> layout, attributes, tiles, blocks, metadata;
+    int cameraX = 0, cameraY = 0;
+    uint8_t facing = 0, pose = 0;
+    std::vector<uint8_t> attributes;
+    std::vector<TileCell> cells;
+    std::vector<uint8_t> tilePixels;
     Palette palette{};
     void load(const ResourceBundle& resources,const std::string& directory);
     // A palette override replaces the baked scene colours; row offsets shift one screen row each.

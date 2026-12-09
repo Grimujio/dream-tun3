@@ -12,8 +12,8 @@ WorldSession::WorldSession(const Content& c)
       decorations(c), buildings(c.buildingCatalog()), credits(c), view(c), interactions(*this), battleInput(combat),
       interfaceView(c), npcScenes(resources.json("npc_scenes.json")), mapProgress(resources.json("map_progress.json")),
       mapTriggerDefinitions(resources.jsonDocument("map_triggers.json")), campaign(story) {
-    frameArt = readAsset("assets/dialogue_frame.bin");
-    choiceArt = readAsset("assets/dialogue_choice.bin");
+    frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
+    choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
     reactionImages.emplace(*c.characterResources(), "assets/reactions/sprites.json");
     treasureImages.emplace(*c.characterResources(), "assets/treasure/sprites.json");

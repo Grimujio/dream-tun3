@@ -5,6 +5,7 @@
 #include "tt/inventory/inventory.hpp"
 #include "tt/render/palette.hpp"
 #include "tt/core/palette.hpp"
+#include "tt/core/tile_data.hpp"
 #include "tt/render/effect_motion.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
@@ -22,7 +23,7 @@ enum class BattleNotice {Victory,Experience,Gold,Level,Learned,Defeat,EscapeAtte
 // and the tile map, ready for the frame loop.
 struct BattleBannerSpec {
     unsigned x=0, y=0, width=0, height=0;
-    std::vector<uint16_t> map;
+    std::vector<TileCell> map;
 };
 // A weapon recolour rule of one trait effect, pre-parsed from the character
 // presentation: the crop rectangle, the per-frame rectangles and the palette
@@ -192,7 +193,7 @@ private:
     std::map<unsigned,Json> itemNameGlyphs;
     std::map<unsigned,Json> skillNameGlyphs;
     std::array<std::string,8> frameLibraries;
-    std::vector<uint8_t> atlas=std::vector<uint8_t>(65536,0);
+    std::vector<uint8_t> atlas = std::vector<uint8_t>(interfaceAtlasBytes, 0);
     // Overlay buffers reused by every frame of a battle.
     mutable std::vector<bool> priorityBuffer,occupiedBuffer;
     mutable std::vector<uint32_t> shakeBuffer;

@@ -47,11 +47,11 @@ int main(int argc,char** argv){try{
 
     const tt::ResourceBundle resources(content.root);
     tt::Scene loaded;loaded.load(resources,"assets/scenes/0106_010D");
-    check(!loaded.layout.empty()&&loaded.layout.size()==size_t(loaded.width*loaded.height),
+    check(!loaded.cells.empty() && loaded.cells.size() == size_t(loaded.width * loaded.height * 16),
           "Declared scene did not load");
-    const auto before=loaded.layout;
+    const auto before = loaded.cells;
     rejects([&]{loaded.load(resources,"assets/scenes/missing");});
-    check(loaded.layout==before,"Rejected scene load changed the current map");
+    check(loaded.cells == before, "Rejected scene load changed the current map");
 
     // Youzhou building foreground bands: all seven visuals share the same masks, a character behind
     // the shop roof is clipped, and the door threshold plus the mansion guard stay visible.

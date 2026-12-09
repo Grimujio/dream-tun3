@@ -11,8 +11,8 @@ public:
     enum class Caption {Actions,Stock,BuyQuantity,SellQuantity,Total};
     enum class Comparison {Increase,Same,Decrease};
 
-    ShopCanvas(const Content& content, const InterfaceAssets& assets, const std::array<uint8_t, 65536>& base,
-               bool forge = false)
+    ShopCanvas(const Content& content, const InterfaceAssets& assets,
+               const std::array<uint8_t, interfaceAtlasBytes>& base, bool forge = false)
         : plane(content, assets, true, base), shop(assets.shop), numberBank(forge ? 1u : 0u) {}
 
     void frame(int x,int y,unsigned width,unsigned height){
@@ -44,19 +44,19 @@ public:
         plane.map(shop.compare, 2, 2, column(x), row(y), static_cast<unsigned>(result) * 4);
     }
     void listName(unsigned item,unsigned visibleRow,int x,int y){
-        plane.name(item,0x200+visibleRow*16);
+        plane.name(item, shop.listNameTileBase + visibleRow * 16);
         plane.map(shop.listMap, 8, 2, column(x), row(y), visibleRow * 16);
     }
     void quantityName(unsigned item,int x,int y){
-        plane.name(item,0x260);
+        plane.name(item, shop.quantityNameTileBase);
         plane.map(shop.quantityMap, 8, 2, column(x), row(y));
     }
     std::vector<uint32_t> render() const{return plane.render();}
     std::vector<bool> foreground() const{
         std::vector<bool> result(256*224,false);
         for(unsigned y=0;y<224;++y)for(unsigned x=0;x<256;++x){
-            const unsigned attr=plane.front[(y/8)*32+x/8];
-            result[y*256+x]=(attr&0x8000)&&plane.pixel(attr,x&7,y&7);
+                const auto& cell = plane.front[(y / 8) * 32 + x / 8];
+                result[y * 256 + x] = cell.foreground && plane.pixel(cell, x & 7, y & 7);
         }
         return result;
     }

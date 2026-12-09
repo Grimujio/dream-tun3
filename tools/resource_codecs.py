@@ -4,9 +4,9 @@ import csv
 import io
 import json
 import struct
-from asset_attributes import encode_cell
+from asset_attributes import decode_cell
 from resource_pipeline import safe, read_json
-from editable_assets import pack_tiles, open_indices, compile_scene
+from editable_assets import pack_tiles, decode_tiles, open_indices, compile_scene
 
 
 def remaining_entries(source):
@@ -18,6 +18,10 @@ def compiled_remaining(source):
         p=safe(source,e['source']);codec=e['codec']
         if codec=='packed4bpp':
             count,columns=e['tiles'],e['columns'];data=pack_tiles(open_indices(p,(columns*8,((count+columns-1)//columns)*8)),count,columns)
+        elif codec=='indexed8':
+            from editable_assets import pack_atlas
+            count,columns=e['tiles'],e['columns']
+            data=pack_atlas(open_indices(p,(columns*8,((count+columns-1)//columns)*8)),count,columns)
         else:raise ValueError(f'{p}: unsupported codec {codec}')
         yield e['name'],data
 
@@ -61,12 +65,30 @@ def validate_field(document):
             for key in ('x','y'):number(actor[key],65535)
 
 
-def encode_tile_words(value):
-    """Replace every {tile_words} declaration with its encoded cell list."""
+CELL_FIELDS = {
+    'root_map', 'status', 'actions', 'description', 'equipment', 'attributes', 'use_name', 'minus', 'prompts',
+    'bag_map', 'candidate_map', 'status_map', 'status_left', 'skill_bank', 'skill_levels', 'status_icons',
+    'key_map', 'display_map', 'record_actions', 'record_time', 'back_map', 'maps', 'list_map', 'quantity_map',
+    'digit_map', 'currency', 'icons', 'compare', 'enemy_window', 'command_window', 'compact_window',
+    'party_window', 'list_window', 'divider', 'popup', 'selection', 'map',
+    'meter_full', 'charge_full', 'meter_empty',
+}
+
+
+def _cell(cell):
+    decoded = cell if isinstance(cell, dict) else decode_cell(cell)
+    return [decoded['tile'], decoded['palette_bank'], decoded['flip_x'], decoded['flip_y'], decoded['foreground']]
+
+
+def encode_tile_words(value, key=None):
+    """Replace tile declarations with explicit [tile, bank, flip_x, flip_y, foreground] cells."""
     if isinstance(value,dict):
-        if set(value)=={'tile_words'}:return [encode_cell(cell) for cell in value['tile_words']]
-        return {key:encode_tile_words(child) for key,child in value.items()}
-    if isinstance(value,list):return [encode_tile_words(child) for child in value]
+        if set(value)=={'tile_words'}:return [_cell(sub) for sub in value['tile_words']]
+        return {name:encode_tile_words(child, name) for name,child in value.items()}
+    if isinstance(value,list):
+        if key in CELL_FIELDS and all(type(item) is int for item in value):
+            return [_cell(item) for item in value]
+        return [encode_tile_words(child) for child in value]
     return value
 
 
@@ -82,12 +104,18 @@ def document_declarations(source):
             from palette import pack_fields
             from window_coordinates import normalize_interface
             pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs);normalize_interface(doc)
+            # Tactics scroll/name-slot tables were not consumed by the runtime and
+            # are kept only in the editable source; the published interface owns
+            # the icons and action cells that are actually rendered.
+            doc['tactics'] = {key: value for key, value in doc['tactics'].items()
+                              if key in ('icons', 'actions')}
             doc['schema']=2;doc=encode_tile_words(doc)
         elif name=='original_narration.json':compile_narration(doc,glyphs)
         if name=='original_battle_art.json':
             from battle_art import COLOR_FIELDS
             from palette import pack_fields
             pack_fields(doc,COLOR_FIELDS,name)
+            doc=encode_tile_words(doc)
             notices=doc['presentation']['critical_notices']
             if set(notices)!={'party','enemy'} or any(not isinstance(text,str) or len(text)!=4 for text in notices.values()):
                 raise ValueError(f'{name}/critical_notices: expected four characters for each side')
@@ -125,7 +153,13 @@ def compiled_documents(source):
             count, columns = digits['tiles'], digits['columns']
             size = (columns * 8, ((count + columns - 1) // columns) * 8)
             image = open_indices(safe(source, digits['tile_source']), size)
-            doc['battle']['list_digits'] = pack_tiles(image, count, columns).hex()
+            doc['battle']['list_digits'] = decode_tiles(pack_tiles(image, count, columns), count).hex()
+        elif name == 'original_battle_art.json':
+            digits = doc['presentation']['reward_digits']
+            if (not isinstance(digits, list) or len(digits) != 640
+                    or any(type(value) is not int or not 0 <= value <= 255 for value in digits)):
+                raise ValueError('original_battle_art.json/presentation/reward_digits: expected 20 packed tiles')
+            doc['presentation']['reward_digits'] = list(decode_tiles(bytes(digits), 20))
         yield name, doc
 
 

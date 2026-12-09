@@ -1,7 +1,7 @@
-"""Compare complete scene asset trees, with removal of fixed-slot initializers.
+"""Compare versioned scene containers, with removal of fixed-slot initializers.
 
-The independent compiler publishes six scene artifacts. The historical seventh
-artifact, party_init.bin, is replaced by named scene declarations, not imported.
+The compiler publishes one TTSC container per scene. The historical
+party_init.bin artifact is replaced by named scene declarations, not imported.
 This audit does not establish the correctness of those named declarations.
 """
 import argparse
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from audit_data_equivalence import digest, source_fingerprint
 
-ARTIFACTS = {"attributes.bin", "blocks.bin", "layout.bin", "metadata.bin", "palette.bin", "tiles.bin"}
+ARTIFACTS = {"scene.ttsc"}
 REMOVED = "party_init.bin"
 
 
@@ -48,7 +48,7 @@ def compare_scenes(reference, current):
         scenes.append(entry)
     return {"kind": "complete-scene-asset-comparison", "scenes": scenes, "failures": failures,
             "passed": bool(scenes) and not failures, "whole_l0_complete": False,
-            "scope": "Scene tree identities, six complete asset bytes, removal of fixed-slot party_init.bin only"}
+            "scope": "Scene tree identities, complete TTSC bytes, removal of fixed-slot party_init.bin only"}
 
 
 def main():

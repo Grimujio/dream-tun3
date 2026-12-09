@@ -42,10 +42,14 @@ def audit(content):
     start = graph['start']
     root(start['map'] // 256, start['event'], 'new-game')
     seeds[graph['system_battle']].add('random-battle')
-    scenes = sorted((content / 'assets/scenes').glob('*/attributes.bin'))
+    scenes = sorted((content / 'assets/scenes').glob('*/scene.ttsc'))
     for path in scenes:
+        data = read(path)
+        if len(data) < 36 or data[:4] != b'TTSC':
+            raise ValueError(f'Invalid scene container: {path}')
+        attributes = data[36 + 64 * 4:36 + 64 * 4 + int.from_bytes(data[32:36], 'little')]
         region = int(path.parent.name.split('_')[0], 16) // 256
-        for event in set(read(path)):
+        for event in set(attributes):
             if 1 <= event <= 175 and event != 80:
                 root(region, event, 'map:' + path.parent.name)
     writes = 0

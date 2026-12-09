@@ -14,8 +14,9 @@
 namespace tt {
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
+inline constexpr size_t glyphScanlines = 16;
 // A decoded glyph: sixteen scanlines of sixteen pixels, most significant bit leftmost.
-using GlyphBitmap = std::array<uint16_t, 16>;
+using GlyphBitmap = std::array<uint16_t, glyphScanlines>;
 class ResourceBundle;
 class Economy;
 struct InventoryCatalog;

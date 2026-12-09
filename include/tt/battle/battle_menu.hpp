@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/core/input.hpp"
+#include "tt/core/tile_data.hpp"
 #include <array>
 #include <cstdint>
 
@@ -39,15 +40,14 @@ struct OriginalBattleWindow {
     bool active()const{return phase<8;}
     void begin(bool both){paired=both;phase=0;}
     void advance(){if(active())++phase;}
-    void compose(std::array<uint16_t,1024>& plane,
-                 const std::array<uint16_t,1024>& oldPlane,
-                 const std::array<uint16_t,1024>& newPlane)const{
+    void compose(std::array<TileCell, 1024>& plane, const std::array<TileCell, 1024>& oldPlane,
+                 const std::array<TileCell, 1024>& newPlane) const {
         if(!active())return;
         unsigned first=phase<4?20+phase*2:32-phase*2;
         const auto& source=phase<4?oldPlane:newPlane;
         for(unsigned y=18;y<27;++y)for(unsigned x=0;x<32;++x){
             if(x==9||(!paired&&x>=10))continue;
-            plane[y*32+x]=y<first?0:source[(18+y-first)*32+x];
+            plane[y * 32 + x] = y < first ? TileCell{} : source[(18 + y - first) * 32 + x];
         }
     }
 };

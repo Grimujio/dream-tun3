@@ -11,6 +11,24 @@ template <size_t N> std::array<uint16_t, N> tileArray(const Json& value, const c
     for(size_t i = 0; i < N; ++i) result[i] = uint16_t(json_checks::bounded(value.at(i), 65535));
     return result;
 }
+TileCell tileCell(const Json& value, const char* location) {
+    if(!value.is_array() || value.size() != 5) throw std::runtime_error(std::string("Invalid ") + location);
+    TileCell cell;
+    if(!value.at(0).is_null()) cell.tile = uint16_t(json_checks::bounded(value.at(0), 65534));
+    cell.paletteBank = uint8_t(json_checks::bounded(value.at(1), 3));
+    for(size_t i = 0; i < 3; ++i)
+        if(!value.at(2 + i).is_boolean()) throw std::runtime_error(std::string("Invalid ") + location);
+    cell.flipX = value.at(2).get<bool>();
+    cell.flipY = value.at(3).get<bool>();
+    cell.foreground = value.at(4).get<bool>();
+    return cell;
+}
+template <size_t N> std::array<TileCell, N> cellArray(const Json& value, const char* location) {
+    if(!value.is_array() || value.size() != N) throw std::runtime_error(std::string("Invalid ") + location);
+    std::array<TileCell, N> result{};
+    for(size_t i = 0; i < N; ++i) result[i] = tileCell(value.at(i), location);
+    return result;
+}
 template <size_t N> std::array<uint32_t, N> glyphArray(const Json& value, const char* location) {
     if(!value.is_array() || value.size() != N) throw std::runtime_error(std::string("Invalid ") + location);
     std::array<uint32_t, N> result{};
@@ -68,7 +86,7 @@ std::vector<uint8_t> decodeTiles(const std::string& hex, size_t minimum) {
         if(high < 0 || low < 0) throw std::runtime_error("Invalid battle digit sheet");
         bytes.push_back(uint8_t(high * 16 + low));
     }
-    if(bytes.size() < minimum || bytes.size() % 32) throw std::runtime_error("Invalid battle digit sheet");
+    if(bytes.size() < minimum || bytes.size() % 64) throw std::runtime_error("Invalid battle digit sheet");
     return bytes;
 }
 CharacterInterface decodeCharacterInterface(const Json& ui) {
@@ -79,7 +97,7 @@ CharacterInterface decodeCharacterInterface(const Json& ui) {
     result.file = ui.at("file").get<std::string>();
     result.nameGlyphs = glyphArray<2>(ui.at("name_glyphs"), "character name glyphs");
     result.glyphTiles = tileArray<2>(ui.at("glyph_tiles"), "character glyph tiles");
-    result.nameMap = tileArray<8>(ui.at("name_map"), "character name map");
+    result.nameMap = cellArray<8>(ui.at("name_map"), "character name map");
     result.battleNameBackground = uint16_t(json_checks::bounded(ui.at("battle_name_background"), 63));
     result.shopSpacing = uint16_t(json_checks::bounded(ui.at("shop_spacing"), 255));
     result.recordSpacing = uint16_t(json_checks::bounded(ui.at("record_spacing"), 255));
@@ -96,80 +114,107 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
         throw std::runtime_error("Unsupported interface schema");
 
     const auto& menu = definitions->at("menu");
-    json_checks::fields(menu, { "palette",       "labels",      "root_map",    "status",         "small_digits",
-                                "actions",       "description", "equipment",   "attributes",     "icon_xy",
-                                "cursor_xy",     "use_name",    "minus",       "prompts",        "bag_map",
-                                "candidate_map", "status_map",  "status_left", "skill_bank",     "skill_levels",
-                                "status_icons",  "key_map",     "display_map", "record_actions", "record_time" });
+    json_checks::fields(menu, { "palette",        "labels",          "root_map",      "status",         "small_digits",
+                                "actions",        "description",     "equipment",     "attributes",     "icon_xy",
+                                "cursor_xy",      "use_name",        "minus",         "prompts",        "bag_map",
+                                "candidate_map",  "status_map",      "status_left",   "skill_bank",     "skill_levels",
+                                "status_icons",   "key_map",         "display_map",   "record_actions", "record_time",
+                                "text_tile_base", "skill_tile_base", "skill_tile_end" });
     this->menu.palette = colorArray<64>(menu.at("palette"), "menu palette");
     this->menu.labels = glyphArray<72>(menu.at("labels"), "menu labels");
-    this->menu.rootMap = tileArray<72>(menu.at("root_map"), "menu root map");
-    this->menu.status = tileArray<21>(menu.at("status"), "menu status");
+    this->menu.rootMap = cellArray<72>(menu.at("root_map"), "menu root map");
+    this->menu.status = cellArray<21>(menu.at("status"), "menu status");
     this->menu.smallDigits = tileArray<10>(menu.at("small_digits"), "menu small digits");
-    this->menu.actions = tileArray<36>(menu.at("actions"), "menu actions");
-    this->menu.description = tileArray<56>(menu.at("description"), "menu description");
-    this->menu.equipment = tileArray<120>(menu.at("equipment"), "menu equipment");
-    this->menu.attributes = tileArray<110>(menu.at("attributes"), "menu attributes");
+    this->menu.actions = cellArray<36>(menu.at("actions"), "menu actions");
+    this->menu.description = cellArray<56>(menu.at("description"), "menu description");
+    this->menu.equipment = cellArray<120>(menu.at("equipment"), "menu equipment");
+    this->menu.attributes = cellArray<110>(menu.at("attributes"), "menu attributes");
     this->menu.iconXy = coordinateArray<12>(menu.at("icon_xy"), "menu icon coordinates");
     this->menu.cursorXy = coordinateArray<12>(menu.at("cursor_xy"), "menu cursor coordinates");
-    this->menu.useName = tileArray<16>(menu.at("use_name"), "menu use name");
-    this->menu.minus = tileArray<2>(menu.at("minus"), "menu minus");
-    this->menu.prompts = tileArray<100>(menu.at("prompts"), "menu prompts");
-    this->menu.bagMap = tileArray<396>(menu.at("bag_map"), "menu bag map");
-    this->menu.candidateMap = tileArray<112>(menu.at("candidate_map"), "menu candidate map");
-    this->menu.statusMap = tileArray<204>(menu.at("status_map"), "menu status map");
-    this->menu.statusLeft = tileArray<136>(menu.at("status_left"), "menu status left");
-    this->menu.skillBank = tileArray<460>(menu.at("skill_bank"), "menu skill bank");
-    this->menu.skillLevels = tileArray<74>(menu.at("skill_levels"), "menu skill levels");
-    this->menu.statusIcons = tileArray<8>(menu.at("status_icons"), "menu status icons");
-    this->menu.keyMap = tileArray<672>(menu.at("key_map"), "menu key map");
-    this->menu.displayMap = tileArray<32>(menu.at("display_map"), "menu display map");
-    this->menu.recordActions = tileArray<20>(menu.at("record_actions"), "menu record actions");
-    this->menu.recordTime = tileArray<24>(menu.at("record_time"), "menu record time");
+    this->menu.useName = cellArray<16>(menu.at("use_name"), "menu use name");
+    this->menu.minus = cellArray<2>(menu.at("minus"), "menu minus");
+    this->menu.prompts = cellArray<100>(menu.at("prompts"), "menu prompts");
+    this->menu.bagMap = cellArray<396>(menu.at("bag_map"), "menu bag map");
+    this->menu.candidateMap = cellArray<112>(menu.at("candidate_map"), "menu candidate map");
+    this->menu.statusMap = cellArray<204>(menu.at("status_map"), "menu status map");
+    this->menu.statusLeft = cellArray<136>(menu.at("status_left"), "menu status left");
+    this->menu.skillBank = cellArray<460>(menu.at("skill_bank"), "menu skill bank");
+    this->menu.skillLevels = cellArray<74>(menu.at("skill_levels"), "menu skill levels");
+    this->menu.statusIcons = cellArray<8>(menu.at("status_icons"), "menu status icons");
+    this->menu.keyMap = cellArray<672>(menu.at("key_map"), "menu key map");
+    this->menu.displayMap = cellArray<32>(menu.at("display_map"), "menu display map");
+    this->menu.recordActions = cellArray<20>(menu.at("record_actions"), "menu record actions");
+    this->menu.recordTime = cellArray<24>(menu.at("record_time"), "menu record time");
+    this->menu.textTileBase = uint16_t(json_checks::bounded(menu.at("text_tile_base"), 65535));
+    this->menu.skillTileBase = uint16_t(json_checks::bounded(menu.at("skill_tile_base"), 65535));
+    this->menu.skillTileEnd = uint16_t(json_checks::bounded(menu.at("skill_tile_end"), 65535));
 
     const auto& shop = definitions->at("shop");
     json_checks::fields(shop, { "palette", "ui_tiles", "back_tiles", "back_map", "labels", "maps", "list_map",
-                                "quantity_map", "digit_map", "currency", "icons", "compare" });
+                                "quantity_map", "digit_map", "currency", "icons", "compare", "list_name_tile_base",
+                                "quantity_name_tile_base" });
     this->shop.palette = colorArray<64>(shop.at("palette"), "shop palette");
-    this->shop.backMap = tileArray<960>(shop.at("back_map"), "shop back map");
+    this->shop.backMap = cellArray<960>(shop.at("back_map"), "shop back map");
     this->shop.labels = glyphArray<12>(shop.at("labels"), "shop labels");
-    this->shop.maps = tileArray<80>(shop.at("maps"), "shop maps");
-    this->shop.listMap = tileArray<96>(shop.at("list_map"), "shop list map");
-    this->shop.quantityMap = tileArray<16>(shop.at("quantity_map"), "shop quantity map");
-    this->shop.digitMap = tileArray<20>(shop.at("digit_map"), "shop digit map");
-    this->shop.currency = tileArray<2>(shop.at("currency"), "shop currency");
-    this->shop.icons = tileArray<48>(shop.at("icons"), "shop icons");
-    this->shop.compare = tileArray<12>(shop.at("compare"), "shop compare");
+    this->shop.maps = cellArray<80>(shop.at("maps"), "shop maps");
+    this->shop.listMap = cellArray<96>(shop.at("list_map"), "shop list map");
+    this->shop.quantityMap = cellArray<16>(shop.at("quantity_map"), "shop quantity map");
+    this->shop.digitMap = cellArray<20>(shop.at("digit_map"), "shop digit map");
+    this->shop.currency = cellArray<2>(shop.at("currency"), "shop currency");
+    this->shop.icons = cellArray<48>(shop.at("icons"), "shop icons");
+    this->shop.compare = cellArray<12>(shop.at("compare"), "shop compare");
+    this->shop.listNameTileBase = uint16_t(json_checks::bounded(shop.at("list_name_tile_base"), 65535));
+    this->shop.quantityNameTileBase = uint16_t(json_checks::bounded(shop.at("quantity_name_tile_base"), 65535));
     const auto loadBank = [&](const Json& bank, std::string& file) {
         json_checks::fields(bank, { "file", "bytes" });
         file = bank.at("file").get<std::string>();
         const auto expected = json_checks::bounded(bank.at("bytes"), 0xffffffff);
         const auto raw = resources.bytes(file);
         if(raw.size() != expected) throw std::runtime_error("Invalid interface asset " + file);
-        banks.emplace(file, std::vector<uint8_t>(raw.begin(), raw.end()));
+        const auto atlas = TileAtlas::load(std::vector<uint8_t>(raw.begin(), raw.end()), file);
+        banks.emplace(file, atlas.pixels);
     };
     loadBank(shop.at("ui_tiles"), this->shop.uiTilesFile);
     loadBank(shop.at("back_tiles"), this->shop.backTilesFile);
 
     const auto& tactics = definitions->at("tactics");
-    json_checks::fields(tactics, { "icons", "actions", "scroll", "name_slots" });
-    this->tactics.icons = tileArray<16>(tactics.at("icons"), "tactics icons");
-    this->tactics.actions = tileArray<24>(tactics.at("actions"), "tactics actions");
-    this->tactics.scroll = tileArray<21>(tactics.at("scroll"), "tactics scroll");
-    this->tactics.nameSlots = tileArray<7>(tactics.at("name_slots"), "tactics name slots");
+    json_checks::fields(tactics, { "icons", "actions" });
+    this->tactics.icons = cellArray<16>(tactics.at("icons"), "tactics icons");
+    this->tactics.actions = cellArray<24>(tactics.at("actions"), "tactics actions");
 
     const auto& battle = definitions->at("battle");
-    json_checks::fields(battle,
-                        { "enemy_window",  "command_window", "compact_window", "party_window",  "list_window",
-                          "divider",       "party_names",    "party_tiles",    "enemy_names",   "enemy_tiles",
-                          "command_fonts", "command_xy",     "number_offsets", "level_offsets", "meter_full",
-                          "charge_full",   "meter_empty",    "meter_offsets",  "list_map",      "list_digits" });
-    this->battle.enemyWindow = tileArray<81>(battle.at("enemy_window"), "battle enemy window");
-    this->battle.commandWindow = tileArray<81>(battle.at("command_window"), "battle command window");
-    this->battle.compactWindow = tileArray<81>(battle.at("compact_window"), "battle compact window");
-    this->battle.partyWindow = tileArray<198>(battle.at("party_window"), "battle party window");
-    this->battle.listWindow = tileArray<198>(battle.at("list_window"), "battle list window");
-    this->battle.divider = tileArray<9>(battle.at("divider"), "battle divider");
+    json_checks::fields(battle, { "enemy_window",
+                                  "command_window",
+                                  "compact_window",
+                                  "party_window",
+                                  "list_window",
+                                  "divider",
+                                  "party_names",
+                                  "party_tiles",
+                                  "enemy_names",
+                                  "enemy_tiles",
+                                  "command_fonts",
+                                  "command_xy",
+                                  "number_offsets",
+                                  "level_offsets",
+                                  "meter_full",
+                                  "charge_full",
+                                  "meter_empty",
+                                  "meter_offsets",
+                                  "list_map",
+                                  "list_digits",
+                                  "window_tiles",
+                                  "number_tiles",
+                                  "meter_tiles",
+                                  "packed_number_tile_base",
+                                  "list_text_tile_base",
+                                  "list_digit_tile_base" });
+    this->battle.enemyWindow = cellArray<81>(battle.at("enemy_window"), "battle enemy window");
+    this->battle.commandWindow = cellArray<81>(battle.at("command_window"), "battle command window");
+    this->battle.compactWindow = cellArray<81>(battle.at("compact_window"), "battle compact window");
+    this->battle.partyWindow = cellArray<198>(battle.at("party_window"), "battle party window");
+    this->battle.listWindow = cellArray<198>(battle.at("list_window"), "battle list window");
+    this->battle.divider = cellArray<9>(battle.at("divider"), "battle divider");
     this->battle.partyNames = glyphArray<16>(battle.at("party_names"), "battle party names");
     this->battle.partyTiles = tileArray<8>(battle.at("party_tiles"), "battle party tiles");
     this->battle.enemyNames = glyphArray<429>(battle.at("enemy_names"), "battle enemy names");
@@ -178,17 +223,23 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->battle.commandXy = coordinateArray<12>(battle.at("command_xy"), "battle command coordinates");
     this->battle.numberOffsets = coordinateArray<16>(battle.at("number_offsets"), "battle number offsets");
     this->battle.levelOffsets = coordinateArray<8>(battle.at("level_offsets"), "battle level offsets");
-    this->battle.meterFull = tileArray<6>(battle.at("meter_full"), "battle meter full");
-    this->battle.chargeFull = tileArray<6>(battle.at("charge_full"), "battle charge full");
-    this->battle.meterEmpty = tileArray<6>(battle.at("meter_empty"), "battle meter empty");
+    this->battle.meterFull = cellArray<6>(battle.at("meter_full"), "battle meter full");
+    this->battle.chargeFull = cellArray<6>(battle.at("charge_full"), "battle charge full");
+    this->battle.meterEmpty = cellArray<6>(battle.at("meter_empty"), "battle meter empty");
     this->battle.meterOffsets = coordinateArray<8>(battle.at("meter_offsets"), "battle meter offsets");
-    this->battle.listMap = tileArray<168>(battle.at("list_map"), "battle list map");
+    this->battle.listMap = cellArray<168>(battle.at("list_map"), "battle list map");
+    this->battle.windowTiles = tileArray<5>(battle.at("window_tiles"), "battle window tiles");
+    this->battle.numberTiles = tileArray<3>(battle.at("number_tiles"), "battle number tiles");
+    this->battle.meterTiles = tileArray<4>(battle.at("meter_tiles"), "battle meter tiles");
+    this->battle.packedNumberTileBase = uint16_t(json_checks::bounded(battle.at("packed_number_tile_base"), 65535));
+    this->battle.listTextTileBase = uint16_t(json_checks::bounded(battle.at("list_text_tile_base"), 65535));
+    this->battle.listDigitTileBase = uint16_t(json_checks::bounded(battle.at("list_digit_tile_base"), 65535));
     battleListDigits = decodeTiles(battle.at("list_digits").get_ref<const std::string&>(), 10 * 64);
 
     const auto& treasure = definitions->at("treasure");
     json_checks::fields(treasure, { "popup", "selection", "party_names" });
-    this->treasure.popup = tileArray<56>(treasure.at("popup"), "treasure popup");
-    this->treasure.selection = tileArray<60>(treasure.at("selection"), "treasure selection");
+    this->treasure.popup = cellArray<56>(treasure.at("popup"), "treasure popup");
+    this->treasure.selection = cellArray<60>(treasure.at("selection"), "treasure selection");
     if(!treasure.at("party_names").is_array() || treasure.at("party_names").size() != 7)
         throw std::runtime_error("Invalid treasure party names");
     for(const auto& row : treasure.at("party_names"))

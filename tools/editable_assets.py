@@ -65,6 +65,25 @@ def pack_tiles(image, count, columns=16):
     return bytes(data)
 
 
+def decode_tiles(data, count):
+    """Expand packed 4bpp tiles into one palette-index byte per pixel."""
+    if len(data) != count * 32:
+        raise ValueError('Packed tile bank length does not match its tile count')
+    result = bytearray(count * 64)
+    for tile in range(count):
+        for y in range(8):
+            for x in range(8):
+                packed = data[tile * 32 + y * 4 + x // 2]
+                result[tile * 64 + y * 8 + x] = packed & 15 if x & 1 else packed >> 4
+    return bytes(result)
+
+
+def pack_atlas(image, count, columns=16):
+    """Compile one indexed tile sheet into the versioned TTAT container."""
+    return struct.pack('<4sHHIHH', b'TTAT', 1, 16, count, columns, 0) + decode_tiles(
+        pack_tiles(image, count, columns), count)
+
+
 
 def byte_grid(grid, width, height):
     if len(grid) != height or any(len(row) != width for row in grid):
@@ -220,6 +239,58 @@ def compile_scene(source, data=None):
     return {'metadata.bin': metadata, 'palette.bin': struct.pack('>64I', *words),
             'layout.bin': layout, 'attributes.bin': attributes,
             'tiles.bin': pack_tiles(image, count, columns), 'blocks.bin': bytes(blocks)}
+
+
+def scene_bundle(files, prefix):
+    """Merge one compiled scene into the versioned TTSC container."""
+    metadata = files[prefix + 'metadata.bin']
+    if len(metadata) != 12:
+        raise ValueError(f'{prefix}metadata.bin: invalid scene metadata')
+    width, height = metadata[0], metadata[1]
+    layout = files[prefix + 'layout.bin']
+    attributes = files[prefix + 'attributes.bin']
+    blocks = files[prefix + 'blocks.bin']
+    tiles = files[prefix + 'tiles.bin']
+    palette = files[prefix + 'palette.bin']
+    cell_count = width * height * 16
+    if len(layout) != width * height or len(attributes) != width * height or len(blocks) % 32:
+        raise ValueError(f'{prefix}: scene grids disagree with their dimensions')
+    if len(palette) != 64 * 4 or len(tiles) % 32:
+        raise ValueError(f'{prefix}: scene palette or tile bank has an invalid length')
+    tile_count = len(tiles) // 32
+    cells = bytearray()
+    for cy in range(height * 4):
+        for cx in range(width * 4):
+            block = layout[(cy // 4) * width + cx // 4]
+            if (block + 1) * 32 > len(blocks):
+                raise ValueError(f'{prefix}: block reference out of range')
+            part = (cy % 4) * 4 + (cx % 4)
+            at = block * 32 + part * 2
+            attr = (blocks[at] << 8) | blocks[at + 1]
+            encoded_tile = attr & 2047
+            tile = 0xFFFF if encoded_tile < 512 else encoded_tile - 512
+            if tile != 0xFFFF and tile >= tile_count:
+                raise ValueError(f'{prefix}: tile reference out of range')
+            flags = (1 if attr & 0x800 else 0) | (2 if attr & 0x1000 else 0) | (
+                4 if attr & 0x8000 else 0)
+            cells.extend(struct.pack('<HBB', tile, (attr >> 13) & 3, flags))
+    colors = b''.join(struct.pack('<I', int.from_bytes(palette[i * 4:i * 4 + 4], 'big')) for i in range(64))
+    camera_x = metadata[4] - 256 if metadata[4] >= 128 else metadata[4]
+    camera_y = metadata[5] - 256 if metadata[5] >= 128 else metadata[5]
+    header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 1, 36, width, height, camera_x, camera_y,
+                         int.from_bytes(metadata[6:8], 'big'), int.from_bytes(metadata[8:10], 'big'),
+                         metadata[10], metadata[11], tile_count, 64, 0, cell_count, len(attributes))
+    return header + colors + attributes + bytes(cells) + decode_tiles(tiles, tile_count)
+
+
+def finalize_scene_assets(files):
+    """Publish versioned scene containers and drop the legacy six-file layout."""
+    prefixes = sorted({name.rsplit('/', 1)[0] + '/' for name in files
+                       if name.startswith('assets/scenes/') and name.endswith('/metadata.bin')})
+    for prefix in prefixes:
+        files[prefix + 'scene.ttsc'] = scene_bundle(files, prefix)
+        for name in ('metadata.bin', 'layout.bin', 'attributes.bin', 'tiles.bin', 'blocks.bin', 'palette.bin'):
+            del files[prefix + name]
 
 
 def scene_trigger_entries(source):

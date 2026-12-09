@@ -51,129 +51,17 @@
       "columns": 16
     },
     {
-      "name": "assets/dialogue_choice.bin",
-      "codec": "packed4bpp",
+      "name": "assets/dialogue_choice.atlas",
+      "codec": "indexed8",
       "source": "dialogue_choice.png",
       "tiles": 4,
       "columns": 16
     },
     {
-      "name": "assets/dialogue_frame.bin",
-      "codec": "packed4bpp",
+      "name": "assets/dialogue_frame.atlas",
+      "codec": "indexed8",
       "source": "dialogue_frame.png",
       "tiles": 8,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0008.bin",
-      "codec": "packed4bpp",
-      "source": "field/0008.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0009.bin",
-      "codec": "packed4bpp",
-      "source": "field/0009.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/000A.bin",
-      "codec": "packed4bpp",
-      "source": "field/000A.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0012.bin",
-      "codec": "packed4bpp",
-      "source": "field/0012.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0014.bin",
-      "codec": "packed4bpp",
-      "source": "field/0014.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0015.bin",
-      "codec": "packed4bpp",
-      "source": "field/0015.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0016.bin",
-      "codec": "packed4bpp",
-      "source": "field/0016.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0024.bin",
-      "codec": "packed4bpp",
-      "source": "field/0024.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0025.bin",
-      "codec": "packed4bpp",
-      "source": "field/0025.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0026.bin",
-      "codec": "packed4bpp",
-      "source": "field/0026.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0027.bin",
-      "codec": "packed4bpp",
-      "source": "field/0027.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0028.bin",
-      "codec": "packed4bpp",
-      "source": "field/0028.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0029.bin",
-      "codec": "packed4bpp",
-      "source": "field/0029.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/002E.bin",
-      "codec": "packed4bpp",
-      "source": "field/002E.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/002F.bin",
-      "codec": "packed4bpp",
-      "source": "field/002F.png",
-      "tiles": 144,
-      "columns": 16
-    },
-    {
-      "name": "assets/field/0030.bin",
-      "codec": "packed4bpp",
-      "source": "field/0030.png",
-      "tiles": 144,
       "columns": 16
     }
   ]

@@ -52,7 +52,7 @@ private:
         std::array<std::string,32> rowKeys{};
         struct InspectGlyph { unsigned x=0; std::string key; };
         std::vector<InspectGlyph> inspectGlyphs;
-        std::vector<uint16_t> inspectTextTiles;
+        std::vector<TileCell> inspectTextTiles;
         void clear(){
             mode=Mode::None;frameKey.clear();clipLeft=0;clipRight=512;
             tileRepeat=false;invertClip=false;fillRightSolid=false;rightSolidKey.clear();rowKeys={};

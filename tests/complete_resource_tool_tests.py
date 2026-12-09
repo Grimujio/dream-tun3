@@ -22,7 +22,7 @@ class CompleteResourceTests(unittest.TestCase):
  def test_source_resources_are_complete_and_text_uses_unicode(self):
   self.assertIn('font_glyphs.json',self.files)
   self.assertIn('original_events.json',self.files)
-  self.assertIn('assets/scenes/0000_0000/metadata.bin',self.files)
+  self.assertIn('assets/scenes/0000_0000/scene.ttsc',self.files)
   font=json.loads(self.files['font_glyphs.json'])
   self.assertEqual(font['schema'],1)
   from unicode_font import rows_for

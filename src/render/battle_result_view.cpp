@@ -20,8 +20,9 @@ void OriginalBattleView::resultLoot(const LootLine& reward){
             const auto row=(t/2)*8+y;
             const unsigned bits=((unsigned(left[row])>>4)&255)<<8|
                 ((unsigned(right[row])>>4)&255);
-            for(unsigned x=0;x<8;x+=2){const unsigned shift=15-((t%2)*8+x);
-                atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?2:11)<<4|((bits&(1u<<(shift-1)))?2:11));
+            for(unsigned x = 0; x < 8; ++x) {
+                const unsigned shift = 15 - ((t % 2) * 8 + x);
+                atlas.at((tile + t) * tilePixelCount + y * 8 + x) = uint8_t((bits & (1u << shift)) ? 2 : 11);
             }
         }
     }
@@ -36,7 +37,16 @@ void OriginalBattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_
     commands(fonts.at(names[unsigned(notice)]));
     if(notice==BattleNotice::Experience||notice==BattleNotice::Gold){
         const auto& digits=definitions.at("presentation").at("reward_digits");unsigned tile=notice==BattleNotice::Experience?0x443:0x43f;
-        const auto decimal=std::to_string(value);for(char digit:decimal){unsigned from=unsigned(digit-'0')*64;for(unsigned i=0;i<32;++i){atlas[tile*32+i]=digits.at(from+i);atlas[(tile+2)*32+i]=digits.at(from+32+i);}if(!(tile&1))tile+=2;++tile;}
+        const auto decimal = std::to_string(value);
+        for(char digit : decimal) {
+            const unsigned from = unsigned(digit - '0') * tilePixelCount * 2;
+            for(unsigned i = 0; i < tilePixelCount; ++i) {
+                atlas[tile * tilePixelCount + i] = uint8_t(digits.at(from + i).get<unsigned>());
+                atlas[(tile + 2) * tilePixelCount + i] = uint8_t(digits.at(from + tilePixelCount + i).get<unsigned>());
+            }
+            if(!(tile & 1)) tile += 2;
+            ++tile;
+        }
     }
     if(notice==BattleNotice::Learned){const auto& name=skillNameGlyphs.at(skill);for(unsigned i=0;i<4;++i)loadNameGlyph(name.at(i),0x437+i*4,4,11);}
     bannerKind=notice==BattleNotice::Defeat||notice==BattleNotice::Escaped?2:

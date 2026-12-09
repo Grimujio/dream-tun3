@@ -23,8 +23,9 @@ public:
     std::vector<uint32_t> shop(const ShopPresentation& presentation) const;
     std::vector<uint32_t> crafting(const ShopPresentation& presentation) const;
     std::vector<uint32_t> battle(const BattleHudPresentation& hud,std::vector<uint32_t>& background,bool withCursors=true) const;
-    void treasure(const TreasurePresentation& presentation,std::vector<uint32_t>& pixels,
-                  const std::vector<uint8_t>& frame,const std::vector<uint8_t>& cursor) const;
+    void treasure(const TreasurePresentation& presentation, std::vector<uint32_t>& pixels, const TileAtlas& frame,
+                  const TileAtlas& cursor) const;
+
 private:
     const Content& content;
     std::shared_ptr<const InterfaceAssets> assets;
@@ -32,8 +33,8 @@ private:
     // that draws them; the content layer only publishes their definitions.
     mutable std::map<std::string,SpriteBank> characterImages;
     // The static tile atlas of each panel, built once so a frame only copies it.
-    std::array<std::uint8_t,65536> menuTiles{},shopTiles{};
-    std::array<std::uint8_t,65536> buildTiles(bool shop) const;
+    std::array<std::uint8_t, interfaceAtlasBytes> menuTiles{}, shopTiles{};
+    std::array<std::uint8_t, interfaceAtlasBytes> buildTiles(bool shop) const;
     const CharacterInterface& uiForWorld(unsigned actor) const;
     const CharacterInterface& uiForCharacter(unsigned id) const;
     const SpriteBank* imagesForWorld(unsigned actor) const;

@@ -114,7 +114,16 @@ OriginalBattleView::OriginalBattleView(const Content& c)
         spec.y=banner.at("y").get<unsigned>();
         spec.width=banner.at("width").get<unsigned>();
         spec.height=banner.at("height").get<unsigned>();
-        for(const auto& cell:banner.at("map"))spec.map.push_back(cell.get<uint16_t>());
+        for(const auto& value : banner.at("map")) {
+            if(!value.is_array() || value.size() != 5) throw std::runtime_error("Invalid battle banner map");
+            TileCell cell;
+            if(!value.at(0).is_null()) cell.tile = uint16_t(value.at(0).get<unsigned>());
+            cell.paletteBank = uint8_t(value.at(1).get<unsigned>());
+            cell.flipX = value.at(2).get<bool>();
+            cell.flipY = value.at(3).get<bool>();
+            cell.foreground = value.at(4).get<bool>();
+            spec.map.push_back(cell);
+        }
         banners.push_back(std::move(spec));
     }
     for(unsigned i=0;i<16;++i)partyBasePalette[i]=definitions.at("party_palette").at(i);
@@ -172,8 +181,11 @@ void OriginalBattleView::loadBank(const std::string& key,unsigned tile){
     const auto& bank=definitions.at("banks").at(key);
     if(!bankCache.count(key))bankCache[key]=characterResources->bytes(bank.at("file").get<std::string>());
     const auto& bytes=*bankCache.at(key);
-    if(bytes.size()!=bank.at("bytes").get<size_t>()||tile*32+bytes.size()>atlas.size())throw std::runtime_error("Invalid battle image bank "+key);
-    std::copy(bytes.begin(),bytes.end(),atlas.begin()+tile*32);
+    if(bytes.size() != bank.at("bytes").get<size_t>()) throw std::runtime_error("Invalid battle image bank " + key);
+    const auto decoded = TileAtlas::load(std::vector<uint8_t>(bytes.begin(), bytes.end()), key);
+    if(tile * tilePixelCount + decoded.pixels.size() > atlas.size())
+        throw std::runtime_error("Invalid battle image bank " + key);
+    std::copy(decoded.pixels.begin(), decoded.pixels.end(), atlas.begin() + tile * tilePixelCount);
 }
 const Json& OriginalBattleView::animation(const CombatSetup& setup,unsigned slot) const {
     const auto& unit=setup.units.at(slot);
@@ -396,7 +408,14 @@ void OriginalBattleView::actionNotice(const Json& glyphs,bool enemy){
 }
 void OriginalBattleView::loadNameGlyph(unsigned glyph,unsigned tile,unsigned ink,unsigned paper){
     const auto& rows=content.dialogueGlyph(glyph?glyph:0x13000);
-    for(unsigned t=0;t<4;++t)for(unsigned y=0;y<8;++y){unsigned bits=rows[(t/2)*8+y];for(unsigned x=0;x<8;x+=2){unsigned shift=15-((t%2)*8+x);atlas.at((tile+t)*32+y*4+x/2)=uint8_t(((bits&(1u<<shift))?ink:paper)<<4|((bits&(1u<<(shift-1)))?ink:paper));}}
+    for(unsigned t = 0; t < 4; ++t)
+        for(unsigned y = 0; y < 8; ++y) {
+            unsigned bits = rows[(t / 2) * 8 + y];
+            for(unsigned x = 0; x < 8; ++x) {
+                unsigned shift = 15 - ((t % 2) * 8 + x);
+                atlas.at((tile + t) * tilePixelCount + y * 8 + x) = uint8_t((bits & (1u << shift)) ? ink : paper);
+            }
+        }
 }
 SoundId OriginalBattleView::attackSound(const CombatSetup& setup,unsigned slot)const{
     if(!setup.units.at(slot).ally)return SoundId::EnemyAttack;
