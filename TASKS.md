@@ -33,7 +33,8 @@
 
 ## Batch 2：运行期去 JSON 与热点模块拆解
 
-### - [ ] `REF-05` 战斗渲染热路径彻底去 JSON（`BattleArtCatalog` 预解码）
+### - [x] `REF-05` 战斗渲染热路径彻底去 JSON（`BattleArtCatalog` 预解码）
+- **完成摘要**：新增 `BattleArtCatalog` 一次性解码 `battle_art.json`、角色战斗表现/特质、技能与道具名称字形、`economy.json` 结算标签；`src/render/battle_*` 与 `include/tt/render/battle_*` 已无 `Json` 访问（`render_battle_json` 门禁 0），`CharacterResources` 删除 `const Json*` 查询；全量构建与 27/27 CTest 通过。
 - **目标**：彻底清零 `src/render/` 战斗视觉/特效层与 `src/content/character_resources.cpp` 的运行时 `Json` 访问。
 - **前置核对**：
   - 用 `codegraph_explore` 与源码通读盘点 `src/render/battle_animation.hpp`、`src/render/battle_overlays.cpp`、`src/render/battle_result_view.cpp`、`src/render/battle_view.cpp` / `include/tt/render/battle_view.hpp`、`src/render/battle_effect_instance.hpp/.cpp` 及 `src/content/character_resources.cpp` 的全部 `Json` 用法。
