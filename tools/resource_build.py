@@ -185,7 +185,7 @@ def check_content(source, chapter=None):
     from character_packages import compile_ui_names, package_presentations, read_character_manifest, read_source, validate_and_resolve_trait_effects
     from character_source import compile_character, validate_experience
     from combat_compiler import register_trait_glyphs, validate_combat, validate_traits
-    from editable_assets import scene_trigger_entries
+    from editable_assets import compiled_files, finalize_scene_assets, scene_trigger_entries
     from resource_codecs import document_declarations
 
     documents = dict(document_declarations(source/'documents'))
@@ -194,6 +194,8 @@ def check_content(source, chapter=None):
     validate_psg(documents['psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
+    for name, data in compiled_files(source):
+        files[name if name.startswith('source/') else 'assets/' + name] = data
     register_trait_glyphs(documents, source)
     validate_combat(documents)
     from battle_art import validate_battle_art
@@ -219,9 +221,12 @@ def check_content(source, chapter=None):
             {binding['id'] for binding in definition['traits']}, valid_ids, name_to_id, source, f"{package['key']}/traits")
     from editable_assets import scene_trigger_entries
     for prefix, dimensions, attributes in scene_trigger_entries(source):
-        files[f'{prefix}/metadata.bin'] = dimensions
-        files[f'{prefix}/attributes.bin'] = attributes
+        if f'{prefix}/metadata.bin' not in files:
+            files[f'{prefix}/metadata.bin'] = dimensions
+        if f'{prefix}/attributes.bin' not in files:
+            files[f'{prefix}/attributes.bin'] = attributes
     count, path = compile_story_project(source, files, documents, chapter)
+    finalize_scene_assets(files)
     if chapter is None:
         validate_story_graphs(documents, files)
     return count, path
