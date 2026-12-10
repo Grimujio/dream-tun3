@@ -1,5 +1,6 @@
 """Compile editable scene and indexed-image sources into resource bytes."""
 import json
+import re
 import struct
 from array import array
 from pathlib import Path
@@ -290,13 +291,21 @@ class SceneAsset:
                    layout, passage, tile_count, tiles, blocks)
 
 
+def scene_tileset(data):
+    name = data.get('tileset')
+    if not isinstance(name, str) or re.fullmatch(r'[0-9a-f]{16}', name) is None:
+        raise ValueError('scene.json/tileset: expected a sixteen-digit lowercase hex tileset name')
+    return name
+
+
 def compile_scene(source, data=None):
     if data is None:
         data = read_json(source / 'scene.json')
     dimensions, passage = scene_trigger_inputs(data, source)
     width, height = dimensions
     count, columns = data['tile_count'], data['tile_sheet_columns']
-    image = open_indices(source / data['tile_sheet'], (columns * 8, ((count + columns - 1) // columns) * 8))
+    image = open_indices(source.parent / 'tilesets' / (scene_tileset(data) + '.png'),
+                         (columns * 8, ((count + columns - 1) // columns) * 8))
     blocks = []
     cells = data['blocks']
     if not isinstance(cells, list) or not cells or len(cells) % 16:
@@ -401,19 +410,22 @@ def compiled_file_units(source):
     overworld = _load_overworld_locations(scenes_dir)
     overworld_base = overworld[1] if overworld else None
     for scene in sorted(scenes_dir.iterdir()):
-        if not scene.is_dir() or scene.name == overworld_base:
+        if not scene.is_dir() or scene.name in (overworld_base, 'tilesets'):
             continue
-        yield (f'scene/{scene.name}', (f'scenes/{scene.name}',),
+        tileset = scene_tileset(read_json(scene / 'scene.json'))
+        yield (f'scene/{scene.name}', (f'scenes/{scene.name}', f'scenes/tilesets/{tileset}.png'),
                lambda scene=scene: ((f'scenes/{scene.name}/scene', compile_scene(scene)),))
     if overworld:
         map_id, _, base_dir, locations, triggers, table_path = overworld
+        tileset = scene_tileset(read_json(base_dir / 'scene.json'))
         def read_overworld():
             base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
             compiled_base = compile_scene(base_dir, base_data)
             return [(f'scenes/{map_id:04X}_{loc["visual"]:04X}/scene',
                      compiled_base.derived(loc['entry'], loc['camera_cells'])) for loc in locations]
         yield (f'overworld/{map_id:04X}',
-               (f'scenes/{base_dir.name}', 'scenes/overworld_locations.json', 'scenes/maps.json'),
+               (f'scenes/{base_dir.name}', f'scenes/tilesets/{tileset}.png',
+                'scenes/overworld_locations.json', 'scenes/maps.json'),
                read_overworld)
     for path in sorted((source / 'actors').glob('*.png')):
         yield (f'actor/{path.stem}', (f'actors/{path.name}',),

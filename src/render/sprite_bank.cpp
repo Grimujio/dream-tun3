@@ -1,4 +1,5 @@
 #include "tt/render/sprite_bank.hpp"
+#include "tt/content/compressed_resource.hpp"
 #include "tt/core/validated_json.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
@@ -9,7 +10,8 @@ SpriteBank::SpriteBank(const CharacterResources& resources,const std::string& de
     if(definition->at("schema")!=1||definition->at("format")!="rgba8"||!definition->at("frames").is_object()||definition->at("frames").empty())
         throw std::runtime_error("Invalid RGBA sprite descriptor");
     const auto read=[&](const std::string& file){
-        auto data=resources.bytes(file);
+        auto packed=resources.bytes(file);
+        auto data=decompressResourceShared(*packed);
         if(data->size()>64*1024*1024)throw std::runtime_error("Invalid RGBA sprite asset size");
         return data;
     };

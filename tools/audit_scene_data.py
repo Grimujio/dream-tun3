@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from audit_data_equivalence import digest, source_fingerprint
+from resource_pipeline import decompress_resource
 
 ARTIFACTS = {"scene.ttsc"}
 REMOVED = "party_init.bin"
@@ -31,8 +32,8 @@ def compare_scenes(reference, current):
                              "reference": sorted(left_names), "current": sorted(right_names)})
         for filename in sorted(ARTIFACTS | {REMOVED}):
             a, b = left / filename, right / filename
-            a_bytes = a.read_bytes() if a.is_file() else None
-            b_bytes = b.read_bytes() if b.is_file() else None
+            a_bytes = decompress_resource(a.read_bytes()) if a.is_file() else None
+            b_bytes = decompress_resource(b.read_bytes()) if b.is_file() else None
             row = {"file": filename, "reference_sha256": digest(a_bytes) if a_bytes is not None else None,
                    "current_sha256": digest(b_bytes) if b_bytes is not None else None,
                    "reference_bytes": len(a_bytes) if a_bytes is not None else None,

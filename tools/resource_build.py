@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
-                               protect_project_inputs)
+                               protect_project_inputs, compress_resource)
 from editable_assets import WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files
 from map_catalog import load as load_map_catalog
 from resource_pipeline import compiled_graphics
@@ -656,7 +656,16 @@ def build_manifest(files,source):
                                'inputs':inputs,'files':outputs})
 
 
-def write_build(files,output,source):
+def publication_bytes(name, data):
+    if ((name.startswith('assets/scenes/') and name.endswith('.ttsc'))
+            or name.endswith(('.rgba', '.roles'))):
+        return compress_resource(data)
+    return data
+
+
+def write_build(files,output,source,pack=False):
+    if pack:
+        files = {name: publication_bytes(name, data) for name, data in files.items()}
     manifest=build_manifest(files,source)
     output.mkdir(parents=True,exist_ok=True)
     for name,data in sorted(files.items()):
@@ -678,7 +687,7 @@ def publish_build(files, output, source, expected_inputs=None):
     staging = Path(tempfile.mkdtemp(prefix=output.name+'.staging-', dir=output.parent))
     backup = output.parent/(output.name+'.replaced-'+uuid.uuid4().hex)
     try:
-        manifest = write_build(files, staging, source)
+        manifest = write_build(files, staging, source, pack=True)
         if expected_inputs is not None and manifest['inputs'] != expected_inputs:
             raise ValueError('Resource inputs changed during compilation; run the build again')
         write_json(staging/INDEX_NAME, manifest)

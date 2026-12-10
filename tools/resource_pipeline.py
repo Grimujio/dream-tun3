@@ -2,6 +2,7 @@
 import hashlib
 import json
 import time
+import zlib
 from pathlib import Path
 
 from editable_assets import ROOT, pack_atlas, open_indices, write_json, read_json
@@ -9,6 +10,23 @@ from editable_assets import ROOT, pack_atlas, open_indices, write_json, read_jso
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def compress_resource(data, level=9):
+    """Wrap an uncompressed resource in the deterministic TTZ1 zlib container."""
+    data = bytes(data)
+    return b'TTZ1' + len(data).to_bytes(4, 'little') + zlib.compress(data, level)
+
+
+def decompress_resource(data):
+    """Read a TTZ1 container, or return unframed bytes unchanged."""
+    if not bytes(data).startswith(b'TTZ1'):
+        return bytes(data)
+    size = int.from_bytes(data[4:8], 'little')
+    result = zlib.decompress(data[8:])
+    if len(result) != size:
+        raise ValueError('Compressed resource size mismatch')
+    return result
 
 
 def safe(root, relative):

@@ -1,4 +1,5 @@
 #include "tt/render/scene.hpp"
+#include "tt/content/compressed_resource.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <stdexcept>
 namespace tt {
@@ -15,10 +16,10 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     const auto invalid = [&](const char* message) {
         return ResourceError("Scene " + directory + " in " + resources.identity() + ": " + message);
     };
-    const auto& raw = resources.bytes(directory + "/scene.ttsc");
-    if(raw.size() < 36 || raw[0] != 'T' || raw[1] != 'T' || raw[2] != 'S' || raw[3] != 'C')
+    const auto raw = decompressResourceShared(resources.bytes(directory + "/scene.ttsc"));
+    if(raw->size() < 36 || (*raw)[0] != 'T' || (*raw)[1] != 'T' || (*raw)[2] != 'S' || (*raw)[3] != 'C')
         throw invalid("Bad scene header");
-    const auto* bytes = reinterpret_cast<const uint8_t*>(raw.data());
+    const auto* bytes = reinterpret_cast<const uint8_t*>(raw->data());
     if(word(bytes, 4) != 2 || word(bytes, 6) != 36) throw invalid("Unsupported scene version");
     Scene next;
     next.width = word(bytes, 8);
@@ -38,7 +39,7 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
        attributeCount != size_t(next.width) * next.height)
         throw invalid("Invalid scene dimensions");
     const size_t expected = 36 + size_t(paletteCount) * 4 + attributeCount + cellCount * 4 + size_t(tileCount) * 64;
-    if(raw.size() != expected) throw invalid("Invalid scene lengths");
+    if(raw->size() != expected) throw invalid("Invalid scene lengths");
     size_t at = 36;
     for(unsigned i = 0; i < paletteCount; ++i, at += 4) next.palette[i] = dword(bytes, at) & 0xffffff;
     next.passage.reserve(attributeCount);
@@ -60,7 +61,7 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
         if(cell.tile != emptyTile && cell.tile >= tileCount) throw invalid("Tile reference out of bounds");
         next.cells.push_back(cell);
     }
-    next.tilePixels.assign(bytes + at, bytes + raw.size());
+    next.tilePixels.assign(bytes + at, bytes + raw->size());
     *this = std::move(next);
 }
 void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h, const Palette* paletteOverride,

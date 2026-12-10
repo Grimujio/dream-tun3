@@ -36,6 +36,7 @@ class ResourceCacheTests(unittest.TestCase):
             scenes = root / 'scenes'
             scenes.mkdir(parents=True)
             shutil.copytree(builder.ROOT / 'editable_assets/scenes/0000_0000', scenes / '0000_0000')
+            shutil.copytree(builder.ROOT / 'editable_assets/scenes/tilesets', scenes / 'tilesets')
             actors = root / 'actors'
             actors.mkdir()
             shutil.copy2(next((builder.ROOT / 'editable_assets/actors').glob('*.png')), actors)

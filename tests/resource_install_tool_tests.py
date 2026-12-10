@@ -33,7 +33,7 @@ class InstallContractTests(unittest.TestCase):
             self.assertEqual(read_json(output/'build-manifest.json'),manifest)
             self.assertEqual((output/'sample.json').read_bytes(),b'{}')
             failed=root/'failed'
-            def interrupt(files,staging,build_source):
+            def interrupt(files,staging,build_source,**kwargs):
                 (staging/'partial.json').write_text('partial')
                 raise OSError('interrupted')
             with patch.object(builder,'write_build',side_effect=interrupt):

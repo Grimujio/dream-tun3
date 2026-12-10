@@ -1,4 +1,5 @@
 #include "tt/content/story_catalog.hpp"
+#include "tt/content/compressed_resource.hpp"
 #include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
@@ -766,8 +767,12 @@ std::string StoryContinuationTarget::resolve(unsigned region) const {
 
 StoryCatalog::StoryCatalog(const Content& content) {
     const ResourceBundle resources(content);
-    const auto events = resources.jsonDocument("events.json");
-    const auto npcDialogues = resources.jsonDocument("npc_dialogues.json");
+    const auto packedJson = [&](const char* name) {
+        const auto raw = resources.byteData(name);
+        return std::make_shared<const Json>(Json::parse(decompressResource(*raw)));
+    };
+    const auto events = packedJson("events.json");
+    const auto npcDialogues = packedJson("npc_dialogues.json");
     const auto npcScenes = resources.jsonDocument("npc_scenes.json");
     const auto progressFlags = resources.jsonDocument("progress_flags.json");
 

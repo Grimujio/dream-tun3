@@ -3,7 +3,7 @@
   "width": 24,
   "height": 30,
   "block_size": 32,
-  "tile_sheet": "tiles.png",
+  "tileset": "c85937e1ca4ca809",
   "tile_sheet_columns": 16,
   "tile_count": 768,
   "entry": {
