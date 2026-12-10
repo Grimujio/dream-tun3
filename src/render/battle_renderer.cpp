@@ -251,57 +251,65 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                     }
                 }
             }
-            for(const auto& part:images.frame(fkey).parts){
+            for(const auto& part : images.frame(fkey).parts) {
                 const int left = sprite.x + part.x, top = sprite.y + part.y;
-                for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
-                    const int dx=left+int(x),dy=top+int(y);if(dx<0||dx>=256||dy<0||dy>=224)continue;
-                    const uint32_t rawRgba=images.rgba(part,x,y);
-                    const unsigned alpha=rawRgba>>24;
-                    if(!alpha)continue;
-                    const unsigned at=unsigned(dy)*256+unsigned(dx);if(occupied[at])continue;
-                    if(!sprite.isAfterimage)occupied[at]=true;
-                    if(priority[at]&&!part.priority)continue;
-                    uint32_t value=images.color(part,x,y,colors,images.isPureRgba()?partyBrightness:0);
-                    if(weaponRecolor&&weaponRect&&value!=0){
-                        const auto& rect=*weaponRect;
-                        const int rx=rect[0],ry=rect[1],rw=rect[2],rh=rect[3];
-                        if(int(x)>=rx&&int(x)<rx+rw&&int(y)>=ry&&int(y)<ry+rh){
-                            const auto& epal=weaponRecolor->elementPalettes[weaponElement];
+                for(unsigned y = 0; y < part.height; ++y)
+                    for(unsigned x = 0; x < part.width; ++x) {
+                        const int dx = left + int(x), dy = top + int(y);
+                        if(dx < 0 || dx >= 256 || dy < 0 || dy >= 144) continue;
+                        const uint32_t rawRgba = images.rgba(part, x, y);
+                        const unsigned alpha = rawRgba >> 24;
+                        if(!alpha) continue;
+                        const unsigned at = unsigned(dy) * 256 + unsigned(dx);
+                        if(occupied[at]) continue;
+                        if(!sprite.isAfterimage) occupied[at] = true;
+                        if(priority[at] && !part.priority) continue;
+                        uint32_t value = images.color(part, x, y, colors, images.isPureRgba() ? partyBrightness : 0);
+                        if(weaponRecolor && weaponRect && value != 0) {
+                            const auto& rect = *weaponRect;
+                            const int rx = rect[0], ry = rect[1], rw = rect[2], rh = rect[3];
+                            if(int(x) >= rx && int(x) < rx + rw && int(y) >= ry && int(y) < ry + rh) {
+                                const auto& epal = weaponRecolor->elementPalettes[weaponElement];
+                                const unsigned lum =
+                                    (unsigned(uint8_t(value >> 16)) * 77 + unsigned(uint8_t(value >> 8)) * 150 +
+                                     unsigned(uint8_t(value)) * 29) >>
+                                    8;
+                                const size_t idx = std::min<size_t>(epal.size() - 1, lum * epal.size() / 256);
+                                uint32_t word = epal.at(idx);
+                                if((weaponBreathTicks >> 4) & 1) { word = approachColor(word, opaqueWhite); }
+                                value = word;
+                            }
+                        }
+                        if(sprite.recolor) {
+                            // Baked frames carry their palette place as the role; a pure colour picture
+                            // takes one shared tint instead of a nearest-colour search.
+                            const unsigned binding = images.binding(part, x, y);
+                            if(!images.isPureRgba() && (binding & 1023) < colors.size())
+                                value = palette[48 + (binding & 15)];
+                            else
+                                value = tintRgb(value, palette[48 + 14], 140);
+                        }
+                        if(sprite.silhouette)
+                            value = sprite.dying
+                                        ? (sprite.age == 47 ? 0 : enemyKoColors[(2 - ((sprite.age + 1) / 2)) & 3])
+                                    : sprite.white ? 0xffffff
+                                                   : 0;
+                        if(sprite.isAfterimage) {
                             const unsigned lum =
                                 (unsigned(uint8_t(value >> 16)) * 77 + unsigned(uint8_t(value >> 8)) * 150 +
                                  unsigned(uint8_t(value)) * 29) >>
                                 8;
-                            const size_t idx=std::min<size_t>(epal.size()-1,lum*epal.size()/256);
-                            uint32_t word = epal.at(idx);
-                            if((weaponBreathTicks >> 4) & 1) { word = approachColor(word, opaqueWhite); }
-                            value = word;
+                            const uint32_t nr = std::min<uint32_t>(255, lum * sprite.afterimageTint[0] / 200 + 40);
+                            const uint32_t ng = std::min<uint32_t>(255, lum * sprite.afterimageTint[1] / 200 + 65);
+                            const uint32_t nb = std::min<uint32_t>(255, lum * sprite.afterimageTint[2] / 200 + 95);
+                            value = (nr << 16) | (ng << 8) | nb;
+                        } else if(!sprite.silhouette) {
+                            value = applyTargetFlash(value, sprite.slotIndex);
                         }
+                        auto& target = pixels[unsigned(dy) * 320 + unsigned(dx) + 32];
+                        const unsigned effAlpha = sprite.isAfterimage ? (alpha * sprite.afterimageAlpha) / 255u : alpha;
+                        target = blendRgb(target, value, effAlpha);
                     }
-                    if(sprite.recolor){
-                        // Baked frames carry their palette place as the role; a pure colour picture
-                        // takes one shared tint instead of a nearest-colour search.
-                        const unsigned binding=images.binding(part,x,y);
-                        if(!images.isPureRgba() && (binding & 1023) < colors.size())
-                            value = palette[48 + (binding & 15)];
-                        else
-                            value = tintRgb(value, palette[48 + 14], 140);
-                    }
-                    if(sprite.silhouette)value=sprite.dying?(sprite.age==47?0:enemyKoColors[(2-((sprite.age+1)/2))&3]):sprite.white?0xffffff:0;
-                    if(sprite.isAfterimage){
-                        const unsigned lum = (unsigned(uint8_t(value >> 16)) * 77 +
-                                              unsigned(uint8_t(value >> 8)) * 150 + unsigned(uint8_t(value)) * 29) >>
-                                             8;
-                        const uint32_t nr=std::min<uint32_t>(255,lum*sprite.afterimageTint[0]/200+40);
-                        const uint32_t ng=std::min<uint32_t>(255,lum*sprite.afterimageTint[1]/200+65);
-                        const uint32_t nb=std::min<uint32_t>(255,lum*sprite.afterimageTint[2]/200+95);
-                        value=(nr<<16)|(ng<<8)|nb;
-                    }else if(!sprite.silhouette){
-                        value=applyTargetFlash(value,sprite.slotIndex);
-                    }
-                    auto& target=pixels[unsigned(dy)*320+unsigned(dx)+32];
-                    const unsigned effAlpha=sprite.isAfterimage?(alpha*sprite.afterimageAlpha)/255u:alpha;
-                    target=blendRgb(target,value,effAlpha);
-                }
             }
     }
     renderTransientVfx(pixels,priority);
