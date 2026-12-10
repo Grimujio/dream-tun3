@@ -283,10 +283,11 @@ target_link_libraries(tunshi_core INTERFACE tunshi_base tunshi_rules tunshi_audi
 add_executable(tunshi_inspect src/app/inspect.cpp)
 target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
 
-add_executable(tunshi_save_repair src/app/save_repair.cpp src/app/save_repair_core.cpp)
-target_link_libraries(tunshi_save_repair PRIVATE tunshi_core)
+add_executable(tunshi_save_repair WIN32 src/app/save_repair.cpp src/app/save_repair_core.cpp)
+target_link_libraries(tunshi_save_repair PRIVATE tunshi_core comdlg32 shell32 user32)
+target_compile_definitions(tunshi_save_repair PRIVATE UNICODE _UNICODE NOMINMAX)
 if(MINGW)
-  target_link_options(tunshi_save_repair PRIVATE -static)
+  target_link_options(tunshi_save_repair PRIVATE -static -municode)
 endif()
 
 if(WIN32)

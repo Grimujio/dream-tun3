@@ -49,9 +49,11 @@ def require_windows_executable(executable):
             raise ValueError('Expected a Windows executable')
 
 
-def package(executable, content, destination, runtime_files, revision, runtime_licenses=(), *, game_settings):
+def package(executable, content, destination, runtime_files, revision, runtime_licenses=(),
+            *, game_settings, save_repair):
     executable = executable.absolute()
     game_settings = game_settings.absolute()
+    save_repair = save_repair.absolute()
     content = content.absolute()
     destination = destination.absolute()
     content_files = {path.relative_to(content).as_posix(): path for path in inventory(content)}
@@ -64,7 +66,8 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
             raise ValueError(f'Compiled content index is missing {name}')
     check_file_list(content_files.keys(), index)
     inputs = [(executable, Path('tunshi_game.exe')),
-              (game_settings, Path('游戏设置.exe'))]
+              (game_settings, Path('游戏设置.exe')),
+              (save_repair, Path('tunshi_save_repair.exe'))]
     inputs += [(content_files[name], Path('content') / name) for name in [INDEX_NAME, *index['files']]]
     inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
     inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
@@ -92,6 +95,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
         raise ValueError('Duplicate package filename (case insensitive)')
     require_windows_executable(executable)
     require_windows_executable(game_settings)
+    require_windows_executable(save_repair)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # This owns only a fresh temporary directory; it never cleans a release tree.
     with tempfile.TemporaryDirectory(prefix='.tunshi-package-', dir=destination.parent) as temporary:
@@ -127,6 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable', required=True, type=Path)
     parser.add_argument('--game-settings', required=True, type=Path)
+    parser.add_argument('--save-repair', required=True, type=Path)
     parser.add_argument('--content', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--runtime-file', action='append', default=[], type=Path)
@@ -136,7 +141,8 @@ def main():
     args = parser.parse_args()
     try:
         result = package(args.executable, args.content, args.output, args.runtime_file,
-                         args.revision, args.runtime_license, game_settings=args.game_settings)
+                         args.revision, args.runtime_license, game_settings=args.game_settings,
+                         save_repair=args.save_repair)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + '\n')
     print(result)

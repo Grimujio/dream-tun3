@@ -165,6 +165,27 @@
   - 修正此前扫描误判：三元素 placements 的第二个值是 x，不是 y；真正越界的是风涛计（176~272）与斗气狂岚 impacts（192~264）。
   - `resource_build.py validate`、`tunshi_resources`、`battle_interaction|win32_presentation|battle_traits`、候选包 `launch` 均通过；候选包 `content/` 已同步。
 
+### - [x] `FIX-18` 存档修复器交互选择入口
+- **背景与问题**：候选包中的 `tunshi_save_repair.exe` 只提供 CLI；双击因缺少三个参数立即退出，玩家无法选择 `slot1.json`–`slot3.json` 或其他旧档。
+- **目标**：无参启动时打开 Windows 文件对话框，先选择待修复存档，再选择修复后的输出位置；默认使用修复器同级 `content/`。保留三参数命令行路径供离线验证。
+- **具体执行步骤**：
+  1. 将修复器改为 GUI 子系统，使用 Unicode 命令行解析与本机文件选择对话框。
+  2. 修复完成和失败均给出可见反馈；CLI 参数保留原有核心流程和返回码。
+  3. 打包脚本显式纳入 `tunshi_save_repair.exe` 并写入候选包清单。
+- **禁止事项**：不修改运行时读档路径、旧档映射规则或资源内容；不处理上一任务遗留的无关 `battle_art.json` 未提交差异。
+- **改动白名单**：`src/app/save_repair.cpp`、`CMakeLists.txt`、`tools/package_game.py`、`tools/check_project.py`、`tests/packaging_tool_tests.py`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/*`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_save_repair`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R save_repair --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+  - `tunshi_save_repair.exe <旧档> <修复输出> <候选包/content>`
+  - `tunshi_windows_checks.exe load <候选包/content> <test-output> <修复输出>`
+- **完成摘要（2026-12-11）**：
+  - `tunshi_save_repair` 改为 GUI 子系统；无参启动依次打开“选择要修复的存档”和“选择修复后的存档保存位置”，默认使用同级 `content/`。
+  - 默认输出名为 `*-repaired.json`，不覆盖所选旧档；完成框显示映射/丢弃统计，失败框保留错误信息。
+  - 保留 Unicode 三参数命令行路径并输出修复报告；打包器显式携带修复器并写入候选包清单，相关打包测试已更新。
+  - 验证：目标构建、`save_repair`、`packaging_tool_tests`、增量格式检查通过；候选包玩家 `slot1.json` 实跑修复并独立加载通过；候选包 1094 个清单文件校验通过，隔离启动通过，GUI 子系统确认。
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
