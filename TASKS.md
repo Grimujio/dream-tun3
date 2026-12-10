@@ -206,7 +206,8 @@
   - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
 - **完成摘要（2026-12-11）**：
-  - 姜维 cast 改到 `(224,352)`，与刘备、诸葛亮同一排入场；`步骤011A` 改为孔明 `(6,8)` 向北、姜维 `(7,7)` 向北，孔明在姜维上前骂阵时从向东转为向前。
+  - 姜维 cast 改到 `(224,352)`，与刘备、诸葛亮同一排入场；步骤007 姜维朝北，入场和镜头拉典韦期间不提前向西。
+  - 新增步骤010A：镜头回到队伍后孔明转东、姜维转西；步骤011A 姜维向北一步、孔明同时转北。
   - `resource_build.py validate`、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、候选包 `launch` 均通过；候选包 `content/` 已同步。
 
 ---
