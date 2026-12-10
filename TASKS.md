@@ -20,7 +20,7 @@
 
 ## 紧急修复：主线阻断
 
-### - [ ] `FIX-12` 修复姜维线后导入对白导致天水城会见崩溃
+### - [x] `FIX-12` 修复姜维线后导入对白导致天水城会见崩溃
 - **目标**：姜维线后导入剧情统一为常规对白结构，消除 `天水城会见·城下挑战` 的 `replace` 变体越界，并校正两个落在末尾、实际不会播放的 `insert`。
 - **改动白名单**：`editable_assets/story/chapters/finale.json`、`tests/complete_resource_tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/*`。
 - **验收命令**：
@@ -28,6 +28,11 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|event_domain" --output-on-failure`
   - 编译产物检查：`events.json` 无 `replace` 变体，两个 `insert` 的 `before` 小于基础段数。
+- **完成摘要（2026-12-10）**：
+  - 将 `天水城会见·城下挑战` 的 `replace` 变体折入基础对白，删除 `variants`，最后一段改为 `close`。
+  - 将 `异变后议事·识破阵势`、`循环通道救援后议事·辨明方向` 的 `insert` 插入点从 4 改为 3，姜维插入对白恢复可达。
+  - `complete_resource_tool_tests` 变体计数改为 4，并增加结构断言。
+  - 验证：资源校验、资源编译、`resource_tools`、`event_domain`、候选包隔离启动均通过；编译产物无 `replace`。
 
 ---
 
