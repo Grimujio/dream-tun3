@@ -1,18 +1,13 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-13` 修正全库原版遭遇编队 X/Y 坐标颠倒与边界硬校验。
-- **目标**：原版逆向导出时把编队行 `[enemy, Y, X]` 误读为 `[enemy, X, Y]`；已将 `encounters.json` 中 `kind = 0..75` 的成员 `x / y` 互换还原原版站位（`kind = 76..79` 讨董 BOSS 保持不动），并在编译期加入编队边界硬校验与回归测试。
-- **锁定白名单**：`editable_assets/encounters/encounters.json`、`tools/combat_compiler.py`、`tools/resource_build.py`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **状态**：`[DONE]` `FIX-15` 1.5.5.2 旧档一次性修复器（临时工具，不做运行时双轨）。
+- **目标**：新增离线 `tunshi_save_repair`，把 1.5.5.2 玩家存档转换为当前内容可读的 v12 存档；游戏运行时仍只保留单一读档路径。
 - **实际改动**：
-  1. `kind = 0..75` 全部 1051 名编队成员 `x / y` 互换；穿底栏从 181 处降为 0，`x + width > 176` 为 0，全库最大可见底边恰为 144；`kind = 76..79` 坐标未动。
-  2. `validate_encounters` 以 `battle_art.json` 尺寸为源增加硬校验（`y >= 0`、底边 `<= 144`、右缘 `<= 176`），报错定位 `kind/choice/member`；讨董贴左 `x=-4` 原值保留。
-  3. 新增 `tests/encounter_bounds_tool_tests.py`（全库扫描、命名锚点、校验负例），`battle_traits_tool_tests` 夹具补 `battle_art.json`。
-  4. 候选包同步 `encounters.json`、`build-manifest.json`。
-- **验收结果**：
-  - `python tools/resource_build.py validate`：通过（1084 resources）。
-  - `tunshi_resources` 重建：通过。
-  - `ctest -R "resource_tools|battle_session_domain|battle_interaction|win32_presentation"`：4/4 通过（`resource_tools` 37.85s）。
-  - `tunshi_windows_checks.exe launch`（候选包隔离）：通过。
-  - `python tools/check_format.py --base HEAD`：无 C++ 改动。
-- **未执行范围**：未跑全量 CTest；未做逐场战斗实机长路线目检。
-- **暂停点**：`OPT-02` 仍未完成，待恢复。
+  1. 新增 `repairLegacySaveState`：校验旧档 `format/version`，把 `inventory.collected` 截断到当前 8 组，按映射表把 42 条旧 `进度·区域XX事件XXX·步骤XXX` 替换为当前语义 flag，保留仍存在的 flag，丢弃无映射旧 flag 并记录；同步过滤当前已不存在的旧建筑/场景对象状态。
+  2. 新增 CLI `tunshi_save_repair`：读取旧档、修复、写出新档，并用 `WorldSession::fromSave` 验证新档可加载。
+  3. 新增 `save_repair` 测试：覆盖 collected 截断、旧 flag 映射/去重、未知 flag 丢弃、content identity 更新、校验和回读。
+  4. 玩家 `slot1.json` 实跑：42 条旧进度 flag 全部映射、0 条丢弃；119 个已删除宝箱 bit 截断；6 个旧建筑状态剔除；修复后存档独立加载通过（map 0、gold 77180、60 条当前进度 flag）。
+  5. 修复器已同步到 `build/release-check/candidate/tunshi_save_repair.exe`；修复后的示例存档 `slot1-repaired.json` 也在候选包。
+- **验收结果**：`tunshi_save_repair` 构建通过；`ctest -R save_repair` 通过；`check_format.py --base HEAD` 通过；修复后存档 `tunshi_windows_checks.exe load` 通过。
+- **未执行范围**：未跑全量 CTest；未做正式发行包 manifest 更新（临时工具）。
+- **暂停点**：`FIX-14`、`OPT-02` 仍未完成，待恢复。

@@ -85,6 +85,37 @@
   - 同步候选包（`tunshi_game.exe` 与 `content/`）并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
 
+### - [x] `FIX-15` 1.5.5.2 旧档一次性修复器（不做运行时双轨）
+- **背景与问题**：
+  - 1.5.5.2 玩家存档的 `inventory.collected` 是 43 组，当前内容只有 232 个宝箱（8 组）；旧档 60 条剧情进度中 42 条使用旧命名 `进度·区域XX事件XXX·步骤XXX`，当前 `progress_flags.json` 已改为 `进度·地名·...` 语义名。
+  - 当前读档路径在 `Inventory::restore` 处严格校验数组长度，直接报 `Inventory save shape mismatch`；即使绕过，也会在 `Campaign::restoreWorldProgress` 报 `Unknown world progress flag`。游戏运行时不应为此增加第二套旧档兼容分支。
+- **目标**：
+  - 新增离线、一次性 `tunshi_save_repair`：读取 1.5.5.2 存档，按当前内容截断/映射 `collected` 与进度 flag，写出当前 v12 存档并用 `WorldSession::fromSave` 验证；游戏运行时保持单一读档路径。
+- **前置核对**：
+  - 旧档 `slot1.json` 的 `state.version = 12`、信封 `tunshi-world-v8/v2`，与当前容器格式一致；差异在内容引用（43 组 collected、42 条旧进度 flag）。
+  - `NAM-02` 提交（`931a927`）已给出旧 flag → 新语义 flag 的逐条替换关系。
+  - 当前 `inventory.json` 232 个宝箱与旧 `inventory.json`（`57ef82e`）按 `(cell,x,y,reward)` 232/232 匹配；旧档 collected 中 `>= 232` 的 bit 对应已删除宝箱。
+- **具体执行步骤**：
+  1. 新增 `repairLegacySaveState`：校验旧档 `format/version`，把 `inventory.collected` 截断到当前 `collectionGroups`，只保留 `< treasureCount` 的 bit；按映射表把旧进度 flag 替换为当前 flag，保留仍存在的 flag，丢弃无映射旧 flag 并记录。
+  2. 更新 `state.content.bundle` 与 `state.party.content.bundle` 为当前 `ResourceBundle::identity()`；用 `writeCheckedJson` 重算 `crc32`。
+  3. 新增 CLI `tunshi_save_repair <旧档> <新档> <content>`：读取、修复、写出，并用 `WorldSession::fromSave` 验证新档可加载；失败时返回非零并保留错误信息。
+  4. 新增 `save_repair` 测试：覆盖 43→8 组 collected 截断、旧 flag 映射/去重、未知 flag 丢弃、content identity 更新、校验和有效。
+  5. 用玩家 `slot1.json` 实跑修复器，确认修复后的存档能被当前候选包加载，且 60 条旧进度映射为当前 flag 集合。
+- **禁止事项**：
+  - 禁止在 `WorldSession::fromSave` / `restoreCheckpoint` 中加入旧档分支或双轨读档；修复器必须是独立离线工具。
+  - 禁止用“忽略未知进度”冒充修复：旧进度必须按映射表转换，无法映射的旧 flag 要显式报告。
+- **改动白名单**：`include/tt/world/save_repair.hpp`、`src/world/save_repair.cpp`、`src/app/save_repair.cpp`、`CMakeLists.txt`、`tests/save_repair_tests.cpp`、`tests/fixtures/*`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/*`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_save_repair`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "save_repair" --output-on-failure`
+  - `tunshi_save_repair.exe <旧slot1.json> <新slot1.json> <candidate/content>`
+  - `tunshi_windows_checks.exe load <candidate/content> <test-output> <新slot1.json>`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-10）**：
+  - 新增 `repairLegacySaveState` 与 CLI `tunshi_save_repair`，游戏运行时读档路径未增加旧档分支。
+  - 玩家 1.5.5.2 `slot1.json` 实跑：42 条旧进度 flag 全部映射、0 条丢弃；119 个已删除宝箱 bit 截断；6 个旧建筑状态剔除；修复后存档独立加载通过（map 0、gold 77180、60 条当前进度 flag）。
+  - `tunshi_save_repair` 构建通过；`ctest -R save_repair` 通过；`check_format.py --base HEAD` 通过；修复器 EXE 与示例修复档已同步到候选包。
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
