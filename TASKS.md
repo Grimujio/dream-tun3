@@ -141,27 +141,29 @@
   - `天水城会见·城下挑战` 拆为孔明问策与姜维挑战两段，中间姜维向北一步到 `(7,7)` 再挑战典韦。
   - 资源校验、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、`md_remnants_tool_tests`、候选包 `launch` 均通过；`check_format.py --base HEAD` 通过。
 
-### - [x] `FIX-17` 战斗特效裁剪到 144px 战斗区
+### - [x] `FIX-17` 战斗特效纵坐标上移 80px
 - **背景与问题**：
-  - `BattleView::render` 的精灵绘制循环把 `dy >= 224` 当作下边界，而战斗画面只有 144px，底部 80px 是战斗菜单；`battle_art.json` 中毒沼计、天雷计、风涛计、真红炎神、斗气狂岚的特效 placements 的 y 值超过 144，导致特效画进菜单区。
-  - 风涛计的 20 根风柱为 32×160、锚点 y=176~272，底部会穿过战斗菜单。
+  - 风涛计 `placements` 与斗气狂岚 `impacts` 使用 224px 全屏坐标；战斗画面只有 144px，底部 80px 是战斗菜单。之前的 144px 裁剪只把越界部分切掉，特效仍以菜单为底。
+  - 扫描时曾误把部分三元素 placements 的 x 当成 y；真正 y 超过 144 的是风涛计（176~272）和斗气狂岚 impacts（192~264）。
 - **目标**：
-  - 将精灵/特效绘制裁剪下边界改为 144，使技能特效只出现在战斗画面；背景、前景与瞬态特效原本已按 144 裁剪。
+  - 风涛计/斗气狂岚特效整体上移 80px，以 144px 战斗画面为底；保留 144px 裁剪。
 - **具体执行步骤**：
-  1. 修改 `src/render/battle_renderer.cpp` 精灵绘制循环的 `dy >= 224` 为 `dy >= 144`。
-  2. 跑 `battle_interaction|win32_presentation|battle_traits` 定向测试并同步候选包。
+  1. `skill_effects["59"].placements` 的 y 值整体 `-80`。
+  2. `skill_effects["83"].impacts` 的 y 值整体 `-80`。
+  3. 重建资源、同步候选包并跑定向测试。
 - **禁止事项**：
-  - 禁止改动战斗菜单/横幅绘制；只收紧场景精灵层。
-- **改动白名单**：`src/render/battle_renderer.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+  - 禁止反转 y 坐标；数据是从上往下的屏幕坐标，精灵锚点在底部，反转会把特效翻到顶部。
+- **改动白名单**：`editable_assets/documents/json/battle_art.json`、`src/render/battle_renderer.cpp`、`tests/*`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_game`
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|win32_presentation|battle_traits" --output-on-failure`
-  - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
 - **完成摘要（2026-12-11）**：
-  - `battle_renderer.cpp` 精灵/特效绘制下边界从 224 改为 144；背景、前景、瞬态特效原本已按 144 裁剪。
-  - 受影响技能：毒沼计、天雷计、风涛计、真红炎神、斗气狂岚；风涛计 20 根 32×160 风柱不再画入底部菜单。
-  - `tunshi_game` 构建、`battle_interaction|win32_presentation|battle_traits`、候选包 `launch`、`check_format.py --base HEAD` 均通过。
+  - 风涛计 `placements` 与斗气狂岚 `impacts` 的 y 值整体 `-80`，以 144px 战斗画面为底；保留 144px 裁剪。
+  - 修正此前扫描误判：三元素 placements 的第二个值是 x，不是 y；真正越界的是风涛计（176~272）与斗气狂岚 impacts（192~264）。
+  - `resource_build.py validate`、`tunshi_resources`、`battle_interaction|win32_presentation|battle_traits`、候选包 `launch` 均通过；候选包 `content/` 已同步。
 
 ---
 
