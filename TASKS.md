@@ -116,6 +116,31 @@
   - 玩家 1.5.5.2 `slot1.json` 实跑：42 条旧进度 flag 全部映射、0 条丢弃；119 个已删除宝箱 bit 截断；6 个旧建筑状态剔除；修复后存档独立加载通过（map 0、gold 77180、60 条当前进度 flag）。
   - `tunshi_save_repair` 构建通过；`ctest -R save_repair` 通过；`check_format.py --base HEAD` 通过；修复器 EXE 与示例修复档已同步到候选包。
 
+### - [x] `FIX-16` 修正天水城会见演出站位
+- **背景与问题**：
+  - `天水城会见` 步骤015/019 把 `同伴9`（魏延）和 `客人`（典韦）一起上下城，导致魏延跟典韦同进同出。
+  - 姜维的 cast 点 `(256,384)` 与魏延重叠，移动落点 `(5,7)` 在领队前方，不是孔明旁边。
+  - `天水城会见·城下挑战` 中孔明与姜维没有面对面，问策后也没有上前一步再向典韦挑战。
+- **目标**：
+  - 魏延留在队伍；姜维入场不叠人并站到孔明旁边；孔明/姜维对话面对面，问策结束后姜维向北上前一步再挑战典韦。
+- **具体执行步骤**：
+  1. 删除步骤015/019 中 `同伴9` 的移动路径，只保留 `客人` 上下城。
+  2. 姜维 cast 改到 `(256,352)`，移动目标改为 `(7,8)`；孔明 `facing: east`，姜维 `facing: west`。
+  3. 将 `天水城会见·城下挑战` 拆为孔明问策与姜维挑战两段，中间插入 `step_actor` 让姜维向北一步。
+- **禁止事项**：
+  - 禁止改动战斗、对白文本与后续剧情分支；只调整本事件演出站位。
+- **改动白名单**：`editable_assets/story/chapters/finale.json`、`tests/*`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|resource_tools" --output-on-failure`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - 步骤015/019 只保留典韦上下城，魏延留在队伍；姜维 cast 到 `(256,352)`、移动到孔明旁边 `(7,8)`，孔明向东、姜维向西面对面。
+  - `天水城会见·城下挑战` 拆为孔明问策与姜维挑战两段，中间姜维向北一步到 `(7,7)` 再挑战典韦。
+  - 资源校验、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、`md_remnants_tool_tests`、候选包 `launch` 均通过；`check_format.py --base HEAD` 通过。
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）

@@ -1,13 +1,17 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-15` 1.5.5.2 旧档一次性修复器（临时工具，不做运行时双轨）。
-- **目标**：新增离线 `tunshi_save_repair`，把 1.5.5.2 玩家存档转换为当前内容可读的 v12 存档；游戏运行时仍只保留单一读档路径。
+- **状态**：`[DONE]` `FIX-16` 修正天水城会见演出站位（魏延跟典韦上下城、姜维叠人/站位、孔明姜维对话朝向与上前一步）。
+- **目标**：修正 `finale.json` 的 `天水城会见`：魏延不再随典韦上下城；姜维入场不叠人并站到孔明旁边；孔明与姜维对话时面对面，问策结束后姜维向北上前一步再向典韦挑战。
 - **实际改动**：
-  1. 新增 `repairLegacySaveState`：校验旧档 `format/version`，把 `inventory.collected` 截断到当前 8 组，按映射表把 42 条旧 `进度·区域XX事件XXX·步骤XXX` 替换为当前语义 flag，保留仍存在的 flag，丢弃无映射旧 flag 并记录；同步过滤当前已不存在的旧建筑/场景对象状态。
-  2. 新增 CLI `tunshi_save_repair`：读取旧档、修复、写出新档，并用 `WorldSession::fromSave` 验证新档可加载。
-  3. 新增 `save_repair` 测试：覆盖 collected 截断、旧 flag 映射/去重、未知 flag 丢弃、content identity 更新、校验和回读。
-  4. 玩家 `slot1.json` 实跑：42 条旧进度 flag 全部映射、0 条丢弃；119 个已删除宝箱 bit 截断；6 个旧建筑状态剔除；修复后存档独立加载通过（map 0、gold 77180、60 条当前进度 flag）。
-  5. 修复器已同步到 `build/release-check/candidate/tunshi_save_repair.exe`；修复后的示例存档 `slot1-repaired.json` 也在候选包。
-- **验收结果**：`tunshi_save_repair` 构建通过；`ctest -R save_repair` 通过；`check_format.py --base HEAD` 通过；修复后存档 `tunshi_windows_checks.exe load` 通过。
-- **未执行范围**：未跑全量 CTest；未做正式发行包 manifest 更新（临时工具）。
+  1. 步骤015/019 只保留 `客人`（典韦）上下城，`同伴9`（魏延）留在队伍。
+  2. 姜维 cast 改到 `(256,352)`，移动目标改为孔明旁边 `(7,8)`；孔明 `facing: east`，姜维 `facing: west`。
+  3. `天水城会见·城下挑战` 拆为 `天水城会见·孔明问策` 与 `天水城会见·姜维挑战`；问策结束后姜维用 `move` 从 `(7,8)` 向北一步到 `(7,7)`，再说挑战典韦的台词。
+  4. 同步候选包 `content/`。
+- **验收结果**：
+  - `python tools/resource_build.py validate`：通过（1084 resources）。
+  - `tunshi_resources` 重建：通过。
+  - `ctest -R "event_domain"`：通过；`complete_resource_tool_tests` 与 `md_remnants_tool_tests` 定向通过（参与者 24、拆分对白结构、runtime JSON 零基线）。
+  - 候选包 `content/` 已同步；`tunshi_windows_checks.exe launch` 通过。
+  - `python tools/check_format.py --base HEAD`：通过。
+- **未执行范围**：未做逐帧目检；未跑全量 CTest。
 - **暂停点**：`FIX-14`、`OPT-02` 仍未完成，待恢复。
