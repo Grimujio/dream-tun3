@@ -1,3 +1,4 @@
+// Offline 1.5.5.2 save repair; not part of the runtime save path.
 #pragma once
 #include "tt/core/content.hpp"
 #include <string>

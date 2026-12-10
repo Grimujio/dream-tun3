@@ -1,4 +1,5 @@
-#include "tt/world/save_repair.hpp"
+// Offline 1.5.5.2 save repair; not part of the runtime save path.
+#include "tt/app/save_repair.hpp"
 #include "tt/content/building_catalog.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/world/decorations.hpp"
