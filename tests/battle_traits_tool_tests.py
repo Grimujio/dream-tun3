@@ -50,7 +50,7 @@ def validate(data):
 def production():
     import json
     names = ('battle_traits.json', 'skills.json', 'items.json', 'enemies.json', 'encounters.json',
-             'combat_rules.json', 'ngplus.json')
+             'combat_rules.json', 'ngplus.json', 'battle_art.json')
     docs = {}
     for name in names:
         path = ROOT / 'build/windows-mingw/resources' / name
@@ -424,6 +424,7 @@ class EncounterTests(unittest.TestCase):
                 {'choice': 0, 'members': [{'enemy': 1, 'x': 16, 'y': 32}]}]},
             {'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 0, 'formations': []},
         ]}
+        docs['battle_art.json'] = {'enemies': {'1': {'width': 32, 'height': 32}}}
         validate_encounters(docs, 1)
         for field, value in (('kind', 0), ('load_art', True), ('rom_offset', 1)):
             member = docs['encounters.json']['encounters'][0]['formations'][0]['members'][0]
