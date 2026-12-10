@@ -2348,7 +2348,7 @@
             {
               "actor": "姜维",
               "at": [
-                256,
+                224,
                 352
               ],
               "when": "姜维已入队",
@@ -2487,9 +2487,9 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "同伴2",
               "at": [
-                5,
+                6,
                 8
               ],
               "facing": "north"
