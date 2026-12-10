@@ -1,18 +1,17 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-12` 修复姜维线后导入对白导致天水城会见崩溃。
-- **目标**：将姜维线后导入的 `replace` 对白改为常规对白结构，校正两个末尾 `insert` 的插入点，消除主线阻断。
-- **锁定白名单**：`editable_assets/story/chapters/finale.json`、`tests/complete_resource_tool_tests.py`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/*`。
-- **实际改动**：
-  1. `天水城会见·城下挑战` 将 `replace` 变体折入基础对白并删除 `variants`，最后一段改为 `close`。
-  2. `异变后议事·识破阵势`、`循环通道救援后议事·辨明方向` 两个 `insert` 的 `before` 从 4 改为 3，使姜维插入对白实际播放。
-  3. 更新 `complete_resource_tool_tests` 的变体计数与结构断言。
-- **验收结果**：
-  - `python tools/resource_build.py validate`：通过（1084 resources）。
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`：通过。
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|event_domain" --output-on-failure`：2/2 通过（40.32s / 6.55s）。
-  - 编译产物：`天水城会见·城下挑战` 4 段，`next/next/next/close`，无 `variants`；全内容无 `replace`；4 个 `insert` 的 `before` 均小于基础段数。
-  - 候选包同步 `events.json`、`build-manifest.json`、`font_glyphs.json`；`tunshi_windows_checks.exe launch` 通过。
-  - `python tools/check_format.py --base HEAD`：无 C++ 改动。
-- **未执行范围**：未跑全量 CTest；未做天水城会见实机长路线（无对应存档夹具）。
+- **状态**：`[IN_PROGRESS]` `FIX-13` 修正全库原版遭遇编队 X/Y 坐标颠倒与边界硬校验。
+- **目标**：原版逆向导出时把编队行 `[enemy, Y, X]` 误读为 `[enemy, X, Y]`；本任务将 `encounters.json` 中 `kind = 0..75` 的成员 `x / y` 互换还原原版站位（`kind = 76..79` 讨董 BOSS 保持不动），并在编译期加入编队边界硬校验与回归测试。
+- **锁定白名单**：`editable_assets/encounters/encounters.json`、`tools/combat_compiler.py`、`tools/resource_build.py`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **本轮预期改动**：
+  1. `kind = 0..75` 全部编队成员 `x / y` 互换，预期穿底栏（`y + height > 144`）从 181 处降为 0，且 `x + width <= 176`。
+  2. `tools/combat_compiler.py` 增加编队边界硬校验：`x >= 0`、`y >= 0`、`y + height <= 144`、`x + width <= 176`。
+  3. 更新/新增测试：覆盖双将士（`kind=46, ch=2`）、朝天洞四怪（`kind=31, ch=2`）、鬼力士（`kind=45, ch=5`）与讨董 4 BOSS（`kind=76..79`）。
+  4. 重建资源、同步候选包并通过隔离启动与格式检查。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_session_domain|battle_interaction|win32_presentation" --output-on-failure`
+  - 候选包同步 `content/` 并运行 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
 - **暂停点**：`OPT-02` 仍未完成，待恢复。

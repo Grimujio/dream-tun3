@@ -34,6 +34,52 @@
   - `complete_resource_tool_tests` 变体计数改为 4，并增加结构断言。
   - 验证：资源校验、资源编译、`resource_tools`、`event_domain`、候选包隔离启动均通过；编译产物无 `replace`。
 
+### - [ ] `FIX-13` 修正全库原版遭遇编队 X/Y 坐标颠倒与边界硬校验
+- **背景与问题**：
+  - 最初逆向 MD ROM 导出编队表时，原版记录顺序 `[enemy, Y, X]` 被反着读成了 `[enemy, X, Y]`，导致全库原版 76 组遭遇（`kind = 0..75`）中共有 181 处敌方编队底边超出底部 HUD 顶边（`y = 144`），例如双「将士」（`kind=46, ch=2`）被画在 `(0, 0)` 与 `(16, 64)`（底边 `192`，被底栏切 48px）、朝天洞四怪（`kind=31, ch=2`）底边 `168` 被切 24px、「鬼力士」底边 `200` 被切 56px。
+  - 将原版 76 组遭遇（`kind = 0..75`）的 `x` 与 `y` 互换后，穿底栏数量直接从 `181` 降为 `0`，且最右边缘恰好 `<= 176`（严丝合缝贴合我方前排左界）；二开手工新增的 4 场讨董 BOSS 战（`kind = 76..79`：公孙瓒、华雄、吕布、董卓）本就是正确 `(x, y)`，无需互换。
+- **目标**：
+  - 一次性修正 `editable_assets/encounters/encounters.json` 中全部原版遭遇（`kind = 0..75`）的 `x / y` 颠倒，100% 还原原版 MD 站位，并在资源构建校验与测试中固化全库边界硬断言。
+- **前置核对**：
+  - 核对 `editable_assets/encounters/encounters.json` 中 `kind = 0..75` 与 `kind = 76..79` 的分界，确认有无单测硬编码依赖旧的错误 `setup.x / setup.y` 数值（重点查 `tests/battle_session_domain_tests.cpp`、`tests/battle_interaction_tests.cpp`）。
+- **具体执行步骤**：
+  1. **修正原版遭遇坐标**：将 `editable_assets/encounters/encounters.json` 中 `kind = 0..75` 全部编队成员的 `x` 与 `y` 互换；保持 `kind = 76..79`（讨董 4 场 BOSS 战）不变。
+  2. **增加编译期边界硬校验**：在 `tools/resource_build.py`（或 `tools/combat_compiler.py`）校验全部遭遇编队成员的 `y >= 0`、`y + height <= 144`、`x + width <= 176`，防止后续新增或修改编队再次穿底栏或侵入我方区域。
+  3. **更新测试与补充回归**：同步更新依赖具体敌方坐标值的单测断言，并在 `tests/` 补充全库 80 组遭遇边界检查回归用例（覆盖双将士 `kind=46, ch=2`、朝天洞四怪 `kind=31, ch=2`、鬼力士 `kind=45, ch=5` 与讨董 4 BOSS）。
+- **禁止事项**：
+  - 禁止改动 `kind = 76..79` 的坐标；禁止顺手在此任务中重构 `CombatSetup` / `BattleView` 架构（架构改造留到 `FIX-14`）。
+- **改动白名单**：`editable_assets/encounters/encounters.json`、`tools/combat_compiler.py`、`tools/resource_build.py`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_session_domain|battle_interaction|win32_presentation" --output-on-failure`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `FIX-14` 战斗站位槽对象化与脚底锚点解耦（剥离规则层像素坐标）
+- **依赖**：`FIX-13`（在全库站位已 100% 还原正确后执行，确保重构零视觉漂移）。
+- **背景与问题**：
+  - 当前战斗站位仍以屏幕左上角像素坐标形式存放在规则层 `CombatSetup::x[8] / y[8]` 与 `FormationMember::x / y` 中，表现层与 12 个战斗特效文件直接读取 `setup.x / setup.y`；新增不同身高的敌人或调整阵型时容易再次出现脚底不齐或穿底栏问题。
+- **目标**：
+  - 在界面/表现层建立**以脚底为准的站位槽对象（Battle Slot）**，每个上场人物与敌人只持有槽对象引用，彻底从规则层 `CombatSetup` 剥离屏幕像素坐标，同时保持与 `FIX-13` 验收后完全一致的视觉站位（零视觉漂移）。
+- **前置核对**：
+  - 通读 `include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/rules/combat_setup.cpp`、`src/content/combat_catalog.cpp`、`src/render/battle_view.cpp`、`src/render/battle_renderer.cpp`、`src/render/battle_effect_*.cpp` 与 `tools/combat_compiler.py`。
+- **具体执行步骤**：
+  1. **定义界面层脚底槽对象模型**：在渲染/表现层引入显式的战斗站位槽对象（记录脚底基准锚点 `(footX, footY)`，强约束 `footY <= 144`），我方 4 槽（含前/后排）与敌方编队槽位均以脚底锚点表达（由 `FIX-13` 修正后的准确 `(x, y)` + `(width, height)` 无损换算为脚底槽配置，保证零视觉偏移）。
+  2. **从规则层剥离屏幕坐标**：移除 `CombatSetup::x / y` 与 `FormationMember::x / y`，规则层仅保留逻辑编队/槽位引用与前后排状态；同步更新 `editable_assets/encounters/encounters.json`、`editable_assets/combat/rules.json`、`editable_assets/documents/json/battle_art.json`、`tools/combat_compiler.py` 与 `tools/resource_build.py`。
+  3. **渲染与特效统一走槽对象反推**：`BattleView` 为每个单位绑定槽对象，统一由槽对象脚底 `(footX, footY)` 与精灵 `(width, height)` 计算 `bounds()`、`left / top` 与深度 `depth`；同步改造 `battle_renderer.cpp`、`battle_view.cpp` 及全部 `battle_effect_*.cpp`（伤害数字、受击特效、状态图标、选目标光标、技能轨迹）。
+  4. **零漂移与边界回归验证**：补齐单测，验证所有 80 组遭遇通过脚底槽计算出的绘制框与 `FIX-13` 正确像素位置一致，且满足 `top >= 0`、`bottom <= 144`、`right <= 176`。
+- **禁止事项**：
+  - 禁止保留 `CombatSetup::x / y` 或 `FormationMember::x / y` 双轨兼容；禁止在规则层残留任何屏幕像素坐标。
+- **改动白名单**：`editable_assets/encounters/encounters.json`、`editable_assets/combat/rules.json`、`editable_assets/documents/json/battle_art.json`、`tools/combat_compiler.py`、`tools/resource_build.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`include/tt/content/battle_art_catalog.hpp`、`include/tt/render/*`、`src/rules/combat_setup.cpp`、`src/content/combat_catalog.cpp`、`src/content/battle_art_catalog.cpp`、`src/render/battle_*.cpp`、`src/render/battle_effect_instance.hpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `python tools/check_rule_dependencies.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_interaction|battle_session_domain|battle_traits|win32_presentation|content_runtime_contract" --output-on-failure`
+  - 同步候选包（`tunshi_game.exe` 与 `content/`）并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
