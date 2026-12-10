@@ -242,6 +242,7 @@ add_library(tunshi_game STATIC
   src/world/party.cpp
   src/world/save_slots.cpp
   src/world/save.cpp
+  src/world/save_repair.cpp
   src/world/motion.cpp
   src/world/scene_motion.cpp
   src/world/scene_metadata.cpp
@@ -282,6 +283,12 @@ target_link_libraries(tunshi_core INTERFACE tunshi_base tunshi_rules tunshi_audi
 
 add_executable(tunshi_inspect src/app/inspect.cpp)
 target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
+
+add_executable(tunshi_save_repair src/app/save_repair.cpp)
+target_link_libraries(tunshi_save_repair PRIVATE tunshi_core)
+if(MINGW)
+  target_link_options(tunshi_save_repair PRIVATE -static)
+endif()
 
 if(WIN32)
   enable_language(RC)
@@ -455,6 +462,12 @@ if(BUILD_TESTING)
   add_executable(party_save_tests tests/party_save_tests.cpp)
   target_link_libraries(party_save_tests PRIVATE tunshi_core)
   add_test(NAME party_save COMMAND party_save_tests "${test_content}" "test-output/party-save")
+  add_executable(save_repair_tests tests/save_repair_tests.cpp)
+  target_link_libraries(save_repair_tests PRIVATE tunshi_core)
+  if(MINGW)
+    target_link_options(save_repair_tests PRIVATE -static)
+  endif()
+  add_test(NAME save_repair COMMAND save_repair_tests "${test_content}" "test-output/save-repair")
   add_executable(party_roster_tests tests/party_roster_tests.cpp)
   target_link_libraries(party_roster_tests PRIVATE tunshi_core)
   add_test(NAME party_roster COMMAND party_roster_tests "${test_content}" "test-output/party-roster-character")
