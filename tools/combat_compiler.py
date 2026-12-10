@@ -593,6 +593,10 @@ def validate_enemies(documents, defined, items=None):
 
 def validate_encounters(documents, enemy_count):
     encounters_doc = documents["encounters.json"]
+    battle_art = documents.get("battle_art.json")
+    if not isinstance(battle_art, dict) or not isinstance(battle_art.get("enemies"), dict):
+        raise ValueError("battle_art.json: expected an enemies table for encounter bounds")
+    enemy_sizes = {int(identity): (row["width"], row["height"]) for identity, row in battle_art["enemies"].items()}
     if encounters_doc.get("schema") != 2 or not isinstance(encounters_doc.get("encounters"), list) \
             or not encounters_doc["encounters"]:
         raise ValueError("encounters.json: expected schema 2 with a non-empty encounters list")
@@ -625,6 +629,15 @@ def validate_encounters(documents, enemy_count):
                 number(m["enemy"], enemy_count, f"{fpath}/{idx}/enemy", 1)
                 number(m["x"], 65535, f"{fpath}/{idx}/x", -65535)
                 number(m["y"], 65535, f"{fpath}/{idx}/y", -65535)
+                if m["enemy"] not in enemy_sizes:
+                    raise ValueError(f"{fpath}/{idx}: unknown enemy {m['enemy']} for encounter bounds")
+                width, height = enemy_sizes[m["enemy"]]
+                if m["y"] < 0:
+                    raise ValueError(f"{fpath}/{idx}: enemy y must stay inside the battle viewport")
+                if m["y"] + height > 144:
+                    raise ValueError(f"{fpath}/{idx}: enemy bottom leaves the battle viewport")
+                if m["x"] + width > 176:
+                    raise ValueError(f"{fpath}/{idx}: enemy right edge leaves the battle viewport")
 
 
 def validate_combat(documents):
