@@ -181,7 +181,7 @@ SCOPED_SOURCE_METRICS = {
         ('src/inventory/economy.cpp',),
     ),
     'inventory_chest_43x32_bitmap': (
-        r'\b43\s*\*\s*32\b',
+        r'\b43\s*\*\s*32\b|\blegacyCollectedWords\b|\blegacy_flag\b',
         ('src/inventory/inventory.cpp',),
     ),
     'menu_numeric_selection_sentinel': (

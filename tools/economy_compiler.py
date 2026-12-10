@@ -205,20 +205,16 @@ def compile_economy(source, files):
     from event_rewards import encode_reward
     learnable = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
     flags = set()
-    legacy = set()
     for index, treasure in enumerate(inventory['treasures']['objects']):
         at = f'inventory.json/treasures/objects/{index}'
-        if not isinstance(treasure, dict) or not {'map', 'cell', 'id', 'legacy_flag', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'id', 'legacy_flag', 'reward'}:
-            raise ValueError(f'{at}: expected map, cell, optional x/y, id, legacy_flag and reward')
+        if not isinstance(treasure, dict) or not {'map', 'cell', 'id', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'id', 'reward'}:
+            raise ValueError(f'{at}: expected map, cell, optional x/y, id and reward')
         integer(treasure['map'], 0, 65535, f'{at}/map')
         integer(treasure['cell'], 0, 65535, f'{at}/cell')
         identity = treasure['id']
         if not isinstance(identity, str) or not identity or len(identity) > 100 or identity in flags:
             raise ValueError(f'{at}/id: invalid or duplicate treasure identity')
         flags.add(identity)
-        if integer(treasure['legacy_flag'], 0, 65535, f'{at}/legacy_flag') in legacy:
-            raise ValueError(f'{at}/legacy_flag: legacy save flag is used twice')
-        legacy.add(treasure['legacy_flag'])
         if ('x' in treasure) != ('y' in treasure):
             raise ValueError(f'{at}: a treasure position needs both x and y')
         for axis in ('x', 'y'):
