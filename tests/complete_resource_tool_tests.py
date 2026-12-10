@@ -40,13 +40,26 @@ class CompleteResourceTests(unittest.TestCase):
   events=json.loads(files['events.json'])
   self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
   self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),23)
-  self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),5)
+  self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),4)
   self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
   from unicode_font import validate_text_glyphs
   glyphs=json.loads(files['font_glyphs.json'])['glyphs']
   validate_text_glyphs(events,glyphs,'events.json')
   with self.assertRaisesRegex(ValueError,'events.json/dialogues/.*font_glyphs.json'):
    validate_text_glyphs(events['dialogues'],{},'events.json/dialogues')
+
+ def test_jiangwei_dialogue_variants_use_standard_insert_structure(self):
+  events=json.loads(self.files['events.json'])
+  dialogues=events['dialogues']
+  challenge=dialogues['主线/dialogues/天水城会见·城下挑战']
+  self.assertNotIn('variants',challenge)
+  self.assertEqual([row['end_action'] for row in challenge['segments']],['next','next','next','close'])
+  for name in ('异变后议事·识破阵势','循环通道救援后议事·辨明方向'):
+   profile=dialogues['主线/dialogues/'+name]
+   self.assertTrue(profile['variants'])
+   for variant in profile['variants']:
+    self.assertEqual(variant['mode'],'insert')
+    self.assertLess(variant['before'],len(profile['segments']))
 
  def test_combat_and_items_use_unified_schemas(self):
   self.assertNotIn('combat.json',self.files)
