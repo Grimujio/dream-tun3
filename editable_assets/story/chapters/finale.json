@@ -177,7 +177,7 @@
                 6,
                 8
               ],
-              "facing": "north"
+              "facing": "east"
             },
             {
               "actor": "同伴3",
@@ -2349,7 +2349,7 @@
               "actor": "姜维",
               "at": [
                 256,
-                384
+                352
               ],
               "when": "姜维已入队",
               "facing": "north"
@@ -2440,11 +2440,11 @@
             {
               "actor": "姜维",
               "at": [
-                5,
-                7
+                7,
+                8
               ],
               "when": "姜维已入队",
-              "facing": "north"
+              "facing": "west"
             }
           ]
         },
@@ -2478,7 +2478,39 @@
         {
           "name": "步骤011",
           "op": "dialogue",
-          "dialogue": "天水城会见·城下挑战"
+          "dialogue": "天水城会见·孔明问策"
+        },
+        {
+          "name": "步骤011A",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            }
+          ],
+          "participants": [
+            {
+              "actor": "姜维",
+              "at": [
+                7,
+                7
+              ],
+              "when": "姜维已入队",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤011B",
+          "op": "dialogue",
+          "dialogue": "天水城会见·姜维挑战"
         },
         {
           "name": "步骤012",
@@ -2514,14 +2546,6 @@
               "actor": "客人",
               "at": [
                 160,
-                -64
-              ],
-              "facing": "north"
-            },
-            {
-              "actor": "同伴9",
-              "at": [
-                192,
                 -64
               ],
               "facing": "north"
@@ -2564,14 +2588,6 @@
               "actor": "客人",
               "at": [
                 160,
-                192
-              ],
-              "facing": "south"
-            },
-            {
-              "actor": "同伴9",
-              "at": [
-                192,
                 192
               ],
               "facing": "south"
@@ -4339,7 +4355,7 @@
         }
       ]
     },
-    "天水城会见·城下挑战": {
+    "天水城会见·孔明问策": {
       "segments": [
         {
           "speaker": "孔明",
@@ -4353,9 +4369,13 @@
         },
         {
           "speaker": "孔明",
-          "end_action": "next",
+          "end_action": "close",
           "text": "孔明：激他出城即可，切勿轻敌。众将听令，待他离开城门再接战。"
-        },
+        }
+      ]
+    },
+    "天水城会见·姜维挑战": {
+      "segments": [
         {
           "speaker": "姜维",
           "end_action": "close",

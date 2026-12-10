@@ -39,7 +39,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertNotIn('assets/shared_party_palette.json',files)
   events=json.loads(files['events.json'])
   self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
-  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),23)
+  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),24)
   self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),4)
   self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
   from unicode_font import validate_text_glyphs
@@ -51,9 +51,12 @@ class CompleteResourceTests(unittest.TestCase):
  def test_jiangwei_dialogue_variants_use_standard_insert_structure(self):
   events=json.loads(self.files['events.json'])
   dialogues=events['dialogues']
-  challenge=dialogues['主线/dialogues/天水城会见·城下挑战']
+  counsel=dialogues['主线/dialogues/天水城会见·孔明问策']
+  self.assertNotIn('variants',counsel)
+  self.assertEqual([row['end_action'] for row in counsel['segments']],['next','next','close'])
+  challenge=dialogues['主线/dialogues/天水城会见·姜维挑战']
   self.assertNotIn('variants',challenge)
-  self.assertEqual([row['end_action'] for row in challenge['segments']],['next','next','next','close'])
+  self.assertEqual([row['end_action'] for row in challenge['segments']],['close'])
   for name in ('异变后议事·识破阵势','循环通道救援后议事·辨明方向'):
    profile=dialogues['主线/dialogues/'+name]
    self.assertTrue(profile['variants'])
