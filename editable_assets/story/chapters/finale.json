@@ -2444,7 +2444,7 @@
                 8
               ],
               "when": "姜维已入队",
-              "facing": "west"
+              "facing": "north"
             }
           ]
         },
@@ -2474,6 +2474,33 @@
           ],
           "asynchronous": false,
           "policy": "retarget"
+        },
+        {
+          "name": "步骤010A",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "east"
+            }
+          ],
+          "participants": [
+            {
+              "actor": "姜维",
+              "at": [
+                7,
+                8
+              ],
+              "when": "姜维已入队",
+              "facing": "west"
+            }
+          ]
         },
         {
           "name": "步骤011",

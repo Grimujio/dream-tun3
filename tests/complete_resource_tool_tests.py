@@ -39,7 +39,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertNotIn('assets/shared_party_palette.json',files)
   events=json.loads(files['events.json'])
   self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
-  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),24)
+  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),25)
   self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),4)
   self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
   from unicode_font import validate_text_glyphs
