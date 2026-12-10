@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,9 +15,33 @@ sys.path.insert(0, str(ROOT/'tools'))
 import check_md_remnants  # noqa: E402
 
 
+_REPOSITORY_FINDINGS = None
+
+
+def repository_findings():
+    global _REPOSITORY_FINDINGS
+    if _REPOSITORY_FINDINGS is None:
+        _REPOSITORY_FINDINGS = check_md_remnants.collect()
+    return _REPOSITORY_FINDINGS
+
+
+def story_findings():
+    findings = check_md_remnants.Findings()
+    original = Path.glob
+
+    def chapters_only(path, pattern, *args, **kwargs):
+        if path.name == 'scenes' and pattern == '*/scene.json':
+            return iter(())
+        return original(path, pattern, *args, **kwargs)
+
+    with patch.object(Path, 'glob', chapters_only):
+        check_md_remnants._collect_story(findings)
+    return findings
+
+
 class MdRemnantsToolTests(unittest.TestCase):
     def test_repository_stays_within_the_baseline(self):
-        findings = check_md_remnants.collect()
+        findings = repository_findings()
         rows, failures, unknown = check_md_remnants.evaluate(findings)
         self.assertEqual(unknown, [])
         self.assertEqual(failures, [])
@@ -44,7 +69,7 @@ class MdRemnantsToolTests(unittest.TestCase):
             original = check_md_remnants.CHAPTERS
             check_md_remnants.CHAPTERS = chapters
             try:
-                findings = check_md_remnants.collect()
+                findings = story_findings()
             finally:
                 check_md_remnants.CHAPTERS = original
         self.assertEqual(findings.count('cast_3tuple_int_pose'),
@@ -71,7 +96,7 @@ class MdRemnantsToolTests(unittest.TestCase):
             original = check_md_remnants.CHAPTERS
             check_md_remnants.CHAPTERS = chapters
             try:
-                findings = check_md_remnants.collect()
+                findings = story_findings()
             finally:
                 check_md_remnants.CHAPTERS = original
         for metric in ('chapter_invalid_operation', 'chapter_legacy_symbols',
@@ -107,7 +132,7 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertIn('menu_numeric_selection_sentinel', metrics)
 
     def test_a_tightened_baseline_reports_the_offenders(self):
-        findings = check_md_remnants.collect()
+        findings = repository_findings()
         metric = 'op_select'
         original = check_md_remnants.BASELINES[metric]
         try:

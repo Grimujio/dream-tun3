@@ -1,23 +1,19 @@
 import copy,io,json,sys,tempfile,unittest
 from pathlib import Path
-from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 import resource_codecs as codecs
 from dialogue_tokens import compile_tokens
 from event_contract import COMPILED_STORY_SCHEMA
 from resource_pipeline import read_json,write_json
+from resource_build_fixture import full_build
 
 
 class CompleteResourceTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  source=builder.ROOT/'editable_assets';original=Path.open
-  def guard(path,*args,**kwargs):
-   if path.resolve().is_relative_to(builder.ROOT/'content'):raise AssertionError('Compiler read runtime baseline')
-   return original(path,*args,**kwargs)
-  with patch.object(Path,'open',guard):cls.files=builder.build(source)
-  cls.source=source
+  cls.source=builder.ROOT/'editable_assets'
+  cls.files=full_build(cls.source)
 
  def test_source_resources_are_complete_and_text_uses_unicode(self):
   self.assertIn('font_glyphs.json',self.files)

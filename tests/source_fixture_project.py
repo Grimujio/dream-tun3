@@ -5,8 +5,8 @@ from character_packages import read_source,encode
 from resource_build import compile_declarations,compile_story_project,source_data
 
 
-def prepare_fixture_declarations(root):
-    files,documents=source_data(root)
+def prepare_fixture_declarations(root, cache=None):
+    files,documents=source_data(root,cache)
     compile_declarations(root,files,documents)
     return files,documents
 

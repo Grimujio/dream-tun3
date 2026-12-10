@@ -422,7 +422,7 @@ if(BUILD_TESTING)
     add_test(NAME resource_tools COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests -p "*tool_tests.py" -v)
     set_tests_properties(resource_tools PROPERTIES
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-      ENVIRONMENT "TMP=${resource_test_tmp};TEMP=${resource_test_tmp};TMPDIR=${resource_test_tmp};PYTHONUTF8=1"
+      ENVIRONMENT "TMP=${resource_test_tmp};TEMP=${resource_test_tmp};TMPDIR=${resource_test_tmp};PYTHONUTF8=1;TUNSHI_RESOURCE_CACHE=${CMAKE_CURRENT_BINARY_DIR}/resource-cache"
       LABELS "resource-tools")
   endif()
   add_executable(world_view_tests tests/world_view_tests.cpp)

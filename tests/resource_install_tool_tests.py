@@ -14,9 +14,8 @@ from resource_pack import PACK_VERSION
 
 
 def junction(link,target):
-    quote=lambda value:"'"+str(value).replace("'","''")+"'"
-    script='New-Item -ItemType Junction -Path '+quote(link)+' -Target '+quote(target)+' | Out-Null'
-    subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],check=True,capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    subprocess.run(['cmd','/c','mklink','/J',str(link),str(target)],check=True,
+                   capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 
 
 class InstallContractTests(unittest.TestCase):

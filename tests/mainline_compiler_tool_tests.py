@@ -12,6 +12,7 @@ import resource_build as builder
 from chapter_test_source import authored_story
 from character_packages import read_source
 from source_fixture_project import prepare_fixture_declarations
+from resource_build_fixture import shared_cache
 from mainline_graph import compile_graph
 from event_operations import compile_condition,event_edges
 from story_schema import FADE_SCOPES
@@ -53,7 +54,7 @@ class MainlineCompilerTests(unittest.TestCase):
         from map_catalog import load as load_map_catalog
         from npc_conversations import compile_npc_scenes
         cls.root=builder.ROOT/'editable_assets'
-        files,cls.documents=prepare_fixture_declarations(cls.root)
+        files,cls.documents=prepare_fixture_declarations(cls.root,shared_cache())
         cls.source=authored_story(cls.root)
         cls.catalog=load_map_catalog(cls.root)
         validate_rewards(cls.source,cls.documents['inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])

@@ -17,6 +17,7 @@ from combat_compiler import validate_traits
 from npc_art import compile_npc_art
 from palette import pack_words
 from resource_build import check_content
+from resource_build_fixture import full_build
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'editable_assets'
@@ -224,8 +225,7 @@ class CharacterPipelineTests(unittest.TestCase):
             normalize_npcs(collision)
 
     def test_trait_performances_follow_their_character_definition(self):
-        from resource_build import build
-        files = build(SOURCE)
+        files = full_build(SOURCE)
         registry = json.loads(files['character_packages.json'])
         self.assertNotIn('source_dependencies', registry)
         self.assertEqual(registry.get('status_icons'), 'assets/battle/trait_status_icons.json')

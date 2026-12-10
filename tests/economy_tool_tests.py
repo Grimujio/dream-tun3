@@ -18,15 +18,17 @@ BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else ROOT / 'build/local/resou
 MATERIALS = ROOT / 'tests/fixtures/economy'
 sys.path.insert(0, str(ROOT / 'tools'))
 from economy_compiler import compile_economy
-from resource_build import encode_json, source_data
+from resource_build import encode_json
+from resource_codecs import document_declarations
 
 
 class EconomyCompilerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from combat_compiler import compile_combat_tables
-        _, documents = source_data(ROOT / 'editable_assets')
-        compile_combat_tables(ROOT / 'editable_assets', documents)
+        source = ROOT / 'editable_assets'
+        documents = dict(document_declarations(source / 'documents'))
+        compile_combat_tables(source, documents)
         cls.documents = documents
         cls.files = {name: encode_json(documents[name]) for name in
                      ('inventory.json', 'enemies.json', 'interface.json', 'font_glyphs.json', 'skills.json')}
