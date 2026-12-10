@@ -1,6 +1,11 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-18` 存档修复器提供交互选择。
+- **状态**：`[DONE]` `FIX-17` 补齐 CLN-05 漏掉的坐标迁移；`FIX-18` 也已完成（详见 TASKS）。
+- **FIX-17 补充**：
+  - **目标**：`normalize_battle_art` 的 `absolute` family 表漏了 `horizontal_gusts`（风涛计）与 `rising_shower`（斗气狂岚）；CLN-05 迁移到真实视口时这两个 family 没有减 128。
+  - **实际改动**：风涛计 `placements` y 整体 `-128`；斗气狂岚 `impacts` x/y 整体 `-128`；保留 144px 裁剪。
+  - **验收结果**：`resource_build.py validate`、`tunshi_resources`、`battle_interaction|win32_presentation|battle_traits`、候选包 `launch` 均通过；候选包 `content/` 已同步。
+- **FIX-18（已完成）**：
 - **目标**：双击候选包 `tunshi_save_repair.exe` 后可选择待修复存档和输出位置，不要求用户手工输入命令。
 - **白名单**：`src/app/save_repair.cpp`、`CMakeLists.txt`、`tools/package_game.py`、`tools/check_project.py`、`tests/packaging_tool_tests.py`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/tunshi_save_repair.exe`、`build/release-check/candidate/package-manifest.json`。
 - **实际改动**：

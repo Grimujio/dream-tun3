@@ -141,15 +141,15 @@
   - `天水城会见·城下挑战` 拆为孔明问策与姜维挑战两段，中间姜维向北一步到 `(7,7)` 再挑战典韦。
   - 资源校验、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、`md_remnants_tool_tests`、候选包 `launch` 均通过；`check_format.py --base HEAD` 通过。
 
-### - [x] `FIX-17` 战斗特效纵坐标上移 80px
+### - [x] `FIX-17` 补齐 CLN-05 漏掉的坐标迁移
 - **背景与问题**：
-  - 风涛计 `placements` 与斗气狂岚 `impacts` 使用 224px 全屏坐标；战斗画面只有 144px，底部 80px 是战斗菜单。之前的 144px 裁剪只把越界部分切掉，特效仍以菜单为底。
-  - 扫描时曾误把部分三元素 placements 的 x 当成 y；真正 y 超过 144 的是风涛计（176~272）和斗气狂岚 impacts（192~264）。
+  - CLN-05（`66edda9`）把 ROM 128 居中的窗口坐标迁移到真实视口并删除 `tools/window_coordinates.py`；`normalize_battle_art` 的 `absolute` family 表漏了 `horizontal_gusts` 与 `rising_shower`，这两个 family 的绝对坐标没有 `-128`。
+  - 风涛计 `placements` y=176~272、斗气狂岚 `impacts` y=192~264 仍在 ROM 窗口坐标空间，比真实视口低 128px；之前的 144px 裁剪只切不移。
 - **目标**：
-  - 风涛计/斗气狂岚特效整体上移 80px，以 144px 战斗画面为底；保留 144px 裁剪。
+  - 按 CLN-05 的真实视口坐标补齐 `horizontal_gusts`/`rising_shower` 的 `-128` 迁移；保留 144px 裁剪。
 - **具体执行步骤**：
-  1. `skill_effects["59"].placements` 的 y 值整体 `-80`。
-  2. `skill_effects["83"].impacts` 的 y 值整体 `-80`。
+  1. `skill_effects["59"].placements` 的 y 值整体 `-128`。
+  2. `skill_effects["83"].impacts` 的 x/y 值整体 `-128`。
   3. 重建资源、同步候选包并跑定向测试。
 - **禁止事项**：
   - 禁止反转 y 坐标；数据是从上往下的屏幕坐标，精灵锚点在底部，反转会把特效翻到顶部。
@@ -161,8 +161,8 @@
   - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
 - **完成摘要（2026-12-11）**：
-  - 风涛计 `placements` 与斗气狂岚 `impacts` 的 y 值整体 `-80`，以 144px 战斗画面为底；保留 144px 裁剪。
-  - 修正此前扫描误判：三元素 placements 的第二个值是 x，不是 y；真正越界的是风涛计（176~272）与斗气狂岚 impacts（192~264）。
+  - 风涛计 `placements` 的 y 与斗气狂岚 `impacts` 的 x/y 整体 `-128`，补齐 CLN-05 漏掉的 family 迁移；保留 144px 裁剪。
+  - 根因是 `normalize_battle_art` 的 `absolute` 表漏了 `horizontal_gusts`/`rising_shower`，不是坐标反转或 X/Y 互换。
   - `resource_build.py validate`、`tunshi_resources`、`battle_interaction|win32_presentation|battle_traits`、候选包 `launch` 均通过；候选包 `content/` 已同步。
 
 ### - [x] `FIX-18` 存档修复器交互选择入口
