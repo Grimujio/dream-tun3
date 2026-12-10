@@ -20,7 +20,7 @@
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
 
-### - [ ] `OPT-01` 增量资源编译、`resource_tools` 提速与工程卫生清理
+### - [x] `OPT-01` 增量资源编译、`resource_tools` 提速与工程卫生清理
 - **目标**：将日常增量资源编译压到 `≤ 5 秒`，将 `resource_tools` 单测从 141 秒压到 `≤ 45 秒`（全量 CTest `≤ 90 秒`），并清理两处工程卫生欠账。
 - **前置核对**：
   - 通读 `tools/resource_build.py`（`--cache` 实现）、`CMakeLists.txt` 中资源构建命令以及 `tests/*tool_tests*.py` 中耗时最长的用例。
@@ -38,6 +38,11 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`（实测 `resource_tools` `≤ 45 秒`）
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-10）**：
+  - `ResourceCache` 增加按场景/大地图/精灵单元的输入内容哈希缓存，并增加整包 `build.zip` 快速复用；CMake 继续默认使用构建目录缓存，`resource_tools` 通过 `TUNSHI_RESOURCE_CACHE` 复用同一份构建缓存。
+  - 场景图块改为直接抽取索引像素，`scene_bundle` 按块预编码后逐行拼接；空缓存冷编约 17.6 秒，无改动增量编译 `2.93` 秒，冷编/增量 `content_id` 均为 `3a642fc075ab0947a878880174a94fcbb546102a5cbf85c47f5a470edc496d0e`。
+  - `resource_tools` 从 111.7 秒降至 CTest `32.60` 秒；全量 CTest `84.56` 秒。新增 `resource_cache_tool_tests.py` 覆盖命中不重编、单场景变更仅重编该场景与 `content_id` 一致。
+  - `TARGET_ARCHITECTURE.md` 存档窗口已改为 `[10, 12]`，无关脚本 `tools/export_antigravity_conversations.py` 已删除。
 
 ---
 
