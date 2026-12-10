@@ -186,6 +186,29 @@
   - 保留 Unicode 三参数命令行路径并输出修复报告；打包器显式携带修复器并写入候选包清单，相关打包测试已更新。
   - 验证：目标构建、`save_repair`、`packaging_tool_tests`、增量格式检查通过；候选包玩家 `slot1.json` 实跑修复并独立加载通过；候选包 1094 个清单文件校验通过，隔离启动通过，GUI 子系统确认。
 
+### - [x] `FIX-19` 修正天水城会见姜维入场排与孔明转向
+- **背景与问题**：
+  - 姜维 cast 在 `(256,352)`，从队伍右侧/后侧绕到 `(7,8)`，不是和刘备、诸葛亮同一排入场。
+  - 姜维上前骂阵时孔明仍面向东，没有从“面向右”改为“面向前”。
+- **目标**：
+  - 姜维与刘备、诸葛亮同一排入场；镜头到典韦再下来；孔明与姜维面对面；姜维上前骂阵时孔明转为面向北。
+- **具体执行步骤**：
+  1. 姜维 cast 改到 `(224,352)`，与孔明/刘备同一排，直接向下进入 `(7,8)`。
+  2. `步骤011A` 的 move paths 改为孔明 `(6,8)` 向北，与姜维 `(7,7)` 一起执行。
+  3. 重建资源、同步候选包并跑 `event_domain`。
+- **禁止事项**：
+  - 不改对白文本、战斗与后续剧情分支。
+- **改动白名单**：`editable_assets/story/chapters/finale.json`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain" --output-on-failure`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - 姜维 cast 改到 `(224,352)`，与刘备、诸葛亮同一排入场；`步骤011A` 改为孔明 `(6,8)` 向北、姜维 `(7,7)` 向北，孔明在姜维上前骂阵时从向东转为向前。
+  - `resource_build.py validate`、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、候选包 `launch` 均通过；候选包 `content/` 已同步。
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）

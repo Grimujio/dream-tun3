@@ -1,6 +1,14 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-17` 补齐 CLN-05 漏掉的坐标迁移；`FIX-18` 也已完成（详见 TASKS）。
+- **状态**：`[DONE]` `FIX-19` 修正天水城会见姜维入场排与孔明转向；`FIX-17`/`FIX-18` 已完成。
+- **FIX-19**：
+  - **目标**：姜维与刘备、诸葛亮同一排入场；镜头到典韦再下来；孔明与姜维面对面；姜维上前骂阵时孔明从向东转为向北。
+  - **实际改动**：
+    1. 姜维 cast 从 `(256,352)` 改到 `(224,352)`，与孔明/刘备同一排入场。
+    2. `步骤011A` 的 move paths 改为孔明 `(6,8)` 向北，姜维 `(7,7)` 向北；孔明在姜维上前时从向东转为向前。
+    3. 重建资源并同步候选包 `content/`。
+  - **验收结果**：`resource_build.py validate`、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、候选包 `launch` 均通过；`check_format.py --base HEAD` 通过。
+  - **未执行范围**：未做逐帧目检；请用候选包实测天水城会见。
 - **FIX-17 补充**：
   - **目标**：`normalize_battle_art` 的 `absolute` family 表漏了 `horizontal_gusts`（风涛计）与 `rising_shower`（斗气狂岚）；CLN-05 迁移到真实视口时这两个 family 没有减 128。
   - **实际改动**：风涛计 `placements` y 整体 `-128`；斗气狂岚 `impacts` x/y 整体 `-128`；保留 144px 裁剪。
