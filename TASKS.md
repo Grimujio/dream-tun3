@@ -34,7 +34,7 @@
   - `complete_resource_tool_tests` 变体计数改为 4，并增加结构断言。
   - 验证：资源校验、资源编译、`resource_tools`、`event_domain`、候选包隔离启动均通过；编译产物无 `replace`。
 
-### - [ ] `FIX-13` 修正全库原版遭遇编队 X/Y 坐标颠倒与边界硬校验
+### - [x] `FIX-13` 修正全库原版遭遇编队 X/Y 坐标颠倒与边界硬校验
 - **背景与问题**：
   - 最初逆向 MD ROM 导出编队表时，原版记录顺序 `[enemy, Y, X]` 被反着读成了 `[enemy, X, Y]`，导致全库原版 76 组遭遇（`kind = 0..75`）中共有 181 处敌方编队底边超出底部 HUD 顶边（`y = 144`），例如双「将士」（`kind=46, ch=2`）被画在 `(0, 0)` 与 `(16, 64)`（底边 `192`，被底栏切 48px）、朝天洞四怪（`kind=31, ch=2`）底边 `168` 被切 24px、「鬼力士」底边 `200` 被切 56px。
   - 将原版 76 组遭遇（`kind = 0..75`）的 `x` 与 `y` 互换后，穿底栏数量直接从 `181` 降为 `0`，且最右边缘恰好 `<= 176`（严丝合缝贴合我方前排左界）；二开手工新增的 4 场讨董 BOSS 战（`kind = 76..79`：公孙瓒、华雄、吕布、董卓）本就是正确 `(x, y)`，无需互换。
@@ -55,6 +55,11 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_session_domain|battle_interaction|win32_presentation" --output-on-failure`
   - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-10）**：
+  - 将 `kind = 0..75` 全部 1051 名编队成员 `x / y` 互换；穿底栏（`y + height > 144`）从 181 处降为 0，`x + width > 176` 为 0，全库最大可见底边恰为 144；`kind = 76..79` 讨董 BOSS 坐标未动（含 `kind=76` 贴左 `-4` 原值）。
+  - `tools/combat_compiler.py::validate_encounters` 以 `battle_art.json` 尺寸为源增加硬校验：`y >= 0`、`y + height <= 144`、`x + width <= 176`，报错定位到 `kind/choice/member`。
+  - 新增 `tests/encounter_bounds_tool_tests.py`：全库 80 组遭遇边界扫描、命名锚点（`46/2`、`31/2`、`45/5` 与讨董 4 BOSS 原值）与校验器负例；`battle_traits_tool_tests` 两处夹具补 `battle_art.json` 以适配新校验。
+  - 验证：`resource_build.py validate` 通过；`tunshi_resources` 重建通过；定向 CTest 4/4 通过（`resource_tools` 37.85s）；候选包同步 `encounters.json`、`build-manifest.json`；`tunshi_windows_checks.exe launch` 通过；`check_format.py --base HEAD` 无 C++ 改动。
 
 ### - [ ] `FIX-14` 战斗站位槽对象化与脚底锚点解耦（剥离规则层像素坐标）
 - **依赖**：`FIX-13`（在全库站位已 100% 还原正确后执行，确保重构零视觉漂移）。
