@@ -80,6 +80,20 @@ def decode_tiles(data, count):
     return bytes(result)
 
 
+def tile_indices(image, count, columns):
+    """Copy an indexed tile sheet into one byte per pixel without a bit-packed round trip."""
+    width, height = columns * 8, ((count + columns - 1) // columns) * 8
+    pixels = image.tobytes()
+    rows = [pixels[y * width:(y + 1) * width] for y in range(height)]
+    result = bytearray(count * 64)
+    for tile in range(count):
+        x, y = tile % columns * 8, tile // columns * 8
+        for row in range(8):
+            offset = (tile * 8 + row) * 8
+            result[offset:offset + 8] = rows[y + row][x:x + 8]
+    return bytes(result)
+
+
 def pack_atlas(image, count, columns=16):
     """Compile one indexed tile sheet into the versioned TTAT container."""
     return atlas_from_indices(decode_tiles(pack_tiles(image, count, columns), count), count, columns)
@@ -235,6 +249,46 @@ class SceneAsset:
                           array('H', self.layout), self.passage, self.tile_count, self.tiles,
                           list(self.blocks))
 
+    def cache_bytes(self):
+        """Serialize the compiled structured record for the build-directory cache."""
+        header = struct.pack('<8i6I', self.width, self.height, self.camera[0], self.camera[1],
+                             self.entry[0], self.entry[1], self.facing, self.pose, self.tile_count,
+                             len(self.palette), len(self.layout), len(self.passage),
+                             len(self.blocks) // 16, len(self.tiles))
+        palette = struct.pack(f'<{len(self.palette)}I', *self.palette)
+        blocks = bytearray()
+        for tile, bank, flip_x, flip_y, foreground in self.blocks:
+            blocks.extend(struct.pack('<HBB', 0xFFFF if tile is None else tile, bank,
+                                      (1 if flip_x else 0) | (2 if flip_y else 0) |
+                                      (4 if foreground else 0)))
+        return header + palette + self.layout.tobytes() + bytes(self.passage) + bytes(blocks) + bytes(self.tiles)
+
+    @classmethod
+    def from_cache_bytes(cls, data):
+        header_size = struct.calcsize('<8i6I')
+        width, height, cam_x, cam_y, entry_x, entry_y, facing, pose, tile_count, palette_count, \
+            layout_count, passage_count, block_count, tiles_count = struct.unpack_from('<8i6I', data)
+        offset = header_size
+        palette = list(struct.unpack_from(f'<{palette_count}I', data, offset))
+        offset += palette_count * 4
+        layout = array('H')
+        layout.frombytes(data[offset:offset + layout_count * 2])
+        offset += layout_count * 2
+        passage = data[offset:offset + passage_count]
+        offset += passage_count
+        blocks = []
+        for _ in range(block_count * 16):
+            tile, bank, flags = struct.unpack_from('<HBB', data, offset)
+            offset += 4
+            blocks.append((None if tile == 0xFFFF else tile, bank, bool(flags & 1), bool(flags & 2),
+                           bool(flags & 4)))
+        tiles = data[offset:offset + tiles_count]
+        if (len(data) != offset + tiles_count or len(layout) != layout_count
+                or len(passage) != passage_count or len(tiles) != tiles_count):
+            raise ValueError('Corrupt scene cache record')
+        return cls(width, height, (cam_x, cam_y), (entry_x, entry_y), facing, pose, palette,
+                   layout, passage, tile_count, tiles, blocks)
+
 
 def compile_scene(source, data=None):
     if data is None:
@@ -275,8 +329,7 @@ def compile_scene(source, data=None):
     direction = scene_direction(data['entry'], 'scene entry')
     return SceneAsset(width, height, (data['camera_cells']['x'], data['camera_cells']['y']),
                       (data['entry']['x'], data['entry']['y']), direction, direction * 4, words,
-                      layout, passage, count, decode_tiles(pack_tiles(image, count, columns), count),
-                      blocks)
+                      layout, passage, count, tile_indices(image, count, columns), blocks)
 
 
 def scene_bundle(scene):
@@ -294,19 +347,23 @@ def scene_bundle(scene):
     if len(palette) != 64 or len(tiles) != scene.tile_count * 64:
         raise ValueError('Scene palette or tile bank has an invalid length')
     tile_count = scene.tile_count
-    cells = bytearray()
-    for cy in range(height * 4):
-        for cx in range(width * 4):
-            block = layout[(cy // 4) * width + cx // 4]
-            part = block * 16 + (cy % 4) * 4 + (cx % 4)
-            if block * 16 >= len(scene.blocks):
-                raise ValueError('Block reference out of range')
-            tile, bank, flip_x, flip_y, foreground = scene.blocks[part]
+    encoded_blocks = []
+    for index in range(len(scene.blocks) // 16):
+        record = bytearray()
+        for tile, bank, flip_x, flip_y, foreground in scene.blocks[index * 16:(index + 1) * 16]:
             encoded_tile = 0xFFFF if tile is None else tile
             if tile is not None and tile >= tile_count:
                 raise ValueError('Tile reference out of range')
             flags = (1 if flip_x else 0) | (2 if flip_y else 0) | (4 if foreground else 0)
-            cells.extend(struct.pack('<HBB', encoded_tile, bank, flags))
+            record.extend(struct.pack('<HBB', encoded_tile, bank, flags))
+        encoded_blocks.append([record[row * 16:(row + 1) * 16] for row in range(4)])
+    if any(block >= len(encoded_blocks) for block in layout):
+        raise ValueError('Block reference out of range')
+    cells = bytearray()
+    for tile_y in range(height * 4):
+        block_y, row = divmod(tile_y, 4)
+        for block_x in range(width):
+            cells.extend(encoded_blocks[layout[block_y * width + block_x]][row])
     colors = b''.join(struct.pack('<I', word) for word in palette)
     header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 2, 36, width, height,
                          scene.camera[0], scene.camera[1],
@@ -324,28 +381,45 @@ def finalize_scene_assets(files):
         del files[prefix + 'scene']
 
 
-def compiled_files(source):
+def compile_actor(path):
+    image = open_indices(path, (128, 128))
+    pixels = image.tobytes()
+    rows = [pixels[y * 128:(y + 1) * 128] for y in range(128)]
+    data = bytearray()
+    for frame in range(16):
+        fx, fy = frame % 4 * 32, frame // 4 * 32
+        for tile in range(16):
+            tx, ty = fx + tile // 4 * 8, fy + tile % 4 * 8
+            for y in range(8):
+                data.extend(rows[ty + y][tx:tx + 8])
+    return atlas_from_indices(data, 256, 16)
+
+
+def compiled_file_units(source):
+    """Yield independently cacheable scene, overworld and actor compilation units."""
     scenes_dir = source / 'scenes'
     overworld = _load_overworld_locations(scenes_dir)
     overworld_base = overworld[1] if overworld else None
     for scene in sorted(scenes_dir.iterdir()):
         if not scene.is_dir() or scene.name == overworld_base:
             continue
-        yield f'scenes/{scene.name}/scene', compile_scene(scene)
+        yield (f'scene/{scene.name}', (f'scenes/{scene.name}',),
+               lambda scene=scene: ((f'scenes/{scene.name}/scene', compile_scene(scene)),))
     if overworld:
         map_id, _, base_dir, locations, triggers, table_path = overworld
-        base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
-        compiled_base = compile_scene(base_dir, base_data)
-        for loc in locations:
-            scene_name = f'{map_id:04X}_{loc["visual"]:04X}'
-            yield f'scenes/{scene_name}/scene', compiled_base.derived(loc['entry'], loc['camera_cells'])
+        def read_overworld():
+            base_data = _apply_location_tiles(read_json(base_dir / 'scene.json'), locations, triggers, table_path)
+            compiled_base = compile_scene(base_dir, base_data)
+            return [(f'scenes/{map_id:04X}_{loc["visual"]:04X}/scene',
+                     compiled_base.derived(loc['entry'], loc['camera_cells'])) for loc in locations]
+        yield (f'overworld/{map_id:04X}',
+               (f'scenes/{base_dir.name}', 'scenes/overworld_locations.json', 'scenes/maps.json'),
+               read_overworld)
     for path in sorted((source / 'actors').glob('*.png')):
-        image = open_indices(path, (128, 128))
-        pixels, data = image.load(), bytearray()
-        for frame in range(16):
-            for tile in range(16):
-                for y in range(8):
-                    for x in range(8):
-                        sx, sy = frame % 4 * 32 + tile // 4 * 8 + x, frame // 4 * 32 + tile % 4 * 8 + y
-                        data.append(pixels[sx, sy])
-        yield f'source/world/sheets/{path.stem}.atlas', atlas_from_indices(data, 256, 16)
+        yield (f'actor/{path.stem}', (f'actors/{path.name}',),
+               lambda path=path: ((f'source/world/sheets/{path.stem}.atlas', compile_actor(path)),))
+
+
+def compiled_files(source):
+    for _, _, read in compiled_file_units(source):
+        yield from read()

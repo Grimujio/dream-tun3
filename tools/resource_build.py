@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
                                protect_project_inputs)
-from editable_assets import WORLD_PASSAGE_CELLS, compiled_files
+from editable_assets import WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files
 from map_catalog import load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
@@ -30,6 +30,11 @@ def encode_json(document):
 def source_data(source, cache=None):
     from character_runtime import compile_npc_layouts
     from npc_art import compile_npc_art
+
+    def scene_units():
+        for unit, roots, read in compiled_file_units(source):
+            yield unit, roots, lambda read=read: [
+                (name if name.startswith('source/') else 'assets/' + name, value) for name, value in read()]
 
     def audio_pcm():
         streams, pcm = compile_pcm(source/'pcm')
@@ -52,7 +57,12 @@ def source_data(source, cache=None):
     for category, roots, read in groups:
         # Structured scene records intentionally stay in memory; the byte cache
         # serializes only binary resources and JSON documents.
-        resources = cache.convert(category, roots, read) if cache and category != 'scenes-and-actors' else read()
+        if cache and category == 'scenes-and-actors':
+            resources = cache.convert_units(category, scene_units())
+        elif cache:
+            resources = cache.convert(category, roots, read)
+        else:
+            resources = read()
         for name, value in resources:
             if name in files or name in documents:
                 raise ValueError(f'Duplicate compiled output: {name}')
@@ -158,6 +168,10 @@ def compile_story_project(source, files, documents, chapter=None):
 
 
 def build(source, cache=None):
+    if cache is not None:
+        cached = cache.load_build()
+        if cached is not None:
+            return cached
     files,documents=source_data(source, cache)
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
@@ -186,6 +200,8 @@ def build(source, cache=None):
     files.update(license_files())
     publish_runtime(files)
     validate_static_content(files)
+    if cache is not None:
+        cache.save_build(files)
     return files
 
 
@@ -202,8 +218,6 @@ def check_content(source, chapter=None):
     validate_psg(documents['psg.json'], len(samples))
     files = {}
     compile_declarations(source, files, documents)
-    for name, data in compiled_files(source):
-        files[name if name.startswith('source/') else 'assets/' + name] = data
     register_trait_glyphs(documents, source)
     validate_combat(documents)
     from battle_art import validate_battle_art
@@ -227,6 +241,8 @@ def check_content(source, chapter=None):
         validate_and_resolve_trait_effects(
             {str(binding['id']): binding['performance'] for binding in definition['traits'] if 'performance' in binding},
             {binding['id'] for binding in definition['traits']}, valid_ids, name_to_id, source, f"{package['key']}/traits")
+    for name, data in compiled_files(source):
+        files[name if name.startswith('source/') else 'assets/' + name] = data
     count, path = compile_story_project(source, files, documents, chapter)
     finalize_scene_assets(files)
     if chapter is None:
@@ -615,6 +631,15 @@ def input_fingerprints(source):
     return {path.relative_to(source).as_posix(): digest(path.read_bytes()) for path in tree_files(source)}
 
 
+def build_cache(source, directory, inputs=None):
+    """Create a content-addressed cache bound to this source tree and toolchain."""
+    from PIL import __version__ as pillow_version
+    inputs = inputs if inputs is not None else input_fingerprints(source)
+    toolchain = {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in compiler_inputs()}
+    toolchain.update(python=list(sys.version_info), pillow=pillow_version)
+    return ResourceCache(directory, inputs, fingerprint(toolchain), fingerprint)
+
+
 def tree_files(root):
     for path in sorted(root.rglob('*')):
         if linked(path):
@@ -788,15 +813,12 @@ def main():
             inputs = input_fingerprints(source)
             cache = None
             if args.cache is not None:
-                from PIL import __version__ as pillow_version
                 directory = output_directory(real_directory_target(args.cache, 'Build cache'), source,
                                              allow_existing=True)
                 output = args.output.resolve()
                 if directory.is_relative_to(output) or output.is_relative_to(directory):
                     raise ValueError('Resource cache and output overlap')
-                toolchain = {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in compiler_inputs()}
-                toolchain.update(python=list(sys.version_info), pillow=pillow_version)
-                cache = ResourceCache(directory, inputs, fingerprint(toolchain), fingerprint)
+                cache = build_cache(source, directory, inputs)
             files = build(source, cache)
             publish_build(files, args.output, source, inputs)
         except (OSError, KeyError, TypeError, ValueError) as error:
