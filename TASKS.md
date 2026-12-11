@@ -231,7 +231,7 @@
   - 对照 CLN-05 原绝对坐标族与 FIX-17 补充字段扫描全部 `skill_effects` / `item_effects`：其余绝对坐标均已迁移，`item_effects` 当前均为相对偏移，没有发现第二个遗漏。
   - 新增 `tests/battle_art_viewport_tool_tests.py`，固定天崩计 8 个纵坐标，并回归扫描全部已知绝对坐标字段与道具特效族。
   - 验证：`resource_build.py validate`（1084 项）、`tunshi_resources`、定向 CTest 3/3（`resource_tools` 41.31 秒）、候选包隔离 `launch`、增量格式检查均通过；候选包 `battle_art.json` 与 `build-manifest.json` 已同步。
-  - 未执行范围：未做天崩计逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查。
+  - 未执行范围：未做天崩计逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成白名单外的候选包根 `package-manifest.json`。
 
 ### - [ ] `FIX-21` 修复 5 个高费召唤技（龙王/冥鬼/真红炎神/翔炎凤/剑奴）施法卡死
 - **背景与问题**：
