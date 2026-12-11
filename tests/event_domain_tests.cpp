@@ -560,6 +560,12 @@ struct EventFixture {
         action(world,
                { { "op", "assemble_formation" }, { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } }, { "retain", {} } });
         check(world.party().snapshot().formation == beforeStoryFormation, "NG+ story formation removed a party member");
+        auto trimmed = world.party().snapshot();
+        std::replace(trimmed.formation.begin(), trimmed.formation.end(), CharacterId(2), CharacterId(0));
+        world.commitParty(std::move(trimmed));
+        const auto frozen = world.party().snapshot().formation;
+        action(world, { { "op", "recruit_character" }, { "value", 2 } });
+        check(world.party().snapshot().formation == frozen, "NG+ story recruitment added a party member");
         for(const auto& entry : carriedRecords) {
             const auto id = entry.first;
             const auto& record = world.party().character(id);

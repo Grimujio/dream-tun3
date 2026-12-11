@@ -188,7 +188,10 @@ void WorldSession::restoreRetainedParty(){
     instances=std::move(candidate);
 }
 void WorldSession::recruitForEvent(CharacterId id,bool inheritLeader){
-    restoreNativeCast();auto party=roster;
+    restoreNativeCast();
+    // NG+: the party is frozen. Story recruitment must not add members.
+    if(playthroughValue >= 2) return;
+    auto party = roster;
     if(party.recruit(id)==RecruitmentResult::PartyFull)throw std::runtime_error("Recruitment exceeds formal party capacity");
     publishPartyRoster(std::move(party),inheritLeader?leader().position:ScenePosition{},true);
 }

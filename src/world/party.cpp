@@ -70,26 +70,12 @@ InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
 }
 void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained) {
+    // NG+: the party is frozen. Story formations neither remove nor add members.
+    if(playthroughValue >= 2) return;
     if(members.size() != roster.formationCapacity())
         throw std::runtime_error("Invalid assembled formation: members=" + std::to_string(members.size()) +
                                  ", expected=" + std::to_string(roster.formationCapacity()));
     PartyFormation order(roster.formationCapacity(), 0);
-    if(playthroughValue >= 2) {
-        // NG+: story formations never remove party members. Keep every current
-        // member and only seat members the story newly requests.
-        order = roster.snapshot().formation;
-        for(const auto id : members) {
-            if(!id) continue;
-            if(id > 255) throw std::runtime_error("Invalid assembled formation member");
-            if(std::find(order.begin(), order.end(), id) != order.end()) continue;
-            const auto empty = std::find(order.begin(), order.end(), 0);
-            if(empty != order.end()) *empty = id;
-        }
-        auto candidate = roster;
-        candidate.assemble(order, {});
-        publishPartyRoster(std::move(candidate));
-        return;
-    }
     std::vector<CharacterId> retainedMembers;
     for(size_t seat=0;seat<order.size();++seat){
         const auto id = members.at(seat);
@@ -131,6 +117,8 @@ void WorldSession::togglePartyRank(size_t seat){
     publishPartyRoster(std::move(candidate));
 }
 void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
+    // NG+: the party is frozen. Story formations neither remove nor add members.
+    if(playthroughValue >= 2) return;
     if(storyStage.nativeCastBase || preparedScene || storyStage.pendingMotion || motion.busy() ||
        storyStage.scriptedWalk || camera.busy() || reaction.active() || battling())
         throw std::runtime_error("Cannot change formal formation during a scene operation");
@@ -138,22 +126,9 @@ void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
         throw std::runtime_error("Invalid event formation: members=" + std::to_string(members.size()) +
                                  ", expected=" + std::to_string(roster.formationCapacity()) + ".");
     PartyFormation formation(roster.formationCapacity(), 0);
-    if(playthroughValue >= 2) {
-        // NG+: story formations never remove party members. Keep every current
-        // member and only seat members the story newly requests.
-        formation = roster.snapshot().formation;
-        for(const auto id : members) {
-            if(!id) continue;
-            if(id > 255) throw std::runtime_error("Invalid event formation member");
-            if(std::find(formation.begin(), formation.end(), id) != formation.end()) continue;
-            const auto empty = std::find(formation.begin(), formation.end(), 0);
-            if(empty != formation.end()) *empty = id;
-        }
-    } else {
-        for(size_t seat = 0; seat < formation.size(); ++seat) {
-            if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
-            formation[seat] = members.at(seat);
-        }
+    for(size_t seat = 0; seat < formation.size(); ++seat) {
+        if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
+        formation[seat] = members.at(seat);
     }
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");
     auto candidate=roster;candidate.setFormation(formation);
