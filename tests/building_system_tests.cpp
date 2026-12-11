@@ -40,15 +40,16 @@ int main(int argc, char** argv) {
           "unmigrated decoration must stay outside building ownership");
 
     {
-        // The inner-mansion spike overlay is scenery, while map progress owns
-        // passability: open cells hide the spikes and closed cells show them.
+        // The inner-mansion spike overlay is the retracted frame (71), drawn
+        // only while the cell is open. Closed cells hide it and reveal the
+        // protruding spikes baked into the scene tilemap.
         tt::BuildingSystem spikes(catalog);
         const auto visible = [&](const std::string& id) {
             const auto* instance = catalog->instance(id);
             const auto* part = catalog->part(id, "object_71");
             check(instance && part && !instance->visuals.empty() && part->frame == 71 &&
-                      part->visibleWhen == tt::BuildingPartState::Closed,
-                  "spike overlay must be configured to render only while closed: " + id);
+                      part->visibleWhen == tt::BuildingPartState::Open,
+                  "spike overlay must be configured to render only while open: " + id);
             const auto commands =
                 spikes.sceneryCommands(instance->map, instance->visuals.front(), uint16_t(instance->originX * 32),
                                        uint16_t(instance->originY * 32));
@@ -57,11 +58,11 @@ int main(int argc, char** argv) {
         };
         const std::string first = "表现物件·左慈洞府-内府·12_9", second = "表现物件·左慈洞府-内府·15_12",
                           third = "表现物件·左慈洞府-内府·24_9", fourth = "表现物件·左慈洞府-内府·27_12";
-        check(!visible(first) && visible(second) && !visible(third) && visible(fourth),
+        check(visible(first) && !visible(second) && visible(third) && !visible(fourth),
               "initial spike visibility must follow the open/closed passage state");
         for(const auto& id : { first, second, third, fourth })
             spikes.applyCommand({ id, "object_71", tt::BuildingAction::Toggle });
-        check(visible(first) && !visible(second) && visible(third) && !visible(fourth),
+        check(!visible(first) && visible(second) && !visible(third) && visible(fourth),
               "toggled spike visibility must invert with the passage state");
     }
 

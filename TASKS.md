@@ -308,6 +308,24 @@
   - `win32_presentation` 新增 5000 级、9 位 HP/MP、6 位属性、10 位金币/价格的菜单根页/状态页与商店回归：静态标签区与低数值渲染逐像素一致、数值区确实变化；临时改回基址 `0` 可复现失败。
   - 验证：构建通过；`win32_presentation` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
 
+### - [x] `FIX-25` 修正耸天塔地刺显隐方向与关闭态通行性
+- **背景与问题**：
+  - `frame 71` 是地刺**回落**图（深色圆点），格子 `open` 时才应显示；`FIX-22` 把 `visible_when` 改成 `closed`，导致阻挡格显示回落洞、可通行格露出场景里突起的刺。
+  - 关闭态通行性用了 `conditional`，按住取消键可穿过条件格，人物能站在可见刺上。
+- **目标**：
+  - 4 个刺的 `visible_when` 改回 `open`；关闭态 passage 改为 `blocked`。
+- **改动白名单**：`editable_assets/buildings/visuals.json`、`editable_assets/story/map_progress.json`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|building_system" --output-on-failure`
+  - 同步候选包并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - `visuals.json`：4 个 `object_71` 的 `visible_when` 从 `closed` 改回 `open`；`frame 71`（回落洞）只在格子 `open` 时显示，`closed` 时隐藏并露出场景突起刺。
+  - `map_progress.json`：内府 4 个刺格的关闭态从 `conditional` 改为 `blocked`，按住取消键不再能穿过。
+  - 测试同步：`building_visual_state_tool_tests.py` 与 `building_system_tests.cpp` 改为断言 `visible_when=open` 与 blocked 关闭态。
+  - 验证：资源构建通过；`resource_tools`、`building_system` 通过；候选包已同步（`content_id=0cb85716…`），隔离启动 `passed: true`。
+
 ### - [x] `FIX-24` 修复压缩数字白块、长数字排版与装备 HP 展示
 - **背景与问题**：
   - `Plane::packedNumber` 用数字 `0` 瓦片的 `(0,0)` 像素当背景色，而该像素在下半格是白色描边（值 13），导致金币、经验值、属性与商店价格的长数字左侧出现白色方块。
