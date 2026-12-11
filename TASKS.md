@@ -233,7 +233,7 @@
   - 验证：`resource_build.py validate`（1084 项）、`tunshi_resources`、定向 CTest 3/3（`resource_tools` 41.31 秒）、候选包隔离 `launch`、增量格式检查均通过；候选包 `battle_art.json` 与 `build-manifest.json` 已同步。
   - 未执行范围：未做天崩计逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成白名单外的候选包根 `package-manifest.json`。
 
-### - [ ] `FIX-21` 修复 5 个高费召唤技（龙王/冥鬼/真红炎神/翔炎凤/剑奴）施法卡死
+### - [x] `FIX-21` 修复 5 个高费召唤技（龙王/冥鬼/真红炎神/翔炎凤/剑奴）施法卡死
 - **背景与问题**：
   - `REF-05`（`6c953838`）将原 `effect.value("restore_delay", 3)` / `effect.value("restore_cycles", 3)` 改为结构体字段 `BattleEffectDef::restoreDelay` / `restoreCycles`（默认 `0`），但 `src/render/battle_effect_instance.cpp:266`（`SceneRebuild`）与 `src/render/battle_effect_portraits.cpp:250`（`SceneFinish`）未判断 `hasRestoreDelay` / `hasRestoreCycles`，直接将 `0` 传入 `PaletteFade::begin`。
   - `include/tt/render/palette.hpp:41,45` 中 `uint8_t(0 - 1) == 255`，导致 `0` 变成等待 256 帧 / 256 轮；`65` 龙王、`67` 真红炎神卡死 `65536` 帧（约 18 分钟），`66` 冥鬼、`69` 翔炎凤、`74` 剑奴卡死数百至上千帧。
@@ -249,6 +249,14 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|win32_presentation" --output-on-failure`
   - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - `SceneRebuild` 恢复 `restore_delay` / `restore_cycles` 缺省 `3`；`SceneFinish` 恢复 `restore_cycles` 缺省 `3`；`CenteredSigils` 同样不再把缺省字段直接传为 `0`。
+  - `PaletteFade::begin` 现在对零间隔或零轮次立即抛出明确异常，非法调用不再进入 `uint8_t` 下溢的 256×256 帧等待。
+  - 核查全部 25 个 `PaletteFade::begin` 调用点：其余均为非零常量或已有缺省分支；`PaletteAlternation` / `PaletteBurst` 的现有调用参数也均非零。
+  - `battle_interaction_tests` 新增零参数防护与 5 个召唤技正式命令回归；修复后总帧数为 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，统一硬上限为 800 帧。
+  - 验证：完整 `windows-mingw` 构建通过；定向 CTest `battle_interaction|win32_presentation` 2/2 通过；候选包隔离 `launch` 通过；相对任务起点的 clang-format 检查通过。
+  - 候选包 `tunshi_game.exe` 已同步，SHA-256 为 `2c6fc06673174a0585aca0d447619b32059409ed85016257f51bbc26789c717a`。
+  - 未执行范围：未做 5 个召唤技逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 
 ### - [ ] `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反
 - **背景与问题**：
