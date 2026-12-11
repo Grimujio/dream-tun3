@@ -4,6 +4,7 @@
 #include "tt/world/building_system.hpp"
 #include "tt/world/session.hpp"
 #include "story_test_fixture.hpp"
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -37,6 +38,32 @@ int main(int argc, char** argv) {
           "presentation scenery must claim its replaced scene object");
     check(!catalog->replacesSceneObject("map-1797-object-152-160-frame-58"),
           "unmigrated decoration must stay outside building ownership");
+
+    {
+        // The inner-mansion spike overlay is scenery, while map progress owns
+        // passability: open cells hide the spikes and closed cells show them.
+        tt::BuildingSystem spikes(catalog);
+        const auto visible = [&](const std::string& id) {
+            const auto* instance = catalog->instance(id);
+            const auto* part = catalog->part(id, "object_71");
+            check(instance && part && !instance->visuals.empty() && part->frame == 71 &&
+                      part->visibleWhen == tt::BuildingPartState::Closed,
+                  "spike overlay must be configured to render only while closed: " + id);
+            const auto commands =
+                spikes.sceneryCommands(instance->map, instance->visuals.front(), uint16_t(instance->originX * 32),
+                                       uint16_t(instance->originY * 32));
+            return std::any_of(commands.begin(), commands.end(),
+                               [](const auto& row) { return row[0] == 0 && row[1] == 0 && row[2] == 71; });
+        };
+        const std::string first = "表现物件·左慈洞府-内府·12_9", second = "表现物件·左慈洞府-内府·15_12",
+                          third = "表现物件·左慈洞府-内府·24_9", fourth = "表现物件·左慈洞府-内府·27_12";
+        check(!visible(first) && visible(second) && !visible(third) && visible(fourth),
+              "initial spike visibility must follow the open/closed passage state");
+        for(const auto& id : { first, second, third, fourth })
+            spikes.applyCommand({ id, "object_71", tt::BuildingAction::Toggle });
+        check(visible(first) && !visible(second) && visible(third) && !visible(fourth),
+              "toggled spike visibility must invert with the passage state");
+    }
 
     // 1. Catalog lookup: instances, numeric IDs, anchors, overlays.
     const auto* hulao = catalog->instance("gate.hulao");

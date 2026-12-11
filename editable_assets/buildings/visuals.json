@@ -782,7 +782,7 @@
             0,
             0
           ],
-          "visible_when": "open",
+          "visible_when": "closed",
           "presentation_only": true,
           "replaces_object": "map-5633-object-384-288-frame-71"
         }
@@ -797,7 +797,7 @@
             0,
             0
           ],
-          "visible_when": "open",
+          "visible_when": "closed",
           "presentation_only": true,
           "replaces_object": "map-5633-object-480-384-frame-71"
         }
@@ -827,7 +827,7 @@
             0,
             0
           ],
-          "visible_when": "open",
+          "visible_when": "closed",
           "presentation_only": true,
           "replaces_object": "map-5633-object-768-288-frame-71"
         }
@@ -842,7 +842,7 @@
             0,
             0
           ],
-          "visible_when": "open",
+          "visible_when": "closed",
           "presentation_only": true,
           "replaces_object": "map-5633-object-864-384-frame-71"
         }
