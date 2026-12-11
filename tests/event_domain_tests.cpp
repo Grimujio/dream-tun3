@@ -557,9 +557,17 @@ struct EventFixture {
         check(world.party().snapshot().formation == expected, "Next playthrough did not inherit every general");
         check(seated.size() == catalog.entries().size(), "Next playthrough left a general out of the party");
         const auto beforeStoryFormation = world.party().snapshot().formation;
+        action(world, { { "op", "remember_formation" } });
         action(world,
                { { "op", "assemble_formation" }, { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } }, { "retain", {} } });
         check(world.party().snapshot().formation == beforeStoryFormation, "NG+ story formation removed a party member");
+        check(world.activePartyMembers() == std::vector<CharacterId>{ 1 },
+              "NG+ story formation did not drive the active party");
+        action(world, { { "op", "restore_formation" } });
+        std::vector<CharacterId> restoredActive;
+        for(size_t slot = 0; slot < PartyRoster::activeCapacity && slot < beforeStoryFormation.size(); ++slot)
+            if(beforeStoryFormation[slot]) restoredActive.push_back(beforeStoryFormation[slot]);
+        check(world.activePartyMembers() == restoredActive, "NG+ restore did not return the story formation");
         auto trimmed = world.party().snapshot();
         std::replace(trimmed.formation.begin(), trimmed.formation.end(), CharacterId(2), CharacterId(0));
         world.commitParty(std::move(trimmed));

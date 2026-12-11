@@ -12,12 +12,15 @@ WorldSession::WorldSession(const Content& c)
       rules(c.combatCatalog()), roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()),
       combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), narration(c), credits(c),
       view(c), interactions(*this, *this, *this, *this), battleInput(combat), interfaceView(c), campaign(story) {
+    storyFormation.assign(roster.formationCapacity(), 0);
     frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
     choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
     reactionImages.emplace(*c.characterResources(), "assets/reactions/sprites.json");
     treasureImages.emplace(*c.characterResources(), "assets/treasure/sprites.json");
     rememberedFormation.assign(roster.formationCapacity(), 0);
+    storyFormation.assign(roster.formationCapacity(), 0);
+    storyFormationActive = false;
 }
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId, unsigned item, unsigned quantity) {
     const auto& shelf = economy.shopShelf(shelfId);
@@ -219,6 +222,9 @@ void WorldSession::beginBattle(BattleSelection selection, BattlePartySource sour
     if(source == BattlePartySource::Backup) {
         auto& seats = request.seats.emplace();
         std::copy_n(rememberedFormation.begin(), seats.size(), seats.begin());
+    } else if(storyFormationActive) {
+        auto& seats = request.seats.emplace();
+        std::copy_n(storyFormation.begin(), seats.size(), seats.begin());
     }
     combat.begin(request, roster, seed, &inventory);
     effects.setPaletteEnabled(false);
@@ -226,6 +232,18 @@ void WorldSession::beginBattle(BattleSelection selection, BattlePartySource sour
     flow = Flow::Battle;
     storyRuntime.ready = false;
     requestAudio(combat.runtime().state.music);
+}
+PartySnapshot WorldSession::currentPartySnapshot() const {
+    auto snapshot = roster.snapshot();
+    if(storyFormationActive) snapshot.formation = storyFormation;
+    return snapshot;
+}
+std::vector<CharacterId> WorldSession::activePartyMembers() const {
+    std::vector<CharacterId> result;
+    const auto& formation = currentPartySnapshot().formation;
+    for(size_t slot = 0; slot < PartyRoster::activeCapacity && slot < formation.size(); ++slot)
+        if(formation[slot]) result.push_back(formation[slot]);
+    return result;
 }
 void WorldSession::settleBattle(BattleExit exit) {
     const auto reward = combat.settle(roster, &lootProgress, exit);

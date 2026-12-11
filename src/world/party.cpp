@@ -70,8 +70,6 @@ InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
 }
 void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained) {
-    // NG+: the party is frozen. Story formations neither remove nor add members.
-    if(playthroughValue >= 2) return;
     if(members.size() != roster.formationCapacity())
         throw std::runtime_error("Invalid assembled formation: members=" + std::to_string(members.size()) +
                                  ", expected=" + std::to_string(roster.formationCapacity()));
@@ -87,14 +85,29 @@ void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, 
         if(member > 255) throw std::runtime_error("Invalid retained formation member");
         retainedMembers.push_back(member);
     }
+    if(playthroughValue >= 2) {
+        // NG+: the player's roster stays frozen. Story scenes and battles use
+        // this transient formation instead.
+        storyFormation = order;
+        storyFormationActive = true;
+        synchronizeFormation(currentPartySnapshot(), instances);
+        return;
+    }
     auto candidate=roster;candidate.assemble(order,retainedMembers);
     publishPartyRoster(std::move(candidate));
 }
 void WorldSession::rememberFormation(){
-    const auto members=roster.snapshot().formation;if(!members[0])throw std::runtime_error("Cannot remember a formation without a leader");
+    const auto members = playthroughValue >= 2 && storyFormationActive ? storyFormation : roster.snapshot().formation;
+    if(!members[0]) throw std::runtime_error("Cannot remember a formation without a leader");
     rememberedFormation=members;
 }
 void WorldSession::restoreFormation() {
+    if(playthroughValue >= 2) {
+        storyFormation = rememberedFormation;
+        storyFormationActive = true;
+        synchronizeFormation(currentPartySnapshot(), instances);
+        return;
+    }
     setEventFormation(std::vector<unsigned>(rememberedFormation.begin(), rememberedFormation.end()));
 }
 void WorldSession::commitParty(PartySnapshot candidate){
@@ -117,8 +130,6 @@ void WorldSession::togglePartyRank(size_t seat){
     publishPartyRoster(std::move(candidate));
 }
 void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
-    // NG+: the party is frozen. Story formations neither remove nor add members.
-    if(playthroughValue >= 2) return;
     if(storyStage.nativeCastBase || preparedScene || storyStage.pendingMotion || motion.busy() ||
        storyStage.scriptedWalk || camera.busy() || reaction.active() || battling())
         throw std::runtime_error("Cannot change formal formation during a scene operation");
@@ -131,6 +142,14 @@ void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
         formation[seat] = members.at(seat);
     }
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");
+    if(playthroughValue >= 2) {
+        // NG+: the player's roster stays frozen. Story scenes and battles use
+        // this transient formation instead.
+        storyFormation = formation;
+        storyFormationActive = true;
+        synchronizeFormation(currentPartySnapshot(), instances);
+        return;
+    }
     auto candidate=roster;candidate.setFormation(formation);
     publishPartyRoster(std::move(candidate));
 }

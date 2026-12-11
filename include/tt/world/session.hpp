@@ -69,6 +69,9 @@ public:
     bool freeToMove() const;
     const PartyRoster& party() const { return roster; }
     const SceneActors& sceneActors() const { return instances; }
+    // Active party used by battles and field items: the story formation while
+    // a story scene owns the party (NG+), otherwise the player's roster.
+    std::vector<CharacterId> activePartyMembers() const;
     Json npcLayoutSnapshot(unsigned map, const Campaign& progress) const;
     const Scene& map() const { return scene; }
     const Campaign& storyProgress() const { return campaign; }
@@ -191,6 +194,11 @@ private:
     std::optional<std::string> battleVictoryNext, battleDefeatNext;
     Scene scene;
     PartyFormation rememberedFormation;
+    // NG+ keeps the player's roster frozen. Story formation changes write this
+    // transient formation instead, and battles/scenes read it while active.
+    PartyFormation storyFormation;
+    bool storyFormationActive = false;
+    PartySnapshot currentPartySnapshot() const;
     struct PreparedScene {
         unsigned map, visual;
         Scene scene;

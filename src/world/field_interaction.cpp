@@ -78,7 +78,7 @@ bool WorldSession::useBagItem(unsigned slot,size_t seat){
     auto party=roster.snapshot();
     std::vector<Character*> recipients;
     if(effect->allTargets){
-        for(const auto id:roster.activeMembers())recipients.push_back(&party.records.at(id));
+        for(const auto id : activePartyMembers()) recipients.push_back(&party.records.at(id));
     }else if(const auto* member=formalCharacter(seat)){
         recipients.push_back(&party.records.at(member->id));
     }

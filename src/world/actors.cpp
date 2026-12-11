@@ -148,7 +148,7 @@ void WorldSession::regroupSceneParty(){
     const auto stagedLeader=instances.forRole(SceneActorSource::Story,leaderRole);
     auto candidate=instances;
     removeStoryCast(candidate);
-    synchronizeFormation(roster.snapshot(),candidate);
+    synchronizeFormation(currentPartySnapshot(), candidate);
     if(stagedLeader){
         auto endpoint=instances.actor(*stagedLeader).position;
         endpoint.conversation.clear();
