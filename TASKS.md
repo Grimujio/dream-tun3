@@ -330,16 +330,37 @@
 - **背景与问题**：
   - 剧情通过 `assemble_formation`（配合 `remember_formation`/`restore_formation`）临时改编队，不在 `members` 里的成员会离开编队；二周目继承全员后，剧情仍按一周目逻辑散队。
 - **目标**：
-  - 二周目及以后（`playthroughValue >= 2`），剧情改编队时只增不减：保留当前所有成员，只把剧情新请求且不在队的成员补进空位。
+  - 二周目及以后（`playthroughValue >= 2`），剧情 `assemble_formation`/`restore_formation`/`recruit_character` 不改玩家队伍（不散队、不入队）。
 - **改动白名单**：`src/world/party.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target event_domain_tests`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain" --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 - **完成摘要（2026-12-11）**：
-  - `assembleEventFormation` 与 `setEventFormation` 在 `playthroughValue >= 2` 时合并当前编队与剧情请求：保留全部现有成员，只把新请求且不在队的成员补进空位。
-  - `event_domain_tests` 在二周目稳定野外后执行 `assemble_formation`（仅 1 人）并断言编队不变；反向验证（关闭合并）会报 `NG+ story formation removed a party member`。
-  - 验证：`event_domain` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
+  - 二周目起剧情队伍操作 no-op，玩家队伍冻结；`event_domain_tests` 覆盖不散队/不入队。
+  - 后续 `NG-02` 以两变量重构取代该 no-op。
+
+### - [x] `NG-02` 二周目队伍两变量重构与必败战修正
+- **背景与问题**：
+  - `NG-01` 的单变量 no-op 能冻结队伍，但剧情战斗只能用全员，无法保留讨董三人战等指定阵容。
+  - 张角（单人）与姜维+典韦（组合）两场必败战缺少显式双向结局；敌人数值被原版 16 位上限卡住，玩家升级后可能打赢。
+  - 剧情里所有 `retain: ['姜维']` 在姜维入队前都是空操作；意识世界战斗错误包含被俘的刘备。
+- **目标**：
+  - 二周目起 `roster.formation` 冻结；剧情演出/战斗改用独立 `storyFormation`，一周目行为不变。
+  - 两场必败战胜利/失败都继续剧情；Boss 数值提升；放开敌人数值 16 位遗留上限。
+  - 清理姜维 retain；意识世界战斗改为 7 名救援队员（不含刘备）。
+- **改动白名单**：`include/tt/world/session.hpp`、`src/world/session.cpp`、`src/world/party.cpp`、`src/world/actors.cpp`、`src/world/field_interaction.cpp`、`tools/combat_compiler.py`、`tools/balance_csv.py`、`editable_assets/enemies/enemies.json`、`editable_assets/story/chapters/*.json`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain|resource_tools|battle_session_domain|battle_interaction|party_|scene_motion|content_runtime_contract" --output-on-failure`
+  - 同步候选包并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - `WorldSession` 新增 `storyFormation`/`storyFormationActive`：二周目起 `assembleEventFormation`/`setEventFormation`/`restoreFormation` 只写剧情编队并同步场景演员；`beginBattle` 与 `activePartyMembers()` 读取剧情编队；`roster.formation` 保持冻结。一周目路径不变。
+  - 张角（kind 3）与姜维+典韦（kind 67）战斗补 `victory`/`defeat` 双向结局（都指向下一步），玩家打赢也继续剧情。
+  - 5 个必败 Boss（28/29/30/129/130）HP 提升到 2,000,000,000、攻击/防御/智力 200,000、速度 2,000；`combat_compiler.py` 与 `balance_csv.py` 的敌人数值上限从 65535 放开到 0xFFFFFFFF；设计夹具哈希同步。
+  - 清理 7 处 `retain: ['姜维']`；意识世界战斗前补 7 人救援编队（不含刘备）并改为 `party_source: party`。
+  - 验证：`resource_tools`、`event_domain`、`party_*`、`scene_motion`、`battle_session_domain`、`battle_interaction`、`content_runtime_contract` 通过；候选包 `content_id=9f65515a…`，隔离启动 `passed: true`。
 
 ### - [x] `FIX-24` 修复压缩数字白块、长数字排版与装备 HP 展示
 - **背景与问题**：
