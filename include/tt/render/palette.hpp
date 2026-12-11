@@ -29,6 +29,7 @@ public:
     void begin(unsigned first, const std::vector<uint32_t>& colors, uint8_t interval, uint8_t cycles) {
         if(colors.empty() || first > 64 || colors.size() > 64 - first)
             throw std::runtime_error("Palette fade outside palette");
+        if(!interval || !cycles) throw std::runtime_error("Palette fade requires a positive interval and cycles");
         offset = first;
         count = unsigned(colors.size());
         for(unsigned i = 0; i < count; ++i) target[i] = colors[i];
