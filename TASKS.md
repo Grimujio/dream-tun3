@@ -286,7 +286,7 @@
   - 候选包 `content/buildings.json` 与 `build-manifest.json` 已同步；未修改客户端 EXE。
   - 未执行范围：未做内府开/关两态逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 
-### - [ ] `FIX-23` 修复人物高等级后菜单栏（及商店/锻造）瓦片覆写乱码
+### - [x] `FIX-23` 修复人物高等级后菜单栏（及商店/锻造）瓦片覆写乱码
 - **背景与问题**：
   - `src/render/interface_menu_view.cpp:49` 构造 `Plane` 时未传 `numberTileBase`（默认 `0`），而 `src/render/interface_battle_view.cpp:9` 传了 `assets->battle.packedNumberTileBase`（`1792`）。人物高等级后 LV/HP/MaxHP/MP/MaxMP 或属性超宽触发 `Plane::small` / `Plane::number` -> `reserveNumberTiles`，从 tile `0` 起覆写 `v.tiles` 破坏菜单基础瓦片，造成乱码。
   - `src/render/interface_shop_view.cpp:16` 存在同样未传 `numberTileBase` 的隐患。
@@ -302,6 +302,11 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "win32_presentation" --output-on-failure`
   - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - 核对 `interface.json` 静态瓦片：菜单最高 1087、商店/宝箱 1280–1471、角色名字模 1536–1607，`interfaceTileCount=2048`，仅 1792–2047 空闲；菜单单帧最大约 86 个压缩数字瓦片，容量足够。
+  - `Plane` 构造函数移除默认基址 `0` 并增加越界保护；菜单、宝箱与商店/锻造统一显式传入 `assets->battle.packedNumberTileBase`（1792），不再从 tile 0 覆写静态字模。
+  - `win32_presentation` 新增 5000 级、9 位 HP/MP、6 位属性、10 位金币/价格的菜单根页/状态页与商店回归：静态标签区与低数值渲染逐像素一致、数值区确实变化；临时改回基址 `0` 可复现失败。
+  - 验证：构建通过；`win32_presentation` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
 
 ---
 
