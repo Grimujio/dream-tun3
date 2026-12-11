@@ -1,5 +1,6 @@
 #include "tt/world/session.hpp"
 #include "tt/content/audio_requests.hpp"
+#include "tt/render/palette.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include "tt/render/interface_view.hpp"
 #include "tt/ui/battle_hud_model.hpp"
@@ -88,6 +89,27 @@ int main(int argc, char** argv) {
         tt::Content content(tt::fs::u8path(argv[1]));
         const auto output = tt::fs::u8path(argv[2]);
         tt::fs::create_directories(output);
+        {
+            // A zero interval or cycle count used to wrap through 256 frames per
+            // cycle and leave palette-driven effects waiting indefinitely.
+            const std::vector<uint32_t> colors{ 0 };
+            for(const auto invalid :
+                { std::array<uint8_t, 2>{ 0, 1 }, std::array<uint8_t, 2>{ 1, 0 }, std::array<uint8_t, 2>{ 0, 0 } }) {
+                tt::PaletteFade fade;
+                bool rejected = false;
+                try {
+                    fade.begin(0, colors, invalid[0], invalid[1]);
+                } catch(const std::runtime_error&) { rejected = true; }
+                check(rejected && !fade.active(), "Palette fade accepted a zero interval or cycle count");
+            }
+            tt::PaletteFade fade;
+            tt::Palette palette{};
+            fade.begin(0, colors, 2, 3);
+            for(unsigned frame = 0; frame < 5; ++frame) fade.step(palette);
+            check(fade.active(), "Positive palette fade ended before its declared cycles");
+            fade.step(palette);
+            check(!fade.active(), "Positive palette fade did not end after interval times cycles");
+        }
         std::unique_ptr<tt::WorldSession> world;
         unsigned scenarios = 0, renders = 0;
         const auto settle = [&] {
@@ -471,6 +493,38 @@ int main(int argc, char** argv) {
                 }.dump(2);
                 check(bool(capture), "Failed to record the representative skill effect");
             }
+        for(unsigned skill : { 65u, 66u, 67u, 69u, 74u }) {
+            // The five expensive summon effects must restore their palette and
+            // settle through the real command/presentation scheduler.
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 2 }, { "half_time", false } };
+            world = prepare(
+                content, input, true, false,
+                [&](tt::PartyRoster& roster) {
+                    auto caster = roster.character(1);
+                    caster.tactics.fill(uint8_t(skill));
+                    roster.replaceRecord(1, caster);
+                },
+                [](tt::BattlePrepared&) {});
+            const auto& battle = world->battle();
+            const auto targets = battle.rules.skillTargetPolicy(skill).candidates(battle.state, 0);
+            check(!targets.empty() && world->battleCommand({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, skill,
+                                                                                 targets.front() } }),
+                  "Summon effect fixture command rejected");
+            constexpr unsigned frameLimit = 800;
+            unsigned preludeFrames = 0, effectFrames = 0, total = 0;
+            for(; total < frameLimit && !battle.actionsCompleted; ++total) {
+                world->step(tt::InputActions{});
+                if(battle.view.summonPreludeActive()) ++preludeFrames;
+                if(battle.view.activeSkillEffect()) ++effectFrames;
+            }
+            check(battle.actionsCompleted == 1, "Summon effect did not complete: " + std::to_string(skill));
+            check(total < frameLimit, "Summon effect exceeded its frame budget: " + std::to_string(skill));
+            check(preludeFrames && effectFrames && !battle.view.activeSkillEffect() &&
+                      !battle.view.summonPreludeActive(),
+                  "Summon effect left its presentation active: " + std::to_string(skill));
+            std::cout << "PASS summon skill " << skill << " prelude=" << preludeFrames << " effect=" << effectFrames
+                      << " total=" << total << "\n";
+        }
         {
             // 龙王's red hemisphere is solid on the normal half of the battle window
             // flash; the other half is a full white field, not a transparent dome.
