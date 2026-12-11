@@ -36,6 +36,25 @@ CODE_FRAMES = {
     'seven_orbs': (0x1d0,), 'sweeping_rider': (0x17d, 0x17e), 'rising_shower': (0x18a,),
     'alternating_volley': (0x10b, 0x10c, 0x10f, 0x110, 0x111, 0x112),
 }
+RESTORE_TIMING_FIELDS = ('restore_delay', 'restore_cycles')
+
+
+def validate_restore_timing(effect, location):
+    """Palette restore timing is optional except for centered sigils, but an authored value must be usable."""
+    for key in RESTORE_TIMING_FIELDS:
+        if key not in effect:
+            continue
+        value = effect[key]
+        if type(value) is not int or not 1 <= value <= 255:
+            raise ValueError(f'{location}/{key}: expected an integer in 1..255')
+    if effect.get('family') == 'centered_sigils' and 'restore_cycles' not in effect:
+        raise ValueError(f'{location}/restore_cycles: centered sigils require an explicit cycle count')
+
+
+def validate_restore_tables(art):
+    for section in ('skill_effects', 'item_effects'):
+        for identity, effect in art[section].items():
+            validate_restore_timing(effect, f'battle_art.json/{section}/{identity}')
 
 
 def effect_frames(effect):
@@ -221,6 +240,7 @@ def compile_battle_effect_art(source, art):
 
 def validate_battle_art(source, art):
     """Check every image the battle can request against the manifests, without compiling pixels."""
+    validate_restore_tables(art)
     for _ in enemy_images(source, art['enemies']):
         pass
     images = Images()

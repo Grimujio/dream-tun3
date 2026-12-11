@@ -142,8 +142,9 @@ def document_declarations(source):
             doc['schema']=2;doc=encode_tile_words(doc)
         elif name=='narration.json':compile_narration(doc,glyphs)
         if name=='battle_art.json':
-            from battle_art import CODE_FRAMES, COLOR_FIELDS
+            from battle_art import CODE_FRAMES, COLOR_FIELDS, validate_restore_tables
             from palette import pack_fields
+            validate_restore_tables(doc)
             pack_fields(doc,COLOR_FIELDS,name)
             doc=encode_tile_words(doc)
             notices=doc['presentation']['critical_notices']
