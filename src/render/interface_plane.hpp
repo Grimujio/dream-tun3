@@ -13,6 +13,12 @@
 
 namespace tt {
 inline constexpr unsigned interfaceTileCount = interfaceTileCapacity;
+// Packed numbers use one scratch region shared by every panel: it starts above
+// all authored interface art and character-name slots, so stamping long values
+// never overwrites the panel's own base tiles.
+inline unsigned packedNumberTileBase(const InterfaceAssets& assets) {
+    return assets.battle.packedNumberTileBase;
+}
 // A glyph occupies four 8x8 tiles in the decoded tile atlas.
 inline void rasterGlyph(std::array<uint8_t, interfaceAtlasBytes>& tiles, const Content& content, unsigned id,
                         unsigned tile, unsigned ink = 2, unsigned background = 0) {
@@ -134,8 +140,9 @@ struct Plane {
     std::array<uint32_t, 64> palette{};
     unsigned nextNumberTile = 0;
     Plane(const Content& c, const InterfaceAssets& a, bool shopMode,
-          const std::array<uint8_t, interfaceAtlasBytes>& base, unsigned numberTileBase = 0)
+          const std::array<uint8_t, interfaceAtlasBytes>& base, unsigned numberTileBase)
         : content(c), assets(a), menu(a.menu), shop(a.shop), banks(a.banks), nextNumberTile(numberTileBase) {
+        if(numberTileBase > interfaceTileCount) throw std::invalid_argument("Packed-number tile base outside atlas");
         const auto& colors = shopMode ? shop.palette : menu.palette;
         for(unsigned i = 0; i < 64; ++i) palette[i] = colors[i];
         tiles = base;

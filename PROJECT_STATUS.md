@@ -1,22 +1,8 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反。
-- **实际改动**：
-  - `表现物件·左慈洞府-内府·12_9`、`15_12`、`24_9`、`27_12` 的 `object_71.visible_when` 从 `open` 改为 `closed`。
-  - 初始状态现在只在阻挡格 `(15,12)`、`(27,12)` 显示地刺；4 处 toggle 后显隐随通道状态反转。
-- **其余物件核查**：`曹袁交界-关隘六·4_5`、`汉中-华佗医馆·7_2`、`马腾墓-墓道二·4_4`、`四机关迷宫-机关室三·4_3` 分别是在剧情事件后隐藏的门、人物、怪物与水晶，状态名表示物件可见性而非通道开合，保持 `visible_when: open` 正确。
-- **回归覆盖**：
-  - `building_visual_state_tool_tests.py` 覆盖 4 处地刺配置、初始通道语义与其余 4 个物件。
-  - `building_system_tests` 覆盖运行期 scenery 初始显隐与 toggle 反转。
-- **验证结果**：
-  - `python tools/resource_build.py validate`：通过，1084 项资源。
-  - `tunshi_resources`：通过。
-  - 定向 CTest：`resource_tools`、`world_view`、`scene_motion`、`building_system` 4/4 通过。
-  - 候选包隔离 `launch`：`passed: true`，消息循环正常。
-  - 增量 clang-format：通过。
-- **候选包同步**：`content/buildings.json` 与 `content/build-manifest.json` 已同步；本轮未修改客户端 EXE。
-- **源码指纹**：`visuals.json` SHA-256 `f4e179a8aeccdfbbdd1d3641e1b7e5217bcca1ce3ddc2d52f8252141bd526636`；`building_visual_state_tool_tests.py` `375127a76cd5facbb171be22aa87d58ea5a8c50e58a292dbcc496fb2e83b54ce`；`building_system_tests.cpp` `a698b0c42661d32165aec05633ee00c28b0694bf5bfa925ea8daaad24d7380ce`。
-- **资源身份**：`content_id = f67860b72a952f52b68af2a3bccc2f81f41b2ef3d3821d5e902edd47df42d30f`；`source_id = 1faa76010a9cbce0b0c25cbe74640bf54245712d43688fb65d20b68ab51a4fbf`。
-- **未执行范围**：未做内府开/关两态逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
-- **后续排队**：`FIX-23`；`FIX-14`、`OPT-02` 仍待恢复。
-- **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交；本轮仅从 Git 读取其规范，未恢复或覆盖；本轮启动报告与 CTest 输出目录已清理。
+- **状态**：`[IN_PROGRESS]` `FIX-23` 修复人物高等级后菜单栏及商店/锻造瓦片覆写乱码。
+- **任务目标**：核对 `menuTiles`、`shopTiles` 与 `interface.json` 的全部已占用瓦片范围和 `interfaceTileCount=2048`，为菜单与商店/锻造视图配置不重叠且容量足够的压缩数字瓦片基址，并移除 `Plane` 构造函数的默认 `0`。
+- **锁定白名单**：`src/render/interface_plane.hpp`、`src/render/interface_menu_view.cpp`、`src/render/interface_shop_view.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **本轮预期改动**：确定统一安全基址；菜单与商店/锻造显式传入；`Plane` 不再允许省略基址；补充 5000 级及超长 HP/MP/属性、金币/价格的菜单与商店渲染回归；构建客户端、同步候选包并验证隔离启动。
+- **验收命令**：`D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`；`D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "win32_presentation" --output-on-failure`；同步候选包 `tunshi_game.exe` 并运行 `tunshi_windows_checks.exe launch`；`python tools/check_format.py --base HEAD`。
+- **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交，本轮不恢复、不覆盖。

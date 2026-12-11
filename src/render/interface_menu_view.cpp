@@ -46,7 +46,7 @@ unsigned InterfaceView::imageSpacing(const std::vector<unsigned>& actors, bool r
 }
 std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) const {
     const auto& menu = presentation.state;
-    Plane v(content, *this->assets, false, menuTiles);
+    Plane v(content, *this->assets, false, menuTiles, packedNumberTileBase(*this->assets));
     const auto& a = assets->menu;
     const auto& s = assets->shop;
     struct Portrait {
@@ -475,7 +475,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
 void InterfaceView::treasure(const TreasurePresentation& presentation, std::vector<uint32_t>& out,
                              const TileAtlas& frame, const TileAtlas& cursor) const {
     const auto& treasure = presentation.state;
-    Plane v(content, *this->assets, false, menuTiles);
+    Plane v(content, *this->assets, false, menuTiles, packedNumberTileBase(*this->assets));
     std::copy(frame.pixels.begin(), frame.pixels.end(), v.tiles.begin() + 0x500 * tilePixelCount);
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = presentation.palette[i];
     const auto& a = assets->treasure;

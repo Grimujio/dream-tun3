@@ -13,7 +13,8 @@ public:
 
     ShopCanvas(const Content& content, const InterfaceAssets& assets,
                const std::array<uint8_t, interfaceAtlasBytes>& base, bool forge = false)
-        : plane(content, assets, true, base), shop(assets.shop), numberBank(forge ? 1u : 0u) {}
+        : plane(content, assets, true, base, packedNumberTileBase(assets)), shop(assets.shop),
+          numberBank(forge ? 1u : 0u) {}
 
     void frame(int x,int y,unsigned width,unsigned height){
         plane.frame(column(x),row(y),width/8,height/8);
