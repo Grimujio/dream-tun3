@@ -175,9 +175,9 @@ struct BattleEffectDef {
     unsigned mode = 0;
     unsigned copies = 1;
     unsigned cycles = 0;
-    unsigned restoreCycles = 0;
-    unsigned restoreDelay = 0;
-    bool hasRestoreCycles = false, hasRestoreDelay = false;
+    unsigned restoreCycles = 3;
+    unsigned restoreDelay = 3;
+    bool hasRestoreCycles = false;
     int delayedSoundLimit = -1;
     bool group = false, fixedDepth = false, relative = false, driftWhenBlink = false;
 };

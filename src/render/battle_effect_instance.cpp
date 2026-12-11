@@ -263,8 +263,7 @@ void BattleView::EffectInstance::stepSceneEffect(const CombatSetup& setup, uint8
         if(family == Family::SkyFigure) windowFlash.requestStop();
         skillStage = SkillStage::SceneRestore;
         paletteFade.begin(17, std::vector<uint32_t>(effectBasePalette.begin() + 17, effectBasePalette.begin() + 32),
-                          effect.hasRestoreDelay ? effect.restoreDelay : 3u,
-                          effect.hasRestoreCycles ? effect.restoreCycles : 3u);
+                          effect.restoreDelay, effect.restoreCycles);
         return;
     }
     if(skillStage == SkillStage::SceneRestore) {

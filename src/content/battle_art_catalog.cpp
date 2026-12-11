@@ -82,6 +82,14 @@ BattleTrajectory decodeTrajectory(const Json& source) {
     result.blinkFrom = source.value("blink_from", -1);
     return result;
 }
+unsigned decodeRestoreTiming(const Json& source, const char* key) {
+    if(!source.contains(key)) return 3;
+    try {
+        return unsigned(json_checks::positive(source.at(key), 255));
+    } catch(const json_checks::InvalidValue&) {
+        throw std::runtime_error(std::string("Invalid battle palette ") + key);
+    }
+}
 BattleEffectFamily decodeFamily(const std::string& name) {
     static const std::map<std::string, BattleEffectFamily> families = {
         {"alternating_volley", BattleEffectFamily::AlternatingVolley},
@@ -189,9 +197,10 @@ BattleEffectDef decodeEffect(const Json& source) {
     effect.copies = source.value("copies", 1u);
     effect.cycles = source.value("cycles", 0u);
     effect.hasRestoreCycles = source.contains("restore_cycles");
-    effect.hasRestoreDelay = source.contains("restore_delay");
-    if(effect.hasRestoreCycles) effect.restoreCycles = source.at("restore_cycles").get<unsigned>();
-    if(effect.hasRestoreDelay) effect.restoreDelay = source.at("restore_delay").get<unsigned>();
+    effect.restoreCycles = decodeRestoreTiming(source, "restore_cycles");
+    effect.restoreDelay = decodeRestoreTiming(source, "restore_delay");
+    if(effect.family == BattleEffectFamily::CenteredSigils && !effect.hasRestoreCycles)
+        throw std::runtime_error("Centered sigils require restore_cycles");
     if(source.contains("delayed_sound_limit")) effect.delayedSoundLimit = source.at("delayed_sound_limit").get<int>();
     effect.group = source.value("group", false);
     effect.fixedDepth = source.value("fixed_depth", false);

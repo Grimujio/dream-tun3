@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "tt/content/battle_art_catalog.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/render/palette.hpp"
 #include "tt/render/pixel_ops.hpp"
@@ -109,6 +110,25 @@ int main(int argc, char** argv) {
             check(fade.active(), "Positive palette fade ended before its declared cycles");
             fade.step(palette);
             check(!fade.active(), "Positive palette fade did not end after interval times cycles");
+        }
+        {
+            // Optional timing is defaulted once at the catalog boundary; authored
+            // summon values remain explicit and reach the renderer unchanged.
+            const auto art = content.battleArtCatalog();
+            const auto* omitted = art->skillEffect(1);
+            check(omitted && omitted->restoreDelay == 3 && omitted->restoreCycles == 3 && !omitted->hasRestoreCycles,
+                  "Omitted palette restore timing did not decode to the default");
+            for(const auto& expected : { std::array<unsigned, 3>{ 65, 3, 3 }, std::array<unsigned, 3>{ 66, 3, 5 },
+                                         std::array<unsigned, 3>{ 67, 3, 3 }, std::array<unsigned, 3>{ 69, 5, 3 },
+                                         std::array<unsigned, 3>{ 74, 3, 2 } }) {
+                const auto* effect = art->skillEffect(expected[0]);
+                check(effect && effect->restoreDelay == expected[1] && effect->restoreCycles == expected[2] &&
+                          effect->hasRestoreCycles,
+                      "Authored summon palette restore timing did not decode");
+            }
+            const auto* centered = art->skillEffect(20);
+            check(centered && centered->hasRestoreCycles && centered->restoreCycles == 5,
+                  "Centered sigils lost their required restore cycle count");
         }
         std::unique_ptr<tt::WorldSession> world;
         unsigned scenarios = 0, renders = 0;

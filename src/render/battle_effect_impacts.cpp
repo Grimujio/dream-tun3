@@ -44,7 +44,7 @@ void BattleView::EffectInstance::startImpactsEffect(const CombatSetup& setup, co
         }
         effectTicks = used;
         skillStage = SkillStage::BurstDarken;
-        paletteFade.begin(17, effect.blackBackground, 5, effect.hasRestoreCycles ? effect.restoreCycles : 3u);
+        paletteFade.begin(17, effect.blackBackground, 5, effect.restoreCycles);
         return;
     }
     if(family == Family::FallingSparks) {

@@ -247,7 +247,7 @@ bool BattleView::EffectInstance::stepPortraitsEffect(const CombatSetup& setup, u
         }
         skillStage = SkillStage::SceneRestore;
         paletteFade.begin(17, std::vector<uint32_t>(effectBasePalette.begin() + 17, effectBasePalette.begin() + 32), 3,
-                          effect.hasRestoreCycles ? effect.restoreCycles : 3u);
+                          effect.restoreCycles);
         return true;
     }
     return false;
