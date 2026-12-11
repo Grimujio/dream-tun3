@@ -74,6 +74,22 @@ void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, 
         throw std::runtime_error("Invalid assembled formation: members=" + std::to_string(members.size()) +
                                  ", expected=" + std::to_string(roster.formationCapacity()));
     PartyFormation order(roster.formationCapacity(), 0);
+    if(playthroughValue >= 2) {
+        // NG+: story formations never remove party members. Keep every current
+        // member and only seat members the story newly requests.
+        order = roster.snapshot().formation;
+        for(const auto id : members) {
+            if(!id) continue;
+            if(id > 255) throw std::runtime_error("Invalid assembled formation member");
+            if(std::find(order.begin(), order.end(), id) != order.end()) continue;
+            const auto empty = std::find(order.begin(), order.end(), 0);
+            if(empty != order.end()) *empty = id;
+        }
+        auto candidate = roster;
+        candidate.assemble(order, {});
+        publishPartyRoster(std::move(candidate));
+        return;
+    }
     std::vector<CharacterId> retainedMembers;
     for(size_t seat=0;seat<order.size();++seat){
         const auto id = members.at(seat);
@@ -122,9 +138,22 @@ void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
         throw std::runtime_error("Invalid event formation: members=" + std::to_string(members.size()) +
                                  ", expected=" + std::to_string(roster.formationCapacity()) + ".");
     PartyFormation formation(roster.formationCapacity(), 0);
-    for(size_t seat = 0; seat < formation.size(); ++seat) {
-        if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
-        formation[seat] = members.at(seat);
+    if(playthroughValue >= 2) {
+        // NG+: story formations never remove party members. Keep every current
+        // member and only seat members the story newly requests.
+        formation = roster.snapshot().formation;
+        for(const auto id : members) {
+            if(!id) continue;
+            if(id > 255) throw std::runtime_error("Invalid event formation member");
+            if(std::find(formation.begin(), formation.end(), id) != formation.end()) continue;
+            const auto empty = std::find(formation.begin(), formation.end(), 0);
+            if(empty != formation.end()) *empty = id;
+        }
+    } else {
+        for(size_t seat = 0; seat < formation.size(); ++seat) {
+            if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
+            formation[seat] = members.at(seat);
+        }
     }
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");
     auto candidate=roster;candidate.setFormation(formation);

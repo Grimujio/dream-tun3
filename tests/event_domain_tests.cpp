@@ -556,6 +556,10 @@ struct EventFixture {
         }
         check(world.party().snapshot().formation == expected, "Next playthrough did not inherit every general");
         check(seated.size() == catalog.entries().size(), "Next playthrough left a general out of the party");
+        const auto beforeStoryFormation = world.party().snapshot().formation;
+        action(world,
+               { { "op", "assemble_formation" }, { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } }, { "retain", {} } });
+        check(world.party().snapshot().formation == beforeStoryFormation, "NG+ story formation removed a party member");
         for(const auto& entry : carriedRecords) {
             const auto id = entry.first;
             const auto& record = world.party().character(id);
