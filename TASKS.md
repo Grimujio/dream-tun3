@@ -326,6 +326,21 @@
   - 测试同步：`building_visual_state_tool_tests.py` 与 `building_system_tests.cpp` 改为断言 `visible_when=open` 与 blocked 关闭态。
   - 验证：资源构建通过；`resource_tools`、`building_system` 通过；候选包已同步（`content_id=0cb85716…`），隔离启动 `passed: true`。
 
+### - [x] `NG-01` 二周目及以后剧情不让他离队
+- **背景与问题**：
+  - 剧情通过 `assemble_formation`（配合 `remember_formation`/`restore_formation`）临时改编队，不在 `members` 里的成员会离开编队；二周目继承全员后，剧情仍按一周目逻辑散队。
+- **目标**：
+  - 二周目及以后（`playthroughValue >= 2`），剧情改编队时只增不减：保留当前所有成员，只把剧情新请求且不在队的成员补进空位。
+- **改动白名单**：`src/world/party.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target event_domain_tests`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "event_domain" --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - `assembleEventFormation` 与 `setEventFormation` 在 `playthroughValue >= 2` 时合并当前编队与剧情请求：保留全部现有成员，只把新请求且不在队的成员补进空位。
+  - `event_domain_tests` 在二周目稳定野外后执行 `assemble_formation`（仅 1 人）并断言编队不变；反向验证（关闭合并）会报 `NG+ story formation removed a party member`。
+  - 验证：`event_domain` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
+
 ### - [x] `FIX-24` 修复压缩数字白块、长数字排版与装备 HP 展示
 - **背景与问题**：
   - `Plane::packedNumber` 用数字 `0` 瓦片的 `(0,0)` 像素当背景色，而该像素在下半格是白色描边（值 13），导致金币、经验值、属性与商店价格的长数字左侧出现白色方块。
