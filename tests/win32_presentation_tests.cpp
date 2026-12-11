@@ -199,6 +199,86 @@ int main(int argc, char** argv) {
                 "Save-slot playthrough labels were missing, misplaced or drawn over the slot border");
         writePpm("test-output/win32-presentation/records-three-cycles.ppm", laterCycles);
 
+        // FIX-23: packed numbers must be stamped into the shared scratch region
+        // above every static panel tile. Long values used to reserve tiles from
+        // 0 and overwrite the menu labels and shop captions with digit pixels.
+        auto sameRegion = [](const std::vector<uint32_t>& a, const std::vector<uint32_t>& b, int left, int top,
+                             int right, int bottom) {
+            for(int y = top; y < bottom; ++y)
+                for(int x = left; x < right; ++x)
+                    if(a[y * 320 + x] != b[y * 320 + x]) return false;
+            return true;
+        };
+        auto menuParty = [&](bool huge) {
+            tt::MenuPresentation party;
+            party.frame = 0;
+            party.state.page = tt::MenuPage::Root;
+            party.state.stage = tt::MenuStage::Overview;
+            party.gold = huge ? 4294967295u : 123u;
+            party.actors.resize(4);
+            for(unsigned i = 0; i < party.actors.size(); ++i) {
+                auto& actor = party.actors[i];
+                actor.present = true;
+                actor.sprite = uint8_t(i + 1);
+                actor.level = huge ? 5000 : 1;
+                actor.hp = huge ? 123456789 : 10;
+                actor.maxHp = huge ? 987654321 : 20;
+                actor.mp = huge ? 12345678 : 5;
+                actor.maxMp = huge ? 87654321 : 8;
+                actor.strength = actor.defense = actor.intelligence = actor.speed = huge ? 999999 : 1;
+                actor.remainingXp = huge ? 123456789 : 1;
+            }
+            return party;
+        };
+        const auto menuLow = interfaceView.menu(menuParty(false));
+        const auto menuHigh = interfaceView.menu(menuParty(true));
+        // Panel content is offset by Viewport::left (32) inside the 320px frame.
+        require(sameRegion(menuLow, menuHigh, 56, 16, 88, 160),
+                "Packed menu numbers overwrote the root menu labels");
+        require(!sameRegion(menuLow, menuHigh, 232, 32, 272, 96),
+                "High-level menu values were not rendered");
+        auto statusParty = [&](bool huge) {
+            auto party = menuParty(huge);
+            party.state.page = tt::MenuPage::Status;
+            party.state.actor = 0;
+            return party;
+        };
+        const auto statusLow = interfaceView.menu(statusParty(false));
+        const auto statusHigh = interfaceView.menu(statusParty(true));
+        require(sameRegion(statusLow, statusHigh, 56, 64, 120, 200),
+                "Packed menu numbers overwrote the status panel labels");
+        require(!sameRegion(statusLow, statusHigh, 200, 56, 272, 152),
+                "Long attribute values were not rendered");
+
+        auto shopView = [&](bool huge) {
+            tt::ShopPresentation shop;
+            shop.frame = 0;
+            shop.state.stage = tt::ShopStage::Items;
+            shop.state.row = 1;
+            shop.selected = 1;
+            shop.gold = huge ? 4294967295u : 123u;
+            shop.price = huge ? 999999999u : 10u;
+            shop.selectedQuantity = huge ? 999999u : 1u;
+            shop.labels = &content.economy().labels();
+            shop.actors.resize(9);
+            for(auto& actor : shop.actors) {
+                actor.present = true;
+                actor.sprite = 1;
+            }
+            tt::ItemDefinition item;
+            item.id = 1;
+            item.type = tt::ItemType::Medicine;
+            item.price = huge ? 999999999u : 10u;
+            item.sellPrice = huge ? 123456789u : 5u;
+            shop.rows.resize(5, tt::ShopItemRow{ 1, item });
+            return shop;
+        };
+        const auto shopLow = interfaceView.shop(shopView(false));
+        const auto shopHigh = interfaceView.shop(shopView(true));
+        require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32),
+                "Packed shop numbers overwrote the shop captions");
+        require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
+
         auto renderCashPopup = [&](unsigned amount) {
             tt::TreasurePresentation tp;
             tp.state.stage = tt::TreasureStage::Notice;
