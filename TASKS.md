@@ -308,6 +308,24 @@
   - `win32_presentation` 新增 5000 级、9 位 HP/MP、6 位属性、10 位金币/价格的菜单根页/状态页与商店回归：静态标签区与低数值渲染逐像素一致、数值区确实变化；临时改回基址 `0` 可复现失败。
   - 验证：构建通过；`win32_presentation` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
 
+### - [x] `FIX-24` 修复压缩数字背景白块并优化 HP/MP 长数字排版
+- **背景与问题**：
+  - `Plane::packedNumber` 用数字 `0` 瓦片的 `(0,0)` 像素当背景色，而该像素在下半格是白色描边（值 13），导致金币、经验值、属性与商店价格的长数字左侧出现白色方块。
+  - `summary()` 的 HP/MP 长数字按固定 4 格右对齐，数字与「HP」标签之间留空、末字符挤进斜线格，斜线没有落在两项中间。
+- **目标**：
+  - 压缩数字背景改为透明；HP/MP（及 LV）长数字从标签后立即起排，斜线保持在行中间；短数字维持现有右对齐。
+- **改动白名单**：`src/render/interface_plane.hpp`、`src/render/interface_menu_view.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "win32_presentation" --output-on-failure`
+  - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - `packedNumber` 不再采样数字 `0` 瓦片左上角当背景（该像素在下半格是白色描边），压缩数字区域统一透明，金币/经验值/属性/商店价格左侧白块消失。
+  - 抽出 `packedSmall`，新增 `smallLeft`；`summary()` 的 LV/HP/MP 长数字从标签后立即起排，短数字保持原右对齐，斜线保持在行中间（`x+6`）。
+  - `win32_presentation` 新增白块与 HP 左对齐断言；反向验证分别复现 `Packed numbers painted a white background` 与 `Long HP value did not use the space after its label`。
+  - 验证：构建通过；`win32_presentation` 通过；候选包 `tunshi_game.exe` 已同步，隔离启动 `passed: true`；增量 clang-format 通过。
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
