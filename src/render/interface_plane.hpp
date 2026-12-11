@@ -203,10 +203,13 @@ struct Plane {
         const auto advance = std::min<unsigned>(8, pixels / unsigned(decimal.size()));
         const auto left = pixels - advance * unsigned(decimal.size());
         for(unsigned row = 0; row < rows; ++row) {
-            const auto background = rawPixel(glyph(0, row), 0, 0);
-            unsigned ink = background;
-            for(unsigned y = 0; y < 8 && ink == background; ++y)
-                for(unsigned x = 0; x < 8 && ink == background; ++x) ink = rawPixel(glyph(8, row), x, y);
+            // The packed area is transparent: digit tiles use 0 as their
+            // background and any other value is glyph ink. Sampling a corner
+            // pixel would pick up the digit outline instead of the background.
+            constexpr unsigned background = 0;
+            unsigned ink = 0;
+            for(unsigned y = 0; y < 8 && !ink; ++y)
+                for(unsigned x = 0; x < 8 && !ink; ++x) ink = rawPixel(glyph(8, row), x, y);
             for(unsigned y = 0; y < 8; ++y)
                 for(unsigned x = 0; x < pixels; ++x) {
                     unsigned color = background;
@@ -237,6 +240,32 @@ struct Plane {
         }
         return start;
     }
+    void packedSmall(std::string decimal, unsigned width, int left, int y, unsigned bank, bool leftAlign) {
+        constexpr std::array<unsigned, 4> columns{ 1, 3, 4, 6 };
+        constexpr std::array<unsigned, 4> oneColumns{ 2, 3, 4, 6 };
+        constexpr unsigned advance = 5;
+        abbreviateNumber(decimal, (8 * width + 1) / advance);
+        const auto start = reserveNumberTiles(width);
+        std::fill_n(tiles.begin() + start * tilePixelCount, width * tilePixelCount, 0);
+        auto x = leftAlign ? 0 : int(8 * width + 1) - int(advance * decimal.size());
+        for(char character : decimal) {
+            const bool digit = character >= '0' && character <= '9';
+            const auto tile = digit ? unsigned(menu.smallDigits[unsigned(character - '0')]) : 0;
+            const auto& sourceColumns = character == '1' ? oneColumns : columns;
+            for(unsigned row = 0; row < 8; ++row) {
+                const auto bits = digit ? 0 : content.dialogueGlyph(unsigned(character))[2 * row];
+                for(size_t column = 0; column < columns.size(); ++column) {
+                    const auto pixelX = x + int(column);
+                    const auto color = digit ? rawPixel(tile, sourceColumns[column], row)
+                                             : ((bits & (1u << (10 - 2 * column))) ? 13u : 0u);
+                    tiles[size_t(start + unsigned(pixelX) / 8) * tilePixelCount + row * 8 + unsigned(pixelX) % 8] =
+                        uint8_t(color);
+                }
+            }
+            x += int(advance);
+        }
+        for(unsigned i = 0; i < width; ++i) front[y * 32 + left + i] = TileCell{ uint16_t(start + i), uint8_t(bank) };
+    }
     void number(uint64_t value, unsigned width, int right, int y, unsigned bank = 0, bool zeroes = false) {
         const auto& digits = shop.digitMap;
         const auto decimal = std::to_string(value);
@@ -263,35 +292,26 @@ struct Plane {
         const auto& digits = menu.smallDigits;
         auto decimal = std::to_string(value);
         if(decimal.size() > width) {
-            constexpr std::array<unsigned, 4> columns{ 1, 3, 4, 6 };
-            constexpr std::array<unsigned, 4> oneColumns{ 2, 3, 4, 6 };
-            constexpr unsigned advance = 5;
-            abbreviateNumber(decimal, (8 * width + 1) / advance);
-            const auto start = reserveNumberTiles(width);
-            std::fill_n(tiles.begin() + start * tilePixelCount, width * tilePixelCount, 0);
-            auto x = 8 * width + 1 - advance * unsigned(decimal.size());
-            for(char character : decimal) {
-                const bool digit = character >= '0' && character <= '9';
-                const auto tile = digit ? unsigned(digits[unsigned(character - '0')]) : 0;
-                const auto& sourceColumns = character == '1' ? oneColumns : columns;
-                for(unsigned row = 0; row < 8; ++row) {
-                    const auto bits = digit ? 0 : content.dialogueGlyph(unsigned(character))[2 * row];
-                    for(size_t column = 0; column < columns.size(); ++column) {
-                        const auto pixelX = x + column;
-                        const auto color = digit ? rawPixel(tile, sourceColumns[column], row)
-                                                 : ((bits & (1u << (10 - 2 * column))) ? 13u : 0u);
-                        tiles[size_t(start + pixelX / 8) * tilePixelCount + row * 8 + pixelX % 8] = uint8_t(color);
-                    }
-                }
-                x += advance;
-            }
-            for(unsigned i = 0; i < width; ++i)
-                front[y * 32 + right - int(width) + 1 + i] = TileCell{ uint16_t(start + i), uint8_t(bank) };
+            packedSmall(std::move(decimal), width, right - int(width) + 1, y, bank, false);
             return;
         }
         for(unsigned i = 0; i < width; ++i) {
             front[y * 32 + right - i] = (value || !i) ? TileCell{ digits[value % 10], uint8_t(bank) } : TileCell{};
             value /= 10;
+        }
+    }
+    // Left-aligned variant for slots that sit right after a label: long values
+    // start at the label edge and leave the gap before the separator.
+    void smallLeft(uint64_t value, unsigned width, int left, int y, unsigned bank = 0) {
+        auto decimal = std::to_string(value);
+        if(decimal.size() > width) {
+            packedSmall(std::move(decimal), width, left, y, bank, true);
+            return;
+        }
+        for(unsigned i = 0; i < width; ++i) {
+            const bool used = i < decimal.size();
+            front[y * 32 + left + i] =
+                used ? TileCell{ menu.smallDigits[unsigned(decimal[i] - '0')], uint8_t(bank) } : TileCell{};
         }
     }
     unsigned rawPixel(unsigned tile, unsigned x, unsigned y) const {

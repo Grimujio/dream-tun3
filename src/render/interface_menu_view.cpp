@@ -84,10 +84,18 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.map(a.status, 7, 3, x, y + 2);
         const unsigned dim = !c.hp;
         // The two label tiles end at x+1. The slash uses x+6, and the frame starts at x+10.
-        v.small(c.level, 4, x + 5, y + 2, dim);
-        v.small(c.hp, 4, x + 5, y + 3, dim);
+        // A packed value starts right after its label instead of hugging the
+        // separator, so the separator stays between the current and max value.
+        auto value = [&](uint64_t number, unsigned width, int row) {
+            if(std::to_string(number).size() > width)
+                v.smallLeft(number, width, x + 2, row, dim);
+            else
+                v.small(number, width, x + 2 + int(width) - 1, row, dim);
+        };
+        value(c.level, 4, y + 2);
+        value(c.hp, 4, y + 3);
         v.small(c.maxHp, 3, x + 9, y + 3, dim);
-        v.small(c.mp, 4, x + 5, y + 4, dim);
+        value(c.mp, 4, y + 4);
         v.small(c.maxMp, 3, x + 9, y + 4, dim);
     };
     auto root = [&] {

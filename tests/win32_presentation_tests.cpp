@@ -235,6 +235,14 @@ int main(int argc, char** argv) {
         // Panel content is offset by Viewport::left (32) inside the 320px frame.
         require(sameRegion(menuLow, menuHigh, 56, 16, 88, 160), "Packed menu numbers overwrote the root menu labels");
         require(!sameRegion(menuLow, menuHigh, 232, 32, 272, 96), "High-level menu values were not rendered");
+        // The packed number background stays transparent: no white plate before
+        // the leading digit of the gold value.
+        require(sameRegion(menuLow, menuHigh, 56, 192, 62, 200), "Packed numbers painted a white background");
+        // A long HP value starts at the label edge and keeps the separator in the
+        // middle of the row instead of hugging the value.
+        require(!sameRegion(menuLow, menuHigh, 208, 40, 214, 48),
+                "Long HP value did not use the space after its label");
+        require(sameRegion(menuLow, menuHigh, 240, 40, 248, 48), "HP separator moved away from the row middle");
         auto statusParty = [&](bool huge) {
             auto party = menuParty(huge);
             party.state.page = tt::MenuPage::Status;
@@ -246,6 +254,7 @@ int main(int argc, char** argv) {
         require(sameRegion(statusLow, statusHigh, 56, 64, 120, 200),
                 "Packed menu numbers overwrote the status panel labels");
         require(!sameRegion(statusLow, statusHigh, 200, 56, 272, 152), "Long attribute values were not rendered");
+        require(sameRegion(statusLow, statusHigh, 232, 192, 236, 200), "Packed experience painted a white background");
 
         auto shopView = [&](bool huge) {
             tt::ShopPresentation shop;
@@ -274,6 +283,7 @@ int main(int argc, char** argv) {
         const auto shopHigh = interfaceView.shop(shopView(true));
         require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32), "Packed shop numbers overwrote the shop captions");
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
+        require(sameRegion(shopLow, shopHigh, 208, 24, 214, 32), "Packed shop gold painted a white background");
 
         auto renderCashPopup = [&](unsigned amount) {
             tt::TreasurePresentation tp;
