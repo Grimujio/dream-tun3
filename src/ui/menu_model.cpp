@@ -36,8 +36,11 @@ MenuPresentation WorldSession::menuPresentation() const {
         actor.xp=character->xp;
         actor.remainingXp=character->remainingXp;
         actor.tactics.assign(character->tactics.begin(),character->tactics.end());
-        for(size_t field=0;field<actor.equipmentItems.size();++field)
+        for(size_t field = 0; field < actor.equipmentItems.size(); ++field) {
             actor.equipmentItems[field]=character->equipment[field];
+            if(character->equipment[field])
+                actor.equipmentMaxHp[field] = rules.equipment(character->equipment[field]).maxHp;
+        }
         actor.equipmentStats=rules.equipmentStats(*character);
         actor.specialSkills=rules.specialSkills(*character);
         const auto& traitBindings=rules.definitions().characterTraits;

@@ -192,7 +192,11 @@ struct Plane {
     void abbreviateNumber(std::string& decimal, unsigned capacity) const {
         if(decimal.size() <= capacity) return;
         constexpr char units[] = " KMBTPE";
-        const auto group = (decimal.size() - 1) / 3;
+        // Pick the smallest unit that fits the slot so the value keeps as many
+        // significant digits as possible (1234K instead of 1M).
+        const auto maxGroup = (decimal.size() - 1) / 3;
+        unsigned group = 1;
+        while(group < maxGroup && decimal.size() - group * 3 + 1 > capacity) ++group;
         decimal.resize(decimal.size() - group * 3);
         decimal += units[group];
     }

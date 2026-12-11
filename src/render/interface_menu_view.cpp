@@ -83,20 +83,19 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.map(uiForWorld(character.sprite).nameMap, 4, 2, x, y);
         v.map(a.status, 7, 3, x, y + 2);
         const unsigned dim = !c.hp;
-        // The two label tiles end at x+1. The slash uses x+6, and the frame starts at x+10.
-        // A packed value starts right after its label instead of hugging the
-        // separator, so the separator stays between the current and max value.
-        auto value = [&](uint64_t number, unsigned width, int row) {
-            if(std::to_string(number).size() > width)
-                v.smallLeft(number, width, x + 2, row, dim);
+        // Both sides of the separator use the same four-tile capacity. A packed
+        // value starts right after its label instead of hugging the separator.
+        auto value = [&](uint64_t number, int row) {
+            if(std::to_string(number).size() > 4)
+                v.smallLeft(number, 4, x + 2, row, dim);
             else
-                v.small(number, width, x + 2 + int(width) - 1, row, dim);
+                v.small(number, 4, x + 5, row, dim);
         };
-        value(c.level, 4, y + 2);
-        value(c.hp, 4, y + 3);
-        v.small(c.maxHp, 3, x + 9, y + 3, dim);
-        value(c.mp, 4, y + 4);
-        v.small(c.maxMp, 3, x + 9, y + 4, dim);
+        value(c.level, y + 2);
+        value(c.hp, y + 3);
+        v.small(c.maxHp, 4, x + 10, y + 3, dim);
+        value(c.mp, y + 4);
+        v.small(c.maxMp, 4, x + 10, y + 4, dim);
     };
     auto root = [&] {
         v.frame(2, 1, 5, 19);
@@ -109,11 +108,12 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             if(!presentation.actors[i].present) break;
             int y = 2 + i * 6;
             portrait(presentation.actors[i].sprite, presentation.actors[i].rear ? 15 : 13, y);
-            summary(i, 20, y);
+            summary(i, 19, y);
         }
     };
     int arrowX = 8, arrowY = 16 + int(menu.row) * 16;
     bool showArrow = true;
+    std::string equipmentHpLabel;
     const auto actorSeat = std::min<size_t>(menu.actor, presentation.actors.size() - 1);
     const unsigned actor = presentation.actors[actorSeat].sprite;
     const MenuActor* c = presentation.actors[actorSeat].present ? &presentation.actors[actorSeat] : nullptr;
@@ -158,7 +158,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(2, 7, 9, 18);
         v.map(a.rootMap, 4, 2, 3, 2, 24);
         portrait(actor, 14, 2);
-        summary(actorSeat, 20, 2);
+        summary(actorSeat, 19, 2);
         v.map(a.statusMap, 12, 17, 14, 8);
         v.map(a.statusLeft, 8, 17, 3, 8);
         v.clear(14, 20, 16, 2);
@@ -265,7 +265,10 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             arrowX = 8;
             arrowY = 112 + int(menu.row - menu.first) * 16;
         }
-        if(const auto it = this->assets->itemDescriptions.find(id); it != this->assets->itemDescriptions.end())
+        const unsigned selectedMaxHp = menu.field < c->equipmentMaxHp.size() ? c->equipmentMaxHp[menu.field] : 0;
+        if(selectedMaxHp)
+            equipmentHpLabel = "MAX HP +" + std::to_string(selectedMaxHp);
+        else if(const auto it = this->assets->itemDescriptions.find(id); it != this->assets->itemDescriptions.end())
             v.text(it->second, 0x320, 14);
     } else if(menu.page == MenuPage::Tactics && c) {
         v.frame(1, 1, 5, 7);
@@ -399,6 +402,11 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
     }
 
     auto out = finish();
+    if(!equipmentHpLabel.empty()) {
+        std::vector<uint32_t> glyphs;
+        for(const unsigned char character : equipmentHpLabel) glyphs.push_back(character);
+        panelText(content, out, GlyphListView(glyphs), 48, 80, v.palette[2]);
+    }
     if(isRecordPage(menu.page))
         for(unsigned slot = 0; slot < 3; ++slot) {
             const auto& record = menu.recordPreviews[slot];

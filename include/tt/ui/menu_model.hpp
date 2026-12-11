@@ -20,6 +20,7 @@ struct MenuActor {
     uint64_t xp=0,remainingXp=0;
     std::vector<uint8_t> tactics;
     std::array<unsigned,6> equipmentItems{};
+    std::array<unsigned, 6> equipmentMaxHp{};
     EquipmentStats equipmentStats;
     std::vector<unsigned> specialSkills;
     std::vector<MenuTrait> traits;

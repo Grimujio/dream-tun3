@@ -240,9 +240,9 @@ int main(int argc, char** argv) {
         require(sameRegion(menuLow, menuHigh, 56, 192, 62, 200), "Packed numbers painted a white background");
         // A long HP value starts at the label edge and keeps the separator in the
         // middle of the row instead of hugging the value.
-        require(!sameRegion(menuLow, menuHigh, 208, 40, 214, 48),
+        require(!sameRegion(menuLow, menuHigh, 200, 40, 208, 48),
                 "Long HP value did not use the space after its label");
-        require(sameRegion(menuLow, menuHigh, 240, 40, 248, 48), "HP separator moved away from the row middle");
+        require(sameRegion(menuLow, menuHigh, 232, 40, 240, 48), "HP separator moved away from the row middle");
         auto statusParty = [&](bool huge) {
             auto party = menuParty(huge);
             party.state.page = tt::MenuPage::Status;
@@ -284,6 +284,23 @@ int main(int argc, char** argv) {
         require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32), "Packed shop numbers overwrote the shop captions");
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
         require(sameRegion(shopLow, shopHigh, 208, 24, 214, 32), "Packed shop gold painted a white background");
+
+        tt::MenuPresentation equipment;
+        equipment.state.page = tt::MenuPage::Equipment;
+        equipment.state.stage = tt::MenuStage::Overview;
+        equipment.state.field = 2;
+        equipment.actors.resize(1);
+        auto& equipped = equipment.actors[0];
+        equipped.present = true;
+        equipped.sprite = 1;
+        equipped.equipmentItems[2] = 241;
+        equipped.equipmentMaxHp[2] = 7;
+        equipped.equipmentStats.maxHp = 7;
+        const auto withHpBonus = interfaceView.menu(equipment);
+        equipped.equipmentMaxHp[2] = 0;
+        const auto withoutHpBonus = interfaceView.menu(equipment);
+        require(!sameRegion(withHpBonus, withoutHpBonus, 48, 80, 160, 96),
+                "Equipment HP bonus was not shown in the effect band");
 
         auto renderCashPopup = [&](unsigned amount) {
             tt::TreasurePresentation tp;
