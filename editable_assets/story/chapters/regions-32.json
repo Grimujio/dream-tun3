@@ -350,9 +350,15 @@
           "ticks": 1
         },
         {
+          "name": "步骤014A_救援编队",
+          "op": "assemble_formation",
+          "members": ["关羽", "张飞", "孔明", "赵云", "黄忠", "马超", "魏延", null],
+          "retain": []
+        },
+        {
           "name": "步骤015",
           "op": "battle",
-          "party_source": "backup",
+          "party_source": "party",
           "battle": "战斗·龙王"
         },
         {
@@ -710,9 +716,7 @@
             "马超",
             "魏延"
           ],
-          "retain": [
-            "姜维"
-          ]
+          "retain": []
         },
         {
           "name": "步骤039",

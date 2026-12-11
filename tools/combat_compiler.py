@@ -554,7 +554,7 @@ def validate_enemies(documents, defined, items=None):
         if not required <= enemy.keys() or not enemy.keys() <= required | {"traits", "drops", "first_win", "hard_hp_percent"}:
             raise ValueError(f"{path}: invalid enemy fields {sorted(enemy.keys() ^ required)}")
         for name in ("hp", "mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
-            number(enemy[name], 65535, f"{path}/{name}")
+            number(enemy[name], 0xFFFF_FFFF, f"{path}/{name}")
         for name in ("hit_rate", "critical_rate"):
             number(enemy[name], 100, f"{path}/{name}")
         number(enemy["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")

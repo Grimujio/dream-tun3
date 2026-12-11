@@ -2635,9 +2635,7 @@
             "魏延",
             null
           ],
-          "retain": [
-            "姜维"
-          ]
+          "retain": []
         },
         {
           "name": "步骤052",
@@ -3394,7 +3392,9 @@
           "name": "步骤016",
           "op": "battle",
           "party_source": "backup",
-          "battle": "战斗·姜维典韦"
+          "battle": "战斗·姜维典韦",
+          "victory": "步骤017",
+          "defeat": "步骤017"
         },
         {
           "name": "步骤017",
@@ -4433,9 +4433,7 @@
             null,
             null
           ],
-          "retain": [
-            "姜维"
-          ]
+          "retain": []
         },
         {
           "name": "步骤059",
@@ -10751,7 +10749,9 @@
           "name": "步骤030",
           "op": "battle",
           "party_source": "party",
-          "battle": "战斗·张宝程远志张角"
+          "battle": "战斗·张宝程远志张角",
+          "victory": "步骤031",
+          "defeat": "步骤031"
         },
         {
           "name": "步骤031",
@@ -12379,9 +12379,7 @@
             null,
             null
           ],
-          "retain": [
-            "姜维"
-          ]
+          "retain": []
         },
         {
           "name": "步骤051",

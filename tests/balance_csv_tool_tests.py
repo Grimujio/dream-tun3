@@ -121,7 +121,7 @@ class BalanceCsvToolTests(unittest.TestCase):
     def test_illegal_numbers_are_rejected(self):
         before = self.enemies_path.read_bytes()
         self.export()
-        for column, value in (('hp', '99999999'), ('level', '100'), ('attack', 'not a number')):
+        for column, value in (('hp', '4294967296'), ('level', '100'), ('attack', 'not a number')):
             enemies = self.read_rows('enemies.csv')
             enemies[0][column] = value
             self.write_rows('enemies.csv', enemies)

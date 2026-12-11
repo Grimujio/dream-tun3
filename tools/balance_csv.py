@@ -42,15 +42,15 @@ ITEM_USE_NUMBERS = (
 )
 ENEMY_NUMBERS = (
     ('level', 'level', 0, 99),
-    ('hp', 'hp', 0, 65535),
-    ('mp', 'mp', 0, 65535),
-    ('attack', 'attack', 0, 65535),
-    ('defense', 'defense', 0, 65535),
-    ('intelligence', 'intelligence', 0, 65535),
-    ('speed', 'speed', 0, 65535),
+    ('hp', 'hp', 0, 0xFFFFFFFF),
+    ('mp', 'mp', 0, 0xFFFFFFFF),
+    ('attack', 'attack', 0, 0xFFFFFFFF),
+    ('defense', 'defense', 0, 0xFFFFFFFF),
+    ('intelligence', 'intelligence', 0, 0xFFFFFFFF),
+    ('speed', 'speed', 0, 0xFFFFFFFF),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
-    ('gold_reward', 'gold_reward', 0, 65535),
+    ('gold_reward', 'gold_reward', 0, 0xFFFFFFFF),
     ('xp_reward', 'xp_reward', 0, 0xFFFFFFFF),
     ('hard_hp_percent', 'hard_hp_percent', 1, 10000),
 )
