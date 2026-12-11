@@ -233,10 +233,8 @@ int main(int argc, char** argv) {
         const auto menuLow = interfaceView.menu(menuParty(false));
         const auto menuHigh = interfaceView.menu(menuParty(true));
         // Panel content is offset by Viewport::left (32) inside the 320px frame.
-        require(sameRegion(menuLow, menuHigh, 56, 16, 88, 160),
-                "Packed menu numbers overwrote the root menu labels");
-        require(!sameRegion(menuLow, menuHigh, 232, 32, 272, 96),
-                "High-level menu values were not rendered");
+        require(sameRegion(menuLow, menuHigh, 56, 16, 88, 160), "Packed menu numbers overwrote the root menu labels");
+        require(!sameRegion(menuLow, menuHigh, 232, 32, 272, 96), "High-level menu values were not rendered");
         auto statusParty = [&](bool huge) {
             auto party = menuParty(huge);
             party.state.page = tt::MenuPage::Status;
@@ -247,8 +245,7 @@ int main(int argc, char** argv) {
         const auto statusHigh = interfaceView.menu(statusParty(true));
         require(sameRegion(statusLow, statusHigh, 56, 64, 120, 200),
                 "Packed menu numbers overwrote the status panel labels");
-        require(!sameRegion(statusLow, statusHigh, 200, 56, 272, 152),
-                "Long attribute values were not rendered");
+        require(!sameRegion(statusLow, statusHigh, 200, 56, 272, 152), "Long attribute values were not rendered");
 
         auto shopView = [&](bool huge) {
             tt::ShopPresentation shop;
@@ -275,8 +272,7 @@ int main(int argc, char** argv) {
         };
         const auto shopLow = interfaceView.shop(shopView(false));
         const auto shopHigh = interfaceView.shop(shopView(true));
-        require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32),
-                "Packed shop numbers overwrote the shop captions");
+        require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32), "Packed shop numbers overwrote the shop captions");
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
 
         auto renderCashPopup = [&](unsigned amount) {

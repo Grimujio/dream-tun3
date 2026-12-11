@@ -16,9 +16,7 @@ inline constexpr unsigned interfaceTileCount = interfaceTileCapacity;
 // Packed numbers use one scratch region shared by every panel: it starts above
 // all authored interface art and character-name slots, so stamping long values
 // never overwrites the panel's own base tiles.
-inline unsigned packedNumberTileBase(const InterfaceAssets& assets) {
-    return assets.battle.packedNumberTileBase;
-}
+inline unsigned packedNumberTileBase(const InterfaceAssets& assets) { return assets.battle.packedNumberTileBase; }
 // A glyph occupies four 8x8 tiles in the decoded tile atlas.
 inline void rasterGlyph(std::array<uint8_t, interfaceAtlasBytes>& tiles, const Content& content, unsigned id,
                         unsigned tile, unsigned ink = 2, unsigned background = 0) {
