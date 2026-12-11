@@ -210,6 +210,82 @@
   - 新增步骤010A：镜头回到队伍后孔明转东、姜维转西；步骤011A 姜维向北一步、孔明同时转北。
   - `resource_build.py validate`、`tunshi_resources`、`event_domain`、`complete_resource_tool_tests`、候选包 `launch` 均通过；候选包 `content/` 已同步。
 
+### - [x] `FIX-20` 修正天崩计位置下移并核查残余视口坐标迁移
+- **背景与问题**：
+  - `editable_assets/documents/json/battle_art.json` 中 `skill_effects["47"]`（`天崩计`，`family: "rock_volley"`）的 `placements` 第 3 列（`place.at(2)`，见 `src/render/battle_effect_projectiles.cpp:38`）为 `200, 256, 240, 264, 208, 232, 248, 216`，系 `CLN-05` 遗漏 `-128` 视口迁移，导致落石位置下移出战斗视口。
+- **目标**：
+  - 修正天崩计 `placements` 的落点 Y 坐标（整体 `-128` 为 `72..136`），并扫描 `battle_art.json` 确认无其他同类型遗漏。
+- **具体执行步骤**：
+  1. 扫描 `battle_art.json` 全部 `skill_effects` 与 `item_effects` 的绝对坐标字段，确认除 `rock_volley` 外是否存在其他遗漏 `-128` 的条目。
+  2. 将 `skill_effects["47"].placements` 第 3 列整体 `-128`。
+  3. 重建资源、同步候选包 `content/` 并补充回归校验。
+- **改动白名单**：`editable_assets/documents/json/battle_art.json`、`tests/*`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|win32_presentation|resource_tools" --output-on-failure`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - 将 `skill_effects["47"].placements` 第 3 列从 `200, 256, 240, 264, 208, 232, 248, 216` 整体 `-128` 为 `72, 128, 112, 136, 80, 104, 120, 88`，落石重新进入 144px 战斗视口。
+  - 对照 CLN-05 原绝对坐标族与 FIX-17 补充字段扫描全部 `skill_effects` / `item_effects`：其余绝对坐标均已迁移，`item_effects` 当前均为相对偏移，没有发现第二个遗漏。
+  - 新增 `tests/battle_art_viewport_tool_tests.py`，固定天崩计 8 个纵坐标，并回归扫描全部已知绝对坐标字段与道具特效族。
+  - 验证：`resource_build.py validate`（1084 项）、`tunshi_resources`、定向 CTest 3/3（`resource_tools` 41.31 秒）、候选包隔离 `launch`、增量格式检查均通过；候选包 `battle_art.json` 与 `build-manifest.json` 已同步。
+  - 未执行范围：未做天崩计逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查。
+
+### - [ ] `FIX-21` 修复 5 个高费召唤技（龙王/冥鬼/真红炎神/翔炎凤/剑奴）施法卡死
+- **背景与问题**：
+  - `REF-05`（`6c953838`）将原 `effect.value("restore_delay", 3)` / `effect.value("restore_cycles", 3)` 改为结构体字段 `BattleEffectDef::restoreDelay` / `restoreCycles`（默认 `0`），但 `src/render/battle_effect_instance.cpp:266`（`SceneRebuild`）与 `src/render/battle_effect_portraits.cpp:250`（`SceneFinish`）未判断 `hasRestoreDelay` / `hasRestoreCycles`，直接将 `0` 传入 `PaletteFade::begin`。
+  - `include/tt/render/palette.hpp:41,45` 中 `uint8_t(0 - 1) == 255`，导致 `0` 变成等待 256 帧 / 256 轮；`65` 龙王、`67` 真红炎神卡死 `65536` 帧（约 18 分钟），`66` 冥鬼、`69` 翔炎凤、`74` 剑奴卡死数百至上千帧。
+- **目标**：
+  - 恢复 `restore_delay` / `restore_cycles` 缺省值 `3`，排查全库 `PaletteFade::begin` 调用点与 `0` 参数防护，确保全部召唤技正常收尾。
+- **具体执行步骤**：
+  1. 修正 `src/render/battle_effect_instance.cpp:266` 与 `src/render/battle_effect_portraits.cpp:250`，缺省时使用 `3u`；同步核查 `src/render/battle_effect_impacts.cpp:47` 及其他 `PaletteFade::begin` 调用。
+  2. 在 `include/tt/render/palette.hpp` 中对 `interval == 0 || cycles == 0` 增加明确校验或安全防护，防止无符号下溢死等。
+  3. 在 `tests/` 补充回归测试，覆盖 `65`/`66`/`67`/`69`/`74` 等召唤技完整播完且帧数有界。
+- **改动白名单**：`include/tt/render/palette.hpp`、`src/render/battle_effect_instance.cpp`、`src/render/battle_effect_portraits.cpp`、`src/render/battle_effect_impacts.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|win32_presentation" --output-on-failure`
+  - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反
+- **背景与问题**：
+  - `左慈洞府/内府`（`1601_1604`）中 `(12,9)`、`(15,12)`、`(24,9)`、`(27,12)` 四处底图均为同一 `block 65`（刺收回地面），`071.png`（`frame: 71`）为刺露出的覆盖贴图。
+  - `editable_assets/story/map_progress.json` 与场景底图初始令 `(12,9)`、`(24,9)` 为 `open`（可通行），`(15,12)`、`(27,12)` 为 `conditional`（阻挡），机关事件（`regions-20.json:2089-2159`）同步切换通行性与建筑状态；`prototypes.json` 中 `12_9`/`24_9` 默认 `open`、`15_12`/`27_12` 默认 `closed`（与通行性语义一致）。
+  - 但 `editable_assets/buildings/visuals.json:776-849` 中这 4 个 `object_71` 部件配置了 `"visible_when": "open"`，导致通行（`open`）时反而显示地刺、阻挡（`closed`）时反而隐藏地刺。
+- **目标**：
+  - 将 `visuals.json` 中该 4 处 `object_71` 部件的 `"visible_when"` 改为 `"closed"`（语义：`open`=通路打开/刺收回，`closed`=通路阻挡/刺露出；同时兼容新旧存档），并核查其他 `default_state: "open"` 表现物件无同类反相。
+- **具体执行步骤**：
+  1. 将 `editable_assets/buildings/visuals.json` 中 `表现物件·左慈洞府-内府·12_9`、`15_12`、`24_9`、`27_12` 的 `object_71.visible_when` 从 `"open"` 改为 `"closed"`。
+  2. 核查其余 `default_state: "open"` 的表现物件（`曹袁交界-关隘六·4_5`、`汉中-华佗医馆·7_2`、`马腾墓-墓道二·4_4`、`四机关迷宫-机关室三·4_3`）确认无反相。
+  3. 重建资源、同步候选包 `content/` 并补充回归测试。
+- **改动白名单**：`editable_assets/buildings/visuals.json`、`tests/*`、`build/release-check/candidate/content/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `python tools/resource_build.py validate`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw --target tunshi_resources`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|world_view|scene_motion|building" --output-on-failure`
+  - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `FIX-23` 修复人物高等级后菜单栏（及商店/锻造）瓦片覆写乱码
+- **背景与问题**：
+  - `src/render/interface_menu_view.cpp:49` 构造 `Plane` 时未传 `numberTileBase`（默认 `0`），而 `src/render/interface_battle_view.cpp:9` 传了 `assets->battle.packedNumberTileBase`（`1792`）。人物高等级后 LV/HP/MaxHP/MP/MaxMP 或属性超宽触发 `Plane::small` / `Plane::number` -> `reserveNumberTiles`，从 tile `0` 起覆写 `v.tiles` 破坏菜单基础瓦片，造成乱码。
+  - `src/render/interface_shop_view.cpp:16` 存在同样未传 `numberTileBase` 的隐患。
+- **目标**：
+  - 为菜单与商店/锻造视图配置安全的压缩数字瓦片起始基址（确保与自身已用瓦片无重叠且容量足够），消除高等级菜单乱码。
+- **具体执行步骤**：
+  1. 核对 `menuTiles`、`shopTiles`、`interface.json` 中所有已占用瓦片索引范围与 `interfaceTileCount`（2048），确认安全起始基址（如 `packedNumberTileBase = 1792`）。
+  2. 在 `src/render/interface_menu_view.cpp` 与 `src/render/interface_shop_view.cpp`（及 `Plane` 构造函数去除易误用的默认 `0`）显式传入安全 `numberTileBase`。
+  3. 补充高等级人物（如 5000 级、超长 HP/MP/属性）菜单与商店渲染回归测试，验证基础边框/文字瓦片不被覆写。
+- **改动白名单**：`src/render/interface_plane.hpp`、`src/render/interface_menu_view.cpp`、`src/render/interface_shop_view.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "win32_presentation" --output-on-failure`
+  - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base HEAD`
+
 ---
 
 ## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
