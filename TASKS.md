@@ -260,7 +260,7 @@
   - 候选包 `content/battle_art.json`、`content/build-manifest.json` 与 `tunshi_game.exe` 已同步；EXE SHA-256 为 `243c5f13f2d22fa85bcd34e42fd1a9429c13013069527737281a6ccbc0e774b0`。
   - 未执行范围：未做 5 个召唤技逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 
-### - [ ] `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反
+### - [x] `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反
 - **背景与问题**：
   - `左慈洞府/内府`（`1601_1604`）中 `(12,9)`、`(15,12)`、`(24,9)`、`(27,12)` 四处底图均为同一 `block 65`（刺收回地面），`071.png`（`frame: 71`）为刺露出的覆盖贴图。
   - `editable_assets/story/map_progress.json` 与场景底图初始令 `(12,9)`、`(24,9)` 为 `open`（可通行），`(15,12)`、`(27,12)` 为 `conditional`（阻挡），机关事件（`regions-20.json:2089-2159`）同步切换通行性与建筑状态；`prototypes.json` 中 `12_9`/`24_9` 默认 `open`、`15_12`/`27_12` 默认 `closed`（与通行性语义一致）。
@@ -278,6 +278,13 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|world_view|scene_motion|building" --output-on-failure`
   - 同步候选包 `content/` 并跑 `tunshi_windows_checks.exe launch`
   - `python tools/check_format.py --base HEAD`
+- **完成摘要（2026-12-11）**：
+  - 将 `表现物件·左慈洞府-内府·12_9`、`15_12`、`24_9`、`27_12` 的 `object_71.visible_when` 从 `open` 改为 `closed`；初始状态现在只在阻挡格 `(15,12)`、`(27,12)` 显示地刺，切换后显隐随通道状态反转。
+  - 核查其余 4 个 `default_state: open` 表现物件：门、人物、怪物与水晶均在剧情事件后通过 toggle 隐藏，状态名表示物件可见性而非通道开合，保持 `visible_when: open` 正确。
+  - 新增 `building_visual_state_tool_tests.py`，覆盖 4 处地刺配置、初始通道语义与其余 4 个物件；`building_system_tests` 增加运行期 scenery 显隐与 toggle 回归。
+  - 验证：`resource_build.py validate`、`tunshi_resources`、定向 CTest 4/4、候选包隔离 `launch`、增量格式检查均通过。
+  - 候选包 `content/buildings.json` 与 `build-manifest.json` 已同步；未修改客户端 EXE。
+  - 未执行范围：未做内府开/关两态逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 
 ### - [ ] `FIX-23` 修复人物高等级后菜单栏（及商店/锻造）瓦片覆写乱码
 - **背景与问题**：

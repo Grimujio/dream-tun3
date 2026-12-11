@@ -1,21 +1,22 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-21` 修复 5 个高费召唤技施法卡死，并补齐数据契约与构建期校验。
+- **状态**：`[DONE]` `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反。
 - **实际改动**：
-  - 5 个技能显式写入 `restore_delay / restore_cycles`：`65=(3,3)`、`66=(3,5)`、`67=(3,3)`、`69=(5,3)`、`74=(3,2)`。
-  - 构建期与运行期解码统一规定：字段可省略，缺省为 `3`；显式值必须是 `1..255` 的整数；`CenteredSigils` 的 `restore_cycles` 保持必填。
-  - 渲染层直接消费已解码值，不再各自猜测缺省；`hasRestoreDelay` 已移除；`PaletteFade::begin` 继续拒绝零间隔/零轮次。
-- **调用点核查**：源码共有 100 个直接 `paletteFade.begin` 调用点；91 个使用非零数字常量，9 个使用受控条件或已解码值，均不会传入零值。`PaletteAlternation` / `PaletteBurst` 的现有间接调用参数也均非零。
-- **回归帧数**：修复后 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，统一硬上限 800 帧；原缺陷下 74 约 985 帧、66/69 约 1680–1817 帧、65/67 超过 65000 帧。
+  - `表现物件·左慈洞府-内府·12_9`、`15_12`、`24_9`、`27_12` 的 `object_71.visible_when` 从 `open` 改为 `closed`。
+  - 初始状态现在只在阻挡格 `(15,12)`、`(27,12)` 显示地刺；4 处 toggle 后显隐随通道状态反转。
+- **其余物件核查**：`曹袁交界-关隘六·4_5`、`汉中-华佗医馆·7_2`、`马腾墓-墓道二·4_4`、`四机关迷宫-机关室三·4_3` 分别是在剧情事件后隐藏的门、人物、怪物与水晶，状态名表示物件可见性而非通道开合，保持 `visible_when: open` 正确。
+- **回归覆盖**：
+  - `building_visual_state_tool_tests.py` 覆盖 4 处地刺配置、初始通道语义与其余 4 个物件。
+  - `building_system_tests` 覆盖运行期 scenery 初始显隐与 toggle 反转。
 - **验证结果**：
   - `python tools/resource_build.py validate`：通过，1084 项资源。
-  - 完整 `windows-mingw` 构建：通过。
-  - 定向 CTest：`win32_presentation`、`battle_interaction`、`resource_tools`、`content_runtime_contract` 4/4 通过。
+  - `tunshi_resources`：通过。
+  - 定向 CTest：`resource_tools`、`world_view`、`scene_motion`、`building_system` 4/4 通过。
   - 候选包隔离 `launch`：`passed: true`，消息循环正常。
-  - 相对任务起点 `7693f76` 的 clang-format 检查：6 个 C++ 文件通过。
-- **候选包同步**：`content/battle_art.json`、`content/build-manifest.json` 与 `tunshi_game.exe` 已同步；EXE SHA-256 `243c5f13f2d22fa85bcd34e42fd1a9429c13013069527737281a6ccbc0e774b0`。
-- **源码指纹**：`battle_art.json` `b382154e7a1146625f0cb81c225c7cd856cb1870f4f8c71c18b4fa003ce07513`；`tools/battle_art.py` `9c6b007cd614174793db8a7ea94474d1c3bea88d4c6b6b9061fc0b55bddf1d9a`；`battle_art_catalog.hpp` `c523c1340d1bbba5ec220d970cde06f6405df195ba477b55f7e7e075cfd7d3fa`；`battle_art_catalog.cpp` `d916f97dec874e140c3138a2a6568f6736ba23b732a5a68d30b1f5c2b98a5fd5`；`battle_interaction_tests.cpp` `815b9677bf1677f85c4d5aa8b453d34e8139a75ef813fb0124497a07580eefea`；`battle_art_restore_tool_tests.py` `0784df4bf75d3b20b71bd2963247ad97c06e44736a0706383f3b78081679ea9e`。
-- **资源身份**：`content_id = 7be0613557c93331f4ad6eede66525a95f1fecf653ff2d374b9ad3a8517bd798`；`source_id = ae2e1ad5f952598d94f44b24a3336811f274de54f73d8cbd337b843ec71128fa`。
-- **未执行范围**：未做 5 个召唤技逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
-- **后续排队**：`FIX-22` → `FIX-23`；`FIX-14`、`OPT-02` 仍待恢复。
-- **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交，本轮未恢复或覆盖；本轮诊断、启动报告与 CTest 输出目录已清理。
+  - 增量 clang-format：通过。
+- **候选包同步**：`content/buildings.json` 与 `content/build-manifest.json` 已同步；本轮未修改客户端 EXE。
+- **源码指纹**：`visuals.json` SHA-256 `f4e179a8aeccdfbbdd1d3641e1b7e5217bcca1ce3ddc2d52f8252141bd526636`；`building_visual_state_tool_tests.py` `375127a76cd5facbb171be22aa87d58ea5a8c50e58a292dbcc496fb2e83b54ce`；`building_system_tests.cpp` `a698b0c42661d32165aec05633ee00c28b0694bf5bfa925ea8daaad24d7380ce`。
+- **资源身份**：`content_id = f67860b72a952f52b68af2a3bccc2f81f41b2ef3d3821d5e902edd47df42d30f`；`source_id = 1faa76010a9cbce0b0c25cbe74640bf54245712d43688fb65d20b68ab51a4fbf`。
+- **未执行范围**：未做内府开/关两态逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
+- **后续排队**：`FIX-23`；`FIX-14`、`OPT-02` 仍待恢复。
+- **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交；本轮仅从 Git 读取其规范，未恢复或覆盖；本轮启动报告与 CTest 输出目录已清理。
