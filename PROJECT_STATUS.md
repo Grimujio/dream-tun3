@@ -5,7 +5,7 @@
   - `SceneRebuild` 恢复 `restore_delay` / `restore_cycles` 缺省 `3`；`SceneFinish` 恢复 `restore_cycles` 缺省 `3`；`CenteredSigils` 同样为缺省字段回退到 `3`。
   - `PaletteFade::begin` 对零间隔或零轮次立即抛出明确异常，不再进入 `uint8_t` 下溢的 256×256 帧等待。
   - `battle_interaction_tests` 新增零参数防护与 5 个召唤技正式命令回归。
-- **调用点核查**：全部 25 个 `PaletteFade::begin` 调用点中，其余均为非零常量或已有缺省分支；`PaletteAlternation` / `PaletteBurst` 的现有调用参数也均非零。
+- **调用点核查**：源码共有 100 个直接 `paletteFade.begin` 调用点；91 个使用非零数字常量，9 个使用受控条件或缺省表达式，均不会传入零值。`PaletteAlternation` / `PaletteBurst` 的现有间接调用参数也均非零。
 - **回归帧数**：修复后 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，统一硬上限 800 帧；原缺陷下 74 约 985 帧、66/69 约 1680–1817 帧、65/67 超过 65000 帧。
 - **验证结果**：
   - 完整 `windows-mingw` 构建：通过。
