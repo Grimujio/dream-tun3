@@ -243,19 +243,21 @@
   1. 修正 `src/render/battle_effect_instance.cpp:266` 与 `src/render/battle_effect_portraits.cpp:250`，缺省时使用 `3u`；同步核查 `src/render/battle_effect_impacts.cpp:47` 及其他 `PaletteFade::begin` 调用。
   2. 在 `include/tt/render/palette.hpp` 中对 `interval == 0 || cycles == 0` 增加明确校验或安全防护，防止无符号下溢死等。
   3. 在 `tests/` 补充回归测试，覆盖 `65`/`66`/`67`/`69`/`74` 等召唤技完整播完且帧数有界。
-- **改动白名单**：`include/tt/render/palette.hpp`、`src/render/battle_effect_instance.cpp`、`src/render/battle_effect_portraits.cpp`、`src/render/battle_effect_impacts.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **改动白名单**：`editable_assets/documents/json/battle_art.json`、`include/tt/content/battle_art_catalog.hpp`、`src/content/battle_art_catalog.cpp`、`tools/battle_art.py`、`tools/resource_codecs.py`、`include/tt/render/palette.hpp`、`src/render/battle_effect_instance.cpp`、`src/render/battle_effect_portraits.cpp`、`src/render/battle_effect_impacts.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
 - **验收命令**：
+  - `python tools/resource_build.py validate`
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "battle_interaction|win32_presentation" --output-on-failure`
-  - 同步候选包 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
-  - `python tools/check_format.py --base HEAD`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_interaction|win32_presentation|content_runtime_contract" --output-on-failure`
+  - 同步候选包 `content/` 与 `tunshi_game.exe` 并跑 `tunshi_windows_checks.exe launch`
+  - `python tools/check_format.py --base 7693f76`
 - **完成摘要（2026-12-11）**：
-  - `SceneRebuild` 恢复 `restore_delay` / `restore_cycles` 缺省 `3`；`SceneFinish` 恢复 `restore_cycles` 缺省 `3`；`CenteredSigils` 同样不再把缺省字段直接传为 `0`。
-  - `PaletteFade::begin` 现在对零间隔或零轮次立即抛出明确异常，非法调用不再进入 `uint8_t` 下溢的 256×256 帧等待。
-  - 参数级核查源码全部 100 个直接 `paletteFade.begin` 调用点：91 个使用非零数字常量，9 个使用受控条件或缺省表达式，均不会传入零值；`PaletteAlternation` / `PaletteBurst` 的现有间接调用参数也均非零。
-  - `battle_interaction_tests` 新增零参数防护与 5 个召唤技正式命令回归；修复后总帧数为 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，统一硬上限为 800 帧。
-  - 验证：完整 `windows-mingw` 构建通过；定向 CTest `battle_interaction|win32_presentation` 2/2 通过；候选包隔离 `launch` 通过；相对任务起点的 clang-format 检查通过。
-  - 候选包 `tunshi_game.exe` 已同步，SHA-256 为 `2c6fc06673174a0585aca0d447619b32059409ed85016257f51bbc26789c717a`。
+  - 5 个技能已显式写入收尾时序：`65=(3,3)`、`66=(3,5)`、`67=(3,3)`、`69=(5,3)`、`74=(3,2)`，分别对应 `restore_delay / restore_cycles`。
+  - 构建期校验统一规定：字段可省略，显式值必须是 `1..255` 的整数；`CenteredSigils` 的 `restore_cycles` 保持必填。
+  - 运行期目录解码统一为省略字段取 `3`，并再次校验 `1..255`；渲染层直接消费已解码值，不再各自猜测缺省；`hasRestoreDelay` 已移除。
+  - `PaletteFade::begin` 保留零间隔/零轮次异常作为最后防线；全部 100 个直接调用点均不会传入零值。
+  - 新增数据/校验器回归与运行期解码断言；5 个召唤技正式命令回归总帧数仍为 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，硬上限 800 帧。
+  - 验证：`resource_build.py validate`、完整 `windows-mingw` 构建、定向 CTest 4/4、候选包隔离 `launch`、相对任务起点的 clang-format 检查均通过。
+  - 候选包 `content/battle_art.json`、`content/build-manifest.json` 与 `tunshi_game.exe` 已同步；EXE SHA-256 为 `243c5f13f2d22fa85bcd34e42fd1a9429c13013069527737281a6ccbc0e774b0`。
   - 未执行范围：未做 5 个召唤技逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 
 ### - [ ] `FIX-22` 修正耸天塔（`左慈洞府/内府`）地刺显隐与通行性相反

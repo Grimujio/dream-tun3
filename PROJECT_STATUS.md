@@ -1,20 +1,21 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-21` 修复 5 个高费召唤技施法卡死。
+- **状态**：`[DONE]` `FIX-21` 修复 5 个高费召唤技施法卡死，并补齐数据契约与构建期校验。
 - **实际改动**：
-  - `SceneRebuild` 恢复 `restore_delay` / `restore_cycles` 缺省 `3`；`SceneFinish` 恢复 `restore_cycles` 缺省 `3`；`CenteredSigils` 同样为缺省字段回退到 `3`。
-  - `PaletteFade::begin` 对零间隔或零轮次立即抛出明确异常，不再进入 `uint8_t` 下溢的 256×256 帧等待。
-  - `battle_interaction_tests` 新增零参数防护与 5 个召唤技正式命令回归。
-- **调用点核查**：源码共有 100 个直接 `paletteFade.begin` 调用点；91 个使用非零数字常量，9 个使用受控条件或缺省表达式，均不会传入零值。`PaletteAlternation` / `PaletteBurst` 的现有间接调用参数也均非零。
+  - 5 个技能显式写入 `restore_delay / restore_cycles`：`65=(3,3)`、`66=(3,5)`、`67=(3,3)`、`69=(5,3)`、`74=(3,2)`。
+  - 构建期与运行期解码统一规定：字段可省略，缺省为 `3`；显式值必须是 `1..255` 的整数；`CenteredSigils` 的 `restore_cycles` 保持必填。
+  - 渲染层直接消费已解码值，不再各自猜测缺省；`hasRestoreDelay` 已移除；`PaletteFade::begin` 继续拒绝零间隔/零轮次。
+- **调用点核查**：源码共有 100 个直接 `paletteFade.begin` 调用点；91 个使用非零数字常量，9 个使用受控条件或已解码值，均不会传入零值。`PaletteAlternation` / `PaletteBurst` 的现有间接调用参数也均非零。
 - **回归帧数**：修复后 `65=421`、`66=415`、`67=470`、`69=552`、`74=479`，统一硬上限 800 帧；原缺陷下 74 约 985 帧、66/69 约 1680–1817 帧、65/67 超过 65000 帧。
 - **验证结果**：
+  - `python tools/resource_build.py validate`：通过，1084 项资源。
   - 完整 `windows-mingw` 构建：通过。
-  - 定向 CTest：`win32_presentation`、`battle_interaction` 2/2 通过。
+  - 定向 CTest：`win32_presentation`、`battle_interaction`、`resource_tools`、`content_runtime_contract` 4/4 通过。
   - 候选包隔离 `launch`：`passed: true`，消息循环正常。
-  - 相对任务起点 `1757431` 的 clang-format 检查：5 个 C++ 文件通过。
-- **候选包同步**：`tunshi_game.exe` 已同步，SHA-256 `2c6fc06673174a0585aca0d447619b32059409ed85016257f51bbc26789c717a`。
-- **源码指纹**：`palette.hpp` SHA-256 `0f1ed44b35d9f4953b9e3727c4ea05aad599fa29f46c8338fb804b8d3c612d6b`；`battle_effect_instance.cpp` `6acb0f13d6ef7c1ca2165f305a61f40d24a136d77d578356d32ec3c290335654`；`battle_effect_portraits.cpp` `a1aa68f1cd550175b9edef527d2460afbef6888f749336b8ee61635644334535`；`battle_effect_impacts.cpp` `af9c53f9f424ac81a5ec5756e313a6b01cdfbc0ffa023bb1bff5bafb45df3ceb`；`battle_interaction_tests.cpp` `624f04f4a636ebde5348fb0a9d3bbc930f9353420343a71a74aa3453c4846fd8`。
-- **资源身份**：本轮无资源变化，`content_id = b14297fbddf3af677567b3660ca9784c32eca51c597bebacd5cfc22b1b0eff52`；`source_id = 5804631f1c44558cc252749cbcd744ffe927e2ae63bb6c3ff2526be266c13dd8`。
+  - 相对任务起点 `7693f76` 的 clang-format 检查：6 个 C++ 文件通过。
+- **候选包同步**：`content/battle_art.json`、`content/build-manifest.json` 与 `tunshi_game.exe` 已同步；EXE SHA-256 `243c5f13f2d22fa85bcd34e42fd1a9429c13013069527737281a6ccbc0e774b0`。
+- **源码指纹**：`battle_art.json` `b382154e7a1146625f0cb81c225c7cd856cb1870f4f8c71c18b4fa003ce07513`；`tools/battle_art.py` `9c6b007cd614174793db8a7ea94474d1c3bea88d4c6b6b9061fc0b55bddf1d9a`；`battle_art_catalog.hpp` `c523c1340d1bbba5ec220d970cde06f6405df195ba477b55f7e7e075cfd7d3fa`；`battle_art_catalog.cpp` `d916f97dec874e140c3138a2a6568f6736ba23b732a5a68d30b1f5c2b98a5fd5`；`battle_interaction_tests.cpp` `815b9677bf1677f85c4d5aa8b453d34e8139a75ef813fb0124497a07580eefea`；`battle_art_restore_tool_tests.py` `0784df4bf75d3b20b71bd2963247ad97c06e44736a0706383f3b78081679ea9e`。
+- **资源身份**：`content_id = 7be0613557c93331f4ad6eede66525a95f1fecf653ff2d374b9ad3a8517bd798`；`source_id = ae2e1ad5f952598d94f44b24a3336811f274de54f73d8cbd337b843ec71128fa`。
 - **未执行范围**：未做 5 个召唤技逐帧目检；未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
 - **后续排队**：`FIX-22` → `FIX-23`；`FIX-14`、`OPT-02` 仍待恢复。
 - **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交，本轮未恢复或覆盖；本轮诊断、启动报告与 CTest 输出目录已清理。
