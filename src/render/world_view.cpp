@@ -56,8 +56,9 @@ std::vector<uint32_t> WorldView::renderBackground(const Scene& source,const Worl
 }
 void WorldView::renderBackgroundInto(std::vector<uint32_t>& out, const Scene& source,
                                      const WorldViewOptions& options) const {
-    source.renderInto(out, options.cameraX, options.cameraY, 320, 224, &options.palette,
-                      options.hasWave ? options.wave.data() : nullptr);
+    options.validate();
+    source.renderInto(out, options.cameraX, options.cameraY, options.viewport.width, options.viewport.height,
+                      &options.palette, options.wave);
 }
 void WorldView::drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
                            std::vector<int>* actorDepth) const{
@@ -96,11 +97,13 @@ const SpriteFrame& WorldView::actorFrame(const SpriteBank& bank, uint8_t pose) c
 void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
                               const std::vector<uint8_t>* mask, const WorldViewOptions& options,
                               std::vector<int>* actorDepth) const {
-    if(pixels.size() != 320 * 224) throw std::runtime_error("Invalid world composition surface");
-    if(actorDepth && actorDepth->size()!=320*224)throw std::runtime_error("Invalid actor depth buffer");
+    options.validate();
+    const auto viewport = options.viewport;
+    if(pixels.size() != viewport.pixels()) throw std::runtime_error("Invalid world composition surface");
+    if(actorDepth && actorDepth->size() != pixels.size()) throw std::runtime_error("Invalid actor depth buffer");
     auto priority=[&](int x,int y){
         int wx=x+options.cameraX,wy=y+options.cameraY;
-        if(options.hasWave) wx -= options.wave[y];
+        if(options.wave) wx -= options.wave[y];
         return scene.hasForegroundPixel(wx,wy);
     };
     // Earlier declarations win sprite overlap.
@@ -137,10 +140,10 @@ void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene,
                 const unsigned sx=layout&&layout->flipX?width-1-x:x;
                 const unsigned sy=layout&&layout->flipY?height-1-y:y;
                 const auto alpha=images.rgba(part,sx,sy)>>24;
-                if(px<0||py<0||px>=320||py>=224||!alpha||(priority(px,py)&&!front))continue;
-                auto& target=pixels[size_t(py)*320+px];
+                if(!viewport.contains(px, py) || !alpha || (priority(px, py) && !front)) continue;
+                auto& target = pixels[viewport.offset(px, py)];
                 target=blendRgb(target,images.color(part,sx,sy,colors,character?options.characterPaletteShift:0),alpha);
-                if(actorDepth)(*actorDepth)[size_t(py)*320+px]=actor.position.y;
+                if(actorDepth) (*actorDepth)[viewport.offset(px, py)] = actor.position.y;
             }
         }
     }

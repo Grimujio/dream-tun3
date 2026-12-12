@@ -123,12 +123,17 @@ void SdlClientSurface::upload(const std::vector<uint32_t>& pixels, FrameViewport
         columnSource = view.cropWidth;
         for(int i = 0; i < w; ++i) columns[i] = sample(i, columnSource, w);
     }
+    if(int(rows.size()) != h || rowSource != view.height) {
+        rows.resize(h);
+        rowSource = view.height;
+        for(int i = 0; i < h; ++i) rows[i] = sample(i, rowSource, h);
+    }
     void* base = nullptr;
     int pitch = 0;
     check(SDL_LockTexture(texture, nullptr, &base, &pitch));
     int previous = -1;
     for(int y = 0; y < h; ++y) {
-        int row = sample(y, view.height, h);
+        int row = rows[y];
         auto src = first + size_t(row) * view.stride;
         auto dst = static_cast<unsigned char*>(base) + size_t(y) * pitch;
         if(row == previous)

@@ -1,3 +1,4 @@
+#include "tt/render/viewport.hpp"
 #include "tt/world/credits.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/pixel_ops.hpp"
@@ -61,7 +62,7 @@ void Credits::step(uint16_t frame){
     else throw std::runtime_error("Invalid credit sequence phase");
 }
 std::vector<uint32_t> Credits::render() const {
-    std::vector<uint32_t> pixels(320*224,0);
+    std::vector<uint32_t> pixels(tt::gameFrame.pixels(), 0);
     auto color = [&](unsigned index) { return palette.at(index); };
     std::fill(pixels.begin(),pixels.end(),color(0));
     // The sprite colour table: the 64 live palette rows, repeated in the 256..319 window that baked
@@ -72,8 +73,10 @@ std::vector<uint32_t> Credits::render() const {
             const unsigned width=part.width,height=part.height;
             const int left=part.x,top=part.y;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
-                const int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;
-                if(sprites->rgba(part,x,y)>>24)pixels[size_t(py)*320+size_t(px)]=sprites->color(part,x,y,colors);
+                    const int px = left + int(x), py = top + int(y);
+                    if(!gameFrame.contains(px, py)) continue;
+                    if(sprites->rgba(part, x, y) >> 24)
+                        pixels[gameFrame.offset(px, py)] = sprites->color(part, x, y, colors);
             }
         }
     };

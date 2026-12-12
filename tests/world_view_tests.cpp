@@ -44,6 +44,21 @@ int main(int argc, char** argv) {
                        tt::ScenePosition{ 64, 80, tt::ActorFacing::North, 0, false, std::nullopt, {} } });
         const auto single = view.render(scene, actors, options);
         check(single.size() == 320 * 224 && single != background, "First character did not render");
+        for(const tt::FrameSize viewport : { tt::FrameSize{ 73, 91 }, tt::FrameSize{ 387, 259 } }) {
+            auto alternate = options;
+            alternate.viewport = viewport;
+            const auto result = view.render(scene, actors, alternate);
+            check(result.size() == viewport.pixels(), "World renderer ignored viewport");
+            for(int y = 0; y < std::min(viewport.height, 224); ++y)
+                for(int x = 0; x < std::min(viewport.width, 320); ++x)
+                    check(result[viewport.offset(x, y)] == single[y * 320 + x], "Changed actor clipping or row stride");
+            std::vector<int16_t> offsets(viewport.height, 0);
+            alternate.wave = offsets.data();
+            alternate.waveRows = offsets.size();
+            check(view.render(scene, actors, alternate) == result, "Zero displacement changed a resized frame");
+            --alternate.waveRows;
+            rejects([&] { view.render(scene, actors, alternate); });
+        }
         std::vector<uint32_t> composedFrame;
         view.renderInto(composedFrame, scene, actors, options);
         check(composedFrame == single, "WorldView::renderInto differs from render");

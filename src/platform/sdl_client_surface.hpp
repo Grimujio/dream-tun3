@@ -30,8 +30,8 @@ private:
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
     int tw = 0, th = 0;
-    std::vector<int> columns;
-    int columnSource = 0;
+    std::vector<int> columns, rows;
+    int columnSource = 0, rowSource = 0;
     bool recover();
     void recreateRenderer();
     void dropTexture();

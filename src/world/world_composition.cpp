@@ -1,3 +1,4 @@
+#include "tt/render/viewport.hpp"
 #include "tt/world/session.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
@@ -5,7 +6,7 @@
 namespace tt {
 std::vector<uint32_t> WorldSession::render(){
     if(viewingWorldMap())return worldMapPixels;
-    if(flow==Flow::Defeat)return std::vector<uint32_t>(320*224,0);
+    if(flow == Flow::Defeat) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
     if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
     if(flow==Flow::Narration)return narration.render(content);
     if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(menuPresentation());
@@ -15,9 +16,11 @@ std::vector<uint32_t> WorldSession::render(){
     options.characterPaletteShift = effects.paletteShift();
     options.palette = livePalette;
     const auto waveLines = effects.wave().displacements(field.waveQuarter());
-    options.hasWave = effects.wave().active();
-    if(options.hasWave)
-        for(unsigned y = 0; y < 224; ++y) options.wave[y] = waveLines[y];
+    const auto viewport = options.viewport;
+    if(effects.wave().active()) {
+        options.wave = waveLines.data();
+        options.waveRows = waveLines.size();
+    }
     auto pixels=view.renderBackground(scene,options);
     if(effects.flashEffect().visible()) {
         std::fill(pixels.begin(), pixels.end(), 0xffffff);
@@ -27,10 +30,12 @@ std::vector<uint32_t> WorldSession::render(){
     // baked images address by palette bank.
     std::vector<uint32_t> colors(320, 0);
     for(size_t i = 0; i < 64; ++i) colors[i] = colors[256 + i] = livePalette[i];
-    auto put=[&](int x,int y,uint32_t value){if(x>=0&&y>=0&&x<320&&y<224)pixels[size_t(y)*320+x]=value;};
+    auto put = [&](int x, int y, uint32_t value) {
+        if(viewport.contains(x, y)) pixels[viewport.offset(x, y)] = value;
+    };
     auto priority = [&](int x, int y) {
         int wx = x + camera.x(), wy = y + camera.y();
-        if(options.hasWave && y >= 0 && y < 224) wx -= waveLines[size_t(y)];
+        if(options.wave && y >= 0 && y < viewport.height) wx -= waveLines[size_t(y)];
         return scene.hasForegroundPixel(wx, wy);
     };
     // A sprite image at a screen origin. Its parts publish last first, so where parts overlap the
@@ -41,9 +46,10 @@ std::vector<uint32_t> WorldSession::render(){
             const unsigned width=part->width,height=part->height;
             const bool over=part->priority;
             for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x){
-                const int px=left+int(x),py=top+int(y);if(px<0||py<0||px>=320||py>=224)continue;
-                if(!(images.rgba(*part,x,y)>>24))continue;
-                if(!priority(px,py)||over)put(px,py,images.color(*part,x,y,colors));
+                    const int px = left + int(x), py = top + int(y);
+                    if(!viewport.contains(px, py)) continue;
+                    if(!(images.rgba(*part, x, y) >> 24)) continue;
+                    if(!priority(px, py) || over) put(px, py, images.color(*part, x, y, colors));
             }
         }
     };
@@ -68,14 +74,14 @@ std::vector<uint32_t> WorldSession::render(){
             if(!treasure.position) continue;
             const int left = treasure.position->first - camera.x(), top = treasure.position->second - camera.y();
             // The image's top edge sits four pixels above the cell it occupies.
-            if(left>=320||top-4>=224||left+32<=0||top-4+32<=0)continue;
+            if(left >= viewport.width || top - 4 >= viewport.height || left + 32 <= 0 || top - 4 + 32 <= 0) continue;
             const auto& container=*treasureImages;
             for(const auto& part:container.frame(treasure.collected?"open":"closed").parts){
                 for(unsigned y=0;y<part.height;++y)for(unsigned x=0;x<part.width;++x){
                     const int px=left+part.x+int(x),py=top+part.y+int(y);
-                    if(px<0||py<0||px>=320||py>=224)continue;
+                    if(!viewport.contains(px, py)) continue;
                     if(actorDepth){
-                        const int depth=(*actorDepth)[size_t(py)*320+px];
+                        const int depth = (*actorDepth)[viewport.offset(px, py)];
                         if(depth == std::numeric_limits<int>::min() || treasure.position->second <= depth) continue;
                     }
                     if((container.rgba(part,x,y)>>24)&&!priority(px,py))put(px,py,container.color(part,x,y,colors));
@@ -85,7 +91,7 @@ std::vector<uint32_t> WorldSession::render(){
     };
     if(hasTreasures)drawTreasures(nullptr);
     std::vector<int>& actorDepth=actorDepthBuffer;
-    if(hasTreasures)actorDepth.assign(320*224,std::numeric_limits<int>::min());
+    if(hasTreasures) actorDepth.assign(viewport.pixels(), std::numeric_limits<int>::min());
     view.drawActors(pixels, scene, instances, presentationMask(), options, hasTreasures ? &actorDepth : nullptr);
     const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it)

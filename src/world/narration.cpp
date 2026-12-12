@@ -1,3 +1,4 @@
+#include "tt/render/viewport.hpp"
 #include "tt/world/narration.hpp"
 #include "tt/world/session.hpp"
 #include "tt/core/resource_bundle.hpp"
@@ -116,10 +117,17 @@ void Narration::step(){
     throw std::runtime_error("Narration program has no terminator");
 }
 std::vector<uint32_t> Narration::render(const Content& content) const {
-    std::vector<uint32_t> pixels(320*224,0);unsigned level=(brightness<<5)|(brightness<<2)|(brightness>>1);uint32_t color=level*0x010101;
+    std::vector<uint32_t> pixels(tt::gameFrame.pixels(), 0);
+    unsigned level = (brightness << 5) | (brightness << 2) | (brightness >> 1);
+    uint32_t color = level * 0x010101;
     for(unsigned i=0;i<glyphs.size();++i){if(glyphs[i]<0)continue;unsigned glyph=unsigned(glyphs[i]);
         const auto& rows=content.dialogueGlyph(glyph);
-        for(unsigned y=0;y<16;++y){unsigned bits=rows[y];for(unsigned x=0;x<16;++x)if(bits&(0x8000u>>x))pixels[(8+(i/16)*24+y)*320+32+(i%16)*16+x]=color;}
+        for(unsigned y = 0; y < 16; ++y) {
+            unsigned bits = rows[y];
+            for(unsigned x = 0; x < 16; ++x)
+                if(bits & (0x8000u >> x))
+                    pixels[(8 + (i / 16) * 24 + y) * gameFrame.width + 32 + (i % 16) * 16 + x] = color;
+        }
     }
     return pixels;
 }

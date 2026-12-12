@@ -1,4 +1,5 @@
 #pragma once
+#include "tt/render/viewport.hpp"
 #include <windows.h>
 #include <gdiplus.h>
 #include <shlwapi.h>
@@ -40,7 +41,8 @@ class TitleScreen {
             SHCreateMemStream(reinterpret_cast<const BYTE*>(bytes.data()),UINT(bytes.size())));
         if(!stream)throw std::runtime_error("Cannot open title image stream: "+name);
         auto image=std::make_unique<Gdiplus::Bitmap>(stream.get());
-        if(image->GetLastStatus()!=Gdiplus::Ok||image->GetWidth()!=320||image->GetHeight()!=224)
+        if(image->GetLastStatus() != Gdiplus::Ok || image->GetWidth() != tt::gameFrame.width ||
+           image->GetHeight() != tt::gameFrame.height)
             throw std::runtime_error("Cannot load title image: "+name);
         return {std::move(stream),std::move(image)};
     }
@@ -96,25 +98,36 @@ public:
     void close(){movie.reset();continuation.reset();start.reset();background.reset();if(token){Gdiplus::GdiplusShutdown(token);token=0;}}
     std::vector<uint32_t> render(){
         const auto* transition=std::get_if<Transition>(&state);
-        if(transition&&transition->frame>=fadeOut.back()&&transition->frame<fadeIn.front())return std::vector<uint32_t>(320*224,0);
-        Gdiplus::Bitmap target(320,224,PixelFormat32bppARGB);
+        if(transition && transition->frame >= fadeOut.back() && transition->frame < fadeIn.front())
+            return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
+        Gdiplus::Bitmap target(tt::gameFrame.width, tt::gameFrame.height, PixelFormat32bppARGB);
         {
             Gdiplus::Graphics graphics(&target);graphics.Clear(Gdiplus::Color(255,0,0,0));
             graphics.SetInterpolationMode(Gdiplus::InterpolationModeNearestNeighbor);
-            const Gdiplus::Rect rect(0,0,320,224);
-            if(menuReady()||(transition&&transition->frame>=fadeIn.front())){graphics.DrawImage(background.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);graphics.DrawImage(choice?continuation.bitmap.get():start.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);}
-            else{
+            const Gdiplus::Rect rect(0, 0, tt::gameFrame.width, tt::gameFrame.height);
+            if(menuReady() || (transition && transition->frame >= fadeIn.front())) {
+                graphics.DrawImage(background.bitmap.get(), rect, 0, 0, tt::gameFrame.width, tt::gameFrame.height,
+                                   Gdiplus::UnitPixel);
+                graphics.DrawImage(choice ? continuation.bitmap.get() : start.bitmap.get(), rect, 0, 0,
+                                   tt::gameFrame.width, tt::gameFrame.height, Gdiplus::UnitPixel);
+            } else {
                 const auto ticks=transition?transition->attractTicks:std::get<Attract>(state).ticks;
                 const auto time=uint32_t((uint64_t(ticks)*100/60)%frameEnds.back());
                 const unsigned index=unsigned(std::upper_bound(frameEnds.begin(),frameEnds.end(),time)-frameEnds.begin());
                 if(index!=shown){if(movie.bitmap->SelectActiveFrame(&Gdiplus::FrameDimensionTime,index)!=Gdiplus::Ok)throw std::runtime_error("Cannot select title frame");shown=index;}
-                graphics.DrawImage(movie.bitmap.get(),rect,0,0,320,224,Gdiplus::UnitPixel);
+                graphics.DrawImage(movie.bitmap.get(), rect, 0, 0, tt::gameFrame.width, tt::gameFrame.height,
+                                   Gdiplus::UnitPixel);
             }
         }
-        Gdiplus::BitmapData data{};Gdiplus::Rect rect(0,0,320,224);
+        Gdiplus::BitmapData data{};
+        Gdiplus::Rect rect(0, 0, tt::gameFrame.width, tt::gameFrame.height);
         if(target.LockBits(&rect,Gdiplus::ImageLockModeRead,PixelFormat32bppARGB,&data)!=Gdiplus::Ok)throw std::runtime_error("Cannot read title pixels");
-        std::vector<uint32_t> pixels(320*224);
-        for(unsigned y=0;y<224;++y){const auto* row=reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(data.Scan0)+ptrdiff_t(y)*data.Stride);for(unsigned x=0;x<320;++x)pixels[y*320+x]=row[x]&0xffffff;}
+        std::vector<uint32_t> pixels(tt::gameFrame.pixels());
+        for(unsigned y = 0; y < tt::gameFrame.height; ++y) {
+            const auto* row =
+                reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(data.Scan0) + ptrdiff_t(y) * data.Stride);
+            for(unsigned x = 0; x < tt::gameFrame.width; ++x) pixels[y * tt::gameFrame.width + x] = row[x] & 0xffffff;
+        }
         target.UnlockBits(&data);
         if(transition){
             const bool entering=transition->frame>=fadeIn.front();const auto& times=entering?fadeIn:fadeOut;

@@ -137,6 +137,26 @@ void checkWindowPresentation(unsigned& pixelChecks) {
         require(SDL_FillSurfaceRect(target.pixels, nullptr, 0xff00ffu), "Cannot fill SDL test target");
         present(surface, padded, cropped);
         compare(target, padded, 9, 5, 2, 3, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        // Modify a visible pixel near the end of the same allocation, along
+        // with row padding. Repaint must use the new visible value.
+        padded[4 * 9 + 4] ^= 0x007f00u;
+        padded[4 * 9 + 8] ^= 0x000001u;
+        present(surface, padded, cropped);
+        compare(target, padded, 9, 5, 2, 3, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        // Changing the source height invalidates the sample map even when
+        // both source heights expand to the same output texture height.
+        present(surface, padded, FrameViewport{ 7, 4, 9, 3, false });
+        compare(target, padded, 9, 4, 2, 3, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        // An odd fit leaves black side bars and uses fractional scaling.
+        FrameViewport fit{ 7, 5, 9, 3, true };
+        const auto fitted = fit.destination(target.pixels->w, target.pixels->h);
+        require(fitted.w == 3 * target.pixels->h / 5 && fitted.h == target.pixels->h,
+                "Odd viewport fit left the wrong amount of space");
+        present(surface, padded, fit);
+        compare(target, padded, 9, 5, 2, 3, fitted.x, 0, fitted.w, fitted.h, pixelChecks);
+        int x = fitted.x + fitted.w - 1, y = fitted.h - 1;
+        require(fit.mapInput(x, y, target.pixels->w, target.pixels->h) && x == 4 && y == 4,
+                "Cropped fit click lost its logical offset");
         surface.reset();
     };
     for(unsigned i = 0; i < 20; ++i) draw(i % 2 ? first : second);

@@ -1,5 +1,6 @@
 #pragma once
 #include "tt/render/scene.hpp"
+#include "tt/render/viewport.hpp"
 #include "tt/scene/actors.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
@@ -16,9 +17,14 @@ struct WorldViewOptions {
     unsigned frame=0;
     int characterPaletteShift=0;
     Palette palette{};
-    // A fixed 224-row buffer avoids per-frame allocation for the field wave.
-    std::array<int16_t, 224> wave{};
-    bool hasWave = false;
+    FrameSize viewport = gameFrame;
+    // Borrow displacement rows for the duration of one composition.
+    const int16_t* wave = nullptr;
+    size_t waveRows = 0;
+    void validate() const {
+        if(viewport.width <= 0 || viewport.height <= 0 || (wave && waveRows < size_t(viewport.height)))
+            throw std::invalid_argument("Invalid world viewport or displacement row count");
+    }
 };
 // One NPC layout pose, pre-parsed from the layout table.
 struct NpcLayoutPose {

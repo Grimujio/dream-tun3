@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tt/render/viewport.hpp"
 #include <windows.h>
 #include "tt/app/keyboard.hpp"
 #include "tt/app/frame_pacer.hpp"
@@ -288,7 +289,7 @@ public:
     const NativeAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
     std::vector<uint32_t> render() {
-        if(loading()) return std::vector<uint32_t>(320 * 224, 0);
+        if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
         if(!world) return title.render();
         auto pixels = world->render();
         if(world->ending()) tt::drawEndingPrompt(content, pixels, world->playthrough(), world->canStartNextCycle());
@@ -317,8 +318,12 @@ public:
         // The unassigned space bar still confirms on the title screen.
         if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
     }
+    static FrameViewport frameViewport(bool menu) {
+        const auto size = tt::gameFrame;
+        return { size.width, size.height, size.width, menu ? tt::menuPlaneWidth : size.width, false };
+    }
     void click(int x, int y, int width, int height) {
-        if(world || requestedStart || !FrameViewport{ 320, 224, 320, 320, false }.mapInput(x, y, width, height)) return;
+        if(world || requestedStart || !frameViewport(false).mapInput(x, y, width, height)) return;
         if(title.attracting())
             title.activateMenu();
         else if(title.menuReady() && y >= 132 && y < 166) {
@@ -332,7 +337,7 @@ public:
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
         const bool menuPlane =
             interaction == tt::WorldInteractionKind::Menu || interaction == tt::WorldInteractionKind::Shop;
-        if(!surface.present(image, FrameViewport{ 320, 224, 320, menuPlane ? 256 : 320, false })) return false;
+        if(!surface.present(image, frameViewport(menuPlane))) return false;
         if(pendingLoad.valid()) loadBlackPresented = true;
         return true;
     }

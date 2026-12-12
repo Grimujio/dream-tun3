@@ -1,3 +1,4 @@
+#include "tt/render/viewport.hpp"
 #include <windows.h>
 #include <windowsx.h>
 #include <shellapi.h>
@@ -53,7 +54,7 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wp, LPARAM lp) {
     try {
         switch(message) {
         case WM_GETMINMAXINFO: {
-            RECT minimum{ 0, 0, 320, 224 };
+            RECT minimum{ 0, 0, tt::gameFrame.width, tt::gameFrame.height };
             AdjustWindowRect(&minimum, DWORD(GetWindowLongW(window, GWL_STYLE)), FALSE);
             auto* limits = reinterpret_cast<MINMAXINFO*>(lp);
             limits->ptMinTrackSize = { minimum.right - minimum.left, minimum.bottom - minimum.top };
@@ -137,7 +138,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         if(!RegisterClassW(&cls))throw std::runtime_error("Cannot register game window");
         constexpr DWORD style=WS_OVERLAPPEDWINDOW;
         constexpr int gameScale=4;
-        RECT rect{0,0,320*gameScale,224*gameScale};AdjustWindowRect(&rect,style,FALSE);
+        RECT rect{ 0, 0, tt::gameFrame.width * gameScale, tt::gameFrame.height * gameScale };
+        AdjustWindowRect(&rect, style, FALSE);
         HWND window=CreateWindowW(cls.lpszClassName,L"吞食天地 III",style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,instance,nullptr);
         if(!window) throw std::runtime_error("Cannot create game window");
         GameWindow lifetime{ window };
