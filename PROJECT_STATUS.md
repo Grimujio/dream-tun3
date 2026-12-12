@@ -1,6 +1,9 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `NG-XP-01` 二至五周目按击杀发放固定单怪经验。
-- **范围**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`src/battle/runtime.cpp`、`tests/ngplus_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/fixtures/mainline-five-cycle-route.json`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`，构建与验收产物限 `build/`，本机工具限 `.tools/`。
-- **计划**：将本任务列为首个待办，按强度重新定价普通怪和 Boss，删除经验池及权重分配，统一按击杀累计。校验正式表、幸存者分配、五周目路线及升级节奏。一周目、金币、掉落、存档与角色成长不变。
-- **验收**：`python tools/resource_build.py validate`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、`tunshi_route` 五周目路线、候选包 `tunshi_windows_checks.exe launch`。
+- **状态**：`[DONE]` `NG-XP-01` 多周目固定击杀经验，代码与数值表提交 `ab4478fc`。
+- **规则**：二至五周目共 568 行，按周目和敌人 ID 固定单只奖励，360 行普通敌人、188 行 BOSS、20 行剧情特殊敌人。普通敌人按强度定价，BOSS 单独配置，剧情特殊敌人零奖励。击杀逐只累计，胜利后存活出战武将整除平分，逃走的敌人、阵亡武将及替补不计。一周目、敌人属性、金币、掉落、升级曲线与存档未改。
+- **资源**：`ngplus.csv` 删除编队经验池，编译输出 `ngplus.json` 使用 schema 3。旧资源包需与客户端一起更新。原表逐行比对及 568 条编译值核对通过。
+- **节奏估算**：每周目四人存活，各击败 41 组有奖励的 BOSS 一次，再按 701 个地图遇敌点加权抽取 110 场野战，各周目独立抽样 5,000 次。二至五周目从 70、120、170、220 级开始时，结束等级中位数分别为 120、170、220、270。BOSS 提供目标升级需求的 49.0%～50.6%。这是数值模型，实际路线、伤亡和换人会改变结果。
+- **验收**：`resource_build.py validate` 通过 1,084 项，依赖、残留、clang-format 20 增量检查通过。`windows-mingw` Release 构建通过。CTest 分组运行，27 项客户端与领域测试、1 项资源测试全部通过。资源组内 252 个 Python 用例中 251 个通过，1 个符号链接用例因系统权限跳过。五周目阶段化路线通过，共 18,402 帧，覆盖奖励与存读档，未做五次自然通关。
+- **候选包**：`build/release-check/candidate/` 已打包客户端、游戏设置、修复器和资源，校验 1,094 个文件通过。候选资源通过同一五周目路线，隐藏窗口隔离启动与消息循环检查通过，未使用真实玩家存档。
+- **本机环境**：复用本机 w64devkit，Pillow 12.1.1 和 clang-format 20.1.8 位于 `.tools/ngxp/`，UTF-8 版 Ninja 位于 `.tools/ngxp-ninja/bin/`。当前目录含中文，配置后在构建目录内将生成的 RC 图标路径和 CTest 开局路线参数改为相对路径，重新配置时可能需要重做。未改项目 CMake 配置。

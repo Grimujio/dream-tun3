@@ -72,7 +72,8 @@
 
 ## 多周目经验调整
 
-### - [ ] `NG-XP-01` 按怪物强度配置二至五周目固定击杀经验
+### - [x] `NG-XP-01` 按怪物强度配置二至五周目固定击杀经验
+- **完成摘要**：`[DONE]` `ab4478fc` 已改为固定单怪经验，更新二至五周目全部 568 行及结算回归。四人存活、每组奖励 BOSS 各一次加 110 场野战时，四个周目的预计成长均约 50 级。28 项 CTest 分组通过（资源组有 1 个符号链接用例因权限跳过），五周目阶段化路线、候选包完整性与隔离启动通过。
 - **目标**：按各周目 HP、攻击、防御、速度、计策、特性和剧情难度独立定价，特殊剧情敌人保持零奖励。每个周目以正常探索约升 50 级为调平参考。
 - **规则**：删除编队经验池及其分配逻辑。逐只累计击杀经验，只有存活的出战武将均分，不随玩家等级动态调整。保留一周目、金币、掉落、存档和升级曲线。
 - **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`src/battle/runtime.cpp`、`tests/ngplus_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/fixtures/mainline-five-cycle-route.json`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`，构建与验收产物限 `build/`，本机工具限 `.tools/`。
